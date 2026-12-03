@@ -303,6 +303,59 @@ T.case("IP가 전혀 없으면 오프라인", function()
   T.eq(#requests, 0)
 end)
 
+T.case("init: pending·저장 IP 없음 (드라이버 재시작) → mDNS로 IP 찾아 폴링·이벤트", function()
+  reset()
+  ids["192.168.0.25"] = "f9d0"
+  mdns_found = { { service_info = { name = "aqmon-f9d0", service_type = "_aqmon._tcp" },
+                   host_info = { address = "192.168.0.25", port = 80 }, txt = { text = { "id=f9d0" } } } }
+  local d = new_device("aqmon-f9d0", { apiToken = "tok" })
+  driver.lifecycle_handlers.init(driver, d)
+  T.eq(d.fields.aq_ip, "192.168.0.25", "init에서 mDNS로 찾아 저장")
+  T.eq(d.fields.aq_port, 80)
+  T.eq(#d.timers, 1, "폴링 타이머 시작")
+  d.first()
+  T.eq(d.online_state, true)
+  T.eq(#d.events, 12)
+  T.eq(count("POST", "/api/subscribe"), 1)
+end)
+
+T.case("poll: IP 없음 → mDNS로 찾으면 계속 폴링, 못 찾으면 경고·오프라인", function()
+  reset()
+  local d = new_device("aqmon-f9d0", {})
+  driver.lifecycle_handlers.init(driver, d) -- mDNS 비어 있음
+  T.is_nil(d.fields.aq_ip)
+  T.eq(#d.timers, 1, "IP 없어도 폴링 타이머는 시작")
+  d.first()
+  T.eq(d.online_state, false)
+  T.eq(#requests, 0)
+  local warned = false
+  for _, m in ipairs(logs) do if m:find("기기 IP 없음", 1, true) then warned = true end end
+  T.truthy(warned, "경고 로그")
+  -- 장비가 mDNS에 나타나면 다음 폴링에서 스스로 복구
+  mdns_found = { { service_info = { name = "aqmon-f9d0", service_type = "_aqmon._tcp" },
+                   host_info = { address = "192.168.0.25", port = 80 }, txt = { text = { "id=f9d0" } } } }
+  d.timers[1].fn()
+  T.eq(d.fields.aq_ip, "192.168.0.25")
+  T.eq(d.online_state, true)
+  T.eq(#d.events, 12)
+end)
+
+T.case("init: push 서버 시작 오류여도 폴링은 시작", function()
+  reset()
+  local ps = package.loaded["aq.push_server"]
+  local real_start = ps.start
+  ps.start = function() error("bind failed") end
+  local ok, err = pcall(function()
+    local d = new_device("aqmon-p", { deviceIp = "192.168.0.70" })
+    driver.lifecycle_handlers.init(driver, d)
+    T.eq(#d.timers, 1)
+    d.first()
+    T.eq(d.online_state, true)
+  end)
+  ps.start = real_start
+  if not ok then error(err, 0) end
+end)
+
 T.case("push: 아는 기기면 상태 표시 + 즉시 폴링, 모르는 IP는 거절", function()
   reset()
   local d = new_device("aqmon-h", { deviceIp = "192.168.0.50" })

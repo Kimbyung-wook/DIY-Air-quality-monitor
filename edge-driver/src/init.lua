@@ -173,10 +173,32 @@ local function check_identity(driver, device, ip, port)
   return true
 end
 
+-- 저장된 IP가 없을 때 (검색 직후 드라이버가 재시작돼 aq_pending을 잃은 경우 등)
+-- DNI의 장비 ID로 mDNS에서 IP를 찾아 저장. 반환: ip, port 또는 nil
+local function resolve_missing_ip(device)
+  if convert.parse_host_port(device.preferences.deviceIp) then return nil end
+  local id = discovery.id_of(device)
+  if not id then return nil end
+  local ok, ip, port = pcall(discovery.resolve, id)
+  if not ok then
+    log.warn("[aq] mDNS IP 찾기 오류: " .. tostring(ip))
+    return nil
+  end
+  if not ip then return nil end
+  port = port or 80
+  log.info(string.format("[aq] 저장된 IP 없음 → mDNS로 찾음: %s = %s:%d", id, ip, port))
+  device:set_field(F.IP, ip, { persist = true })
+  device:set_field(F.PORT, port, { persist = true })
+  return ip, port
+end
+
 local function poll(driver, device)
   local ip, port = address(device)
   if not ip then
-    log.warn("[aq] 기기 IP 없음: 설정에서 기기 IP를 입력하세요")
+    ip, port = resolve_missing_ip(device)
+  end
+  if not ip then
+    log.warn("[aq] 기기 IP 없음 (mDNS로도 못 찾음): 설정에서 기기 IP를 입력하세요")
     device:offline()
     return
   end
@@ -190,7 +212,8 @@ local function poll(driver, device)
   device:online()
   emit_all(device, convert.status_to_events(res.json))
   -- 허브 IP(연결의 로컬 주소)나 서버 포트가 바뀌었으면 다시 등록
-  subscribe(driver, device, res.local_ip, false)
+  local sok, serr = pcall(subscribe, driver, device, res.local_ip, false)
+  if not sok then log.error("[aq] 구독 오류: " .. tostring(serr)) end
 end
 
 local function start_polling(driver, device)
@@ -226,12 +249,17 @@ end
 -- 수명 주기
 
 local function device_init(driver, device)
-  push_server.start(driver, function(ip, doc) return on_push(driver, ip, doc) end)
+  -- push 서버·IP 찾기가 실패해도 폴링은 반드시 시작 (폴링이 IP 복구·온라인 표시를 맡음)
+  local ok, err = pcall(push_server.start, driver, function(ip, doc) return on_push(driver, ip, doc) end)
+  if not ok then log.error("[aq] push 서버 시작 오류 (폴링만 동작): " .. tostring(err)) end
   local pending = driver.aq_pending and driver.aq_pending[device.device_network_id]
   if pending then
     device:set_field(F.IP, pending.ip, { persist = true })
     device:set_field(F.PORT, pending.port, { persist = true })
     driver.aq_pending[device.device_network_id] = nil
+  elseif not address(device) then
+    ok, err = pcall(resolve_missing_ip, device)
+    if not ok then log.error("[aq] init IP 찾기 오류: " .. tostring(err)) end
   end
   device:set_field(F.SUB_KEY, nil) -- init 때는 항상 다시 등록
   start_polling(driver, device)
