@@ -38,11 +38,11 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 > 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현)를 기준으로 하세요.
 
-### 시험 배선 (USB 전원만: TFT + SCD41 + SEN68)
+### 시험 배선 (USB 전원만: TFT + SCD41 + SHT45 + SEN68 + ZE07-CO)
 
 ![bring-up 배선도](docs/wiring-bringup.svg)
 
-보드의 네이티브 USB 포트 하나로 화면·터치·I2C를 확인합니다. 펌웨어는 `pio run -e tfttest -t upload`, 로그는 `pio device monitor -e tfttest`.
+보드의 네이티브 USB 포트 하나로 화면·터치·I2C를 확인합니다. AMS1117 모듈 없이 센서 3개도 보드 3V3에서 받고, ZE07-CO는 보드 5V 핀에서 받는 임시 구성입니다(TXD → IO16만, RXD 미연결). ZE07 값은 본 펌웨어(`env:esp32s3`)에서 확인합니다. 펌웨어는 `pio run -e tfttest -t upload`, 로그는 `pio device monitor -e tfttest`.
 
 ### 임시 시험 (NodeMCU v3 ESP8266: TFT + SCD41 + SEN68 + ZE07-CO)
 

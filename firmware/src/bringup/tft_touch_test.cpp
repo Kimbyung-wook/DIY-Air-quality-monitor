@@ -136,10 +136,8 @@ void drawI2c(bool scanning) {
 
   for (int i = 0; i < g_scan.n_dev; ++i) {
     const probe::DeviceReport& d = g_scan.dev[i];
-    const bool later = d.addr == 0x44 && !d.found;  // SHT45는 bring-up 배선에 없음
-    const uint16_t c = d.found ? (d.warn ? kWarn : kOk) : (later ? kDim : kBad);
-    snprintf(buf, sizeof buf, "%s 0x%02X %s%s", d.found ? "O" : "X", d.addr, d.name,
-             d.found ? "" : (later ? "  (미연결)" : "  없음"));
+    const uint16_t c = d.found ? (d.warn ? kWarn : kOk) : kBad;
+    snprintf(buf, sizeof buf, "%s 0x%02X %s%s", d.found ? "O" : "X", d.addr, d.name, d.found ? "" : "  없음");
     text(kF14, c, top_left, 6, y, buf);
     y += 17;
     for (int k = 0; k < probe::kIdLines; ++k) {
