@@ -1,0 +1,8 @@
+CLAUDE.md
+*.o
+*.d
+*.bin
+*.elf
+*.map
+*.hex
+*.lst
