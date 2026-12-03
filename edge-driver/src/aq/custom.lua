@@ -3,7 +3,7 @@
 -- profiles/aq-monitor.yml 을 함께 바꿈 (docs/edge/install.md 2단계).
 local M = {}
 
-M.NAMESPACE = "REPLACE_NAMESPACE"
+M.NAMESPACE = "towerbrook05775"
 
 -- convert.lua의 "custom.vocIndex" → "<ns>.vocIndex"
 function M.resolve(cap)

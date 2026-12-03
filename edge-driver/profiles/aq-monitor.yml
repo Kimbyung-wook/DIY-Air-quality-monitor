@@ -19,11 +19,11 @@ components:
       - id: relativeHumidityMeasurement
         version: 1
       # 커스텀 capability: 네임스페이스는 tools/set_namespace.py 로 바꿈 (docs/edge/install.md)
-      - id: REPLACE_NAMESPACE.vocIndex
+      - id: towerbrook05775.vocIndex
         version: 1
-      - id: REPLACE_NAMESPACE.noxIndex
+      - id: towerbrook05775.noxIndex
         version: 1
-      - id: REPLACE_NAMESPACE.sensorStatus
+      - id: towerbrook05775.sensorStatus
         version: 1
       - id: refresh
         version: 1
