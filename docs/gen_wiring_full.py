@@ -189,26 +189,25 @@ text(956, 1162, "470µF ×2", 10, "#fff", 700, "middle")
 e('<line x1="956" y1="1135" x2="956" y2="1147" stroke="#1565c0" stroke-width="2"/>')
 text(916, 1162, "+ 100nF", 11, "#333", 400, "end")
 
-# ---------------------------------------------------------------- LM1117-3.3 (TO-220)
+# ---------------------------------------------------------------- AMS1117-3.3 모듈 (DEC-PWR-06)
 LX, LY = 1170, 110
-rect(LX, LY, 150, 120, "#37474f", "#263238", 1.5, 4, 'filter="url(#sh)"')
-rect(LX + 105, LY + 10, 40, 100, "#b0bec5", "#78909c", 1, 3)  # 방열 탭
-text(LX + 125, LY + 64, "탭", 10, "#37474f", 700, "middle")
-text(LX + 125, LY + 78, "=OUT", 9, "#37474f", 400, "middle")
-text(LX + 62, LY + 98, "LM1117-3.3", 12, "#fff", 700, "middle")
-text(LX + 62, LY + 112, "TO-220", 10, "#cfd8dc", 400, "middle")
-LM = {"3 VIN": LY + 25, "1 GND": LY + 50, "2 VOUT": LY + 75}
+rect(LX, LY, 150, 120, "#1a3a6b", "#0d2547", 1.5, 4, 'filter="url(#sh)"')
+rect(LX + 95, LY + 14, 44, 40, "#263238", "#111", 1, 2)  # SOT-223
+text(LX + 117, LY + 38, "1117", 9, "#cfd8dc", 400, "middle")
+text(LX + 70, LY + 98, "AMS1117-3.3", 12, "#fff", 700, "middle")
+text(LX + 70, LY + 112, "모듈 (헤더 떼고 납땜)", 10, "#cfd8dc", 400, "middle")
+LM = {"GND": LY + 25, "OUT": LY + 50, "VIN": LY + 75}
 for k, y in LM.items():
     pin(LX + 14, y)
     text(LX + 26, y + 4, k, 11, "#fff", 700)
-wire([(R5, LM["3 VIN"]), (LX + 14, LM["3 VIN"])], C["5V"], dot_start=True)
-wire([(RG, LM["1 GND"]), (LX + 14, LM["1 GND"])], C["GND"], dot_start=True)
-wire([(LX + 14, LM["2 VOUT"]), (R3, LM["2 VOUT"])], C["3V3S"], dot_end=True)
-text(LX + 160, LY + 24, "출력: 10µF 탄탈 + 470µF + 100nF", 11, "#333")
-text(LX + 160, LY + 42, "(출력 캡 10µF 이상·ESR 0.3~22Ω)", 11, "#555")
+wire([(R5, LM["VIN"]), (LX + 14, LM["VIN"])], C["5V"], dot_start=True)
+wire([(RG, LM["GND"]), (LX + 14, LM["GND"])], C["GND"], dot_start=True)
+wire([(LX + 14, LM["OUT"]), (R3, LM["OUT"])], C["3V3S"], dot_end=True)
+text(LX + 160, LY + 24, "출력: 470µF 일반 전해 + 100nF (OUT 패드 옆)", 11, "#333")
+text(LX + 160, LY + 42, "(모듈 캡은 세라믹뿐 → 전해 ESR로 발진 방지)", 11, "#555")
 text(LX + 160, LY + 60, "센서 레일 전용 — MCU 3.3V와 잇지 않음", 11, "#c62828", 700)
-text(LX + 160, LY + 78, "핀 1 GND · 2 VOUT · 3 VIN, 탭이 VOUT", 11, "#555")
-text(LX + 160, LY + 96, "(탭이 다른 금속·GND에 닿지 않게)", 11, "#555")
+text(LX + 160, LY + 78, "핀 순서 GND · OUT · VIN (2.54mm)", 11, "#555")
+text(LX + 160, LY + 96, "잡음 30mV p-p 넘으면 10µF 탄탈 추가", 11, "#555")
 
 # ---------------------------------------------------------------- 센서
 SXc = 1340
@@ -305,7 +304,7 @@ text(700, 1372, "분압기 없이도 동작 (화면 \"--\"). 달면 -DAQ_HAS_VSE
 LGX, LGY = 1240, 1150
 rect(LGX - 14, LGY - 26, 530, 290, "#fafafa", "#ddd", 1, 8)
 text(LGX, LGY - 6, "선 색", 14, weight=700)
-legend = [("5V", "5V (보드 5V 핀 → 레인)"), ("3V3S", "센서 3.3V (LM1117)"), ("3V3", "MCU 3.3V (보드 LDO, TFT)"),
+legend = [("5V", "5V (보드 5V 핀 → 레인)"), ("3V3S", "센서 3.3V (AMS1117)"), ("3V3", "MCU 3.3V (보드 LDO, TFT)"),
           ("GND", "GND"), ("SDA", "I2C SDA · IO1 (100kHz)"), ("SCL", "I2C SCL · IO2"),
           ("UART", "ZE07 TXD → IO16"), ("ADC", "전압 측정 · IO4 / IO5"),
           ("SCK", "SPI SCK · IO12"), ("MOSI", "SPI MOSI · IO11"), ("MISO", "SPI MISO · IO8"),
@@ -325,8 +324,8 @@ text(TX, TYT - 8, "연결표 (DES-HW-03)", 15, weight=700)
 rows = [
     ("USB-C (보드 USB 포트)", "5V 2A 어댑터", "전원·업로드·로그. 보드 5V 핀은 출력으로 씀"),
     ("보드 5V 핀 (J1-21)", "5V 레인", "470µF ×2 + 100nF"),
-    ("5V 레인", "LM1117 VIN · ZE07 Vin · 5V 분압", ""),
-    ("LM1117 VOUT", "센서 3.3V 레인", "10µF 탄탈 + 470µF + 100nF"),
+    ("5V 레인", "AMS1117 VIN · ZE07 Vin · 5V 분압", ""),
+    ("AMS1117 OUT", "센서 3.3V 레인", "470µF + 100nF"),
     ("센서 3.3V 레인", "SEN68 · SCD41 · SHT45 · 3.3V 분압", "SEN68·SCD41 쪽 470µF씩"),
     ("TFT VCC / GND", "3V3 (J1-2) / GND (J1-22)", "MCU 레일 (보드 LDO)"),
     ("TFT CS / RESET / DC", "IO10 / IO14 / IO9", ""),
@@ -355,7 +354,7 @@ notes = [
     "1. 전원은 보드 USB 포트 하나 (5V 2A 어댑터). 배터리·충전·승압 회로 없음 (DEC-PWR-02)",
     "   PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음",
     "2. 나중에 USB-C 전원 브레이크아웃을 5V 레인에 달면 보드 USB와 동시에 꽂지 않기",
-    "3. 센서 3.3V(LM1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-03, Wi-Fi·백라이트 잡음 차단)",
+    "3. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06, Wi-Fi·백라이트 잡음 차단)",
     "4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인",
     "5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)",
     "6. I2C는 100kHz 고정 (SEN6x 최대 100kbit/s). 선은 짧게 (20cm 이내)",
@@ -363,7 +362,7 @@ notes = [
     "8. 보드 모양·핀 순서는 그림을 위해 단순화함 → 실제는 보드 실크와 DES-HW-03 기준",
     "9. 배선은 USB를 뽑은 상태에서. 시험 단계는 wiring-bringup.svg(USB만) 먼저",
     "",
-    "실측 필요: 5V 강하(Wi-Fi 송신·SCD41 측정 순간), LM1117 발열, 5V 전류, 백라이트 전류",
+    "실측 필요: 5V 강하(Wi-Fi 송신·SCD41 측정 순간), AMS1117 발열·3.3V 잡음, 5V 전류, 백라이트 전류",
 ]
 for i, s in enumerate(notes):
     text(NX + (18 if s.startswith(" ") else 0), NY + 20 + i * 30, s.strip(), 12, "#c62828" if s.startswith("실측") else "#222",

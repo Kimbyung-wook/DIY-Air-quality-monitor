@@ -12,7 +12,7 @@ constexpr int PIN_I2C_SCL = 2;
 
 // 전압 측정 (ADC1, 100kΩ/100kΩ 분압 + 100nF, 2026-12-02)
 constexpr int PIN_ADC_5V = 4;          // 5V 레인 (ADC1_CH3)
-constexpr int PIN_ADC_3V3_SENSOR = 5;  // 센서 3.3V 레일, LM1117 출력 (ADC1_CH4)
+constexpr int PIN_ADC_3V3_SENSOR = 5;  // 센서 3.3V 레일, AMS1117 모듈 출력 (ADC1_CH4)
 
 // GPIO 15·18 (엔코더 A·B였음)는 비움. 엔코더·PIR은 2026-12-02 제외, 입력은 터치만
 

@@ -256,35 +256,34 @@
 <text x="956" y="1162" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >470µF ×2</text>
 <line x1="956" y1="1135" x2="956" y2="1147" stroke="#1565c0" stroke-width="2"/>
 <text x="916" y="1162" font-size="11" font-weight="400" fill="#333" text-anchor="end" >+ 100nF</text>
-<rect x="1170" y="110" width="150" height="120" rx="4" fill="#37474f" stroke="#263238" stroke-width="1.5" filter="url(#sh)"/>
-<rect x="1275" y="120" width="40" height="100" rx="3" fill="#b0bec5" stroke="#78909c" stroke-width="1" />
-<text x="1295" y="174" font-size="10" font-weight="700" fill="#37474f" text-anchor="middle" >탭</text>
-<text x="1295" y="188" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle" >=OUT</text>
-<text x="1232" y="208" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" >LM1117-3.3</text>
-<text x="1232" y="222" font-size="10" font-weight="400" fill="#cfd8dc" text-anchor="middle" >TO-220</text>
+<rect x="1170" y="110" width="150" height="120" rx="4" fill="#1a3a6b" stroke="#0d2547" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="1265" y="124" width="44" height="40" rx="2" fill="#263238" stroke="#111" stroke-width="1" />
+<text x="1287" y="148" font-size="9" font-weight="400" fill="#cfd8dc" text-anchor="middle" >1117</text>
+<text x="1240" y="208" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" >AMS1117-3.3</text>
+<text x="1240" y="222" font-size="10" font-weight="400" fill="#cfd8dc" text-anchor="middle" >모듈 (헤더 떼고 납땜)</text>
 <rect x="1178" y="129" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="135" r="2.6" fill="#3b3b3b"/>
-<text x="1196" y="139" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >3 VIN</text>
+<text x="1196" y="139" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
 <rect x="1178" y="154" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="160" r="2.6" fill="#3b3b3b"/>
-<text x="1196" y="164" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >1 GND</text>
+<text x="1196" y="164" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >OUT</text>
 <rect x="1178" y="179" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="185" r="2.6" fill="#3b3b3b"/>
-<text x="1196" y="189" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >2 VOUT</text>
-<path d="M1030,135 L1184,135" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M1030,135 L1184,135" class="w" stroke="#b71c1c"/>
-<circle cx="1030" cy="135" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
-<path d="M1090,160 L1184,160" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M1090,160 L1184,160" class="w" stroke="#263238"/>
-<circle cx="1090" cy="160" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
-<path d="M1184,185 L1060,185" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M1184,185 L1060,185" class="w" stroke="#ff6d00"/>
-<circle cx="1060" cy="185" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
-<text x="1330" y="134" font-size="11" font-weight="400" fill="#333" text-anchor="start" >출력: 10µF 탄탈 + 470µF + 100nF</text>
-<text x="1330" y="152" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(출력 캡 10µF 이상·ESR 0.3~22Ω)</text>
+<text x="1196" y="189" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VIN</text>
+<path d="M1030,185 L1184,185" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1030,185 L1184,185" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="185" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,135 L1184,135" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,135 L1184,135" class="w" stroke="#263238"/>
+<circle cx="1090" cy="135" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1184,160 L1060,160" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1184,160 L1060,160" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="160" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<text x="1330" y="134" font-size="11" font-weight="400" fill="#333" text-anchor="start" >출력: 470µF 일반 전해 + 100nF (OUT 패드 옆)</text>
+<text x="1330" y="152" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(모듈 캡은 세라믹뿐 → 전해 ESR로 발진 방지)</text>
 <text x="1330" y="170" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >센서 레일 전용 — MCU 3.3V와 잇지 않음</text>
-<text x="1330" y="188" font-size="11" font-weight="400" fill="#555" text-anchor="start" >핀 1 GND · 2 VOUT · 3 VIN, 탭이 VOUT</text>
-<text x="1330" y="206" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(탭이 다른 금속·GND에 닿지 않게)</text>
+<text x="1330" y="188" font-size="11" font-weight="400" fill="#555" text-anchor="start" >핀 순서 GND · OUT · VIN (2.54mm)</text>
+<text x="1330" y="206" font-size="11" font-weight="400" fill="#555" text-anchor="start" >잡음 30mV p-p 넘으면 10µF 탄탈 추가</text>
 <rect x="1340" y="280" width="170" height="150" rx="6" fill="#1b5e20" stroke="#0b3d0f" stroke-width="1.5" filter="url(#sh)"/>
 <text x="1498" y="400" font-size="15" font-weight="700" fill="#fff" text-anchor="end" >SCD41</text>
 <text x="1498" y="418" font-size="11" font-weight="400" fill="#eceff1" text-anchor="end" >CO2 · 0x62</text>
@@ -460,7 +459,7 @@
 <line x1="1240" y1="1168" x2="1274" y2="1168" class="w" stroke="#b71c1c"/>
 <text x="1284" y="1172" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5V (보드 5V 핀 → 레인)</text>
 <line x1="1240" y1="1195" x2="1274" y2="1195" class="w" stroke="#ff6d00"/>
-<text x="1284" y="1199" font-size="12" font-weight="400" fill="#222" text-anchor="start" >센서 3.3V (LM1117)</text>
+<text x="1284" y="1199" font-size="12" font-weight="400" fill="#222" text-anchor="start" >센서 3.3V (AMS1117)</text>
 <line x1="1240" y1="1222" x2="1274" y2="1222" class="w" stroke="#e53935"/>
 <text x="1284" y="1226" font-size="12" font-weight="400" fill="#222" text-anchor="start" >MCU 3.3V (보드 LDO, TFT)</text>
 <line x1="1240" y1="1249" x2="1274" y2="1249" class="w" stroke="#263238"/>
@@ -502,11 +501,11 @@
 <text x="290" y="1496" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인</text>
 <text x="560" y="1496" font-size="11" font-weight="400" fill="#555" text-anchor="start" >470µF ×2 + 100nF</text>
 <text x="40" y="1526" font-size="12" font-weight="700" fill="#222" text-anchor="start" >5V 레인</text>
-<text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >LM1117 VIN · ZE07 Vin · 5V 분압</text>
+<text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >AMS1117 VIN · ZE07 Vin · 5V 분압</text>
 <text x="560" y="1526" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
-<text x="40" y="1556" font-size="12" font-weight="700" fill="#222" text-anchor="start" >LM1117 VOUT</text>
+<text x="40" y="1556" font-size="12" font-weight="700" fill="#222" text-anchor="start" >AMS1117 OUT</text>
 <text x="290" y="1556" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >센서 3.3V 레인</text>
-<text x="560" y="1556" font-size="11" font-weight="400" fill="#555" text-anchor="start" >10µF 탄탈 + 470µF + 100nF</text>
+<text x="560" y="1556" font-size="11" font-weight="400" fill="#555" text-anchor="start" >470µF + 100nF</text>
 <text x="40" y="1586" font-size="12" font-weight="700" fill="#222" text-anchor="start" >센서 3.3V 레인</text>
 <text x="290" y="1586" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >SEN68 · SCD41 · SHT45 · 3.3V 분압</text>
 <text x="560" y="1586" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SEN68·SCD41 쪽 470µF씩</text>
@@ -548,7 +547,7 @@
 <text x="930" y="1520" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1. 전원은 보드 USB 포트 하나 (5V 2A 어댑터). 배터리·충전·승압 회로 없음 (DEC-PWR-02)</text>
 <text x="948" y="1550" font-size="12" font-weight="400" fill="#222" text-anchor="start" >PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음</text>
 <text x="930" y="1580" font-size="12" font-weight="400" fill="#222" text-anchor="start" >2. 나중에 USB-C 전원 브레이크아웃을 5V 레인에 달면 보드 USB와 동시에 꽂지 않기</text>
-<text x="930" y="1610" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. 센서 3.3V(LM1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-03, Wi-Fi·백라이트 잡음 차단)</text>
+<text x="930" y="1610" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06, Wi-Fi·백라이트 잡음 차단)</text>
 <text x="930" y="1640" font-size="12" font-weight="400" fill="#222" text-anchor="start" >4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인</text>
 <text x="930" y="1670" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)</text>
 <text x="930" y="1700" font-size="12" font-weight="400" fill="#222" text-anchor="start" >6. I2C는 100kHz 고정 (SEN6x 최대 100kbit/s). 선은 짧게 (20cm 이내)</text>
@@ -556,5 +555,5 @@
 <text x="930" y="1760" font-size="12" font-weight="400" fill="#222" text-anchor="start" >8. 보드 모양·핀 순서는 그림을 위해 단순화함 → 실제는 보드 실크와 DES-HW-03 기준</text>
 <text x="930" y="1790" font-size="12" font-weight="400" fill="#222" text-anchor="start" >9. 배선은 USB를 뽑은 상태에서. 시험 단계는 wiring-bringup.svg(USB만) 먼저</text>
 <text x="930" y="1820" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
-<text x="930" y="1850" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >실측 필요: 5V 강하(Wi-Fi 송신·SCD41 측정 순간), LM1117 발열, 5V 전류, 백라이트 전류</text>
+<text x="930" y="1850" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >실측 필요: 5V 강하(Wi-Fi 송신·SCD41 측정 순간), AMS1117 발열·3.3V 잡음, 5V 전류, 백라이트 전류</text>
 </svg>

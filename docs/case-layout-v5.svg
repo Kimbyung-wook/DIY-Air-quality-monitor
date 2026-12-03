@@ -30,12 +30,9 @@
 <rect x="473.0" y="180.0" width="89.0" height="89.0" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.6" />
 <text x="517.5" y="222.5" font-size="12" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6</text>
 <text x="517.5" y="237.5" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >높이 2.6</text>
-<rect x="470.0" y="275.0" width="51.0" height="105.0" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.6" />
-<text x="495.5" y="325.5" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >LM1117</text>
-<text x="495.5" y="340.5" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >높이 4.8</text>
-<rect x="527.5" y="275.0" width="35.0" height="30.0" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.6" />
-<text x="545.0" y="288.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >10µF</text>
-<text x="545.0" y="303.0" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >높이 4</text>
+<rect x="470.0" y="277.5" width="55.0" height="85.0" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.6" />
+<text x="497.5" y="318.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
+<text x="497.5" y="333.0" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >높이 3.4</text>
 <rect x="527.5" y="312.5" width="37.5" height="67.5" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.6" />
 <text x="546.2" y="344.2" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >분압</text>
 <text x="546.2" y="359.2" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >높이 3</text>
@@ -144,7 +141,7 @@
 <circle cx="182" cy="1480" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="208" cy="1480" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <text x="260.0" y="1484.0" font-size="12" font-weight="700" fill="#ff6d00" text-anchor="start" >3.3V 센서</text>
-<text x="346.0" y="1484.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >LM1117 OUT · SEN68 VDD · SCD41 VCC · SHT45 VIN · 470µF + (출력·SEN68) · 3.3V 분압 위</text>
+<text x="346.0" y="1484.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >AMS1117 OUT · SEN68 VDD · SCD41 VCC · SHT45 VIN · 470µF + (출력·SEN68) · 3.3V 분압 위</text>
 <line x1="78.0" y1="1506.0" x2="208.0" y2="1506.0" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
 <circle cx="78" cy="1506" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="104" cy="1506" r="5" fill="#d4af37" stroke="#6b5a1e"/>
@@ -153,7 +150,7 @@
 <circle cx="182" cy="1506" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="208" cy="1506" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <text x="260.0" y="1510.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start" >GND A</text>
-<text x="346.0" y="1510.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >LM1117 GND · SEN68 GND · SCD41 GND · SHT45 GND · 470µF − · ↔ GND B</text>
+<text x="346.0" y="1510.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >AMS1117 GND · SEN68 GND · SCD41 GND · SHT45 GND · 470µF − · ↔ GND B</text>
 <line x1="78.0" y1="1532.0" x2="208.0" y2="1532.0" stroke="#1e88e5" stroke-width="6" stroke-linecap="round"/>
 <circle cx="78" cy="1532" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="104" cy="1532" r="5" fill="#d4af37" stroke="#6b5a1e"/>
@@ -180,7 +177,7 @@
 <circle cx="182" cy="1584" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="208" cy="1584" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <text x="260.0" y="1588.0" font-size="12" font-weight="700" fill="#b71c1c" text-anchor="start" >5V</text>
-<text x="346.0" y="1588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >ESP32 5V 핀 · LM1117 VIN · ZE07 Vin · 470µF ×2 + · 5V 분압 위 · 100nF</text>
+<text x="346.0" y="1588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >ESP32 5V 핀 · AMS1117 VIN · ZE07 Vin · 470µF ×2 + · 5V 분압 위 · 100nF</text>
 <line x1="78.0" y1="1610.0" x2="208.0" y2="1610.0" stroke="#263238" stroke-width="6" stroke-linecap="round"/>
 <circle cx="78" cy="1610" r="5" fill="#d4af37" stroke="#6b5a1e"/>
 <circle cx="104" cy="1610" r="5" fill="#d4af37" stroke="#6b5a1e"/>
@@ -191,7 +188,7 @@
 <text x="260.0" y="1614.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start" >GND B</text>
 <text x="346.0" y="1614.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >ESP32 GND · ZE07 GND · 470µF ×2 − · 분압 아래 ×2 · 100nF · ↔ GND A</text>
 <text x="60.0" y="1660.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >≈17.8 × 17.8 mm. 각 모듈은 패드에서 선을 바로 끌어와 구멍에 납땜 (핀헤더·커넥터 없음). SEN68 GH 케이블의 VDD 2가닥·GND 2가닥은 레인에서 같은 줄로 묶음</text>
-<text x="60.0" y="1680.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >LM1117·10µF 탄탈은 레인 옆에 바로 납땜 (출력 캡은 LM1117 핀 가까이). GND A·B는 한 점에서 이어 MCU 쪽 잡음이 센서 GND로 덜 돌게</text>
+<text x="60.0" y="1680.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >AMS1117 모듈은 레인 옆에 바로 납땜 (출력 470µF는 OUT 패드 가까이). GND A·B는 한 점에서 이어 MCU 쪽 잡음이 센서 GND로 덜 돌게</text>
 <text x="60.0" y="1738.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >D. 접는 선을 건너는 선 (핀헤더 없이 패드 ↔ 패드 직접 납땜)</text>
 <text x="60.0" y="1770.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >TFT ↔ 패널 1</text>
 <text x="200.0" y="1770.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >11가닥</text>
@@ -214,10 +211,10 @@
 <text x="1000.0" y="1478.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >1. ESP32 DevKitC-1이 헤더가 납땜된 채 왔으면 헤더를 빼거나 헤더 없는 보드로</text>
 <text x="1000.0" y="1506.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >2. 패드 직접 납땜은 선이 떨어지기 쉬움 → 판에 케이블 타이·핫멜트로 고정 (응력 완화)</text>
 <text x="1000.0" y="1534.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >3. 접는 선 다발은 접은 상태 길이 + 펼친 상태 여유 (≈10mm 고리). 실리콘 28AWG 권장</text>
-<text x="1000.0" y="1562.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4. SHT45는 패널 3 아래 오른쪽 막힌 칸: ESP32·LM1117·SEN68 배기와 가장 멂</text>
+<text x="1000.0" y="1562.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4. SHT45는 패널 3 아래 오른쪽 막힌 칸: ESP32·AMS1117·SEN68 배기와 가장 멂</text>
 <text x="1000.0" y="1590.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >5. SEN68 흡·배기 면은 판 3 창 + 폼 개스킷 → 뒷벽 통풍구. 위를 향하지 않게</text>
 <text x="1000.0" y="1618.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >6. ESP32 안테나 끝(위쪽 ≈6mm) 옆·앞뒤에 레인 기판·캡·선 다발을 두지 않음</text>
-<text x="1000.0" y="1646.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >7. 패널 1 부품면이 TFT 뒷면(패드)을 봄 → 캡·LM1117 탭이 TFT 패드에 닿지 않게 (간격 ≈1mm, 절연 테이프)</text>
+<text x="1000.0" y="1646.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >7. 패널 1 부품면이 TFT 뒷면(패드)을 봄 → 캡·AMS1117 모듈 패드가 TFT 패드에 닿지 않게 (간격 ≈1mm, 절연 테이프)</text>
 <text x="1000.0" y="1674.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >8. 받침 12mm에 USB-C 플러그. 전원 USB만 뒤로 빼는 케이블 홈</text>
 <text x="1000.0" y="1702.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >실측 필요: 각 모듈 실제 두께·패드 위치, SCD41 모듈 크기, 선 다발 굽힘 반경</text>
 </svg>
