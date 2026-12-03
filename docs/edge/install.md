@@ -37,7 +37,7 @@ smartthings capabilities:create -i edge-driver/capabilities/noxIndex.json
 ```powershell
 smartthings capabilities:create -i edge-driver/capabilities/sensorStatus.json
 ```
-출력의 ID가 `<네임스페이스>.vocIndex` 꼴 (예: `amberpiano12345.vocIndex`). 네임스페이스는 이것으로도 볼 수 있다:
+출력의 ID가 `<네임스페이스>.vocIndex` 꼴 (예: `amberpiano12345.vocIndex`). 계정에 네임스페이스가 여럿이면 `-n <네임스페이스>`로 정해 만든다 (예: `smartthings capabilities:create -n <네임스페이스> -i ...`). 네임스페이스는 이것으로도 볼 수 있다:
 ```powershell
 smartthings capabilities:namespaces
 ```
@@ -61,7 +61,9 @@ smartthings capabilities:presentation:create <네임스페이스>.noxIndex -i ed
 ```powershell
 smartthings capabilities:presentation:create <네임스페이스>.sensorStatus -i edge-driver/capabilities/sensorStatus.presentation.json
 ```
-등록 직후에는 앱·허브에 반영되기까지 몇 분 걸릴 수 있다.
+등록 직후에는 앱·허브에 반영되기까지 몇 분 걸릴 수 있다. capability를 만든 직후 `Request to API failed with status 403` (빈 응답)이 나오면 잠시 뒤 같은 명령을 다시 실행 (2026-12-03 noxIndex에서 겪음, 재시도로 해결). 확인: `smartthings capabilities:presentation <네임스페이스>.noxIndex`
+
+> 5단계 업로드에서 `Capability does not exist: <네임스페이스>.vocIndex version 1` (422)는 1단계를 안 했거나 다른 네임스페이스에 만든 것, `Invalid device profile specification` (400, details 없음)은 화면 정의(3단계)가 빠진 capability가 있는 것
 
 ## 4. 채널 만들기 (한 번만)
 
