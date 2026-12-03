@@ -60,9 +60,9 @@ local function create(driver, dni, label)
     device_network_id = dni,
     label = label,
     profile = M.PROFILE,
-    manufacturer = "DIY",
-    model = "AQ-Monitor ESP32-S3",
-    vendor_provided_label = "AQ Monitor",
+    manufacturer = "BwHome",
+    model = "BwAQM10in1",  -- 모델명 (2026-12-03)
+    vendor_provided_label = "BwAQM10in1",
   })
 end
 

@@ -1,4 +1,4 @@
-name: 'AQ Monitor (DIY ESP32-S3)'
+name: 'BwAQM10in1 Air Quality (LAN)'
 packageKey: 'aq-monitor-lan'
 description: 'DIY 공기질 측정기 LAN 드라이버: mDNS _aqmon._tcp 검색, /api/status 폴링, /push 이벤트 수신'
 permissions:

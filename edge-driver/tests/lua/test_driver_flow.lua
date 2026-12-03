@@ -1,6 +1,8 @@
 -- init.lua 흐름 시험: SmartThings 라이브러리(st.*, cosock)와 HTTP 클라이언트를 가짜로 바꿔
 -- 폴링 → 이벤트, 온라인/오프라인, 구독 등록·재등록, push 수신, 검색을 확인한다.
 local T = require "testlib"
+-- 커스텀 capability 네임스페이스: set_namespace.py로 바꾼 값을 그대로 씀 (자리표시 REPLACE_NAMESPACE든 실제 값이든)
+local NS = require("aq.custom").NAMESPACE
 
 local saved = {}
 local STUBS = { "st.capabilities", "st.driver", "st.mdns", "log", "aq.client", "aq.push_server",
@@ -147,7 +149,7 @@ T.case("init: mDNS로 찾은 IP로 폴링 → 이벤트·온라인·구독", fun
   T.eq(d.fields.aq_checked_addr, "192.168.0.20:80")
   T.eq(#d.events, 12, "이벤트 수")
   T.eq(find_event(d, "fineDustSensor", "fineDustLevel").unit, "\u{3BC}g/m^3")
-  T.eq(find_event(d, "REPLACE_NAMESPACE.vocIndex", "vocIndex").value, 102)
+  T.eq(find_event(d, NS .. ".vocIndex", "vocIndex").value, 102)
   T.eq(count("POST", "/api/subscribe"), 1)
   local sub = requests[#requests]
   T.eq(sub.ip, "192.168.0.20"); T.eq(sub.opts.token, "tok")
@@ -306,7 +308,7 @@ T.case("push: 아는 기기면 상태 표시 + 즉시 폴링, 모르는 IP는 �
   local d = new_device("aqmon-h", { deviceIp = "192.168.0.50" })
   driver.lifecycle_handlers.init(driver, d)
   T.eq(push_cb("192.168.0.50", { event = "sensor_error", value = "scd41", ts = 1 }), true)
-  T.eq(d.events[1].cap, "REPLACE_NAMESPACE.sensorStatus")
+  T.eq(d.events[1].cap, NS .. ".sensorStatus")
   T.eq(d.events[1].value, "scd41: 오류")
   T.eq(count("GET", "/api/status"), 1, "즉시 폴링")
   T.eq(push_cb("192.168.0.77", { event = "sensor_error" }), false)
@@ -408,7 +410,7 @@ T.case("검색: 장비 2대가 동시에 → 기기 2개, 각자 ID·IP", functi
   T.eq(push_cb("192.168.0.21", { event = "sensor_error", value = "ze07" }), true)
   T.eq(b.events[#b.events].value ~= nil, true)
   local last_a = a.events[#a.events]
-  T.eq(last_a.cap ~= "REPLACE_NAMESPACE.sensorStatus" or last_a.value == "정상", true, "a는 그대로")
+  T.eq(last_a.cap ~= NS .. ".sensorStatus" or last_a.value == "정상", true, "a는 그대로")
   -- 다시 검색해도 새로 만들지 않음, 한 대가 새로 나타나면 그것만
   driver.created = {}
   mdns_found[3] = mdns_entry("aqmon-e5f6", "192.168.0.22", "e5f6")

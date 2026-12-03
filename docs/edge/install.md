@@ -1,6 +1,6 @@
 # Edge 드라이버 설치 절차
 
-SmartThings 계정 작업(로그인, 커스텀 capability 등록, 업로드, 채널, 허브 설치)은 **직접 실행**한다.
+드라이버 이름 `BwAQM10in1 Air Quality (LAN)`, 기기 모델 `BwAQM10in1` (제조사 `BwHome`, 2026-12-03). SmartThings 계정 작업(로그인, 커스텀 capability 등록, 업로드, 채널, 허브 설치)은 **직접 실행**한다.
 아래 명령은 모두 저장소 맨 위 폴더(`airqualitymonitor`)에서 PowerShell로 실행. SmartThings CLI 3.0.0 기준.
 처음 명령을 실행하면 브라우저가 열려 SmartThings 로그인을 묻는다.
 
