@@ -252,10 +252,10 @@
 <path d="M844,200 L990,200 L990,240 L1090,240" class="w" stroke="#263238"/>
 <circle cx="1090" cy="240" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
 <text x="670" y="1128" font-size="11" font-weight="700" fill="#b71c1c" text-anchor="start" >보드 5V 핀 (USB에서 나오는 5V)</text>
-<rect x="930" y="1147" width="52" height="22" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1" />
-<text x="956" y="1162" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >1000µF</text>
+<rect x="922" y="1147" width="68" height="22" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1" />
+<text x="956" y="1162" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >470µF ×2</text>
 <line x1="956" y1="1135" x2="956" y2="1147" stroke="#1565c0" stroke-width="2"/>
-<text x="922" y="1162" font-size="11" font-weight="400" fill="#333" text-anchor="end" >+ 100nF</text>
+<text x="916" y="1162" font-size="11" font-weight="400" fill="#333" text-anchor="end" >+ 100nF</text>
 <rect x="1170" y="110" width="150" height="120" rx="4" fill="#37474f" stroke="#263238" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="1275" y="120" width="40" height="100" rx="3" fill="#b0bec5" stroke="#78909c" stroke-width="1" />
 <text x="1295" y="174" font-size="10" font-weight="700" fill="#37474f" text-anchor="middle" >탭</text>
@@ -500,7 +500,7 @@
 <text x="560" y="1466" font-size="11" font-weight="400" fill="#555" text-anchor="start" >전원·업로드·로그. 보드 5V 핀은 출력으로 씀</text>
 <text x="40" y="1496" font-size="12" font-weight="700" fill="#222" text-anchor="start" >보드 5V 핀 (J1-21)</text>
 <text x="290" y="1496" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인</text>
-<text x="560" y="1496" font-size="11" font-weight="400" fill="#555" text-anchor="start" >1000µF + 100nF</text>
+<text x="560" y="1496" font-size="11" font-weight="400" fill="#555" text-anchor="start" >470µF ×2 + 100nF</text>
 <text x="40" y="1526" font-size="12" font-weight="700" fill="#222" text-anchor="start" >5V 레인</text>
 <text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >LM1117 VIN · ZE07 Vin · 5V 분압</text>
 <text x="560" y="1526" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
@@ -552,7 +552,7 @@
 <text x="930" y="1640" font-size="12" font-weight="400" fill="#222" text-anchor="start" >4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인</text>
 <text x="930" y="1670" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)</text>
 <text x="930" y="1700" font-size="12" font-weight="400" fill="#222" text-anchor="start" >6. I2C는 100kHz 고정 (SEN6x 최대 100kbit/s). 선은 짧게 (20cm 이내)</text>
-<text x="930" y="1730" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. 전해 캡 16V 이상, 극성 주의. 각 센서 VDD–GND에 100nF가 없으면 추가</text>
+<text x="930" y="1730" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. 전해 캡은 모두 470µF 16V (5개), 극성 주의. 각 센서 VDD–GND에 100nF가 없으면 추가</text>
 <text x="930" y="1760" font-size="12" font-weight="400" fill="#222" text-anchor="start" >8. 보드 모양·핀 순서는 그림을 위해 단순화함 → 실제는 보드 실크와 DES-HW-03 기준</text>
 <text x="930" y="1790" font-size="12" font-weight="400" fill="#222" text-anchor="start" >9. 배선은 USB를 뽑은 상태에서. 시험 단계는 wiring-bringup.svg(USB만) 먼저</text>
 <text x="930" y="1820" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
