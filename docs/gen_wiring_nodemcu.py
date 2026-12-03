@@ -278,7 +278,7 @@ text(TX, y0, "측정 항목", 14, weight=700)
 meas = [
     "SEN68: PM1 · PM2.5 · PM4 · PM10, VOC 지수, NOx 지수, 포름알데히드(HCHO), 온도, 습도",
     "SCD41: CO2 (실측 NDIR)      ZE07-CO: 일산화탄소(CO)",
-    "없는 것: 조도(VEML7700), 사람 감지(PIR), 배터리 잔량, SHT45 정밀 온습도",
+    "없는 것: SHT45 정밀 온습도 (이 시험에서 미연결)",
 ]
 for i, s in enumerate(meas):
     text(TX, y0 + 22 + i * 22, s, 12, "#333")

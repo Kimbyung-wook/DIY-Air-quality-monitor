@@ -33,7 +33,7 @@ struct Snapshot {
   float co_ppm = NAN;
   float temp_c = NAN, rh = NAN;
 
-  // 전압 (GPIO 4·5 분압, 아직 미구현이면 NAN). 최저·최고는 부팅 후
+  // 전압 (GPIO 4·5 분압, 분압기 없으면(AQ_HAS_VSENSE=0) NAN). 최저·최고는 부팅 후
   float v5 = NAN, v5_min = NAN, v5_max = NAN;
   float v3v3_sensor = NAN, v3v3_min = NAN, v3v3_max = NAN;
 
@@ -51,7 +51,7 @@ struct Snapshot {
   char ap_name[12] = "";        // "AQMON-1A2B"
   int ap_seconds_left = -1;     // 설정 모드가 닫히기까지 (-1 = 닫히지 않음)
   uint32_t uptime_s = 0;
-  bool time_synced = false;     // NTP
+  bool time_synced = false;     // 허브 시각을 받았는지 (DEC-NET-02)
   uint32_t epoch = 0;           // UTC 초 (모르면 0)
 
   SensorState sensors[kSensorCount] = {};  // 기본 Missing

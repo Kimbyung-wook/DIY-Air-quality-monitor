@@ -3,6 +3,7 @@
 // - 이 프로젝트의 I2C 주소 표 (docs/spec/design.md DES-HW-04)
 // - Sensirion CRC-8 (SEN68, SCD41, SHT45 공통: 다항식 0x31, 초기값 0xFF, 2바이트마다 CRC 1바이트)
 // - 응답 해석: SCD4x 변종, Sensirion 제품명 문자열, VEML7700 ID, MAX17048 버전·전압
+//   (VEML7700·MAX17048은 2026-12-02 제외된 옛 설계 부품. 지금 장치는 0x44·0x62·0x6B만)
 #pragma once
 
 #include <stddef.h>
@@ -16,7 +17,7 @@ struct ExpectedDevice {
   const char* note;  // 안 보일 때 확인할 것
 };
 
-// 0x10 VEML7700, 0x36 MAX17048, 0x44 SHT45, 0x62 SCD41, 0x6B SEN68
+// 0x44 SHT45, 0x62 SCD41, 0x6B SEN68 (옛 설계 0x10·0x36은 추측 목록으로 옮김)
 const ExpectedDevice* expectedDevices(size_t* count);
 // 주소 표에 있으면 이름, 없으면 nullptr
 const char* expectedName(uint8_t addr);

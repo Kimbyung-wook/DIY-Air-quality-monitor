@@ -372,7 +372,7 @@ void drawI2c(bool scanning) {
     }
     y += 4;
   }
-  text(kF12, kDim, top_left, 6, y, "VEML7700·MAX17048·SHT45는 이 시험에서 미연결");
+  text(kF12, kDim, top_left, 6, y, "SHT45는 이 시험에서 미연결");
   y += 16;
   int extra = 0;
   char line[64] = "기타:";

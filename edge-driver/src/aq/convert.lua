@@ -124,7 +124,7 @@ function M.parse_host_port(s, default_port)
   return ip, math.tointeger(port)
 end
 
--- 허브 시각 (DEC-47): 펌웨어는 2024-01-01 이전 time을 400으로 거부 → 그보다 이르면(허브 시계 미설정) 빼고 보냄
+-- 허브 시각 (DEC-NET-02): 펌웨어는 2024-01-01 이전 time을 400으로 거부 → 그보다 이르면(허브 시계 미설정) 빼고 보냄
 M.MIN_EPOCH = 1704067200 -- 2024-01-01T00:00:00Z
 
 -- /api/subscribe 본문 (dkjson 없이도 만들 수 있게). now = os.time() (UTC epoch 초), 선택

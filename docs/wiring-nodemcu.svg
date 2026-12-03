@@ -380,7 +380,7 @@
 <text x="40" y="1474" font-size="14" font-weight="700" fill="#222" text-anchor="start" >측정 항목</text>
 <text x="40" y="1496" font-size="12" font-weight="400" fill="#333" text-anchor="start" >SEN68: PM1 · PM2.5 · PM4 · PM10, VOC 지수, NOx 지수, 포름알데히드(HCHO), 온도, 습도</text>
 <text x="40" y="1518" font-size="12" font-weight="400" fill="#333" text-anchor="start" >SCD41: CO2 (실측 NDIR)      ZE07-CO: 일산화탄소(CO)</text>
-<text x="40" y="1540" font-size="12" font-weight="400" fill="#333" text-anchor="start" >없는 것: 조도(VEML7700), 사람 감지(PIR), 배터리 잔량, SHT45 정밀 온습도</text>
+<text x="40" y="1540" font-size="12" font-weight="400" fill="#333" text-anchor="start" >없는 것: SHT45 정밀 온습도 (이 시험에서 미연결)</text>
 <rect x="820" y="1080" width="750" height="500" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="830" y="1102" font-size="15" font-weight="700" fill="#222" text-anchor="start" >확인할 것</text>
 <text x="830" y="1130" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1. 보드 핀 이름 확인: Lolin v3는 왼쪽 위에 VU·G, Amica(v2)는 그 자리가 RSV</text>

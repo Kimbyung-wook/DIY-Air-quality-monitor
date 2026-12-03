@@ -283,7 +283,7 @@ def wrap(s, maxw, size=11):
 ROW2 = ROW1 + (IH + T + BASE) * S + 80
 LX, LW = 40, 820
 text(LX, ROW2, "레인 기판 (만능기판 7×9cm → L자 46×75 세로, 뒷면에 주석 도금선으로 세로 공통선)", 15, weight=700)
-text(LX, ROW2 + 18, "시험 단계는 ESP32 USB 포트 하나로 전부 급전 (SS34·AO3400 없음). 3V3_MCU와 3V3_SEN은 잇지 않음, GND만 공통", 11, "#555")
+text(LX, ROW2 + 18, "시험 단계는 ESP32 USB 포트 하나로 전부 급전 (배터리 없음, USB 5V 유선만). 3V3_MCU와 3V3_SEN은 잇지 않음, GND만 공통", 11, "#555")
 lanes = ["5V", "3V3_MCU", "3V3_SEN", "GND", "SDA", "SCL"]
 by = ROW2 + 34
 bh = 26 + len(lanes) * 16

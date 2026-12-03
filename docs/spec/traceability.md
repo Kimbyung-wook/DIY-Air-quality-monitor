@@ -3,7 +3,7 @@
 - 기준: 2026-12-03. 요구사항 [requirements.md](requirements.md) · 설계 [design.md](design.md) · 결정 [decisions.md](decisions.md) · 옛 ID [id-map.md](id-map.md)
 - **VER** 번호는 요구사항 번호와 같다 (`REQ-UI-05` → `VER-UI-05`). 방법: T native 테스트 · B 빌드 · H 실물 · M 계측 · R 검토 · A 분석
 - 코드 경로는 `firmware/` 기준 (Edge는 `edge-driver/`). 시험 `test_xxx`는 `firmware/test/test_xxx` (`pio test -e native`), 'Edge test_…'는 `edge-driver/tests/lua/test_…lua` (`python edge-driver/tests/run_tests.py`)
-- 상태: **구현 · 실물 미확인** = 코드와 native 시험 통과 (2026-12-03 펌웨어 190개, Edge 62개), 실물·허브 미확인 · **일부 구현** · **미구현** = 승인된 요구사항, 코드 없음 · **설계** = 하드웨어 미조립 · **미검증** = 실측·장시간 시험 필요 · **검증** = 확인 끝
+- 상태: **구현 · 실물 미확인** = 코드와 native 시험 통과 (2026-12-03 펌웨어 201개, Edge 62개), 실물·허브 미확인 · **일부 구현** · **미구현** = 승인된 요구사항, 코드 없음 · **설계** = 하드웨어 미조립 · **미검증** = 실측·장시간 시험 필요 · **검증** = 확인 끝
 - 결정 열은 요구사항 '출처' 열에 적힌 DEC를 모은 것
 
 ## 요약 (2026-12-03 구현 반영 후)

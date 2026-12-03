@@ -13,8 +13,8 @@ void tearDown() {}
 void test_expected_table_matches_claude_md() {
   size_t n = 0;
   const ExpectedDevice* d = expectedDevices(&n);
-  TEST_ASSERT_EQUAL(5, n);
-  const uint8_t addrs[] = {0x10, 0x36, 0x44, 0x62, 0x6B};
+  TEST_ASSERT_EQUAL(3, n);
+  const uint8_t addrs[] = {0x44, 0x62, 0x6B};
   for (size_t i = 0; i < n; ++i) {
     TEST_ASSERT_EQUAL_HEX8(addrs[i], d[i].addr);
     TEST_ASSERT_NOT_NULL(d[i].note);

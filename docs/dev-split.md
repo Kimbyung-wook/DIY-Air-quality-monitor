@@ -1,6 +1,6 @@
 # 개발 분담 (2026-12-03)
 
-세 세션이 **같은 폴더**(git 아님)에서 동시에 일한다. 파일 담당을 지켜 서로 덮어쓰지 않게 한다.
+세 세션이 **같은 폴더**에서 동시에 일한다. 파일 담당을 지켜 서로 덮어쓰지 않게 한다.
 케이스·전장(배선, 레인 기판, 실측)은 이번 분담에서 뺐다 → §5.
 
 ## 1. 담당 파일
@@ -20,7 +20,7 @@
 - 드라이버가 제공할 것 (`lib/sensors/`, 이름은 드라이버 세션이 정하고 여기에 적음):
   - I2C·UART를 추상화한 인터페이스 (native 테스트에서 가짜 버스로 대체)
   - `SensorHub`: `begin()`, `poll(now_ms)` (막지 않음, 10ms마다 불러도 됨), `readings()`
-  - 명령: `setAltitude(m)`, `setSen68TempOffset(c)`, `forceRecalibration(ppm)` (SCD41 FRC, 결과 보정량), `scanI2c()` (UI-13 I2C ID 스캔 결과)
+  - 명령: `setAltitude(m)`, `setSen68TempOffset(c)`, `forceRecalibration(ppm)` (SCD41 FRC, 결과 보정량), `scanI2c()` (REQ-UI-25 I2C ID 스캔 결과)
   - Arduino 어댑터 `src/sensors/` (Wire, HardwareSerial)
 - 통합 세션은 드라이버가 끝나기 전에는 가짜 `Readings`로 화면·API를 개발하고, 끝나면 `main.cpp`에 연결
 - 실제 API (드라이버 세션, 2026-12-03). 헤더 주석이 상세 기준
@@ -28,7 +28,7 @@
   - `sensors::HubConfig` (`lib/sensors/sensor_hub.h`): `scd41_low_power`(기본 true = 30초), `ze07_preheat_ms`(기본 180000), `altitude_m`, `sen68_temp_offset_c`, `recovery_min_interval_ms`. NVS 값은 통합 쪽이 읽어 여기 넣음
   - 설정: `hub.setAltitude(uint16_t m)` (SCD41 측정 멈춤→고도→재시작, 최대 5초 뒤 적용), `hub.setSen68TempOffset(float c)` (측정 중 적용)
   - FRC: `sensors::FrcRequest hub.forceRecalibration(uint16_t ppm, millis())` → `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(350~2000 밖)`. 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok
-  - `sensors::I2cScanResult hub.scanI2c()` (UI-13): `found[]`/`n_found` (0x08~0x77 응답 주소), `expected[3]` (0x44·0x62·0x6B: `found`, `state`, `id` 문자열 예 "SCD41 시리얼 …"), `recoveries`. 동작 중 센서는 ping하지 않음, 새 명령 없음. 예상 밖 주소 설명은 `sensors::describeI2cAddr(addr)`
+  - `sensors::I2cScanResult hub.scanI2c()` (REQ-UI-25): `found[]`/`n_found` (0x08~0x77 응답 주소), `expected[3]` (0x44·0x62·0x6B: `found`, `state`, `id` 문자열 예 "SCD41 시리얼 …"), `recoveries`. 동작 중 센서는 ping하지 않음, 새 명령 없음. 예상 밖 주소 설명은 `sensors::describeI2cAddr(addr)`
   - 상태 변화(이벤트 푸시용): `hub.setStateListener(fn, ctx)`, `fn(sensors::Id, State from, State to, void* ctx)`가 `poll()` 안에서 불림
   - 진단: `hub.sen68()/scd41()/sht45()` → `.stats()` (ok·nack·crc·timeout·restarts), `.reinit(now)`, `hub.ze07().frames()/badFrames()/bytes()`, `hub.recoveries()`, `hub.sen68().fanSpeedWarning()`
   - 상태 규칙: Missing = 부팅 후 응답 없음(5초마다 재시도), Warmup = SEN68 NOx·HCHO 나오기 전(최대 120초) / SCD41 첫 값 전 / ZE07 예열 중, Error = 3번 연속 실패·타임아웃(값 NAN, 버스 9펄스 복구, 5초 뒤 재초기화) 또는 SEN68 상태 레지스터 오류 비트(값은 유지)
@@ -64,10 +64,10 @@ cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
 | 전압 ADC (GPIO 4·5) | 분압 저항이 없어도 코드·보정값·경고는 먼저. 저항 없으면 NAN | 통합 ✅ 2026-12-03 (`-DAQ_HAS_VSENSE=1`로 켬) |
 | 백라이트 구동 방식 플래그 | 실측(10mA 기준)에 따라 PWM / 3.3V 고정. 고정이면 밝기 메뉴 숨김 | 통합 ✅ 2026-12-03 (`AQ_BACKLIGHT_PWM`) |
 | 터치 보정을 메인 펌웨어 메뉴에 | 지금은 `env:tfttest`에서만 보정 가능 | 통합 ✅ 2026-12-03 (메뉴 › 터치 보정, BOOT 2초) |
-| 시간 기준 (NTP 또는 허브) | RTC 없음. 24시간·30일 그래프, 재부팅 뒤 기록 이어 붙이기에 필요 | 통합 ✅ 2026-12-03 NTP + 가동시간 대체 (사용자 결정) |
+| 시간 기준 (NTP 또는 허브) | RTC 없음. 24시간·30일 그래프, 재부팅 뒤 기록 이어 붙이기에 필요 | 통합 ✅ 2026-12-03 허브 시각(`/api/subscribe`의 `time`) + 가동시간 대체. NTP 안 씀 (DEC-NET-02) |
 | 워치독, 브라운아웃 리셋 이유 기록 | 5V 강하로 재부팅되면 원인 확인 (`/api/info`) | 통합 ✅ 2026-12-03 |
 | SEN68 온도 오프셋·SCD41 고도 적용 | 값은 케이스 조립 뒤 실측. 코드·API·NVS는 먼저 | 드라이버 + 통합 (통합 쪽 ✅ 2026-12-03) |
-| SCD41 ASC 기간 (30초 저전력 모드) | 데이터시트 확인 후 설정 | 드라이버 |
-| ZE07 예열, SEN68 시작 직후 NOx 없음 | 상태 Warmup으로 표시 | 드라이버 |
+| SCD41 ASC 기간 (30초 저전력 모드) | 데이터시트 확인 후 설정 | 드라이버 ✅ 2026-12-03 (§3.8: 저전력 주기 모드도 기본 기간 그대로, `docs/datasheets/README.md`) |
+| ZE07 예열, SEN68 시작 직후 NOx 없음 | 상태 Warmup으로 표시 | 드라이버 ✅ |
 | 센서 오류 → 이벤트 푸시 | 상태 변화 감지는 드라이버, 전송은 통합 | 드라이버 + 통합 (통합 쪽 ✅ 2026-12-03) |
 | Edge 커스텀 capability 등록·채널·허브 설치 | SmartThings 계정 작업이라 사용자가 직접 | Edge (안내) |

@@ -150,7 +150,7 @@ function test(cond, t, v) {
   }
   return false;
 }
-// 히스테리시스 (D-25): 올라갈 때는 기준 그대로, 내려올 때는 기준 값의 2%만큼 안쪽까지 들어와야 함
+// 히스테리시스 (DEC-UI-21): 올라갈 때는 기준 그대로, 내려올 때는 기준 값의 2%만큼 안쪽까지 들어와야 함
 const HYST = 0.02;
 const lvState = {};
 function stillIn(cond, t, v) {  // 이미 걸린 단계를 유지하는지 (기준을 2% 느슨하게 본 판정)
@@ -542,7 +542,7 @@ function drawWifi() {
   const now = performance.now();
   if (S.wifiState === 'reconnecting' && now - S.wifiT > 1500) S.wifiState = 'connected';
   if (S.wifiState === 'ap') {
-    // D-26: WPA2 + 무작위 숫자 8자리, 비밀번호·QR은 1분만 표시 (화면 탭 → 다시 1분)
+    // DEC-SEC-01: WPA2 + 무작위 숫자 8자리, 비밀번호·QR은 1분만 표시 (화면 탭 → 다시 1분)
     hit('apReveal', 0, 22, W, 238, { tap: () => { S.apReveal = performance.now(); } });
     header('Wi-Fi 설정 모드', '메뉴', 'menu');
     txt('QR을 찍거나 아래 Wi-Fi에 접속', W / 2, 34, { s: 11, a: 'center', c: C.dim });

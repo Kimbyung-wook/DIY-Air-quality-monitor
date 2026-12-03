@@ -29,7 +29,7 @@ net::WifiLogic g_logic;
 net::PushQueue g_push;
 net::SecretReveal g_reveal;  // AP 비밀번호·QR 1분 표시
 Status g_st;
-bool g_services_up = false;  // mDNS·OTA·NTP (처음 연결 때 한 번)
+bool g_services_up = false;  // mDNS·OTA (처음 연결 때 한 번)
 bool g_restart_pending = false;
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;

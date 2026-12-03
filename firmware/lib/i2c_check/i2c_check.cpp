@@ -5,8 +5,6 @@ namespace i2c_check {
 namespace {
 
 const ExpectedDevice kExpected[] = {
-    {0x10, "VEML7700", "조도 센서. STEMMA QT 선, 3.3V 확인"},
-    {0x36, "MAX17048", "연료게이지. 배터리 단자에 셀이 연결돼야 응답하는 보드도 있음"},
     {0x44, "SHT45", "0x45로 보이면 주소 B형(SHT45-BD1B). 펌웨어 주소만 바꾸면 됨"},
     {0x62, "SCD41", "전원 3.3~5V, SDA·SCL 뒤바뀜 확인. 응답이 이상하면 가품 의심"},
     {0x6B, "SEN68", "3.3V 전용(5V 금지), VDD 2개·GND 2개 모두 연결, JST-GH 케이블 핀 순서 1:1 확인"},
@@ -29,7 +27,8 @@ const Guess kGuesses[] = {
     {0x77, "BME280/BMP280 가능성"},
     {0x48, "ADS1115 등 ADC 가능성"},
     {0x3C, "SSD1306 OLED 가능성"},
-    {0x0B, "배터리 게이지(BQ 계열) 가능성"},
+    {0x10, "VEML7700 (옛 설계 조도 센서, 2026-12-02 제외)"},
+    {0x36, "MAX17048 (옛 설계 연료게이지, 2026-12-02 제외)"},
 };
 
 }  // namespace

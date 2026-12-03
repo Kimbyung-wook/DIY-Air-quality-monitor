@@ -10,6 +10,7 @@
 | [traceability.md](traceability.md) | 추적표: REQ ↔ DES ↔ DEC ↔ 코드·시험 ↔ `VER-<영역>-nn`, 구현·검증 상태 |
 | [id-map.md](id-map.md) | 옛 ID(SYS-01, UI-13, D-25, DEC-47 …) → 새 ID |
 | [requirements-review.md](requirements-review.md) | 정제 과정 기록 (모순·중복·질문 Q-01~21과 답). 기록용, 고치지 않음 |
+| [handoff-phase2.md](handoff-phase2.md) | 2단계 인계 기록 (2026-12-03 당시 미구현 항목·주석 ID 변경). 기록용, 지금 상태는 traceability.md |
 | [../../UI_DESIGN.md](../../UI_DESIGN.md) | 화면 설계 본문 (DES-UI-01): 화면 배치, 터치 조작, 경고 기준 기본값 표 |
 
 ## 식별자

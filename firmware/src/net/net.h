@@ -1,4 +1,4 @@
-// 네트워크 어댑터: Wi-Fi STA·설정 모드 AP(포털), mDNS _aqmon._tcp, HTTP API, 이벤트 푸시, NTP, OTA.
+// 네트워크 어댑터: Wi-Fi STA·설정 모드 AP(포털), mDNS _aqmon._tcp, HTTP API, 이벤트 푸시, 허브 시각 맞춤, OTA.
 // 판단은 lib/net_logic (WifiLogic, PushQueue), API 처리는 lib/api (Service). 여기서는 Arduino 라이브러리만 부른다.
 #pragma once
 

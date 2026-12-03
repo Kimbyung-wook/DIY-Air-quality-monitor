@@ -72,7 +72,7 @@
 - 화면·API는 센서 최신값, 그래프는 1분 평균 (DEC-SEN-06). 대표 온습도는 SHT45 (REQ-SEN-03)
 - 오류 상태 값은 null / "--". SEN68 상태 레지스터 경고는 값 유지 + 상태만 오류
 - SCD41 변종(`get_sensor_variant` 0x202F)·시리얼, SEN68 제품명·시리얼, SHT45 시리얼을 시작 때 읽음
-- 진단 통계 `stats()`를 `/api/info`로 내보내는 것은 **계획** (REQ-SEN-16)
+- 진단 통계 `stats()`는 `/api/info`의 `link`로 내보냄 (REQ-SEN-16, DES-NET-03)
 
 ### DES-SEN-02 SCD41 설정 순서 — 구현
 
@@ -88,15 +88,15 @@
 
 ### DES-SEN-04 ZE07-CO 파서 — 구현
 
-만족: REQ-SEN-11 · Winsen 매뉴얼 v1.7 주동 업로드, 9600bps, 9바이트 프레임, 농도 = (High×256+Low)/10^소수점 (ZE07은 ×0.1ppm), 체크섬 = 바이트 1~7 합의 2의 보수. 잡음·끊긴 프레임·데이터 안의 0xFF에서 재동기화. 5초 무응답 → 오류, 전원 인가 후 3분 예열 (매뉴얼 확인 필요). 질의응답 모드 미구현
+만족: REQ-SEN-11 · Winsen 매뉴얼 v1.7 주동 업로드, 9600bps, 9바이트 프레임, 농도 = (High×256+Low)/10^소수점 (ZE07은 ×0.1ppm), 체크섬 = 바이트 1~7 합의 2의 보수. 잡음·끊긴 프레임·데이터 안의 0xFF에서 재동기화. 5초 무응답 → 오류, 전원 인가 후 3분 예열 (매뉴얼 사양, 처음 쓰는 모듈은 5분 이상 권장). 질의응답 모드는 안 씀 (ZE07 RXD 미연결, DEC-HW-09)
 
 ### DES-SEN-05 SEN68 설정·자동 팬 세정 — 구현 (실물 미확인)
 
 만족: REQ-SEN-02·07·13·15 · 결정: DEC-SEN-04, DEC-SEN-07
 
 - 시작 때 온도 오프셋(`sen68_temp_offset_c`, −10~10°C) 적용 → 연속 측정. 측정을 끄지 않음 (세정 때만 예외)
-- **세정 (드라이버 구현 2026-12-03)**: 세정 뒤 누적 가동시간이 주기(기본 7일, 1~30일)가 되고 SEN68이 Ok이면 stop `0x0104` → 1000ms → `start_fan_cleaning` `0x5607` → 10.5초 → start `0x0021`. 그동안 상태 '예열', 값은 마지막 값 유지. 명령 실패는 3번 재시도 → 초기화부터(측정 다시 시작) + 1시간 뒤 재시도. 마지막 세정 시각(epoch, 모르면 0)과 세정 뒤 누적 가동시간은 `SensorHub::takeFanCleanSave()`로 통합 쪽이 NVS에 저장 (세정 직후·거꾸로 계산 때·가동 1시간마다), 부팅 때 `HubConfig.fan_clean`으로 되돌림. 허브 시각 전에 세정했으면 같은 부팅 안에 `hub.setClock()`을 받을 때 거꾸로 계산, 그 전에 재부팅되면 일시 '모름' + 누적 가동시간. 꺼져 있던 시간은 주기에 세지 않음
-- 데이터시트 확인 (SEN6x v0.9 2024-11, Farnell 사본): `start_fan_cleaning`은 idle에서만, 팬 최대 10초 후 자동 정지, 10초 이상 기다린 뒤 측정 시작 (§4.8.26). stop 실행 1000ms (§4.8.3). VOC 알고리즘 상태는 stop/start 사이에 유지 (§4.8.31). **SEN6x 권장 세정 주기와 NOx 상태 유지는 데이터시트에 없음** → 7일은 SEN5x 기본값 유지, NOx는 세정 뒤 다시 나올 때까지 '예열' (CLAUDE.md의 Sensirion 링크는 2026-12-03 404)
+- **세정 (드라이버 구현 2026-12-03)**: 세정 뒤 누적 가동시간이 주기(기본 7일, 1~30일)가 되고 SEN68이 Ok이면 stop `0x0104` → 1400ms → `start_fan_cleaning` `0x5607` → 10.5초 → start `0x0021`. 그동안 상태 '예열', 값은 마지막 값 유지. 명령 실패는 3번 재시도 → 초기화부터(측정 다시 시작) + 1시간 뒤 재시도. 마지막 세정 시각(epoch, 모르면 0)과 세정 뒤 누적 가동시간은 `SensorHub::takeFanCleanSave()`로 통합 쪽이 NVS에 저장 (세정 직후·거꾸로 계산 때·가동 1시간마다), 부팅 때 `HubConfig.fan_clean`으로 되돌림. 허브 시각 전에 세정했으면 같은 부팅 안에 `hub.setClock()`을 받을 때 거꾸로 계산, 그 전에 재부팅되면 일시 '모름' + 누적 가동시간. 꺼져 있던 시간은 주기에 세지 않음
+- 데이터시트 확인 (SEN6x v1.0 2026-10, [docs/datasheets](../datasheets/README.md)): `start_fan_cleaning`은 idle에서만, 팬 최대 10초 후 자동 정지, 10초 이상 기다린 뒤 측정 시작 (§4.8.23). stop 실행 1400ms (§4.8.2). VOC 알고리즘 상태는 stop/start 사이에 유지 (§4.8.28). **SEN6x 권장 세정 주기와 NOx 상태 유지는 데이터시트에 없음** → 7일은 SEN5x 기본값 유지, NOx는 세정 뒤 다시 나올 때까지 '예열' (CLAUDE.md의 Sensirion 링크는 2026-12-03 404)
 
 ## 3. 전원 (PWR)
 
@@ -249,17 +249,17 @@
 
 만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23 · LovyanGFX 1.3.0, PSRAM 스프라이트로 전체 갱신(깜빡임 없음), 글꼴 efontKR(24·16 굵게·10 굵게 제외) + FreeSansBold18pt7b(메인 값), 그래프 눈금 1·2·2.5·5×10ⁿ 4~6칸. 코드 `src/display/`
 
-### DES-UI-06 화면 켜짐·밝기·취침 모드 — 유지 시간·밝기는 구현, 취침은 계획
+### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 
 만족: REQ-UI-29·30·38·39, REQ-SYS-10 · 결정: DEC-UI-25, DEC-HW-05
 
 - 유지 시간 10~300초(기본 30), 상시 켜기, 밝기 10~100% (`lib/ui/ui_logic`)
-- **취침 (계획)**: 설정 `sleep_enabled`, `sleep_start`·`sleep_end`(분, 10분 단위, 자정 넘김), `sleep_brightness_pct`(5~100, 기본 10), `tz_offset_min`(기본 +540). 판정 = 허브 시각(UTC) + 시간대. 시각 모르면 적용 안 함. 취침 중엔 상시 켜기 무시
-- `ui_logic`에 남은 조도(lux) 밝기 곡선·동작 감지 취침 로직은 폐기 대상 (REQ-HW-91 폐기)
+- **취침**: 설정 `sleep_enabled`, `sleep_start`·`sleep_end`(분, 10분 단위, 자정 넘김. API는 "HH:MM"), `sleep_brightness_pct`(5~100, 기본 10), `tz_offset_min`(기본 +540). 판정 = 허브 시각(UTC) + 시간대. 시각 모르면 적용 안 함. 취침 중엔 상시 켜기 무시
+- 코드 `lib/ui/ui_logic` (`inSleepWindow`, `effectiveBrightnessPct`, `localMinuteOfDay`), `lib/ui/menu` (취침 모드 화면). 조도(lux) 밝기 곡선·동작 감지 취침 로직은 삭제 (REQ-HW-91 폐기)
 
-### DES-UI-07 공장 초기화 — 계획
+### DES-UI-07 공장 초기화 — 구현 (실물 미확인)
 
-만족: REQ-UI-37 · 결정: DEC-UI-24, DEC-SEC-03 · 기기 정보 화면 [공장 초기화] 2초 → 설정·경고 기준·토큰·Wi-Fi·구독·그래프 기록(LittleFS)·세정 기록 삭제, 터치 보정·전압 보정 유지 → 재부팅 → 설정 모드 (새 토큰)
+만족: REQ-UI-37 · 결정: DEC-UI-24, DEC-SEC-03 · 기기 정보 화면 [공장 초기화] 2초 → 설정·경고 기준·토큰·Wi-Fi·구독·그래프 기록(LittleFS)·세정 기록 삭제, 터치 보정·전압 보정 유지 → 재부팅 → 설정 모드 (새 토큰). 코드 `lib/ui/menu` (`kFactoryReset` 2초), `src/storage` (`factoryReset`)
 
 ## 6. 네트워크 (NET)
 
@@ -271,16 +271,16 @@
 
 만족: REQ-NET-06·07 · 결정: DEC-NET-04 · 장비 ID = 공장 MAC 끝 2바이트 소문자 hex (`1a2b`). 호스트 `aqmon-1a2b.local`, 서비스 `_aqmon._tcp` 인스턴스 `aqmon-1a2b`, TXT `id=1a2b`·`fw=<버전>`, AP `AQMON-1A2B`, `/api/info` `device_id`
 
-### DES-NET-03 HTTP API — 구현 (일부 계획) · **스키마 단일 기준**
+### DES-NET-03 HTTP API — 구현 · **스키마 단일 기준**
 
 만족: REQ-NET-08~12, REQ-SEC-01·08 · 코드 `lib/api` (ArduinoJson 7.4.3), 시험 `test_api`. 🔒 = `X-Auth-Token` 헤더 필수, 틀리면 401
 
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, 화면 컨트롤러, 여유 메모리. **계획**: 팬 세정 `fan_clean` {`last_epoch`, `since_s`}, 센서 통신 통계 |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho). **계획**: `sleep_enabled`, `sleep_start`, `sleep_end`, `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`. 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈 |
+| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`. 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈 |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -313,9 +313,9 @@
 
 만족: REQ-NET-14, REQ-SEC-04 · 결정: DEC-SEC-04 · ArduinoOTA, 비밀번호 = API 토큰 (토큰이 없으면 OTA를 열지 않음, 토큰 재생성 때 같이 바뀜). 업로드 중 워치독 끔
 
-### DES-NET-07 허브 연결 판정 — 계획 (지금 2분 고정)
+### DES-NET-07 허브 연결 판정 — 구현
 
-만족: REQ-NET-15, REQ-UI-01 · 결정: DEC-NET-05 · 마지막 두 폴링 간격을 기억해 창 = max(간격 × 2, 120초). 지금 `ui::hubOnline(now, ever_polled, last_poll_ms, window_ms = 120000)`
+만족: REQ-NET-15, REQ-UI-01 · 결정: DEC-NET-05 · 마지막 두 폴링 간격을 기억해 창 = max(간격 × 2, 120초). 코드 `lib/ui/ui_logic` `HubLink`
 
 ## 7. 보안 (SEC)
 
@@ -327,9 +327,9 @@
 
 만족: REQ-SEC-05·06·07 · 결정: DEC-SEC-02 · `lib/secure_store`: Wi-Fi SSID·비밀번호, API 토큰(=OTA 비밀번호)을 AES-256-GCM으로 NVS(`aqcfg`/`blob_e`)에 저장. 키 공급원 주입식 (지금은 eFuse 공장 MAC에서 유도, 나중에 eFuse HMAC). 복호화 실패 → 설정 없음 → 설정 모드
 
-### DES-SEC-03 토큰 오답 제한 — 계획
+### DES-SEC-03 토큰 오답 제한 — 구현
 
-만족: REQ-SEC-09 · 결정: DEC-SEC-05 · 오답 시각을 60초 창으로 셈, 5번 넘으면 60초 동안 🔒 요청에 429. 순수 로직은 `lib/api`(또는 `net_logic`)에 두고 native 시험
+만족: REQ-SEC-09 · 결정: DEC-SEC-05 · 오답 시각을 60초 창으로 셈, 5번 넘으면 60초 동안 🔒 요청에 429. 코드 `lib/api` `AuthLimiter`, 시험 `test_api`
 
 ### DES-SEC-04 평문 HTTP 위험 고지 — 구현 (문서)
 
@@ -375,4 +375,4 @@
 
 ### DES-DATA-02 설정 저장 — 구현
 
-만족: REQ-DATA-05·06, REQ-SEN-04 · `lib/settings`: TLV + CRC 직렬화, 쓰기 지연(바뀐 뒤 일정 시간 모아서 한 번), 비밀값은 DES-SEC-02. 터치 보정·전압 보정·구독 주소 포함. **계획**: 취침·시간대·세정 주기·마지막 세정 필드
+만족: REQ-DATA-05·06, REQ-SEN-04 · `lib/settings`: TLV + CRC 직렬화, 쓰기 지연(바뀐 뒤 일정 시간 모아서 한 번), 비밀값은 DES-SEC-02. 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기 포함. 마지막 세정 기록은 NVS `aqfan`에 따로 (DES-SEN-05)

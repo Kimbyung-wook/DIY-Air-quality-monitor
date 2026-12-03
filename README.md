@@ -3,10 +3,10 @@
 CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32-S3 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
 
 - 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 ESP32 보드 USB 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
-- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외, Fritzing 배선도는 아직 이전 설계). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
+- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
 
-> 요구사항·설계·결정의 기준 문서는 [docs/spec/](docs/spec/README.md)입니다 (요구사항 REQ, 설계 DES: 핀 배정·전류 분석·API 스키마, 결정 DEC, 추적표). 화면 설계는 [UI_DESIGN.md](UI_DESIGN.md), 부품·구매 이력은 [docs/project-log.md](docs/project-log.md), 작업 지침은 [CLAUDE.md](CLAUDE.md). 이 README는 요약과 그림입니다.
+> 요구사항·설계·결정의 기준 문서는 [docs/spec/](docs/spec/README.md)입니다 (요구사항 REQ, 설계 DES: 핀 배정·전류 분석·API 스키마, 결정 DEC, 추적표). 화면 설계는 [UI_DESIGN.md](UI_DESIGN.md), 센서 정리는 [docs/sensors.md](docs/sensors.md), 부품·구매 이력은 [docs/project-log.md](docs/project-log.md). 이 README는 요약과 그림입니다.
 
 ---
 
@@ -17,7 +17,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 | PM1/2.5/4/10, VOC 지수, NOx 지수, HCHO | Sensirion **SEN68** | 광학 / MOX / 전기화학 | I2C 0x6B |
 | CO2 | Sensirion **SCD41** | 광음향 NDIR | I2C 0x62 |
 | 온도·습도 | Sensirion **SHT45** | 디지털 | I2C 0x44 |
-| CO | Winsen **ZE07-CO** | 전기화학 | UART 9600 |
+| CO | Winsen **ZE07-CO** | 전기화학 | UART 9600 (수신 전용) |
 | ~~조도~~ (제외) | VEML7700 | 포토다이오드 | I2C 0x10 |
 | ~~사람 감지~~ (제외) | AM312 | PIR | GPIO |
 | ~~배터리~~ (제외) | MAX17048 | 연료게이지 | I2C 0x36 |
@@ -30,11 +30,13 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ## 전원·전장 아키텍처
 
-### 배선도 (Fritzing 스타일)
+### 전체 배선도 (Fritzing 스타일)
 
 ![전원·전장 배선도](docs/wiring-fritzing.svg)
 
-> 이 그림은 배터리·PIR·조도·엔코더가 있던 이전 설계입니다. 지금 전원은 아래 '전원 트리'와 케이스 배치도의 레인 기판을 따르세요. 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현)를 기준으로 하세요.
+현재 설계 (USB 5V 유선, 2026-12-03): 보드 USB → 보드 5V 핀 → 레인 기판 5V → LM1117-3.3 센서 레일, ZE07-CO는 5V에서 직접, TXD만 연결 (RXD 미연결, DEC-HW-09). 5V·센서 3.3V는 100kΩ/100kΩ 분압으로 GPIO 4·5에서 잽니다. 그림은 `python docs/gen_wiring_full.py`로 다시 만듭니다.
+
+> 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현)를 기준으로 하세요.
 
 ### 시험 배선 (USB 전원만: TFT + SCD41 + SEN68)
 
@@ -72,7 +74,7 @@ flowchart LR
 - 캡은 레인 기판에만 답니다. 센서 보드에 100nF가 없으면 센서 쪽에 100nF를 더합니다.
 - 소모 전류는 5V 기준 평균 약 0.15~0.27A, 순간 최대 약 0.72A입니다(실측 필요). 어댑터는 5V 2A를 권장합니다.
 - 시험 단계는 **ESP32 보드의 USB 포트 하나로 전부 급전**합니다(SS34·AO3400 안 씀). 별도 USB-C 전원 입력은 시험 후 정하며, 그때는 보드 USB 포트와 동시에 꽂지 않습니다.
-- TFT 백라이트는 LED 핀 전류가 약 10mA 이하일 때만 GPIO 13에 바로 연결하고, 더 크면 3.3V에 고정합니다.
+- TFT 백라이트는 LED 핀 전류가 약 10mA 이하일 때만 GPIO 13 PWM에 바로 연결하고, 더 크면 MCU 3.3V에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드합니다 (DES-HW-05, 실측 필요).
 
 ### 핀 배정 (ESP32-S3-DevKitC-1 N8R8)
 
@@ -246,8 +248,8 @@ flowchart LR
 | 메서드 | 경로 | 설명 |
 |---|---|---|
 | GET | `/api/status` | 측정값 JSON (스키마 고정) |
-| GET | `/api/info` | 펌웨어 버전, 가동시간, 장비 ID, 센서 상태, SCD41 변종, 전압, 재부팅 원인, FRC 결과, 허브 연결 |
-| GET / 🔒 POST | `/api/settings` | 화면 유지 시간·밝기·상시 켜기, 설치 고도, SEN68 온도 오프셋, 전압 보정, 경고 기준 |
+| GET | `/api/info` | 펌웨어 버전, 가동시간, 장비 ID, 센서 상태, SCD41 변종, 전압, 재부팅 원인, FRC 결과, 허브 연결, 마지막 팬 세정, 센서 통신 통계 |
+| GET / 🔒 POST | `/api/settings` | 화면 유지 시간·밝기·상시 켜기, 취침 모드(시간대·밝기), 시간대, 설치 고도, SEN68 온도 오프셋, 팬 세정 주기, 전압 보정, 경고 기준 |
 | 🔒 POST | `/api/calibrate/co2` | SCD41 강제 보정 (400~2000ppm, 202 후 `/api/info`에서 결과) |
 | 🔒 POST / DELETE | `/api/subscribe` | 이벤트를 받을 허브 주소 등록·해제, 허브 시각 `time` |
 | → 허브 | `POST /push` | 센서 오류·복구 이벤트 (`sensor_error`, `sensor_ok`) |
@@ -258,7 +260,7 @@ flowchart LR
 
 ```
 airqualitymonitor/
-├── CLAUDE.md          # 작업 지침 + 핵심 사실
+├── CLAUDE.md          # 작업 지침 (로컬 전용, git 제외)
 ├── README.md          # 이 문서
 ├── UI_DESIGN.md       # 화면 설계 (그림 docs/ui/*.png, 시뮬레이터 docs/ui/simulator.html)
 ├── firmware/          # PlatformIO 프로젝트 (env: esp32s3, native, i2cscan, tfttest, nodemcu)
@@ -270,13 +272,15 @@ airqualitymonitor/
 ├── edge-driver/       # SmartThings Edge 드라이버 (Lua): src/, capabilities/, profiles/, tests/, tools/
 └── docs/
     ├── spec/          # 요구사항·설계·결정·추적표 (기준)
+    ├── sensors.md     # 센서 4종 연결·동작·보정·한계
+    ├── datasheets/    # 데이터시트 목록 (PDF는 git에 넣지 않음)
     ├── project-log.md # 부품·구매·진행 이력
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
-    ├── wiring-*.svg   # 배선도 (fritzing 전체 · bringup · nodemcu)
+    ├── wiring-*.svg   # 배선도: fritzing 전체 (gen_wiring_full.py) · bringup · nodemcu
     └── case-layout-v4.svg  # 케이스 내부 배치 초안 4 (gen_case_layout_v4.py)
 ```
 
 ## 진행 상황
 
-펌웨어와 Edge 드라이버 코드는 native 시험을 통과했고 실물·허브 확인 전입니다 (2026-12-03). 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 요약 체크리스트는 [CLAUDE.md의 진행 상황](CLAUDE.md)을 참고하세요.
+펌웨어와 Edge 드라이버 코드는 native 시험을 통과했고 실물·허브 확인 전입니다 (2026-12-03). 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.

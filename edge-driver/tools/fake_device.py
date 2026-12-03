@@ -73,7 +73,7 @@ class Device:
             "screen_timeout_s": 60, "brightness_pct": 70, "always_on": False,
             "altitude_m": 50, "sen68_temp_offset_c": 0.0, "v5_scale": 1.0, "v33_scale": 1.0,
         }
-        self.time_offset = None  # 허브 시각 - 로컬 시각 (DEC-47, 받기 전 None)
+        self.time_offset = None  # 허브 시각 - 로컬 시각 (DEC-NET-02, 받기 전 None)
         self.frc = {"status": "none", "correction_ppm": None}
 
     def epoch(self):

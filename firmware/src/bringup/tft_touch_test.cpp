@@ -3,7 +3,7 @@
 //   pio run -e tfttest -t upload
 //   pio device monitor -e tfttest
 //
-// 배선: docs/wiring-bringup.svg (USB만으로 동작, 배터리·충전 모듈 없이)
+// 배선: docs/wiring-bringup.svg (USB 5V만으로 동작)
 //
 // 화면 (아래 탭을 누르거나, 보드의 BOOT 버튼을 짧게 눌러 넘김):
 //   I2C  : 5초마다 스캔. 기대 장치 O/X, SCD41 시리얼·변종, SEN68 제품명·시리얼
@@ -136,7 +136,7 @@ void drawI2c(bool scanning) {
 
   for (int i = 0; i < g_scan.n_dev; ++i) {
     const probe::DeviceReport& d = g_scan.dev[i];
-    const bool later = (d.addr == 0x10 || d.addr == 0x36 || d.addr == 0x44) && !d.found;  // 아직 안 산 것·미연결
+    const bool later = d.addr == 0x44 && !d.found;  // SHT45는 bring-up 배선에 없음
     const uint16_t c = d.found ? (d.warn ? kWarn : kOk) : (later ? kDim : kBad);
     snprintf(buf, sizeof buf, "%s 0x%02X %s%s", d.found ? "O" : "X", d.addr, d.name,
              d.found ? "" : (later ? "  (미연결)" : "  없음"));

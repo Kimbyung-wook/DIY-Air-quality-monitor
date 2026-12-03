@@ -197,7 +197,7 @@
 <text x="1605.0" y="529.0" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >옆·뒤로 트인 다리 사이로 공기가 들어옴</text>
 <text x="1605.0" y="545.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >ㄱ자(90°) USB-C 케이블 권장</text>
 <text x="40.0" y="757.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >레인 기판 (만능기판 7×9cm → L자 46×75 세로, 뒷면에 주석 도금선으로 세로 공통선)</text>
-<text x="40.0" y="775.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >시험 단계는 ESP32 USB 포트 하나로 전부 급전 (SS34·AO3400 없음). 3V3_MCU와 3V3_SEN은 잇지 않음, GND만 공통</text>
+<text x="40.0" y="775.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >시험 단계는 ESP32 USB 포트 하나로 전부 급전 (배터리 없음, USB 5V 유선만). 3V3_MCU와 3V3_SEN은 잇지 않음, GND만 공통</text>
 <rect x="40.0" y="791.0" width="820.0" height="122.0" rx="4" fill="#c8a96a" stroke="#8d6e63" stroke-width="1.5" />
 <rect x="50.0" y="805.0" width="800.0" height="9.0" rx="2" fill="#ff9800" stroke="none" stroke-width="1" />
 <text x="54.0" y="813.0" font-size="10" font-weight="700" fill="#222" text-anchor="start" >5V</text>
