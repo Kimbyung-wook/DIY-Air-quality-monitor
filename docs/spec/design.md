@@ -239,7 +239,18 @@
 
 - 브레드보드 830홀 2개. 전원부(AMS1117 모듈, 캡)는 레인 기판에 납땜, 신호선만 점퍼. SEN68은 SEN6x 브레이크아웃 + JST-GH 6핀(핀 순서 1:1 확인), ZE07은 좁은 핀 간격이라 소켓·암 점퍼
 - 시험 펌웨어: `env:i2cscan` (`src/bringup/i2c_scan.cpp`, 풀업·붙잡힘·스캔·ID), `env:tfttest` (`tft_touch_test.cpp`, 패널 판별·색·터치 보정·백라이트), `env:nodemcu` (`nodemcu_test.cpp`, ESP8266 임시 시험 + A0 전압 기록)
-- 배선도: `docs/wiring-bringup.svg`, `docs/wiring-nodemcu.svg`, `docs/wiring-fritzing.svg`
+- 시험 펌웨어 (NodeMCU-32S, DES-HW-07): `env:esp32` (본 펌웨어), `env:esp32_i2cscan`, `env:esp32_tfttest`
+- 배선도: `docs/wiring-bringup.svg`, `docs/wiring-nodemcu32s.svg`, `docs/wiring-nodemcu.svg`, `docs/wiring-fritzing.svg`
+
+### DES-HW-07 NodeMCU-32S 임시 시험 보드 — 구현 (실물 미확인)
+
+만족: REQ-HW-02 (시험용) · 결정: DEC-HW-12. 코드 `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`), 배선도 `docs/wiring-nodemcu32s.svg` (생성 `docs/gen_wiring_nodemcu32s.py`)
+
+- 보드: NodeMCU-32S (ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-UART 칩). ESP32-S3-N8R8을 구하기 전 시험용. 기준 설계(DES-HW-03)는 그대로
+- 핀: I2C SDA 21·SCL 22, SPI(VSPI) SCK 18·MOSI 23·MISO 19, TFT CS 27·DC 26·RST 25·백라이트 32, 터치 CS 33·IRQ 4, ZE07 RX 16, 전압 ADC 34(5V)·35(센서 3.3V). 금지 6~11(플래시)·0·2·5·12·15(스트래핑), 34~39는 입력 전용·풀업 없음
+- 전원: USB 5V → 보드 레귤레이터 3.3V로 TFT·센서 3개 모두 (AMS1117 모듈 없는 임시 구성), ZE07은 보드 5V 핀. 3.3V 최대 약 700mA
+- 펌웨어 차이: 파티션 `huge_app.csv` (앱 3MB 한 칸) → OTA 없음 (`AQ_HAS_OTA=0`). PSRAM이 없어 화면 버퍼(240×320)를 16비트 150KB 대신 8비트 색 77KB로 잡음 (색이 256색으로 줄어듦), 그래프 기록은 내부 RAM. SPI 호스트 VSPI
+- 확인 순서: `esp32_i2cscan` → `esp32_tfttest` → `esp32`
 
 ## 5. 화면·터치 (UI)
 

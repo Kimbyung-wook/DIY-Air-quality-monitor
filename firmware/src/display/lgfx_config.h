@@ -12,6 +12,12 @@
 //   실물에서 글자가 거꾸로면 -DAQ_TFT_ROTATION=0. 터치 좌표도 같은 회전을 따름
 //   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:tfttest에서 다시 보정)
 // 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32s3(메인, 입력은 터치만)·tfttest·nodemcu.
+// SPI 호스트: ESP32-S3는 SPI2, 클래식 ESP32(NodeMCU-32S, DEC-HW-12)는 VSPI 기본 핀(18·23·19)이라 VSPI.
+#if defined(AQ_BOARD_NODEMCU32S) && AQ_BOARD_NODEMCU32S
+#define AQ_SPI_HOST VSPI_HOST
+#else
+#define AQ_SPI_HOST SPI2_HOST
+#endif
 // ESP8266(NodeMCU 임시 시험, env:nodemcu)도 같은 클래스를 쓴다: HSPI 고정 핀, 백라이트 PWM 없음(LED → 3V),
 // RESET 핀 없음(RESET → 3V, PIN_TFT_RST = -1이면 리셋 펄스 생략).
 #pragma once
@@ -115,7 +121,7 @@ class AqDisplay : public lgfx::LGFX_Device {
     {
       auto cfg = bus_.config();
 #if !defined(ARDUINO_ARCH_ESP8266)
-      cfg.spi_host = SPI2_HOST;
+      cfg.spi_host = AQ_SPI_HOST;
       cfg.use_lock = true;
       cfg.dma_channel = SPI_DMA_CH_AUTO;
 #endif
@@ -150,7 +156,7 @@ class AqDisplay : public lgfx::LGFX_Device {
       cfg.bus_shared = true;
       cfg.offset_rotation = 0;
 #if !defined(ARDUINO_ARCH_ESP8266)
-      cfg.spi_host = SPI2_HOST;
+      cfg.spi_host = AQ_SPI_HOST;
 #endif
       cfg.freq = 2000000;
       cfg.pin_sclk = PIN_TFT_SCK;

@@ -44,6 +44,12 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 보드의 네이티브 USB 포트 하나로 화면·터치·I2C를 확인합니다. AMS1117 모듈 없이 센서 3개도 보드 3V3에서 받고, ZE07-CO는 보드 5V 핀에서 받는 임시 구성입니다(TXD → IO16만, RXD 미연결). ZE07 값은 본 펌웨어(`env:esp32s3`)에서 확인합니다. 펌웨어는 `pio run -e tfttest -t upload`, 로그는 `pio device monitor -e tfttest`.
 
+### 임시 시험 (NodeMCU-32S: ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO)
+
+![NodeMCU-32S 시험 배선도](docs/wiring-nodemcu32s.svg)
+
+ESP32-S3 보드를 구하기 전, 가진 NodeMCU-32S(클래식 ESP32, 4MB, PSRAM 없음)로 본 펌웨어까지 돌려 보는 구성입니다(DEC-HW-12). 핀은 `firmware/include/pins_nodemcu32s.h`로 S3와 다릅니다(I2C 21·22, SPI 18·23·19 등). 이 보드에서는 OTA가 없고 화면 색이 256색으로 줄어듭니다. 순서: `pio run -e esp32_i2cscan -t upload` → `esp32_tfttest` → `esp32`.
+
 ### 임시 시험 (NodeMCU v3 ESP8266: TFT + SCD41 + SEN68 + ZE07-CO)
 
 ![NodeMCU 시험 배선도](docs/wiring-nodemcu.svg)

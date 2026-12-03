@@ -4,6 +4,9 @@
 #if defined(ARDUINO_ARCH_ESP8266)
 // NodeMCU v3 임시 시험 (env:nodemcu, docs/wiring-nodemcu.svg). 아래 ESP32-S3 표와 별개
 #include "pins_nodemcu.h"
+#elif defined(AQ_BOARD_NODEMCU32S) && AQ_BOARD_NODEMCU32S
+// NodeMCU-32S (클래식 ESP32) 임시 시험 (env:esp32, docs/wiring-nodemcu32s.svg, DEC-HW-12). 아래 ESP32-S3 표와 별개
+#include "pins_nodemcu32s.h"
 #else
 
 // I2C: SEN68 0x6B, SCD41 0x62, SHT45 0x44 (VEML7700·MAX17048은 2026-12-02 제외)

@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "net_logic.h"
+#include "pins.h"
 #include "power_monitor.h"
 #include "ui_logic.h"
 
@@ -312,7 +313,9 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
-  text(c, fontTiny(), kDim, middle_left, 8, 34, "SDA GPIO 1 · SCL GPIO 2 · 100kHz");
+  char pins[48];
+  snprintf(pins, sizeof pins, "SDA GPIO %d · SCL GPIO %d · 100kHz", PIN_I2C_SDA, PIN_I2C_SCL);
+  text(c, fontTiny(), kDim, middle_left, 8, 34, pins);
   const I2cView* v = ctx.i2c;
   if (v == nullptr || !v->driver) {
     text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "센서 드라이버가 연결되지 않음");

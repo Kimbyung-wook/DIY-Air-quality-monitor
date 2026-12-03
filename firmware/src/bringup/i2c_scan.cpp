@@ -3,7 +3,7 @@
 //   pio run -e i2cscan -t upload
 //   pio device monitor -e i2cscan
 //
-// 5초마다: SDA(GPIO 1)·SCL(GPIO 2) 풀업 확인(붙잡힘이면 9펄스 복구) → 0x08~0x77 스캔 →
+// 5초마다: SDA·SCL(pins.h, S3는 GPIO 1·2) 풀업 확인(붙잡힘이면 9펄스 복구) → 0x08~0x77 스캔 →
 // 기대 장치 있음/없음 → ID 읽기 (SHT45 시리얼, SCD41 시리얼·변종, SEN68 제품명·시리얼,
 // 옛 설계 부품 VEML7700 ID·MAX17048 버전·전압은 응답할 때만). 읽기 전용: 보정·설정 저장 명령은 보내지 않는다.
 // 화면에도 결과를 보려면 env:tfttest (tft_touch_test.cpp)

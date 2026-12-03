@@ -115,7 +115,9 @@ void drawI2c(bool scanning) {
   g_lcd.fillRect(0, 0, kW, kTabY, kBg);
   snprintf(buf, sizeof buf, scanning ? "스캔 중..." : "#%lu  %lums", static_cast<unsigned long>(g_scan_count),
            static_cast<unsigned long>(g_scan.took_ms));
-  header("I2C 스캔 (SDA 1, SCL 2)", buf);
+  char title[40];
+  snprintf(title, sizeof title, "I2C 스캔 (SDA %d, SCL %d)", PIN_I2C_SDA, PIN_I2C_SCL);
+  header(title, buf);
 
   if (g_scan_count == 0) {
     text(kF14, kDim, top_left, 6, 34, "첫 스캔 중...");

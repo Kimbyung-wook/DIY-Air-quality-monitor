@@ -13,6 +13,10 @@
 
 #include "graph_history.h"  // epochValid
 
+#ifndef AQ_HAS_OTA
+#define AQ_HAS_OTA 1  // NodeMCU-32S(4MB, 앱 칸 하나)는 0 (DEC-HW-12)
+#endif
+
 namespace netio {
 
 namespace {
@@ -185,7 +189,9 @@ void startServices() {
     Serial.printf("[net] mDNS %s.local, _aqmon._tcp id=%s\n", g_host_name, g_id);
   }
   const char* tok = g_host->config().token;
-  if (tok[0] != '\0') {  // OTA 비밀번호 = API 토큰 (토큰이 없으면 OTA 안 엶)
+  if (!AQ_HAS_OTA) {
+    Serial.println("[ota] 이 보드는 OTA 없음 (앱 칸 하나, DEC-HW-12)");
+  } else if (tok[0] != '\0') {  // OTA 비밀번호 = API 토큰 (토큰이 없으면 OTA 안 엶)
     ArduinoOTA.setHostname(g_host_name);
     ArduinoOTA.setMdnsEnabled(false);  // mDNS는 위에서 시작함
     ArduinoOTA.setPassword(tok);
@@ -258,7 +264,7 @@ void loop(uint32_t now_ms) {
   g_server.handleClient();
 
   if (up && !g_services_up) startServices();
-  if (g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.handle();
+  if (AQ_HAS_OTA && g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.handle();
 
   g_st.connected = up;
   g_st.rssi = up ? WiFi.RSSI() : 0;
@@ -285,7 +291,7 @@ void stopSetup() { apply(g_logic.requestStopSetup()); }
 void reconnect(uint32_t now_ms) { apply(g_logic.requestReconnect(now_ms)); }
 
 void tokenChanged() {
-  if (g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.setPassword(g_host->config().token);
+  if (AQ_HAS_OTA && g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.setPassword(g_host->config().token);
 }
 
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {

@@ -585,6 +585,13 @@ void setup() {
   g_canvas.setPsram(true);
   g_canvas.setColorDepth(16);
   g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
+  if (!g_canvas_ok) {
+    // PSRAM 없는 보드(NodeMCU-32S, DEC-HW-12): 내부 RAM에 150KB 연속 블록이 없음 → 8비트 색(77KB)으로
+    g_canvas.setPsram(false);
+    g_canvas.setColorDepth(8);
+    g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
+    Serial.printf("[tft] PSRAM 화면 버퍼 실패 → 8비트 버퍼 %s\n", g_canvas_ok ? "사용" : "도 실패 (화면 안 그림)");
+  }
 
   delay(300);
   Serial.printf("[aqmon] %s, 리셋 %s (%lu번째 부팅, 저전압 %lu, 워치독 %lu)\n", AQ_FW_VERSION,
