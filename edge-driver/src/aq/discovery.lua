@@ -1,5 +1,5 @@
 -- 기기 검색: mDNS _aqmon._tcp. 찾지 못하면 '수동' 기기 하나를 만들어 preference에 IP를 넣게 함.
--- 기기 구분은 IP가 아닌 장비 ID (TXT id → 인스턴스 이름 aqmon-xxxx 순, NET-04). DNI = "aqmon-<id>"
+-- 기기 구분은 IP가 아닌 장비 ID (TXT id → 인스턴스 이름 aqmon-xxxx 순, DEC-NET-04·REQ-ST-03). DNI = "aqmon-<id>"
 
 local log = require "log"
 local mdns = require "st.mdns"

@@ -5,7 +5,7 @@ local custom = require "aq.custom"
 local MU = "\u{3BC}g/m^3"
 
 local function example()
-  -- CLAUDE.md '/api/status 응답 예시'
+  -- /api/status 응답 예시 (docs/spec/design.md DES-NET-03)
   return {
     pm1 = 3.2, pm25 = 5.1, pm4 = 6.0, pm10 = 6.8,
     voc_index = 102, nox_index = 1, hcho_ppb = 12.5,

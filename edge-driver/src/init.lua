@@ -1,5 +1,5 @@
 -- DIY 공기질 측정기 (ESP32-S3) SmartThings Edge LAN 드라이버
--- 기준: CLAUDE.md 'SmartThings Edge 드라이버', docs/edge/
+-- 기준: docs/spec/design.md DES-ST-01~04 (REQ-ST-01~14), docs/edge/
 --   검색: mDNS _aqmon._tcp (실패 시 preference IP)
 --   폴링: GET /api/status (기본 30초)
 --   이벤트: 허브에 TCP 서버를 열고 POST /api/subscribe {host, port} 등록 → ESP32가 POST /push

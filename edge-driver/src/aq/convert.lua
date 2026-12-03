@@ -147,7 +147,7 @@ function M.poll_interval(v)
 end
 
 ------------------------------------------------------------------------
--- 장비 ID (CLAUDE.md mDNS 줄, requirements NET-04)
+-- 장비 ID (DEC-NET-04, REQ-NET-06·REQ-ST-03, docs/spec/design.md DES-NET-02)
 -- 펌웨어: 호스트 aqmon-xxxx.local, 서비스 인스턴스 aqmon-xxxx, TXT id=xxxx, /api/info "device_id": "xxxx"
 -- (xxxx = 지금은 MAC 끝 4자리 소문자 hex). 드라이버는 IP가 아닌 이 ID로 기기를 구분.
 

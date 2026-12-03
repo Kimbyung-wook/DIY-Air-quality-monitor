@@ -1,5 +1,5 @@
 -- 아주 작은 HTTP/1.1 메시지 조립·해석 (소켓 없음, 순수 로직).
--- Edge 내장 HTTP 라이브러리 대신 cosock TCP 소켓에 직접 쓰기 위한 것 (CLAUDE.md '주의' 참고).
+-- Edge 내장 HTTP 라이브러리 대신 cosock TCP 소켓에 직접 쓰기 위한 것 (DEC-ST-01, docs/spec/decisions.md).
 
 local M = {}
 

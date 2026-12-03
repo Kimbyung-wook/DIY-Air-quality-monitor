@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """가짜 공기질 측정기 (ESP32 펌웨어 HTTP API 흉내). Python 표준 라이브러리만 사용.
 
-CLAUDE.md '시스템 구조 › ESP32-S3 펌웨어'의 API를 흉내 낸다:
+펌웨어 HTTP API(docs/spec/design.md DES-NET-03·04)를 흉내 낸다:
   GET  /api/status            측정값 JSON (값이 조금씩 흔들림)
   GET  /api/info              펌웨어 버전, 가동시간, 센서 상태, SCD41 변종, 전압
   GET  /api/settings          설정
@@ -55,7 +55,7 @@ class Device:
     def __init__(self, token: str, sub_file: pathlib.Path, device_id: str = "a1b2"):
         self.lock = threading.Lock()
         self.token = token
-        self.device_id = device_id  # 펌웨어: MAC 끝 4자리 소문자 hex (CLAUDE.md mDNS 줄)
+        self.device_id = device_id  # 펌웨어: MAC 끝 4자리 소문자 hex (DEC-NET-04)
         self.start = time.time()
         self.status = {k: "ok" for k in SENSOR_KEYS}
         self.fixed: dict = {}
@@ -135,7 +135,7 @@ class Device:
         body = json.dumps({"event": event, "value": value, "ts": self.uptime()}).encode()
         url = f"http://{sub['host']}:{sub['port']}/push"
         last = ""
-        for _ in range(retries + 1):  # 실패 시 1회 재시도 (CLAUDE.md)
+        for _ in range(retries + 1):  # 실패 시 1회 재시도 (DES-NET-04)
             try:
                 req = urllib.request.Request(url, data=body, method="POST",
                                              headers={"Content-Type": "application/json"})
