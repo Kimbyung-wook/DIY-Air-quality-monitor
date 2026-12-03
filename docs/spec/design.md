@@ -331,7 +331,7 @@
 
 만족: REQ-SEC-09 · 결정: DEC-SEC-05 · 오답 시각을 60초 창으로 셈, 5번 넘으면 60초 동안 🔒 요청에 429. 순수 로직은 `lib/api`(또는 `net_logic`)에 두고 native 시험
 
-### DES-SEC-04 평문 HTTP 위험 고지 — 계획 (문서)
+### DES-SEC-04 평문 HTTP 위험 고지 — 구현 (문서)
 
 만족: REQ-SEC-10 · README·`docs/edge/install.md`에 "토큰·OTA 비밀번호가 LAN 안에서 평문 HTTP로 오감, 신뢰할 수 있는 LAN에서만" 문구
 

@@ -14,8 +14,7 @@
 | 설계 | 6 |
 | 폐기 | 5 |
 | 미검증 | 3 |
-| 검증 | 2 |
-| 미구현 | 1 |
+| 검증 | 3 |
 
 
 ## 1. 시스템 (SYS)
@@ -160,7 +159,7 @@
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |
 | REQ-SEC-08 | DES-SEC-01 | — | lib/api | test_api | VER-SEC-08 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-09 | DES-SEC-03 | DEC-SEC-05 | lib/api (`AuthLimiter`), src/net/net.cpp (`now_ms`) | test_api (test_token_failures_lock_for_a_minute, test_token_failures_spread_out_do_not_lock) | VER-SEC-09 (T) | 구현 · 실물 미확인 |
-| REQ-SEC-10 | DES-SEC-04 | — | — | R | VER-SEC-10 (R) | 미구현 (문서) |
+| REQ-SEC-10 | DES-SEC-04 | — | README.md, docs/edge/install.md (보안 주의) | R | VER-SEC-10 (R) | 검증 (문서) |
 
 ## 8. SmartThings Edge 드라이버 (ST)
 
