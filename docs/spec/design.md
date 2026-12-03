@@ -251,7 +251,7 @@
 - 전원: USB 5V → 보드 레귤레이터 3.3V로 TFT·센서 3개 모두 (AMS1117 모듈 없는 임시 구성), ZE07은 보드 5V 핀. 3.3V 최대 약 700mA
 - 펌웨어 차이: 파티션 `huge_app.csv` (앱 3MB 한 칸) → OTA 없음 (`AQ_HAS_OTA=0`). PSRAM이 없어 화면 버퍼(240×320)를 16비트 150KB 대신 8비트 색 77KB로 잡음 (색이 256색으로 줄어듦), 그래프 기록은 내부 RAM. SPI 호스트 VSPI
 - 확인 순서: `esp32_i2cscan` → `esp32_tfttest` → `esp32`
-- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (또는 `pio run -e esp32 -t upload`를 BOOT 누른 채 반복)
+- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (BOOT만 누른 채 `pio run -t upload`는 실패했음)
 
 ## 5. 화면·터치 (UI)
 
