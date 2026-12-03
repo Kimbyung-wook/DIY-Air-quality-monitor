@@ -24,3 +24,6 @@ edge-driver/*.zip
 
 # Edge 드라이버 시험용 Python 가상환경 (edge-driver/tests/requirements.txt로 다시 만듦)
 edge-driver/.venv/
+
+# 제조사 데이터시트 PDF (재배포 금지, 목록은 docs/datasheets/README.md)
+docs/datasheets/*.pdf

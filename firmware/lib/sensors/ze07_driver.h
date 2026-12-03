@@ -5,7 +5,8 @@
 //   Error   : 받다가 kTimeoutMs 동안 프레임 없음 → 값 NAN
 //   Warmup  : begin 후 preheat_ms 동안 (값은 채우지만 아직 믿기 어려움)
 //   Ok
-// 예열 시간: Winsen 매뉴얼에서 확인 못 함 (데이터시트 확인 필요) → 기본 3분, SensorHub 설정으로 조정
+// 예열 시간: 매뉴얼 v1.7 기술 사양 "Warm up time 3minutes" → 기본 3분, SensorHub 설정으로 조정.
+//   처음 쓰는 모듈은 5분 이상 예열 권장 (매뉴얼 Cautions 5) — 첫 설치 때는 값을 5분 뒤부터 볼 것
 #pragma once
 
 #include "bus.h"

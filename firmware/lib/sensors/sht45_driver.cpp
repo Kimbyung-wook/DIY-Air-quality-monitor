@@ -28,7 +28,7 @@ float Sht45Driver::rhPct(uint16_t raw) {
 
 void Sht45Driver::begin(uint32_t now) {
   restart();
-  waitMs(now, 2);  // 데이터시트 power-up time 최대 1ms (확인 필요)
+  waitMs(now, 2);  // power-up tPU 최대 1ms (v7.3 Table 5)
 }
 
 bool Sht45Driver::sendByte(uint8_t cmd) { return bus_.write(kAddr, &cmd, 1); }

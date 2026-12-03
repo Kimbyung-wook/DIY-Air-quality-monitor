@@ -1,10 +1,13 @@
 // SHT45 (I2C 0x44) 드라이버: 기준 온습도
 //
-// 명령 (SHT4x 데이터시트, 1바이트 명령. 대기 시간은 데이터시트 표 값보다 조금 길게 — 데이터시트 확인 필요)
-//   0x94 soft reset (최대 1ms → 2ms 대기)
-//   0x89 read serial number → 6바이트 (2워드 + CRC) (→ 2ms 대기)
-//   0xFD 고정밀 측정 (최대 8.3ms → 10ms 대기) → [T hi, lo, CRC, RH hi, lo, CRC]
-//   T = −45 + 175·raw/65535 °C, RH = −6 + 125·raw/65535 %RH (0~100으로 자름)
+// 출처: SHT4x 데이터시트 v7.3 (2026-06). 1바이트 명령 (§4.5 Table 8), 시간은 Table 5 최대값보다 조금 길게
+//   0x94 soft reset (tSR 최대 1ms → 2ms 대기)
+//   0x89 read serial number → 2워드 + 각 CRC (§4.7). 처리 시간은 데이터시트에 없음 → 2ms 대기,
+//     아직 바쁘면 센서가 read 헤더에 NACK (§4.1) → failInit 재시도
+//   0xFD 고정밀 측정 (tMEAS,h 최대 8.3ms → 10ms 대기) → [T hi, lo, CRC, RH hi, lo, CRC] (§4.3)
+//   T = −45 + 175·raw/65535 °C, RH = −6 + 125·raw/65535 %RH, 0~100으로 자르기 권장 (§4.6)
+//   CRC-8 다항식 0x31, 초기값 0xFF (§4.4, Sensirion 공통). 클록 스트레칭 없음 (§4.1)
+//   히터 명령은 쓰지 않음 (자체 발열로 기준 온도가 틀어짐)
 #pragma once
 
 #include "driver_base.h"

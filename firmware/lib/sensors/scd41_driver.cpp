@@ -64,7 +64,7 @@ void Scd41Driver::poll(uint32_t now) {
   Xfer x;
   switch (step_) {
     case kStop:
-      // 이전 부팅에서 측정 중이었을 수 있음 → 멈춰야 설정 명령을 받음
+      // 이전 부팅에서 측정 중이었을 수 있음 (Table 9: stop은 측정 중·대기 모두 가능) → 멈춰야 설정 명령을 받음
       if (!sendCommand(bus_, kAddr, kCmdStop)) return count(Xfer::Nack), failInit(now);
       step_ = kAltitude;
       return waitMs(now, kStopMs);
