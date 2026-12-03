@@ -257,7 +257,7 @@
 
 ### DES-UI-01 화면 설계 본문 — 설계
 
-만족: REQ-UI-01~39 · 결정: DEC-UI-01~30 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인·그래프·메뉴·경고 기준·센서 값·Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
+만족: REQ-UI-01~40 · 결정: DEC-UI-01~31 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인·그래프·메뉴·경고 기준·센서 값·Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
 
 ### DES-UI-02 메뉴 상태 머신·터치 영역 — 구현
 
@@ -397,7 +397,7 @@
 
 ### DES-DATA-01 그래프 기록 — 구현 (실물 미확인)
 
-만족: REQ-DATA-01~05, REQ-UI-16·17 · 결정: DEC-DATA-01, DEC-UI-06 · `lib/history`: 1시간 = 1분 × 60점 (RAM), 24시간 = 10분 × 144점, 30일 = 4시간 × 180점 (LittleFS `/h24.bin`·`/h30.bin`). 각 점 평균·최소·최대. 꺼진 시간은 빈 구간, 시각을 모르면 부팅 경계만. 쓰기는 하루 약 150번 수준 (UI_DESIGN §6)
+만족: REQ-DATA-01~05·07, REQ-UI-16·17 · 결정: DEC-DATA-01, DEC-UI-06 · `lib/history`: 10분 = 10초 × 60점 (RAM, DEC-UI-31), 1시간 = 1분 × 60점 (RAM), 24시간 = 10분 × 144점, 30일 = 4시간 × 180점 (LittleFS `/h24.bin`·`/h30.bin`). 각 점 평균·최소·최대. 꺼진 시간은 빈 구간, 시각을 모르면 부팅 경계만. 쓰기는 하루 약 150번 수준 (UI_DESIGN §6)
 
 ### DES-DATA-02 설정 저장 — 구현
 

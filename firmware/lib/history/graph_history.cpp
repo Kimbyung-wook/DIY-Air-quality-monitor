@@ -37,7 +37,7 @@ constexpr uint16_t kMinPerTen = 10;   // 1분 점 10개 = 10분
 }  // namespace
 
 const PeriodInfo& periodInfo(int p) {
-  static const PeriodInfo kInfo[kPeriodCount] = {{60, 60}, {600, 144}, {14400, 180}};
+  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60}, {60, 60}, {600, 144}, {14400, 180}};
   return kInfo[(p >= 0 && p < kPeriodCount) ? p : 0];
 }
 
@@ -136,6 +136,14 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
   if (!started_) {
     started_ = true;
     bucket_start_ms_ = now_ms;
+    s10_start_ms_ = now_ms;
+  }
+  while (now_ms - s10_start_ms_ >= 10000u) {  // 10초 점 (10분 그래프)
+    s10_start_ms_ += 10000u;
+    for (int i = 0; i < kItems; ++i) {
+      m10_[i].push(s10_acc_[i].result());
+      s10_acc_[i].reset();
+    }
   }
   uint8_t closed = 0;
   while (now_ms - bucket_start_ms_ >= 60000u) {
@@ -175,7 +183,10 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
     pushTier(d30_, st30_, periodInfo(k30d).seconds, q.p, q.epoch, q.boot_first);
     closed |= 1u << k30d;
   }
-  for (int i = 0; i < kItems; ++i) min_acc_[i].add(v[i]);
+  for (int i = 0; i < kItems; ++i) {
+    min_acc_[i].add(v[i]);
+    s10_acc_[i].add(v[i]);
+  }
   return closed;
 }
 
@@ -191,6 +202,7 @@ void Recorder::finishRestore() {
 
 size_t Recorder::size(int period) const {
   switch (period) {
+    case k10m: return m10_[0].size();
     case k1h: return h1_[0].size();
     case k24h: return h24_[0].size();
     case k30d: return d30_[0].size();
@@ -201,6 +213,7 @@ size_t Recorder::size(int period) const {
 Point Recorder::at(int period, int item, size_t i) const {
   if (item < 0 || item >= kItems || i >= size(period)) return Point();
   switch (period) {
+    case k10m: return m10_[item].at(i);
     case k1h: return h1_[item].at(i);
     case k24h: return h24_[item].at(i);
     case k30d: return d30_[item].at(i);

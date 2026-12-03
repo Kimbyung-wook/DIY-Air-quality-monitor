@@ -85,7 +85,7 @@ constexpr NumberRange kFanCleanDaysRange{1, 30, 1};       // SEN68 팬 세정 �
 constexpr NumberRange kFrcRange{400, 2000, 10};
 constexpr int kFrcDefaultPpm = 420;  // 실외 공기 기준
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
-constexpr int kPeriodCount = 3;      // 그래프 1시간 / 24시간 / 30일
+constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
 
 enum class ActionType : uint8_t {
   None,

@@ -99,7 +99,7 @@
 | REQ-UI-13 | DES-UI-04 | — | lib/ui/alert | test_menu, test_api | VER-UI-13 (T) | 구현 · 실물 미확인 |
 | REQ-UI-14 | DES-UI-04 | — | lib/ui/menu | test_menu | VER-UI-14 (T) | 구현 · 실물 미확인 |
 | REQ-UI-15 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-15 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-16 | DES-DATA-01 | DEC-UI-06 | lib/history, lib/ui/touch_layout.h | test_history, test_menu | VER-UI-16 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-16 | DES-DATA-01 | DEC-UI-06, DEC-UI-31 | lib/history, lib/ui/touch_layout.h | test_history, test_menu | VER-UI-16 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-17 | DES-DATA-01, DES-UI-05 | DEC-UI-06 | lib/history, src/display/screens.cpp | test_history | VER-UI-17 (H) | 구현 · 실물 미확인 |
 | REQ-UI-18 | DES-UI-05 | DEC-UI-05 | src/display/screens.cpp | H | VER-UI-18 (H) | 구현 · 실물 미확인 |
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screens.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
@@ -123,9 +123,11 @@
 | REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screens.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screens.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | ~~REQ-UI-91~~ | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | ~~REQ-UI-92~~ | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
+| ~~REQ-UI-93~~ | — | — | — | — | — | 폐기 → REQ-UI-16 (2026-12-03) |
 
 ## 6. 네트워크·API (NET)
 
@@ -188,6 +190,7 @@
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
+| REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history, src/storage | test_history | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |

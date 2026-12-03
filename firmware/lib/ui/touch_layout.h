@@ -27,8 +27,8 @@ constexpr int kMainBottom = kHeight;
 // 상태바 가운데 시계 HH:MM:SS를 누르면 메뉴 (DEC-UI-28). 손가락 크기를 생각해 시계 글자보다 넓게
 constexpr Rect kMenuButton{60, 0, 120, 22};
 
-// 그래프 기간 버튼 1시간 / 24시간 / 30일 (REQ-UI-16)
-inline Rect periodButton(int i) { return Rect{4 + i * 79, 24, 75, 22}; }
+// 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
+inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
 
 // 메뉴 목록: 한 줄 28px, 30px 간격
 constexpr int kMenuTop = 22, kMenuPitch = 30, kMenuRowH = 28;

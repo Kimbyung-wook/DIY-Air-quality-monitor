@@ -48,6 +48,21 @@ void test_minute_point_has_avg_min_max_and_skips_nan() {
   TEST_ASSERT_FALSE(r.at(k1h, 1, 0).valid());  // 전부 NaN인 항목은 빈 점
 }
 
+void test_ten_second_points_for_10m_graph() {
+  Recorder r;
+  uint32_t t = 0;
+  feed(r, &t, 10, 4);   // 10초 4
+  feed(r, &t, 10, 8);   // 10초 8
+  TEST_ASSERT_EQUAL(1, r.size(k10m));  // 두 번째 점은 다음 샘플에서 닫힘
+  feed(r, &t, 1, 0);
+  TEST_ASSERT_EQUAL(2, r.size(k10m));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 4.0f, r.at(k10m, 0, 0).avg);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 8.0f, r.at(k10m, 0, 1).avg);
+  feed(r, &t, 15 * 60, 1);
+  TEST_ASSERT_EQUAL(60, r.size(k10m));  // 10분(60점)에서 멈춤
+  TEST_ASSERT_EQUAL(10, periodInfo(k10m).seconds);
+}
+
 void test_ten_minutes_make_one_24h_point_and_record() {
   Recorder r;
   uint32_t t = 0;
@@ -188,6 +203,7 @@ void test_clock_jump_backwards_adds_no_gap() {
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
+  RUN_TEST(test_ten_second_points_for_10m_graph);
   RUN_TEST(test_ten_minutes_make_one_24h_point_and_record);
   RUN_TEST(test_four_hours_make_one_30d_point);
   RUN_TEST(test_stalled_loop_fills_empty_minutes);
