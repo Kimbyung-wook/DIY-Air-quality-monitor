@@ -257,7 +257,7 @@
 
 ### DES-UI-01 화면 설계 본문 — 설계
 
-만족: REQ-UI-01~39 · 결정: DEC-UI-01~28 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인·그래프·메뉴·경고 기준·센서 값·Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
+만족: REQ-UI-01~39 · 결정: DEC-UI-01~29 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인·그래프·메뉴·경고 기준·센서 값·Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
 
 ### DES-UI-02 메뉴 상태 머신·터치 영역 — 구현
 

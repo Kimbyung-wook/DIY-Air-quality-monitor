@@ -85,7 +85,8 @@ uint16_t levelColor(ui::Level l) {
 
 }  // namespace
 
-// 메인: 타일 2열 5행 (DEC-UI-28). 왼쪽 위 항목 이름, 왼쪽 아래 단위, 값은 오른쪽 정렬로 크게
+// 메인: 타일 2열 5행 (DEC-UI-29). 윗줄 이름(왼쪽)·단위(오른쪽), 그 아래 값을 오른쪽 정렬로 크게
+constexpr int kValueMidY = 37;  // 타일 위에서 값 가운데까지 (윗줄 18px 아래 39px 영역의 가운데)
 void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   c.fillScreen(kBg);
@@ -100,9 +101,12 @@ void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     char num[16];
     ui::formatFixed(num, sizeof num, v, info.decimals);
     const uint16_t col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
+    // 윗줄: 이름 왼쪽, 단위 오른쪽. 아랫부분 전체: 값 (24pt, 칸을 넘으면 18pt로)
     text(c, fontMidBold(), kDim, lgfx::top_left, r.x + 5, r.y + 4, info.label);
-    text(c, fontSmall(), kDim, lgfx::bottom_left, r.x + 5, r.y + r.h - 3, info.unit);
-    text(c, fontNum(), col, lgfx::middle_right, r.x + r.w - 5, r.y + r.h / 2 + 3, num);
+    text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 5, r.y + 5, info.unit);
+    c.setFont(fontBigNum());
+    const lgfx::IFont* vf = c.textWidth(num) <= r.w - 10 ? fontBigNum() : fontNum();
+    text(c, vf, col, lgfx::middle_right, r.x + r.w - 5, r.y + kValueMidY, num);
   }
 }
 

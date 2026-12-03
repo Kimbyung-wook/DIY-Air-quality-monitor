@@ -86,7 +86,7 @@
 |---|---|---|---|---|---|---|
 | REQ-UI-01 | DES-UI-01, DES-UI-05, DES-NET-07 | DEC-PWR-01, DEC-UI-28 | src/display/screen_main.cpp, lib/ui/ui_logic (`formatClock`·`wifiBars`), lib/ui/touch_layout.h (`kMenuButton`) | test_ui, test_menu, H | VER-UI-01 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-02 | DES-UI-01 | DEC-UI-01 | src/display/screen_main.cpp | H (시뮬레이터) | VER-UI-02 (H) | 구현 · 실물 미확인 |
-| REQ-UI-03 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-03 (H) | 구현 · 실물 미확인 |
+| REQ-UI-03 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-03 (H) | 구현 · 실물 미확인 |
 | REQ-UI-04 | DES-UI-01 | DEC-UI-03 | lib/ui/items.h | H | VER-UI-04 (H) | 구현 · 실물 미확인 |
 | REQ-UI-05 | DES-UI-04 | DEC-UI-04 | lib/ui/alert | test_ui | VER-UI-05 (T) | 구현 · 실물 미확인 |
 | REQ-UI-06 | DES-UI-05 | — | src/display | H | VER-UI-06 (H) | 구현 · 실물 미확인 |
