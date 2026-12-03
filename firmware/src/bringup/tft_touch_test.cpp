@@ -266,7 +266,7 @@ void drawPanel() {
   text(kF12, kDim, top_left, 6, y, "글자 이름과 막대 색이 같아야 정상");
   text(kF12, kDim, top_left, 6, y + 14, "배경이 흰색 → -DAQ_TFT_INVERT_FLIP=1");
   text(kF12, kDim, top_left, 6, y + 28, "빨강↔파랑 바뀜 → -DAQ_TFT_BGR=1");
-  snprintf(buf, sizeof buf, "백라이트 %u/255 (GPIO 13 PWM)", kBrightSteps[g_bright_idx]);
+  snprintf(buf, sizeof buf, "백라이트 %u/255 (GPIO %d PWM)", kBrightSteps[g_bright_idx], PIN_TFT_BL);
   text(kF12, kText, top_left, 6, y + 44, buf);
   kBtnBright.draw(kAccent);
 }
@@ -365,7 +365,7 @@ void setup() {
                 static_cast<unsigned long>(g_lcd.rddid()), static_cast<unsigned long>(g_lcd.rddst()),
                 ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()));
   if (g_lcd.detectedPanel() == ui::PanelKind::Unknown)
-    Serial.println("[tft] 판별 실패: SDO(MISO) → GPIO 8 배선 확인. 기본 ILI9341로 진행");
+    Serial.printf("[tft] 판별 실패: SDO(MISO) → GPIO %d 배선 확인. 기본 ILI9341로 진행\n", PIN_SPI_MISO);
   g_lcd.init();
   g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 2 = 180° (케이스처럼 핀헤더가 위)
   Serial.printf("[tft] 회전 %d (거꾸로 보이면 -DAQ_TFT_ROTATION=%d)\n", AQ_TFT_ROTATION, AQ_TFT_ROTATION == 2 ? 0 : 2);
