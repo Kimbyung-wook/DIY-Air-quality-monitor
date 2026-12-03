@@ -52,9 +52,9 @@ ESP32-S3 보드가 오기 전에 NodeMCU로 센서 값과 화면을 먼저 확�
 
 ### 케이스 내부 배치 (3D 프린트, 초안)
 
-![케이스 내부 배치도](docs/case-layout-v4.svg)
+![케이스 내부 배치도](docs/case-layout-v5.svg)
 
-TFT·ESP32·SEN68을 모두 세로로 세운 초안 4(바깥 약 55 × 91 × 61 mm + 받침 12 mm, 유선 USB 전원). 앞층은 TFT(180° 돌려 달아 핀헤더가 위)와 L자 레인 기판(ESP32 세로, LM1117, 전해 캡, 커넥터), 칸막이 뒤 뒤층은 센서입니다. SEN68은 흡·배기구가 있는 큰 면을 뒷벽에 대고 개스킷으로 막고, SHT45는 오른쪽 아래 뒤 구석 막힌 칸에 둡니다. ESP32 USB는 받침 안으로 꽂아 케이블을 뒤로 뺍니다. 모듈 치수는 데이터시트 기준이고(SCD41 4핀 모듈은 약 16 × 21 × 8.1 mm 추정, SHT45는 STEMMA QT 호환 보드라 헤더 구멍에 전선 직접 납땜), 실물을 잰 뒤 `docs/gen_case_layout_v4.py`의 `PARTS` 표를 고쳐 다시 생성합니다. 이전 가로 조약돌형 초안 3은 [docs/case-layout.svg](docs/case-layout.svg).
+초안 5 (2026-12-03): 패널 네 장을 Z자로 접어 넣습니다. 앞뚜껑은 TFT, 그 뒤로 패널 1 ESP32, 패널 2 레인 기판(만능기판 6줄×6구멍)·LM1117·캡·분압, 패널 3 SEN68·ZE07(부품면이 뒤), 패널 4 SCD41·SHT45(뒤집어 달아 감지부가 뒷벽 창을 봄) 순서입니다. 펼치면 모든 부품면이 위로 보여 디버깅·납땜이 쉽고, 핀헤더 없이 패드에 선을 직접 납땜해 깊이를 줄입니다(바깥 약 55 × 91 × 56 mm + 받침 12 mm). 치수는 데이터시트 기준 추정이며 실물을 잰 뒤 `docs/gen_case_layout_v5.py`의 `PARTS` 표를 고쳐 다시 생성합니다. 이전 초안 4(세로, L자 레인 기판)는 [docs/case-layout-v4.svg](docs/case-layout-v4.svg).
 
 ### 전원 트리
 
@@ -278,7 +278,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: fritzing 전체 (gen_wiring_full.py) · bringup · nodemcu
-    └── case-layout-v4.svg  # 케이스 내부 배치 초안 4 (gen_case_layout_v4.py)
+    └── case-layout-v5.svg  # 케이스 내부 배치 초안 5, 4면 Z접기 (gen_case_layout_v5.py)
 ```
 
 ## 진행 상황

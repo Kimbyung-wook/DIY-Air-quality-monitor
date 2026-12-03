@@ -72,7 +72,7 @@
 |---|---|---|---|---|---|---|
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest | VER-HW-01 (H) | 구현 · 실물 미확인 |
 | REQ-HW-02 | DES-HW-03 | DEC-HW-01 | include/pins.h | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
-| REQ-HW-03 | DES-HW-01 | DEC-HW-08 | docs/case-layout-v4.svg | R | VER-HW-03 (R) | 설계 (하드웨어 미조립) |
+| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11 | docs/case-layout-v5.svg | R | VER-HW-03 (R) | 설계 (하드웨어 미조립) |
 | REQ-HW-04 | DES-HW-01 | — | — | M | VER-HW-04 (M) | 설계 (하드웨어 미조립) |
 | REQ-HW-05 | DES-HW-01 | — | — | R | VER-HW-05 (R) | 설계 (하드웨어 미조립) |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
