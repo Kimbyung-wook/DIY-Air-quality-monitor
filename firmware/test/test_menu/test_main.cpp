@@ -62,7 +62,9 @@ void test_tile_grid_matches_main_order() {
   TEST_ASSERT_EQUAL(layout::tileRect(kCo2).x, layout::tileRect(kHcho).x);
   TEST_ASSERT_TRUE(layout::tileRect(kPm25).y < layout::tileRect(kPm10).y);
   const Rect last = layout::tileRect(kHcho);
-  TEST_ASSERT_TRUE(last.y + last.h <= layout::kMainFooterY);
+  TEST_ASSERT_TRUE(last.y + last.h <= layout::kMainBottom);
+  // 메뉴로 가는 시계 영역은 상태바 안, 타일과 겹치지 않음 (DEC-UI-28)
+  TEST_ASSERT_TRUE(layout::kMenuButton.y + layout::kMenuButton.h <= layout::tileRect(0).y);
   // 타일 사이 틈을 누르면 아무 일 없음
   Menu m;
   Event e;

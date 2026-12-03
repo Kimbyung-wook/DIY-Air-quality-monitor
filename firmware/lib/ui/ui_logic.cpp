@@ -86,6 +86,26 @@ void formatUptime(char* buf, size_t n, uint32_t s) {
   else snprintf(buf, n, "%lud%luh", d, h);
 }
 
+void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min) {
+  if (n == 0) return;
+  if (!synced || epoch == 0) {
+    snprintf(buf, n, "--:--:--");
+    return;
+  }
+  const int64_t local = static_cast<int64_t>(epoch) + static_cast<int64_t>(tz_offset_min) * 60;
+  const int64_t day = ((local % 86400) + 86400) % 86400;
+  snprintf(buf, n, "%02d:%02d:%02d", static_cast<int>(day / 3600), static_cast<int>(day % 3600 / 60),
+           static_cast<int>(day % 60));
+}
+
+int wifiBars(bool connected, int rssi_dbm) {
+  if (!connected) return -1;
+  if (rssi_dbm >= -60) return 3;
+  if (rssi_dbm >= -70) return 2;
+  if (rssi_dbm >= -80) return 1;
+  return 0;
+}
+
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {
   return ever_polled && now_ms - last_poll_ms <= window_ms;
 }

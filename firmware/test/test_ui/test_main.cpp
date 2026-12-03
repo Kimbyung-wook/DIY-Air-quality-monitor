@@ -224,6 +224,30 @@ void test_format_uptime() {
   TEST_ASSERT_EQUAL_STRING("2d3h", b);
 }
 
+void test_format_clock() {
+  char b[16];
+  formatClock(b, sizeof b, false, 1700000000u, 540);
+  TEST_ASSERT_EQUAL_STRING("--:--:--", b);
+  formatClock(b, sizeof b, true, 0, 540);
+  TEST_ASSERT_EQUAL_STRING("--:--:--", b);
+  // 2023-11-14 22:13:20 UTC → KST(+9) 07:13:20
+  formatClock(b, sizeof b, true, 1700000000u, 540);
+  TEST_ASSERT_EQUAL_STRING("07:13:20", b);
+  formatClock(b, sizeof b, true, 1700000000u, 0);
+  TEST_ASSERT_EQUAL_STRING("22:13:20", b);
+  formatClock(b, sizeof b, true, 1700000000u, -600);  // 음수 시간대도 하루 안으로
+  TEST_ASSERT_EQUAL_STRING("12:13:20", b);
+}
+
+void test_wifi_bars() {
+  TEST_ASSERT_EQUAL(-1, wifiBars(false, -40));
+  TEST_ASSERT_EQUAL(3, wifiBars(true, -55));
+  TEST_ASSERT_EQUAL(3, wifiBars(true, -60));
+  TEST_ASSERT_EQUAL(2, wifiBars(true, -61));
+  TEST_ASSERT_EQUAL(1, wifiBars(true, -75));
+  TEST_ASSERT_EQUAL(0, wifiBars(true, -90));
+}
+
 void test_hub_online() {
   TEST_ASSERT_FALSE(hubOnline(5000, false, 0));
   TEST_ASSERT_TRUE(hubOnline(100000, true, 0));
@@ -364,6 +388,8 @@ int main(int, char**) {
   RUN_TEST(test_format_fixed);
   RUN_TEST(test_format_fixed_truncates_small_buffer);
   RUN_TEST(test_format_uptime);
+  RUN_TEST(test_format_clock);
+  RUN_TEST(test_wifi_bars);
   RUN_TEST(test_hub_online);
   RUN_TEST(test_hub_link_adaptive_window);
   RUN_TEST(test_hub_link_millis_wrap);

@@ -31,18 +31,42 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
   text(c, &fonts::efontKR_12_b, kText, lgfx::middle_center, kWidth / 2, 10, title);
 }
 
-// 상태바: Wi-Fi RSSI(dBm), 허브 연결, 5V 전압 (REQ-UI-01)
-void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s) {
+// Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 빨간 X
+void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, int bars) {
+  const int cx = x + 8, cy = y + 15;  // 16×16 상자 안 아래 가운데
+  const uint16_t on = bars >= 2 ? kText : (bars >= 0 ? kWarn : kFaint);
+  c.fillCircle(cx, cy - 1, 2, bars >= 0 ? on : kFaint);
+  for (int k = 1; k <= 3; ++k) {
+    const int r1 = 3 + k * 4;
+    c.fillArc(cx, cy, r1 - 2, r1, 225, 315, bars >= k ? on : kFaint);
+  }
+  if (bars < 0) {
+    c.drawLine(x + 10, y + 1, x + 16, y + 7, kDanger);
+    c.drawLine(x + 16, y + 1, x + 10, y + 7, kDanger);
+  }
+}
+
+// 허브 아이콘: 작은 집 모양 (지붕 + 몸통). 마지막 폴링이 최근이면 초록, 아니면 회색 (REQ-UI-01, DEC-NET-05)
+void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, bool online) {
+  const uint16_t col = online ? kOk : kFaint;
+  c.fillTriangle(x, y + 8, x + 7, y + 2, x + 14, y + 8, col);
+  c.fillRect(x + 2, y + 8, 11, 8, col);
+  c.fillRect(x + 6, y + 11, 3, 5, kBar);  // 문
+}
+
+// 상태바 (REQ-UI-01, DEC-UI-28): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 5V 전압
+void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_min, const TouchView& t) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
-  char buf[24];
-  if (s.wifi_connected) snprintf(buf, sizeof buf, "Wi-Fi %d dBm", s.wifi_rssi);
-  else snprintf(buf, sizeof buf, "Wi-Fi 끊김");
-  text(c, fontSmall(), s.wifi_connected ? kText : kDanger, lgfx::middle_left, 4, 10, buf);
+  drawWifiIcon(c, 3, 2, ui::wifiBars(s.wifi_connected, s.wifi_rssi));
+  drawHubIcon(c, 24, 2, s.hub_online);
+  if (s.demo) text(c, fontTiny(), kWarn, lgfx::middle_left, 42, 10, "데모");
 
-  text(c, fontSmall(), s.hub_online ? kOk : kDim, lgfx::middle_center, 128, 10,
-       s.hub_online ? "허브 OK" : (s.demo ? "데모" : "허브 --"));
+  char clock[12];
+  ui::formatClock(clock, sizeof clock, s.time_synced, s.epoch, tz_offset_min);
+  if (t.on(L::kMenuButton)) c.fillRoundRect(L::kMenuButton.x + 8, 1, L::kMenuButton.w - 16, L::kBarH - 2, 4, kTilePress);
+  text(c, fontLabel(), s.time_synced ? kText : kDim, lgfx::middle_center, kWidth / 2, 10, clock);
 
-  char v[12];
+  char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
   snprintf(buf, sizeof buf, "5V %sV", v);
   const bool bad = !isnan(s.v5) && (s.v5 < 4.75f || s.v3v3_sensor < 3.2f || s.v3v3_sensor > 3.4f);
@@ -61,11 +85,11 @@ uint16_t levelColor(ui::Level l) {
 
 }  // namespace
 
-// 메인: 타일 2열 5행 (값 크게, 이름·단위는 오른쪽 위에 작게) + 아래 가동시간·[메뉴]
+// 메인: 타일 2열 5행 (DEC-UI-28). 왼쪽 위 항목 이름, 왼쪽 아래 단위, 값은 오른쪽 정렬로 크게
 void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   c.fillScreen(kBg);
-  drawStatusBar(c, s);
+  drawStatusBar(c, s, ctx.info != nullptr ? ctx.info->tz_offset_min : 540, ctx.touch);
 
   for (int i = 0; i < ui::kItemCount; ++i) {
     const ui::Rect r = L::tileRect(i);
@@ -76,17 +100,10 @@ void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     char num[16];
     ui::formatFixed(num, sizeof num, v, info.decimals);
     const uint16_t col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
-    text(c, fontNum(), col, lgfx::middle_left, r.x + 6, r.y + r.h / 2 + 2, num);
-    text(c, fontSmall(), kDim, lgfx::middle_right, r.x + r.w - 5, r.y + 16, info.label);
-    text(c, fontTiny(), kFaint, lgfx::middle_right, r.x + r.w - 5, r.y + 36, info.unit);
+    text(c, fontMidBold(), kDim, lgfx::top_left, r.x + 5, r.y + 4, info.label);
+    text(c, fontSmall(), kDim, lgfx::bottom_left, r.x + 5, r.y + r.h - 3, info.unit);
+    text(c, fontNum(), col, lgfx::middle_right, r.x + r.w - 5, r.y + r.h / 2 + 3, num);
   }
-
-  c.fillRect(0, L::kMainFooterY, kWidth, kHeight - L::kMainFooterY, kBar);
-  char up[16], buf[24];
-  ui::formatUptime(up, sizeof up, s.uptime_s);
-  snprintf(buf, sizeof buf, "up %s", up);
-  text(c, fontSmall(), kDim, lgfx::middle_left, 6, 307, buf);
-  text(c, fontSmall(), ctx.touch.on(L::kMenuButton) ? kAccent : kText, lgfx::middle_right, 234, 307, "메뉴 ≡");
 }
 
 }  // namespace screen

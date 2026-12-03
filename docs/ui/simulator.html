@@ -308,30 +308,55 @@ function go(page) { S.page = page; S.sScroll = 0; S.menuScroll = 0; }
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
 
 // ---------------------------------------------------------------- 화면: 메인
+// 상태바 (DEC-UI-28): Wi-Fi 아이콘·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 5V
+function wifiBars() { if (!sys.wifi) return -1; return sys.rssi >= -60 ? 3 : sys.rssi >= -70 ? 2 : sys.rssi >= -80 ? 1 : 0; }
+function wifiIcon(x, y, bars) {
+  const cx = x + 8, cy = y + 15, on = bars >= 2 ? C.text : bars >= 0 ? C.warn : C.faint;
+  g.fillStyle = bars >= 0 ? on : C.faint; g.beginPath(); g.arc(cx, cy - 1, 2, 0, 2 * Math.PI); g.fill();
+  for (let k = 1; k <= 3; k++) {
+    const r1 = 3 + k * 4;
+    g.strokeStyle = bars >= k ? on : C.faint; g.lineWidth = 2;
+    g.beginPath(); g.arc(cx, cy, r1 - 1, 1.25 * Math.PI, 1.75 * Math.PI); g.stroke();
+  }
+  if (bars < 0) {
+    g.strokeStyle = C.danger; g.lineWidth = 1;
+    g.beginPath(); g.moveTo(x + 10.5, y + 1.5); g.lineTo(x + 16.5, y + 7.5); g.moveTo(x + 16.5, y + 1.5); g.lineTo(x + 10.5, y + 7.5); g.stroke();
+  }
+}
+function hubIcon(x, y, ok) {
+  const c = ok ? C.ok : C.faint;
+  g.fillStyle = c; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 7, y + 2); g.lineTo(x + 14, y + 8); g.closePath(); g.fill();
+  rect(x + 2, y + 8, 11, 8, c); rect(x + 6, y + 11, 3, 5, C.bar);
+}
+function clockText() {
+  if (!sys.wifi) return '--:--:--';  // 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로
+  const d = new Date(); const p = n => String(n).padStart(2, '0');
+  return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
+}
 function statusBar() {
   rect(0, 0, W, 20, C.bar);
-  txt(sys.wifi ? `Wi-Fi ${sys.rssi} dBm` : 'Wi-Fi 끊김', 4, 10, { s: 11, c: sys.wifi ? C.text : C.danger });
-  txt(sys.hub ? '허브 OK' : '허브 --', 128, 10, { s: 11, a: 'center', c: sys.hub ? C.ok : C.dim });
+  wifiIcon(3, 2, wifiBars());
+  hubIcon(24, 2, sys.hub);
+  if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
+  const ck = clockText();
+  txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' ? C.dim : C.text });
+  hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
   const bad = sys.v5 < 4.75 || sys.v33 < 3.2 || sys.v33 > 3.4;
-  txt(`5V ${sys.v5.toFixed(2)}V`, 236, 10, { s: 11, a: 'right', c: bad ? C.warn : C.text });
+  txt(`5V ${sys.v5.toFixed(2)}V`, 236, 10, { s: 12, a: 'right', c: bad ? C.warn : C.text });
 }
+// 메인 (DEC-UI-28): 타일 115×57, 이름 왼쪽 위, 단위 왼쪽 아래, 값 오른쪽 정렬
 function drawMain() {
   statusBar();
-  const x0 = 3, tw = 115, gap = 4, y0 = 23, th = 52, rg = 2;
+  const x0 = 3, tw = 115, gap = 4, y0 = 23, th = 57, rg = 2;
   GRID.forEach((k, i) => {
     const m = ITEMS[k], x = x0 + (i % 2) * (tw + gap), y = y0 + (i >> 1) * (th + rg);
     const id = 'tile_' + k, v = value(k);
     rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-    txt(fmt(v, m.dec), x + 6, y + th / 2 + 2, { f: NUM, s: 28, b: true, c: v == null ? C.faint : levelColor(level(k, v)) });
-    txt(m.label, x + tw - 5, y + 16, { s: 11, a: 'right', c: C.dim });
-    txt(m.unit, x + tw - 5, y + 36, { s: 10, a: 'right', c: C.faint });
+    txt(m.label, x + 5, y + 11, { s: 14, b: true, c: C.dim });
+    txt(m.unit, x + 5, y + th - 9, { s: 12, c: C.dim });
+    txt(fmt(v, m.dec), x + tw - 5, y + th / 2 + 3, { f: NUM, s: 28, b: true, a: 'right', c: v == null ? C.faint : levelColor(level(k, v)) });
     hit(id, x, y, tw, th, { tap: () => { S.gItem = i; go('graph'); } });
   });
-  rect(0, 294, W, 26, C.bar);
-  const up = Math.floor((performance.now() - bootMs) / 1000);
-  txt(`up ${Math.floor(up / 3600)}h${String(Math.floor(up / 60) % 60).padStart(2, '0')}m`, 6, 307, { s: 11, c: C.dim });
-  txt('메뉴 ≡', 234, 307, { s: 12, a: 'right', c: pressed('menu') ? C.accent : C.text });
-  hit('menu', 150, 294, 90, 26, { tap: () => go('menu') });
 }
 
 // ---------------------------------------------------------------- 화면: 그래프

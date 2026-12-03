@@ -18,13 +18,14 @@ constexpr int kHeight = 320;
 constexpr int kBarH = 20;
 constexpr Rect kBack{0, 0, 70, 22};
 
-// 메인: 타일 2열 5행 (items.h 순서) + 아래 [메뉴]
-constexpr int kTileX0 = 3, kTileW = 115, kTileGap = 4, kTileY0 = 23, kTileH = 52, kTileRowGap = 2;
+// 메인: 타일 2열 5행 (items.h 순서)이 상태바 아래 화면 끝까지. 아래 [메뉴] 줄 없음 (DEC-UI-28)
+constexpr int kTileX0 = 3, kTileW = 115, kTileGap = 4, kTileY0 = 23, kTileH = 57, kTileRowGap = 2;
 inline Rect tileRect(int i) {
   return Rect{kTileX0 + (i % 2) * (kTileW + kTileGap), kTileY0 + (i / 2) * (kTileH + kTileRowGap), kTileW, kTileH};
 }
-constexpr int kMainFooterY = 294;
-constexpr Rect kMenuButton{150, 294, 90, 26};
+constexpr int kMainBottom = kHeight;
+// 상태바 가운데 시계 HH:MM:SS를 누르면 메뉴 (DEC-UI-28). 손가락 크기를 생각해 시계 글자보다 넓게
+constexpr Rect kMenuButton{60, 0, 120, 22};
 
 // 그래프 기간 버튼 1시간 / 24시간 / 30일 (REQ-UI-16)
 inline Rect periodButton(int i) { return Rect{4 + i * 79, 24, 75, 22}; }

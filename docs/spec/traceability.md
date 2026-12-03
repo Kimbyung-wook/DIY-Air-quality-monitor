@@ -84,9 +84,9 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-UI-01 | DES-UI-01, DES-UI-05, DES-NET-07 | DEC-PWR-01 | src/display/screen_main.cpp | H | VER-UI-01 (H) | 구현 · 실물 미확인 |
+| REQ-UI-01 | DES-UI-01, DES-UI-05, DES-NET-07 | DEC-PWR-01, DEC-UI-28 | src/display/screen_main.cpp, lib/ui/ui_logic (`formatClock`·`wifiBars`), lib/ui/touch_layout.h (`kMenuButton`) | test_ui, test_menu, H | VER-UI-01 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-02 | DES-UI-01 | DEC-UI-01 | src/display/screen_main.cpp | H (시뮬레이터) | VER-UI-02 (H) | 구현 · 실물 미확인 |
-| REQ-UI-03 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16 | src/display/draw_util.h | H | VER-UI-03 (H) | 구현 · 실물 미확인 |
+| REQ-UI-03 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-03 (H) | 구현 · 실물 미확인 |
 | REQ-UI-04 | DES-UI-01 | DEC-UI-03 | lib/ui/items.h | H | VER-UI-04 (H) | 구현 · 실물 미확인 |
 | REQ-UI-05 | DES-UI-04 | DEC-UI-04 | lib/ui/alert | test_ui | VER-UI-05 (T) | 구현 · 실물 미확인 |
 | REQ-UI-06 | DES-UI-05 | — | src/display | H | VER-UI-06 (H) | 구현 · 실물 미확인 |
@@ -124,6 +124,8 @@
 | REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
+| ~~REQ-UI-91~~ | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
+| ~~REQ-UI-92~~ | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
 
 ## 6. 네트워크·API (NET)
 

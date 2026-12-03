@@ -88,6 +88,12 @@ void formatFixed(char* buf, size_t n, float v, int decimals);
 // 가동 시간: "45s", "12m", "3h12m", "2d3h"
 void formatUptime(char* buf, size_t n, uint32_t seconds);
 
+// 상태바 시계 "HH:MM:SS" (현지 = UTC + tz_offset_min). 허브 시각을 아직 못 받았으면 "--:--:--" (DEC-NET-02, DEC-UI-28)
+void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min);
+
+// 상태바 Wi-Fi 아이콘 막대 수: 끊김 -1, 0~3 (−60·−70·−80 dBm 경계, DEC-UI-28)
+int wifiBars(bool connected, int rssi_dbm);
+
 // 허브가 window_ms 안에 /api/status를 폴링했으면 연결 OK
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms = 120000);
 
