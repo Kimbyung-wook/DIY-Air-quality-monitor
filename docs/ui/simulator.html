@@ -238,6 +238,7 @@ function lcdText(s, o, color) {
   cx.putImageData(im, 0, 0);
   c.tw = w; c.mid = base + top + Math.round(f.maxh / 2);  // 글자 상자 가운데 y
   if (f.yAdvance) c.mid = base - Math.round(f.ascent / 2);
+  c.base = base;
   return c;
 }
 function textWidth(s, o) {
@@ -258,7 +259,7 @@ function txt(s, x, y, o = {}) {
   let c = tcache.get(key);
   if (!c) { if (tcache.size > 3000) tcache.clear(); c = lcdText(s, o, color); tcache.set(key, c); }
   const dx = a === 'center' ? x - c.tw / 2 : a === 'right' ? x - c.tw : x;
-  g.drawImage(c, Math.round(dx - 1), Math.round(y - c.mid));
+  g.drawImage(c, Math.round(dx - 1), Math.round(y - (o.v === 'base' ? c.base : c.mid)));
 }
 function applyMode() {
   const k = MODE === 'hd' ? 2 : 1;
@@ -359,11 +360,11 @@ function drawMain() {
     const m = ITEMS[k], x = x0 + (i % 2) * (tw + gap), y = y0 + (i >> 1) * (th + rg);
     const id = 'tile_' + k, v = value(k);
     rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-    txt(m.label, x + 5, y + 11, { s: 14, b: true, c: C.dim });
-    txt(m.unit, x + tw - 5, y + 11, { s: 12, a: 'right', c: C.dim });
+    txt(m.label, x + 5, y + 10, { s: 14, b: true, c: C.dim });
+    txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
     const sv = fmt(v, m.dec), col = v == null ? C.faint : levelColor(level(k, v));
     const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= tw - 10;  // 칸을 넘으면 18pt로
-    txt(sv, x + tw - 5, y + 37, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', c: col });
+    txt(sv, x + tw - 5, y + 54, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });  // 기준선 정렬 (펌웨어 baseline_right)
     hit(id, x, y, tw, th, { tap: () => { S.gItem = i; go('graph'); } });
   });
 }
