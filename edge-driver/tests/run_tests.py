@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Edge 드라이버 순수 Lua 모듈 시험 (Lua 5.3, Python 'lupa' 패키지로 실행).
 
-    pip install lupa          # 가상환경 권장
-    python edge-driver/tests/run_tests.py
+    python -m venv edge-driver/.venv                                  # 처음 한 번
+    edge-driver/.venv/Scripts/python -m pip install -r edge-driver/tests/requirements.txt
+    edge-driver/.venv/Scripts/python edge-driver/tests/run_tests.py
 
 1) tests/lua/test_*.lua 단위 시험 (aq.convert, aq.httpwire, init.lua 흐름은 st.* 가짜로)
 2) 가짜 장치(tools/fake_device.py)를 띄워 실제 HTTP 바이트를 Lua 해석기에 넣는 연동 시험
@@ -18,7 +19,7 @@ import threading
 try:
     import lupa.lua53 as lupa
 except ImportError:
-    sys.exit("lupa가 없습니다: pip install lupa")
+    sys.exit("lupa가 없습니다: edge-driver/.venv를 만들고 pip install -r edge-driver/tests/requirements.txt (docs/edge/install.md §0)")
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))

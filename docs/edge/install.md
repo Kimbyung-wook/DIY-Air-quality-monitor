@@ -8,10 +8,18 @@ SmartThings 계정 작업(로그인, 커스텀 capability 등록, 업로드, 채
 
 ## 0. 로컬 확인 (계정 필요 없음)
 
+처음 한 번만 시험용 가상환경을 만든다 (`lupa` 버전은 `edge-driver/tests/requirements.txt`에 고정, Lua 5.3 내장. `.venv`는 git·드라이버 패키지에 들어가지 않음):
 ```powershell
-python edge-driver/tests/run_tests.py
+python -m venv edge-driver\.venv
 ```
-`lupa` 패키지가 필요 (`pip install lupa`, Lua 5.3 내장). 결과 끝에 `합계: 통과 62, 실패 0`.
+```powershell
+edge-driver\.venv\Scripts\python.exe -m pip install -r edge-driver\tests\requirements.txt
+```
+시험 실행:
+```powershell
+edge-driver\.venv\Scripts\python.exe edge-driver\tests\run_tests.py
+```
+결과 끝에 `합계: 통과 62, 실패 0`.
 
 ```powershell
 smartthings edge:drivers:package --build-only "$env:TEMP\aq-monitor.zip" edge-driver

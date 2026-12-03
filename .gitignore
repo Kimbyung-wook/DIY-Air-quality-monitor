@@ -21,3 +21,6 @@ edge-driver/*.zip
 
 # 개인 Claude Code 설정
 .claude/settings.local.json
+
+# Edge 드라이버 시험용 Python 가상환경 (edge-driver/tests/requirements.txt로 다시 만듦)
+edge-driver/.venv/

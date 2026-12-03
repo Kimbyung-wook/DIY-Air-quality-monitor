@@ -339,7 +339,7 @@
 
 ### DES-ST-01 드라이버 구성 — 구현 (허브 미확인)
 
-만족: REQ-ST-01~14 · 결정: DEC-ST-01 · `edge-driver/`: `config.yml`(LAN, fingerprints 없음), `profiles/aq-monitor.yml`, `capabilities/`(vocIndex·noxIndex·sensorStatus + presentation), `src/init.lua`, `src/aq/` — `convert.lua`·`httpwire.lua`(순수 로직), `client.lua`(HTTP 요청), `push_server.lua`, `discovery.lua`, `custom.lua`. 시험 `python edge-driver/tests/run_tests.py` (lupa Lua 5.3), 가짜 장치 `tools/fake_device.py`, 네임스페이스 `tools/set_namespace.py`. 설치 `docs/edge/install.md`
+만족: REQ-ST-01~14 · 결정: DEC-ST-01 · `edge-driver/`: `config.yml`(LAN, fingerprints 없음), `profiles/aq-monitor.yml`, `capabilities/`(vocIndex·noxIndex·sensorStatus + presentation), `src/init.lua`, `src/aq/` — `convert.lua`·`httpwire.lua`(순수 로직), `client.lua`(HTTP 요청), `push_server.lua`, `discovery.lua`, `custom.lua`. 시험 `edge-driver/.venv/Scripts/python edge-driver/tests/run_tests.py` (lupa 2.8 고정 `tests/requirements.txt`, Lua 5.3), 가짜 장치 `tools/fake_device.py`, 네임스페이스 `tools/set_namespace.py`. 설치 `docs/edge/install.md`
 
 ### DES-ST-02 검색·기기 구분 — 구현
 
