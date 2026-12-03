@@ -1,4 +1,6 @@
-# 요구사항·설계 추적표
+# (옛) 요구사항·설계 추적표
+
+> **이 문서는 2026-12-03부터 쓰지 않는다 (기록용).** 기준은 [`docs/spec/`](spec/README.md): 요구사항 [requirements.md](spec/requirements.md), 결정 [decisions.md](spec/decisions.md), 설계 [design.md](spec/design.md), 추적표 [traceability.md](spec/traceability.md). 아래 옛 ID(SYS-01, NET-04 …)의 새 ID는 [id-map.md](spec/id-map.md). 아래 표는 고치지 않는다.
 
 사용자가 정한 요구사항·설계 결정을 식별자로 관리한다. 상세 설계는 `CLAUDE.md`가 기준이고, 이 표는 "무엇을 왜 정했고 어디까지 됐는지"를 추적한다.
 

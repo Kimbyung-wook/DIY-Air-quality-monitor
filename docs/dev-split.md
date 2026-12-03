@@ -11,7 +11,7 @@
 | **장비 드라이버** | `firmware/lib/sensors/` (단 `readings.h`는 §2 약속), `firmware/lib/sensirion_data/`, `firmware/lib/ze07/`, `firmware/lib/i2c_check/`, `firmware/src/sensors/`, `firmware/src/bringup/`, 그 테스트, `platformio.ini`의 `[env:i2cscan]`·`[env:tfttest]`·`[env:nodemcu]` |
 | **SmartThings Edge 드라이버** | `edge-driver/` 전체, `docs/edge/` |
 
-- 함께 쓰는 문서 `CLAUDE.md`, `docs/requirements.md`, `platformio.ini`, 이 문서: **Edit 도구로 자기 줄만** 고침 (파일 전체를 Write로 덮어쓰지 않음). 고치기 직전에 다시 읽음
+- 함께 쓰는 문서 `CLAUDE.md`, `docs/spec/` (요구사항·설계·결정·추적표, 옛 `docs/requirements.md`는 기록용), `platformio.ini`, 이 문서: **Edit 도구로 자기 줄만** 고침 (파일 전체를 Write로 덮어쓰지 않음). 고치기 직전에 다시 읽음
 - 남의 담당 파일을 고쳐야 하면 고치지 말고 그 세션에 메시지로 요청
 
 ## 2. 장비 드라이버 → 펌웨어 통합
@@ -36,8 +36,8 @@
 
 ## 3. 펌웨어 통합 → Edge 드라이버
 
-- HTTP API·이벤트 푸시 형식은 `CLAUDE.md` '시스템 구조 › ESP32-S3 펌웨어'와 `/api/status` 응답 예시가 기준
-- 바꾸면 `CLAUDE.md`를 고치고 다른 세션에 알림
+- HTTP API·이벤트 푸시 형식은 `docs/spec/design.md` DES-NET-03·04가 기준 (`/api/status` 응답 예시 포함, 2026-12-03 `CLAUDE.md`에서 옮김)
+- 바꾸면 `docs/spec/design.md`를 고치고 다른 세션에 알림
 - Edge 세션은 실물 없이 `edge-driver/tools/`의 가짜 장치 서버(Python)로 시험
 
 ## 4. 빌드·테스트 (Windows, 세 세션 공통)

@@ -1,6 +1,8 @@
 # 요구사항 정제안 (확정안)
 
-- 작성: 2026-12-03, 문서 담당 세션. **상태: 확정안 (Q-01~21 답 반영, 최종 승인 대기)**
+> **기록용 문서**: 2026-12-03 사용자 승인으로 확정. 지금 기준은 [requirements.md](requirements.md) · [decisions.md](decisions.md) · [design.md](design.md) · [traceability.md](traceability.md) · [id-map.md](id-map.md). 이 문서는 정제 과정(모순·질문·답) 기록으로 남기고 고치지 않는다. 아래 '현재' 열은 2026-12-03 승인 시점 상태
+>
+- 작성: 2026-12-03, 문서 담당 세션. **상태: 확정 (Q-01~21 답 반영, 2026-12-03 승인)**
 - 읽은 문서: `CLAUDE.md`, `UI_DESIGN.md`, `docs/requirements.md`, `docs/dev-split.md`, `README.md`, `docs/edge/capabilities.md`, `docs/edge/install.md`, 펌웨어·드라이버 헤더 주석 (현재 상태 확인용)
 - 이 문서는 새 파일이다. 기존 문서는 아직 고치지 않았다. 승인 뒤 2단계에서 `docs/spec/`의 확정 문서(requirements·design·decisions·traceability)로 나눈다
 - 검토할 것: ① §1 식별자 체계 ② §3 요구사항 문장·수용 기준 ③ §4 문제 목록 ④ **§5 질문 (추천안 있음)**

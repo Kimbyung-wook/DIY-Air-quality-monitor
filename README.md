@@ -3,10 +3,10 @@
 CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32-S3 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
 
 - 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 ESP32 보드 USB 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
-- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외, Fritzing 배선도와 펌웨어 모듈 그림의 전원 부분은 아직 이전 설계). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
+- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외, Fritzing 배선도는 아직 이전 설계). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
 
-> 설계 기준 문서는 [CLAUDE.md](CLAUDE.md)입니다 (부품, 전류 분석, 핀 배정, API 스키마, 진행 상황). 이 README는 요약과 그림입니다.
+> 요구사항·설계·결정의 기준 문서는 [docs/spec/](docs/spec/README.md)입니다 (요구사항 REQ, 설계 DES: 핀 배정·전류 분석·API 스키마, 결정 DEC, 추적표). 화면 설계는 [UI_DESIGN.md](UI_DESIGN.md), 부품·구매 이력은 [docs/project-log.md](docs/project-log.md), 작업 지침은 [CLAUDE.md](CLAUDE.md). 이 README는 요약과 그림입니다.
 
 ---
 
@@ -23,6 +23,8 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 | ~~배터리~~ (제외) | MAX17048 | 연료게이지 | I2C 0x36 |
 
 > ⚠️ 이 장치는 **CO 경보기를 대체하지 않습니다.** 가스기기를 쓰는 곳에는 인증된 CO 경보기를 따로 설치하세요. TVOC는 농도가 아니라 상대 지수입니다.
+>
+> 🔒 HTTP API와 OTA는 TLS 없이 평문 HTTP입니다. API 토큰(= OTA 비밀번호)이 같은 LAN 안에서 그대로 오가므로 신뢰할 수 있는 집 안 LAN에서만 쓰세요 (REQ-SEC-10).
 
 ---
 
@@ -32,7 +34,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ![전원·전장 배선도](docs/wiring-fritzing.svg)
 
-> 이 그림은 배터리·PIR·조도·엔코더가 있던 이전 설계입니다. 지금 전원은 아래 '전원 트리'와 케이스 배치도의 레인 기판을 따르세요. 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [CLAUDE.md 핀 배정표](CLAUDE.md#핀-배정-esp32-s3-devkitc-1-기준)를 기준으로 하세요.
+> 이 그림은 배터리·PIR·조도·엔코더가 있던 이전 설계입니다. 지금 전원은 아래 '전원 트리'와 케이스 배치도의 레인 기판을 따르세요. 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현)를 기준으로 하세요.
 
 ### 시험 배선 (USB 전원만: TFT + SCD41 + SEN68)
 
@@ -74,13 +76,14 @@ flowchart LR
 
 ### 핀 배정 (ESP32-S3-DevKitC-1 N8R8)
 
+기준은 [design.md DES-HW-03](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현) (요약)
+
 | 기능 | GPIO | | 기능 | GPIO |
 |---|---|---|---|---|
 | I2C SDA / SCL | 1 / 2 | | TFT SCK / MOSI | 12 / 11 |
-| (비움, 엔코더였음) | 15 / 18 / 4 | | TFT CS / DC / RST | 10 / 9 / 14 |
-| (비움, PIR였음) | 5 | | TFT 백라이트 PWM | 13 |
-| (비움, PGOOD였음) | 6 | | UART1 RX ← ZE07 TX | 16 |
-| (비움, CHG였음) | 7 | | UART1 TX → ZE07 RX | 17 |
+| 5V 전압 ADC (분압) | 4 | | TFT CS / DC / RST | 10 / 9 / 14 |
+| 센서 3.3V 전압 ADC (분압) | 5 | | TFT 백라이트 PWM | 13 |
+| (비움) | 6 / 7 / 15 / 18 | | UART1 RX ← ZE07 TX / TX → ZE07 RX | 16 / 17 |
 | SPI MISO (TFT SDO · 터치 T_DO) | 8 | | 터치 CS / IRQ (XPT2046) | 21 / 39 |
 
 사용 금지: 0, 3, 45, 46 (스트래핑), 19, 20 (USB), 35~37 (Octal PSRAM), 38·48 (보드 RGB LED)
@@ -108,58 +111,54 @@ flowchart LR
 
 ### 펌웨어 모듈 구조
 
+모듈 표는 [design.md DES-SYS-02](docs/spec/design.md#des-sys-02-펌웨어-모듈-구성--구현). `lib/`는 하드웨어 무관 로직(native 테스트), `src/`는 하드웨어 어댑터입니다.
+
 ```mermaid
 flowchart TB
-    subgraph SENS["sensors/"]
-        SEN68["sen68<br/>1초 · 온도 오프셋"]
-        SCD41["scd41<br/>저전력 30초 · 고도 · ASC"]
-        SHT45["sht45<br/>2초"]
-        VEML["veml7700<br/>1초"]
-        ZE07["ze07 파서 (lib/ze07)<br/>UART 1초 · 체크섬 · 재동기화"]
+    subgraph SENS["lib/sensors · lib/ze07"]
+        HUB["SensorHub<br/>상태 Missing·Warmup·Ok·Error<br/>3번 실패 → 9펄스 복구"]
+        SEN68["SEN68 1초 · 온도 오프셋"]
+        SCD41["SCD41 저전력 30초 · 고도 · ASC · FRC"]
+        SHT45["SHT45 2초"]
+        ZE07["ZE07 UART 1초 · 체크섬 · 재동기화"]
     end
-    subgraph PWR["power/"]
-        GAUGE["max17048<br/>10초"]
-        PGIO["PGOOD · CHG<br/>GPIO 6 · 7"]
-        LOWBAT["저전압 정책<br/>3.3V 경고 · 3.2V 절전"]
+    subgraph PWR["lib/power_monitor · src/power"]
+        VOLT["전압 ADC GPIO 4·5<br/>1초 평균 · 최저/최고 · 경고"]
     end
-    subgraph CORE["core/"]
-        STORE[("측정 저장소<br/>최신값 · 이동평균<br/>그래프 이력 (PSRAM)")]
-        EVT{{"이벤트 큐<br/>motion · usb · sensor_error"}}
-        SET[("설정 NVS<br/>Wi-Fi · 토큰 · 고도<br/>밝기 곡선 · 취침 모드")]
+    subgraph DATA["lib/history · lib/settings · lib/secure_store · src/storage"]
+        HIST[("그래프 기록<br/>1시간 RAM · 24시간/30일 LittleFS")]
+        SET[("설정 NVS<br/>TLV·CRC · 비밀값 AES-GCM")]
     end
-    subgraph UI["display/"]
-        SCREEN["화면 렌더러<br/>메인 2열 5행 · 그래프 · 메뉴"]
-        BL["백라이트 제어<br/>터치 후 유지 시간 · 고정 밝기"]
-        BTN["터치 입력 (XPT2046)<br/>탭 · 스와이프 · 끌기 · 반복 · 2초 누름"]
+    subgraph UI["lib/ui · lib/touch · src/display"]
+        SCREEN["화면 (LovyanGFX)<br/>메인 2열 5행 · 그래프 · 메뉴"]
+        MENU["메뉴 상태 머신 · 경고 판정"]
+        TOUCH["터치 제스처 (XPT2046)<br/>탭 · 스와이프 · 끌기 · 2초 누름"]
     end
-    subgraph NET["net/"]
-        WIFI["Wi-Fi<br/>AP 포털 → STA · 모뎀 절전"]
-        MDNS["mDNS<br/>aqmon-xxxx.local"]
-        API["HTTP API<br/>토큰 인증"]
-        PUSH["이벤트 푸시<br/>POST /push → 허브"]
-        OTA["OTA<br/>비밀번호 필수"]
+    subgraph NET["lib/api · lib/net_logic · src/net"]
+        WIFI["Wi-Fi<br/>설정 모드 AP → STA"]
+        MDNS["mDNS aqmon-xxxx.local"]
+        API["HTTP API · 토큰 인증"]
+        PUSH["이벤트 푸시 sensor_error/ok"]
+        CLOCK["허브 시각 (subscribe time)"]
+        OTA["OTA (비밀번호 = 토큰)"]
     end
 
-    SENS --> STORE
-    GAUGE --> STORE
-    PGIO --> STORE
-    PGIO --> EVT
-    GAUGE --> LOWBAT
-    LOWBAT --> BL
-    STORE --> SCREEN
-    STORE --> API
-    EVT --> PUSH
-    EVT --> BL
-    BTN --> SCREEN
-    BTN --> SET
-    SET --> SENS
-    SET --> BL
+    SENS --> HIST
+    SENS --> SCREEN
+    SENS --> API
+    HUB --> PUSH
+    VOLT --> SCREEN
+    VOLT --> API
+    TOUCH --> MENU --> SCREEN
+    MENU --> SET
     API --> SET
+    SET --> SENS
+    API --> CLOCK --> HIST
     WIFI --> MDNS
     WIFI --> API
 ```
 
-**실행 구조 (제안):** FreeRTOS 태스크를 3개로 나눕니다. 센서 태스크는 1초 주기로 읽어 저장소에 넣고, UI 태스크는 화면·백라이트·터치 입력을 맡고, 네트워크 태스크는 HTTP 서버와 이벤트 푸시를 맡습니다. 터치는 UI 태스크가 10ms마다 읽습니다 (T_IRQ가 HIGH면 SPI를 읽지 않음).
+**실행 구조:** `main.cpp`의 `loop`가 센서 상태 머신(막지 않음), 터치(10ms, T_IRQ가 HIGH면 SPI를 읽지 않음), 화면 갱신(1초), HTTP 서버, 푸시를 차례로 돌립니다. 워치독 5초.
 
 ### 화면·터치 상태 머신
 
@@ -177,7 +176,7 @@ stateDiagram-v2
         Graph --> Main: < 뒤로
         Main --> Menu: [메뉴] 탭
         Menu --> Main: < 메인
-        Menu --> Sub: 줄 탭 (센서 값 · Wi-Fi · 화면 · 고도 · API 토큰 · 기기 정보)
+        Menu --> Sub: 줄 탭 (센서 값 · I2C 스캔 · Wi-Fi · 경고 기준 · 화면 · 고도 · 터치 보정 · API 토큰 · 기기 정보)
         Sub --> Menu: < 메뉴
         Menu --> Co2Set: CO2 보정 (−/+ 로 ppm)
         Co2Set --> Co2Confirm: [다음]
@@ -200,8 +199,8 @@ sequenceDiagram
     DRV->>ESP: mDNS 질의 _aqmon._tcp
     ESP-->>DRV: IP · 포트 (실패 시 preference IP 사용)
     DRV->>DRV: cosock TCP 서버 열기 (이벤트 수신용)
-    DRV->>ESP: POST /api/subscribe {host, port} + X-Auth-Token
-    ESP-->>DRV: 200 (NVS 저장)
+    DRV->>ESP: POST /api/subscribe {host, port, time} + X-Auth-Token
+    ESP-->>DRV: 200 (NVS 저장, 허브 시각으로 시계 맞춤)
 
     loop 30초마다
         DRV->>ESP: GET /api/status
@@ -210,9 +209,10 @@ sequenceDiagram
         Note over ESP: 마지막 폴링 시각 → 화면 "허브 OK"
     end
 
-    Note over ESP: PIR 감지
-    ESP->>DRV: POST /push {"event":"motion","value":true}
-    DRV->>APP: motionSensor: active (즉시)
+    Note over ESP: 센서 오류 (또는 복구)
+    ESP->>DRV: POST /push {"event":"sensor_error","value":"scd41"}
+    DRV->>ESP: GET /api/status (즉시)
+    DRV->>APP: 센서 상태 · 값 갱신
     Note over ESP,DRV: 푸시 실패 시 1회 재시도, 이후 다음 폴링이 보정
 ```
 
@@ -225,7 +225,7 @@ flowchart LR
         POLL["poller<br/>30초 (preference)"]
         SRV["push 서버<br/>cosock TCP"]
         MAP["capability 매핑<br/>단위 변환 (HCHO ppb → ppm)"]
-        CUST["커스텀 capability<br/>VOC 지수 · NOx 지수"]
+        CUST["커스텀 capability<br/>VOC 지수 · NOx 지수 · 센서 상태"]
         PREF["preferences<br/>IP · 폴링 주기 · API 토큰"]
     end
     DISC --> POLL
@@ -233,7 +233,7 @@ flowchart LR
     PREF --> SRV
     POLL --> MAP
     SRV --> MAP
-    MAP --> CAPS["표준 capability<br/>veryFineDust · fineDust · dust<br/>carbonDioxide · carbonMonoxide<br/>formaldehyde · temperature · humidity<br/>illuminance · motion · battery · powerSource"]
+    MAP --> CAPS["표준 capability<br/>veryFineDust · fineDust · dust<br/>carbonDioxide · carbonMonoxide<br/>formaldehyde · temperature · humidity"]
     MAP --> CUST
 ```
 
@@ -241,16 +241,16 @@ flowchart LR
 
 ## HTTP API 요약
 
-🔒 표시는 `X-Auth-Token` 헤더가 필요합니다. 토큰은 처음 Wi-Fi를 설정할 때 생성되며, 설정 메뉴 화면에서 확인할 수 있습니다.
+스키마 기준은 [design.md DES-NET-03](docs/spec/design.md#des-net-03-http-api--구현-일부-계획--스키마-단일-기준). 🔒 표시는 `X-Auth-Token` 헤더가 필요합니다. 토큰은 처음 설정할 때 생성되며 메뉴 › API 토큰에서 확인합니다.
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
-| GET | `/api/status` | 측정값 JSON (스키마는 CLAUDE.md 기준으로 고정) |
-| GET | `/api/info` | 펌웨어 버전, 가동시간, 센서 상태, SCD41 변종 |
-| GET / 🔒 POST | `/api/settings` | 화면 유지 시간, 밝기 곡선, 취침 모드, 설치 고도, SEN68 온도 오프셋 |
-| 🔒 POST | `/api/calibrate/co2` | SCD41 강제 보정 (기준 ppm) |
-| 🔒 POST / DELETE | `/api/subscribe` | 이벤트를 받을 허브 주소 등록·해제 |
-| → 허브 | `POST /push` | 동작 감지, USB 탈착, 센서 오류 이벤트 |
+| GET | `/api/status` | 측정값 JSON (스키마 고정) |
+| GET | `/api/info` | 펌웨어 버전, 가동시간, 장비 ID, 센서 상태, SCD41 변종, 전압, 재부팅 원인, FRC 결과, 허브 연결 |
+| GET / 🔒 POST | `/api/settings` | 화면 유지 시간·밝기·상시 켜기, 설치 고도, SEN68 온도 오프셋, 전압 보정, 경고 기준 |
+| 🔒 POST | `/api/calibrate/co2` | SCD41 강제 보정 (400~2000ppm, 202 후 `/api/info`에서 결과) |
+| 🔒 POST / DELETE | `/api/subscribe` | 이벤트를 받을 허브 주소 등록·해제, 허브 시각 `time` |
+| → 허브 | `POST /push` | 센서 오류·복구 이벤트 (`sensor_error`, `sensor_ok`) |
 
 ---
 
@@ -258,30 +258,25 @@ flowchart LR
 
 ```
 airqualitymonitor/
-├── CLAUDE.md          # 설계 기준 문서
+├── CLAUDE.md          # 작업 지침 + 핵심 사실
 ├── README.md          # 이 문서
-├── firmware/          # PlatformIO 프로젝트 (esp32s3, native 테스트 환경)
+├── UI_DESIGN.md       # 화면 설계 (그림 docs/ui/*.png, 시뮬레이터 docs/ui/simulator.html)
+├── firmware/          # PlatformIO 프로젝트 (env: esp32s3, native, i2cscan, tfttest, nodemcu)
 │   ├── include/pins.h
-│   ├── lib/ze07/      # ZE07-CO UART 파서
-│   ├── lib/touch/     # 터치 제스처 판별 (탭 · 스와이프 · 끌기 · 반복 · 2초 누름)
-│   ├── lib/ui/        # 메뉴 상태 머신 · 터치 영역 · 경고 기준(히스테리시스) · 화면 켜짐 타이머 · 값 표시 형식
-│   ├── lib/i2c_check/ # I2C 주소 표 · Sensirion CRC · ID 응답 해석
-│   ├── src/display/   # LovyanGFX 패널·터치 설정, 메인·그래프·메뉴 화면 그리기
-│   ├── src/bringup/i2c_scan.cpp  # I2C 스캔·식별 (pio run -e i2cscan -t upload)
-│   ├── src/bringup/tft_touch_test.cpp  # TFT·터치·I2C 화면 시험 (pio run -e tfttest -t upload)
-│   ├── src/bringup/nodemcu_test.cpp  # NodeMCU 임시 시험: 측정값·I2C·터치·패널 (pio run -e nodemcu -t upload)
-│   ├── src/main.cpp   # bring-up (ZE07 + 터치 UI + 화면 켜짐·밝기)
-│   └── test/          # test_ze07 · test_touch · test_ui · test_menu · test_i2c_check · test_sensirion_data — pio test -e native
-├── edge-driver/       # SmartThings Edge 드라이버 (예정)
+│   ├── lib/           # 하드웨어 무관 로직: api, bridge, history, i2c_check, net_logic, power_monitor,
+│   │                  #   secure_store, sensirion_data, sensors, settings, touch, ui, ze07
+│   ├── src/           # main.cpp, display/, net/, sensors/, storage/, power/, bringup/ (시험 펌웨어)
+│   └── test/          # test_<모듈>/ — pio test -e native
+├── edge-driver/       # SmartThings Edge 드라이버 (Lua): src/, capabilities/, profiles/, tests/, tools/
 └── docs/
-    ├── wiring-fritzing.svg
-    ├── wiring-bringup.svg   # USB 전원만 쓰는 시험 배선 (TFT + SCD41 + SEN68)
-    ├── wiring-nodemcu.svg   # NodeMCU v3(ESP8266) 임시 시험 배선 (+ ZE07-CO)
-    ├── case-layout-v4.svg   # 3D 프린트 케이스 내부 배치 초안 4, 세로 (gen_case_layout_v4.py)
-    ├── case-layout.svg      # 이전 초안 3, 가로 조약돌형 (gen_case_layout.py)
-    └── gen_wiring_bringup.py
+    ├── spec/          # 요구사항·설계·결정·추적표 (기준)
+    ├── project-log.md # 부품·구매·진행 이력
+    ├── edge/          # capability 단위, 설치 방법
+    ├── ui/            # 화면 그림, 시뮬레이터
+    ├── wiring-*.svg   # 배선도 (fritzing 전체 · bringup · nodemcu)
+    └── case-layout-v4.svg  # 케이스 내부 배치 초안 4 (gen_case_layout_v4.py)
 ```
 
 ## 진행 상황
 
-설계는 끝났고 부품 주문 단계입니다. 단계별 체크리스트는 [CLAUDE.md의 진행 상황](CLAUDE.md#진행-상황)을 참고하세요.
+펌웨어와 Edge 드라이버 코드는 native 시험을 통과했고 실물·허브 확인 전입니다 (2026-12-03). 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 요약 체크리스트는 [CLAUDE.md의 진행 상황](CLAUDE.md)을 참고하세요.
