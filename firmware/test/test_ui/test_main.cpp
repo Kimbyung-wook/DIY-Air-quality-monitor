@@ -56,50 +56,6 @@ void test_grade_labels_and_colors_distinct() {
 
 // --- 밝기 ------------------------------------------------------------------
 
-void test_lux_to_brightness_anchor_points() {
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.05f, luxToBrightness(0.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.05f, luxToBrightness(1.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.10f, luxToBrightness(10.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.40f, luxToBrightness(100.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.70f, luxToBrightness(500.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.00f, luxToBrightness(1000.0f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.00f, luxToBrightness(120000.0f));
-}
-
-void test_lux_to_brightness_monotonic_and_in_spec_ranges() {
-  float prev = 0.0f;
-  for (float lux = 0.5f; lux < 5000.0f; lux *= 1.3f) {
-    float b = luxToBrightness(lux);
-    TEST_ASSERT_TRUE(b >= prev);
-    prev = b;
-  }
-  // CLAUDE.md: 10 lux 미만 5~10%, 100~500 lux 40~70%
-  TEST_ASSERT_TRUE(luxToBrightness(5.0f) >= 0.05f && luxToBrightness(5.0f) <= 0.10f);
-  TEST_ASSERT_TRUE(luxToBrightness(250.0f) >= 0.40f && luxToBrightness(250.0f) <= 0.70f);
-}
-
-void test_lux_to_brightness_nan_offset_and_clamp() {
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, kDefaultBrightness, luxToBrightness(NAN));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.50f, luxToBrightness(100.0f, 0.10f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.00f, luxToBrightness(1000.0f, 0.3f));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, kMinBrightness, luxToBrightness(1.0f, -0.3f));
-}
-
-void test_smoother_starts_at_target_then_eases() {
-  BrightnessSmoother s(1000);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 0.2f, s.update(0.2f, 0));
-  float v = s.update(1.0f, 1000);  // 시정수 1번 → 약 63% 이동
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, 0.2f + 0.8f * 0.632f, v);
-  for (uint32_t t = 1100; t <= 10000; t += 100) v = s.update(1.0f, t);
-  TEST_ASSERT_FLOAT_WITHIN(0.01f, 1.0f, v);
-}
-
-void test_smoother_same_time_does_not_move() {
-  BrightnessSmoother s(1000);
-  s.update(0.5f, 100);
-  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.5f, s.update(1.0f, 100));
-}
-
 void test_brightness_to_duty() {
   TEST_ASSERT_EQUAL_UINT32(0, brightnessToDuty(0.0f));
   TEST_ASSERT_EQUAL_UINT32(1023, brightnessToDuty(1.0f));
@@ -111,10 +67,10 @@ void test_brightness_to_duty() {
 
 // --- 화면 켜짐 -----------------------------------------------------------
 
-void test_screen_starts_off_and_motion_turns_on_for_timeout() {
+void test_screen_starts_off_and_touch_turns_on_for_timeout() {
   ScreenPower s;
   TEST_ASSERT_FALSE(s.isOn());
-  s.onMotion(1000, 200.0f);
+  s.onUserInput(1000);
   TEST_ASSERT_TRUE(s.isOn());
   s.update(1000 + 29999);
   TEST_ASSERT_TRUE(s.isOn());
@@ -122,10 +78,10 @@ void test_screen_starts_off_and_motion_turns_on_for_timeout() {
   TEST_ASSERT_FALSE(s.isOn());
 }
 
-void test_motion_extends_timer() {
+void test_touch_extends_timer() {
   ScreenPower s;
-  s.onMotion(0, 200.0f);
-  s.onMotion(20000, 200.0f);
+  s.onUserInput(0);
+  s.onUserInput(20000);
   s.update(45000);
   TEST_ASSERT_TRUE(s.isOn());
   s.update(50000);
@@ -139,32 +95,6 @@ void test_first_user_input_only_wakes() {
   TEST_ASSERT_FALSE(s.onUserInput(10));  // 켜진 뒤로는 화면 조작에 사용
   s.update(10 + 30000);
   TEST_ASSERT_FALSE(s.isOn());
-}
-
-void test_sleep_mode_blocks_motion_in_dark_but_not_user_input() {
-  ScreenPolicy p;
-  p.sleep_mode = true;
-  ScreenPower s(p);
-  s.onMotion(0, 1.0f);
-  TEST_ASSERT_FALSE(s.isOn());
-  s.onMotion(0, NAN);  // 조도 모르면 취침 판정 안 함
-  TEST_ASSERT_TRUE(s.isOn());
-  s.update(40000);
-  s.onMotion(50000, 100.0f);  // 밝으면 켜짐
-  TEST_ASSERT_TRUE(s.isOn());
-  s.update(90000);
-  TEST_ASSERT_TRUE(s.onUserInput(100000));  // 어두워도 엔코더는 켬
-  TEST_ASSERT_TRUE(s.isOn());
-}
-
-void test_sleep_mode_motion_still_extends_when_on() {
-  ScreenPolicy p;
-  p.sleep_mode = true;
-  ScreenPower s(p);
-  s.onUserInput(0);
-  s.onMotion(20000, 0.5f);  // 켜진 상태에서는 연장 (화면 빛 때문에 lux가 엉터리일 수도 있음)
-  s.update(45000);
-  TEST_ASSERT_TRUE(s.isOn());
 }
 
 void test_always_on() {
@@ -183,13 +113,81 @@ void test_always_on() {
   TEST_ASSERT_FALSE(s.isOn());
 }
 
+// 취침 시간대에는 상시 켜기여도 유지 시간 뒤 꺼짐, 터치로는 켜짐 (DEC-UI-25)
+void test_always_on_ignored_while_sleeping() {
+  ScreenPolicy p;
+  p.always_on = true;
+  ScreenPower s(p);
+  s.update(0, false);
+  TEST_ASSERT_TRUE(s.isOn());
+  s.update(10000, true);   // 취침 시작: 상시 켜기가 멈추고 마지막 활동(0)부터 유지 시간
+  TEST_ASSERT_TRUE(s.isOn());
+  s.update(40000, true);
+  TEST_ASSERT_FALSE(s.isOn());
+  TEST_ASSERT_TRUE(s.onUserInput(50000));  // 취침 중에도 터치는 켬
+  s.update(79999, true);
+  TEST_ASSERT_TRUE(s.isOn());
+  s.update(80000, true);
+  TEST_ASSERT_FALSE(s.isOn());
+  s.update(90000, false);  // 취침 끝 → 상시 켜기
+  TEST_ASSERT_TRUE(s.isOn());
+}
+
 void test_screen_timer_survives_millis_wrap() {
   ScreenPower s;
-  s.onMotion(0xFFFFFFFFu - 1000, 200.0f);
+  s.onUserInput(0xFFFFFFFFu - 1000);
   s.update(5000);  // 넘침 후 약 6초
   TEST_ASSERT_TRUE(s.isOn());
   s.update(30000);
   TEST_ASSERT_FALSE(s.isOn());
+}
+
+// --- 취침 시간대 (REQ-UI-38·39) -----------------------------------------------
+
+// 2026-12-03 00:00:00 UTC = 1796256000
+static const uint32_t kMidnightUtc = 1796256000u;
+static uint32_t utcAtKst(int h, int m) {  // KST h:m 의 UTC epoch (같은 날)
+  return kMidnightUtc + static_cast<uint32_t>(((h * 60 + m) - 540 + 1440) % 1440) * 60u;
+}
+
+void test_local_minute_of_day_and_tz() {
+  TEST_ASSERT_EQUAL(-1, localMinuteOfDay(0, 540));
+  TEST_ASSERT_EQUAL(540, localMinuteOfDay(kMidnightUtc, 540));        // KST 09:00
+  TEST_ASSERT_EQUAL(0, localMinuteOfDay(kMidnightUtc, 0));
+  TEST_ASSERT_EQUAL(1440 - 300, localMinuteOfDay(kMidnightUtc, -300));  // UTC-5 전날 19:00
+  TEST_ASSERT_EQUAL(23 * 60 + 30, localMinuteOfDay(utcAtKst(23, 30), 540));
+}
+
+void test_sleep_window_overnight_and_same_day() {
+  SleepSchedule s;
+  s.enabled = true;
+  s.start_min = 23 * 60;
+  s.end_min = 7 * 60;  // 자정 넘김
+  TEST_ASSERT_TRUE(inSleepWindow(s, utcAtKst(23, 0), 540));
+  TEST_ASSERT_TRUE(inSleepWindow(s, utcAtKst(2, 30), 540));
+  TEST_ASSERT_TRUE(inSleepWindow(s, utcAtKst(6, 50), 540));
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(7, 0), 540));  // 끝은 포함 안 함
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(22, 50), 540));
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(12, 0), 540));
+  s.start_min = 13 * 60;
+  s.end_min = 15 * 60;  // 낮잠
+  TEST_ASSERT_TRUE(inSleepWindow(s, utcAtKst(14, 0), 540));
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(15, 0), 540));
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(12, 50), 540));
+}
+
+void test_sleep_window_off_unknown_time_or_empty() {
+  SleepSchedule s;
+  s.enabled = true;
+  TEST_ASSERT_FALSE(inSleepWindow(s, 0, 540));  // 허브 시각 전에는 적용 안 함
+  s.enabled = false;
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(2, 0), 540));
+  s.enabled = true;
+  s.start_min = s.end_min = 600;  // 빈 구간
+  TEST_ASSERT_FALSE(inSleepWindow(s, utcAtKst(10, 0), 540));
+  SleepSchedule d;
+  TEST_ASSERT_EQUAL(10, effectiveBrightnessPct(80, d, true));
+  TEST_ASSERT_EQUAL(80, effectiveBrightnessPct(80, d, false));
 }
 
 // --- 값 표시 형식 ------------------------------------------------------
@@ -232,6 +230,32 @@ void test_hub_online() {
   TEST_ASSERT_TRUE(hubOnline(120000, true, 0));
   TEST_ASSERT_FALSE(hubOnline(120001, true, 0));
   TEST_ASSERT_TRUE(hubOnline(1000, true, 0xFFFFFFFFu - 1000));  // millis 넘침
+}
+
+// 허브 연결 창 = max(최근 폴링 간격 × 2, 120초) (DES-NET-07, DEC-NET-05)
+void test_hub_link_adaptive_window() {
+  HubLink h;
+  TEST_ASSERT_FALSE(h.online(1000));
+  h.onPoll(0);
+  TEST_ASSERT_EQUAL_UINT32(120000, h.windowMs());  // 간격 모름 → 최소 2분
+  TEST_ASSERT_TRUE(h.online(120000));
+  TEST_ASSERT_FALSE(h.online(120001));
+  h.onPoll(30000);  // 30초 주기 → 창 2분 그대로
+  TEST_ASSERT_EQUAL_UINT32(120000, h.windowMs());
+  h.onPoll(330000);  // 5분 주기 → 창 10분
+  TEST_ASSERT_EQUAL_UINT32(600000, h.windowMs());
+  TEST_ASSERT_TRUE(h.online(330000 + 599000));
+  TEST_ASSERT_FALSE(h.online(330000 + 600001));
+  h.onPoll(340000);  // 다시 짧아지면 창도 줄어듦 (최소 2분)
+  TEST_ASSERT_EQUAL_UINT32(120000, h.windowMs());
+}
+
+void test_hub_link_millis_wrap() {
+  HubLink h;
+  h.onPoll(0xFFFFFFFFu - 100000);
+  h.onPoll(199999);  // 넘침을 건너 30만 ms 간격
+  TEST_ASSERT_EQUAL_UINT32(600000, h.windowMs());
+  TEST_ASSERT_TRUE(h.online(500000));
 }
 
 // --- 패널 판별 -------------------------------------------------------------
@@ -327,23 +351,22 @@ int main(int, char**) {
   RUN_TEST(test_pm10_grade_boundaries);
   RUN_TEST(test_co2_grade_boundaries);
   RUN_TEST(test_grade_labels_and_colors_distinct);
-  RUN_TEST(test_lux_to_brightness_anchor_points);
-  RUN_TEST(test_lux_to_brightness_monotonic_and_in_spec_ranges);
-  RUN_TEST(test_lux_to_brightness_nan_offset_and_clamp);
-  RUN_TEST(test_smoother_starts_at_target_then_eases);
-  RUN_TEST(test_smoother_same_time_does_not_move);
   RUN_TEST(test_brightness_to_duty);
-  RUN_TEST(test_screen_starts_off_and_motion_turns_on_for_timeout);
-  RUN_TEST(test_motion_extends_timer);
+  RUN_TEST(test_screen_starts_off_and_touch_turns_on_for_timeout);
+  RUN_TEST(test_touch_extends_timer);
   RUN_TEST(test_first_user_input_only_wakes);
-  RUN_TEST(test_sleep_mode_blocks_motion_in_dark_but_not_user_input);
-  RUN_TEST(test_sleep_mode_motion_still_extends_when_on);
   RUN_TEST(test_always_on);
+  RUN_TEST(test_always_on_ignored_while_sleeping);
   RUN_TEST(test_screen_timer_survives_millis_wrap);
+  RUN_TEST(test_local_minute_of_day_and_tz);
+  RUN_TEST(test_sleep_window_overnight_and_same_day);
+  RUN_TEST(test_sleep_window_off_unknown_time_or_empty);
   RUN_TEST(test_format_fixed);
   RUN_TEST(test_format_fixed_truncates_small_buffer);
   RUN_TEST(test_format_uptime);
   RUN_TEST(test_hub_online);
+  RUN_TEST(test_hub_link_adaptive_window);
+  RUN_TEST(test_hub_link_millis_wrap);
   RUN_TEST(test_alert_over_levels_and_hysteresis);
   RUN_TEST(test_alert_danger_drops_straight_to_normal);
   RUN_TEST(test_alert_range_out_both_sides);

@@ -8,7 +8,7 @@
 
 namespace storage {
 
-// --- 설정 (NVS "aqcfg"/"blob_e", AES-256-GCM, NET-03) ---
+// --- 설정 (NVS "aqcfg"/"blob_e", AES-256-GCM, DEC-SEC-02) ---
 // 없거나 깨졌거나 복호화 실패면 false (*c는 기본값 → Wi-Fi 없음 → 설정 모드). 예전 평문 "blob"은 읽고 암호화로 옮김
 bool loadConfig(cfg::Config* c);
 bool saveConfig(const cfg::Config& c);
@@ -26,10 +26,21 @@ BootInfo recordBoot(int reason);
 bool loadTouchCal(uint16_t cal[8]);
 bool saveTouchCal(const uint16_t cal[8]);
 
-// --- 그래프 기록 (LittleFS /h24.bin, /h30.bin, DATA-01) ---
+// --- 그래프 기록 (LittleFS /h24.bin, /h30.bin, REQ-DATA-03) ---
 bool historyBegin();                      // 마운트 (처음이면 포맷)
 int historyRestore(hist::Recorder& r);    // 읽은 기록 수
 bool historyAppend(int period, const hist::Record& rec);
-void historyErase();                      // 기록 지우기 (지금은 메뉴 없음, 시리얼 명령용)
+void historyErase();                      // 기록 지우기 (공장 초기화, 시리얼 명령 hist-erase)
+
+// --- SEN68 팬 세정 기록 (NVS "aqfan", REQ-SEN-15, DES-SEN-05) ---
+// 값은 last_epoch·since_s·ever. 없으면 false (*r는 기본값 = 기록 없음)
+bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever);
+bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever);
+
+// --- 공장 초기화 (REQ-UI-37, DEC-UI-24) ---
+// 지움: 설정·경고 기준·토큰·Wi-Fi·허브 구독(aqcfg), 그래프 기록(LittleFS), 팬 세정 기록(aqfan)
+// 남김: 터치 보정(aqtouch), 전압 보정 배율(v5_scale·v33_scale), 부팅 횟수(aqboot)
+// 끝나면 호출한 쪽이 재부팅 → Wi-Fi 없음 → 설정 모드, 토큰은 설정 저장 때 새로 생성
+bool factoryReset(float v5_scale, float v33_scale);
 
 }  // namespace storage

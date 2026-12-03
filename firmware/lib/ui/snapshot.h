@@ -1,5 +1,5 @@
 // 화면 한 장을 그리는 데 필요한 값 묶음. 없는 측정값은 NAN.
-// /api/status JSON과 같은 이름을 쓴다 (CLAUDE.md 응답 예시).
+// /api/status JSON과 같은 이름을 쓴다 (docs/spec/design.md DES-NET-03 예시).
 #pragma once
 
 #include <math.h>
@@ -45,7 +45,7 @@ struct Snapshot {
   char ip[16] = "--";
   char ssid[33] = "";
   bool ap_active = false;       // Wi-Fi 설정 모드 (AP)
-  char ap_pass[9] = "";       // 설정 모드 AP 비밀번호 (D-26)
+  char ap_pass[9] = "";       // 설정 모드 AP 비밀번호 (DEC-SEC-01)
   bool ap_secret_visible = false;  // 비밀번호·QR 표시 중 (1분)
   int ap_secret_seconds = 0;
   char ap_name[12] = "";        // "AQMON-1A2B"
@@ -58,7 +58,7 @@ struct Snapshot {
   const char* scd41_variant = "?";         // "SCD41" 등 (get_sensor_variant)
   const char* sen68_product = "";
 
-  // 센서가 보낸 정수 그대로 (센서 값 화면 raw 열, UI-14). sensors::Raw와 같은 배치
+  // 센서가 보낸 정수 그대로 (센서 값 화면 raw 열, REQ-UI-23). sensors::Raw와 같은 배치
   uint16_t raw_sen68[9] = {};  // PM1 PM2.5 PM4 PM10 RH T VOC NOx HCHO (read_measured_values 순서)
   uint16_t raw_scd41[3] = {};  // CO2, 온도, 습도
   uint16_t raw_sht45[2] = {};  // 온도, 습도

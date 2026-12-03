@@ -164,7 +164,7 @@ void test_html_escape_and_portal_page() {
   TEST_ASSERT_TRUE(buildPortalPage(nets, 2, "AQMON-1A2B", "", nullptr, tiny, sizeof tiny) < sizeof tiny);
 }
 
-// --- 설정 모드 AP 비밀번호·QR·표시 타이머 (UI_DESIGN D-26) ---
+// --- 설정 모드 AP 비밀번호·QR·표시 타이머 (DEC-SEC-01) ---
 static const uint32_t* g_seq = nullptr;
 static int g_seq_i = 0;
 static uint32_t seqRand() { return g_seq[g_seq_i++]; }
@@ -226,7 +226,7 @@ void test_secret_reveal_one_minute_and_tap_again() {
   TEST_ASSERT_FALSE(r.visible(100000));
 }
 
-// 허브 시각 맞춤 (DEC-47): 장치 시각이 없거나 5초 넘게 어긋날 때만
+// 허브 시각 맞춤 (DEC-NET-02): 장치 시각이 없거나 5초 넘게 어긋날 때만
 void test_should_set_clock_from_hub() {
   TEST_ASSERT_TRUE(shouldSetClock(0, 1796256000u));
   TEST_ASSERT_FALSE(shouldSetClock(1796256000u, 0));

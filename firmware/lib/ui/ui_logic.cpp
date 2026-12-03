@@ -16,8 +16,6 @@ Grade byThresholds(float v, float good, float moderate, float bad) {
   return Grade::VeryBad;
 }
 
-float clampf(float v, float lo, float hi) { return v < lo ? lo : (v > hi ? hi : v); }
-
 }  // namespace
 
 Grade gradePm25(float v) { return byThresholds(v, 15, 35, 75); }
@@ -44,41 +42,6 @@ uint16_t gradeColor565(Grade g) {
   }
 }
 
-float luxToBrightness(float lux, float offset) {
-  float b;
-  if (isnan(lux)) {
-    b = kDefaultBrightness;
-  } else if (lux <= 1.0f) {
-    b = kMinBrightness;
-  } else {
-    // log10(lux) 꺾은선
-    static const float kX[] = {0.0f, 1.0f, 2.0f, 2.69897f, 3.0f};
-    static const float kY[] = {0.05f, 0.10f, 0.40f, 0.70f, 1.00f};
-    const float x = log10f(lux);
-    b = 1.0f;
-    for (int i = 0; i < 4; ++i) {
-      if (x <= kX[i + 1]) {
-        b = kY[i] + (kY[i + 1] - kY[i]) * (x - kX[i]) / (kX[i + 1] - kX[i]);
-        break;
-      }
-    }
-  }
-  return clampf(b + offset, kMinBrightness, 1.0f);
-}
-
-float BrightnessSmoother::update(float target, uint32_t now_ms) {
-  if (!started_) {
-    started_ = true;
-    value_ = target;
-  } else {
-    const uint32_t dt = now_ms - last_ms_;
-    const float a = 1.0f - expf(-static_cast<float>(dt) / static_cast<float>(tau_ms_));
-    value_ += (target - value_) * a;
-  }
-  last_ms_ = now_ms;
-  return value_;
-}
-
 uint32_t brightnessToDuty(float brightness, uint8_t bits) {
   const uint32_t max = (1u << bits) - 1;
   if (!(brightness > 0.0f)) return 0;
@@ -91,19 +54,14 @@ void ScreenPower::wake(uint32_t now_ms) {
   last_activity_ms_ = now_ms;
 }
 
-void ScreenPower::onMotion(uint32_t now_ms, float lux) {
-  if (!on_ && p_.sleep_mode && !isnan(lux) && lux < p_.sleep_lux) return;
-  wake(now_ms);
-}
-
 bool ScreenPower::onUserInput(uint32_t now_ms) {
   const bool was_off = !on_;
   wake(now_ms);
   return was_off;
 }
 
-void ScreenPower::update(uint32_t now_ms) {
-  if (p_.always_on) {
+void ScreenPower::update(uint32_t now_ms, bool sleeping) {
+  if (p_.always_on && !sleeping) {
     wake(now_ms);  // 상시 켜기를 끄면 그 순간부터 유지 시간이 흐른다
     return;
   }
@@ -130,6 +88,34 @@ void formatUptime(char* buf, size_t n, uint32_t s) {
 
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {
   return ever_polled && now_ms - last_poll_ms <= window_ms;
+}
+
+void HubLink::onPoll(uint32_t now_ms) {
+  if (polled_) interval_ms_ = now_ms - last_ms_;
+  polled_ = true;
+  last_ms_ = now_ms;
+}
+
+uint32_t HubLink::windowMs() const {
+  const uint64_t w = static_cast<uint64_t>(interval_ms_) * 2;
+  if (w < kMinWindowMs) return kMinWindowMs;
+  return w > 0xFFFFFFFFull ? 0xFFFFFFFFu : static_cast<uint32_t>(w);
+}
+
+int localMinuteOfDay(uint32_t utc_epoch, int tz_offset_min) {
+  if (utc_epoch == 0) return -1;
+  const int64_t local = static_cast<int64_t>(utc_epoch) + static_cast<int64_t>(tz_offset_min) * 60;
+  int64_t sec = local % 86400;
+  if (sec < 0) sec += 86400;
+  return static_cast<int>(sec / 60);
+}
+
+bool inSleepWindow(const SleepSchedule& s, uint32_t utc_epoch, int tz_offset_min) {
+  if (!s.enabled) return false;
+  const int m = localMinuteOfDay(utc_epoch, tz_offset_min);
+  if (m < 0 || s.start_min == s.end_min) return false;
+  if (s.start_min < s.end_min) return m >= s.start_min && m < s.end_min;
+  return m >= s.start_min || m < s.end_min;  // 자정 넘김
 }
 
 }  // namespace ui

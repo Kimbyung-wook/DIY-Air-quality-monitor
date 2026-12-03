@@ -60,7 +60,7 @@ void connectSta() {
 uint32_t hwRandom() { return esp_random(); }
 
 void startAp() {
-  // WPA2 + 열 때마다 새 무작위 숫자 8자리 (UI_DESIGN D-26). NVS에 저장하지 않음
+  // WPA2 + 열 때마다 새 무작위 숫자 8자리 (DEC-SEC-01). NVS에 저장하지 않음
   net::makeApPassword(hwRandom, g_st.ap_pass);
   g_reveal.show(millis());
   WiFi.mode(WIFI_AP_STA);  // 기존 STA 연결은 유지
@@ -150,6 +150,7 @@ void handleAll() {
     q.token = g_server.hasHeader("X-Auth-Token") ? tok.c_str() : nullptr;
     const String ip = g_server.client().remoteIP().toString();
     q.remote_ip = ip.c_str();
+    q.now_ms = millis();
     const api::Response r = g_api->handle(q);
     g_server.send(r.status, "application/json", r.body);
     return;
@@ -174,9 +175,9 @@ void handleAll() {
 
 void startServices() {
   g_services_up = true;
-  // 시각은 인터넷 NTP를 쓰지 않고 허브가 /api/subscribe로 준다 (DEC-47, setClockFromHub)
+  // 시각은 인터넷 NTP를 쓰지 않고 허브가 /api/subscribe로 준다 (DEC-NET-02, setClockFromHub)
   if (MDNS.begin(g_host_name)) {
-    MDNS.setInstanceName(g_host_name);  // 서비스 인스턴스 이름도 aqmon-xxxx (NET-04)
+    MDNS.setInstanceName(g_host_name);  // 서비스 인스턴스 이름도 aqmon-xxxx (DEC-NET-04)
     MDNS.addService("aqmon", "tcp", 80);
     MDNS.addServiceTxt("aqmon", "tcp", "id", static_cast<const char*>(g_id));
     MDNS.addServiceTxt("aqmon", "tcp", "fw", g_fw);

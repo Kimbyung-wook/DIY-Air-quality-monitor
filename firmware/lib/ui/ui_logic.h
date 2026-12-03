@@ -1,8 +1,9 @@
 // 화면 표시 로직 (하드웨어 무관, native 단위 테스트: test/test_ui)
 //
 // - 등급: PM2.5·PM10 환경부 기준, CO2 (1000ppm 이하 좋음)
-// - 밝기: lux → 백라이트 밝기 (로그 스케일) + 완만한 전환
-// - 화면 켜짐: PIR·엔코더 입력, 30초 유지, 취침 모드, 상시 켜기
+// - 밝기: 설정 % → 백라이트 듀티 (조도 센서 밝기 곡선은 폐기, REQ-HW-91)
+// - 화면 켜짐: 터치 입력, 유지 시간, 상시 켜기, 취침 시간대 (DES-UI-06, DEC-UI-25)
+// - 허브 연결 판정: 폴링 간격에 맞춘 창 (DES-NET-07, DEC-NET-05)
 // - 값 표시 형식: 없는 값(NaN)은 "--"
 #pragma once
 
@@ -27,27 +28,6 @@ uint16_t gradeColor565(Grade g);     // TFT RGB565 색
 
 // --- 밝기 ------------------------------------------------------------------
 
-constexpr float kMinBrightness = 0.05f;
-constexpr float kDefaultBrightness = 0.6f;  // 조도 센서가 없거나 오류일 때
-
-// lux를 0.05~1.0 밝기로. log10(lux) 기준 꺾은선: 1lux 5%, 10lux 10%, 100lux 40%,
-// 500lux 70%, 1000lux 이상 100%. offset은 설정 메뉴 '밝기 보정' (-0.3~+0.3 정도).
-float luxToBrightness(float lux, float offset = 0.0f);
-
-// 1차 저역 통과로 밝기를 천천히 따라간다 (시정수 tau_ms). 첫 호출은 목표값으로 바로 시작.
-class BrightnessSmoother {
- public:
-  explicit BrightnessSmoother(uint32_t tau_ms = 1500) : tau_ms_(tau_ms) {}
-  float update(float target, uint32_t now_ms);
-  float value() const { return value_; }
-
- private:
-  uint32_t tau_ms_;
-  float value_ = 0.0f;
-  uint32_t last_ms_ = 0;
-  bool started_ = false;
-};
-
 // 밝기(0~1) → LEDC 듀티 (bits 해상도). 0 이하는 0 (완전히 끔).
 uint32_t brightnessToDuty(float brightness, uint8_t bits = 10);
 
@@ -55,9 +35,7 @@ uint32_t brightnessToDuty(float brightness, uint8_t bits = 10);
 
 struct ScreenPolicy {
   uint32_t timeout_ms = 30000;  // 마지막 입력 후 유지 시간
-  bool sleep_mode = false;      // 취침 모드: 아주 어두우면 PIR로는 켜지지 않음
-  float sleep_lux = 3.0f;       // 취침 모드 기준 (실측 후 조정)
-  bool always_on = false;       // 상시 켜기 (유선 USB 전원)
+  bool always_on = false;       // 상시 켜기 (유선 USB 전원). 취침 시간대에는 무시
 };
 
 class ScreenPower {
@@ -66,15 +44,11 @@ class ScreenPower {
   void setPolicy(const ScreenPolicy& p) { p_ = p; }
   const ScreenPolicy& policy() const { return p_; }
 
-  // PIR 감지. lux는 화면이 꺼진 상태에서 잰 값 (NaN이면 취침 판정 안 함).
-  void onMotion(uint32_t now_ms, float lux);
-
-  // 엔코더 회전·누름. 화면이 꺼져 있었으면 켜기만 하고 true (= 입력을 화면 전환에 쓰지 말 것).
-  // 취침 모드여도 사람이 직접 조작한 것이라 켠다.
+  // 터치. 화면이 꺼져 있었으면 켜기만 하고 true (= 입력을 화면 전환에 쓰지 말 것). 취침 중에도 켠다
   bool onUserInput(uint32_t now_ms);
 
-  // 주기적으로 호출. 유지 시간이 지나면 끈다.
-  void update(uint32_t now_ms);
+  // 주기적으로 호출. 유지 시간이 지나면 끈다. sleeping = 취침 시간대 (상시 켜기여도 유지 시간 뒤 꺼짐)
+  void update(uint32_t now_ms, bool sleeping = false);
 
   bool isOn() const { return on_; }
 
@@ -86,6 +60,26 @@ class ScreenPower {
   uint32_t last_activity_ms_ = 0;
 };
 
+// --- 취침 모드 (REQ-UI-38·39, DES-UI-06, DEC-UI-25) ---------------------------------------
+
+struct SleepSchedule {
+  bool enabled = false;
+  uint16_t start_min = 23 * 60;  // 현지 시각 분 (0~1430, 10분 단위)
+  uint16_t end_min = 7 * 60;     // start > end면 자정을 넘김. 같으면 빈 구간
+  uint8_t brightness_pct = 10;   // 취침 밝기 5~100
+};
+constexpr int kTzDefaultMin = 540;  // UTC+9
+constexpr int kTzMinMin = -720, kTzMaxMin = 840;
+
+// 지금이 취침 시간대인지. 시각을 모르면(epoch 0) 적용 안 함
+bool inSleepWindow(const SleepSchedule& s, uint32_t utc_epoch, int tz_offset_min);
+// 현지 시각 "분" (0~1439). epoch 0이면 -1
+int localMinuteOfDay(uint32_t utc_epoch, int tz_offset_min);
+// 화면 밝기 %: 취침 중이면 취침 밝기
+inline int effectiveBrightnessPct(int normal_pct, const SleepSchedule& s, bool sleeping) {
+  return sleeping ? s.brightness_pct : normal_pct;
+}
+
 // --- 값 표시 형식 ------------------------------------------------------
 
 // v를 소수점 decimals자리로. NaN·무한대는 "--". 버퍼가 작으면 잘라서 끝에 '\0'.
@@ -96,5 +90,22 @@ void formatUptime(char* buf, size_t n, uint32_t seconds);
 
 // 허브가 window_ms 안에 /api/status를 폴링했으면 연결 OK
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms = 120000);
+
+// 허브 연결 판정 (DES-NET-07, DEC-NET-05): 창 = max(최근 폴링 간격 × 2, 120초)
+// 폴링 주기를 5분으로 늘려도 '끊김'으로 깜빡이지 않게
+class HubLink {
+ public:
+  static constexpr uint32_t kMinWindowMs = 120000;
+  void onPoll(uint32_t now_ms);
+  bool online(uint32_t now_ms) const { return hubOnline(now_ms, polled_, last_ms_, windowMs()); }
+  uint32_t windowMs() const;
+  bool everPolled() const { return polled_; }
+  uint32_t lastPollMs() const { return last_ms_; }
+
+ private:
+  bool polled_ = false;
+  uint32_t last_ms_ = 0;
+  uint32_t interval_ms_ = 0;  // 마지막 두 폴링 사이
+};
 
 }  // namespace ui

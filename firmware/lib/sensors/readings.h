@@ -12,7 +12,7 @@ enum class State : uint8_t { Missing, Warmup, Ok, Error };  // ui::SensorState�
 
 enum Id : uint8_t { kSen68, kScd41, kSht45, kZe07, kCount };  // ui::SensorId와 같은 순서
 
-// 센서 값 화면의 raw 열 (UI-14): 센서가 보낸 정수 그대로
+// 센서 값 화면의 raw 열 (REQ-UI-23): 센서가 보낸 정수 그대로
 struct Raw {
   uint16_t sen68[9] = {};   // read_measured_values 9워드 (sensirion_data 순서)
   uint16_t scd41[3] = {};   // CO2, 온도 raw, 습도 raw

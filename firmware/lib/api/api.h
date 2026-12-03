@@ -1,4 +1,4 @@
-// HTTP API (CLAUDE.md '시스템 구조 › ESP32-S3 펌웨어', NET-02). 하드웨어 무관, native 테스트: test/test_api
+// HTTP API (REQ-NET-08~12·REQ-SEC-01, docs/spec/design.md DES-NET-03). 하드웨어 무관, native 테스트: test/test_api
 //
 // 웹 서버 어댑터(src/net)는 요청을 Request로 넘기고 Response를 그대로 돌려준다.
 // JSON 만들기·읽기, 토큰 확인, 경로 고르기, 값 검사는 모두 여기서. 실제 동작(FRC, 저장)은 Backend.
@@ -39,17 +39,36 @@ bool needsAuth(Route r);
 bool authorized(const char* header, const char* token);
 
 // 기기 정보 화면·/api/info에만 있는 값
+// 센서 통신 통계 (REQ-SEN-16, 드라이버 DriverStats를 main이 옮겨 담음)
+struct LinkStats {
+  uint32_t ok = 0, nack = 0, crc = 0, timeout = 0, restarts = 0;
+};
+
+// SEN68 팬 세정 기록 (REQ-UI-26, REQ-NET-09, DES-SEN-05)
+// 드라이버 sensors::FanCleanRecord·FanCleanInfo를 main이 옮겨 담음
+struct FanCleanInfo {
+  uint32_t last_epoch = 0;  // 마지막 세정 UTC epoch, 모르면 0 (한 번도 안 했거나 허브 시각 전)
+  uint32_t since_s = 0;     // 마지막 세정 뒤 누적 가동 초 (기록이 없으면 첫 부팅부터)
+  int days = 7;             // 설정 주기
+  bool running = false;     // 지금 세정 중
+};
+
 struct InfoExtra {
   const char* reset_reason = "unknown";
   uint32_t boot_count = 0;
   uint32_t brownout_count = 0;
   uint32_t watchdog_count = 0;
-  const char* device_id = "";      // NET-04, 공장 MAC 끝 4자리 소문자 hex
+  const char* device_id = "";      // DEC-NET-04, 공장 MAC 끝 4자리 소문자 hex
   const char* hostname = "";       // "aqmon-xxxx"
   const char* mac = "";
   bool hub_registered = false;
   const char* frc_status = "none";  // "none" "running" "done" "failed"
   int frc_correction_ppm = 0;       // done일 때
+  FanCleanInfo fan_clean;
+  LinkStats link[4];                // ui::SensorId 순서 (sen68, scd41, sht45, ze07)
+  uint32_t i2c_recoveries = 0;      // 버스 9펄스 복구
+  uint32_t ze07_frames = 0, ze07_bad_frames = 0;
+  int tz_offset_min = 540;          // 기기 정보 "현지 시각" 계산용과 같은 값
 };
 
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };
@@ -63,7 +82,7 @@ size_t buildError(const char* msg, char* out, size_t cap);
 
 // 일부 키만 있어도 됨. 성공하면 *io에 반영하고 true. 실패면 *io 그대로, err에 이유
 bool applySettings(const char* body, cfg::Config* io, char* err, size_t err_cap);
-// "time"(UTC epoch 초, 선택)은 허브 시각 (DEC-47). 없으면 *epoch = 0. 2024-01-01 전이거나 정수가 아니면 400
+// "time"(UTC epoch 초, 선택)은 허브 시각 (DEC-NET-02). 없으면 *epoch = 0. 2024-01-01 전이거나 정수가 아니면 400
 bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* epoch, char* err, size_t err_cap);
 bool parseCalibrateCo2(const char* body, int* ppm, char* err, size_t err_cap);
 
@@ -76,6 +95,26 @@ struct Request {
   const char* body = "";
   const char* token = nullptr;      // X-Auth-Token 헤더 (없으면 nullptr)
   const char* remote_ip = "";
+  uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
+};
+
+// 토큰 오답 제한 (REQ-SEC-09, DES-SEC-03, DEC-SEC-05): 60초 안에 5번 넘게 틀리면 60초 동안 🔒 요청 429.
+// 장치 전체 하나 (IP별로 나누지 않음: 공격자가 IP를 바꿔도 같음, 허브도 잠깐 막히지만 1분 뒤 풀림)
+class AuthLimiter {
+ public:
+  static constexpr uint32_t kWindowMs = 60000;
+  static constexpr int kMaxFails = 5;
+  static constexpr uint32_t kLockMs = 60000;
+
+  bool locked(uint32_t now_ms);
+  void onFail(uint32_t now_ms);
+  uint32_t retryAfterS(uint32_t now_ms);  // 잠겨 있지 않으면 0
+
+ private:
+  uint32_t fails_[kMaxFails + 1] = {};
+  int n_ = 0, head_ = 0;
+  bool locked_ = false;
+  uint32_t lock_start_ms_ = 0;
 };
 
 struct Response {
@@ -95,7 +134,7 @@ class Backend {
   virtual FrcStart runFrc(int ppm) = 0;
   // /api/status를 누가 읽었는지 (허브 연결 표시)
   virtual void onStatusPolled(const char* remote_ip) { (void)remote_ip; }
-  // 허브가 /api/subscribe로 준 시각 (DEC-47). 맞췄으면 true
+  // 허브가 /api/subscribe로 준 시각 (DEC-NET-02). 맞췄으면 true
   virtual bool onHubTime(uint32_t epoch) {
     (void)epoch;
     return false;
@@ -112,7 +151,8 @@ class Service {
   Response error(int status, const char* msg);
 
   Backend* b_;
-  char buf_[2048];
+  AuthLimiter limiter_;
+  char buf_[3072];
 };
 
 }  // namespace api

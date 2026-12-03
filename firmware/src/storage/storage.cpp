@@ -56,7 +56,7 @@ void compactIfNeeded(int period) {
 
 }  // namespace
 
-// --- 설정 암호화 (NET-03) -------------------------------------------------------------
+// --- 설정 암호화 (DEC-SEC-02) -------------------------------------------------------------
 // 설정 덩어리 전체(Wi-Fi SSID·비밀번호, API 토큰 = OTA 비밀번호 포함)를 lib/secure_store로 감싸 "blob_e"에 저장.
 // 여기는 기기 쪽 부품만: AES-256-GCM 엔진(mbedtls), 키 공급원(공장 MAC → SHA-256), 하드웨어 난수.
 // 키 공급원은 나중에 eFuse HMAC 키로 바꿀 수 있게 분리 (eFuse 굽기는 되돌릴 수 없어 자동 실행 안 함).
@@ -252,6 +252,51 @@ void historyErase() {
   if (!g_fs_ok) return;
   LittleFS.remove(kFile[0]);
   LittleFS.remove(kFile[1]);
+}
+
+bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever) {
+  *last_epoch = 0;
+  *since_s = 0;
+  *ever = false;
+  Preferences p;
+  if (!p.begin("aqfan", true)) return false;
+  const bool ok = p.isKey("since");
+  if (ok) {
+    *last_epoch = p.getUInt("last", 0);
+    *since_s = p.getUInt("since", 0);
+    *ever = p.getBool("ever", false);
+  }
+  p.end();
+  return ok;
+}
+
+bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever) {
+  Preferences p;
+  if (!p.begin("aqfan", false)) return false;
+  const bool ok = p.putUInt("last", last_epoch) == 4 && p.putUInt("since", since_s) == 4 && p.putBool("ever", ever) == 1;
+  p.end();
+  return ok;
+}
+
+bool factoryReset(float v5_scale, float v33_scale) {
+  bool ok = true;
+  Preferences p;
+  if (p.begin("aqcfg", false)) {
+    ok = p.clear() && ok;
+    p.end();
+  }
+  if (p.begin("aqfan", false)) {
+    ok = p.clear() && ok;
+    p.end();
+  }
+  historyErase();
+  // 전압 보정만 남긴 새 설정 (Wi-Fi·토큰 없음 → 다음 부팅은 설정 모드)
+  cfg::Config c;
+  c.v5_scale = v5_scale;
+  c.v33_scale = v33_scale;
+  ok = saveConfig(c) && ok;
+  Serial.printf("[reset] 공장 초기화 %s (터치·전압 보정은 유지)\n", ok ? "OK" : "일부 실패");
+  return ok;
 }
 
 }  // namespace storage

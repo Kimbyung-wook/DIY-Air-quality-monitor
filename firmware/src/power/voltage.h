@@ -1,4 +1,4 @@
-// 전압 ADC 어댑터 (GPIO 4·5, PWR-04). 계산·경고는 lib/power_monitor
+// 전압 ADC 어댑터 (GPIO 4·5, REQ-PWR-04). 계산·경고는 lib/power_monitor
 // AQ_HAS_VSENSE=0 (분압기 아직 없음)이면 읽지 않고 값은 NAN
 #pragma once
 

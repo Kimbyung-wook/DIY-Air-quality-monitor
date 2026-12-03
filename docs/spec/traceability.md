@@ -32,14 +32,14 @@
 | REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 미검증 |
 | REQ-SYS-08 | DES-SYS-03 | — | src/main.cpp (task_wdt) | H | VER-SYS-08 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-09 | DES-SYS-03 | — | src/main.cpp, lib/api | test_api | VER-SYS-09 (T·H) | 구현 · 실물 미확인 |
-| REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | — | — | VER-SYS-10 (T) | 미구현 |
+| REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`), lib/api, src/display/screens.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인 (시간대는 API로만 변경) |
 
 ## 2. 센서 측정 (SEN)
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors | test_sensors | VER-SEN-01 (H) | 구현 · 실물 미확인 |
-| REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors | VER-SEN-02 (R·T) | 일부 구현 (세정 예외 미구현) |
+| REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인 (stop은 세정 때만) |
 | REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge, test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-05 | DES-SEN-02 | DEC-SEN-03 | lib/sensors/scd41_driver | test_sensors | VER-SEN-05 (T) | 구현 · 실물 미확인 |
@@ -50,10 +50,10 @@
 | REQ-SEN-10 | DES-SEN-03 | — | lib/sensors, lib/i2c_check | test_sensors, test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-11 | DES-SEN-04 | — | lib/ze07, lib/sensors/ze07_driver | test_ze07, test_sensors | VER-SEN-11 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 미확인 |
-| REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | — | — | VER-SEN-13 (T·H) | 미구현 |
+| REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | lib/sensors/sen68_driver, lib/sensors/fan_clean, lib/sensors/sensor_hub | test_sensors (test_fan_clean_schedule, test_sen68_fan_cleaning_sequence·failure_recovers, test_hub_fan_cleaning) | VER-SEN-13 (T·H) | 구현 · 실물 미확인 (주기 `fan_clean_days`: lib/settings 저장, `/api/settings`, src/main.cpp `setFanCleanDays`) |
 | REQ-SEN-14 | DES-SEN-01, DES-DATA-01 | DEC-SEN-06 | lib/bridge, lib/history | test_bridge, test_history | VER-SEN-14 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-15 | DES-SEN-05 | — | — | — | VER-SEN-15 (T) | 미구현 |
-| REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()) | test_sensors | VER-SEN-16 (T) | 일부 구현 (/api/info 노출 없음) |
+| REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screens.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
+| REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()), lib/api (`/api/info` `link`), src/main.cpp | test_sensors, test_api (test_info_fan_clean_and_link_stats) | VER-SEN-16 (T) | 구현 · 실물 미확인 (ZE07은 프레임 수만: ok·crc) |
 
 ## 3. 전원 (PWR)
 
@@ -80,7 +80,7 @@
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
 | REQ-HW-07 | DES-HW-01 | — | — | M | VER-HW-07 (M) | 설계 (하드웨어 미조립) |
 | ~~REQ-HW-90~~ | — | — | — | — | — | 폐기 → REQ-HW-02 |
-| ~~REQ-HW-91~~ | — | — | lib/ui/ui_logic (lux·동작 로직 남음 → 삭제 대상) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
+| ~~REQ-HW-91~~ | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
 ## 5. 화면·터치 (UI)
 
@@ -111,7 +111,7 @@
 | REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screens.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c), src/display/screens.cpp | test_sensors | VER-UI-25 (H) | 구현 · 실물 미확인 |
-| REQ-UI-26 | DES-UI-01 | — | src/display/screens.cpp | H | VER-UI-26 (H) | 일부 구현 (팬 세정 없음) |
+| REQ-UI-26 | DES-UI-01 | — | src/display/screens.cpp (팬 세정 줄), src/main.cpp | H | VER-UI-26 (H) | 구현 · 실물 미확인 |
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
@@ -121,10 +121,10 @@
 | REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (PSRAM 스프라이트) | H | VER-UI-33 (H) | 구현 · 실물 미확인 |
 | REQ-UI-34 | DES-UI-05 | DEC-UI-15 | src/display/draw_util.h, docs/ui/simulator.html | R | VER-UI-34 (R) | 구현 · 실물 미확인 |
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
-| REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (갱신 주기 확인 필요) |
-| REQ-UI-37 | DES-UI-07 | DEC-UI-24 | — | — | VER-UI-37 (T·H) | 미구현 |
-| REQ-UI-38 | DES-UI-06 | DEC-UI-25 | — | — | VER-UI-38 (T) | 미구현 |
-| REQ-UI-39 | DES-UI-06 | DEC-UI-25 | — | — | VER-UI-39 (T·H) | 미구현 |
+| REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (코드 확인: `kRedrawMs = 1000`) |
+| REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screens.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
+| REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
 
 ## 6. 네트워크·API (NET)
@@ -139,13 +139,13 @@
 | REQ-NET-06 | DES-NET-02 | DEC-NET-04 | lib/net_logic, src/net | test_net | VER-NET-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
-| REQ-NET-09 | DES-NET-03 | — | lib/api | test_api | VER-NET-09 (T) | 일부 구현 (팬 세정 없음) |
-| REQ-NET-10 | DES-NET-03 | — | lib/api, lib/settings | test_api, test_settings | VER-NET-10 (T) | 일부 구현 (취침·시간대·세정 주기 없음) |
+| REQ-NET-09 | DES-NET-03 | — | lib/api, src/main.cpp | test_api (test_info_fan_clean_and_link_stats) | VER-NET-09 (T) | 구현 · 실물 미확인 |
+| REQ-NET-10 | DES-NET-03 | — | lib/api, lib/settings | test_api (test_settings_sleep_tz_fan_clean), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-14 | DES-NET-06 | — | src/net/net.cpp | H | VER-NET-14 (H) | 구현 · 실물 미확인 |
-| REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (hubOnline, 2분 고정) | test_ui | VER-NET-15 (T) | 미구현 (2분 고정) |
+| REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 미확인 |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 
 ## 7. 보안 (SEC)
@@ -154,13 +154,13 @@
 |---|---|---|---|---|---|---|
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api | test_api | VER-SEC-01 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-02 | DES-SEC-01 | — | src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
-| REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (Wi-Fi 변경 때 유지 확인 필요) |
+| REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave`는 토큰이 있으면 유지) |
 | REQ-SEC-04 | DES-NET-06 | DEC-SEC-04 | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |
 | REQ-SEC-08 | DES-SEC-01 | — | lib/api | test_api | VER-SEC-08 (T) | 구현 · 실물 미확인 |
-| REQ-SEC-09 | DES-SEC-03 | DEC-SEC-05 | — | — | VER-SEC-09 (T) | 미구현 |
+| REQ-SEC-09 | DES-SEC-03 | DEC-SEC-05 | lib/api (`AuthLimiter`), src/net/net.cpp (`now_ms`) | test_api (test_token_failures_lock_for_a_minute, test_token_failures_spread_out_do_not_lock) | VER-SEC-09 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-10 | DES-SEC-04 | — | — | R | VER-SEC-10 (R) | 미구현 (문서) |
 
 ## 8. SmartThings Edge 드라이버 (ST)

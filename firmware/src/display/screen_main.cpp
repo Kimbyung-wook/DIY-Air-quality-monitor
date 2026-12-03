@@ -31,7 +31,7 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
   text(c, &fonts::efontKR_12_b, kText, lgfx::middle_center, kWidth / 2, 10, title);
 }
 
-// 상태바: Wi-Fi RSSI(dBm), 허브 연결, 5V 전압 (UI-02)
+// 상태바: Wi-Fi RSSI(dBm), 허브 연결, 5V 전압 (REQ-UI-01)
 void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
   char buf[24];

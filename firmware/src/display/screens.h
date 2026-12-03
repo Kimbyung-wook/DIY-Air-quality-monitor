@@ -9,7 +9,7 @@
 
 namespace screen {
 
-// I2C ID 스캔 화면 (UI-13). 드라이버 sensors::I2cScanResult를 main.cpp가 옮겨 담음
+// I2C ID 스캔 화면 (REQ-UI-25). 드라이버 sensors::I2cScanResult를 main.cpp가 옮겨 담음
 struct I2cView {
   bool done = false;            // 한 번이라도 스캔했는지
   bool driver = false;          // 드라이버 연결됨 (아니면 "센서 드라이버 없음")
@@ -29,6 +29,13 @@ struct InfoView {
   const char* reset_reason = "?";
   uint32_t boot_count = 0;
   uint32_t brownout_count = 0;
+  // SEN68 팬 세정 (REQ-UI-26, DES-SEN-05)
+  bool fan_known = false;     // 드라이버 있음
+  bool fan_ever = false;      // false = 기록 없음
+  bool fan_running = false;
+  uint32_t fan_since_s = 0;   // 세정 뒤 누적 가동 초
+  int fan_days = 7;
+  int tz_offset_min = 540;    // 현지 시각 표시 (REQ-SYS-10)
 };
 
 struct PageContext {

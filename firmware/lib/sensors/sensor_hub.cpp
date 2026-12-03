@@ -31,6 +31,8 @@ void SensorHub::begin(uint32_t now) {
   scd41_.begin(now, cfg_.scd41_low_power);
   sht45_.begin(now);
   ze07_.begin(now, cfg_.ze07_preheat_ms);
+  fan_.begin(cfg_.fan_clean, cfg_.fan_clean_days, now);
+  fan_done_ = fan_failed_ = 0;
   for (int i = 0; i < kCount; ++i) r_.state[i] = State::Missing;
 }
 
@@ -48,6 +50,15 @@ void SensorHub::poll(uint32_t now) {
   scd41_.poll(now);
   sht45_.poll(now);
   ze07_.poll(now);
+
+  // 자동 팬 세정: 주기가 됐고 SEN68이 정상 측정 중이면 시작. 결과로 기록 갱신
+  fan_.tick(now);
+  switch (sen68_.takeCleanResult()) {
+    case Sen68Driver::CleanResult::Done: fan_.onCleaned(); ++fan_done_; break;
+    case Sen68Driver::CleanResult::Failed: fan_.onFailed(); ++fan_failed_; break;
+    default: break;
+  }
+  if (fan_.due() && !sen68_.fanCleaning()) sen68_.startFanCleaning(now);
 
   // 응답하던 장치가 실패하면 버스 복구 (SDA 붙잡힘 대비). 너무 자주 하지 않음
   const bool want = sen68_.takeRecoveryRequest() | scd41_.takeRecoveryRequest() | sht45_.takeRecoveryRequest();
@@ -76,6 +87,25 @@ void SensorHub::setAltitude(uint16_t m) {
 void SensorHub::setSen68TempOffset(float c) {
   cfg_.sen68_temp_offset_c = c;
   sen68_.setTempOffset(c);
+}
+
+FanCleanInfo SensorHub::fanClean() const {
+  FanCleanInfo f;
+  const FanCleanRecord rec = fan_.record();
+  f.last_epoch = rec.last_epoch;
+  f.since_s = rec.since_s;
+  f.ever = rec.ever;
+  f.days = fan_.days();
+  f.running = sen68_.fanCleaning();
+  f.done = fan_done_;
+  f.failed = fan_failed_;
+  return f;
+}
+
+bool SensorHub::takeFanCleanSave(FanCleanRecord* out) {
+  if (!fan_.takeDirty()) return false;
+  if (out) *out = fan_.record();
+  return true;
 }
 
 FrcRequest SensorHub::forceRecalibration(uint16_t ref_ppm, uint32_t now) {

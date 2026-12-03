@@ -404,7 +404,7 @@ void test_wifi_setup_active_shows_stop_button() {
   Menu m = at(MenuItem::Wifi);
   m.setWifiSetupActive(true);
   TEST_ASSERT_EQUAL(ActionType::WifiSetupStop, tap(m, layout::kApStop).type);
-  // 그 밖의 곳을 탭하면 AP 비밀번호·QR 다시 1분 표시 (D-26)
+  // 그 밖의 곳을 탭하면 AP 비밀번호·QR 다시 1분 표시 (DEC-SEC-01)
   TEST_ASSERT_EQUAL(ActionType::WifiShowSecret, tap(m, Rect{100, 130, 40, 40}).type);
   TEST_ASSERT_EQUAL(Page::Wifi, m.page());
   TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kWifiSetupMode).type);  // 이미 설정 모드
@@ -422,7 +422,7 @@ void test_brightness_locked_when_backlight_fixed() {
   TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kTimeoutPlus).type);
 }
 
-// --- 경고 기준 표·편집 (UI-20, 22, 24, 25) -----------------------------------------------
+// --- 경고 기준 표·편집 (REQ-UI-10·12·11·08) -----------------------------------------------
 
 Menu editRow(int row_index) {
   Menu m = at(MenuItem::Thresholds);
@@ -520,6 +520,47 @@ void test_validate_threshold_rules() {
   TEST_ASSERT_EQUAL_STRING("독일 연방환경청(UBA)", thresholdSource(kCo2, true));
 }
 
+// --- 취침 모드 화면 (REQ-UI-38·39, DES-UI-06) ------------------------------------------------
+void test_sleep_page_toggle_times_and_back() {
+  Menu m = at(MenuItem::Display);
+  tap(m, layout::kSleepEntry);
+  TEST_ASSERT_EQUAL(Page::Sleep, m.page());
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kSleepToggle).type);
+  TEST_ASSERT_TRUE(m.settings().sleep_enabled);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kSleepStartPlus).type);
+  TEST_ASSERT_EQUAL(23 * 60 + 10, m.settings().sleep_start_min);
+  for (int i = 0; i < 5; ++i) tap(m, layout::kSleepStartPlus);
+  TEST_ASSERT_EQUAL(0, m.settings().sleep_start_min);  // 23:50 → 00:00
+  tap(m, layout::kSleepStartMinus);
+  TEST_ASSERT_EQUAL(23 * 60 + 50, m.settings().sleep_start_min);
+  rep(m, layout::kSleepEndPlus, kRepeatFastAfter + 1);  // 오래 누르면 1시간씩
+  TEST_ASSERT_EQUAL(8 * 60, m.settings().sleep_end_min);
+  tap(m, layout::kSleepBrMinus);
+  TEST_ASSERT_EQUAL(5, m.settings().sleep_brightness_pct);
+  tap(m, layout::kSleepBrMinus);
+  TEST_ASSERT_EQUAL(5, m.settings().sleep_brightness_pct);  // 최소 5
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Display, m.page());  // 뒤로 → 화면 설정
+}
+
+void test_sleep_brightness_locked_when_backlight_fixed() {
+  Menu m = at(MenuItem::Display);
+  m.setBrightnessAdjustable(false);
+  tap(m, layout::kSleepEntry);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kSleepBrPlus).type);
+  TEST_ASSERT_EQUAL(10, m.settings().sleep_brightness_pct);
+}
+
+// --- 공장 초기화 (REQ-UI-37, DEC-UI-24): 기기 정보 [공장 초기화] 2초만 -------------------------
+void test_factory_reset_needs_hold_on_info() {
+  Menu m = at(MenuItem::Info);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kFactoryReset).type);  // 탭으로는 안 됨
+  TEST_ASSERT_TRUE(m.isHoldButton(layout::kFactoryReset.x + 10, layout::kFactoryReset.y + 10));
+  TEST_ASSERT_EQUAL(ActionType::FactoryReset, hold(m, layout::kFactoryReset).type);
+  Menu other = at(MenuItem::Token);  // 다른 화면에서는 같은 자리를 눌러도 공장 초기화 아님
+  TEST_ASSERT_TRUE(hold(other, layout::kFactoryReset).type != ActionType::FactoryReset);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tile_opens_graph_of_that_item);
@@ -558,5 +599,8 @@ int main(int, char**) {
   RUN_TEST(test_threshold_condition_change_moves_values);
   RUN_TEST(test_threshold_value_clamps_to_spec);
   RUN_TEST(test_validate_threshold_rules);
+  RUN_TEST(test_sleep_page_toggle_times_and_back);
+  RUN_TEST(test_sleep_brightness_locked_when_backlight_fixed);
+  RUN_TEST(test_factory_reset_needs_hold_on_info);
   return UNITY_END();
 }

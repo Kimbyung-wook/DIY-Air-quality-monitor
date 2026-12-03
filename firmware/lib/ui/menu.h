@@ -27,7 +27,8 @@ enum class Page : uint8_t {
   Wifi,        // Wi-Fi 연결 상태 (설정 모드면 AP 안내)
   Thresholds,  // 경고 기준 표
   ThrEdit,     // 경고 기준 편집 (thresholdEditItem())
-  Display,     // 화면: 상시 켜기, 밝기, 유지 시간 (바로 저장)
+  Display,     // 화면: 상시 켜기, 밝기, 유지 시간 (바로 저장), [취침 모드] 줄
+  Sleep,       // 취침 모드: 켜기, 시작·끝, 취침 밝기 (바로 저장, 뒤로 → 화면)
   Co2Set,      // CO2 보정 기준값 맞추기
   Co2Confirm,  // CO2 보정 실행 확인 ([실행] 2초)
   Altitude,    // 설치 고도 편집
@@ -59,6 +60,11 @@ struct Settings {
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
   int screen_timeout_s = 30;   // 10 ~ 300, 10 단위
   int altitude_m = 0;          // 0 ~ 3000, 10 단위
+  // 취침 모드 (REQ-UI-38·39, DES-UI-06): 현지 시각 시작~끝(분, 10분 단위, 자정 넘김), 취침 밝기
+  bool sleep_enabled = false;
+  int sleep_start_min = 23 * 60;
+  int sleep_end_min = 7 * 60;
+  int sleep_brightness_pct = 10;  // 5 ~ 100, 5 단위
   Threshold thr[kItemCount];   // 경고·위험 기준 (기본 = 공식 기본값 §4.2)
 
   Settings() {
@@ -72,6 +78,10 @@ struct NumberRange {
 constexpr NumberRange kBrightnessRange{10, 100, 10};
 constexpr NumberRange kTimeoutRange{10, 300, 10};
 constexpr NumberRange kAltitudeRange{0, 3000, 10};
+constexpr NumberRange kSleepTimeRange{0, 1430, 10};       // 분
+constexpr NumberRange kSleepBrightnessRange{5, 100, 5};
+constexpr NumberRange kTzRange{-720, 840, 15};            // 시간대 (분), 기본 +540
+constexpr NumberRange kFanCleanDaysRange{1, 30, 1};       // SEN68 팬 세정 주기 (일), 기본 7
 constexpr NumberRange kFrcRange{400, 2000, 10};
 constexpr int kFrcDefaultPpm = 420;  // 실외 공기 기준
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
@@ -84,10 +94,11 @@ enum class ActionType : uint8_t {
   RegenerateToken,  // API 토큰 재생성 ([재생성] 2초)
   WifiSetupMode,    // Wi-Fi 설정 모드(AP) 열기 ([설정 모드] 2초)
   WifiSetupStop,    // 설정 모드 끝내기 (기존 설정 유지)
-  WifiShowSecret,   // 설정 모드 화면 탭: AP 비밀번호·QR을 다시 1분 표시 (D-26)
+  WifiShowSecret,   // 설정 모드 화면 탭: AP 비밀번호·QR을 다시 1분 표시 (DEC-SEC-01)
   WifiReconnect,    // Wi-Fi 다시 연결
   RunI2cScan,       // I2C ID 스캔 (읽기 전용, 화면 들어갈 때와 [다시 스캔])
   RunTouchCal,      // 터치 4점 보정 시작 ([시작] 탭)
+  FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
 };
 
 struct Action {

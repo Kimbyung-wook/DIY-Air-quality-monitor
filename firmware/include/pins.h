@@ -1,4 +1,4 @@
-// 핀 배정. 기준은 CLAUDE.md "핀 배정" 표 — 바꾸면 그 표도 같이 수정할 것.
+// 핀 배정. 기준은 docs/spec/design.md DES-HW-03 — 바꾸면 그 표도 같이 수정할 것.
 #pragma once
 
 #if defined(ARDUINO_ARCH_ESP8266)

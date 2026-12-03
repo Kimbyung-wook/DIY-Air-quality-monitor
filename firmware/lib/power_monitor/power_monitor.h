@@ -1,4 +1,4 @@
-// 전압 측정 (PWR-04, CLAUDE.md '전압 측정'). 하드웨어 무관, native 테스트: test/test_power
+// 전압 측정 (REQ-PWR-04, docs/spec/design.md DES-PWR-03). 하드웨어 무관, native 테스트: test/test_power
 //
 // 5V 레인 → 100k/100k → GPIO 4, 센서 3.3V → 100k/100k → GPIO 5. 어댑터(src/power)가 ADC 핀 전압(mV,
 // analogReadMilliVolts 16회 평균)을 넣으면 1초마다 평균 → × 분압비 × 보정 배율 = 레일 전압.
@@ -51,7 +51,7 @@ class Channel {
   float value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
 };
 
-// 경고 (CLAUDE.md): 5V < 4.75V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
+// 경고 (DES-PWR-03): 5V < 4.75V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
 inline bool v5Low(float v) { return !isnan(v) && v < 4.75f; }
 inline bool v33OutOfRange(float v) { return !isnan(v) && (v < 3.20f || v > 3.40f); }
 

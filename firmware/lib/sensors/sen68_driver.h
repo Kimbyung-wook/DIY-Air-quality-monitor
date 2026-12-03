@@ -12,9 +12,16 @@
 //     bit 21 팬 속도 경고 → 경고만 (상태는 Ok 유지)
 //   NOx 지수: 시작 후 10~11초 0x7FFF / HCHO: 전원 후 첫 측정 시작부터 60초 0xFFFF → Warmup
 //
-// 측정은 끄지 않는다 (CLAUDE.md: VOC/NOx 알고리즘은 연속 측정 전제). stop_measurement(0x0104)는 보내지 않음.
-// 팬 세정: SEN6x에는 자동 세정 주기 설정 명령이 없고 start_fan_cleaning(0x5607)은 대기(idle) 모드에서만
-// 동작한다 → 측정을 멈춰야 하므로 팬 세정은 하지 않는다 (2026-12-03 사용자 결정, requirements HW-07).
+// 측정은 끄지 않는다 (DEC-SEN-04: VOC/NOx 알고리즘은 연속 측정 전제). stop_measurement(0x0104)는
+// 아래 자동 팬 세정 동안에만 보낸다 (DEC-SEN-04의 정해진 예외).
+//
+// 자동 팬 세정 (REQ-SEN-13, DEC-SEN-07). 주기 판단은 SensorHub의 FanCleanSchedule, 여기는 순서만:
+//   stop_measurement 0x0104 → 1000ms (데이터시트 v0.9 §4.8.3: 실행 1000ms, 새 측정까지 1000ms 이상)
+//   → start_fan_cleaning 0x5607 (idle에서만, 20ms. 팬 최대 속도 10초 뒤 자동 정지, 10초 이상 기다린 뒤 측정 시작 §4.8.26)
+//   → kFanCleanWaitMs → start_continuous_measurement 0x0021 → 평소 Warmup 규칙 (NOx 다시 나올 때까지 약 10초)
+//   그동안 상태 Warmup, 값은 마지막 값 유지 (새로 읽지 않음). 실패는 평소처럼 3번 재시도 → 초기화부터
+//   (초기화 순서가 측정을 다시 시작함). VOC 알고리즘 상태는 stop/start 사이에 유지됨 (§4.8.31).
+//   NOx 알고리즘 상태 유지는 데이터시트에 문구 없음 → 데이터시트 확인 필요. SEN6x 권장 세정 주기도 데이터시트에 없음.
 #pragma once
 
 #include "driver_base.h"
@@ -42,15 +49,30 @@ class Sen68Driver : public DriverBase {
   float tempOffset() const { return offset_c_; }
   bool fanSpeedWarning() const { return (out_.sen68_status & kStatusFanSpeedWarning) != 0; }
 
+  // 자동 팬 세정 시작 (SensorHub가 주기에 맞춰 부름). 측정 중(Ok)이고 단계가 비어 있을 때만 true
+  bool startFanCleaning(uint32_t now);
+  bool fanCleaning() const { return cleaning_; }
+  enum class CleanResult : uint8_t { None, Done, Failed };
+  // 세정이 끝났으면 결과 한 번 (읽고 지움)
+  CleanResult takeCleanResult() {
+    const CleanResult r = clean_result_;
+    clean_result_ = CleanResult::None;
+    return r;
+  }
+  static const uint32_t kStopWaitMs = 1000;
+  static const uint32_t kFanCleanWaitMs = 10500;  // 10초 + 여유
+
  private:
   enum Step : uint8_t {
     kName, kNameRead, kSerial, kSerialRead, kOffset, kStart, kStarted,
-    kIdle, kReadyRead, kValues, kValuesRead, kStatusRead, kOffsetDone
+    kIdle, kReadyRead, kValues, kValuesRead, kStatusRead, kOffsetDone,
+    kCleanStop, kCleanFan, kCleanStart
   };
   void clearValues() override;
-  void restart() override { step_ = kName; }
+  void restart() override;
   void readValues(uint32_t now);
   void measureFail(uint32_t now, Xfer x);
+  void cleanFail(uint32_t now, Xfer x);
   bool sendOffset();
 
   I2cBus& bus_;
@@ -61,6 +83,8 @@ class Sen68Driver : public DriverBase {
   uint32_t start_ms_ = 0;      // 측정 시작 명령 시각
   uint32_t last_data_ms_ = 0;  // 마지막 새 값 (또는 시작) 시각
   uint32_t next_status_ms_ = 0;
+  bool cleaning_ = false;
+  CleanResult clean_result_ = CleanResult::None;
 };
 
 }  // namespace sensors

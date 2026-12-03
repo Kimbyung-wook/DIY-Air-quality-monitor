@@ -200,6 +200,24 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   frc["status"] = x.frc_status;
   if (strcmp(x.frc_status, "done") == 0) frc["correction_ppm"] = x.frc_correction_ppm;
   o["hub_online"] = s.hub_online;
+  JsonObject fc = o["fan_clean"].to<JsonObject>();
+  if (x.fan_clean.last_epoch != 0) fc["last_epoch"] = x.fan_clean.last_epoch;
+  else fc["last_epoch"] = nullptr;
+  fc["since_s"] = x.fan_clean.since_s;
+  fc["days"] = x.fan_clean.days;
+  fc["running"] = x.fan_clean.running;
+  JsonObject ls = o["link"].to<JsonObject>();
+  for (int i = 0; i < ui::kSensorCount; ++i) {
+    JsonObject e = ls[net::sensorKey(i)].to<JsonObject>();
+    e["ok"] = x.link[i].ok;
+    e["nack"] = x.link[i].nack;
+    e["crc"] = x.link[i].crc;
+    e["timeout"] = x.link[i].timeout;
+    e["restarts"] = x.link[i].restarts;
+  }
+  ls["i2c_recoveries"] = x.i2c_recoveries;
+  ls["ze07_frames"] = x.ze07_frames;
+  ls["ze07_bad_frames"] = x.ze07_bad_frames;
   o["panel"] = s.panel;
   o["free_heap"] = s.free_heap;
   o["free_psram"] = s.free_psram;
@@ -235,6 +253,15 @@ size_t buildSettings(const cfg::Config& c, char* out, size_t cap) {
     hub["host"] = nullptr;
     hub["port"] = nullptr;
   }
+  o["sleep_enabled"] = c.ui.sleep_enabled;
+  char hm[6];
+  snprintf(hm, sizeof hm, "%02d:%02d", c.ui.sleep_start_min / 60, c.ui.sleep_start_min % 60);
+  o["sleep_start"] = hm;
+  snprintf(hm, sizeof hm, "%02d:%02d", c.ui.sleep_end_min / 60, c.ui.sleep_end_min % 60);
+  o["sleep_end"] = hm;
+  o["sleep_brightness_pct"] = c.ui.sleep_brightness_pct;
+  o["tz_offset_min"] = c.tz_offset_min;
+  o["fan_clean_days"] = c.fan_clean_days;
   o["wifi_ssid"] = c.wifi_ssid;
   return finish(doc, out, cap);
 }
@@ -251,6 +278,20 @@ size_t buildError(const char* msg, char* out, size_t cap) {
   JsonDocument doc;
   doc["error"] = msg;
   return finish(doc, out, cap);
+}
+
+// "HH:MM" (00:00~23:50, 10분 단위) → 분
+static bool readHhmm(JsonVariantConst v, int* out) {
+  if (!v.is<const char*>()) return false;
+  const char* s = v.as<const char*>();
+  if (strlen(s) != 5 || s[2] != ':') return false;
+  static const int kDigits[4] = {0, 1, 3, 4};
+  for (int i = 0; i < 4; ++i)
+    if (s[kDigits[i]] < '0' || s[kDigits[i]] > '9') return false;
+  const int h = (s[0] - '0') * 10 + (s[1] - '0'), m = (s[3] - '0') * 10 + (s[4] - '0');
+  if (h > 23 || m > 59 || m % 10 != 0) return false;
+  *out = h * 60 + m;
+  return true;
 }
 
 bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
@@ -273,6 +314,15 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
     } else if (strcmp(k, "sen68_temp_offset_c") == 0) ok = readFloat(v, -10, 10, &c.sen68_temp_offset_c);
     else if (strcmp(k, "v5_scale") == 0) ok = readFloat(v, 0.8f, 1.2f, &c.v5_scale);
     else if (strcmp(k, "v33_scale") == 0) ok = readFloat(v, 0.8f, 1.2f, &c.v33_scale);
+    else if (strcmp(k, "sleep_enabled") == 0) {
+      ok = v.is<bool>();
+      if (ok) c.ui.sleep_enabled = v.as<bool>();
+    } else if (strcmp(k, "sleep_start") == 0) ok = readHhmm(v, &c.ui.sleep_start_min);
+    else if (strcmp(k, "sleep_end") == 0) ok = readHhmm(v, &c.ui.sleep_end_min);
+    else if (strcmp(k, "sleep_brightness_pct") == 0)
+      ok = readSteppedInt(v, ui::kSleepBrightnessRange, &c.ui.sleep_brightness_pct);
+    else if (strcmp(k, "tz_offset_min") == 0) ok = readSteppedInt(v, ui::kTzRange, &c.tz_offset_min);
+    else if (strcmp(k, "fan_clean_days") == 0) ok = readSteppedInt(v, ui::kFanCleanDaysRange, &c.fan_clean_days);
     else if (strcmp(k, "thresholds") == 0) {
       if (!v.is<JsonObjectConst>()) {
         setErr(err, cap, "thresholds: object");
@@ -360,13 +410,48 @@ Response Service::json(int status, size_t n) {
   return r;
 }
 
+bool AuthLimiter::locked(uint32_t now_ms) {
+  if (locked_ && now_ms - lock_start_ms_ >= kLockMs) locked_ = false;
+  return locked_;
+}
+
+uint32_t AuthLimiter::retryAfterS(uint32_t now_ms) {
+  if (!locked(now_ms)) return 0;
+  return (kLockMs - (now_ms - lock_start_ms_) + 999) / 1000;
+}
+
+void AuthLimiter::onFail(uint32_t now_ms) {
+  fails_[head_] = now_ms;
+  head_ = (head_ + 1) % (kMaxFails + 1);
+  if (n_ < kMaxFails + 1) ++n_;
+  int recent = 0;
+  for (int i = 0; i < n_; ++i)
+    if (now_ms - fails_[i] < kWindowMs) ++recent;
+  if (recent > kMaxFails) {
+    locked_ = true;
+    lock_start_ms_ = now_ms;
+    n_ = head_ = 0;  // 풀린 뒤에는 새로 셈
+  }
+}
+
 Response Service::error(int status, const char* msg) { return json(status, buildError(msg, buf_, sizeof buf_)); }
 
 Response Service::handle(const Request& q) {
   const Route route = match(q.method, q.path);
   if (route == Route::NotFound) return error(404, "not found");
   if (route == Route::MethodNotAllowed) return error(405, "method not allowed");
-  if (needsAuth(route) && !authorized(q.token, b_->config().token)) return error(401, "X-Auth-Token 필요");
+  if (needsAuth(route)) {
+    if (limiter_.locked(q.now_ms)) {
+      JsonDocument doc;
+      doc["error"] = "토큰 오답이 많아 잠시 막음";
+      doc["retry_after_s"] = limiter_.retryAfterS(q.now_ms);
+      return json(429, finish(doc, buf_, sizeof buf_));
+    }
+    if (!authorized(q.token, b_->config().token)) {
+      limiter_.onFail(q.now_ms);
+      return error(401, "X-Auth-Token 필요");
+    }
+  }
 
   char err[96] = "";
   switch (route) {

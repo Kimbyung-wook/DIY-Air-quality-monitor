@@ -9,6 +9,7 @@
 // 평균은 하지 않는다 (센서 값 그대로). 평균·이력은 통합 쪽.
 #pragma once
 
+#include "fan_clean.h"
 #include "scd41_driver.h"
 #include "sen68_driver.h"
 #include "sht45_driver.h"
@@ -22,9 +23,23 @@ struct HubConfig {
   uint16_t altitude_m = 0;                              // SCD41 설치 고도
   float sen68_temp_offset_c = 0.0f;                     // SEN68 온도 오프셋 (보통 음수: 케이스 발열)
   uint32_t recovery_min_interval_ms = 10000;            // 버스 9펄스 복구 최소 간격
+  // SEN68 자동 팬 세정 (REQ-SEN-13·15). 둘 다 통합 쪽 NVS에서 읽어 넣음
+  uint8_t fan_clean_days = FanCleanSchedule::kDefaultDays;  // 1~30
+  FanCleanRecord fan_clean;                                 // 마지막 세정 epoch·세정 뒤 누적 가동시간
 };
 
-// UI-13 I2C ID 스캔 결과
+// 기기 정보 화면·/api/info `fan_clean`용
+struct FanCleanInfo {
+  uint32_t last_epoch;  // 0 = 모름
+  uint32_t since_s;     // 세정 뒤 누적 가동시간
+  bool ever;            // false = "기록 없음"
+  uint8_t days;         // 설정 주기
+  bool running;         // 지금 세정 중 (약 12초)
+  uint32_t done;        // 이번 부팅 세정 횟수
+  uint32_t failed;      // 이번 부팅 실패 횟수
+};
+
+// REQ-UI-25 I2C ID 스캔 결과
 struct I2cDeviceInfo {
   uint8_t addr;
   const char* name;  // "SHT45" 등
@@ -62,6 +77,16 @@ class SensorHub {
   FrcRequest forceRecalibration(uint16_t ref_ppm, uint32_t now_ms);
   const FrcResult& frcResult() const { return scd41_.frcResult(); }
 
+  // SEN68 자동 팬 세정 (REQ-SEN-13·15). 주기가 되면 poll 안에서 SEN68이 Ok일 때 저절로 시작
+  void setFanCleanDays(uint8_t days) { fan_.setDays(days); }
+  // 허브 시각 (DEC-NET-02): 시각을 받을 때마다 epoch_s(UTC 초)와 그때의 millis. 0이면 무시
+  void setClock(uint32_t epoch_s, uint32_t now_ms) { fan_.setClock(epoch_s, now_ms); }
+  FanCleanInfo fanClean() const;
+  // 저장할 세정 기록이 바뀌었으면 true + *out (세정 직후, 일시를 거꾸로 채웠을 때, 가동 1시간마다)
+  bool takeFanCleanSave(FanCleanRecord* out);
+  // 시험·bring-up: 주기와 상관없이 다음 기회(SEN68 Ok)에 세정
+  void requestFanCleaning() { fan_.requestNow(); }
+
   // 주소 스캔 (막음: 최대 112번 ping, 100kHz에서 수십 ms). 동작 중인 센서 주소는 ping하지 않음
   I2cScanResult scanI2c();
 
@@ -92,6 +117,9 @@ class SensorHub {
   uint32_t last_recovery_ms_ = 0;
   bool recovered_once_ = false;
   uint32_t recoveries_ = 0;
+  FanCleanSchedule fan_;
+  uint32_t fan_done_ = 0;
+  uint32_t fan_failed_ = 0;
 };
 
 }  // namespace sensors

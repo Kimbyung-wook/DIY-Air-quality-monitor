@@ -32,6 +32,7 @@
   - 상태 변화(이벤트 푸시용): `hub.setStateListener(fn, ctx)`, `fn(sensors::Id, State from, State to, void* ctx)`가 `poll()` 안에서 불림
   - 진단: `hub.sen68()/scd41()/sht45()` → `.stats()` (ok·nack·crc·timeout·restarts), `.reinit(now)`, `hub.ze07().frames()/badFrames()/bytes()`, `hub.recoveries()`, `hub.sen68().fanSpeedWarning()`
   - 상태 규칙: Missing = 부팅 후 응답 없음(5초마다 재시도), Warmup = SEN68 NOx·HCHO 나오기 전(최대 120초) / SCD41 첫 값 전 / ZE07 예열 중, Error = 3번 연속 실패·타임아웃(값 NAN, 버스 9펄스 복구, 5초 뒤 재초기화) 또는 SEN68 상태 레지스터 오류 비트(값은 유지)
+  - SEN68 자동 팬 세정 (REQ-SEN-13·15, 2026-12-03): `HubConfig.fan_clean_days`(1~30, 기본 7)·`HubConfig.fan_clean`(`sensors::FanCleanRecord` {`last_epoch` 0=모름, `since_s` 세정 뒤 누적 가동 초, `ever` 세정 기록 있음})을 NVS에서 넣음. 주기가 되면 `poll()` 안에서 저절로 세정 (약 12초 SEN68 Warmup → 상태 리스너에 Ok→Warmup→Ok가 감). `hub.setFanCleanDays(d)`, 허브 시각을 받을 때마다 `hub.setClock(epoch_s, millis())` (시각 전 세정이면 여기서 일시를 거꾸로 채움). 저장: `FanCleanRecord rec; if (hub.takeFanCleanSave(&rec))` → NVS (세정 직후·거꾸로 계산 때·가동 1시간마다). 표시: `hub.fanClean()` → `FanCleanInfo` {`last_epoch`, `since_s`, `ever`, `days`, `running`, `done`, `failed`} → 기기 정보·`/api/info` `fan_clean`. 시험용 `hub.requestFanCleaning()`
   - native 테스트: `lib/sensors/fake_bus.h` (`FakeI2c`, `FakeStream`)로 가짜 센서 응답
 
 ## 3. 펌웨어 통합 → Edge 드라이버

@@ -1,4 +1,4 @@
-// NVS 비밀값 암호화 층 (NET-03). 하드웨어 무관: 암호 엔진(AEAD)·키 공급원·난수는 주입한다.
+// NVS 비밀값 암호화 층 (DEC-SEC-02). 하드웨어 무관: 암호 엔진(AEAD)·키 공급원·난수는 주입한다.
 //   기기: AES-256-GCM (mbedtls) + 공장 MAC에서 유도한 키 (src/storage/storage.cpp)
 //   시험: 가짜 AEAD·고정 키·고정 난수 (test/test_secure_store)
 // 형식: "AQE1" + nonce 12 + tag 16 + 암호문. 저장할 때마다 새 nonce.

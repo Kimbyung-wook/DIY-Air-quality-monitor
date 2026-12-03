@@ -28,6 +28,12 @@ Config sample() {
   strcpy(c.wifi_ssid, "home-2.4G");
   strcpy(c.wifi_pass, "password123");
   c.v5_scale = 1.02f;
+  c.ui.sleep_enabled = true;
+  c.ui.sleep_start_min = 22 * 60 + 30;
+  c.ui.sleep_end_min = 6 * 60 + 50;
+  c.ui.sleep_brightness_pct = 15;
+  c.tz_offset_min = -300;  // 음수도 저장 (UTC-5)
+  c.fan_clean_days = 14;
   return c;
 }
 
@@ -54,6 +60,12 @@ void test_roundtrip_keeps_every_field() {
   TEST_ASSERT_EQUAL_STRING("password123", c.wifi_pass);
   TEST_ASSERT_EQUAL_FLOAT(1.02f, c.v5_scale);
   TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v33_scale);
+  TEST_ASSERT_TRUE(c.ui.sleep_enabled);
+  TEST_ASSERT_EQUAL(22 * 60 + 30, c.ui.sleep_start_min);
+  TEST_ASSERT_EQUAL(6 * 60 + 50, c.ui.sleep_end_min);
+  TEST_ASSERT_EQUAL(15, c.ui.sleep_brightness_pct);
+  TEST_ASSERT_EQUAL(-300, c.tz_offset_min);
+  TEST_ASSERT_EQUAL(14, c.fan_clean_days);
 }
 
 void test_corrupt_blob_gives_defaults() {
@@ -83,6 +95,10 @@ void test_unknown_tag_is_skipped_missing_tag_is_default() {
   TEST_ASSERT_TRUE(deserialize(b, n + 4, &c));
   TEST_ASSERT_EQUAL(90, c.ui.brightness_pct);
   TEST_ASSERT_EQUAL(30, c.ui.screen_timeout_s);  // 없는 태그는 기본값
+  TEST_ASSERT_FALSE(c.ui.sleep_enabled);         // 예전 형식(취침 필드 없음)은 기본값
+  TEST_ASSERT_EQUAL(540, c.tz_offset_min);
+  TEST_ASSERT_EQUAL(7, c.fan_clean_days);
+  TEST_ASSERT_EQUAL(10, c.ui.sleep_brightness_pct);
 }
 
 void test_out_of_range_fields_fall_back_one_by_one() {
@@ -94,7 +110,17 @@ void test_out_of_range_fields_fall_back_one_by_one() {
   strcpy(c.hub_host, "300.1.1.1");
   strcpy(c.token, "XYZ");
   c.v33_scale = 2.0f;
+  c.ui.sleep_start_min = 1445;   // 하루 넘음
+  c.ui.sleep_end_min = 425;      // 10분 단위 아님
+  c.ui.sleep_brightness_pct = 3;
+  c.tz_offset_min = 545;         // 15분 단위 아님
+  c.fan_clean_days = 0;
   TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(23 * 60, c.ui.sleep_start_min);
+  TEST_ASSERT_EQUAL(7 * 60, c.ui.sleep_end_min);
+  TEST_ASSERT_EQUAL(10, c.ui.sleep_brightness_pct);
+  TEST_ASSERT_EQUAL(540, c.tz_offset_min);
+  TEST_ASSERT_EQUAL(7, c.fan_clean_days);
   TEST_ASSERT_EQUAL(60, c.ui.brightness_pct);
   TEST_ASSERT_EQUAL(30, c.ui.screen_timeout_s);
   TEST_ASSERT_TRUE(ui::sameThreshold(c.ui.thr[ui::kPm25], ui::defaultThreshold(ui::kPm25)));

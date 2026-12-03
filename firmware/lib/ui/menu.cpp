@@ -53,6 +53,7 @@ bool Menu::isHoldButton(int x, int y) const {
   switch (page_) {
     case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
     case Page::Token: return layout::kTokenRegen.contains(x, y);
+    case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
   }
@@ -87,6 +88,7 @@ Action Menu::onTap(int x, int y) {
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
     if (page_ == Page::ThrEdit) go(Page::Thresholds);
+    else if (page_ == Page::Sleep) go(Page::Display);
     else go(isSubPage(page_) ? Page::Menu : Page::Main);
     return a;
   }
@@ -160,6 +162,18 @@ Action Menu::onTap(int x, int y) {
     case Page::Display:
       if (layout::kAlwaysOnToggle.contains(x, y)) {
         settings_.always_on = !settings_.always_on;
+        a.type = ActionType::SettingsChanged;
+        return a;
+      }
+      if (layout::kSleepEntry.contains(x, y)) {
+        go(Page::Sleep);
+        return a;
+      }
+      return onAdjust(x, y, 1);
+
+    case Page::Sleep:
+      if (layout::kSleepToggle.contains(x, y)) {
+        settings_.sleep_enabled = !settings_.sleep_enabled;
         a.type = ActionType::SettingsChanged;
         return a;
       }
@@ -272,6 +286,32 @@ Action Menu::onAdjust(int x, int y, int mult) {
       }
       break;
     }
+    case Page::Sleep: {
+      int* target = nullptr;
+      const NumberRange* r = &kSleepTimeRange;
+      int dir = 0;
+      bool wrap = true;  // 시각은 23:50 → 00:00으로 돌아감
+      if (layout::kSleepStartMinus.contains(x, y)) { target = &settings_.sleep_start_min; dir = -1; }
+      else if (layout::kSleepStartPlus.contains(x, y)) { target = &settings_.sleep_start_min; dir = 1; }
+      else if (layout::kSleepEndMinus.contains(x, y)) { target = &settings_.sleep_end_min; dir = -1; }
+      else if (layout::kSleepEndPlus.contains(x, y)) { target = &settings_.sleep_end_min; dir = 1; }
+      else if (brightness_adjustable_ && layout::kSleepBrMinus.contains(x, y)) { target = &settings_.sleep_brightness_pct; r = &kSleepBrightnessRange; dir = -1; wrap = false; }
+      else if (brightness_adjustable_ && layout::kSleepBrPlus.contains(x, y)) { target = &settings_.sleep_brightness_pct; r = &kSleepBrightnessRange; dir = 1; wrap = false; }
+      if (target != nullptr) {
+        int v;
+        if (wrap) {
+          const int span = r->max - r->min + r->step;  // 1440
+          v = ((*target - r->min + dir * r->step * (mult > 1 ? 6 : 1)) % span + span) % span + r->min;  // 빠르게 = 1시간씩
+        } else {
+          v = stepped(*target, dir, *r, mult);
+        }
+        if (v != *target) {
+          *target = v;
+          a.type = ActionType::SettingsChanged;
+        }
+      }
+      break;
+    }
     case Page::Co2Set:
       if (layout::kBigMinus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, -1, kFrcRange, mult);
       else if (layout::kBigPlus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, 1, kFrcRange, mult);
@@ -301,6 +341,7 @@ Action Menu::onLongPress(int x, int y) {
       break;
     case Page::Token: a.type = ActionType::RegenerateToken; break;
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
+    case Page::Info: a.type = ActionType::FactoryReset; break;
     default: break;
   }
   return a;

@@ -1,4 +1,4 @@
-// NVS 비밀값 암호화 층 (NET-03, native): pio test -e native -f test_secure_store
+// NVS 비밀값 암호화 층 (DEC-SEC-02, native): pio test -e native -f test_secure_store
 // 실제 AES-GCM(mbedtls)은 기기 쪽. 여기서는 가짜 AEAD·고정 키·고정 난수로 형식·nonce·변조 처리를 확인.
 #include <unity.h>
 

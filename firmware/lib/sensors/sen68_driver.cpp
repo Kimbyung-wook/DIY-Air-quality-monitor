@@ -14,6 +14,8 @@ const uint16_t kCmdTempOffset = 0x60B2;
 const uint16_t kCmdStart = 0x0021;
 const uint16_t kCmdDataReady = 0x0202;
 const uint16_t kCmdReadValues = 0x0467;
+const uint16_t kCmdStop = 0x0104;        // 자동 팬 세정 때만
+const uint16_t kCmdFanCleaning = 0x5607;  // idle에서만
 const uint16_t kCmdReadClearStatus = 0xD210;  // 읽고 지움: 오류가 계속되면 다음 읽기에도 다시 보임
 const uint32_t kCmdWaitMs = 20;
 const uint32_t kStartWaitMs = 50;
@@ -23,6 +25,29 @@ const uint32_t kFirstDataMs = 1100;
 void Sen68Driver::begin(uint32_t now) {
   restart();
   waitMs(now, 50);  // 전원 직후 여유 (데이터시트 기동 시간 확인 필요)
+}
+
+void Sen68Driver::restart() {
+  step_ = kName;
+  if (cleaning_) {  // 세정 도중 초기화부터 다시 (실패·reinit) → 초기화 순서가 측정을 다시 시작함
+    cleaning_ = false;
+    clean_result_ = CleanResult::Failed;
+  }
+}
+
+bool Sen68Driver::startFanCleaning(uint32_t now) {
+  if (cleaning_ || state_ != State::Ok || step_ != kIdle) return false;
+  cleaning_ = true;
+  fails_ = 0;
+  enter(State::Warmup);
+  step_ = kCleanStop;
+  due_ = now;
+  return true;
+}
+
+void Sen68Driver::cleanFail(uint32_t now, Xfer x) {
+  count(x);
+  failRun(now);  // 3번까지 같은 단계 재시도, 넘으면 restart()가 실패로 기록
 }
 
 void Sen68Driver::setTempOffset(float c) {
@@ -164,6 +189,23 @@ void Sen68Driver::poll(uint32_t now) {
       return waitMs(now, kCmdWaitMs);
     case kValuesRead:
       return readValues(now);
+    case kCleanStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      step_ = kCleanFan;
+      return waitMs(now, kStopWaitMs);
+    case kCleanFan:
+      if (!sendCommand(bus_, kAddr, kCmdFanCleaning)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      step_ = kCleanStart;
+      return waitMs(now, kFanCleanWaitMs);
+    case kCleanStart:
+      if (!sendCommand(bus_, kAddr, kCmdStart)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      cleaning_ = false;
+      clean_result_ = CleanResult::Done;
+      step_ = kStarted;  // 평소 시작과 같음: Warmup → NOx·HCHO 나오면 Ok
+      return waitMs(now, kStartWaitMs);
     case kStatusRead: {
       uint16_t w[2];
       x = readWords(bus_, kAddr, w, 2);

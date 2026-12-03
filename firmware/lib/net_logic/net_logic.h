@@ -1,6 +1,6 @@
 // 네트워크 쪽 판단 로직 (하드웨어 무관, native 테스트: test/test_net)
-//   - WifiLogic: 설정 모드(AP) 열고 닫기, STA 재연결 간격 (NET-01, UI_DESIGN §3.6)
-//   - PushQueue: 이벤트 푸시 1회 재시도 (CLAUDE.md 이벤트 푸시)
+//   - WifiLogic: 설정 모드(AP) 열고 닫기, STA 재연결 간격 (REQ-NET-01, UI_DESIGN §3.6)
+//   - PushQueue: 이벤트 푸시 1회 재시도 (docs/spec/design.md DES-NET-04)
 //   - SensorErrorWatcher: 센서 상태가 오류로 바뀌는 순간 찾기 (dev-split §5: 감지는 드라이버, 전송은 통합)
 //   - makeToken, resetReasonKey, buildPortalPage, apName
 #pragma once
@@ -50,7 +50,7 @@ class WifiLogic {
   uint32_t retry_ms_ = kRetryMinMs;
 };
 
-// --- 설정 모드 AP 비밀번호 (UI_DESIGN D-26) ------------------------------------------------
+// --- 설정 모드 AP 비밀번호 (DEC-SEC-01) ------------------------------------------------
 // WPA2, 설정 모드를 열 때마다 새로 만든 무작위 숫자 kApPassLen자리. NVS에 저장하지 않음.
 constexpr int kApPassLen = 8;  // WPA2 최소 8자 (사용자 결정 "숫자 8자리")
 using RandFn = uint32_t (*)();  // 기기: esp_random, 시험: 고정 수열
@@ -73,7 +73,7 @@ class SecretReveal {
   uint32_t since_ms_ = 0;
 };
 
-// --- 시각 (DEC-47: 허브가 주는 시각, 인터넷 NTP 안 씀) ---------------------------------------
+// --- 시각 (DEC-NET-02: 허브가 주는 시각, 인터넷 NTP 안 씀) ---------------------------------------
 constexpr uint32_t kClockToleranceS = 5;
 // 장치 시각을 허브 시각으로 맞출지: 장치 시각이 없거나(0) 5초 넘게 어긋날 때만
 bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
@@ -83,7 +83,7 @@ bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
 struct PushEvent {
   char event[20] = "";
   char value[16] = "";
-  uint32_t ts = 0;       // 가동 초 (CLAUDE.md 예시의 ts)
+  uint32_t ts = 0;       // 가동 초 (docs/spec/design.md DES-NET-03 예시의 ts)
   uint8_t tries = 0;
   uint32_t next_ms = 0;
 };
@@ -133,7 +133,7 @@ bool isWatchdog(int reason);
 
 // MAC 끝 2바이트로 "AQMON-1A2B"
 void apName(const uint8_t mac[6], char out[12]);
-// 장비 ID (NET-04): 공장 MAC 끝 2바이트 소문자 hex "1a2b". mDNS 호스트·인스턴스 이름은 "aqmon-1a2b"
+// 장비 ID (DEC-NET-04): 공장 MAC 끝 2바이트 소문자 hex "1a2b". mDNS 호스트·인스턴스 이름은 "aqmon-1a2b"
 void deviceId(const uint8_t mac[6], char out[5]);
 void deviceHostname(const uint8_t mac[6], char out[11]);
 

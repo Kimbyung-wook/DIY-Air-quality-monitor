@@ -34,10 +34,10 @@ inline const lgfx::IFont* fontSmall() { return &fonts::efontKR_12; }
 inline const lgfx::IFont* fontLabel() { return &fonts::efontKR_14; }
 inline const lgfx::IFont* fontMid() { return &fonts::efontKR_16; }
 inline const lgfx::IFont* fontMidBold() { return &fonts::efontKR_14_b; }  // 16_b·10_b·24는 플래시 절약으로 안 씀
-inline const lgfx::IFont* fontNum() { return &fonts::FreeSansBold18pt7b; }   // 메인 값 (D-20)
+inline const lgfx::IFont* fontNum() { return &fonts::FreeSansBold18pt7b; }   // 메인 값 (DEC-UI-16)
 inline const lgfx::IFont* fontBigNum() { return &fonts::FreeSansBold24pt7b; } // 보정·고도 큰 숫자
 
-// 단위는 efontKR에 있는 글자로 (D-19: µ 대신 u)
+// 단위는 efontKR에 있는 글자로 (DEC-UI-15: µ 대신 u)
 constexpr const char* kUnitPm = "ug/m³";
 
 inline void text(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t color, lgfx::textdatum_t d, int x,

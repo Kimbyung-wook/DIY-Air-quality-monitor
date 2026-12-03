@@ -26,7 +26,7 @@ struct ScanReport {
   uint8_t found[kMaxFound];
   int n_found;
   int n_expected_ok;
-  DeviceReport dev[5];      // CLAUDE.md I2C 주소 맵 순서 (0x10, 0x36, 0x44, 0x62, 0x6B)
+  DeviceReport dev[5];      // docs/spec/design.md DES-HW-04 순서 (0x10, 0x36, 0x44, 0x62, 0x6B)
   int n_dev;
   uint32_t took_ms;
 };

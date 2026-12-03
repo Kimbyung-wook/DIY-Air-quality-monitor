@@ -23,6 +23,12 @@ enum Tag : uint8_t {
   kPass = 11,
   kV5Scale = 12,
   kV33Scale = 13,
+  kSleepEnabled = 14,
+  kSleepStart = 15,
+  kSleepEnd = 16,
+  kSleepBrightness = 17,
+  kTzOffset = 18,
+  kFanCleanDays = 19,
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -132,6 +138,11 @@ bool sanitize(Config* c) {
   fixed |= fixStepped(&c->ui.brightness_pct, ui::kBrightnessRange, d.ui.brightness_pct);
   fixed |= fixStepped(&c->ui.screen_timeout_s, ui::kTimeoutRange, d.ui.screen_timeout_s);
   fixed |= fixStepped(&c->ui.altitude_m, ui::kAltitudeRange, d.ui.altitude_m);
+  fixed |= fixStepped(&c->ui.sleep_start_min, ui::kSleepTimeRange, d.ui.sleep_start_min);
+  fixed |= fixStepped(&c->ui.sleep_end_min, ui::kSleepTimeRange, d.ui.sleep_end_min);
+  fixed |= fixStepped(&c->ui.sleep_brightness_pct, ui::kSleepBrightnessRange, d.ui.sleep_brightness_pct);
+  fixed |= fixStepped(&c->tz_offset_min, ui::kTzRange, d.tz_offset_min);
+  fixed |= fixStepped(&c->fan_clean_days, ui::kFanCleanDaysRange, d.fan_clean_days);
   for (int i = 0; i < ui::kItemCount; ++i) {
     if (ui::validateThreshold(i, c->ui.thr[i]) != ui::ThresholdError::None) {
       c->ui.thr[i] = ui::defaultThreshold(i);
@@ -170,6 +181,12 @@ size_t serialize(const Config& c, uint8_t* out, size_t cap) {
   w.str(kPass, c.wifi_pass);
   w.f32(kV5Scale, c.v5_scale);
   w.f32(kV33Scale, c.v33_scale);
+  w.u8(kSleepEnabled, c.ui.sleep_enabled ? 1 : 0);
+  w.i16(kSleepStart, c.ui.sleep_start_min);
+  w.i16(kSleepEnd, c.ui.sleep_end_min);
+  w.i16(kSleepBrightness, c.ui.sleep_brightness_pct);
+  w.i16(kTzOffset, c.tz_offset_min);
+  w.i16(kFanCleanDays, c.fan_clean_days);
   for (int i = 0; i < ui::kItemCount; ++i) {
     const ui::Threshold& t = c.ui.thr[i];
     uint8_t b[17];
@@ -218,6 +235,12 @@ bool deserialize(const uint8_t* in, size_t len, Config* out) {
       case kPass: rdstr(out->wifi_pass, sizeof out->wifi_pass, v, n); break;
       case kV5Scale: if (n == 4) out->v5_scale = rdf(v); break;
       case kV33Scale: if (n == 4) out->v33_scale = rdf(v); break;
+      case kSleepEnabled: if (n == 1) out->ui.sleep_enabled = v[0] != 0; break;
+      case kSleepStart: if (n == 2) out->ui.sleep_start_min = rd16(v); break;
+      case kSleepEnd: if (n == 2) out->ui.sleep_end_min = rd16(v); break;
+      case kSleepBrightness: if (n == 2) out->ui.sleep_brightness_pct = rd16(v); break;
+      case kTzOffset: if (n == 2) out->tz_offset_min = rd16(v); break;
+      case kFanCleanDays: if (n == 2) out->fan_clean_days = rd16(v); break;
       default:
         if (tag >= kThrBase && tag < kThrBase + ui::kItemCount && n == 17 && v[0] <= 3) {
           ui::Threshold& t = out->ui.thr[tag - kThrBase];

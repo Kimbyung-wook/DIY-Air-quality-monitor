@@ -26,6 +26,8 @@ struct Config {
   char wifi_pass[65] = "";
   float v5_scale = 1.0f;              // 전압 보정 배율 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
   float v33_scale = 1.0f;
+  int tz_offset_min = 540;            // 시간대 (분, -720 ~ 840, 15 단위). 취침 판정·화면 시각 (API로만 변경)
+  int fan_clean_days = 7;             // SEN68 자동 팬 세정 주기 1 ~ 30일 (REQ-SEN-13, API로만 변경)
 };
 
 // 범위 밖 필드를 기본값으로 고친다. 고친 것이 있으면 true

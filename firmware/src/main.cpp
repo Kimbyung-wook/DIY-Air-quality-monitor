@@ -1,7 +1,7 @@
 // 메인 펌웨어: 센서(SensorHub) + 2.4" TFT·터치 UI + 설정 NVS + 그래프 기록(LittleFS) + 전압 ADC
 // + Wi-Fi(설정 모드 AP)·mDNS·HTTP API·이벤트 푸시·NTP·OTA. 판단 로직은 lib/ (native 테스트), 여기는 연결만.
 //
-// 입력은 터치만. 화면이 꺼져 있으면 첫 터치는 화면만 켠다 (UI-17).
+// 입력은 터치만. 화면이 꺼져 있으면 첫 터치는 화면만 켠다 (REQ-UI-28).
 // 보드 BOOT 버튼(GPIO 0)을 2초 누르면 터치 보정 (터치가 어긋나 메뉴를 못 쓸 때 복구용).
 // 되돌리기 어려운 동작(FRC, 토큰 재생성, Wi-Fi 설정 모드)은 메뉴 2초 누름 또는 🔒 API 호출로만.
 //
@@ -86,8 +86,7 @@ power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
 screen::I2cView g_i2c;
 screen::InfoView g_info;
 
-bool g_hub_polled = false;
-uint32_t g_last_hub_poll_ms = 0;
+ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120초) 안 (DES-NET-07, DEC-NET-05)
 bool g_frc_seen_running = false;
 
 bool g_panel_awake = true;
@@ -137,7 +136,7 @@ ui::Snapshot collect(uint32_t now, bool for_screen) {
   s.ap_seconds_left = ns.ap_seconds_left;
   s.time_synced = ns.time_synced;
   s.epoch = ns.epoch;
-  s.hub_online = ui::hubOnline(now, g_hub_polled, g_last_hub_poll_ms);
+  s.hub_online = g_hub_link.online(now);
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
@@ -160,6 +159,8 @@ void applySettings(const cfg::Config* old) {
     if (old == nullptr || old->ui.altitude_m != st.altitude_m) g_hub->setAltitude(static_cast<uint16_t>(st.altitude_m));
     if (old == nullptr || old->sen68_temp_offset_c != g_cfg.sen68_temp_offset_c)
       g_hub->setSen68TempOffset(g_cfg.sen68_temp_offset_c);
+    if (old == nullptr || old->fan_clean_days != g_cfg.fan_clean_days)
+      g_hub->setFanCleanDays(static_cast<uint8_t>(g_cfg.fan_clean_days));
   }
 }
 
@@ -214,7 +215,30 @@ class ApiBackend : public api::Backend {
         case sensors::FrcResult::Failed: x->frc_status = "failed"; break;
         default: x->frc_status = "none"; break;
       }
+      // 팬 세정 기록 (REQ-NET-09, DES-SEN-05)
+      const sensors::FanCleanInfo f = g_hub->fanClean();
+      x->fan_clean.last_epoch = f.last_epoch;
+      x->fan_clean.since_s = f.since_s;
+      x->fan_clean.days = f.days;
+      x->fan_clean.running = f.running;
+      // 센서 통신 통계 (REQ-SEN-16)
+      // I2C 셋은 DriverStats, ZE07(UART)은 프레임 수만: ok = 정상 프레임, crc = 체크섬 오류 프레임
+      const sensors::DriverStats* st[3] = {&g_hub->sen68().stats(), &g_hub->scd41().stats(),
+                                           &g_hub->sht45().stats()};
+      x->link[3].ok = g_hub->ze07().frames();
+      x->link[3].crc = g_hub->ze07().badFrames();
+      for (int i = 0; i < 3; ++i) {
+        x->link[i].ok = st[i]->ok;
+        x->link[i].nack = st[i]->nack;
+        x->link[i].crc = st[i]->crc;
+        x->link[i].timeout = st[i]->timeout;
+        x->link[i].restarts = st[i]->restarts;
+      }
+      x->i2c_recoveries = g_hub->recoveries();
+      x->ze07_frames = g_hub->ze07().frames();
+      x->ze07_bad_frames = g_hub->ze07().badFrames();
     }
+    x->tz_offset_min = g_cfg.tz_offset_min;
   }
   const cfg::Config& config() override { return g_cfg; }
   void applyConfig(const cfg::Config& c, bool flush) override { changeConfig(c, flush); }
@@ -230,12 +254,14 @@ class ApiBackend : public api::Backend {
       default: return api::FrcStart::NotRunning;
     }
   }
-  bool onHubTime(uint32_t epoch) override { return netio::setClockFromHub(epoch); }
+  bool onHubTime(uint32_t epoch) override {
+    const bool set = netio::setClockFromHub(epoch);
+    // 시계가 이미 맞아도 세정 기록 쪽에는 알림 (시각 전 세정의 일시를 거꾸로 채움, DES-SEN-05)
+    if (g_hub != nullptr) g_hub->setClock(netio::epochNow(), millis());
+    return set;
+  }
   void onStatusPolled(const char* ip) override {
-    if (g_cfg.hub_host[0] == '\0' || strcmp(ip, g_cfg.hub_host) == 0) {
-      g_hub_polled = true;
-      g_last_hub_poll_ms = millis();
-    }
+    if (g_cfg.hub_host[0] == '\0' || strcmp(ip, g_cfg.hub_host) == 0) g_hub_link.onPoll(millis());
   }
 };
 
@@ -324,6 +350,19 @@ void runI2cScan() {
   Serial.printf("[i2c] 스캔: 응답 %d개, 예상 밖 %d개\n", r.n_found, g_i2c.n_extra);
 }
 
+// 공장 초기화 (REQ-UI-37, DEC-UI-24): 기기 정보 [공장 초기화] 2초 누름에서만 옴
+void factoryReset() {
+  Serial.println("[reset] 공장 초기화 → 재부팅 후 Wi-Fi 설정 모드");
+  g_lcd.fillScreen(TFT_BLACK);
+  g_lcd.setTextColor(TFT_WHITE);
+  g_lcd.setFont(&fonts::efontKR_14);
+  g_lcd.setTextDatum(lgfx::middle_center);
+  g_lcd.drawString("공장 초기화 중...", screen::kWidth / 2, screen::kHeight / 2);
+  storage::factoryReset(g_cfg.v5_scale, g_cfg.v33_scale);
+  delay(300);
+  ESP.restart();
+}
+
 void handleAction(const ui::Action& a) {
   const uint32_t now = millis();
   switch (a.type) {
@@ -347,6 +386,7 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::WifiReconnect: netio::reconnect(now); break;
     case ui::ActionType::RunI2cScan: runI2cScan(); break;
     case ui::ActionType::RunTouchCal: runTouchCalibration(); break;
+    case ui::ActionType::FactoryReset: factoryReset(); break;
     default: break;
   }
 }
@@ -365,7 +405,7 @@ void pollTouch(uint32_t now) {
   const bool pressed = g_gesture.isPressed();
 
   if (pressed) {
-    // 첫 누름에서 화면이 꺼져 있었으면 켜기만 (UI-17). 누르는 동안 유지 타이머 연장
+    // 첫 누름에서 화면이 꺼져 있었으면 켜기만 (REQ-UI-28). 누르는 동안 유지 타이머 연장
     if (g_screen.onUserInput(now) && !was_pressed) g_swallow = true;
   }
   if (pressed != was_pressed) g_dirty = true;  // 눌림 색 표시·해제
@@ -451,6 +491,13 @@ void sampleHistory(uint32_t now) {
   }
 }
 
+// 팬 세정 기록 저장 (세정 직후, 일시를 거꾸로 채웠을 때, 가동 1시간마다. REQ-SEN-15)
+void saveFanCleanIfDue() {
+  sensors::FanCleanRecord r;
+  if (g_hub == nullptr || !g_hub->takeFanCleanSave(&r)) return;
+  if (!storage::saveFanClean(r.last_epoch, r.since_s, r.ever)) Serial.println("[fan] 세정 기록 NVS 저장 실패");
+}
+
 screen::TouchView touchView(uint32_t now) {
   screen::TouchView t;
   t.down = g_gesture.isPressed() && !g_gesture.moved() && !g_swallow;
@@ -463,7 +510,14 @@ screen::TouchView touchView(uint32_t now) {
 
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
-  g_screen.update(now);
+  // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
+  ui::SleepSchedule sched;
+  sched.enabled = g_cfg.ui.sleep_enabled;
+  sched.start_min = static_cast<uint16_t>(g_cfg.ui.sleep_start_min);
+  sched.end_min = static_cast<uint16_t>(g_cfg.ui.sleep_end_min);
+  sched.brightness_pct = static_cast<uint8_t>(g_cfg.ui.sleep_brightness_pct);
+  const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), g_cfg.tz_offset_min);
+  g_screen.update(now, sleeping);
 
   if (!g_screen.isOn()) {
     if (g_panel_awake) {
@@ -480,8 +534,9 @@ void updateScreen(uint32_t now) {
     g_dirty = true;  // 켜지자마자 새로 그림
   }
 
-  // 밝기: 메뉴 › 화면의 고정값 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
-  g_lcd.setBrightness(static_cast<uint8_t>(ui::brightnessToDuty(g_cfg.ui.brightness_pct / 100.0f, 8)));
+  // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
+  const int pct = ui::effectiveBrightnessPct(g_cfg.ui.brightness_pct, sched, sleeping);
+  g_lcd.setBrightness(static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8)));
 
   const uint32_t interval = g_gesture.isPressed() ? kPressedRedrawMs : kRedrawMs;
   if (g_dirty || now - g_last_draw_ms >= interval) {
@@ -491,6 +546,15 @@ void updateScreen(uint32_t now) {
     g_info.reset_reason = net::resetReasonKey(g_boot.reason);
     g_info.boot_count = g_boot.boot_count;
     g_info.brownout_count = g_boot.brownout_count;
+    g_info.tz_offset_min = g_cfg.tz_offset_min;
+    if (g_hub != nullptr) {
+      const sensors::FanCleanInfo f = g_hub->fanClean();
+      g_info.fan_known = true;
+      g_info.fan_ever = f.ever;
+      g_info.fan_running = f.running;
+      g_info.fan_since_s = f.since_s;
+      g_info.fan_days = f.days;
+    }
     if (g_canvas_ok && g_rec != nullptr) {
       const screen::PageContext ctx{&s,      &g_menu, g_rec, &g_levels, g_cfg.token[0] ? g_cfg.token : nullptr,
                                     &g_i2c, &g_info, touchView(now)};
@@ -548,6 +612,8 @@ void setup() {
   sensors::HubConfig hc;
   hc.altitude_m = static_cast<uint16_t>(g_cfg.ui.altitude_m);
   hc.sen68_temp_offset_c = g_cfg.sen68_temp_offset_c;
+  hc.fan_clean_days = static_cast<uint8_t>(g_cfg.fan_clean_days);
+  storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
   g_hub = &sensors::setupSensors(hc);
   g_hub->setStateListener(onSensorState, nullptr);
 
@@ -569,6 +635,7 @@ void loop() {
   pollSerial();
   sampleHistory(now);
   saveIfDue(now);
+  saveFanCleanIfDue();
   updateScreen(now);
   delay(2);
 }

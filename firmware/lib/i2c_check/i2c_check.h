@@ -1,6 +1,6 @@
 // I2C 스캔·식별용 하드웨어 무관 도우미 (native 단위 테스트: test/test_i2c_check)
 //
-// - 이 프로젝트의 I2C 주소 표 (CLAUDE.md 'I2C 주소 맵')
+// - 이 프로젝트의 I2C 주소 표 (docs/spec/design.md DES-HW-04)
 // - Sensirion CRC-8 (SEN68, SCD41, SHT45 공통: 다항식 0x31, 초기값 0xFF, 2바이트마다 CRC 1바이트)
 // - 응답 해석: SCD4x 변종, Sensirion 제품명 문자열, VEML7700 ID, MAX17048 버전·전압
 #pragma once

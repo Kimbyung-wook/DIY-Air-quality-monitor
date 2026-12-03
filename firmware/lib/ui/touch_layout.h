@@ -26,7 +26,7 @@ inline Rect tileRect(int i) {
 constexpr int kMainFooterY = 294;
 constexpr Rect kMenuButton{150, 294, 90, 26};
 
-// 그래프 기간 버튼 1시간 / 24시간 / 30일 (UI-10)
+// 그래프 기간 버튼 1시간 / 24시간 / 30일 (REQ-UI-16)
 inline Rect periodButton(int i) { return Rect{4 + i * 79, 24, 75, 22}; }
 
 // 메뉴 목록: 한 줄 28px, 30px 간격
@@ -42,6 +42,17 @@ constexpr Rect kBrightMinus{100, 77, 36, 26};
 constexpr Rect kBrightPlus{192, 77, 36, 26};
 constexpr Rect kTimeoutMinus{100, 123, 36, 26};
 constexpr Rect kTimeoutPlus{192, 123, 36, 26};
+// 화면 › [취침 모드] 줄 → 취침 화면 (DES-UI-06)
+constexpr Rect kSleepEntry{0, 160, 240, 36};
+
+// 취침 화면: 켜기 토글, 시작·끝(10분 단위), 취침 밝기
+constexpr Rect kSleepToggle{160, 31, 68, 26};
+constexpr Rect kSleepStartMinus{100, 77, 36, 26};
+constexpr Rect kSleepStartPlus{192, 77, 36, 26};
+constexpr Rect kSleepEndMinus{100, 123, 36, 26};
+constexpr Rect kSleepEndPlus{192, 123, 36, 26};
+constexpr Rect kSleepBrMinus{100, 169, 36, 26};
+constexpr Rect kSleepBrPlus{192, 169, 36, 26};
 
 // 큰 숫자 편집 (CO2 보정 기준값, 설치 고도)
 constexpr Rect kBigMinus{12, 112, 56, 48};
@@ -56,6 +67,9 @@ constexpr Rect kConfirmRun{128, 190, 96, 44};
 // API 토큰 [재생성] 2초
 constexpr Rect kTokenRegen{50, 262, 140, 36};
 
+// 기기 정보 [공장 초기화] 2초 (REQ-UI-37, DEC-UI-24)
+constexpr Rect kFactoryReset{40, 266, 160, 34};
+
 // Wi-Fi [다시 연결], [설정 모드] 2초. 설정 모드(AP) 화면은 [설정 모드 끝내기]
 constexpr Rect kWifiReconnect{12, 262, 100, 36};
 constexpr Rect kWifiSetupMode{120, 262, 108, 36};
@@ -67,7 +81,7 @@ constexpr Rect kRescan{70, 262, 100, 36};
 // 터치 보정 [시작]
 constexpr Rect kTouchCalStart{70, 230, 100, 40};
 
-// 경고 기준 표: 머리줄 21~41, 한 줄 25px (UI-24)
+// 경고 기준 표: 머리줄 21~41, 한 줄 25px (REQ-UI-11)
 constexpr int kThrTop = 42, kThrRowH = 25;
 inline Rect thresholdRow(int i) { return Rect{0, kThrTop + i * kThrRowH, kWidth, kThrRowH}; }
 

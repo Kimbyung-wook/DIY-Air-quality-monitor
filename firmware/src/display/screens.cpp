@@ -81,7 +81,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   hi += pad;
   if (k != ui::kTemp && lo < 0) lo = 0;
 
-  // 눈금: 1·2·2.5·5 × 10^n 간격으로 4~6칸, 축 끝을 눈금에 맞춤 (UI-27)
+  // 눈금: 1·2·2.5·5 × 10^n 간격으로 4~6칸, 축 끝을 눈금에 맞춤 (REQ-UI-20)
   const float raw = (hi - lo) / 5;
   const float mag = powf(10.0f, floorf(log10f(raw)));
   const float fs[] = {1, 2, 2.5f, 5, 10};
@@ -131,7 +131,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     if (last.valid()) c.fillCircle(xm(n - 1), ym(last.avg), 1, kAvg);
   }
 
-  // 기준선: 축 왼쪽에 값만 (글자 '경고'·'위험' 없음, UI-23). 위험선이 범위 밖이면 "2000↑"
+  // 기준선: 축 왼쪽에 값만 (글자 '경고'·'위험' 없음, REQ-UI-19). 위험선이 범위 밖이면 "2000↑"
   struct Label { int y; char s[16]; uint16_t col; } labels[4];
   int nl = 0;
   auto put = [&](float v, uint16_t col, bool danger) {
@@ -308,7 +308,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
 }
 
-// --- I2C ID 스캔 (§3.3, UI-13) ------------------------------------------------------------
+// --- I2C ID 스캔 (§3.3, REQ-UI-25) ------------------------------------------------------------
 
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
@@ -349,7 +349,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawButton(c, L::kRescan, "다시 스캔", ctx.touch);
 }
 
-// --- 경고 기준 (§3.4, UI-20, 22, 24, 25) -------------------------------------------------
+// --- 경고 기준 (§3.4, REQ-UI-10·12·11·08) -------------------------------------------------
 
 void thrText(char* buf, size_t n, const ui::Threshold& t, bool danger, int dec) {
   const float* v = danger ? t.danger : t.warn;
@@ -474,7 +474,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   char buf[48];
   if (s.ap_active) {
-    // D-26: WPA2 + 무작위 숫자 8자리. 비밀번호·QR은 1분만 보이고, 화면을 탭하면 다시 1분
+    // DEC-SEC-01: WPA2 + 무작위 숫자 8자리. 비밀번호·QR은 1분만 보이고, 화면을 탭하면 다시 1분
     drawHeader(c, "Wi-Fi 설정 모드", "메뉴", ctx.touch);
     text(c, fontTiny(), kDim, middle_center, kWidth / 2, 34, "QR을 찍거나 아래 Wi-Fi에 접속");
     constexpr int kQr = 116, kQrX = (kWidth - kQr) / 2, kQrY = 44;
@@ -538,6 +538,20 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 // --- 화면 설정 -------------------------------------------------------------------------
 
+// 분(0~1439) → "HH:MM"
+void hhmm(char out[6], int minutes) {
+  snprintf(out, 6, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
+}
+
+void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
+                 const TouchView& t) {
+  ButtonStyle st;
+  st.font = fontMid();
+  drawButton(c, minus, "-", t, st);
+  drawButton(c, plus, "+", t, st);
+  text(c, &fonts::efontKR_14_b, kText, middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
+}
+
 void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t) {
   ButtonStyle st;
   st.font = fontMid();
@@ -566,8 +580,49 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   text(c, fontLabel(), kText, middle_left, 12, 136, "화면 유지 (초)");
   stepper(c, L::kTimeoutMinus, L::kTimeoutPlus, st.screen_timeout_s, ctx.touch);
-  text(c, fontSmall(), kDim, middle_left, 12, 180, "밝기는 고정값 (조도 센서 없음)");
-  text(c, fontSmall(), kDim, middle_left, 12, 198, "바로 적용, 몇 초 뒤 저장");
+  // 취침 모드 줄 (REQ-UI-38·39) → 누르면 취침 모드 화면
+  const ui::Rect& e = L::kSleepEntry;
+  c.fillRoundRect(e.x + 4, e.y + 2, e.w - 8, e.h - 4, 4, ctx.touch.on(e) ? kTilePress : kTile);
+  text(c, fontLabel(), kText, middle_left, 12, e.y + e.h / 2, "취침 모드");
+  char buf[24];
+  if (st.sleep_enabled) {
+    char a[6], b[6];
+    hhmm(a, st.sleep_start_min);
+    hhmm(b, st.sleep_end_min);
+    snprintf(buf, sizeof buf, "%s~%s  >", a, b);
+  } else {
+    snprintf(buf, sizeof buf, "끔  >");
+  }
+  text(c, fontSmall(), st.sleep_enabled ? kAccent : kDim, middle_right, kWidth - 10, e.y + e.h / 2, buf);
+  text(c, fontSmall(), kDim, middle_left, 12, 216, "밝기는 고정값 (조도 센서 없음)");
+  text(c, fontSmall(), kDim, middle_left, 12, 234, "바로 적용, 몇 초 뒤 저장");
+}
+
+// 취침 모드 (REQ-UI-38·39, DES-UI-06): 켜기·시작·끝(10분 단위, 자정 넘김 가능)·취침 밝기
+void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const ui::Settings& st = ctx.menu->settings();
+  drawHeader(c, "취침 모드", "화면", ctx.touch);
+  text(c, fontLabel(), kText, middle_left, 12, 44, "취침 모드");
+  ButtonStyle tog;
+  if (st.sleep_enabled) {
+    tog.fill = kAccent;
+    tog.stroke = kAccent;
+  }
+  drawButton(c, L::kSleepToggle, st.sleep_enabled ? "켬" : "끔", ctx.touch, tog);
+  char a[6], b[6];
+  hhmm(a, st.sleep_start_min);
+  hhmm(b, st.sleep_end_min);
+  text(c, fontLabel(), kText, middle_left, 12, 90, "시작");
+  stepperText(c, L::kSleepStartMinus, L::kSleepStartPlus, a, ctx.touch);
+  text(c, fontLabel(), kText, middle_left, 12, 136, "끝");
+  stepperText(c, L::kSleepEndMinus, L::kSleepEndPlus, b, ctx.touch);
+  if (ctx.menu->brightnessAdjustable()) {
+    text(c, fontLabel(), kText, middle_left, 12, 182, "취침 밝기 (%)");
+    stepper(c, L::kSleepBrMinus, L::kSleepBrPlus, st.sleep_brightness_pct, ctx.touch);
+  }
+  text(c, fontSmall(), kDim, middle_left, 12, 216, "현지 시각 기준, 허브 시각 전에는 적용 안 함");
+  text(c, fontSmall(), kDim, middle_left, 12, 234, "취침 중에는 상시 켜기 무시");
+  text(c, fontSmall(), kDim, middle_left, 12, 252, "오래 누르면 1시간씩");
 }
 
 // --- CO2 보정 · 설치 고도 ------------------------------------------------------------
@@ -682,21 +737,44 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   ui::formatUptime(up, sizeof up, s.uptime_s);
   snprintf(mem, sizeof mem, "RAM %lu KB · PSRAM %lu KB", static_cast<unsigned long>(s.free_heap / 1024),
            static_cast<unsigned long>(s.free_psram / 1024));
-  char boot[48] = "?", clock[24] = "모름 (NTP 전)";
-  if (ctx.info != nullptr)
+  char boot[48] = "?", clock[32] = "모름 (허브 시각 전)", fan[40] = "-";
+  const int tz = ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin;
+  if (ctx.info != nullptr) {
     snprintf(boot, sizeof boot, "%s · %lu번째 · 저전압 %lu", ctx.info->reset_reason,
              static_cast<unsigned long>(ctx.info->boot_count), static_cast<unsigned long>(ctx.info->brownout_count));
-  if (s.time_synced) {
-    const uint32_t kst = s.epoch + 9 * 3600;  // 표시만 한국 시간
-    snprintf(clock, sizeof clock, "%02lu:%02lu KST (NTP)", static_cast<unsigned long>((kst / 3600) % 24),
-             static_cast<unsigned long>((kst / 60) % 60));
+    // 팬 세정 (REQ-UI-26): 세정 뒤 누적 가동시간 기준 (꺼져 있던 시간은 안 셈)
+    const InfoView& f = *ctx.info;
+    if (!f.fan_known) {
+      snprintf(fan, sizeof fan, "-");
+    } else if (f.fan_running) {
+      snprintf(fan, sizeof fan, "세정 중 · %d일 주기", f.fan_days);
+    } else if (!f.fan_ever) {
+      snprintf(fan, sizeof fan, "기록 없음 · %d일 주기", f.fan_days);
+    } else {
+      snprintf(fan, sizeof fan, "가동 %lu일 %lu시간 전 · %d일 주기", static_cast<unsigned long>(f.fan_since_s / 86400),
+               static_cast<unsigned long>((f.fan_since_s / 3600) % 24), f.fan_days);
+    }
   }
-  const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up},    {"화면", s.panel}, {"여유 메모리", mem},
-                            {"IP", s.ip},             {"리셋", boot}, {"시각", clock}};
-  for (int i = 0; i < 7; ++i) {
-    text(c, fontSmall(), kDim, middle_left, 10, 112 + i * 22, rows2[i][0]);
-    text(c, fontSmall(), kText, middle_left, 90, 112 + i * 22, rows2[i][1]);
+  const int lm = ui::localMinuteOfDay(s.time_synced ? s.epoch : 0, tz);
+  if (lm >= 0) {
+    const int a = tz < 0 ? -tz : tz;
+    if (a % 60 == 0)
+      snprintf(clock, sizeof clock, "%02d:%02d (UTC%c%d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60);
+    else
+      snprintf(clock, sizeof clock, "%02d:%02d (UTC%c%d:%02d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60, a % 60);
   }
+  const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up},   {"화면", s.panel},  {"여유 메모리", mem},
+                            {"IP", s.ip},             {"리셋", boot}, {"시각", clock},    {"팬 세정", fan}};
+  for (int i = 0; i < 8; ++i) {
+    text(c, fontSmall(), kDim, middle_left, 10, 108 + i * 19, rows2[i][0]);
+    text(c, fontSmall(), kText, middle_left, 90, 108 + i * 19, rows2[i][1]);
+  }
+  // 공장 초기화 (REQ-UI-37, DEC-UI-24): 2초 누름
+  ButtonStyle st;
+  st.stroke = kDanger;
+  st.color = kDanger;
+  st.hold = true;
+  drawButton(c, L::kFactoryReset, "공장 초기화 (2초)", ctx.touch, st);
 }
 
 void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -735,6 +813,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::TouchCal: drawTouchCal(c, ctx); break;
     case ui::Page::Wifi: drawWifi(c, ctx); break;
     case ui::Page::Display: drawDisplay(c, ctx); break;
+    case ui::Page::Sleep: drawSleep(c, ctx); break;
     case ui::Page::Co2Set: drawCo2Set(c, ctx); break;
     case ui::Page::Co2Confirm: drawCo2Confirm(c, ctx); break;
     case ui::Page::Altitude: drawAltitude(c, ctx); break;

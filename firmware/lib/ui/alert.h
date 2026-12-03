@@ -1,7 +1,7 @@
 // 경고·위험 판정 (UI_DESIGN.md §4). 하드웨어 무관, native 테스트: test/test_ui
 //
 // 조건: 초과(Over) / 미만(Under) / 범위 내(In) / 범위 외(Out). 범위 조건은 [아래, 위] 두 값.
-// 히스테리시스 2% (D-25): 등급이 오를 때는 바로, 내려갈 때는 기준을 2% 느슨하게 한 선을 벗어나야.
+// 히스테리시스 2% (DEC-UI-21): 등급이 오를 때는 바로, 내려갈 때는 기준을 2% 느슨하게 한 선을 벗어나야.
 //   예) CO2 경고 1000 초과 → 1001에서 경고, 980 이하로 내려가야 정상
 #pragma once
 
@@ -33,13 +33,13 @@ bool condFromKey(const char* key, Cond* out);
 inline bool isRangeCond(Cond c) { return c == Cond::In || c == Cond::Out; }
 inline int condValueCount(Cond c) { return isRangeCond(c) ? 2 : 1; }
 
-// 기준 편집 (UI-20): 항목별 한 칸·허용 범위 (시뮬레이터 ITEMS.step/min/max)
+// 기준 편집 (REQ-UI-10): 항목별 한 칸·허용 범위 (시뮬레이터 ITEMS.step/min/max)
 struct ThresholdSpec {
   float step, min, max;
 };
 const ThresholdSpec& thresholdSpec(int item);
 
-// 근거 기관 (UI-22): danger=false 경고, true 위험
+// 근거 기관 (REQ-UI-12): danger=false 경고, true 위험
 const char* thresholdSource(int item, bool danger);
 
 // 경고 기준 표 순서 (UI_DESIGN §3.4): 온도 습도 PM1 PM2.5 PM10 NOx CO2 CO VOC HCHO

@@ -40,7 +40,13 @@ class FakeBackend : public Backend {
     x->frc_correction_ppm = -12;
     x->device_id = "1a2b";
     x->hostname = "aqmon-1a2b";
+    x->fan_clean = fan;
+    x->link[0].ok = 7;
+    x->link[1].crc = 2;
+    x->i2c_recoveries = 1;
+    x->ze07_bad_frames = 9;
   }
+  FanCleanInfo fan;
   const cfg::Config& config() override { return cfg_; }
   void applyConfig(const cfg::Config& c, bool flush) override {
     cfg_ = c;
@@ -217,7 +223,7 @@ void test_subscribe_and_unsubscribe_flush_immediately() {
   TEST_ASSERT_EQUAL(0, b.cfg_.hub_port);
 }
 
-// 허브 시각 (DEC-47): subscribe 본문 "time"(epoch 초, 선택)
+// 허브 시각 (DEC-NET-02): subscribe 본문 "time"(epoch 초, 선택)
 void test_subscribe_carries_hub_time() {
   FakeBackend b;
   Service s(&b);
@@ -259,6 +265,93 @@ void test_push_json() {
   TEST_ASSERT_EQUAL(0, buildPush("sensor_error", "scd41", 1, tiny, sizeof tiny));
 }
 
+// 취침·시간대·세정 주기 설정 (REQ-NET-10, DES-NET-03)
+void test_settings_sleep_tz_fan_clean() {
+  FakeBackend b;
+  Service s(&b);
+  Response r = s.handle(req("POST", "/api/settings",
+                            "{\"sleep_enabled\":true,\"sleep_start\":\"22:30\",\"sleep_end\":\"06:50\","
+                            "\"sleep_brightness_pct\":15,\"tz_offset_min\":-300,\"fan_clean_days\":14}",
+                            kTok));
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_TRUE(b.cfg_.ui.sleep_enabled);
+  TEST_ASSERT_EQUAL(22 * 60 + 30, b.cfg_.ui.sleep_start_min);
+  TEST_ASSERT_EQUAL(6 * 60 + 50, b.cfg_.ui.sleep_end_min);
+  TEST_ASSERT_EQUAL(15, b.cfg_.ui.sleep_brightness_pct);
+  TEST_ASSERT_EQUAL(-300, b.cfg_.tz_offset_min);
+  TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL_STRING("22:30", d["sleep_start"]);
+  TEST_ASSERT_EQUAL_STRING("06:50", d["sleep_end"]);
+  TEST_ASSERT_EQUAL(-300, d["tz_offset_min"].as<int>());
+  TEST_ASSERT_EQUAL(14, d["fan_clean_days"].as<int>());
+  TEST_ASSERT_TRUE(d["sleep_enabled"].as<bool>());
+  // 하나라도 틀리면 아무것도 안 바꿈
+  const char* bad[] = {"{\"sleep_start\":\"22:35\"}", "{\"sleep_end\":\"24:00\"}", "{\"sleep_start\":2230}",
+                       "{\"sleep_brightness_pct\":3}", "{\"tz_offset_min\":541}", "{\"fan_clean_days\":31}",
+                       "{\"sleep_enabled\":1}", "{\"sleep_start\":\"7:00\"}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
+  TEST_ASSERT_EQUAL(22 * 60 + 30, b.cfg_.ui.sleep_start_min);
+  TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
+}
+
+// fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
+void test_info_fan_clean_and_link_stats() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/info")).body);
+  TEST_ASSERT_TRUE(d["fan_clean"]["last_epoch"].isNull());  // 기록 없음
+  TEST_ASSERT_EQUAL(0, d["fan_clean"]["since_s"].as<int>());
+  TEST_ASSERT_EQUAL(7, d["fan_clean"]["days"].as<int>());
+  TEST_ASSERT_FALSE(d["fan_clean"]["running"].as<bool>());
+  TEST_ASSERT_EQUAL(7, d["link"]["sen68"]["ok"].as<int>());
+  TEST_ASSERT_EQUAL(2, d["link"]["scd41"]["crc"].as<int>());
+  TEST_ASSERT_EQUAL(1, d["link"]["i2c_recoveries"].as<int>());
+  TEST_ASSERT_EQUAL(9, d["link"]["ze07_bad_frames"].as<int>());
+  b.fan.since_s = 3600;  // 허브 시각 전 세정 → 시각 모름
+  deserializeJson(d, s.handle(req("GET", "/api/info")).body);
+  TEST_ASSERT_TRUE(d["fan_clean"]["last_epoch"].isNull());
+  TEST_ASSERT_EQUAL(3600, d["fan_clean"]["since_s"].as<int>());
+  b.fan.last_epoch = 1796256000u;
+  deserializeJson(d, s.handle(req("GET", "/api/info")).body);
+  TEST_ASSERT_EQUAL_UINT32(1796256000u, d["fan_clean"]["last_epoch"].as<uint32_t>());
+}
+
+// 토큰 오답 60초에 5번 넘으면 60초 동안 429 (REQ-SEC-09, DEC-SEC-05)
+void test_token_failures_lock_for_a_minute() {
+  FakeBackend b;
+  Service s(&b);
+  auto at = [](Request r, uint32_t t) {
+    r.now_ms = t;
+    return r;
+  };
+  for (int i = 0; i < 5; ++i)
+    TEST_ASSERT_EQUAL(401, s.handle(at(req("DELETE", "/api/subscribe", "", "wrong"), 1000 + i * 1000)).status);
+  TEST_ASSERT_EQUAL(200, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 6000)).status);  // 5번까지는 괜찮음
+  TEST_ASSERT_EQUAL(401, s.handle(at(req("DELETE", "/api/subscribe", "", "wrong"), 7000)).status);  // 6번째
+  Response r = s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 8000));  // 맞는 토큰도 막힘
+  TEST_ASSERT_EQUAL(429, r.status);
+  TEST_ASSERT_NOT_NULL(strstr(r.body, "\"retry_after_s\":59"));
+  TEST_ASSERT_EQUAL(200, s.handle(at(req("GET", "/api/status"), 9000)).status);  // 조회는 그대로
+  TEST_ASSERT_EQUAL(429, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 66999)).status);
+  TEST_ASSERT_EQUAL(200, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 67000)).status);  // 1분 뒤 풀림
+}
+
+void test_token_failures_spread_out_do_not_lock() {
+  FakeBackend b;
+  Service s(&b);
+  for (int i = 0; i < 20; ++i) {  // 15초마다 1번 = 60초에 4번
+    Request q = req("DELETE", "/api/subscribe", "", "wrong");
+    q.now_ms = static_cast<uint32_t>(i) * 15000u;
+    TEST_ASSERT_EQUAL(401, s.handle(q).status);
+  }
+  Request ok = req("DELETE", "/api/subscribe", "", kTok);
+  ok.now_ms = 300000;
+  TEST_ASSERT_EQUAL(200, s.handle(ok).status);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_routes_and_methods);
@@ -270,6 +363,10 @@ int main(int, char**) {
   RUN_TEST(test_settings_reject_is_atomic);
   RUN_TEST(test_subscribe_and_unsubscribe_flush_immediately);
   RUN_TEST(test_subscribe_carries_hub_time);
+  RUN_TEST(test_settings_sleep_tz_fan_clean);
+  RUN_TEST(test_info_fan_clean_and_link_stats);
+  RUN_TEST(test_token_failures_lock_for_a_minute);
+  RUN_TEST(test_token_failures_spread_out_do_not_lock);
   RUN_TEST(test_calibrate_co2);
   RUN_TEST(test_push_json);
   return UNITY_END();
