@@ -245,6 +245,64 @@ void test_token_regenerate_needs_long_press() {
   TEST_ASSERT_EQUAL(Page::Token, m.page());
 }
 
+// 허브 연결 (REQ-SEC-11, DEC-SEC-06): [허브 연결] 2초만, 탭은 아무것도 안 함. 두 버튼은 겹치지 않고 44px
+void test_token_pairing_needs_long_press() {
+  Menu m = at(MenuItem::Token);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kTokenPair).type);
+  TEST_ASSERT_TRUE(m.isHoldButton(layout::kTokenPair.x + 5, layout::kTokenPair.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::OpenPairing, hold(m, layout::kTokenPair).type);
+  TEST_ASSERT_EQUAL(Page::Token, m.page());
+  TEST_ASSERT_EQUAL(ActionType::OpenPairing, hold(m, layout::kTokenPair).type);  // 다시 누르면 다시 2분
+  TEST_ASSERT_TRUE(layout::kTokenPair.x + layout::kTokenPair.w <= layout::kTokenRegen.x);
+  TEST_ASSERT_TRUE(layout::kTokenPair.h >= 40 && layout::kTokenRegen.h >= 40);
+  TEST_ASSERT_TRUE(layout::kTokenRegen.x + layout::kTokenRegen.w <= layout::kWidth);
+  TEST_ASSERT_TRUE(layout::kTokenPair.y + layout::kTokenPair.h <= layout::kHeight);
+  tap(m, layout::kBack);  // 뒤로 → 메뉴 (main.cpp가 창을 닫음)
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kTokenPair).type);
+}
+
+// 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 아이콘 → Wi-Fi, 허브 아이콘 → API 토큰, 뒤로 = 메인
+void test_status_bar_icon_shortcuts() {
+  TEST_ASSERT_TRUE(layout::kWifiIconButton.x + layout::kWifiIconButton.w <= layout::kHubIconButton.x);
+  TEST_ASSERT_TRUE(layout::kHubIconButton.x + layout::kHubIconButton.w <= layout::kMenuButton.x);
+  TEST_ASSERT_TRUE(layout::kHubIconX >= layout::kHubIconButton.x &&
+                   layout::kHubIconX + 15 <= layout::kHubIconButton.x + layout::kHubIconButton.w);
+
+  Menu m;
+  tap(m, layout::kWifiIconButton);
+  TEST_ASSERT_EQUAL(Page::Wifi, m.page());
+  TEST_ASSERT_TRUE(m.backToMain());
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_FALSE(m.backToMain());
+
+  tap(m, layout::kHubIconButton);
+  TEST_ASSERT_EQUAL(Page::Token, m.page());
+  TEST_ASSERT_TRUE(m.backToMain());
+  TEST_ASSERT_EQUAL(ActionType::OpenPairing, hold(m, layout::kTokenPair).type);  // 바로 허브 연결
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+
+  // 메뉴에서 연 화면은 그대로 메뉴로
+  Menu w = at(MenuItem::Wifi);
+  TEST_ASSERT_FALSE(w.backToMain());
+  tap(w, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, w.page());
+
+  // 아이콘 자리는 메인에서만: 다른 화면에서는 뒤로 버튼 (kBack이 0~70을 덮음)
+  Menu g = at(MenuItem::Token);
+  tap(g, layout::kHubIconButton);
+  TEST_ASSERT_EQUAL(Page::Menu, g.page());
+
+  // 바로 가기로 연 화면에서 화면이 꺼지면 메인, 다음에 메뉴로 열면 뒤로 = 메뉴
+  Menu s;
+  tap(s, layout::kHubIconButton);
+  s.onScreenOff();
+  TEST_ASSERT_EQUAL(Page::Main, s.page());
+  TEST_ASSERT_FALSE(s.backToMain());
+}
+
 void test_wifi_buttons() {
   Menu m = at(MenuItem::Wifi);
   TEST_ASSERT_EQUAL(ActionType::WifiReconnect, tap(m, layout::kWifiReconnect).type);
@@ -257,6 +315,7 @@ void test_hold_buttons_only_on_their_pages() {
   Menu m;
   TEST_ASSERT_FALSE(m.isHoldButton(layout::kConfirmRun.x + 5, layout::kConfirmRun.y + 5));
   TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kTokenRegen).type);
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kTokenPair).type);
 }
 
 // --- 센서 값 스크롤 ------------------------------------------------------------
@@ -667,6 +726,8 @@ int main(int, char**) {
   RUN_TEST(test_frc_resets_to_default_each_time);
   RUN_TEST(test_altitude_save_and_cancel);
   RUN_TEST(test_token_regenerate_needs_long_press);
+  RUN_TEST(test_token_pairing_needs_long_press);
+  RUN_TEST(test_status_bar_icon_shortcuts);
   RUN_TEST(test_wifi_buttons);
   RUN_TEST(test_hold_buttons_only_on_their_pages);
   RUN_TEST(test_sensor_list_scroll_follows_finger_and_clamps);

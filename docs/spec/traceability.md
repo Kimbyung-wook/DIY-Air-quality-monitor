@@ -10,7 +10,7 @@
 
 | 상태 | 개수 |
 |---|---|
-| 구현 · 실물 미확인 | 113 |
+| 구현 · 실물 미확인 | 121 |
 | 설계 | 6 |
 | 폐기 | 5 |
 | 미검증 | 3 |
@@ -125,6 +125,8 @@
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screens.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
 | REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/menu (`Settings::main_layout`·`main_rows`, `mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screens.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screens.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screens.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | ~~REQ-UI-91~~ | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | ~~REQ-UI-92~~ | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -165,6 +167,8 @@
 | REQ-SEC-08 | DES-SEC-01 | — | lib/api | test_api | VER-SEC-08 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-09 | DES-SEC-03 | DEC-SEC-05 | lib/api (`AuthLimiter`), src/net/net.cpp (`now_ms`) | test_api (test_token_failures_lock_for_a_minute, test_token_failures_spread_out_do_not_lock) | VER-SEC-09 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-10 | DES-SEC-04 | — | README.md, docs/edge/install.md (보안 주의) | R | VER-SEC-10 (R) | 검증 (문서) |
+| REQ-SEC-11 | DES-NET-03, DES-SEC-05 | DEC-SEC-06 | lib/api (`Route::Pair`, `Service::pair`), lib/net_logic (`PairWindow`), src/net/net.cpp | test_api (test_pair_only_while_window_open_and_once, test_pair_without_token_or_when_locked), Edge 통합 (`/api/pair`) | VER-SEC-11 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-SEC-12 | DES-SEC-05, DES-UI-02 | DEC-SEC-06 | lib/net_logic (`PairWindow`, `formatMinSec`), lib/ui/menu (`OpenPairing`), lib/ui/touch_layout.h (`kTokenPair`·`kTokenRegen`), src/main.cpp (화면 떠나면·재생성 때 닫음), src/display/screens.cpp (`drawToken`) | test_net (test_pair_window_two_minutes_single_use), test_menu (test_token_pairing_needs_long_press), 시뮬레이터 token_pairing·token_paired | VER-SEC-12 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 
 ## 8. SmartThings Edge 드라이버 (ST)
 
@@ -184,6 +188,10 @@
 | REQ-ST-12 | DES-ST-03 | — | edge-driver/src/init.lua | Edge test_driver_flow | VER-ST-12 (T) | 구현 · 실물 미확인 |
 | REQ-ST-13 | DES-ST-04 | — | edge-driver/src/init.lua | Edge test_driver_flow | VER-ST-13 (T) | 구현 · 실물 미확인 |
 | REQ-ST-14 | DES-ST-04, DES-NET-05 | DEC-NET-02 | edge-driver/src/aq/convert.lua | Edge test_driver_flow (test_subscribe_carries_hub_time) | VER-ST-14 (T) | 구현 · 실물 미확인 |
+| REQ-ST-15 | DES-ST-06 | DEC-SEC-06 | edge-driver/src/init.lua (`try_pair`) | Edge test_driver_flow (허브 연결: 15초 간격·403 조용히·200 저장, 404 1시간·로그 한 번, 429·preference 있으면 안 함) | VER-ST-15 (T, H 허브: 예전 펌웨어 404 확인) | 구현 · 시험 통과 · 페어링 실물 미확인 |
+| REQ-ST-16 | DES-ST-06 | DEC-SEC-06 | edge-driver/src/init.lua (`token`, `aq_paired_token`) | Edge test_driver_flow (저장·즉시 구독, 형식 틀린 토큰 거부, preference 우선) | VER-ST-16 (T) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-ST-17 | DES-ST-06 | DEC-SEC-06 | edge-driver/src/init.lua (`subscribe` 401, `refresh`) | Edge test_driver_flow (받은 토큰 401 → 지우고 다시 페어링) | VER-ST-17 (T) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-ST-18 | DES-ST-06, DES-NET-03 | DEC-ST-05 | edge-driver/src/init.lua (`resubscribe_reason`), lib/api (`buildStatus` `hub_registered`·`time_synced`) | Edge test_driver_flow (hub_registered·time_synced false, uptime 감소), test_api (test_status_json) | VER-ST-18 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | ~~REQ-ST-90~~ | — | DEC-ST-04 | — | — | — | 폐기 (앱 자동화) |
 
 ## 9. 데이터 (DATA)

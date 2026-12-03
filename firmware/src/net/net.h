@@ -22,6 +22,7 @@ struct Status {
   int rssi = 0;
   char ip[16] = "--";
   char ssid[33] = "";
+  char mac[18] = "--";            // STA MAC 대문자 "48:AF:F3:6F:F9:D0" (Wi-Fi 화면)
   bool ap_active = false;
   char ap_name[12] = "";
   char ap_pass[9] = "";           // 설정 모드 AP 비밀번호 (DEC-SEC-01, 저장 안 함)
@@ -30,6 +31,9 @@ struct Status {
   int ap_seconds_left = -1;
   bool time_synced = false;
   uint32_t epoch = 0;
+  // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06): 남은 초 (닫혀 있으면 0), 방금 토큰을 건넴 (30초)
+  int pair_seconds_left = 0;
+  bool pair_done = false;
 };
 
 void begin(Host* host, api::Backend* backend, const char* fw_version);
@@ -40,6 +44,11 @@ void stopSetup();
 void showSecret(uint32_t now_ms);  // 설정 모드 화면 탭 → 비밀번호·QR 다시 1분
 void reconnect(uint32_t now_ms);
 void tokenChanged();  // OTA 비밀번호 갱신
+
+// 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06, DES-SEC-05): [허브 연결] 2초 → 2분 열기.
+// 토큰 화면을 떠나거나 토큰을 재생성하면 닫음 (main.cpp)
+void openPairing(uint32_t now_ms);
+void closePairing();
 
 // 허브에 이벤트 (등록된 주소가 있을 때만)
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms);

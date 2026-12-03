@@ -17,7 +17,8 @@ function M.start(driver, on_push)
     log.error("[aq] push 서버 소켓 실패: " .. tostring(err))
     return nil
   end
-  server:setoption("reuseaddr", true)
+  -- reuseaddr는 넣지 않음: 허브 cosock은 timeout·keepalive·tcp-nodelay만 받아 setoption이 오류를 던지고,
+  -- 그러면 서버가 안 떠 구독(허브 시각 포함)이 전혀 안 됨 (2026-12-03 실물). 포트 0 bind라 필요도 없음
   local ok
   ok, err = server:bind("0.0.0.0", 0) -- 포트는 허브가 고름 (재시작마다 바뀔 수 있음 → 재등록)
   if ok then ok, err = server:listen(8) end

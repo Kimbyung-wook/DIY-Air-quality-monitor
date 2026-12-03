@@ -201,6 +201,35 @@ int32_t SecretReveal::secondsLeft(uint32_t now_ms) {
   return static_cast<int32_t>((kShowMs - (now_ms - since_ms_) + 999) / 1000);
 }
 
+bool PairWindow::isOpen(uint32_t now_ms) {
+  if (open_ && now_ms - since_ms_ >= kOpenMs) open_ = false;
+  return open_;
+}
+
+int32_t PairWindow::secondsLeft(uint32_t now_ms) {
+  if (!isOpen(now_ms)) return 0;
+  return static_cast<int32_t>((kOpenMs - (now_ms - since_ms_) + 999) / 1000);
+}
+
+bool PairWindow::take(uint32_t now_ms) {
+  if (!isOpen(now_ms)) return false;
+  open_ = false;
+  done_ = true;
+  done_ms_ = now_ms;
+  return true;
+}
+
+bool PairWindow::recentlyPaired(uint32_t now_ms) {
+  if (done_ && now_ms - done_ms_ >= kDoneShowMs) done_ = false;
+  return done_;
+}
+
+void formatMinSec(char* out, size_t cap, int32_t seconds) {
+  if (cap == 0) return;
+  if (seconds < 0) seconds = 0;
+  snprintf(out, cap, "%ld:%02ld", static_cast<long>(seconds / 60), static_cast<long>(seconds % 60));
+}
+
 bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch) {
   if (hub_epoch == 0) return false;
   if (device_epoch == 0) return true;

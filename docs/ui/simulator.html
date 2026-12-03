@@ -64,6 +64,7 @@
         <option value="pc">이전 방식 (PC 글꼴, 240×320 그대로, 흐림)</option>
       </select>
       <button id="btnOff">화면 끄기</button>
+      <button id="btnPair" title="허브 연결 창이 열려 있을 때 POST /api/pair 흉내">허브가 토큰 받음</button>
       <select id="jump">
         <option value="">화면 바로 가기…</option>
       </select>
@@ -137,7 +138,7 @@ const bootMs = performance.now() - (3 * 3600 + 12 * 60) * 1000;
 
 const S = {
   page: 'main', gItem: 3, period: 0, sScroll: 0, menuScroll: 0, edit: null, frc: 420, alt: 0,
-  i2cStart: 0, wifiState: 'connected', wifiT: 0, apStart: 0, apReveal: 0, apPass: '48203917', toast: null,
+  i2cStart: 0, wifiState: 'connected', wifiT: 0, apStart: 0, apReveal: 0, apPass: '48203917', toast: null, backMain: false, pairUntil: 0, pairedAt: -1e9,
   screenOn: true, lastTouch: performance.now(),
 };
 
@@ -315,7 +316,9 @@ function header(title, backLabel, backTo) {
   }
   txt(title, W / 2, 10, { s: 12, a: 'center', b: true });
 }
-function go(page) { S.page = page; S.sScroll = 0; S.menuScroll = 0; }
+function go(page) { S.page = page; S.sScroll = 0; S.menuScroll = 0; S.backMain = false; }
+// 상태바 아이콘으로 연 Wi-Fi·API 토큰 화면은 [< 메인]으로 메인에 (REQ-UI-42, DEC-UI-33)
+const backLabel = () => (S.backMain ? '메인' : '메뉴'), backPage = () => (S.backMain ? 'main' : 'menu');
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
 
 // ---------------------------------------------------------------- 화면: 메인
@@ -346,8 +349,13 @@ function clockText() {
 }
 function statusBar() {
   rect(0, 0, W, 20, C.bar);
+  // 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 0~29 → Wi-Fi 화면, 허브 30~59 → API 토큰 화면
+  if (pressed('wifiIcon')) rrect(1, 1, 28, 18, 4, C.tilePress);
+  if (pressed('hubIcon')) rrect(31, 1, 28, 18, 4, C.tilePress);
   wifiIcon(3, 2, wifiBars());
-  hubIcon(24, 2, sys.hub);
+  hubIcon(38, 2, sys.hub);
+  hit('wifiIcon', 0, 0, 30, 22, { tap: () => { go('wifi'); S.backMain = true; } });
+  hit('hubIcon', 30, 0, 30, 22, { tap: () => { go('token'); S.backMain = true; } });
   if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
   const ck = clockText();
   txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' ? C.dim : C.text });
@@ -610,7 +618,7 @@ function drawWifi() {
   if (S.wifiState === 'ap') {
     // DEC-SEC-01: WPA2 + 무작위 숫자 8자리, 비밀번호·QR은 1분만 표시 (화면 탭 → 다시 1분)
     hit('apReveal', 0, 22, W, 238, { tap: () => { S.apReveal = performance.now(); } });
-    header('Wi-Fi 설정 모드', '메뉴', 'menu');
+    header('Wi-Fi 설정 모드', backLabel(), backPage());
     txt('QR을 찍거나 아래 Wi-Fi에 접속', W / 2, 34, { s: 11, a: 'center', c: C.dim });
     const shownLeft = Math.max(0, 60 - Math.floor((now - S.apReveal) / 1000));
     const shown = shownLeft > 0;
@@ -635,16 +643,16 @@ function drawWifi() {
     button('apStop', 50, 262, 140, 36, '설정 모드 끝내기', { tap: () => { S.wifiState = 'connected'; } });
     return;
   }
-  header('Wi-Fi', '메뉴', 'menu');
+  header('Wi-Fi', backLabel(), backPage());
   const conn = sys.wifi && S.wifiState === 'connected';
   const rows = [['상태', S.wifiState === 'reconnecting' ? '연결 중…' : conn ? '연결됨' : '끊김',
     S.wifiState === 'reconnecting' ? C.warn : conn ? C.ok : C.danger],
-    ['SSID', 'home-2.4G', C.text], ['IP', conn ? '192.168.0.45' : '--', C.text], ['신호', conn ? `${sys.rssi} dBm` : '--', C.text]];
+    ['SSID', 'home-2.4G', C.text], ['IP', conn ? '192.168.0.45' : '--', C.text], ['신호', conn ? `${sys.rssi} dBm` : '--', C.text], ['MAC', '48:AF:F3:6F:F9:D0', C.text]];
   rows.forEach(([a, b, c], i) => { txt(a, 12, 38 + i * 22, { s: 12, c: C.dim }); txt(b, 70, 38 + i * 22, { s: 12, c }); });
-  rrect(12, 132, W - 24, 70, 5, null, C.line);
+  rrect(12, 144, W - 24, 66, 5, null, C.line);
   ['설정 모드를 켜면 폰으로', 'AQMON-1A2B 에 접속해', '공유기를 고르고 비밀번호 입력'].forEach((s, i) =>
-    txt(s, 22, 150 + i * 18, { s: 12 }));
-  txt('설정 모드는 2초 누르기', W / 2, 228, { s: 11, a: 'center', c: C.dim });
+    txt(s, 22, 160 + i * 17, { s: 12 }));
+  txt('설정 모드는 2초 누르기', W / 2, 232, { s: 11, a: 'center', c: C.dim });
   button('reconn', 12, 262, 100, 36, '다시 연결', { tap: () => { S.wifiState = 'reconnecting'; S.wifiT = performance.now(); } });
   button('apmode', 120, 262, 108, 36, '설정 모드', { stroke: C.warn, c: C.warn, hold: () => { S.wifiState = 'ap'; S.apStart = S.apReveal = performance.now(); S.apPass = newApPass(); }, holdColor: '#6b4310' });
 }
@@ -746,7 +754,7 @@ function drawDisplay() {
     tap: () => { settings.alwaysOn = !settings.alwaysOn; } });
   txt('밝기 (%)', 12, 90, { s: 13 });
   stepper('bri', 100, 77, () => settings.brightness, v => { settings.brightness = v; }, 10, 10, 100);
-  txt('화면 유지 (초)', 12, 136, { s: 13 });
+  txt('유지 (초)', 12, 136, { s: 13 });  // [-](x 100)와 겹치지 않게
   stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
   entryRow('sleepE', 160, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
   const sel = settings.mainLayout === 'select';
@@ -817,15 +825,30 @@ function drawAltitude() {
   button('altCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
   button('altSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { settings.altitude = S.alt; toast('저장됨'); go('menu'); } });
 }
+// API 토큰 (UI_DESIGN §3.3): 토큰 두 줄, 허브 연결 상태, [허브 연결] 2초 · [재생성] 2초 (REQ-SEC-11·12, DEC-SEC-06)
 function drawToken() {
-  header('API 토큰', '메뉴', 'menu');
-  txt(token.slice(0, 16), W / 2, 90, { s: 17, a: 'center', f: 'Consolas,monospace' });
-  txt(token.slice(16), W / 2, 114, { s: 17, a: 'center', f: 'Consolas,monospace' });
-  txt('SmartThings Edge 드라이버 설정에 입력', W / 2, 160, { s: 11, a: 'center', c: C.dim });
-  txt('재생성하면 드라이버에 다시 입력해야 함', W / 2, 228, { s: 11, a: 'center', c: C.warn });
-  button('regen', 50, 262, 140, 36, '재생성 (2초)', { stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
-    token = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); toast('새 토큰 생성됨');
+  header('API 토큰', backLabel(), backPage());
+  txt(token.slice(0, 16), W / 2, 62, { s: 17, a: 'center', f: 'Consolas,monospace' });
+  txt(token.slice(16), W / 2, 86, { s: 17, a: 'center', f: 'Consolas,monospace' });
+  const now = performance.now(), left = Math.ceil((S.pairUntil - now) / 1000);
+  if (left > 0) {
+    rrect(8, 106, W - 16, 32, 5, null, C.accent);
+    txt(`허브 연결 대기 중 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 122, { s: 13, a: 'center', c: C.accent });
+  } else if (now - S.pairedAt < 30000) {
+    rrect(8, 106, W - 16, 32, 5, null, C.ok);
+    txt('허브에 연결됨', W / 2, 122, { s: 13, a: 'center', c: C.ok });
+  }
+  txt('1. SmartThings 앱에서 기기 추가', 12, 156, { s: 11, c: C.dim });
+  txt('2. [허브 연결] 2초, 2분 안에 연결', 12, 174, { s: 11, c: C.dim });
+  txt('안 되면 드라이버 설정에 토큰 입력', 12, 192, { s: 11, c: C.dim });
+  txt('재생성하면 허브 연결을 다시 해야 함', 12, 232, { s: 11, c: C.warn });
+  button('pair', 12, 262, 120, 44, '허브 연결 (2초)', { stroke: C.accent, fill: left > 0 ? '#1a4d7a' : null, holdColor: '#1a4d7a',
+    hold: () => { S.pairUntil = performance.now() + 120000; S.pairedAt = -1e9; } });
+  button('regen', 140, 262, 88, 44, '재생성 (2초)', { s: 11, stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
+    token = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
+    S.pairUntil = 0; toast('새 토큰 생성됨');
   } });
+  // 시뮬레이터: 대기 중 오른쪽 패널 [허브가 토큰 받음]으로 /api/pair 흉내
 }
 function drawInfo() {
   header('기기 정보', '메뉴', 'menu');
@@ -855,6 +878,7 @@ function draw() {
   hits = []; S.onSwipe = null; S.scrollKey = null;
   rect(0, 0, W, H, C.bg);
   if (!S.screenOn) return;
+  if (S.page !== 'token') S.pairUntil = 0;  // 토큰 화면을 떠나면 허브 연결 창 닫힘 (DEC-SEC-06)
   PAGES[S.page]();
   if (S.toast) {
     if (performance.now() > S.toast.until) S.toast = null;
@@ -950,6 +974,10 @@ document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('clic
   Object.values(sliders).forEach(s => { s.inp.value = s.get(); });
 }));
 $('btnOff').addEventListener('click', () => { S.screenOn = false; go('main'); });
+$('btnPair').addEventListener('click', () => {
+  if (performance.now() < S.pairUntil) { S.pairUntil = 0; S.pairedAt = performance.now(); toast('허브에 연결됨'); }
+  else toast('허브 연결 대기 중이 아님 (403)');
+});
 Object.keys(PAGES).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; $('jump').appendChild(o); });
 $('jump').addEventListener('change', e => {
   const p = e.target.value; if (!p) return;
@@ -991,6 +1019,9 @@ const SHOTS = {
     Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },
   main_layout: () => { settings.mainLayout = 'select'; go('mainLayout'); },
   main_layout_all: () => go('mainLayout'),
+  token: () => go('token'),
+  token_pairing: () => { go('token'); S.backMain = true; S.pairUntil = performance.now() + 118500; },
+  token_paired: () => { go('token'); S.pairedAt = performance.now(); },
 };
 applyMode();
 $('mode').value = MODE;

@@ -159,6 +159,7 @@ Route match(const char* method, const char* path) {
   if (strcmp(path, "/api/calibrate/co2") == 0) return post ? Route::CalibrateCo2 : Route::MethodNotAllowed;
   if (strcmp(path, "/api/subscribe") == 0)
     return post ? Route::Subscribe : del ? Route::Unsubscribe : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/pair") == 0) return post ? Route::Pair : Route::MethodNotAllowed;
   return Route::NotFound;
 }
 
@@ -174,7 +175,7 @@ bool authorized(const char* header, const char* token) {
   return diff == 0;
 }
 
-size_t buildStatus(const ui::Snapshot& s, char* out, size_t cap) {
+size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t cap) {
   JsonDocument doc;
   JsonObject o = doc.to<JsonObject>();
   num(o, "pm1", s.pm1, 1);
@@ -192,6 +193,8 @@ size_t buildStatus(const ui::Snapshot& s, char* out, size_t cap) {
   else o["wifi_rssi"] = nullptr;
   sensorStates(o["status"].to<JsonObject>(), s);
   o["uptime_s"] = s.uptime_s;
+  o["hub_registered"] = hub_registered;
+  o["time_synced"] = s.time_synced;
   return finish(doc, out, cap);
 }
 
@@ -467,17 +470,35 @@ void AuthLimiter::onFail(uint32_t now_ms) {
 
 Response Service::error(int status, const char* msg) { return json(status, buildError(msg, buf_, sizeof buf_)); }
 
+Response Service::lockedResponse(uint32_t now_ms) {
+  JsonDocument doc;
+  doc["error"] = "토큰 오답이 많아 잠시 막음";
+  doc["retry_after_s"] = limiter_.retryAfterS(now_ms);
+  return json(429, finish(doc, buf_, sizeof buf_));
+}
+
+// 허브 연결 (REQ-SEC-11·12, DEC-SEC-06): 창이 열려 있을 때 한 번만 토큰을 주고 바로 닫음.
+// 창이 닫혀 있을 때 온 요청은 토큰 오답과 같이 셈 (REQ-SEC-09)
+Response Service::pair(const Request& q) {
+  if (limiter_.locked(q.now_ms)) return lockedResponse(q.now_ms);
+  const char* tok = b_->config().token;
+  if (tok[0] == '\0' || !pair_.take(q.now_ms)) {
+    limiter_.onFail(q.now_ms);
+    return error(403, "허브 연결 대기 중이 아님 (측정기 메뉴 API 토큰 [허브 연결] 2초)");
+  }
+  b_->onPaired(q.remote_ip);
+  JsonDocument doc;
+  doc["token"] = tok;
+  return json(200, finish(doc, buf_, sizeof buf_));
+}
+
 Response Service::handle(const Request& q) {
   const Route route = match(q.method, q.path);
   if (route == Route::NotFound) return error(404, "not found");
   if (route == Route::MethodNotAllowed) return error(405, "method not allowed");
+  if (route == Route::Pair) return pair(q);
   if (needsAuth(route)) {
-    if (limiter_.locked(q.now_ms)) {
-      JsonDocument doc;
-      doc["error"] = "토큰 오답이 많아 잠시 막음";
-      doc["retry_after_s"] = limiter_.retryAfterS(q.now_ms);
-      return json(429, finish(doc, buf_, sizeof buf_));
-    }
+    if (limiter_.locked(q.now_ms)) return lockedResponse(q.now_ms);
     if (!authorized(q.token, b_->config().token)) {
       limiter_.onFail(q.now_ms);
       return error(401, "X-Auth-Token 필요");
@@ -490,7 +511,7 @@ Response Service::handle(const Request& q) {
       ui::Snapshot s;
       b_->snapshot(&s);
       b_->onStatusPolled(q.remote_ip);
-      return json(200, buildStatus(s, buf_, sizeof buf_));
+      return json(200, buildStatus(s, b_->config().hub_host[0] != '\0', buf_, sizeof buf_));
     }
     case Route::Info: {
       ui::Snapshot s;

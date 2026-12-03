@@ -10,6 +10,9 @@
 //   POST   /api/calibrate/co2 🔒 {"ppm": 420} → SCD41 FRC 시작 (400~2000). 202, 결과는 /api/info의 "frc"
 //   POST   /api/subscribe    🔒 {"host": "192.168.0.10", "port": 39500}
 //   DELETE /api/subscribe    🔒
+//   POST   /api/pair            토큰 없음. 허브 연결 창(측정기 [허브 연결] 2초, 2분)이 열려 있을 때만
+//                               {"token": "..."}를 한 번 주고 창을 닫음. 아니면 403 (오답 제한에 셈)
+//                               (REQ-SEC-11·12, DEC-SEC-06, DES-SEC-05)
 // 🔒 = X-Auth-Token 헤더가 API 토큰과 같아야 함 (토큰이 아직 없으면 항상 401)
 #pragma once
 
@@ -17,6 +20,7 @@
 #include <stdint.h>
 
 #include "config.h"
+#include "net_logic.h"
 #include "snapshot.h"
 
 namespace api {
@@ -31,6 +35,7 @@ enum class Route : uint8_t {
   CalibrateCo2,
   Subscribe,
   Unsubscribe,
+  Pair,
 };
 
 Route match(const char* method, const char* path);
@@ -74,7 +79,8 @@ struct InfoExtra {
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };
 
 // JSON 만들기. 길이 (cap이 모자라면 0)
-size_t buildStatus(const ui::Snapshot& s, char* out, size_t cap);
+// hub_registered·time_synced: 드라이버가 장치 재시작·구독 유실을 알아채 다시 구독하도록 (REQ-ST-18)
+size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t cap);
 size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t cap);
 size_t buildSettings(const cfg::Config& c, char* out, size_t cap);
 size_t buildPush(const char* event, const char* value, uint32_t ts, char* out, size_t cap);
@@ -139,19 +145,26 @@ class Backend {
     (void)epoch;
     return false;
   }
+  // /api/pair로 토큰을 건넴 (화면 "허브에 연결됨", 기록용)
+  virtual void onPaired(const char* remote_ip) { (void)remote_ip; }
 };
 
 class Service {
  public:
   explicit Service(Backend* b) : b_(b) {}
   Response handle(const Request& r);
+  // 허브 연결 창 (메뉴 [허브 연결] 2초 → open, 화면을 떠나면 close)
+  net::PairWindow& pairing() { return pair_; }
 
  private:
   Response json(int status, size_t n);
   Response error(int status, const char* msg);
+  Response lockedResponse(uint32_t now_ms);
+  Response pair(const Request& q);
 
   Backend* b_;
   AuthLimiter limiter_;
+  net::PairWindow pair_;
   char buf_[3072];
 };
 

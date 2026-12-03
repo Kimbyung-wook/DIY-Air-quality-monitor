@@ -226,6 +226,52 @@ void test_secret_reveal_one_minute_and_tap_again() {
   TEST_ASSERT_FALSE(r.visible(100000));
 }
 
+// 허브 연결 창 (REQ-SEC-12, DES-SEC-05): 2분, 한 번만, 닫기·다시 열기
+void test_pair_window_two_minutes_single_use() {
+  PairWindow w;
+  TEST_ASSERT_FALSE(w.isOpen(0));
+  TEST_ASSERT_FALSE(w.take(0));
+  TEST_ASSERT_EQUAL(0, w.secondsLeft(0));
+  w.open(1000);
+  TEST_ASSERT_EQUAL(120, w.secondsLeft(1000));
+  TEST_ASSERT_EQUAL(118, w.secondsLeft(3000));
+  TEST_ASSERT_EQUAL(1, w.secondsLeft(120999));
+  TEST_ASSERT_FALSE(w.isOpen(121000));           // 2분 지나면 닫힘
+  TEST_ASSERT_FALSE(w.take(121000));
+  TEST_ASSERT_FALSE(w.recentlyPaired(121000));
+
+  w.open(200000);
+  TEST_ASSERT_TRUE(w.take(201000));              // 한 번만
+  TEST_ASSERT_FALSE(w.isOpen(201000));
+  TEST_ASSERT_FALSE(w.take(201001));
+  TEST_ASSERT_TRUE(w.recentlyPaired(230999));    // "허브에 연결됨" 30초
+  TEST_ASSERT_FALSE(w.recentlyPaired(231000));
+
+  w.open(300000);
+  w.close();                                     // 화면을 떠나면 닫음
+  TEST_ASSERT_FALSE(w.isOpen(300001));
+  TEST_ASSERT_FALSE(w.take(300001));
+  w.open(400000);
+  TEST_ASSERT_TRUE(w.take(400000));
+  w.open(401000);                                // 다시 열면 "연결됨" 지움
+  TEST_ASSERT_FALSE(w.recentlyPaired(401000));
+  w.close();
+  TEST_ASSERT_TRUE(w.take(401000) == false);
+  // millis() 넘김 (49.7일)
+  w.open(0xFFFFFF00u);
+  TEST_ASSERT_TRUE(w.isOpen(0x00000100u));
+
+  char buf[8];
+  formatMinSec(buf, sizeof buf, 118);
+  TEST_ASSERT_EQUAL_STRING("1:58", buf);
+  formatMinSec(buf, sizeof buf, 120);
+  TEST_ASSERT_EQUAL_STRING("2:00", buf);
+  formatMinSec(buf, sizeof buf, 5);
+  TEST_ASSERT_EQUAL_STRING("0:05", buf);
+  formatMinSec(buf, sizeof buf, -3);
+  TEST_ASSERT_EQUAL_STRING("0:00", buf);
+}
+
 // 허브 시각 맞춤 (DEC-NET-02): 장치 시각이 없거나 5초 넘게 어긋날 때만
 void test_should_set_clock_from_hub() {
   TEST_ASSERT_TRUE(shouldSetClock(0, 1796256000u));
@@ -253,5 +299,6 @@ int main(int, char**) {
   RUN_TEST(test_wifi_qr_string_escapes);
   RUN_TEST(test_secret_reveal_one_minute_and_tap_again);
   RUN_TEST(test_should_set_clock_from_hub);
+  RUN_TEST(test_pair_window_two_minutes_single_use);
   return UNITY_END();
 }

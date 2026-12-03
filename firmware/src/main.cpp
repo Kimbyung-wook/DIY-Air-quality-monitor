@@ -127,6 +127,7 @@ ui::Snapshot collect(uint32_t now, bool for_screen) {
   s.wifi_rssi = ns.rssi;
   snprintf(s.ip, sizeof s.ip, "%s", ns.ip);
   snprintf(s.ssid, sizeof s.ssid, "%s", ns.ssid);
+  snprintf(s.mac, sizeof s.mac, "%s", ns.mac);
   s.ap_active = ns.ap_active;
   snprintf(s.ap_name, sizeof s.ap_name, "%s", ns.ap_name);
   s.ap_secret_visible = ns.ap_secret_visible;
@@ -188,7 +189,8 @@ void regenerateToken() {
   net::makeToken(rnd, c.token);
   changeConfig(c, true);
   netio::tokenChanged();
-  Serial.println("[api] 토큰 재생성 → Edge 드라이버 설정에 다시 입력");
+  netio::closePairing();  // 열린 허브 연결 창은 옛 토큰 기준이라 닫음 (DEC-SEC-06)
+  Serial.println("[api] 토큰 재생성 → 허브 연결([허브 연결] 2초)을 다시 하거나 Edge 드라이버 설정에 다시 입력");
 }
 
 // --- HTTP API 백엔드 ----------------------------------------------------------------------
@@ -259,6 +261,10 @@ class ApiBackend : public api::Backend {
     // 시계가 이미 맞아도 세정 기록 쪽에는 알림 (시각 전 세정의 일시를 거꾸로 채움, DES-SEN-05)
     if (g_hub != nullptr) g_hub->setClock(netio::epochNow(), millis());
     return set;
+  }
+  void onPaired(const char* ip) override {
+    Serial.printf("[api] 허브 연결: %s 에 토큰을 건넴 (창 닫음)\n", ip);
+    g_dirty = true;  // 토큰 화면에 "허브에 연결됨"
   }
   void onStatusPolled(const char* ip) override {
     if (g_cfg.hub_host[0] == '\0' || strcmp(ip, g_cfg.hub_host) == 0) g_hub_link.onPoll(millis());
@@ -380,6 +386,7 @@ void handleAction(const ui::Action& a) {
       break;
     }
     case ui::ActionType::RegenerateToken: regenerateToken(); break;
+    case ui::ActionType::OpenPairing: netio::openPairing(now); break;
     case ui::ActionType::WifiSetupMode: netio::requestSetup(now); break;
     case ui::ActionType::WifiSetupStop: netio::stopSetup(); break;
     case ui::ActionType::WifiShowSecret: netio::showSecret(now); break;
@@ -510,6 +517,8 @@ screen::TouchView touchView(uint32_t now) {
 
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
+  // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
+  if (g_menu.page() != ui::Page::Token) netio::closePairing();
   // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
   ui::SleepSchedule sched;
   sched.enabled = g_cfg.ui.sleep_enabled;
@@ -556,8 +565,10 @@ void updateScreen(uint32_t now) {
       g_info.fan_days = f.days;
     }
     if (g_canvas_ok && g_rec != nullptr) {
-      const screen::PageContext ctx{&s,      &g_menu, g_rec, &g_levels, g_cfg.token[0] ? g_cfg.token : nullptr,
-                                    &g_i2c, &g_info, touchView(now)};
+      screen::PageContext ctx{&s,     &g_menu, g_rec, &g_levels, g_cfg.token[0] ? g_cfg.token : nullptr,
+                              &g_i2c, &g_info, touchView(now)};
+      ctx.pair_seconds = netio::status().pair_seconds_left;
+      ctx.pair_done = netio::status().pair_done;
       screen::drawPage(g_canvas, ctx);
       g_canvas.pushSprite(0, 0);
     }

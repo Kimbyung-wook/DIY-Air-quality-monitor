@@ -44,6 +44,7 @@ struct Snapshot {
   bool hub_online = false;
   char ip[16] = "--";
   char ssid[33] = "";
+  char mac[18] = "--";          // STA MAC "48:AF:F3:6F:F9:D0" (Wi-Fi 화면, REQ-UI-43)
   bool ap_active = false;       // Wi-Fi 설정 모드 (AP)
   char ap_pass[9] = "";       // 설정 모드 AP 비밀번호 (DEC-SEC-01)
   bool ap_secret_visible = false;  // 비밀번호·QR 표시 중 (1분)

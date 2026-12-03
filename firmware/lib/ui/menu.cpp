@@ -55,6 +55,7 @@ int mainItemAt(const Settings& s, int x, int y) {
 void Menu::go(Page p) {
   page_ = p;
   scroll_ = 0;
+  back_to_main_ = false;
 }
 
 void Menu::clampScroll() {
@@ -66,7 +67,7 @@ void Menu::clampScroll() {
 bool Menu::isHoldButton(int x, int y) const {
   switch (page_) {
     case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
-    case Page::Token: return layout::kTokenRegen.contains(x, y);
+    case Page::Token: return layout::kTokenRegen.contains(x, y) || layout::kTokenPair.contains(x, y);
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
@@ -103,7 +104,7 @@ Action Menu::onTap(int x, int y) {
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
     if (page_ == Page::ThrEdit) go(Page::Thresholds);
     else if (page_ == Page::Sleep || page_ == Page::MainLayout) go(Page::Display);
-    else go(isSubPage(page_) ? Page::Menu : Page::Main);
+    else go(isSubPage(page_) && !back_to_main_ ? Page::Menu : Page::Main);
     return a;
   }
   switch (page_) {
@@ -114,7 +115,13 @@ Action Menu::onTap(int x, int y) {
         go(Page::Graph);
         return a;
       }
-      if (layout::kMenuButton.contains(x, y)) go(Page::Menu);
+      if (layout::kMenuButton.contains(x, y)) {
+        go(Page::Menu);
+      } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
+        // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
+        go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : Page::Token);
+        back_to_main_ = true;
+      }
       break;
     }
 
@@ -377,7 +384,9 @@ Action Menu::onLongPress(int x, int y) {
       a.frc_ppm = frc_ppm_;
       go(Page::Menu);
       break;
-    case Page::Token: a.type = ActionType::RegenerateToken; break;
+    case Page::Token:
+      a.type = layout::kTokenPair.contains(x, y) ? ActionType::OpenPairing : ActionType::RegenerateToken;
+      break;
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
     case Page::Info: a.type = ActionType::FactoryReset; break;
     default: break;

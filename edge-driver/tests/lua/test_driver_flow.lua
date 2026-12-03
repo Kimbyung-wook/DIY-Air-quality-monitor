@@ -104,6 +104,9 @@ local function ok_responder(ip, _, method, path)
   if method == "GET" and path == "/api/info" then
     return { status = 200, json = { device_id = ids[ip], fw_version = "t" }, local_ip = hub_ip, headers = {} }
   end
+  if path == "/api/pair" then -- 기본: 허브 연결 창이 닫혀 있음
+    return { status = 403, json = { error = "closed" }, local_ip = hub_ip, headers = {} }
+  end
   return { status = 200, headers = {}, local_ip = hub_ip }
 end
 
@@ -356,6 +359,36 @@ T.case("init: push 서버 시작 오류여도 폴링은 시작", function()
   if not ok then error(err, 0) end
 end)
 
+T.case("push 서버가 init 때 실패하면 폴링 때 다시 시작해 구독 (2026-12-03 실물: reuseaddr 오류로 구독 안 됨)", function()
+  reset()
+  local ps = package.loaded["aq.push_server"]
+  local real_start = ps.start
+  local fail = true
+  ps.start = function(drv, cb)
+    if fail then error("deserialize error: unknown variant `reuseaddr`") end
+    return real_start(drv, cb)
+  end
+  local saved_server = driver.aq_server
+  driver.aq_server, driver.aq_server_warned = nil, nil
+  local ok, err = pcall(function()
+    local d = new_device("aqmon-ps", { deviceIp = "192.168.0.71", apiToken = "tok" })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    T.eq(d.online_state, true, "폴링은 됨")
+    T.eq(count("POST", "/api/subscribe"), 0)
+    d.timers[1].fn()
+    local errors = 0
+    for _, m in ipairs(logs) do if m:find("push 서버 시작 오류", 1, true) then errors = errors + 1 end end
+    T.eq(errors, 1, "오류 로그는 한 번")
+    fail = false
+    d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 1, "서버가 뜨면 바로 구독")
+  end)
+  ps.start = real_start
+  driver.aq_server = driver.aq_server or saved_server
+  if not ok then error(err, 0) end
+end)
+
 T.case("push: 아는 기기면 상태 표시 + 즉시 폴링, 모르는 IP는 거절", function()
   reset()
   local d = new_device("aqmon-h", { deviceIp = "192.168.0.50" })
@@ -529,6 +562,224 @@ T.case("device_id 없는 예전 펌웨어도 폴링은 됨", function()
   d.first()
   T.eq(d.online_state, true)
   T.eq(#d.events, 12)
+end)
+
+local function has_log(text)
+  for _, m in ipairs(logs) do if m:find(text, 1, true) then return true end end
+  return false
+end
+
+---------------------------------------------------------------- 구독 유실·재시작 → 다시 구독 (REQ-ST-18)
+T.case("hub_registered=false·time_synced=false면 다음 폴링에서 다시 구독 (1분 간격), 토큰 없으면 안 함", function()
+  reset()
+  local real_time = os.time
+  local now = 1796256000
+  os.time = function() return now end
+  local ok, err = pcall(function()
+    local registered, synced = true, true
+    responder = function(ip, port, method, path, opts)
+      if method == "GET" and path == "/api/status" then
+        local b = status_body()
+        b.uptime_s = 100; b.hub_registered = registered; b.time_synced = synced
+        return { status = 200, json = b, local_ip = hub_ip, headers = {} }
+      end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    local d = new_device("aqmon-r1", { deviceIp = "192.168.0.90", apiToken = "  tok  " })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    T.eq(count("POST", "/api/subscribe"), 1)
+    T.eq(requests[#requests].opts.token, "tok", "앞뒤 공백 제거")
+    now = now + 30; d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 1, "정상이면 1시간 동안 다시 안 함")
+    registered = false -- 장치가 구독을 잃음 (NVS 지움 등)
+    now = now + 30; d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 2, "구독 없음 → 다시 구독")
+    T.truthy(has_log("[aq] 다시 구독: 장치에 구독 없음"))
+    now = now + 30; d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 2, "1분 안에는 또 안 함")
+    now = now + 30; d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 3)
+    registered = true; synced = false
+    now = now + 60; d.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 4, "시각 없음 → 다시 구독 (time 전달)")
+    for _, l in ipairs(logs) do T.truthy(not l:find("tok", 1, true) or l:find("토큰", 1, true), "토큰 값 로그 금지: " .. l) end
+    local n = new_device("aqmon-r2", { deviceIp = "192.168.0.91" })
+    registered = false
+    driver.lifecycle_handlers.init(driver, n)
+    n.first(); now = now + 61; n.timers[1].fn()
+    T.eq(count("POST", "/api/subscribe"), 4, "토큰 없으면 구독 시도 안 함")
+  end)
+  os.time = real_time
+  if not ok then error(err, 0) end
+end)
+
+T.case("uptime_s가 줄면(장치 재시작, 예전 펌웨어 응답) 바로 다시 구독", function()
+  reset()
+  local up = 5000
+  responder = function(ip, port, method, path, opts)
+    if method == "GET" and path == "/api/status" then
+      local b = status_body(); b.uptime_s = up
+      return { status = 200, json = b, local_ip = hub_ip, headers = {} }
+    end
+    return ok_responder(ip, port, method, path, opts)
+  end
+  local d = new_device("aqmon-r3", { deviceIp = "192.168.0.92", apiToken = "tok" })
+  driver.lifecycle_handlers.init(driver, d)
+  d.first()
+  up = 5030; d.timers[1].fn()
+  T.eq(count("POST", "/api/subscribe"), 1)
+  up = 12; d.timers[1].fn()
+  T.eq(count("POST", "/api/subscribe"), 2)
+  T.truthy(has_log("[aq] 다시 구독: 장치 재시작"))
+end)
+
+---------------------------------------------------------------- 허브 연결 (페어링, REQ-ST-15~17)
+local PAIRED_TOK = "0123456789abcdef0123456789abcdef"
+
+local function with_clock(start, fn)
+  local real_time = os.time
+  local now = start
+  os.time = function() return now end
+  local ok, err = pcall(fn, function(dt) now = now + dt end)
+  os.time = real_time
+  if not ok then error(err, 0) end
+end
+
+
+T.case("허브 연결: 토큰 없으면 폴링마다(15초 간격) /api/pair, 403은 조용히, 200이면 저장·즉시 구독", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    local window_open = false
+    responder = function(ip, port, method, path, opts)
+      if path == "/api/pair" then
+        T.eq(method, "POST"); T.is_nil(opts.token, "토큰 헤더 없이")
+        if window_open then
+          window_open = false
+          return { status = 200, json = { token = PAIRED_TOK }, local_ip = hub_ip, headers = {} }
+        end
+        return { status = 403, json = { error = "closed" }, local_ip = hub_ip, headers = {} }
+      end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    ids["192.168.0.80"] = "p1"
+    local d = new_device("aqmon-p1", { deviceIp = "192.168.0.80", pollInterval = 10 })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    T.eq(count("POST", "/api/pair"), 1)
+    T.eq(count("POST", "/api/subscribe"), 0)
+    T.eq(d.online_state, true)
+    local nlogs = #logs
+    advance(10); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 1, "15초 안에는 다시 안 함 (오답 제한 1분 5번 아래)")
+    advance(5); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 2)
+    T.eq(#logs, nlogs, "403은 로그 없음")
+    window_open = true
+    advance(15); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 3)
+    T.eq(d.fields.aq_paired_token, PAIRED_TOK)
+    T.truthy(has_log("[aq] 허브 연결(페어링) 완료"))
+    T.eq(count("POST", "/api/subscribe"), 1, "받자마자 구독")
+    T.eq(requests[#requests].opts.token, PAIRED_TOK)
+    advance(60); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 3, "토큰이 있으면 더 시도 안 함")
+  end)
+end)
+
+T.case("허브 연결: 404(예전 펌웨어)는 1시간 쉬고 안내 로그 한 번, 폴링은 그대로", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    responder = function(ip, port, method, path, opts)
+      if path == "/api/pair" then return { status = 404, json = { error = "not found" }, headers = {} } end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    local d = new_device("aqmon-p2", { deviceIp = "192.168.0.81" })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    for _ = 1, 100 do advance(30); d.timers[1].fn() end -- 50분
+    T.eq(count("POST", "/api/pair"), 1)
+    T.eq(count("GET", "/api/status"), 101)
+    T.eq(d.online_state, true)
+    T.eq(d.fields.aq_fails, 0)
+    local notes = 0
+    for _, m in ipairs(logs) do if m:find("/api/pair", 1, true) then notes = notes + 1 end end
+    T.eq(notes, 1, "안내 로그 한 번")
+    for _ = 1, 20 do advance(30); d.timers[1].fn() end -- 60분 넘김
+    T.eq(count("POST", "/api/pair"), 2)
+    notes = 0
+    for _, m in ipairs(logs) do if m:find("/api/pair", 1, true) then notes = notes + 1 end end
+    T.eq(notes, 1, "다시 확인해도 로그 없음")
+  end)
+end)
+
+T.case("허브 연결: 429는 1분 쉼, 토큰 preference가 있으면 시도 안 함", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    responder = function(ip, port, method, path, opts)
+      if path == "/api/pair" then return { status = 429, json = { retry_after_s = 50 }, headers = {} } end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    local d = new_device("aqmon-p3", { deviceIp = "192.168.0.82" })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    advance(30); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 1)
+    advance(30); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 2)
+    local m = new_device("aqmon-p4", { deviceIp = "192.168.0.83", apiToken = "tok" })
+    driver.lifecycle_handlers.init(driver, m)
+    m.first()
+    T.eq(count("POST", "/api/pair"), 2, "수동 입력 토큰이면 페어링 안 함")
+  end)
+end)
+
+T.case("허브 연결: 받은 토큰이 401 → 지우고 다시 페어링, preference가 받은 토큰보다 우선", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    local good = "ffffffffffffffffffffffffffffffff"
+    responder = function(ip, port, method, path, opts)
+      if path == "/api/subscribe" then
+        local st = (opts.token == good or opts.token == "manual") and 200 or 401
+        return { status = st, headers = {}, local_ip = hub_ip }
+      end
+      if path == "/api/pair" then return { status = 200, json = { token = good }, local_ip = hub_ip, headers = {} } end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    local d = new_device("aqmon-p5", { deviceIp = "192.168.0.84" })
+    d.fields.aq_paired_token = PAIRED_TOK -- 장치에서 재생성되어 더는 맞지 않는 토큰
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    T.eq(requests[2].path ~= "/api/pair" and count("POST", "/api/subscribe") >= 1, true)
+    T.truthy(has_log("허브 연결로 받은 토큰이 더는 맞지 않음"), "401 → 받은 토큰 지움")
+    T.eq(count("POST", "/api/pair"), 1, "지운 뒤 같은 폴링에서 한 번 시도")
+    T.eq(d.fields.aq_paired_token, good)
+    T.eq(requests[#requests].path, "/api/subscribe")
+    T.eq(requests[#requests].opts.token, good)
+    advance(30); d.timers[1].fn()
+    T.eq(count("POST", "/api/pair"), 1)
+    -- 앱에서 토큰을 직접 넣으면 그것을 씀, 틀려도 받은 토큰은 지우지 않음
+    d.preferences = { deviceIp = "192.168.0.84", apiToken = "wrong" }
+    driver.lifecycle_handlers.infoChanged(driver, d, "", { old_st_store = { preferences = { deviceIp = "192.168.0.84" } } })
+    T.eq(requests[#requests].opts.token, "wrong")
+    T.eq(d.fields.aq_paired_token, good)
+    d.preferences = { deviceIp = "192.168.0.84", apiToken = "manual" }
+    driver.lifecycle_handlers.infoChanged(driver, d, "", { old_st_store = { preferences = { deviceIp = "192.168.0.84", apiToken = "wrong" } } })
+    T.eq(requests[#requests].opts.token, "manual")
+  end)
+end)
+
+T.case("허브 연결: 응답 토큰 형식이 틀리면 저장 안 함", function()
+  reset()
+  responder = function(ip, port, method, path, opts)
+    if path == "/api/pair" then return { status = 200, json = { token = "short" }, headers = {} } end
+    return ok_responder(ip, port, method, path, opts)
+  end
+  local d = new_device("aqmon-p6", { deviceIp = "192.168.0.85" })
+  driver.lifecycle_handlers.init(driver, d)
+  d.first()
+  T.is_nil(d.fields.aq_paired_token)
+  T.eq(count("POST", "/api/subscribe"), 0)
 end)
 
 ---------------------------------------------------------------- 정리

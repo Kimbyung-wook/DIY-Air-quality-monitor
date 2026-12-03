@@ -192,7 +192,7 @@ stateDiagram-v2
     }
 ```
 
-되돌리기 어려운 동작(CO2 보정 실행, Wi-Fi 설정 모드, API 토큰 재생성)은 버튼을 2초 누르고 있어야 실행되고, 탭으로는 실행되지 않습니다. 화면이 꺼지면 메인으로 돌아가고 편집 중이던 값은 버립니다. 자세한 규칙은 [UI_DESIGN.md](UI_DESIGN.md) §5.
+되돌리기 어려운 동작(CO2 보정 실행, Wi-Fi 설정 모드, API 토큰 재생성·허브 연결)은 버튼을 2초 누르고 있어야 실행되고, 탭으로는 실행되지 않습니다. 화면이 꺼지면 메인으로 돌아가고 편집 중이던 값은 버립니다. 자세한 규칙은 [UI_DESIGN.md](UI_DESIGN.md) §5.
 
 ### 허브 연동 시퀀스
 
@@ -249,7 +249,7 @@ flowchart LR
 
 ## HTTP API 요약
 
-스키마 기준은 [design.md DES-NET-03](docs/spec/design.md#des-net-03-http-api--구현-일부-계획--스키마-단일-기준). 🔒 표시는 `X-Auth-Token` 헤더가 필요합니다. 토큰은 처음 설정할 때 생성되며 메뉴 › API 토큰에서 확인합니다.
+스키마 기준은 [design.md DES-NET-03](docs/spec/design.md#des-net-03-http-api--구현-일부-계획--스키마-단일-기준). 🔒 표시는 `X-Auth-Token` 헤더가 필요합니다. 토큰은 처음 설정할 때 생성되며 메뉴 › API 토큰에서 확인합니다. 허브에는 메뉴 › API 토큰 **[허브 연결] 2초**로 2분 동안 `POST /api/pair`를 열어 한 번 건넵니다 (앱에 직접 입력도 가능, DEC-SEC-06).
 
 | 메서드 | 경로 | 설명 |
 |---|---|---|
@@ -258,6 +258,7 @@ flowchart LR
 | GET / 🔒 POST | `/api/settings` | 화면 유지 시간·밝기·상시 켜기, 취침 모드(시간대·밝기), 시간대, 설치 고도, SEN68 온도 오프셋, 팬 세정 주기, 전압 보정, 경고 기준 |
 | 🔒 POST | `/api/calibrate/co2` | SCD41 강제 보정 (400~2000ppm, 202 후 `/api/info`에서 결과) |
 | 🔒 POST / DELETE | `/api/subscribe` | 이벤트를 받을 허브 주소 등록·해제, 허브 시각 `time` |
+| POST | `/api/pair` | 허브 연결 창(측정기 [허브 연결] 2초, 2분)이 열려 있을 때만 `{"token"}` 한 번, 아니면 403 |
 | → 허브 | `POST /push` | 센서 오류·복구 이벤트 (`sensor_error`, `sensor_ok`) |
 
 ---

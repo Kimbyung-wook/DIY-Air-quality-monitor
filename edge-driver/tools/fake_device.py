@@ -10,7 +10,10 @@
   POST /api/subscribe         (토큰) {"host","port","time"?} 등록 → 파일에 저장 (재시작해도 유지).
                               time(허브 시각, 2024년 이후 정수)이 5초 넘게 어긋나면 맞추고 time_set: true
   DELETE /api/subscribe       (토큰) 등록 해제
-토큰은 X-Auth-Token 헤더. 틀리면 401.
+  POST /api/pair              (토큰 없음) 허브 연결 창이 열려 있을 때만 {"token": ...} 한 번, 아니면 403
+                              (REQ-SEC-11·12, DEC-SEC-06. 창은 콘솔 'pair'로 2분)
+토큰은 X-Auth-Token 헤더. 틀리면 401. 틀린 토큰·닫힌 창의 /api/pair가 60초에 5번 넘으면 60초 동안 429 (REQ-SEC-09).
+드라이버는 16진수 32자 토큰만 받아 저장하므로 페어링 시험은 --token에 32자 hex를 넣음.
 
 실행:
   python edge-driver/tools/fake_device.py --port 8080 --token test-token --id a1b2
@@ -24,6 +27,9 @@
   chunked on|off    응답을 Transfer-Encoding: chunked로
   status            현재 /api/status 출력
   sub               등록된 구독 주소
+  pair              허브 연결 창 2분 열기 (측정기 [허브 연결] 2초 흉내)
+  reboot            재시작 흉내: 가동시간·허브 시각을 0으로 (구독은 유지)
+  unsub             구독을 잃은 것처럼 지움 (드라이버가 다시 구독하는지 시험)
   quit
 mDNS 광고는 하지 않음 → 허브 드라이버에서는 '기기 IP' preference에 'PC IP:포트'를 넣어 시험.
 """
@@ -75,6 +81,19 @@ class Device:
         }
         self.time_offset = None  # 허브 시각 - 로컬 시각 (DEC-NET-02, 받기 전 None)
         self.frc = {"status": "none", "correction_ppm": None}
+        self.pair_until = 0.0          # 허브 연결 창 닫히는 시각 (time.time), 0 = 닫힘
+        self.fails: list = []          # 토큰 오답 시각 (오답 제한 흉내)
+        self.locked_until = 0.0
+
+    def locked(self) -> bool:
+        return time.time() < self.locked_until
+
+    def on_fail(self) -> None:
+        now = time.time()
+        self.fails = [t for t in self.fails if now - t < 60] + [now]
+        if len(self.fails) > 5:
+            self.locked_until = now + 60
+            self.fails = []
 
     def epoch(self):
         return None if self.time_offset is None else int(time.time() + self.time_offset)
@@ -109,6 +128,8 @@ class Device:
             doc["wifi_rssi"] = -58 + random.randint(-3, 3)
             doc["status"] = dict(self.status)
             doc["uptime_s"] = self.uptime()
+            doc["hub_registered"] = self.sub is not None
+            doc["time_synced"] = self.time_offset is not None
             return doc
 
     def info_doc(self) -> dict:
@@ -182,10 +203,26 @@ def make_handler(dev: Device):
                 return None
 
         def authed(self) -> bool:
+            if dev.locked():
+                self.send_json(429, {"error": "locked", "retry_after_s": int(dev.locked_until - time.time()) + 1})
+                return False
             if self.headers.get("X-Auth-Token") == dev.token:
                 return True
+            dev.on_fail()
             self.send_json(401, {"error": "unauthorized"})
             return False
+
+        def pair(self) -> None:
+            self.read_json()
+            if dev.locked():
+                self.send_json(429, {"error": "locked", "retry_after_s": int(dev.locked_until - time.time()) + 1})
+            elif time.time() < dev.pair_until:
+                dev.pair_until = 0.0  # 한 번만
+                print(f"[fake] 허브 연결: {self.client_address[0]}에 토큰을 건넴 (창 닫음)")
+                self.send_json(200, {"token": dev.token})
+            else:
+                dev.on_fail()
+                self.send_json(403, {"error": "허브 연결 대기 중이 아님"})
 
         def do_GET(self):
             if self.path == "/api/status":
@@ -198,6 +235,9 @@ def make_handler(dev: Device):
                 self.send_json(404, {"error": "not found"})
 
         def do_POST(self):
+            if self.path == "/api/pair":
+                self.pair()
+                return
             if self.path not in ("/api/settings", "/api/calibrate/co2", "/api/subscribe"):
                 self.send_json(404, {"error": "not found"})
                 return
@@ -298,6 +338,17 @@ def console(dev: Device) -> None:
             print(json.dumps(dev.status_doc(), ensure_ascii=False))
         elif cmd == "sub":
             print(dev.sub)
+        elif cmd == "pair":
+            dev.pair_until = time.time() + 120
+            print("[fake] 허브 연결 대기 2분")
+        elif cmd == "reboot":
+            dev.start = time.time()
+            dev.time_offset = None
+            print("[fake] 재시작 흉내 (가동시간·시각 초기화)")
+        elif cmd == "unsub":
+            dev.sub = None
+            dev.save_sub()
+            print("[fake] 구독 지움")
         else:
             print(__doc__.split("콘솔 명령 (Enter):")[1].split("mDNS")[0])
 

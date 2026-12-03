@@ -310,6 +310,7 @@
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
+| `POST /api/pair` | 없음 | 허브 연결 (REQ-SEC-11·12, DEC-SEC-06). 본문 무시. 창(측정기 [허브 연결] 2초, 2분)이 열려 있으면 200 `{"token": "<16진수 32자>"}` 한 번 주고 창을 닫음. 닫혀 있거나 토큰이 아직 없으면 403 `{"error": …}`, 이 403은 토큰 오답으로 셈 (DES-SEC-03). 잠긴 동안 429 `{"error", "retry_after_s"}`. GET 등은 405 |
 
 `GET /api/status` 예시:
 
@@ -323,9 +324,12 @@
   "temp_c": 23.41, "rh": 42.3,
   "wifi_rssi": -58,
   "status": { "sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok" },
-  "uptime_s": 12345
+  "uptime_s": 12345,
+  "hub_registered": true, "time_synced": true
 }
 ```
+
+`hub_registered`(구독 주소 있음)·`time_synced`(허브 시각 받음)는 드라이버가 구독 유실·재시작을 알아채 다시 구독하는 데 씀 (REQ-ST-18, DEC-ST-05, 2026-12-03 추가. 예전 펌웨어엔 없음)
 
 ### DES-NET-04 이벤트 푸시 — 구현
 
@@ -357,6 +361,10 @@
 
 만족: REQ-SEC-09 · 결정: DEC-SEC-05 · 오답 시각을 60초 창으로 셈, 5번 넘으면 60초 동안 🔒 요청에 429. 코드 `lib/api` `AuthLimiter`, 시험 `test_api`
 
+### DES-SEC-05 허브 연결(페어링) 창 — 구현 (실물 미확인)
+
+만족: REQ-SEC-11·12 · 결정: DEC-SEC-06 · `lib/net_logic` `PairWindow` (2분 `kOpenMs`, `take()` 한 번만, "허브에 연결됨" 30초 `recentlyPaired`, `formatMinSec` "1:58"), `lib/api` `Service::pair` (`Route::Pair`, 창 밖 403 → `AuthLimiter::onFail`, 잠김 429), `lib/ui/menu` `ActionType::OpenPairing` ([허브 연결] `kTokenPair` 2초), `src/net` `openPairing`·`closePairing`, `src/main.cpp` (토큰 화면이 아니면 닫음, 재생성 때 닫음), `src/display/screens.cpp` `drawToken`. 시험 `test_net` (test_pair_window_two_minutes_single_use), `test_api` (test_pair_*), `test_menu` (test_token_pairing_needs_long_press). 남은 위험: 창이 열린 2분 동안 같은 LAN의 다른 기기가 허브보다 먼저 요청하면 토큰을 가져갈 수 있음 → 화면에 "허브에 연결됨"이 떴는데 앱이 연결되지 않았으면 [재생성]. 토큰은 평문 HTTP로 오감 (REQ-SEC-10 그대로)
+
 ### DES-SEC-04 평문 HTTP 위험 고지 — 구현 (문서)
 
 만족: REQ-SEC-10 · README·`docs/edge/install.md`에 "토큰·OTA 비밀번호가 LAN 안에서 평문 HTTP로 오감, 신뢰할 수 있는 LAN에서만" 문구
@@ -378,6 +386,10 @@
 ### DES-ST-04 push 서버·구독 — 구현
 
 만족: REQ-ST-09·10·13·14 · 결정: DEC-NET-02·03 · cosock TCP 서버로 `POST /push` 받기 → 보낸 IP로 기기 찾고 즉시 폴링 (`sensor_error`·`sensor_ok` 모두). 구독 `POST /api/subscribe`를 init·토큰 변경·허브 IP/포트 변경·1시간마다, 본문에 `time: os.time()` (허브 시계 2024 전이면 뺌). 기기 삭제 때 `DELETE /api/subscribe`
+
+### DES-ST-06 허브 연결(페어링)·토큰 선택·다시 구독 — 구현 (허브 확인: 예전 펌웨어 404)
+
+만족: REQ-ST-15~18 · 결정: DEC-SEC-06, DEC-ST-05 · `init.lua`: `token()` = preference(앞뒤 공백 제거) → 없으면 필드 `aq_paired_token`(persist). 폴링 성공 뒤 `subscribe` 다음에 `try_pair` (토큰이 없을 때만, 15초 간격, 200이면 32자 hex 확인·저장·즉시 구독, 403 조용히, 404·405 1시간·안내 한 번, 429 1분). 구독 401이 받은 토큰이면 필드 지움. `resubscribe_reason`: `uptime_s` 감소 / `hub_registered=false` / `time_synced=false` → 강제 구독 (1분 간격, 재시작은 바로). 새로고침 = 강제 구독 + 페어링 대기 초기화. 시험 Edge `test_driver_flow` (허브 연결 5건, 다시 구독 2건), 통합 `/api/pair` (fake_device `pair`)
 
 ### DES-ST-05 capability 매핑 — 구현
 

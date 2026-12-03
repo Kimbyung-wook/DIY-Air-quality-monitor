@@ -63,6 +63,12 @@ class FakeBackend : public Backend {
     return true;
   }
   uint32_t hub_time = 0;
+  void onPaired(const char* ip) override {
+    ++paired;
+    strcpy(paired_by, ip);
+  }
+  int paired = 0;
+  char paired_by[16] = "";
 
   cfg::Config cfg_;
   int applied = 0, frc_ppm = 0;
@@ -121,9 +127,13 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL_STRING("error", d["status"]["ze07"]);
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
-                        "temp_c", "rh", "wifi_rssi", "status", "uptime_s"};
+                        "temp_c", "rh", "wifi_rssi", "status", "uptime_s", "hub_registered", "time_synced"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(14, o.size());
+  TEST_ASSERT_EQUAL(16, o.size());
+  // 드라이버 다시 구독 판단용 (REQ-ST-18): 구독 주소가 없으면 false
+  TEST_ASSERT_TRUE(d["hub_registered"].is<bool>());
+  TEST_ASSERT_FALSE(d["hub_registered"].as<bool>());
+  TEST_ASSERT_FALSE(d["time_synced"].as<bool>());
   for (const char* k : keys) {
     bool found = false;
     for (JsonPair kv : o) found |= strcmp(kv.key().c_str(), k) == 0;
@@ -363,6 +373,66 @@ void test_token_failures_lock_for_a_minute() {
   TEST_ASSERT_EQUAL(200, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 67000)).status);  // 1분 뒤 풀림
 }
 
+// 허브 연결 (REQ-SEC-11·12, DEC-SEC-06): 창이 열려 있을 때만 한 번 토큰, 닫혀 있으면 403 + 오답 제한
+void test_pair_only_while_window_open_and_once() {
+  FakeBackend b;
+  Service s(&b);
+  Request q = req("POST", "/api/pair");
+  q.now_ms = 1000;
+  TEST_ASSERT_EQUAL(403, s.handle(q).status);  // 창 닫힘
+  TEST_ASSERT_EQUAL(0, b.paired);
+  TEST_ASSERT_EQUAL(405, s.handle(req("GET", "/api/pair")).status);
+  TEST_ASSERT_FALSE(needsAuth(Route::Pair));
+
+  s.pairing().open(2000);
+  q.now_ms = 3000;
+  Response r = s.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  JsonDocument d;
+  TEST_ASSERT_FALSE(deserializeJson(d, r.body));
+  TEST_ASSERT_EQUAL_STRING(kTok, d["token"]);
+  TEST_ASSERT_EQUAL(1, b.paired);
+  TEST_ASSERT_EQUAL_STRING("192.168.0.10", b.paired_by);
+  TEST_ASSERT_FALSE(s.pairing().isOpen(3000));     // 한 번 주면 바로 닫힘
+  TEST_ASSERT_TRUE(s.pairing().recentlyPaired(3000));
+  q.now_ms = 3500;
+  r = s.handle(q);
+  TEST_ASSERT_EQUAL(403, r.status);                // 두 번째는 거부
+  TEST_ASSERT_NULL(strstr(r.body, kTok));
+
+  s.pairing().open(10000);                         // 2분 지나면 닫힘
+  q.now_ms = 10000 + net::PairWindow::kOpenMs;
+  TEST_ASSERT_EQUAL(403, s.handle(q).status);
+  TEST_ASSERT_EQUAL(1, b.paired);
+}
+
+void test_pair_without_token_or_when_locked() {
+  FakeBackend b;
+  b.cfg_.token[0] = '\0';  // Wi-Fi 설정 전: 줄 토큰 없음
+  Service s(&b);
+  s.pairing().open(0);
+  Request q = req("POST", "/api/pair");
+  q.now_ms = 100;
+  TEST_ASSERT_EQUAL(403, s.handle(q).status);
+
+  // 닫힌 창에 6번 → 잠김. 그 뒤로는 창이 열려 있어도 429, 다른 🔒 요청도 429
+  FakeBackend b2;
+  Service s2(&b2);
+  for (int i = 0; i < 6; ++i) {
+    q.now_ms = 1000 + static_cast<uint32_t>(i) * 100;
+    TEST_ASSERT_EQUAL(403, s2.handle(q).status);
+  }
+  s2.pairing().open(2000);
+  q.now_ms = 2000;
+  TEST_ASSERT_EQUAL(429, s2.handle(q).status);
+  TEST_ASSERT_TRUE(s2.pairing().isOpen(2000));  // 잠긴 동안에는 창을 쓰지 않음
+  Request d = req("DELETE", "/api/subscribe", "", kTok);
+  d.now_ms = 2000;
+  TEST_ASSERT_EQUAL(429, s2.handle(d).status);
+  q.now_ms = 1600 + api::AuthLimiter::kLockMs;  // 1분 뒤 풀림
+  TEST_ASSERT_EQUAL(200, s2.handle(q).status);
+}
+
 void test_token_failures_spread_out_do_not_lock() {
   FakeBackend b;
   Service s(&b);
@@ -392,6 +462,8 @@ int main(int, char**) {
   RUN_TEST(test_info_fan_clean_and_link_stats);
   RUN_TEST(test_token_failures_lock_for_a_minute);
   RUN_TEST(test_token_failures_spread_out_do_not_lock);
+  RUN_TEST(test_pair_only_while_window_open_and_once);
+  RUN_TEST(test_pair_without_token_or_when_locked);
   RUN_TEST(test_calibrate_co2);
   RUN_TEST(test_push_json);
   return UNITY_END();

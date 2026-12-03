@@ -3,6 +3,8 @@
 --   검색: mDNS _aqmon._tcp (실패 시 preference IP)
 --   폴링: GET /api/status (기본 30초)
 --   이벤트: 허브에 TCP 서버를 열고 POST /api/subscribe {host, port} 등록 → ESP32가 POST /push
+--   허브 연결(페어링): 토큰 preference가 비었고 받은 토큰도 없으면 폴링마다(최소 15초 간격) POST /api/pair
+--     → 측정기에서 [허브 연결] 2초로 연 2분 창 안이면 토큰을 받아 저장 (REQ-ST-15~17, DEC-SEC-06)
 
 local capabilities = require "st.capabilities"
 local Driver = require "st.driver"
@@ -17,6 +19,14 @@ local discovery = require "aq.discovery"
 local OFFLINE_AFTER_FAILS = 3          -- 연속 실패 몇 번이면 오프라인
 local RESOLVE_AFTER_FAILS = 2          -- 연속 실패 몇 번이면 mDNS로 IP 다시 찾기
 local RESUBSCRIBE_EVERY_S = 3600       -- 바뀐 게 없어도 이 주기로 다시 등록 (ESP32 NVS 초기화 대비)
+-- 허브 연결 시도 간격 (REQ-ST-15). 창이 닫혀 있을 때의 403은 장치의 토큰 오답 제한(60초에 5번 넘으면 1분 잠김,
+-- REQ-SEC-09)에 들어가므로 1분에 4번 이하로: 폴링 주기가 10초여도 15초마다만 시도
+local PAIR_MIN_GAP_S = 15
+-- 장치가 구독·시각을 잃었을 때 다시 구독하는 최소 간격 (REQ-ST-18). 허브 시계가 2024년 전이라
+-- time을 못 보내는 경우 등에 폴링마다 요청하지 않게
+local FORCE_RESUB_GAP_S = 60
+local PAIR_BACKOFF_LOCKED_S = 60       -- 429 (오답 제한 잠김)
+local PAIR_BACKOFF_UNSUPPORTED_S = 3600 -- 404·405: /api/pair가 없는 예전 펌웨어. 1시간 뒤 다시 확인
 
 -- 필드 이름
 local F = {
@@ -24,6 +34,11 @@ local F = {
   CHECKED = "aq_checked_addr",         -- /api/info로 장비 ID를 확인한 "ip:port" (바뀌면 다시 확인)
   TIMER = "aq_timer", FAILS = "aq_fails",
   SUB_KEY = "aq_sub_key", SUB_AT = "aq_sub_at",
+  PAIRED = "aq_paired_token",          -- /api/pair로 받은 토큰 (persist, REQ-ST-16)
+  PAIR_NEXT = "aq_pair_next",          -- 다음 허브 연결 시도 가능 시각 (os.time)
+  PAIR_NOTED = "aq_pair_noted",        -- 예전 펌웨어 안내 로그를 이미 남김
+  UPTIME = "aq_uptime",                -- 지난 폴링의 장치 uptime_s (줄면 재시작)
+  FORCE_AT = "aq_force_sub_at",        -- 마지막 강제 재구독 시각
 }
 
 ------------------------------------------------------------------------
@@ -36,10 +51,21 @@ local function address(device)
   return device:get_field(F.IP), device:get_field(F.PORT) or 80
 end
 
-local function token(device)
+local function pref_token(device)
   local t = device.preferences.apiToken
   if type(t) == "string" then t = t:match("^%s*(.-)%s*$") end
+  if t == "" then return nil end
   return t
+end
+
+-- 실제로 쓰는 토큰 (REQ-ST-16): preference가 있으면 그것, 없으면 허브 연결로 받은 토큰.
+-- 두 번째 값: "pref" / "paired" / nil
+local function token(device)
+  local t = pref_token(device)
+  if t then return t, "pref" end
+  local p = device:get_field(F.PAIRED)
+  if type(p) == "string" and p ~= "" then return p, "paired" end
+  return nil
 end
 
 ------------------------------------------------------------------------
@@ -75,15 +101,32 @@ end
 ------------------------------------------------------------------------
 -- 이벤트 구독 (/api/subscribe)
 
+local on_push -- 아래 push 수신에서 정의
+
+-- push 서버가 없으면 (init 때 실패) 다시 시작. 구독은 서버 포트가 있어야 보낼 수 있음
+local function ensure_server(driver)
+  if driver.aq_server and driver.aq_server.port then return driver.aq_server end
+  local ok, err = pcall(push_server.start, driver, function(ip, doc) return on_push(driver, ip, doc) end)
+  if not ok then
+    if not driver.aq_server_warned then
+      driver.aq_server_warned = true
+      log.error("[aq] push 서버 시작 오류 (폴링만 동작, 구독·허브 시각 전달 안 됨): " .. tostring(err))
+    end
+    return nil
+  end
+  return driver.aq_server
+end
+
 local function subscribe(driver, device, hub_ip, force)
-  local srv = driver.aq_server
+  local srv = ensure_server(driver)
   local ip, port = address(device)
   if not (srv and srv.port and hub_ip and ip) then return end
-  local tok = token(device)
-  if not tok or tok == "" then
+  local tok, source = token(device)
+  if not tok then
     if not device:get_field("aq_warned_token") then
       device:set_field("aq_warned_token", true)
-      log.warn("[aq] API 토큰이 없어 이벤트 구독을 건너뜀 (폴링만 동작). 설정에서 토큰 입력")
+      log.warn("[aq] API 토큰이 없어 이벤트 구독을 건너뜀 (폴링만 동작). "
+        .. "측정기 메뉴 API 토큰에서 [허브 연결] 2초, 또는 설정에서 토큰 입력")
     end
     return
   end
@@ -101,8 +144,17 @@ local function subscribe(driver, device, hub_ip, force)
     local time_set = type(res.json) == "table" and res.json.time_set
     log.info(string.format("[aq] 이벤트 구독 등록: %s (허브 시각 %d, 장치 시각 맞춤 %s)", key, now, tostring(time_set)))
   elseif res and res.status == 401 then
-    log.warn("[aq] 구독 거부(401): API 토큰을 확인하세요")
     device:set_field(F.SUB_KEY, nil)
+    if source == "paired" then
+      -- 장치에서 토큰을 재생성함 → 받은 토큰을 지워 다시 허브 연결할 수 있게 (REQ-ST-17)
+      device:set_field(F.PAIRED, nil, { persist = true })
+      device:set_field(F.PAIR_NEXT, nil)
+      device:set_field("aq_warned_token", nil)
+      log.warn("[aq] 구독 거부(401): 허브 연결로 받은 토큰이 더는 맞지 않음 → 지움. "
+        .. "측정기에서 [허브 연결] 2초를 다시 누르세요")
+    else
+      log.warn("[aq] 구독 거부(401): API 토큰을 확인하세요")
+    end
   else
     log.warn("[aq] 구독 실패: " .. tostring(err or (res and res.status)))
     device:set_field(F.SUB_KEY, nil)
@@ -112,7 +164,7 @@ end
 local function unsubscribe(device)
   local ip, port = address(device)
   local tok = token(device)
-  if ip and tok and tok ~= "" then
+  if ip and tok then
     client.request(ip, port, "DELETE", "/api/subscribe", { token = tok })
   end
 end
@@ -192,6 +244,64 @@ local function resolve_missing_ip(device)
   return ip, port
 end
 
+------------------------------------------------------------------------
+-- 허브 연결 (페어링, REQ-ST-15~17, DEC-SEC-06)
+
+local function valid_token(t)
+  return type(t) == "string" and #t == 32 and t:match("^%x+$") ~= nil
+end
+
+-- 토큰 preference도 받은 토큰도 없을 때 한 번 POST /api/pair. 받으면 저장하고 바로 구독.
+-- 403(창 닫힘)은 정상 대기 상태라 로그를 남기지 않음. 404·405(예전 펌웨어)는 1시간 쉼, 안내 로그 한 번
+local function try_pair(driver, device, ip, port, hub_ip)
+  if token(device) then return end
+  local now = os.time()
+  if now < (device:get_field(F.PAIR_NEXT) or 0) then return end
+  device:set_field(F.PAIR_NEXT, now + PAIR_MIN_GAP_S)
+  local res = client.request(ip, port, "POST", "/api/pair", { body = "{}" })
+  if not res then return end -- 연결 오류: 폴링 쪽에서 셈, 다음 기회에
+  if res.status == 200 then
+    local t = type(res.json) == "table" and res.json.token
+    if valid_token(t) then
+      device:set_field(F.PAIRED, t, { persist = true })
+      device:set_field("aq_warned_token", nil)
+      device:set_field(F.SUB_KEY, nil)
+      log.info("[aq] 허브 연결(페어링) 완료")
+      subscribe(driver, device, hub_ip, true)
+    else
+      log.warn("[aq] /api/pair 응답에 올바른 토큰이 없음")
+    end
+  elseif res.status == 404 or res.status == 405 then
+    device:set_field(F.PAIR_NEXT, now + PAIR_BACKOFF_UNSUPPORTED_S)
+    if not device:get_field(F.PAIR_NOTED) then
+      device:set_field(F.PAIR_NOTED, true)
+      log.info("[aq] 측정기 펌웨어에 허브 연결(/api/pair)이 없음: 설정에서 API 토큰을 입력하거나 펌웨어 업데이트")
+    end
+  elseif res.status == 429 then
+    device:set_field(F.PAIR_NEXT, now + PAIR_BACKOFF_LOCKED_S)
+  elseif res.status ~= 403 then
+    device:set_field(F.PAIR_NEXT, now + PAIR_BACKOFF_LOCKED_S)
+    log.warn("[aq] 허브 연결 응답 " .. tostring(res.status))
+  end
+end
+
+-- 장치가 구독·시각을 잃었는지 (REQ-ST-18): 재시작(uptime_s 감소), hub_registered=false, time_synced=false.
+-- 맞으면 이번 폴링에서 강제로 다시 구독. 이유 문자열 또는 nil
+local function resubscribe_reason(device, status)
+  local up = tonumber(status.uptime_s)
+  local last = device:get_field(F.UPTIME)
+  device:set_field(F.UPTIME, up)
+  if not token(device) then return nil end
+  if up and last and up < last then return "장치 재시작" end
+  local reason
+  if status.hub_registered == false then reason = "장치에 구독 없음"
+  elseif status.time_synced == false then reason = "장치 시각 없음" end
+  if not reason then return nil end
+  local now = os.time()
+  if now - (device:get_field(F.FORCE_AT) or -FORCE_RESUB_GAP_S) < FORCE_RESUB_GAP_S then return nil end
+  return reason
+end
+
 local function poll(driver, device)
   local ip, port = address(device)
   if not ip then
@@ -212,8 +322,16 @@ local function poll(driver, device)
   device:online()
   emit_all(device, convert.status_to_events(res.json))
   -- 허브 IP(연결의 로컬 주소)나 서버 포트가 바뀌었으면 다시 등록
-  local sok, serr = pcall(subscribe, driver, device, res.local_ip, false)
+  local why = resubscribe_reason(device, res.json)
+  if why then
+    device:set_field(F.FORCE_AT, os.time())
+    log.info("[aq] 다시 구독: " .. why)
+  end
+  local sok, serr = pcall(subscribe, driver, device, res.local_ip, why ~= nil)
   if not sok then log.error("[aq] 구독 오류: " .. tostring(serr)) end
+  -- 토큰이 없으면 허브 연결 시도 (폴링 한 번에 많아야 한 번)
+  local pok, perr = pcall(try_pair, driver, device, ip, port, res.local_ip)
+  if not pok then log.error("[aq] 허브 연결 오류: " .. tostring(perr)) end
 end
 
 local function start_polling(driver, device)
@@ -229,7 +347,7 @@ end
 ------------------------------------------------------------------------
 -- push 수신
 
-local function on_push(driver, peer_ip, doc)
+function on_push(driver, peer_ip, doc)
   for _, device in ipairs(driver:get_devices()) do
     local ip = address(device)
     if ip == peer_ip then
@@ -250,8 +368,8 @@ end
 
 local function device_init(driver, device)
   -- push 서버·IP 찾기가 실패해도 폴링은 반드시 시작 (폴링이 IP 복구·온라인 표시를 맡음)
-  local ok, err = pcall(push_server.start, driver, function(ip, doc) return on_push(driver, ip, doc) end)
-  if not ok then log.error("[aq] push 서버 시작 오류 (폴링만 동작): " .. tostring(err)) end
+  ensure_server(driver)
+  local ok, err
   local pending = driver.aq_pending and driver.aq_pending[device.device_network_id]
   if pending then
     device:set_field(F.IP, pending.ip, { persist = true })
@@ -277,6 +395,7 @@ local function info_changed(driver, device, _, args)
   if old.deviceIp ~= p.deviceIp or old.apiToken ~= p.apiToken then
     device:set_field(F.SUB_KEY, nil)
     device:set_field("aq_warned_token", nil)
+    device:set_field(F.PAIR_NEXT, nil)
     device.thread:queue_event(function() poll(driver, device) end)
   end
 end
@@ -287,7 +406,10 @@ local function device_removed(driver, device)
   pcall(unsubscribe, device)
 end
 
+-- 새로고침: 즉시 폴링 + 구독을 다시 등록 (토큰이 아직 맞는지 바로 확인, 받은 토큰이 틀리면 지우고 다시 허브 연결)
 local function refresh(driver, device)
+  device:set_field(F.SUB_KEY, nil)
+  device:set_field(F.PAIR_NEXT, nil)
   poll(driver, device)
 end
 

@@ -14,6 +14,7 @@ import pathlib
 import socket
 import sys
 import tempfile
+import time
 import threading
 
 try:
@@ -202,6 +203,18 @@ def run_integration(lua) -> tuple[int, list[str]]:
         assert request("DELETE", "/api/subscribe", {"X-Auth-Token": "tok123"}).status == 200
         assert dev.sub is None and not tmp.exists()
     case("subscribe → push 수신 → 해제", subscribe_and_push)
+
+    def pair():
+        # 허브 연결 (REQ-SEC-11·12): 창 닫힘 403 → 'pair' 뒤 한 번만 토큰 → 다시 403
+        assert request("POST", "/api/pair", None, "{}").status == 403
+        dev.pair_until = time.time() + 120
+        res = request("POST", "/api/pair", None, "{}")
+        assert res.status == 200, res.status
+        assert json.loads(res.body)["token"] == "tok123"
+        assert request("POST", "/api/pair", None, "{}").status == 403
+        doc = json.loads(request("GET", "/api/status").body)
+        assert "hub_registered" in doc and "time_synced" in doc
+    case("/api/pair 창 열림에만 한 번", pair)
 
     srv.shutdown()
     print(f"  integration: 통과 {passed}, 실패 {len(failures)}")

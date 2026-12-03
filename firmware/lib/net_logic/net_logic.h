@@ -2,6 +2,7 @@
 //   - WifiLogic: 설정 모드(AP) 열고 닫기, STA 재연결 간격 (REQ-NET-01, UI_DESIGN §3.6)
 //   - PushQueue: 이벤트 푸시 1회 재시도 (docs/spec/design.md DES-NET-04)
 //   - SensorErrorWatcher: 센서 상태가 오류로 바뀌는 순간 찾기 (dev-split §5: 감지는 드라이버, 전송은 통합)
+//   - PairWindow: 허브 연결(페어링) 2분 창, 한 번만 (REQ-SEC-11·12, DES-SEC-05)
 //   - makeToken, resetReasonKey, buildPortalPage, apName
 #pragma once
 
@@ -72,6 +73,38 @@ class SecretReveal {
   bool on_ = false;
   uint32_t since_ms_ = 0;
 };
+
+// --- 허브 연결 (페어링) 창 (REQ-SEC-11·12, DEC-SEC-06, DES-SEC-05) ---------------------------------
+// 메뉴 'API 토큰' [허브 연결] 2초 누름 → 2분 동안 열림. 그동안 POST /api/pair 한 번만 토큰을 주고 바로 닫힘.
+// 2분이 지나거나 토큰 화면을 떠나거나(main.cpp) 토큰을 재생성하면 닫힘
+class PairWindow {
+ public:
+  static constexpr uint32_t kOpenMs = 120000;   // 2분
+  static constexpr uint32_t kDoneShowMs = 30000;  // "허브에 연결됨" 표시 시간
+
+  void open(uint32_t now_ms) {
+    open_ = true;
+    since_ms_ = now_ms;
+    done_ = false;
+  }
+  void close() { open_ = false; }
+  bool isOpen(uint32_t now_ms);            // 2분 지나면 스스로 닫힘
+  int32_t secondsLeft(uint32_t now_ms);    // 닫혀 있으면 0
+  // 열려 있으면 닫고 true (한 번만). 닫혀 있으면 false
+  bool take(uint32_t now_ms);
+  // take 뒤 30초 동안 true ("허브에 연결됨"). open·clearDone으로 지움
+  bool recentlyPaired(uint32_t now_ms);
+  void clearDone() { done_ = false; }
+
+ private:
+  bool open_ = false;
+  uint32_t since_ms_ = 0;
+  bool done_ = false;
+  uint32_t done_ms_ = 0;
+};
+
+// 남은 초 → "1:58" (분:초 두 자리)
+void formatMinSec(char* out, size_t cap, int32_t seconds);
 
 // --- 시각 (DEC-NET-02: 허브가 주는 시각, 인터넷 NTP 안 씀) ---------------------------------------
 constexpr uint32_t kClockToleranceS = 5;

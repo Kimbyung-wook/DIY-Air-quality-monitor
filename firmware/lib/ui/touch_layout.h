@@ -32,6 +32,11 @@ inline Rect selectRowRect(int k) {
 }
 // 상태바 가운데 시계 HH:MM:SS를 누르면 메뉴 (DEC-UI-28). 손가락 크기를 생각해 시계 글자보다 넓게
 constexpr Rect kMenuButton{60, 0, 120, 22};
+// 상태바 왼쪽 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 아이콘 → Wi-Fi 화면, 허브(집) 아이콘 → API 토큰 화면.
+// 아이콘: Wi-Fi x 3 (너비 약 18), 허브 x 38 (너비 15) → 각자 칸 안. 시계 칸(60~)과 겹치지 않음
+constexpr Rect kWifiIconButton{0, 0, 30, 22};
+constexpr Rect kHubIconButton{30, 0, 30, 22};
+constexpr int kWifiIconX = 3, kHubIconX = 38;
 
 // 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
 inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
@@ -80,8 +85,9 @@ constexpr Rect kFooterRight{128, 262, 96, 36}; // 다음 / 저장
 constexpr Rect kConfirmCancel{16, 190, 96, 44};
 constexpr Rect kConfirmRun{128, 190, 96, 44};
 
-// API 토큰 [재생성] 2초
-constexpr Rect kTokenRegen{50, 262, 140, 36};
+// API 토큰: 아래 줄 [허브 연결] 2초 (왼쪽, 넓게) + [재생성] 2초 (오른쪽). 높이 44 (REQ-SEC-11, DEC-SEC-06)
+constexpr Rect kTokenPair{12, 262, 120, 44};
+constexpr Rect kTokenRegen{140, 262, 88, 44};
 
 // 기기 정보 [공장 초기화] 2초 (REQ-UI-37, DEC-UI-24)
 constexpr Rect kFactoryReset{40, 266, 160, 34};

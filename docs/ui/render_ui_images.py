@@ -13,7 +13,8 @@ import sys
 HERE = pathlib.Path(__file__).resolve().parent
 SHOTS = ["main", "main_alert", "main_offline", "graph", "graph_10m", "graph_24h", "menu", "thresholds", "threshold_edit",
          "sensors", "i2c", "wifi", "wifi_ap", "co2_confirm", "info", "display",
-         "main_select", "main_select_alert", "main_layout", "main_layout_all"]
+         "main_select", "main_select_alert", "main_layout", "main_layout_all",
+         "token", "token_pairing", "token_paired"]
 CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
     r"C:\Program Files\Google\Chrome\Application\chrome.exe",

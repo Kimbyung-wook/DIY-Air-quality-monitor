@@ -240,6 +240,8 @@ void begin(Host* host, api::Backend* backend, const char* fw_version) {
   net::apName(mac, g_st.ap_name);
   net::deviceId(mac, g_id);
   net::deviceHostname(mac, g_host_name);
+  snprintf(g_st.mac, sizeof g_st.mac, "%02X:%02X:%02X:%02X:%02X:%02X", mac[0], mac[1], mac[2], mac[3], mac[4],
+           mac[5]);
 
   WiFi.persistent(false);  // Wi-Fi 설정은 우리 NVS(aqcfg)에만
   WiFi.mode(WIFI_STA);
@@ -276,6 +278,8 @@ void loop(uint32_t now_ms) {
   g_st.ap_secret_seconds = g_st.ap_secret_visible ? g_reveal.secondsLeft(now_ms) : 0;
   g_st.epoch = epochNow();
   g_st.time_synced = g_st.epoch != 0;
+  g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
+  g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
   if (const net::PushEvent* e = g_push.due(now_ms)) g_push.result(sendPush(*e), now_ms);
 }
@@ -292,6 +296,20 @@ void reconnect(uint32_t now_ms) { apply(g_logic.requestReconnect(now_ms)); }
 
 void tokenChanged() {
   if (AQ_HAS_OTA && g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.setPassword(g_host->config().token);
+}
+
+void openPairing(uint32_t now_ms) {
+  g_api->pairing().open(now_ms);
+  g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
+  g_st.pair_done = false;
+  Serial.println("[api] 허브 연결 대기 2분 (POST /api/pair 한 번)");
+}
+
+void closePairing() {
+  if (!g_api->pairing().isOpen(millis())) return;
+  g_api->pairing().close();
+  g_st.pair_seconds_left = 0;
+  Serial.println("[api] 허브 연결 대기 닫음");
 }
 
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {

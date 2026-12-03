@@ -5,7 +5,7 @@
 // 그래프: 좌우로 밀면 이전·다음 항목 (메인 순서), 위 버튼으로 1시간/24시간/30일, [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
-// 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성, Wi-Fi 설정 모드)은 버튼을 2초 누름(LongPress)으로만
+// 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드)은 버튼을 2초 누름(LongPress)으로만
 // 화면이 꺼지면 메인으로 돌아가고 편집 중이던 값은 버림
 #pragma once
 
@@ -33,7 +33,7 @@ enum class Page : uint8_t {
   Co2Set,      // CO2 보정 기준값 맞추기
   Co2Confirm,  // CO2 보정 실행 확인 ([실행] 2초)
   Altitude,    // 설치 고도 편집
-  Token,       // API 토큰 보기·재생성
+  Token,       // API 토큰 보기·허브 연결·재생성 (이 화면을 떠나면 허브 연결 창 닫힘, main.cpp)
   TouchCal,    // 터치 보정 안내 ([시작])
   Info,        // 기기 정보
 };
@@ -114,6 +114,7 @@ enum class ActionType : uint8_t {
   SettingsChanged,  // settings()를 적용·저장
   RunFrc,           // CO2 강제 보정 실행 (frc_ppm). 확인 화면 [실행] 2초 누름에서만
   RegenerateToken,  // API 토큰 재생성 ([재생성] 2초)
+  OpenPairing,      // 허브 연결 창 2분 열기 ([허브 연결] 2초, REQ-SEC-11, DEC-SEC-06)
   WifiSetupMode,    // Wi-Fi 설정 모드(AP) 열기 ([설정 모드] 2초)
   WifiSetupStop,    // 설정 모드 끝내기 (기존 설정 유지)
   WifiShowSecret,   // 설정 모드 화면 탭: AP 비밀번호·QR을 다시 1분 표시 (DEC-SEC-01)
@@ -153,6 +154,8 @@ class Menu {
   void replaceSettings(const Settings& s) { settings_ = s; }
 
   Page page() const { return page_; }
+  // 상태바 아이콘으로 연 Wi-Fi·API 토큰 화면이면 true: [< 메인]으로 메인에 돌아감 (REQ-UI-42, DEC-UI-33)
+  bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }
   int scroll() const { return scroll_; }
@@ -188,6 +191,7 @@ class Menu {
   int altitude_edit_ = 0;
   bool brightness_adjustable_ = true;
   bool wifi_setup_active_ = false;
+  bool back_to_main_ = false;
   int thr_item_ = 0;
   Threshold thr_edit_ = defaultThreshold(0);
   int thr_box_ = 0;

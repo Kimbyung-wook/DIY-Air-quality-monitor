@@ -47,6 +47,9 @@ struct PageContext {
   const I2cView* i2c;
   const InfoView* info;
   TouchView touch;
+  // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06): 남은 초 (0 = 닫힘), 방금 토큰을 건넴
+  int pair_seconds;  // 기본 초기값 없음: C++11 집합 초기화 (빠진 필드는 0)
+  bool pair_done;
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)
