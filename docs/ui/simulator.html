@@ -1,0 +1,902 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AQ 모니터 UI 시뮬레이터</title>
+<!--
+  2.4" TFT 240×320 화면을 픽셀 그대로 그리는 UI 시뮬레이터 (설계 기준: UI_DESIGN.md).
+  - 마우스 = 터치: 탭, 좌우로 끌기(스와이프), 위아래로 끌기(스크롤), 2초 누르기(확인 버튼), 누르고 있기(−/+ 반복)
+  - 오른쪽 패널에서 센서 값·센서 오류·전압·Wi-Fi 상태를 바꿔 화면 반응 확인
+  - ?shot=<이름> : 패널 없이 화면만 2배로 그림 → docs/ui/render_ui_images.py가 PNG로 저장
+-->
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #202124; color: #e8eaed; font: 14px/1.5 "Malgun Gothic", "Apple SD Gothic Neo", sans-serif; }
+  .wrap { display: flex; gap: 24px; padding: 16px; flex-wrap: wrap; align-items: flex-start; }
+  .device { background: #3a3a38; padding: 14px; border-radius: 14px; }
+  #lcd { display: block; width: 480px; height: 640px; image-rendering: pixelated; background: #000; cursor: pointer; touch-action: none; }
+  .hint { color: #9aa0a6; font-size: 12px; margin-top: 8px; max-width: 480px; }
+  .panel { flex: 1; min-width: 300px; max-width: 520px; }
+  .panel h2 { font-size: 15px; font-weight: 500; margin: 14px 0 6px; color: #fff; }
+  .row { display: grid; grid-template-columns: 64px 1fr 64px; gap: 8px; align-items: center; font-size: 13px; }
+  .row output { text-align: right; font-variant-numeric: tabular-nums; }
+  .row output.w { color: #ff9f1a; } .row output.d { color: #ff4038; }
+  .checks { display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 13px; }
+  .btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  button, select { background: #303134; color: #e8eaed; border: 1px solid #5f6368; border-radius: 6px; padding: 4px 10px; font: inherit; font-size: 13px; cursor: pointer; }
+  button:hover { background: #3c4043; }
+  #state { font-size: 12px; color: #9aa0a6; }
+  body.shot { background: #000; }
+  body.shot .wrap { padding: 0; }
+  body.shot .device { padding: 0; border-radius: 0; }
+  body.shot .panel, body.shot .hint { display: none; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div>
+    <div class="device"><canvas id="lcd" width="240" height="320"></canvas></div>
+    <div class="hint">마우스가 손가락입니다. 탭 · 좌우로 끌기 = 스와이프 · 위아래로 끌기 = 스크롤 · 2초 누르기 = 확인 버튼 · −/+ 누르고 있기 = 반복. 화면이 꺼지면 첫 터치는 켜기만 합니다.</div>
+  </div>
+  <div class="panel">
+    <h2>측정값</h2>
+    <div id="sliders"></div>
+    <div class="btns" style="margin-top:8px">
+      <button data-preset="normal">정상 값</button>
+      <button data-preset="warn">경고 섞기</button>
+      <button data-preset="danger">위험 섞기</button>
+    </div>
+    <h2>센서 상태</h2>
+    <div class="checks" id="sensors"></div>
+    <h2>전원·네트워크</h2>
+    <div id="sys"></div>
+    <div class="checks" style="margin-top:6px">
+      <label><input type="checkbox" id="wifiOn" checked> Wi-Fi 연결</label>
+      <label><input type="checkbox" id="hubOk" checked> 허브 폴링 2분 이내</label>
+    </div>
+    <h2>화면</h2>
+    <div class="btns">
+      <select id="mode">
+        <option value="lcd">LCD (실물 글꼴 efontKR·FreeSansBold)</option>
+        <option value="hd">HD 미리보기 (PC 글꼴, 2배 해상도)</option>
+        <option value="pc">이전 방식 (PC 글꼴, 240×320 그대로, 흐림)</option>
+      </select>
+      <button id="btnOff">화면 끄기</button>
+      <select id="jump">
+        <option value="">화면 바로 가기…</option>
+      </select>
+    </div>
+    <div id="state" style="margin-top:8px"></div>
+  </div>
+</div>
+<script src="fonts.js"></script>
+<script>
+'use strict';
+// ---------------------------------------------------------------- 상수 (펌웨어와 맞출 값)
+const W = 240, H = 320;
+const FONT = '"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",sans-serif';
+const NUM = 'Arial,Helvetica,sans-serif';
+const C = {
+  bg: '#000000', bar: '#1c1c1c', tile: '#141414', tilePress: '#2a2a2a', text: '#f2f2f2', dim: '#8c8c8c',
+  faint: '#626262', line: '#3a3a3a', warn: '#ff9f1a', danger: '#ff4038', ok: '#5ad15a',
+  accent: '#2d7ff9', sel: '#1d3f73', band: '#173a63', avg: '#7fb6ff',
+};
+const T_MOVE = 20, T_SWIPE = 50, T_LONG = 2000, T_REPEAT_DELAY = 500, T_REPEAT = 120;
+
+const ITEMS = {
+  temp: { label: '온도', unit: '°C', dec: 1, sensor: 'sht45', step: 1, min: -10, max: 45, sstep: 0.1 },
+  rh:   { label: '습도', unit: '%RH', dec: 1, sensor: 'sht45', step: 1, min: 0, max: 100, sstep: 0.1 },
+  pm1:  { label: 'PM1', unit: 'ug/m³', dec: 1, sensor: 'sen68', step: 1, min: 0, max: 300, sstep: 0.1 },
+  pm25: { label: 'PM2.5', unit: 'ug/m³', dec: 1, sensor: 'sen68', step: 1, min: 0, max: 300, sstep: 0.1 },
+  pm4:  { label: 'PM4', unit: 'ug/m³', dec: 1, sensor: 'sen68', step: 1, min: 0, max: 300, sstep: 0.1 },
+  pm10: { label: 'PM10', unit: 'ug/m³', dec: 1, sensor: 'sen68', step: 1, min: 0, max: 500, sstep: 0.1 },
+  nox:  { label: 'NOx', unit: '지수', dec: 0, sensor: 'sen68', step: 5, min: 1, max: 500, sstep: 1 },
+  co2:  { label: 'CO2', unit: 'ppm', dec: 0, sensor: 'scd41', step: 50, min: 400, max: 5000, sstep: 10 },
+  co:   { label: 'CO', unit: 'ppm', dec: 1, sensor: 'ze07', step: 1, min: 0, max: 100, sstep: 0.1 },
+  voc:  { label: 'VOC', unit: '지수', dec: 0, sensor: 'sen68', step: 5, min: 1, max: 500, sstep: 1 },
+  hcho: { label: 'HCHO', unit: 'ppb', dec: 0, sensor: 'sen68', step: 5, min: 0, max: 500, sstep: 1 },
+};
+const GRID = ['temp', 'rh', 'pm1', 'co2', 'pm25', 'co', 'pm10', 'voc', 'nox', 'hcho'];  // 메인 2열 5행 순서
+const THR_ORDER = ['temp', 'rh', 'pm1', 'pm25', 'pm10', 'nox', 'co2', 'co', 'voc', 'hcho'];
+const COND = { over: '초과', under: '미만', in: '범위 내', out: '범위 외' };
+const COND_KEYS = ['over', 'under', 'in', 'out'];
+
+// 기본 기준 (UI_DESIGN.md §4.2). src = [경고 근거, 위험 근거]
+const DEF = {
+  temp: { cond: 'out', warn: [18, 28], danger: [16, 32], src: ['교육부 · 학교보건법 시행규칙', '공식 기준 없음 (제안)'] },
+  rh:   { cond: 'out', warn: [30, 70], danger: [20, 80], src: ['하한 교육부 · 상한 70 사용자 결정', '상한 교육부 · 하한 20 제안'] },
+  pm1:  { cond: 'over', warn: [50], danger: [75], src: ['기준 없음 · 환경부 PM2.5 준용', '기준 없음 · 환경부 PM2.5 준용'] },
+  pm25: { cond: 'over', warn: [50], danger: [75], src: ['환경부 · 실내공기질 유지기준', '환경부 · 대기질 예보 매우나쁨'] },
+  pm10: { cond: 'over', warn: [100], danger: [150], src: ['환경부 · 실내공기질 유지기준', '환경부 · 대기질 예보 매우나쁨'] },
+  nox:  { cond: 'over', warn: [20], danger: [150], src: ['Sensirion · NOx 지수 안내', '공식 기준 없음 (제안)'] },
+  co2:  { cond: 'over', warn: [1000], danger: [2000], src: ['환경부 · 실내공기질 유지기준', '독일 연방환경청(UBA)'] },
+  co:   { cond: 'over', warn: [10], danger: [25], src: ['환경부 · 실내공기질 유지기준', '환경부 · 실내주차장 유지기준'] },
+  voc:  { cond: 'over', warn: [150], danger: [250], src: ['공식 기준 없음 (제안)', '공식 기준 없음 (제안)'] },
+  hcho: { cond: 'over', warn: [81], danger: [171], src: ['환경부 · 실내공기질 유지기준', '환경부 · 신축 공동주택 권고기준'] },
+};
+const clone = o => JSON.parse(JSON.stringify(o));
+const thr = clone(DEF);
+
+// ---------------------------------------------------------------- 상태
+const PRESETS = {
+  normal: { temp: 23.4, rh: 42.3, pm1: 3.2, pm25: 5.1, pm4: 6.0, pm10: 6.8, nox: 1, co2: 612, co: 0.4, voc: 102, hcho: 12 },
+  warn:   { temp: 27.1, rh: 74.0, pm1: 18, pm25: 58.5, pm4: 70, pm10: 112, nox: 35, co2: 1240, co: 3.2, voc: 180, hcho: 66 },
+  danger: { temp: 33.5, rh: 18.0, pm1: 60, pm25: 88.0, pm4: 120, pm10: 172, nox: 160, co2: 2350, co: 31.0, voc: 290, hcho: 185 },
+};
+const vals = Object.assign({}, PRESETS.normal);
+const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
+const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true };
+const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
+const settings = { alwaysOn: false, brightness: 70, timeout: 30, altitude: 0 };
+let token = 'a3f9c2e17b4d8e60f1a2b3c4d5e6f708';
+const bootMs = performance.now() - (3 * 3600 + 12 * 60) * 1000;
+
+const S = {
+  page: 'main', gItem: 3, period: 0, sScroll: 0, menuScroll: 0, edit: null, frc: 420, alt: 0,
+  i2cStart: 0, wifiState: 'connected', wifiT: 0, apStart: 0, apReveal: 0, apPass: '48203917', toast: null,
+  screenOn: true, lastTouch: performance.now(),
+};
+
+const value = k => (sensOk[ITEMS[k].sensor] ? vals[k] : null);
+function fmt(v, dec) { return v == null || isNaN(v) ? '--' : Number(v).toFixed(dec); }
+function test(cond, t, v) {
+  switch (cond) {
+    case 'over': return v > t[0];
+    case 'under': return v < t[0];
+    case 'in': return v >= t[0] && v <= t[1];
+    case 'out': return v < t[0] || v > t[1];
+  }
+  return false;
+}
+// 히스테리시스 (D-25): 올라갈 때는 기준 그대로, 내려올 때는 기준 값의 2%만큼 안쪽까지 들어와야 함
+const HYST = 0.02;
+const lvState = {};
+function stillIn(cond, t, v) {  // 이미 걸린 단계를 유지하는지 (기준을 2% 느슨하게 본 판정)
+  const m = x => Math.abs(x) * HYST;
+  switch (cond) {
+    case 'over': return v > t[0] - m(t[0]);
+    case 'under': return v < t[0] + m(t[0]);
+    case 'in': return v >= t[0] - m(t[0]) && v <= t[1] + m(t[1]);
+    case 'out': return v < t[0] + m(t[0]) || v > t[1] - m(t[1]);
+  }
+  return false;
+}
+function level(k, v) {  // 0 정상, 1 경고, 2 위험
+  if (v == null || isNaN(v)) { lvState[k] = 0; return 0; }
+  const t = thr[k];
+  if (!t) return 0;  // PM4: 기준 없음
+  const raw = test(t.cond, t.danger, v) ? 2 : test(t.cond, t.warn, v) ? 1 : 0;
+  let cur = lvState[k] || 0;
+  if (raw >= cur) cur = raw;
+  else {
+    if (cur === 2 && !stillIn(t.cond, t.danger, v)) cur = Math.max(raw, stillIn(t.cond, t.warn, v) ? 1 : 0);
+    if (cur === 1 && !stillIn(t.cond, t.warn, v)) cur = raw;
+  }
+  return (lvState[k] = cur);
+}
+const levelColor = l => [C.text, C.warn, C.danger][l];
+const thrText = (cond, a) => (a.length === 2 ? `${a[0]}~${a[1]}` : `${a[0]}`);
+const isRange = cond => cond === 'in' || cond === 'out';
+
+// ---------------------------------------------------------------- 그리기 도우미
+const cv = document.getElementById('lcd');
+const g = cv.getContext('2d');
+function rect(x, y, w, h, c) { g.fillStyle = c; g.fillRect(x, y, w, h); }
+function rrect(x, y, w, h, r, fill, stroke) {
+  g.beginPath(); g.roundRect(x + 0.5, y + 0.5, w - 1, h - 1, r);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.strokeStyle = stroke; g.lineWidth = 1; g.stroke(); }
+}
+// 글자 그리기. LCD 모드(기본)는 실물 펌웨어와 같은 비트맵 글꼴로 그림 (fonts.js, gen_fonts.py가 LovyanGFX에서 뽑음):
+//   한글·작은 글자 = efontKR 10/12/14/16/24 (굵게는 _b), 메인 값 = FreeSansBold18pt7b, 보정·고도 큰 숫자 = 24pt7b
+//   efont에 없는 글자는 분홍 상자로 표시 (실물에서도 안 나옴 → 다른 글자로 바꿀 것)
+// HD 모드는 PC 글꼴로 2배 해상도 (설계 검토용, 실물과 다름). PC 모드는 바꾸기 전 방식 (PC 글꼴을 240×320에 그려 2배 확대 → 흐림, 비교용)
+let MODE = ['hd', 'pc'].includes(new URLSearchParams(location.search).get('mode')) ? new URLSearchParams(location.search).get('mode') : 'lcd';
+const tcache = new Map();
+function lcdFont(o) {
+  const F = window.LCD_FONTS, sz = o.s || 12;
+  if (o.f === NUM && o.b && sz >= 30) return F.sansb24;  // 보정·고도 화면의 큰 숫자
+  if (o.f === NUM && o.b && sz >= 26) return F.sansb18;  // 메인 타일 값 (D-Q8)
+  const n = sz <= 10 ? '10' : sz <= 12 ? '12' : sz <= 14 ? '14' : sz <= 19 ? '16' : '24';
+  return F['kr' + n + (o.b ? '_b' : '')];
+}
+function hexBits(h, n) {
+  const out = new Uint8Array(n);
+  for (let i = 0; i < n; i++) out[i] = (parseInt(h.substr(i >> 3 << 1, 2), 16) >> (7 - (i & 7))) & 1;
+  return out;
+}
+function lcdText(s, o, color) {
+  const f = lcdFont(o), box = Math.max(4, Math.round(f.maxh / 2));
+  let w = 0;
+  for (const ch of s) { const gl = f.glyphs[ch]; w += gl ? gl[4] : box + 2; }
+  const top = -(f.maxh + f.yoff), hgt = f.maxh + 2;  // 기준선 기준 위쪽 끝, 높이
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, w + 2); c.height = hgt + 2;
+  const cx = c.getContext('2d'), im = cx.createImageData(c.width, c.height), d = im.data;
+  const [r, gg, b] = [1, 3, 5].map(i => parseInt(color.substr(i, 2), 16));
+  let pen = 1;
+  const base = 1 - top;  // 캔버스 안 기준선 y
+  for (const ch of s) {
+    const gl = f.glyphs[ch];
+    if (!gl) {  // 실물 글꼴에 없는 글자
+      cx.putImageData(im, 0, 0);
+      cx.strokeStyle = '#ff3cc8'; cx.strokeRect(pen + 0.5, base - box * 2 + 0.5, box, box * 2 - 1);
+      const im2 = cx.getImageData(0, 0, c.width, c.height); d.set(im2.data);
+      pen += box + 2; continue;
+    }
+    const [gw, gh, gx, gy, adv, hex] = gl, bits = hexBits(hex, gw * gh);
+    for (let yy = 0; yy < gh; yy++) for (let xx = 0; xx < gw; xx++) {
+      if (!bits[yy * gw + xx]) continue;
+      const X = pen + gx + xx, Y = base + gy + yy;
+      if (X < 0 || Y < 0 || X >= c.width || Y >= c.height) continue;
+      const i = (Y * c.width + X) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+    }
+    pen += adv;
+  }
+  cx.putImageData(im, 0, 0);
+  c.tw = w; c.mid = base + top + Math.round(f.maxh / 2);  // 글자 상자 가운데 y
+  if (f.yAdvance) c.mid = base - Math.round(f.ascent / 2);
+  return c;
+}
+function txt(s, x, y, o = {}) {
+  const color = o.c || C.text, a = o.a || 'left';
+  s = String(s);
+  if (MODE !== 'lcd' || !window.LCD_FONTS) {
+    g.font = `${o.b ? 'bold ' : ''}${o.s || 12}px ${o.f || FONT}`; g.fillStyle = color; g.textAlign = a; g.textBaseline = 'middle';
+    g.fillText(s, x, y); return;
+  }
+  const key = (o.s || 12) + (o.b ? 'b' : '') + (o.f === NUM ? 'n' : '') + '|' + color + '|' + s;
+  let c = tcache.get(key);
+  if (!c) { if (tcache.size > 3000) tcache.clear(); c = lcdText(s, o, color); tcache.set(key, c); }
+  const dx = a === 'center' ? x - c.tw / 2 : a === 'right' ? x - c.tw : x;
+  g.drawImage(c, Math.round(dx - 1), Math.round(y - c.mid));
+}
+function applyMode() {
+  const k = MODE === 'hd' ? 2 : 1;
+  cv.width = W * k; cv.height = H * k;
+  g.setTransform(k, 0, 0, k, 0, 0);
+  g.imageSmoothingEnabled = false;
+}
+function hline(x0, x1, y, c, dash) {
+  g.save(); g.strokeStyle = c; g.lineWidth = 1; g.setLineDash(dash ? [3, 3] : []);
+  g.beginPath(); g.moveTo(x0, Math.round(y) + 0.5); g.lineTo(x1, Math.round(y) + 0.5); g.stroke(); g.restore();
+}
+
+// 터치 영역: 매 프레임 다시 등록. id로 누름 상태를 이어 감
+let hits = [];
+function hit(id, x, y, w, h, o = {}) { hits.push(Object.assign({ id, x, y, w, h }, o)); }
+const inRect = (h, x, y) => x >= h.x && x < h.x + h.w && y >= h.y && y < h.y + h.h;
+const pressed = id => P.down && !P.swallow && !P.moved && P.id === id;
+function holdProgress(id) { return pressed(id) && !P.fired ? Math.min(1, (performance.now() - P.t0) / T_LONG) : 0; }
+
+function button(id, x, y, w, h, label, o = {}) {
+  const on = pressed(id);
+  rrect(x, y, w, h, 5, on ? C.tilePress : (o.fill || null), o.stroke || C.line);
+  const p = o.hold ? holdProgress(id) : 0;
+  if (p > 0) { g.save(); g.beginPath(); g.roundRect(x + 1, y + 1, w - 2, h - 2, 4); g.clip(); rect(x, y, w * p, h, o.holdColor || C.danger); g.restore(); }
+  txt(label, x + w / 2, y + h / 2 + 1, { a: 'center', s: o.s || 13, c: o.c || C.text, b: o.b });
+  hit(id, x, y, w, h, o);
+}
+// 시뮬레이터용 QR 모양 (실제 QR 부호화는 펌웨어 LovyanGFX qrcode(), 여기서는 모양만)
+function drawFakeQr(x, y, size, seed) {
+  const n = 29, m = Math.floor(size / (n + 2)), ox = x + Math.floor((size - m * n) / 2), oy = y + Math.floor((size - m * n) / 2);
+  rect(x, y, size, size, '#ffffff');
+  let h = 0; for (const ch of 'WIFI:T:WPA;S:AQMON-1A2B;P:' + seed) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  const finder = (cx, cy) => (cx < 7 && cy < 7) || (cx >= n - 7 && cy < 7) || (cx < 7 && cy >= n - 7);
+  for (let cy = 0; cy < n; cy++) for (let cx = 0; cx < n; cx++) {
+    let on;
+    if (finder(cx, cy)) {
+      const fx = cx >= n - 7 ? cx - (n - 7) : cx, fy = cy >= n - 7 ? cy - (n - 7) : cy;
+      on = fx === 0 || fx === 6 || fy === 0 || fy === 6 || (fx >= 2 && fx <= 4 && fy >= 2 && fy <= 4);
+    } else if ((cx === 7 || cy === 7) && (cx < 8 || cx >= n - 8) && (cy < 8 || cy >= n - 8)) on = false;
+    else { h = (h * 1103515245 + 12345) >>> 0; on = (h >>> 16) & 1; }
+    if (on) rect(ox + cx * m, oy + cy * m, m, m, '#000000');
+  }
+}
+function newApPass() { let p = ''; for (let i = 0; i < 8; i++) p += Math.floor(Math.random() * 10); return p; }
+function header(title, backLabel, backTo) {
+  rect(0, 0, W, 20, C.bar);
+  if (backLabel) {
+    txt('< ' + backLabel, 5, 10, { s: 11, c: pressed('back') ? C.accent : C.text });
+    hit('back', 0, 0, 70, 22, { tap: () => go(backTo) });
+  }
+  txt(title, W / 2, 10, { s: 12, a: 'center', b: true });
+}
+function go(page) { S.page = page; S.sScroll = 0; S.menuScroll = 0; }
+function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
+
+// ---------------------------------------------------------------- 화면: 메인
+function statusBar() {
+  rect(0, 0, W, 20, C.bar);
+  txt(sys.wifi ? `Wi-Fi ${sys.rssi} dBm` : 'Wi-Fi 끊김', 4, 10, { s: 11, c: sys.wifi ? C.text : C.danger });
+  txt(sys.hub ? '허브 OK' : '허브 --', 128, 10, { s: 11, a: 'center', c: sys.hub ? C.ok : C.dim });
+  const bad = sys.v5 < 4.75 || sys.v33 < 3.2 || sys.v33 > 3.4;
+  txt(`5V ${sys.v5.toFixed(2)}V`, 236, 10, { s: 11, a: 'right', c: bad ? C.warn : C.text });
+}
+function drawMain() {
+  statusBar();
+  const x0 = 3, tw = 115, gap = 4, y0 = 23, th = 52, rg = 2;
+  GRID.forEach((k, i) => {
+    const m = ITEMS[k], x = x0 + (i % 2) * (tw + gap), y = y0 + (i >> 1) * (th + rg);
+    const id = 'tile_' + k, v = value(k);
+    rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
+    txt(fmt(v, m.dec), x + 6, y + th / 2 + 2, { f: NUM, s: 28, b: true, c: v == null ? C.faint : levelColor(level(k, v)) });
+    txt(m.label, x + tw - 5, y + 16, { s: 11, a: 'right', c: C.dim });
+    txt(m.unit, x + tw - 5, y + 36, { s: 10, a: 'right', c: C.faint });
+    hit(id, x, y, tw, th, { tap: () => { S.gItem = i; go('graph'); } });
+  });
+  rect(0, 294, W, 26, C.bar);
+  const up = Math.floor((performance.now() - bootMs) / 1000);
+  txt(`up ${Math.floor(up / 3600)}h${String(Math.floor(up / 60) % 60).padStart(2, '0')}m`, 6, 307, { s: 11, c: C.dim });
+  txt('메뉴 ≡', 234, 307, { s: 12, a: 'right', c: pressed('menu') ? C.accent : C.text });
+  hit('menu', 150, 294, 90, 26, { tap: () => go('menu') });
+}
+
+// ---------------------------------------------------------------- 화면: 그래프
+const BASE = { temp: [24, 4], rh: [48, 18], pm1: [8, 10], pm25: [14, 22], pm10: [30, 45], nox: [4, 18],
+  co2: [850, 450], co: [0.8, 2], voc: [115, 70], hcho: [45, 50] };
+const histCache = {};
+function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+function hist(k, p) {
+  const key = k + p;
+  if (histCache[key]) return histCache[key];
+  const n = [60, 144, 180][p], cyc = [1, 2, 9][p], r = rng(k.length * 97 + p * 13 + k.charCodeAt(0));
+  const [b, a] = BASE[k], ph = r() * 6, out = [];
+  for (let i = 0; i < n; i++) {
+    const t = i / n;
+    const avg = b + a * 0.55 * Math.sin(t * Math.PI * 2 * cyc + ph) + a * 0.35 * Math.sin(t * 37 + ph) * r();
+    const sp = a * (0.08 + 0.25 * r());
+    const lo = k === 'temp' ? -40 : 0;
+    out.push({ avg: Math.max(lo, avg), min: Math.max(lo, avg - sp * r()), max: Math.max(lo, avg + sp * r()) });
+  }
+  return (histCache[key] = out);
+}
+function drawGraph() {
+  const k = GRID[S.gItem], m = ITEMS[k], t = thr[k];
+  header(`${m.label} · ${m.unit}`, '뒤로', 'main');
+  ['1시간', '24시간', '30일'].forEach((l, i) => {
+    const sel = S.period === i;
+    button('per' + i, 4 + i * 79, 24, 75, 22, l, { s: 12, fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
+      tap: () => { S.period = i; } });
+  });
+  const px0 = 36, px1 = 236, py0 = 54, py1 = 296;
+  const d = hist(k, S.period);
+  let dmin = Infinity, dmax = -Infinity;
+  d.forEach(p => { dmin = Math.min(dmin, p.min); dmax = Math.max(dmax, p.max); });
+  let lo = Math.min(dmin, ...t.warn), hi = Math.max(dmax, ...t.warn);
+  const pad = (hi - lo) * 0.05 || 1; lo -= pad; hi += pad;
+  if (k !== 'temp') lo = Math.max(0, lo);
+  // 눈금: 1·2·2.5·5 × 10^n 간격으로 4~6칸, 축 끝을 눈금에 맞춤
+  const raw = (hi - lo) / 5, mag = Math.pow(10, Math.floor(Math.log10(raw)));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * mag).find(v => v >= raw);
+  lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
+  const tdec = step < 1 ? 1 : step % 1 ? 1 : 0;
+  const ym = v => py1 - (v - lo) / (hi - lo) * (py1 - py0);
+  const xm = i => px0 + 1 + i * (px1 - px0 - 2) / (d.length - 1);
+
+  const ticks = [];
+  for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(6));
+  ticks.forEach(v => { if (v > lo && v < hi) hline(px0 + 1, px1 - 1, ym(v), '#262626'); });  // 옅은 눈금선
+  rrect(px0, py0, px1 - px0, py1 - py0, 0, null, C.line);
+  // 띠 (최소~최대) + 평균선
+  g.beginPath();
+  d.forEach((p, i) => (i ? g.lineTo(xm(i), ym(p.max)) : g.moveTo(xm(i), ym(p.max))));
+  for (let i = d.length - 1; i >= 0; i--) g.lineTo(xm(i), ym(d[i].min));
+  g.closePath(); g.fillStyle = C.band; g.fill();
+  g.beginPath(); d.forEach((p, i) => (i ? g.lineTo(xm(i), ym(p.avg)) : g.moveTo(xm(i), ym(p.avg))));
+  g.strokeStyle = C.avg; g.lineWidth = 1.5; g.stroke(); g.lineWidth = 1;
+
+  // 기준선: 축 왼쪽에 값만 (글자 '경고'·'위험' 없음)
+  const dec = m.dec, labels = [];
+  const put = (v, c) => {
+    if (v >= lo && v <= hi) { hline(px0 + 1, px1 - 1, ym(v), c, true); labels.push({ y: ym(v), s: fmt(v, 0), c }); }
+    else if (c === C.danger && v > hi) labels.push({ y: py0 + 6, s: fmt(v, 0) + '↑', c });
+    else if (c === C.danger && v < lo) labels.push({ y: py1 - 6, s: fmt(v, 0) + '↓', c });
+  };
+  t.danger.forEach(v => put(v, C.danger));
+  t.warn.forEach(v => put(v, C.warn));
+  // 눈금 값 (회색). 기준 값 글자와 10px 안으로 겹치면 눈금 값을 뺌
+  const near = y => labels.some(l => Math.abs(l.y - y) < 10);
+  ticks.forEach(v => {
+    const y = Math.min(py1 - 5, Math.max(py0 + 5, ym(v)));
+    if (!near(y)) { txt(fmt(v, tdec), px0 - 3, y, { s: 10, a: 'right', c: C.dim }); hline(px0 - 2, px0, ym(v), C.dim); }
+  });
+  labels.forEach(l => txt(l.s, px0 - 3, l.y, { s: 10, a: 'right', c: l.c, b: true }));
+  const xl = [['-60분', '-30', '지금'], ['-24시간', '-12', '지금'], ['-30일', '-15', '지금']][S.period];
+  txt(xl[0], px0, 309, { s: 10, c: C.dim });
+  txt(xl[1], (px0 + px1) / 2, 309, { s: 10, a: 'center', c: C.dim });
+  txt(xl[2], px1, 309, { s: 10, a: 'right', c: C.dim });
+  S.onSwipe = dir => { S.gItem = (S.gItem + (dir < 0 ? 1 : GRID.length - 1)) % GRID.length; };
+}
+
+// ---------------------------------------------------------------- 화면: 메뉴
+const MENU = [['센서 값 확인', 'sensors'], ['I2C ID 스캔', 'i2c'], ['Wi-Fi 연결', 'wifi'], ['경고 기준', 'thresholds'],
+  ['화면 (밝기·유지 시간)', 'display'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'], ['API 토큰', 'token'],
+  ['기기 정보 (전압·버전)', 'info']];
+function drawMenu() {
+  header('메뉴', '메인', 'main');
+  MENU.forEach(([label, page], i) => {
+    const y = 22 + i * 30, id = 'm_' + page;
+    rrect(4, y, W - 8, 28, 4, pressed(id) ? C.tilePress : C.tile);
+    txt(label, 12, y + 14, { s: 13 });
+    let right = '>', rc = C.dim;
+    if (page === 'wifi') { right = (sys.wifi ? '연결됨' : '끊김') + ' >'; rc = sys.wifi ? C.ok : C.danger; }
+    if (page === 'altitude') right = `${settings.altitude} m >`;
+    txt(right, W - 12, y + 14, { s: 12, a: 'right', c: rc });
+    hit(id, 4, y, W - 8, 28, { tap: () => {
+      if (page === 'i2c') S.i2cStart = performance.now();
+      if (page === 'co2cal') S.frc = 420;
+      if (page === 'altitude') S.alt = settings.altitude;
+      go(page);
+    } });
+  });
+}
+
+// ---------------------------------------------------------------- 화면: 센서 값 확인 (스크롤)
+function sensorSections() {
+  const T = vals.temp, RH = vals.rh, r = Math.round;
+  const st = s => (sensOk[s] ? ['정상', C.ok] : ['응답 없음', C.danger]);
+  const row = (s, name, raw, val) => (sensOk[s] ? [name, raw, val] : [name, '--', '--']);
+  return [
+    { h: 'SEN68 · I2C 0x6B', st: st('sen68'), rows: [
+      row('sen68', 'PM1', r(vals.pm1 * 10), fmt(vals.pm1, 1) + ' ug/m³'),
+      row('sen68', 'PM2.5', r(vals.pm25 * 10), fmt(vals.pm25, 1) + ' ug/m³'),
+      row('sen68', 'PM4', r(vals.pm4 * 10), fmt(vals.pm4, 1) + ' ug/m³'),
+      row('sen68', 'PM10', r(vals.pm10 * 10), fmt(vals.pm10, 1) + ' ug/m³'),
+      row('sen68', 'VOC', r(vals.voc * 10), fmt(vals.voc, 0)),
+      row('sen68', 'NOx', r(vals.nox * 10), fmt(vals.nox, 0)),
+      row('sen68', 'HCHO', r(vals.hcho * 10), fmt(vals.hcho, 1) + ' ppb'),
+      row('sen68', '온도', r((T + 0.8) * 200), fmt(T + 0.8, 2) + ' °C'),
+      row('sen68', '습도', r((RH - 2) * 100), fmt(RH - 2, 1) + ' %RH'),
+      row('sen68', '상태', '0x00000000', '오류 없음'),
+    ] },
+    { h: 'SCD41 · I2C 0x62', st: st('scd41'), rows: [
+      row('scd41', 'CO2', r(vals.co2), fmt(vals.co2, 0) + ' ppm'),
+      row('scd41', '온도', r((T + 0.5 + 45) / 175 * 65535), fmt(T + 0.5, 2) + ' °C'),
+      row('scd41', '습도', r((RH - 1) / 100 * 65535), fmt(RH - 1, 1) + ' %RH'),
+      row('scd41', '변종', '0x1440', 'SCD41'),
+    ] },
+    { h: 'SHT45 · I2C 0x44', st: st('sht45'), rows: [
+      row('sht45', '온도', r((T + 45) / 175 * 65535), fmt(T, 2) + ' °C'),
+      row('sht45', '습도', r((RH + 6) / 125 * 65535), fmt(RH, 1) + ' %RH'),
+      row('sht45', '시리얼', '0x1A2B3C4D', ''),
+    ] },
+    { h: 'ZE07-CO · UART1 9600', st: st('ze07'), rows: [
+      row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
+        fmt(vals.co, 1) + ' ppm'),
+      row('ze07', '예열', '', '완료'),
+    ] },
+    { h: '전압 · ADC1', st: ['정상', C.ok], rows: [
+      ['5V (GPIO 4)', `${r(sys.v5 / 2 * 1000)} mV`, sys.v5.toFixed(2) + ' V'],
+      ['3.3V (GPIO 5)', `${r(sys.v33 / 2 * 1000)} mV`, sys.v33.toFixed(2) + ' V'],
+    ] },
+  ];
+}
+function drawSensors() {
+  header('센서 값', '메뉴', 'menu');
+  rect(0, 21, W, 16, '#101010');
+  txt('항목', 8, 29, { s: 10, c: C.dim }); txt('raw', 150, 29, { s: 10, a: 'right', c: C.dim }); txt('값', 234, 29, { s: 10, a: 'right', c: C.dim });
+  const top = 38, HH = 20, RH = 19, secs = sensorSections();
+  let y = 0; const starts = [];
+  secs.forEach(s => { starts.push(y); y += HH + s.rows.length * RH; });
+  const total = y, view = H - top, maxScroll = Math.max(0, total - view);
+  S.sScroll = Math.min(Math.max(0, S.sScroll), maxScroll);
+  S.scrollKey = 'sScroll'; S.scrollMax = maxScroll;
+  g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
+  const secHead = (s, yy) => {
+    rect(0, yy, W, HH, '#262626');
+    txt(s.h, 6, yy + HH / 2, { s: 11, b: true });
+    txt(s.st[0], 234, yy + HH / 2, { s: 11, a: 'right', c: s.st[1] });
+  };
+  secs.forEach((s, si) => {
+    let yy = top + starts[si] - S.sScroll;
+    secHead(s, yy); yy += HH;
+    s.rows.forEach(rw => {
+      if (yy > top - RH && yy < H) {
+        txt(rw[0], 8, yy + RH / 2, { s: 11 });
+        txt(String(rw[1]), 150, yy + RH / 2, { s: 11, a: 'right', c: C.dim, f: NUM });
+        txt(rw[2], 234, yy + RH / 2, { s: 11, a: 'right' });
+        hline(4, W - 4, yy + RH - 1, '#202020');
+      }
+      yy += RH;
+    });
+  });
+  // 지금 보이는 센서의 머리줄은 위에 붙임
+  let cur = 0; starts.forEach((st, i) => { if (st <= S.sScroll) cur = i; });
+  if (S.sScroll > starts[cur]) secHead(secs[cur], top);
+  g.restore();
+  if (maxScroll > 0) {  // 스크롤 막대
+    const bh = Math.max(20, view * view / total), by = top + (view - bh) * (S.sScroll / maxScroll);
+    rrect(W - 4, by, 3, bh, 1, '#6a6a6a');
+  }
+}
+
+// ---------------------------------------------------------------- 화면: I2C 스캔
+function drawI2c() {
+  header('I2C ID 스캔', '메뉴', 'menu');
+  const busy = performance.now() - S.i2cStart < 700;
+  txt('SDA GPIO 1 · SCL GPIO 2 · 100kHz', 8, 34, { s: 11, c: C.dim });
+  if (busy) { txt('스캔 중…', W / 2, 150, { s: 14, a: 'center', c: C.dim }); }
+  else {
+    txt('풀업 OK · 버스 정상', 8, 52, { s: 11, c: C.ok });
+    const list = [['0x44', 'SHT45', 'sht45', '시리얼 0x1A2B3C4D'], ['0x62', 'SCD41', 'scd41', '변종 SCD41 (0x1440)'],
+      ['0x6B', 'SEN68', 'sen68', '제품명 SEN68']];
+    list.forEach(([a, n, s, id], i) => {
+      const y = 70 + i * 52;
+      rrect(4, y, W - 8, 48, 4, C.tile);
+      txt(a, 12, y + 16, { s: 15, b: true, f: NUM, c: sensOk[s] ? C.text : C.faint });
+      txt(n, 64, y + 16, { s: 13, b: true });
+      txt(sensOk[s] ? '응답' : '응답 없음', W - 12, y + 16, { s: 12, a: 'right', c: sensOk[s] ? C.ok : C.danger });
+      txt(sensOk[s] ? id : '배선·전원 확인', 64, y + 35, { s: 11, c: C.dim });
+    });
+    const n = list.filter(l => sensOk[l[2]]).length;
+    txt(`장치 ${n}개 / 예상 3개`, 8, 240, { s: 12, c: n === 3 ? C.ok : C.warn });
+  }
+  button('rescan', 70, 262, 100, 36, '다시 스캔', { tap: () => { S.i2cStart = performance.now(); } });
+}
+
+// ---------------------------------------------------------------- 화면: Wi-Fi
+function drawWifi() {
+  const now = performance.now();
+  if (S.wifiState === 'reconnecting' && now - S.wifiT > 1500) S.wifiState = 'connected';
+  if (S.wifiState === 'ap') {
+    // D-26: WPA2 + 무작위 숫자 8자리, 비밀번호·QR은 1분만 표시 (화면 탭 → 다시 1분)
+    hit('apReveal', 0, 22, W, 238, { tap: () => { S.apReveal = performance.now(); } });
+    header('Wi-Fi 설정 모드', '메뉴', 'menu');
+    txt('QR을 찍거나 아래 Wi-Fi에 접속', W / 2, 34, { s: 11, a: 'center', c: C.dim });
+    const shownLeft = Math.max(0, 60 - Math.floor((now - S.apReveal) / 1000));
+    const shown = shownLeft > 0;
+    const Q = 116, qx = (W - Q) / 2, qy = 44;
+    if (shown) drawFakeQr(qx, qy, Q, S.apPass);
+    else {
+      rrect(qx, qy, Q, Q, 6, C.tile, C.line);
+      txt('가려짐', W / 2, qy + Q / 2 - 10, { s: 12, a: 'center', c: C.dim });
+      txt('탭하면 1분 표시', W / 2, qy + Q / 2 + 12, { s: 11, a: 'center', c: C.accent });
+    }
+    txt('Wi-Fi', 14, 180, { s: 11, c: C.dim });
+    txt('AQMON-1A2B', 70, 180, { s: 20, b: true, f: NUM });
+    txt('비밀번호', 14, 206, { s: 11, c: C.dim });
+    if (shown) {
+      txt(S.apPass, 70, 206, { s: 20, b: true, f: NUM, c: C.accent });
+      txt(`${shownLeft}초`, W - 12, 206, { s: 11, a: 'right', c: C.dim });
+    } else {
+      txt('********', 70, 206, { s: 20, b: true, f: NUM, c: C.dim });
+    }
+    const left = Math.max(0, 600 - Math.floor((now - S.apStart) / 1000));
+    txt(`192.168.4.1 / ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} 뒤 닫힘`, W / 2, 234, { s: 11, a: 'center', c: C.dim });
+    button('apStop', 50, 262, 140, 36, '설정 모드 끝내기', { tap: () => { S.wifiState = 'connected'; } });
+    return;
+  }
+  header('Wi-Fi', '메뉴', 'menu');
+  const conn = sys.wifi && S.wifiState === 'connected';
+  const rows = [['상태', S.wifiState === 'reconnecting' ? '연결 중…' : conn ? '연결됨' : '끊김',
+    S.wifiState === 'reconnecting' ? C.warn : conn ? C.ok : C.danger],
+    ['SSID', 'home-2.4G', C.text], ['IP', conn ? '192.168.0.45' : '--', C.text], ['신호', conn ? `${sys.rssi} dBm` : '--', C.text]];
+  rows.forEach(([a, b, c], i) => { txt(a, 12, 38 + i * 22, { s: 12, c: C.dim }); txt(b, 70, 38 + i * 22, { s: 12, c }); });
+  rrect(12, 132, W - 24, 70, 5, null, C.line);
+  ['설정 모드를 켜면 폰으로', 'AQMON-1A2B 에 접속해', '공유기를 고르고 비밀번호 입력'].forEach((s, i) =>
+    txt(s, 22, 150 + i * 18, { s: 12 }));
+  txt('설정 모드는 2초 누르기', W / 2, 228, { s: 11, a: 'center', c: C.dim });
+  button('reconn', 12, 262, 100, 36, '다시 연결', { tap: () => { S.wifiState = 'reconnecting'; S.wifiT = performance.now(); } });
+  button('apmode', 120, 262, 108, 36, '설정 모드', { stroke: C.warn, c: C.warn, hold: () => { S.wifiState = 'ap'; S.apStart = S.apReveal = performance.now(); S.apPass = newApPass(); }, holdColor: '#6b4310' });
+}
+
+// ---------------------------------------------------------------- 화면: 경고 기준 (표)
+function drawThresholds() {
+  header('경고 기준', '메뉴', 'menu');
+  const cols = [[6, 'left'], [70, 'center'], [116, 'center'], [164, 'center'], [212, 'center']];
+  rect(0, 21, W, 20, '#101010');
+  ['항목', '단위', '경고', '위험', '조건'].forEach((h, i) =>
+    txt(h, cols[i][0], 31, { s: 11, a: cols[i][1], c: i === 2 ? C.warn : i === 3 ? C.danger : C.dim, b: i > 1 && i < 4 }));
+  hline(92, 92, 0, C.bg);
+  THR_ORDER.forEach((k, i) => {
+    const y = 42 + i * 25, t = thr[k], d = DEF[k], id = 'thr_' + k;
+    if (pressed(id)) rect(0, y, W, 25, C.tilePress);
+    const modW = t.cond !== d.cond || thrText(t.cond, t.warn) !== thrText(d.cond, d.warn);
+    const modD = t.cond !== d.cond || thrText(t.cond, t.danger) !== thrText(d.cond, d.danger);
+    txt(ITEMS[k].label, cols[0][0], y + 12, { s: 12 });
+    txt(ITEMS[k].unit, cols[1][0], y + 12, { s: 10, a: 'center', c: C.dim });
+    txt(thrText(t.cond, t.warn) + (modW ? '*' : ''), cols[2][0], y + 12, { s: 12, a: 'center', c: C.warn, f: NUM });
+    txt(thrText(t.cond, t.danger) + (modD ? '*' : ''), cols[3][0], y + 12, { s: 12, a: 'center', c: C.danger, f: NUM });
+    txt(COND[t.cond], cols[4][0], y + 12, { s: 11, a: 'center' });
+    hline(0, W, y + 24, '#232323');
+    hit(id, 0, y, W, 25, { tap: () => { S.edit = Object.assign({ k, sel: 'w0', err: '' }, clone({ cond: t.cond, warn: t.warn, danger: t.danger })); go('thrEdit'); } });
+  });
+  txt('* = 기본값에서 바꿈 · 줄을 눌러 편집', W / 2, 308, { s: 10, a: 'center', c: C.faint });
+}
+function validEdit(e) {
+  const [w, d] = [e.warn, e.danger];
+  if (isRange(e.cond) && (w[0] > w[1] || d[0] > d[1])) return '아래 값이 위 값보다 큼';
+  switch (e.cond) {
+    case 'over': return d[0] >= w[0] ? '' : '위험이 경고보다 낮음';
+    case 'under': return d[0] <= w[0] ? '' : '위험이 경고보다 높음';
+    case 'out': return d[0] <= w[0] && d[1] >= w[1] ? '' : '위험 범위가 경고 범위를 감싸야 함';
+    case 'in': return d[0] >= w[0] && d[1] <= w[1] ? '' : '위험 범위가 경고 범위 안에 있어야 함';
+  }
+  return '';
+}
+function drawThrEdit() {
+  const e = S.edit, k = e.k, m = ITEMS[k], d = DEF[k];
+  header(`${m.label} 기준 (${m.unit})`, '취소', 'thresholds');
+  COND_KEYS.forEach((c, i) => {
+    const sel = e.cond === c;
+    button('cond_' + c, 4 + i * 58, 26, 56, 24, COND[c], { s: 11, fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
+      tap: () => {
+        if (e.cond === c) return;
+        const toR = isRange(c), fromR = isRange(e.cond);
+        if (toR && !fromR) { e.warn = isRange(d.cond) ? d.warn.slice() : [0, e.warn[0]]; e.danger = isRange(d.cond) ? d.danger.slice() : [0, e.danger[0]]; }
+        if (!toR && fromR) { e.warn = [e.warn[1]]; e.danger = [e.danger[1]]; }
+        e.cond = c; e.sel = 'w0'; e.err = '';
+      } });
+  });
+  const same = (a, b) => thrText('', a) === thrText('', b) && e.cond === d.cond;
+  const block = (label, color, arr, key, y, srcIdx) => {
+    txt(label, 10, y + 15, { s: 13, b: true, c: color });
+    const boxes = arr.length === 2 ? [[56, 70], [150, 70]] : [[90, 80]];
+    if (arr.length === 2) txt('~', 138, y + 15, { s: 14, a: 'center', c: C.dim });
+    boxes.forEach(([bx, bw], i) => {
+      const id = `${key}${i}`, sel = e.sel === id;
+      rrect(bx, y, bw, 30, 4, sel ? C.sel : C.tile, sel ? C.accent : C.line);
+      txt(String(arr[i]), bx + bw / 2, y + 16, { s: 18, a: 'center', b: true, c: color, f: NUM });
+      hit('box_' + id, bx, y, bw, 30, { tap: () => { e.sel = id; } });
+    });
+    const dflt = same(arr, key === 'w' ? d.warn : d.danger);
+    txt(dflt ? d.src[srcIdx] : `사용자 설정 (기본 ${thrText(d.cond, key === 'w' ? d.warn : d.danger)} ${COND[d.cond]})`,
+      10, y + 42, { s: 10, c: C.faint });
+  };
+  block('경고', C.warn, e.warn, 'w', 62, 0);
+  block('위험', C.danger, e.danger, 'd', 122, 1);
+  const adj = dir => () => {
+    const arr = e.sel[0] === 'w' ? e.warn : e.danger, i = +e.sel[1];
+    arr[i] = Math.round((arr[i] + dir * m.step) * 10) / 10; e.err = '';
+  };
+  txt(`선택: ${e.sel[0] === 'w' ? '경고' : '위험'}${isRange(e.cond) ? (e.sel[1] === '0' ? ' 아래' : ' 위') : ''} · 한 칸 ${m.step}`,
+    W / 2, 196, { s: 11, a: 'center', c: C.dim });
+  button('minus', 12, 206, 64, 40, '-', { s: 22, tap: adj(-1), repeat: adj(-1) });
+  button('plus', 164, 206, 64, 40, '+', { s: 22, tap: adj(1), repeat: adj(1) });
+  if (e.err) txt(e.err, W / 2, 256, { s: 11, a: 'center', c: C.danger });
+  button('dflt', 12, 270, 104, 36, '기본값으로', { tap: () => { Object.assign(e, clone({ cond: d.cond, warn: d.warn, danger: d.danger })); e.sel = 'w0'; e.err = ''; } });
+  button('save', 124, 270, 104, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => {
+    const err = validEdit(e);
+    if (err) { e.err = err; return; }
+    Object.assign(thr[k], { cond: e.cond, warn: e.warn.slice(), danger: e.danger.slice() });
+    toast('저장됨'); go('thresholds');
+  } });
+}
+
+// ---------------------------------------------------------------- 화면: 화면 설정, CO2 보정, 고도, 토큰, 기기 정보
+function stepper(id, x, y, val, set, step, lo, hi) {
+  const f = dir => () => set(Math.min(hi, Math.max(lo, val() + dir * step)));
+  button(id + '-', x, y, 36, 26, '-', { s: 16, tap: f(-1), repeat: f(-1) });
+  txt(String(val()), x + 64, y + 14, { s: 14, a: 'center', b: true, f: NUM });
+  button(id + '+', x + 92, y, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
+}
+function drawDisplay() {
+  header('화면', '메뉴', 'menu');
+  txt('화면 상시 켜기', 12, 44, { s: 13 });
+  button('always', 160, 31, 68, 26, settings.alwaysOn ? '켬' : '끔', { s: 13, fill: settings.alwaysOn ? C.accent : null,
+    tap: () => { settings.alwaysOn = !settings.alwaysOn; } });
+  txt('밝기 (%)', 12, 90, { s: 13 });
+  stepper('bri', 100, 77, () => settings.brightness, v => { settings.brightness = v; }, 10, 10, 100);
+  txt('화면 유지 (초)', 12, 136, { s: 13 });
+  stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
+  txt('밝기는 고정값 (조도 센서 없음)', 12, 180, { s: 11, c: C.dim });
+  txt('바로 저장됨', 12, 198, { s: 11, c: C.dim });
+}
+function drawCo2Cal() {
+  header('CO2 보정 (1/2)', '취소', 'menu');
+  txt('기준 농도를 맞추세요', W / 2, 44, { s: 13, a: 'center' });
+  txt('실외 공기는 약 420 ppm', W / 2, 64, { s: 11, a: 'center', c: C.dim });
+  const f = dir => () => { S.frc = Math.min(2000, Math.max(400, S.frc + dir * 10)); };
+  button('frc-', 12, 112, 56, 48, '-', { s: 22, tap: f(-1), repeat: f(-1) });
+  txt(String(S.frc), W / 2, 130, { s: 34, a: 'center', b: true, f: NUM });
+  txt('ppm', W / 2, 156, { s: 12, a: 'center', c: C.dim });
+  button('frc+', 172, 112, 56, 48, '+', { s: 22, tap: f(1), repeat: f(1) });
+  txt('창밖 공기에 5분 이상 둔 뒤 실행', W / 2, 214, { s: 11, a: 'center', c: C.warn });
+  button('frcCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
+  button('frcNext', 128, 262, 96, 36, '다음', { fill: C.accent, stroke: C.accent, tap: () => go('co2confirm') });
+}
+function drawCo2Confirm() {
+  header('CO2 보정 (2/2)', null);
+  txt('CO2 보정을 실행할까요?', W / 2, 70, { s: 15, a: 'center', b: true });
+  txt(`기준 ${S.frc} ppm`, W / 2, 98, { s: 13, a: 'center' });
+  txt('센서 보정값이 바뀌며 되돌릴 수 없습니다', W / 2, 126, { s: 11, a: 'center', c: C.warn });
+  txt('실행은 2초 누르기', W / 2, 172, { s: 11, a: 'center', c: C.dim });
+  button('cCancel', 16, 190, 96, 44, '취소', { s: 15, tap: () => go('menu') });
+  button('cRun', 128, 190, 96, 44, '실행', { s: 15, stroke: C.danger, c: C.danger, hold: () => { toast(`CO2 보정 요청 ${S.frc} ppm (시뮬레이터)`); go('menu'); } });
+}
+function drawAltitude() {
+  header('설치 고도 (m)', '취소', 'menu');
+  txt('SCD41 압력 보정에 씀', W / 2, 44, { s: 11, a: 'center', c: C.dim });
+  const f = dir => () => { S.alt = Math.min(3000, Math.max(0, S.alt + dir * 10)); };
+  button('alt-', 12, 112, 56, 48, '-', { s: 22, tap: f(-1), repeat: f(-1) });
+  txt(String(S.alt), W / 2, 136, { s: 34, a: 'center', b: true, f: NUM });
+  button('alt+', 172, 112, 56, 48, '+', { s: 22, tap: f(1), repeat: f(1) });
+  txt('0 ~ 3000 (한 칸 10)', W / 2, 190, { s: 11, a: 'center', c: C.dim });
+  button('altCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
+  button('altSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { settings.altitude = S.alt; toast('저장됨'); go('menu'); } });
+}
+function drawToken() {
+  header('API 토큰', '메뉴', 'menu');
+  txt(token.slice(0, 16), W / 2, 90, { s: 17, a: 'center', f: 'Consolas,monospace' });
+  txt(token.slice(16), W / 2, 114, { s: 17, a: 'center', f: 'Consolas,monospace' });
+  txt('SmartThings Edge 드라이버 설정에 입력', W / 2, 160, { s: 11, a: 'center', c: C.dim });
+  txt('재생성하면 드라이버에 다시 입력해야 함', W / 2, 228, { s: 11, a: 'center', c: C.warn });
+  button('regen', 50, 262, 140, 36, '재생성 (2초)', { stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
+    token = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); toast('새 토큰 생성됨');
+  } });
+}
+function drawInfo() {
+  header('기기 정보', '메뉴', 'menu');
+  v5Hist.min = Math.min(v5Hist.min, sys.v5); v5Hist.max = Math.max(v5Hist.max, sys.v5);
+  v33Hist.min = Math.min(v33Hist.min, sys.v33); v33Hist.max = Math.max(v33Hist.max, sys.v33);
+  txt('전압', 10, 34, { s: 12, b: true });
+  txt('현재', 120, 34, { s: 10, a: 'right', c: C.dim }); txt('최저', 175, 34, { s: 10, a: 'right', c: C.dim }); txt('최고', 230, 34, { s: 10, a: 'right', c: C.dim });
+  [['5V', sys.v5, v5Hist, sys.v5 < 4.75], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4]].forEach(([n, v, h, bad], i) => {
+    const y = 54 + i * 20;
+    txt(n, 10, y, { s: 12 });
+    txt(v.toFixed(2), 120, y, { s: 12, a: 'right', f: NUM, c: bad ? C.warn : C.text });
+    txt(h.min.toFixed(2), 175, y, { s: 12, a: 'right', f: NUM, c: C.dim });
+    txt(h.max.toFixed(2), 230, y, { s: 12, a: 'right', f: NUM, c: C.dim });
+  });
+  const up = Math.floor((performance.now() - bootMs) / 1000);
+  [['펌웨어', '0.1.0 (2026-12-02)'], ['가동', `${Math.floor(up / 3600)}시간 ${Math.floor(up / 60) % 60}분`], ['화면', 'ILI9341 (자동 판별)'],
+    ['여유 메모리', 'RAM 182 KB · PSRAM 7.6 MB'], ['MAC', '24:58:7C:1A:2B:3C']].forEach(([a, b], i) => {
+    txt(a, 10, 112 + i * 22, { s: 12, c: C.dim }); txt(b, 90, 112 + i * 22, { s: 12 });
+  });
+}
+
+// ---------------------------------------------------------------- 그리기 루프
+const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
+  thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
+  altitude: drawAltitude, token: drawToken, info: drawInfo };
+function draw() {
+  hits = []; S.onSwipe = null; S.scrollKey = null;
+  rect(0, 0, W, H, C.bg);
+  if (!S.screenOn) return;
+  PAGES[S.page]();
+  if (S.toast) {
+    if (performance.now() > S.toast.until) S.toast = null;
+    else { rrect(30, 250, 180, 30, 6, '#2b2b2b', C.line); txt(S.toast.msg, W / 2, 266, { s: 12, a: 'center' }); }
+  }
+}
+
+// ---------------------------------------------------------------- 터치 (마우스 → 제스처)
+const P = { down: false };
+function toLcd(ev) {
+  const r = cv.getBoundingClientRect();
+  return [(ev.clientX - r.left) * W / r.width, (ev.clientY - r.top) * H / r.height];
+}
+cv.addEventListener('pointerdown', ev => {
+  cv.setPointerCapture(ev.pointerId);
+  const [x, y] = toLcd(ev), now = performance.now();
+  Object.assign(P, { down: true, x0: x, y0: y, x, y, t0: now, moved: false, fired: false, repeats: 0, nextRep: now + T_REPEAT_DELAY,
+    scrolling: false, swallow: false, id: null, scroll0: S.scrollKey ? S[S.scrollKey] : 0 });
+  S.lastTouch = now;
+  if (!S.screenOn) { S.screenOn = true; P.swallow = true; go('main'); return; }  // 첫 터치는 화면만 켬
+  const h = hits.slice().reverse().find(h => inRect(h, x, y));
+  P.id = h ? h.id : null;
+});
+cv.addEventListener('pointermove', ev => {
+  if (!P.down) return;
+  const [x, y] = toLcd(ev);
+  P.x = x; P.y = y; S.lastTouch = performance.now();
+  const dx = x - P.x0, dy = y - P.y0;
+  if (!P.moved && (Math.abs(dx) > T_MOVE || Math.abs(dy) > T_MOVE)) {
+    P.moved = true;
+    if (S.scrollKey && Math.abs(dy) > Math.abs(dx)) P.scrolling = true;
+  }
+  if (P.scrolling && !P.swallow) S[S.scrollKey] = Math.min(S.scrollMax, Math.max(0, P.scroll0 - dy));
+});
+cv.addEventListener('pointerup', ev => {
+  if (!P.down) return;
+  P.down = false;
+  if (P.swallow) return;
+  const dx = P.x - P.x0, dy = P.y - P.y0;
+  if (!P.moved && !P.fired) {
+    const h = hits.find(h => h.id === P.id);
+    if (h && h.tap) h.tap();
+  } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dx) >= T_SWIPE && Math.abs(dx) * 2 > Math.abs(dy) * 3) {
+    S.onSwipe(dx);
+  }
+});
+cv.addEventListener('pointercancel', () => { P.down = false; });
+
+function tick() {
+  const now = performance.now();
+  if (P.down && !P.swallow && !P.moved && P.id) {  // 길게 누름·반복은 손을 떼기 전에
+    const h = hits.find(h => h.id === P.id);
+    if (h && h.hold && !P.fired && now - P.t0 >= T_LONG) { P.fired = true; h.hold(); }
+    if (h && h.repeat && now >= P.nextRep) { P.fired = true; h.repeat(); P.nextRep = now + T_REPEAT; }
+  }
+  if (S.screenOn && !settings.alwaysOn && !P.down && now - S.lastTouch > settings.timeout * 1000) {
+    S.screenOn = false; S.edit = S.page === 'thrEdit' ? null : S.edit; go('main');  // 꺼지면 메인으로, 편집값 버림
+  }
+  draw();
+  updatePanel();
+  requestAnimationFrame(tick);
+}
+
+// ---------------------------------------------------------------- 오른쪽 패널
+const $ = id => document.getElementById(id);
+const sliders = {};
+function sliderRow(parent, key, label, min, max, step, get, set) {
+  const row = document.createElement('div'); row.className = 'row';
+  row.innerHTML = `<span>${label}</span><input type="range" min="${min}" max="${max}" step="${step}"><output></output>`;
+  const inp = row.querySelector('input'), out = row.querySelector('output');
+  inp.value = get();
+  inp.addEventListener('input', () => { set(parseFloat(inp.value)); });
+  parent.appendChild(row);
+  sliders[key] = { inp, out, get };
+}
+Object.keys(ITEMS).forEach(k => {
+  const m = ITEMS[k];
+  sliderRow($('sliders'), k, m.label, m.min, m.max, m.sstep, () => vals[k], v => { vals[k] = v; });
+});
+sliderRow($('sys'), 'v5', '5V', 4.3, 5.3, 0.01, () => sys.v5, v => { sys.v5 = v; });
+sliderRow($('sys'), 'v33', '센서 3.3V', 3.0, 3.5, 0.01, () => sys.v33, v => { sys.v33 = v; });
+sliderRow($('sys'), 'rssi', 'RSSI', -95, -30, 1, () => sys.rssi, v => { sys.rssi = v; });
+['sen68', 'scd41', 'sht45', 'ze07'].forEach(s => {
+  const l = document.createElement('label');
+  l.innerHTML = `<input type="checkbox" checked> ${s.toUpperCase()}`;
+  l.querySelector('input').addEventListener('change', e => { sensOk[s] = e.target.checked; });
+  $('sensors').appendChild(l);
+});
+$('wifiOn').addEventListener('change', e => { sys.wifi = e.target.checked; });
+$('hubOk').addEventListener('change', e => { sys.hub = e.target.checked; });
+document.querySelectorAll('[data-preset]').forEach(b => b.addEventListener('click', () => {
+  Object.assign(vals, PRESETS[b.dataset.preset]);
+  Object.values(sliders).forEach(s => { s.inp.value = s.get(); });
+}));
+$('btnOff').addEventListener('click', () => { S.screenOn = false; go('main'); });
+Object.keys(PAGES).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; $('jump').appendChild(o); });
+$('jump').addEventListener('change', e => {
+  const p = e.target.value; if (!p) return;
+  if (p === 'thrEdit') S.edit = Object.assign({ k: 'temp', sel: 'w0', err: '' }, clone({ cond: thr.temp.cond, warn: thr.temp.warn, danger: thr.temp.danger }));
+  if (p === 'i2c') S.i2cStart = performance.now();
+  S.screenOn = true; S.lastTouch = performance.now(); go(p); e.target.value = '';
+});
+function updatePanel() {
+  Object.entries(sliders).forEach(([k, s]) => {
+    const v = s.get();
+    s.out.textContent = ITEMS[k] ? fmt(v, ITEMS[k].dec) : (k === 'rssi' ? v : v.toFixed(2));
+    const l = ITEMS[k] ? level(k, v) : 0;
+    s.out.className = l === 2 ? 'd' : l === 1 ? 'w' : '';
+  });
+  const left = settings.alwaysOn ? '상시 켜기' : S.screenOn ? `${Math.max(0, settings.timeout - Math.floor((performance.now() - S.lastTouch) / 1000))}초 뒤 꺼짐` : '꺼짐';
+  $('state').textContent = `화면: ${S.page} · ${left}`;
+}
+
+// ---------------------------------------------------------------- 스크린샷 모드 (?shot=이름)
+const SHOTS = {
+  main: () => {},
+  main_alert: () => { Object.assign(vals, { temp: 27.1, rh: 74.0, pm1: 31, pm25: 58.5, pm10: 72, nox: 1, co2: 1240, co: 0.4, voc: 102, hcho: 185 }); },
+  graph: () => { S.gItem = 3; go('graph'); },
+  graph_24h: () => { S.gItem = 4; S.period = 1; go('graph'); },
+  menu: () => go('menu'),
+  thresholds: () => go('thresholds'),
+  threshold_edit: () => { S.edit = Object.assign({ k: 'temp', sel: 'w1', err: '' }, clone({ cond: 'out', warn: [18, 28], danger: [16, 32] })); go('thrEdit'); },
+  sensors: () => go('sensors'),
+  i2c: () => { S.i2cStart = -1e9; go('i2c'); },
+  wifi: () => go('wifi'),
+  wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },
+  co2_confirm: () => { S.frc = 420; go('co2confirm'); },
+  info: () => go('info'),
+};
+applyMode();
+$('mode').value = MODE;
+$('mode').addEventListener('change', e => { MODE = e.target.value; applyMode(); });
+const shot = new URLSearchParams(location.search).get('shot');
+if (shot && SHOTS[shot]) {
+  document.body.classList.add('shot');
+  settings.alwaysOn = true;
+  SHOTS[shot]();
+  draw();
+} else {
+  requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

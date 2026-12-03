@@ -1,0 +1,562 @@
+// 화면·메뉴 상태 머신(터치), 그래프 이력 단위 테스트 (native): pio test -e native -f test_menu
+#include <unity.h>
+
+#include <cmath>
+
+#include "history.h"
+#include "menu.h"
+
+using namespace ui;
+using touch::Event;
+using touch::EventType;
+
+void setUp() {}
+void tearDown() {}
+
+namespace {
+
+Event ev(EventType t, Rect r, int repeat = 0) {
+  Event e;
+  e.type = t;
+  e.x = r.x + r.w / 2;
+  e.y = r.y + r.h / 2;
+  e.repeat_count = repeat;
+  return e;
+}
+Action tap(Menu& m, Rect r) { return m.onTouch(ev(EventType::Tap, r)); }
+Action hold(Menu& m, Rect r) { return m.onTouch(ev(EventType::LongPress, r)); }
+Action rep(Menu& m, Rect r, int n) { return m.onTouch(ev(EventType::Repeat, r, n)); }
+Rect row(MenuItem i) { return layout::menuRow(static_cast<int>(i)); }
+
+Menu inMenu() {
+  Menu m;
+  tap(m, layout::kMenuButton);
+  return m;
+}
+Menu at(MenuItem item) {
+  Menu m = inMenu();
+  tap(m, row(item));
+  return m;
+}
+
+}  // namespace
+
+// --- 메인·그래프 ------------------------------------------------------------
+
+void test_tile_opens_graph_of_that_item() {
+  Menu m;
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  tap(m, layout::tileRect(kCo2));
+  TEST_ASSERT_EQUAL(Page::Graph, m.page());
+  TEST_ASSERT_EQUAL(kCo2, m.graphItem());
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  tap(m, layout::tileRect(kHcho));
+  TEST_ASSERT_EQUAL(kHcho, m.graphItem());
+}
+
+void test_tile_grid_matches_main_order() {
+  // 1행 온도·습도, 왼쪽 열 PM1→PM2.5→PM10→NOx, 오른쪽 열 CO2→CO→VOC→HCHO
+  TEST_ASSERT_TRUE(layout::tileRect(kTemp).x < layout::tileRect(kRh).x);
+  TEST_ASSERT_EQUAL(layout::tileRect(kPm1).x, layout::tileRect(kNox).x);
+  TEST_ASSERT_EQUAL(layout::tileRect(kCo2).x, layout::tileRect(kHcho).x);
+  TEST_ASSERT_TRUE(layout::tileRect(kPm25).y < layout::tileRect(kPm10).y);
+  const Rect last = layout::tileRect(kHcho);
+  TEST_ASSERT_TRUE(last.y + last.h <= layout::kMainFooterY);
+  // 타일 사이 틈을 누르면 아무 일 없음
+  Menu m;
+  Event e;
+  e.type = EventType::Tap;
+  e.x = layout::kTileX0 + layout::kTileW + 1;
+  e.y = 40;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+void test_graph_swipe_cycles_items_both_ways() {
+  Menu m;
+  tap(m, layout::tileRect(kTemp));
+  Event e;
+  e.type = EventType::SwipeLeft;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(kRh, m.graphItem());
+  e.type = EventType::SwipeRight;
+  m.onTouch(e);
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(kHcho, m.graphItem());  // 처음에서 뒤로 → 마지막
+  TEST_ASSERT_EQUAL(Page::Graph, m.page());
+}
+
+void test_swipe_on_main_does_nothing() {
+  Menu m;
+  Event e;
+  e.type = EventType::SwipeLeft;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+void test_main_ignores_long_press_and_repeat() {
+  Menu m;
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::tileRect(kCo2)).type);
+  TEST_ASSERT_EQUAL(ActionType::None, rep(m, layout::kMenuButton, 3).type);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+// --- 메뉴 ------------------------------------------------------------------
+
+void test_menu_rows_open_pages_and_back_returns() {
+  struct { MenuItem item; Page page; } cases[] = {
+      {MenuItem::Sensors, Page::Sensors}, {MenuItem::Wifi, Page::Wifi},       {MenuItem::Display, Page::Display},
+      {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
+      {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
+      {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
+      {MenuItem::TouchCal, Page::TouchCal},
+  };
+  for (const auto& c : cases) {
+    Menu m = at(c.item);
+    TEST_ASSERT_EQUAL(c.page, m.page());
+    tap(m, layout::kBack);
+    TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  }
+  Menu m = inMenu();
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+void test_all_menu_items_enabled_and_fit_one_screen() {
+  for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
+    TEST_ASSERT_TRUE(menuItemEnabled(static_cast<MenuItem>(i)));
+    TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
+  }
+  const Rect last = row(MenuItem::Info);
+  TEST_ASSERT_TRUE(last.y + last.h <= layout::kHeight);  // 10줄이 한 화면에 들어감
+}
+
+// --- 화면 설정 -------------------------------------------------------------
+
+void test_display_toggle_and_steppers_save_immediately() {
+  Menu m = at(MenuItem::Display);
+  Action a = tap(m, layout::kAlwaysOnToggle);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
+  TEST_ASSERT_TRUE(m.settings().always_on);
+  a = tap(m, layout::kBrightPlus);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
+  TEST_ASSERT_EQUAL(70, m.settings().brightness_pct);
+  tap(m, layout::kTimeoutMinus);
+  TEST_ASSERT_EQUAL(20, m.settings().screen_timeout_s);
+}
+
+void test_display_stepper_clamps_and_reports_no_change_at_limit() {
+  Menu m = at(MenuItem::Display);
+  for (int i = 1; i <= 30; ++i) rep(m, layout::kBrightPlus, i);
+  TEST_ASSERT_EQUAL(100, m.settings().brightness_pct);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kBrightPlus).type);
+  for (int i = 0; i < 5; ++i) tap(m, layout::kTimeoutMinus);
+  TEST_ASSERT_EQUAL(10, m.settings().screen_timeout_s);
+}
+
+// --- CO2 보정 (되돌리기 어려움 → 2초 누름) ----------------------------------
+
+void test_frc_needs_long_press_on_run() {
+  Menu m = at(MenuItem::Co2Calibration);
+  TEST_ASSERT_EQUAL(kFrcDefaultPpm, m.frcPpm());
+  tap(m, layout::kBigMinus);
+  TEST_ASSERT_EQUAL(410, m.frcPpm());
+  tap(m, layout::kFooterRight);  // 다음
+  TEST_ASSERT_EQUAL(Page::Co2Confirm, m.page());
+
+  // 탭으로는 실행 안 됨, 뒤로 영역도 없음
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kConfirmRun).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kBack).type);
+  TEST_ASSERT_EQUAL(Page::Co2Confirm, m.page());
+  // 취소 버튼을 2초 눌러도 실행 안 됨
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kConfirmCancel).type);
+
+  Action a = hold(m, layout::kConfirmRun);
+  TEST_ASSERT_EQUAL(ActionType::RunFrc, a.type);
+  TEST_ASSERT_EQUAL(410, a.frc_ppm);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+}
+
+void test_frc_cancel_paths() {
+  Menu m = at(MenuItem::Co2Calibration);
+  tap(m, layout::kFooterLeft);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  m = at(MenuItem::Co2Calibration);
+  tap(m, layout::kFooterRight);
+  tap(m, layout::kConfirmCancel);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+}
+
+void test_frc_repeat_accelerates_and_clamps() {
+  Menu m = at(MenuItem::Co2Calibration);
+  rep(m, layout::kBigPlus, 1);
+  TEST_ASSERT_EQUAL(430, m.frcPpm());
+  rep(m, layout::kBigPlus, kRepeatFastAfter + 1);  // 15번 넘으면 10칸씩
+  TEST_ASSERT_EQUAL(530, m.frcPpm());
+  for (int i = 0; i < 50; ++i) rep(m, layout::kBigPlus, 20);
+  TEST_ASSERT_EQUAL(kFrcRange.max, m.frcPpm());
+  for (int i = 0; i < 50; ++i) rep(m, layout::kBigMinus, 20);
+  TEST_ASSERT_EQUAL(kFrcRange.min, m.frcPpm());
+}
+
+void test_frc_resets_to_default_each_time() {
+  Menu m = at(MenuItem::Co2Calibration);
+  tap(m, layout::kBigPlus);
+  tap(m, layout::kBack);
+  tap(m, row(MenuItem::Co2Calibration));
+  TEST_ASSERT_EQUAL(kFrcDefaultPpm, m.frcPpm());
+}
+
+// --- 설치 고도 -------------------------------------------------------------
+
+void test_altitude_save_and_cancel() {
+  Menu m = at(MenuItem::Altitude);
+  tap(m, layout::kBigPlus);
+  tap(m, layout::kBigPlus);
+  TEST_ASSERT_EQUAL(20, m.altitudeEdit());
+  TEST_ASSERT_EQUAL(0, m.settings().altitude_m);  // 저장 전에는 그대로
+  tap(m, layout::kFooterLeft);                     // 취소
+  TEST_ASSERT_EQUAL(0, m.settings().altitude_m);
+
+  tap(m, row(MenuItem::Altitude));
+  TEST_ASSERT_EQUAL(0, m.altitudeEdit());
+  tap(m, layout::kBigPlus);
+  Action a = tap(m, layout::kFooterRight);  // 저장
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
+  TEST_ASSERT_EQUAL(10, m.settings().altitude_m);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  tap(m, row(MenuItem::Altitude));
+  TEST_ASSERT_EQUAL(10, m.altitudeEdit());  // 다시 열면 저장된 값부터
+  tap(m, layout::kBigMinus);
+  tap(m, layout::kBigMinus);
+  TEST_ASSERT_EQUAL(0, m.altitudeEdit());   // 0 아래로 안 내려감
+}
+
+// --- 토큰·Wi-Fi --------------------------------------------------------------
+
+void test_token_regenerate_needs_long_press() {
+  Menu m = at(MenuItem::Token);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kTokenRegen).type);
+  TEST_ASSERT_TRUE(m.isHoldButton(layout::kTokenRegen.x + 5, layout::kTokenRegen.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::RegenerateToken, hold(m, layout::kTokenRegen).type);
+  TEST_ASSERT_EQUAL(Page::Token, m.page());
+}
+
+void test_wifi_buttons() {
+  Menu m = at(MenuItem::Wifi);
+  TEST_ASSERT_EQUAL(ActionType::WifiReconnect, tap(m, layout::kWifiReconnect).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kWifiSetupMode).type);
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kWifiReconnect).type);
+  TEST_ASSERT_EQUAL(ActionType::WifiSetupMode, hold(m, layout::kWifiSetupMode).type);
+}
+
+void test_hold_buttons_only_on_their_pages() {
+  Menu m;
+  TEST_ASSERT_FALSE(m.isHoldButton(layout::kConfirmRun.x + 5, layout::kConfirmRun.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kTokenRegen).type);
+}
+
+// --- 센서 값 스크롤 ------------------------------------------------------------
+
+void test_sensor_list_scroll_follows_finger_and_clamps() {
+  Menu m = at(MenuItem::Sensors);
+  m.setScrollContentHeight(500);  // 보이는 높이 282 → 최대 218
+  Event e;
+  e.type = EventType::Drag;
+  e.dy = -50;  // 위로 끌기 → 아래 내용
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(50, m.scroll());
+  e.dy = -1000;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(218, m.scroll());
+  e.dy = 1000;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+  m.setScrollContentHeight(100);  // 짧으면 스크롤 없음
+  e.dy = -30;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+}
+
+void test_drag_elsewhere_does_not_scroll() {
+  Menu m = inMenu();
+  m.setScrollContentHeight(1000);
+  Event e;
+  e.type = EventType::Drag;
+  e.dy = -40;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+}
+
+// --- 화면 꺼짐 ------------------------------------------------------------------
+
+void test_screen_off_resets_to_main_and_drops_edit() {
+  Menu m = at(MenuItem::Altitude);
+  tap(m, layout::kBigPlus);
+  m.onScreenOff();
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_EQUAL(0, m.settings().altitude_m);
+  m = at(MenuItem::Co2Calibration);
+  tap(m, layout::kFooterRight);
+  m.onScreenOff();
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kConfirmRun).type);  // 꺼진 뒤 확인 화면이 남지 않음
+}
+
+// --- 그래프 이력 -----------------------------------------------------------
+
+void test_history_averages_each_interval() {
+  History<4> h(1000);
+  h.add(10, 0);
+  h.add(20, 500);
+  TEST_ASSERT_EQUAL(0, h.size());
+  TEST_ASSERT_TRUE(h.add(100, 1000));  // 첫 구간(10, 20) 평균 저장
+  TEST_ASSERT_EQUAL(1, h.size());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 15.0f, h.at(0));
+}
+
+void test_history_ignores_nan_and_marks_empty_bucket() {
+  History<4> h(1000);
+  h.add(NAN, 0);
+  h.add(8, 100);
+  h.add(NAN, 1000);  // 첫 구간 = 8
+  h.add(NAN, 1500);
+  h.add(5, 2000);    // 둘째 구간 = 전부 NaN
+  TEST_ASSERT_EQUAL(2, h.size());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 8.0f, h.at(0));
+  TEST_ASSERT_TRUE(std::isnan(h.at(1)));
+}
+
+void test_history_skipped_time_fills_gaps_and_wraps() {
+  History<4> h(1000);
+  h.add(1, 0);
+  h.add(2, 1000);
+  h.add(3, 5000);  // 3초 건너뜀 → 점 1, 2, NaN, NaN, NaN
+  TEST_ASSERT_EQUAL(4, h.size());  // 최대 4점만 유지 → 가장 오래된 1은 밀려남
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, h.at(0));
+  TEST_ASSERT_TRUE(std::isnan(h.at(1)));
+  TEST_ASSERT_TRUE(std::isnan(h.at(3)));
+  float lo = 0, hi = 0;
+  TEST_ASSERT_TRUE(h.range(&lo, &hi));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, lo);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, hi);
+}
+
+void test_history_range() {
+  History<8> h(10);
+  const float vals[] = {5, 3, NAN, 9};
+  uint32_t t = 0;
+  for (float v : vals) {
+    h.add(v, t);
+    t += 10;
+  }
+  h.add(0, t);
+  float lo = 0, hi = 0;
+  TEST_ASSERT_TRUE(h.range(&lo, &hi));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 3.0f, lo);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 9.0f, hi);
+  History<4> empty(10);
+  TEST_ASSERT_FALSE(empty.range(&lo, &hi));
+}
+
+void test_history_millis_wrap() {
+  History<4> h(1000);
+  h.add(4, 0xFFFFFFFFu - 500);
+  TEST_ASSERT_TRUE(h.add(6, 600));  // 넘침 후 1101ms
+  TEST_ASSERT_EQUAL(1, h.size());
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.0f, h.at(0));
+}
+
+// --- 그래프 기간, I2C 스캔, 터치 보정, Wi-Fi 설정 모드, 밝기 잠금 ---------------------------
+
+void test_graph_period_buttons() {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  TEST_ASSERT_EQUAL(0, m.graphPeriod());
+  tap(m, layout::periodButton(2));
+  TEST_ASSERT_EQUAL(2, m.graphPeriod());
+  m.onTouch(ev(EventType::SwipeLeft, layout::tileRect(4)));  // 항목을 바꿔도 기간 유지
+  TEST_ASSERT_EQUAL(2, m.graphPeriod());
+  TEST_ASSERT_EQUAL(kPm25, m.graphItem());
+  tap(m, layout::periodButton(1));
+  TEST_ASSERT_EQUAL(1, m.graphPeriod());
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+void test_i2c_scan_runs_on_enter_and_rescan() {
+  Menu m = inMenu();
+  TEST_ASSERT_EQUAL(ActionType::RunI2cScan, tap(m, row(MenuItem::I2cScan)).type);
+  TEST_ASSERT_EQUAL(Page::I2cScan, m.page());
+  TEST_ASSERT_EQUAL(ActionType::RunI2cScan, tap(m, layout::kRescan).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{10, 100, 10, 10}).type);
+}
+
+void test_touch_cal_start_is_a_tap() {
+  Menu m = at(MenuItem::TouchCal);
+  TEST_ASSERT_EQUAL(ActionType::RunTouchCal, tap(m, layout::kTouchCalStart).type);
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+}
+
+void test_wifi_setup_active_shows_stop_button() {
+  Menu m = at(MenuItem::Wifi);
+  m.setWifiSetupActive(true);
+  TEST_ASSERT_EQUAL(ActionType::WifiSetupStop, tap(m, layout::kApStop).type);
+  // 그 밖의 곳을 탭하면 AP 비밀번호·QR 다시 1분 표시 (D-26)
+  TEST_ASSERT_EQUAL(ActionType::WifiShowSecret, tap(m, Rect{100, 130, 40, 40}).type);
+  TEST_ASSERT_EQUAL(Page::Wifi, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kWifiSetupMode).type);  // 이미 설정 모드
+  TEST_ASSERT_FALSE(m.isHoldButton(layout::kWifiSetupMode.x + 50, layout::kWifiSetupMode.y + 5));
+  m.setWifiSetupActive(false);
+  TEST_ASSERT_EQUAL(ActionType::WifiSetupMode, hold(m, layout::kWifiSetupMode).type);
+}
+
+void test_brightness_locked_when_backlight_fixed() {
+  Menu m = at(MenuItem::Display);
+  m.setBrightnessAdjustable(false);
+  const int b = m.settings().brightness_pct;
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kBrightPlus).type);
+  TEST_ASSERT_EQUAL(b, m.settings().brightness_pct);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kTimeoutPlus).type);
+}
+
+// --- 경고 기준 표·편집 (UI-20, 22, 24, 25) -----------------------------------------------
+
+Menu editRow(int row_index) {
+  Menu m = at(MenuItem::Thresholds);
+  tap(m, layout::thresholdRow(row_index));
+  return m;
+}
+
+void test_threshold_rows_follow_table_order() {
+  TEST_ASSERT_EQUAL(kTemp, thresholdRowItem(0));
+  TEST_ASSERT_EQUAL(kPm25, thresholdRowItem(3));
+  TEST_ASSERT_EQUAL(kCo2, thresholdRowItem(6));
+  TEST_ASSERT_EQUAL(kHcho, thresholdRowItem(9));
+  Menu m = editRow(6);
+  TEST_ASSERT_EQUAL(Page::ThrEdit, m.page());
+  TEST_ASSERT_EQUAL(kCo2, m.thresholdEditItem());
+  const Rect last = layout::thresholdRow(kThresholdRows - 1);
+  TEST_ASSERT_TRUE(last.y + last.h <= layout::kHeight);
+}
+
+void test_threshold_edit_adjust_and_save() {
+  Menu m = editRow(6);  // CO2 초과 1000 / 2000, 한 칸 50
+  tap(m, layout::kThrPlus);
+  TEST_ASSERT_EQUAL_FLOAT(1050, m.thresholdEdit().warn[0]);
+  TEST_ASSERT_EQUAL_FLOAT(1000, m.settings().thr[kCo2].warn[0]);  // 저장 전에는 그대로
+  tap(m, layout::thresholdBox(2, false));  // 위험 상자 선택
+  rep(m, layout::kThrMinus, 16);           // 10칸씩: 2000 → 1500
+  TEST_ASSERT_EQUAL_FLOAT(1500, m.thresholdEdit().danger[0]);
+  Action a = tap(m, layout::kThrSave);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
+  TEST_ASSERT_EQUAL(Page::Thresholds, m.page());
+  TEST_ASSERT_EQUAL_FLOAT(1050, m.settings().thr[kCo2].warn[0]);
+  TEST_ASSERT_EQUAL_FLOAT(1500, m.settings().thr[kCo2].danger[0]);
+}
+
+void test_threshold_save_rejects_looser_danger() {
+  Menu m = editRow(6);
+  tap(m, layout::thresholdBox(2, false));
+  for (int i = 0; i < 25; ++i) tap(m, layout::kThrMinus);  // 위험 2000 → 750 (경고 1000보다 낮음)
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kThrSave).type);
+  TEST_ASSERT_EQUAL(Page::ThrEdit, m.page());
+  TEST_ASSERT_EQUAL(ThresholdError::DangerLooser, m.thresholdEditError());
+  tap(m, layout::kThrPlus);  // 값을 바꾸면 오류 표시 지움
+  TEST_ASSERT_EQUAL(ThresholdError::None, m.thresholdEditError());
+  tap(m, layout::kThrDefault);
+  TEST_ASSERT_TRUE(sameThreshold(defaultThreshold(kCo2), m.thresholdEdit()));
+  tap(m, layout::kBack);  // 취소 → 표로, 저장 안 됨
+  TEST_ASSERT_EQUAL(Page::Thresholds, m.page());
+  TEST_ASSERT_TRUE(sameThreshold(defaultThreshold(kCo2), m.settings().thr[kCo2]));
+}
+
+void test_threshold_condition_change_moves_values() {
+  Menu m = editRow(0);  // 온도 범위 외 18~28 / 16~32
+  TEST_ASSERT_EQUAL(Cond::Out, m.thresholdEdit().cond);
+  tap(m, layout::thresholdBox(1, true));  // 경고 위
+  tap(m, layout::kThrMinus);
+  TEST_ASSERT_EQUAL_FLOAT(27, m.thresholdEdit().warn[1]);
+  tap(m, layout::condButton(static_cast<int>(Cond::Over)));  // 범위 → 하나: 위 값을 씀
+  TEST_ASSERT_EQUAL(Cond::Over, m.thresholdEdit().cond);
+  TEST_ASSERT_EQUAL_FLOAT(27, m.thresholdEdit().warn[0]);
+  TEST_ASSERT_EQUAL_FLOAT(32, m.thresholdEdit().danger[0]);
+  TEST_ASSERT_EQUAL(0, m.thresholdEditBox());
+  tap(m, layout::condButton(static_cast<int>(Cond::In)));  // 하나 → 범위: 기본값이 범위면 기본값
+  TEST_ASSERT_EQUAL_FLOAT(18, m.thresholdEdit().warn[0]);
+  TEST_ASSERT_EQUAL_FLOAT(28, m.thresholdEdit().warn[1]);
+  // 범위 내: 위험(16~32)이 경고(18~28) 안에 있지 않음 → 저장 안 됨
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kThrSave).type);
+  TEST_ASSERT_EQUAL(ThresholdError::DangerLooser, m.thresholdEditError());
+}
+
+void test_threshold_value_clamps_to_spec() {
+  Menu m = editRow(1);  // 습도 0~100
+  tap(m, layout::thresholdBox(3, true));  // 위험 위 80
+  rep(m, layout::kThrPlus, 20);           // +10씩
+  rep(m, layout::kThrPlus, 20);
+  rep(m, layout::kThrPlus, 20);
+  TEST_ASSERT_EQUAL_FLOAT(100, m.thresholdEdit().danger[1]);
+}
+
+void test_validate_threshold_rules() {
+  TEST_ASSERT_EQUAL(ThresholdError::None, validateThreshold(kCo2, defaultThreshold(kCo2)));
+  for (int i = 0; i < kItemCount; ++i)
+    TEST_ASSERT_EQUAL(ThresholdError::None, validateThreshold(i, defaultThreshold(i)));
+  TEST_ASSERT_EQUAL(ThresholdError::DangerLooser,
+                    validateThreshold(kCo2, Threshold{Cond::Over, {1000, 0}, {900, 0}}));
+  TEST_ASSERT_EQUAL(ThresholdError::None, validateThreshold(kCo, Threshold{Cond::Under, {10, 0}, {5, 0}}));
+  TEST_ASSERT_EQUAL(ThresholdError::LowAboveHigh, validateThreshold(kRh, Threshold{Cond::Out, {70, 30}, {20, 80}}));
+  TEST_ASSERT_EQUAL(ThresholdError::OutOfRange, validateThreshold(kCo2, Threshold{Cond::Over, {100, 0}, {2000, 0}}));
+  TEST_ASSERT_EQUAL(ThresholdError::OutOfRange, validateThreshold(kCo2, Threshold{Cond::Over, {NAN, 0}, {2000, 0}}));
+  TEST_ASSERT_EQUAL(ThresholdError::None, validateThreshold(kTemp, Threshold{Cond::In, {18, 28}, {20, 26}}));
+  Cond c;
+  TEST_ASSERT_TRUE(condFromKey("in", &c));
+  TEST_ASSERT_EQUAL(Cond::In, c);
+  TEST_ASSERT_FALSE(condFromKey("between", &c));
+  TEST_ASSERT_EQUAL_STRING("범위 외", condLabel(Cond::Out));
+  TEST_ASSERT_EQUAL_STRING("독일 연방환경청(UBA)", thresholdSource(kCo2, true));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_tile_opens_graph_of_that_item);
+  RUN_TEST(test_tile_grid_matches_main_order);
+  RUN_TEST(test_graph_swipe_cycles_items_both_ways);
+  RUN_TEST(test_swipe_on_main_does_nothing);
+  RUN_TEST(test_main_ignores_long_press_and_repeat);
+  RUN_TEST(test_menu_rows_open_pages_and_back_returns);
+  RUN_TEST(test_all_menu_items_enabled_and_fit_one_screen);
+  RUN_TEST(test_display_toggle_and_steppers_save_immediately);
+  RUN_TEST(test_display_stepper_clamps_and_reports_no_change_at_limit);
+  RUN_TEST(test_frc_needs_long_press_on_run);
+  RUN_TEST(test_frc_cancel_paths);
+  RUN_TEST(test_frc_repeat_accelerates_and_clamps);
+  RUN_TEST(test_frc_resets_to_default_each_time);
+  RUN_TEST(test_altitude_save_and_cancel);
+  RUN_TEST(test_token_regenerate_needs_long_press);
+  RUN_TEST(test_wifi_buttons);
+  RUN_TEST(test_hold_buttons_only_on_their_pages);
+  RUN_TEST(test_sensor_list_scroll_follows_finger_and_clamps);
+  RUN_TEST(test_drag_elsewhere_does_not_scroll);
+  RUN_TEST(test_screen_off_resets_to_main_and_drops_edit);
+  RUN_TEST(test_history_averages_each_interval);
+  RUN_TEST(test_history_ignores_nan_and_marks_empty_bucket);
+  RUN_TEST(test_history_skipped_time_fills_gaps_and_wraps);
+  RUN_TEST(test_history_range);
+  RUN_TEST(test_history_millis_wrap);
+  RUN_TEST(test_graph_period_buttons);
+  RUN_TEST(test_i2c_scan_runs_on_enter_and_rescan);
+  RUN_TEST(test_touch_cal_start_is_a_tap);
+  RUN_TEST(test_wifi_setup_active_shows_stop_button);
+  RUN_TEST(test_brightness_locked_when_backlight_fixed);
+  RUN_TEST(test_threshold_rows_follow_table_order);
+  RUN_TEST(test_threshold_edit_adjust_and_save);
+  RUN_TEST(test_threshold_save_rejects_looser_danger);
+  RUN_TEST(test_threshold_condition_change_moves_values);
+  RUN_TEST(test_threshold_value_clamps_to_spec);
+  RUN_TEST(test_validate_threshold_rules);
+  return UNITY_END();
+}

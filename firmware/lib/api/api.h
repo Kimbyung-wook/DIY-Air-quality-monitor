@@ -1,0 +1,118 @@
+// HTTP API (CLAUDE.md '시스템 구조 › ESP32-S3 펌웨어', NET-02). 하드웨어 무관, native 테스트: test/test_api
+//
+// 웹 서버 어댑터(src/net)는 요청을 Request로 넘기고 Response를 그대로 돌려준다.
+// JSON 만들기·읽기, 토큰 확인, 경로 고르기, 값 검사는 모두 여기서. 실제 동작(FRC, 저장)은 Backend.
+//
+//   GET    /api/status          상태 (토큰 없음)
+//   GET    /api/info            기기 정보·전압·리셋 이유 (토큰 없음)
+//   GET    /api/settings        설정 (토큰 없음, 토큰·Wi-Fi 비밀번호는 내보내지 않음)
+//   POST   /api/settings     🔒 일부 키만 보내도 됨. 하나라도 틀리면 아무것도 안 바꾸고 400
+//   POST   /api/calibrate/co2 🔒 {"ppm": 420} → SCD41 FRC 시작 (400~2000). 202, 결과는 /api/info의 "frc"
+//   POST   /api/subscribe    🔒 {"host": "192.168.0.10", "port": 39500}
+//   DELETE /api/subscribe    🔒
+// 🔒 = X-Auth-Token 헤더가 API 토큰과 같아야 함 (토큰이 아직 없으면 항상 401)
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "config.h"
+#include "snapshot.h"
+
+namespace api {
+
+enum class Route : uint8_t {
+  NotFound,
+  MethodNotAllowed,
+  Status,
+  Info,
+  SettingsGet,
+  SettingsPost,
+  CalibrateCo2,
+  Subscribe,
+  Unsubscribe,
+};
+
+Route match(const char* method, const char* path);
+bool needsAuth(Route r);
+// 상수 시간 비교. token이 비었으면 false
+bool authorized(const char* header, const char* token);
+
+// 기기 정보 화면·/api/info에만 있는 값
+struct InfoExtra {
+  const char* reset_reason = "unknown";
+  uint32_t boot_count = 0;
+  uint32_t brownout_count = 0;
+  uint32_t watchdog_count = 0;
+  const char* device_id = "";      // NET-04, 공장 MAC 끝 4자리 소문자 hex
+  const char* hostname = "";       // "aqmon-xxxx"
+  const char* mac = "";
+  bool hub_registered = false;
+  const char* frc_status = "none";  // "none" "running" "done" "failed"
+  int frc_correction_ppm = 0;       // done일 때
+};
+
+enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };
+
+// JSON 만들기. 길이 (cap이 모자라면 0)
+size_t buildStatus(const ui::Snapshot& s, char* out, size_t cap);
+size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t cap);
+size_t buildSettings(const cfg::Config& c, char* out, size_t cap);
+size_t buildPush(const char* event, const char* value, uint32_t ts, char* out, size_t cap);
+size_t buildError(const char* msg, char* out, size_t cap);
+
+// 일부 키만 있어도 됨. 성공하면 *io에 반영하고 true. 실패면 *io 그대로, err에 이유
+bool applySettings(const char* body, cfg::Config* io, char* err, size_t err_cap);
+// "time"(UTC epoch 초, 선택)은 허브 시각 (DEC-47). 없으면 *epoch = 0. 2024-01-01 전이거나 정수가 아니면 400
+bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* epoch, char* err, size_t err_cap);
+bool parseCalibrateCo2(const char* body, int* ppm, char* err, size_t err_cap);
+
+// 항목 키 (ui::ItemId 순서): "temp" "rh" "pm1" "co2" "pm25" "co" "pm10" "voc" "nox" "hcho"
+const char* itemKey(int item);
+
+struct Request {
+  const char* method = "GET";
+  const char* path = "/";
+  const char* body = "";
+  const char* token = nullptr;      // X-Auth-Token 헤더 (없으면 nullptr)
+  const char* remote_ip = "";
+};
+
+struct Response {
+  int status = 200;
+  const char* body = "";  // JSON (Service 안의 버퍼)
+};
+
+class Backend {
+ public:
+  virtual ~Backend() {}
+  virtual void snapshot(ui::Snapshot* s) = 0;
+  virtual void info(InfoExtra* x) = 0;
+  virtual const cfg::Config& config() = 0;
+  // 바뀐 설정을 적용하고 저장. flush = 바로 저장 (허브 주소)
+  virtual void applyConfig(const cfg::Config& c, bool flush) = 0;
+  // SCD41 FRC 시작 (약 1초 걸림, 결과는 info()의 frc_status)
+  virtual FrcStart runFrc(int ppm) = 0;
+  // /api/status를 누가 읽었는지 (허브 연결 표시)
+  virtual void onStatusPolled(const char* remote_ip) { (void)remote_ip; }
+  // 허브가 /api/subscribe로 준 시각 (DEC-47). 맞췄으면 true
+  virtual bool onHubTime(uint32_t epoch) {
+    (void)epoch;
+    return false;
+  }
+};
+
+class Service {
+ public:
+  explicit Service(Backend* b) : b_(b) {}
+  Response handle(const Request& r);
+
+ private:
+  Response json(int status, size_t n);
+  Response error(int status, const char* msg);
+
+  Backend* b_;
+  char buf_[2048];
+};
+
+}  // namespace api

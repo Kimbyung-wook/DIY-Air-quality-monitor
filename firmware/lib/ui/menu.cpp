@@ -1,0 +1,316 @@
+#include "menu.h"
+
+#include <math.h>
+
+namespace ui {
+
+namespace {
+
+using touch::EventType;
+
+constexpr int kMenuCount = static_cast<int>(MenuItem::kCount);
+
+int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
+
+int stepped(int v, int dir, const NumberRange& r, int mult) { return clampi(v + dir * r.step * mult, r.min, r.max); }
+
+bool isSubPage(Page p) { return p != Page::Main && p != Page::Graph && p != Page::Menu; }
+
+float* boxValue(Threshold& t, int box) { return box < 2 ? &t.warn[box] : &t.danger[box - 2]; }
+
+}  // namespace
+
+const char* menuLabel(MenuItem item) {
+  switch (item) {
+    case MenuItem::Sensors: return "센서 값 확인";
+    case MenuItem::I2cScan: return "I2C ID 스캔";
+    case MenuItem::Wifi: return "Wi-Fi 연결";
+    case MenuItem::Thresholds: return "경고 기준";
+    case MenuItem::Display: return "화면 (밝기·유지 시간)";
+    case MenuItem::Co2Calibration: return "CO2 보정";
+    case MenuItem::Altitude: return "설치 고도";
+    case MenuItem::Token: return "API 토큰";
+    case MenuItem::TouchCal: return "터치 보정";
+    case MenuItem::Info: return "기기 정보 (전압·버전)";
+    default: return "?";
+  }
+}
+
+bool menuItemEnabled(MenuItem item) { return item < MenuItem::kCount; }
+
+void Menu::go(Page p) {
+  page_ = p;
+  scroll_ = 0;
+}
+
+void Menu::clampScroll() {
+  const int view = layout::kHeight - layout::kListTop;
+  const int max = content_h_ > view ? content_h_ - view : 0;
+  scroll_ = clampi(scroll_, 0, max);
+}
+
+bool Menu::isHoldButton(int x, int y) const {
+  switch (page_) {
+    case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
+    case Page::Token: return layout::kTokenRegen.contains(x, y);
+    case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
+    default: return false;
+  }
+}
+
+Action Menu::onTouch(const touch::Event& ev) {
+  switch (ev.type) {
+    case EventType::Tap: return onTap(ev.x, ev.y);
+    case EventType::Repeat: return onAdjust(ev.x, ev.y, ev.repeat_count > kRepeatFastAfter ? 10 : 1);
+    case EventType::LongPress: return onLongPress(ev.x, ev.y);
+    case EventType::SwipeLeft:
+    case EventType::SwipeRight:
+      if (page_ == Page::Graph) {
+        const int dir = ev.type == EventType::SwipeLeft ? 1 : -1;  // 왼쪽으로 밀면 다음 항목
+        graph_item_ = (graph_item_ + dir + kItemCount) % kItemCount;
+      }
+      return Action();
+    case EventType::Drag:
+      if (page_ == Page::Sensors) {
+        scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
+        clampScroll();
+      }
+      return Action();
+    default:
+      return Action();
+  }
+}
+
+Action Menu::onTap(int x, int y) {
+  Action a;
+  // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
+  // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
+  if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
+    if (page_ == Page::ThrEdit) go(Page::Thresholds);
+    else go(isSubPage(page_) ? Page::Menu : Page::Main);
+    return a;
+  }
+  switch (page_) {
+    case Page::Main:
+      for (int i = 0; i < kItemCount; ++i) {
+        if (layout::tileRect(i).contains(x, y)) {
+          graph_item_ = i;
+          go(Page::Graph);
+          return a;
+        }
+      }
+      if (layout::kMenuButton.contains(x, y)) go(Page::Menu);
+      break;
+
+    case Page::Graph:
+      for (int i = 0; i < kPeriodCount; ++i)
+        if (layout::periodButton(i).contains(x, y)) graph_period_ = i;
+      break;
+
+    case Page::Menu:
+      for (int i = 0; i < kMenuCount; ++i) {
+        if (!layout::menuRow(i).contains(x, y)) continue;
+        const MenuItem item = static_cast<MenuItem>(i);
+        if (!menuItemEnabled(item)) break;
+        switch (item) {
+          case MenuItem::Sensors: go(Page::Sensors); break;
+          case MenuItem::I2cScan:
+            go(Page::I2cScan);
+            a.type = ActionType::RunI2cScan;  // 들어갈 때 한 번 스캔 (읽기 전용)
+            break;
+          case MenuItem::Wifi: go(Page::Wifi); break;
+          case MenuItem::Thresholds: go(Page::Thresholds); break;
+          case MenuItem::Display: go(Page::Display); break;
+          case MenuItem::Co2Calibration:
+            frc_ppm_ = kFrcDefaultPpm;
+            go(Page::Co2Set);
+            break;
+          case MenuItem::Altitude:
+            altitude_edit_ = settings_.altitude_m;
+            go(Page::Altitude);
+            break;
+          case MenuItem::Token: go(Page::Token); break;
+          case MenuItem::TouchCal: go(Page::TouchCal); break;
+          case MenuItem::Info: go(Page::Info); break;
+          default: break;
+        }
+        break;
+      }
+      break;
+
+    case Page::I2cScan:
+      if (layout::kRescan.contains(x, y)) a.type = ActionType::RunI2cScan;
+      break;
+
+    case Page::Thresholds:
+      for (int r = 0; r < kThresholdRows; ++r) {
+        if (!layout::thresholdRow(r).contains(x, y)) continue;
+        thr_item_ = thresholdRowItem(r);
+        thr_edit_ = settings_.thr[thr_item_];
+        thr_box_ = 0;
+        thr_err_ = ThresholdError::None;
+        go(Page::ThrEdit);
+        break;
+      }
+      break;
+
+    case Page::ThrEdit:
+      return onThrEditTap(x, y);
+
+    case Page::Display:
+      if (layout::kAlwaysOnToggle.contains(x, y)) {
+        settings_.always_on = !settings_.always_on;
+        a.type = ActionType::SettingsChanged;
+        return a;
+      }
+      return onAdjust(x, y, 1);
+
+    case Page::Co2Set:
+      if (layout::kFooterLeft.contains(x, y)) go(Page::Menu);
+      else if (layout::kFooterRight.contains(x, y)) go(Page::Co2Confirm);
+      else return onAdjust(x, y, 1);
+      break;
+
+    case Page::Co2Confirm:
+      if (layout::kConfirmCancel.contains(x, y)) go(Page::Menu);
+      break;  // [실행]은 탭으로 실행 안 함 (2초 누름만)
+
+    case Page::Altitude:
+      if (layout::kFooterLeft.contains(x, y)) {
+        go(Page::Menu);  // 취소: 저장 안 함
+      } else if (layout::kFooterRight.contains(x, y)) {
+        settings_.altitude_m = altitude_edit_;
+        a.type = ActionType::SettingsChanged;
+        go(Page::Menu);
+      } else {
+        return onAdjust(x, y, 1);
+      }
+      break;
+
+    case Page::Wifi:
+      if (wifi_setup_active_) {
+        a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
+      } else if (layout::kWifiReconnect.contains(x, y)) {
+        a.type = ActionType::WifiReconnect;
+      }
+      break;
+
+    case Page::TouchCal:
+      if (layout::kTouchCalStart.contains(x, y)) a.type = ActionType::RunTouchCal;
+      break;
+
+    default:
+      break;
+  }
+  return a;
+}
+
+Action Menu::onThrEditTap(int x, int y) {
+  Action a;
+  for (int i = 0; i < 4; ++i) {
+    if (!layout::condButton(i).contains(x, y)) continue;
+    const Cond c = static_cast<Cond>(i);
+    if (c != thr_edit_.cond) {
+      thr_edit_ = changeCond(thr_item_, thr_edit_, c);
+      thr_box_ = 0;
+      thr_err_ = ThresholdError::None;
+    }
+    return a;
+  }
+  const bool range = isRangeCond(thr_edit_.cond);
+  for (int b = 0; b < 4; ++b) {
+    if (!range && (b % 2 == 1)) continue;
+    if (layout::thresholdBox(b, range).contains(x, y)) {
+      thr_box_ = b;
+      return a;
+    }
+  }
+  if (layout::kThrDefault.contains(x, y)) {
+    thr_edit_ = defaultThreshold(thr_item_);
+    thr_box_ = 0;
+    thr_err_ = ThresholdError::None;
+  } else if (layout::kThrSave.contains(x, y)) {
+    thr_err_ = validateThreshold(thr_item_, thr_edit_);
+    if (thr_err_ == ThresholdError::None) {
+      settings_.thr[thr_item_] = thr_edit_;
+      a.type = ActionType::SettingsChanged;
+      go(Page::Thresholds);
+    }
+  } else {
+    return onAdjust(x, y, 1);
+  }
+  return a;
+}
+
+void Menu::adjustThreshold(int dir, int mult) {
+  const ThresholdSpec& sp = thresholdSpec(thr_item_);
+  float* v = boxValue(thr_edit_, thr_box_);
+  float nv = roundf((*v + dir * sp.step * mult) * 10.0f) / 10.0f;
+  if (nv < sp.min) nv = sp.min;
+  if (nv > sp.max) nv = sp.max;
+  *v = nv;
+  thr_err_ = ThresholdError::None;
+}
+
+Action Menu::onAdjust(int x, int y, int mult) {
+  Action a;
+  switch (page_) {
+    case Page::Display: {
+      int* target = nullptr;
+      const NumberRange* r = nullptr;
+      int dir = 0;
+      if (brightness_adjustable_ && layout::kBrightMinus.contains(x, y)) { target = &settings_.brightness_pct; r = &kBrightnessRange; dir = -1; }
+      else if (brightness_adjustable_ && layout::kBrightPlus.contains(x, y)) { target = &settings_.brightness_pct; r = &kBrightnessRange; dir = 1; }
+      else if (layout::kTimeoutMinus.contains(x, y)) { target = &settings_.screen_timeout_s; r = &kTimeoutRange; dir = -1; }
+      else if (layout::kTimeoutPlus.contains(x, y)) { target = &settings_.screen_timeout_s; r = &kTimeoutRange; dir = 1; }
+      if (target != nullptr) {
+        const int v = stepped(*target, dir, *r, mult);
+        if (v != *target) {
+          *target = v;
+          a.type = ActionType::SettingsChanged;  // 화면 설정은 바로 저장
+        }
+      }
+      break;
+    }
+    case Page::Co2Set:
+      if (layout::kBigMinus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, -1, kFrcRange, mult);
+      else if (layout::kBigPlus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, 1, kFrcRange, mult);
+      break;
+    case Page::Altitude:
+      if (layout::kBigMinus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, -1, kAltitudeRange, mult);
+      else if (layout::kBigPlus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, 1, kAltitudeRange, mult);
+      break;
+    case Page::ThrEdit:
+      if (layout::kThrMinus.contains(x, y)) adjustThreshold(-1, mult);
+      else if (layout::kThrPlus.contains(x, y)) adjustThreshold(1, mult);
+      break;
+    default:
+      break;
+  }
+  return a;
+}
+
+Action Menu::onLongPress(int x, int y) {
+  Action a;
+  if (!isHoldButton(x, y)) return a;
+  switch (page_) {
+    case Page::Co2Confirm:
+      a.type = ActionType::RunFrc;
+      a.frc_ppm = frc_ppm_;
+      go(Page::Menu);
+      break;
+    case Page::Token: a.type = ActionType::RegenerateToken; break;
+    case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
+    default: break;
+  }
+  return a;
+}
+
+void Menu::onScreenOff() {
+  go(Page::Main);
+  frc_ppm_ = kFrcDefaultPpm;
+  altitude_edit_ = settings_.altitude_m;
+  thr_err_ = ThresholdError::None;
+}
+
+}  // namespace ui

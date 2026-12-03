@@ -1,0 +1,74 @@
+// 화면 한 장을 그리는 데 필요한 값 묶음. 없는 측정값은 NAN.
+// /api/status JSON과 같은 이름을 쓴다 (CLAUDE.md 응답 예시).
+#pragma once
+
+#include <math.h>
+#include <stdint.h>
+
+namespace ui {
+
+enum class SensorState : uint8_t { Missing, Warmup, Ok, Error };
+
+enum SensorId : uint8_t { kSen68, kScd41, kSht45, kZe07, kSensorCount };
+
+inline const char* sensorName(int id) {
+  static const char* const kNames[kSensorCount] = {"SEN68", "SCD41", "SHT45", "ZE07-CO"};
+  return (id >= 0 && id < kSensorCount) ? kNames[id] : "?";
+}
+
+inline const char* sensorStateLabel(SensorState s) {
+  switch (s) {
+    case SensorState::Ok: return "정상";
+    case SensorState::Warmup: return "예열 중";
+    case SensorState::Error: return "오류";
+    default: return "없음";
+  }
+}
+
+struct Snapshot {
+  float pm1 = NAN, pm25 = NAN, pm4 = NAN, pm10 = NAN;
+  float voc_index = NAN, nox_index = NAN;
+  float hcho_ppb = NAN;
+  float co2_ppm = NAN;
+  float co_ppm = NAN;
+  float temp_c = NAN, rh = NAN;
+
+  // 전압 (GPIO 4·5 분압, 아직 미구현이면 NAN). 최저·최고는 부팅 후
+  float v5 = NAN, v5_min = NAN, v5_max = NAN;
+  float v3v3_sensor = NAN, v3v3_min = NAN, v3v3_max = NAN;
+
+  float v5_pin_mv = NAN, v3v3_pin_mv = NAN;  // ADC 핀 전압 (센서 값 화면 raw 열)
+
+  bool wifi_connected = false;
+  int wifi_rssi = 0;
+  bool hub_online = false;
+  char ip[16] = "--";
+  char ssid[33] = "";
+  bool ap_active = false;       // Wi-Fi 설정 모드 (AP)
+  char ap_pass[9] = "";       // 설정 모드 AP 비밀번호 (D-26)
+  bool ap_secret_visible = false;  // 비밀번호·QR 표시 중 (1분)
+  int ap_secret_seconds = 0;
+  char ap_name[12] = "";        // "AQMON-1A2B"
+  int ap_seconds_left = -1;     // 설정 모드가 닫히기까지 (-1 = 닫히지 않음)
+  uint32_t uptime_s = 0;
+  bool time_synced = false;     // NTP
+  uint32_t epoch = 0;           // UTC 초 (모르면 0)
+
+  SensorState sensors[kSensorCount] = {};  // 기본 Missing
+  const char* scd41_variant = "?";         // "SCD41" 등 (get_sensor_variant)
+  const char* sen68_product = "";
+
+  // 센서가 보낸 정수 그대로 (센서 값 화면 raw 열, UI-14). sensors::Raw와 같은 배치
+  uint16_t raw_sen68[9] = {};  // PM1 PM2.5 PM4 PM10 RH T VOC NOx HCHO (read_measured_values 순서)
+  uint16_t raw_scd41[3] = {};  // CO2, 온도, 습도
+  uint16_t raw_sht45[2] = {};  // 온도, 습도
+  uint16_t raw_ze07 = 0;       // High*256+Low
+  bool raw_valid[kSensorCount] = {};
+  const char* panel = "?";                 // TFT 컨트롤러 이름 (기기 정보 화면)
+  const char* fw_version = "?";
+  uint32_t free_heap = 0, free_psram = 0;  // 바이트
+
+  bool demo = false;  // 화면 배치 확인용 가짜 값이면 상태바에 "데모" 표시
+};
+
+}  // namespace ui

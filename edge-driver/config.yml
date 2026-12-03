@@ -1,0 +1,6 @@
+name: 'AQ Monitor (DIY ESP32-S3)'
+packageKey: 'aq-monitor-lan'
+description: 'DIY 공기질 측정기 LAN 드라이버: mDNS _aqmon._tcp 검색, /api/status 폴링, /push 이벤트 수신'
+permissions:
+  lan: {}
+  discovery: {}

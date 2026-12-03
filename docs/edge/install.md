@@ -1,0 +1,135 @@
+# Edge 드라이버 설치 절차
+
+SmartThings 계정 작업(로그인, 커스텀 capability 등록, 업로드, 채널, 허브 설치)은 **직접 실행**한다.
+아래 명령은 모두 저장소 맨 위 폴더(`airqualitymonitor`)에서 PowerShell로 실행. SmartThings CLI 3.0.0 기준.
+처음 명령을 실행하면 브라우저가 열려 SmartThings 로그인을 묻는다.
+
+## 0. 로컬 확인 (계정 필요 없음)
+
+```powershell
+python edge-driver/tests/run_tests.py
+```
+`lupa` 패키지가 필요 (`pip install lupa`, Lua 5.3 내장). 결과 끝에 `합계: 통과 62, 실패 0`.
+
+```powershell
+smartthings edge:drivers:package --build-only "$env:TEMP\aq-monitor.zip" edge-driver
+```
+업로드 없이 zip만 만든다 (프로필·config 서버 검증은 업로드 때 함).
+
+## 1. 커스텀 capability 등록 (한 번만)
+
+```powershell
+smartthings capabilities:create -i edge-driver/capabilities/vocIndex.json
+```
+```powershell
+smartthings capabilities:create -i edge-driver/capabilities/noxIndex.json
+```
+```powershell
+smartthings capabilities:create -i edge-driver/capabilities/sensorStatus.json
+```
+출력의 ID가 `<네임스페이스>.vocIndex` 꼴 (예: `amberpiano12345.vocIndex`). 네임스페이스는 이것으로도 볼 수 있다:
+```powershell
+smartthings capabilities:namespaces
+```
+
+## 2. 네임스페이스를 드라이버 파일에 넣기
+
+```powershell
+python edge-driver/tools/set_namespace.py <네임스페이스>
+```
+`src/aq/custom.lua`, `profiles/aq-monitor.yml`, `capabilities/*.presentation.json`의 `REPLACE_NAMESPACE`가 바뀐다.
+(`--show`로 현재 값 확인. 다시 실행하면 이전 값 → 새 값으로 바꿈)
+
+## 3. 커스텀 capability 화면 정의 올리기
+
+```powershell
+smartthings capabilities:presentation:create <네임스페이스>.vocIndex -i edge-driver/capabilities/vocIndex.presentation.json
+```
+```powershell
+smartthings capabilities:presentation:create <네임스페이스>.noxIndex -i edge-driver/capabilities/noxIndex.presentation.json
+```
+```powershell
+smartthings capabilities:presentation:create <네임스페이스>.sensorStatus -i edge-driver/capabilities/sensorStatus.presentation.json
+```
+등록 직후에는 앱·허브에 반영되기까지 몇 분 걸릴 수 있다.
+
+## 4. 채널 만들기 (한 번만)
+
+```powershell
+smartthings edge:channels:create
+```
+이름(예: "DIY AQ"), 설명, 약관 URL(아무 주소)을 물어본다. 나온 채널 ID를 적어 둔다.
+
+허브를 채널에 등록:
+```powershell
+smartthings edge:channels:enroll
+```
+
+## 5. 드라이버 업로드 → 채널 배정 → 허브 설치
+
+한 번에 (채널·허브를 물어봄):
+```powershell
+smartthings edge:drivers:package edge-driver --install
+```
+또는 단계별로:
+```powershell
+smartthings edge:drivers:package edge-driver
+```
+```powershell
+smartthings edge:channels:assign
+```
+```powershell
+smartthings edge:drivers:install
+```
+
+고친 뒤 다시 올릴 때도 `smartthings edge:drivers:package edge-driver --install` (허브가 새 버전을 받음).
+
+## 6. 기기 추가 (SmartThings 앱)
+
+1. ESP32(또는 가짜 장치)를 켜고 같은 LAN에 둔다.
+2. 앱 → 기기 추가 → **주변 기기 검색**.
+   - mDNS `_aqmon._tcp`로 찾으면 장비마다 "공기질 측정기 xxxx"가 생긴다 (xxxx = 장비 ID, MAC 끝 4자리.
+     측정기 화면·AP 이름 `AQMON-XXXX`와 같음). 기기 구분은 IP가 아닌 장비 ID (DNI `aqmon-xxxx`).
+   - 못 찾으면 "공기질 측정기 (IP 입력 필요)"가 하나 생긴다 → 기기 설정에서 **기기 IP** 입력.
+3. 기기 설정 (preference)
+   - **API 토큰**: 측정기 메뉴의 'API 토큰' 화면 값. 없으면 폴링만 되고 이벤트 즉시 전달(구독)은 안 됨.
+   - **폴링 주기**: 기본 30초 (10~3600).
+   - **기기 IP**: 비우면 mDNS로 찾은 값. `192.168.0.20` 또는 `192.168.0.20:8080`.
+4. 측정기에 공유기 DHCP 고정 IP를 주면 편하다. 드라이버는 폴링이 2번 연속 실패하면 mDNS로 같은 장비 ID의 IP를
+   다시 찾는다 (기기 IP preference가 비었을 때만). 주소가 바뀌면 `/api/info`의 `device_id`로 그 주소의 장비가 맞는지
+   확인하고, 다른 장비면 실패로 센다.
+5. 수동 IP로 추가한 기기는 `/api/info`의 `device_id`를 기억한다 → 나중에 mDNS로 같은 장비가 보여도 새로 만들지 않는다.
+   이미 등록된 장비의 IP를 수동 기기에 넣으면 '센서 상태'에 "중복: xxxx 장비는 이미 등록됨"이 뜨고 오프라인 → 그 수동 기기를 삭제.
+
+## 7. 로그 보기
+
+```powershell
+smartthings edge:drivers:logcat
+```
+허브와 드라이버를 고르면 `[aq]`로 시작하는 로그가 나온다. 볼 것:
+- `push 서버 포트 NNNNN` — 허브 쪽 이벤트 수신 포트
+- `이벤트 구독 등록: 허브IP:포트->기기IP:80 (허브 시각 …, 장치 시각 맞춤 true|false)` — 등록 때 허브 시각(`os.time()`)도 보내 측정기 시계를 맞춤 (DEC-47, 측정기는 인터넷 NTP를 쓰지 않음)
+- `capability 없음 (커스텀 등록·네임스페이스 확인)` — 1~3단계 확인
+- `구독 거부(401)` — API 토큰 확인
+
+## 8. 실물 없이 시험 (가짜 장치)
+
+PC에서:
+```powershell
+python edge-driver/tools/fake_device.py --port 8080 --token test-token --id a1b2
+```
+장비 2대를 흉내 내려면 다른 창에서 포트·ID·구독 파일을 바꿔 하나 더:
+```powershell
+python edge-driver/tools/fake_device.py --port 8081 --token test-token --id c3d4 --sub-file edge-driver/tools/fake_device_sub_c3d4.json
+```
+- mDNS 광고를 안 하므로 앱에서 검색하면 "IP 입력 필요" 기기가 생긴다 → 기기 IP에 `PC의 IP:8080`, API 토큰 `test-token`.
+- Windows 방화벽이 8080 수신을 막으면 허브가 못 붙는다 (처음 실행 때 뜨는 방화벽 창에서 '개인 네트워크' 허용).
+- 콘솔 명령: `err scd41`(오류 + `sensor_error` push), `ok scd41`(복구 + `sensor_ok` push), `push`, `null co2_ppm`, `set co2_ppm 1800`, `chunked on`, `status`, `sub`.
+  `err scd41` 뒤 앱의 '센서 상태'가 바로 "scd41: 오류"로 바뀌면 push 경로가 동작하는 것.
+
+## 9. 지우기
+
+앱에서 기기를 삭제하면 드라이버가 `DELETE /api/subscribe`로 등록을 해제한다. 드라이버 제거:
+```powershell
+smartthings edge:drivers:uninstall
+```

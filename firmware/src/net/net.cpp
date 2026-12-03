@@ -1,0 +1,314 @@
+#include "net/net.h"
+
+#include <Arduino.h>
+#include <ArduinoOTA.h>
+#include <DNSServer.h>
+#include <ESPmDNS.h>
+#include <HTTPClient.h>
+#include <WebServer.h>
+#include <WiFi.h>
+#include <esp_random.h>
+#include <sys/time.h>
+#include <time.h>
+
+#include "graph_history.h"  // epochValid
+
+namespace netio {
+
+namespace {
+
+char g_id[5] = "";
+char g_host_name[11] = "aqmon";
+
+Host* g_host = nullptr;
+api::Service* g_api = nullptr;
+const char* g_fw = "?";
+WebServer g_server(80);
+DNSServer g_dns;
+net::WifiLogic g_logic;
+net::PushQueue g_push;
+net::SecretReveal g_reveal;  // AP 비밀번호·QR 1분 표시
+Status g_st;
+bool g_services_up = false;  // mDNS·OTA·NTP (처음 연결 때 한 번)
+bool g_restart_pending = false;
+uint32_t g_restart_at = 0;
+uint32_t g_last_scan_ms = 0;
+char g_portal_msg[96] = "";
+char g_page[6144];
+
+bool hasCreds() { return g_host->config().wifi_ssid[0] != '\0'; }
+
+const char* methodName(HTTPMethod m) {
+  switch (m) {
+    case HTTP_GET: return "GET";
+    case HTTP_POST: return "POST";
+    case HTTP_DELETE: return "DELETE";
+    case HTTP_PUT: return "PUT";
+    case HTTP_PATCH: return "PATCH";
+    default: return "OTHER";
+  }
+}
+
+void connectSta() {
+  const cfg::Config& c = g_host->config();
+  if (c.wifi_ssid[0] == '\0') return;
+  Serial.printf("[wifi] %s 연결 시도\n", c.wifi_ssid);
+  WiFi.disconnect(false, false);
+  WiFi.begin(c.wifi_ssid, c.wifi_pass[0] ? c.wifi_pass : nullptr);
+}
+
+uint32_t hwRandom() { return esp_random(); }
+
+void startAp() {
+  // WPA2 + 열 때마다 새 무작위 숫자 8자리 (UI_DESIGN D-26). NVS에 저장하지 않음
+  net::makeApPassword(hwRandom, g_st.ap_pass);
+  g_reveal.show(millis());
+  WiFi.mode(WIFI_AP_STA);  // 기존 STA 연결은 유지
+  WiFi.softAP(g_st.ap_name, g_st.ap_pass);  // 접속이 없으면 10분 뒤 닫힘 (설정이 있을 때)
+  g_dns.start(53, "*", WiFi.softAPIP());
+  WiFi.scanNetworks(true);
+  g_last_scan_ms = millis();
+  g_st.ap_active = true;
+  Serial.printf("[wifi] 설정 모드 %s, http://%s\n", g_st.ap_name, WiFi.softAPIP().toString().c_str());
+}
+
+void stopAp() {
+  g_dns.stop();
+  WiFi.softAPdisconnect(true);
+  WiFi.mode(WIFI_STA);
+  g_st.ap_active = false;
+  g_reveal.hide();
+  memset(g_st.ap_pass, 0, sizeof g_st.ap_pass);
+  Serial.println("[wifi] 설정 모드 닫음");
+}
+
+void apply(uint8_t cmd) {
+  if (cmd & net::kCmdStartAp) startAp();
+  if (cmd & net::kCmdStopAp) stopAp();
+  if (cmd & net::kCmdConnect) connectSta();
+}
+
+void servePortal() {
+  g_logic.onPortalActivity(millis());
+  const int n = WiFi.scanComplete();
+  if (n == WIFI_SCAN_FAILED || (n >= 0 && millis() - g_last_scan_ms > 30000)) {
+    WiFi.scanDelete();
+    WiFi.scanNetworks(true);
+    g_last_scan_ms = millis();
+  }
+  net::ScanEntry nets[20];
+  static String names[20];
+  int k = 0;
+  for (int i = 0; i < n && k < 20; ++i) {
+    if (WiFi.SSID(i).length() == 0) continue;
+    names[k] = WiFi.SSID(i);
+    nets[k].ssid = names[k].c_str();
+    nets[k].rssi = WiFi.RSSI(i);
+    nets[k].open = WiFi.encryptionType(i) == WIFI_AUTH_OPEN;
+    ++k;
+  }
+  const size_t len = net::buildPortalPage(nets, k, g_st.ap_name, g_host->config().wifi_ssid,
+                                          n == WIFI_SCAN_RUNNING ? "공유기 찾는 중… 잠시 뒤 새로고침" : g_portal_msg,
+                                          g_page, sizeof g_page);
+  g_server.send(200, "text/html; charset=utf-8", String(g_page).substring(0, len));
+}
+
+void handleSave() {
+  g_logic.onPortalActivity(millis());
+  const String ssid = g_server.arg("ssid"), pass = g_server.arg("pass");
+  if (!cfg::validSsid(ssid.c_str()) || !cfg::validPass(pass.c_str())) {
+    snprintf(g_portal_msg, sizeof g_portal_msg, "SSID는 1~32자, 비밀번호는 없음 또는 8~63자");
+    servePortal();
+    return;
+  }
+  cfg::Config& c = g_host->config();
+  snprintf(c.wifi_ssid, sizeof c.wifi_ssid, "%s", ssid.c_str());
+  snprintf(c.wifi_pass, sizeof c.wifi_pass, "%s", pass.c_str());
+  if (c.token[0] == '\0') {  // API 토큰은 최초 설정 때 생성, Wi-Fi만 바꿀 때는 유지
+    uint8_t rnd[16];
+    esp_fill_random(rnd, sizeof rnd);
+    net::makeToken(rnd, c.token);
+  }
+  g_host->saveConfigNow();
+  g_server.send(200, "text/html; charset=utf-8",
+                "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+                "<p>저장했습니다. 측정기가 다시 시작해 새 Wi-Fi에 연결합니다.</p>");
+  Serial.printf("[wifi] 새 설정 저장 (%s) → 2초 뒤 재시작\n", c.wifi_ssid);
+  g_restart_pending = true;
+  g_restart_at = millis() + 2000;
+}
+
+void handleAll() {
+  const String uri = g_server.uri();
+  if (uri.startsWith("/api/")) {
+    api::Request q;
+    q.method = methodName(g_server.method());
+    q.path = uri.c_str();
+    const String body = g_server.hasArg("plain") ? g_server.arg("plain") : String();
+    q.body = body.c_str();
+    const String tok = g_server.header("X-Auth-Token");
+    q.token = g_server.hasHeader("X-Auth-Token") ? tok.c_str() : nullptr;
+    const String ip = g_server.client().remoteIP().toString();
+    q.remote_ip = ip.c_str();
+    const api::Response r = g_api->handle(q);
+    g_server.send(r.status, "application/json", r.body);
+    return;
+  }
+  if (g_st.ap_active) {
+    if (uri == "/save" && g_server.method() == HTTP_POST) {
+      handleSave();
+    } else if (uri == "/") {
+      servePortal();
+    } else {  // 캡티브 포털: 폰의 연결 확인 요청을 설정 페이지로
+      g_server.sendHeader("Location", String("http://") + WiFi.softAPIP().toString() + "/");
+      g_server.send(302, "text/plain", "");
+    }
+    return;
+  }
+  if (uri == "/") {
+    g_server.send(200, "text/plain; charset=utf-8", String(g_host_name) + ": GET /api/status, /api/info, /api/settings");
+    return;
+  }
+  g_server.send(404, "application/json", "{\"error\":\"not found\"}");
+}
+
+void startServices() {
+  g_services_up = true;
+  // 시각은 인터넷 NTP를 쓰지 않고 허브가 /api/subscribe로 준다 (DEC-47, setClockFromHub)
+  if (MDNS.begin(g_host_name)) {
+    MDNS.setInstanceName(g_host_name);  // 서비스 인스턴스 이름도 aqmon-xxxx (NET-04)
+    MDNS.addService("aqmon", "tcp", 80);
+    MDNS.addServiceTxt("aqmon", "tcp", "id", static_cast<const char*>(g_id));
+    MDNS.addServiceTxt("aqmon", "tcp", "fw", g_fw);
+    MDNS.addServiceTxt("aqmon", "tcp", "api", "/api/status");
+    Serial.printf("[net] mDNS %s.local, _aqmon._tcp id=%s\n", g_host_name, g_id);
+  }
+  const char* tok = g_host->config().token;
+  if (tok[0] != '\0') {  // OTA 비밀번호 = API 토큰 (토큰이 없으면 OTA 안 엶)
+    ArduinoOTA.setHostname(g_host_name);
+    ArduinoOTA.setMdnsEnabled(false);  // mDNS는 위에서 시작함
+    ArduinoOTA.setPassword(tok);
+    ArduinoOTA.onStart([]() {
+      disableLoopWDT();  // 업로드 동안 loop가 막힘
+      Serial.println("[ota] 시작");
+    });
+    ArduinoOTA.onEnd([]() { enableLoopWDT(); });
+    ArduinoOTA.onError([](ota_error_t e) {
+      enableLoopWDT();
+      Serial.printf("[ota] 오류 %d\n", static_cast<int>(e));
+    });
+    ArduinoOTA.begin();
+    MDNS.enableArduino(3232, true);
+    Serial.println("[ota] 준비 (비밀번호 = API 토큰)");
+  } else {
+    Serial.println("[ota] API 토큰이 없어 OTA를 열지 않음");
+  }
+}
+
+bool sendPush(const net::PushEvent& e) {
+  const cfg::Config& c = g_host->config();
+  if (c.hub_host[0] == '\0' || !g_st.connected) return false;
+  char body[128];
+  if (api::buildPush(e.event, e.value, e.ts, body, sizeof body) == 0) return false;
+  HTTPClient http;
+  http.setConnectTimeout(1500);
+  http.setTimeout(1500);
+  if (!http.begin(c.hub_host, c.hub_port, "/push")) return false;
+  http.addHeader("Content-Type", "application/json");
+  const int code = http.POST(reinterpret_cast<uint8_t*>(body), strlen(body));
+  http.end();
+  Serial.printf("[push] %s %s → %d\n", e.event, e.value, code);
+  return code >= 200 && code < 300;
+}
+
+}  // namespace
+
+void begin(Host* host, api::Backend* backend, const char* fw_version) {
+  g_host = host;
+  static api::Service service(backend);
+  g_api = &service;
+  g_fw = fw_version;
+  uint8_t mac[6];
+  WiFi.macAddress(mac);
+  net::apName(mac, g_st.ap_name);
+  net::deviceId(mac, g_id);
+  net::deviceHostname(mac, g_host_name);
+
+  WiFi.persistent(false);  // Wi-Fi 설정은 우리 NVS(aqcfg)에만
+  WiFi.mode(WIFI_STA);
+  WiFi.setHostname(g_host_name);
+  WiFi.setSleep(true);  // 모뎀 절전
+  WiFi.setAutoReconnect(true);
+
+  static const char* kHeaders[] = {"X-Auth-Token"};
+  g_server.collectHeaders(kHeaders, 1);
+  g_server.onNotFound(handleAll);
+  g_server.begin();
+
+  apply(g_logic.begin(hasCreds(), millis()));
+}
+
+void loop(uint32_t now_ms) {
+  if (g_restart_pending && static_cast<int32_t>(now_ms - g_restart_at) >= 0) ESP.restart();
+
+  const bool up = WiFi.status() == WL_CONNECTED;
+  apply(g_logic.poll(hasCreds(), up, now_ms));
+  if (g_st.ap_active) g_dns.processNextRequest();
+  g_server.handleClient();
+
+  if (up && !g_services_up) startServices();
+  if (g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.handle();
+
+  g_st.connected = up;
+  g_st.rssi = up ? WiFi.RSSI() : 0;
+  snprintf(g_st.ip, sizeof g_st.ip, "%s", up ? WiFi.localIP().toString().c_str() : "--");
+  snprintf(g_st.ssid, sizeof g_st.ssid, "%s", g_host->config().wifi_ssid);
+  g_st.ap_active = g_logic.setupActive();
+  g_st.ap_seconds_left = g_logic.apSecondsLeft(hasCreds(), now_ms);
+  g_st.ap_secret_visible = g_st.ap_active && g_reveal.visible(now_ms);
+  g_st.ap_secret_seconds = g_st.ap_secret_visible ? g_reveal.secondsLeft(now_ms) : 0;
+  g_st.epoch = epochNow();
+  g_st.time_synced = g_st.epoch != 0;
+
+  if (const net::PushEvent* e = g_push.due(now_ms)) g_push.result(sendPush(*e), now_ms);
+}
+
+void requestSetup(uint32_t now_ms) {
+  g_portal_msg[0] = '\0';
+  apply(g_logic.requestSetup(now_ms));
+}
+void showSecret(uint32_t now_ms) {
+  if (g_st.ap_active) g_reveal.show(now_ms);
+}
+void stopSetup() { apply(g_logic.requestStopSetup()); }
+void reconnect(uint32_t now_ms) { apply(g_logic.requestReconnect(now_ms)); }
+
+void tokenChanged() {
+  if (g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.setPassword(g_host->config().token);
+}
+
+void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {
+  if (g_host->config().hub_host[0] == '\0') return;
+  g_push.push(event, value, ts_s, now_ms);
+}
+
+const Status& status() { return g_st; }
+const char* deviceId() { return g_id; }
+const char* hostname() { return g_host_name; }
+
+bool setClockFromHub(uint32_t hub_epoch) {
+  if (!net::shouldSetClock(epochNow(), hub_epoch)) return false;
+  timeval tv;
+  tv.tv_sec = static_cast<time_t>(hub_epoch);
+  tv.tv_usec = 0;
+  settimeofday(&tv, nullptr);
+  Serial.printf("[time] 허브 시각으로 맞춤: %lu\n", static_cast<unsigned long>(hub_epoch));
+  return true;
+}
+
+uint32_t epochNow() {
+  const time_t t = time(nullptr);
+  return hist::epochValid(static_cast<uint32_t>(t)) ? static_cast<uint32_t>(t) : 0;
+}
+
+}  // namespace netio

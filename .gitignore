@@ -6,3 +6,18 @@ CLAUDE.md
 *.map
 *.hex
 *.lst
+
+# PlatformIO 빌드 산출물
+firmware/.pio/
+.pio/
+.vscode/
+
+# Python 캐시
+__pycache__/
+*.pyc
+
+# Edge 드라이버 패키징 결과
+edge-driver/*.zip
+
+# 개인 Claude Code 설정
+.claude/settings.local.json

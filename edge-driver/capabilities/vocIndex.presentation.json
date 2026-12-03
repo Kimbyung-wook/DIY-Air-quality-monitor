@@ -1,0 +1,38 @@
+{
+  "dashboard": {
+    "states": [
+      {
+        "label": "{{vocIndex.value}}"
+      }
+    ],
+    "actions": []
+  },
+  "detailView": [
+    {
+      "label": "VOC 지수",
+      "displayType": "state",
+      "state": {
+        "label": "{{vocIndex.value}}"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "VOC 지수",
+        "displayType": "numberField",
+        "numberField": {
+          "value": "vocIndex.value",
+          "valueType": "integer",
+          "range": [
+            0,
+            500
+          ]
+        }
+      }
+    ],
+    "actions": []
+  },
+  "id": "REPLACE_NAMESPACE.vocIndex",
+  "version": 1
+}

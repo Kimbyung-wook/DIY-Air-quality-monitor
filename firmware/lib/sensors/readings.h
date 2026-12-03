@@ -1,0 +1,45 @@
+// 장비 드라이버 → 펌웨어 통합 사이의 약속 (docs/dev-split.md §2).
+// 장비 드라이버 세션이 채우고, 펌웨어 통합 세션이 ui::Snapshot·/api/status로 옮긴다.
+// 필드를 지우거나 이름을 바꿀 때는 두 세션이 합의하고 docs/dev-split.md도 고친다. 추가는 자유.
+#pragma once
+
+#include <math.h>
+#include <stdint.h>
+
+namespace sensors {
+
+enum class State : uint8_t { Missing, Warmup, Ok, Error };  // ui::SensorState와 같은 순서
+
+enum Id : uint8_t { kSen68, kScd41, kSht45, kZe07, kCount };  // ui::SensorId와 같은 순서
+
+// 센서 값 화면의 raw 열 (UI-14): 센서가 보낸 정수 그대로
+struct Raw {
+  uint16_t sen68[9] = {};   // read_measured_values 9워드 (sensirion_data 순서)
+  uint16_t scd41[3] = {};   // CO2, 온도 raw, 습도 raw
+  uint16_t sht45[2] = {};   // 온도 raw, 습도 raw
+  uint16_t ze07 = 0;        // 농도 High*256+Low
+  uint32_t updated_ms[kCount] = {};  // 마지막 갱신 시각 (millis), 0 = 아직 없음
+};
+
+struct Readings {
+  // 변환 값. 없으면 NAN (ui::Snapshot과 같은 이름·단위)
+  float pm1 = NAN, pm25 = NAN, pm4 = NAN, pm10 = NAN;  // ug/m³ (SEN68)
+  float voc_index = NAN, nox_index = NAN;              // 지수 (SEN68)
+  float hcho_ppb = NAN;                                // ppb (SEN68)
+  float co2_ppm = NAN;                                 // ppm (SCD41)
+  float co_ppm = NAN;                                  // ppm (ZE07-CO)
+  float temp_c = NAN, rh = NAN;                        // SHT45 (기준 온습도)
+  float sen68_temp_c = NAN, sen68_rh = NAN;            // 비교용 (오프셋 정할 때)
+  float scd41_temp_c = NAN, scd41_rh = NAN;
+
+  State state[kCount] = {};     // 기본 Missing
+  uint32_t sen68_status = 0;    // SEN68 장치 상태 레지스터 (0 = 이상 없음)
+  char scd41_variant[8] = "?";  // "SCD40"/"SCD41"/"SCD43"/"?" (get_sensor_variant)
+  char sen68_product[16] = "";  // 제품명 ("SEN68")
+  char sen68_serial[33] = "";
+  uint64_t scd41_serial = 0, sht45_serial = 0;
+
+  Raw raw;
+};
+
+}  // namespace sensors

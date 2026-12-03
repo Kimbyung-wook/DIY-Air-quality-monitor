@@ -1,0 +1,257 @@
+// Wi-Fi 설정 모드·재연결, 이벤트 푸시, 토큰, 리셋 이유, 포털 페이지 (native): pio test -e native -f test_net
+#include <unity.h>
+
+#include <cstdio>
+#include <cstring>
+
+#include "net_logic.h"
+
+using namespace net;
+
+void setUp() {}
+void tearDown() {}
+
+void test_no_credentials_opens_ap_and_keeps_it() {
+  WifiLogic w;
+  TEST_ASSERT_EQUAL(kCmdStartAp, w.begin(false, 0));
+  TEST_ASSERT_TRUE(w.setupActive());
+  TEST_ASSERT_EQUAL(-1, w.apSecondsLeft(false, 0));
+  // 설정이 없으면 10분이 지나도 닫지 않음, 연결 시도도 없음
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(false, false, 30UL * 60 * 1000));
+  TEST_ASSERT_TRUE(w.setupActive());
+}
+
+void test_setup_mode_closes_after_10_idle_minutes_with_credentials() {
+  WifiLogic w;
+  TEST_ASSERT_EQUAL(kCmdConnect, w.begin(true, 0));
+  TEST_ASSERT_FALSE(w.setupActive());
+  TEST_ASSERT_EQUAL(kCmdStartAp, w.requestSetup(1000));
+  TEST_ASSERT_EQUAL(kCmdNone, w.requestSetup(1000));  // 이미 열림
+  TEST_ASSERT_EQUAL(600, w.apSecondsLeft(true, 1000));
+  w.onPortalActivity(300000);  // 폰이 접속 → 다시 10분
+  TEST_ASSERT_EQUAL(0, w.poll(true, true, 600000) & kCmdStopAp);
+  TEST_ASSERT_EQUAL(kCmdStopAp, w.poll(true, true, 900000) & kCmdStopAp);
+  TEST_ASSERT_FALSE(w.setupActive());
+}
+
+void test_stop_setup_by_button() {
+  WifiLogic w;
+  w.begin(true, 0);
+  TEST_ASSERT_EQUAL(kCmdNone, w.requestStopSetup());
+  w.requestSetup(0);
+  TEST_ASSERT_EQUAL(kCmdStopAp, w.requestStopSetup());
+  TEST_ASSERT_FALSE(w.setupActive());
+}
+
+void test_reconnect_backoff_doubles_to_two_minutes() {
+  WifiLogic w;
+  w.begin(true, 0);  // 다음 시도 10초 뒤
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, 9999));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, 10000));
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, 19999));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, 20000));  // 10초 뒤
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, 40000));  // 20초 뒤
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, 79999));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, 80000));  // 40초 뒤
+  uint32_t t = 80000;
+  for (int i = 0; i < 6; ++i) {
+    t += w.retryDelayMs();
+    w.poll(true, false, t);
+  }
+  TEST_ASSERT_EQUAL(WifiLogic::kRetryMaxMs, w.retryDelayMs());
+  // 연결되면 간격 초기화, 끊기면 10초는 자동 재연결에 맡김
+  w.poll(true, true, t + 1);
+  TEST_ASSERT_EQUAL(WifiLogic::kRetryMinMs, w.retryDelayMs());
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, t + 2));
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, t + 9000));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, t + 10002));
+  // [다시 연결]
+  TEST_ASSERT_EQUAL(kCmdConnect, w.requestReconnect(t + 10500));
+}
+
+void test_credentials_erased_reopens_setup() {
+  WifiLogic w;
+  w.begin(true, 0);
+  TEST_ASSERT_EQUAL(kCmdStartAp, w.poll(false, false, 5000) & kCmdStartAp);
+}
+
+void test_push_retries_once_then_drops() {
+  PushQueue q;
+  TEST_ASSERT_NULL(q.due(0));
+  q.push("sensor_error", "scd41", 123, 1000);
+  const PushEvent* e = q.due(1000);
+  TEST_ASSERT_NOT_NULL(e);
+  TEST_ASSERT_EQUAL_STRING("scd41", e->value);
+  q.result(false, 1000);
+  TEST_ASSERT_NULL(q.due(5999));
+  TEST_ASSERT_NOT_NULL(q.due(6000));
+  q.result(false, 6000);
+  TEST_ASSERT_EQUAL(0, q.size());  // 두 번 실패 → 버림
+  q.push("sensor_error", "sen68", 1, 0);
+  q.result(true, 0);
+  TEST_ASSERT_EQUAL(0, q.size());
+}
+
+void test_push_queue_drops_oldest_when_full() {
+  PushQueue q;
+  char v[8];
+  for (int i = 0; i < PushQueue::kCap + 2; ++i) {
+    snprintf(v, sizeof v, "s%d", i);
+    q.push("sensor_error", v, i, 0);
+  }
+  TEST_ASSERT_EQUAL(PushQueue::kCap, q.size());
+  TEST_ASSERT_EQUAL_STRING("s2", q.due(0)->value);
+}
+
+void test_sensor_error_watcher_reports_transitions_only() {
+  SensorErrorWatcher w;
+  ui::SensorState st[ui::kSensorCount] = {ui::SensorState::Error, ui::SensorState::Ok, ui::SensorState::Ok,
+                                          ui::SensorState::Warmup};
+  TEST_ASSERT_EQUAL(0, w.update(st));  // 처음은 기준만
+  st[ui::kScd41] = ui::SensorState::Error;
+  TEST_ASSERT_EQUAL(1u << ui::kScd41, w.update(st));
+  TEST_ASSERT_EQUAL(0, w.update(st));  // 계속 오류면 다시 안 보냄
+  st[ui::kScd41] = ui::SensorState::Ok;
+  w.update(st);
+  st[ui::kScd41] = ui::SensorState::Error;
+  st[ui::kZe07] = ui::SensorState::Error;
+  TEST_ASSERT_EQUAL((1u << ui::kScd41) | (1u << ui::kZe07), w.update(st));
+  TEST_ASSERT_EQUAL_STRING("ze07", sensorKey(ui::kZe07));
+  TEST_ASSERT_EQUAL_STRING("warmup", sensorStateKey(ui::SensorState::Warmup));
+}
+
+void test_token_reset_reason_ap_name() {
+  const uint8_t rnd[16] = {0x00, 0x01, 0xab, 0xff, 0x10, 0x20, 0x30, 0x40, 0x50, 0x60, 0x70, 0x80, 0x90, 0xa0, 0xb0, 0xc0};
+  char tok[33];
+  makeToken(rnd, tok);
+  TEST_ASSERT_EQUAL_STRING("0001abff102030405060708090a0b0c0", tok);
+  TEST_ASSERT_EQUAL_STRING("brownout", resetReasonKey(9));
+  TEST_ASSERT_EQUAL_STRING("poweron", resetReasonKey(1));
+  TEST_ASSERT_EQUAL_STRING("unknown", resetReasonKey(99));
+  TEST_ASSERT_TRUE(isBrownout(9));
+  TEST_ASSERT_TRUE(isWatchdog(6));
+  TEST_ASSERT_FALSE(isWatchdog(1));
+  const uint8_t mac[6] = {1, 2, 3, 4, 0x1a, 0x2b};
+  char ap[12];
+  apName(mac, ap);
+  TEST_ASSERT_EQUAL_STRING("AQMON-1A2B", ap);
+  char id[5], host[11];
+  deviceId(mac, id);
+  deviceHostname(mac, host);
+  TEST_ASSERT_EQUAL_STRING("1a2b", id);
+  TEST_ASSERT_EQUAL_STRING("aqmon-1a2b", host);
+}
+
+void test_html_escape_and_portal_page() {
+  char out[64];
+  htmlEscape("<a href=\"x\">&'", out, sizeof out);
+  TEST_ASSERT_EQUAL_STRING("&lt;a href=&quot;x&quot;&gt;&amp;&#39;", out);
+  htmlEscape("abcdef", out, 4);
+  TEST_ASSERT_EQUAL_STRING("abc", out);
+
+  static char page[4096];
+  const ScanEntry nets[] = {{"home-2.4G", -58, false}, {"<evil>", -80, true}};
+  const size_t n = buildPortalPage(nets, 2, "AQMON-1A2B", "old-ssid", "비밀번호가 짧음", page, sizeof page);
+  TEST_ASSERT_TRUE(n > 0 && n < sizeof page);
+  TEST_ASSERT_NOT_NULL(strstr(page, "home-2.4G (-58 dBm)"));
+  TEST_ASSERT_NOT_NULL(strstr(page, "&lt;evil&gt;"));
+  TEST_ASSERT_NULL(strstr(page, "<evil>"));
+  TEST_ASSERT_NOT_NULL(strstr(page, "old-ssid"));
+  TEST_ASSERT_NOT_NULL(strstr(page, "action=/save"));
+  TEST_ASSERT_NOT_NULL(strstr(page, "비밀번호가 짧음"));
+  // 버퍼가 작아도 넘치지 않음
+  char tiny[100];
+  TEST_ASSERT_TRUE(buildPortalPage(nets, 2, "AQMON-1A2B", "", nullptr, tiny, sizeof tiny) < sizeof tiny);
+}
+
+// --- 설정 모드 AP 비밀번호·QR·표시 타이머 (UI_DESIGN D-26) ---
+static const uint32_t* g_seq = nullptr;
+static int g_seq_i = 0;
+static uint32_t seqRand() { return g_seq[g_seq_i++]; }
+
+void test_ap_password_digits_and_rejects_biased_tail() {
+  // 4294967290 이상은 버림 → 다음 값 사용
+  static const uint32_t seq[] = {4294967295UL, 4294967290UL, 0, 11, 22, 33, 44, 55, 66, 77, 1234567899UL};
+  g_seq = seq;
+  g_seq_i = 0;
+  char pw[kApPassLen + 1];
+  makeApPassword(seqRand, pw);
+  TEST_ASSERT_EQUAL_STRING("01234567", pw);
+  TEST_ASSERT_EQUAL(10, g_seq_i);  // 버린 2개 + 8자리
+  TEST_ASSERT_EQUAL(8, static_cast<int>(strlen(pw)));
+}
+
+void test_ap_password_each_digit_reachable() {
+  static uint32_t seq[8];
+  bool seen[10] = {};
+  for (uint32_t base = 0; base < 10; ++base) {
+    for (int i = 0; i < 8; ++i) seq[i] = base * 7919u + static_cast<uint32_t>(i) * 3u;
+    g_seq = seq;
+    g_seq_i = 0;
+    char pw[kApPassLen + 1];
+    makeApPassword(seqRand, pw);
+    for (int i = 0; i < 8; ++i) {
+      TEST_ASSERT_TRUE(pw[i] >= '0' && pw[i] <= '9');
+      seen[pw[i] - '0'] = true;
+    }
+  }
+  for (int d = 0; d < 10; ++d) TEST_ASSERT_TRUE(seen[d]);
+}
+
+void test_wifi_qr_string_escapes() {
+  char out[96];
+  TEST_ASSERT_EQUAL(36, static_cast<int>(wifiQrString("AQMON-1A2B", "12345678", out, sizeof out)));
+  TEST_ASSERT_EQUAL_STRING("WIFI:T:WPA;S:AQMON-1A2B;P:12345678;;", out);
+  wifiQrString("a;b,c:d\\e\"f", "p;w", out, sizeof out);
+  TEST_ASSERT_EQUAL_STRING("WIFI:T:WPA;S:a\\;b\\,c\\:d\\\\e\\\"f;P:p\\;w;;", out);
+  wifiQrString("open", "", out, sizeof out);
+  TEST_ASSERT_EQUAL_STRING("WIFI:T:nopass;S:open;;", out);
+  char small[10];
+  TEST_ASSERT_EQUAL(0, static_cast<int>(wifiQrString("AQMON-1A2B", "12345678", small, sizeof small)));
+  TEST_ASSERT_EQUAL_STRING("", small);
+}
+
+void test_secret_reveal_one_minute_and_tap_again() {
+  SecretReveal r;
+  TEST_ASSERT_FALSE(r.visible(0));
+  r.show(1000);
+  TEST_ASSERT_TRUE(r.visible(1000));
+  TEST_ASSERT_EQUAL(60, r.secondsLeft(1000));
+  TEST_ASSERT_EQUAL(1, r.secondsLeft(60999));
+  TEST_ASSERT_FALSE(r.visible(61000));
+  TEST_ASSERT_EQUAL(0, r.secondsLeft(61000));
+  r.show(90000);  // 화면을 탭하면 다시 1분
+  TEST_ASSERT_TRUE(r.visible(149999));
+  r.hide();
+  TEST_ASSERT_FALSE(r.visible(100000));
+}
+
+// 허브 시각 맞춤 (DEC-47): 장치 시각이 없거나 5초 넘게 어긋날 때만
+void test_should_set_clock_from_hub() {
+  TEST_ASSERT_TRUE(shouldSetClock(0, 1796256000u));
+  TEST_ASSERT_FALSE(shouldSetClock(1796256000u, 0));
+  TEST_ASSERT_FALSE(shouldSetClock(1796256005u, 1796256000u));
+  TEST_ASSERT_FALSE(shouldSetClock(1796255995u, 1796256000u));
+  TEST_ASSERT_TRUE(shouldSetClock(1796256006u, 1796256000u));
+  TEST_ASSERT_TRUE(shouldSetClock(1796255994u, 1796256000u));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_no_credentials_opens_ap_and_keeps_it);
+  RUN_TEST(test_setup_mode_closes_after_10_idle_minutes_with_credentials);
+  RUN_TEST(test_stop_setup_by_button);
+  RUN_TEST(test_reconnect_backoff_doubles_to_two_minutes);
+  RUN_TEST(test_credentials_erased_reopens_setup);
+  RUN_TEST(test_push_retries_once_then_drops);
+  RUN_TEST(test_push_queue_drops_oldest_when_full);
+  RUN_TEST(test_sensor_error_watcher_reports_transitions_only);
+  RUN_TEST(test_token_reset_reason_ap_name);
+  RUN_TEST(test_html_escape_and_portal_page);
+  RUN_TEST(test_ap_password_digits_and_rejects_biased_tail);
+  RUN_TEST(test_ap_password_each_digit_reachable);
+  RUN_TEST(test_wifi_qr_string_escapes);
+  RUN_TEST(test_secret_reveal_one_minute_and_tap_again);
+  RUN_TEST(test_should_set_clock_from_hub);
+  return UNITY_END();
+}

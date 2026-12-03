@@ -1,0 +1,96 @@
+// I2C 센서 드라이버 공통: 막지 않는 단계 실행(명령 → 데이터시트 대기 → 읽기)과 오류·재시도 규칙.
+//
+// 상태 규칙 (sensors::State)
+//   Missing : 부팅 후 한 번도 응답한 적 없음 (초기화 단계 실패). kRetryMs마다 다시 시도
+//   Warmup  : 응답은 하지만 값이 아직 유효하지 않음 (센서별 정의)
+//   Ok      : 값 갱신 중
+//   Error   : 응답하던 장치가 kMaxFails번 연속 실패(NACK·CRC·타임아웃) → 값 NAN, 버스 복구 요청,
+//             kRetryMs 뒤 초기화부터 다시
+#pragma once
+
+#include <stdint.h>
+
+#include "readings.h"
+#include "sensirion_i2c.h"
+
+namespace sensors {
+
+struct DriverStats {
+  uint32_t ok = 0;        // 성공한 측정 읽기
+  uint32_t nack = 0;      // NACK (쓰기·읽기)
+  uint32_t crc = 0;       // CRC 오류
+  uint32_t timeout = 0;   // 데이터가 제때 안 나옴
+  uint32_t restarts = 0;  // 초기화부터 다시 시작한 횟수
+};
+
+class DriverBase {
+ public:
+  static const uint8_t kMaxFails = 3;       // 연속 실패 허용 횟수 (그 다음 Error)
+  static const uint32_t kRetryMs = 5000;    // Missing·Error에서 다시 초기화하기까지
+  static const uint32_t kFailRetryMs = 100; // 한 번 실패 후 다시 시도까지
+
+  State state() const { return state_; }
+  const DriverStats& stats() const { return stats_; }
+  // 초기화 순서를 처음부터 다시 (다른 코드가 센서에 직접 명령을 보낸 뒤 등). SEN68은 측정을 멈추지 않음
+  void reinit(uint32_t now) {
+    fails_ = 0;
+    restart();
+    due_ = now;
+  }
+  // 버스 복구(9펄스)가 필요하다고 판단함. SensorHub가 읽고 지움
+  bool takeRecoveryRequest() {
+    const bool r = want_recovery_;
+    want_recovery_ = false;
+    return r;
+  }
+
+ protected:
+  bool due(uint32_t now) const { return timeReached(now, due_); }
+  void waitMs(uint32_t now, uint32_t ms) { due_ = now + ms; }
+
+  void count(Xfer x) {
+    if (x == Xfer::Nack) ++stats_.nack;
+    if (x == Xfer::Crc) ++stats_.crc;
+  }
+  // 측정이 정상으로 읽힘
+  void noteOk() {
+    fails_ = 0;
+    ever_ok_ = true;
+    ++stats_.ok;
+  }
+  // 초기화 단계 실패: 바로 Missing/Error로 두고 kRetryMs 뒤 처음부터
+  void failInit(uint32_t now) {
+    ++stats_.restarts;
+    fails_ = 0;
+    if (ever_ok_) want_recovery_ = true;
+    enter(ever_ok_ ? State::Error : State::Missing);
+    waitMs(now, kRetryMs);
+    restart();
+  }
+  // 측정 중 실패: kMaxFails번까지는 잠깐 뒤 재시도(true 반환), 넘으면 Error + 초기화부터(false)
+  bool failRun(uint32_t now) {
+    ever_ok_ = true;  // 초기화는 통과했으니 '없음'이 아님
+    if (++fails_ < kMaxFails) {
+      waitMs(now, kFailRetryMs);
+      return true;
+    }
+    failInit(now);
+    return false;
+  }
+  void enter(State s) {
+    if (s == state_) return;
+    state_ = s;
+    if (s == State::Error || s == State::Missing) clearValues();
+  }
+  virtual void clearValues() = 0;  // 값 NAN으로
+  virtual void restart() = 0;      // 단계를 초기화 처음으로
+
+  uint32_t due_ = 0;
+  State state_ = State::Missing;
+  uint8_t fails_ = 0;
+  bool ever_ok_ = false;
+  bool want_recovery_ = false;
+  DriverStats stats_;
+};
+
+}  // namespace sensors

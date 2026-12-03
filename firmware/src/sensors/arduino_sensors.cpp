@@ -1,0 +1,77 @@
+#include "arduino_sensors.h"
+
+#include "pins.h"
+
+namespace sensors {
+
+void WireBus::begin(uint32_t hz) {
+  hz_ = hz;
+#if defined(ARDUINO_ARCH_ESP8266)
+  wire_.begin(sda_, scl_);
+  wire_.setClock(hz);
+  wire_.setClockStretchLimit(50000);  // µs (SCD41·SEN68 클럭 스트레칭 대비)
+#else
+  wire_.begin(sda_, scl_, hz);
+  wire_.setTimeOut(50);  // ms
+#endif
+}
+
+bool WireBus::write(uint8_t addr, const uint8_t* data, size_t len) {
+  wire_.beginTransmission(addr);
+  if (len) wire_.write(data, len);
+  return wire_.endTransmission() == 0;
+}
+
+bool WireBus::read(uint8_t addr, uint8_t* data, size_t len) {
+  if (len == 0 || len > 255) return false;
+  const size_t got = wire_.requestFrom(addr, static_cast<uint8_t>(len));
+  if (got != len) {
+    while (wire_.available()) wire_.read();
+    return false;
+  }
+  for (size_t i = 0; i < len; ++i) data[i] = static_cast<uint8_t>(wire_.read());
+  return true;
+}
+
+// 장치가 SDA를 LOW로 붙잡고 있을 때: SCL을 최대 9번 흔들어 전송을 끝내게 한 뒤 STOP
+// (src/bringup/i2c_probe.cpp의 recoverBus와 같은 방식)
+bool WireBus::recover() {
+#if !defined(ARDUINO_ARCH_ESP8266)
+  wire_.end();
+#endif
+  pinMode(sda_, INPUT);
+  pinMode(scl_, OUTPUT_OPEN_DRAIN);
+  for (int i = 0; i < 9 && digitalRead(sda_) == LOW; ++i) {
+    digitalWrite(scl_, LOW);
+    delayMicroseconds(5);
+    digitalWrite(scl_, HIGH);
+    delayMicroseconds(5);
+  }
+  pinMode(sda_, OUTPUT_OPEN_DRAIN);
+  digitalWrite(sda_, LOW);
+  delayMicroseconds(5);
+  digitalWrite(sda_, HIGH);  // SCL HIGH에서 SDA 상승 = STOP
+  delayMicroseconds(5);
+  pinMode(sda_, INPUT);
+  pinMode(scl_, INPUT);
+  const bool released = digitalRead(sda_) == HIGH;
+  begin(hz_);
+  return released;
+}
+
+SensorHub& setupSensors(const HubConfig& cfg, Stream* ze07, uint32_t i2c_hz) {
+  static WireBus bus(Wire, PIN_I2C_SDA, PIN_I2C_SCL);
+  bus.begin(i2c_hz);
+#if !defined(ARDUINO_ARCH_ESP8266)
+  if (!ze07) {
+    Serial1.begin(9600, SERIAL_8N1, PIN_ZE07_RX, PIN_ZE07_TX);
+    ze07 = &Serial1;
+  }
+#endif
+  static StreamPort port(*(ze07 ? ze07 : static_cast<Stream*>(&Serial)));
+  static SensorHub hub(bus, ze07 ? &port : nullptr, cfg);
+  hub.begin(millis());
+  return hub;
+}
+
+}  // namespace sensors

@@ -1,0 +1,152 @@
+// 네트워크 쪽 판단 로직 (하드웨어 무관, native 테스트: test/test_net)
+//   - WifiLogic: 설정 모드(AP) 열고 닫기, STA 재연결 간격 (NET-01, UI_DESIGN §3.6)
+//   - PushQueue: 이벤트 푸시 1회 재시도 (CLAUDE.md 이벤트 푸시)
+//   - SensorErrorWatcher: 센서 상태가 오류로 바뀌는 순간 찾기 (dev-split §5: 감지는 드라이버, 전송은 통합)
+//   - makeToken, resetReasonKey, buildPortalPage, apName
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+#include "snapshot.h"
+
+namespace net {
+
+// --- Wi-Fi ---------------------------------------------------------------------------
+
+enum WifiCmd : uint8_t {
+  kCmdNone = 0,
+  kCmdConnect = 1,   // WiFi.begin(저장된 SSID)
+  kCmdStartAp = 2,   // 설정 모드 AP + 포털 열기 (STA는 그대로)
+  kCmdStopAp = 4,    // 설정 모드 닫기
+};
+
+class WifiLogic {
+ public:
+  static constexpr uint32_t kApIdleMs = 10UL * 60 * 1000;  // 10분 동안 접속이 없으면 닫음 (설정이 있을 때만)
+  static constexpr uint32_t kRetryMinMs = 10000;
+  static constexpr uint32_t kRetryMaxMs = 120000;
+
+  // 부팅: 저장된 설정이 없으면 설정 모드
+  uint8_t begin(bool has_creds, uint32_t now_ms);
+  // 주기적으로. link_up = STA 연결됨
+  uint8_t poll(bool has_creds, bool link_up, uint32_t now_ms);
+
+  uint8_t requestSetup(uint32_t now_ms);      // 메뉴 [설정 모드] 2초
+  uint8_t requestStopSetup();                 // [설정 모드 끝내기]
+  uint8_t requestReconnect(uint32_t now_ms);  // [다시 연결]
+  void onPortalActivity(uint32_t now_ms) { ap_activity_ms_ = now_ms; }  // 폰이 포털 페이지를 열 때
+
+  bool setupActive() const { return ap_; }
+  // 설정 모드가 닫히기까지 남은 초 (설정이 없으면 닫히지 않음: -1)
+  int32_t apSecondsLeft(bool has_creds, uint32_t now_ms) const;
+  uint32_t retryDelayMs() const { return retry_ms_; }
+
+ private:
+  bool ap_ = false;
+  bool was_up_ = false;
+  uint32_t ap_activity_ms_ = 0;
+  uint32_t next_try_ms_ = 0;
+  uint32_t retry_ms_ = kRetryMinMs;
+};
+
+// --- 설정 모드 AP 비밀번호 (UI_DESIGN D-26) ------------------------------------------------
+// WPA2, 설정 모드를 열 때마다 새로 만든 무작위 숫자 kApPassLen자리. NVS에 저장하지 않음.
+constexpr int kApPassLen = 8;  // WPA2 최소 8자 (사용자 결정 "숫자 8자리")
+using RandFn = uint32_t (*)();  // 기기: esp_random, 시험: 고정 수열
+// 각 자리 0~9 편향 없음 (2^32를 10으로 나눈 나머지 구간은 버리고 다시 뽑음)
+void makeApPassword(RandFn rnd, char out[kApPassLen + 1]);
+// Wi-Fi QR 문자열 "WIFI:T:WPA;S:<ssid>;P:<pw>;;" (\ ; , : " 앞에 \). 길이, 모자라면 0
+size_t wifiQrString(const char* ssid, const char* pass, char* out, size_t cap);
+
+// 비밀번호·QR 표시 타이머: 설정 모드를 열거나 화면을 탭하면 1분 보이고 가림 (AP는 계속 열림)
+class SecretReveal {
+ public:
+  static constexpr uint32_t kShowMs = 60000;
+  void show(uint32_t now_ms) { on_ = true; since_ms_ = now_ms; }
+  void hide() { on_ = false; }
+  bool visible(uint32_t now_ms);           // 1분 지나면 스스로 가림
+  int32_t secondsLeft(uint32_t now_ms);    // 가려져 있으면 0
+
+ private:
+  bool on_ = false;
+  uint32_t since_ms_ = 0;
+};
+
+// --- 시각 (DEC-47: 허브가 주는 시각, 인터넷 NTP 안 씀) ---------------------------------------
+constexpr uint32_t kClockToleranceS = 5;
+// 장치 시각을 허브 시각으로 맞출지: 장치 시각이 없거나(0) 5초 넘게 어긋날 때만
+bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
+
+// --- 이벤트 푸시 ----------------------------------------------------------------------
+
+struct PushEvent {
+  char event[20] = "";
+  char value[16] = "";
+  uint32_t ts = 0;       // 가동 초 (CLAUDE.md 예시의 ts)
+  uint8_t tries = 0;
+  uint32_t next_ms = 0;
+};
+
+class PushQueue {
+ public:
+  static constexpr int kCap = 6;
+  static constexpr uint32_t kRetryMs = 5000;
+
+  // 꽉 차면 가장 오래된 것을 버림
+  void push(const char* event, const char* value, uint32_t ts, uint32_t now_ms);
+  // 지금 보낼 것 (없으면 nullptr)
+  const PushEvent* due(uint32_t now_ms) const;
+  // due()로 받은 것을 보낸 결과. 실패면 1회만 재시도, 그다음은 버림 (다음 폴링이 보정)
+  void result(bool ok, uint32_t now_ms);
+  int size() const { return n_; }
+  void clear() { n_ = 0; }
+
+ private:
+  PushEvent q_[kCap];
+  int n_ = 0;
+};
+
+// 상태가 오류로 바뀐 센서 (비트 = ui::SensorId). 첫 호출은 기준만 잡고 0
+class SensorErrorWatcher {
+ public:
+  uint8_t update(const ui::SensorState* st);
+
+ private:
+  bool started_ = false;
+  ui::SensorState last_[ui::kSensorCount] = {};
+};
+
+// JSON value용 센서 이름 ("sen68" "scd41" "sht45" "ze07")
+const char* sensorKey(int id);
+const char* sensorStateKey(ui::SensorState s);  // "ok" "warmup" "error" "missing"
+
+// --- 기타 ---------------------------------------------------------------------------
+
+// 무작위 16바이트 → 16진수 소문자 32자 + '\0'
+void makeToken(const uint8_t rnd[16], char out[33]);
+
+// esp_reset_reason() 값 → "poweron" "brownout" "task_wdt" ... (IDF 4.4 esp_reset_reason_t 순서)
+const char* resetReasonKey(int reason);
+bool isBrownout(int reason);
+bool isWatchdog(int reason);
+
+// MAC 끝 2바이트로 "AQMON-1A2B"
+void apName(const uint8_t mac[6], char out[12]);
+// 장비 ID (NET-04): 공장 MAC 끝 2바이트 소문자 hex "1a2b". mDNS 호스트·인스턴스 이름은 "aqmon-1a2b"
+void deviceId(const uint8_t mac[6], char out[5]);
+void deviceHostname(const uint8_t mac[6], char out[11]);
+
+// HTML 특수문자 이스케이프. 결과 길이 (cap 모자라면 잘림)
+size_t htmlEscape(const char* in, char* out, size_t cap);
+
+struct ScanEntry {
+  const char* ssid;
+  int rssi;
+  bool open;
+};
+// 설정 포털 페이지 (공유기 목록 + 직접 입력 + 비밀번호). msg는 위에 보여줄 안내 (nullptr 가능)
+size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char* current_ssid, const char* msg,
+                       char* out, size_t cap);
+
+}  // namespace net

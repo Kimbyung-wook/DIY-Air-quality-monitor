@@ -1,0 +1,38 @@
+{
+  "dashboard": {
+    "states": [
+      {
+        "label": "{{noxIndex.value}}"
+      }
+    ],
+    "actions": []
+  },
+  "detailView": [
+    {
+      "label": "NOx 지수",
+      "displayType": "state",
+      "state": {
+        "label": "{{noxIndex.value}}"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "NOx 지수",
+        "displayType": "numberField",
+        "numberField": {
+          "value": "noxIndex.value",
+          "valueType": "integer",
+          "range": [
+            0,
+            500
+          ]
+        }
+      }
+    ],
+    "actions": []
+  },
+  "id": "REPLACE_NAMESPACE.noxIndex",
+  "version": 1
+}

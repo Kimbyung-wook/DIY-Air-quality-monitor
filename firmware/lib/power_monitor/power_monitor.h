@@ -1,0 +1,58 @@
+// 전압 측정 (PWR-04, CLAUDE.md '전압 측정'). 하드웨어 무관, native 테스트: test/test_power
+//
+// 5V 레인 → 100k/100k → GPIO 4, 센서 3.3V → 100k/100k → GPIO 5. 어댑터(src/power)가 ADC 핀 전압(mV,
+// analogReadMilliVolts 16회 평균)을 넣으면 1초마다 평균 → × 분압비 × 보정 배율 = 레일 전압.
+// 분압 저항이 없거나 값이 말이 안 되면 (5V 채널 2.5~6.5V, 3.3V 채널 1.5~4.5V 밖) NAN = 화면 "--".
+// 최저·최고는 부팅 후 유효한 1초 평균만.
+#pragma once
+
+#include <math.h>
+#include <stdint.h>
+
+namespace power {
+
+struct ChannelConfig {
+  float divider;     // 레일 전압 / 핀 전압 (100k/100k = 2.0)
+  float valid_min;   // 이 범위 밖이면 분압기 없음·배선 오류로 보고 NAN
+  float valid_max;
+};
+
+constexpr ChannelConfig kV5Channel{2.0f, 2.5f, 6.5f};
+constexpr ChannelConfig kV33Channel{2.0f, 1.5f, 4.5f};
+
+class Channel {
+ public:
+  explicit Channel(const ChannelConfig& c = kV5Channel) : c_(c) {}
+
+  void setScale(float s) { scale_ = (s >= 0.8f && s <= 1.2f) ? s : 1.0f; }
+  float scale() const { return scale_; }
+
+  // 핀 전압 한 번 (mV, 이미 16회 평균한 값). 음수면 무시
+  void addPinMv(int mv);
+
+  // 1초마다. 평균을 내어 value() 갱신 (샘플이 없으면 NAN). 새 값이 나오면 true
+  bool update(uint32_t now_ms);
+
+  float value() const { return value_; }
+  float min() const { return min_; }
+  float max() const { return max_; }
+  float pinMv() const { return pin_mv_; }  // 마지막 1초 평균 핀 전압 (센서 값 화면 raw 열)
+
+  // 보정: 멀티미터로 잰 레일 전압 → 배율. 지금 값이 없으면 false
+  bool calibrateTo(float measured_v);
+
+ private:
+  ChannelConfig c_;
+  float scale_ = 1.0f;
+  int64_t sum_ = 0;
+  uint32_t n_ = 0;
+  uint32_t last_ms_ = 0;
+  bool started_ = false;
+  float value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
+};
+
+// 경고 (CLAUDE.md): 5V < 4.75V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
+inline bool v5Low(float v) { return !isnan(v) && v < 4.75f; }
+inline bool v33OutOfRange(float v) { return !isnan(v) && (v < 3.20f || v > 3.40f); }
+
+}  // namespace power

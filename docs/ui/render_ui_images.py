@@ -1,0 +1,49 @@
+"""simulator.html의 ?shot= 화면을 PNG로 저장 (UI_DESIGN.md 그림용).
+
+실행: python docs/ui/render_ui_images.py
+- Edge(또는 Chrome) headless로 480×640 (화면 240×320을 2배) 스크린샷
+- 결과: docs/ui/<이름>.png
+- --mode=pc : 바꾸기 전 방식(PC 글꼴, 흐림) 비교 샘플 → docs/ui/before_pc/<이름>.png
+"""
+import pathlib
+import shutil
+import subprocess
+import sys
+
+HERE = pathlib.Path(__file__).resolve().parent
+SHOTS = ["main", "main_alert", "graph", "graph_24h", "menu", "thresholds", "threshold_edit",
+         "sensors", "i2c", "wifi", "wifi_ap", "co2_confirm", "info"]
+CANDIDATES = [
+    r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
+    r"C:\Program Files\Google\Chrome\Application\chrome.exe",
+    "msedge", "google-chrome", "chromium",
+]
+
+
+def find_browser():
+    for c in CANDIDATES:
+        if pathlib.Path(c).exists() or shutil.which(c):
+            return c
+    sys.exit("Edge/Chrome를 찾지 못함")
+
+
+def main():
+    browser = find_browser()
+    page = (HERE / "simulator.html").as_uri()
+    args = sys.argv[1:]
+    mode = None
+    if args and args[0].startswith("--mode="):
+        mode = args.pop(0).split("=", 1)[1]
+    outdir = HERE / f"before_{mode}" if mode else HERE
+    outdir.mkdir(exist_ok=True)
+    for name in args or SHOTS:
+        out = outdir / f"{name}.png"
+        subprocess.run([browser, "--headless=new", "--disable-gpu", "--hide-scrollbars",
+                        "--force-device-scale-factor=1", "--window-size=480,640",
+                        "--virtual-time-budget=2000", f"--screenshot={out}",
+                        f"{page}?shot={name}" + (f"&mode={mode}" if mode else "")], check=True, capture_output=True)
+        print("saved", out.name)
+
+
+if __name__ == "__main__":
+    main()

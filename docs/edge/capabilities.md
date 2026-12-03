@@ -1,0 +1,50 @@
+# SmartThings capability 확인 결과 (2026-12-03)
+
+출처: SmartThings 공식 "Production Capabilities" 문서
+(https://developer.smartthings.com/docs/devices/capabilities/capabilities-reference) 의 각 capability
+JSON 정의 (`https://developer.smartthings.com/capabilities/<id>`). 모두 `status: live`, `version: 1`.
+
+## 표준 capability (드라이버가 쓰는 것)
+
+| 측정값 (`/api/status` 키) | capability | 속성 | 값 형식 | 단위 (enum) | 드라이버 변환 |
+|---|---|---|---|---|---|
+| PM1 (`pm1`) | `veryFineDustSensor` | `veryFineDustLevel` | **정수** ≥ 0 | `μg/m^3` | 반올림 → 정수 |
+| PM2.5 (`pm25`) | `fineDustSensor` | `fineDustLevel` | **정수** ≥ 0 | `μg/m^3` | 반올림 → 정수 |
+| PM10 (`pm10`) | `dustSensor` | `dustLevel` | **정수** ≥ 0 | `μg/m^3` | 반올림 → 정수 |
+| PM2.5 (`pm25`) | `dustSensor` | `fineDustLevel` | **정수** ≥ 0 | `μg/m^3` | dustSensor는 두 속성을 모두 가짐 → 같은 PM2.5 값 |
+| CO2 (`co2_ppm`) | `carbonDioxideMeasurement` | `carbonDioxide` | number 0~1000000 | `ppm` | 정수로 반올림 |
+| CO (`co_ppm`) | `carbonMonoxideMeasurement` | `carbonMonoxideLevel` | number 0~1000000 | `ppm` | 소수 1자리 |
+| HCHO (`hcho_ppb`) | `formaldehydeMeasurement` | `formaldehydeLevel` | number 0~1000000 | `ppm`, `mg/m^3` (**ppb 없음**, 기본 ppm) | ppb ÷ 1000 → ppm, 소수 3자리 (1ppb 분해능) |
+| 온도 (`temp_c`) | `temperatureMeasurement` | `temperature` | number −460~10000 | `C`, `F` | 소수 1자리, `C` |
+| 습도 (`rh`) | `relativeHumidityMeasurement` | `humidity` | number 0~100 | `%` | 소수 1자리, 0~100으로 자름 |
+| (명령) | `refresh` | 명령 `refresh` | | | 즉시 폴링 |
+
+주의
+- `μ`는 **그리스 문자 mu U+03BC** (UTF-8 `CE BC`)이고 micro sign U+00B5가 아님. 정의의 enum 문자열을
+  코드 포인트로 확인함. 드라이버는 `"\u{3BC}g/m^3"`로 씀 (`src/aq/convert.lua`).
+- 먼지 3종은 `integer` 형식이라 소수를 보내면 거부될 수 있음 → 반올림.
+- PM4(`pm4`)에 맞는 표준 capability는 없음 → 보내지 않음.
+- 참고: `tvocMeasurement.tvocLevel` 단위는 `ppm`·`ppb`·`ug/m3`(농도). SEN68 VOC 지수는 농도가 아닌 상대 지수라
+  여기에 넣지 않고 커스텀 capability로 보냄 (CLAUDE.md '한계' 참고).
+- `healthCheck`는 쓰지 않음. LAN 드라이버는 `device:online()` / `device:offline()`으로 연결 상태를 표시.
+
+## 커스텀 capability (`edge-driver/capabilities/`)
+
+SmartThings 계정의 네임스페이스로 등록해야 함 (설치 절차 `install.md` 2단계).
+정의 파일의 `name`에서 ID가 만들어짐 ("VOC Index" → `<ns>.vocIndex`).
+
+| 파일 | ID | 속성 | 값 | 표시 |
+|---|---|---|---|---|
+| `vocIndex.json` | `<ns>.vocIndex` | `vocIndex` | 정수 0~500, 단위 없음 | 상세: "VOC 지수", 자동화 조건 numberField |
+| `noxIndex.json` | `<ns>.noxIndex` | `noxIndex` | 정수 0~500, 단위 없음 | 상세: "NOx 지수", 자동화 조건 numberField |
+| `sensorStatus.json` | `<ns>.sensorStatus` | `summary` | 문자열 ≤ 200자 ("정상" 또는 "scd41: 오류, ze07: 예열 중", 펌웨어 상태 ok/missing/warmup/error → 정상/없음/예열 중/오류) | 상세: "센서 상태", 자동화 조건 textField |
+
+- 각 `*.presentation.json`은 `capabilities:presentation:create`로 올리는 화면 정의.
+- SEN68 시작 직후 NOx 지수는 null(예열) → 드라이버는 null 값을 건너뛰고 마지막 값을 유지.
+
+## null·오류 처리 규칙 (드라이버)
+
+- `/api/status`의 값이 `null`이거나 숫자가 아니면(NaN·무한대 포함) 그 이벤트를 보내지 않음.
+  SmartThings 속성에는 null을 넣을 수 없으므로 앱에는 마지막 값이 남음 → 오류 여부는 `sensorStatus`로 봄.
+- `status` 표에서 `"ok"`가 아닌 센서를 모아 `sensorStatus.summary`에 표시.
+- 범위 밖 값은 capability 범위로 자름 (습도 0~100, 지수 0~500, 먼지 ≥ 0).

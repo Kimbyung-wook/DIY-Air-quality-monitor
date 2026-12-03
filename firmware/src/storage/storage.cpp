@@ -1,0 +1,257 @@
+#include "storage/storage.h"
+
+#include <Arduino.h>
+#include <LittleFS.h>
+#include <Preferences.h>
+#include <esp_mac.h>
+#include <esp_random.h>
+#include <mbedtls/gcm.h>
+#include <mbedtls/sha256.h>
+
+#include "secure_store.h"
+
+namespace storage {
+
+namespace {
+
+const char* kFile[2] = {"/h24.bin", "/h30.bin"};
+bool g_fs_ok = false;
+
+int fileIndex(int period) { return period == hist::k30d ? 1 : 0; }
+
+// 기록이 2N개를 넘으면 마지막 N개만 남겨 다시 쓴다 (하루 한 번쯤)
+void compactIfNeeded(int period) {
+  const char* path = kFile[fileIndex(period)];
+  const size_t keep = hist::Recorder::capacity(period);
+  File f = LittleFS.open(path, "r");
+  if (!f) return;
+  const size_t n = f.size() / hist::kRecordSize;
+  if (n <= 2 * keep) {
+    f.close();
+    return;
+  }
+  const size_t bytes = keep * hist::kRecordSize;
+  uint8_t* buf = static_cast<uint8_t*>(ps_malloc(bytes));
+  if (buf == nullptr) buf = static_cast<uint8_t*>(malloc(bytes));
+  if (buf == nullptr) {
+    f.close();
+    return;
+  }
+  f.seek((n - keep) * hist::kRecordSize);
+  const size_t got = f.read(buf, bytes);
+  f.close();
+  if (got == bytes) {
+    File w = LittleFS.open("/tmp.bin", "w");
+    if (w && w.write(buf, bytes) == bytes) {
+      w.close();
+      LittleFS.remove(path);
+      LittleFS.rename("/tmp.bin", path);
+      Serial.printf("[hist] %s 정리: %u → %u개\n", path, static_cast<unsigned>(n), static_cast<unsigned>(keep));
+    } else if (w) {
+      w.close();
+    }
+  }
+  free(buf);
+}
+
+}  // namespace
+
+// --- 설정 암호화 (NET-03) -------------------------------------------------------------
+// 설정 덩어리 전체(Wi-Fi SSID·비밀번호, API 토큰 = OTA 비밀번호 포함)를 lib/secure_store로 감싸 "blob_e"에 저장.
+// 여기는 기기 쪽 부품만: AES-256-GCM 엔진(mbedtls), 키 공급원(공장 MAC → SHA-256), 하드웨어 난수.
+// 키 공급원은 나중에 eFuse HMAC 키로 바꿀 수 있게 분리 (eFuse 굽기는 되돌릴 수 없어 자동 실행 안 함).
+namespace {
+
+const uint8_t kAad[] = {'a', 'q', 'c', 'f', 'g'};
+
+class GcmAead : public secure::Aead {
+ public:
+  bool seal(const uint8_t key[secure::kKeyLen], const uint8_t nonce[secure::kNonceLen], const uint8_t* aad,
+            size_t aad_len, const uint8_t* in, size_t n, uint8_t* out, uint8_t tag[secure::kTagLen]) override {
+    mbedtls_gcm_context g;
+    mbedtls_gcm_init(&g);
+    const bool ok = mbedtls_gcm_setkey(&g, MBEDTLS_CIPHER_ID_AES, key, 256) == 0 &&
+                    mbedtls_gcm_crypt_and_tag(&g, MBEDTLS_GCM_ENCRYPT, n, nonce, secure::kNonceLen, aad, aad_len,
+                                              in, out, secure::kTagLen, tag) == 0;
+    mbedtls_gcm_free(&g);
+    return ok;
+  }
+  bool open(const uint8_t key[secure::kKeyLen], const uint8_t nonce[secure::kNonceLen], const uint8_t* aad,
+            size_t aad_len, const uint8_t* in, size_t n, const uint8_t tag[secure::kTagLen], uint8_t* out) override {
+    mbedtls_gcm_context g;
+    mbedtls_gcm_init(&g);
+    const bool ok = mbedtls_gcm_setkey(&g, MBEDTLS_CIPHER_ID_AES, key, 256) == 0 &&
+                    mbedtls_gcm_auth_decrypt(&g, n, nonce, secure::kNonceLen, aad, aad_len, tag, secure::kTagLen,
+                                             in, out) == 0;
+    mbedtls_gcm_free(&g);
+    return ok;
+  }
+};
+
+// 지금 키: SHA-256("aqmon-nvs-key-v1" || 공장 MAC). 플래시 덤프에 글자가 그대로 보이는 것만 막는 가림 수준
+class FactoryMacKey : public secure::KeySource {
+ public:
+  bool key(uint8_t out[secure::kKeyLen]) override {
+    uint8_t mac[6];
+    if (esp_efuse_mac_get_default(mac) != ESP_OK) return false;
+    static const char kLabel[] = "aqmon-nvs-key-v1";
+    mbedtls_sha256_context h;
+    mbedtls_sha256_init(&h);
+    mbedtls_sha256_starts_ret(&h, 0);
+    mbedtls_sha256_update_ret(&h, reinterpret_cast<const uint8_t*>(kLabel), sizeof kLabel - 1);
+    mbedtls_sha256_update_ret(&h, mac, sizeof mac);
+    mbedtls_sha256_finish_ret(&h, out);
+    mbedtls_sha256_free(&h);
+    return true;
+  }
+};
+
+void hwRandom(uint8_t* out, size_t n) { esp_fill_random(out, n); }
+
+GcmAead g_aead;
+FactoryMacKey g_key;
+
+size_t sealBlob(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
+  return secure::seal(g_aead, g_key, hwRandom, kAad, sizeof kAad, in, n, out, cap);
+}
+size_t openBlob(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
+  return secure::open(g_aead, g_key, kAad, sizeof kAad, in, n, out, cap);
+}
+constexpr size_t kHead = secure::kHeadLen;
+
+}  // namespace
+
+bool loadConfig(cfg::Config* c) {
+  *c = cfg::Config();
+  Preferences p;
+  if (!p.begin("aqcfg", false)) return false;
+  uint8_t enc[cfg::kMaxBlob + kHead];
+  uint8_t buf[cfg::kMaxBlob];
+  bool ok = false;
+  const size_t ne = p.getBytesLength("blob_e");
+  if (ne > 0) {
+    size_t m = 0;
+    ok = ne <= sizeof enc && p.getBytes("blob_e", enc, ne) == ne && (m = openBlob(enc, ne, buf, sizeof buf)) > 0 &&
+         cfg::deserialize(buf, m, c);
+    if (!ok) Serial.println("[cfg] 설정 복호화 실패 (변조 또는 다른 칩) → 설정 없음으로");
+  } else {
+    // 예전(평문) 형식이면 읽고 암호화해 다시 쓴 뒤 평문을 지운다
+    const size_t n = p.getBytesLength("blob");
+    ok = n > 0 && n <= sizeof buf && p.getBytes("blob", buf, n) == n && cfg::deserialize(buf, n, c);
+    if (ok) {
+      const size_t m = cfg::serialize(*c, buf, sizeof buf);
+      const size_t e = m > 0 ? sealBlob(buf, m, enc, sizeof enc) : 0;
+      if (e > 0 && p.putBytes("blob_e", enc, e) == e) {
+        p.remove("blob");
+        Serial.println("[cfg] 평문 설정을 암호화 형식으로 옮김");
+      }
+    }
+  }
+  memset(buf, 0, sizeof buf);
+  p.end();
+  if (!ok) *c = cfg::Config();
+  return ok;
+}
+
+bool saveConfig(const cfg::Config& c) {
+  uint8_t buf[cfg::kMaxBlob];
+  uint8_t enc[cfg::kMaxBlob + kHead];
+  const size_t n = cfg::serialize(c, buf, sizeof buf);
+  const size_t e = n > 0 ? sealBlob(buf, n, enc, sizeof enc) : 0;
+  memset(buf, 0, sizeof buf);
+  if (e == 0) return false;
+  Preferences p;
+  if (!p.begin("aqcfg", false)) return false;
+  const bool ok = p.putBytes("blob_e", enc, e) == e;
+  if (ok && p.isKey("blob")) p.remove("blob");
+  p.end();
+  return ok;
+}
+
+BootInfo recordBoot(int reason) {
+  BootInfo b;
+  b.reason = reason;
+  Preferences p;
+  if (!p.begin("aqboot", false)) return b;
+  b.boot_count = p.getUInt("boots", 0) + 1;
+  b.brownout_count = p.getUInt("brown", 0) + (reason == 9 ? 1 : 0);  // ESP_RST_BROWNOUT
+  b.watchdog_count = p.getUInt("wdt", 0) + ((reason >= 5 && reason <= 7) ? 1 : 0);
+  p.putUInt("boots", b.boot_count);
+  p.putUInt("brown", b.brownout_count);
+  p.putUInt("wdt", b.watchdog_count);
+  p.putInt("last", reason);
+  p.end();
+  return b;
+}
+
+bool loadTouchCal(uint16_t cal[8]) {
+  Preferences p;
+  if (!p.begin("aqtouch", true)) return false;
+  const bool ok = p.getBytes("cal", cal, 16) == 16;
+  p.end();
+  return ok;
+}
+
+bool saveTouchCal(const uint16_t cal[8]) {
+  Preferences p;
+  if (!p.begin("aqtouch", false)) return false;
+  const bool ok = p.putBytes("cal", cal, 16) == 16;
+  p.end();
+  return ok;
+}
+
+bool historyBegin() {
+  // default_8MB.csv의 "spiffs" 파티션 (약 1.5MB). 처음이면 포맷
+  g_fs_ok = LittleFS.begin(true, "/littlefs", 4, "spiffs");
+  Serial.printf("[hist] LittleFS %s (%u / %u bytes)\n", g_fs_ok ? "OK" : "실패",
+                g_fs_ok ? static_cast<unsigned>(LittleFS.usedBytes()) : 0u,
+                g_fs_ok ? static_cast<unsigned>(LittleFS.totalBytes()) : 0u);
+  return g_fs_ok;
+}
+
+int historyRestore(hist::Recorder& r) {
+  if (!g_fs_ok) return 0;
+  int total = 0;
+  const int periods[2] = {hist::k24h, hist::k30d};
+  for (int k = 0; k < 2; ++k) {
+    compactIfNeeded(periods[k]);
+    File f = LittleFS.open(kFile[k], "r");
+    if (!f) continue;
+    uint8_t buf[hist::kRecordSize];
+    int good = 0, bad = 0;
+    while (f.read(buf, sizeof buf) == sizeof buf) {
+      hist::Record rec;
+      if (hist::decodeRecord(buf, &rec)) {
+        r.restore(periods[k], rec);
+        ++good;
+      } else {
+        ++bad;
+      }
+    }
+    f.close();
+    Serial.printf("[hist] %s: %d개 읽음, 깨진 것 %d\n", kFile[k], good, bad);
+    total += good;
+  }
+  r.finishRestore();
+  return total;
+}
+
+bool historyAppend(int period, const hist::Record& rec) {
+  if (!g_fs_ok) return false;
+  uint8_t buf[hist::kRecordSize];
+  hist::encodeRecord(rec, buf);
+  File f = LittleFS.open(kFile[fileIndex(period)], "a");
+  if (!f) return false;
+  const bool ok = f.write(buf, sizeof buf) == sizeof buf;
+  f.close();
+  compactIfNeeded(period);
+  return ok;
+}
+
+void historyErase() {
+  if (!g_fs_ok) return;
+  LittleFS.remove(kFile[0]);
+  LittleFS.remove(kFile[1]);
+}
+
+}  // namespace storage

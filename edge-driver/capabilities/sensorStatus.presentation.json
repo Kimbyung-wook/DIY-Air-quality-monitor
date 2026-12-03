@@ -1,0 +1,30 @@
+{
+  "dashboard": {
+    "states": [],
+    "actions": []
+  },
+  "detailView": [
+    {
+      "label": "센서 상태",
+      "displayType": "state",
+      "state": {
+        "label": "{{summary.value}}"
+      }
+    }
+  ],
+  "automation": {
+    "conditions": [
+      {
+        "label": "센서 상태",
+        "displayType": "textField",
+        "textField": {
+          "value": "summary.value",
+          "valueType": "string"
+        }
+      }
+    ],
+    "actions": []
+  },
+  "id": "REPLACE_NAMESPACE.sensorStatus",
+  "version": 1
+}

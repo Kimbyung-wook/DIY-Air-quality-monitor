@@ -1,0 +1,595 @@
+// 센서 드라이버·SensorHub 테스트 (가짜 I2C 버스·UART, 시간은 10ms씩 진행)
+// 센서별: 정상, CRC 오류, NACK(없음·끊김), 타임아웃, 예열
+#include <math.h>
+#include <string.h>
+#include <unity.h>
+
+#include <vector>
+
+#include "fake_bus.h"
+#include "sensor_hub.h"
+#include "ze07.h"
+
+using namespace sensors;
+
+// ---- 가짜 센서 응답 -----------------------------------------------------------
+
+static void fakeSen68(FakeI2c& bus) {
+  FakeI2c::Device& d = bus.device(Sen68Driver::kAddr);
+  d.respondString(0xD014, "SEN68", 16);
+  d.respondString(0xD033, "0123456789ABCDEF", 16);
+  d.respondWords(0x0202, {0x0001});
+  // PM 3.2 / 5.1 / 6.0 / 6.8, RH 42.30, T 23.41, VOC 102, NOx 1, HCHO 12.5
+  d.respondWords(0x0467, {32, 51, 60, 68, 4230, 4682, 1020, 10, 125});
+  d.respondWords(0xD210, {0, 0});
+}
+
+static void fakeScd41(FakeI2c& bus) {
+  FakeI2c::Device& d = bus.device(Scd41Driver::kAddr);
+  d.respondWords(0x3682, {0xF896, 0x9F07, 0x3BB7});
+  d.respondWords(0x202F, {0x1440});              // SCD41
+  d.respondWords(0xE4B8, {0x8006});              // 준비됨
+  d.respondWords(0xEC05, {500, 0x6667, 0x5EB9});  // 데이터시트 예: 500ppm, 25°C, 37%
+  d.respondWords(0x362F, {0x7FCE});              // FRC 보정량 −50ppm
+}
+
+static void fakeSht45(FakeI2c& bus) {
+  FakeI2c::Device& d = bus.device(Sht45Driver::kAddr);
+  d.cmd_len = 1;
+  d.respondWords(0x89, {0x1234, 0x5678});
+  d.respondWords(0xFD, {0x6666, 0x8000});  // 25.0°C, 56.5%
+}
+
+static std::vector<uint8_t> ze07Frame(uint16_t tenth_ppm) {
+  std::vector<uint8_t> f = {0xFF, 0x04, 0x03, 0x01, static_cast<uint8_t>(tenth_ppm >> 8),
+                            static_cast<uint8_t>(tenth_ppm & 0xFF), 0x13, 0x88, 0};
+  f[8] = ze07::checksum(f.data());
+  return f;
+}
+
+// t를 to까지 10ms씩 진행하며 poll
+template <class D>
+static void run(D& drv, uint32_t& t, uint32_t to) {
+  for (; t < to; t += 10) drv.poll(t);
+}
+
+void setUp() {}
+void tearDown() {}
+
+// ---- SEN68 -------------------------------------------------------------------
+
+void test_sen68_normal() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  d.setTempOffset(-1.5f);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_EQUAL_STRING("SEN68", r.sen68_product);
+  TEST_ASSERT_EQUAL_STRING("0123456789ABCDEF", r.sen68_serial);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 12.5f, r.hcho_ppb);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 23.41f, r.sen68_temp_c);
+  TEST_ASSERT_EQUAL_UINT16(51, r.raw.sen68[1]);
+  TEST_ASSERT_TRUE(r.raw.updated_ms[kSen68] > 0);
+  const FakeI2c::Device& dev = bus.device(Sen68Driver::kAddr);
+  TEST_ASSERT_EQUAL(static_cast<long>(static_cast<uint16_t>(-300)), dev.lastArg(0x60B2, 0));
+  TEST_ASSERT_EQUAL(1, dev.countCommand(0x0021));
+  TEST_ASSERT_EQUAL(0, dev.countCommand(0x0104));  // 측정을 끄지 않음
+  TEST_ASSERT_EQUAL(0, dev.countCommand(0x5607));  // 팬 세정(측정 멈춰야 함) 안 함
+  TEST_ASSERT_TRUE(d.stats().ok >= 1);
+}
+
+void test_sen68_warmup_until_nox_hcho() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  bus.device(Sen68Driver::kAddr).respondWords(0x0467, {32, 51, 60, 68, 4230, 4682, 1020, 0x7FFF, 0xFFFF});
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 5000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);  // PM은 예열 중에도 나옴
+  TEST_ASSERT_TRUE(isnan(r.nox_index));
+  // NOx·HCHO가 나오면 Ok
+  bus.device(Sen68Driver::kAddr).respondWords(0x0467, {32, 51, 60, 68, 4230, 4682, 1020, 10, 125});
+  run(d, t, 7000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_sen68_warmup_cap() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  bus.device(Sen68Driver::kAddr).respondWords(0x0467, {32, 51, 60, 68, 4230, 4682, 1020, 0x7FFF, 0xFFFF});
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, Sen68Driver::kWarmupMaxMs + 3000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_sen68_crc_error_retried() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  bus.device(Sen68Driver::kAddr).corrupt_reads = 1;
+  run(d, t, 6000);
+  TEST_ASSERT_EQUAL_UINT32(1, d.stats().crc);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);
+}
+
+void test_sen68_missing() {
+  FakeI2c bus;  // 장치 없음
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 12000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.stats().restarts >= 2);  // 5초마다 다시 시도
+  TEST_ASSERT_FALSE(d.takeRecoveryRequest());  // 원래 없던 장치는 버스 복구 안 함
+  TEST_ASSERT_TRUE(isnan(r.pm25));
+}
+
+void test_sen68_nack_error_and_recover() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  bus.device(Sen68Driver::kAddr).present = false;  // 선 빠짐
+  run(d, t, 5000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(isnan(r.pm25));
+  TEST_ASSERT_TRUE(d.takeRecoveryRequest());
+  bus.device(Sen68Driver::kAddr).present = true;
+  run(d, t, 15000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);
+}
+
+void test_sen68_timeout() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  bus.device(Sen68Driver::kAddr).respondWords(0x0202, {0x0000});  // 계속 준비 안 됨
+  run(d, t, 3000 + 3 * Sen68Driver::kDataTimeoutMs + 1000);
+  TEST_ASSERT_TRUE(d.stats().timeout >= 3);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+}
+
+void test_sen68_status_register() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  bus.device(Sen68Driver::kAddr).respondWords(0xD210, {0x0020, 0x0000});  // bit 21 팬 속도 경고
+  run(d, t, 12000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.fanSpeedWarning());
+  bus.device(Sen68Driver::kAddr).respondWords(0xD210, {0x0000, 0x0800});  // bit 11 PM 오류
+  run(d, t, 23000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_EQUAL_HEX32(0x0800, r.sen68_status);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);  // 센서가 알린 오류는 값 유지
+  bus.device(Sen68Driver::kAddr).respondWords(0xD210, {0x0000, 0x0000});
+  run(d, t, 34000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_sen68_offset_at_runtime() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  d.setTempOffset(2.0f);
+  run(d, t, 4000);
+  const FakeI2c::Device& dev = bus.device(Sen68Driver::kAddr);
+  TEST_ASSERT_EQUAL(2, dev.countCommand(0x60B2));
+  TEST_ASSERT_EQUAL(400, dev.lastArg(0x60B2, 0));
+  TEST_ASSERT_EQUAL(0, dev.lastArg(0x60B2, 3));  // slot 0
+}
+
+// ---- SCD41 -------------------------------------------------------------------
+
+void test_scd41_init_sequence_and_measure() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  d.setAltitude(120);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 2000);
+  const FakeI2c::Device& dev = bus.device(Scd41Driver::kAddr);
+  const std::vector<uint16_t> c = dev.commands();
+  TEST_ASSERT_TRUE(c.size() >= 6);
+  TEST_ASSERT_EQUAL_HEX16(0x3F86, c[0]);
+  TEST_ASSERT_EQUAL_HEX16(0x2427, c[1]);
+  TEST_ASSERT_EQUAL_HEX16(0x2416, c[2]);
+  TEST_ASSERT_EQUAL_HEX16(0x3682, c[3]);
+  TEST_ASSERT_EQUAL_HEX16(0x202F, c[4]);
+  TEST_ASSERT_EQUAL_HEX16(0x21AC, c[5]);  // 저전력 주기 측정
+  TEST_ASSERT_EQUAL(120, dev.lastArg(0x2427));
+  TEST_ASSERT_EQUAL(1, dev.lastArg(0x2416));
+  TEST_ASSERT_EQUAL(0, dev.countCommand(0x3615));  // EEPROM 저장 안 함
+  TEST_ASSERT_EQUAL(0, dev.countCommand(0x2445));  // ASC 기간은 기본값 (30초 모드도 시간 기준)
+  TEST_ASSERT_EQUAL_STRING("SCD41", r.scd41_variant);
+  TEST_ASSERT_TRUE(r.scd41_serial == 0xF8969F073BB7ull);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
+  run(d, t, 8000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 500.0f, r.co2_ppm);
+  TEST_ASSERT_FLOAT_WITHIN(0.1f, 25.0f, r.scd41_temp_c);
+  TEST_ASSERT_EQUAL_UINT16(500, r.raw.scd41[0]);
+}
+
+void test_scd41_warmup_until_data() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  bus.device(Scd41Driver::kAddr).respondWords(0xE4B8, {0x8000});  // 아직 준비 안 됨
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 25000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(isnan(r.co2_ppm));
+  bus.device(Scd41Driver::kAddr).respondWords(0xE4B8, {0x8006});
+  run(d, t, 32000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_scd41_old_firmware_variant_unknown() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  bus.device(Scd41Driver::kAddr).responses.erase(0x202F);  // 명령은 받지만 응답 없음
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 8000);
+  TEST_ASSERT_EQUAL_STRING("?", r.scd41_variant);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_scd41_frc() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::NotRunning), static_cast<int>(d.forceRecalibration(420, t)));
+  d.begin(t);
+  run(d, t, 60000);
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::TooSoon), static_cast<int>(d.forceRecalibration(420, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::BadValue), static_cast<int>(d.forceRecalibration(100, t)));
+  run(d, t, 200000);
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::Accepted), static_cast<int>(d.forceRecalibration(420, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::Busy), static_cast<int>(d.forceRecalibration(420, t)));
+  run(d, t, 203000);
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcResult::Done), static_cast<int>(d.frcResult().status));
+  TEST_ASSERT_EQUAL_INT16(-50, d.frcResult().correction_ppm);
+  const FakeI2c::Device& dev = bus.device(Scd41Driver::kAddr);
+  TEST_ASSERT_EQUAL(420, dev.lastArg(0x362F));
+  // FRC 바로 앞 명령은 stop_periodic_measurement
+  const std::vector<uint16_t> c = dev.commands();
+  size_t i = 0;
+  while (i < c.size() && c[i] != 0x362F) ++i;
+  TEST_ASSERT_TRUE(i > 0 && i < c.size());
+  TEST_ASSERT_EQUAL_HEX16(0x3F86, c[i - 1]);
+  TEST_ASSERT_EQUAL(2, dev.countCommand(0x21AC));  // 측정 다시 시작
+  run(d, t, 215000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_scd41_frc_failed() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  bus.device(Scd41Driver::kAddr).respondWords(0x362F, {0xFFFF});
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 190000);
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::Accepted), static_cast<int>(d.forceRecalibration(420, t)));
+  run(d, t, 193000);
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcResult::Failed), static_cast<int>(d.frcResult().status));
+}
+
+void test_scd41_crc_and_nack() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 8000);
+  bus.device(Scd41Driver::kAddr).corrupt_reads = 1;
+  run(d, t, 14000);
+  TEST_ASSERT_EQUAL_UINT32(1, d.stats().crc);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  bus.device(Scd41Driver::kAddr).nack_writes = 100;
+  run(d, t, 30000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(isnan(r.co2_ppm));
+}
+
+void test_scd41_timeout() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 8000);
+  bus.device(Scd41Driver::kAddr).respondWords(0xE4B8, {0x8000});
+  run(d, t, 8000 + 3 * 70000 + 1000);
+  TEST_ASSERT_TRUE(d.stats().timeout >= 3);
+  // 3번째 타임아웃 → Error(값 NAN) → 5초 뒤 초기화부터 다시 → 값이 올 때까지 Warmup
+  TEST_ASSERT_TRUE(d.stats().restarts >= 1);
+  TEST_ASSERT_TRUE(isnan(r.co2_ppm));
+  TEST_ASSERT_TRUE(d.state() == State::Error || d.state() == State::Warmup);
+}
+
+void test_scd41_missing() {
+  FakeI2c bus;
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 6000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
+}
+
+void test_scd41_altitude_change_restarts() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 8000);
+  d.setAltitude(300);
+  run(d, t, 14000);  // 다음 준비 확인 시점(최대 5초 뒤)에 측정을 멈추고 다시 설정
+  const FakeI2c::Device& dev = bus.device(Scd41Driver::kAddr);
+  TEST_ASSERT_EQUAL(2, dev.countCommand(0x3F86));
+  TEST_ASSERT_EQUAL(300, dev.lastArg(0x2427));
+  TEST_ASSERT_EQUAL(2, dev.countCommand(0x21AC));
+}
+
+// ---- SHT45 -------------------------------------------------------------------
+
+void test_sht45_normal() {
+  FakeI2c bus;
+  fakeSht45(bus);
+  Readings r;
+  Sht45Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 100);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 25.0f, r.temp_c);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 56.5f, r.rh);
+  TEST_ASSERT_TRUE(r.sht45_serial == 0x12345678ull);
+  const std::vector<uint16_t> c = bus.device(Sht45Driver::kAddr).commands();
+  TEST_ASSERT_EQUAL_HEX16(0x94, c[0]);
+  TEST_ASSERT_EQUAL_HEX16(0x89, c[1]);
+  TEST_ASSERT_EQUAL_HEX16(0xFD, c[2]);
+  run(d, t, 4100);
+  TEST_ASSERT_EQUAL(3, bus.device(Sht45Driver::kAddr).countCommand(0xFD));  // 2초 주기
+}
+
+void test_sht45_rh_clamped() {
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, Sht45Driver::rhPct(0));
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, Sht45Driver::rhPct(0xFFFF));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, -45.0f, Sht45Driver::tempC(0));
+}
+
+void test_sht45_crc_errors() {
+  FakeI2c bus;
+  fakeSht45(bus);
+  Readings r;
+  Sht45Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 100);
+  bus.device(Sht45Driver::kAddr).corrupt_reads = 1;
+  run(d, t, 2500);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  bus.device(Sht45Driver::kAddr).corrupt_reads = 3;  // 연속 3번 → Error
+  run(d, t, 5000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(isnan(r.temp_c));
+  TEST_ASSERT_EQUAL_UINT32(4, d.stats().crc);
+  run(d, t, 11000);  // 5초 뒤 초기화부터 다시 → 복구
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_sht45_missing() {
+  FakeI2c bus;
+  Readings r;
+  Sht45Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 1000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.stats().nack >= 1);
+}
+
+// ---- ZE07 --------------------------------------------------------------------
+
+void test_ze07_states() {
+  FakeStream s;
+  Readings r;
+  Ze07Driver d(&s, r);
+  uint32_t t = 0;
+  d.begin(t, 3000);  // 예열 3초 (시험용)
+  run(d, t, 1000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
+  s.push(ze07Frame(15));
+  run(d, t, 1100);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 1.5f, r.co_ppm);
+  TEST_ASSERT_EQUAL_UINT16(15, r.raw.ze07);
+  // 1초마다 프레임, 예열 끝나면 Ok
+  for (int i = 0; i < 4; ++i) {
+    s.push(ze07Frame(20));
+    run(d, t, t + 1000);
+  }
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, r.co_ppm);
+  // 체크섬 틀린 프레임은 버림
+  std::vector<uint8_t> bad = ze07Frame(99);
+  bad[8] ^= 1;
+  s.push(bad);
+  run(d, t, t + 100);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, r.co_ppm);
+  TEST_ASSERT_EQUAL_UINT32(1, d.badFrames());
+  // 5초 무응답 → Error, 값 NAN
+  run(d, t, t + Ze07Driver::kTimeoutMs + 100);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(isnan(r.co_ppm));
+  s.push(ze07Frame(30));
+  run(d, t, t + 100);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+void test_ze07_no_stream() {
+  Readings r;
+  Ze07Driver d(nullptr, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 10000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
+}
+
+// ---- SensorHub ---------------------------------------------------------------
+
+struct Change {
+  Id id;
+  State from, to;
+};
+static std::vector<Change> g_changes;
+static void onChange(Id id, State from, State to, void*) { g_changes.push_back(Change{id, from, to}); }
+
+void test_hub_all_sensors() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  fakeSht45(bus);
+  FakeStream s;
+  HubConfig cfg;
+  cfg.ze07_preheat_ms = 2000;
+  cfg.altitude_m = 50;
+  cfg.sen68_temp_offset_c = -1.0f;
+  SensorHub hub(bus, &s, cfg);
+  g_changes.clear();
+  hub.setStateListener(onChange, nullptr);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 10000; t += 10) {
+    if (t % 1000 == 0) s.push(ze07Frame(12));
+    hub.poll(t);
+  }
+  const Readings& r = hub.readings();
+  for (int i = 0; i < kCount; ++i) TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(r.state[i]));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 500.0f, r.co2_ppm);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 5.1f, r.pm25);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 25.0f, r.temp_c);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 1.2f, r.co_ppm);
+  TEST_ASSERT_EQUAL(50, bus.device(Scd41Driver::kAddr).lastArg(0x2427));
+  TEST_ASSERT_EQUAL(static_cast<long>(static_cast<uint16_t>(-200)), bus.device(Sen68Driver::kAddr).lastArg(0x60B2));
+  // 상태 변화 알림: 모든 센서가 Ok에 도달했음
+  int ok = 0;
+  for (size_t i = 0; i < g_changes.size(); ++i) ok += g_changes[i].to == State::Ok;
+  TEST_ASSERT_EQUAL(kCount, ok);
+  TEST_ASSERT_EQUAL(0, bus.recover_count);
+
+  // SHT45 끊김 → Error 알림 + 버스 복구 1번
+  g_changes.clear();
+  bus.device(Sht45Driver::kAddr).present = false;
+  for (; t < 20000; t += 10) hub.poll(t);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(hub.readings().state[kSht45]));
+  bool saw = false;
+  for (size_t i = 0; i < g_changes.size(); ++i)
+    saw |= g_changes[i].id == kSht45 && g_changes[i].from == State::Ok && g_changes[i].to == State::Error;
+  TEST_ASSERT_TRUE(saw);
+  TEST_ASSERT_TRUE(bus.recover_count >= 1 && bus.recover_count <= 2);  // 10초에 최대 1번
+}
+
+void test_hub_scan() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  bus.device(0x45);  // 예상 밖 장치 (SHT4x 주소 B형)
+  SensorHub hub(bus, nullptr);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 8000; t += 10) hub.poll(t);
+  const I2cScanResult res = hub.scanI2c();
+  TEST_ASSERT_EQUAL(3, res.n_found);
+  TEST_ASSERT_EQUAL_HEX8(0x45, res.found[0]);
+  TEST_ASSERT_EQUAL_HEX8(0x62, res.found[1]);
+  TEST_ASSERT_EQUAL_HEX8(0x6B, res.found[2]);
+  TEST_ASSERT_FALSE(res.expected[0].found);  // SHT45 없음
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(res.expected[0].state));
+  TEST_ASSERT_TRUE(res.expected[1].found);
+  TEST_ASSERT_EQUAL_STRING("SCD41 시리얼 F8969F073BB7", res.expected[1].id);
+  TEST_ASSERT_EQUAL_STRING("SEN68 시리얼 0123456789ABCDEF", res.expected[2].id);
+  TEST_ASSERT_EQUAL(0, bus.device(Scd41Driver::kAddr).pings);  // 동작 중인 센서는 ping 안 함
+  TEST_ASSERT_EQUAL(1, bus.device(0x45).pings);
+  TEST_ASSERT_EQUAL_STRING("SEN68", describeI2cAddr(0x6B));
+}
+
+int main(int, char**) {
+  UNITY_BEGIN();
+  RUN_TEST(test_sen68_normal);
+  RUN_TEST(test_sen68_warmup_until_nox_hcho);
+  RUN_TEST(test_sen68_warmup_cap);
+  RUN_TEST(test_sen68_crc_error_retried);
+  RUN_TEST(test_sen68_missing);
+  RUN_TEST(test_sen68_nack_error_and_recover);
+  RUN_TEST(test_sen68_timeout);
+  RUN_TEST(test_sen68_status_register);
+  RUN_TEST(test_sen68_offset_at_runtime);
+  RUN_TEST(test_scd41_init_sequence_and_measure);
+  RUN_TEST(test_scd41_warmup_until_data);
+  RUN_TEST(test_scd41_old_firmware_variant_unknown);
+  RUN_TEST(test_scd41_frc);
+  RUN_TEST(test_scd41_frc_failed);
+  RUN_TEST(test_scd41_crc_and_nack);
+  RUN_TEST(test_scd41_timeout);
+  RUN_TEST(test_scd41_missing);
+  RUN_TEST(test_scd41_altitude_change_restarts);
+  RUN_TEST(test_sht45_normal);
+  RUN_TEST(test_sht45_rh_clamped);
+  RUN_TEST(test_sht45_crc_errors);
+  RUN_TEST(test_sht45_missing);
+  RUN_TEST(test_ze07_states);
+  RUN_TEST(test_ze07_no_stream);
+  RUN_TEST(test_hub_all_sensors);
+  RUN_TEST(test_hub_scan);
+  return UNITY_END();
+}

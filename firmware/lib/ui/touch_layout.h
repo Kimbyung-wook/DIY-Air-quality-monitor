@@ -1,0 +1,89 @@
+// 터치 영역 배치 (240×320 세로). 메뉴(누른 위치 판정)와 화면 그리기가 같은 값을 쓴다.
+// 좌표는 픽셀 UI 시뮬레이터 docs/ui/simulator.html과 같음 (UI_DESIGN.md §3).
+#pragma once
+
+namespace ui {
+
+struct Rect {
+  int x, y, w, h;
+  bool contains(int px, int py) const { return px >= x && px < x + w && py >= y && py < y + h; }
+};
+
+namespace layout {
+
+constexpr int kWidth = 240;
+constexpr int kHeight = 320;
+
+// 공통: 위 20px 상태바·제목줄, 왼쪽 "< 뒤로" (누르는 곳은 22px까지)
+constexpr int kBarH = 20;
+constexpr Rect kBack{0, 0, 70, 22};
+
+// 메인: 타일 2열 5행 (items.h 순서) + 아래 [메뉴]
+constexpr int kTileX0 = 3, kTileW = 115, kTileGap = 4, kTileY0 = 23, kTileH = 52, kTileRowGap = 2;
+inline Rect tileRect(int i) {
+  return Rect{kTileX0 + (i % 2) * (kTileW + kTileGap), kTileY0 + (i / 2) * (kTileH + kTileRowGap), kTileW, kTileH};
+}
+constexpr int kMainFooterY = 294;
+constexpr Rect kMenuButton{150, 294, 90, 26};
+
+// 그래프 기간 버튼 1시간 / 24시간 / 30일 (UI-10)
+inline Rect periodButton(int i) { return Rect{4 + i * 79, 24, 75, 22}; }
+
+// 메뉴 목록: 한 줄 28px, 30px 간격
+constexpr int kMenuTop = 22, kMenuPitch = 30, kMenuRowH = 28;
+inline Rect menuRow(int i) { return Rect{4, kMenuTop + i * kMenuPitch, kWidth - 8, kMenuRowH}; }
+
+// 센서 값 (위아래 끌어 스크롤): 제목줄 아래 열 머리줄(21~37) 고정, 목록은 38부터
+constexpr int kListTop = 38;
+
+// 화면 설정: 상시 켜기 토글 + 숫자 −/+ 두 줄
+constexpr Rect kAlwaysOnToggle{160, 31, 68, 26};
+constexpr Rect kBrightMinus{100, 77, 36, 26};
+constexpr Rect kBrightPlus{192, 77, 36, 26};
+constexpr Rect kTimeoutMinus{100, 123, 36, 26};
+constexpr Rect kTimeoutPlus{192, 123, 36, 26};
+
+// 큰 숫자 편집 (CO2 보정 기준값, 설치 고도)
+constexpr Rect kBigMinus{12, 112, 56, 48};
+constexpr Rect kBigPlus{172, 112, 56, 48};
+constexpr Rect kFooterLeft{16, 262, 96, 36};   // 취소
+constexpr Rect kFooterRight{128, 262, 96, 36}; // 다음 / 저장
+
+// 확인 화면 (CO2 보정 실행): '실행'은 2초 누르고 있어야 함
+constexpr Rect kConfirmCancel{16, 190, 96, 44};
+constexpr Rect kConfirmRun{128, 190, 96, 44};
+
+// API 토큰 [재생성] 2초
+constexpr Rect kTokenRegen{50, 262, 140, 36};
+
+// Wi-Fi [다시 연결], [설정 모드] 2초. 설정 모드(AP) 화면은 [설정 모드 끝내기]
+constexpr Rect kWifiReconnect{12, 262, 100, 36};
+constexpr Rect kWifiSetupMode{120, 262, 108, 36};
+constexpr Rect kApStop{50, 262, 140, 36};
+
+// I2C ID 스캔 [다시 스캔]
+constexpr Rect kRescan{70, 262, 100, 36};
+
+// 터치 보정 [시작]
+constexpr Rect kTouchCalStart{70, 230, 100, 40};
+
+// 경고 기준 표: 머리줄 21~41, 한 줄 25px (UI-24)
+constexpr int kThrTop = 42, kThrRowH = 25;
+inline Rect thresholdRow(int i) { return Rect{0, kThrTop + i * kThrRowH, kWidth, kThrRowH}; }
+
+// 경고 기준 편집: 조건 4개, 값 상자(경고 y 62, 위험 y 122), −/+, [기본값으로], [저장]
+inline Rect condButton(int i) { return Rect{4 + i * 58, 26, 56, 24}; }
+constexpr int kThrWarnY = 62, kThrDangerY = 122;
+// box: 0 = 경고 아래(또는 하나), 1 = 경고 위, 2 = 위험 아래(또는 하나), 3 = 위험 위
+inline Rect thresholdBox(int box, bool range) {
+  const int y = box < 2 ? kThrWarnY : kThrDangerY;
+  if (!range) return Rect{90, y, 80, 30};
+  return (box % 2 == 0) ? Rect{56, y, 70, 30} : Rect{150, y, 70, 30};
+}
+constexpr Rect kThrMinus{12, 206, 64, 40};
+constexpr Rect kThrPlus{164, 206, 64, 40};
+constexpr Rect kThrDefault{12, 270, 104, 36};
+constexpr Rect kThrSave{124, 270, 104, 36};
+
+}  // namespace layout
+}  // namespace ui

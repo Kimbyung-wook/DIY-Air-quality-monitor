@@ -1,0 +1,225 @@
+#!/usr/bin/env python3
+"""Edge 드라이버 순수 Lua 모듈 시험 (Lua 5.3, Python 'lupa' 패키지로 실행).
+
+    pip install lupa          # 가상환경 권장
+    python edge-driver/tests/run_tests.py
+
+1) tests/lua/test_*.lua 단위 시험 (aq.convert, aq.httpwire, init.lua 흐름은 st.* 가짜로)
+2) 가짜 장치(tools/fake_device.py)를 띄워 실제 HTTP 바이트를 Lua 해석기에 넣는 연동 시험
+   (/api/status → 이벤트, chunked, 토큰 401, /api/subscribe, /push 요청 해석)
+"""
+import json
+import pathlib
+import socket
+import sys
+import tempfile
+import threading
+
+try:
+    import lupa.lua53 as lupa
+except ImportError:
+    sys.exit("lupa가 없습니다: pip install lupa")
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import fake_device  # noqa: E402
+
+
+def new_lua():
+    lua = lupa.LuaRuntime(unpack_returned_tuples=True)
+    if lua.eval("_VERSION") != "Lua 5.3":
+        sys.exit("Lua 5.3이 아님: " + lua.eval("_VERSION"))
+    src = (ROOT / "src").as_posix()
+    tests = (ROOT / "tests" / "lua").as_posix()
+    lua.execute(f'package.path = "{src}/?.lua;{tests}/?.lua;" .. package.path')
+    return lua
+
+
+def to_lua(lua, v):
+    """Python JSON 값 → Lua 값 (None은 nil = dkjson 기본 동작과 같음)"""
+    if isinstance(v, dict):
+        t = lua.table()
+        for k, x in v.items():
+            if x is not None:
+                t[k] = to_lua(lua, x)
+        return t
+    if isinstance(v, list):
+        return lua.table(*[to_lua(lua, x) for x in v])
+    return v
+
+
+def run_lua_unit(lua) -> tuple[int, list[str]]:
+    passed, failures = 0, []
+    for f in sorted((ROOT / "tests" / "lua").glob("test_*.lua")):
+        lua.execute('package.loaded["testlib"] = nil')
+        T = lua.eval(f'dofile("{f.as_posix()}")')
+        passed += T.passed
+        for i in range(1, T.failed + 1):
+            failures.append(f"{f.name}: {T.failures[i]}")
+        print(f"  {f.name}: 통과 {T.passed}, 실패 {T.failed}")
+    return passed, failures
+
+
+def raw_http(port: int, req: bytes) -> bytes:
+    with socket.create_connection(("127.0.0.1", port), timeout=5) as s:
+        s.sendall(req)
+        chunks = []
+        while True:
+            b = s.recv(4096)
+            if not b:
+                break
+            chunks.append(b)
+    return b"".join(chunks)
+
+
+def run_integration(lua) -> tuple[int, list[str]]:
+    wire = lua.eval('require "aq.httpwire"')
+    # 값 개수가 결과에 따라 달라지는 함수를 늘 (결과, 오류) 두 개로 받기
+    two = lua.eval("function(f) return function(...) local a, b = f(...) return a, b end end")
+    parse_response = two(wire.parse_response)
+    parse_request = two(wire.parse_request)
+    conv = lua.eval('require "aq.convert"')
+    passed, failures = 0, []
+
+    def case(name, fn):
+        nonlocal passed
+        try:
+            fn()
+            passed += 1
+        except Exception as e:  # noqa: BLE001
+            failures.append(f"integration: {name} — {e!r}")
+
+    tmp = pathlib.Path(tempfile.mkdtemp()) / "sub.json"
+    dev = fake_device.Device("tok123", tmp, "c3d4")
+    srv = fake_device.serve(dev, "127.0.0.1", 0)
+    port = srv.server_address[1]
+
+    def request(method, path, headers=None, body=None):
+        req = wire.build_request(method, "127.0.0.1", port, path, lua.table_from(headers or {}), body)
+        raw = raw_http(port, req.encode("utf-8"))
+        res, err = parse_response(raw.decode("utf-8"), True)
+        assert res is not None, f"parse 실패: {err}"
+        return res
+
+    def events_of(res):
+        doc = json.loads(res.body)
+        ev = conv.status_to_events(to_lua(lua, doc))
+        return {(e.cap, e.attr): e.value for e in ev.values()}, doc
+
+    def status_events():
+        res = request("GET", "/api/status")
+        assert res.status == 200, res.status
+        ev, doc = events_of(res)
+        assert ev[("carbonDioxideMeasurement", "carbonDioxide")] == round(doc["co2_ppm"])
+        assert ev[("custom.sensorStatus", "summary")] == "정상"
+        assert len(ev) == 12, len(ev)
+    case("GET /api/status → 이벤트 12개", status_events)
+
+    def chunked():
+        dev.chunked = True
+        try:
+            res = request("GET", "/api/status")
+            assert res.headers["transfer-encoding"] == "chunked"
+            ev, _ = events_of(res)
+            assert len(ev) == 12
+        finally:
+            dev.chunked = False
+    case("chunked 응답 해석", chunked)
+
+    def sensor_error():
+        dev.status["scd41"] = "error"
+        try:
+            ev, doc = events_of(request("GET", "/api/status"))
+            assert doc["co2_ppm"] is None
+            assert ("carbonDioxideMeasurement", "carbonDioxide") not in ev
+            summary = ev[("custom.sensorStatus", "summary")]
+            assert summary == "scd41: 오류", summary
+        finally:
+            dev.status["scd41"] = "ok"
+    case("센서 오류 → 값 없음 + 상태 요약", sensor_error)
+
+    def auth():
+        body = conv.subscribe_body("127.0.0.1", 0)
+        assert request("POST", "/api/subscribe", None, body).status == 401
+        assert request("POST", "/api/subscribe", {"X-Auth-Token": "wrong"}, body).status == 401
+        assert request("DELETE", "/api/subscribe").status == 401
+    case("토큰 없음·틀림 → 401", auth)
+
+    def info_id():
+        res = request("GET", "/api/info")
+        doc = json.loads(res.body)
+        assert doc["device_id"] == "c3d4"
+        assert conv.normalize_id(doc["device_id"]) == "c3d4"
+        assert conv.dni_for_id(conv.normalize_id(doc["device_id"])) == "aqmon-c3d4"
+    case("/api/info device_id → DNI", info_id)
+
+    def subscribe_and_push():
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        lport = listener.getsockname()[1]
+        got = {}
+
+        def accept():
+            c, _ = listener.accept()
+            c.settimeout(3)
+            buf = b""
+            while True:
+                buf += c.recv(4096)
+                req, err = parse_request(buf.decode("utf-8"))
+                if req is not None or err is not None:
+                    got["req"], got["err"] = req, err
+                    break
+            c.sendall(wire.build_response(200, "OK", '{"ok":true}').encode("utf-8"))
+            c.close()
+        t = threading.Thread(target=accept, daemon=True)
+        t.start()
+        body = conv.subscribe_body("127.0.0.1", lport, 1796256000)
+        res = request("POST", "/api/subscribe", {"X-Auth-Token": "tok123"}, body)
+        assert res.status == 200
+        assert json.loads(res.body)["time_set"] is True
+        info = json.loads(request("GET", "/api/info").body)
+        assert info["time_synced"] is True and abs(info["epoch"] - 1796256000) <= 2, info
+        # 같은 시각으로 다시 등록하면 5초 안이라 맞추지 않음
+        res = request("POST", "/api/subscribe", {"X-Auth-Token": "tok123"}, body)
+        assert json.loads(res.body)["time_set"] is False
+        bad = '{"host":"127.0.0.1","port":%d,"time":1000}' % lport
+        assert request("POST", "/api/subscribe", {"X-Auth-Token": "tok123"}, bad).status == 400
+        assert dev.sub == {"host": "127.0.0.1", "port": lport}
+        assert json.loads(tmp.read_text()) == dev.sub, "재시작 뒤 유지용 파일"
+        result = dev.push("sensor_error", "scd41")
+        t.join(5)
+        listener.close()
+        assert result.endswith("200"), result
+        req = got["req"]
+        assert req is not None, got.get("err")
+        assert req.method == "POST" and req.path == "/push"
+        doc = json.loads(req.body)
+        assert doc["event"] == "sensor_error" and doc["value"] == "scd41"
+        desc = conv.push_description(to_lua(lua, doc))
+        assert desc == "scd41: 오류"
+        assert request("DELETE", "/api/subscribe", {"X-Auth-Token": "tok123"}).status == 200
+        assert dev.sub is None and not tmp.exists()
+    case("subscribe → push 수신 → 해제", subscribe_and_push)
+
+    srv.shutdown()
+    print(f"  integration: 통과 {passed}, 실패 {len(failures)}")
+    return passed, failures
+
+
+def main() -> None:
+    for stream in (sys.stdout, sys.stderr):
+        stream.reconfigure(encoding="utf-8", errors="replace")
+    lua = new_lua()
+    print(f"[{lua.eval('_VERSION')}]")
+    p1, f1 = run_lua_unit(lua)
+    p2, f2 = run_integration(lua)
+    failures = f1 + f2
+    for f in failures:
+        print("  실패:", f)
+    print(f"합계: 통과 {p1 + p2}, 실패 {len(failures)}")
+    sys.exit(1 if failures else 0)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,0 +1,45 @@
+#include "power_monitor.h"
+
+namespace power {
+
+void Channel::addPinMv(int mv) {
+  if (mv < 0) return;
+  sum_ += mv;
+  ++n_;
+}
+
+bool Channel::update(uint32_t now_ms) {
+  if (!started_) {
+    started_ = true;
+    last_ms_ = now_ms;
+    return false;
+  }
+  if (now_ms - last_ms_ < 1000) return false;
+  last_ms_ = now_ms;
+  if (n_ == 0) {
+    value_ = pin_mv_ = NAN;
+    return true;
+  }
+  pin_mv_ = static_cast<float>(sum_) / n_;
+  sum_ = 0;
+  n_ = 0;
+  const float v = pin_mv_ / 1000.0f * c_.divider * scale_;
+  if (v < c_.valid_min || v > c_.valid_max) {
+    value_ = NAN;
+    return true;
+  }
+  value_ = v;
+  if (isnan(min_) || v < min_) min_ = v;
+  if (isnan(max_) || v > max_) max_ = v;
+  return true;
+}
+
+bool Channel::calibrateTo(float measured_v) {
+  if (isnan(pin_mv_) || pin_mv_ <= 0 || !(measured_v > 0)) return false;
+  const float s = measured_v / (pin_mv_ / 1000.0f * c_.divider);
+  if (s < 0.8f || s > 1.2f) return false;
+  scale_ = s;
+  return true;
+}
+
+}  // namespace power

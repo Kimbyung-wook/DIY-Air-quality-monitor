@@ -1,0 +1,216 @@
+#include "scd41_driver.h"
+
+#include <math.h>
+#include <string.h>
+
+#include "i2c_check.h"
+#include "sensirion_data.h"
+
+namespace sensors {
+
+namespace {
+const uint16_t kCmdStop = 0x3F86;
+const uint16_t kCmdAltitude = 0x2427;
+const uint16_t kCmdAscEnable = 0x2416;
+const uint16_t kCmdSerial = 0x3682;
+const uint16_t kCmdVariant = 0x202F;
+const uint16_t kCmdStartLowPower = 0x21AC;
+const uint16_t kCmdStartPeriodic = 0x21B1;
+const uint16_t kCmdDataReady = 0xE4B8;
+const uint16_t kCmdRead = 0xEC05;
+const uint16_t kCmdFrc = 0x362F;
+const uint32_t kStopMs = 500;
+const uint32_t kCmdMs = 1;
+const uint32_t kFrcMs = 400;
+const uint32_t kPowerUpMs = 30;  // 데이터시트 표 7 power-up time 최대 30ms
+}  // namespace
+
+void Scd41Driver::begin(uint32_t now, bool low_power) {
+  low_power_ = low_power;
+  restart();
+  waitMs(now, kPowerUpMs);
+}
+
+void Scd41Driver::setAltitude(uint16_t m) {
+  if (m == altitude_m_) return;
+  altitude_m_ = m;
+  if (measuring()) reconfigure_ = true;  // 초기화 중이면 kAltitude 단계에서 새 값 사용
+}
+
+FrcRequest Scd41Driver::forceRecalibration(uint16_t ref_ppm, uint32_t now) {
+  if (ref_ppm < 350 || ref_ppm > 2000) return FrcRequest::BadValue;
+  if (frc_pending_ || frc_.status == FrcResult::Running) return FrcRequest::Busy;
+  if (!measuring() || state_ != State::Ok) return FrcRequest::NotRunning;
+  if (!timeReached(now, measure_start_ms_ + kFrcMinMeasureMs)) return FrcRequest::TooSoon;
+  frc_pending_ = true;
+  frc_.status = FrcResult::Running;
+  frc_.target_ppm = ref_ppm;
+  frc_.correction_ppm = 0;
+  return FrcRequest::Accepted;
+}
+
+void Scd41Driver::clearValues() {
+  out_.co2_ppm = NAN;
+  out_.scd41_temp_c = out_.scd41_rh = NAN;
+}
+
+void Scd41Driver::measureFail(uint32_t now, Xfer x) {
+  count(x);
+  if (failRun(now)) step_ = kIdle;
+}
+
+void Scd41Driver::poll(uint32_t now) {
+  if (!due(now)) return;
+  Xfer x;
+  switch (step_) {
+    case kStop:
+      // 이전 부팅에서 측정 중이었을 수 있음 → 멈춰야 설정 명령을 받음
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return count(Xfer::Nack), failInit(now);
+      step_ = kAltitude;
+      return waitMs(now, kStopMs);
+    case kAltitude: {
+      const uint16_t a = altitude_m_;
+      if (!sendCommand(bus_, kAddr, kCmdAltitude, &a, 1)) return count(Xfer::Nack), failInit(now);
+      reconfigure_ = false;
+      step_ = kAsc;
+      return waitMs(now, kCmdMs);
+    }
+    case kAsc: {
+      const uint16_t on = 1;
+      if (!sendCommand(bus_, kAddr, kCmdAscEnable, &on, 1)) return count(Xfer::Nack), failInit(now);
+      step_ = kSerial;
+      return waitMs(now, kCmdMs);
+    }
+    case kSerial:
+      if (!sendCommand(bus_, kAddr, kCmdSerial)) return count(Xfer::Nack), failInit(now);
+      step_ = kSerialRead;
+      return waitMs(now, kCmdMs);
+    case kSerialRead: {
+      uint16_t w[3];
+      x = readWords(bus_, kAddr, w, 3);
+      if (x != Xfer::Ok) return count(x), failInit(now);
+      out_.scd41_serial = i2c_check::scd4xSerial(w);
+      step_ = kVariant;
+      return;
+    }
+    case kVariant:
+      // 구형 펌웨어는 이 명령을 모름 (NACK) → 변종 "?"로 두고 계속
+      if (!sendCommand(bus_, kAddr, kCmdVariant)) {
+        count(Xfer::Nack);
+        strcpy(out_.scd41_variant, "?");
+        step_ = kStart;
+        return;
+      }
+      step_ = kVariantRead;
+      return waitMs(now, kCmdMs);
+    case kVariantRead: {
+      uint16_t w;
+      x = readWords(bus_, kAddr, &w, 1);
+      const char* name = x == Xfer::Ok ? i2c_check::scd4xVariantName(w) : nullptr;
+      if (x != Xfer::Ok) count(x);
+      strncpy(out_.scd41_variant, name ? name : "?", sizeof out_.scd41_variant - 1);
+      out_.scd41_variant[sizeof out_.scd41_variant - 1] = '\0';
+      step_ = kStart;
+      return;
+    }
+    case kStart:
+      if (!sendCommand(bus_, kAddr, low_power_ ? kCmdStartLowPower : kCmdStartPeriodic))
+        return count(Xfer::Nack), failInit(now);
+      step_ = kStarted;
+      return waitMs(now, kCmdMs);
+    case kStarted:
+      measure_start_ms_ = now;
+      last_data_ms_ = now;
+      ever_ok_ = true;
+      enter(State::Warmup);
+      step_ = kIdle;
+      return waitMs(now, low_power_ ? 5000 : 1000);
+    case kIdle:
+      if (frc_pending_) {
+        frc_pending_ = false;
+        step_ = kFrcStop;
+        return;
+      }
+      if (reconfigure_) {
+        step_ = kStop;
+        return;
+      }
+      // 저전력 모드 첫 값은 30초 뒤. 두 주기 + 10초 동안 새 값이 없으면 실패 1회
+      if (timeReached(now, last_data_ms_ + 2 * intervalMs() + 10000)) {
+        ++stats_.timeout;
+        last_data_ms_ = now;
+        return measureFail(now, Xfer::Ok);
+      }
+      if (!sendCommand(bus_, kAddr, kCmdDataReady)) return measureFail(now, Xfer::Nack);
+      step_ = kReadyRead;
+      return waitMs(now, kCmdMs);
+    case kReadyRead: {
+      uint16_t w;
+      x = readWords(bus_, kAddr, &w, 1);
+      if (x != Xfer::Ok) return measureFail(now, x);
+      if ((w & 0x07FF) == 0) {
+        step_ = kIdle;
+        return waitMs(now, low_power_ ? 5000 : 1000);
+      }
+      step_ = kMeasure;
+      return;
+    }
+    case kMeasure:
+      if (!sendCommand(bus_, kAddr, kCmdRead)) return measureFail(now, Xfer::Nack);
+      step_ = kMeasureRead;
+      return waitMs(now, kCmdMs);
+    case kMeasureRead: {
+      uint16_t w[3];
+      uint8_t raw[sensirion_data::kScd4xBytes];
+      x = readWords(bus_, kAddr, w, 3, raw);
+      if (x != Xfer::Ok) return measureFail(now, x);
+      sensirion_data::Scd4xValues v;
+      sensirion_data::parseScd4x(raw, &v);
+      for (int i = 0; i < 3; ++i) out_.raw.scd41[i] = w[i];
+      out_.raw.updated_ms[kScd41] = now ? now : 1;
+      noteOk();
+      last_data_ms_ = now;
+      if (v.co2_ppm != 0) {  // 0 = 아직 유효하지 않음 (첫 측정 직후)
+        out_.co2_ppm = static_cast<float>(v.co2_ppm);
+        out_.scd41_temp_c = v.temp_c;
+        out_.scd41_rh = v.rh;
+        enter(State::Ok);
+      }
+      step_ = kIdle;
+      return waitMs(now, low_power_ ? 5000 : 1000);
+    }
+    case kFrcStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) {
+        frc_.status = FrcResult::Failed;
+        return count(Xfer::Nack), failInit(now);
+      }
+      step_ = kFrcCmd;
+      return waitMs(now, kStopMs);
+    case kFrcCmd: {
+      const uint16_t ref = frc_.target_ppm;
+      if (!sendCommand(bus_, kAddr, kCmdFrc, &ref, 1)) {
+        frc_.status = FrcResult::Failed;
+        return count(Xfer::Nack), failInit(now);
+      }
+      step_ = kFrcRead;
+      return waitMs(now, kFrcMs);
+    }
+    case kFrcRead: {
+      uint16_t w;
+      x = readWords(bus_, kAddr, &w, 1);
+      if (x != Xfer::Ok) {
+        count(x);
+        frc_.status = FrcResult::Failed;
+      } else if (w == 0xFFFF) {
+        frc_.status = FrcResult::Failed;
+      } else {
+        frc_.status = FrcResult::Done;
+        frc_.correction_ppm = static_cast<int16_t>(static_cast<int32_t>(w) - 0x8000);
+      }
+      step_ = kStart;  // 측정 다시 시작 (고도·ASC 설정은 RAM에 그대로)
+      return;
+    }
+  }
+}
+
+}  // namespace sensors

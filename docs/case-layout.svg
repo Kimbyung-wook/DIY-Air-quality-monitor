@@ -1,0 +1,319 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1900" height="1240" viewBox="0 0 1900 1240">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#00796b"/></marker><marker id="af" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#0288d1"/></marker></defs>
+<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
+<rect x="0.0" y="0.0" width="1900.0" height="1700.0" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="40.0" y="36.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 내부 배치도 (초안 3) — 유선 USB 전원, 화면 뒤에 모두 넣는 조약돌형</text>
+<text x="40.0" y="60.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >바깥 약 85 × 95 × 49 mm (폭 × 높이 × 깊이, 고무발 제외), 벽 2.4mm, 앞에서 본 모서리 R14. 앞층 = 화면 + 레인 기판(ESP32·USB-C·AMS1117·캡), 뒤층 = 센서</text>
+<text x="40.0" y="80.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >배터리·충전·승압 회로, PIR·조도·엔코더 없음. 1mm = 4px 같은 비율. '≈'는 추정값 → 실물을 재서 CAD로</text>
+<rect x="60.4" y="160.4" width="339.2" height="379.2" rx="56.0" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<rect x="70.0" y="170.0" width="320.0" height="360.0" rx="46.4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="230.0" y="132.4" font-size="15" font-weight="700" fill="#222" text-anchor="middle" >앞면도</text>
+<text x="230.0" y="148.4" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >화면만 보이는 앞판</text>
+<rect x="144.6" y="195.6" width="170.9" height="308.8" rx="2" fill="#fce4ec" stroke="#6a1b9a" stroke-width="1.4" stroke-dasharray="5 3"/>
+<rect x="156.6" y="246.0" width="146.9" height="195.8" rx="3" fill="#263238" stroke="#000" stroke-width="1.5" />
+<text x="230.0" y="334.0" font-size="14" font-weight="700" fill="#eceff1" text-anchor="middle" >화면 창</text>
+<text x="230.0" y="354.0" font-size="11" font-weight="400" fill="#b0bec5" text-anchor="middle" >36.7 × 49.0</text>
+<text x="230.0" y="370.0" font-size="10" font-weight="400" fill="#b0bec5" text-anchor="middle" >(위치 실측)</text>
+<text x="230.0" y="494.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >TFT 기판 77.2 × 42.7</text>
+<text x="230.0" y="212.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >핀헤더</text>
+<rect x="54.4" y="258.0" width="6.0" height="32.0" rx="2" fill="#ffcc80" stroke="#e65100" stroke-width="1.5" />
+<text x="78.0" y="250.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >업로드 USB</text>
+<rect x="399.6" y="358.0" width="6.0" height="28.0" rx="2" fill="#ffcc80" stroke="#e65100" stroke-width="1.5" />
+<text x="382.0" y="350.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="end" >전원 USB-C</text>
+<rect x="110.0" y="539.6" width="48.0" height="12.0" rx="3" fill="#78909c" stroke="none" stroke-width="1" />
+<rect x="302.0" y="539.6" width="48.0" height="12.0" rx="3" fill="#78909c" stroke="none" stroke-width="1" />
+<line x1="60.4" y1="565.6" x2="399.6" y2="565.6" stroke="#00796b" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="230.0" y="581.6" font-size="12" font-weight="700" fill="#00796b" text-anchor="middle" >85</text>
+<line x1="34.4" y1="160.4" x2="34.4" y2="539.6" stroke="#00796b" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="28.4" y="354.0" font-size="12" font-weight="700" fill="#00796b" text-anchor="end" >95</text>
+<rect x="460.4" y="160.4" width="339.2" height="379.2" rx="56.0" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<rect x="470.0" y="170.0" width="320.0" height="360.0" rx="46.4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="630.0" y="132.4" font-size="15" font-weight="700" fill="#222" text-anchor="middle" >앞층 (z 12~27): 레인 기판</text>
+<text x="630.0" y="148.4" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >TFT를 떼고 앞에서 본 모습</text>
+<rect x="490.0" y="218.0" width="280.0" height="200.0" rx="2" fill="#8d6e63" stroke="#8d6e63" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="502.0" y="222.0" width="252.0" height="101.6" rx="2" fill="#3949ab" stroke="#3949ab" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="628.0" y="276.8" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >ESP32-S3</text>
+<rect x="726.0" y="346.0" width="60.0" height="48.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="756.0" y="374.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >USB-C</text>
+<rect x="502.0" y="338.0" width="68.0" height="44.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="536.0" y="364.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
+<rect x="582.0" y="338.0" width="80.0" height="40.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="622.0" y="362.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >1000µF</text>
+<rect x="502.0" y="386.0" width="208.0" height="28.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="606.0" y="404.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF×3 · 커넥터</text>
+<text x="630.0" y="436.0" font-size="10" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 기판 5×7cm (가로)</text>
+<rect x="544.6" y="195.6" width="170.9" height="20.0" rx="2" fill="none" stroke="#6a1b9a" stroke-width="1.4" stroke-dasharray="4 3"/>
+<text x="630.0" y="189.2" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >TFT 핀헤더 → 선이 기판 위 가장자리로</text>
+<text x="630.0" y="474.0" font-size="10" font-weight="700" fill="#777" text-anchor="middle" >아래 공간 = SEN68 (뒤층)</text>
+<rect x="454.4" y="258.0" width="6.0" height="32.0" rx="2" fill="#ffcc80" stroke="#e65100" stroke-width="1.5" />
+<rect x="799.6" y="358.0" width="6.0" height="28.0" rx="2" fill="#ffcc80" stroke="#e65100" stroke-width="1.5" />
+<rect x="520.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="536.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="552.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="568.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="584.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="600.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="616.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="632.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="648.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="664.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="680.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="696.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="712.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="728.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<line x1="506.0" y1="202.0" x2="506.0" y2="174.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<line x1="754.0" y1="202.0" x2="754.0" y2="174.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<rect x="860.4" y="160.4" width="339.2" height="379.2" rx="56.0" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<rect x="870.0" y="170.0" width="320.0" height="360.0" rx="46.4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="1030.0" y="132.4" font-size="15" font-weight="700" fill="#222" text-anchor="middle" >뒤층 (z 18~44): 센서</text>
+<text x="1030.0" y="148.4" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >앞에서 본 투영 (뒷판을 열면 좌우 반대)</text>
+<rect x="878.0" y="426.0" width="220.8" height="85.2" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="988.4" y="472.6" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
+<rect x="1110.0" y="226.0" width="71.2" height="101.6" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1145.6" y="280.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >브레이크아웃</text>
+<rect x="878.0" y="330.0" width="101.6" height="89.6" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="928.8" y="378.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO</text>
+<rect x="990.0" y="330.0" width="100.0" height="80.0" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1040.0" y="374.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
+<rect x="1114.0" y="424.0" width="71.2" height="102.4" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1149.6" y="479.2" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
+<line x1="1106.0" y1="422.0" x2="1106.0" y2="530.0" stroke="#455a64" stroke-width="3" />
+<line x1="1106.0" y1="422.0" x2="1190.0" y2="422.0" stroke="#455a64" stroke-width="3" />
+<text x="1148.0" y="414.0" font-size="10" font-weight="700" fill="#37474f" text-anchor="middle" >SHT45 칸</text>
+<rect x="886.0" y="186.0" width="208.0" height="120.0" rx="4" fill="#e3f2fd" stroke="#90caf9" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="990.0" y="242.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="middle" >빈 공간 = 배기 통로</text>
+<text x="990.0" y="262.0" font-size="10" font-weight="400" fill="#1565c0" text-anchor="middle" >(앞층 ESP32 열이 윗면으로)</text>
+<rect x="888.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="902.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="916.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="930.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="944.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="958.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="972.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="986.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1000.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1014.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1028.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1042.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1056.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1070.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1084.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1098.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1112.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1126.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1140.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1154.0" y="530.0" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1190.0" y="436.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1190.0" y="450.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1190.0" y="464.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1190.0" y="478.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1190.0" y="492.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<line x1="930.0" y1="578.0" x2="930.0" y2="542.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<line x1="1038.0" y1="578.0" x2="1038.0" y2="542.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<line x1="1150.0" y1="578.0" x2="1150.0" y2="542.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<text x="1030.0" y="594.0" font-size="10" font-weight="700" fill="#0288d1" text-anchor="middle" >바닥 흡기 (고무발 3mm 틈)</text>
+<rect x="1280.4" y="160.4" width="195.2" height="379.2" rx="32.0" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<rect x="1290.0" y="170.0" width="176.0" height="360.0" rx="22.4" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="1378.0" y="132.4" font-size="15" font-weight="700" fill="#222" text-anchor="middle" >옆 단면</text>
+<text x="1378.0" y="148.4" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >왼쪽 = 앞(화면), 오른쪽 = 뒤</text>
+<rect x="1290.0" y="195.6" width="26.0" height="308.8" rx="2" fill="#6a1b9a" stroke="#6a1b9a" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1338.0" y="218.0" width="6.4" height="200.0" rx="2" fill="#8d6e63" stroke="#8d6e63" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1344.4" y="222.0" width="53.6" height="101.6" rx="2" fill="#3949ab" stroke="#3949ab" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1371.2" y="276.8" font-size="10" font-weight="700" fill="#3949ab" text-anchor="middle" >ESP32-S3</text>
+<rect x="1344.4" y="338.0" width="21.6" height="44.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1344.4" y="338.0" width="41.6" height="40.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1365.2" y="362.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >캡</text>
+<rect x="1344.4" y="386.0" width="33.6" height="28.0" rx="2" fill="#c62828" stroke="#c62828" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1362.0" y="426.0" width="102.4" height="85.2" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1413.2" y="472.6" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
+<rect x="1390.0" y="330.0" width="73.2" height="89.6" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1426.6" y="378.8" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07·SCD41</text>
+<rect x="1426.0" y="330.0" width="36.0" height="80.0" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1450.0" y="424.0" width="8.0" height="102.4" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<rect x="1454.0" y="226.0" width="8.0" height="101.6" rx="2" fill="#2e7d32" stroke="#2e7d32" stroke-width="1.4" fill-opacity="0.22"/>
+<text x="1302.8" y="350.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" transform="rotate(-90 1302.8 350.0)">TFT</text>
+<text x="1332.0" y="318.0" font-size="10" font-weight="700" fill="#8d6e63" text-anchor="middle" transform="rotate(-90 1332.0 318.0)">레인 기판</text>
+<line x1="1350.0" y1="422.0" x2="1350.0" y2="530.0" stroke="#455a64" stroke-width="2" stroke-dasharray="6 3"/>
+<rect x="1466.0" y="332.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="346.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="360.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="374.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="388.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="402.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="432.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="446.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="460.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="474.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1466.0" y="488.0" width="9.6" height="6.4" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1316.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1332.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1348.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1364.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1380.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1396.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<rect x="1412.0" y="160.4" width="6.4" height="9.6" rx="2" fill="#546e7a" stroke="none" stroke-width="1" />
+<line x1="1514.0" y1="370.0" x2="1478.0" y2="370.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<line x1="1514.0" y1="450.0" x2="1478.0" y2="450.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<line x1="1478.0" y1="490.0" x2="1514.0" y2="490.0" stroke="#0288d1" stroke-width="2.5" marker-end="url(#af)"/>
+<text x="1482.0" y="322.0" font-size="10" font-weight="700" fill="#0288d1" text-anchor="start" >센서 흡기</text>
+<text x="1482.0" y="428.0" font-size="10" font-weight="700" fill="#0288d1" text-anchor="start" >SEN68 흡·배기</text>
+<text x="1482.0" y="182.0" font-size="10" font-weight="700" fill="#0288d1" text-anchor="start" >↑ 윗면 배기</text>
+<line x1="1280.4" y1="553.6" x2="1475.6" y2="553.6" stroke="#00796b" stroke-width="1" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="1378.0" y="569.6" font-size="12" font-weight="700" fill="#00796b" text-anchor="middle" >49</text>
+<text x="40.0" y="640.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >레인 기판 (만능기판 5×7cm 1장, 뒷면에 주석 도금선으로 긴 공통선)</text>
+<text x="40.0" y="658.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >시험 단계는 ESP32 USB 포트 하나로 전부 급전 (SS34·AO3400 없음). 3V3_MCU(ESP32 보드 LDO)와 3V3_SEN(AMS1117)은 절대 잇지 않음, GND만 공통</text>
+<rect x="40.0" y="674.0" width="860.0" height="122.0" rx="4" fill="#c8a96a" stroke="#8d6e63" stroke-width="1.5" />
+<rect x="50.0" y="688.0" width="840.0" height="9.0" rx="2" fill="#ff9800" stroke="none" stroke-width="1" />
+<text x="54.0" y="696.0" font-size="10" font-weight="700" fill="#222" text-anchor="start" >5V</text>
+<text x="150.0" y="696.0" font-size="10" font-weight="400" fill="#222" text-anchor="start" >ESP32 5V 핀(출력, 시험 단계) + 1000µF·100nF → AMS1117 VIN, ZE07 Vin</text>
+<rect x="50.0" y="704.0" width="840.0" height="9.0" rx="2" fill="#e53935" stroke="none" stroke-width="1" />
+<text x="54.0" y="712.0" font-size="10" font-weight="700" fill="#fff" text-anchor="start" >3V3_MCU</text>
+<text x="150.0" y="712.0" font-size="10" font-weight="400" fill="#fff" text-anchor="start" >ESP32 3V3 핀 출력 → TFT VCC (보드 LDO 800mA, 센서는 물리지 않음)</text>
+<rect x="50.0" y="720.0" width="840.0" height="9.0" rx="2" fill="#ad1457" stroke="none" stroke-width="1" />
+<text x="54.0" y="728.0" font-size="10" font-weight="700" fill="#fff" text-anchor="start" >3V3_SEN</text>
+<text x="150.0" y="728.0" font-size="10" font-weight="400" fill="#fff" text-anchor="start" >AMS1117 VOUT + 470µF·100nF → SEN68(470µF), SCD41(470µF), SHT45</text>
+<rect x="50.0" y="736.0" width="840.0" height="9.0" rx="2" fill="#263238" stroke="none" stroke-width="1" />
+<text x="54.0" y="744.0" font-size="10" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<text x="150.0" y="744.0" font-size="10" font-weight="400" fill="#fff" text-anchor="start" >한 점 접지: USB-C GND 근처에서 모음</text>
+<rect x="50.0" y="752.0" width="840.0" height="9.0" rx="2" fill="#1e88e5" stroke="none" stroke-width="1" />
+<text x="54.0" y="760.0" font-size="10" font-weight="700" fill="#fff" text-anchor="start" >SDA</text>
+<text x="150.0" y="760.0" font-size="10" font-weight="400" fill="#fff" text-anchor="start" >GPIO1 → SEN68, SCD41, SHT45</text>
+<rect x="50.0" y="768.0" width="840.0" height="9.0" rx="2" fill="#f9a825" stroke="none" stroke-width="1" />
+<text x="54.0" y="776.0" font-size="10" font-weight="700" fill="#222" text-anchor="start" >SCL</text>
+<text x="150.0" y="776.0" font-size="10" font-weight="400" fill="#222" text-anchor="start" >GPIO2 → 〃</text>
+<text x="40.0" y="818.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >USB-C</text>
+<text x="132.0" y="818.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >(나중, 선택) 전원 전용 브레이크아웃 (VBUS·GND·CC1/CC2 5.1kΩ), 오른쪽 벽. 지금은 ESP32 USB로 급전 (5V 2A 충전기)</text>
+<text x="40.0" y="835.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >ESP32 소켓</text>
+<text x="132.0" y="835.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >USB 포트로 전체 급전, 5V 핀 → 5V 레인, 3V3 핀 → 3V3_MCU, GPIO1/2 → SDA/SCL, GPIO16 ← ZE07 TXD, GPIO17 → ZE07 RXD</text>
+<text x="40.0" y="852.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_TFT 14</text>
+<text x="132.0" y="852.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >1:1 선: VCC=3V3_MCU, GND, CS 10, RST 14, DC 9, MOSI 11, SCK 12, LED 13 (LED 핀 전류 10mA 이하일 때, 크면 3V3 고정), MISO</text>
+<text x="132.0" y="869.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >   8, T_CLK 12, T_CS 21, T_DIN 11, T_DO 8, T_IRQ 39</text>
+<text x="40.0" y="886.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_SEN68 4</text>
+<text x="132.0" y="886.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >브레이크아웃 VDD=3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF (5V 금지)</text>
+<text x="40.0" y="903.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_SCD41 4</text>
+<text x="132.0" y="903.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF</text>
+<text x="40.0" y="920.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_SHT45 4</text>
+<text x="132.0" y="920.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >3V3_SEN, GND, SDA, SCL (STEMMA QT 케이블 써도 됨)</text>
+<text x="40.0" y="937.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_ZE07 4</text>
+<text x="132.0" y="937.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >Vin=5V, GND, TXD → GPIO16, RXD ← GPIO17 + 100nF</text>
+<text x="40.0" y="954.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >센서 쪽</text>
+<text x="132.0" y="954.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >100nF 세라믹은 센서 보드에 있는지 확인 (알리 SCD41, SEN6x 브레이크아웃). 없으면 VDD–GND에 납땜</text>
+<text x="960.0" y="640.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >부품 위치 (mm, x 왼→오, y 위→아래, z 앞→뒤)</text>
+<text x="960.0" y="666.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >부품</text>
+<text x="1135.0" y="666.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >x</text>
+<text x="1215.0" y="666.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >y</text>
+<text x="1295.0" y="666.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >z</text>
+<text x="1370.0" y="666.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >비고</text>
+<line x1="960.0" y1="672.0" x2="1860.0" y2="672.0" stroke="#ccc" stroke-width="1" />
+<rect x="950.0" y="681.0" width="6.0" height="10.0" rx="0" fill="#6a1b9a" stroke="none" stroke-width="1" />
+<text x="960.0" y="690.0" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >2.4" TFT</text>
+<text x="1135.0" y="690.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >18.64–61.36</text>
+<text x="1215.0" y="690.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >6.4–83.6</text>
+<text x="1295.0" y="690.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >0–6.5</text>
+<text x="1370.0" y="690.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >77.2×42.7, 핀헤더 위쪽. 터치 포함 두께 ≈6.5</text>
+<rect x="950.0" y="699.0" width="6.0" height="10.0" rx="0" fill="#8d6e63" stroke="none" stroke-width="1" />
+<text x="960.0" y="708.0" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="start" >레인 기판</text>
+<text x="1135.0" y="708.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >5–75</text>
+<text x="1215.0" y="708.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >12–62</text>
+<text x="1295.0" y="708.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >12–13.6</text>
+<text x="1370.0" y="708.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >만능기판 5×7cm (가로로)</text>
+<rect x="950.0" y="717.0" width="6.0" height="10.0" rx="0" fill="#3949ab" stroke="none" stroke-width="1" />
+<text x="960.0" y="726.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="start" >ESP32-S3</text>
+<text x="1135.0" y="726.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >8–71</text>
+<text x="1215.0" y="726.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13–38.4</text>
+<text x="1295.0" y="726.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13.6–27</text>
+<text x="1370.0" y="726.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >≈63×25.4, 암 소켓. USB 쪽이 왼쪽 벽</text>
+<rect x="950.0" y="735.0" width="6.0" height="10.0" rx="0" fill="#c62828" stroke="none" stroke-width="1" />
+<text x="960.0" y="744.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >USB-C</text>
+<text x="1135.0" y="744.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >64–79</text>
+<text x="1215.0" y="744.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >44–56</text>
+<text x="1295.0" y="744.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13.6–17</text>
+<text x="1370.0" y="744.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(나중, 선택) USB-C 전원 브레이크아웃 ≈15×12. 시험 단계는 ESP32 USB로 급전</text>
+<rect x="950.0" y="753.0" width="6.0" height="10.0" rx="0" fill="#c62828" stroke="none" stroke-width="1" />
+<text x="960.0" y="762.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >AMS1117</text>
+<text x="1135.0" y="762.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >8–25</text>
+<text x="1215.0" y="762.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >42–53</text>
+<text x="1295.0" y="762.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13.6–19</text>
+<text x="1370.0" y="762.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >AMS1117-3.3 모듈 ≈17×11 → 센서 3.3V</text>
+<rect x="950.0" y="771.0" width="6.0" height="10.0" rx="0" fill="#c62828" stroke="none" stroke-width="1" />
+<text x="960.0" y="780.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >1000µF</text>
+<text x="1135.0" y="780.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >28–48</text>
+<text x="1215.0" y="780.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >42–52</text>
+<text x="1295.0" y="780.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13.6–24</text>
+<text x="1370.0" y="780.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >Ø10×20 눕힘, 5V 입력 (USB-C 옆)</text>
+<rect x="950.0" y="789.0" width="6.0" height="10.0" rx="0" fill="#c62828" stroke="none" stroke-width="1" />
+<text x="960.0" y="798.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >470µF×3 · 커넥터</text>
+<text x="1135.0" y="798.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >8–60</text>
+<text x="1215.0" y="798.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >54–61</text>
+<text x="1295.0" y="798.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >13.6–22</text>
+<text x="1370.0" y="798.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >470µF Ø8 눕힘: AMS 출력, SEN68, SCD41</text>
+<rect x="950.0" y="807.0" width="6.0" height="10.0" rx="0" fill="#2e7d32" stroke="none" stroke-width="1" />
+<text x="960.0" y="816.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >SEN68</text>
+<text x="1135.0" y="816.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >2–57.2</text>
+<text x="1215.0" y="816.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >64–85.3</text>
+<text x="1295.0" y="816.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >18–43.6</text>
+<text x="1370.0" y="816.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >55.2×21.3×25.6, 흡·배기면을 뒷벽에 (방향 확인)</text>
+<rect x="950.0" y="825.0" width="6.0" height="10.0" rx="0" fill="#2e7d32" stroke="none" stroke-width="1" />
+<text x="960.0" y="834.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >SEN6x 브레이크아웃</text>
+<text x="1135.0" y="834.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >60–77.8</text>
+<text x="1215.0" y="834.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >14–39.4</text>
+<text x="1295.0" y="834.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >41–43</text>
+<text x="1370.0" y="834.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >≈17.8×25.4, 뒷벽에 세워 붙임</text>
+<rect x="950.0" y="843.0" width="6.0" height="10.0" rx="0" fill="#2e7d32" stroke="none" stroke-width="1" />
+<text x="960.0" y="852.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >ZE07-CO</text>
+<text x="1135.0" y="852.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >2–27.4</text>
+<text x="1215.0" y="852.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >40–62.4</text>
+<text x="1295.0" y="852.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >25–43.3</text>
+<text x="1370.0" y="852.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >25.4×22.4×18.3, 가스 입구를 뒷벽으로</text>
+<rect x="950.0" y="861.0" width="6.0" height="10.0" rx="0" fill="#2e7d32" stroke="none" stroke-width="1" />
+<text x="960.0" y="870.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >SCD41</text>
+<text x="1135.0" y="870.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >30–55</text>
+<text x="1215.0" y="870.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >40–60</text>
+<text x="1295.0" y="870.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >34–43</text>
+<text x="1370.0" y="870.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >알리 모듈 ≈25×20 (실측), 받침 위</text>
+<rect x="950.0" y="879.0" width="6.0" height="10.0" rx="0" fill="#2e7d32" stroke="none" stroke-width="1" />
+<text x="960.0" y="888.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >SHT45</text>
+<text x="1135.0" y="888.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >61–78.8</text>
+<text x="1215.0" y="888.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >63.5–89.1</text>
+<text x="1295.0" y="888.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >40–42</text>
+<text x="1370.0" y="888.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >17.8×25.6, 막힌 구석 칸 (오른쪽 아래)</text>
+<text x="40.0" y="1011.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >전선 (길이는 배치 기준 추정, 서비스 여유 2~3cm 포함)</text>
+<text x="40.0" y="1037.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W1</text>
+<text x="80.0" y="1037.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >TFT ↔ 기판</text>
+<text x="220.0" y="1037.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >14가닥</text>
+<text x="290.0" y="1037.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈6cm</text>
+<text x="350.0" y="1037.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT 핀헤더에 직접 납땜 (커넥터를 쓰면 화면과 기판 사이를 더 띄워야 함)</text>
+<text x="40.0" y="1056.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W2</text>
+<text x="80.0" y="1056.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >기판 ↔ SEN68</text>
+<text x="220.0" y="1056.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4+6가닥</text>
+<text x="290.0" y="1056.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈6cm</text>
+<text x="350.0" y="1056.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >기판 → 브레이크아웃 4가닥, 브레이크아웃 → SEN68 JST-GH 6핀 (1번 핀 방향 확인)</text>
+<text x="40.0" y="1075.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W3</text>
+<text x="80.0" y="1075.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >기판 ↔ SCD41</text>
+<text x="220.0" y="1075.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4가닥</text>
+<text x="290.0" y="1075.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈5cm</text>
+<text x="350.0" y="1075.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >3.3V·GND는 꼬아서</text>
+<text x="40.0" y="1094.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W4</text>
+<text x="80.0" y="1094.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >기판 ↔ ZE07-CO</text>
+<text x="220.0" y="1094.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4가닥</text>
+<text x="290.0" y="1094.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈5cm</text>
+<text x="350.0" y="1094.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >ZE07 핀 간격이 좁음 → 핀에 선을 직접 납땜하거나 소켓</text>
+<text x="40.0" y="1113.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W5</text>
+<text x="80.0" y="1113.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >기판 ↔ SHT45</text>
+<text x="220.0" y="1113.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4가닥</text>
+<text x="290.0" y="1113.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈7cm</text>
+<text x="350.0" y="1113.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SHT45 칸 벽의 작은 구멍(Ø4)으로 통과 → 글루로 막기</text>
+<text x="40.0" y="1138.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >전력: 5V 평균 약 0.15~0.27A, 순간 약 0.72A (ESP32 Wi-Fi 송신 + SCD41 측정 겹칠 때) → 5V 1A 이상, 2A 어댑터 권장</text>
+<rect x="948.0" y="989.0" width="920.0" height="241.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="960.0" y="1013.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >1. 초안: 치수는 판매 표기값. 실물(SCD41 알리 모듈, USB-C 브레이크아웃, AMS1117 모듈, ESP32 핀 줄 간격,</text>
+<text x="960.0" y="1032.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >   TFT 보이는 영역 위치, SEN68 흡·배기 방향)을 재서 PARTS 표를 고친 뒤 CAD로</text>
+<text x="960.0" y="1051.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >2. 열: ESP32·AMS1117은 앞층, 센서는 뒤층 아래. 바닥·뒤 아래로 흡기 → 윗면 배기 (뒤층 위쪽 빈 공간이 통로)</text>
+<text x="960.0" y="1070.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >3. SHT45는 오른쪽 아래 구석의 막힌 칸 (오른쪽 벽·바닥·뒷벽 슬롯). 조립 후 다른 온습도계와 비교해</text>
+<text x="960.0" y="1089.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >   오프셋 정하기 (실측 필요)</text>
+<text x="960.0" y="1108.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4. SEN68 흡기와 배기 사이에 뒷판 안쪽 리브 → 배기가 다시 흡기로 돌지 않게</text>
+<text x="960.0" y="1127.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >5. 분할: 앞판(화면 창) + 몸통 + 뒷판. 뒷판을 열면 센서 손볼 수 있게, M2.5 열압입 인서트</text>
+<text x="960.0" y="1146.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >6. 출력: PETG 또는 ASA. 둥근 모서리는 앞판 R14, 옆·뒤 가장자리는 R5 이상 필렛</text>
+<text x="960.0" y="1165.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >7. 시험 단계는 ESP32 USB(왼쪽) 하나로 급전·업로드. 나중에 오른쪽 USB-C를 달면 둘을 동시에 꽂지 않음 (SS34 없음)</text>
+<text x="960.0" y="1184.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >8. 세워서 볼 때 화면이 위를 보게 하려면 뒤쪽 아래를 비스듬히 깎아 10~15° 기울이기 (선택)</text>
+<text x="960.0" y="1203.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >9. 전해 캡 극성(흰 띠 = −) 주의. 16V 내압이라 5V·3.3V에 여유 충분</text>
+</svg>

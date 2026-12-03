@@ -1,0 +1,41 @@
+// SEN68·SCD41 측정값 응답 해석 (하드웨어 무관, native 테스트: test/test_sensirion_data)
+//
+// SEN68 read_measured_values (0x0467): 9워드 = 27바이트 (워드마다 CRC)
+//   PM1, PM2.5, PM4, PM10 (uint16, /10 µg/m³), 습도 (int16, /100 %RH), 온도 (int16, /200 °C),
+//   VOC 지수 (int16, /10), NOx 지수 (int16, /10), HCHO (uint16, /10 ppb)
+//   값이 없으면 uint16 0xFFFF, int16 0x7FFF → NAN
+//   (SEN6x 데이터시트 기준. 실물로 순서·배율 확인 필요)
+// SEN6x get_data_ready (0x0202): 1워드, 하위 바이트가 1이면 준비됨
+// SCD4x read_measurement (0xEC05): CO2 ppm, 온도 raw, 습도 raw (3워드)
+// SCD4x get_data_ready_status (0xE4B8): 하위 11비트가 0이 아니면 준비됨
+#pragma once
+
+#include <stddef.h>
+#include <stdint.h>
+
+namespace sensirion_data {
+
+struct Sen68Values {
+  float pm1, pm25, pm4, pm10;  // µg/m³
+  float rh;                    // %RH
+  float temp_c;                // °C
+  float voc_index, nox_index;  // 1~500 (NOx는 시작 후 수 분간 값 없음)
+  float hcho_ppb;              // ppb
+};
+
+struct Scd4xValues {
+  uint16_t co2_ppm;  // 0이면 아직 유효한 값 아님
+  float temp_c;
+  float rh;
+};
+
+constexpr size_t kSen68Bytes = 27;
+constexpr size_t kScd4xBytes = 9;
+
+// CRC가 하나라도 틀리면 false (out은 건드리지 않음)
+bool parseSen68(const uint8_t* buf, Sen68Values* out);
+bool parseScd4x(const uint8_t* buf, Scd4xValues* out);
+bool sen6xDataReady(const uint8_t* buf3, bool* ready);
+bool scd4xDataReady(const uint8_t* buf3, bool* ready);
+
+}  // namespace sensirion_data

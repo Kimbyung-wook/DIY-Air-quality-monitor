@@ -1,0 +1,97 @@
+// 센서 네 개를 묶어 sensors::Readings를 채운다 (docs/dev-split.md §2 '실제 API').
+//
+//   sensors::SensorHub hub(i2c_bus, &ze07_stream);   // 보드: src/sensors/arduino_sensors.h
+//   hub.begin(millis());
+//   loop: hub.poll(millis());   // 막지 않음. 10ms마다 불러도 됨 (I2C 거래는 poll당 장치마다 최대 1번)
+//         const sensors::Readings& r = hub.readings();
+//
+// 측정 주기: SEN68 1초, SCD41 30초(저전력, 5초마다 준비 확인), SHT45 2초, ZE07 1초(센서가 보냄)
+// 평균은 하지 않는다 (센서 값 그대로). 평균·이력은 통합 쪽.
+#pragma once
+
+#include "scd41_driver.h"
+#include "sen68_driver.h"
+#include "sht45_driver.h"
+#include "ze07_driver.h"
+
+namespace sensors {
+
+struct HubConfig {
+  bool scd41_low_power = true;                          // false = 5초 주기 (시험용)
+  uint32_t ze07_preheat_ms = Ze07Driver::kDefaultPreheatMs;
+  uint16_t altitude_m = 0;                              // SCD41 설치 고도
+  float sen68_temp_offset_c = 0.0f;                     // SEN68 온도 오프셋 (보통 음수: 케이스 발열)
+  uint32_t recovery_min_interval_ms = 10000;            // 버스 9펄스 복구 최소 간격
+};
+
+// UI-13 I2C ID 스캔 결과
+struct I2cDeviceInfo {
+  uint8_t addr;
+  const char* name;  // "SHT45" 등
+  bool found;        // 주소 응답 (드라이버가 동작 중이면 ping 없이 true)
+  State state;       // 드라이버 상태
+  char id[48];       // 식별 결과 (예: "SCD41 시리얼 1A2B3C4D5E6F"), 없으면 ""
+};
+
+struct I2cScanResult {
+  static const int kMaxFound = 16;
+  uint8_t found[kMaxFound];  // 응답한 주소 (0x08~0x77, 오름차순)
+  int n_found;               // 응답한 주소 수 (kMaxFound를 넘을 수 있음)
+  I2cDeviceInfo expected[3]; // 0x44 SHT45, 0x62 SCD41, 0x6B SEN68
+  uint32_t recoveries;       // 부팅 후 버스 복구 횟수
+};
+
+// 예상 밖 주소 설명 ("SHT4x 주소 B형?" 등, 모르면 "예상 밖 장치")
+const char* describeI2cAddr(uint8_t addr);
+
+typedef void (*StateListener)(Id id, State from, State to, void* ctx);
+
+class SensorHub {
+ public:
+  // ze07이 nullptr이면 ZE07은 계속 Missing
+  SensorHub(I2cBus& i2c, ByteStream* ze07, const HubConfig& cfg = HubConfig());
+
+  void begin(uint32_t now_ms);
+  void poll(uint32_t now_ms);
+  const Readings& readings() const { return r_; }
+
+  // 설정 (값은 통합 쪽 NVS에 저장, 부팅 때 HubConfig나 이 함수로 넣음)
+  void setAltitude(uint16_t m);
+  void setSen68TempOffset(float c);
+  // SCD41 FRC: 되돌리기 어려운 동작 → 메뉴 확인·API 호출로만 부를 것. 결과는 frcResult()
+  FrcRequest forceRecalibration(uint16_t ref_ppm, uint32_t now_ms);
+  const FrcResult& frcResult() const { return scd41_.frcResult(); }
+
+  // 주소 스캔 (막음: 최대 112번 ping, 100kHz에서 수십 ms). 동작 중인 센서 주소는 ping하지 않음
+  I2cScanResult scanI2c();
+
+  // 상태가 바뀔 때마다 poll 안에서 불림 (예: Ok → Error면 이벤트 푸시)
+  void setStateListener(StateListener fn, void* ctx) {
+    listener_ = fn;
+    listener_ctx_ = ctx;
+  }
+
+  Sen68Driver& sen68() { return sen68_; }
+  Scd41Driver& scd41() { return scd41_; }
+  Sht45Driver& sht45() { return sht45_; }
+  Ze07Driver& ze07() { return ze07_; }
+  uint32_t recoveries() const { return recoveries_; }
+
+ private:
+  State current(Id id) const;
+
+  I2cBus& i2c_;
+  HubConfig cfg_;
+  Readings r_;
+  Sen68Driver sen68_;
+  Scd41Driver scd41_;
+  Sht45Driver sht45_;
+  Ze07Driver ze07_;
+  StateListener listener_ = nullptr;
+  void* listener_ctx_ = nullptr;
+  uint32_t last_recovery_ms_ = 0;
+  bool recovered_once_ = false;
+  uint32_t recoveries_ = 0;
+};
+
+}  // namespace sensors
