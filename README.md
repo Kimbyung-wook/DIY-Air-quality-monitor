@@ -83,7 +83,7 @@ flowchart LR
 | I2C SDA / SCL | 1 / 2 | | TFT SCK / MOSI | 12 / 11 |
 | 5V 전압 ADC (분압) | 4 | | TFT CS / DC / RST | 10 / 9 / 14 |
 | 센서 3.3V 전압 ADC (분압) | 5 | | TFT 백라이트 PWM | 13 |
-| (비움) | 6 / 7 / 15 / 18 | | UART1 RX ← ZE07 TX / TX → ZE07 RX | 16 / 17 |
+| (비움) | 6 / 7 / 15 / 17 / 18 | | UART1 RX ← ZE07 TX (수신 전용, ZE07 RXD 미연결) | 16 |
 | SPI MISO (TFT SDO · 터치 T_DO) | 8 | | 터치 CS / IRQ (XPT2046) | 21 / 39 |
 
 사용 금지: 0, 3, 45, 46 (스트래핑), 19, 20 (USB), 35~37 (Octal PSRAM), 38·48 (보드 RGB LED)

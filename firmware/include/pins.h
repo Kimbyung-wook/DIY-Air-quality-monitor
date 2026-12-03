@@ -18,7 +18,8 @@ constexpr int PIN_ADC_3V3_SENSOR = 5;  // 센서 3.3V 레일, LM1117 출력 (ADC
 
 // ZE07-CO (UART1, 9600 8N1, 3V TTL)
 constexpr int PIN_ZE07_RX = 16; // ESP32 RX ← ZE07 TX
-constexpr int PIN_ZE07_TX = 17; // ESP32 TX → ZE07 RX
+// ZE07 RXD(핀 7)는 연결하지 않음 (DEC-HW-09): 입력 0~3.0V라 ESP32 TX 3.3V High가 넘고, 펌웨어는 보낼 것이 없음.
+// GPIO 17은 비움. Serial1 TX = -1 (핀 배정 안 함)
 
 // 2.4" SPI TFT (기본 ILI9341, 도착 후 확인) + XPT2046 터치. SPI2 버스 공유, CS로 구분
 constexpr int PIN_TFT_DC = 9;

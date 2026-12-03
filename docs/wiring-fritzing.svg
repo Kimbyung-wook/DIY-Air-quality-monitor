@@ -378,7 +378,7 @@
 <rect x="1182.5" y="741.5" width="7" height="7" rx="1" fill="#d4af37" stroke="#7a5c12" stroke-width=".7"/>
 <text x="1193" y="748" font-size="8" fill="#fff">TX</text>
 <rect x="1182.5" y="757.5" width="7" height="7" rx="1" fill="#d4af37" stroke="#7a5c12" stroke-width=".7"/>
-<text x="1193" y="764" font-size="8" fill="#fff">RX</text>
+<text x="1193" y="764" font-size="8" fill="#fff">RX (미연결)</text>
 <rect x="1216.5" y="820.5" width="7" height="7" rx="1" fill="#d4af37" stroke="#7a5c12" stroke-width=".7"/>
 <text x="1220" y="817" font-size="8" fill="#fff" text-anchor="middle">VIN</text>
 <rect x="1236.5" y="820.5" width="7" height="7" rx="1" fill="#d4af37" stroke="#7a5c12" stroke-width=".7"/>
@@ -578,9 +578,6 @@
 <path class="w" stroke="#43a047" d="M1186,745 L378,745 L378,805"/>
 <circle cx="1186" cy="745" r="2.6" fill="#43a047" stroke="#0006" stroke-width=".8"/>
 <circle cx="378" cy="805" r="2.6" fill="#43a047" stroke="#0006" stroke-width=".8"/>
-<path class="w" stroke="#9ccc65" d="M1186,761 L394,761 L394,805"/>
-<circle cx="1186" cy="761" r="2.6" fill="#9ccc65" stroke="#0006" stroke-width=".8"/>
-<circle cx="394" cy="805" r="2.6" fill="#9ccc65" stroke="#0006" stroke-width=".8"/>
 <path class="w" stroke="#e53935" d="M1220,824 L1220,1000"/>
 <circle cx="1220" cy="824" r="2.6" fill="#e53935" stroke="#0006" stroke-width=".8"/>
 <circle cx="1220" cy="1000" r="2.6" fill="#e53935" stroke="#0006" stroke-width=".8"/>

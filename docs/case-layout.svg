@@ -184,7 +184,7 @@
 <text x="40.0" y="818.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >USB-C</text>
 <text x="132.0" y="818.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >(나중, 선택) 전원 전용 브레이크아웃 (VBUS·GND·CC1/CC2 5.1kΩ), 오른쪽 벽. 지금은 ESP32 USB로 급전 (5V 2A 충전기)</text>
 <text x="40.0" y="835.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >ESP32 소켓</text>
-<text x="132.0" y="835.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >USB 포트로 전체 급전, 5V 핀 → 5V 레인, 3V3 핀 → 3V3_MCU, GPIO1/2 → SDA/SCL, GPIO16 ← ZE07 TXD, GPIO17 → ZE07 RXD</text>
+<text x="132.0" y="835.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >USB 포트로 전체 급전, 5V 핀 → 5V 레인, 3V3 핀 → 3V3_MCU, GPIO1/2 → SDA/SCL, GPIO16 ← ZE07 TXD (RXD 미연결, DEC-HW-09)</text>
 <text x="40.0" y="852.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_TFT 14</text>
 <text x="132.0" y="852.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >1:1 선: VCC=3V3_MCU, GND, CS 10, RST 14, DC 9, MOSI 11, SCK 12, LED 13 (LED 핀 전류 10mA 이하일 때, 크면 3V3 고정), MISO</text>
 <text x="132.0" y="869.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >   8, T_CLK 12, T_CS 21, T_DIN 11, T_DO 8, T_IRQ 39</text>
@@ -194,8 +194,8 @@
 <text x="132.0" y="903.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF</text>
 <text x="40.0" y="920.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_SHT45 4</text>
 <text x="132.0" y="920.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >3V3_SEN, GND, SDA, SCL (STEMMA QT 케이블 써도 됨)</text>
-<text x="40.0" y="937.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_ZE07 4</text>
-<text x="132.0" y="937.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >Vin=5V, GND, TXD → GPIO16, RXD ← GPIO17 + 100nF</text>
+<text x="40.0" y="937.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >J_ZE07 3</text>
+<text x="132.0" y="937.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >Vin=5V, GND, TXD → GPIO16 + 100nF (RXD 미연결)</text>
 <text x="40.0" y="954.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >센서 쪽</text>
 <text x="132.0" y="954.0" font-size="11" font-weight="400" fill="#444" text-anchor="start" >100nF 세라믹은 센서 보드에 있는지 확인 (알리 SCD41, SEN6x 브레이크아웃). 없으면 VDD–GND에 납땜</text>
 <text x="960.0" y="640.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >부품 위치 (mm, x 왼→오, y 위→아래, z 앞→뒤)</text>
@@ -295,7 +295,7 @@
 <text x="350.0" y="1075.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >3.3V·GND는 꼬아서</text>
 <text x="40.0" y="1094.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W4</text>
 <text x="80.0" y="1094.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >기판 ↔ ZE07-CO</text>
-<text x="220.0" y="1094.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >4가닥</text>
+<text x="220.0" y="1094.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >3가닥</text>
 <text x="290.0" y="1094.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >≈5cm</text>
 <text x="350.0" y="1094.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >ZE07 핀 간격이 좁음 → 핀에 선을 직접 납땜하거나 소켓</text>
 <text x="40.0" y="1113.0" font-size="11" font-weight="700" fill="#222" text-anchor="start" >W5</text>

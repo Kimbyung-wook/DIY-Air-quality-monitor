@@ -24,7 +24,7 @@
   - Arduino 어댑터 `src/sensors/` (Wire, HardwareSerial)
 - 통합 세션은 드라이버가 끝나기 전에는 가짜 `Readings`로 화면·API를 개발하고, 끝나면 `main.cpp`에 연결
 - 실제 API (드라이버 세션, 2026-12-03). 헤더 주석이 상세 기준
-  - 보드에서 시작: `#include "sensors/arduino_sensors.h"` → `sensors::SensorHub& hub = sensors::setupSensors(cfg);` (Wire 100kHz GPIO 1·2, Serial1 9600 RX16·TX17, `hub.begin()`까지 함. 한 번만). `loop()`: `hub.poll(millis())` (막지 않음, 10ms마다 OK), `hub.readings()` → `sensors::Readings`
+  - 보드에서 시작: `#include "sensors/arduino_sensors.h"` → `sensors::SensorHub& hub = sensors::setupSensors(cfg);` (Wire 100kHz GPIO 1·2, Serial1 9600 RX16 수신 전용, `hub.begin()`까지 함. 한 번만). `loop()`: `hub.poll(millis())` (막지 않음, 10ms마다 OK), `hub.readings()` → `sensors::Readings`
   - `sensors::HubConfig` (`lib/sensors/sensor_hub.h`): `scd41_low_power`(기본 true = 30초), `ze07_preheat_ms`(기본 180000), `altitude_m`, `sen68_temp_offset_c`, `recovery_min_interval_ms`. NVS 값은 통합 쪽이 읽어 여기 넣음
   - 설정: `hub.setAltitude(uint16_t m)` (SCD41 측정 멈춤→고도→재시작, 최대 5초 뒤 적용), `hub.setSen68TempOffset(float c)` (측정 중 적용)
   - FRC: `sensors::FrcRequest hub.forceRecalibration(uint16_t ppm, millis())` → `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(350~2000 밖)`. 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok

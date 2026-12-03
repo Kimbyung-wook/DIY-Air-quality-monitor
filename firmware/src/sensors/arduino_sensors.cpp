@@ -64,7 +64,8 @@ SensorHub& setupSensors(const HubConfig& cfg, Stream* ze07, uint32_t i2c_hz) {
   bus.begin(i2c_hz);
 #if !defined(ARDUINO_ARCH_ESP8266)
   if (!ze07) {
-    Serial1.begin(9600, SERIAL_8N1, PIN_ZE07_RX, PIN_ZE07_TX);
+    // 수신 전용 (DEC-HW-09). arduino-esp32는 RX·TX가 모두 -1일 때만 기본 핀을 쓰므로 TX -1은 배정 안 함
+    Serial1.begin(9600, SERIAL_8N1, PIN_ZE07_RX, -1);
     ze07 = &Serial1;
   }
 #endif

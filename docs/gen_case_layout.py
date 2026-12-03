@@ -253,13 +253,13 @@ for i, ln in enumerate(lanes):
 conns = [
     ("USB-C", "(나중, 선택) 전원 전용 브레이크아웃 (VBUS·GND·CC1/CC2 5.1kΩ), 오른쪽 벽. 지금은 ESP32 USB로 급전 (5V 2A 충전기)"),
     ("ESP32 소켓", "USB 포트로 전체 급전, 5V 핀 → 5V 레인, 3V3 핀 → 3V3_MCU, GPIO1/2 → SDA/SCL, "
-                  "GPIO16 ← ZE07 TXD, GPIO17 → ZE07 RXD"),
+                  "GPIO16 ← ZE07 TXD (RXD 미연결, DEC-HW-09)"),
     ("J_TFT 14", "1:1 선: VCC=3V3_MCU, GND, CS 10, RST 14, DC 9, MOSI 11, SCK 12, LED 13 (LED 핀 전류 10mA 이하일 때, 크면 3V3 고정), "
                  "MISO 8, T_CLK 12, T_CS 21, T_DIN 11, T_DO 8, T_IRQ 39"),
     ("J_SEN68 4", "브레이크아웃 VDD=3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF (5V 금지)"),
     ("J_SCD41 4", "3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF"),
     ("J_SHT45 4", "3V3_SEN, GND, SDA, SCL (STEMMA QT 케이블 써도 됨)"),
-    ("J_ZE07 4", "Vin=5V, GND, TXD → GPIO16, RXD ← GPIO17 + 100nF"),
+    ("J_ZE07 3", "Vin=5V, GND, TXD → GPIO16 + 100nF (RXD 미연결)"),
     ("센서 쪽", "100nF 세라믹은 센서 보드에 있는지 확인 (알리 SCD41, SEN6x 브레이크아웃). 없으면 VDD–GND에 납땜"),
 ]
 cy = by + bh + 22
@@ -295,7 +295,7 @@ harness = [
     ("W1", "TFT ↔ 기판", "14", "≈6cm", "TFT 핀헤더에 직접 납땜 (커넥터를 쓰면 화면과 기판 사이를 더 띄워야 함)"),
     ("W2", "기판 ↔ SEN68", "4+6", "≈6cm", "기판 → 브레이크아웃 4가닥, 브레이크아웃 → SEN68 JST-GH 6핀 (1번 핀 방향 확인)"),
     ("W3", "기판 ↔ SCD41", "4", "≈5cm", "3.3V·GND는 꼬아서"),
-    ("W4", "기판 ↔ ZE07-CO", "4", "≈5cm", "ZE07 핀 간격이 좁음 → 핀에 선을 직접 납땜하거나 소켓"),
+    ("W4", "기판 ↔ ZE07-CO", "3", "≈5cm", "ZE07 핀 간격이 좁음 → 핀에 선을 직접 납땜하거나 소켓"),
     ("W5", "기판 ↔ SHT45", "4", "≈7cm", "SHT45 칸 벽의 작은 구멍(Ø4)으로 통과 → 글루로 막기"),
 ]
 for i, (a, b, c_, d, f) in enumerate(harness):

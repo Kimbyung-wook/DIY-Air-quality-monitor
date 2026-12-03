@@ -17,7 +17,7 @@
 
                     [SmartThings Hub v3]
                             │ Wi-Fi (HTTP 폴링, mDNS, 이벤트 즉시 전달, 허브 시각)
- I2C (SDA 1, SCL 2) ── [ESP32-S3] ── UART1 (RX 16, TX 17, 9600bps) ── ZE07-CO
+ I2C (SDA 1, SCL 2) ── [ESP32-S3] ── UART1 (RX 16 수신 전용, 9600bps) ── ZE07-CO
   SEN68  0x6B               │     ── SPI2 (SCK 12, MOSI 11, MISO 8, CS 10, DC 9, RST 14) ── TFT, 백라이트 PWM 13, 터치 (CS 21, IRQ 39)
   SCD41  0x62               │
   SHT45  0x44               ├── ADC1 (GPIO 4 ← 5V 분압, GPIO 5 ← 센서 3.3V 분압)
@@ -196,10 +196,10 @@
 | TFT 백라이트 (PWM) | 13 | LEDC PWM (DES-HW-05) |
 | TFT RST | 14 | |
 | UART RX | 16 | ZE07-CO TX (3V TTL) |
-| UART TX | 17 | ZE07-CO RX |
 | 터치 CS | 21 | XPT2046 T_CS |
 | 터치 IRQ | 39 | XPT2046 T_IRQ (눌리면 LOW, 하강 에지로 화면 깨우기) |
 | 비움 | 6, 7, 15, 18 | 옛 PGOOD·CHG, 엔코더 A·B (2026-12-02 제외) |
+| 비움 | 17 | 옛 UART TX → ZE07 RX. ZE07 RXD(핀 7)는 연결 안 함 (DEC-HW-09, 2026-12-03) |
 | 사용 금지 | 0, 3, 45, 46 (스트래핑), 19, 20 (USB), 35~37 (PSRAM), 38 (v1.1 RGB LED), 48 (v1.0 RGB LED) | |
 
 ### DES-HW-04 I2C 버스 — 구현
