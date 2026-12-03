@@ -34,6 +34,9 @@ Config sample() {
   c.ui.sleep_brightness_pct = 15;
   c.tz_offset_min = -300;  // 음수도 저장 (UTC-5)
   c.fan_clean_days = 14;
+  c.ui.main_layout = ui::kLayoutSelect;
+  c.ui.main_rows[0] = ui::kPm1;
+  c.ui.main_rows[3] = ui::kPm1;  // 같은 항목 두 줄도 허용
   return c;
 }
 
@@ -66,6 +69,9 @@ void test_roundtrip_keeps_every_field() {
   TEST_ASSERT_EQUAL(15, c.ui.sleep_brightness_pct);
   TEST_ASSERT_EQUAL(-300, c.tz_offset_min);
   TEST_ASSERT_EQUAL(14, c.fan_clean_days);
+  TEST_ASSERT_EQUAL(ui::kLayoutSelect, c.ui.main_layout);
+  const uint8_t rows[4] = {ui::kPm1, ui::kPm25, ui::kVoc, ui::kPm1};
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(rows, c.ui.main_rows, 4);
 }
 
 void test_corrupt_blob_gives_defaults() {
@@ -99,6 +105,37 @@ void test_unknown_tag_is_skipped_missing_tag_is_default() {
   TEST_ASSERT_EQUAL(540, c.tz_offset_min);
   TEST_ASSERT_EQUAL(7, c.fan_clean_days);
   TEST_ASSERT_EQUAL(10, c.ui.sleep_brightness_pct);
+  // 메인 화면 구성 없는 예전 형식 → 전체, 줄 기본 CO2·PM2.5·VOC·HCHO (REQ-UI-41)
+  TEST_ASSERT_EQUAL(ui::kLayoutAll, c.ui.main_layout);
+  const uint8_t rows[4] = {ui::kCo2, ui::kPm25, ui::kVoc, ui::kHcho};
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(rows, c.ui.main_rows, 4);
+}
+
+// 메인 화면 구성 범위 검사 (REQ-UI-41, DEC-UI-32): 모드 0/1, 줄은 PM1~HCHO만, 틀린 줄만 기본값
+void test_main_layout_sanitize() {
+  Config c;
+  TEST_ASSERT_FALSE(sanitize(&c));
+  c.ui.main_layout = 2;
+  c.ui.main_rows[0] = ui::kTemp;   // 온도·습도는 1행 고정이라 줄에 못 씀
+  c.ui.main_rows[1] = ui::kRh;
+  c.ui.main_rows[2] = ui::kNox;    // 맞는 값은 그대로
+  c.ui.main_rows[3] = 200;
+  TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(ui::kLayoutAll, c.ui.main_layout);
+  TEST_ASSERT_EQUAL(ui::kCo2, c.ui.main_rows[0]);
+  TEST_ASSERT_EQUAL(ui::kPm25, c.ui.main_rows[1]);
+  TEST_ASSERT_EQUAL(ui::kNox, c.ui.main_rows[2]);
+  TEST_ASSERT_EQUAL(ui::kHcho, c.ui.main_rows[3]);
+  // 저장본에 틀린 값이 있어도 읽을 때 고침
+  c.ui.main_layout = ui::kLayoutSelect;
+  c.ui.main_rows[1] = ui::kItemCount;
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(c, buf, sizeof buf);
+  Config r;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &r));
+  TEST_ASSERT_EQUAL(ui::kLayoutSelect, r.ui.main_layout);
+  TEST_ASSERT_EQUAL(ui::kPm25, r.ui.main_rows[1]);
+  TEST_ASSERT_EQUAL(ui::kNox, r.ui.main_rows[2]);
 }
 
 void test_out_of_range_fields_fall_back_one_by_one() {
@@ -185,6 +222,7 @@ int main(int, char**) {
   RUN_TEST(test_corrupt_blob_gives_defaults);
   RUN_TEST(test_unknown_tag_is_skipped_missing_tag_is_default);
   RUN_TEST(test_out_of_range_fields_fall_back_one_by_one);
+  RUN_TEST(test_main_layout_sanitize);
   RUN_TEST(test_validators);
   RUN_TEST(test_buffer_too_small);
   RUN_TEST(test_save_waits_for_quiet_and_min_interval);

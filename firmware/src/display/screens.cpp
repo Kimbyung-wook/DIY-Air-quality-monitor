@@ -614,8 +614,47 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     snprintf(buf, sizeof buf, "끔  >");
   }
   text(c, fontSmall(), st.sleep_enabled ? kAccent : kDim, middle_right, kWidth - 10, e.y + e.h / 2, buf);
-  text(c, fontSmall(), kDim, middle_left, 12, 216, "밝기는 고정값 (조도 센서 없음)");
-  text(c, fontSmall(), kDim, middle_left, 12, 234, "바로 적용, 몇 초 뒤 저장");
+  // 메인 화면 구성 줄 (REQ-UI-41, DEC-UI-32) → 누르면 구성 화면
+  const ui::Rect& m = L::kMainLayoutEntry;
+  c.fillRoundRect(m.x + 4, m.y + 2, m.w - 8, m.h - 4, 4, ctx.touch.on(m) ? kTilePress : kTile);
+  text(c, fontLabel(), kText, middle_left, 12, m.y + m.h / 2, "메인 화면 구성");
+  const bool sel = st.main_layout == ui::kLayoutSelect;
+  text(c, fontSmall(), sel ? kAccent : kDim, middle_right, kWidth - 10, m.y + m.h / 2, sel ? "선택  >" : "전체  >");
+  text(c, fontSmall(), kDim, middle_left, 12, 254, "밝기는 고정값 (조도 센서 없음)");
+  text(c, fontSmall(), kDim, middle_left, 12, 272, "바로 적용, 몇 초 뒤 저장");
+}
+
+// 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)
+void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const ui::Settings& st = ctx.menu->settings();
+  const bool sel = st.main_layout == ui::kLayoutSelect;
+  drawHeader(c, "메인 화면 구성", "화면", ctx.touch);
+  text(c, fontLabel(), kText, middle_left, 12, 44, "구성");
+  ButtonStyle on, off;
+  on.fill = kAccent;
+  on.stroke = kAccent;
+  drawButton(c, L::kLayoutAllBtn, "전체", ctx.touch, sel ? off : on);
+  drawButton(c, L::kLayoutSelBtn, "선택", ctx.touch, sel ? on : off);
+  ButtonStyle arrow;
+  arrow.font = fontMid();
+  if (!sel) {
+    arrow.stroke = kGrid;
+    arrow.color = kFaint;
+  }
+  const TouchView none;  // 흐린 줄은 눌린 색도 없음
+  for (int k = 0; k < ui::kMainRows; ++k) {
+    const ui::Rect p = L::layoutRowPrev(k), n = L::layoutRowNext(k);
+    char lbl[8];
+    snprintf(lbl, sizeof lbl, "%d줄", k + 1);
+    text(c, fontLabel(), sel ? kText : kFaint, middle_left, 12, p.y + p.h / 2, lbl);
+    drawButton(c, p, "<", sel ? ctx.touch : none, arrow);
+    drawButton(c, n, ">", sel ? ctx.touch : none, arrow);
+    text(c, &fonts::efontKR_14_b, sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
+         ui::itemInfo(st.main_rows[k]).label);
+  }
+  text(c, fontSmall(), kDim, middle_left, 12, 254, "전체: 2열 5행 타일 10개");
+  text(c, fontSmall(), kDim, middle_left, 12, 272, "선택: 온도·습도 + 고른 4줄 (크게)");
+  text(c, fontSmall(), kDim, middle_left, 12, 290, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 취침 모드 (REQ-UI-38·39, DES-UI-06): 켜기·시작·끝(10분 단위, 자정 넘김 가능)·취침 밝기
@@ -834,6 +873,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Wifi: drawWifi(c, ctx); break;
     case ui::Page::Display: drawDisplay(c, ctx); break;
     case ui::Page::Sleep: drawSleep(c, ctx); break;
+    case ui::Page::MainLayout: drawMainLayout(c, ctx); break;
     case ui::Page::Co2Set: drawCo2Set(c, ctx); break;
     case ui::Page::Co2Confirm: drawCo2Confirm(c, ctx); break;
     case ui::Page::Altitude: drawAltitude(c, ctx); break;

@@ -29,6 +29,8 @@ enum Tag : uint8_t {
   kSleepBrightness = 17,
   kTzOffset = 18,
   kFanCleanDays = 19,
+  kMainLayout = 20,  // u8 0 전체 / 1 선택 (REQ-UI-41, DEC-UI-32)
+  kMainRows = 21,    // u8 × 4 선택 줄 항목
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -143,6 +145,16 @@ bool sanitize(Config* c) {
   fixed |= fixStepped(&c->ui.sleep_brightness_pct, ui::kSleepBrightnessRange, d.ui.sleep_brightness_pct);
   fixed |= fixStepped(&c->tz_offset_min, ui::kTzRange, d.tz_offset_min);
   fixed |= fixStepped(&c->fan_clean_days, ui::kFanCleanDaysRange, d.fan_clean_days);
+  if (c->ui.main_layout != ui::kLayoutAll && c->ui.main_layout != ui::kLayoutSelect) {
+    c->ui.main_layout = d.ui.main_layout;
+    fixed = true;
+  }
+  for (int k = 0; k < ui::kMainRows; ++k) {  // 줄마다 따로: 범위 밖이면 그 줄만 기본값
+    if (!ui::rowItemValid(c->ui.main_rows[k])) {
+      c->ui.main_rows[k] = d.ui.main_rows[k];
+      fixed = true;
+    }
+  }
   for (int i = 0; i < ui::kItemCount; ++i) {
     if (ui::validateThreshold(i, c->ui.thr[i]) != ui::ThresholdError::None) {
       c->ui.thr[i] = ui::defaultThreshold(i);
@@ -187,6 +199,8 @@ size_t serialize(const Config& c, uint8_t* out, size_t cap) {
   w.i16(kSleepBrightness, c.ui.sleep_brightness_pct);
   w.i16(kTzOffset, c.tz_offset_min);
   w.i16(kFanCleanDays, c.fan_clean_days);
+  w.u8(kMainLayout, c.ui.main_layout);
+  w.raw(kMainRows, c.ui.main_rows, ui::kMainRows);
   for (int i = 0; i < ui::kItemCount; ++i) {
     const ui::Threshold& t = c.ui.thr[i];
     uint8_t b[17];
@@ -241,6 +255,8 @@ bool deserialize(const uint8_t* in, size_t len, Config* out) {
       case kSleepBrightness: if (n == 2) out->ui.sleep_brightness_pct = rd16(v); break;
       case kTzOffset: if (n == 2) out->tz_offset_min = rd16(v); break;
       case kFanCleanDays: if (n == 2) out->fan_clean_days = rd16(v); break;
+      case kMainLayout: if (n == 1) out->ui.main_layout = v[0]; break;
+      case kMainRows: if (n == ui::kMainRows) memcpy(out->ui.main_rows, v, ui::kMainRows); break;
       default:
         if (tag >= kThrBase && tag < kThrBase + ui::kItemCount && n == 17 && v[0] <= 3) {
           ui::Threshold& t = out->ui.thr[tag - kThrBase];

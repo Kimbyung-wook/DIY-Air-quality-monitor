@@ -257,7 +257,7 @@
 
 ### DES-UI-01 화면 설계 본문 — 설계
 
-만족: REQ-UI-01~40 · 결정: DEC-UI-01~31 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인·그래프·메뉴·경고 기준·센서 값·Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
+만족: REQ-UI-01~41 · 결정: DEC-UI-01~32 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인 전체·선택 구성, 그래프, 메뉴, 경고 기준, 센서 값, Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
 
 ### DES-UI-02 메뉴 상태 머신·터치 영역 — 구현
 
@@ -306,7 +306,7 @@
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`. 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈 |
+| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈 |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |

@@ -553,6 +553,93 @@ void test_sleep_brightness_locked_when_backlight_fixed() {
   TEST_ASSERT_EQUAL(10, m.settings().sleep_brightness_pct);
 }
 
+// --- 메인 화면 구성 (REQ-UI-41, DEC-UI-32) -------------------------------------------------
+void test_main_layout_defaults_and_geometry() {
+  const Settings st;
+  TEST_ASSERT_EQUAL(kLayoutAll, st.main_layout);
+  const uint8_t rows[kMainRows] = {kCo2, kPm25, kVoc, kHcho};
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(rows, st.main_rows, kMainRows);
+  // 선택 줄 = 타일 2~5행과 같은 y·높이, 가로 3~237, 아래 끝은 화면 안
+  for (int k = 0; k < kMainRows; ++k) {
+    const Rect r = layout::selectRowRect(k), t = layout::tileRect(2 + 2 * k);
+    TEST_ASSERT_EQUAL(t.y, r.y);
+    TEST_ASSERT_EQUAL(t.h, r.h);
+    TEST_ASSERT_EQUAL(3, r.x);
+    TEST_ASSERT_EQUAL(237, r.x + r.w);
+  }
+  TEST_ASSERT_TRUE(layout::selectRowRect(3).y + layout::selectRowRect(3).h <= layout::kMainBottom);
+  // 8개를 돌아감: HCHO 다음 = PM1, PM1 이전 = HCHO, 온도·습도는 고를 수 없음
+  TEST_ASSERT_EQUAL(kPm1, cycleRowItem(kHcho, 1));
+  TEST_ASSERT_EQUAL(kHcho, cycleRowItem(kPm1, -1));
+  TEST_ASSERT_FALSE(rowItemValid(kTemp));
+  TEST_ASSERT_FALSE(rowItemValid(kRh));
+  int id = kPm1;
+  for (int i = 0; i < kRowItemCount; ++i) id = cycleRowItem(id, 1);
+  TEST_ASSERT_EQUAL(kPm1, id);
+}
+
+void test_main_layout_page_navigation_and_cycling() {
+  Menu m = at(MenuItem::Display);
+  tap(m, layout::kMainLayoutEntry);
+  TEST_ASSERT_EQUAL(Page::MainLayout, m.page());
+  // 전체 구성이면 줄 </>는 흐리게, 누름 무시
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::layoutRowNext(0)).type);
+  TEST_ASSERT_EQUAL(kCo2, m.settings().main_rows[0]);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kLayoutAllBtn).type);  // 이미 전체
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kLayoutSelBtn).type);
+  TEST_ASSERT_EQUAL(kLayoutSelect, m.settings().main_layout);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::layoutRowNext(0)).type);
+  TEST_ASSERT_EQUAL(kPm25, m.settings().main_rows[0]);  // CO2 → PM2.5 (items.h 순서)
+  tap(m, layout::layoutRowPrev(0));
+  tap(m, layout::layoutRowPrev(0));
+  TEST_ASSERT_EQUAL(kPm1, m.settings().main_rows[0]);
+  tap(m, layout::layoutRowPrev(0));
+  TEST_ASSERT_EQUAL(kHcho, m.settings().main_rows[0]);  // 처음에서 이전 → 마지막
+  tap(m, layout::layoutRowNext(3));
+  TEST_ASSERT_EQUAL(kPm1, m.settings().main_rows[3]);   // HCHO 다음 → PM1
+  TEST_ASSERT_EQUAL(kPm25, m.settings().main_rows[1]);  // 다른 줄은 그대로
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kLayoutAllBtn).type);
+  TEST_ASSERT_EQUAL(kLayoutAll, m.settings().main_layout);
+  TEST_ASSERT_EQUAL(kHcho, m.settings().main_rows[0]);  // 전체로 바꿔도 고른 줄은 남음
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Display, m.page());  // 뒤로 → 화면 설정
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+}
+
+void test_select_rows_open_graph_of_chosen_item() {
+  Settings st;
+  st.main_layout = kLayoutSelect;
+  st.main_rows[0] = kNox;
+  st.main_rows[1] = kCo;
+  st.main_rows[2] = kNox;  // 중복 허용
+  st.main_rows[3] = kPm10;
+  const int expect[kMainRows] = {kNox, kCo, kNox, kPm10};
+  for (int k = 0; k < kMainRows; ++k) {
+    Menu m(st);
+    tap(m, layout::selectRowRect(k));
+    TEST_ASSERT_EQUAL(Page::Graph, m.page());
+    TEST_ASSERT_EQUAL(expect[k], m.graphItem());
+  }
+  // 1행 온도·습도는 그대로 타일
+  Menu m(st);
+  tap(m, layout::tileRect(kRh));
+  TEST_ASSERT_EQUAL(kRh, m.graphItem());
+  // 줄의 오른쪽 끝(전체 구성이면 오른쪽 타일 자리)도 그 줄 항목
+  Menu m2(st);
+  Event e;
+  e.type = EventType::Tap;
+  e.x = 230;
+  e.y = layout::selectRowRect(1).y + 10;
+  m2.onTouch(e);
+  TEST_ASSERT_EQUAL(kCo, m2.graphItem());
+  // 전체 구성이면 같은 자리가 원래 타일 (CO)
+  TEST_ASSERT_EQUAL(kCo, mainItemAt(Settings(), 230, layout::tileRect(kCo).y + 10));
+  TEST_ASSERT_EQUAL(kPm25, mainItemAt(Settings(), 10, layout::tileRect(kPm25).y + 10));
+  TEST_ASSERT_EQUAL(kCo, mainItemAt(st, 10, layout::selectRowRect(1).y + 10));
+  TEST_ASSERT_EQUAL(-1, mainItemAt(st, 1, layout::selectRowRect(1).y + 10));  // 가장자리 틈
+}
+
 // --- 공장 초기화 (REQ-UI-37, DEC-UI-24): 기기 정보 [공장 초기화] 2초만 -------------------------
 void test_factory_reset_needs_hold_on_info() {
   Menu m = at(MenuItem::Info);
@@ -603,6 +690,9 @@ int main(int, char**) {
   RUN_TEST(test_validate_threshold_rules);
   RUN_TEST(test_sleep_page_toggle_times_and_back);
   RUN_TEST(test_sleep_brightness_locked_when_backlight_fixed);
+  RUN_TEST(test_main_layout_defaults_and_geometry);
+  RUN_TEST(test_main_layout_page_navigation_and_cycling);
+  RUN_TEST(test_select_rows_open_graph_of_chosen_item);
   RUN_TEST(test_factory_reset_needs_hold_on_info);
   return UNITY_END();
 }

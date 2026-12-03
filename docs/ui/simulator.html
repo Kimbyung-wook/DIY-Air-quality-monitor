@@ -129,7 +129,9 @@ const vals = Object.assign({}, PRESETS.normal);
 const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
 const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true };
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
-const settings = { alwaysOn: false, brightness: 70, timeout: 30, altitude: 0 };
+const settings = { alwaysOn: false, brightness: 70, timeout: 30, altitude: 0,
+  mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'] };  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+const ROW_ITEMS = GRID.slice(2);  // 선택 줄에 고를 수 있는 8개 (온도·습도 제외, 중복 허용)
 let token = 'a3f9c2e17b4d8e60f1a2b3c4d5e6f708';
 const bootMs = performance.now() - (3 * 3600 + 12 * 60) * 1000;
 
@@ -199,6 +201,7 @@ function lcdFont(o) {
   const F = window.LCD_FONTS, sz = o.s || 12;
   if (o.f === NUM && o.b && sz >= 30) return F.sansb24;  // 보정·고도 화면의 큰 숫자
   if (o.f === NUM && o.b && sz >= 26) return F.sansb18;  // 메인 타일 값 (D-Q8)
+  if (o.f === NUM && o.b && sz >= 20) return F.sansb12;  // 선택 구성 알약 안 이름 (DEC-UI-32)
   const n = sz <= 10 ? '10' : sz <= 12 ? '12' : sz <= 14 ? '14' : sz <= 19 ? '16' : '24';
   return F['kr' + n + (o.b ? '_b' : '')];
 }
@@ -353,20 +356,41 @@ function statusBar() {
   txt(`${sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : C.text });
 }
 // 메인 (DEC-UI-29): 타일 115×57, 윗줄 이름(왼쪽)·단위(오른쪽), 아래 값 오른쪽 정렬 24pt
+function drawTile(i) {
+  const k = GRID[i], tw = 115, th = 57;
+  const m = ITEMS[k], x = 3 + (i % 2) * (tw + 4), y = 23 + (i >> 1) * (th + 2);
+  const id = 'tile_' + k, v = value(k);
+  rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
+  txt(m.label, x + 5, y + 10, { s: 14, b: true, c: C.dim });
+  txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
+  const sv = fmt(v, m.dec), col = v == null ? C.faint : levelColor(level(k, v));
+  const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= tw - 10;  // 칸을 넘으면 18pt로
+  txt(sv, x + tw - 5, y + 54, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });  // 기준선 정렬 (펌웨어 baseline_right)
+  hit(id, x, y, tw, th, { tap: () => { S.gItem = i; go('graph'); } });
+}
+// 선택 구성 줄 (REQ-UI-41, DEC-UI-32): 가로 3~237, 높이 57. PV28-CW처럼 왼쪽 알약(86×32, 단계 색) 안에 이름,
+// 단위는 오른쪽 위 작게, 값은 오른쪽 정렬 24pt (기준선 y+50)
+function drawSelectRow(r) {
+  const k = settings.mainRows[r], m = ITEMS[k], x = 3, w = 234, h = 57, y = 23 + (r + 1) * 59;
+  const id = 'row_' + r, v = value(k), lv = v == null ? -1 : level(k, v);
+  rrect(x, y, w, h, 4, pressed(id) ? C.tilePress : C.tile);
+  const py = y + 12, pill = lv < 0 ? C.faint : [C.ok, C.warn, C.danger][lv];
+  g.beginPath(); g.roundRect(x + 6, py, 86, 32, 16); g.fillStyle = pill; g.fill();
+  txt(m.label, x + 6 + 43, py + 17, { f: NUM, s: 20, b: true, a: 'center', c: lv < 0 ? C.text : C.bg });
+  txt(m.unit, x + w - 6, y + 10, { s: 12, a: 'right', c: C.dim });
+  const sv = fmt(v, m.dec), col = lv < 0 ? C.faint : levelColor(lv);
+  const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= w - 6 - (6 + 86 + 8);
+  txt(sv, x + w - 6, y + 50, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });
+  hit(id, x, y, w, h, { tap: () => { S.gItem = GRID.indexOf(k); go('graph'); } });
+}
 function drawMain() {
   statusBar();
-  const x0 = 3, tw = 115, gap = 4, y0 = 23, th = 57, rg = 2;
-  GRID.forEach((k, i) => {
-    const m = ITEMS[k], x = x0 + (i % 2) * (tw + gap), y = y0 + (i >> 1) * (th + rg);
-    const id = 'tile_' + k, v = value(k);
-    rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-    txt(m.label, x + 5, y + 10, { s: 14, b: true, c: C.dim });
-    txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
-    const sv = fmt(v, m.dec), col = v == null ? C.faint : levelColor(level(k, v));
-    const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= tw - 10;  // 칸을 넘으면 18pt로
-    txt(sv, x + tw - 5, y + 54, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });  // 기준선 정렬 (펌웨어 baseline_right)
-    hit(id, x, y, tw, th, { tap: () => { S.gItem = i; go('graph'); } });
-  });
+  if (settings.mainLayout === 'select') {
+    drawTile(0); drawTile(1);
+    for (let r = 0; r < 4; r++) drawSelectRow(r);
+    return;
+  }
+  GRID.forEach((k, i) => drawTile(i));
 }
 
 // ---------------------------------------------------------------- 화면: 그래프
@@ -724,8 +748,41 @@ function drawDisplay() {
   stepper('bri', 100, 77, () => settings.brightness, v => { settings.brightness = v; }, 10, 10, 100);
   txt('화면 유지 (초)', 12, 136, { s: 13 });
   stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
-  txt('밝기는 고정값 (조도 센서 없음)', 12, 180, { s: 11, c: C.dim });
-  txt('바로 저장됨', 12, 198, { s: 11, c: C.dim });
+  entryRow('sleepE', 160, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
+  const sel = settings.mainLayout === 'select';
+  entryRow('layoutE', 198, '메인 화면 구성', sel ? '선택  >' : '전체  >', sel ? C.accent : C.dim, () => go('mainLayout'));
+  txt('밝기는 고정값 (조도 센서 없음)', 12, 254, { s: 11, c: C.dim });
+  txt('바로 적용, 몇 초 뒤 저장', 12, 272, { s: 11, c: C.dim });
+}
+function entryRow(id, y, label, right, rc, tap) {
+  rrect(4, y + 2, 232, 32, 4, pressed(id) ? C.tilePress : C.tile);
+  txt(label, 12, y + 18, { s: 13 });
+  txt(right, W - 10, y + 18, { s: 12, a: 'right', c: rc });
+  hit(id, 0, y, 240, 36, { tap });
+}
+// 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 1줄~4줄 </> (전체면 흐리게, 누름 무시)
+function drawMainLayout() {
+  header('메인 화면 구성', '화면', 'display');
+  const sel = settings.mainLayout === 'select';
+  txt('구성', 12, 44, { s: 13 });
+  button('lyAll', 100, 31, 62, 26, '전체', { s: 13, fill: sel ? null : C.accent, stroke: sel ? C.line : C.accent, tap: () => { settings.mainLayout = 'all'; } });
+  button('lySel', 166, 31, 62, 26, '선택', { s: 13, fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line, tap: () => { settings.mainLayout = 'select'; } });
+  for (let r = 0; r < 4; r++) {
+    const y = 77 + r * 46, c = sel ? C.text : C.faint;
+    const cyc = d => () => { if (!sel) return; const i = ROW_ITEMS.indexOf(settings.mainRows[r]); settings.mainRows[r] = ROW_ITEMS[(i + d + 8) % 8]; };
+    txt(`${r + 1}줄`, 12, y + 13, { s: 13, c });
+    if (sel) {
+      button('lyP' + r, 100, y, 36, 26, '<', { s: 16, tap: cyc(-1) });
+      button('lyN' + r, 192, y, 36, 26, '>', { s: 16, tap: cyc(1) });
+    } else {
+      rrect(100, y, 36, 26, 5, null, '#242424'); txt('<', 118, y + 14, { s: 16, a: 'center', c });
+      rrect(192, y, 36, 26, 5, null, '#242424'); txt('>', 210, y + 14, { s: 16, a: 'center', c });
+    }
+    txt(ITEMS[settings.mainRows[r]].label, 164, y + 13, { s: 14, b: true, a: 'center', c });
+  }
+  txt('전체: 2열 5행 타일 10개', 12, 254, { s: 11, c: C.dim });
+  txt('선택: 온도·습도 + 고른 4줄 (크게)', 12, 272, { s: 11, c: C.dim });
+  txt('바로 적용, 몇 초 뒤 저장', 12, 290, { s: 11, c: C.dim });
 }
 function drawCo2Cal() {
   header('CO2 보정 (1/2)', '취소', 'menu');
@@ -792,7 +849,7 @@ function drawInfo() {
 
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
-  thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
+  thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
   altitude: drawAltitude, token: drawToken, info: drawInfo };
 function draw() {
   hits = []; S.onSwipe = null; S.scrollKey = null;
@@ -928,6 +985,12 @@ const SHOTS = {
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },
   co2_confirm: () => { S.frc = 420; go('co2confirm'); },
   info: () => go('info'),
+  display: () => go('display'),
+  main_select: () => { settings.mainLayout = 'select'; },
+  main_select_alert: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'hcho', 'co'];
+    Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },
+  main_layout: () => { settings.mainLayout = 'select'; go('mainLayout'); },
+  main_layout_all: () => go('mainLayout'),
 };
 applyMode();
 $('mode').value = MODE;

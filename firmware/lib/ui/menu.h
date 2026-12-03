@@ -29,6 +29,7 @@ enum class Page : uint8_t {
   ThrEdit,     // 경고 기준 편집 (thresholdEditItem())
   Display,     // 화면: 상시 켜기, 밝기, 유지 시간 (바로 저장), [취침 모드] 줄
   Sleep,       // 취침 모드: 켜기, 시작·끝, 취침 밝기 (바로 저장, 뒤로 → 화면)
+  MainLayout,  // 메인 화면 구성: 전체/선택, 선택 4줄 항목 (바로 저장, 뒤로 → 화면) (REQ-UI-41, DEC-UI-32)
   Co2Set,      // CO2 보정 기준값 맞추기
   Co2Confirm,  // CO2 보정 실행 확인 ([실행] 2초)
   Altitude,    // 설치 고도 편집
@@ -55,6 +56,20 @@ enum class MenuItem : uint8_t {
 const char* menuLabel(MenuItem item);
 bool menuItemEnabled(MenuItem item);
 
+// 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+//   전체: 2열 5행 타일 (기본). 선택: 1행 온도·습도 타일 + 아래 4줄을 고른 항목 하나씩 가로 전체로
+enum MainLayout : uint8_t { kLayoutAll = 0, kLayoutSelect = 1 };
+constexpr int kMainRows = 4;
+// 선택 줄에 고를 수 있는 항목: 온도·습도를 뺀 8개 (kPm1 ~ kHcho). 같은 항목을 두 줄에 골라도 됨
+constexpr int kRowItemFirst = kPm1, kRowItemCount = kItemCount - kPm1;
+inline bool rowItemValid(int id) { return id >= kRowItemFirst && id < kItemCount; }
+// </> 버튼: dir +1 = 다음, -1 = 이전 (8개를 돌아감)
+inline int cycleRowItem(int id, int dir) {
+  if (!rowItemValid(id)) return kRowItemFirst;
+  return kRowItemFirst + ((id - kRowItemFirst + dir) % kRowItemCount + kRowItemCount) % kRowItemCount;
+}
+constexpr uint8_t kDefaultMainRows[kMainRows] = {kCo2, kPm25, kVoc, kHcho};
+
 struct Settings {
   bool always_on = false;
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
@@ -66,11 +81,18 @@ struct Settings {
   int sleep_end_min = 7 * 60;
   int sleep_brightness_pct = 10;  // 5 ~ 100, 5 단위
   Threshold thr[kItemCount];   // 경고·위험 기준 (기본 = 공식 기본값 §4.2)
+  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+  uint8_t main_layout = kLayoutAll;
+  uint8_t main_rows[kMainRows];  // 선택 모드 2~5행 항목 (rowItemValid)
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
+    for (int k = 0; k < kMainRows; ++k) main_rows[k] = kDefaultMainRows[k];
   }
 };
+
+// 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). 없으면 -1
+int mainItemAt(const Settings& s, int x, int y);
 
 struct NumberRange {
   int min, max, step;

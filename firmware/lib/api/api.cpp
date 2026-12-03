@@ -69,6 +69,32 @@ int itemFromKey(const char* k) {
   return -1;
 }
 
+// 메인 화면 구성 (REQ-UI-41, DEC-UI-32): "all" / "select"
+bool readMainLayout(JsonVariantConst v, uint8_t* out) {
+  if (!v.is<const char*>()) return false;
+  const char* s = v.as<const char*>();
+  if (strcmp(s, "all") == 0) *out = ui::kLayoutAll;
+  else if (strcmp(s, "select") == 0) *out = ui::kLayoutSelect;
+  else return false;
+  return true;
+}
+
+// 선택 줄 4개: 항목 키 배열 (temp·rh 제외, 중복 허용)
+bool readMainRows(JsonVariantConst v, uint8_t* out) {
+  if (!v.is<JsonArrayConst>()) return false;
+  JsonArrayConst a = v.as<JsonArrayConst>();
+  if (a.size() != ui::kMainRows) return false;
+  uint8_t tmp[ui::kMainRows];
+  int k = 0;
+  for (JsonVariantConst e : a) {
+    const int item = e.is<const char*>() ? itemFromKey(e.as<const char*>()) : -1;
+    if (!ui::rowItemValid(item)) return false;
+    tmp[k++] = static_cast<uint8_t>(item);
+  }
+  memcpy(out, tmp, sizeof tmp);
+  return true;
+}
+
 bool readThreshold(int item, JsonVariantConst v, ui::Threshold* t, char* err, size_t cap) {
   if (!v.is<JsonObjectConst>()) {
     setErr(err, cap, "thresholds.%s: object", itemKey(item));
@@ -262,6 +288,9 @@ size_t buildSettings(const cfg::Config& c, char* out, size_t cap) {
   o["sleep_brightness_pct"] = c.ui.sleep_brightness_pct;
   o["tz_offset_min"] = c.tz_offset_min;
   o["fan_clean_days"] = c.fan_clean_days;
+  o["main_layout"] = c.ui.main_layout == ui::kLayoutSelect ? "select" : "all";
+  JsonArray rows = o["main_rows"].to<JsonArray>();
+  for (int k = 0; k < ui::kMainRows; ++k) rows.add(itemKey(c.ui.main_rows[k]));
   o["wifi_ssid"] = c.wifi_ssid;
   return finish(doc, out, cap);
 }
@@ -323,6 +352,8 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
       ok = readSteppedInt(v, ui::kSleepBrightnessRange, &c.ui.sleep_brightness_pct);
     else if (strcmp(k, "tz_offset_min") == 0) ok = readSteppedInt(v, ui::kTzRange, &c.tz_offset_min);
     else if (strcmp(k, "fan_clean_days") == 0) ok = readSteppedInt(v, ui::kFanCleanDaysRange, &c.fan_clean_days);
+    else if (strcmp(k, "main_layout") == 0) ok = readMainLayout(v, &c.ui.main_layout);
+    else if (strcmp(k, "main_rows") == 0) ok = readMainRows(v, c.ui.main_rows);
     else if (strcmp(k, "thresholds") == 0) {
       if (!v.is<JsonObjectConst>()) {
         setErr(err, cap, "thresholds: object");

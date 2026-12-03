@@ -38,6 +38,20 @@ const char* menuLabel(MenuItem item) {
 
 bool menuItemEnabled(MenuItem item) { return item < MenuItem::kCount; }
 
+int mainItemAt(const Settings& s, int x, int y) {
+  if (s.main_layout != kLayoutSelect) {
+    for (int i = 0; i < kItemCount; ++i)
+      if (layout::tileRect(i).contains(x, y)) return i;
+    return -1;
+  }
+  // 선택 구성 (REQ-UI-41): 1행 온도·습도 타일 + 고른 항목 4줄
+  if (layout::tileRect(kTemp).contains(x, y)) return kTemp;
+  if (layout::tileRect(kRh).contains(x, y)) return kRh;
+  for (int k = 0; k < kMainRows; ++k)
+    if (layout::selectRowRect(k).contains(x, y)) return rowItemValid(s.main_rows[k]) ? s.main_rows[k] : -1;
+  return -1;
+}
+
 void Menu::go(Page p) {
   page_ = p;
   scroll_ = 0;
@@ -88,21 +102,21 @@ Action Menu::onTap(int x, int y) {
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
     if (page_ == Page::ThrEdit) go(Page::Thresholds);
-    else if (page_ == Page::Sleep) go(Page::Display);
+    else if (page_ == Page::Sleep || page_ == Page::MainLayout) go(Page::Display);
     else go(isSubPage(page_) ? Page::Menu : Page::Main);
     return a;
   }
   switch (page_) {
-    case Page::Main:
-      for (int i = 0; i < kItemCount; ++i) {
-        if (layout::tileRect(i).contains(x, y)) {
-          graph_item_ = i;
-          go(Page::Graph);
-          return a;
-        }
+    case Page::Main: {
+      const int item = mainItemAt(settings_, x, y);  // 지금 구성(전체/선택)의 타일·줄 (REQ-UI-41)
+      if (item >= 0) {
+        graph_item_ = item;
+        go(Page::Graph);
+        return a;
       }
       if (layout::kMenuButton.contains(x, y)) go(Page::Menu);
       break;
+    }
 
     case Page::Graph:
       for (int i = 0; i < kPeriodCount; ++i)
@@ -169,7 +183,31 @@ Action Menu::onTap(int x, int y) {
         go(Page::Sleep);
         return a;
       }
+      if (layout::kMainLayoutEntry.contains(x, y)) {
+        go(Page::MainLayout);
+        return a;
+      }
       return onAdjust(x, y, 1);
+
+    case Page::MainLayout: {  // REQ-UI-41, DEC-UI-32: 바로 저장
+      uint8_t mode = settings_.main_layout;
+      if (layout::kLayoutAllBtn.contains(x, y)) mode = kLayoutAll;
+      else if (layout::kLayoutSelBtn.contains(x, y)) mode = kLayoutSelect;
+      if (mode != settings_.main_layout) {
+        settings_.main_layout = mode;
+        a.type = ActionType::SettingsChanged;
+        return a;
+      }
+      if (settings_.main_layout != kLayoutSelect) return a;  // 전체 구성이면 줄 선택은 흐리게, 누름 무시
+      for (int k = 0; k < kMainRows; ++k) {
+        const int dir = layout::layoutRowPrev(k).contains(x, y) ? -1 : (layout::layoutRowNext(k).contains(x, y) ? 1 : 0);
+        if (dir == 0) continue;
+        settings_.main_rows[k] = static_cast<uint8_t>(cycleRowItem(settings_.main_rows[k], dir));
+        a.type = ActionType::SettingsChanged;
+        return a;
+      }
+      return a;
+    }
 
     case Page::Sleep:
       if (layout::kSleepToggle.contains(x, y)) {

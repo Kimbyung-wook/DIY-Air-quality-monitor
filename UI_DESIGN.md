@@ -34,7 +34,7 @@
 
 <table><tr><td align="center"><img src="docs/ui/before_pc/main_alert.png" width="240" alt="이전: PC 글꼴 (흐림)"><br><sub>이전: PC 글꼴 (흐림)</sub></td><td align="center"><img src="docs/ui/main_alert.png" width="240" alt="지금: 실물 글꼴 (efontKR + FreeSansBold18pt)"><br><sub>지금: 실물 글꼴 (efontKR + FreeSansBold18pt)</sub></td></tr><tr><td align="center"><img src="docs/ui/before_pc/sensors.png" width="240" alt="이전: PC 글꼴"><br><sub>이전: PC 글꼴</sub></td><td align="center"><img src="docs/ui/sensors.png" width="240" alt="지금: 실물 글꼴"><br><sub>지금: 실물 글꼴</sub></td></tr></table>
 
-### 3.1 메인 (REQ-UI-01~07, REQ-UI-15·28·36)
+### 3.1 메인 (REQ-UI-01~07, REQ-UI-15·28·36·41)
 
 <table><tr><td align="center"><img src="docs/ui/main.png" width="240" alt="정상"><br><sub>정상</sub></td><td align="center"><img src="docs/ui/main_alert.png" width="240" alt="경고(주황)·위험(빨강) 섞임"><br><sub>경고(주황)·위험(빨강) 섞임</sub></td><td align="center"><img src="docs/ui/main_offline.png" width="240" alt="Wi-Fi·허브 끊김"><br><sub>Wi-Fi·허브 끊김</sub></td></tr></table>
 
@@ -44,6 +44,17 @@
 - 값 글자색: 정상 흰색, 경고 주황, 위험 빨강 (§4). 센서 오류·값 없음은 회색 "--"
 - 타일을 누르면 그 항목의 그래프 (§3.2), 상태바 시계를 누르면 메뉴 (§3.3)
 - PM4는 메인에 없음 (센서 값 확인 화면에만)
+
+**구성 '선택'** (REQ-UI-41, DEC-UI-32. 화면 › 메인 화면 구성에서 고름, 기본은 위의 '전체')
+
+<table><tr><td align="center"><img src="docs/ui/main_select.png" width="240" alt="선택 구성 (기본 CO2·PM2.5·VOC·HCHO)"><br><sub>선택 구성 (기본 CO2·PM2.5·VOC·HCHO)</sub></td><td align="center"><img src="docs/ui/main_select_alert.png" width="240" alt="경고(주황)·위험(빨강)·값 없음(회색)"><br><sub>경고(주황)·위험(빨강)·값 없음(회색)</sub></td></tr></table>
+
+- 1행 온도·습도 타일은 '전체'와 같음. 2~5행 자리에 가로 전체 줄 4개: x 3~237 (234×57), y 82·141·200·259, 간격 2px → 아래 끝 316
+- 줄: 왼쪽 **알약** (86×32, 줄 안 x+6, 세로 가운데 y+12) 안에 항목 이름을 FreeSansBold 12pt 검은 글자로 크게 (PV28-CW처럼 이름이 잘 보이게). 알약 색 = 단계: 정상 초록, 경고 주황, 위험 빨강, 값 없음 회색(흰 글자)
+- 값: FreeSansBold 24pt 오른쪽 정렬 (줄 오른쪽 6px 안, 기준선 y+50). 알약 오른쪽 8px까지 안 들어가면 18pt. 글자색은 타일과 같음 (정상 흰색·경고 주황·위험 빨강·값 없음 회색 "--")
+- 단위: efontKR 12, 줄 오른쪽 위 (y+3, 타일과 같은 자리)
+- 줄 항목: 온도·습도를 뺀 8개 (PM1·CO2·PM2.5·CO·PM10·VOC·NOx·HCHO) 중 하나, 같은 항목을 여러 줄에 골라도 됨
+- 줄을 누르면 그 항목의 그래프 (누름 판정은 `touch_layout.h` `selectRowRect` + 메뉴 `mainItemAt`)
 
 ### 3.2 그래프 (REQ-UI-15~21)
 
@@ -59,14 +70,17 @@
 - 좌우로 밀면 이전·다음 항목 (메인 순서)
 - 해상도: 10분 = 10초 × 60점 (RAM만), 1시간 = 1분 × 60점, 24시간 = 10분 × 144점, 30일 = 4시간 × 180점
 
-### 3.3 메뉴 (REQ-UI-22·25·26·35·37)
+### 3.3 메뉴 (REQ-UI-22·25·26·35·37·41)
 
 <table><tr><td align="center"><img src="docs/ui/menu.png" width="240" alt="메뉴"><br><sub>메뉴</sub></td><td align="center"><img src="docs/ui/i2c.png" width="240" alt="I2C ID 스캔"><br><sub>I2C ID 스캔</sub></td><td align="center"><img src="docs/ui/info.png" width="240" alt="기기 정보"><br><sub>기기 정보</sub></td></tr></table>
 
 - 한 줄 28px, 10줄 (센서 값, I2C ID 스캔, Wi-Fi, 경고 기준, 화면, CO2 보정, 설치 고도, API 토큰, **터치 보정**, 기기 정보)이 한 화면에 들어감
 - I2C ID 스캔: 들어갈 때와 [다시 스캔]에서 한 번 스캔 (읽기 전용, 드라이버 `scanI2c()`). 0x44·0x62·0x6B 응답과 식별 문자열, 예상 밖 주소, 버스 복구 횟수
 - 터치 보정 (REQ-UI-35): [시작]을 누르면 LovyanGFX 4점 보정 → NVS `aqtouch/cal` 저장 (env:tfttest와 같은 형식). 터치가 어긋나 메뉴를 못 쓰면 보드 BOOT 버튼 2초
-- 화면: 상시 켜기, 밝기, 유지 시간, **취침 모드** (켜기, 시작·끝 시각 10분 단위, 취침 밝기 기본 10%. REQ-UI-38·39)
+- 화면: 상시 켜기, 밝기, 유지 시간, **취침 모드** (켜기, 시작·끝 시각 10분 단위, 취침 밝기 기본 10%. REQ-UI-38·39), **메인 화면 구성** 줄 (y 198~234, REQ-UI-41)
+- 메인 화면 구성 (DEC-UI-32): [전체] [선택] 버튼 (y 31, 62×26), 1줄~4줄 (y 77·123·169·215) 각각 항목 이름과 [<] [>] (36×26, x 100·192)로 8개 항목을 돌아가며 고름. '전체'면 줄을 흐리게 하고 누름 무시. 바꾸면 바로 적용·몇 초 뒤 NVS 저장, [< 화면]으로 돌아감. API `main_layout`·`main_rows`로도 바꿀 수 있음
+
+<table><tr><td align="center"><img src="docs/ui/display.png" width="240" alt="화면 설정"><br><sub>화면 설정</sub></td><td align="center"><img src="docs/ui/main_layout.png" width="240" alt="메인 화면 구성: 선택"><br><sub>메인 화면 구성: 선택</sub></td><td align="center"><img src="docs/ui/main_layout_all.png" width="240" alt="메인 화면 구성: 전체 (줄 흐림)"><br><sub>메인 화면 구성: 전체 (줄 흐림)</sub></td></tr></table>
 - CO2 보정: 기준 ppm −/+ → 확인 화면 [실행] 2초
 - API 토큰: 보기, [재생성] 2초
 - 기기 정보: 5V·센서 3.3V 현재/최저/최고, 펌웨어 버전, 가동시간, 화면 컨트롤러, 여유 메모리, IP, 리셋 이유(부팅 횟수·저전압 횟수), 시각 (허브가 시각을 주면 현지 시각, 시간대 기본 UTC+9), **마지막 팬 세정·경과 시간** (REQ-SEN-15), **[공장 초기화] 2초** (설정·기준·토큰·Wi-Fi·구독·기록 삭제, 터치·전압 보정은 남김. REQ-UI-37)
@@ -213,14 +227,14 @@
 
 | 화면 | 된 것 | 남은 것 (실물) |
 |---|---|---|
-| 메인 | 2열 5행, 경고·위험 글자색 (사용자 기준), 상태바 (Wi-Fi·허브 아이콘, 시계, 5V), 이름·단위 왼쪽·값 오른쪽 | 글자 겹침·색 확인 |
+| 메인 | 구성 전체(2열 5행)/선택(온도·습도 + 고른 4줄, 알약 이름, REQ-UI-41), 경고·위험 글자색 (사용자 기준), 상태바 (Wi-Fi·허브 아이콘, 시계, 5V), 이름·단위 왼쪽·값 오른쪽 | 글자 겹침·색 확인 |
 | 그래프 | 10분/1시간/24시간/30일, 단위·시간 눈금, 최소~최대 띠, 평균선, 눈금, 기준선, 스와이프 | 띠 색 대비 확인 |
 | 메뉴 | 10줄 모두 동작 | |
 | 센서 값 | raw / 값 두 열, 머리줄 고정, 스크롤 | raw 순서 실물 확인 (SEN68 9워드) |
 | I2C ID 스캔 | 0x44·0x62·0x6B 응답·식별, 예상 밖 주소, 복구 횟수 | |
 | 경고 기준 | 표(기본값과 다르면 `*`), 편집(조건 4종, −/+, 기본값으로, 저장 검사, 근거 기관) | |
 | Wi-Fi | 연결 상태·SSID·IP·신호, [다시 연결], [설정 모드] 2초 → AP 이름·비밀번호·QR(1분 표시, 탭하면 다시 1분)·주소·남은 시간, [설정 모드 끝내기] | 폰 캡티브 포털 실제 동작 |
-| 화면 | 상시 켜기, 밝기(백라이트 고정이면 숨김), 유지 시간, 취침 모드(켜기·시작·끝·취침 밝기), NVS 저장 | 백라이트 전류 실측 후 `AQ_BACKLIGHT_PWM` 결정 |
+| 화면 | 상시 켜기, 밝기(백라이트 고정이면 숨김), 유지 시간, 취침 모드(켜기·시작·끝·취침 밝기), 메인 화면 구성(전체/선택, 4줄 항목), NVS 저장 | 백라이트 전류 실측 후 `AQ_BACKLIGHT_PWM` 결정 |
 | CO2 보정 | 확인 화면 [실행] 2초 → 드라이버 FRC (결과는 시리얼·`/api/info`) | 실외 420ppm으로 실제 FRC |
 | 설치 고도 | 저장 → NVS + SCD41 적용 | |
 | API 토큰 | 표시, [재생성] 2초 → 생성·NVS 저장·OTA 비밀번호 갱신 | |

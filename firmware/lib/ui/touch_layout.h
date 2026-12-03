@@ -24,6 +24,12 @@ inline Rect tileRect(int i) {
   return Rect{kTileX0 + (i % 2) * (kTileW + kTileGap), kTileY0 + (i / 2) * (kTileH + kTileRowGap), kTileW, kTileH};
 }
 constexpr int kMainBottom = kHeight;
+// 메인 '선택' 구성 (REQ-UI-41, DEC-UI-32): 1행 온도·습도 타일은 그대로, 2~5행 자리에 가로 전체 줄 4개
+// (x 3~237, 높이 57, 간격 2 = 타일 행과 같은 y: 82, 141, 200, 259 → 아래 끝 316)
+constexpr int kSelRowX = 3, kSelRowW = kWidth - 2 * kSelRowX;
+inline Rect selectRowRect(int k) {
+  return Rect{kSelRowX, kTileY0 + (k + 1) * (kTileH + kTileRowGap), kSelRowW, kTileH};
+}
 // 상태바 가운데 시계 HH:MM:SS를 누르면 메뉴 (DEC-UI-28). 손가락 크기를 생각해 시계 글자보다 넓게
 constexpr Rect kMenuButton{60, 0, 120, 22};
 
@@ -45,6 +51,15 @@ constexpr Rect kTimeoutMinus{100, 123, 36, 26};
 constexpr Rect kTimeoutPlus{192, 123, 36, 26};
 // 화면 › [취침 모드] 줄 → 취침 화면 (DES-UI-06)
 constexpr Rect kSleepEntry{0, 160, 240, 36};
+// 화면 › [메인 화면 구성] 줄 → 구성 화면 (REQ-UI-41, DEC-UI-32)
+constexpr Rect kMainLayoutEntry{0, 198, 240, 36};
+
+// 메인 화면 구성: [전체]/[선택] 두 버튼, 1줄~4줄 항목 </> (−/+와 같은 36×26)
+constexpr Rect kLayoutAllBtn{100, 31, 62, 26};
+constexpr Rect kLayoutSelBtn{166, 31, 62, 26};
+constexpr int kLayoutRowY0 = 77, kLayoutRowPitch = 46;
+inline Rect layoutRowPrev(int k) { return Rect{100, kLayoutRowY0 + k * kLayoutRowPitch, 36, 26}; }
+inline Rect layoutRowNext(int k) { return Rect{192, kLayoutRowY0 + k * kLayoutRowPitch, 36, 26}; }
 
 // 취침 화면: 켜기 토글, 시작·끝(10분 단위), 취침 밝기
 constexpr Rect kSleepToggle{160, 31, 68, 26};

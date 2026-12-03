@@ -1,4 +1,4 @@
-"""실물 펌웨어가 쓰는 글꼴(LovyanGFX의 efontKR, FreeSansBold18pt7b·24pt7b)에서 시뮬레이터에 필요한 글자만 뽑아
+"""실물 펌웨어가 쓰는 글꼴(LovyanGFX의 efontKR, FreeSansBold12·18·24pt7b)에서 시뮬레이터에 필요한 글자만 뽑아
 docs/ui/fonts.js로 저장. 시뮬레이터가 이 비트맵으로 글자를 그려 실물 TFT와 같은 픽셀이 나오게 한다.
 
 실행: python docs/ui/gen_fonts.py   (firmware/.pio/libdeps/esp32s3/LovyanGFX 필요 → pio run -e esp32s3 한 번)
@@ -13,7 +13,7 @@ import re
 HERE = pathlib.Path(__file__).resolve().parent
 LGFX = HERE.parent.parent / "firmware/.pio/libdeps/esp32s3/LovyanGFX/src/lgfx/Fonts"
 EFONT_C = LGFX / "efont/lgfx_efont_kr.c"
-GFX = {"sansb18": LGFX / "GFXFF/FreeSansBold18pt7b.h", "sansb24": LGFX / "GFXFF/FreeSansBold24pt7b.h"}
+GFX = {"sansb12": LGFX / "GFXFF/FreeSansBold12pt7b.h", "sansb18": LGFX / "GFXFF/FreeSansBold18pt7b.h", "sansb24": LGFX / "GFXFF/FreeSansBold24pt7b.h"}
 EFONTS = ["10", "10_b", "12", "12_b", "14", "14_b", "16", "16_b", "24", "24_b"]
 
 
@@ -149,7 +149,7 @@ def main():
         for g in f["glyphs"].values():
             g[5] = pack(g[5])
     out = HERE / "fonts.js"
-    out.write_text("// 생성 파일: docs/ui/gen_fonts.py (LovyanGFX efontKR, FreeSansBold18/24pt7b 비트맵 일부)\n"
+    out.write_text("// 생성 파일: docs/ui/gen_fonts.py (LovyanGFX efontKR, FreeSansBold12/18/24pt7b 비트맵 일부)\n"
                    "// efont 저작권 (c) /efont/ The Electronic Font Open Laboratory (BSD 형식), FreeSans: GNU FreeFont\n"
                    "window.LCD_FONTS = " + json.dumps(fonts, ensure_ascii=False, separators=(",", ":")) + ";\n"
                    "window.LCD_FONTS_MISSING = " + json.dumps(report, ensure_ascii=False) + ";\n", encoding="utf-8")

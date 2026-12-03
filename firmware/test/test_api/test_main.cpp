@@ -296,6 +296,30 @@ void test_settings_sleep_tz_fan_clean() {
   TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
 }
 
+// 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+void test_settings_main_layout() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL_STRING("all", d["main_layout"]);
+  TEST_ASSERT_EQUAL_STRING("co2", d["main_rows"][0]);
+  TEST_ASSERT_EQUAL_STRING("hcho", d["main_rows"][3]);
+  Response r = s.handle(req("POST", "/api/settings",
+                            "{\"main_layout\":\"select\",\"main_rows\":[\"pm1\",\"co\",\"co\",\"nox\"]}", kTok));
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_EQUAL(ui::kLayoutSelect, b.cfg_.ui.main_layout);
+  TEST_ASSERT_EQUAL(ui::kPm1, b.cfg_.ui.main_rows[0]);
+  TEST_ASSERT_EQUAL(ui::kCo, b.cfg_.ui.main_rows[2]);
+  TEST_ASSERT_EQUAL(ui::kNox, b.cfg_.ui.main_rows[3]);
+  const char* bad[] = {"{\"main_layout\":\"grid\"}", "{\"main_layout\":1}",
+                       "{\"main_rows\":[\"co2\",\"pm25\",\"voc\"]}",
+                       "{\"main_rows\":[\"temp\",\"pm25\",\"voc\",\"hcho\"]}",
+                       "{\"main_rows\":[\"co2\",\"pm25\",\"voc\",3]}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
+  TEST_ASSERT_EQUAL(ui::kPm1, b.cfg_.ui.main_rows[0]);
+}
+
 // fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
 void test_info_fan_clean_and_link_stats() {
   FakeBackend b;
@@ -364,6 +388,7 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_and_unsubscribe_flush_immediately);
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
+  RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_info_fan_clean_and_link_stats);
   RUN_TEST(test_token_failures_lock_for_a_minute);
   RUN_TEST(test_token_failures_spread_out_do_not_lock);
