@@ -31,19 +31,16 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
   text(c, &fonts::efontKR_12_b, kText, lgfx::middle_center, kWidth / 2, 10, title);
 }
 
-// Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 빨간 X
+// Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 굵은 빨간 사선
 void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, int bars) {
   const int cx = x + 8, cy = y + 15;  // 16×16 상자 안 아래 가운데
-  const uint16_t on = bars >= 2 ? kText : (bars >= 0 ? kWarn : kFaint);
+  const uint16_t on = bars >= 0 ? kOk : kFaint;  // 연결되면 허브 아이콘처럼 초록, 세기는 켜진 호 개수로
   c.fillCircle(cx, cy - 1, 2, bars >= 0 ? on : kFaint);
   for (int k = 1; k <= 3; ++k) {
     const int r1 = 3 + k * 4;
     c.fillArc(cx, cy, r1 - 2, r1, 225, 315, bars >= k ? on : kFaint);
   }
-  if (bars < 0) {
-    c.drawLine(x + 10, y + 1, x + 16, y + 7, kDanger);
-    c.drawLine(x + 16, y + 1, x + 10, y + 7, kDanger);
-  }
+  if (bars < 0) c.drawWideLine(x + 2, y + 16, x + 18, y + 1, 1.5f, kDanger);  // 끊김: 굵은 빨간 사선 하나
 }
 
 // 허브 아이콘: 작은 집 모양 (지붕 + 몸통). 마지막 폴링이 최근이면 초록, 아니면 회색 (REQ-UI-01, DEC-NET-05)
@@ -54,7 +51,7 @@ void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, bool online) {
   c.fillRect(x + 6, y + 11, 3, 5, kBar);  // 문
 }
 
-// 상태바 (REQ-UI-01, DEC-UI-28): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 5V 전압
+// 상태바 (REQ-UI-01, DEC-UI-28·30): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
 void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_min, const TouchView& t) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
   drawWifiIcon(c, 3, 2, ui::wifiBars(s.wifi_connected, s.wifi_rssi));
@@ -68,9 +65,9 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_mi
 
   char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
-  snprintf(buf, sizeof buf, "5V %sV", v);
+  snprintf(buf, sizeof buf, "%sV(5V)", v);  // 5V 레일 실측 (DEC-PWR-01). 예: 4.96V(5V)
   const bool bad = !isnan(s.v5) && (s.v5 < 4.75f || s.v3v3_sensor < 3.2f || s.v3v3_sensor > 3.4f);
-  text(c, fontSmall(), isnan(s.v5) ? kDim : (bad ? kWarn : kText), lgfx::middle_right, kWidth - 4, 10, buf);
+  text(c, fontLabel(), isnan(s.v5) ? kDim : (bad ? kWarn : kText), lgfx::middle_right, kWidth - 3, 10, buf);
 }
 
 namespace {

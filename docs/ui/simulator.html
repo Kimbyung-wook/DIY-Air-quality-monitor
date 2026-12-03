@@ -315,10 +315,10 @@ function go(page) { S.page = page; S.sScroll = 0; S.menuScroll = 0; }
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
 
 // ---------------------------------------------------------------- 화면: 메인
-// 상태바 (DEC-UI-28): Wi-Fi 아이콘·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 5V
+// 상태바 (DEC-UI-28·30): Wi-Fi 아이콘(끊기면 빨간 사선)·허브 집 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
 function wifiBars() { if (!sys.wifi) return -1; return sys.rssi >= -60 ? 3 : sys.rssi >= -70 ? 2 : sys.rssi >= -80 ? 1 : 0; }
 function wifiIcon(x, y, bars) {
-  const cx = x + 8, cy = y + 15, on = bars >= 2 ? C.text : bars >= 0 ? C.warn : C.faint;
+  const cx = x + 8, cy = y + 15, on = bars >= 0 ? C.ok : C.faint;  // 연결되면 초록
   g.fillStyle = bars >= 0 ? on : C.faint; g.beginPath(); g.arc(cx, cy - 1, 2, 0, 2 * Math.PI); g.fill();
   for (let k = 1; k <= 3; k++) {
     const r1 = 3 + k * 4;
@@ -326,8 +326,8 @@ function wifiIcon(x, y, bars) {
     g.beginPath(); g.arc(cx, cy, r1 - 1, 1.25 * Math.PI, 1.75 * Math.PI); g.stroke();
   }
   if (bars < 0) {
-    g.strokeStyle = C.danger; g.lineWidth = 1;
-    g.beginPath(); g.moveTo(x + 10.5, y + 1.5); g.lineTo(x + 16.5, y + 7.5); g.moveTo(x + 16.5, y + 1.5); g.lineTo(x + 10.5, y + 7.5); g.stroke();
+    g.strokeStyle = C.danger; g.lineWidth = 3; g.lineCap = 'round';
+    g.beginPath(); g.moveTo(x + 2, y + 16); g.lineTo(x + 18, y + 1); g.stroke(); g.lineCap = 'butt';
   }
 }
 function hubIcon(x, y, ok) {
@@ -349,7 +349,7 @@ function statusBar() {
   txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' ? C.dim : C.text });
   hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
   const bad = sys.v5 < 4.75 || sys.v33 < 3.2 || sys.v33 > 3.4;
-  txt(`5V ${sys.v5.toFixed(2)}V`, 236, 10, { s: 12, a: 'right', c: bad ? C.warn : C.text });
+  txt(`${sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : C.text });
 }
 // 메인 (DEC-UI-29): 타일 115×57, 윗줄 이름(왼쪽)·단위(오른쪽), 아래 값 오른쪽 정렬 24pt
 function drawMain() {
@@ -907,6 +907,7 @@ function updatePanel() {
 const SHOTS = {
   main: () => {},
   main_alert: () => { Object.assign(vals, { temp: 27.1, rh: 74.0, pm1: 31, pm25: 58.5, pm10: 72, nox: 1, co2: 1240, co: 0.4, voc: 102, hcho: 185 }); },
+  main_offline: () => { sys.wifi = false; sys.hub = false; },
   graph: () => { S.gItem = 3; go('graph'); },
   graph_24h: () => { S.gItem = 4; S.period = 1; go('graph'); },
   menu: () => go('menu'),

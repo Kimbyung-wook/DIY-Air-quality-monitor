@@ -36,9 +36,9 @@
 
 ### 3.1 메인 (REQ-UI-01~07, REQ-UI-15·28·36)
 
-<table><tr><td align="center"><img src="docs/ui/main.png" width="240" alt="정상"><br><sub>정상</sub></td><td align="center"><img src="docs/ui/main_alert.png" width="240" alt="경고(주황)·위험(빨강) 섞임"><br><sub>경고(주황)·위험(빨강) 섞임</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/main.png" width="240" alt="정상"><br><sub>정상</sub></td><td align="center"><img src="docs/ui/main_alert.png" width="240" alt="경고(주황)·위험(빨강) 섞임"><br><sub>경고(주황)·위험(빨강) 섞임</sub></td><td align="center"><img src="docs/ui/main_offline.png" width="240" alt="Wi-Fi·허브 끊김"><br><sub>Wi-Fi·허브 끊김</sub></td></tr></table>
 
-- 상태바 (DEC-UI-28): 왼쪽 **Wi-Fi 아이콘** (막대 3단계: −60·−70·−80 dBm 경계, 약하면 주황, 끊기면 회색 + 빨간 X), **허브 아이콘** (집 모양, 초록 = 연결: 마지막 `/api/status` 폴링이 (최근 폴링 간격 × 2)와 2분 중 긴 시간 안, REQ-NET-15, DEC-NET-05. 회색 = 허브가 안 가져감), 가운데 **시계 HH:MM:SS** (허브가 준 시각 + 시간대, 받기 전 "--:--:--"), 오른쪽 5V 전압
+- 상태바 (DEC-UI-28): 왼쪽 **Wi-Fi 아이콘** (호 3단계: −60·−70·−80 dBm 경계, 연결되면 초록, 끊기면 회색 + 굵은 빨간 사선, DEC-UI-30), **허브 아이콘** (집 모양, 초록 = 연결: 마지막 `/api/status` 폴링이 (최근 폴링 간격 × 2)와 2분 중 긴 시간 안, REQ-NET-15, DEC-NET-05. 회색 = 허브가 안 가져감), 가운데 **시계 HH:MM:SS** (허브가 준 시각 + 시간대, 받기 전 "--:--:--"), 오른쪽 5V 레일 전압 `4.96V(5V)` (efontKR 14, 기준 벗어나면 주황)
 - **시계를 누르면 메뉴** (누름 영역 x 60~180, y 0~22). 아래 [메뉴]·가동시간 줄 없음 (가동시간은 기기 정보에)
 - 타일 2열 5행, 한 칸 115×57px, 상태바 아래 화면 끝까지. 윗줄에 항목 이름 왼쪽 (efontKR 14 굵게)·단위 오른쪽 (efontKR 12), 그 아래 값을 오른쪽 정렬로 FreeSansBold24pt (4자리 "1240"이 약 105px. 칸 폭 − 10px를 넘는 5자리 값은 18pt, DEC-UI-29)
 - 값 글자색: 정상 흰색, 경고 주황, 위험 빨강 (§4). 센서 오류·값 없음은 회색 "--"
@@ -179,7 +179,7 @@
 
 ## 7. 결정 사항
 
-[docs/spec/decisions.md](docs/spec/decisions.md)로 옮김 (2026-12-03). 화면 결정은 DEC-UI-01~29, 입력 장치 DEC-HW-01, Wi-Fi DEC-NET-01, 기록 DEC-DATA-01, 전압 DEC-PWR-01, 설정 모드 AP DEC-SEC-01, 시간 기준 DEC-NET-02. 옛 D-01~D-28·D-Q1~Q8의 새 ID는 [id-map.md](docs/spec/id-map.md) §2. 미결정 사항 없음
+[docs/spec/decisions.md](docs/spec/decisions.md)로 옮김 (2026-12-03). 화면 결정은 DEC-UI-01~30, 입력 장치 DEC-HW-01, Wi-Fi DEC-NET-01, 기록 DEC-DATA-01, 전압 DEC-PWR-01, 설정 모드 AP DEC-SEC-01, 시간 기준 DEC-NET-02. 옛 D-01~D-28·D-Q1~Q8의 새 ID는 [id-map.md](docs/spec/id-map.md) §2. 미결정 사항 없음
 
 ---
 

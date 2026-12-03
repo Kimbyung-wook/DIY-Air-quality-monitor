@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-SHOTS = ["main", "main_alert", "graph", "graph_24h", "menu", "thresholds", "threshold_edit",
+SHOTS = ["main", "main_alert", "main_offline", "graph", "graph_24h", "menu", "thresholds", "threshold_edit",
          "sensors", "i2c", "wifi", "wifi_ap", "co2_confirm", "info"]
 CANDIDATES = [
     r"C:\Program Files (x86)\Microsoft\Edge\Application\msedge.exe",
