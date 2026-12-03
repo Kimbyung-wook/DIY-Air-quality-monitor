@@ -6,17 +6,16 @@
 - 상태: **구현 · 실물 미확인** = 코드와 native 시험 통과 (2026-12-03 펌웨어 190개, Edge 62개), 실물·허브 미확인 · **일부 구현** · **미구현** = 승인된 요구사항, 코드 없음 · **설계** = 하드웨어 미조립 · **미검증** = 실측·장시간 시험 필요 · **검증** = 확인 끝
 - 결정 열은 요구사항 '출처' 열에 적힌 DEC를 모은 것
 
-## 요약
+## 요약 (2026-12-03 구현 반영 후)
 
 | 상태 | 개수 |
 |---|---|
-| 구현 · 실물 미확인 | 98 |
-| 미구현 | 9 |
-| 일부 구현 | 7 |
+| 구현 · 실물 미확인 | 113 |
 | 설계 | 6 |
 | 폐기 | 5 |
 | 미검증 | 3 |
 | 검증 | 2 |
+| 미구현 | 1 |
 
 
 ## 1. 시스템 (SYS)
@@ -107,7 +106,7 @@
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screens.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
 | REQ-UI-20 | DES-UI-05 | — | src/display/screens.cpp | H | VER-UI-20 (T) | 구현 · 실물 미확인 |
 | REQ-UI-21 | DES-UI-02, DES-UI-03 | — | lib/ui/menu | test_menu | VER-UI-21 (T) | 구현 · 실물 미확인 |
-| REQ-UI-22 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-22 (T·H) | 일부 구현 (취침·팬 세정 기록·공장 초기화 없음) |
+| REQ-UI-22 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screens.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c), src/display/screens.cpp | test_sensors | VER-UI-25 (H) | 구현 · 실물 미확인 |
@@ -192,4 +191,4 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history, src/storage | test_history | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings | VER-DATA-06 (T·H) | 일부 구현 (취침·시간대·세정 필드 없음) |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
