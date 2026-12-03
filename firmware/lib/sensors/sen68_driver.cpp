@@ -24,7 +24,7 @@ const uint32_t kFirstDataMs = 1100;
 
 void Sen68Driver::begin(uint32_t now) {
   restart();
-  waitMs(now, 50);  // 전원 직후 여유 (데이터시트 기동 시간 확인 필요)
+  waitMs(now, 100);  // 전원 후 I2C 통신 가능까지 typ 100ms (데이터시트 v1.0 Table 1). 그 전엔 NACK → 재시도
 }
 
 void Sen68Driver::restart() {

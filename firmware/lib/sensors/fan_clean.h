@@ -23,7 +23,7 @@ struct FanCleanRecord {
 
 class FanCleanSchedule {
  public:
-  static const uint8_t kDefaultDays = 7;  // DEC-SEN-07 (SEN5x 기본 168h. SEN6x 권장 주기: 데이터시트 확인 필요)
+  static const uint8_t kDefaultDays = 7;  // DEC-SEN-07 (SEN5x 기본 168h. SEN6x 데이터시트 v1.0에는 권장 주기 없음)
   static const uint8_t kMinDays = 1;
   static const uint8_t kMaxDays = 30;
   static const uint32_t kRetryAfterFailS = 3600;

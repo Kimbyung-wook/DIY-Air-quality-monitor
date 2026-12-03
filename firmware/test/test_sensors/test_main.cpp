@@ -648,15 +648,15 @@ void test_sen68_fan_cleaning_sequence() {
   TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);  // 값 유지
   const FakeI2c::Device& dev = bus.device(Sen68Driver::kAddr);
-  run(d, t, t0 + 900);
+  run(d, t, t0 + 1300);
   TEST_ASSERT_EQUAL(1, dev.countCommand(0x0104));
-  TEST_ASSERT_EQUAL(0, dev.countCommand(0x5607));  // stop 뒤 1초 기다림
-  run(d, t, t0 + 1100);
+  TEST_ASSERT_EQUAL(0, dev.countCommand(0x5607));  // stop 뒤 1.4초 기다림 (데이터시트 v1.0 §4.8.2)
+  run(d, t, t0 + 1500);
   TEST_ASSERT_EQUAL(1, dev.countCommand(0x5607));
-  run(d, t, t0 + 11000);
+  run(d, t, t0 + 11400);
   TEST_ASSERT_EQUAL(1, dev.countCommand(0x0021));  // 세정 10초 동안 측정 시작 안 함
   TEST_ASSERT_EQUAL(static_cast<int>(State::Warmup), static_cast<int>(d.state()));
-  run(d, t, t0 + 12000);
+  run(d, t, t0 + 12500);
   TEST_ASSERT_EQUAL(2, dev.countCommand(0x0021));
   TEST_ASSERT_FALSE(d.fanCleaning());
   TEST_ASSERT_EQUAL(static_cast<int>(Sen68Driver::CleanResult::Done), static_cast<int>(d.takeCleanResult()));

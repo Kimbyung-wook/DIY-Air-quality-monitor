@@ -16,12 +16,12 @@
 // 아래 자동 팬 세정 동안에만 보낸다 (DEC-SEN-04의 정해진 예외).
 //
 // 자동 팬 세정 (REQ-SEN-13, DEC-SEN-07). 주기 판단은 SensorHub의 FanCleanSchedule, 여기는 순서만:
-//   stop_measurement 0x0104 → 1000ms (데이터시트 v0.9 §4.8.3: 실행 1000ms, 새 측정까지 1000ms 이상)
-//   → start_fan_cleaning 0x5607 (idle에서만, 20ms. 팬 최대 속도 10초 뒤 자동 정지, 10초 이상 기다린 뒤 측정 시작 §4.8.26)
-//   → kFanCleanWaitMs → start_continuous_measurement 0x0021 → 평소 Warmup 규칙 (NOx 다시 나올 때까지 약 10초)
+//   stop_measurement 0x0104 → 1400ms (데이터시트 v1.0 2026-10 §4.8.2: 실행 1400ms, 새 측정까지 1400ms 이상)
+//   → start_fan_cleaning 0x5607 (idle에서만, 20ms. 팬 최대 속도 10초 뒤 자동 정지, 10초 이상 기다린 뒤 측정 시작 §4.8.23)
+//   → kFanCleanWaitMs → start_continuous_measurement 0x0021 → 평소 Warmup 규칙 (NOx 0x7FFF 구간은 전원·리셋 뒤 최대 11초로만 명시, Table 35)
 //   그동안 상태 Warmup, 값은 마지막 값 유지 (새로 읽지 않음). 실패는 평소처럼 3번 재시도 → 초기화부터
-//   (초기화 순서가 측정을 다시 시작함). VOC 알고리즘 상태는 stop/start 사이에 유지됨 (§4.8.31).
-//   NOx 알고리즘 상태 유지는 데이터시트에 문구 없음 → 데이터시트 확인 필요. SEN6x 권장 세정 주기도 데이터시트에 없음.
+//   (초기화 순서가 측정을 다시 시작함). VOC 알고리즘 상태는 stop/start 사이에 유지됨 (v1.0 §4.8.28).
+//   v1.0 확인(2026-12-03): NOx 알고리즘 상태 유지와 권장 세정 주기는 데이터시트에 문구 없음 → 실물 관찰.
 #pragma once
 
 #include "driver_base.h"
@@ -59,7 +59,7 @@ class Sen68Driver : public DriverBase {
     clean_result_ = CleanResult::None;
     return r;
   }
-  static const uint32_t kStopWaitMs = 1000;
+  static const uint32_t kStopWaitMs = 1400;  // v1.0 §4.8.2
   static const uint32_t kFanCleanWaitMs = 10500;  // 10초 + 여유
 
  private:

@@ -4,7 +4,7 @@
 //   PM1, PM2.5, PM4, PM10 (uint16, /10 µg/m³), 습도 (int16, /100 %RH), 온도 (int16, /200 °C),
 //   VOC 지수 (int16, /10), NOx 지수 (int16, /10), HCHO (uint16, /10 ppb)
 //   값이 없으면 uint16 0xFFFF, int16 0x7FFF → NAN
-//   (SEN6x 데이터시트 기준. 실물로 순서·배율 확인 필요)
+//   (SEN6x 데이터시트 v1.0 Table 35로 순서·배율·무효값 확인 2026-12-03. 실물 미확인)
 // SEN6x get_data_ready (0x0202): 1워드, 하위 바이트가 1이면 준비됨
 // SCD4x read_measurement (0xEC05): CO2 ppm, 온도 raw, 습도 raw (3워드)
 // SCD4x get_data_ready_status (0xE4B8): 하위 11비트가 0이 아니면 준비됨
