@@ -13,7 +13,7 @@ Z = 앞벽 안쪽 0 → 뒤. 판 안 좌표 u = 펼친 판 왼쪽→오른쪽 (�
 - 판 ↔ 옆벽 틈 0.25. 바닥·뚜껑 슬롯 혀 끝도 케이스 바깥면과 맞춤
 - 바닥·뚜껑 슬롯(혀) 길이는 판 폭의 절반 이하 (긴 슬롯은 뚜껑·바닥이 휨)
 - 뒷벽 없음: 판 3이 뒷면. 옆벽·바닥·뚜껑은 판 3 뒤로 조금 더 길게 (슬라이드 홈이 잡을 살)
-- 판 사이 선 구멍은 판 외곽보다 살짝 안쪽, 작게 (전선이 벽에 쓸리지 않게)
+- 판 사이 선 구멍은 판 외곽보다 살짝 안쪽, 작게 (전선이 벽에 쓸리지 않게). 플랫 케이블처럼 세로로 길고 얇은 홈
 - 포맥스 2T (Z판·케이스 판 모두)
 모든 치수는 초안: 부품 실측 후 아래 상수만 고쳐 다시 실행.
 """
@@ -40,8 +40,9 @@ GAP1 = 2 * EAR_W + 0.5
 RELIEF = 0.75
 TAPE_V = (24.0, 72.0)           # 경첩 테이프 세로 구간 (선 구멍·귀·혀를 피함)
 # 판 사이 선 구멍 (판1·판2를 같이 관통, 경첩 1 쪽 가장자리에서 살짝 안쪽). 판2 기준 u 중심, v 중심, 지름
-HOLE_D = 3.0
-HOLE_U2 = 2.0                   # 판2 왼쪽(경첩 1) 가장자리에서 중심까지 → 판1에서는 BW − 2.0
+# 플랫 케이블처럼 선을 한 줄로 눕혀 넘기는 세로 긴 홈 (28AWG 실리콘선 바깥지름 ≈1, 8가닥 → 길이 10)
+HOLE_W, HOLE_L = 1.5, 10.0     # 홈 폭(가로) × 길이(세로)
+HOLE_U2 = 1.75                  # 판2 왼쪽(경첩 1) 가장자리에서 홈 중심까지 → 판1에서는 BW − 1.75
 HOLES = [(16.0, "A: SEN68·ZE07 7가닥"), (80.0, "B: SCD41·SHT45 8가닥")]
 # 깊이 쌓기: TFT 5.8, 선 1, 판1 부품 8, 판1, 판2, 판2 센서 21.3, 개스킷 1, 판3
 Z_P1 = 5.8 + 1.0 + 8.0          # 판1 앞면 14.8
@@ -166,7 +167,7 @@ def draw_top():
     S = 4.6
     U_P = {"P1": 0.0, "P2": BW + GAP1, "P3": 2 * BW + GAP1 + GAP2}
     total_u = U_P["P3"] + BW
-    ox0, oy0 = 90.0, 210.0
+    ox0, oy0 = 150.0, 210.0
     sv = Svg(int(ox0 * 2 + (total_u + 2 * EAR_W) * S + 150), 1000)
     sv.text(40, 40, "Z접기 판 — 펼친 평면도 (부품면 = 위)  초안 2", 22, weight=700)
     sv.text(40, 66, "판 3장 + 테이프 경첩 2곳. 모든 부품이 위를 봄 → 접으면 앞에서 뒤로 판1·판2·판3, 판3이 장치 뒷면", 13, "#555")
@@ -217,10 +218,11 @@ def draw_top():
     # 선 구멍 (판1 오른쪽·판2 왼쪽, 접으면 겹침)
     for v, lab in HOLES:
         for k, u in (("P1", BW - HOLE_U2), ("P2", HOLE_U2)):
-            sv.circle(px(k) + u * S, oy0 + v * S, HOLE_D / 2 * S, "#ffffff", "#e65100", 1.6)
-        sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + (v - 2.6) * S, lab[0], 11, "#e65100", 700, "middle")
+            sv.rect(px(k) + (u - HOLE_W / 2) * S, oy0 + (v - HOLE_L / 2) * S, HOLE_W * S, HOLE_L * S,
+                    "#ffffff", "#e65100", 1.6, HOLE_W / 2 * S)
+        sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + (v - HOLE_L / 2 - 1) * S, lab[0], 11, "#e65100", 700, "middle")
     sv.text(px("P1"), oy0 + PH * S + 70,
-            f"주황 원 = 선 구멍 Ø{HOLE_D:g} — " + ", ".join(l for _, l in HOLES) + f" (판1·판2를 같이 관통, 접으면 겹침, 가장자리에서 {HOLE_U2 - HOLE_D / 2:g} 안쪽)", 11, "#e65100")
+            f"주황 = 선 홈 {HOLE_W:g} × {HOLE_L:g} (세로로 길게, 플랫 케이블처럼 한 줄) — " + ", ".join(l for _, l in HOLES) + f" (판1·판2를 같이 관통, 접으면 겹침, 가장자리에서 {HOLE_U2 - HOLE_W / 2:g} 안쪽)", 11, "#e65100")
     sv.text(px("P1"), oy0 + PH * S + 86, f"경첩 1 쪽 가장자리 {RELIEF:g} 파냄 = 접을 때 감기는 테이프 자리", 11, "#e65100")
 
     # 치수
@@ -234,7 +236,7 @@ def draw_top():
     sv.dim_h(px("P1") - EAR_W * S, px("P3") + (BW + EAR_W) * S, yb + 34,
              f"펼친 전체 ≈ {total_u + 2 * EAR_W:.1f} (귀 포함)", ext_from=oy0 + (V_TOP + EAR_H) * S)
     sv.dim_v(px("P1") - EAR_W * S - 26, oy0, oy0 + PH * S, f"혀 포함 {PH:g}", ext_from=px("P1") + (BW - TONGUE_L) / 2 * S)
-    sv.dim_v(px("P1") - EAR_W * S - 70, oy0 + V_TOP * S, oy0 + V_BOT * S, f"몸통 {IH:g}", ext_from=px("P1") - EAR_W * S)
+    sv.dim_v(px("P1") - EAR_W * S - 120, oy0 + V_TOP * S, oy0 + V_BOT * S, f"몸통 {IH:g}", ext_from=px("P1") - EAR_W * S)
     ex = px("P3") + BW * S
     sv.dim_v(ex + EAR_W * S + 22, oy0 + V_TOP * S, oy0 + (V_TOP + EAR_H) * S, f"귀 {EAR_H:g}", ext_from=ex + EAR_W * S, side=1)
     sv.dim_h(ex, ex + EAR_W * S, oy0 - 44, f"{EAR_W:g}", ext_from=oy0 + V_TOP * S)
@@ -247,7 +249,7 @@ def draw_top():
         f"경첩 1 틈 {GAP1:g} = 마주 보는 귀 둘({EAR_W:g}×2) + 0.5: 펼쳐 놓았을 때 귀끼리 부딪히지 않게. 접으면 남는 테이프는 파낸 자리({RELIEF:g})에 들어가 옆벽 틈 {CLR_SIDE:g}를 넘지 않음",
         f"테이프는 v {TAPE_V[0]:g}~{TAPE_V[1]:g} 구간만 (귀·선 구멍·혀를 피함). 천 테이프 또는 폴리이미드",
         "선: 판1 → 구멍 A·B (판1·판2 같이 관통) → 판2 뒷면. 판3 센서 선은 거기서 경첩 2 쪽으로 건너감. TFT 선은 판1 앞면으로 바로 (구멍 없음)",
-        f"구멍 Ø{HOLE_D:g}은 28AWG 실리콘선 7~8가닥 기준 초안 → 선 바깥지름 실측 후 결정",
+        f"선 홈 {HOLE_W:g} × {HOLE_L:g}: 28AWG 실리콘선(바깥지름 ≈1) 7~8가닥을 한 줄로 눕혀 넘김 → 선 바깥지름 실측 후 폭·길이 결정",
         "판2 부품은 왼쪽(구멍 쪽)에 자리를 두려고 초안 5보다 오른쪽으로 3.5 옮김 → SHT45가 경첩 2 가장자리에 붙음, 실측 후 재배치",
     ]
     for i, s in enumerate(notes):
