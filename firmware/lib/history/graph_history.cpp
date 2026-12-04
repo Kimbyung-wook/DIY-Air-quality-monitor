@@ -1,5 +1,7 @@
 #include "graph_history.h"
 
+#include "aq_util.h"  // crc32·epochValid
+
 #include <string.h>
 
 namespace hist {
@@ -107,15 +109,6 @@ Point Acc::result() const {
   return p;
 }
 
-uint32_t crc32(const uint8_t* data, size_t len) {
-  uint32_t c = 0xFFFFFFFFu;
-  for (size_t i = 0; i < len; ++i) {
-    c ^= data[i];
-    for (int k = 0; k < 8; ++k) c = (c >> 1) ^ (0xEDB88320u & (0u - (c & 1u)));
-  }
-  return ~c;
-}
-
 void encodeRecord(const Record& r, uint8_t out[kRecordSize]) {
   put16(out, kRecordMagic);
   out[2] = kRecordVersion;
@@ -128,12 +121,12 @@ void encodeRecord(const Record& r, uint8_t out[kRecordSize]) {
     putf(p + 8, r.p[i].max);
     p += 12;
   }
-  put32(out + kRecordSize - 4, crc32(out, kRecordSize - 4));
+  put32(out + kRecordSize - 4, util::crc32(out, kRecordSize - 4));
 }
 
 bool decodeRecord(const uint8_t* in, Record* out) {
   if (get16(in) != kRecordMagic || in[2] != kRecordVersion) return false;
-  if (get32(in + kRecordSize - 4) != crc32(in, kRecordSize - 4)) return false;
+  if (get32(in + kRecordSize - 4) != util::crc32(in, kRecordSize - 4)) return false;
   out->boot_first = (in[3] & 1) != 0;
   out->epoch = get32(in + 4);
   const uint8_t* p = in + 8;
@@ -154,7 +147,7 @@ void Recorder::pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const P
   uint32_t gaps = 0;
   if (st.any) {
     const bool boundary = boot_first || st.boundary_pending;
-    if (epochValid(epoch) && epochValid(st.last_epoch) && epoch > st.last_epoch) {
+    if (util::epochValid(epoch) && util::epochValid(st.last_epoch) && epoch > st.last_epoch) {
       const uint32_t d = (epoch - st.last_epoch + period_s / 2) / period_s;
       gaps = d > 0 ? d - 1 : 0;
     } else if (boundary) {

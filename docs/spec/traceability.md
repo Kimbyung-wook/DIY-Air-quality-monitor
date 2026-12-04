@@ -39,7 +39,7 @@
 | REQ-SYS-01 | DES-SYS-01, DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SYS-01 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-02 | DES-SYS-01 | DEC-SEN-01 | (BOM) | R: 센서 구성 | VER-SYS-02 (R) | 설계 (하드웨어 미조립) |
 | REQ-SYS-03 | DES-SYS-02 | — | firmware/platformio.ini | B: env:esp32 (본 보드 NodeMCU-32S, DEC-HW-14), env:esp32s3 (옛 S3) | VER-SYS-03 (R) | 검증 (R) |
-| REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제) | test_net, Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
+| REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
 | REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 미검증 |
@@ -139,7 +139,7 @@
 | REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screens.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
-| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/menu (`Settings::main_layout`·`main_rows`, `mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screens.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여") |
+| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screens.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여") |
 | REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screens.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screens.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
@@ -219,4 +219,4 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |

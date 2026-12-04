@@ -13,6 +13,7 @@
 
 #include "alert.h"
 #include "items.h"
+#include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
 #include "touch_gesture.h"
 #include "touch_layout.h"
 
@@ -56,56 +57,9 @@ enum class MenuItem : uint8_t {
 const char* menuLabel(MenuItem item);
 bool menuItemEnabled(MenuItem item);
 
-// 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
-//   전체: 2열 5행 타일 (기본). 선택: 1행 온도·습도 타일 + 아래 4줄을 고른 항목 하나씩 가로 전체로
-enum MainLayout : uint8_t { kLayoutAll = 0, kLayoutSelect = 1 };
-constexpr int kMainRows = 4;
-// 선택 줄에 고를 수 있는 항목: 온도·습도를 뺀 8개 (kPm1 ~ kHcho). 같은 항목을 두 줄에 골라도 됨
-constexpr int kRowItemFirst = kPm1, kRowItemCount = kItemCount - kPm1;
-inline bool rowItemValid(int id) { return id >= kRowItemFirst && id < kItemCount; }
-// </> 버튼: dir +1 = 다음, -1 = 이전 (8개를 돌아감)
-inline int cycleRowItem(int id, int dir) {
-  if (!rowItemValid(id)) return kRowItemFirst;
-  return kRowItemFirst + ((id - kRowItemFirst + dir) % kRowItemCount + kRowItemCount) % kRowItemCount;
-}
-constexpr uint8_t kDefaultMainRows[kMainRows] = {kCo2, kPm25, kVoc, kHcho};
-
-struct Settings {
-  bool always_on = false;
-  int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
-  int screen_timeout_s = 30;   // 10 ~ 300, 10 단위
-  int altitude_m = 0;          // 0 ~ 3000, 10 단위
-  // 취침 모드 (REQ-UI-38·39, DES-UI-06): 현지 시각 시작~끝(분, 10분 단위, 자정 넘김), 취침 밝기
-  bool sleep_enabled = false;
-  int sleep_start_min = 23 * 60;
-  int sleep_end_min = 7 * 60;
-  int sleep_brightness_pct = 10;  // 5 ~ 100, 5 단위
-  Threshold thr[kItemCount];   // 경고·위험 기준 (기본 = 공식 기본값 §4.2)
-  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
-  uint8_t main_layout = kLayoutAll;
-  uint8_t main_rows[kMainRows];  // 선택 모드 2~5행 항목 (rowItemValid)
-
-  Settings() {
-    for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
-    for (int k = 0; k < kMainRows; ++k) main_rows[k] = kDefaultMainRows[k];
-  }
-};
-
 // 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). 없으면 -1
 int mainItemAt(const Settings& s, int x, int y);
 
-struct NumberRange {
-  int min, max, step;
-};
-constexpr NumberRange kBrightnessRange{10, 100, 10};
-constexpr NumberRange kTimeoutRange{10, 300, 10};
-constexpr NumberRange kAltitudeRange{0, 3000, 10};
-constexpr NumberRange kSleepTimeRange{0, 1430, 10};       // 분
-constexpr NumberRange kSleepBrightnessRange{5, 100, 5};
-constexpr NumberRange kTzRange{-720, 840, 15};            // 시간대 (분), 기본 +540
-constexpr NumberRange kFanCleanDaysRange{1, 30, 1};       // SEN68 팬 세정 주기 (일), 기본 7
-constexpr NumberRange kFrcRange{400, 2000, 10};
-constexpr int kFrcDefaultPpm = 420;  // 실외 공기 기준
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
 constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
 

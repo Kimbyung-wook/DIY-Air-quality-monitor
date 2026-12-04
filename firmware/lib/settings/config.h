@@ -9,7 +9,7 @@
 #include <stddef.h>
 #include <stdint.h>
 
-#include "menu.h"
+#include "settings_model.h"  // ui::Settings (터치·화면 배치 의존 없음)
 
 namespace cfg {
 

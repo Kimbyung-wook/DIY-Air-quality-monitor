@@ -280,7 +280,7 @@ airqualitymonitor/
 ├── firmware/          # PlatformIO 프로젝트 (env: esp32 = 본 보드 NodeMCU-32S, esp32_i2cscan, esp32_tfttest, native; 옛 S3 esp32s3·i2cscan·tfttest, ESP8266 nodemcu)
 │   ├── include/pins_nodemcu32s.h  # 본 보드 핀 (board.h = 보드별 기능 플래그, pins.h가 보드에 맞는 표를 고름, pins_esp32s3.h는 옛 S3 표)
 │   ├── lib/           # 하드웨어 무관 로직: api, bridge, history, i2c_check, net_logic, power_monitor,
-│   │                  #   secure_store, sensirion_data, sensors, settings, touch, ui, ze07
+│   │                  #   secure_store, sensirion_data, sensors, settings, touch, ui, util, ze07
 │   ├── src/           # main.cpp, display/, net/, sensors/, storage/, power/, bringup/ (시험 펌웨어)
 │   └── test/          # test_<모듈>/ — pio test -e native
 ├── edge-driver/       # SmartThings Edge 드라이버 (Lua): src/, capabilities/, profiles/, tests/, tools/

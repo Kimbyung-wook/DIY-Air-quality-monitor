@@ -4,7 +4,7 @@
 #include <stdlib.h>
 #include <string.h>
 
-#include "graph_history.h"  // crc32
+#include "aq_util.h"  // crc32
 
 namespace cfg {
 
@@ -215,7 +215,7 @@ size_t serialize(const Config& c, uint8_t* out, size_t cap) {
   out[5] = static_cast<uint8_t>(w.len());
   out[6] = static_cast<uint8_t>(w.len() >> 8);
   const size_t n = 7 + w.len();
-  const uint32_t crc = hist::crc32(out, n);
+  const uint32_t crc = util::crc32(out, n);
   for (int i = 0; i < 4; ++i) out[n + i] = static_cast<uint8_t>(crc >> (8 * i));
   return n + 4;
 }
@@ -228,7 +228,7 @@ bool deserialize(const uint8_t* in, size_t len, Config* out) {
   if (7 + body + 4 != len) return false;
   const uint32_t crc = static_cast<uint32_t>(in[len - 4]) | (static_cast<uint32_t>(in[len - 3]) << 8) |
                        (static_cast<uint32_t>(in[len - 2]) << 16) | (static_cast<uint32_t>(in[len - 1]) << 24);
-  if (crc != hist::crc32(in, len - 4)) return false;
+  if (crc != util::crc32(in, len - 4)) return false;
 
   const uint8_t* p = in + 7;
   const uint8_t* end = p + body;

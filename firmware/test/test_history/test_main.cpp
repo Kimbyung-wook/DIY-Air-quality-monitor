@@ -132,7 +132,6 @@ void test_record_encode_decode_and_crc() {
   TEST_ASSERT_TRUE(std::isnan(b.p[4].avg));
   buf[50] ^= 1;
   TEST_ASSERT_FALSE(decodeRecord(buf, &b));
-  TEST_ASSERT_EQUAL_HEX32(0xCBF43926u, crc32(reinterpret_cast<const uint8_t*>("123456789"), 9));
 }
 
 void test_restore_with_epochs_leaves_off_time_empty() {

@@ -111,11 +111,6 @@ void encodeRecord(const Record& r, uint8_t out[kRecordSize]);
 // magic·버전·CRC가 맞으면 true
 bool decodeRecord(const uint8_t* in, Record* out);
 
-uint32_t crc32(const uint8_t* data, size_t len);
-
-// 시각이 유효한지 (2024-01-01 이후)
-inline bool epochValid(uint32_t t) { return t >= 1704067200u; }
-
 class Recorder {
  public:
   Recorder();

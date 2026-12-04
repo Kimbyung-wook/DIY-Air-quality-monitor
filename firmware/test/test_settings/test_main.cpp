@@ -5,7 +5,7 @@
 #include <cstring>
 
 #include "config.h"
-#include "graph_history.h"
+#include "aq_util.h"  // crc32
 
 using namespace cfg;
 
@@ -182,7 +182,7 @@ void test_unknown_tag_is_skipped_missing_tag_is_default() {
   memcpy(b + 7, body, sizeof body);
   b[5] = sizeof body;
   const size_t n = 7 + sizeof body;
-  const uint32_t crc = hist::crc32(b, n);
+  const uint32_t crc = util::crc32(b, n);
   for (int i = 0; i < 4; ++i) b[n + i] = static_cast<uint8_t>(crc >> (8 * i));
   Config c;
   TEST_ASSERT_TRUE(deserialize(b, n + 4, &c));
@@ -205,7 +205,7 @@ void test_bad_tlv_length_gives_defaults() {
   memcpy(b + 7, body, sizeof body);
   b[5] = sizeof body;
   const size_t n = 7 + sizeof body;
-  const uint32_t crc = hist::crc32(b, n);
+  const uint32_t crc = util::crc32(b, n);
   for (int i = 0; i < 4; ++i) b[n + i] = static_cast<uint8_t>(crc >> (8 * i));
   Config c;
   c.ui.brightness_pct = 33;  // 호출 전 값도 남으면 안 됨

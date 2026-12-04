@@ -5,7 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
-#include "graph_history.h"  // epochValid
+#include "aq_util.h"  // epochValid
 #include "net_logic.h"
 
 namespace api {
@@ -401,7 +401,7 @@ bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* e
   JsonVariantConst t = doc["time"];
   uint32_t e = 0;
   if (!t.isNull()) {
-    if (!t.is<uint32_t>() || !hist::epochValid(t.as<uint32_t>())) {
+    if (!t.is<uint32_t>() || !util::epochValid(t.as<uint32_t>())) {
       setErr(err, cap, "time: UTC epoch 초 (2024년 이후)");
       return false;
     }

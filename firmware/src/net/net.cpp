@@ -12,7 +12,7 @@
 #include <time.h>
 
 #include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S는 partitions_aq_4mb.csv 앱 칸 두 개로 1 (DEC-NET-07)
-#include "graph_history.h"  // epochValid
+#include "aq_util.h"  // epochValid
 
 namespace netio {
 
@@ -361,7 +361,7 @@ bool setClockFromHub(uint32_t hub_epoch) {
 
 uint32_t epochNow() {
   const time_t t = time(nullptr);
-  return hist::epochValid(static_cast<uint32_t>(t)) ? static_cast<uint32_t>(t) : 0;
+  return util::epochValid(static_cast<uint32_t>(t)) ? static_cast<uint32_t>(t) : 0;
 }
 
 }  // namespace netio
