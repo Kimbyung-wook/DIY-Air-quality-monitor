@@ -30,38 +30,39 @@
 <rect x="354.7" y="427.7" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
 <text x="384.0" y="454.7" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 위</text>
 <rect x="181.5" y="473.7" width="230.0" height="119.6" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
-<text x="296.5" y="531.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
-<text x="296.5" y="544.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6</text>
+<text x="296.5" y="530.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
+<text x="296.5" y="545.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6</text>
 <rect x="188.4" y="414.8" width="75.4" height="56.6" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="226.1" y="434.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="226.1" y="432.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
 <text x="226.1" y="447.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >(5V)</text>
-<text x="226.1" y="460.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
+<text x="226.1" y="462.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
 <rect x="285.0" y="333.4" width="92.0" height="92.0" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="331.0" y="376.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6줄</text>
-<text x="331.0" y="389.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
+<text x="331.0" y="375.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6줄</text>
+<text x="331.0" y="390.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
 <rect x="271.2" y="434.6" width="62.1" height="32.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="302.2" y="449.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<text x="302.2" y="460.2" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
+<text x="302.2" y="448.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
+<text x="302.2" y="461.2" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
 <rect x="188.4" y="356.8" width="75.4" height="56.6" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="226.1" y="382.6" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2 (3.3V)</text>
-<text x="226.1" y="395.6" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
+<text x="226.1" y="374.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="226.1" y="389.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >(3.3V)</text>
+<text x="226.1" y="404.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
 <rect x="193.0" y="316.4" width="57.5" height="39.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="221.8" y="328.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
+<text x="221.8" y="326.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
 <text x="221.8" y="339.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
-<text x="221.8" y="350.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
+<text x="221.8" y="352.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
 <rect x="440.0" y="385.4" width="117.8" height="253.9" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="498.9" y="509.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
-<text x="498.9" y="522.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
+<text x="498.9" y="508.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
+<text x="498.9" y="523.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
 <rect x="493.4" y="276.3" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="551.8" y="325.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
-<text x="551.8" y="338.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
+<text x="551.8" y="324.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
+<text x="551.8" y="339.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
 <rect x="571.2" y="389.0" width="81.8" height="116.8" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="612.1" y="438.5" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >SEN6x</text>
-<text x="612.1" y="451.5" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >브레이크아웃</text>
-<text x="612.1" y="464.5" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6.9</text>
+<text x="612.1" y="497.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6.9</text>
+<text x="612.1" y="404.0" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >SEN6x</text>
+<text x="612.1" y="419.0" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >브레이크아웃</text>
 <rect x="562.4" y="576.3" width="102.1" height="60.7" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="613.4" y="604.1" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
-<text x="613.4" y="617.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.85</text>
+<text x="613.4" y="603.1" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
+<text x="613.4" y="618.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.85</text>
 <rect x="181.5" y="512.8" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <text x="188.4" y="508.8" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
 <rect x="382.3" y="492.1" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" stroke-dasharray="3 2"/>
@@ -84,14 +85,15 @@
 <rect x="816.3" y="431.4" width="32.2" height="32.2" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="787.3" y="583.6" width="46.0" height="46.0" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="791.5" y="389.0" width="81.8" height="116.8" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
+<text x="832.4" y="497.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5.8</text>
 <text x="832.4" y="404.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
-<text x="832.4" y="417.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >창 □7</text>
-<text x="832.4" y="430.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5.8</text>
+<text x="832.4" y="419.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >창 □7</text>
 <circle cx="582.9" cy="494.2" r="5.8" fill="#8d6e6355" stroke="#8d6e63" stroke-width="1.0" />
 <circle cx="641.3" cy="494.2" r="5.8" fill="#8d6e6355" stroke="#8d6e63" stroke-width="1.0" />
 <circle cx="582.9" cy="400.7" r="5.8" fill="#8d6e6355" stroke="#8d6e63" stroke-width="1.0" />
 <circle cx="641.3" cy="400.7" r="5.8" fill="#8d6e6355" stroke="#8d6e63" stroke-width="1.0" />
-<text x="612.1" y="510.9" font-size="8" font-weight="700" fill="#8d6e63" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀 (판 구멍 아님)</text>
+<text x="612.1" y="510.9" font-size="8" font-weight="700" fill="#8d6e63" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
+<text x="612.1" y="522.9" font-size="8" font-weight="700" fill="#8d6e63" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
 <circle cx="637.5" cy="470.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="637.5" cy="459.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="637.5" cy="447.5" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
@@ -101,7 +103,8 @@
 <circle cx="861.6" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="803.1" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="861.6" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<text x="832.4" y="510.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀 (판 구멍 아님)</text>
+<text x="832.4" y="510.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
+<text x="832.4" y="522.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
 <circle cx="857.7" cy="470.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="857.7" cy="459.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="857.7" cy="447.5" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
@@ -114,8 +117,8 @@
 <line x1="637.5" y1="424.1" x2="857.7" y2="424.1" stroke="#e65100" stroke-width="1.2" />
 <text x="863.7" y="473.8" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >VIN</text>
 <text x="863.7" y="427.1" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >SDA</text>
-<text x="955.9" y="612.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >□7.2</text>
-<text x="784.3" y="610.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >SCD41 □10</text>
+<text x="952.9" y="612.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >□7.2</text>
+<text x="781.3" y="610.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >SCD41 □10</text>
 <polyline points="499.4,303.0 499.4,367.4 499.4,363.3 455.7,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="392.6,374.8 377.0,374.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="499.4" cy="303.0" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
@@ -185,7 +188,7 @@
 <text x="296.5" y="196.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >혀 20 × 1.8</text>
 <text x="40.0" y="832.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 0.4 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). PCB 48.5 × 26, 높이 5 + 테이프 1 3). BOOT/EN은 판을 빼서 누름</text>
 <text x="40.0" y="854.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7)는 판3 창 쪽 개스킷 1 3)</text>
-<text x="40.0" y="876.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (점선 원 = 보드 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 핀 줄 5개(노랑)는 펼친 상태에서 같은 높이·같은 순서 → 경첩 2를 건너 일직선 선 5가닥 (주황)</text>
+<text x="40.0" y="876.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 핀 줄 5개(노랑)는 펼친 상태에서 같은 높이·같은 순서 → 경첩 2를 건너 일직선 선 5가닥 (주황)</text>
 <text x="40.0" y="898.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 점선) → 왼쪽 옆으로 꺾여 브레이크아웃</text>
 <text x="40.0" y="920.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 14.5). 4핀 → 브레이크아웃 QT (주황 점선) 3)</text>
 <text x="40.0" y="942.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 핀(길이 3.45 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 18.30 5). 핀 3.45이면 판2를 뚫고 1.45 나와 판1(틈 0)에 닿음 → 핀을 1.8로 잘라 박음 (사용자 결정). 판1 따냄 없음</text>

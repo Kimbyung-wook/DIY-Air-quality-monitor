@@ -207,9 +207,10 @@ for hx, hy in TFT_HOLES:
 
 # ================================================================ 부품 자리 (정면 X, Y)
 # (판, 색, X0, X1, Y0, Y1, 판에서 높이, 이름, 각주)
-SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "AMS1117 모듈": "AMS" + chr(10) + "모듈",
+SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크" + chr(10) + "아웃", "AMS1117 모듈": "AMS" + chr(10) + "모듈",
          "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)", "470µF ×2 (3.3V)": "470µF ×2" + chr(10) + "(3.3V)"}
 NL = chr(10)
+B_LABEL_DY = {"레인 6줄": -5.0, "470µF ×2 (3.3V)": -3.0}   # B 단면 글자 위치 내림 (ZE07 점선 외곽 아래 끝 선을 피함)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.1보다 0.4 안쪽), 왼쪽 옆벽을 봄
 MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 인서트(예전 너트) 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
@@ -955,7 +956,7 @@ def draw_top():
             a = TOP_TX[0] - CLR_SIDE
             sv.rect(px(k) + a * S, oy0 + v0 * S, TONGUE_L * S, TONGUE * S, "url(#hatch)", "none")
 
-    def box(k, x0, x1, y0, y1, col, lab, h=None, solid=False, keep=False, dash=False, at="mid"):
+    def box(k, x0, x1, y0, y1, col, lab, h=None, solid=False, keep=False, dash=False, at="mid", h_bottom=False):
         u0, u1 = to_u(k, x0, x1)
         x, y, w, hh = px(k) + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S
         if keep:
@@ -969,21 +970,26 @@ def draw_top():
             return
         sv.rect(x, y, w, hh, col + ("55" if solid else "33"), col, 2 if solid else 1.5, 3)
         fs = 11 if w > 70 else 9
-        parts = lab.split("\n") + ([f"h {h:.2f}".rstrip("0").rstrip(".")] if h is not None else [])
+        hs = f"h {h:.2f}".rstrip("0").rstrip(".") if h is not None else None
+        if h_bottom and hs:   # 핀 줄이 가로지르는 보드: 이름은 핀 줄 위, 높이는 핀 줄 아래
+            sv.text(x + w / 2, y + hh - 8, hs, 9, "#555", 400, "middle")
+            h, hs = None, None
+        parts = lab.split("\n") + ([hs] if hs else [])
         n = len(parts)
-        y_first = {"mid": y + hh / 2 + 4 - (n - 1) * (fs + 2) / 2, "top": y + fs + 4, "bot": y + hh - 6 - (n - 1) * (fs + 2)}[at]
+        ls_ = fs + 4   # 줄 간격 (줄끼리 안 겹치게)
+        y_first = {"mid": y + hh / 2 + 4 - (n - 1) * ls_ / 2, "top": y + fs + 4, "bot": y + hh - 6 - (n - 1) * ls_}[at]
         for i, t in enumerate(parts):
             last = h is not None and i == n - 1
-            sv.text(x + w / 2, y_first + i * (fs + 2), t, 9 if last else fs, "#555" if last else col, 400 if last else 700, "middle")
+            sv.text(x + w / 2, y_first + i * ls_, t, 9 if last else fs, "#555" if last else col, 400 if last else 700, "middle")
 
     for k, x0, x1, y0, y1, lab in KEEP:
         box(k, x0, x1, y0, y1, None, lab, keep=True)
     for k, col, x0, x1, y0, y1, h, lab, fn in PARTS:
         if k == "P3":
             continue
-        name = {"SEN6x 브레이크아웃": "SEN6x\n브레이크아웃", "AMS1117 모듈": "AMS\n모듈",
-                "470µF ×2 (5V)": "470µF ×2\n(5V)"}.get(lab, lab)
-        box(k, x0, x1, y0, y1, col, name + fn, h)
+        name = SHORT.get(lab, lab)
+        pin_brd = lab == "SEN6x 브레이크아웃"   # 브레이크아웃: 이름은 핀 줄 위 두 줄, 높이는 핀 줄 아래
+        box(k, x0, x1, y0, y1, col, ("SEN6x\n브레이크아웃" if pin_brd else name) + fn, h, at="top" if pin_brd else "mid", h_bottom=pin_brd)
     # NodeMCU 안 USB-C·안테나 표시
     u0, u1 = to_u("P1", MCU_X0, MCU_X0 + USB_D)
     sv.rect(px("P1") + u0 * S, oy0 + to_v(USB_Y + USB_W / 2) * S, (u1 - u0) * S, USB_W * S, "#ffffff", MCU, 1.2, 2)
@@ -1013,7 +1019,7 @@ def draw_top():
         if k == "P3":
             wl = list(dict.fromkeys(w[5] + w[6] for w in WINDOWS if w[0] == "r" and OWN_WIN.get(w[5]) == lab))
             box(k, x0, x1, y0, y1, col, lab + fn + "".join(chr(10) + "창 " + t for t in wl), h, solid=True,
-                at="bot" if lab == "SCD41" else "top")
+                at="bot" if lab == "SCD41" else "top", h_bottom=lab == "SHT45")
     # 보드 고정 홀 (외형만, 판에 구멍 없음), 핀 구멍, 경첩 2를 건너는 일직선 선
     pcol = {p[7]: p[1] for p in PARTS}
     for pnl, holes, pins, lab in (("P2", BRK_HOLES, BRK_PINS, "SEN6x 브레이크아웃"), ("P3", SHT_HOLES, SHT_PINS, "SHT45")):
@@ -1023,7 +1029,8 @@ def draw_top():
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, SHT_HOLE_D / 2 * S, col + "55", col, 1.0)
         hx = [px(pnl) + to_u(pnl, x, x)[0] * S for x, _y in holes]
         hy = max(oy0 + to_v(y) * S for _x, y in holes)
-        sv.text(sum(hx) / len(hx), hy + SHT_HOLE_D / 2 * S + 11, "○ 부품 홀 (판 구멍 아님)", 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
+        for j, t in enumerate(("○ 부품 홀", "(판 구멍 아님)")):   # 두 줄: 보드 아래 선(SCD41 QT)과 안 겹치게 좁게
+            sv.text(sum(hx) / len(hx), hy + SHT_HOLE_D / 2 * S + 11 + j * 12, t, 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
         for _n, x, y in pins:
             u, _u = to_u(pnl, x, x)
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, 0.5 * S, "#ffd54f", "#5d4037", 0.8)
@@ -1039,7 +1046,7 @@ def draw_top():
         if w[0] == "r" and w[5] not in OWN_WIN:
             _, x0, x1, y0, y1, lab, fn = w
             u0, u1 = to_u("P3", x0, x1)
-            sv.text(px("P3") + u0 * S - 3, oy0 + to_v((y0 + y1) / 2) * S + 4, f"{lab}{fn}", 9, "#546e7a", 700, "end")
+            sv.text(px("P3") + u0 * S - 6, oy0 + to_v((y0 + y1) / 2) * S + 4, f"{lab}{fn}", 9, "#546e7a", 700, "end")
 
     # ZE07 선: 판2 캔 쪽 (핀 땜 자리 → 선 홈), 판1 앞 (선 홈 → 레인). 판1 따냄 없음
     for pnl, pts in (("P2", ZE_WIRE_P2), ("P1", ZE_WIRE)):
@@ -1100,7 +1107,7 @@ def draw_top():
         f"NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 {MCU_X0 - CLR_SIDE:g} 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). "
         f"PCB {MCU_PCB_L:g} × {MCU_W:g}, 높이 {MCU_T:g} + 테이프 {TAPE_T:g} 3). BOOT/EN은 판을 빼서 누름",
         f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7)는 판3 창 쪽 개스킷 {GASKET:g} 3)",
-        f"SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (점선 원 = 보드 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 "
+        f"SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 "
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 핀 줄 5개(노랑)는 펼친 상태에서 같은 높이·같은 순서 → 경첩 2를 건너 일직선 선 5가닥 (주황)",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
         + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 옆으로 꺾여 브레이크아웃"),
@@ -1203,8 +1210,9 @@ def draw_assembly():
         if k == "P1":
             sv.rect(Xb(x0), Yb(y1), (x1 - x0) * S, (y1 - y0) * S, col + "22", col, 1.2, 2)
             ls = (SHORT.get(lab, lab) + fn).split(NL)
-            for i, t in enumerate(ls):
-                sv.text(Xb((x0 + x1) / 2), Yb((y0 + y1) / 2) + 4 + (i - (len(ls) - 1) / 2) * 12, t, 10 if x1 - x0 > 14 else 8, col, 700, "middle")
+            fs = 10 if x1 - x0 > 14 else 8
+            for i, t in enumerate(ls):   # 줄 간격 = 글자 + 4 (줄끼리 안 겹치게)
+                sv.text(Xb((x0 + x1) / 2), Yb((y0 + y1) / 2 + B_LABEL_DY.get(lab, 0.0)) + 4 + (i - (len(ls) - 1) / 2) * (fs + 4), t, fs, col, 700, "middle")
     for nm, x, y in AMSM_PADS:
         sv.circle(Xb(x), Yb(y), 0.8 * S, "#ffffff", PWR, 1)
         sv.text(Xb(x + 1.3), Yb(y) + 3, nm, 8, PWR, 700)
@@ -1215,9 +1223,10 @@ def draw_assembly():
     for x0, x1, y0, y1, lab in P1_CUTS:
         sv.rect(Xb(x0), Yb(y1), (x1 - x0) * S, (y1 - y0) * S, "#ffffff", "#e65100", 1.4, 2)
     sv.rect(Xb(ZE_X0), Yb(ZE_Y0 + ZE_W), ZE_L * S, ZE_W * S, "none", SEN, 1, 0, 'stroke-dasharray="4 3"')
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 18, "판1 따냄 없음", 9, "#e65100", 700, "middle")
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 30, "선: 선 홈 → 레인", 9, "#e65100", 700, "middle")
+    zlx, zly = (max(ZE_X0, AMS_MOD[2]) + ZE_X0 + ZE_L) / 2, ZE_Y0 + ZE_W - 1.3   # ZE07 외곽 위쪽 (AMS·레인 위 빈칸)
+    sv.text(Xb(zlx), Yb(zly) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
+    sv.text(Xb(zlx), Yb(zly) + 16, "판1 따냄 없음", 9, "#e65100", 700, "middle")
+    sv.text(Xb(zlx), Yb(zly) + 28, "선: 선 홈 → 레인", 9, "#e65100", 700, "middle")
     sv.e('<polyline points="' + " ".join(f"{Xb(x):.1f},{Yb(y):.1f}" for x, y in ZE_WIRE) + f'" fill="none" stroke="#e65100" '
          f'stroke-width="{ZE_WIRE_W * S * 0.5:.1f}" stroke-dasharray="6 3" stroke-linecap="round"/>')
     # 플러그 (밖)
