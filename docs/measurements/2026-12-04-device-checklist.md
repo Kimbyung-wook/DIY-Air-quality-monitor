@@ -153,3 +153,11 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - 참고: 기록 파일이 없을 때 `vfs_api open(): ... does not exist` 오류 로그 8줄 (동작 문제 없음, 열기 전에 exists 확인하면 없앨 수 있음)
 - 참고: `WebServer _handleRequest(): request handler not found` 가끔 (없는 경로 요청, 출처 미확인)
 - 남은 확인: OTA 업로드, 화면 항목들, 나머지 위 목록
+
+## 실기 확인 기록 — 2026-12-04 첫 OTA 업로드 (env:esp32_ota, 사용자가 자기 토큰으로 실행)
+- [x] OTA 업로드 성공: espota 100% → 기기 재부팅. `/api/info` `reset_reason: software`, `boot_count` 18 → 19, `uptime_s` 92 (업로드 직후). 같은 192.168.0.25
+- [x] 잘못된 토큰 거부: 틀린 `AQ_OTA_TOKEN`으로 업로드 → 인증 오류 (사용자 확인). 기기는 재부팅 없이 계속 동작 (`boot_count` 19 그대로)
+- [x] OTA 뒤 설정·연결 유지: `hub_registered: true`, `hub_online: true`, `time_synced: true`, Wi-Fi RSSI −41
+- [x] 워치독 리셋 없음 (`watchdog_count` 0), `brownout_count` 0, `free_heap` 103,296 B
+- [x] 센서: SEN68·SCD41·SHT45 ok (SHT45 nack 1회, 재시도로 회복), ZE07 missing (미연결)
+- 남은 확인: 두 번째 OTA (app0 ↔ app1 번갈아), 빈 토큰 거부, 토큰 재생성 뒤 옛 토큰 거부, 업로드 중간 끊기, SmartThings 앱 값 갱신 (앱에서 확인)
