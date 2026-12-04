@@ -573,6 +573,24 @@ void test_hub_scan() {
   TEST_ASSERT_EQUAL_STRING("예상 밖 장치", describeI2cAddr(0x20));                    // 짐작도 없음
 }
 
+// 스캔 예상 주소 = 드라이버 주소 상수 = i2c_check 주소 표 (DES-HW-04), main.cpp 예상 밖 거르기
+void test_expected_i2c_addresses_match_drivers() {
+  TEST_ASSERT_EQUAL(3, kExpectedI2cCount);
+  TEST_ASSERT_EQUAL_HEX8(0x44, kExpectedI2cAddrs[0]);
+  TEST_ASSERT_EQUAL_HEX8(0x62, kExpectedI2cAddrs[1]);
+  TEST_ASSERT_EQUAL_HEX8(0x6B, kExpectedI2cAddrs[2]);
+  TEST_ASSERT_TRUE(isExpectedI2cAddr(Sht45Driver::kAddr));
+  TEST_ASSERT_TRUE(isExpectedI2cAddr(Scd41Driver::kAddr));
+  TEST_ASSERT_TRUE(isExpectedI2cAddr(Sen68Driver::kAddr));
+  TEST_ASSERT_FALSE(isExpectedI2cAddr(0x45));
+  TEST_ASSERT_FALSE(isExpectedI2cAddr(0x00));
+  size_t n = 0;
+  const i2c_check::ExpectedDevice* d = i2c_check::expectedDevices(&n);
+  TEST_ASSERT_EQUAL(kExpectedI2cCount, static_cast<int>(n));
+  for (size_t i = 0; i < n; ++i) TEST_ASSERT_TRUE(isExpectedI2cAddr(d[i].addr));
+  for (int i = 0; i < kExpectedI2cCount; ++i) TEST_ASSERT_NOT_NULL(i2c_check::expectedName(kExpectedI2cAddrs[i]));
+}
+
 // ---- SEN68 자동 팬 세정 (REQ-SEN-13·15) ------------------------------------------
 
 // 명령 목록에서 첫 cmd 이후 순서
@@ -775,6 +793,7 @@ int main(int, char**) {
   RUN_TEST(test_ze07_no_stream);
   RUN_TEST(test_hub_all_sensors);
   RUN_TEST(test_hub_scan);
+  RUN_TEST(test_expected_i2c_addresses_match_drivers);
   RUN_TEST(test_fan_clean_schedule);
   RUN_TEST(test_fan_clean_record_restored_unknown_epoch);
   RUN_TEST(test_sen68_fan_cleaning_sequence);

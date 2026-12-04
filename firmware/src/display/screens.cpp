@@ -7,6 +7,7 @@
 
 #include "bus.h"  // sensors::kI2cHz
 #include "font_text.h"
+#include "graph_scale.h"
 #include "net_logic.h"
 #include "pins.h"
 #include "power_monitor.h"
@@ -66,41 +67,15 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   if (!any) {
     c.drawRect(px0, py0, px1 - px0, py1 - py0, kLine);
-    static const char* const kWait[ui::kPeriodCount] = {"모으는 중 (10초에 한 점)", "모으는 중 (1분에 한 점)",
-                                                        "모으는 중 (10분에 한 점)",
-                                                        "모으는 중 (4시간에 한 점)"};
-    text(c, fontSmall(), kDim, middle_center, (px0 + px1) / 2, (py0 + py1) / 2, kWait[period]);
+    text(c, fontSmall(), kDim, middle_center, (px0 + px1) / 2, (py0 + py1) / 2, ui::graphWaitText(period));
     return;
   }
-  // 범위: 데이터와 경고선은 항상 포함, 최소 폭 보장, 5% 여유
-  for (int i = 0; i < nthr; ++i) {
-    lo = fminf(lo, th.warn[i]);
-    hi = fmaxf(hi, th.warn[i]);
-  }
-  if (hi - lo < info.min_span) {
-    const float mid = (hi + lo) / 2;
-    lo = mid - info.min_span / 2;
-    hi = mid + info.min_span / 2;
-  }
-  const float pad = (hi - lo) * 0.05f;
-  lo -= pad;
-  hi += pad;
-  if (k != ui::kTemp && lo < 0) lo = 0;
-
-  // 눈금: 1·2·2.5·5 × 10^n 간격으로 4~6칸, 축 끝을 눈금에 맞춤 (REQ-UI-20)
-  const float raw = (hi - lo) / 5;
-  const float mag = powf(10.0f, floorf(log10f(raw)));
-  const float fs[] = {1, 2, 2.5f, 5, 10};
-  float step = 10 * mag;
-  for (float f : fs) {
-    if (f * mag >= raw) {
-      step = f * mag;
-      break;
-    }
-  }
-  lo = floorf(lo / step + 1e-6f) * step;
-  hi = ceilf(hi / step - 1e-6f) * step;
-  const int tdec = (step < 1 || fmodf(step, 1.0f) != 0) ? 1 : 0;
+  // 세로축 (lib/ui/graph_scale): 데이터·경고선 포함, 최소 폭, 5% 여유, 1·2·2.5·5 눈금 (REQ-UI-20)
+  const ui::GraphScale gs = ui::graphScale(lo, hi, th.warn, nthr, info.min_span, k == ui::kTemp);
+  lo = gs.lo;
+  hi = gs.hi;
+  const float step = gs.step;
+  const int tdec = gs.decimals;
   auto ym = [&](float v) { return py1 - static_cast<int>(lroundf((v - lo) / (hi - lo) * (py1 - py0))); };
   // 오른쪽 끝이 가장 최근, 그래프 폭 = 기간 전체 (점이 덜 모였으면 왼쪽이 빔)
   const int w = px1 - px0 - 2;
@@ -108,8 +83,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
   for (float v = lo + step; v < hi - step / 2; v += step) hline(c, px0 + 1, px1 - 1, ym(v), kGrid, false);
   // 시간 눈금 (DEC-UI-31): 10분은 2분, 1시간은 15분, 24시간은 6시간, 30일은 10일 간격. 세로 격자 + 아래 눈금
-  static const int kXDiv[ui::kPeriodCount] = {5, 4, 4, 3};
-  const int ndiv = kXDiv[period];
+  const int ndiv = ui::graphTimeDivs(period);
   auto xt = [&](int j) { return px1 - 1 - w * (ndiv - j) / ndiv; };  // j = 0 가장 옛날 ~ ndiv 지금
   for (int j = 1; j < ndiv; ++j) c.drawFastVLine(xt(j), py0 + 1, py1 - py0 - 2, kGrid);
 
@@ -181,15 +155,11 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int i = 0; i < nl; ++i) text(c, fontTiny(), labels[i].col, middle_right, px0 - 3, labels[i].y, labels[i].s);
 
   // 아래 시간 눈금 글자: 맨 왼쪽은 단위 포함, 가운데는 숫자만, 맨 오른쪽 "지금"
-  static const int kXSpan[ui::kPeriodCount] = {10, 60, 24, 30};
-  static const char* const kXUnit[ui::kPeriodCount] = {"분", "분", "시간", "일"};
   for (int j = 0; j <= ndiv; ++j) {
     const int x = xt(j);
     c.drawFastVLine(x, py1, 3, kDim);
     char lab[16];
-    if (j == ndiv) snprintf(lab, sizeof lab, "지금");
-    else if (j == 0) snprintf(lab, sizeof lab, "-%d%s", kXSpan[period], kXUnit[period]);
-    else snprintf(lab, sizeof lab, "-%d", kXSpan[period] * (ndiv - j) / ndiv);
+    ui::graphTimeLabel(lab, sizeof lab, period, j);
     text(c, fontTiny(), kDim, j == 0 ? middle_left : (j == ndiv ? middle_right : middle_center),
          j == 0 ? px0 : (j == ndiv ? px1 : x), 309, lab);
   }
@@ -378,29 +348,6 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 // --- 경고 기준 (§3.4, REQ-UI-10·12·11·08) -------------------------------------------------
 
-void thrText(char* buf, size_t n, const ui::Threshold& t, bool danger, int dec) {
-  const float* v = danger ? t.danger : t.warn;
-  char a[12], b[12];
-  ui::formatFixed(a, sizeof a, v[0], dec);
-  if (ui::condValueCount(t.cond) == 1) {
-    snprintf(buf, n, "%s", a);
-  } else {
-    ui::formatFixed(b, sizeof b, v[1], dec);
-    snprintf(buf, n, "%s~%s", a, b);
-  }
-}
-
-bool sameValues(const ui::Threshold& a, const ui::Threshold& b, bool danger) {
-  if (a.cond != b.cond) return false;
-  const float* x = danger ? a.danger : a.warn;
-  const float* y = danger ? b.danger : b.warn;
-  for (int i = 0; i < ui::condValueCount(a.cond); ++i)
-    if (x[i] != y[i]) return false;
-  return true;
-}
-
-int thrDecimals(float v) { return fmodf(fabsf(v), 1.0f) > 0.05f ? 1 : 0; }
-
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "경고 기준", "메뉴", ctx.touch);
   const int cx[5] = {6, 70, 116, 164, 212};
@@ -418,11 +365,12 @@ void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     if (ctx.touch.on(row)) c.fillRect(row.x, row.y, row.w, row.h, kTilePress);
     const int y = row.y + row.h / 2;
     char w[24], dd[24];
-    const int dec = thrDecimals(t.warn[0]) | thrDecimals(t.warn[1]) | thrDecimals(t.danger[0]) | thrDecimals(t.danger[1]);
-    thrText(w, sizeof w - 1, t, false, dec);
-    thrText(dd, sizeof dd - 1, t, true, dec);
-    if (!sameValues(t, d, false)) strcat(w, "*");
-    if (!sameValues(t, d, true)) strcat(dd, "*");
+    const int dec = ui::thresholdDecimals(t.warn[0]) | ui::thresholdDecimals(t.warn[1]) |
+                    ui::thresholdDecimals(t.danger[0]) | ui::thresholdDecimals(t.danger[1]);
+    ui::formatThresholdValues(w, sizeof w - 1, t, false, dec);
+    ui::formatThresholdValues(dd, sizeof dd - 1, t, true, dec);
+    if (!ui::sameThresholdValues(t, d, false)) strcat(w, "*");
+    if (!ui::sameThresholdValues(t, d, true)) strcat(dd, "*");
     text(c, fontSmall(), kText, middle_left, cx[0], y, ui::itemInfo(k).label);
     text(c, fontTiny(), kDim, middle_center, cx[1], y, ui::itemInfo(k).unit);
     text(c, fontSmall(), kWarn, middle_center, cx[2], y, w);
@@ -464,15 +412,15 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       c.drawRoundRect(r.x, r.y, r.w, r.h, 4, sel ? kAccent : kLine);
       char num[12];
       const float v = danger ? e.danger[j] : e.warn[j];
-      ui::formatFixed(num, sizeof num, v, (dec || thrDecimals(v)) ? 1 : 0);
+      ui::formatFixed(num, sizeof num, v, (dec || ui::thresholdDecimals(v)) ? 1 : 0);
       text(c, &fonts::FreeSansBold12pt7b, col, middle_center, r.x + r.w / 2, r.y + r.h / 2 + 1, num);
     }
     char src[64];
-    if (sameValues(e, d, danger)) {
+    if (ui::sameThresholdValues(e, d, danger)) {
       snprintf(src, sizeof src, "%s", ui::thresholdSource(k, danger));
     } else {
       char dv[24];
-      thrText(dv, sizeof dv, d, danger, 0);
+      ui::formatThresholdValues(dv, sizeof dv, d, danger, 0);
       snprintf(src, sizeof src, "사용자 설정 (기본 %s %s)", dv, ui::condLabel(d.cond));
     }
     text(c, fontTiny(), kFaint, middle_left, 10, y + 42, src);
@@ -569,11 +517,6 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 // --- 화면 설정 -------------------------------------------------------------------------
 
-// 분(0~1439) → "HH:MM"
-void hhmm(char out[6], int minutes) {
-  snprintf(out, 6, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
-}
-
 void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
                  const TouchView& t) {
   ButtonStyle st;
@@ -618,8 +561,8 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   char buf[24];
   if (st.sleep_enabled) {
     char a[6], b[6];
-    hhmm(a, st.sleep_start_min);
-    hhmm(b, st.sleep_end_min);
+    ui::formatHhmm(a, sizeof a, st.sleep_start_min);
+    ui::formatHhmm(b, sizeof b, st.sleep_end_min);
     snprintf(buf, sizeof buf, "%s~%s  >", a, b);
   } else {
     snprintf(buf, sizeof buf, "끔  >");
@@ -680,8 +623,8 @@ void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   drawButton(c, L::kSleepToggle, st.sleep_enabled ? "켬" : "끔", ctx.touch, tog);
   char a[6], b[6];
-  hhmm(a, st.sleep_start_min);
-  hhmm(b, st.sleep_end_min);
+  ui::formatHhmm(a, sizeof a, st.sleep_start_min);
+  ui::formatHhmm(b, sizeof b, st.sleep_end_min);
   text(c, fontLabel(), kText, middle_left, 12, 90, "시작");
   stepperText(c, L::kSleepStartMinus, L::kSleepStartPlus, a, ctx.touch);
   text(c, fontLabel(), kText, middle_left, 12, 136, "끝");
@@ -831,32 +774,15 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   ui::formatUptime(up, sizeof up, s.uptime_s);
   snprintf(mem, sizeof mem, "RAM %lu KB · PSRAM %lu KB", static_cast<unsigned long>(s.free_heap / 1024),
            static_cast<unsigned long>(s.free_psram / 1024));
-  char boot[48] = "?", clock[32] = "모름 (허브 시각 전)", fan[40] = "-";
+  char boot[48] = "?", clock[32], fan[ui::kFanCleanTextLen] = "-";
   const int tz = ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin;
   if (ctx.info != nullptr) {
     snprintf(boot, sizeof boot, "%s · %lu번째 · 저전압 %lu", ctx.info->reset_reason,
              static_cast<unsigned long>(ctx.info->boot_count), static_cast<unsigned long>(ctx.info->brownout_count));
-    // 팬 세정 (REQ-UI-26): 세정 뒤 누적 가동시간 기준 (꺼져 있던 시간은 안 셈)
-    const InfoView& f = *ctx.info;
-    if (!f.fan_known) {
-      snprintf(fan, sizeof fan, "-");
-    } else if (f.fan_running) {
-      snprintf(fan, sizeof fan, "세정 중 · %d일 주기", f.fan_days);
-    } else if (!f.fan_ever) {
-      snprintf(fan, sizeof fan, "기록 없음 · %d일 주기", f.fan_days);
-    } else {
-      snprintf(fan, sizeof fan, "가동 %lu일 %lu시간 전 · %d일 주기", static_cast<unsigned long>(f.fan_since_s / 86400),
-               static_cast<unsigned long>((f.fan_since_s / 3600) % 24), f.fan_days);
-    }
+    const InfoView& f = *ctx.info;  // 팬 세정 (REQ-UI-26)
+    ui::formatFanClean(fan, sizeof fan, f.fan_known, f.fan_running, f.fan_ever, f.fan_since_s, f.fan_days);
   }
-  const int lm = ui::localMinuteOfDay(s.time_synced ? s.epoch : 0, tz);
-  if (lm >= 0) {
-    const int a = tz < 0 ? -tz : tz;
-    if (a % 60 == 0)
-      snprintf(clock, sizeof clock, "%02d:%02d (UTC%c%d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60);
-    else
-      snprintf(clock, sizeof clock, "%02d:%02d (UTC%c%d:%02d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60, a % 60);
-  }
+  ui::formatLocalClockTz(clock, sizeof clock, s.time_synced, s.epoch, tz);
   const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up},   {"화면", s.panel},  {"여유 메모리", mem},
                             {"IP", s.ip},             {"리셋", boot}, {"시각", clock},    {"팬 세정", fan}};
   for (int i = 0; i < 8; ++i) {

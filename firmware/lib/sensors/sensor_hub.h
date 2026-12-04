@@ -39,6 +39,15 @@ struct FanCleanInfo {
   uint32_t failed;      // 이번 부팅 실패 횟수
 };
 
+// 스캔 화면의 예상 장치 (DES-HW-04): 드라이버 주소 상수 그대로, 화면 순서 SHT45 · SCD41 · SEN68
+constexpr int kExpectedI2cCount = 3;
+constexpr uint8_t kExpectedI2cAddrs[kExpectedI2cCount] = {Sht45Driver::kAddr, Scd41Driver::kAddr, Sen68Driver::kAddr};
+inline bool isExpectedI2cAddr(uint8_t a) {
+  for (int i = 0; i < kExpectedI2cCount; ++i)
+    if (kExpectedI2cAddrs[i] == a) return true;
+  return false;
+}
+
 // REQ-UI-25 I2C ID 스캔 결과
 struct I2cDeviceInfo {
   uint8_t addr;
@@ -52,7 +61,7 @@ struct I2cScanResult {
   static const int kMaxFound = 16;
   uint8_t found[kMaxFound];  // 응답한 주소 (0x08~0x77, 오름차순)
   int n_found;               // 응답한 주소 수 (kMaxFound를 넘을 수 있음)
-  I2cDeviceInfo expected[3]; // 0x44 SHT45, 0x62 SCD41, 0x6B SEN68
+  I2cDeviceInfo expected[kExpectedI2cCount];  // kExpectedI2cAddrs 순서: 0x44 SHT45, 0x62 SCD41, 0x6B SEN68
   uint32_t recoveries;       // 부팅 후 버스 복구 횟수
 };
 

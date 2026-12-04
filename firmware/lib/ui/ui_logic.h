@@ -90,6 +90,19 @@ void formatUptime(char* buf, size_t n, uint32_t seconds);
 // 상태바 시계 "HH:MM:SS" (현지 = UTC + tz_offset_min). 허브 시각을 아직 못 받았으면 "--:--:--" (DEC-NET-02, DEC-UI-28)
 void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min);
 
+// 분(0~1439) → "HH:MM" (취침 시작·끝 표시). 24시간을 넘으면 돌아감
+void formatHhmm(char* buf, size_t n, int minutes);
+
+// 기기 정보 "시각" 줄: "HH:MM (UTC+9)", 30·45분 시간대는 "HH:MM (UTC+5:30)", 음수는 "(UTC-3)".
+// 허브 시각을 아직 못 받았으면 "모름 (허브 시각 전)" (DEC-NET-02)
+void formatLocalClockTz(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min);
+
+// 기기 정보 "팬 세정" 줄 (REQ-UI-26, DES-SEN-05): 세정 뒤 누적 가동시간 기준 (꺼져 있던 시간은 안 셈)
+//   known=false(드라이버 없음) "-", 세정 중 "세정 중 · 7일 주기", 기록 없음 "기록 없음 · 7일 주기",
+//   그 밖 "가동 3일 4시간 전 · 7일 주기". 버퍼는 kFanCleanTextLen (가동 일수 5자리까지 안 잘림)
+constexpr size_t kFanCleanTextLen = 48;
+void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, uint32_t since_s, int days);
+
 // 상태바 Wi-Fi 아이콘 막대 수: 끊김 -1, 0~3 (−60·−70·−80 dBm 경계, DEC-UI-28)
 int wifiBars(bool connected, int rssi_dbm);
 

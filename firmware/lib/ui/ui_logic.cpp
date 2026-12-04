@@ -98,6 +98,38 @@ void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset
            static_cast<int>(day % 60));
 }
 
+void formatHhmm(char* buf, size_t n, int minutes) {
+  snprintf(buf, n, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
+}
+
+void formatLocalClockTz(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min) {
+  if (n == 0) return;
+  const int lm = localMinuteOfDay(synced ? epoch : 0, tz_offset_min);
+  if (lm < 0) {
+    snprintf(buf, n, "모름 (허브 시각 전)");
+    return;
+  }
+  const int tz = tz_offset_min;
+  const int a = tz < 0 ? -tz : tz;
+  if (a % 60 == 0)
+    snprintf(buf, n, "%02d:%02d (UTC%c%d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60);
+  else
+    snprintf(buf, n, "%02d:%02d (UTC%c%d:%02d)", lm / 60, lm % 60, tz < 0 ? '-' : '+', a / 60, a % 60);
+}
+
+void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, uint32_t since_s, int days) {
+  if (!known) {
+    snprintf(buf, n, "-");
+  } else if (running) {
+    snprintf(buf, n, "세정 중 · %d일 주기", days);
+  } else if (!ever) {
+    snprintf(buf, n, "기록 없음 · %d일 주기", days);
+  } else {
+    snprintf(buf, n, "가동 %lu일 %lu시간 전 · %d일 주기", static_cast<unsigned long>(since_s / 86400),
+             static_cast<unsigned long>((since_s / 3600) % 24), days);
+  }
+}
+
 int wifiBars(bool connected, int rssi_dbm) {
   if (!connected) return -1;
   if (rssi_dbm >= -60) return 3;

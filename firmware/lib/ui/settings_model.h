@@ -7,6 +7,7 @@
 
 #include "alert.h"
 #include "items.h"
+#include "ui_logic.h"  // SleepSchedule
 
 namespace ui {
 
@@ -44,6 +45,16 @@ struct Settings {
     for (int k = 0; k < kMainRows; ++k) main_rows[k] = kDefaultMainRows[k];
   }
 };
+
+// 설정의 취침 모드 칸 → 판정용 일정 (REQ-UI-38·39, DES-UI-06). 범위는 sanitize가 보장
+inline SleepSchedule sleepScheduleOf(const Settings& s) {
+  SleepSchedule d;
+  d.enabled = s.sleep_enabled;
+  d.start_min = static_cast<uint16_t>(s.sleep_start_min);
+  d.end_min = static_cast<uint16_t>(s.sleep_end_min);
+  d.brightness_pct = static_cast<uint8_t>(s.sleep_brightness_pct);
+  return d;
+}
 
 // 숫자 설정 범위 (메뉴 −/+, 설정 sanitize, API 검사가 같이 씀)
 struct NumberRange {

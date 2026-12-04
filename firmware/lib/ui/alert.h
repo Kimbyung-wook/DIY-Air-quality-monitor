@@ -5,6 +5,7 @@
 //   예) CO2 경고 1000 초과 → 1001에서 경고, 980 이하로 내려가야 정상
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "items.h"
@@ -57,6 +58,14 @@ ThresholdError validateThreshold(int item, const Threshold& t);
 
 // 두 기준이 같은지 (조건 + 쓰는 값만 비교)
 bool sameThreshold(const Threshold& a, const Threshold& b);
+
+// 경고 기준 표·편집 화면 글자 (§3.4, REQ-UI-10·11)
+// 경고(danger=false) 또는 위험 값: 하나면 "1000", 범위면 "18~26". dec = 소수 자릿수
+void formatThresholdValues(char* buf, size_t n, const Threshold& t, bool danger, int dec);
+// 경고 또는 위험 쪽만 같은지 (조건 + 쓰는 값). 기본값과 다르면 표에 '*'
+bool sameThresholdValues(const Threshold& a, const Threshold& b, bool danger);
+// 값에 소수 첫째 자리가 있으면 1, 아니면 0 (0.05 넘게 정수에서 벗어나면)
+int thresholdDecimals(float v);
 
 // 조건을 바꿀 때 값 옮기기 (시뮬레이터와 같음): 범위 ↔ 하나
 Threshold changeCond(int item, const Threshold& t, Cond to);

@@ -24,6 +24,7 @@
 #include "display/lgfx_config.h"
 #include "display/screens.h"
 #include "graph_history.h"
+#include "info_bridge.h"
 #include "items.h"
 #include "menu.h"
 #include "net/net.h"
@@ -213,52 +214,17 @@ class ApiBackend : public api::Backend {
     x->device_id = netio::deviceId();
     x->hostname = netio::hostname();
     x->hub_registered = g_cfg.hub_host[0] != '\0';
-    if (g_hub != nullptr) {
-      const sensors::FrcResult& r = g_hub->frcResult();
-      switch (r.status) {
-        case sensors::FrcResult::Running: x->frc_status = "running"; break;
-        case sensors::FrcResult::Done: x->frc_status = "done"; x->frc_correction_ppm = r.correction_ppm; break;
-        case sensors::FrcResult::Failed: x->frc_status = "failed"; break;
-        default: x->frc_status = "none"; break;
-      }
-      // 팬 세정 기록 (REQ-NET-09, DES-SEN-05)
-      const sensors::FanCleanInfo f = g_hub->fanClean();
-      x->fan_clean.last_epoch = f.last_epoch;
-      x->fan_clean.since_s = f.since_s;
-      x->fan_clean.days = f.days;
-      x->fan_clean.running = f.running;
-      // 센서 통신 통계 (REQ-SEN-16)
-      // I2C 셋은 DriverStats, ZE07(UART)은 프레임 수만: ok = 정상 프레임, crc = 체크섬 오류 프레임
-      const sensors::DriverStats* st[3] = {&g_hub->sen68().stats(), &g_hub->scd41().stats(),
-                                           &g_hub->sht45().stats()};
-      x->link[3].ok = g_hub->ze07().frames();
-      x->link[3].crc = g_hub->ze07().badFrames();
-      for (int i = 0; i < 3; ++i) {
-        x->link[i].ok = st[i]->ok;
-        x->link[i].nack = st[i]->nack;
-        x->link[i].crc = st[i]->crc;
-        x->link[i].timeout = st[i]->timeout;
-        x->link[i].restarts = st[i]->restarts;
-      }
-      x->i2c_recoveries = g_hub->recoveries();
-      x->ze07_frames = g_hub->ze07().frames();
-      x->ze07_bad_frames = g_hub->ze07().badFrames();
-    }
+    // FRC 결과·팬 세정 기록·센서 통신 통계 (lib/bridge/info_bridge.h, REQ-NET-09·REQ-SEN-16)
+    if (g_hub != nullptr) bridge::fillInfoFromHub(*g_hub, x);
     x->tz_offset_min = g_cfg.tz_offset_min;
   }
   const cfg::Config& config() override { return g_cfg; }
   void applyConfig(const cfg::Config& c, bool flush) override { changeConfig(c, flush); }
   api::FrcStart runFrc(int ppm) override {
     if (g_hub == nullptr) return api::FrcStart::NotRunning;
-    switch (g_hub->forceRecalibration(static_cast<uint16_t>(ppm), millis())) {
-      case sensors::FrcRequest::Accepted:
-        Serial.printf("[frc] API 요청 %d ppm 시작\n", ppm);
-        return api::FrcStart::Accepted;
-      case sensors::FrcRequest::TooSoon: return api::FrcStart::TooSoon;
-      case sensors::FrcRequest::Busy: return api::FrcStart::Busy;
-      case sensors::FrcRequest::BadValue: return api::FrcStart::BadValue;
-      default: return api::FrcStart::NotRunning;
-    }
+    const api::FrcStart r = bridge::toFrcStart(g_hub->forceRecalibration(static_cast<uint16_t>(ppm), millis()));
+    if (r == api::FrcStart::Accepted) Serial.printf("[frc] API 요청 %d ppm 시작\n", ppm);
+    return r;
   }
   bool onHubTime(uint32_t epoch) override {
     const bool set = netio::setClockFromHub(epoch);
@@ -344,7 +310,8 @@ void runI2cScan() {
   const sensors::I2cScanResult r = g_hub->scanI2c();
   g_i2c.done = true;
   g_i2c.recoveries = r.recoveries;
-  for (int i = 0; i < 3; ++i) {
+  static_assert(static_cast<int>(sizeof g_i2c.dev / sizeof g_i2c.dev[0]) == sensors::kExpectedI2cCount, "I2C 화면 칸 = 예상 장치 수");
+  for (int i = 0; i < sensors::kExpectedI2cCount; ++i) {
     g_i2c.dev[i].addr = r.expected[i].addr;
     g_i2c.dev[i].name = r.expected[i].name;
     g_i2c.dev[i].found = r.expected[i].found;
@@ -354,7 +321,7 @@ void runI2cScan() {
   const int n = r.n_found < sensors::I2cScanResult::kMaxFound ? r.n_found : sensors::I2cScanResult::kMaxFound;
   for (int i = 0; i < n; ++i) {
     const uint8_t a = r.found[i];
-    if (a == 0x44 || a == 0x62 || a == 0x6B) continue;
+    if (sensors::isExpectedI2cAddr(a)) continue;
     if (g_i2c.n_extra < 8) g_i2c.extra[g_i2c.n_extra++] = a;
   }
   Serial.printf("[i2c] 스캔: 응답 %d개, 예상 밖 %d개\n", r.n_found, g_i2c.n_extra);
@@ -530,11 +497,7 @@ void updateScreen(uint32_t now) {
   // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
   if (g_menu.page() != ui::Page::Token) netio::closePairing();
   // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
-  ui::SleepSchedule sched;
-  sched.enabled = g_cfg.ui.sleep_enabled;
-  sched.start_min = static_cast<uint16_t>(g_cfg.ui.sleep_start_min);
-  sched.end_min = static_cast<uint16_t>(g_cfg.ui.sleep_end_min);
-  sched.brightness_pct = static_cast<uint8_t>(g_cfg.ui.sleep_brightness_pct);
+  const ui::SleepSchedule sched = ui::sleepScheduleOf(g_cfg.ui);
   const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), g_cfg.tz_offset_min);
   g_screen.update(now, sleeping);
 

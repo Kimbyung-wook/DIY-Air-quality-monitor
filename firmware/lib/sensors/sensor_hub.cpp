@@ -114,9 +114,9 @@ FrcRequest SensorHub::forceRecalibration(uint16_t ref_ppm, uint32_t now) {
 I2cScanResult SensorHub::scanI2c() {
   I2cScanResult res;
   memset(&res, 0, sizeof res);
-  const uint8_t addrs[3] = {Sht45Driver::kAddr, Scd41Driver::kAddr, Sen68Driver::kAddr};
-  const Id ids[3] = {kSht45, kScd41, kSen68};
-  for (int i = 0; i < 3; ++i) {
+  const uint8_t* addrs = kExpectedI2cAddrs;
+  const Id ids[kExpectedI2cCount] = {kSht45, kScd41, kSen68};
+  for (int i = 0; i < kExpectedI2cCount; ++i) {
     I2cDeviceInfo& d = res.expected[i];
     d.addr = addrs[i];
     d.name = describeI2cAddr(addrs[i]);
@@ -124,7 +124,7 @@ I2cScanResult SensorHub::scanI2c() {
   }
   for (uint8_t a = 0x08; a <= 0x77; ++a) {
     bool hit = false;
-    for (int i = 0; i < 3; ++i) {
+    for (int i = 0; i < kExpectedI2cCount; ++i) {
       // 동작 중인 센서에 ping하면 진행 중인 명령 응답을 망칠 수 있음 → 드라이버 상태로 대신
       const State s = res.expected[i].state;
       if (addrs[i] == a && (s == State::Ok || s == State::Warmup)) hit = true;
@@ -133,7 +133,7 @@ I2cScanResult SensorHub::scanI2c() {
     if (!hit) continue;
     if (res.n_found < I2cScanResult::kMaxFound) res.found[res.n_found] = a;
     ++res.n_found;
-    for (int i = 0; i < 3; ++i)
+    for (int i = 0; i < kExpectedI2cCount; ++i)
       if (addrs[i] == a) res.expected[i].found = true;
   }
   // 식별 결과는 드라이버가 초기화 때 읽은 값 (새 명령을 보내지 않음)

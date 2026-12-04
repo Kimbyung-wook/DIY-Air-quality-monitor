@@ -1,7 +1,10 @@
 #include "alert.h"
 
 #include <math.h>
+#include <stdio.h>
 #include <string.h>
+
+#include "ui_logic.h"  // formatFixed
 
 namespace ui {
 
@@ -201,5 +204,28 @@ Level LevelTracker::update(int item, float v, const Threshold& t) {
   state_[item] = cur;
   return static_cast<Level>(cur);
 }
+
+void formatThresholdValues(char* buf, size_t n, const Threshold& t, bool danger, int dec) {
+  const float* v = danger ? t.danger : t.warn;
+  char a[12], b[12];
+  formatFixed(a, sizeof a, v[0], dec);
+  if (condValueCount(t.cond) == 1) {
+    snprintf(buf, n, "%s", a);
+  } else {
+    formatFixed(b, sizeof b, v[1], dec);
+    snprintf(buf, n, "%s~%s", a, b);
+  }
+}
+
+bool sameThresholdValues(const Threshold& a, const Threshold& b, bool danger) {
+  if (a.cond != b.cond) return false;
+  const float* x = danger ? a.danger : a.warn;
+  const float* y = danger ? b.danger : b.warn;
+  for (int i = 0; i < condValueCount(a.cond); ++i)
+    if (x[i] != y[i]) return false;
+  return true;
+}
+
+int thresholdDecimals(float v) { return fmodf(fabsf(v), 1.0f) > 0.05f ? 1 : 0; }
 
 }  // namespace ui

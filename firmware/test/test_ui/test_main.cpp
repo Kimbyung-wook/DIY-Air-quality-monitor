@@ -5,7 +5,9 @@
 #include <cstring>
 
 #include "alert.h"
+#include "graph_scale.h"
 #include "panel_id.h"
+#include "settings_model.h"
 #include "ui_logic.h"
 
 using namespace ui;
@@ -366,6 +368,213 @@ void test_alert_nan_resets_and_defaults_sane() {
   TEST_ASSERT_EQUAL(kLevelNormal, t.update(kItemCount, 1e9f));  // 범위 밖 항목
 }
 
+// --- 그래프 축 (C4: screens.cpp → ui::graphScale, REQ-UI-20, DEC-UI-31) ---------------------------
+
+static bool isNiceStep(float step) {
+  const float mag = powf(10.0f, floorf(log10f(step) + 1e-6f));
+  const float f = step / mag;
+  return fabsf(f - 1) < 1e-3f || fabsf(f - 2) < 1e-3f || fabsf(f - 2.5f) < 1e-3f || fabsf(f - 5) < 1e-3f ||
+         fabsf(f - 10) < 1e-3f;
+}
+
+void test_graph_scale_co2_with_warning_line() {
+  const float warn[1] = {1000};
+  const GraphScale g = graphScale(400, 800, warn, 1, 100, false);
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 200, g.lo);   // 370 → 200 (눈금에 맞춤)
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 1200, g.hi);  // 1030 → 1200
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 200, g.step);
+  TEST_ASSERT_EQUAL(0, g.decimals);
+}
+
+void test_graph_scale_temperature_range_marks_and_2_5_step() {
+  const float warn[2] = {18, 28};  // 온도 기본 범위 외 기준
+  const GraphScale g = graphScale(21.0f, 21.4f, warn, 2, 1.0f, true);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2.5f, g.step);  // (28.5−17.5)/5 = 2.2 → 2.5
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 17.5f, g.lo);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 30.0f, g.hi);
+  TEST_ASSERT_EQUAL(1, g.decimals);               // 2.5는 정수가 아님
+}
+
+void test_graph_scale_min_span_centers_flat_data() {
+  // 값이 거의 같으면 최소 폭 1을 가운데 기준으로: 20.7~21.7 → 여유 → 20.65~21.75, 간격 0.25
+  const GraphScale g = graphScale(21.0f, 21.4f, nullptr, 0, 1.0f, true);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.25f, g.step);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 20.5f, g.lo);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 21.75f, g.hi);
+  TEST_ASSERT_EQUAL(1, g.decimals);
+  // 완전히 같은 값 하나도 폭이 생김
+  const GraphScale one = graphScale(5, 5, nullptr, 0, 10, false);
+  TEST_ASSERT_TRUE(one.hi - one.lo >= 10);
+  TEST_ASSERT_TRUE(one.lo <= 5 && one.hi >= 5);
+}
+
+void test_graph_scale_clamps_at_zero_except_temperature() {
+  const GraphScale pm = graphScale(0, 2, nullptr, 0, 10, false);  // −4.5~6.5 → 0~6.5
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0, pm.lo);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2, pm.step);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 8, pm.hi);
+  TEST_ASSERT_EQUAL(0, pm.decimals);
+  const GraphScale t = graphScale(-5, -3, nullptr, 0, 1, true);  // 영하 온도는 그대로
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.5f, t.step);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, -5.5f, t.lo);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, -2.5f, t.hi);
+}
+
+void test_graph_scale_invariants_over_many_ranges() {
+  // 데이터·경고선을 포함하고, 끝이 눈금 배수이고, 1·2·2.5·5 × 10^n 간격으로 4~6칸 안팎
+  const float los[] = {0, 0.3f, 12, 400, 415, 950, -12, 21.1f, 0.01f, 35000};
+  const float spans[] = {0, 0.05f, 1, 3.7f, 55, 600, 4000};
+  const float mins[] = {1, 5, 10, 20, 100};
+  int cases = 0;
+  for (float lo : los)
+    for (float sp : spans)
+      for (float ms : mins) {
+        const float hi = lo + sp;
+        const bool neg = lo < 0;
+        const float warn[1] = {lo + sp * 0.5f + 7};
+        const GraphScale g = graphScale(lo, hi, warn, 1, ms, neg);
+        TEST_ASSERT_TRUE(g.step > 0);
+        TEST_ASSERT_TRUE(isNiceStep(g.step));
+        TEST_ASSERT_TRUE(g.lo <= lo + 1e-3f * fabsf(lo) + 1e-4f);
+        TEST_ASSERT_TRUE(g.hi >= hi - 1e-3f * fabsf(hi) - 1e-4f);
+        TEST_ASSERT_TRUE(g.hi >= warn[0] - 1e-3f * fabsf(warn[0]));
+        TEST_ASSERT_TRUE(g.hi - g.lo >= ms * 0.999f || (!neg && g.lo == 0));  // 0에서 자르면 폭이 줄 수 있음
+        if (!neg) TEST_ASSERT_TRUE(g.lo >= 0);
+        const float divs = (g.hi - g.lo) / g.step;
+        TEST_ASSERT_FLOAT_WITHIN(1e-2f, roundf(divs), divs);  // 끝이 눈금에 맞음
+        TEST_ASSERT_TRUE(divs >= 3 - 1e-3f && divs <= 12 + 1e-3f);
+        TEST_ASSERT_FLOAT_WITHIN(1e-2f, roundf(g.lo / g.step), g.lo / g.step);
+        TEST_ASSERT_EQUAL(fmodf(g.step, 1.0f) != 0 || g.step < 1 ? 1 : 0, g.decimals);
+        ++cases;
+      }
+  TEST_ASSERT_EQUAL(350, cases);
+}
+
+void test_graph_time_axis_labels() {
+  TEST_ASSERT_EQUAL(5, graphTimeDivs(0));
+  TEST_ASSERT_EQUAL(4, graphTimeDivs(1));
+  TEST_ASSERT_EQUAL(4, graphTimeDivs(2));
+  TEST_ASSERT_EQUAL(3, graphTimeDivs(3));
+  TEST_ASSERT_EQUAL(5, graphTimeDivs(9));  // 범위 밖은 10분
+  char b[16];
+  const struct { int p, j; const char* s; } cases[] = {
+      {0, 0, "-10분"}, {0, 1, "-8"},  {0, 4, "-2"},     {0, 5, "지금"}, {1, 0, "-60분"}, {1, 1, "-45"},
+      {1, 3, "-15"},   {2, 0, "-24시간"}, {2, 2, "-12"}, {2, 4, "지금"}, {3, 0, "-30일"}, {3, 1, "-20"},
+      {3, 2, "-10"},   {3, 3, "지금"},
+  };
+  for (const auto& c : cases) {
+    graphTimeLabel(b, sizeof b, c.p, c.j);
+    TEST_ASSERT_EQUAL_STRING(c.s, b);
+  }
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(0));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (4시간에 한 점)", graphWaitText(3));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(-1));
+}
+
+// --- 경고 기준 글자 (C4: screens.cpp → alert) -------------------------------------------------
+
+void test_threshold_text_and_same_values() {
+  char b[24];
+  formatThresholdValues(b, sizeof b, defaultThreshold(kCo2), false, 0);
+  TEST_ASSERT_EQUAL_STRING("1000", b);
+  formatThresholdValues(b, sizeof b, defaultThreshold(kTemp), false, 0);
+  TEST_ASSERT_EQUAL_STRING("18~28", b);
+  formatThresholdValues(b, sizeof b, defaultThreshold(kTemp), true, 1);
+  TEST_ASSERT_EQUAL_STRING("16.0~32.0", b);
+
+  Threshold t = defaultThreshold(kCo2);
+  TEST_ASSERT_TRUE(sameThresholdValues(t, defaultThreshold(kCo2), false));
+  t.warn[1] = 123;  // 초과 조건은 [1]을 안 씀
+  TEST_ASSERT_TRUE(sameThresholdValues(t, defaultThreshold(kCo2), false));
+  t.danger[0] = 2500;
+  TEST_ASSERT_TRUE(sameThresholdValues(t, defaultThreshold(kCo2), false));
+  TEST_ASSERT_FALSE(sameThresholdValues(t, defaultThreshold(kCo2), true));
+  t = defaultThreshold(kCo2);
+  t.cond = Cond::Under;
+  TEST_ASSERT_FALSE(sameThresholdValues(t, defaultThreshold(kCo2), false));
+
+  TEST_ASSERT_EQUAL(0, thresholdDecimals(18));
+  TEST_ASSERT_EQUAL(1, thresholdDecimals(18.5f));
+  TEST_ASSERT_EQUAL(1, thresholdDecimals(-2.5f));
+  TEST_ASSERT_EQUAL(0, thresholdDecimals(0.04f));  // 0.05 이하는 정수로
+  TEST_ASSERT_EQUAL(1, thresholdDecimals(0.06f));
+}
+
+// --- 시각·팬 세정·취침 일정 글자 (C4: screens.cpp·main.cpp → ui) -----------------------------
+
+void test_format_hhmm() {
+  char b[6];
+  formatHhmm(b, sizeof b, 0);
+  TEST_ASSERT_EQUAL_STRING("00:00", b);
+  formatHhmm(b, sizeof b, 7 * 60 + 5);
+  TEST_ASSERT_EQUAL_STRING("07:05", b);
+  formatHhmm(b, sizeof b, 1430);
+  TEST_ASSERT_EQUAL_STRING("23:50", b);
+  formatHhmm(b, sizeof b, 1440);
+  TEST_ASSERT_EQUAL_STRING("00:00", b);
+}
+
+void test_format_local_clock_with_tz() {
+  const uint32_t t0 = 1704067200u;  // 2024-01-01 00:00 UTC
+  char b[32];
+  formatLocalClockTz(b, sizeof b, false, t0, 540);
+  TEST_ASSERT_EQUAL_STRING("모름 (허브 시각 전)", b);
+  formatLocalClockTz(b, sizeof b, true, 0, 540);
+  TEST_ASSERT_EQUAL_STRING("모름 (허브 시각 전)", b);
+  formatLocalClockTz(b, sizeof b, true, t0, 540);
+  TEST_ASSERT_EQUAL_STRING("09:00 (UTC+9)", b);
+  formatLocalClockTz(b, sizeof b, true, t0 + 59, 0);
+  TEST_ASSERT_EQUAL_STRING("00:00 (UTC+0)", b);
+  formatLocalClockTz(b, sizeof b, true, t0, 330);
+  TEST_ASSERT_EQUAL_STRING("05:30 (UTC+5:30)", b);
+  formatLocalClockTz(b, sizeof b, true, t0, -180);
+  TEST_ASSERT_EQUAL_STRING("21:00 (UTC-3)", b);
+  formatLocalClockTz(b, sizeof b, true, t0, -570);
+  TEST_ASSERT_EQUAL_STRING("14:30 (UTC-9:30)", b);
+  formatLocalClockTz(b, sizeof b, true, t0, 840);
+  TEST_ASSERT_EQUAL_STRING("14:00 (UTC+14)", b);
+}
+
+void test_format_fan_clean() {
+  char b[kFanCleanTextLen];
+  formatFanClean(b, sizeof b, false, true, true, 100, 7);
+  TEST_ASSERT_EQUAL_STRING("-", b);
+  formatFanClean(b, sizeof b, true, true, true, 100, 7);
+  TEST_ASSERT_EQUAL_STRING("세정 중 · 7일 주기", b);
+  formatFanClean(b, sizeof b, true, false, false, 100, 7);
+  TEST_ASSERT_EQUAL_STRING("기록 없음 · 7일 주기", b);
+  formatFanClean(b, sizeof b, true, false, true, 3 * 86400 + 4 * 3600 + 3599, 7);
+  TEST_ASSERT_EQUAL_STRING("가동 3일 4시간 전 · 7일 주기", b);
+  formatFanClean(b, sizeof b, true, false, true, 0, 30);
+  TEST_ASSERT_EQUAL_STRING("가동 0일 0시간 전 · 30일 주기", b);
+  // 예전 화면 버퍼(40)는 이 길이(41바이트)에서 "주기"가 UTF-8 중간에 잘렸음
+  formatFanClean(b, sizeof b, true, false, true, 12 * 86400 + 15 * 3600, 30);
+  TEST_ASSERT_EQUAL_STRING("가동 12일 15시간 전 · 30일 주기", b);
+  formatFanClean(b, sizeof b, true, false, true, 0xFFFFFFFFu, 30);  // 최악 길이도 버퍼 안
+  TEST_ASSERT_EQUAL_STRING("가동 49710일 6시간 전 · 30일 주기", b);
+}
+
+void test_sleep_schedule_from_settings() {
+  Settings s;
+  SleepSchedule d = sleepScheduleOf(s);
+  TEST_ASSERT_FALSE(d.enabled);
+  TEST_ASSERT_EQUAL(23 * 60, d.start_min);
+  TEST_ASSERT_EQUAL(7 * 60, d.end_min);
+  TEST_ASSERT_EQUAL(10, d.brightness_pct);
+  s.sleep_enabled = true;
+  s.sleep_start_min = 1430;
+  s.sleep_end_min = 0;
+  s.sleep_brightness_pct = 100;
+  d = sleepScheduleOf(s);
+  TEST_ASSERT_TRUE(d.enabled);
+  TEST_ASSERT_EQUAL(1430, d.start_min);
+  TEST_ASSERT_EQUAL(0, d.end_min);
+  TEST_ASSERT_EQUAL(100, d.brightness_pct);
+  // 일정이 판정에 그대로 쓰임: 23:50~00:00
+  TEST_ASSERT_TRUE(inSleepWindow(d, 1704067200u - 5 * 60, 0));
+  TEST_ASSERT_FALSE(inSleepWindow(d, 1704067200u, 0));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_panel_st7789_by_rddid);
@@ -398,5 +607,16 @@ int main(int, char**) {
   RUN_TEST(test_alert_range_out_both_sides);
   RUN_TEST(test_alert_under_and_in_conditions);
   RUN_TEST(test_alert_nan_resets_and_defaults_sane);
+  RUN_TEST(test_graph_scale_co2_with_warning_line);
+  RUN_TEST(test_graph_scale_temperature_range_marks_and_2_5_step);
+  RUN_TEST(test_graph_scale_min_span_centers_flat_data);
+  RUN_TEST(test_graph_scale_clamps_at_zero_except_temperature);
+  RUN_TEST(test_graph_scale_invariants_over_many_ranges);
+  RUN_TEST(test_graph_time_axis_labels);
+  RUN_TEST(test_threshold_text_and_same_values);
+  RUN_TEST(test_format_hhmm);
+  RUN_TEST(test_format_local_clock_with_tz);
+  RUN_TEST(test_format_fan_clean);
+  RUN_TEST(test_sleep_schedule_from_settings);
   return UNITY_END();
 }
