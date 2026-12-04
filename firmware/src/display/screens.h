@@ -7,6 +7,9 @@
 #include "items.h"
 #include "menu.h"
 
+// 그래프 기록은 메인 항목 순서 그대로 10개 (lib/history는 lib/ui를 모름 → 여기서 맞춤 확인)
+static_assert(hist::kItems == ui::kItemCount, "graph_history 항목 수 = ui::kItemCount");
+
 namespace screen {
 
 // I2C ID 스캔 화면 (REQ-UI-25). 드라이버 sensors::I2cScanResult를 main.cpp가 옮겨 담음

@@ -70,3 +70,13 @@
 | 3137 | 3.1 | T | ieee80211_sta_new_state |
 | 3132 | 3.1 | b | netio::begin(netio::Host*, api::Backend*, char const*)::service |
 | 2658 | 2.6 | T | __ieee754_pow |
+
+## 단계별 변화 (env:esp32)
+
+bin은 `firmware.bin` 크기, 앱 칸 % = bin / 3,145,728 B (huge_app app0), 정적 RAM은 pio 보고 (data+bss, 내부 RAM 327,680 B).
+
+| 단계 | 커밋 | bin B | 앱 칸 % | 정적 RAM B | 비고 |
+|---|---|---:|---:|---:|---|
+| 기준 | 70de97d | 2,657,344 | 84.5% | 63,272 | |
+| A 버그 | 8afae10 | 2,657,504 | 84.5% | 63,304 | B 빌드와 같은 펌웨어 코드 (B는 시험·static_assert만) |
+| B 안전망 시험 | (B 커밋) | 2,657,504 | 84.5% | 63,304 | 펌웨어 코드 변화 없음. bin은 빌드 시각 칸만 다름 |

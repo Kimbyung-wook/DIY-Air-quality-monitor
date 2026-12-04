@@ -2,8 +2,12 @@
 #include <unity.h>
 
 #include <ArduinoJson.h>
+#include <cfloat>
+#include <climits>
 #include <cmath>
+#include <cstdio>
 #include <cstring>
+#include <string>
 
 #include "api.h"
 
@@ -453,6 +457,228 @@ void test_token_failures_spread_out_do_not_lock() {
   TEST_ASSERT_EQUAL(200, s.handle(ok).status);
 }
 
+namespace {
+
+// 모든 설정을 기본값과 다르게 (API 범위 안, 소수는 GET 반올림 자릿수 안)
+cfg::Config changedConfig() {
+  cfg::Config c;
+  c.ui.always_on = true;
+  c.ui.brightness_pct = 80;
+  c.ui.screen_timeout_s = 120;
+  c.ui.altitude_m = 150;
+  c.ui.sleep_enabled = true;
+  c.ui.sleep_start_min = 22 * 60 + 30;
+  c.ui.sleep_end_min = 6 * 60 + 50;
+  c.ui.sleep_brightness_pct = 15;
+  c.ui.thr[ui::kTemp] = ui::Threshold{ui::Cond::Out, {19, 27}, {15, 33}};
+  c.ui.thr[ui::kRh] = ui::Threshold{ui::Cond::In, {35, 65}, {40, 60}};
+  c.ui.thr[ui::kCo2] = ui::Threshold{ui::Cond::Over, {900, 0}, {1500, 0}};
+  c.ui.thr[ui::kVoc] = ui::Threshold{ui::Cond::Under, {100, 0}, {50, 0}};
+  c.ui.thr[ui::kHcho] = ui::Threshold{ui::Cond::Over, {60.5f, 0}, {100, 0}};
+  c.ui.main_layout = ui::kLayoutSelect;
+  c.ui.main_rows[0] = ui::kPm1;
+  c.ui.main_rows[1] = ui::kCo;
+  c.ui.main_rows[2] = ui::kNox;
+  c.ui.main_rows[3] = ui::kPm10;
+  c.sen68_temp_offset_c = -1.5f;
+  strcpy(c.hub_host, "192.168.0.10");
+  c.hub_port = 39500;
+  strcpy(c.token, kTok);
+  strcpy(c.wifi_ssid, "home-2.4G");
+  strcpy(c.wifi_pass, "password123");
+  c.v5_scale = 1.02f;
+  c.v33_scale = 0.97f;
+  c.tz_offset_min = -300;
+  c.fan_clean_days = 14;
+  return c;
+}
+
+}  // namespace
+
+// GET /api/settings → POST 왕복 (DES-NET-03). GET에만 있는 "subscribe"·"wifi_ssid"는 POST에서 모르는 키(400)라
+// 그대로 되돌려 보내면 거부되고 (지금 동작을 의도로 고정), 이 둘을 빼면 기본 설정 기기가 같은 설정이 된다
+void test_settings_get_post_roundtrip() {
+  FakeBackend src;
+  src.cfg_ = changedConfig();
+  Service s1(&src);
+  const Response g = s1.handle(req("GET", "/api/settings"));
+  TEST_ASSERT_EQUAL(200, g.status);
+  std::string get_body(g.body);
+  TEST_ASSERT_NULL(strstr(g.body, kTok));            // 토큰·비밀번호는 내보내지 않음
+  TEST_ASSERT_NULL(strstr(g.body, "password123"));
+
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, get_body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_STRING("192.168.0.10", d["subscribe"]["host"]);
+  TEST_ASSERT_EQUAL_STRING("home-2.4G", d["wifi_ssid"]);
+
+  // 1) GET 본문 그대로: subscribe가 먼저 걸려 400, 아무것도 안 바뀜
+  FakeBackend dst;
+  Service s2(&dst);
+  Response p = s2.handle(req("POST", "/api/settings", get_body.c_str(), kTok));
+  TEST_ASSERT_EQUAL(400, p.status);
+  TEST_ASSERT_NOT_NULL(strstr(p.body, "subscribe"));
+  TEST_ASSERT_EQUAL(0, dst.applied);
+  // wifi_ssid만 남겨도 400
+  JsonDocument only_ssid;
+  only_ssid["wifi_ssid"] = "home-2.4G";
+  std::string b1;
+  serializeJson(only_ssid, b1);
+  p = s2.handle(req("POST", "/api/settings", b1.c_str(), kTok));
+  TEST_ASSERT_EQUAL(400, p.status);
+  TEST_ASSERT_NOT_NULL(strstr(p.body, "wifi_ssid"));
+  TEST_ASSERT_EQUAL(0, dst.applied);
+
+  // 2) 읽기 전용 두 키를 빼고 보내면 200, 결과 GET이 원래 GET과 (두 키 빼고) 같다
+  d.remove("subscribe");
+  d.remove("wifi_ssid");
+  std::string post_body;
+  serializeJson(d, post_body);
+  p = s2.handle(req("POST", "/api/settings", post_body.c_str(), kTok));
+  TEST_ASSERT_EQUAL_MESSAGE(200, p.status, p.body);
+  TEST_ASSERT_EQUAL(1, dst.applied);
+  JsonDocument after;
+  deserializeJson(after, p.body);
+  after.remove("subscribe");
+  after.remove("wifi_ssid");
+  std::string after_body;
+  serializeJson(after, after_body);
+  TEST_ASSERT_EQUAL_STRING(post_body.c_str(), after_body.c_str());
+
+  // 설정 값도 필드마다 같음 (허브 주소·Wi-Fi·토큰은 POST로 안 바뀜)
+  const cfg::Config& e = src.cfg_;
+  const cfg::Config& c = dst.cfg_;
+  TEST_ASSERT_EQUAL(e.ui.always_on, c.ui.always_on);
+  TEST_ASSERT_EQUAL(e.ui.brightness_pct, c.ui.brightness_pct);
+  TEST_ASSERT_EQUAL(e.ui.screen_timeout_s, c.ui.screen_timeout_s);
+  TEST_ASSERT_EQUAL(e.ui.altitude_m, c.ui.altitude_m);
+  TEST_ASSERT_EQUAL(e.ui.sleep_enabled, c.ui.sleep_enabled);
+  TEST_ASSERT_EQUAL(e.ui.sleep_start_min, c.ui.sleep_start_min);
+  TEST_ASSERT_EQUAL(e.ui.sleep_end_min, c.ui.sleep_end_min);
+  TEST_ASSERT_EQUAL(e.ui.sleep_brightness_pct, c.ui.sleep_brightness_pct);
+  for (int i = 0; i < ui::kItemCount; ++i) TEST_ASSERT_TRUE_MESSAGE(ui::sameThreshold(e.ui.thr[i], c.ui.thr[i]), itemKey(i));
+  TEST_ASSERT_EQUAL(e.ui.main_layout, c.ui.main_layout);
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(e.ui.main_rows, c.ui.main_rows, ui::kMainRows);
+  TEST_ASSERT_EQUAL_FLOAT(e.sen68_temp_offset_c, c.sen68_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.v5_scale, c.v5_scale);
+  TEST_ASSERT_EQUAL_FLOAT(e.v33_scale, c.v33_scale);
+  TEST_ASSERT_EQUAL(e.tz_offset_min, c.tz_offset_min);
+  TEST_ASSERT_EQUAL(e.fan_clean_days, c.fan_clean_days);
+  TEST_ASSERT_EQUAL_STRING("", c.hub_host);
+  TEST_ASSERT_EQUAL(0, c.hub_port);
+  TEST_ASSERT_EQUAL_STRING("", c.wifi_ssid);
+  TEST_ASSERT_EQUAL_STRING(kTok, c.token);
+}
+
+namespace {
+
+void fill(char* dst, size_t cap, char ch) {  // cap-1 글자 + '\0'
+  memset(dst, ch, cap - 1);
+  dst[cap - 1] = '\0';
+}
+
+void reportMargin(const char* name, size_t n) {
+  char msg[96];
+  snprintf(msg, sizeof msg, "%s worst %u B / buffer %u B, margin %u B", name, static_cast<unsigned>(n),
+           static_cast<unsigned>(Service::kBufSize), static_cast<unsigned>(Service::kBufSize - 1 - n));
+  TEST_MESSAGE(msg);
+}
+
+}  // namespace
+
+// 최악 크기: 모든 카운터 UINT32_MAX, 문자열은 고정 길이 칸을 꽉 채우고 JSON 이스케이프가 가장 긴 글자(\u0001 → 6바이트),
+// 실수는 -FLT_MAX (지수 표기). 3072B 응답 버퍼(Service::kBufSize)에 들어가야 함
+// 2026-12-04 native 측정: /api/info 1354 B (여유 1717 B), /api/status 404 B (여유 2667 B), /api/settings 1101 B (여유 1970 B)
+void test_info_worst_case_fits_buffer() {
+  static char variant[8], product[16], mac[18], ip[16], fw[33], host[11], id[5];
+  fill(variant, sizeof variant, '\x01');   // sensors::Readings::scd41_variant[8] (센서 바이트 그대로)
+  fill(product, sizeof product, '\x01');   // sensors::Readings::sen68_product[16]
+  fill(mac, sizeof mac, 'F');
+  strcpy(ip, "255.255.255.255");
+  fill(fw, sizeof fw, '9');                // AQ_FW_VERSION (지금 "0.2.0-dev" 9자, 32자로 넉넉히)
+  fill(host, sizeof host, 'a');            // "aqmon-xxxx"
+  fill(id, sizeof id, 'f');
+  ui::Snapshot s;
+  float* f[] = {&s.pm1, &s.pm25, &s.pm4, &s.pm10, &s.voc_index, &s.nox_index, &s.hcho_ppb, &s.co2_ppm, &s.co_ppm,
+                &s.temp_c, &s.rh, &s.v5, &s.v5_min, &s.v5_max, &s.v3v3_sensor, &s.v3v3_min, &s.v3v3_max};
+  for (float* p : f) *p = -FLT_MAX;
+  strcpy(s.ip, ip);
+  s.uptime_s = UINT32_MAX;
+  s.time_synced = true;
+  s.epoch = UINT32_MAX;
+  s.hub_online = true;
+  for (int i = 0; i < ui::kSensorCount; ++i) s.sensors[i] = ui::SensorState::Missing;  // "missing"이 가장 긴 키
+  s.scd41_variant = variant;
+  s.sen68_product = product;
+  s.panel = "unknown";
+  s.fw_version = fw;
+  s.free_heap = s.free_psram = UINT32_MAX;
+  s.wifi_connected = true;
+  s.wifi_rssi = INT32_MIN;
+
+  InfoExtra x;
+  x.reset_reason = "deepsleep";
+  x.boot_count = x.brownout_count = x.watchdog_count = UINT32_MAX;
+  x.device_id = id;
+  x.hostname = host;
+  x.mac = mac;
+  x.hub_registered = true;
+  x.frc_status = "done";
+  x.frc_correction_ppm = INT32_MIN;
+  x.fan_clean.last_epoch = UINT32_MAX;
+  x.fan_clean.since_s = UINT32_MAX;
+  x.fan_clean.days = 30;
+  x.fan_clean.running = false;
+  for (LinkStats& l : x.link) l.ok = l.nack = l.crc = l.timeout = l.restarts = UINT32_MAX;
+  x.i2c_recoveries = x.ze07_frames = x.ze07_bad_frames = UINT32_MAX;
+
+  static char buf[Service::kBufSize];
+  const size_t n = buildInfo(s, x, buf, sizeof buf);
+  TEST_ASSERT_TRUE_MESSAGE(n > 0, "buildInfo 최악 크기가 버퍼를 넘음");
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_UINT32(UINT32_MAX, d["link"]["ze07"]["restarts"].as<uint32_t>());
+  reportMargin("/api/info", n);
+  const size_t st = buildStatus(s, true, buf, sizeof buf);
+  TEST_ASSERT_TRUE(st > 0);
+  reportMargin("/api/status", st);
+}
+
+void test_settings_worst_case_fits_buffer() {
+  cfg::Config c;
+  c.ui.always_on = false;        // false가 true보다 김
+  c.ui.sleep_enabled = false;
+  c.ui.brightness_pct = 100;
+  c.ui.screen_timeout_s = 300;
+  c.ui.altitude_m = 3000;
+  c.ui.sleep_start_min = c.ui.sleep_end_min = 1430;
+  c.ui.sleep_brightness_pct = 100;
+  for (int i = 0; i < ui::kItemCount; ++i) {  // 값 2개 조건, 각 항목 최대 근처 소수 한 자리 (자릿수 최대)
+    const ui::ThresholdSpec& sp = ui::thresholdSpec(i);
+    const float hi = sp.max - 0.1f, lo = sp.min < 0 ? sp.min + 0.1f : hi - 1.1f;
+    c.ui.thr[i] = ui::Threshold{ui::Cond::Out, {lo, hi}, {lo, hi}};
+  }
+  c.ui.main_layout = ui::kLayoutSelect;
+  for (int k = 0; k < ui::kMainRows; ++k) c.ui.main_rows[k] = ui::kPm25;
+  c.sen68_temp_offset_c = -9.99f;
+  c.v5_scale = c.v33_scale = 0.8001f;
+  strcpy(c.hub_host, "255.255.255.255");
+  c.hub_port = 65535;
+  fill(c.wifi_ssid, sizeof c.wifi_ssid, '\x01');  // SSID는 길이만 검사 → 이스케이프 최악 6바이트 × 32
+  fill(c.wifi_pass, sizeof c.wifi_pass, 'p');
+  strcpy(c.token, kTok);
+  c.tz_offset_min = -720;
+  c.fan_clean_days = 30;
+
+  static char buf[Service::kBufSize];
+  const size_t n = buildSettings(c, buf, sizeof buf);
+  TEST_ASSERT_TRUE_MESSAGE(n > 0, "buildSettings 최악 크기가 버퍼를 넘음");
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(32, strlen(d["wifi_ssid"].as<const char*>()));
+  reportMargin("/api/settings", n);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_routes_and_methods);
@@ -473,5 +699,8 @@ int main(int, char**) {
   RUN_TEST(test_pair_without_token_or_when_locked);
   RUN_TEST(test_calibrate_co2);
   RUN_TEST(test_push_json);
+  RUN_TEST(test_settings_get_post_roundtrip);
+  RUN_TEST(test_info_worst_case_fits_buffer);
+  RUN_TEST(test_settings_worst_case_fits_buffer);
   return UNITY_END();
 }

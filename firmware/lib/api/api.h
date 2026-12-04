@@ -7,6 +7,8 @@
 //   GET    /api/info            기기 정보·전압·리셋 이유 (토큰 없음)
 //   GET    /api/settings        설정 (토큰 없음, 토큰·Wi-Fi 비밀번호는 내보내지 않음)
 //   POST   /api/settings     🔒 일부 키만 보내도 됨. 하나라도 틀리면 아무것도 안 바꾸고 400
+//                               GET에만 있는 읽기 전용 키 "subscribe"(→ /api/subscribe)·"wifi_ssid"(→ 설정 모드)는
+//                               POST에서 모르는 키로 400. GET 응답을 그대로 되돌려 보내려면 이 둘을 빼야 함 (test_api 고정)
 //   POST   /api/calibrate/co2 🔒 {"ppm": 420} → SCD41 FRC 시작 (400~2000). 202, 결과는 /api/info의 "frc"
 //   POST   /api/subscribe    🔒 {"host": "192.168.0.10", "port": 39500}
 //   DELETE /api/subscribe    🔒
@@ -151,6 +153,10 @@ class Backend {
 
 class Service {
  public:
+  // 응답 버퍼. buildInfo·buildSettings 최악 크기가 들어가는지 test_api가 확인 (여유 바이트를 출력)
+  // 2026-12-04 최악: /api/info 1354 B (여유 1717 B), /api/settings 1101 B (여유 1970 B)
+  static constexpr size_t kBufSize = 3072;
+
   explicit Service(Backend* b) : b_(b) {}
   Response handle(const Request& r);
   // 허브 연결 창 (메뉴 [허브 연결] 2초 → open, 화면을 떠나면 close)
@@ -165,7 +171,7 @@ class Service {
   Backend* b_;
   AuthLimiter limiter_;
   net::PairWindow pair_;
-  char buf_[3072];
+  char buf_[kBufSize];
 };
 
 }  // namespace api

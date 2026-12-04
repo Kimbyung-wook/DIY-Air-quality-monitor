@@ -34,9 +34,23 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s) {
   s->raw_ze07 = r.raw.ze07;
 }
 
-static_assert(static_cast<int>(sensors::State::Error) == static_cast<int>(ui::SensorState::Error), "상태 순서");
-static_assert(static_cast<int>(sensors::kScd41) == static_cast<int>(ui::kScd41) &&
+// 두 쪽 enum·배열이 같은 배치여야 static_cast·memcpy가 맞다 (어긋나면 컴파일 오류)
+static_assert(static_cast<int>(sensors::State::Missing) == static_cast<int>(ui::SensorState::Missing) &&
+                  static_cast<int>(sensors::State::Warmup) == static_cast<int>(ui::SensorState::Warmup) &&
+                  static_cast<int>(sensors::State::Ok) == static_cast<int>(ui::SensorState::Ok) &&
+                  static_cast<int>(sensors::State::Error) == static_cast<int>(ui::SensorState::Error),
+              "상태 순서");
+static_assert(sizeof(sensors::State) == sizeof(ui::SensorState), "상태 크기");
+static_assert(static_cast<int>(sensors::kSen68) == static_cast<int>(ui::kSen68) &&
+                  static_cast<int>(sensors::kScd41) == static_cast<int>(ui::kScd41) &&
+                  static_cast<int>(sensors::kSht45) == static_cast<int>(ui::kSht45) &&
                   static_cast<int>(sensors::kZe07) == static_cast<int>(ui::kZe07),
               "센서 순서");
+static_assert(static_cast<int>(sensors::kCount) == static_cast<int>(ui::kSensorCount), "센서 개수");
+static_assert(sizeof(sensors::Raw::sen68) == sizeof(ui::Snapshot::raw_sen68) &&
+                  sizeof(sensors::Raw::scd41) == sizeof(ui::Snapshot::raw_scd41) &&
+                  sizeof(sensors::Raw::sht45) == sizeof(ui::Snapshot::raw_sht45) &&
+                  sizeof(sensors::Raw::ze07) == sizeof(ui::Snapshot::raw_ze07),
+              "raw 배치 (memcpy 크기)");
 
 }  // namespace bridge

@@ -5,8 +5,11 @@
 #include <cstring>
 
 #include "graph_history.h"
+#include "items.h"
 
 using namespace hist;
+
+static_assert(kItems == ui::kItemCount, "graph_history 항목 수 = ui::kItemCount (메인 순서)");
 
 void setUp() {}
 void tearDown() {}

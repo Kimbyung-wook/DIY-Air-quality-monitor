@@ -53,7 +53,7 @@
 |---|---|---|---|---|---|---|
 | REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors | test_sensors | VER-SEN-01 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인 (stop은 세정 때만) |
-| REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge, test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
+| REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기), test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-05 | DES-SEN-02 | DEC-SEN-03 | lib/sensors/scd41_driver | test_sensors | VER-SEN-05 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-06 | DES-SEN-02 | DEC-SEN-08 | lib/sensors/scd41_driver (`kFrcMinPpm·kFrcMaxPpm`), lib/api, lib/ui/menu (`kFrcRange`) | test_sensors (test_scd41_frc, 399·2001 거부), test_api (test_calibrate_co2, 399 거부·400 허용), test_menu | VER-SEN-06 (T·H) | 구현 · 실물 미확인 |
@@ -159,8 +159,8 @@
 | REQ-NET-06 | DES-NET-02 | DEC-NET-04 | lib/net_logic, src/net | test_net | VER-NET-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
-| REQ-NET-09 | DES-NET-03 | — | lib/api, src/main.cpp | test_api (test_info_fan_clean_and_link_stats) | VER-NET-09 (T) | 구현 · 실물 미확인 |
-| REQ-NET-10 | DES-NET-03 | — | lib/api, lib/settings | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
+| REQ-NET-09 | DES-NET-03 | — | lib/api, src/main.cpp | test_api (test_info_fan_clean_and_link_stats, test_info_worst_case_fits_buffer) | VER-NET-09 (T) | 구현 · 실물 미확인 |
+| REQ-NET-10 | DES-NET-03 | — | lib/api, lib/settings | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
@@ -219,4 +219,4 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history, src/storage | test_history | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings (깨진 CRC·TLV 길이 → 전부 기본값) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
