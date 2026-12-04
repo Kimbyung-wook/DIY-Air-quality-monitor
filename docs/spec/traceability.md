@@ -26,7 +26,7 @@
 
 | 미결 | 영향받는 REQ | 내용 |
 |---|---|---|
-| OTA 없음 | REQ-NET-14, REQ-SEC-04 | `env:esp32` huge_app 3MB 한 칸, `AQ_HAS_OTA=0` → 지금 충족 못 함. 요구사항 유지. 계획 (2026-12-04 승인, DEC-NET-07): 용량 다이어트 4단계에서 app 1.75MB × 2 + LittleFS 384KB 파티션으로 OTA 켬 (진행 예정). 그때까지 업로드는 USB-C + BOOT/EN 버튼 |
+| ~~OTA 없음~~ 해결 (2026-12-04) | REQ-NET-14, REQ-SEC-04 | 리팩토링 4단계에서 `env:esp32` 파티션을 `partitions_aq_4mb.csv`(app 1.75MB × 2 + LittleFS 384KB)로 바꾸고 `AQ_HAS_OTA=1` (DEC-NET-07). 첫 업로드만 USB-C + BOOT/EN 버튼으로 4개 이미지, 이후 `env:esp32_ota`. 기기 확인 필요 |
 | PSRAM 없음 | REQ-UI-33, REQ-SYS-07 | 화면 8비트 색(256색) 스프라이트, 그래프 기록 내부 RAM → 24시간 시험에서 `free_heap` 확인 |
 | 핀·ADC | REQ-PWR-04~06, REQ-HW-02 | 전압 ADC GPIO 34·35 (클래식 ESP32 ADC 정확도 실측), `AQ_HAS_VSENSE=0`. 남는 핀 13·14·17·36·39뿐 |
 | USB-C·5V 경로 | REQ-PWR-01·02 | 보드 USB-C → 5V/VIN 핀 경로의 다이오드·전압 강하, 보드 LDO 부품 실측 필요. 보드 크기도 실측 필요 (USB-C 변형) |
@@ -164,7 +164,7 @@
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
-| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 (OTA 켜기 계획) | src/net/net.cpp (`AQ_HAS_OTA`) | H | VER-NET-14 (H) | 구현 · 실물 미확인 (⚠ 옛 S3 `env:esp32s3`만. 본 보드 `env:esp32`는 OTA 없음 → 지금 충족 못 함. 용량 다이어트 4단계에서 켤 예정, DEC-NET-07) |
+| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` | H | VER-NET-14 (H) | 구현, 기기 확인 필요 (2026-12-04 리팩토링 4단계: 본 보드 `env:esp32` OTA 켬. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md) |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (2026-12-03, NodeMCU-32S, `/api/info` hub_online true) |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 
@@ -175,7 +175,7 @@
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api | test_api | VER-SEC-01 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-02 | DES-SEC-01 | — | src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave`는 토큰이 있으면 유지) |
-| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 (⚠ 본 보드 `env:esp32`는 OTA 없음 → 해당 없음, REQ-NET-14와 함께 미결) |
+| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-NET-07 | src/net/net.cpp (`startOta` setPassword = 토큰, `tokenChanged`에서 다시 엶) | H | VER-SEC-04 (H) | 구현, 기기 확인 필요 (본 보드 OTA 켬 2026-12-04. 틀린 토큰 거부는 기기에서 확인) |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |

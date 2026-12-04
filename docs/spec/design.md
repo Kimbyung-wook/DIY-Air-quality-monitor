@@ -298,13 +298,13 @@
 - 2026-12-04까지는 ESP32-S3-N8R8을 구하기 전 임시 시험용이었고 기준 설계는 S3였음 (DEC-HW-12). 이제 핀 배정 단일 기준(DES-HW-03)이 이 보드
 - 핀: DES-HW-03 표. 요약 I2C SDA 21·SCL 22, SPI(VSPI) SCK 18·MOSI 23·MISO 19, TFT CS 27·DC 26·RST 25·백라이트 32, 터치 CS 33·IRQ 4, ZE07 RX 16, 전압 ADC 34(5V)·35(센서 3.3V)
 - 전원 (본 설계): USB-C 5V → 보드 LDO 3.3V(MCU·TFT) + 보드 5V/VIN 핀 → 레인 기판 5V → AMS1117 센서 레일·ZE07 (DES-PWR-01). 지금 bring-up 배선은 AMS1117 모듈 없이 보드 3.3V로 TFT·센서 3개 모두, ZE07은 보드 5V 핀 (임시 구성, 3.3V 최대 약 700mA)
-- 펌웨어 차이: 파티션 `huge_app.csv` (앱 3MB 한 칸) → OTA 없음 (`AQ_HAS_OTA=0`). PSRAM이 없어 화면 버퍼(240×320)를 16비트 150KB 대신 8비트 색 77KB로 잡음 (색이 256색으로 줄어듦), 그래프 기록은 내부 RAM. SPI 호스트 VSPI
+- 펌웨어 차이: 파티션 `partitions_aq_4mb.csv` (앱 1.75MB × 2 + LittleFS 384KB, 2026-12-04 리팩토링 4단계, DEC-NET-07) → OTA 있음 (`AQ_HAS_OTA=1`). 그 전에는 `huge_app.csv` (앱 3MB 한 칸, OTA 없음). PSRAM이 없어 화면 버퍼(240×320)를 16비트 150KB 대신 8비트 색 77KB로 잡음 (색이 256색으로 줄어듦), 그래프 기록은 내부 RAM. SPI 호스트 VSPI
 - 확인 순서: `esp32_i2cscan` → `esp32_tfttest` → `esp32`
-- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (COM8, BOOT만 누른 채 `pio run -t upload`는 실패했음)
+- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (COM8, BOOT만 누른 채 `pio run -t upload`는 실패했음). 새 파티션 첫 업로드는 USB로 4개 이미지, 이후 OTA `env:esp32_ota` (`docs/firmware-upload.md`)
 
 #### 본 보드 변경 영향 (2026-12-04, DEC-HW-14) — 미결
 
-1. **OTA 없음**: `env:esp32`는 huge_app(앱 3MB 한 칸) → `AQ_HAS_OTA=0`. REQ-NET-14(OTA)·REQ-SEC-04(OTA 비밀번호)를 지금 충족 못 함 (DES-NET-06). 요구사항은 유지. 선택지: 앱을 1.9MB 아래로 줄여 OTA 두 칸(지금 앱 약 2.6MB), 플래시가 큰 보드 등. **계획 (2026-12-04 승인, DEC-NET-07)**: 펌웨어 용량 다이어트 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켬 (진행 예정, 앱이 1.75MB 안에 들어가야 함. 기준 용량 `docs/measurements/2026-12-04-firmware-size.md`). 그때까지 펌웨어 갱신은 케이스 바닥 USB-C로 유선
+1. ~~**OTA 없음**~~ → **해결 (2026-12-04 리팩토링 4단계, DEC-NET-07)**: 용량 다이어트로 앱이 약 1.2MB가 되어 파티션을 `partitions_aq_4mb.csv` (nvs 0x9000 20KB · otadata 0xE000 8KB · app0 0x10000 1.75MB · app1 0x1D0000 1.75MB · spiffs 0x390000 384KB · coredump 0x3F0000 64KB)로 바꾸고 `AQ_HAS_OTA=1`. nvs 자리가 huge_app과 같아 설정은 유지, LittleFS는 위치가 바뀌어 첫 부팅에 포맷(그래프 기록 지워짐). 첫 번째만 USB로 4개 이미지, 이후 OTA (`docs/firmware-upload.md`). REQ-NET-14·SEC-04 구현, 기기 확인 필요
 2. **PSRAM 없음**: 화면 스프라이트가 16비트 150KB 대신 8비트 색 77KB (256색, 그라데이션·중간색이 거칠어짐), 그래프 기록(`sizeof(hist::Recorder)` 27,912 B: 2026-12-04 리팩토링 D4에서 RAM 저장을 uint16 양자화로 바꿔 54,856 B에서 줄임)도 내부 RAM. 깜빡임 없음(REQ-UI-33)은 유지. 24시간 시험(REQ-SYS-07)에서 내부 RAM 여유(`free_heap`)를 볼 것. `/api/info` `free_psram`은 0
 3. **핀·ADC**: 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐. 전압 ADC는 GPIO 34·35 (ADC1), 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03). `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬
 4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 폴드 판 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 예정: 보드 실측 뒤 가로로 눕히고 USB-C는 옆벽 쪽 구멍으로, DES-HW-01)
@@ -398,11 +398,13 @@
 
 만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04 · 결정: DEC-NET-02 · RTC·NTP 없음. `POST /api/subscribe`의 `time`(UTC epoch 초, 2024-01-01 이후만, 아니면 400)으로 장치 시각이 없거나 5초 넘게 어긋날 때만 `settimeofday`. 인증된 요청만. 받기 전에는 가동시간으로 기록, 재부팅 경계는 그래프 빈 점. 코드 `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
 
-### DES-NET-06 OTA — 구현 (옛 S3 `env:esp32s3`만) · ⚠ 본 보드에서 꺼짐 (미결)
+### DES-NET-06 OTA — 구현 (본 보드 `env:esp32`는 2026-12-04부터, 기기 확인 필요)
 
 만족: REQ-NET-14, REQ-SEC-04 · 결정: DEC-SEC-04 · ArduinoOTA, 비밀번호 = API 토큰 (토큰이 없으면 OTA를 열지 않음, 토큰 재생성 때 같이 바뀜). 업로드 중 워치독 끔
 
-- ⚠ 본 보드 NodeMCU-32S `env:esp32` (DEC-HW-14): 4MB 플래시에 앱 3MB 한 칸(`huge_app.csv`)이라 `AQ_HAS_OTA=0`으로 OTA 코드를 빼고 빌드 → 지금은 REQ-NET-14·REQ-SEC-04를 충족 못 함. 펌웨어 갱신은 USB 유선 (BOOT/EN 버튼). 계획: 용량 다이어트 4단계에서 app 1.75MB × 2 + LittleFS 384KB 파티션으로 OTA를 켬 (2026-12-04 승인, DEC-NET-07, 진행 예정·미구현) (DES-HW-07 "본 보드 변경 영향" 1)
+- 본 보드 NodeMCU-32S `env:esp32`: 파티션 `firmware/partitions_aq_4mb.csv` (app0·app1 각 1.75MB, LittleFS 384KB, nvs·otadata·coredump는 huge_app과 같은 자리), `AQ_HAS_OTA=1` (`include/board.h`). 2026-12-04 리팩토링 4단계, DEC-NET-07. 그 전(huge_app 앱 3MB 한 칸)에는 OTA 없음
+- 코드 `src/net/net.cpp` `startOta()`: Wi-Fi 처음 연결 때(`startServices`)와 토큰이 바뀔 때(`tokenChanged`) ArduinoOTA 객체를 새로 만들어 비밀번호 = 토큰으로 엶 (ArduinoOTA는 begin 뒤 setPassword를 무시하므로). mDNS `_arduino._tcp` 광고, 포트 3232. 진행은 시리얼 `[ota] n%`(10% 단위), 화면 표시는 없음 (업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤, 끝나면 재부팅)
+- 업로드: 첫 번째는 USB로 4개 이미지, 이후 `pio run -e esp32_ota -t upload` (espota, `--auth=${sysenv.AQ_OTA_TOKEN}`, 토큰은 파일에 안 적음). 절차 `docs/firmware-upload.md`
 
 ### DES-NET-07 허브 연결 판정 — 구현
 

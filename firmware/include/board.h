@@ -49,9 +49,10 @@
 #endif
 
 #if AQ_BOARD_NODEMCU32S
-// 4MB 플래시, huge_app.csv 앱 칸 하나 3MB → OTA 없음 (REQ-NET-14 미결, 계획 DEC-NET-07)
+// 4MB 플래시, partitions_aq_4mb.csv 앱 칸 1.75MB × 2 → OTA 있음 (REQ-NET-14, DEC-NET-07).
+// huge_app.csv(앱 칸 하나)로 되돌리면 -DAQ_HAS_OTA=0 (ota_1 칸이 없어 OTA 업로드가 실패함)
 #ifndef AQ_HAS_OTA
-#define AQ_HAS_OTA 0
+#define AQ_HAS_OTA 1
 #endif
 #define AQ_HAS_PSRAM 0
 #define AQ_SPI_HOST VSPI_HOST  // VSPI 기본 핀 SCK 18·MOSI 23·MISO 19

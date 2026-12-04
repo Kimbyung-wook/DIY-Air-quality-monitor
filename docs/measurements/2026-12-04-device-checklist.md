@@ -46,3 +46,17 @@
 - [ ] 재부팅 후 기록 복원: 24시간·30일 그래프가 재부팅 전과 같은 모양으로 돌아오는지 (플래시 `/h24.bin`·`/h30.bin` 형식은 그대로, 시리얼 `[hist] /h24.bin: N개 읽음, 깨진 것 0`)
 - [ ] `free_heap` 증가: `/api/info`의 `free_heap`이 D3·D4 전보다 약 27KB 큰지 (Recorder 54,856 → 27,912 B)
 - [ ] 기록 파일 정리: 24시간 기록이 288개(2일)를 넘는 날 시리얼 `[hist] /h24.bin 정리: … → 144개`가 나오고 그 뒤에도 그래프가 이어지는지 (실패면 `정리 실패: …` 로그). 오래 걸리므로 24시간 안정성 시험(REQ-SYS-07) 때 함께
+
+## 4단계 OTA 켜기
+
+파티션을 `partitions_aq_4mb.csv`(app 1.75MB × 2 + LittleFS 384KB)로 바꾸고 `AQ_HAS_OTA=1` (DEC-NET-07). 절차 `docs/firmware-upload.md`.
+
+- [ ] USB 첫 업로드: BOOT 누른 채 EN → `pio run -e esp32 -t upload` 또는 esptool `--before no_reset`으로 **4개 이미지**(0x1000 부트로더·0x8000 파티션 표·0xE000 boot_app0·0x10000 앱)가 모두 기록되는지 (esptool 출력에 주소 4개)
+- [ ] 첫 부팅 LittleFS 포맷: 시리얼 `[hist] LittleFS OK (… / 393216 bytes)`, 24시간·30일 그래프가 비어서 시작 (예전 기록 지워짐이 정상). 두 번째 부팅부터는 포맷 없이 기록이 이어지는지
+- [ ] 설정 유지: 첫 부팅에 Wi-Fi가 예전 설정으로 바로 연결, API 토큰·경고 기준·화면 설정·터치 보정이 그대로, 허브 폴링이 다시 이어지는지 (`/api/info` `boot_count`도 이어짐)
+- [ ] OTA 준비: 시리얼 `[ota] 준비 (포트 3232, 비밀번호 = API 토큰)`, (가능하면) mDNS `_arduino._tcp` 보임
+- [ ] OTA 업로드 성공: `AQ_OTA_TOKEN` 설정 후 `pio run -e esp32_ota -t upload` (안 되면 `--upload-port 192.168.0.25`) → espota 100% → 기기 재부팅 → 새 펌웨어 동작 (`/api/info`의 fw 또는 빌드 시각). 두 번째 OTA도 성공 (app1 → app0 번갈아)
+- [ ] 잘못된 토큰 거부: 틀린 `AQ_OTA_TOKEN`으로 업로드 → espota 인증 실패, 기기 시리얼 `[ota] 오류 0`, 펌웨어 그대로 동작. 토큰 없이(빈 값)도 거부
+- [ ] 토큰 재생성 뒤: 화면 [재생성] 2초 → 옛 토큰으로 OTA 거부, 새 토큰으로 성공 (재부팅 없이)
+- [ ] OTA 중 화면·워치독: 업로드 동안 화면이 멈춰 있다가 끝나면 재부팅. 30초 넘게 걸려도 워치독 리셋이 없는지 (`/api/info` `watchdog_count` 그대로), 업로드를 중간에 끊으면 `[ota] 오류 n` 뒤 원래 펌웨어로 계속 동작(워치독 다시 켜짐)
+- [ ] OTA 뒤 허브: SmartThings 앱 값이 재부팅 뒤 다시 갱신되는지 (IP 변경 없음)

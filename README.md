@@ -2,7 +2,7 @@
 
 CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
 
-- MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 이 보드에서는 지금 OTA가 없고(용량 다이어트 뒤 켤 예정, DEC-NET-07) 화면 색이 256색입니다
+- MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 2026-12-04 리팩토링 4단계부터 파티션 app 1.75MB × 2 + LittleFS 384KB로 OTA가 켜져 있고(DEC-NET-07, 올리는 법 [docs/firmware-upload.md](docs/firmware-upload.md)) 화면 색은 256색입니다
 - 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 보드 USB-C 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
 - 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
@@ -25,7 +25,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 > ⚠️ 이 장치는 **CO 경보기를 대체하지 않습니다.** 가스기기를 쓰는 곳에는 인증된 CO 경보기를 따로 설치하세요. TVOC는 농도가 아니라 상대 지수입니다.
 >
-> 🔒 HTTP API와 OTA는 TLS 없이 평문 HTTP입니다. API 토큰(= OTA 비밀번호)이 같은 LAN 안에서 그대로 오가므로 신뢰할 수 있는 집 안 LAN에서만 쓰세요 (REQ-SEC-10). 본 보드 NodeMCU-32S 빌드(`env:esp32`)에는 지금 OTA가 없습니다.
+> 🔒 HTTP API와 OTA는 TLS 없이 평문 HTTP입니다. API 토큰(= OTA 비밀번호)이 같은 LAN 안에서 그대로 오가므로 신뢰할 수 있는 집 안 LAN에서만 쓰세요 (REQ-SEC-10). OTA 업로드도 같은 LAN 안에서만 하세요.
 
 ---
 
@@ -49,7 +49,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ![NodeMCU-32S 배선도](docs/wiring-nodemcu32s.svg)
 
-2026-12-04부터 본 MCU 보드입니다(DEC-HW-14, 처음엔 S3를 구하기 전 임시 시험 보드였음, DEC-HW-12). 클래식 ESP32, 4MB, PSRAM 없음, USB-C 커넥터 변형(보드 크기는 실측 필요). 핀은 `firmware/include/pins_nodemcu32s.h`(I2C 21·22, SPI 18·23·19 등). 지금 배선은 AMS1117 모듈 없이 센서도 보드 3.3V에서 받는 bring-up 구성입니다. 이 보드에서는 **OTA가 없고**(앱 3MB 한 칸) 화면 색이 256색으로 줄어듭니다. 순서: `pio run -e esp32_i2cscan -t upload` → `esp32_tfttest` → `esp32`. 업로드가 자동으로 안 되면 BOOT를 누른 채 EN을 눌렀다 떼고 esptool `--before no_reset`으로 올립니다.
+2026-12-04부터 본 MCU 보드입니다(DEC-HW-14, 처음엔 S3를 구하기 전 임시 시험 보드였음, DEC-HW-12). 클래식 ESP32, 4MB, PSRAM 없음, USB-C 커넥터 변형(보드 크기는 실측 필요). 핀은 `firmware/include/pins_nodemcu32s.h`(I2C 21·22, SPI 18·23·19 등). 지금 배선은 AMS1117 모듈 없이 센서도 보드 3.3V에서 받는 bring-up 구성입니다. 이 보드에서는 화면 색이 256색으로 줄어듭니다. OTA는 리팩토링 4단계(2026-12-04)부터 켜짐: 파티션을 바꾼 **첫 업로드는 USB로 4개 이미지 전부**(설정은 유지, 그래프 기록은 지워짐), 이후 `AQ_OTA_TOKEN=<토큰>` 환경변수를 두고 `pio run -e esp32_ota -t upload` ([docs/firmware-upload.md](docs/firmware-upload.md)). 순서: `pio run -e esp32_i2cscan -t upload` → `esp32_tfttest` → `esp32`. 업로드가 자동으로 안 되면 BOOT를 누른 채 EN을 눌렀다 떼고 esptool `--before no_reset`으로 올립니다.
 
 ### 임시 시험 (NodeMCU v3 ESP8266: TFT + SCD41 + SEN68 + ZE07-CO)
 
@@ -298,4 +298,4 @@ airqualitymonitor/
 
 ## 진행 상황
 
-NodeMCU-32S(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). 2026-12-04에 이 보드를 본 MCU 보드로 정했습니다 (DEC-HW-14, ESP32-S3에서 변경). 지금 이 보드 빌드에는 OTA가 없어(REQ-NET-14 미충족) 펌웨어는 USB-C로 올립니다(BOOT 누른 채 EN → esptool `--before no_reset`). 펌웨어 가독성·효율화 리팩토링과 용량 다이어트를 진행 중이며, 그 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켤 예정입니다 (DEC-NET-07). ZE07-CO 연결, 전원 실측(보드 USB-C → 5V 핀 경로 포함), 케이스(포맥스 CNC, 폴드 판 초안 4 → 보드 실측 뒤 가로 배치, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.
+NodeMCU-32S(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). 2026-12-04에 이 보드를 본 MCU 보드로 정했습니다 (DEC-HW-14, ESP32-S3에서 변경). USB 업로드는 BOOT 누른 채 EN → esptool `--before no_reset`, 리팩토링 4단계(2026-12-04)부터는 OTA(`env:esp32_ota`)도 됩니다 (기기 확인 필요). 펌웨어 가독성·효율화 리팩토링과 용량 다이어트를 진행 중이며, 2단계 글꼴 서브셋으로 앱이 약 1.2MB가 되어 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켰습니다 (DEC-NET-07). ZE07-CO 연결, 전원 실측(보드 USB-C → 5V 핀 경로 포함), 케이스(포맥스 CNC, 폴드 판 초안 4 → 보드 실측 뒤 가로 배치, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 237개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.

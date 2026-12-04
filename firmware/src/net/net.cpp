@@ -11,7 +11,7 @@
 #include <sys/time.h>
 #include <time.h>
 
-#include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S(huge_app 앱 칸 하나)는 0 (DEC-HW-14, REQ-NET-14 미결)
+#include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S는 partitions_aq_4mb.csv 앱 칸 두 개로 1 (DEC-NET-07)
 #include "graph_history.h"  // epochValid
 
 namespace netio {
@@ -31,6 +31,8 @@ net::PushQueue g_push;
 net::SecretReveal g_reveal;  // AP 비밀번호·QR 1분 표시
 Status g_st;
 bool g_services_up = false;  // mDNS·OTA (처음 연결 때 한 번)
+// ArduinoOTA는 begin 뒤나 비밀번호를 한 번 정한 뒤에는 setPassword가 무시됨 → 토큰이 바뀌면 객체를 새로 만든다
+ArduinoOTAClass* g_ota = nullptr;
 bool g_restart_pending = false;
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;
@@ -174,6 +176,51 @@ void handleAll() {
   g_server.send(404, "application/json", "{\"error\":\"not found\"}");
 }
 
+// OTA (REQ-NET-14·SEC-04, DEC-SEC-04·NET-07): 비밀번호 = API 토큰, 토큰이 없으면 열지 않음.
+// 업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤 (SEN68·SCD41은 센서 쪽에서 계속 측정), loop 워치독은 끔
+void startOta() {
+  if (!AQ_HAS_OTA) return;
+  if (g_ota != nullptr) {
+    g_ota->end();
+    delete g_ota;
+    g_ota = nullptr;
+  }
+  const char* tok = g_host->config().token;
+  if (tok[0] == '\0') {
+    Serial.println("[ota] API 토큰이 없어 OTA를 열지 않음");
+    return;
+  }
+  g_ota = new ArduinoOTAClass();
+  g_ota->setHostname(g_host_name);
+  g_ota->setMdnsEnabled(false);  // mDNS는 startServices에서 시작함
+  g_ota->setPassword(tok);
+  g_ota->onStart([]() {
+    disableLoopWDT();  // 업로드 동안 loop가 막힘
+    Serial.println("[ota] 시작");
+  });
+  g_ota->onProgress([](unsigned int done, unsigned int total) {
+    static unsigned last = 101;
+    const unsigned pct = total ? static_cast<unsigned>(static_cast<uint64_t>(done) * 100 / total) : 0;
+    if (pct / 10 != last / 10 || done == 0) Serial.printf("[ota] %u%%\n", pct);
+    last = pct;
+  });
+  g_ota->onEnd([]() {
+    enableLoopWDT();
+    Serial.println("[ota] 끝, 재부팅");
+  });
+  g_ota->onError([](ota_error_t e) {
+    enableLoopWDT();
+    Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)\n", static_cast<int>(e));
+  });
+  g_ota->begin();
+  static bool advertised = false;  // _arduino._tcp 광고 (비밀번호 있음), 한 번만
+  if (!advertised) {
+    MDNS.enableArduino(3232, true);
+    advertised = true;
+  }
+  Serial.println("[ota] 준비 (포트 3232, 비밀번호 = API 토큰)");
+}
+
 void startServices() {
   g_services_up = true;
   // 시각은 인터넷 NTP를 쓰지 않고 허브가 /api/subscribe로 준다 (DEC-NET-02, setClockFromHub)
@@ -185,27 +232,10 @@ void startServices() {
     MDNS.addServiceTxt("aqmon", "tcp", "api", "/api/status");
     Serial.printf("[net] mDNS %s.local, _aqmon._tcp id=%s\n", g_host_name, g_id);
   }
-  const char* tok = g_host->config().token;
   if (!AQ_HAS_OTA) {
-    Serial.println("[ota] 이 보드는 OTA 없음 (앱 칸 하나, DEC-HW-14)");
-  } else if (tok[0] != '\0') {  // OTA 비밀번호 = API 토큰 (토큰이 없으면 OTA 안 엶)
-    ArduinoOTA.setHostname(g_host_name);
-    ArduinoOTA.setMdnsEnabled(false);  // mDNS는 위에서 시작함
-    ArduinoOTA.setPassword(tok);
-    ArduinoOTA.onStart([]() {
-      disableLoopWDT();  // 업로드 동안 loop가 막힘
-      Serial.println("[ota] 시작");
-    });
-    ArduinoOTA.onEnd([]() { enableLoopWDT(); });
-    ArduinoOTA.onError([](ota_error_t e) {
-      enableLoopWDT();
-      Serial.printf("[ota] 오류 %d\n", static_cast<int>(e));
-    });
-    ArduinoOTA.begin();
-    MDNS.enableArduino(3232, true);
-    Serial.println("[ota] 준비 (비밀번호 = API 토큰)");
+    Serial.println("[ota] 이 빌드는 OTA 없음 (앱 칸 하나)");
   } else {
-    Serial.println("[ota] API 토큰이 없어 OTA를 열지 않음");
+    startOta();
   }
 }
 
@@ -263,7 +293,7 @@ void loop(uint32_t now_ms) {
   g_server.handleClient();
 
   if (up && !g_services_up) startServices();
-  if (AQ_HAS_OTA && g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.handle();
+  if (g_ota != nullptr) g_ota->handle();
 
   g_st.connected = up;
   g_st.rssi = up ? WiFi.RSSI() : 0;
@@ -292,7 +322,8 @@ void stopSetup() { apply(g_logic.requestStopSetup()); }
 void reconnect(uint32_t now_ms) { apply(g_logic.requestReconnect(now_ms)); }
 
 void tokenChanged() {
-  if (AQ_HAS_OTA && g_services_up && g_host->config().token[0] != '\0') ArduinoOTA.setPassword(g_host->config().token);
+  // 토큰 재생성·첫 생성: 새 비밀번호로 OTA를 다시 연다 (ArduinoOTA는 한 번 정한 비밀번호를 setPassword로 못 바꿈)
+  if (AQ_HAS_OTA && g_services_up) startOta();
 }
 
 void openPairing(uint32_t now_ms) {

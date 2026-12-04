@@ -138,7 +138,7 @@
 | REQ-NET-11 | `POST /api/calibrate/co2`로 FRC를 시작할 수 있어야 한다 (REQ-SEN-06). | (T) | CLAUDE.md API |
 | REQ-NET-12 | `POST /api/subscribe`로 허브의 이벤트 수신 주소를 등록하고 `DELETE`로 해제할 수 있어야 한다. 등록은 재부팅 뒤에도 유지된다. 같은 값이 다시 오면 덮어쓴다. | (T) | CLAUDE.md API, Edge 가정 노트 |
 | REQ-NET-13 | 센서가 오류 상태가 되거나 오류에서 복구되면(`sensor_error`, `sensor_ok`) 장치는 등록된 주소로 `POST /push`를 보내야 하고, 실패하면 한 번 다시 보낸다. | (T, H) | CLAUDE.md 이벤트 푸시 |
-| REQ-NET-14 | 펌웨어는 네트워크로 업데이트(OTA)할 수 있어야 한다. | (H) | CLAUDE.md OTA. **⚠ 영향 (2026-12-04, DEC-HW-14)**: 본 보드 NodeMCU-32S의 `env:esp32`는 4MB 플래시에 앱 3MB 한 칸(huge_app)이라 OTA가 없음 (`AQ_HAS_OTA=0`) → 지금은 충족 못 함. 요구사항은 유지, 해결 방법(앱 크기를 1.9MB 아래로 줄여 OTA 두 칸, 플래시 큰 보드 등)은 미결. **계획 (2026-12-04 승인, DEC-NET-07)**: 용량 다이어트 4단계에서 app 1.75MB × 2 + LittleFS 384KB로 OTA 켬 (진행 예정) |
+| REQ-NET-14 | 펌웨어는 네트워크로 업데이트(OTA)할 수 있어야 한다. | (H) | CLAUDE.md OTA. 본 보드 NodeMCU-32S(DEC-HW-14)는 처음엔 앱 3MB 한 칸(huge_app)이라 OTA가 없었음 → **2026-12-04 리팩토링 4단계에서 파티션 `partitions_aq_4mb.csv`(app 1.75MB × 2 + LittleFS 384KB)로 바꿔 OTA 켬 (DEC-NET-07). 구현, 기기 확인 필요** |
 | REQ-NET-15 | 장치는 마지막 폴링이 (최근 폴링 간격 × 2)와 2분 중 긴 시간 안에 있었으면 허브 연결됨으로 판정해야 한다. | 폴링 주기 30초·300초에서 모두 '연결됨' (T) | UI_DESIGN §3.1, Q-04 답 (DEC-NET-05) |
 | REQ-NET-16 | 장치는 그래프 기록용 현재 시각을 SmartThings 허브(Edge 드라이버)에게서 받아야 하며, 인터넷 시간 서버를 쓰면 안 된다. 허브가 시각을 주기 전에는 시각 없이 동작한다 (그래프는 부팅 경계로 이어 붙임). | WAN을 끊고 허브 연결 뒤 시각이 허브와 5초 안으로 맞음 (H). 인증 없는 요청으로는 시각을 바꿀 수 없음 (T) | DEC-NET-02 (Q-03 결정, 2026-12-03). `POST /api/subscribe` 본문 `time` |
 
@@ -149,7 +149,7 @@
 | REQ-SEC-01 | 상태 조회(GET) 외 API는 `X-Auth-Token` 헤더의 토큰이 맞아야 실행되고, 틀리면 401이어야 한다. | 상수 시간 비교 (T) | NET-02 |
 | REQ-SEC-02 | API 토큰은 처음 설정할 때 무작위로 만들고(16진수 32자) 화면에서 확인할 수 있어야 한다. | (T, H) | CLAUDE.md 인증 토큰, `config.h` |
 | REQ-SEC-03 | API 토큰은 [재생성] 2초 누름과 공장 초기화 때만 바뀌어야 하며, Wi-Fi 설정을 바꿀 때는 유지된다. | (T) | Q-05 답 (DEC-SEC-03). CLAUDE.md "Wi-Fi 초기화 시 재생성" 폐기 |
-| REQ-SEC-04 | OTA 업데이트에는 API 토큰과 같은 비밀번호가 있어야 한다. | 비밀번호 없이·틀린 값으로 업로드 실패 (H) | CLAUDE.md OTA, Q-07 답 (DEC-SEC-04). ⚠ 본 보드(`env:esp32`)에 OTA가 없어 지금은 해당 없음 (REQ-NET-14, DEC-HW-14) |
+| REQ-SEC-04 | OTA 업데이트에는 API 토큰과 같은 비밀번호가 있어야 한다. | 비밀번호 없이·틀린 값으로 업로드 실패 (H) | CLAUDE.md OTA, Q-07 답 (DEC-SEC-04). 본 보드 `env:esp32`도 OTA 켬 (2026-12-04, DEC-NET-07). 토큰 재생성 때 OTA 비밀번호도 바로 바뀜. 구현, 기기 확인 필요 |
 | REQ-SEC-05 | Wi-Fi SSID·비밀번호, API 토큰, OTA 비밀번호는 플래시에 암호화해 저장해야 한다 (덤프에서 글자 그대로 보이지 않게). | 플래시 덤프에 평문 없음 (T, H) | NET-03, DEC-SEC-02 |
 | REQ-SEC-06 | 저장된 비밀값을 풀 수 없으면(변조·다른 칩) 설정이 없는 것으로 보고 설정 모드로 가야 한다. | (T) | NET-03 |
 | REQ-SEC-07 | 암호화 키 공급원은 나중에 eFuse HMAC 키로 바꿀 수 있게 분리해야 한다. | (R) | NET-03 |

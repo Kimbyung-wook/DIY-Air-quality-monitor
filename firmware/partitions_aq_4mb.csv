@@ -1,0 +1,22 @@
+# NodeMCU-32S 4MB partition table: two OTA app slots + LittleFS 384KB (DEC-NET-07, refactor step 4)
+# ASCII only: PlatformIO reads this file with the system code page (cp949 on this PC).
+# Korean notes: docs/firmware-upload.md
+#
+# nvs, otadata, coredump: same offset/size as huge_app.csv -> settings in NVS survive the switch.
+# app0 3MB -> 1.75MB, app1 new, spiffs (LittleFS) 0x310000 896KB -> 0x390000 384KB
+# (moved, so LittleFS fails to mount on the first boot and is formatted: graph history is erased).
+#
+#   0x000000  bootloader (0x1000), partition table (0x8000)
+#   0x009000  nvs       0x5000    (20KB)    = huge_app
+#   0x00E000  otadata   0x2000    (8KB)     = huge_app
+#   0x010000  app0      0x1C0000  (1.75MB)  ends 0x1D0000 (64KB aligned)
+#   0x1D0000  app1      0x1C0000  (1.75MB)  ends 0x390000 (64KB aligned)
+#   0x390000  spiffs    0x60000   (384KB)   ends 0x3F0000. Label "spiffs" = LittleFS.begin(..., "spiffs") in storage.cpp
+#   0x3F0000  coredump  0x10000   (64KB)    ends 0x400000 = 4MB. = huge_app
+# Name,   Type, SubType,  Offset,   Size,     Flags
+nvs,      data, nvs,      0x9000,   0x5000,
+otadata,  data, ota,      0xE000,   0x2000,
+app0,     app,  ota_0,    0x10000,  0x1C0000,
+app1,     app,  ota_1,    0x1D0000, 0x1C0000,
+spiffs,   data, spiffs,   0x390000, 0x60000,
+coredump, data, coredump, 0x3F0000, 0x10000,
