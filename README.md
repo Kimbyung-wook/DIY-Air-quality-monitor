@@ -290,4 +290,4 @@ airqualitymonitor/
 
 ## 진행 상황
 
-펌웨어와 Edge 드라이버 코드는 native 시험을 통과했고 실물·허브 확인 전입니다 (2026-12-03). 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.
+NodeMCU-32S 임시 보드(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). ZE07-CO 연결, ESP32-S3 본 보드, 전원 실측, 케이스(포맥스 CNC, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.
