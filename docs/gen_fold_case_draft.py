@@ -302,6 +302,10 @@ WINDOWS = [
 SHT_WIN = 7.0
 SHT_SLOT = [("r", SHT_C[0] - SHT_WIN / 2, SHT_C[0] + SHT_WIN / 2, SHT_C[1] - SHT_WIN / 2, SHT_C[1] + SHT_WIN / 2, f"□{SHT_WIN:g}", "")]
 WINDOWS += SHT_SLOT
+# 판3 SCD41 사각 구멍 (2026-12-04 사용자): 센서 중심 기준, 덮개(아래 8.5 → 위 7.8)를 다 덮고 둘레 여유 → 10 × 10.
+# SCD41은 판2에 있고 덮개 윗면 ↔ 판3 틈이 있어 구멍은 바깥 공기 길 (예전 "판3 SCD41 창 없앰"을 되돌림)
+SCD_WIN = 10.0
+WINDOWS.append(("r", SCD_C[0] - SCD_WIN / 2, SCD_C[0] + SCD_WIN / 2, SCD_C[1] - SCD_WIN / 2, SCD_C[1] + SCD_WIN / 2, f"SCD41 □{SCD_WIN:g}", ""))
 OWN_WIN = {f"□{SHT_WIN:g}": "SHT45"}   # 센서 자기 창   # 센서 자기 창
 # 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 오른쪽, y = 위 긴 변에서 아래로, 핀 줄 y 14.4, VIN이 x 작은 쪽) → 정면 (앞에서 봄):
 # 브레이크아웃은 부품면이 판3 쪽 (앞에서 뒷면이 보임), GH 쪽 긴 변(y = 0)이 SEN68 쪽 → X = X0 + W − y, Y = Y0 + x
@@ -573,6 +577,13 @@ def check():
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
               f"다른 판3 창과 겹침 " + (", ".join(sorted({w[5] for w in WINDOWS if w not in SHT_SLOT and any(overlap(sl[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5) for sl in SHT_SLOT)})) or "없음") + ". "
               f"칩 앞 공기 틈 = 판2–판3 {GAP2:.1f} − SHT45 {TAPE_T + SHT_T:.1f} − 마주 보는 브레이크아웃 {TAPE_T + BRK_T:.1f} = {GAP2 - (TAPE_T + SHT_T) - (TAPE_T + BRK_T):.1f} (통기구 공기 길 안)")
+    # 판3 SCD41 구멍
+    sw = [w for w in WINDOWS if w[5].startswith("SCD41")][0]
+    others = sorted({w[5] for w in WINDOWS if w is not sw and overlap(sw[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5)})
+    edge = min(sw[1] - CLR_SIDE, sw[3])
+    (warn if others or edge < 1.5 else ok).append(
+        f"판3 SCD41 구멍 X {sw[1]:.2f}~{sw[2]:.2f}, Y {sw[3]:.2f}~{sw[4]:.2f} (센서 중심 {SCD_C[0]:.2f}, {SCD_C[1]:.2f}): 다른 창과 겹침 "
+        + (", ".join(others) or "없음") + f", 판 가장자리까지 {edge:.2f}. 덮개 윗면 ↔ 판3 틈 {GAP2 - (TAPE_T + SCD_T):.2f}")
     # NodeMCU ↔ TFT 고정 홀·너트 (정면 투영)
     mr = (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)
     nut_r = NUT_S / 2 + 0.6
@@ -900,7 +911,7 @@ def draw_top():
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 핀 줄 5개(노랑)는 펼친 상태에서 같은 높이·같은 순서 → 경첩 2를 건너 일직선 선 5가닥 (주황)",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
         + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 옆으로 꺾여 브레이크아웃"),
-        f"SCD41: 판2 왼쪽 아래에 PCB 테이프, 덮개가 판3 쪽 (판3 창 없음, 2026-12-04 사용자 제안). 4핀 → 브레이크아웃 QT (주황 점선) 3)",
+        f"SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - TAPE_T - SCD_T:.1f}). 4핀 → 브레이크아웃 QT (주황 점선) 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(틈 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 따냄 없음",
         f"ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → "
@@ -911,7 +922,7 @@ def draw_top():
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색)는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
-        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7), 점선 원 = 보드 고정 홀 (판 구멍 없음). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
+        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7·SCD41 □10), 점선 원 = 보드 고정 홀 (판 구멍 없음). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
     for i, s in enumerate(notes):
         sv.text(40, ny + i * 22, "· " + s, 12, "#333")
