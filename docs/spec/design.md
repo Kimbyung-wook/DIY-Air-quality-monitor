@@ -210,7 +210,7 @@
 만족: REQ-HW-01·06 · 결정: DEC-HW-02, DEC-HW-03
 
 - 부팅 때 RDDID(0x04)·RDDST(0x09)를 읽어 ILI9341/ST7789 선택 (MISO 필요, 실패 시 ILI9341, `-DAQ_TFT_FORCE_*`로 강제). 색 보정 `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`
-- `AQ_TFT_ROTATION` 기본 0 (정방향, 핀헤더 아래, DEC-HW-15; 이전 180° 장착 DEC-HW-03 폐기), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`). 180° 돌려 달면 `-DAQ_TFT_ROTATION=2`. 시리얼 `[tft]` 로그
+- `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`). 거꾸로면 `-DAQ_TFT_ROTATION=0`. 시리얼 `[tft]` 로그
 - 터치 XPT2046 저항막 (T_CLK·T_CS·T_DIN·T_DO·T_IRQ), 10ms마다 읽기, 보정값 8개는 NVS
 
 ### DES-HW-03 핀 배정 (NodeMCU-32S) — 구현

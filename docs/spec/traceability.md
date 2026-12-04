@@ -90,7 +90,7 @@
 | REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (폴드 판 초안 4, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py). 이전 초안 docs/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 4 (실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1, 하드웨어 미조립) |
 | REQ-HW-04 | DES-HW-01 | DEC-HW-10 | docs/fold-panel-top.svg (SHT45는 판 3, 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 4 (하드웨어 미조립) |
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (뒷벽 없이 판 3 창) | R | VER-HW-05 (R) | 설계 초안 4 (흡·배기 구멍 면적은 실측 뒤 확인, 하드웨어 미조립) |
-| REQ-HW-06 | DES-HW-02 | DEC-HW-15 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
+| REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
 | REQ-HW-07 | DES-HW-01 | DEC-HW-14 | docs/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 4 (가로 배치 때 안테나 둘레 다시 확인, 하드웨어 미조립) |
 | ~~REQ-HW-90~~ | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | ~~REQ-HW-91~~ | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |

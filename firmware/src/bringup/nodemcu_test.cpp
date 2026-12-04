@@ -618,7 +618,7 @@ void setup() {
   if (g_lcd.detectedPanel() == ui::PanelKind::Unknown)
     Serial.println("[tft] 판별 실패: SDO(MISO) → D6 배선 확인. 기본 ILI9341로 진행");
   g_lcd.init();
-  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 0 = 정방향 (케이스처럼 핀헤더가 아래, DEC-HW-15)
+  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 2 = 180° (케이스처럼 핀헤더가 위)
   Serial.printf("[tft] 회전 %d (거꾸로 보이면 -DAQ_TFT_ROTATION=%d)\n", AQ_TFT_ROTATION, AQ_TFT_ROTATION == 2 ? 0 : 2);
   g_lcd.fillScreen(kBg);
   text(kF16, kText, middle_center, kW / 2, kH / 2 - 10, "센서 시작 중...");
