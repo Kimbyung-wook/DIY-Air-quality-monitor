@@ -91,10 +91,10 @@
 <rect x="900.0" y="410.0" width="82.0" height="60.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
 <text x="941.0" y="438.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
 <text x="941.0" y="450.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(3.3V) 3)</text>
-<rect x="905.0" y="257.5" width="50.0" height="142.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="930.0" y="326.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
-<text x="930.0" y="338.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >TO-220</text>
-<rect x="905.0" y="249.0" width="66.0" height="111.0" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
+<rect x="905.0" y="357.5" width="62.5" height="42.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
+<text x="936.2" y="376.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
+<text x="936.2" y="388.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
+<rect x="905.0" y="357.5" width="95.0" height="42.5" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
 <rect x="892.5" y="577.5" width="36.5" height="45.0" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <rect x="1113.8" y="255.0" width="15.0" height="130.0" rx="7.5" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
 <rect x="1008.9" y="366.0" width="55.0" height="15.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
@@ -407,7 +407,7 @@
 <text x="1012.0" y="1806.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 6×6: 뒤 SD 슬롯 8.5 + 1 + 3.6 = 13.1</text>
 <text x="1012.0" y="1824.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 분압: 뒤 SD 슬롯 8.5 + 1 + 4.0 = 13.5</text>
 <text x="1012.0" y="1842.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 470µF ×2 (3.3V): 뒤 받침판·SD 슬롯 7.1 + 1 + 9.2 = 17.3</text>
-<text x="1012.0" y="1860.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· AMS1117 TO-220: 뒤 TFT 핀 끝 9.6 + 1 + 5.5 = 16.1</text>
+<text x="1012.0" y="1860.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· AMS1117 모듈: 뒤 받침판·SD 슬롯 7.1 + 1 + 5.0 = 13.1</text>
 <text x="40.0" y="2000.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >F. 케이스 판 목록 (포맥스 2T)</text>
 <text x="40.0" y="2030.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >바닥</text>
 <text x="150.0" y="2030.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >51 × 49.6</text>
