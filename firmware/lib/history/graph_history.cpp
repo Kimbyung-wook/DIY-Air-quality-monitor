@@ -36,6 +36,46 @@ constexpr uint16_t kMinPerTen = 10;   // 1분 점 10개 = 10분
 
 }  // namespace
 
+// 항목별 양자화 (ui::ItemId 순서). 값 = (q - zero) / div, q 0~65534
+//   온도   0.01°C, −50~605°C   SHT45 −45~130°C (T = −45 + 175·raw/65535), SEN68 int16/200
+//   습도   0.01%RH, 0~655      0~100 (SHT45 −6~119를 드라이버가 0~100으로 자름)
+//   PM1·2.5·10  0.1ug/m³, 0~6553  SEN68 uint16/10 (측정 범위 0~1000)
+//   CO2    1ppm, 0~65534       SCD41 uint16 (측정 범위 0~40000)
+//   CO     0.01ppm, 0~655      ZE07-CO 0~500ppm, 해상도 0.1
+//   VOC·NOx 지수 0.01, 0~655   SEN68 int16/10, 지수 1~500
+//   HCHO   0.1ppb, 0~6553      SEN68 uint16/10 (측정 범위 0~1000ppb)
+const Quant& quant(int item) {
+  static const Quant kQuant[kItems] = {
+      {100, 5000},  // 온도
+      {100, 0},     // 습도
+      {10, 0},      // PM1
+      {1, 0},       // CO2
+      {10, 0},      // PM2.5
+      {100, 0},     // CO
+      {10, 0},      // PM10
+      {100, 0},     // VOC
+      {100, 0},     // NOx
+      {10, 0},      // HCHO
+  };
+  static const Quant kOne = {1, 0};
+  return (item >= 0 && item < kItems) ? kQuant[item] : kOne;
+}
+
+uint16_t quantize(int item, float v) {
+  if (isnan(v)) return kQNan;
+  const Quant& q = quant(item);
+  const double x = static_cast<double>(v) * q.div + q.zero;  // ±inf도 아래에서 끝값으로
+  if (!(x > 0.0)) return 0;
+  if (x >= kQMax) return kQMax;
+  return static_cast<uint16_t>(x + 0.5);
+}
+
+float dequantize(int item, uint16_t q) {
+  if (q == kQNan) return NAN;
+  const Quant& z = quant(item);
+  return static_cast<float>(static_cast<int32_t>(q) - z.zero) / static_cast<float>(z.div);
+}
+
 const PeriodInfo& periodInfo(int p) {
   static const PeriodInfo kInfo[kPeriodCount] = {{10, 60}, {60, 60}, {600, 144}, {14400, 180}};
   return kInfo[(p >= 0 && p < kPeriodCount) ? p : 0];
@@ -109,7 +149,7 @@ bool decodeRecord(const uint8_t* in, Record* out) {
 Recorder::Recorder() {}
 
 template <size_t N>
-void Recorder::pushTier(Ring<N>* rings, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch,
+void Recorder::pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch,
                         bool boot_first) {
   uint32_t gaps = 0;
   if (st.any) {
@@ -122,11 +162,8 @@ void Recorder::pushTier(Ring<N>* rings, TierState& st, uint32_t period_s, const 
     }
   }
   if (gaps > N) gaps = N;
-  const Point empty;
-  for (int i = 0; i < kItems; ++i) {
-    for (uint32_t g = 0; g < gaps; ++g) rings[i].push(empty);
-    rings[i].push(pts[i]);
-  }
+  for (uint32_t g = 0; g < gaps; ++g) tier.pushEmpty();
+  tier.push(pts);
   st.any = true;
   st.boundary_pending = false;
   st.last_epoch = epoch;  // 모르면 0: 다음 점과의 간격을 계산하지 않음
@@ -140,10 +177,12 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
   }
   while (now_ms - s10_start_ms_ >= 10000u) {  // 10초 점 (10분 그래프)
     s10_start_ms_ += 10000u;
+    Point s[kItems];
     for (int i = 0; i < kItems; ++i) {
-      m10_[i].push(s10_acc_[i].result());
+      s[i] = s10_acc_[i].result();
       s10_acc_[i].reset();
     }
+    m10_.push(s);
   }
   uint8_t closed = 0;
   while (now_ms - bucket_start_ms_ >= 60000u) {
@@ -152,9 +191,9 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
     for (int i = 0; i < kItems; ++i) {
       m[i] = min_acc_[i].result();
       min_acc_[i].reset();
-      h1_[i].push(m[i]);
       ten_acc_[i].add(m[i], 1);
     }
+    h1_.push(m);
     if (++ten_n_ < kMinPerTen) continue;
     ten_n_ = 0;
 
@@ -202,10 +241,10 @@ void Recorder::finishRestore() {
 
 size_t Recorder::size(int period) const {
   switch (period) {
-    case k10m: return m10_[0].size();
-    case k1h: return h1_[0].size();
-    case k24h: return h24_[0].size();
-    case k30d: return d30_[0].size();
+    case k10m: return m10_.size();
+    case k1h: return h1_.size();
+    case k24h: return h24_.size();
+    case k30d: return d30_.size();
     default: return 0;
   }
 }
@@ -213,10 +252,10 @@ size_t Recorder::size(int period) const {
 Point Recorder::at(int period, int item, size_t i) const {
   if (item < 0 || item >= kItems || i >= size(period)) return Point();
   switch (period) {
-    case k10m: return m10_[item].at(i);
-    case k1h: return h1_[item].at(i);
-    case k24h: return h24_[item].at(i);
-    case k30d: return d30_[item].at(i);
+    case k10m: return m10_.at(item, i);
+    case k1h: return h1_.at(item, i);
+    case k24h: return h24_.at(item, i);
+    case k30d: return d30_.at(item, i);
     default: return Point();
   }
 }

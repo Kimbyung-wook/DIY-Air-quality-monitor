@@ -305,7 +305,7 @@
 #### 본 보드 변경 영향 (2026-12-04, DEC-HW-14) — 미결
 
 1. **OTA 없음**: `env:esp32`는 huge_app(앱 3MB 한 칸) → `AQ_HAS_OTA=0`. REQ-NET-14(OTA)·REQ-SEC-04(OTA 비밀번호)를 지금 충족 못 함 (DES-NET-06). 요구사항은 유지. 선택지: 앱을 1.9MB 아래로 줄여 OTA 두 칸(지금 앱 약 2.6MB), 플래시가 큰 보드 등. **계획 (2026-12-04 승인, DEC-NET-07)**: 펌웨어 용량 다이어트 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켬 (진행 예정, 앱이 1.75MB 안에 들어가야 함. 기준 용량 `docs/measurements/2026-12-04-firmware-size.md`). 그때까지 펌웨어 갱신은 케이스 바닥 USB-C로 유선
-2. **PSRAM 없음**: 화면 스프라이트가 16비트 150KB 대신 8비트 색 77KB (256색, 그라데이션·중간색이 거칠어짐), 그래프 기록(약 46KB)도 내부 RAM. 깜빡임 없음(REQ-UI-33)은 유지. 24시간 시험(REQ-SYS-07)에서 내부 RAM 여유(`free_heap`)를 볼 것. `/api/info` `free_psram`은 0
+2. **PSRAM 없음**: 화면 스프라이트가 16비트 150KB 대신 8비트 색 77KB (256색, 그라데이션·중간색이 거칠어짐), 그래프 기록(`sizeof(hist::Recorder)` 27,912 B: 2026-12-04 리팩토링 D4에서 RAM 저장을 uint16 양자화로 바꿔 54,856 B에서 줄임)도 내부 RAM. 깜빡임 없음(REQ-UI-33)은 유지. 24시간 시험(REQ-SYS-07)에서 내부 RAM 여유(`free_heap`)를 볼 것. `/api/info` `free_psram`은 0
 3. **핀·ADC**: 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐. 전압 ADC는 GPIO 34·35 (ADC1), 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03). `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬
 4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 폴드 판 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 예정: 보드 실측 뒤 가로로 눕히고 USB-C는 옆벽 쪽 구멍으로, DES-HW-01)
 5. **업로드**: 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위). 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
@@ -471,6 +471,9 @@
 ### DES-DATA-01 그래프 기록 — 구현 (실물 미확인)
 
 만족: REQ-DATA-01~05·07, REQ-UI-16·17 · 결정: DEC-DATA-01, DEC-UI-06 · `lib/history`: 10분 = 10초 × 60점 (RAM, DEC-UI-31), 1시간 = 1분 × 60점 (RAM), 24시간 = 10분 × 144점, 30일 = 4시간 × 180점 (LittleFS `/h24.bin`·`/h30.bin`). 각 점 평균·최소·최대. 꺼진 시간은 빈 구간, 시각을 모르면 부팅 경계만. 쓰기는 하루 약 150번 수준 (UI_DESIGN §6)
+
+- RAM 저장 (2026-12-04 리팩토링 D4): 단(tier)마다 원형 버퍼 하나(head/size 하나)에 점 × 항목 10 × (평균·최소·최대)를 **uint16 양자화**로 담음. 값 = (q − zero) / div, 0xFFFF = 빈 점(NaN), 범위 밖은 끝값으로 자름. 항목별 해상도: 온도 0.01°C (−50~605, SHT45 −45~130 덮음)·습도 0.01%·CO 0.01ppm·VOC·NOx 지수 0.01, PM1·2.5·10·HCHO 0.1 (0~6553), CO2 1ppm (0~65534, SCD41 0~40000). 오차는 해상도의 절반 이하. `sizeof(hist::Recorder)` 54,856 B → 27,912 B (ESP32). 화면에 주는 `Recorder::at()`의 float `Point`, 플래시 `Record`(132 B, float) 형식은 그대로라 저장된 기록과 호환. 시험 `test_history` (허용 오차·NaN·경계·음수 온도·CO2 40000)
+- 파일 정리 (리팩토링 D3): 기록이 2·N개를 넘으면 마지막 N개만 `/h24.tmp`·`/h30.tmp`에 512 B 스택 버퍼로 나눠 복사한 뒤 원래 이름으로 바꿈 (예전: 최대 23.8KB malloc). 실패는 시리얼 로그 `[hist] … 정리 실패`, 원래 파일을 지운 뒤 이름 바꾸기가 끊기면 다음 정리 때 임시 파일을 되살림. 로직 `lib/history/history_compact` (가짜 파일로 native 시험), LittleFS 어댑터는 `src/storage`
 
 ### DES-DATA-02 설정 저장 — 구현
 

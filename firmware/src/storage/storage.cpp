@@ -8,6 +8,7 @@
 #include <mbedtls/gcm.h>
 #include <mbedtls/sha256.h>
 
+#include "history_compact.h"
 #include "secure_store.h"
 
 namespace storage {
@@ -15,43 +16,50 @@ namespace storage {
 namespace {
 
 const char* kFile[2] = {"/h24.bin", "/h30.bin"};
+const char* kTmp[2] = {"/h24.tmp", "/h30.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
 bool g_fs_ok = false;
 
 int fileIndex(int period) { return period == hist::k30d ? 1 : 0; }
 
-// 기록이 2N개를 넘으면 마지막 N개만 남겨 다시 쓴다 (하루 한 번쯤)
+// LittleFS를 hist::FileIo로 (정리 로직은 lib/history/history_compact, native 시험)
+class LittleFsIo : public hist::FileIo {
+ public:
+  bool openRead(const char* path, size_t* size) override {
+    r_ = LittleFS.open(path, "r");
+    if (!r_) return false;
+    *size = r_.size();
+    return true;
+  }
+  bool seekRead(size_t pos) override { return r_.seek(pos); }
+  size_t read(uint8_t* buf, size_t n) override { return r_.read(buf, n); }
+  void closeRead() override { r_.close(); }
+  bool openWrite(const char* path) override {
+    w_ = LittleFS.open(path, "w");
+    return static_cast<bool>(w_);
+  }
+  size_t write(const uint8_t* buf, size_t n) override { return w_.write(buf, n); }
+  void closeWrite() override { w_.close(); }
+  bool exists(const char* path) override { return LittleFS.exists(path); }
+  bool remove(const char* path) override { return LittleFS.remove(path); }
+  bool rename(const char* from, const char* to) override { return LittleFS.rename(from, to); }
+
+ private:
+  File r_, w_;
+};
+
+// 기록이 2N개를 넘으면 마지막 N개만 남겨 다시 쓴다 (하루 한 번쯤). 512B 스택 버퍼로 나눠 복사 (예전: 최대 23.8KB malloc)
 void compactIfNeeded(int period) {
   const char* path = kFile[fileIndex(period)];
-  const size_t keep = hist::Recorder::capacity(period);
-  File f = LittleFS.open(path, "r");
-  if (!f) return;
-  const size_t n = f.size() / hist::kRecordSize;
-  if (n <= 2 * keep) {
-    f.close();
-    return;
-  }
-  const size_t bytes = keep * hist::kRecordSize;
-  uint8_t* buf = static_cast<uint8_t*>(ps_malloc(bytes));
-  if (buf == nullptr) buf = static_cast<uint8_t*>(malloc(bytes));
-  if (buf == nullptr) {
-    f.close();
-    return;
-  }
-  f.seek((n - keep) * hist::kRecordSize);
-  const size_t got = f.read(buf, bytes);
-  f.close();
-  if (got == bytes) {
-    File w = LittleFS.open("/tmp.bin", "w");
-    if (w && w.write(buf, bytes) == bytes) {
-      w.close();
-      LittleFS.remove(path);
-      LittleFS.rename("/tmp.bin", path);
-      Serial.printf("[hist] %s 정리: %u → %u개\n", path, static_cast<unsigned>(n), static_cast<unsigned>(keep));
-    } else if (w) {
-      w.close();
-    }
-  }
-  free(buf);
+  LittleFsIo io;
+  uint8_t buf[512];
+  size_t before = 0, after = 0;
+  const hist::CompactResult res = hist::compactRecords(io, path, kTmp[fileIndex(period)], hist::kRecordSize,
+                                                       hist::Recorder::capacity(period), buf, sizeof buf, &before, &after);
+  if (res == hist::CompactResult::kDone)
+    Serial.printf("[hist] %s 정리: %u → %u개\n", path, static_cast<unsigned>(before), static_cast<unsigned>(after));
+  else if (res != hist::CompactResult::kNotNeeded)
+    Serial.printf("[hist] %s 정리 실패: %s (기록 %u개)\n", path, hist::compactResultText(res),
+                  static_cast<unsigned>(before));
 }
 
 }  // namespace
@@ -250,8 +258,11 @@ bool historyAppend(int period, const hist::Record& rec) {
 
 void historyErase() {
   if (!g_fs_ok) return;
-  LittleFS.remove(kFile[0]);
-  LittleFS.remove(kFile[1]);
+  for (int k = 0; k < 2; ++k) {
+    LittleFS.remove(kFile[k]);
+    if (LittleFS.exists(kTmp[k])) LittleFS.remove(kTmp[k]);
+  }
+  if (LittleFS.exists("/tmp.bin")) LittleFS.remove("/tmp.bin");  // 예전 펌웨어의 임시 파일
 }
 
 bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever) {

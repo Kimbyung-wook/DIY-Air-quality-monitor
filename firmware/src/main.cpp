@@ -630,7 +630,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (sizeof(hist::Recorder) 약 53KB, PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
+  // 그래프 기록 (sizeof(hist::Recorder) 27,912B = uint16 양자화, 예전 float 54,856B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();

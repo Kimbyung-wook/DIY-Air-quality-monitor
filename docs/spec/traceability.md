@@ -216,7 +216,7 @@
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
-| REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history, src/storage | test_history | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
 | REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |

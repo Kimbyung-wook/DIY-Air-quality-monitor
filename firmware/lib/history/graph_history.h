@@ -45,23 +45,55 @@ class Acc {
   float mn_ = NAN, mx_ = NAN;
 };
 
+// RAM 저장형: 값 하나를 uint16로 줄여 담는다 (내부 구현. 플래시 Record·at()의 Point는 float 그대로).
+//   값 = (q - zero) / div. q는 0~0xFFFE로 자르고(범위 밖은 끝값), 0xFFFF = NaN(빈 점).
+//   오차는 1/(2·div) 이하. 항목별 범위는 센서 데이터시트·드라이버 출력 범위를 덮게 잡았다 (graph_history.cpp kQuant).
+struct Quant {
+  uint16_t div;   // 1 / 해상도 (예: 100 → 0.01)
+  uint16_t zero;  // 0에 해당하는 q (음수 온도용)
+};
+const Quant& quant(int item);
+constexpr uint16_t kQNan = 0xFFFF;
+constexpr uint16_t kQMax = 0xFFFE;
+uint16_t quantize(int item, float v);
+float dequantize(int item, uint16_t q);
+// 표현할 수 있는 가장 작은·큰 값 (자르기 경계)
+inline float quantMin(int item) { return dequantize(item, 0); }
+inline float quantMax(int item) { return dequantize(item, kQMax); }
+
+// 한 단(tier)의 원형 버퍼: 점 N개 × 항목 10개 × (평균·최소·최대) uint16. head/size는 단마다 하나
 template <size_t N>
-class Ring {
+class Tier {
  public:
-  void push(const Point& p) {
-    buf_[head_] = p;
-    head_ = (head_ + 1) % N;
+  // pts = 항목 kItems개
+  void push(const Point* pts) {
+    for (int k = 0; k < kItems; ++k) {
+      q_[head_][k][0] = quantize(k, pts[k].avg);
+      q_[head_][k][1] = quantize(k, pts[k].min);
+      q_[head_][k][2] = quantize(k, pts[k].max);
+    }
+    head_ = static_cast<uint16_t>((head_ + 1) % N);
+    if (size_ < N) ++size_;
+  }
+  void pushEmpty() {
+    for (int k = 0; k < kItems; ++k) q_[head_][k][0] = q_[head_][k][1] = q_[head_][k][2] = kQNan;
+    head_ = static_cast<uint16_t>((head_ + 1) % N);
     if (size_ < N) ++size_;
   }
   size_t size() const { return size_; }
   static constexpr size_t capacity() { return N; }
   // 0 = 가장 오래된 점, size()-1 = 가장 최근
-  const Point& at(size_t i) const { return buf_[(head_ + N - size_ + i) % N]; }
+  Point at(int item, size_t i) const {
+    const uint16_t* q = q_[(head_ + N - size_ + i) % N][item];
+    if (q[0] == kQNan) return Point();
+    return Point(dequantize(item, q[0]), dequantize(item, q[1]), dequantize(item, q[2]));
+  }
   void clear() { head_ = size_ = 0; }
 
  private:
-  Point buf_[N];
-  size_t head_ = 0, size_ = 0;
+  static_assert(N < 0xFFFF, "head/size uint16");
+  uint16_t q_[N][kItems][3];
+  uint16_t head_ = 0, size_ = 0;
 };
 
 // 플래시에 덧붙이는 한 줄 (10분 점 또는 4시간 점, 항목 10개)
@@ -111,12 +143,13 @@ class Recorder {
     bool boundary_pending = false;
   };
   template <size_t N>
-  void pushTier(Ring<N>* rings, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch, bool boot_first);
+  void pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch, bool boot_first);
 
-  Ring<60> m10_[kItems];   // 10초 점 (10분 그래프)
-  Ring<60> h1_[kItems];
-  Ring<144> h24_[kItems];
-  Ring<180> d30_[kItems];
+  // uint16 양자화 (점 하나 60B): 444점 × 60B ≈ 26.6KB (float로 두면 53KB)
+  Tier<60> m10_;   // 10초 점 (10분 그래프)
+  Tier<60> h1_;
+  Tier<144> h24_;
+  Tier<180> d30_;
   TierState st24_, st30_;
 
   bool started_ = false;

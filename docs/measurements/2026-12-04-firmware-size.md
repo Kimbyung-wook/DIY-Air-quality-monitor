@@ -81,4 +81,5 @@ bin은 `firmware.bin` 크기, 앱 칸 % = bin / 3,145,728 B (huge_app app0), 정
 | A 버그 | 8afae10 | 2,657,504 | 84.5% | 63,304 | B 빌드와 같은 펌웨어 코드 (B는 시험·static_assert만) |
 | B 안전망 시험 | 3584807 | 2,657,504 | 84.5% | 63,304 | 펌웨어 코드 변화 없음. bin은 빌드 시각 칸만 다름 |
 | C1 board.h | 0d49ebd | 2,657,504 | 84.5% | 63,304 | 7개 env 모두 ELF 할당 섹션(.flash.text·.flash.rodata·.iram0.text·.dram0.data 등) 바이트 동일, bin 크기 동일 (bin 차이는 0xB0의 ELF SHA-256뿐) |
-| 2단계 글꼴 서브셋 | (2단계 커밋) | 1,234,128 | 39.2% | 63,304 | efontKR 6종 1,479,825 B → 서브셋 55,224 B (405자: ASCII 95 + 310, DEC-UI-34). bin −1,423,376 B (−53.6%, 앱 칸 84.5% → 39.2%). 원본 `lgfx_efont_kr_*` 심볼 링크 안 됨 (nm). size_report의 "efontKR 글꼴" 범주 = 서브셋 `aq_efont_kr_sub_*`. env:esp32s3 bin 1,201,968 B |
+| 2단계 글꼴 서브셋 | 0520019 | 1,234,128 | 39.2% | 63,304 | efontKR 6종 1,479,825 B → 서브셋 55,224 B (405자: ASCII 95 + 310, DEC-UI-34). bin −1,423,376 B (−53.6%, 앱 칸 84.5% → 39.2%). 원본 `lgfx_efont_kr_*` 심볼 링크 안 됨 (nm). size_report의 "efontKR 글꼴" 범주 = 서브셋 `aq_efont_kr_sub_*`. env:esp32s3 bin 1,201,968 B |
+| D3·D4 기록 정리 | (D3·D4 커밋) | 1,235,744 | 39.3% | 63,304 | D4: 그래프 기록 RAM을 uint16 양자화 → `sizeof(hist::Recorder)` 54,856 B → 27,912 B (힙, 부팅 때 malloc이라 정적 RAM에는 안 보임 → `free_heap` 약 26.9KB 늘 것). D3: 기록 파일 정리의 최대 23.8KB malloc 제거 (512 B 스택 버퍼). 새 로그 문구로 글꼴 +1자 (406자, 55,389 B). env:esp32s3 bin 1,203,584 B |

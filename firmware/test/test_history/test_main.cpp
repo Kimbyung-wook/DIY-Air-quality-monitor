@@ -4,7 +4,12 @@
 #include <cmath>
 #include <cstring>
 
+#include <map>
+#include <string>
+#include <vector>
+
 #include "graph_history.h"
+#include "history_compact.h"
 #include "items.h"
 
 using namespace hist;
@@ -203,6 +208,269 @@ void test_clock_jump_backwards_adds_no_gap() {
   TEST_ASSERT_EQUAL(2, r.size(k24h));
 }
 
+// --- RAM 양자화 (uint16) ---
+
+void test_quantize_round_trip_within_half_step() {
+  // 항목별 해상도: 온도·습도·CO·VOC·NOx 0.01, PM·HCHO 0.1, CO2 1
+  const float step[kItems] = {0.01f, 0.01f, 0.1f, 1.0f, 0.1f, 0.01f, 0.1f, 0.01f, 0.01f, 0.1f};
+  const float samples[] = {0.0f, 0.004f, 1.234567f, 21.37f, 99.99f, 123.456f, 499.9f};
+  for (int k = 0; k < kItems; ++k) {
+    for (float v : samples) {
+      const float back = dequantize(k, quantize(k, v));
+      TEST_ASSERT_FLOAT_WITHIN(step[k] / 2 + 1e-4f, v, back);
+    }
+  }
+  TEST_ASSERT_EQUAL_FLOAT(21.37f, dequantize(ui::kTemp, quantize(ui::kTemp, 21.37f)));
+}
+
+void test_quantize_nan_and_infinities() {
+  for (int k = 0; k < kItems; ++k) {
+    TEST_ASSERT_EQUAL_HEX16(kQNan, quantize(k, NAN));
+    TEST_ASSERT_TRUE(std::isnan(dequantize(k, kQNan)));
+    TEST_ASSERT_EQUAL_HEX16(kQMax, quantize(k, INFINITY));  // NaN 표시와 겹치지 않음
+    TEST_ASSERT_EQUAL_HEX16(0, quantize(k, -INFINITY));
+  }
+}
+
+void test_quantize_ranges_cover_sensor_ranges_and_clamp() {
+  // 센서 범위가 넘치지 않음: SHT45 −45~130°C, 습도 0~100, PM·HCHO 0~1000, CO2 0~40000, CO 0~500, 지수 1~500
+  TEST_ASSERT_TRUE(quantMin(ui::kTemp) <= -45.0f && quantMax(ui::kTemp) >= 130.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kRh) >= 100.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kPm1) >= 1000.0f && quantMax(ui::kPm25) >= 1000.0f && quantMax(ui::kPm10) >= 1000.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kCo2) >= 40000.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kCo) >= 500.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kVoc) >= 500.0f && quantMax(ui::kNox) >= 500.0f);
+  TEST_ASSERT_TRUE(quantMax(ui::kHcho) >= 1000.0f);
+  for (int k = 0; k < kItems; ++k) TEST_ASSERT_TRUE(quantMin(k) <= 0.0f);
+  // 범위 밖은 끝값으로 자름
+  TEST_ASSERT_EQUAL_FLOAT(quantMin(ui::kTemp), dequantize(ui::kTemp, quantize(ui::kTemp, -80.0f)));
+  TEST_ASSERT_EQUAL_FLOAT(quantMax(ui::kCo2), dequantize(ui::kCo2, quantize(ui::kCo2, 70000.0f)));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, dequantize(ui::kPm25, quantize(ui::kPm25, -3.0f)));
+  TEST_ASSERT_EQUAL_HEX16(kQMax, quantize(ui::kCo2, 65534.4f));
+  TEST_ASSERT_EQUAL_HEX16(kQMax, quantize(ui::kCo2, 65535.0f));  // 0xFFFF(NaN)이 되지 않음
+}
+
+void test_negative_temperature_and_co2_40000_through_recorder() {
+  Recorder r;
+  float v[kItems];
+  for (float& x : v) x = 1.0f;
+  for (int s = 0; s < 60; ++s) {
+    v[ui::kTemp] = (s < 30) ? -40.0f : -12.34f;
+    v[ui::kCo2] = (s < 30) ? 400.0f : 40000.0f;
+    r.add(v, s * 1000u, 0);
+  }
+  r.add(v, 60000, 0);
+  TEST_ASSERT_EQUAL(1, r.size(k1h));
+  const Point t = r.at(k1h, ui::kTemp, 0);
+  TEST_ASSERT_FLOAT_WITHIN(0.005f + 1e-4f, (-40.0f - 12.34f) / 2, t.avg);
+  TEST_ASSERT_EQUAL_FLOAT(-40.0f, t.min);
+  TEST_ASSERT_EQUAL_FLOAT(-12.34f, t.max);
+  const Point c = r.at(k1h, ui::kCo2, 0);
+  TEST_ASSERT_FLOAT_WITHIN(0.5f, 20200.0f, c.avg);
+  TEST_ASSERT_EQUAL_FLOAT(400.0f, c.min);
+  TEST_ASSERT_EQUAL_FLOAT(40000.0f, c.max);
+  TEST_ASSERT_TRUE(c.min <= c.avg && c.avg <= c.max);
+}
+
+void test_tier_ring_wraps_with_one_head() {
+  Tier<3> t;
+  Point pts[kItems];
+  for (int n = 1; n <= 5; ++n) {
+    for (int k = 0; k < kItems; ++k) pts[k] = Point(static_cast<float>(n * 10 + k), 0, 100);
+    if (n == 4) t.pushEmpty();
+    else t.push(pts);
+  }
+  TEST_ASSERT_EQUAL(3, t.size());
+  TEST_ASSERT_EQUAL_FLOAT(30 + ui::kCo2, t.at(ui::kCo2, 0).avg);  // 1·2는 밀려남
+  TEST_ASSERT_FALSE(t.at(ui::kCo2, 1).valid());
+  TEST_ASSERT_EQUAL_FLOAT(50 + ui::kHcho, t.at(ui::kHcho, 2).avg);
+  t.clear();
+  TEST_ASSERT_EQUAL(0, t.size());
+}
+
+void test_restored_record_reads_back_within_tolerance() {
+  Recorder r;
+  Record a;
+  a.epoch = kEpoch0;
+  for (int i = 0; i < kItems; ++i) a.p[i] = Point{12.3456f + i, 10.001f + i, 15.009f + i};
+  a.p[ui::kTemp] = Point{-5.555f, -45.0f, 129.99f};
+  a.p[ui::kNox] = Point();
+  r.restore(k24h, a);
+  const Point t = r.at(k24h, ui::kTemp, 0);
+  TEST_ASSERT_FLOAT_WITHIN(0.0051f, -5.555f, t.avg);
+  TEST_ASSERT_FLOAT_WITHIN(0.0051f, -45.0f, t.min);
+  TEST_ASSERT_FLOAT_WITHIN(0.0051f, 129.99f, t.max);
+  TEST_ASSERT_FLOAT_WITHIN(0.051f, 12.3456f + ui::kPm25, r.at(k24h, ui::kPm25, 0).avg);
+  TEST_ASSERT_FALSE(r.at(k24h, ui::kNox, 0).valid());
+  TEST_ASSERT_TRUE(std::isnan(r.at(k24h, ui::kNox, 0).min));
+}
+
+// --- 기록 파일 정리 (가짜 파일) ---
+
+namespace {
+
+class FakeFs : public FileIo {
+ public:
+  std::map<std::string, std::vector<uint8_t>> files;
+  int fail_write_after = -1;   // 이 바이트 수를 넘기면 쓰기 실패
+  bool fail_rename = false;    // 모든 이름 바꾸기 실패
+  bool rename_needs_free = false;  // 대상이 있으면 이름 바꾸기 실패 (지우고 다시 하는 길 시험)
+  size_t max_chunk = 0;
+
+  bool openRead(const char* path, size_t* size) override {
+    auto it = files.find(path);
+    if (it == files.end()) return false;
+    rpath_ = path;
+    rpos_ = 0;
+    *size = it->second.size();
+    return true;
+  }
+  bool seekRead(size_t pos) override {
+    if (pos > files[rpath_].size()) return false;
+    rpos_ = pos;
+    return true;
+  }
+  size_t read(uint8_t* buf, size_t n) override {
+    const std::vector<uint8_t>& f = files[rpath_];
+    size_t k = 0;
+    while (k < n && rpos_ < f.size()) buf[k++] = f[rpos_++];
+    if (n > max_chunk) max_chunk = n;
+    return k;
+  }
+  void closeRead() override { rpath_.clear(); }
+  bool openWrite(const char* path) override {
+    wpath_ = path;
+    files[wpath_].clear();
+    return true;
+  }
+  size_t write(const uint8_t* buf, size_t n) override {
+    std::vector<uint8_t>& f = files[wpath_];
+    if (fail_write_after >= 0 && f.size() + n > static_cast<size_t>(fail_write_after)) return 0;
+    f.insert(f.end(), buf, buf + n);
+    return n;
+  }
+  void closeWrite() override { wpath_.clear(); }
+  bool exists(const char* path) override { return files.count(path) != 0; }
+  bool remove(const char* path) override { return files.erase(path) != 0; }
+  bool rename(const char* from, const char* to) override {
+    if (fail_rename || !files.count(from)) return false;
+    if (rename_needs_free && files.count(to)) return false;
+    files[to] = files[from];
+    files.erase(from);
+    return true;
+  }
+
+ private:
+  std::string rpath_, wpath_;
+  size_t rpos_ = 0;
+};
+
+// 기록 n개 (각 레코드의 첫 바이트 = 번호, 나머지는 번호로 채움) + 덜 쓴 꼬리 tail바이트
+std::vector<uint8_t> makeRecords(size_t n, size_t tail = 0) {
+  std::vector<uint8_t> v;
+  for (size_t i = 0; i < n; ++i)
+    for (size_t b = 0; b < kRecordSize; ++b) v.push_back(static_cast<uint8_t>(i + b));
+  for (size_t b = 0; b < tail; ++b) v.push_back(0xEE);
+  return v;
+}
+
+}  // namespace
+
+void test_compact_not_needed_until_twice_keep() {
+  FakeFs fs;
+  uint8_t buf[100];
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kNotNeeded),
+                    static_cast<int>(compactRecords(fs, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf)));
+  fs.files["/h.bin"] = makeRecords(10);
+  size_t before = 0, after = 0;
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kNotNeeded),
+                    static_cast<int>(compactRecords(fs, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf, &before, &after)));
+  TEST_ASSERT_EQUAL(10, before);
+  TEST_ASSERT_EQUAL(10 * kRecordSize, fs.files["/h.bin"].size());
+}
+
+void test_compact_keeps_last_records_with_small_buffer() {
+  FakeFs fs;
+  fs.files["/h.bin"] = makeRecords(11, 7);  // 2·5 초과, 끝에 덜 쓴 7바이트
+  const std::vector<uint8_t> all = fs.files["/h.bin"];
+  uint8_t buf[100];  // 레코드(132B)보다 작은 버퍼로 나눠 복사
+  size_t before = 0, after = 0;
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kDone),
+                    static_cast<int>(compactRecords(fs, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf, &before, &after)));
+  TEST_ASSERT_EQUAL(11, before);
+  TEST_ASSERT_EQUAL(5, after);
+  TEST_ASSERT_LESS_OR_EQUAL(sizeof buf, fs.max_chunk);
+  const std::vector<uint8_t>& got = fs.files["/h.bin"];
+  TEST_ASSERT_EQUAL(5 * kRecordSize, got.size());
+  TEST_ASSERT_EQUAL_MEMORY(all.data() + 6 * kRecordSize, got.data(), got.size());
+  TEST_ASSERT_FALSE(fs.exists("/h.tmp"));
+}
+
+void test_compact_real_records_still_decode() {
+  FakeFs fs;
+  std::vector<uint8_t> v;
+  for (int i = 0; i < 300; ++i) {
+    Record a;
+    a.epoch = kEpoch0 + i * 600u;
+    for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
+    uint8_t b[kRecordSize];
+    encodeRecord(a, b);
+    v.insert(v.end(), b, b + kRecordSize);
+  }
+  fs.files["/h24.bin"] = v;
+  uint8_t buf[512];
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kDone),
+                    static_cast<int>(compactRecords(fs, "/h24.bin", "/h24.tmp", kRecordSize,
+                                                    Recorder::capacity(k24h), buf, sizeof buf)));
+  const std::vector<uint8_t>& got = fs.files["/h24.bin"];
+  TEST_ASSERT_EQUAL(144 * kRecordSize, got.size());
+  Record first, last;
+  TEST_ASSERT_TRUE(decodeRecord(got.data(), &first));
+  TEST_ASSERT_TRUE(decodeRecord(got.data() + 143 * kRecordSize, &last));
+  TEST_ASSERT_EQUAL_FLOAT(156.0f, first.p[0].avg);
+  TEST_ASSERT_EQUAL_FLOAT(299.0f, last.p[0].avg);
+}
+
+void test_compact_write_failure_keeps_original() {
+  FakeFs fs;
+  fs.files["/h.bin"] = makeRecords(12);
+  const std::vector<uint8_t> all = fs.files["/h.bin"];
+  fs.fail_write_after = 300;
+  uint8_t buf[128];
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kWriteFail),
+                    static_cast<int>(compactRecords(fs, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf)));
+  TEST_ASSERT_TRUE(fs.files["/h.bin"] == all);
+  TEST_ASSERT_FALSE(fs.exists("/h.tmp"));
+}
+
+void test_compact_rename_fallback_and_recovery() {
+  // 대상이 있으면 이름 바꾸기가 안 되는 파일 시스템: 지우고 다시
+  FakeFs fs;
+  fs.rename_needs_free = true;
+  fs.files["/h.bin"] = makeRecords(12);
+  uint8_t buf[128];
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kDone),
+                    static_cast<int>(compactRecords(fs, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf)));
+  TEST_ASSERT_EQUAL(5 * kRecordSize, fs.files["/h.bin"].size());
+
+  // 이름 바꾸기가 끝내 실패 → 원래 파일은 없고 임시 파일에 기록이 남음 → 다음 정리 때 되살림
+  FakeFs g;
+  g.fail_rename = true;
+  g.rename_needs_free = true;
+  g.files["/h.bin"] = makeRecords(12);
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kRenameFail),
+                    static_cast<int>(compactRecords(g, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf)));
+  TEST_ASSERT_FALSE(g.exists("/h.bin"));
+  TEST_ASSERT_EQUAL(5 * kRecordSize, g.files["/h.tmp"].size());
+  g.fail_rename = false;
+  size_t before = 0;
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kNotNeeded),
+                    static_cast<int>(compactRecords(g, "/h.bin", "/h.tmp", kRecordSize, 5, buf, sizeof buf, &before)));
+  TEST_ASSERT_EQUAL(5, before);
+  TEST_ASSERT_TRUE(g.exists("/h.bin"));
+  TEST_ASSERT_FALSE(g.exists("/h.tmp"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
@@ -215,5 +483,16 @@ int main(int, char**) {
   RUN_TEST(test_restore_without_time_marks_boot_boundary_once);
   RUN_TEST(test_long_off_time_caps_gap_at_capacity);
   RUN_TEST(test_clock_jump_backwards_adds_no_gap);
+  RUN_TEST(test_quantize_round_trip_within_half_step);
+  RUN_TEST(test_quantize_nan_and_infinities);
+  RUN_TEST(test_quantize_ranges_cover_sensor_ranges_and_clamp);
+  RUN_TEST(test_negative_temperature_and_co2_40000_through_recorder);
+  RUN_TEST(test_tier_ring_wraps_with_one_head);
+  RUN_TEST(test_restored_record_reads_back_within_tolerance);
+  RUN_TEST(test_compact_not_needed_until_twice_keep);
+  RUN_TEST(test_compact_keeps_last_records_with_small_buffer);
+  RUN_TEST(test_compact_real_records_still_decode);
+  RUN_TEST(test_compact_write_failure_keeps_original);
+  RUN_TEST(test_compact_rename_fallback_and_recovery);
   return UNITY_END();
 }
