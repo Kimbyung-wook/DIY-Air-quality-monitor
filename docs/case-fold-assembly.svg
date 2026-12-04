@@ -152,7 +152,7 @@
 <text x="1430.0" y="170.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >C. 측면 단면 (X = 30에서 잘라 오른쪽에서 봄 · 왼쪽 = 앞)</text>
 <line x1="1470.0" y1="705.0" x2="1785.0" y2="705.0" stroke="#6d4c41" stroke-width="2" />
 <rect x="1490.0" y="680.0" width="10.0" height="25.0" rx="0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
-<polyline points="1500.0,705.0 1540.0,705.0 1565.0,680.0 1700.0,680.0 1725.0,705.0 1765.0,705.0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="1500.0,705.0 1765.0,705.0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="1490.0" y="230.0" width="275.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
 <rect x="1500.0" y="670.0" width="265.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="1542.0" y="670.0" width="11.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
@@ -297,9 +297,9 @@
 <text x="700.0" y="1230.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >TFT 받침판 슬롯은 바닥에만 (반대쪽은 핀헤더 자리)</text>
 <text x="700.0" y="1248.8" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 발은 앞벽·옆벽에 (G·H).</text>
 <text x="700.0" y="1264.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >초록 = 통기구 11개 2 × 15, 살 2 3) (뚜껑·바닥 같은 자리, 판2–판3 사이)</text>
-<text x="700.0" y="1280.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >발 5 (사다리꼴, 앞벽·옆벽 연장): 앞·옆 따냄 + 열린 뒤로 공기가 바닥 통기구로</text>
+<text x="700.0" y="1280.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >발 5 (앞벽 사다리꼴 따냄, 옆벽 평평): 앞 따냄 + 열린 뒤로 공기가 바닥 통기구로</text>
 <text x="1290.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >G. 왼쪽 옆벽 (바깥 왼쪽에서 봄 · 왼쪽 = 앞)</text>
-<polygon points="1330.0,960.0 1360.2,960.0 1360.2,996.0 1368.2,996.0 1368.2,960.0 1404.2,960.0 1404.2,996.0 1419.3,996.0 1419.3,960.0 1502.4,960.0 1502.4,996.0 1510.4,996.0 1510.4,960.0 1520.8,960.0 1520.8,1294.8 1492.0,1294.8 1474.0,1276.8 1376.8,1276.8 1358.8,1294.8 1330.0,1294.8" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<polygon points="1330.0,960.0 1360.2,960.0 1360.2,996.0 1368.2,996.0 1368.2,960.0 1404.2,960.0 1404.2,996.0 1419.3,996.0 1419.3,960.0 1502.4,960.0 1502.4,996.0 1510.4,996.0 1510.4,960.0 1520.8,960.0 1520.8,1294.8 1330.0,1294.8" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="1377.0" y="1160.2" width="24.8" height="46.1" rx="3" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
 <text x="1407.8" y="1187.2" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >USB 구멍 6.9 × 12.8 3)</text>
 <line x1="1330.0" y1="1294.8" x2="1330.0" y2="1324.8" stroke="#78909c" stroke-width="0.8" />
@@ -310,10 +310,6 @@
 <line x1="1389.4" y1="1183.2" x2="1389.4" y2="1350.8" stroke="#78909c" stroke-width="0.8" />
 <line x1="1330.0" y1="1346.8" x2="1389.4" y2="1346.8" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1359.7" y="1342.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >중심 16.5 5)</text>
-<line x1="1330.0" y1="1294.8" x2="1330.0" y2="1310.8" stroke="#78909c" stroke-width="0.8" />
-<line x1="1358.8" y1="1294.8" x2="1358.8" y2="1310.8" stroke="#78909c" stroke-width="0.8" />
-<line x1="1330.0" y1="1306.8" x2="1358.8" y2="1306.8" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1344.4" y="1302.8" font-size="9" font-weight="700" fill="#0d47a1" text-anchor="middle" >8</text>
 <line x1="1520.8" y1="1294.8" x2="1546.8" y2="1294.8" stroke="#78909c" stroke-width="0.8" />
 <line x1="1520.8" y1="960.0" x2="1546.8" y2="960.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1550.8" y1="1294.8" x2="1550.8" y2="960.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -327,7 +323,7 @@
 <line x1="1314.0" y1="1269.6" x2="1314.0" y2="1183.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1308.0" y="1230.4" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >24</text>
 <text x="1330.0" y="948.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="start" >노치 3곳 (받침판·판1+2·판3) 깊이 10</text>
-<text x="1330.0" y="1378.8" font-size="11" font-weight="400" fill="#555" text-anchor="start" >오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 사다리꼴 따냄 = 발 (끝 8)</text>
+<text x="1330.0" y="1378.8" font-size="11" font-weight="400" fill="#555" text-anchor="start" >오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 발 5은 평평 (길이 전체가 책상에 닿음)</text>
 <text x="40.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >H. 앞벽 (앞에서 봄) — TFT 창</text>
 <polygon points="160.0,1480.0 358.0,1480.0 358.0,1814.8 329.2,1814.8 311.2,1796.8 206.8,1796.8 188.8,1814.8 160.0,1814.8" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="181.6" y="1496.2" width="154.8" height="277.2" rx="0" fill="none" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
@@ -469,10 +465,10 @@
 <text x="280.0" y="2082.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 아래 발 5 (사다리꼴 따냄). TFT 창 36.92 × 49.16 2) (볼트 구멍 없음)</text>
 <text x="40.0" y="2108.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 (왼)</text>
 <text x="150.0" y="2108.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >53.0 × 93</text>
-<text x="280.0" y="2108.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 5 (사다리꼴), 위 노치 3 (깊이 10), USB-C 구멍 6.9 × 12.8 3)</text>
+<text x="280.0" y="2108.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 5 (평평), 위 노치 3 (깊이 10), USB-C 구멍 6.9 × 12.8 3)</text>
 <text x="40.0" y="2134.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 (오른)</text>
 <text x="150.0" y="2134.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >53.0 × 93</text>
-<text x="280.0" y="2134.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 5 (사다리꼴), 위 노치 3 (깊이 10)</text>
+<text x="280.0" y="2134.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 5 (평평), 위 노치 3 (깊이 10)</text>
 <text x="40.0" y="2160.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뒷벽</text>
 <text x="150.0" y="2160.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >없음</text>
 <text x="280.0" y="2160.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >판 3이 뒷면</text>
@@ -508,7 +504,7 @@
 <text x="900.0" y="2426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 2.60~12.60, Y 3.10~13.10 (센서 중심 7.60, 8.10): 다른 창과 겹침 없음, 판 가장자리까지 2.50. 덮개 윗면 ↔ 판3 틈 14.45</text>
 <text x="900.0" y="2444.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 너트 자리(±3.35)까지 0.40 → 홀 줄 안쪽</text>
 <text x="900.0" y="2462.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 5: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 29</text>
-<text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 745 (앞 170 + 옆 2 × 160 + 열린 뒤 255) ↔ 바닥 통기구 330: 2.3배</text>
+<text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 425 (앞 사다리꼴 따냄 170 + 열린 뒤 255, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.29배</text>
 <text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
 <rect x="28.0" y="2534.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="40.0" y="2556.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
