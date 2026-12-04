@@ -26,7 +26,7 @@
 
 | 미결 | 영향받는 REQ | 내용 |
 |---|---|---|
-| OTA 없음 | REQ-NET-14, REQ-SEC-04 | `env:esp32` huge_app 3MB 한 칸, `AQ_HAS_OTA=0` → 지금 충족 못 함. 요구사항 유지, 해결 방법 미정 |
+| OTA 없음 | REQ-NET-14, REQ-SEC-04 | `env:esp32` huge_app 3MB 한 칸, `AQ_HAS_OTA=0` → 지금 충족 못 함. 요구사항 유지. 계획 (2026-12-04 승인, DEC-NET-07): 용량 다이어트 4단계에서 app 1.75MB × 2 + LittleFS 384KB 파티션으로 OTA 켬 (진행 예정). 그때까지 업로드는 USB-C + BOOT/EN 버튼 |
 | PSRAM 없음 | REQ-UI-33, REQ-SYS-07 | 화면 8비트 색(256색) 스프라이트, 그래프 기록 내부 RAM → 24시간 시험에서 `free_heap` 확인 |
 | 핀·ADC | REQ-PWR-04~06, REQ-HW-02 | 전압 ADC GPIO 34·35 (클래식 ESP32 ADC 정확도 실측), `AQ_HAS_VSENSE=0`. 남는 핀 13·14·17·36·39뿐 |
 | USB-C·5V 경로 | REQ-PWR-01·02 | 보드 USB-C → 5V/VIN 핀 경로의 다이오드·전압 강하, 보드 LDO 부품 실측 필요. 보드 크기도 실측 필요 (USB-C 변형) |
@@ -56,7 +56,7 @@
 | REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge, test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-05 | DES-SEN-02 | DEC-SEN-03 | lib/sensors/scd41_driver | test_sensors | VER-SEN-05 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-06 | DES-SEN-02 | DEC-SEN-05 | lib/sensors/scd41_driver, lib/api, lib/ui/menu | test_sensors, test_api, test_menu | VER-SEN-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-SEN-06 | DES-SEN-02 | DEC-SEN-08 | lib/sensors/scd41_driver (`kFrcMinPpm·kFrcMaxPpm`), lib/api, lib/ui/menu (`kFrcRange`) | test_sensors (test_scd41_frc, 399·2001 거부), test_api (test_calibrate_co2, 399 거부·400 허용), test_menu | VER-SEN-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-07 | DES-SEN-05 | — | lib/sensors/sen68_driver, lib/settings | test_sensors, test_settings | VER-SEN-07 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-08 | DES-SEN-01 | — | lib/sensors | test_sensors | VER-SEN-08 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-09 | DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SEN-09 (T) | 구현 · 실물 미확인 |
@@ -87,11 +87,11 @@
 |---|---|---|---|---|---|---|
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest | VER-HW-01 (H) | 구현 · 실물 미확인 |
 | REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/pins.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
-| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13 | docs/case-layout-v5.svg (옛 S3 보드), docs/fold-panel-top.svg·case-fold-assembly.svg (NodeMCU-32S) | R | VER-HW-03 (R) | 설계 (하드웨어 미조립) |
-| REQ-HW-04 | DES-HW-01 | — | — | M | VER-HW-04 (M) | 설계 (하드웨어 미조립) |
-| REQ-HW-05 | DES-HW-01 | — | — | R | VER-HW-05 (R) | 설계 (하드웨어 미조립) |
+| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (폴드 판 초안 4, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py). 이전 초안 docs/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 4 (실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1, 하드웨어 미조립) |
+| REQ-HW-04 | DES-HW-01 | DEC-HW-10 | docs/fold-panel-top.svg (SHT45는 판 3, 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 4 (하드웨어 미조립) |
+| REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (뒷벽 없이 판 3 창) | R | VER-HW-05 (R) | 설계 초안 4 (흡·배기 구멍 면적은 실측 뒤 확인, 하드웨어 미조립) |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
-| REQ-HW-07 | DES-HW-01 | — | — | M | VER-HW-07 (M) | 설계 (하드웨어 미조립) |
+| REQ-HW-07 | DES-HW-01 | DEC-HW-14 | docs/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 4 (가로 배치 때 안테나 둘레 다시 확인, 하드웨어 미조립) |
 | ~~REQ-HW-90~~ | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | ~~REQ-HW-91~~ | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
@@ -164,7 +164,7 @@
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
-| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향) | src/net/net.cpp (`AQ_HAS_OTA`) | H | VER-NET-14 (H) | 구현 · 실물 미확인 (⚠ 옛 S3 `env:esp32s3`만. 본 보드 `env:esp32`는 OTA 없음 → 지금 충족 못 함, 미결) |
+| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 (OTA 켜기 계획) | src/net/net.cpp (`AQ_HAS_OTA`) | H | VER-NET-14 (H) | 구현 · 실물 미확인 (⚠ 옛 S3 `env:esp32s3`만. 본 보드 `env:esp32`는 OTA 없음 → 지금 충족 못 함. 용량 다이어트 4단계에서 켤 예정, DEC-NET-07) |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (2026-12-03, NodeMCU-32S, `/api/info` hub_online true) |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 
@@ -175,7 +175,7 @@
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api | test_api | VER-SEC-01 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-02 | DES-SEC-01 | — | src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave`는 토큰이 있으면 유지) |
-| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-HW-14 (영향) | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 (⚠ 본 보드 `env:esp32`는 OTA 없음 → 해당 없음, REQ-NET-14와 함께 미결) |
+| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 (⚠ 본 보드 `env:esp32`는 OTA 없음 → 해당 없음, REQ-NET-14와 함께 미결) |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |
@@ -219,4 +219,4 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history, src/storage | test_history | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, src/storage | test_settings (깨진 CRC·TLV 길이 → 전부 기본값) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |

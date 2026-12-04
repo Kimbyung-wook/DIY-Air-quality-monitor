@@ -2,7 +2,7 @@
 
 CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
 
-- MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 이 보드에서는 OTA가 없고 화면 색이 256색입니다
+- MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 이 보드에서는 지금 OTA가 없고(용량 다이어트 뒤 켤 예정, DEC-NET-07) 화면 색이 256색입니다
 - 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 보드 USB-C 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
 - 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
@@ -57,11 +57,17 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 (기록) ESP32-S3 보드가 오기 전에 NodeMCU로 센서 값과 화면을 먼저 확인합니다. TFT VCC는 VU(USB 5V)에 연결합니다(모듈 뒷면 J1 점퍼가 열려 있을 때만). 펌웨어는 `pio run -e nodemcu -t upload`, 로그는 `pio device monitor -e nodemcu`.
 
-### 케이스 내부 배치 (3D 프린트, 초안)
+### 케이스 (포맥스 CNC, 3면 Z접기 판 초안 4)
 
-![케이스 내부 배치도](docs/case-layout-v5.svg)
+![Z접기 판 펼친 평면도](docs/fold-panel-top.svg)
 
-초안 5 (2026-12-03): 앞뚜껑 TFT 뒤로 패널 세 장을 Z자로 접어 넣습니다. 패널 1은 ESP32와 레인 기판(만능기판 6줄×6구멍)·AMS1117 모듈·캡·분압을 한 장에, 패널 2는 SEN68·ZE07(부품면이 뒤), 패널 3은 SCD41·SHT45(뒤집어 달아 감지부가 뒷벽 창을 봄)입니다. 펼치면 모든 부품면이 위로 보여 디버깅·납땜이 쉽고, 핀헤더 없이 패드에 선을 직접 납땜해 깊이를 줄입니다(바깥 약 55 × 91 × 46 mm + 받침 12 mm). 치수는 데이터시트 기준 추정이며 실물을 잰 뒤 `docs/gen_case_layout_v5.py`의 `PARTS` 표를 고쳐 다시 생성합니다. 이전 초안 4(세로, L자 레인 기판)는 [docs/case-layout-v4.svg](docs/case-layout-v4.svg). 이 초안들의 MCU는 옛 ESP32-S3 보드입니다. 본 보드 NodeMCU-32S 기준 포맥스 CNC 케이스 초안(DEC-HW-13)은 [docs/fold-panel-top.svg](docs/fold-panel-top.svg)·[docs/case-fold-assembly.svg](docs/case-fold-assembly.svg).
+![케이스 끼움 (부품 뺌)](docs/case-fold-assembly.svg)
+
+폴드 판 초안 4 (2026-12-04, 실측 전, DEC-HW-13·DES-HW-01): 포맥스 2T 판 세 장을 테이프 경첩으로 이어 Z자로 접고, 케이스에 위에서 아래로 밀어 넣습니다. 판 귀(길이 10)를 옆벽 위 노치에 걸어 높이를 정하고, 바닥·뚜껑 슬롯에 혀(폭 20)를 끼워 좌우만 잡습니다. 뒷벽은 없고 판 3이 뒷면이라 센서 창이 바로 바깥을 봅니다. 판 1에는 NodeMCU-32S(USB-C 변형, 약 26 × 52로 그림, 실측 필요)를 왼쪽 아래에 세로로 붙여 USB-C가 바닥을 향하고, USB-C 앵글 플러그를 바닥 구멍(약 13 × 8)으로 꽂아 케이블을 바닥 아래 양 다리 사이로 뺍니다. TFT는 판을 넣은 뒤 케이스 앞면에 볼트로 답니다. 바깥 약 54 × 90 × 48.1 mm, 다리 포함 높이 약 105 mm. 생성기 `docs/gen_fold_case_draft.py`의 상수를 실측값으로 고쳐 다시 그립니다.
+
+예정: 보드를 실측하면 판 1에 가로로 눕히고 케이스 안쪽 폭을 보드 길이 + 1 mm로 키우며, USB-C는 옆벽 쪽 구멍으로 뺍니다(다리는 다시 검토).
+
+이전 초안 (MCU가 옛 ESP32-S3, 3D 프린트 기준, 기록용): 초안 5 [docs/case-layout-v5.svg](docs/case-layout-v5.svg) (TFT 앞뚜껑 + 3면 Z접기, 판 구성은 지금도 같음), 초안 4 [docs/case-layout-v4.svg](docs/case-layout-v4.svg) (세로, L자 레인 기판), 초안 3 [docs/case-layout.svg](docs/case-layout.svg) (가로).
 
 ### 전원 트리
 
@@ -286,9 +292,10 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    └── case-layout-v5.svg  # 케이스 내부 배치 초안 5, TFT 앞뚜껑 + 3면 Z접기 (gen_case_layout_v5.py)
+    ├── fold-panel-top.svg, case-fold-assembly.svg  # 케이스 폴드 판 초안 4 (포맥스, NodeMCU-32S) ← gen_fold_case_draft.py
+    └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 
 ## 진행 상황
 
-NodeMCU-32S(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). 2026-12-04에 이 보드를 본 MCU 보드로 정했습니다 (DEC-HW-14, ESP32-S3에서 변경). 이 보드에는 OTA가 없어(REQ-NET-14 미결) 펌웨어는 USB로 올립니다. ZE07-CO 연결, 전원 실측(보드 USB-C → 5V 핀 경로 포함), 케이스(포맥스 CNC, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.
+NodeMCU-32S(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). 2026-12-04에 이 보드를 본 MCU 보드로 정했습니다 (DEC-HW-14, ESP32-S3에서 변경). 지금 이 보드 빌드에는 OTA가 없어(REQ-NET-14 미충족) 펌웨어는 USB-C로 올립니다(BOOT 누른 채 EN → esptool `--before no_reset`). 펌웨어 가독성·효율화 리팩토링과 용량 다이어트를 진행 중이며, 그 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켤 예정입니다 (DEC-NET-07). ZE07-CO 연결, 전원 실측(보드 USB-C → 5V 핀 경로 포함), 케이스(포맥스 CNC, 폴드 판 초안 4 → 보드 실측 뒤 가로 배치, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.

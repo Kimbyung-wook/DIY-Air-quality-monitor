@@ -78,10 +78,10 @@
 
 ### DES-SEN-02 SCD41 설정 순서 — 구현
 
-만족: REQ-SEN-04·05·06 · 결정: DEC-SEN-03, DEC-SEN-05
+만족: REQ-SEN-04·05·06 · 결정: DEC-SEN-03, DEC-SEN-08
 
 - 시작: stop → `set_sensor_altitude`(설정 `altitude_m`, 기압 센서 없음) → ASC 켜기 → 시리얼·변종 → 저전력 주기 측정 시작. 고도·ASC는 부팅마다 보내고 persist 안 함
-- FRC: 측정 시작 3분 뒤부터만, 기준 400~2000ppm (드라이버 내부 하한 350). 비동기, 보정량 반환 → `/api/info`의 `frc`
+- FRC: 측정 시작 3분 뒤부터만, 기준 400~2000ppm (드라이버·메뉴·API 같은 범위, DEC-SEN-08). 비동기, 보정량 반환 → `/api/info`의 `frc`
 - 진품 검증 절차(DEC-SEN-02): 0x62 → 변종 → single-shot(0x219D, SCD41 전용) → 실외 10분 약 420ppm → 입김 수천 ppm
 
 ### DES-SEN-03 센서 오류 복구 — 구현
@@ -169,11 +169,26 @@
 
 ## 4. 하드웨어 (HW)
 
-### DES-HW-01 케이스·배치 (초안 5: TFT 앞뚜껑 + 3면 Z접기) — 설계
+### DES-HW-01 케이스·배치 (3면 Z접기 판 + 포맥스 케이스, 폴드 판 초안 4) — 설계
 
-만족: REQ-HW-03·04·05·07 · 결정: DEC-HW-10 (초안 4 DEC-HW-04 대체), DEC-HW-08, DEC-HW-11
+만족: REQ-HW-03·04·05·07 · 결정: DEC-HW-10 (초안 4 DEC-HW-04 대체), DEC-HW-13 (포맥스 CNC·슬라이드 끼움), DEC-HW-14 (본 보드 NodeMCU-32S), DEC-HW-08, DEC-HW-11
 
-- 그림 `docs/case-layout-v5.svg` (생성 `docs/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표). 안쪽 50×86×≈41.6mm, 바깥 약 54.8×90.8×46.4mm + 받침 12mm. **이 그림의 MCU는 옛 ESP32-S3 보드** (그대로 둠). 본 보드 NodeMCU-32S(DEC-HW-14) 기준 포맥스 케이스 초안은 `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (DEC-HW-13, 생성 `docs/gen_fold_case_draft.py`)
+#### 현재 기준: 폴드 판 초안 4 (2026-12-04, 실측 전)
+
+- 그림 `docs/fold-panel-top.svg` (Z접기 판 펼친 평면도, 부품면 위) · `docs/case-fold-assembly.svg` (부품 뺀 케이스 끼움: 평면·정면·측면 단면, 귀·노치 상세, 바닥판). 생성 `docs/gen_fold_case_draft.py` (치수는 맨 위 상수, 실측 뒤 상수만 고쳐 다시 실행)
+- 재료: Z접기 판·케이스 판 모두 포맥스 2T. 케이스 안쪽 50×86, 바깥 약 **54 × 90 × 48.1** mm (폭 × 높이 × 깊이), 바닥 아래 다리 15 포함 높이 약 **105**
+- 뒷벽 없음: 판 3이 장치 뒷면 (센서 창이 바로 바깥). 옆벽·바닥·뚜껑은 판 3 뒷면보다 뒤로 3 더 나옴
+- 판 끼움 (DEC-HW-13 보충): 옆벽 위 끝 노치(포크) 깊이 10에 판 귀(길이 10)를 걸어 높이를 정함, 귀 끝 = 옆벽 바깥면. 판 ↔ 옆벽 틈 0.25. 바닥·뚜껑 슬롯에 혀(폭 20, 끝은 바깥면보다 0.2 안쪽, 슬롯·노치 틈 0.25)로 좌우만 잡음. 위 혀는 가운데, 아래 혀는 USB 구멍을 피해 오른쪽 (판 2는 좌우 뒤집힘). 판 1·2는 등을 맞대어 한 슬롯·한 노치
+- 판 사이 선 홈 3 × 26: 판 가장자리에서 3 띄워 ZE07 옆 한 곳으로 모음 (판 1·2 같이 관통, 2.54 핀헤더·듀폰 하우징 1×8까지 세워서 통과)
+- **MCU = NodeMCU-32S USB-C 변형** (DEC-HW-14, 판 크기 약 26 × 52로 그림, **실측 필요**): 판 1 왼쪽 아래에 세로로 붙여 USB-C가 바닥을 향함. 레인 기판·AMS1117은 그 위
+- 전원·업로드 플러그: 바닥 구멍 약 13 × 8로 USB-C 앵글(ㄱ자) 플러그를 위로 꽂고, 케이블은 바닥 아래 양 다리(옆벽을 아래로 15 늘림) 사이로 뺌. 플러그 몸통 치수 **실측 필요**
+- TFT는 Z접기 판에 붙이지 않고 판을 끼운 뒤 케이스 앞면에 볼트로 고정 (DEC-HW-13)
+
+**예정 (보드 실측 뒤, 미결)**: NodeMCU-32S를 판 1에 **가로로 눕히고** 케이스 안쪽 폭 = 보드 길이 + 1 mm로 키움. USB-C는 옆벽 쪽 구멍으로 빼고, 그에 맞춰 바닥 USB 구멍·양 다리(지금은 바닥 플러그용)를 다시 검토. 그때 생성기 상수(`IW`·`MCU_W`·`MCU_L`·`USB_*`·`LEG`)를 고쳐 폴드 판 초안 5로 그림
+
+#### 패널 구성 (DEC-HW-10, 이전 그림 `case-layout-v5.svg` 기준 내용, 폴드 판 초안에도 이어짐)
+
+- 이전 초안 그림 `docs/case-layout-v5.svg` (생성 `docs/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표). 안쪽 50×86×≈41.6mm, 바깥 약 54.8×90.8×46.4mm + 받침 12mm. **이 그림의 MCU는 옛 ESP32-S3 보드이고 3D 프린트 케이스 기준** (그대로 둠, 폴드 판 초안 4로 대체). 아래 패널 배치(어느 판에 무엇)는 폴드 판 초안에서도 같음. 단 MCU 위치·USB 방향은 위 "현재 기준"을 따름
 - 앞뚜껑 = TFT (따로 고정, 패널 1과 선 11가닥). 패널 48×82 세 장을 펼친 띠 [TFT][1][2][3]로 두고 TFT|1 골접기, 1|2 산접기, 2|3 골접기 → 앞에서 뒤로 TFT·1·2·3
   - 패널 1 = ESP32 (왼쪽 세로, 헤더 없음, 안테나 위·옆 비움, USB 아래 받침으로) + 오른쪽 줄에 레인 기판 6줄×6구멍 (3.3V 센서·GND A·SDA·SCL·5V·GND B)·AMS1117 모듈·470µF ×4 (5V 입력 2, AMS1117 출력 1, SEN68 1)·분압 2조. 부품면이 앞 (TFT 뒷면과 ≈1mm, 절연)
   - 패널 2 SEN68·ZE07: 부품면이 뒤 (흡·배기 면, 캔이 패널 3 창으로). 판 1과 등을 맞댐
@@ -181,14 +196,14 @@
 - 핀헤더를 쓰지 않고 패드에 직접 납땜 (DEC-HW-11). 접는 선을 건너는 선은 실리콘 28AWG에 여유 고리, UART(ZE07 TXD → IO16)는 레인 기판을 거치지 않고 직접
 - 펼치면 모든 부품면이 위로 보여 디버깅·납땜, 접어서 케이스에 넣음
 
-#### 초안 4 (DEC-HW-04, 초안 5로 대체) — 기록
+#### 이전 초안 4 `case-layout-v4.svg` (DEC-HW-04, 초안 5로 대체) — 기록
 
 - 그림 `docs/case-layout-v4.svg` (생성 `docs/gen_case_layout_v4.py`, 부품 치수는 `PARTS` 표). 안쪽 50×86×56mm, 바깥 약 55×91×61mm + 받침 12mm (USB 플러그 칸, 케이블 홈)
 - 앞층: TFT(180° 장착) + L자 레인 기판 46×75 (왼쪽 ESP32 세로, USB 아래, 안테나 위 비움 / 오른쪽 캡·LM1117·커넥터). 칸막이. 뒤층: SEN68(왼쪽 아래), SEN6x 브레이크아웃, SCD41, ZE07(캔을 뒷벽으로), SHT45 막힌 칸(오른쪽 아래 구석)
 - 규칙: SHT45는 ESP32·AMS1117·TFT·SEN68 배기에서 최대한 멀리. SEN68 흡·배기 면(55.2×25.6)을 뒷벽에 대고 폼 개스킷, 흡기 구멍 ≥56mm², 배기 ≥148mm², 구멍이 위를 보면 안 됨. ESP32 안테나(PCB 끝 약 6.2mm) 둘레에 구리·캡·금속 없음
 - 이전 초안 3(가로) `docs/case-layout.svg`.
 
-남은 일 (초안 5): 실물 치수·패드 위치 재기 → `PARTS` 수정 → 패널·경첩·케이스 CAD
+남은 일: 실물 치수(NodeMCU-32S USB-C 변형 판·USB-C 위치, USB-C 앵글 플러그 몸통, SCD41 알리 모듈, TFT 화면 창)·패드 위치 재기 → 보드 가로 배치로 `docs/gen_fold_case_draft.py` 상수 수정 → 부품별 3면도 + 등각도 → Z접기 판 도면·케이스 판 도면 (포맥스 CNC 업체용, DEC-HW-13). (옛 초안 5의 `PARTS` 표·패널 CAD 계획은 폴드 판 초안으로 대체)
 
 ### DES-HW-02 TFT 방향·컨트롤러 판별 — 구현 (실물 미확인)
 
@@ -289,12 +304,12 @@
 
 #### 본 보드 변경 영향 (2026-12-04, DEC-HW-14) — 미결
 
-1. **OTA 없음**: `env:esp32`는 huge_app(앱 3MB 한 칸) → `AQ_HAS_OTA=0`. REQ-NET-14(OTA)·REQ-SEC-04(OTA 비밀번호)를 지금 충족 못 함 (DES-NET-06). 요구사항은 유지. 선택지: 앱을 1.9MB 아래로 줄여 OTA 두 칸(지금 앱 약 2.6MB), 플래시가 큰 보드 등. 그때까지 펌웨어 갱신은 케이스 바닥 USB-C로 유선
+1. **OTA 없음**: `env:esp32`는 huge_app(앱 3MB 한 칸) → `AQ_HAS_OTA=0`. REQ-NET-14(OTA)·REQ-SEC-04(OTA 비밀번호)를 지금 충족 못 함 (DES-NET-06). 요구사항은 유지. 선택지: 앱을 1.9MB 아래로 줄여 OTA 두 칸(지금 앱 약 2.6MB), 플래시가 큰 보드 등. **계획 (2026-12-04 승인, DEC-NET-07)**: 펌웨어 용량 다이어트 4단계에서 파티션을 app 1.75MB × 2 + LittleFS 384KB로 바꿔 OTA를 켬 (진행 예정, 앱이 1.75MB 안에 들어가야 함. 기준 용량 `docs/measurements/2026-12-04-firmware-size.md`). 그때까지 펌웨어 갱신은 케이스 바닥 USB-C로 유선
 2. **PSRAM 없음**: 화면 스프라이트가 16비트 150KB 대신 8비트 색 77KB (256색, 그라데이션·중간색이 거칠어짐), 그래프 기록(약 46KB)도 내부 RAM. 깜빡임 없음(REQ-UI-33)은 유지. 24시간 시험(REQ-SYS-07)에서 내부 RAM 여유(`free_heap`)를 볼 것. `/api/info` `free_psram`은 0
 3. **핀·ADC**: 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐. 전압 ADC는 GPIO 34·35 (ADC1), 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03). `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬
-4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 보드 가로 배치·실측 뒤 다시 맞춤)
-5. **업로드**: 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위)
-6. **옛 S3 그림**: `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠. NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, `docs/fold-panel-top.svg`, `docs/case-fold-assembly.svg`
+4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 폴드 판 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 예정: 보드 실측 뒤 가로로 눕히고 USB-C는 옆벽 쪽 구멍으로, DES-HW-01)
+5. **업로드**: 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위). 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
+6. **옛 S3 그림**: `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 이전 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠. NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, 폴드 판 초안 4 `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (DES-HW-01)
 7. **펌웨어 주석**: `pins_nodemcu32s.h`·`platformio.ini`·`src/net/net.cpp` 주석이 아직 "임시 시험 보드 (DEC-HW-12)", `pins.h` 기본 표가 S3. 문서만 바꿨고 코드는 건드리지 않음 (다음 펌웨어 작업 때 DEC-HW-14로 정리)
 
 ## 5. 화면·터치 (UI)
@@ -387,7 +402,7 @@
 
 만족: REQ-NET-14, REQ-SEC-04 · 결정: DEC-SEC-04 · ArduinoOTA, 비밀번호 = API 토큰 (토큰이 없으면 OTA를 열지 않음, 토큰 재생성 때 같이 바뀜). 업로드 중 워치독 끔
 
-- ⚠ 본 보드 NodeMCU-32S `env:esp32` (DEC-HW-14): 4MB 플래시에 앱 3MB 한 칸(`huge_app.csv`)이라 `AQ_HAS_OTA=0`으로 OTA 코드를 빼고 빌드 → 지금은 REQ-NET-14·REQ-SEC-04를 충족 못 함. 펌웨어 갱신은 USB 유선. 해결 방법은 미결 (DES-HW-07 "본 보드 변경 영향" 1)
+- ⚠ 본 보드 NodeMCU-32S `env:esp32` (DEC-HW-14): 4MB 플래시에 앱 3MB 한 칸(`huge_app.csv`)이라 `AQ_HAS_OTA=0`으로 OTA 코드를 빼고 빌드 → 지금은 REQ-NET-14·REQ-SEC-04를 충족 못 함. 펌웨어 갱신은 USB 유선 (BOOT/EN 버튼). 계획: 용량 다이어트 4단계에서 app 1.75MB × 2 + LittleFS 384KB 파티션으로 OTA를 켬 (2026-12-04 승인, DEC-NET-07, 진행 예정·미구현) (DES-HW-07 "본 보드 변경 영향" 1)
 
 ### DES-NET-07 허브 연결 판정 — 구현
 
