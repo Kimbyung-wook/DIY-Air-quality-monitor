@@ -31,8 +31,8 @@ SEN_H1 = 19.3                             # 몸통 높이 (윗판 제외)
 SEN_INSET = 1.2                           # 윗판 둘레 들어감 ("1.2 all-round")
 SEN_R_A, SEN_R_B = 2.8, 4.3               # 모서리 R: 사각·원 쪽 / 팬 쪽
 SEN_FAN_D, SEN_FAN_X, SEN_FAN_Y = 20.5, 42.4, 12.8   # 면 A 팬 원
-SEN_CIRC_D, SEN_CIRC_X, SEN_CIRC_Y = 6.0, 6.7, 18.2  # 면 B Ø6
-SEN_SQ = (3.2, 2.8, 10.2, 9.8)            # 면 B 사각 x0, y0, x1, y1 (7 × 7)
+SEN_CIRC_D, SEN_CIRC_X, SEN_CIRC_Y = 6.0, 6.7, 18.2  # 면 A Ø6 (팬과 같은 면, 실물 확인 2026-12-04)
+SEN_SQ = (3.2, 2.8, 10.2, 9.8)            # 면 A 사각 x0, y0, x1, y1 (7 × 7)
 SEN_CH = (10.1, 19.0, 31.7, 41.2, 8.0)    # 긴 면 홈: 위 시작 x, 바닥 x0 (자료 19), 바닥 x1, 위 끝 x, 바닥 z (자료 8)
 SEN_LATCH = ((6.2, 9.3), (43.7, 47.2), (11.5, 15.0))  # 걸쇠 창 x 범위 2개, z 범위 (그림 추정)
 SEN_CONN = (17.0, 3.7, 32.0, 8.3)         # 커넥터 자리 (면 A, p15 그림 1에서 그림 추정)
@@ -548,8 +548,8 @@ def part_sen68():
         box(0, 0, 0, SEN_L, SEN_W, SEN_H1, "자료", body=True, r=(ra, rb, rb, ra)),
         box(i, i, SEN_H1, SEN_L - i, SEN_W - i, SEN_H, "자료", r=(ra - i, rb - i, rb - i, ra - i)),
         vent(SEN_FAN_X, cy_fan, SEN_FAN_D, SEN_H, "top", "circle", "자료"),
-        vent(SEN_CIRC_X, SEN_CIRC_Y, SEN_CIRC_D, 0, "bottom", "circle", "자료"),
-        vent((SEN_SQ[0] + SEN_SQ[2]) / 2, (SEN_SQ[1] + SEN_SQ[3]) / 2, SEN_SQ[2] - SEN_SQ[0], 0, "bottom", "square", "자료"),
+        vent(SEN_CIRC_X, SEN_CIRC_Y, SEN_CIRC_D, SEN_H, "top", "circle", "자료"),
+        vent((SEN_SQ[0] + SEN_SQ[2]) / 2, (SEN_SQ[1] + SEN_SQ[3]) / 2, SEN_SQ[2] - SEN_SQ[0], SEN_H, "top", "square", "자료"),
     ]
 
     def extra(sv, V):
@@ -567,7 +567,7 @@ def part_sen68():
             x = (cx0 + cx1) / 2 - 2.5 * 1.25 + k * 1.25
             t.ln(sv, (x, cy0 + 1.0), (x, cy0 + 2.2), LW_THIN)
         t.tx(sv, ((cx0 + cx1) / 2, cy1 + 1.6), "커넥터 (그림 추정)", 9)
-        t.tx(sv, (20.0, SEN_W / 2 + 4.5), "면 A (윗판, 둘레 1.2 안쪽)", 10)
+        t.tx(sv, (24.0, SEN_W / 2 + 8.0), "면 A (윗판, 둘레 1.2 안쪽)", 10)
         a0, b0, b1, a1, zb = SEN_CH
         f.pl(sv, [(a0, 0, SEN_H1), (b0, 0, zb), (b1, 0, zb), (a1, 0, SEN_H1)], LW_DET)
         f.ln(sv, (b0 + 2.5, 0, 15.0), (b1 + 3.5, 0, 15.0), LW_THIN, HID)
@@ -585,19 +585,18 @@ def part_sen68():
         hdim(sv, t, (0, 0, 0), (SEN_FAN_X, 0, 0), -38, f"팬 중심 {SEN_FAN_X:g}", "자료")
         hdim(sv, t, (0, 0, 0), (SEN_CONN[0], 0, 0), -14, f"≈{SEN_CONN[0]:g}", "그림", out="l")
         hdim(sv, t, (SEN_CONN[0], 0, 0), (SEN_CONN[2], 0, 0), -14, f"≈{SEN_CONN[2] - SEN_CONN[0]:g}", "그림")
-        vdim(sv, t, (0, 0, 0), (0, SEN_W, 0), -60, f"{SEN_W:g}", "자료")
+        vdim(sv, t, (0, 0, 0), (0, SEN_W, 0), -110, f"{SEN_W:g}", "자료")
         vdim(sv, t, (SEN_L, 0, 0), (SEN_L, cy_fan, 0), 26, f"{cy_fan:g}", "자료")
         vdim(sv, t, (SEN_L - i, SEN_W - i, 0), (SEN_L - i, SEN_W, 0), 26, f"턱 {i:g}", "자료")
         leader(sv, t, (SEN_FAN_X + 7.25, cy_fan + 7.25, 0), 40, 40, f"팬 Ø{SEN_FAN_D:g} (자료)")
         leader(sv, t, (SEN_L - 1.26, 1.26, 0), 30, -30, f"R{SEN_R_B:g} / 왼쪽 R{SEN_R_A:g} (자료)")
-        hdim(sv, b, (0, 0, 0), (SEN_SQ[0], 0, 0), -24, f"{SEN_SQ[0]:g}", "자료", out="l")
-        hdim(sv, b, (SEN_SQ[0], 0, 0), (SEN_SQ[2], 0, 0), -24, f"□{SEN_SQ[2] - SEN_SQ[0]:g}", "자료", out="r")
-        hdim(sv, b, (0, 0, 0), (SEN_CIRC_X, 0, 0), -50, f"원·사각 중심 {SEN_CIRC_X:g}", "자료", out="r")
-        hdim(sv, b, (0, 0, 0), (SEN_L, 0, 0), -76, f"{SEN_L:g}", "자료")
-        vdim(sv, b, (SEN_L, 0, 0), (SEN_L, SEN_SQ[1], 0), 20, f"{SEN_SQ[1]:g}", "자료")
-        vdim(sv, b, (SEN_L, SEN_SQ[1], 0), (SEN_L, SEN_SQ[3], 0), 20, f"{SEN_SQ[3] - SEN_SQ[1]:g}", "자료")
-        vdim(sv, b, (SEN_L, 0, 0), (SEN_L, SEN_CIRC_Y, 0), 96, f"Ø6 중심\n{SEN_CIRC_Y:g}", "자료")
-        leader(sv, b, (SEN_CIRC_X + 2.1, SEN_CIRC_Y + 2.1, 0), 40, 30, f"Ø{SEN_CIRC_D:g} (자료)")
+        hdim(sv, t, (0, SEN_W, 0), (SEN_SQ[0], SEN_W, 0), 24, f"{SEN_SQ[0]:g}", "자료", out="l")
+        hdim(sv, t, (SEN_SQ[0], SEN_W, 0), (SEN_SQ[2], SEN_W, 0), 24, f"□{SEN_SQ[2] - SEN_SQ[0]:g}", "자료", out="r")
+        hdim(sv, t, (0, SEN_W, 0), (SEN_CIRC_X, SEN_W, 0), 50, f"원·사각 중심 {SEN_CIRC_X:g}", "자료", out="r")
+        vdim(sv, t, (0, 0, 0), (0, SEN_SQ[1], 0), -22, f"{SEN_SQ[1]:g}", "자료")
+        vdim(sv, t, (0, SEN_SQ[1], 0), (0, SEN_SQ[3], 0), -22, f"{SEN_SQ[3] - SEN_SQ[1]:g}", "자료")
+        vdim(sv, t, (0, 0, 0), (0, SEN_CIRC_Y, 0), -66, f"Ø6 중심\n{SEN_CIRC_Y:g}", "자료")
+        leader(sv, t, (SEN_CIRC_X + 2.1, SEN_CIRC_Y + 2.1, 0), 30, 40, f"Ø{SEN_CIRC_D:g} (자료)")
         vdim(sv, f, (SEN_L, 0, 0), (SEN_L, 0, SEN_H), 110, f"{SEN_H:g}", "자료")
         vdim(sv, f, (SEN_L, 0, 0), (SEN_L, 0, SEN_H1), 24, f"{SEN_H1:g}", "자료")
         vdim(sv, f, (0, 0, 0), (0, 0, SEN_CH[4]), -24, f"홈 바닥 {SEN_CH[4]:g}", "자료")
@@ -612,28 +611,27 @@ def part_sen68():
     return dict(
         file="sen68.svg", S=5, iso_k=0.75, bottom=True, cap_pad=dict(front=40, bottom=40),
         title="Sensirion SEN68 부품 도면",
-        sub=f"원점(○) = 사각·Ø6 구멍 쪽 짧은 변·위 긴 변 모서리, 면 B. 치수 출처 {SEN_DS} 그림 8 (커넥터는 p15 그림 1).",
-        bot_title="면 B (위에서 비춰 봄, 좌우 그대로)",
-        tape="고정 구멍 없음. 접착 면은 면 B로 그림 (가정) — Ø6·□7 구멍을 막지 않게 테이프는 구멍을 피해서",
+        sub=f"원점(○) = 사각·Ø6 구멍 쪽 짧은 변·위 긴 변 모서리. 팬 원·Ø6·□7은 모두 면 A (실물 확인). 치수 출처 {SEN_DS} 그림 8 (커넥터는 p15 그림 1).",
+        bot_title="면 B (위에서 비춰 봄, 구멍 없음 = 접착 면)",
+        tape="고정 구멍 없음. 접착 면은 구멍 없는 면 B (면 A의 팬·Ø6·□7은 막지 않음)",
         feats=feats, dims=dims, extra=extra, pad=dict(left=150, top=110, mid=150, gap=260),
         table=[
             ("길이 × 폭 × 높이", f"{SEN_L:g} × {SEN_W:g} × {SEN_H:g}", "자료"),
             ("몸통 / 윗판", f"{SEN_H1:g} + 윗판 {SEN_H - SEN_H1:g}, 둘레 {SEN_INSET:g} 안쪽", "자료"),
             ("모서리", f"R{SEN_R_A:g} (구멍 쪽), R{SEN_R_B:g} (팬 쪽)", "자료"),
             ("면 A 팬 원", f"Ø{SEN_FAN_D:g}, 중심 ({SEN_FAN_X:g}, {SEN_FAN_Y:g})", "자료"),
-            ("면 B Ø6", f"중심 ({SEN_CIRC_X:g}, {SEN_CIRC_Y:g})", "자료"),
-            ("면 B 사각", f"{SEN_SQ[2] - SEN_SQ[0]:g} × {SEN_SQ[3] - SEN_SQ[1]:g}, x {SEN_SQ[0]:g}~{SEN_SQ[2]:g}, y {SEN_SQ[1]:g}~{SEN_SQ[3]:g}", "자료"),
+            ("면 A Ø6", f"중심 ({SEN_CIRC_X:g}, {SEN_CIRC_Y:g})", "자료"),
+            ("면 A 사각", f"{SEN_SQ[2] - SEN_SQ[0]:g} × {SEN_SQ[3] - SEN_SQ[1]:g}, x {SEN_SQ[0]:g}~{SEN_SQ[2]:g}, y {SEN_SQ[1]:g}~{SEN_SQ[3]:g}", "자료"),
             ("긴 면 공기 홈", f"바닥 z {SEN_CH[4]:g}, 바닥 시작 x {SEN_CH[1]:g} (나머지 모양은 그림에서)", "자료"),
             ("걸쇠 창", "2개, 긴 면 양 끝", "그림 추정"),
             ("커넥터", "ACES 51468-0064N-001 (케이블 GHR-06V-S), 공기 출구 옆", "자료"),
             ("커넥터 위치", f"면 A, x ≈{SEN_CONN[0]:g}~{SEN_CONN[2]:g}, y ≈{SEN_CONN[1]:g}~{SEN_CONN[3]:g}", "그림 추정"),
             ("고정", "구멍 없음 → 양면 접착테이프", "실측"),
-            ("접착 면", "면 B로 그림, 구멍 피해서", "가정"),
+            ("접착 면", "면 B (구멍 없음)", "실물 확인"),
         ],
-        checks=["면 A(팬·커넥터)·면 B(Ø6·□) 중 윗판 턱이 어느 쪽인지 (그림은 면 A)",
-                "커넥터 정확한 위치 (데이터시트에 치수 없음, 그림 1에서 읽음)",
+        checks=[                "커넥터 정확한 위치 (데이터시트에 치수 없음, 그림 1에서 읽음)",
                 "공기 흡입·배출 방향 (구멍·홈을 막지 않게 판·테이프 배치)",
-                "판에 붙이는 면 (면 A/B 중 어느 쪽)"],
+                ],
         notes=["SEN68 측정은 끄지 않음. 팬 원·Ø6·□·긴 면 홈 모두 케이스 통풍구와 맞춰야 함 (VOC·NOx·PM 정확도).",
                "참고: docs/datasheets/SEN6x_datasheet_v1.0_2026-10.pdf p15 그림 1 (커넥터), p56 그림 8 (외형). 사용자 실측과 0.1~0.2 차이는 일반 공차로 덮음."],
     )
