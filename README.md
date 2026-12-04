@@ -4,7 +4,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 - MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 2026-12-04 리팩토링 4단계부터 파티션 app 1.75MB × 2 + LittleFS 384KB로 OTA가 켜져 있고(DEC-NET-07, 올리는 법 [docs/firmware-upload.md](docs/firmware-upload.md)) 화면 색은 256색입니다
 - 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 보드 USB-C 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
-- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
+- 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 정방향(핀헤더 아래)으로 달음 (`AQ_TFT_ROTATION` 기본 0, DEC-HW-15)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
 
 > 요구사항·설계·결정의 기준 문서는 [docs/spec/](docs/spec/README.md)입니다 (요구사항 REQ, 설계 DES: 핀 배정·전류 분석·API 스키마, 결정 DEC, 추적표). 화면 설계는 [UI_DESIGN.md](UI_DESIGN.md), 센서 정리는 [docs/sensors.md](docs/sensors.md), 부품·구매 이력은 [docs/project-log.md](docs/project-log.md). 이 README는 요약과 그림입니다.

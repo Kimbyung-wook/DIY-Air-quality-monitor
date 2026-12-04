@@ -7,9 +7,9 @@
 // 색이 이상하면 build_flags로 고친다 (env:tfttest의 '패널' 화면에서 확인):
 //   -DAQ_TFT_INVERT_FLIP=1  검정 배경이 흰색으로 보일 때 (색 반전 뒤집기)
 //   -DAQ_TFT_BGR=1          빨강이 파랑으로 보일 때 (RGB/BGR 순서)
-// 화면 방향: AQ_TFT_ROTATION (LovyanGFX setRotation 값, 기본 2 = 세로 180°).
-//   케이스 초안 4는 모듈을 180° 돌려 달아 핀헤더가 위 (원래 핀헤더는 아래 짧은 변) → 기본 2.
-//   실물에서 글자가 거꾸로면 -DAQ_TFT_ROTATION=0. 터치 좌표도 같은 회전을 따름
+// 화면 방향: AQ_TFT_ROTATION (LovyanGFX setRotation 값, 기본 0 = 세로 정방향).
+//   케이스 폴드 판 초안 5부터 TFT를 정방향(핀헤더 아래 짧은 변)으로 장착 → 기본 0 (DEC-HW-15, DEC-HW-03 대체).
+//   180° 돌려 달면(핀헤더 위) -DAQ_TFT_ROTATION=2. 터치 좌표도 같은 회전을 따름
 //   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:tfttest에서 다시 보정)
 // 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32(메인, 입력은 터치만)·esp32_tfttest·esp32s3·tfttest·nodemcu.
 // SPI 호스트(AQ_SPI_HOST)·백라이트 PWM 유무(AQ_TFT_HAS_LIGHT)는 board.h (pins.h가 포함): NodeMCU-32S는 VSPI, 옛 S3는 SPI2.
@@ -35,7 +35,7 @@
 #define AQ_TFT_BGR 0
 #endif
 #ifndef AQ_TFT_ROTATION
-#define AQ_TFT_ROTATION 2
+#define AQ_TFT_ROTATION 0
 #endif
 static_assert(AQ_TFT_ROTATION == 0 || AQ_TFT_ROTATION == 2, "세로 화면만 지원: AQ_TFT_ROTATION은 0 또는 2");
 

@@ -529,7 +529,7 @@ void setup() {
 
   g_lcd.detectPanel();
   g_lcd.init();
-  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
+  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 0 = 정방향 핀헤더 아래 (lgfx_config.h, DEC-HW-15). 터치도 같은 회전
   setBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
