@@ -10,11 +10,15 @@
 
 namespace netio {
 
+// 설정의 주인(main.cpp → app::NetHost). 네트워크 쪽은 설정을 읽기만 하고, 바꾸는 길은 아래 둘뿐
 class Host {
  public:
   virtual ~Host() {}
-  virtual cfg::Config& config() = 0;
-  virtual void saveConfigNow() = 0;
+  virtual const cfg::Config& config() = 0;
+  // 설정 모드 포털 저장: Wi-Fi 이름·비밀번호를 바꾸고 바로 NVS에 저장 (곧 재시작)
+  virtual void setWifiCredentials(const char* ssid, const char* pass) = 0;
+  // API 토큰이 없으면 만든다 (최초 설정). 있으면 유지 (REQ-SEC-03). 만들었으면 true
+  virtual bool ensureToken() = 0;
 };
 
 struct Status {

@@ -1,0 +1,42 @@
+// HTTP API 백엔드 (api::Backend): 스냅숏·기기 정보·설정·FRC·허브 시각·허브 연결 (main.cpp에서 분리, 리팩토링 C9)
+#pragma once
+
+#include <stdint.h>
+
+#include "api.h"
+#include "app/settings_ctl.h"
+#include "sensor_hub.h"
+#include "snapshot.h"
+#include "storage/storage.h"
+#include "ui_logic.h"  // HubLink
+
+namespace app {
+
+class ApiBackend : public api::Backend {
+ public:
+  using CollectFn = ui::Snapshot (*)(uint32_t now_ms);  // API·기록용 스냅숏 (데모 값 없음)
+  using NotifyFn = void (*)();                          // 화면 다시 그리기
+
+  ApiBackend(SettingsCtl& settings, sensors::SensorHub& hub, const storage::BootInfo& boot, ui::HubLink& hub_link,
+             CollectFn collect, NotifyFn redraw)
+      : settings_(settings), hub_(hub), boot_(boot), hub_link_(hub_link), collect_(collect), redraw_(redraw) {}
+
+  void snapshot(ui::Snapshot* s) override;
+  void info(api::InfoExtra* x) override;
+  const cfg::Config& config() override { return settings_.config(); }
+  void applyConfig(const cfg::Config& c, bool flush) override { settings_.change(c, flush); }
+  api::FrcStart runFrc(int ppm) override;
+  bool onHubTime(uint32_t epoch) override;
+  void onPaired(const char* ip) override;
+  void onStatusPolled(const char* ip) override;
+
+ private:
+  SettingsCtl& settings_;
+  sensors::SensorHub& hub_;
+  const storage::BootInfo& boot_;
+  ui::HubLink& hub_link_;
+  CollectFn collect_;
+  NotifyFn redraw_;
+};
+
+}  // namespace app

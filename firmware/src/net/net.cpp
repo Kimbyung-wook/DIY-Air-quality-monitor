@@ -124,19 +124,12 @@ void handleSave() {
     servePortal();
     return;
   }
-  cfg::Config& c = g_host->config();
-  snprintf(c.wifi_ssid, sizeof c.wifi_ssid, "%s", ssid.c_str());
-  snprintf(c.wifi_pass, sizeof c.wifi_pass, "%s", pass.c_str());
-  if (c.token[0] == '\0') {  // API 토큰은 최초 설정 때 생성, Wi-Fi만 바꿀 때는 유지
-    uint8_t rnd[16];
-    esp_fill_random(rnd, sizeof rnd);
-    net::makeToken(rnd, c.token);
-  }
-  g_host->saveConfigNow();
+  g_host->ensureToken();  // API 토큰은 최초 설정 때 생성, Wi-Fi만 바꿀 때는 유지
+  g_host->setWifiCredentials(ssid.c_str(), pass.c_str());  // 토큰과 함께 바로 NVS에 저장
   g_server.send(200, "text/html; charset=utf-8",
                 "<!doctype html><meta charset=utf-8><meta name=viewport content='width=device-width'>"
                 "<p>저장했습니다. 측정기가 다시 시작해 새 Wi-Fi에 연결합니다.</p>");
-  Serial.printf("[wifi] 새 설정 저장 (%s) → 2초 뒤 재시작\n", c.wifi_ssid);
+  Serial.printf("[wifi] 새 설정 저장 (%s) → 2초 뒤 재시작\n", g_host->config().wifi_ssid);
   g_restart_pending = true;
   g_restart_at = millis() + 2000;
 }

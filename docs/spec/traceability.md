@@ -159,7 +159,7 @@
 | REQ-NET-06 | DES-NET-02 | DEC-NET-04 | lib/net_logic, src/net | test_net | VER-NET-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
-| REQ-NET-09 | DES-NET-03 | — | lib/api, lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_api (test_info_fan_clean_and_link_stats, test_info_worst_case_fits_buffer), test_bridge (test_info_filled_from_hub) | VER-NET-09 (T) | 구현 · 실물 미확인 |
+| REQ-NET-09 | DES-NET-03 | — | lib/api, lib/bridge/info_bridge.h (`fillInfoFromHub`), src/app/api_backend (`ApiBackend::info`), src/main.cpp | test_api (test_info_fan_clean_and_link_stats, test_info_worst_case_fits_buffer), test_bridge (test_info_filled_from_hub) | VER-NET-09 (T) | 구현 · 실물 미확인 |
 | REQ-NET-10 | DES-NET-03 | — | lib/api (`buildSettings`·`applySettings`: 표 순서 = 키 순서, 특수 키 손으로), lib/settings (설정 필드 표 `cfg::kFields`·`findField`) | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
@@ -173,8 +173,8 @@
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api | test_api | VER-SEC-01 (T) | 구현 · 실물 미확인 |
-| REQ-SEC-02 | DES-SEC-01 | — | src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
-| REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave`는 토큰이 있으면 유지) |
+| REQ-SEC-02 | DES-SEC-01 | — | src/app/settings_ctl (`ensureToken`·`regenerateToken`: 토큰 생성 한 곳 `newToken`), src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
+| REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp, src/app/net_host (`setWifiCredentials`·`ensureToken`), src/app/settings_ctl | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave` → `Host::ensureToken()`은 토큰이 있으면 유지, `setWifiCredentials`는 Wi-Fi만 바꿔 바로 저장. 2026-12-04 C9: 포털이 설정을 직접 고치던 경로 없앰) |
 | REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-NET-07 | src/net/net.cpp (`startOta` setPassword = 토큰, `tokenChanged`에서 다시 엶) | H | VER-SEC-04 (H) | 구현, 기기 확인 필요 (본 보드 OTA 켬 2026-12-04. 틀린 토큰 거부는 기기에서 확인) |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
