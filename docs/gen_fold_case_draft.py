@@ -850,10 +850,15 @@ def draw_top():
             box(k, x0, x1, y0, y1, col, lab + fn + "".join(chr(10) + "창 " + t for t in wl), h, solid=True,
                 at="bot" if lab == "SCD41" else "top")
     # 보드 고정 홀 (외형만, 판에 구멍 없음), 핀 구멍, 경첩 2를 건너는 일직선 선
-    for pnl, holes, pins in (("P2", BRK_HOLES, BRK_PINS), ("P3", SHT_HOLES, SHT_PINS)):
-        for x, y in holes:
+    pcol = {p[7]: p[1] for p in PARTS}
+    for pnl, holes, pins, lab in (("P2", BRK_HOLES, BRK_PINS, "SEN6x 브레이크아웃"), ("P3", SHT_HOLES, SHT_PINS, "SHT45")):
+        col = pcol.get(lab, "#546e7a")
+        for x, y in holes:   # 부품(PCB) 홀: 부품 외형과 같은 색·실선, 속은 부품색 → 판의 흰 구멍과 구별
             u, _u = to_u(pnl, x, x)
-            sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, SHT_HOLE_D / 2 * S, "none", "#546e7a", 0.8, 'stroke-dasharray="2 2"')
+            sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, SHT_HOLE_D / 2 * S, col + "55", col, 1.0)
+        hx = [px(pnl) + to_u(pnl, x, x)[0] * S for x, _y in holes]
+        hy = max(oy0 + to_v(y) * S for _x, y in holes)
+        sv.text(sum(hx) / len(hx), hy + SHT_HOLE_D / 2 * S + 11, "○ 부품 홀 (판 구멍 아님)", 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
         for _n, x, y in pins:
             u, _u = to_u(pnl, x, x)
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, 0.5 * S, "#ffd54f", "#5d4037", 0.8)
@@ -945,7 +950,7 @@ def draw_top():
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
-        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7·SCD41 □10), 점선 원 = 보드 고정 홀 (판 구멍 없음). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
+        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7·SCD41 □10), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
     for i, s in enumerate(notes):
         sv.text(40, ny + i * 22, "· " + s, 12, "#333")
