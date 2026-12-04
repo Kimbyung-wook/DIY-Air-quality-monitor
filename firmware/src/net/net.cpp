@@ -40,7 +40,9 @@ char g_portal_msg[96] = "";
 constexpr uint32_t kStatusRefreshMs = 1000;
 uint32_t g_status_ms = 0;    // Status의 느린 칸(IP·RSSI·SSID)을 마지막으로 채운 시각 (D2)
 bool g_status_init = false;
-char g_page[6144];
+// 포털 페이지 버퍼 6KB: 설정 모드에 들어갈 때 malloc, 나갈 때 free (평소에는 RAM을 차지하지 않음, D5)
+constexpr size_t kPortalPageSize = 6144;
+char* g_page = nullptr;
 
 bool hasCreds() { return g_host->config().wifi_ssid[0] != '\0'; }
 
@@ -74,6 +76,8 @@ void startAp() {
   g_dns.start(53, "*", WiFi.softAPIP());
   WiFi.scanNetworks(true);
   g_last_scan_ms = millis();
+  if (g_page == nullptr) g_page = static_cast<char*>(malloc(kPortalPageSize));
+  if (g_page == nullptr) Serial.println("[wifi] 설정 모드 HTML 버퍼 malloc 실패 → 다음 요청에 다시");
   g_st.ap_active = true;
   Serial.printf("[wifi] 설정 모드 %s, http://%s\n", g_st.ap_name, WiFi.softAPIP().toString().c_str());
 }
@@ -83,6 +87,8 @@ void stopAp() {
   WiFi.softAPdisconnect(true);
   WiFi.mode(WIFI_STA);
   g_st.ap_active = false;
+  free(g_page);
+  g_page = nullptr;
   g_reveal.hide();
   memset(g_st.ap_pass, 0, sizeof g_st.ap_pass);
   Serial.println("[wifi] 설정 모드 닫음");
@@ -102,21 +108,31 @@ void servePortal() {
     WiFi.scanNetworks(true);
     g_last_scan_ms = millis();
   }
-  net::ScanEntry nets[20];
-  static String names[20];
+  // 스캔 결과는 IDF 기록(wifi_ap_record_t)에서 SSID를 char[33]로 한 번만 복사 (WiFi.SSID(i) String 없음, D5)
+  constexpr int kMaxNets = 20;
+  net::ScanEntry nets[kMaxNets];
+  static char names[kMaxNets][33];
   int k = 0;
-  for (int i = 0; i < n && k < 20; ++i) {
-    if (WiFi.SSID(i).length() == 0) continue;
-    names[k] = WiFi.SSID(i);
-    nets[k].ssid = names[k].c_str();
-    nets[k].rssi = WiFi.RSSI(i);
-    nets[k].open = WiFi.encryptionType(i) == WIFI_AUTH_OPEN;
+  for (int i = 0; i < n && k < kMaxNets; ++i) {
+    const auto* rec = static_cast<const wifi_ap_record_t*>(WiFi.getScanInfoByIndex(i));
+    if (rec == nullptr || rec->ssid[0] == 0) continue;  // 숨은 SSID
+    memcpy(names[k], rec->ssid, sizeof names[k] - 1);
+    names[k][sizeof names[k] - 1] = '\0';
+    nets[k].ssid = names[k];
+    nets[k].rssi = rec->rssi;
+    nets[k].open = rec->authmode == WIFI_AUTH_OPEN;
     ++k;
+  }
+  if (g_page == nullptr) g_page = static_cast<char*>(malloc(kPortalPageSize));
+  if (g_page == nullptr) {
+    g_server.send(503, "text/plain; charset=utf-8", "memory low, retry");
+    Serial.println("[wifi] 설정 모드 HTML 버퍼 없음 → 503");
+    return;
   }
   const size_t len = net::buildPortalPage(nets, k, g_st.ap_name, g_host->config().wifi_ssid,
                                           n == WIFI_SCAN_RUNNING ? "공유기 찾는 중… 잠시 뒤 새로고침" : g_portal_msg,
-                                          g_page, sizeof g_page);
-  g_server.send(200, "text/html; charset=utf-8", String(g_page).substring(0, len));
+                                          g_page, kPortalPageSize);
+  g_server.send_P(200, "text/html; charset=utf-8", g_page, len);  // 버퍼 그대로 (String 복사 없음)
 }
 
 void handleSave() {

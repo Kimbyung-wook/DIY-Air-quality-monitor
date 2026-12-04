@@ -241,19 +241,27 @@ void apName(const uint8_t mac[6], char out[12]) { snprintf(out, 12, "AQMON-%02X%
 void deviceId(const uint8_t mac[6], char out[5]) { snprintf(out, 5, "%02x%02x", mac[4], mac[5]); }
 void deviceHostname(const uint8_t mac[6], char out[11]) { snprintf(out, 11, "aqmon-%02x%02x", mac[4], mac[5]); }
 
+namespace {
+
+// HTML 특수문자 → 바꿀 글자 (그대로 쓰면 nullptr). htmlEscape와 포털 Buf::esc가 같이 씀
+const char* escapeOf(char c) {
+  switch (c) {
+    case '&': return "&amp;";
+    case '<': return "&lt;";
+    case '>': return "&gt;";
+    case '"': return "&quot;";
+    case '\'': return "&#39;";
+    default: return nullptr;
+  }
+}
+
+}  // namespace
+
 size_t htmlEscape(const char* in, char* out, size_t cap) {
   if (cap == 0) return 0;
   size_t n = 0;
   for (const char* p = in; *p; ++p) {
-    const char* rep = nullptr;
-    switch (*p) {
-      case '&': rep = "&amp;"; break;
-      case '<': rep = "&lt;"; break;
-      case '>': rep = "&gt;"; break;
-      case '"': rep = "&quot;"; break;
-      case '\'': rep = "&#39;"; break;
-      default: break;
-    }
+    const char* rep = escapeOf(*p);
     const size_t k = rep ? strlen(rep) : 1;
     if (n + k >= cap) break;
     if (rep) memcpy(out + n, rep, k);
@@ -266,65 +274,124 @@ size_t htmlEscape(const char* in, char* out, size_t cap) {
 
 namespace {
 
+// HTML 쓰기 버퍼 (D5). 넘치면 overflow()가 true가 되고, 넘친 add·str·esc는 아무것도 안 쓴 것으로 되돌림
+// (항상 '\0'로 끝남). mark·rewind로 목록 한 줄을 통째로 되돌림
 class Buf {
  public:
   Buf(char* p, size_t cap) : p_(p), cap_(cap) {
     if (cap_) p_[0] = '\0';
+    else over_ = true;
   }
   void add(const char* fmt, ...) {
-    if (n_ + 1 >= cap_) return;
+    if (over_) return;
     va_list ap;
     va_start(ap, fmt);
     const int k = vsnprintf(p_ + n_, cap_ - n_, fmt, ap);
     va_end(ap);
-    if (k > 0) n_ = (n_ + k < cap_) ? n_ + k : cap_ - 1;
+    if (k < 0 || n_ + static_cast<size_t>(k) >= cap_) {
+      fail();
+      return;
+    }
+    n_ += static_cast<size_t>(k);
   }
+  // 고정 문자열 (서식 없음)
+  void str(const char* s) {
+    if (over_) return;
+    const size_t k = strlen(s);
+    if (n_ + k >= cap_) {
+      fail();
+      return;
+    }
+    memcpy(p_ + n_, s, k + 1);
+    n_ += k;
+  }
+  // HTML 특수문자를 바꿔 버퍼에 바로 씀 (임시 버퍼 없음)
   void esc(const char* s) {
-    char tmp[200];
-    htmlEscape(s, tmp, sizeof tmp);
-    add("%s", tmp);
+    if (over_) return;
+    const size_t start = n_;
+    for (; *s; ++s) {
+      const char* rep = escapeOf(*s);
+      const size_t k = rep ? strlen(rep) : 1;
+      if (n_ + k >= cap_) {
+        n_ = start;
+        fail();
+        return;
+      }
+      if (rep) memcpy(p_ + n_, rep, k);
+      else p_[n_] = *s;
+      n_ += k;
+    }
+    p_[n_] = '\0';
   }
   size_t len() const { return n_; }
+  size_t room() const { return over_ ? 0 : cap_ - n_; }  // '\0' 자리 포함 남은 칸
+  bool overflow() const { return over_; }
+  size_t mark() const { return n_; }
+  void rewind(size_t m) {
+    if (m >= cap_) return;
+    n_ = m;
+    over_ = false;
+    p_[n_] = '\0';
+  }
 
  private:
+  void fail() {
+    over_ = true;
+    if (cap_) p_[n_] = '\0';  // vsnprintf가 남긴 조각을 잘라냄
+  }
   char* p_;
   size_t cap_, n_ = 0;
+  bool over_ = false;
 };
+
+// 페이지 꼬리: 직접 입력 칸·저장 버튼·닫는 태그. 공유기 목록이 길어도 꼬리 자리는 항상 남김
+const char kPortalTail[] =
+    "<label>SSID <input type=text id=s name=ssid maxlength=32 required></label>"
+    "<label>비밀번호 <input type=password name=pass maxlength=63></label>"
+    "<button type=submit>저장 후 재시작</button></form></body></html>";
 
 }  // namespace
 
 size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char* current_ssid, const char* msg,
                        char* out, size_t cap) {
   Buf b(out, cap);
-  b.add("<!doctype html><html lang=ko><head><meta charset=utf-8>"
+  b.str("<!doctype html><html lang=ko><head><meta charset=utf-8>"
         "<meta name=viewport content='width=device-width,initial-scale=1'><title>");
   b.esc(ap);
-  b.add(" 설정</title><style>body{font-family:sans-serif;margin:16px;max-width:420px}"
-        "label{display:block;margin:6px 0}input[type=text],input[type=password]{width:100%%;padding:8px;box-sizing:border-box}"
+  b.str(" 설정</title><style>body{font-family:sans-serif;margin:16px;max-width:420px}"
+        "label{display:block;margin:6px 0}input[type=text],input[type=password]{width:100%;padding:8px;box-sizing:border-box}"
         "button{padding:10px 16px;margin-top:12px}.m{color:#b45309}</style></head><body><h3>");
   b.esc(ap);
-  b.add(" Wi-Fi 설정</h3>");
+  b.str(" Wi-Fi 설정</h3>");
   if (msg && msg[0]) {
-    b.add("<p class=m>");
+    b.str("<p class=m>");
     b.esc(msg);
-    b.add("</p>");
+    b.str("</p>");
   }
   if (current_ssid && current_ssid[0]) {
-    b.add("<p>지금 설정: ");
+    b.str("<p>지금 설정: ");
     b.esc(current_ssid);
-    b.add(" (새로 저장하기 전까지 유지)</p>");
+    b.str(" (새로 저장하기 전까지 유지)</p>");
   }
-  b.add("<form method=post action=/save><p>공유기 (2.4GHz만)</p>");
-  for (int i = 0; i < n; ++i) {
-    b.add("<label><input type=radio name=pick value=\"");
+  b.str("<form method=post action=/save><p>공유기 (2.4GHz만)</p>");
+  // 공유기 목록: 한 줄을 다 쓰고도 꼬리 자리가 남을 때만 둔다. 모자라면 그 줄부터 버림 (뒤쪽 공유기가 빠짐)
+  for (int i = 0; i < n && !b.overflow(); ++i) {
+    const size_t m = b.mark();
+    b.str("<label><input type=radio name=pick value=\"");
     b.esc(nets[i].ssid);
-    b.add("\" onclick=\"document.getElementById('s').value=this.value\"> ");
+    b.str("\" onclick=\"document.getElementById('s').value=this.value\"> ");
     b.esc(nets[i].ssid);
     b.add(" (%d dBm%s)</label>", nets[i].rssi, nets[i].open ? ", 비밀번호 없음" : "");
+    if (b.overflow() || b.room() < sizeof kPortalTail) {
+      b.rewind(m);
+      break;
+    }
   }
-  b.add("<label>SSID <input type=text id=s name=ssid maxlength=32 required></label>"
-        "<label>비밀번호 <input type=password name=pass maxlength=63></label>"
-        "<button type=submit>저장 후 재시작</button></form></body></html>");
+  b.str(kPortalTail);
+  if (b.overflow()) {  // 머리와 꼬리도 안 들어가는 작은 버퍼: 빈 문자열
+    if (cap) out[0] = '\0';
+    return 0;
+  }
   return b.len();
 }
 

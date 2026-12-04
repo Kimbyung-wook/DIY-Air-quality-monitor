@@ -178,7 +178,9 @@ struct ScanEntry {
   int rssi;
   bool open;
 };
-// 설정 포털 페이지 (공유기 목록 + 직접 입력 + 비밀번호). msg는 위에 보여줄 안내 (nullptr 가능)
+// 설정 포털 페이지 (공유기 목록 + 직접 입력 + 비밀번호). msg는 위에 보여줄 안내 (nullptr 가능).
+// 길이를 돌려줌. 목록이 cap을 넘으면 넘치는 줄부터 빼서 꼬리(SSID 직접 입력·저장 버튼·</form></body></html>)는
+// 항상 들어감. 머리와 꼬리도 안 들어가는 작은 cap이면 0과 빈 문자열
 size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char* current_ssid, const char* msg,
                        char* out, size_t cap);
 

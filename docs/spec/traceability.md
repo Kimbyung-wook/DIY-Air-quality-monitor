@@ -151,7 +151,7 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-NET-01 | DES-NET-01 | DEC-NET-01 | lib/net_logic, src/net | test_net | VER-NET-01 (H) | 구현 · 실물 미확인 |
+| REQ-NET-01 | DES-NET-01 | DEC-NET-01 | lib/net_logic (`buildPortalPage`: 목록이 넘치면 줄이고 꼬리 보장), src/net (포털 버퍼 6 KB는 설정 모드 동안만 malloc) | test_net (test_portal_page_many_long_ssids_keeps_tail) | VER-NET-01 (H) | 구현 · 실물 미확인 (2026-12-04 리팩토링 D5, 기기 확인 필요) |
 | REQ-NET-02 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, src/net/net.cpp | test_net | VER-NET-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-03 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, lib/ui/menu, src/display/screen_net.cpp | test_net, test_menu | VER-NET-03 (H) | 구현 · 실물 미확인 |
 | REQ-NET-04 | DES-NET-01 | — | lib/net_logic | test_net | VER-NET-04 (T) | 구현 · 실물 미확인 |

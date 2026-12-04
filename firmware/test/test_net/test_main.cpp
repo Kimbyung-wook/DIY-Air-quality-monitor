@@ -162,6 +162,49 @@ void test_html_escape_and_portal_page() {
   // 버퍼가 작아도 넘치지 않음
   char tiny[100];
   TEST_ASSERT_TRUE(buildPortalPage(nets, 2, "AQMON-1A2B", "", nullptr, tiny, sizeof tiny) < sizeof tiny);
+  TEST_ASSERT_EQUAL(0, strlen(tiny));  // 머리·꼬리도 안 들어가면 빈 페이지 (잘린 HTML을 보내지 않음)
+  // 목록 없이 머리·꼬리만 들어가는 크기면 목록만 빠짐
+  char mid[1024];
+  const size_t nm = buildPortalPage(nets, 2, "AQMON-1A2B", "", nullptr, mid, sizeof mid);
+  TEST_ASSERT_TRUE(nm > 0);
+  TEST_ASSERT_NOT_NULL(strstr(mid, "</form></body></html>"));
+}
+
+// 긴 SSID 30개 (32자, 이스케이프로 늘어나는 글자 포함): 기기 버퍼 6KB를 넘으면 목록만 줄고 꼬리는 남음 (D5)
+void test_portal_page_many_long_ssids_keeps_tail() {
+  static char names[30][33];
+  ScanEntry nets[30];
+  for (int i = 0; i < 30; ++i) {
+    snprintf(names[i], sizeof names[i], "%02d\"<&>'abcdefghijklmnopqrstuvwxy", i);  // 32자
+    TEST_ASSERT_EQUAL(32, strlen(names[i]));
+    nets[i] = {names[i], -40 - i, i % 2 == 0};
+  }
+  static char page[6144];  // net.cpp kPortalPageSize와 같은 크기
+  memset(page, 'x', sizeof page);
+  const size_t n = buildPortalPage(nets, 30, "AQMON-1A2B", names[0], "안내", page, sizeof page);
+  TEST_ASSERT_TRUE(n > 0 && n < sizeof page);
+  TEST_ASSERT_EQUAL(n, strlen(page));
+  const char* tail = "</form></body></html>";
+  TEST_ASSERT_EQUAL_STRING(tail, page + n - strlen(tail));
+  TEST_ASSERT_NOT_NULL(strstr(page, "name=ssid"));  // 직접 입력 칸
+  TEST_ASSERT_NOT_NULL(strstr(page, "저장 후 재시작"));
+  // 들어간 줄은 온전함: 라디오 줄 시작 수 = 끝 수, 30개보다 적고 첫 줄은 들어감
+  int open_tags = 0, close_tags = 0;
+  for (const char* p = page; (p = strstr(p, "<label><input type=radio")) != nullptr; ++p) ++open_tags;
+  for (const char* p = page; (p = strstr(p, " dBm")) != nullptr; ++p) ++close_tags;
+  TEST_ASSERT_TRUE(open_tags > 0 && open_tags < 30);
+  TEST_ASSERT_EQUAL(open_tags, close_tags);
+  TEST_ASSERT_NOT_NULL(strstr(page, "00&quot;&lt;&amp;&gt;&#39;abc"));
+  TEST_ASSERT_NULL(strstr(page, "<&>"));  // 이스케이프 안 된 글자 없음
+  // 30개가 다 들어가는 큰 버퍼면 모두
+  static char big[32768];
+  const size_t nb = buildPortalPage(nets, 30, "AQMON-1A2B", names[0], "안내", big, sizeof big);
+  TEST_ASSERT_TRUE(nb > sizeof page);
+  int all = 0;
+  for (const char* p = big; (p = strstr(p, "<label><input type=radio")) != nullptr; ++p) ++all;
+  TEST_ASSERT_EQUAL(30, all);
+  // 줄인 페이지는 큰 페이지의 앞부분 줄 + 같은 꼬리
+  TEST_ASSERT_EQUAL_STRING(tail, big + nb - strlen(tail));
 }
 
 // --- 설정 모드 AP 비밀번호·QR·표시 타이머 (DEC-SEC-01) ---
@@ -294,6 +337,7 @@ int main(int, char**) {
   RUN_TEST(test_sensor_error_watcher_reports_transitions_only);
   RUN_TEST(test_token_reset_reason_ap_name);
   RUN_TEST(test_html_escape_and_portal_page);
+  RUN_TEST(test_portal_page_many_long_ssids_keeps_tail);
   RUN_TEST(test_ap_password_digits_and_rejects_biased_tail);
   RUN_TEST(test_ap_password_each_digit_reachable);
   RUN_TEST(test_wifi_qr_string_escapes);
