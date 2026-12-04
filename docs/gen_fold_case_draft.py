@@ -83,11 +83,11 @@ SEN_L, SEN_W, SEN_H = 55.2, 25.6, 21.3
 SEN_FAN = (20.5, 42.4, 12.8)
 SEN_CIRC = (6.0, 6.7, 18.2)
 SEN_SQ = (3.2, 2.8, 10.2, 9.8)
-SEN_CONN = (17.0, 3.7, 32.0, 8.3)
+SEN_CONN = (17.0, SEN_W - 8.3, 32.0, SEN_W - 3.7)   # 면 B, Ø6 쪽 긴 변 (y = 25.6)에 붙음, 케이블도 그쪽 (사용자 설명 해석 4))
 SEN_CONN_MIRROR = True                       # 사용자: 그린 것과 정반대 → 길이 방향 거울 (x → 55.2 − x), 위치 확인 중 (실측 오면 이 상수만)
 if SEN_CONN_MIRROR:
     SEN_CONN = (SEN_L - SEN_CONN[2], SEN_CONN[1], SEN_L - SEN_CONN[0], SEN_CONN[3])
-PLUG_M, PLUG_H = 1.0, 3.0                   # SEN68 플러그 따냄 여유 (한쪽), 면 B 위 플러그·선 높이 3)
+CABLE_BEND = 2.0                             # SEN68 케이블이 몸체 옆에서 꺾여 나갈 최소 틈 3)
 # sen6x_breakout (Adafruit EAGLE): 25.4 × 17.78, 두께 5.9, Ø2.5 × 4 변에서 2.54
 BRK_L, BRK_W, BRK_T = 25.4, 17.78, 5.9
 # sht45 (Adafruit EAGLE + SHT4x v7.3): 25.4 × 17.78, 두께 4.8, Ø2.5 × 4 변에서 2.54, 칩 정가운데
@@ -244,8 +244,15 @@ KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MC
 # 데이터시트 (x = 길이, □7·Ø6 쪽 0 / y = 폭) → X = X0 + y, Y = Y1 − x. (초안 5 처음: X = X1 − y, Y = Y0 + x)
 
 
+SEN_FLIP = False   # True = 위아래 뒤집음 (사용자 요청 2026-12-04), False = 초안 5 처음 방향.
+                   # 플러그가 몸체 안 → 케이블은 Ø6 쪽 긴 변 옆으로 나옴. 뒤집으면 그 변이 오른쪽 옆벽 쪽 (틈 1.2, 꺾을 자리 없음,
+                   # 경첩 1 가장자리 ↔ 옆벽 0.25라 판1로도 못 감) → 처음 방향: 왼쪽 브레이크아웃 쪽 틈 2.9로 바로 꽂음
+
+
 def sen_xy(x, y):
-    return SEN_X0 + y, SEN_Y0 + SEN_L - x
+    if SEN_FLIP:
+        return SEN_X0 + y, SEN_Y0 + SEN_L - x
+    return SEN_X0 + SEN_W - y, SEN_Y0 + x
 
 
 def sen_rect(x0, x1, y0, y1, m=0.0):
@@ -253,10 +260,13 @@ def sen_rect(x0, x1, y0, y1, m=0.0):
     return min(a, c) - m, max(a, c) + m, min(b, d) - m, max(b, d) + m
 
 
-# 커넥터 = 면 B (판2 쪽). 플러그는 y 0 쪽 (SEN68 왼쪽 긴 변, X0) 으로 나옴 3) → 판2를 관통 따냄해 플러그를 넣고
-# 케이블은 SEN68 왼쪽 옆 (브레이크아웃과 사이)으로 판2 뒤로 올라와 SEN6x 브레이크아웃에 꽂음
+# 커넥터 = 면 B, 플러그는 몸체 안에 들어감 (실물 확인) → 판2 따냄 없음, 면 B를 판2에 평평하게 테이프.
+# 케이블은 Ø6 쪽 긴 변 (y = 25.6) 옆으로 꺾여 나옴 4) → 그 옆 틈이 CABLE_BEND 이상이어야
 SEN_CONN_R = sen_rect(SEN_CONN[0], SEN_CONN[2], SEN_CONN[1], SEN_CONN[3])
-P2_CUTS = [(3.5 + BRK_W + 1.0, SEN_CONN_R[1] + PLUG_M, SEN_CONN_R[2] - PLUG_M, SEN_CONN_R[3] + PLUG_M, "SEN68 플러그·케이블 따냄 (위치 확인 중)")]
+SEN_CABLE_X = sen_xy(0.0, SEN_W)[0]          # 케이블이 나오는 긴 변의 정면 X (처음 방향 24.2 = 브레이크아웃 쪽, 뒤집음 49.8 = 옆벽 쪽)
+SEN_CABLE_RIGHT = SEN_CABLE_X > SEN_X0 + SEN_W / 2
+SEN_CABLE_Y = (SEN_CONN_R[2] + SEN_CONN_R[3]) / 2
+P2_CUTS = []
 SCD_C = (SCD_X0 + SCD_S_EDGE, SCD_Y0 + SCD_W / 2)           # 센서는 왼쪽 끝, 4핀 헤더는 오른쪽 끝 3)
 SCD_HDR = (SCD_X0 + SCD_L - 2.5, SCD_Y0 + SCD_W / 2)        # 4핀 헤더 (2.54, 짧은 변) 3)
 # SCD41 선: 4핀 → SEN6x 브레이크아웃 둘째 QT (I2C 데이지 체인, 경첩을 건너지 않음) 3)
@@ -452,18 +462,15 @@ def check():
     wb = [p[7] for p in pp["P1"] if p[7] != "레인 6×6" and overlap(p[2:6], wr, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], wr)]
     (warn if wb else ok).append(f"ZE07 선 (핀 {', '.join(f'{n} {v}' for n, v in ZE_USE.items())}) 경로 X {wr[0]:.2f}~{wr[1]:.2f}, "
                                 f"Y {wr[2]:.1f}~{wr[3]:.1f} → 레인: 판1 부품과 겹침 " + (", ".join(wb) if wb else "없음"))
-    for x0, x1, y0, y1, lab in P2_CUTS:
-        rr = (x0, x1, y0, y1)
-        bad = [p[7] for p in pp["P2"] if p[7] != "SEN68" and overlap(p[2:6], rr, 0.3)]
-        hole2 = (HOLE_XC - HOLE_W / 2, HOLE_XC + HOLE_W / 2, HOLE_Y[0], HOLE_Y[1])
-        if overlap(rr, hole2, 0.5) or overlap(rr, tape2, 0.2) or overlap(rr, tape1, 0.2):
-            bad.append("선 홈·경첩 테이프")
-        (warn if bad else ok).append(f"판2 {lab}: X {x0:.2f}~{x1:.2f}, Y {y0:.2f}~{y1:.2f}, 다른 판2 부품·선 홈·경첩 테이프와 겹침 "
-                                     + (", ".join(bad) if bad else "없음"))
-        room = TAPE_T + TP - PLUG_H
-        p1 = [p[7] for p in pp["P1"] if overlap(p[2:6], rr)]
-        (ok if room >= 0 else warn).append(f"SEN68 플러그 높이 {PLUG_H:g} 3) ≤ 테이프 {TAPE_T:g} + 판2 {TP:g} (여유 {room:.1f}) → 판1은 따내지 않음 "
-                                           f"(판1 뒷면이 덮음. 따내야 하면 판1 {', '.join(p1) or '부품 없음'}과 겹침)")
+    # SEN68 케이블: 몸체 옆 (Ø6 쪽 긴 변)으로 꺾여 나갈 틈
+    if SEN_CABLE_RIGHT:
+        room, nb = IW - SEN_CABLE_X, "오른쪽 옆벽 (경첩 1 가장자리 ↔ 옆벽 0.25라 판1로 못 감)"
+    else:
+        lefts = [p for p in pp["P2"] if p[7] != "SEN68" and p[3] <= SEN_CABLE_X and p[4] - 3 < SEN_CABLE_Y < p[5] + 3]
+        room, nb = (SEN_CABLE_X - max(p[3] for p in lefts), lefts[0][7]) if lefts else (SEN_CABLE_X, "판 끝")
+    (warn if room < CABLE_BEND else ok).append(
+        f"SEN68 케이블 (플러그 몸체 안, 판2 따냄 없음): {'오른쪽' if SEN_CABLE_RIGHT else '왼쪽'} 긴 변 X {SEN_CABLE_X:g}, Y ≈{SEN_CABLE_Y:.1f} (길이 방향 확인 중)에서 나옴, "
+        f"옆 틈 {room:.2f} ↔ {nb} (꺾을 자리 {CABLE_BEND:g} 3) 필요)")
     # 통기구 ↔ 바닥·뚜껑 슬롯, 옆벽
     vz0, vz1 = VENT_Z
     near = min(min(abs(vz0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - vz1)) for _n, z0, z1 in FLOOR_SLOTS + LID_SLOTS)
@@ -473,7 +480,6 @@ def check():
                                   + (f" — 겹침 {vbad}" if vbad else ""))
     wr = (SCD_WIRE[2][0] - 1, SCD_HDR[0] + 1, SCD_Y0 + SCD_W, 30.0)
     wb = [p[7] for p in pp["P2"] if p[7] not in ("SCD41", "SEN6x 브레이크아웃") and overlap(p[2:6], wr, 0.3)]
-    wb += [c[4] for c in P2_CUTS if overlap(c[:4], wr)]
     (warn if wb else ok).append(f"SCD41 선 (4핀 → 브레이크아웃 QT) 경로 X {wr[0]:.1f}~{wr[1]:.1f}, Y {wr[2]:.1f}~{wr[3]:.1f}: 겹침 " + (", ".join(wb) or "없음"))
     poke = ZE_PIN_L - TP
     ok.append(f"ZE07 핀 {ZE_PIN_L:g} 4) − 판2 {TP:g} = 판1 쪽으로 {poke:.2f} → 판1 두께 {TP:g} 안 (따냄 안에서 끝남)")
@@ -732,17 +738,15 @@ def draw_top():
     wu, _u = to_u("P1", ZE_WIRE[0][0], ZE_WIRE[0][0])
     sv.line(px("P1") + wu * S, oy0 + to_v(ZE_WIRE[0][1]) * S, px("P1") + wu * S, oy0 + to_v(ZE_WIRE[1][1]) * S, "#e65100", ZE_WIRE_W * S * 0.5,
             'stroke-dasharray="6 3" stroke-linecap="round"')
-    for x0, x1, y0, y1, lab in P2_CUTS:
-        u0, u1 = to_u("P2", x0, x1)
-        sv.rect(px("P2") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "#ffffff99", "#e65100", 1.6, 2)
-        sv.text(px("P2") + (u0 + u1) / 2 * S, oy0 + to_v(y0) * S + 12, "플러그 따냄 3)", 9, "#e65100", 700, "middle")
-        cu0, cu1 = to_u("P2", SEN_CONN_R[0], SEN_CONN_R[1])
-        sv.rect(px("P2") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1, 0,
-                'stroke-dasharray="3 2"')
-        ym = (y0 + y1) / 2
-        a, _a = to_u("P2", x0 + 1.0, x0 + 1.0)
+    cu0, cu1 = to_u("P2", SEN_CONN_R[0], SEN_CONN_R[1])
+    sv.rect(px("P2") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1, 0,
+            'stroke-dasharray="3 2"')
+    a, _a = to_u("P2", (SEN_CONN_R[0] + SEN_CONN_R[1]) / 2, 0)
+    if SEN_CABLE_RIGHT:
+        b, _b = to_u("P2", IW - 0.5, IW - 0.5)
+    else:
         b, _b = to_u("P2", 3.5 + BRK_W - 3.0, 3.5 + BRK_W - 3.0)
-        sv.line(px("P2") + a * S, oy0 + to_v(ym) * S, px("P2") + b * S, oy0 + to_v(ym) * S, "#e65100", 3, 'stroke-dasharray="6 3"')
+    sv.line(px("P2") + a * S, oy0 + to_v(SEN_CABLE_Y) * S, px("P2") + b * S, oy0 + to_v(SEN_CABLE_Y) * S, "#e65100", 3, 'stroke-dasharray="6 3"')
     pts = []
     for x, y in SCD_WIRE:
         u, _u = to_u("P2", x, x)
@@ -782,7 +786,8 @@ def draw_top():
         f"PCB {MCU_PCB_L:g} × {MCU_W:g}, 높이 {MCU_T:g} + 테이프 {TAPE_T:g} 3). BOOT/EN은 판을 빼서 누름",
         f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7)는 판3 창 쪽 개스킷 {GASKET:g} 3)",
         f"SHT45: 칩이 판3 창을 보게 뒤집어 M2 볼트 + 스페이서 {SHT_SPACER:g} 3) (QT 높이 {SHT_QT_H:g} 3) 넘김), 판3 구멍 Ø{SHT_HOLE_D + 2 * FIT:g} × 4",
-        f"SEN68: 위아래 뒤집음, 커넥터는 면 B → 판2 플러그 따냄 (흰 칸, 위치 확인 중: 길이 방향 거울로 그림), 케이블은 왼쪽 옆으로 브레이크아웃 (주황 점선)",
+        f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
+        + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 옆으로 꺾여 브레이크아웃"),
         f"SCD41: 판2 왼쪽 아래에 PCB 테이프, 덮개가 판3 쪽 (판3 창 없음, 2026-12-04 사용자 제안). 4핀 → 브레이크아웃 QT (주황 점선) 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 끝이 판2를 뚫고 판1 쪽으로 약 {ZE_PIN_L - TP:.2f} 나옴 → 판1 같은 자리 따냄 (흰 칸)",
@@ -1168,7 +1173,7 @@ def draw_assembly():
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
         (f"· 레인 기판 크기 3), 470µF 길이 {CAP_LEN:g} 3) (지름 {CAP_D:g} 실측). ZE07 선은 판1 앞 핀 끝 납땜 (핀 끝이 판1 앞면 안쪽 {2 * TP - ZE_PIN_L:.2f} → 납땜 자리 3) 확인), 핀 길이 {ZE_PIN_L:g} 4)", False),
-        (f"· SEN68 커넥터는 면 B (판2 쪽, 위치 1)): 판2 관통 따냄에 플러그, 케이블은 SEN68 왼쪽 옆으로 판2 뒤 → 브레이크아웃. 플러그 높이 {PLUG_H:g} 3) > 테이프 {TAPE_T:g} + 판2 {TP:g}이면 판1 따냄 필요 (판1 MCU·레인과 겹침 → 다시 봄)", False),
+        ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로", False),
         ("· 아직 안 그림: 벽 접합(접착·턱), 선 배치", False),
     ]
     sv.rect(28, ny - 22, 1840, len(notes) * 24 + 16, "#fff8e1", "#ffb300", 1.5, 8, 'stroke-dasharray="8 5"')
