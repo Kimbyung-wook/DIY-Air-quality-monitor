@@ -3,7 +3,7 @@
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
 <rect x="0" y="0" width="1800" height="1500" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 초안 3 (부품 뺌, 뒷벽 없음: 판 3이 뒷면, 바닥 아래 양 다리)</text>
-<text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 접은 판 묶음을 위에서 아래로 밀어 넣음 → 귀가 옆벽 위 노치에 걸려 높이 결정 → 혀가 바닥 슬롯에 들어감 → 뚜껑 덮음 (뚜껑 슬롯에 위 혀) → 앞면 TFT 볼트 → USB-C 앵글 플러그를 바닥 구멍으로 꽂음 (케이블은 다리 사이로). 포맥스 2T</text>
+<text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 접은 판 묶음을 위에서 아래로 밀어 넣음 → 귀가 옆벽 위 노치에 걸려 높이 결정 → 혀가 바닥 슬롯에 들어감 → 뚜껑 덮음 (뚜껑 슬롯에 위 혀) → 앞면 TFT 볼트 → Micro USB 앵글 플러그를 바닥 구멍으로 꽂음 (케이블은 다리 사이로). 포맥스 2T</text>
 <text x="160.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >A. 평면도 (뚜껑 뗌, 위에서 봄 · 아래쪽 = 앞면)</text>
 <rect x="220.0" y="210.0" width="250.0" height="230.5" rx="0" fill="#ffffff" stroke="#90a4ae" stroke-width="1" />
 <rect x="210.0" y="440.5" width="270.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6" />
@@ -15,8 +15,8 @@
 <rect x="470.0" y="223.8" width="10.0" height="12.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
 <rect x="353.8" y="345.2" width="102.5" height="22.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
 <rect x="353.8" y="223.8" width="102.5" height="12.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="285.8" y="362.5" width="65.0" height="40.0" rx="3" fill="#fff3e0" stroke="#e65100" stroke-width="1.4" />
-<text x="318.2" y="386.5" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >USB 구멍</text>
+<rect x="254.8" y="361.0" width="60.0" height="40.0" rx="3" fill="#fff3e0" stroke="#e65100" stroke-width="1.4" />
+<text x="284.8" y="385.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >USB 구멍</text>
 <rect x="210.0" y="356.5" width="270.0" height="10.0" rx="0" fill="#b0bec5" stroke="#37474f" stroke-width="1" />
 <rect x="221.2" y="356.5" width="247.5" height="10.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="407.5" y="380.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판1</text>
@@ -57,12 +57,12 @@
 <line x1="210.0" y1="210.0" x2="94.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="90.0" y1="225.0" x2="90.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="84.0" y="221.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >3</text>
-<text x="160.0" y="546.5" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빨강 = 옆벽 위 노치 (귀 끝 = 벽 바깥면), 점선 = 바닥 슬롯 (판 아래), 주황 = USB-C 앵글 플러그 구멍</text>
+<text x="160.0" y="546.5" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빨강 = 옆벽 위 노치 (귀 끝 = 벽 바깥면), 점선 = 바닥 슬롯 (판 아래), 주황 = Micro USB 앵글 플러그 구멍</text>
 <text x="740.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >B. 정면 단면 (앞벽·TFT 뗌, 판1을 앞에서 봄)</text>
 <rect x="770.0" y="210.0" width="83.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
 <rect x="956.2" y="210.0" width="83.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
-<rect x="780.0" y="650.0" width="65.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="910.8" y="650.0" width="3.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="780.0" y="650.0" width="34.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="874.8" y="650.0" width="39.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="1016.2" y="650.0" width="13.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="770.0" y="270.0" width="10.0" height="465.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="1030.0" y="270.0" width="10.0" height="465.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
@@ -71,11 +71,11 @@
 <polygon points="781.2,220.0 855.0,220.0 855.0,211.0 955.0,211.0 955.0,220.0 1028.8,220.0 1040.0,220.0 1040.0,270.0 1028.8,270.0 1028.8,650.0 1015.0,650.0 1015.0,659.0 915.0,659.0 915.0,650.0 781.2,650.0 781.2,270.0 770.0,270.0 770.0,220.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
 <text x="905.0" y="435.0" font-size="16" font-weight="700" fill="#546e7a" text-anchor="middle" >판 1 (부품 뺌)</text>
 <text x="905.0" y="457.0" font-size="12" font-weight="400" fill="#78909c" text-anchor="middle" >판3도 같은 외곽 (판2는 좌우 뒤집힘)</text>
-<rect x="855.8" y="625.0" width="45.0" height="6.0" rx="0" fill="#3949ab55" stroke="#3949ab" stroke-width="1" />
-<rect x="857.2" y="631.0" width="42.0" height="27.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 2"/>
-<rect x="848.2" y="658.0" width="60.0" height="50.0" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="1.5" stroke-dasharray="4 2"/>
-<text x="878.2" y="687.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >앵글 플러그</text>
-<text x="878.2" y="699.0" font-size="9" font-weight="400" fill="#e65100" text-anchor="middle" >케이블 → 뒤</text>
+<rect x="824.8" y="615.0" width="40.0" height="25.0" rx="0" fill="#3949ab55" stroke="#3949ab" stroke-width="1" />
+<rect x="827.2" y="640.0" width="35.0" height="25.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 2"/>
+<rect x="817.2" y="665.0" width="55.0" height="45.0" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="844.8" y="689.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >앵글 플러그</text>
+<text x="844.8" y="699.0" font-size="9" font-weight="400" fill="#e65100" text-anchor="middle" >케이블 → 뒤</text>
 <line x1="830.0" y1="170.0" x2="830.0" y2="330.0" stroke="#37474f" stroke-width="2.5" marker-end="url(#arr)"/>
 <text x="838.0" y="180.0" font-size="11" font-weight="700" fill="#37474f" text-anchor="start" >위에서 아래로</text>
 <line x1="855.0" y1="220.0" x2="855.0" y2="202.0" stroke="#78909c" stroke-width="0.8" />
@@ -129,8 +129,8 @@
 <rect x="1505.5" y="260.0" width="10.0" height="350.0" rx="0" fill="url(#vent)" stroke="none" stroke-width="1" />
 <text x="1540.5" y="435.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="start" >← 판3 창 = 뒷면 통풍</text>
 <text x="1449.8" y="435.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >판2·판3 센서</text>
-<path d="M1340.5,625.0 L1375.5,625.0 L1375.5,685.0 L1550.5,685.0 L1550.5,710.0 L1340.5,710.0 Z" fill="#fff3e0" fill-opacity="0.6" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
-<text x="1340.5" y="724.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >USB-C 앵글 플러그 + 케이블 → 뒤 (숨은선)</text>
+<path d="M1342.0,640.0 L1377.0,640.0 L1377.0,685.0 L1550.5,685.0 L1550.5,710.0 L1342.0,710.0 Z" fill="#fff3e0" fill-opacity="0.6" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="1342.0" y="724.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >Micro USB 앵글 플러그 + 케이블 → 뒤 (숨은선)</text>
 <line x1="1300.0" y1="735.0" x2="1300.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1374.0" y1="735.0" x2="1374.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1300.0" y1="761.0" x2="1374.0" y2="761.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -182,14 +182,14 @@
 <rect x="627.2" y="920.0" width="180.0" height="166.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="723.5" y="1017.4" width="73.8" height="16.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <rect x="723.5" y="929.9" width="73.8" height="9.0" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
-<rect x="674.5" y="1029.8" width="46.8" height="28.8" rx="3" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
+<rect x="652.2" y="1028.7" width="43.2" height="28.8" rx="3" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
 <text x="717.2" y="1111.2" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >바닥 (옆벽 사이)  50 × 46.1</text>
 <rect x="880.0" y="920.0" width="194.4" height="173.2" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="940.3" y="1017.4" width="73.8" height="16.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <rect x="940.3" y="929.9" width="73.8" height="9.0" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <text x="977.2" y="1111.2" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >뚜껑 (전체를 덮음)  54 × 48.1</text>
 <text x="620.0" y="1138.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >슬롯 20.5 × 4.5 (판1+2), 20.5 × 2.5 (판3), 관통</text>
-<text x="620.0" y="1156.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 슬롯은 오른쪽 X 27~47, 뚜껑은 가운데. USB 구멍 13 × 8 (주황)</text>
+<text x="620.0" y="1156.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 슬롯은 오른쪽 X 27~47, 뚜껑은 가운데. USB 구멍 12 × 8 (주황)</text>
 <text x="1180.0" y="866.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >E. 케이스 판 목록 (초안, 2T)</text>
 <text x="1180.0" y="900.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >바닥</text>
 <text x="1260.0" y="900.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >50 × 46.1</text>
@@ -214,8 +214,8 @@
 <text x="1180.0" y="1118.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감</text>
 <text x="1180.0" y="1144.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 틈: 옆벽 0.25, 슬롯·노치 폭 0.25/쪽, 슬롯 길이 0.25/쪽</text>
 <text x="1180.0" y="1170.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   → 시험 조각으로 끼워 보고 확정</text>
-<text x="1180.0" y="1196.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 다리 15: USB-C 앵글 플러그 높이 실측 후 (플러그 + 케이블 굽힘)</text>
-<text x="1180.0" y="1222.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB 구멍 위치: ESP32 전원 포트(오른쪽 가정) 실측 후</text>
+<text x="1180.0" y="1196.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 다리 15: Micro USB 앵글 플러그 높이 실측 후 (플러그 + 케이블 굽힘)</text>
+<text x="1180.0" y="1222.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB 구멍 위치: NodeMCU-32S Micro USB (보드 가운데 가정) 실측 후</text>
 <text x="1180.0" y="1248.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   케이블은 다리 사이로 뒤쪽 (앵글 방향에 따라 앞)</text>
 <text x="1180.0" y="1274.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), TFT 창·볼트</text>
 </svg>

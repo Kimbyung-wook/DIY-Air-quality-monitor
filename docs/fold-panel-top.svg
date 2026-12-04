@@ -13,7 +13,7 @@
 <line x1="690.0" y1="196.0" x2="690.0" y2="636.2" stroke="#d32f2f" stroke-width="2" stroke-dasharray="9 5"/>
 <text x="690.0" y="188.0" font-size="12" font-weight="700" fill="#d32f2f" text-anchor="middle" >경첩 2 · 골접기</text>
 <polygon points="160.3,218.3 228.2,218.3 228.2,210.0 320.2,210.0 320.2,218.3 388.0,218.3 398.4,218.3 398.4,264.3 388.0,264.3 388.0,334.2 384.6,334.2 384.6,495.2 388.0,495.2 388.0,613.9 375.4,613.9 375.4,622.2 283.4,622.2 283.4,613.9 160.3,613.9 160.3,264.3 150.0,264.3 150.0,218.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
-<text x="274.2" y="652.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 1: ESP32 + 레인 기판·전원 소자</text>
+<text x="274.2" y="652.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 1: NodeMCU-32S + 레인 기판·전원 소자</text>
 <rect x="228.2" y="210.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="283.4" y="613.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <polygon points="411.0,218.3 478.9,218.3 478.9,210.0 570.9,210.0 570.9,218.3 638.8,218.3 649.1,218.3 649.1,264.3 638.8,264.3 638.8,613.9 515.7,613.9 515.7,622.2 423.7,622.2 423.7,613.9 411.0,613.9 411.0,495.2 414.5,495.2 414.5,334.2 411.0,334.2 411.0,264.3 400.7,264.3 400.7,218.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
@@ -25,31 +25,31 @@
 <rect x="809.2" y="210.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="864.4" y="613.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <text x="150.0" y="674.2" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빗금 = 혀 20 × 1.8 (바깥면보다 0.2 안쪽). 위 혀 가운데, 아래 혀 오른쪽 (바닥 USB 구멍 피함). 귀 = 옆벽 노치에 걸려 높이 결정. 점무늬 = 판3 창</text>
-<rect x="284.5" y="233.0" width="87.4" height="36.8" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
-<text x="328.2" y="251.4" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 옆 비움</text>
+<rect x="284.5" y="366.4" width="87.4" height="64.4" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="328.2" y="398.6" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 옆 비움</text>
 <rect x="551.3" y="233.0" width="86.5" height="368.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
 <text x="594.6" y="417.0" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >판3 센서가 접혀 오는 자리 (비움)</text>
-<rect x="160.3" y="233.0" width="116.8" height="28.5" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
-<text x="218.8" y="246.3" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >안테나</text>
-<text x="218.8" y="259.3" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3.3</text>
-<rect x="160.3" y="261.5" width="116.8" height="288.4" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
-<text x="218.8" y="404.7" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >ESP32-S3</text>
-<text x="218.8" y="417.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 5</text>
-<rect x="168.2" y="549.9" width="101.2" height="41.9" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
-<text x="218.8" y="569.9" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >USB-C ×2</text>
-<text x="218.8" y="582.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3.3</text>
-<rect x="287.3" y="274.4" width="81.9" height="81.9" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="328.2" y="314.3" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6</text>
-<text x="328.2" y="327.3" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 2.6</text>
-<rect x="284.5" y="364.1" width="50.6" height="78.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="309.8" y="402.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
-<text x="309.8" y="415.2" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3.4</text>
-<rect x="337.4" y="396.3" width="34.5" height="62.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="354.7" y="426.3" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압</text>
-<text x="354.7" y="439.3" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3</text>
-<rect x="284.5" y="465.3" width="73.6" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="321.3" y="491.9" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
-<text x="321.3" y="504.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 8</text>
+<rect x="160.3" y="383.6" width="116.8" height="28.8" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
+<text x="218.8" y="397.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >안테나</text>
+<text x="218.8" y="410.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3.3</text>
+<rect x="160.3" y="412.4" width="116.8" height="184.0" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
+<text x="218.8" y="503.4" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
+<text x="218.8" y="516.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 5</text>
+<rect x="198.1" y="596.4" width="41.4" height="9.2" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
+<text x="218.8" y="600.0" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" >µUSB</text>
+<text x="218.8" y="613.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 2.6</text>
+<rect x="160.3" y="233.0" width="81.9" height="81.9" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
+<text x="201.3" y="272.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6</text>
+<text x="201.3" y="285.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 2.6</text>
+<rect x="160.3" y="322.7" width="78.2" height="50.6" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="199.4" y="347.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
+<text x="199.4" y="360.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3.4</text>
+<rect x="245.4" y="233.0" width="31.7" height="62.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="261.3" y="263.1" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압</text>
+<text x="261.3" y="276.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 3</text>
+<rect x="284.5" y="233.0" width="73.6" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="321.3" y="259.6" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="321.3" y="272.6" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 8</text>
 <rect x="284.5" y="532.0" width="73.6" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
 <text x="321.3" y="558.6" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
 <text x="321.3" y="571.6" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >높이 8</text>
