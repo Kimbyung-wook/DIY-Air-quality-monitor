@@ -481,7 +481,7 @@
 <text x="280.0" y="2186.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >감압식 터치 받침. 귀 + 아래 혀, 핀헤더 창 2) (SD 슬롯은 누름), TFT 볼트 Ø3.3 × 4 + 스페이서 3.4</text>
 <text x="40.0" y="2212.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
 <text x="150.0" y="2212.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >55 × 89.6</text>
-<text x="280.0" y="2212.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 50.5 × 86 + 귀 + 혀. 판1 따냄 없음, 판3 창 4종 (보드 고정 구멍 없음, 테이프)</text>
+<text x="280.0" y="2212.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 50.5 × 86 + 귀 + 혀. 판1 따냄 없음, 판3 창 5종 (보드 고정 구멍 없음, 테이프)</text>
 <text x="900.0" y="2000.0" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="start" >K. 겹침 검사 (생성기가 계산) — 경고 0건</text>
 <text x="900.0" y="2030.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (틈 0.3), 판 몸통 안, 선 홈·경첩 1 테이프(판1·판2), 경첩 2 테이프(판2·판3): 겹침 없음 (부품 11개)</text>
 <text x="900.0" y="2048.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 SEN6x 브레이크아웃 ↔ 판3 SHT45: 정면 겹침, 높이 합 13.70 vs 틈 23.30</text>
@@ -503,7 +503,7 @@
 <text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3: 5.0 (높이 18.30 5)) → 캔이 판3에 안 닿음, 판3 창 Ø12 3) 그대로 (Ø20.4 불필요)</text>
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃(판2)·SHT45(판3) 같은 자리 X 3.5~21.28, Y 30~55.4: SCD41(판2 Y ~14.7)과 정면 Y 거리 15.3 (정면에서 안 겹침 → 깊이 충돌 없음)</text>
 <text x="900.0" y="2372.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃 ↔ SHT45 핀 줄: 정면 X 6.88, Y 37.62(VIN)~47.78(SDA), SHT45 핀 정면 X 17.90, 높이 차 0.00, 순서 같음 → 펼치면 수평 일직선: 6.63 + 펼친 틈 23.3 + 17.65 = 선 길이 약 47.6</text>
-<text x="900.0" y="2390.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄, 판3 창 없음 (§5.1 습도 구멍은 칩 윗면). 칩 앞 공기 틈 = 판2–판3 23.3 − SHT45 5.8 − 마주 보는 브레이크아웃 6.9 = 10.6 (통기구 공기 길 안)</text>
+<text x="900.0" y="2390.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 X 8.89~15.89, Y 39.20~46.20 (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 2.01), 다른 판3 창과 겹침 없음. 칩 앞 공기 틈 = 판2–판3 23.3 − SHT45 5.8 − 마주 보는 브레이크아웃 6.9 = 10.6 (통기구 공기 길 안)</text>
 <text x="900.0" y="2408.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 너트 자리(±3.35)까지 0.40 → 홀 줄 안쪽</text>
 <text x="900.0" y="2426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 5: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 29</text>
 <text x="900.0" y="2444.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 745 (앞 170 + 옆 2 × 160 + 열린 뒤 255) ↔ 바닥 통기구 330: 2.3배</text>
