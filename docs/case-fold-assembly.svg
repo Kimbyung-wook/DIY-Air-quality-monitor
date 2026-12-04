@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2786" viewBox="0 0 2000 2786">
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2930" viewBox="0 0 2000 2930">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="2000" height="2786" fill="#ffffff"/>
+<rect x="0" y="0" width="2000" height="2930" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 폴드 판 초안 5 (뒷벽 없음: 판 3이 뒷면, 바닥 평평, USB-C는 왼쪽 옆벽)</text>
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 TFT를 볼트로 단 받침판을 위에서 아래로 밀어 넣음 (귀 → 옆벽 노치, 액정이 앞벽 창에 닿음) → 접은 판 묶음을 같은 방법으로 → 혀가 바닥·뚜껑 슬롯에 → 뚜껑 덮음 → USB-C 플러그를 왼쪽 옆벽 구멍으로. 포맥스 2T</text>
 <text x="40.0" y="88.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면)·설계값, 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
@@ -257,8 +257,8 @@
 <line x1="170.0" y1="1140.0" x2="154.0" y2="1140.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="150.0" y1="980.0" x2="150.0" y2="1140.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="144.0" y="1064.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >노치·귀 10</text>
-<text x="700.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >E. 바닥판 · 뚜껑 (위에서 봄, 아래 = 앞)</text>
-<rect x="727.2" y="960.0" width="183.6" height="190.8" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<text x="700.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >E. 바닥판 · 뚜껑 (위에서 봄, 아래 = 앞) — 핑거 조인트</text>
+<polygon points="727.2,1150.8 804.0,1150.8 804.0,1158.0 834.0,1158.0 834.0,1150.8 910.8,1150.8 910.8,1123.5 918.0,1123.5 918.0,1096.3 910.8,1096.3 910.8,1069.0 918.0,1069.0 918.0,1041.8 910.8,1041.8 910.8,1014.5 918.0,1014.5 918.0,987.3 910.8,987.3 910.8,960.0 727.2,960.0 727.2,987.3 720.0,987.3 720.0,1014.5 727.2,1014.5 727.2,1041.8 720.0,1041.8 720.0,1069.0 727.2,1069.0 727.2,1096.3 720.0,1096.3 720.0,1123.5 727.2,1123.5" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="743.4" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
 <rect x="757.8" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
 <rect x="772.2" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
@@ -273,9 +273,9 @@
 <rect x="782.6" y="1112.6" width="72.7" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <rect x="782.6" y="1061.5" width="72.7" height="15.1" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <rect x="782.6" y="970.4" width="72.7" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
-<text x="819.0" y="1178.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >바닥 (옆벽 사이)</text>
-<text x="819.0" y="1194.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >51 × 53.0 5)</text>
-<rect x="970.0" y="960.0" width="198.0" height="198.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<text x="819.0" y="1178.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >바닥 (혀 → 옆벽 구멍·앞벽)</text>
+<text x="819.0" y="1194.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >51 × 53.0 5) (혀 포함 55 × 55.0)</text>
+<polygon points="970.0,1158.0 1003.1,1158.0 1003.1,1150.8 1030.0,1150.8 1030.0,1158.0 1055.5,1158.0 1055.5,1150.8 1082.5,1150.8 1082.5,1158.0 1108.0,1158.0 1108.0,1150.8 1134.9,1150.8 1134.9,1158.0 1168.0,1158.0 1168.0,1147.6 1160.8,1147.6 1160.8,1123.8 1168.0,1123.8 1168.0,1109.4 1160.8,1109.4 1160.8,1079.9 1168.0,1079.9 1168.0,1058.3 1160.8,1058.3 1160.8,1032.2 1168.0,1032.2 1168.0,1007.6 1160.8,1007.6 1160.8,981.6 1168.0,981.6 1168.0,960.0 970.0,960.0 970.0,981.6 977.2,981.6 977.2,1007.6 970.0,1007.6 970.0,1032.2 977.2,1032.2 977.2,1058.3 970.0,1058.3 970.0,1079.9 977.2,1079.9 977.2,1109.4 970.0,1109.4 970.0,1123.8 977.2,1123.8 977.2,1147.6 970.0,1147.6" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="993.4" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
 <rect x="1007.8" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
 <rect x="1022.2" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
@@ -289,15 +289,21 @@
 <rect x="1137.4" y="992.9" width="7.2" height="54.0" rx="1" fill="#ffffff" stroke="#2e7d32" stroke-width="1" />
 <rect x="1032.6" y="1061.5" width="72.7" height="15.1" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
 <rect x="1032.6" y="970.4" width="72.7" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
-<text x="1069.0" y="1178.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >뚜껑 (전체를 덮음)</text>
+<text x="1069.0" y="1178.0" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >뚜껑 (노치 ← 벽 혀, 위로 빠짐)</text>
 <text x="1069.0" y="1194.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >55 × 55.0 5)</text>
 <text x="700.0" y="1212.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >슬롯 20.2 × 4.2 (판1+2), 20.2 × 2.2 (판3·TFT 받침판), 관통, 가운데.</text>
 <text x="700.0" y="1230.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >TFT 받침판 슬롯은 바닥에만 (반대쪽은 핀헤더 자리)</text>
 <text x="700.0" y="1248.8" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 발은 앞벽·옆벽에 (G·H).</text>
 <text x="700.0" y="1264.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >초록 = 통기구 11개 2 × 15, 살 2 3) (뚜껑·바닥 같은 자리, 판2–판3 사이)</text>
 <text x="700.0" y="1280.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >발 7 (앞벽 사다리꼴 따냄, 옆벽 평평): 앞 따냄 + 열린 뒤로 공기가 바닥 통기구로</text>
-<text x="1290.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >G. 왼쪽 옆벽 (바깥 왼쪽에서 봄 · 왼쪽 = 앞)</text>
-<polygon points="1330.0,960.0 1360.2,960.0 1360.2,996.0 1368.2,996.0 1368.2,960.0 1404.2,960.0 1404.2,996.0 1419.3,996.0 1419.3,960.0 1502.4,960.0 1502.4,996.0 1510.4,996.0 1510.4,960.0 1520.8,960.0 1520.8,1302.0 1330.0,1302.0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<text x="700.0" y="1298.8" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >핑거 조인트 (톱니 깊이 2 = 상대 판 두께, 끼움 0.1/쪽): 바닥 혀 옆 3 × 2 (7등분, 옆벽 닫힌 구멍)·앞 1 (따냄 윗변)</text>
+<text x="700.0" y="1314.8" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >뚜껑 노치: 앞 3 ← 앞벽 혀 (7등분), 옆 4 × 2 ← 옆벽 혀 (귀 노치 사이, 노치 위는 뚜껑이 누름)</text>
+<text x="700.0" y="1330.8" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >꼭짓점 칸: 위 4곳 = 뚜껑, 아래 앞 2곳 = 앞벽. 뚜껑 노치는 모두 위로 열림 → 뒤에서 밀어 올려 세로로 뺌</text>
+<text x="1290.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >G. 왼쪽 옆벽 (바깥 왼쪽에서 봄 · 왼쪽 = 앞) — 핑거</text>
+<polygon points="1330.0,960.0 1333.6,960.0 1333.6,952.8 1356.6,952.8 1356.6,960.0 1360.2,960.0 1360.2,996.0 1368.2,996.0 1368.2,960.0 1371.8,960.0 1371.8,952.8 1400.6,952.8 1400.6,960.0 1404.2,960.0 1404.2,996.0 1419.3,996.0 1419.3,960.0 1422.9,960.0 1422.9,952.8 1448.2,952.8 1448.2,960.0 1473.5,960.0 1473.5,952.8 1498.8,952.8 1498.8,960.0 1502.4,960.0 1502.4,996.0 1510.4,996.0 1510.4,960.0 1520.8,960.0 1520.8,1302.0 1330.0,1302.0 1330.0,1248.0 1322.8,1248.0 1322.8,1219.2 1330.0,1219.2 1330.0,1190.4 1322.8,1190.4 1322.8,1161.6 1330.0,1161.6 1330.0,1132.8 1322.8,1132.8 1322.8,1104.0 1330.0,1104.0 1330.0,1075.2 1322.8,1075.2 1322.8,1046.4 1330.0,1046.4 1330.0,1017.6 1322.8,1017.6 1322.8,988.8 1330.0,988.8" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="1356.9" y="1269.2" width="28.0" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1" />
+<rect x="1411.4" y="1269.2" width="28.0" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1" />
+<rect x="1465.9" y="1269.2" width="28.0" height="7.9" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1" />
 <rect x="1377.0" y="1160.2" width="24.8" height="46.1" rx="3" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
 <text x="1407.8" y="1187.2" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >USB 구멍 6.9 × 12.8 3)</text>
 <line x1="1330.0" y1="1302.0" x2="1330.0" y2="1332.0" stroke="#78909c" stroke-width="0.8" />
@@ -320,15 +326,16 @@
 <line x1="1389.4" y1="1183.2" x2="1318.0" y2="1183.2" stroke="#78909c" stroke-width="0.8" />
 <line x1="1314.0" y1="1269.6" x2="1314.0" y2="1183.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1308.0" y="1230.4" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >24</text>
-<text x="1330.0" y="948.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="start" >노치 3곳 (받침판·판1+2·판3) 깊이 10</text>
+<text x="1330.0" y="944.8" font-size="10" font-weight="700" fill="#c62828" text-anchor="start" >노치 3곳 (받침판·판1+2·판3) 깊이 10</text>
 <text x="1330.0" y="1386.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 발 7은 평평 (길이 전체가 책상에 닿음)</text>
-<text x="40.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >H. 앞벽 (앞에서 봄) — TFT 창</text>
-<polygon points="160.0,1480.0 358.0,1480.0 358.0,1822.0 329.2,1822.0 304.0,1796.8 214.0,1796.8 188.8,1822.0 160.0,1822.0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<text x="1330.0" y="1402.0" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >앞 끝 혀 5 → 앞벽 노치, 위 혀 4 → 뚜껑 노치, 흰 구멍 3 = 바닥 혀 (7.77 × 2.2)</text>
+<text x="40.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >H. 앞벽 (앞에서 봄) — TFT 창, 핑거</text>
+<polygon points="160.0,1480.0 193.4,1480.0 193.4,1472.8 219.7,1472.8 219.7,1480.0 245.9,1480.0 245.9,1472.8 272.1,1472.8 272.1,1480.0 298.3,1480.0 298.3,1472.8 324.6,1472.8 324.6,1480.0 358.0,1480.0 358.0,1508.4 350.8,1508.4 350.8,1538.0 358.0,1538.0 358.0,1566.0 350.8,1566.0 350.8,1595.6 358.0,1595.6 358.0,1623.6 350.8,1623.6 350.8,1653.2 358.0,1653.2 358.0,1681.2 350.8,1681.2 350.8,1710.8 358.0,1710.8 358.0,1738.8 350.8,1738.8 350.8,1768.4 358.0,1768.4 358.0,1822.0 329.2,1822.0 304.0,1796.8 274.4,1796.8 274.4,1789.2 243.6,1789.2 243.6,1796.8 214.0,1796.8 188.8,1822.0 160.0,1822.0 160.0,1768.4 167.2,1768.4 167.2,1738.8 160.0,1738.8 160.0,1710.8 167.2,1710.8 167.2,1681.2 160.0,1681.2 160.0,1653.2 167.2,1653.2 167.2,1623.6 160.0,1623.6 160.0,1595.6 167.2,1595.6 167.2,1566.0 160.0,1566.0 160.0,1538.0 167.2,1538.0 167.2,1508.4 160.0,1508.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="181.6" y="1496.2" width="154.8" height="277.2" rx="0" fill="none" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="192.5" y="1552.6" width="132.9" height="177.0" rx="0" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.4" />
 <text x="259.0" y="1645.1" font-size="12" font-weight="700" fill="#6a1b9a" text-anchor="middle" >창</text>
-<line x1="192.5" y1="1468.0" x2="325.5" y2="1468.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="259.0" y="1464.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >창 36.92 2)</text>
+<line x1="192.5" y1="1542.6" x2="325.5" y2="1542.6" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="259.0" y="1538.6" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >창 36.92 2)</text>
 <line x1="325.1" y1="1729.6" x2="372.0" y2="1729.6" stroke="#78909c" stroke-width="0.8" />
 <line x1="325.1" y1="1552.6" x2="372.0" y2="1552.6" stroke="#78909c" stroke-width="0.8" />
 <line x1="376.0" y1="1729.6" x2="376.0" y2="1552.6" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -351,6 +358,7 @@
 <text x="176.3" y="1852.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >9.04 5)</text>
 <text x="40.0" y="1878.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >55 × 95: 발 7 사다리꼴 따냄, 끝 8, 옆면 45°</text>
 <text x="40.0" y="1894.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >창 = 보이는 영역 2) + 0.2 (액정 가운데 3)). 볼트 구멍 없음</text>
+<text x="40.0" y="1926.0" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >위 혀 3 → 뚜껑, 양옆 노치 5 ← 옆벽 혀 (11등분 8.0, 양 끝·발은 앞벽), 아래 노치 ← 바닥 혀</text>
 <text x="40.0" y="1910.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT 핀헤더 위 (180° 장착, 2026-12-04 유지), 점선 = TFT 기판</text>
 <text x="580.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >I. TFT 받침판 (포맥스 2T, 앞에서 봄)</text>
 <polygon points="607.6,1796.1 663.0,1796.1 663.0,1802.6 735.0,1802.6 735.0,1796.1 790.4,1796.1 790.4,1522.5 798.0,1522.5 798.0,1486.5 600.0,1486.5 600.0,1522.5 607.6,1522.5" fill="#ede7f6" stroke="#6a1b9a" stroke-width="1.6" />
@@ -454,19 +462,19 @@
 <text x="40.0" y="2000.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >F. 케이스 판 목록 (포맥스 2T)</text>
 <text x="40.0" y="2030.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >바닥</text>
 <text x="150.0" y="2030.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >51 × 53.0</text>
-<text x="280.0" y="2030.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >옆벽 사이. 슬롯 3 (가운데), 통기구 11. 평평 (발은 벽에)</text>
+<text x="280.0" y="2030.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >옆벽 사이 (혀 포함 55 × 55.0): 혀 옆 3 × 2 → 옆벽 구멍, 앞 1 → 앞벽. 슬롯 3 (가운데), 통기구 11. 평평 (발은 벽에)</text>
 <text x="40.0" y="2056.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뚜껑</text>
 <text x="150.0" y="2056.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >55 × 55.0</text>
-<text x="280.0" y="2056.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >슬롯 2 (관통, 가운데)</text>
+<text x="280.0" y="2056.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >노치 앞 3·옆 4 × 2 (벽 혀가 들어옴, 위로 빠짐). 슬롯 2 (관통, 가운데), 통기구 11</text>
 <text x="40.0" y="2082.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >앞벽</text>
 <text x="150.0" y="2082.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >55 × 95</text>
-<text x="280.0" y="2082.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 아래 발 7 (사다리꼴 따냄). TFT 창 36.92 × 49.16 2) (볼트 구멍 없음)</text>
+<text x="280.0" y="2082.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >위 혀 3, 옆 노치 5 × 2, 아래 노치 1. 바닥 아래 발 7 (사다리꼴 따냄). TFT 창 36.92 × 49.16 2) (볼트 구멍 없음)</text>
 <text x="40.0" y="2108.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 (왼)</text>
 <text x="150.0" y="2108.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >53.0 × 95</text>
-<text x="280.0" y="2108.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 7 (평평), 위 노치 3 (깊이 10), USB-C 구멍 6.9 × 12.8 3)</text>
+<text x="280.0" y="2108.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >앞 혀 5, 위 혀 4, 바닥 혀 구멍 3. 발 7 (평평), 위 노치 3 (깊이 10), USB-C 구멍 6.9 × 12.8 3)</text>
 <text x="40.0" y="2134.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 (오른)</text>
 <text x="150.0" y="2134.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >53.0 × 95</text>
-<text x="280.0" y="2134.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >발 7 (평평), 위 노치 3 (깊이 10)</text>
+<text x="280.0" y="2134.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >왼쪽과 같은 톱니·구멍. 발 7 (평평), 위 노치 3 (깊이 10)</text>
 <text x="40.0" y="2160.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뒷벽</text>
 <text x="150.0" y="2160.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >없음</text>
 <text x="280.0" y="2160.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >판 3이 뒷면</text>
@@ -505,13 +513,21 @@
 <text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 7: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 25</text>
 <text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 581 (앞 사다리꼴 따냄 224 + 열린 뒤 357, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.76배</text>
 <text x="900.0" y="2516.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
-<rect x="28.0" y="2552.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="40.0" y="2574.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
-<text x="40.0" y="2598.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
-<text x="40.0" y="2622.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
-<text x="40.0" y="2646.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
-<text x="40.0" y="2670.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
-<text x="40.0" y="2694.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 20 × 20 × 1.6·470µF 8.2 × 12.3 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
-<text x="40.0" y="2718.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
-<text x="40.0" y="2742.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), 선 배치</text>
+<text x="900.0" y="2534.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 핑거 조인트 (톱니 깊이 2, 끼움 0.1/쪽): 앞벽↔옆벽 11등분 8.0 (옆벽 혀 Y 6.0~14.0, 22.0~30.0, 38.0~46.0, 54.0~62.0, 70.0~78.0), 바닥↔옆벽 7등분 (바닥 혀 Z 7.6~15.1, 22.7~30.3, 37.9~45.4 → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 3등분 (X 21.3~29.7), 뚜껑↔앞벽 7등분 (앞벽 혀 X 7.3~14.6, 21.9~29.1, 36.4~43.7), 뚜껑↔옆벽 (옆벽 혀 Z 1.0~7.4, 11.6~19.6, 25.8~32.8, 39.9~46.9). 가장 좁은 톱니 6.4</text>
+<text x="900.0" y="2552.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑↔옆벽 톱니 ↔ 옆벽 귀 노치 3곳: 겹침 없음, 최소 살 1.0 → 노치 위는 모두 뚜껑 (뚜껑이 귀를 누름)</text>
+<text x="900.0" y="2570.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 ↔ 톱니: 앞 끝(Z 0)까지 13.0, 바닥 혀 구멍 위 끝까지 17.5</text>
+<text x="900.0" y="2588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 바닥 혀 구멍 7.77 × 2.2 × 3: 아래 발 살 6.9, 앞 끝 살 7.5, 뒤 끝 살 7.5 (닫힌 구멍)</text>
+<text x="900.0" y="2606.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X 13~38): 살 8.2, 노치 윗면 Y 0.1 (바닥 윗면)</text>
+<text x="900.0" y="2624.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 TFT 창 ↔ 톱니: 위(뚜껑 혀 뿌리 Y 86)까지 20.17, 옆 노치(X 0·51)까지 7.04</text>
+<text x="900.0" y="2642.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑·바닥 슬롯(Z ≥ 8.4)·통기구(X 4.5~46.5) ↔ 톱니(앞 Z &lt; 0, 옆 X &lt; 0·&gt; 51): 겹침 없음</text>
+<text x="900.0" y="2660.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑 빼기: 뚜껑 노치는 모두 위(+Y)로 열리고 Z접기 판 위 혀도 세로 → 뒤 열린 쪽에서 손으로 밀어 올리면 세로로 빠짐 (걸림 없음)</text>
+<rect x="28.0" y="2696.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="40.0" y="2718.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
+<text x="40.0" y="2742.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
+<text x="40.0" y="2766.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
+<text x="40.0" y="2790.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
+<text x="40.0" y="2814.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
+<text x="40.0" y="2838.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 20 × 20 × 1.6·470µF 8.2 × 12.3 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
+<text x="40.0" y="2862.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
+<text x="40.0" y="2886.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 벽 접합: 핑거 조인트 (E·G·H, 끼움 0.1/쪽 → 시험 조각으로 맞춤). 뚜껑도 핑거 (뒤가 열려 밀어 올리기 쉬움, 접착 안 함), 다른 벽은 접착 여부 미정. A·B·C 단면은 톱니 생략. 아직 안 그림: 선 배치</text>
 </svg>
