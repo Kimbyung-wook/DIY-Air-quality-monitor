@@ -13,7 +13,7 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
   판1·판3 (부품면이 앞): u = X − 틈,  판2 (부품면이 뒤, 산접기로 뒤집힘): u = BW − (X − 틈)
 
 초안 이력 (사용자 결정):
-- 초안 2·3: 포크 = 옆벽 위 끝 노치, 귀 길이 10, 귀 끝 = 옆벽 바깥면. 판 ↔ 옆벽 틈 0.25. 혀 끝 0.2 들어감.
+- 초안 2·3: 포크 = 옆벽 위 끝 노치, 귀 길이 10, 귀 끝 = 옆벽 바깥면. 판 ↔ 옆벽 틈 0.25 (→ 2026-12-04 0.1). 혀 끝 0.2 들어감.
   바닥·뚜껑 슬롯(혀)은 판 폭의 절반 이하. 뒷벽 없음: 판 3이 뒷면, 옆벽·바닥·뚜껑은 판 3 뒤로 3 더 길게.
   판 사이 선 홈은 판 가장자리에서 살짝 안쪽, 세로로 길고 얇게. 포맥스 2T
 - 초안 4: MCU를 NodeMCU-32S(≈26 × 52 추정)로, 판1 왼쪽 아래 세로, USB-C가 바닥 구멍 + 양 다리
@@ -40,16 +40,18 @@ import os
 # ================================================================ 케이스 구조 (초안 2~4에서 이어짐)
 TP = 2.0            # Z접기 판 포맥스 두께
 TW = 2.0            # 케이스 판(앞벽·옆벽·바닥·뚜껑) 포맥스 두께
-CLR_SIDE = 0.25     # 판 몸통 ↔ 옆벽 틈
+# 판 간 공차 0.1 (2026-12-04 사용자, 0.25 → 0.1). 끼움 시험 조각은 나중에, 그때 값 조정
+CLR_SIDE = 0.1      # 판 몸통 ↔ 옆벽 틈
 EAR_W = CLR_SIDE + TW           # 귀 돌출 = 틈 + 벽 두께 → 귀 끝 = 옆벽 바깥면
 EAR_H = 10.0        # 귀 길이 (= 옆벽 위 노치 깊이)
 TONGUE_RECESS = 0.2  # 혀 끝을 케이스 바깥면보다 들어가게
 TONGUE = TW - TONGUE_RECESS     # 혀 길이 1.8
 TONGUE_L = 20.0     # 혀 폭 (판 폭의 절반 이하)
-SLOT_CLR = 0.25     # 슬롯·노치 한쪽 틈 (두께 방향)
-SLOT_END = 0.25     # 바닥·뚜껑 슬롯 길이 방향 한쪽 틈
+SLOT_CLR = 0.1      # 슬롯·노치 한쪽 틈 (두께 방향)
+SLOT_END = 0.1      # 바닥·뚜껑 슬롯 길이 방향 한쪽 틈
 EXT = 3.0           # 옆벽·바닥·뚜껑이 판 3 뒷면보다 뒤로 더 나온 길이
 RELIEF = 0.75       # 경첩 1 테이프가 감기는 판 가장자리 파냄
+HINGE_TAPE_T = 0.3  # 경첩 = tesa 천 테이프 (2026-12-04 사용자), 두께 3)
 HOLE_W, HOLE_L, HOLE_EDGE = 3.0, 26.0, 3.0   # 판1·판2 선 홈 (폭 × 길이, 가장자리 ↔ 홈)
 
 # ================================================================ 부품 치수 (docs/parts에서 옮김)
@@ -200,7 +202,7 @@ SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "
          "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)", "470µF ×2 (3.3V)": "470µF ×2" + chr(10) + "(3.3V)"}
 NL = chr(10)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
-MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.25보다 0.25 안쪽), 왼쪽 옆벽을 봄
+MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.1보다 0.4 안쪽), 왼쪽 옆벽을 봄
 MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 너트 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
 SEN_X0, SEN_Y0 = 24.2, 1.0
 # SEN6x 브레이크아웃(판2)과 SHT45(판3)를 같은 자리 (2026-12-04 사용자: 같은 크기, 같은 높이, SCD41과 떨어지게).
@@ -264,7 +266,7 @@ KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MC
 
 SEN_FLIP = False   # True = 위아래 뒤집음 (사용자 요청 2026-12-04), False = 초안 5 처음 방향.
                    # 플러그가 몸체 안 → 케이블은 Ø6 쪽 긴 변 옆으로 나옴. 뒤집으면 그 변이 오른쪽 옆벽 쪽 (틈 1.2, 꺾을 자리 없음,
-                   # 경첩 1 가장자리 ↔ 옆벽 0.25라 판1로도 못 감) → 처음 방향: 왼쪽 브레이크아웃 쪽 틈 2.9로 바로 꽂음
+                   # 경첩 1 가장자리 ↔ 옆벽 0.1라 판1로도 못 감) → 처음 방향: 왼쪽 브레이크아웃 쪽 틈 2.9로 바로 꽂음
 
 
 def sen_xy(x, y):
@@ -539,7 +541,7 @@ def check():
         + f", 캔 Ø{ZE_CAN_D:g} 옆 틈 {can_gap:.2f}, 판3 창 Ø{ZE_GAS_WIN:g}(캔 가운데)과 무관")
     # SEN68 케이블: 몸체 옆 (Ø6 쪽 긴 변)으로 꺾여 나갈 틈
     if SEN_CABLE_RIGHT:
-        room, nb = IW - SEN_CABLE_X, "오른쪽 옆벽 (경첩 1 가장자리 ↔ 옆벽 0.25라 판1로 못 감)"
+        room, nb = IW - SEN_CABLE_X, "오른쪽 옆벽 (경첩 1 가장자리 ↔ 옆벽 {CLR_SIDE:g}라 판1로 못 감)"
     else:
         lefts = [p for p in pp["P2"] if p[7] != "SEN68" and p[3] <= SEN_CABLE_X and p[4] - 3 < SEN_CABLE_Y < p[5] + 3]
         room, nb = (SEN_CABLE_X - max(p[3] for p in lefts), lefts[0][7]) if lefts else (SEN_CABLE_X, "판 끝")
@@ -577,6 +579,10 @@ def check():
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
               f"다른 판3 창과 겹침 " + (", ".join(sorted({w[5] for w in WINDOWS if w not in SHT_SLOT and any(overlap(sl[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5) for sl in SHT_SLOT)})) or "없음") + ". "
               f"칩 앞 공기 틈 = 판2–판3 {GAP2:.1f} − SHT45 {TAPE_T + SHT_T:.1f} − 마주 보는 브레이크아웃 {TAPE_T + BRK_T:.1f} = {GAP2 - (TAPE_T + SHT_T) - (TAPE_T + BRK_T):.1f} (통기구 공기 길 안)")
+    # 경첩 테이프 (tesa 천 테이프)
+    wg = CLR_SIDE + RELIEF - HINGE_TAPE_T
+    (warn if wg < 0.1 else ok).append(
+        f"경첩 1 tesa 천 테이프 {HINGE_TAPE_T:g} 3): 판1+2 가장자리 파냄 {RELIEF:g} 안에서 감김 → 테이프 바깥 ↔ 옆벽 {wg:.2f} (판 ↔ 옆벽 틈 {CLR_SIDE:g})")
     # 판3 SCD41 구멍
     sw = [w for w in WINDOWS if w[5].startswith("SCD41")][0]
     others = sorted({w[5] for w in WINDOWS if w is not sw and overlap(sw[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5)})
@@ -920,7 +926,7 @@ def draw_top():
         f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): 핀헤더 떼고 패드 3개(흰 원, 위에서 VIN·OUT·GND)에 선 납땜, 콘덴서 면을 판1에 테이프·칩(SOT-223) 면이 앞 (열), 3.3V 470µF 위 (DEC-PWR-06). "
         f"이점쇄선 = 앵글 핀헤더를 단 채면 {AMSM_HDR_L:g} (참고). TO-220은 예비 (판1에 자리 없음)",
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
-        f"경첩 테이프(살구색)는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
+        f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
         "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7·SCD41 □10), 점선 원 = 보드 고정 홀 (판 구멍 없음). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
@@ -1301,7 +1307,7 @@ def draw_assembly():
     ny = max(ey + len(rows) * 26, yk) + 30
     notes = [
         ("확인할 것", True),
-        (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 → 시험 조각으로 확정", False),
+        (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정", False),
         (f"· USB-C 구멍: 일반 플러그 몸통 {PLUG_W:g} × {PLUG_T:g} 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z", False),
         ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), "
          "받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 < SD 높이 3)), 볼트에 스페이서 = SD 높이. 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)", False),
