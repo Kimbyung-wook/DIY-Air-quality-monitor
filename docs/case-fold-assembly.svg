@@ -92,8 +92,14 @@
 <text x="941.0" y="438.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
 <text x="941.0" y="450.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(3.3V) 3)</text>
 <rect x="905.0" y="357.5" width="62.5" height="42.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="936.2" y="376.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117</text>
+<text x="936.2" y="376.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
 <text x="936.2" y="388.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
+<circle cx="960.0" cy="366.1" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="369.1" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >VIN</text>
+<circle cx="960.0" cy="378.8" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="381.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >OUT</text>
+<circle cx="960.0" cy="391.4" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="394.4" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
 <rect x="905.0" y="357.5" width="95.0" height="42.5" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
 <rect x="892.5" y="577.5" width="36.5" height="45.0" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <rect x="1113.8" y="255.0" width="15.0" height="130.0" rx="7.5" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />

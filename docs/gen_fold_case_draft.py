@@ -176,7 +176,7 @@ for hx, hy in TFT_HOLES:
 
 # ================================================================ 부품 자리 (정면 X, Y)
 # (판, 색, X0, X1, Y0, Y1, 판에서 높이, 이름, 각주)
-SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "AMS1117 모듈": "AMS1117" + chr(10) + "모듈",
+SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "AMS1117 모듈": "AMS" + chr(10) + "모듈",
          "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)", "470µF ×2 (3.3V)": "470µF ×2" + chr(10) + "(3.3V)"}
 NL = chr(10)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
@@ -219,6 +219,9 @@ P1_CUTS.append((*ZE_SOLDER, "ZE07 납땜 자리"))
 # 납땜한 선 3가닥 경로 (판1 앞면, 정면 X, Y): 납땜 자리 → 아래로 → 레인 기판 위 끝
 ZE_WIRE = [(37.0, ZE_SOLDER[2] + 1.0), (37.0, 47.3)]
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
+# AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
+# 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
+AMSM_PADS = [(nm, 3.0 + AMSM_L - 1.5, 54.0 + AMSM_W / 2 + k * 2.54) for nm, k in (("VIN", 1), ("OUT", 0), ("GND", -1))]
 AMS_MOD = ("P1", 3.0, 3.0 + AMSM_HDR_L, 54.0, 54.0 + AMSM_W)   # 참고: 앵글 핀헤더를 단 채면 (오른쪽으로 6.5, 이점쇄선)
 # 판1 비움: ESP-32S 안테나 위 (금속·배선 없음)
 KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MCU_W + 10.0, "안테나 위")]
@@ -611,7 +614,7 @@ def draw_top():
     for k, col, x0, x1, y0, y1, h, lab, fn in PARTS:
         if k == "P3":
             continue
-        name = {"SEN6x 브레이크아웃": "SEN6x\n브레이크아웃", "AMS1117 모듈": "AMS1117\n모듈",
+        name = {"SEN6x 브레이크아웃": "SEN6x\n브레이크아웃", "AMS1117 모듈": "AMS\n모듈",
                 "470µF ×2 (5V)": "470µF ×2\n(5V)"}.get(lab, lab)
         box(k, x0, x1, y0, y1, col, name + fn, h)
     # NodeMCU 안 USB-C·안테나 표시
@@ -623,6 +626,10 @@ def draw_top():
     sv.rect(px("P1") + a0 * S, oy0 + to_v(ym + MCU_MOD_W / 2) * S, (a1 - a0) * S, MCU_MOD_W * S, "none", MCU, 1, 0, 'stroke-dasharray="3 2"')
     sv.text(px("P1") + (a0 + a1) / 2 * S, oy0 + to_v(ym - MCU_MOD_W / 2) * S + 11, "안테나", 9, MCU, 700, "middle")
     box(AMS_MOD[0], *AMS_MOD[1:5], PWR, "", dash=True)
+    for nm, x, y in AMSM_PADS:
+        u, _u = to_u("P1", x, x)
+        sv.circle(px("P1") + u * S, oy0 + to_v(y) * S, 0.8 * S, "#ffffff", PWR, 1)
+        sv.text(px("P1") + (u + 1.3) * S, oy0 + to_v(y) * S + 3, nm, 7, PWR, 700)
     # 판3: 창 → 부품
     for w in WINDOWS:
         if w[0] == "c":
@@ -705,7 +712,7 @@ def draw_top():
         f"ZE07 선: 판1 앞에서 나온 핀 끝에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (주황 점), 납땜 자리 {ZE_SOLDER[1] - ZE_SOLDER[0]:.1f} × {ZE_SOLDER[3] - ZE_SOLDER[2]:g} 3), "
         f"선 3가닥은 주황 점선으로 아래 레인 기판까지 (판1 부품 피함). 핀 끝은 판1 앞면보다 {2 * TP - ZE_PIN_L:.2f} 안쪽",
         f"ZE07 캔 윗면 ↔ 판3 {GAP2 - ZE_H:.1f} 5) → 판3 가스 창 Ø{ZE_GAS_WIN:g} 3) 그대로. 470µF 지름 {CAP_D:g} (실측), 길이 {CAP_LEN:g} 3)",
-        f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): 핀헤더 떼고 패드에 납땜, 3.3V 470µF 위에 눕혀 테이프 (DEC-PWR-06). "
+        f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): 핀헤더 떼고 패드 3개(흰 원, 위에서 VIN·OUT·GND)에 선 납땜, 콘덴서 면을 판1에 테이프·칩(SOT-223) 면이 앞 (열), 3.3V 470µF 위 (DEC-PWR-06). "
         f"이점쇄선 = 앵글 핀헤더를 단 채면 {AMSM_HDR_L:g} (참고). TO-220은 예비 (판1에 자리 없음)",
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색)는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
@@ -797,6 +804,9 @@ def draw_assembly():
             ls = (SHORT.get(lab, lab) + fn).split(NL)
             for i, t in enumerate(ls):
                 sv.text(Xb((x0 + x1) / 2), Yb((y0 + y1) / 2) + 4 + (i - (len(ls) - 1) / 2) * 12, t, 10 if x1 - x0 > 14 else 8, col, 700, "middle")
+    for nm, x, y in AMSM_PADS:
+        sv.circle(Xb(x), Yb(y), 0.8 * S, "#ffffff", PWR, 1)
+        sv.text(Xb(x + 1.3), Yb(y) + 3, nm, 8, PWR, 700)
     sv.rect(Xb(AMS_MOD[1]), Yb(AMS_MOD[4]), (AMS_MOD[2] - AMS_MOD[1]) * S, (AMS_MOD[4] - AMS_MOD[3]) * S, "none", PWR, 1, 0,
             'stroke-dasharray="10 3 2 3 2 3"')
     sv.rect(Xb(MCU_X0), Yb(USB_Y + USB_W / 2), USB_D * S, USB_W * S, "#ffffff", MCU, 1.2, 2)
