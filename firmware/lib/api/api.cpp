@@ -36,11 +36,23 @@ void numArr(JsonArray a, float v) {
   else a.add(r);
 }
 
+// 한 번만 훑음 (D6): serializeJson은 cap 바이트까지 쓰고 쓴 수를 돌려주므로, cap을 다 썼으면('\0' 자리 없음) 잘린 것
 size_t finish(const JsonDocument& doc, char* out, size_t cap) {
-  if (doc.overflowed()) return 0;
-  const size_t need = measureJson(doc);
-  if (need + 1 > cap) return 0;
-  return serializeJson(doc, out, cap);
+  if (doc.overflowed() || cap == 0) return 0;
+  const size_t n = serializeJson(doc, out, cap);
+  if (n >= cap) {
+    out[0] = '\0';
+    return 0;
+  }
+  return n;
+}
+
+// 요청 본문 JSON 읽기: 중첩은 4단계까지 (설정의 thresholds.<항목>.warn[] 배열이 가장 깊은 4단계, D6)
+constexpr uint8_t kMaxNesting = 4;
+bool parseBody(JsonDocument& doc, const char* body) {
+  return body != nullptr &&
+         deserializeJson(doc, body, DeserializationOption::NestingLimit(kMaxNesting)) == DeserializationError::Ok &&
+         doc.is<JsonObject>();
 }
 
 void sensorStates(JsonObject o, const ui::Snapshot& s) {
@@ -341,11 +353,12 @@ static bool readHhmm(JsonVariantConst v, const ui::NumberRange& r, int* out) {
 
 bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
   JsonDocument doc;
-  if (body == nullptr || deserializeJson(doc, body) != DeserializationError::Ok || !doc.is<JsonObject>()) {
+  if (!parseBody(doc, body)) {
     setErr(err, cap, "JSON 객체가 아님");
     return false;
   }
-  cfg::Config c = *io;
+  // 호출한 쪽의 사본에 바로 씀 (D6: 함수 안 사본 하나 줄임). 실패하면 *io가 일부 바뀌어 있으므로 버려야 함
+  cfg::Config& c = *io;
   for (JsonPairConst kv : doc.as<JsonObjectConst>()) {
     const char* k = kv.key().c_str();
     JsonVariantConst v = kv.value();
@@ -386,13 +399,12 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
       return false;
     }
   }
-  *io = c;
   return true;
 }
 
 bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* epoch, char* err, size_t cap) {
   JsonDocument doc;
-  if (body == nullptr || deserializeJson(doc, body) != DeserializationError::Ok || !doc.is<JsonObject>()) {
+  if (!parseBody(doc, body)) {
     setErr(err, cap, "JSON 객체가 아님");
     return false;
   }
@@ -422,7 +434,7 @@ bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* e
 
 bool parseCalibrateCo2(const char* body, int* ppm, char* err, size_t cap) {
   JsonDocument doc;
-  if (body == nullptr || deserializeJson(doc, body) != DeserializationError::Ok || !doc.is<JsonObject>()) {
+  if (!parseBody(doc, body)) {
     setErr(err, cap, "JSON 객체가 아님");
     return false;
   }
@@ -503,6 +515,12 @@ Response Service::handle(const Request& q) {
   const Route route = match(q.method, q.path);
   if (route == Route::NotFound) return error(404, "not found");
   if (route == Route::MethodNotAllowed) return error(405, "method not allowed");
+  // 본문 크기 제한 (D6): kMaxBody보다 길면 JSON을 읽지 않고 413 (긴 본문은 kMaxBody+1 바이트까지만 셈)
+  if (q.body != nullptr) {
+    size_t n = 0;
+    while (n <= kMaxBody && q.body[n] != '\0') ++n;
+    if (n > kMaxBody) return error(413, "본문이 너무 김");
+  }
   if (route == Route::Pair) return pair(q);
   if (needsAuth(route)) {
     if (limiter_.locked(q.now_ms)) return lockedResponse(q.now_ms);

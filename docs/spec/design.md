@@ -360,6 +360,8 @@
 
 만족: REQ-NET-08~12, REQ-SEC-01·08 · 코드 `lib/api` (ArduinoJson 7.4.3), 시험 `test_api`. 🔒 = `X-Auth-Token` 헤더 필수, 틀리면 401
 
+요청 본문 제한 (2026-12-04, 스키마 변경 아님): 본문이 2048 B(`Service::kMaxBody`)를 넘으면 경로 확인 뒤·토큰 확인 전에 413 `{"error": "본문이 너무 김"}` (토큰 오답으로 세지 않음), JSON 중첩이 4단계(`thresholds.<항목>.warn[]`)보다 깊으면 400 `{"error": "JSON 객체가 아님"}`. 시험 `test_body_too_large_413`·`test_deep_nesting_400`
+
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |

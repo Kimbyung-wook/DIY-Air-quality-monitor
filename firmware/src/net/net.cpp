@@ -163,11 +163,15 @@ void handleAll() {
     q.body = body.c_str();
     const String tok = g_server.header("X-Auth-Token");
     q.token = g_server.hasHeader("X-Auth-Token") ? tok.c_str() : nullptr;
-    const String ip = g_server.client().remoteIP().toString();
-    q.remote_ip = ip.c_str();
+    const IPAddress a = g_server.client().remoteIP();
+    char ip[16];
+    snprintf(ip, sizeof ip, "%u.%u.%u.%u", static_cast<unsigned>(a[0]), static_cast<unsigned>(a[1]),
+             static_cast<unsigned>(a[2]), static_cast<unsigned>(a[3]));
+    q.remote_ip = ip;
     q.now_ms = millis();
     const api::Response r = g_api->handle(q);
-    g_server.send(r.status, "application/json", r.body);
+    // 응답 버퍼(최대 3 KB)를 그대로 보냄 (send(…, const char*)는 String으로 한 번 복사함, D6)
+    g_server.send_P(r.status, "application/json", r.body, strlen(r.body));
     return;
   }
   if (g_st.ap_active) {

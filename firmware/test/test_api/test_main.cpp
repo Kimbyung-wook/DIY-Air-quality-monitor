@@ -495,6 +495,64 @@ cfg::Config changedConfig() {
 
 }  // namespace
 
+// 본문 크기 제한 (D6): kMaxBody(2048 B)까지는 읽고, 넘으면 토큰 확인·JSON 읽기 전에 413
+void test_body_too_large_413() {
+  FakeBackend b;
+  Service s(&b);
+  // 정확히 kMaxBody 바이트: {"altitude_m":120,"x":"aaa…"} 형태 → 크기는 통과, 모르는 키 x로 400
+  std::string ok_body = "{\"altitude_m\":120,\"x\":\"";
+  ok_body.append(Service::kMaxBody - ok_body.size() - 2, 'a');
+  ok_body += "\"}";
+  TEST_ASSERT_EQUAL(Service::kMaxBody, ok_body.size());
+  Response r = s.handle(req("POST", "/api/settings", ok_body.c_str(), kTok));
+  TEST_ASSERT_EQUAL(400, r.status);
+  TEST_ASSERT_NOT_NULL(strstr(r.body, "모르는 키 x"));
+
+  // 한 바이트 넘으면 413 (형식은 다른 오류와 같은 {"error": "..."})
+  std::string big = ok_body;
+  big.insert(big.size() - 2, "a");
+  TEST_ASSERT_EQUAL(Service::kMaxBody + 1, big.size());
+  r = s.handle(req("POST", "/api/settings", big.c_str(), kTok));
+  TEST_ASSERT_EQUAL(413, r.status);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_STRING("본문이 너무 김", d["error"]);
+  TEST_ASSERT_EQUAL(0, b.applied);
+
+  // 토큰 없이 보낸 큰 본문도 413 (토큰 오답으로 세지 않음), 다른 POST 경로도 같음
+  TEST_ASSERT_EQUAL(413, s.handle(req("POST", "/api/settings", big.c_str())).status);
+  TEST_ASSERT_EQUAL(413, s.handle(req("POST", "/api/calibrate/co2", big.c_str(), kTok)).status);
+  TEST_ASSERT_EQUAL(413, s.handle(req("POST", "/api/subscribe", big.c_str(), kTok)).status);
+  TEST_ASSERT_EQUAL(0, b.frc_ppm);
+  for (int i = 0; i < 10; ++i) s.handle(req("POST", "/api/settings", big.c_str(), "wrong"));
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"altitude_m\":100}", kTok)).status);  // 잠기지 않음
+  // 경로가 없으면 크기보다 404·405가 먼저
+  TEST_ASSERT_EQUAL(404, s.handle(req("POST", "/nope", big.c_str())).status);
+  TEST_ASSERT_EQUAL(405, s.handle(req("PUT", "/api/settings", big.c_str())).status);
+}
+
+// JSON 중첩 제한 (D6): 4단계(thresholds.co2.warn[])까지는 정상, 더 깊으면 400 "JSON 객체가 아님"
+void test_deep_nesting_400() {
+  FakeBackend b;
+  Service s(&b);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings",
+                                      "{\"thresholds\":{\"co2\":{\"warn\":[900],\"danger\":[1500]}}}", kTok))
+                             .status);
+  TEST_ASSERT_EQUAL(1, b.applied);
+  const char* deep[] = {
+      "{\"thresholds\":{\"co2\":{\"warn\":[[900]]}}}",  // 5단계
+      "{\"a\":{\"b\":{\"c\":{\"d\":{}}}}}",
+      "{\"x\":[[[[[[[[[[[[[[[[[[[[[[[[[[[[[[1]]]]]]]]]]]]]]]]]]]]]]]]]]]]]}",
+  };
+  for (const char* body : deep) {
+    const Response r = s.handle(req("POST", "/api/settings", body, kTok));
+    TEST_ASSERT_EQUAL_MESSAGE(400, r.status, body);
+    TEST_ASSERT_NOT_NULL_MESSAGE(strstr(r.body, "JSON 객체가 아님"), body);
+  }
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/subscribe", "{\"host\":{\"a\":{\"b\":{\"c\":{}}}}}", kTok)).status);
+  TEST_ASSERT_EQUAL(1, b.applied);
+}
+
 // GET /api/settings → POST 왕복 (DES-NET-03). GET에만 있는 "subscribe"·"wifi_ssid"는 POST에서 모르는 키(400)라
 // 그대로 되돌려 보내면 거부되고 (지금 동작을 의도로 고정), 이 둘을 빼면 기본 설정 기기가 같은 설정이 된다
 void test_settings_get_post_roundtrip() {
@@ -699,6 +757,8 @@ int main(int, char**) {
   RUN_TEST(test_pair_without_token_or_when_locked);
   RUN_TEST(test_calibrate_co2);
   RUN_TEST(test_push_json);
+  RUN_TEST(test_body_too_large_413);
+  RUN_TEST(test_deep_nesting_400);
   RUN_TEST(test_settings_get_post_roundtrip);
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_settings_worst_case_fits_buffer);

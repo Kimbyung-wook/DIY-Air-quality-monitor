@@ -136,3 +136,10 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [ ] 한글·특수문자(`&` `<` `'` 등) SSID가 목록에 깨지지 않고 보이고, 고르면 SSID 칸에 그대로 들어감
 - [ ] 저장 → 재시작 → 새 Wi-Fi 연결 (C9 항목과 같이), 틀린 비밀번호 문구 페이지도 정상
 - [ ] [설정 모드 끝내기] 또는 10분 뒤 닫힘 → `/api/info`의 `free_heap`이 설정 모드 전과 비슷 (6 KB 버퍼 반환). 설정 모드를 여러 번 열고 닫아도 `free_heap`이 줄어들지 않음
+
+## D6 API 입력 제한 (413·중첩 4단계, 응답 send_P)
+
+- [ ] SmartThings 허브 폴링(`GET /api/status` 30초)·구독(`POST /api/subscribe`)·설정 변경이 전처럼 200, 앱 값 갱신
+- [ ] PC에서 `curl -s -o - -w "%{http_code}" -X POST -H "X-Auth-Token: <토큰>" --data @big.json http://aqmon-xxxx.local/api/settings` (2049 B 이상) → 413 `{"error":"본문이 너무 김"}`, 설정 그대로
+- [ ] `GET /api/info`·`/api/settings` 응답이 끝까지 온전한 JSON (send_P로 바꾼 뒤 길이·한글 깨짐 없음, `Content-Length`가 본문 길이와 같음)
+- [ ] 잘못된 토큰 401·잠김 429 문구 그대로

@@ -16,6 +16,7 @@
 //                               {"token": "..."}를 한 번 주고 창을 닫음. 아니면 403 (오답 제한에 셈)
 //                               (REQ-SEC-11·12, DEC-SEC-06, DES-SEC-05)
 // 🔒 = X-Auth-Token 헤더가 API 토큰과 같아야 함 (토큰이 아직 없으면 항상 401)
+// 본문이 Service::kMaxBody(2048 B)보다 길면 토큰 확인 전에 413, JSON 중첩이 4단계보다 깊으면 400 (DES-NET-03)
 #pragma once
 
 #include <stddef.h>
@@ -88,7 +89,8 @@ size_t buildSettings(const cfg::Config& c, char* out, size_t cap);
 size_t buildPush(const char* event, const char* value, uint32_t ts, char* out, size_t cap);
 size_t buildError(const char* msg, char* out, size_t cap);
 
-// 일부 키만 있어도 됨. 성공하면 *io에 반영하고 true. 실패면 *io 그대로, err에 이유
+// 일부 키만 있어도 됨. 성공하면 *io에 반영하고 true. 실패면 false, err에 이유 —
+// 이때 *io는 일부만 바뀌어 있을 수 있으니 호출한 쪽은 사본을 넘기고 실패하면 버린다 (Service가 그렇게 함 → 원자적 400)
 bool applySettings(const char* body, cfg::Config* io, char* err, size_t err_cap);
 // "time"(UTC epoch 초, 선택)은 허브 시각 (DEC-NET-02). 없으면 *epoch = 0. 2024-01-01 전이거나 정수가 아니면 400
 bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* epoch, char* err, size_t err_cap);
@@ -156,6 +158,8 @@ class Service {
   // 응답 버퍼. buildInfo·buildSettings 최악 크기가 들어가는지 test_api가 확인 (여유 바이트를 출력)
   // 2026-12-04 최악: /api/info 1354 B (여유 1717 B), /api/settings 1101 B (여유 1970 B)
   static constexpr size_t kBufSize = 3072;
+  // 요청 본문 최대 길이 (D6). 가장 큰 정상 본문 = GET /api/settings 응답 최악 1101 B (되돌려 보내기)
+  static constexpr size_t kMaxBody = 2048;
 
   explicit Service(Backend* b) : b_(b) {}
   Response handle(const Request& r);
