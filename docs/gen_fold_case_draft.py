@@ -128,9 +128,11 @@ TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
 AMSM_L, AMSM_W, AMSM_T = 12.5, 8.5, 4.0     # 실측 2026-12-04, 핀헤더 떼고 패드에 납땜 (DEC-PWR-06)
 AMSM_HDR_L = 19.0                            # 앵글 핀헤더 단 채 길이 (높이 7) 실측 → 참고 외곽만
 # 아직 실물 없음·미확인 (초안 값 유지)
-# 레인 기판 (2026-12-04 사용자 실측): 폭 20, 폭 방향 6구멍(2.54) = 레인 6줄. 길이 17.8·두께 2.6은 가정 3) (길이 확인 필요)
+# 레인 기판 (2026-12-04 사용자 실측): 20 × 20 × 1.6, 폭 방향 6구멍(2.54) = 레인 6줄. 깊이 계산 높이는 납땜·선 포함 2.6 (가정 3), 기존 유지)
 # 레인 배정 제안: 5V · GND · 3.3V · GND · SDA · SCL (전원 사이 GND, I2C는 끝 두 줄)
-LANE = (17.8, 20.0, 2.6)                     # X(레인 길이 방향) × Y(폭, 6레인) × 두께
+LANE = (20.0, 20.0, 1.6)                     # X(레인 길이 방향) × Y(폭, 6레인) × PCB 두께 (모두 실측)
+LANE_X0, LANE_Y0 = 23.0, 47.5          # 레인 자리: AMS 앵글 핀헤더 참고 외곽(X 22) 오른쪽, 안테나 위 칸(Y 47) 아래
+LANE_H = 2.6                                 # 판1 위 높이: PCB 1.6 + 납땜·선 1.0 3)
 LANE_NAMES = ("5V", "GND", "3.3V", "GND", "SDA", "SCL")
 CAP_D, CAP_LEN = 8.2, 12.3                   # 470µF 지름·높이 실측 2026-12-04 (눕혀서 길이 방향 = 높이 12.3, 세우면 12.3 + 리드로 판1 깊이 +4 이상)
 CAP2 = (2 * CAP_D, CAP_LEN, CAP_D)            # 470µF ×2 나란히 눕힘
@@ -229,8 +231,8 @@ ZE_Y0 = 57.5
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
     ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5, 37.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", ""),
-    ("P1", BRD, 19.4, 19.4 + LANE[0], 37.5, 37.5 + LANE[1], TAPE_T + LANE[2], "레인 6줄", " 3)"),
-    ("P1", PWR, 20.0, 20.0 + DIV[1], 58.0, 58.0 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (레인 위)
+    ("P1", BRD, LANE_X0, LANE_X0 + LANE[0], LANE_Y0, LANE_Y0 + LANE[1], TAPE_T + LANE_H, "레인 6줄", ""),   # 안테나 위 칸(Y ~47) 아래
+    ("P1", PWR, 20.0, 20.0 + DIV[1], 38.5, 38.5 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (NodeMCU 아래, 안테나 칸 왼쪽)
     ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5 + CAP2[1] + 0.3, 37.5 + 2 * CAP2[1] + 0.3, TAPE_T + CAP2[2], "470µF ×2 (3.3V)", ""),
     ("P1", PWR, 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
@@ -258,7 +260,7 @@ ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
 _uys = [y for n, _x, y in ZE_PINS if n in ZE_USE]
 _ux = ZE_PINS[5][1]
 ZE_WIRE_P2 = [(_ux, max(_uys)), (_ux, min(_uys)), (_ux, 61.0), (HOLE_XC, 61.0)]   # 캔 쪽 (판2–판3 사이): 핀 땜 자리 → 선 홈
-ZE_WIRE = [(HOLE_XC, 58.5), (35.5, 58.5), (35.5, 37.5 + LANE[1])]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 위 끝 (분압 오른쪽)
+ZE_WIRE = [(HOLE_XC, 58.5), (LANE_X0 + LANE[0], 58.5)]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 변 (바로 옆)
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
 # AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
 # 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
@@ -592,7 +594,7 @@ def check():
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
               f"다른 판3 창과 겹침 " + (", ".join(sorted({w[5] for w in WINDOWS if w not in SHT_SLOT and any(overlap(sl[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5) for sl in SHT_SLOT)})) or "없음") + ". "
               f"칩 앞 공기 틈 = 판2–판3 {GAP2:.1f} − SHT45 {TAPE_T + SHT_T:.1f} − 마주 보는 브레이크아웃 {TAPE_T + BRK_T:.1f} = {GAP2 - (TAPE_T + SHT_T) - (TAPE_T + BRK_T):.1f} (통기구 공기 길 안)")
-    ok.append(f"레인 기판 폭 {LANE[1]:g} (실측, 6레인 {' · '.join(LANE_NAMES)} 제안) × 길이 {LANE[0]:g} 3) (길이 확인 필요): "
+    ok.append(f"레인 기판 {LANE[0]:g} × {LANE[1]:g} × {LANE[2]:g} (실측, 6레인 {' · '.join(LANE_NAMES)} 제안, 납땜·선 포함 높이 {LANE_H:g} 3)): "
               f"470µF {CAP_D:g} × {CAP_LEN:g} (실측) 눕힘 → 판1 깊이 그대로 (세우면 {CAP_LEN:g} + 리드로 판1 앞면 Z +4 이상)")
     # 경첩 테이프 (tesa 천 테이프)
     wg = CLR_SIDE + RELIEF - HINGE_TAPE_T
@@ -1326,7 +1328,7 @@ def draw_assembly():
         (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 핀헤더 창으로 뒤로 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
-        (f"· 레인 기판 크기 3), 470µF 길이 {CAP_LEN:g} 3) (지름 {CAP_D:g} 실측). ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
+        (f"· 레인 기판 {LANE[0]:g} × {LANE[1]:g} × {LANE[2]:g}·470µF {CAP_D:g} × {CAP_LEN:g} 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
         ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로", False),
         ("· 아직 안 그림: 벽 접합(접착·턱), 선 배치", False),
     ]

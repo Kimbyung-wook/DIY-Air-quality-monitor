@@ -36,12 +36,12 @@
 <text x="226.1" y="434.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
 <text x="226.1" y="447.1" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >(5V)</text>
 <text x="226.1" y="460.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
-<rect x="268.4" y="379.4" width="81.9" height="92.0" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="309.4" y="422.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6줄 3)</text>
-<text x="309.4" y="435.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
-<rect x="271.2" y="344.9" width="62.1" height="32.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="302.2" y="359.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<text x="302.2" y="370.5" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
+<rect x="285.0" y="333.4" width="92.0" height="92.0" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
+<text x="331.0" y="376.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6줄</text>
+<text x="331.0" y="389.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
+<rect x="271.2" y="434.6" width="62.1" height="32.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="302.2" y="449.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
+<text x="302.2" y="460.2" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
 <rect x="188.4" y="356.8" width="75.4" height="56.6" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
 <text x="226.1" y="382.6" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2 (3.3V)</text>
 <text x="226.1" y="395.6" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
@@ -115,7 +115,7 @@
 <text x="955.9" y="612.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >□7.2</text>
 <text x="784.3" y="610.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >SCD41 □10</text>
 <polyline points="499.4,303.0 499.4,367.4 499.4,363.3 455.7,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="392.6,374.8 342.5,374.8 342.5,379.4" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="392.6,374.8 377.0,374.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="499.4" cy="303.0" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="499.4" cy="358.2" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="499.4" cy="367.4" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
