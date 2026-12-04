@@ -3,7 +3,7 @@
 
 실행: python docs/gen_wiring_full.py  →  docs/wiring-fritzing.svg
 기준: docs/spec/design.md DES-PWR-01~03 (전원 트리·레일 분리·전압 측정), DES-HW-03 (핀 배정), DEC-HW-09 (ZE07 RXD 미연결).
-핀을 바꾸면 design.md·firmware/include/pins.h·이 스크립트를 같이 고친다.
+핀을 바꾸면 design.md·firmware/include/pins_esp32s3.h(이 그림의 옛 S3 표)·이 스크립트를 같이 고친다.
 """
 import os
 

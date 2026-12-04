@@ -32,4 +32,4 @@
 - 요구사항·결정을 바꾸면 지우지 않고 `폐기 → 대체 ID`로 남긴다 (폐기 요구사항 번호는 90번대)
 - 새 요구사항은 사용자 확인을 받고 넣는다. 새 기능을 만들면 [traceability.md](traceability.md)의 코드·시험·상태 열을 갱신한다
 - 코드 주석에는 새 ID를 쓴다 (예: `// 히스테리시스 2% (DEC-UI-21)`)
-- 핀·I2C 주소·API 스키마를 바꾸면 [design.md](design.md)와 `firmware/include/pins.h`·`firmware/lib/api`를 함께 고친다
+- 핀·I2C 주소·API 스키마를 바꾸면 [design.md](design.md)와 `firmware/include/pins_nodemcu32s.h`(본 보드, 보드 기능 플래그는 `board.h`)·`firmware/lib/api`를 함께 고친다

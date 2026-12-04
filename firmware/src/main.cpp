@@ -5,7 +5,7 @@
 // 보드 BOOT 버튼(PIN_BOOT_BUTTON = GPIO 0)을 2초 누르면 터치 보정 (터치가 어긋나 메뉴를 못 쓸 때 복구용).
 // 되돌리기 어려운 동작(FRC, 토큰 재생성, Wi-Fi 설정 모드)은 메뉴 2초 누름 또는 🔒 API 호출로만.
 //
-// 빌드 옵션 (platformio.ini build_flags):
+// 빌드 옵션 (platformio.ini build_flags, 보드 기능 플래그·기본값은 include/board.h):
 //   AQ_DEMO_VALUES=1        응답 없는(Missing) 센서 자리에 예시 값을 화면에만 표시 (API·기록에는 안 들어감)
 //   AQ_BRINGUP_ALWAYS_ON=1  저장된 설정과 상관없이 '화면 상시 켜기'로 시작
 //   AQ_BACKLIGHT_PWM=0      백라이트 3.3V 고정 배선 (밝기 메뉴 숨김)
@@ -19,6 +19,7 @@
 #include <new>
 
 #include "alert.h"
+#include "board.h"
 #include "config.h"
 #include "display/lgfx_config.h"
 #include "display/screens.h"
@@ -43,9 +44,6 @@
 #endif
 #ifndef AQ_BRINGUP_ALWAYS_ON
 #define AQ_BRINGUP_ALWAYS_ON 0
-#endif
-#ifndef AQ_BACKLIGHT_PWM
-#define AQ_BACKLIGHT_PWM 1
 #endif
 #ifndef AQ_FW_VERSION
 #define AQ_FW_VERSION "0.2.0-dev"

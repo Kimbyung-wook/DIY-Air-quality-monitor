@@ -1,7 +1,7 @@
 # 설계 (DES)
 
 - 상태: 2026-12-03 기준 (2026-12-04 본 보드 NodeMCU-32S 반영, DEC-HW-14). 요구사항을 **어떻게** 만족하는가. 각 항목에 만족하는 REQ와 근거 DEC를 적는다
-- **이 문서가 핀 배정(DES-HW-03), I2C 주소(DES-HW-04), HTTP API 스키마(DES-NET-03)의 단일 기준**이다. 다른 문서는 여기를 링크한다. 바꾸면 `firmware/include/pins_nodemcu32s.h`(본 보드 NodeMCU-32S, 2026-12-04 DEC-HW-14)·`lib/api`와 함께 고친다. `firmware/include/pins.h`의 ESP32-S3 표는 옛 기준
+- **이 문서가 핀 배정(DES-HW-03), I2C 주소(DES-HW-04), HTTP API 스키마(DES-NET-03)의 단일 기준**이다. 다른 문서는 여기를 링크한다. 바꾸면 `firmware/include/pins_nodemcu32s.h`(본 보드 NodeMCU-32S, 2026-12-04 DEC-HW-14)·`lib/api`와 함께 고친다. `firmware/include/pins_esp32s3.h`의 ESP32-S3 표는 옛 기준. 보드별 기능 플래그(OTA·PSRAM·SPI 호스트·백라이트·전압 분압기 기본값·BOOT 버튼)는 `firmware/include/board.h`
 - 본 MCU 보드는 2026-12-04부터 **NodeMCU-32S** (DEC-HW-14, DES-HW-07). 아래에서 ESP32-S3로 적힌 곳은 옛 기준을 기록으로 남긴 것이고, 보드 변경 영향(미결)은 DES-HW-07 끝에 모음
 - 화면 배치·터치 조작·경고 기준 기본값 표는 [UI_DESIGN.md](../../UI_DESIGN.md)가 설계 본문 (DES-UI-01이 가리킴)
 - 상태: **구현** 코드·테스트 있음 (실물 미확인 포함) · **설계** 문서만 · **계획** 승인된 요구사항이 있으나 설계 미완
@@ -242,7 +242,7 @@
 
 #### 옛 표: ESP32-S3-DevKitC-1 (2026-12-04 폐기 → DEC-HW-14) — 기록
 
-코드 `firmware/include/pins.h` (`env:esp32s3`·`i2cscan`·`tfttest`, 코드는 남아 있음). 배선도 `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`와 케이스 초안 3~5 그림(`case-layout*.svg`)은 이 S3 보드를 그린 것
+코드 `firmware/include/pins_esp32s3.h` (`env:esp32s3`·`i2cscan`·`tfttest`, 코드는 남아 있음. 2026-12-04 리팩토링 C1에서 `pins.h`에서 분리). 배선도 `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`와 케이스 초안 3~5 그림(`case-layout*.svg`)은 이 S3 보드를 그린 것
 
 | 기능 | GPIO | 연결 |
 |---|---|---|
@@ -310,7 +310,7 @@
 4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 폴드 판 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 예정: 보드 실측 뒤 가로로 눕히고 USB-C는 옆벽 쪽 구멍으로, DES-HW-01)
 5. **업로드**: 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위). 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
 6. **옛 S3 그림**: `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 이전 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠. NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, 폴드 판 초안 4 `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (DES-HW-01)
-7. **펌웨어 주석**: `pins_nodemcu32s.h`·`platformio.ini`·`src/net/net.cpp` 주석이 아직 "임시 시험 보드 (DEC-HW-12)", `pins.h` 기본 표가 S3. 문서만 바꿨고 코드는 건드리지 않음 (다음 펌웨어 작업 때 DEC-HW-14로 정리)
+7. **펌웨어 주석**: `pins_nodemcu32s.h`·`platformio.ini`·`src/net/net.cpp` 주석이 아직 "임시 시험 보드 (DEC-HW-12)", `pins.h` 기본 표가 S3. 문서만 바꿨고 코드는 건드리지 않음 (다음 펌웨어 작업 때 DEC-HW-14로 정리) → 2026-12-04 리팩토링 A(주석)·C1(`board.h` 보드 매크로 필수, S3 표는 `pins_esp32s3.h`)에서 정리됨
 
 ## 5. 화면·터치 (UI)
 

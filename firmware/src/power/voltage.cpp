@@ -2,11 +2,8 @@
 
 #include <Arduino.h>
 
+#include "board.h"  // AQ_HAS_VSENSE (분압기 배선 선택, 기본 0)
 #include "pins.h"
-
-#ifndef AQ_HAS_VSENSE
-#define AQ_HAS_VSENSE 0
-#endif
 
 namespace vsense {
 

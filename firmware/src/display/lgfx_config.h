@@ -12,12 +12,7 @@
 //   실물에서 글자가 거꾸로면 -DAQ_TFT_ROTATION=0. 터치 좌표도 같은 회전을 따름
 //   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:tfttest에서 다시 보정)
 // 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32(메인, 입력은 터치만)·esp32_tfttest·esp32s3·tfttest·nodemcu.
-// SPI 호스트: 본 보드 NodeMCU-32S(클래식 ESP32, DEC-HW-14)는 VSPI 기본 핀(18·23·19)이라 VSPI, 옛 ESP32-S3는 SPI2.
-#if defined(AQ_BOARD_NODEMCU32S) && AQ_BOARD_NODEMCU32S
-#define AQ_SPI_HOST VSPI_HOST
-#else
-#define AQ_SPI_HOST SPI2_HOST
-#endif
+// SPI 호스트(AQ_SPI_HOST)·백라이트 PWM 유무(AQ_TFT_HAS_LIGHT)는 board.h (pins.h가 포함): NodeMCU-32S는 VSPI, 옛 S3는 SPI2.
 // ESP8266(NodeMCU 임시 시험, env:nodemcu)도 같은 클래스를 쓴다: HSPI 고정 핀, 백라이트 PWM 없음(LED → 3V),
 // RESET 핀 없음(RESET → 3V, PIN_TFT_RST = -1이면 리셋 펄스 생략).
 #pragma once
@@ -26,6 +21,7 @@
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 
+#include "board.h"
 #include "panel_id.h"
 #include "pins.h"
 
@@ -43,12 +39,7 @@
 #endif
 static_assert(AQ_TFT_ROTATION == 0 || AQ_TFT_ROTATION == 2, "세로 화면만 지원: AQ_TFT_ROTATION은 0 또는 2");
 
-// AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선 (모듈 LED 전류가 10mA보다 큼) → PIN_TFT_BL을 쓰지 않음
-#if defined(ARDUINO_ARCH_ESP8266) || (defined(AQ_BACKLIGHT_PWM) && !AQ_BACKLIGHT_PWM)
-#define AQ_TFT_HAS_LIGHT 0
-#else
-#define AQ_TFT_HAS_LIGHT 1
-#endif
+// AQ_TFT_HAS_LIGHT = 0 (AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선, 또는 ESP8266)이면 PIN_TFT_BL을 쓰지 않음 (board.h)
 
 class AqDisplay : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 ili9341_;

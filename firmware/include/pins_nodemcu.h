@@ -1,5 +1,5 @@
-// NodeMCU v3 (ESP8266) 임시 시험 핀 (docs/wiring-nodemcu.svg). ESP32-S3 핀 배정(pins.h)과 별개.
-// 괄호 안은 보드 실크 이름. pins.h가 ARDUINO_ARCH_ESP8266일 때 이 파일을 대신 포함한다.
+// NodeMCU v3 (ESP8266) 임시 시험 핀 (docs/wiring-nodemcu.svg). 본 보드 핀 배정(pins_nodemcu32s.h)과 별개.
+// 괄호 안은 보드 실크 이름. pins.h가 AQ_BOARD_ESP8266일 때 이 파일을 포함한다.
 #pragma once
 
 // I2C (소프트웨어 I2C, 내부 풀업 없음 → 센서 보드 풀업 사용): SEN68 0x6B, SCD41 0x62

@@ -11,11 +11,8 @@
 #include <sys/time.h>
 #include <time.h>
 
+#include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S(huge_app 앱 칸 하나)는 0 (DEC-HW-14, REQ-NET-14 미결)
 #include "graph_history.h"  // epochValid
-
-#ifndef AQ_HAS_OTA
-#define AQ_HAS_OTA 1  // 본 보드 NodeMCU-32S(4MB, huge_app 앱 칸 하나)는 platformio.ini에서 0 (DEC-HW-14, REQ-NET-14 미결)
-#endif
 
 namespace netio {
 
