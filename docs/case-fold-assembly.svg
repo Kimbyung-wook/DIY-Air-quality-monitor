@@ -499,7 +499,7 @@
 <text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 케이블 (플러그 몸체 안, 판2 따냄 없음): 왼쪽 긴 변 X 24.2, Y ≈31.7 (길이 방향 확인 중)에서 나옴, 옆 틈 2.92 ↔ SEN6x 브레이크아웃 (꺾을 자리 2 3) 필요)</text>
 <text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 통기구 11개 × 2 (뚜껑·바닥), 2 × 15, X 4.5~46.5, Z 28.85~43.85 (판2 뒤 24.7 ~ 판3 48 사이): 슬롯과 살 3.90, 옆벽과 4.5</text>
 <text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SCD41 선 (4핀 → 브레이크아웃 QT) 경로 X 18.0~21.7, Y 14.7~30.0: 겹침 없음</text>
-<text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 핀: 그대로 3.45 4)면 판2 2를 뚫고 1.45 나옴 ↔ 판1·판2 틈 0 → 판1에 닿음. 핀을 1.8로 잘라 판2 안에서 끝냄 3) (판1 따냄 없음)</text>
+<text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 핀: 그대로 3.45 4)면 판2 2를 뚫고 1.45 나옴 ↔ 판1·판2 틈 0 → 판1에 닿음. 핀을 1.8로 잘라 판2 안에서 끝냄 (사용자 결정, 판1 따냄 없음)</text>
 <text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3: 5.0 (높이 18.30 5)) → 캔이 판3에 안 닿음, 판3 창 Ø12 3) 그대로 (Ø20.4 불필요)</text>
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃(판2)·SHT45(판3) 같은 자리 X 3.5~21.28, Y 30~55.4: SCD41(판2 Y ~14.7)과 정면 Y 거리 15.3 (정면에서 안 겹침 → 깊이 충돌 없음)</text>
 <text x="900.0" y="2372.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃 ↔ SHT45 핀 줄: 정면 X 6.88, Y 37.62(VIN)~47.78(SDA), SHT45 핀 정면 X 17.90, 높이 차 0.00, 순서 같음 → 펼치면 수평 일직선: 6.63 + 펼친 틈 23.3 + 17.65 = 선 길이 약 47.6</text>
@@ -514,7 +514,7 @@
 <text x="40.0" y="2568.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
 <text x="40.0" y="2592.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트에 스페이서 = SD 높이. 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
 <text x="40.0" y="2616.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
-<text x="40.0" y="2640.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 크기 3), 470µF 길이 12 3) (지름 8.2 실측). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 3) (판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
+<text x="40.0" y="2640.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 크기 3), 470µF 길이 12 3) (지름 8.2 실측). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
 <text x="40.0" y="2664.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
 <text x="40.0" y="2688.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), 선 배치</text>
 </svg>
