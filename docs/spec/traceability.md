@@ -164,7 +164,7 @@
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net (`sendPush`: 연결 300 ms·응답 800 ms, LAN 기준), src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 (2026-12-04 리팩토링 D1: 푸시 타임아웃 1.5 s → 300/800 ms, 기기 확인 필요) |
-| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` | H | VER-NET-14 (H) | 구현 · 실물 확인 (2026-12-04 첫 OTA 업로드 성공, boot_count 18→19, 설정·허브 연결 유지. 두 번째 OTA는 미확인. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md) |
+| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` | H | VER-NET-14 (H) | 구현 · 실물 확인 (2026-12-04 OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md) |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (2026-12-03, NodeMCU-32S, `/api/info` hub_online true) |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 

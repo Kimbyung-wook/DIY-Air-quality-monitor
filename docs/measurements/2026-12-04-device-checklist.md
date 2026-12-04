@@ -160,4 +160,5 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [x] OTA 뒤 설정·연결 유지: `hub_registered: true`, `hub_online: true`, `time_synced: true`, Wi-Fi RSSI −41
 - [x] 워치독 리셋 없음 (`watchdog_count` 0), `brownout_count` 0, `free_heap` 103,296 B
 - [x] 센서: SEN68·SCD41·SHT45 ok (SHT45 nack 1회, 재시도로 회복), ZE07 missing (미연결)
-- 남은 확인: 두 번째 OTA (app0 ↔ app1 번갈아), 빈 토큰 거부, 토큰 재생성 뒤 옛 토큰 거부, 업로드 중간 끊기, SmartThings 앱 값 갱신 (앱에서 확인)
+- [x] 두 번째 OTA 성공 (app0 ↔ app1 번갈아): `boot_count` 19 → 20, `reset_reason: software`, 허브·시각·센서 유지, 워치독 0. 그 직전 틀린 토큰(`wrong`) 재시도는 인증 실패, 기기 영향 없음
+- 남은 확인: 빈 토큰 거부, 토큰 재생성 뒤 옛 토큰 거부, 업로드 중간 끊기, SmartThings 앱 값 갱신 (앱에서 확인)
