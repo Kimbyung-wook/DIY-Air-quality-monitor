@@ -15,7 +15,7 @@
 
 좌표 (mm): x = 정면도 왼쪽 → 오른쪽 (긴 변), y = 정면도 위 → 아래, z = 아랫면 → 위 (두께).
 선: 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.
-치수 글자 뒤 괄호 = 출처 (괄호 없음 = 실측, (자료), (사진 추정), (그림 추정), (가정), (해석), (계산)).
+치수 글자 오른쪽 각주 번호 = 출처 (표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산).
 """
 import math
 import os
@@ -27,13 +27,13 @@ TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 # NodeMCU-32S (USB-C 변형) — 공식 도면 없음 → 실측
 MCU_L, MCU_W, MCU_T = 48.5, 26.0, 5.0     # PCB 길이 × 폭, 두께(핀헤더 제외, 부품 포함)
 MCU_USB_OUT = 1.5                         # USB-C가 PCB 끝에서 튀어나온 길이 (실측)
-MCU_USB_W, MCU_USB_H, MCU_USB_D = 9.0, 3.2, 7.3   # USB-C 리셉터클 폭 × 높이 × 깊이 (가정)
-MCU_BTN = (4.0, 3.0, 1.5)                 # 버튼 x × y × 높이 (사진 추정)
-MCU_BTN_X = 1.5                           # 버튼 USB 쪽 끝 x (사진 추정)
-MCU_BTN_Y = (4.0, 22.0)                   # 버튼 중심 y: EN, BOOT (사진 추정)
+MCU_USB_W, MCU_USB_H, MCU_USB_D = 9.0, 3.2, 7.3   # USB-C 리셉터클 폭 × 높이 × 깊이 3)
+MCU_BTN = (4.0, 3.0, 1.5)                 # 버튼 x × y × 높이 2)
+MCU_BTN_X = 1.5                           # 버튼 USB 쪽 끝 x 2)
+MCU_BTN_Y = (4.0, 22.0)                   # 버튼 중심 y: EN, BOOT 2)
 MCU_MOD_W, MCU_MOD_L = 18.0, 25.5         # ESP-32S 모듈 폭 × 길이 (가정, 안테나 끝 = PCB 끝)
-MCU_ANT = 6.5                             # 모듈 끝 안테나 구역 길이 (가정)
-MCU_PIN_N, MCU_PIN_EDGE = 19, 1.3         # 핀 구멍 한 줄 19개, 긴 변 → 줄 중심 (가정)
+MCU_ANT = 6.5                             # 모듈 끝 안테나 구역 길이 3)
+MCU_PIN_N, MCU_PIN_EDGE = 19, 1.3         # 핀 구멍 한 줄 19개, 긴 변 → 줄 중심 3)
 
 PHOTO = {
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
@@ -49,8 +49,7 @@ LW_OUT, LW_DET, LW_THIN = 1.6, 0.9, 0.55
 HID = 'stroke-dasharray="4 2.5"'
 CEN = 'stroke-dasharray="12 3 2 3"'
 PHA = 'stroke-dasharray="12 3 2 3 2 3"'
-SUF = {"실측": "", "자료": " (자료)", "가정": " (가정)", "계산": " (계산)", "해석": " (해석)",
-       "사진": " (사진 추정)", "그림": " (그림 추정)", "": ""}
+SUF = {"실측": "", "자료": "", "그림": " 1)", "사진": " 2)", "가정": " 3)", "해석": " 4)", "계산": " 5)", "": ""}
 ISO_C = math.cos(math.radians(30))
 
 
@@ -427,7 +426,7 @@ def sheet(part):
     part["bb"] = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
     pad = part.get("pad", {})
     sv = Svg()
-    TX, TY = 40 + pad.get("left", 110), 110 + pad.get("top", 70)
+    TX, TY = 40 + pad.get("left", 110), 130 + pad.get("top", 70)  # 각주 줄 자리 +20
     top = View(part, "top", TX, TY)
     FY = TY + top.h + pad.get("mid", 150)
     front = View(part, "front", TX, FY)
@@ -446,7 +445,8 @@ def sheet(part):
     sv.text(40, 48, part["title"], 22, 700)
     sv.text(40, 72, part["sub"], 12)
     sv.text(40, 92, "단위 mm, 일반 공차 " + TOL + ". 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, "
-                    "이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).", 12)
+                    "이점쇄선 = 가정한 외곽.", 12)
+    sv.text(40, 110, "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산", 12)
     draw_ortho(sv, top, feats, "정면도 (위에서 봄)", not has_bot)
     if bot:
         draw_ortho(sv, bot, feats, part.get("bot_title", "아랫면 (위에서 비춰 봄, 좌우 그대로)"), False)

@@ -15,7 +15,7 @@
 
 좌표 (mm): x = 정면도 왼쪽 → 오른쪽 (긴 변), y = 정면도 위 → 아래, z = 아랫면 → 위 (두께).
 선: 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.
-치수 글자 뒤 괄호 = 출처 (괄호 없음 = 실측, (자료), (사진 추정), (그림 추정), (가정), (해석), (계산)).
+치수 글자 오른쪽 각주 번호 = 출처 (표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산).
 """
 import math
 import os
@@ -33,8 +33,8 @@ ZE_H_PIN = 24.4                           # 핀 포함 전체 높이 (공식 값
 ZE_CAN_X, ZE_CAN_YB = 12.77, 11.48        # 캔 중심: 왼쪽 변에서, 아래 변에서
 ZE_PIN_EDGE, ZE_PITCH = 1.3, 2.0          # 핀 줄 ↔ 짧은 변, 핀 간격
 ZE_PIN6_YB = 1.8                          # 6번 핀 ↔ 아래 변. 1번 핀은 캔 중심 높이
-ZE_PIN_UP = 1.5                           # PCB 위로 나온 핀 끝 (그림 추정)
-ZE_EL_D, ZE_EL_X = 2.8, (8.0, 17.5)       # 아랫면 전극 지름, x (그림 추정)
+ZE_PIN_UP = 1.5                           # PCB 위로 나온 핀 끝 1)
+ZE_EL_D, ZE_EL_X = 2.8, (8.0, 17.5)       # 아랫면 전극 지름, x 1)
 ZE_PIN_FN = {15: "Vin", 5: "GND", 14: "GND", 7: "RXD", 8: "TXD", 10: "DAC"}
 
 PHOTO = {
@@ -51,8 +51,7 @@ LW_OUT, LW_DET, LW_THIN = 1.6, 0.9, 0.55
 HID = 'stroke-dasharray="4 2.5"'
 CEN = 'stroke-dasharray="12 3 2 3"'
 PHA = 'stroke-dasharray="12 3 2 3 2 3"'
-SUF = {"실측": "", "자료": " (자료)", "가정": " (가정)", "계산": " (계산)", "해석": " (해석)",
-       "사진": " (사진 추정)", "그림": " (그림 추정)", "": ""}
+SUF = {"실측": "", "자료": "", "그림": " 1)", "사진": " 2)", "가정": " 3)", "해석": " 4)", "계산": " 5)", "": ""}
 ISO_C = math.cos(math.radians(30))
 
 
@@ -429,7 +428,7 @@ def sheet(part):
     part["bb"] = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
     pad = part.get("pad", {})
     sv = Svg()
-    TX, TY = 40 + pad.get("left", 110), 110 + pad.get("top", 70)
+    TX, TY = 40 + pad.get("left", 110), 130 + pad.get("top", 70)  # 각주 줄 자리 +20
     top = View(part, "top", TX, TY)
     FY = TY + top.h + pad.get("mid", 150)
     front = View(part, "front", TX, FY)
@@ -448,7 +447,8 @@ def sheet(part):
     sv.text(40, 48, part["title"], 22, 700)
     sv.text(40, 72, part["sub"], 12)
     sv.text(40, 92, "단위 mm, 일반 공차 " + TOL + ". 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, "
-                    "이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).", 12)
+                    "이점쇄선 = 가정한 외곽.", 12)
+    sv.text(40, 110, "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산", 12)
     draw_ortho(sv, top, feats, "정면도 (위에서 봄)", not has_bot)
     if bot:
         draw_ortho(sv, bot, feats, part.get("bot_title", "아랫면 (위에서 비춰 봄, 좌우 그대로)"), False)
@@ -592,7 +592,7 @@ def part_ze07():
         vdim(sv, t, (0, lp[-1][1], 0), (0, ZE_W, 0), -130, f"{ZE_W - lp[-1][1]:.1f}", "자료")
         hdim(sv, b, (0, 0, 0), (ZE_EL_X[0], 0, 0), -24, f"{ZE_EL_X[0]:g}", "그림", out="l")
         hdim(sv, b, (ZE_EL_X[0], 0, 0), (ZE_EL_X[1], 0, 0), -24, f"{ZE_EL_X[1] - ZE_EL_X[0]:g}", "그림", out="r")
-        leader(sv, b, (ZE_EL_X[1] + 1.0, cy + 1.0, 0), 50, 80, f"전극 Ø{ZE_EL_D:g} × 2 (그림 추정)\ny는 캔 중심 (가정)")
+        leader(sv, b, (ZE_EL_X[1] + 1.0, cy + 1.0, 0), 50, 80, f"전극 Ø{ZE_EL_D:g} × 2 1)\ny는 캔 중심 3)")
         vdim(sv, f, (ZE_L, 0, pz1), (ZE_L, 0, top_z), 26, f"캔 {ZE_CAN_H:g}", "자료")
         vdim(sv, f, (ZE_L, 0, 0), (ZE_L, 0, top_z), 120, f"{top_z:.2f} (핀 제외)", "계산")
         vdim(sv, f, (ZE_L, 0, pin_low), (ZE_L, 0, top_z), 270, f"{ZE_H_PIN:g} (핀 포함)")

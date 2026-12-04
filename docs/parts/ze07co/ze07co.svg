@@ -1,257 +1,257 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1553" height="1315" viewBox="0 0 1553 1315">
-<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1553" height="1315" fill="#ffffff"/><rect x="12" y="12" width="1529" height="1291" fill="none" stroke="#111" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1553" height="1335" viewBox="0 0 1553 1335">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1553" height="1335" fill="#ffffff"/><rect x="12" y="12" width="1529" height="1311" fill="none" stroke="#111" stroke-width="1.2"/>
 <text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >Winsen ZE07-CO 부품 도면</text>
 <text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원점(○) = 1번 핀 쪽 짧은 변·위 긴 변 모서리, 전극 아래 끝. 치수 출처 ZE07-CO 매뉴얼 v1.7 Fig1 (외형), Fig2 (핀). 핀 포함 높이만 실측.</text>
-<text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).</text>
-<path d="M340.00,220.00 L517.80,220.00 L517.80,376.80 L340.00,376.80 L340.00,220.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
-<rect x="346.86" y="294.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="308.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="322.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="336.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="350.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="361.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="347.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="333.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="319.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="305.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="291.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="277.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="263.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="249.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="235.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<circle cx="429.39" cy="296.44" r="70.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="355.39" y1="296.44" x2="503.39" y2="296.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<line x1="429.39" y1="222.44" x2="429.39" y2="370.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<text x="340.0" y="466.8" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >정면도 (위에서 봄)</text>
-<path d="M947.80,220.00 L1125.60,220.00 L1125.60,376.80 L947.80,376.80 L947.80,220.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
-<circle cx="1003.80" cy="296.44" r="9.80" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="990.00" y1="296.44" x2="1017.60" y2="296.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<line x1="1003.80" y1="282.64" x2="1003.80" y2="310.24" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<circle cx="1070.30" cy="296.44" r="9.80" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="1056.50" y1="296.44" x2="1084.10" y2="296.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<line x1="1070.30" y1="282.64" x2="1070.30" y2="310.24" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<text x="947.8" y="466.8" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >아랫면 (위에서 비춰 봄, 좌우 그대로)</text>
-<rect x="386.20" y="674.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="396.00" y1="669.90" x2="396.00" y2="704.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="452.70" y="674.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="462.50" y1="669.90" x2="462.50" y2="704.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="359.39" y="546.80" width="140.00" height="116.90" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="429.39" y1="541.80" x2="429.39" y2="668.70" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="346.86" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="346.86" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="506.46" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="340.00" y="663.70" width="177.80" height="11.20" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
-<text x="340.0" y="821.6" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 1 (정면도 아래 변 쪽에서 봄)</text>
-<rect x="1018.36" y="674.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="1028.16" y1="669.90" x2="1028.16" y2="704.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="1018.36" y="674.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="1028.16" y1="669.90" x2="1028.16" y2="704.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="958.16" y="546.80" width="140.00" height="116.90" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<line x1="1028.16" y1="541.80" x2="1028.16" y2="668.70" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
-<rect x="1025.92" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1011.92" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="997.92" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="983.92" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="969.92" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="958.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="972.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="986.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1000.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1014.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1028.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1042.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1056.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1070.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1084.16" y="653.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="947.80" y="663.70" width="156.80" height="11.20" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
-<text x="947.8" y="795.6" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 2 (정면도 오른쪽 변 쪽에서 봄)</text>
-<line x1="1333.71" y1="380.49" x2="1333.71" y2="332.19" stroke="#111111" stroke-width="1.2" />
-<line x1="1324.61" y1="385.74" x2="1324.61" y2="337.44" stroke="#111111" stroke-width="1.2" />
-<line x1="1315.52" y1="390.99" x2="1315.52" y2="342.69" stroke="#111111" stroke-width="1.2" />
-<line x1="1306.43" y1="396.24" x2="1306.43" y2="347.94" stroke="#111111" stroke-width="1.2" />
-<line x1="1297.33" y1="401.49" x2="1297.33" y2="353.19" stroke="#111111" stroke-width="1.2" />
-<line x1="1393.36" y1="465.75" x2="1393.36" y2="417.45" stroke="#111111" stroke-width="1.2" />
-<line x1="1402.45" y1="460.50" x2="1402.45" y2="412.20" stroke="#111111" stroke-width="1.2" />
-<line x1="1411.54" y1="455.25" x2="1411.54" y2="406.95" stroke="#111111" stroke-width="1.2" />
-<line x1="1420.64" y1="450.00" x2="1420.64" y2="401.70" stroke="#111111" stroke-width="1.2" />
-<line x1="1429.73" y1="444.75" x2="1429.73" y2="396.45" stroke="#111111" stroke-width="1.2" />
-<line x1="1438.82" y1="439.50" x2="1438.82" y2="391.20" stroke="#111111" stroke-width="1.2" />
-<line x1="1447.92" y1="434.25" x2="1447.92" y2="385.95" stroke="#111111" stroke-width="1.2" />
-<line x1="1457.01" y1="429.00" x2="1457.01" y2="380.70" stroke="#111111" stroke-width="1.2" />
-<line x1="1466.10" y1="423.75" x2="1466.10" y2="375.45" stroke="#111111" stroke-width="1.2" />
-<line x1="1475.20" y1="418.50" x2="1475.20" y2="370.20" stroke="#111111" stroke-width="1.2" />
-<ellipse cx="1364.17" cy="384.17" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<rect x="1355.17" y="366.05" width="18.00" height="18.11" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
-<line x1="1355.17" y1="366.05" x2="1355.17" y2="384.17" stroke="#111111" stroke-width="0.8" />
-<line x1="1373.17" y1="366.05" x2="1373.17" y2="384.17" stroke="#111111" stroke-width="0.8" />
-<ellipse cx="1364.17" cy="366.05" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<ellipse cx="1407.36" cy="409.10" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<rect x="1398.36" y="390.99" width="18.00" height="18.11" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
-<line x1="1398.36" y1="390.99" x2="1398.36" y2="409.10" stroke="#111111" stroke-width="0.8" />
-<line x1="1416.36" y1="390.99" x2="1416.36" y2="409.10" stroke="#111111" stroke-width="0.8" />
-<ellipse cx="1407.36" cy="390.99" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<polygon points="1492.93,383.06 1391.08,441.86 1391.08,433.46 1492.93,374.66" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<polygon points="1275.60,375.19 1391.08,441.86 1391.08,433.46 1275.60,366.79" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<polygon points="1377.44,307.99 1492.93,374.66 1391.08,433.46 1275.60,366.79" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<ellipse cx="1385.86" cy="370.18" rx="64.30" ry="37.12" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<rect x="1321.56" y="282.50" width="128.60" height="87.68" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
-<line x1="1321.56" y1="282.50" x2="1321.56" y2="370.18" stroke="#111111" stroke-width="0.8" />
-<line x1="1450.15" y1="282.50" x2="1450.15" y2="370.18" stroke="#111111" stroke-width="0.8" />
-<ellipse cx="1385.86" cy="282.50" rx="64.30" ry="37.12" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
-<text x="1275.6" y="497.4" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >등각도 (앞 오른쪽 위에서, 축척 5.25:1)</text>
-<circle cx="340.00" cy="220.00" r="3.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
-<circle cx="389.24" cy="239.10" r="9.10" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<circle cx="469.54" cy="353.78" r="9.10" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<circle cx="429.39" cy="296.44" r="49.00" fill="none" stroke="#111111" stroke-width="0.55" />
-<text x="429.4" y="278.9" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >캔 (윗면 라벨)</text>
-<rect x="344.90" y="292.24" width="8.40" height="8.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" />
-<text x="356.8" y="298.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >1</text>
-<text x="356.8" y="312.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >2</text>
-<text x="356.8" y="326.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >3</text>
-<text x="356.8" y="340.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >4</text>
-<text x="356.8" y="354.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >5 GND</text>
-<rect x="504.50" y="360.00" width="8.40" height="8.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" />
-<text x="501.0" y="366.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >6</text>
-<text x="501.0" y="352.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >RXD 7</text>
-<text x="501.0" y="338.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >TXD 8</text>
-<text x="501.0" y="324.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >9</text>
-<text x="501.0" y="310.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >DAC 10</text>
-<text x="501.0" y="296.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >11</text>
-<text x="501.0" y="282.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >12</text>
-<text x="501.0" y="268.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >13</text>
-<text x="501.0" y="254.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >GND 14</text>
-<text x="501.0" y="240.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >Vin 15</text>
-<rect x="954.66" y="294.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="954.66" y="308.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="954.66" y="322.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="954.66" y="336.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="954.66" y="350.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="361.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="347.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="333.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="319.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="305.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="291.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="277.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="263.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="249.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<rect x="1114.26" y="235.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
-<circle cx="1037.19" cy="296.44" r="70.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
-<line x1="340.00" y1="217.00" x2="340.00" y2="160.00" stroke="#111111" stroke-width="0.5" />
-<line x1="517.80" y1="217.00" x2="517.80" y2="160.00" stroke="#111111" stroke-width="0.5" />
-<line x1="340.00" y1="164.00" x2="517.80" y2="164.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="428.9" y="160.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >25.4 (자료)</text>
-<line x1="340.00" y1="217.00" x2="340.00" y2="186.00" stroke="#111111" stroke-width="0.5" />
-<line x1="429.39" y1="217.00" x2="429.39" y2="186.00" stroke="#111111" stroke-width="0.5" />
-<line x1="340.00" y1="190.00" x2="429.39" y2="190.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="429.39" y1="190.00" x2="443.39" y2="190.00" stroke="#111111" stroke-width="0.6" />
-<text x="445.4" y="194.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >캔 중심 12.77 (자료)</text>
-<line x1="337.00" y1="220.00" x2="116.00" y2="220.00" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="376.80" x2="116.00" y2="376.80" stroke="#111111" stroke-width="0.5" />
-<line x1="120.00" y1="220.00" x2="120.00" y2="376.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="115.0" y="302.4" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >22.4 (자료)</text>
-<line x1="337.00" y1="296.44" x2="312.00" y2="296.44" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="376.80" x2="312.00" y2="376.80" stroke="#111111" stroke-width="0.5" />
-<line x1="316.00" y1="296.44" x2="316.00" y2="376.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="311.0" y="340.6" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >11.48 (자료)</text>
-<line x1="340.00" y1="379.80" x2="340.00" y2="404.80" stroke="#111111" stroke-width="0.5" />
-<line x1="349.10" y1="379.80" x2="349.10" y2="404.80" stroke="#111111" stroke-width="0.5" />
-<line x1="340.00" y1="400.80" x2="349.10" y2="400.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="326.00" y1="400.80" x2="340.00" y2="400.80" stroke="#111111" stroke-width="0.6" />
-<text x="324.0" y="404.8" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >1.3 (자료)</text>
-<line x1="508.70" y1="379.80" x2="508.70" y2="404.80" stroke="#111111" stroke-width="0.5" />
-<line x1="517.80" y1="379.80" x2="517.80" y2="404.80" stroke="#111111" stroke-width="0.5" />
-<line x1="508.70" y1="400.80" x2="517.80" y2="400.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="517.80" y1="400.80" x2="531.80" y2="400.80" stroke="#111111" stroke-width="0.6" />
-<text x="533.8" y="404.8" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >1.3 (자료)</text>
-<line x1="349.10" y1="379.80" x2="349.10" y2="430.80" stroke="#111111" stroke-width="0.5" />
-<line x1="508.70" y1="379.80" x2="508.70" y2="430.80" stroke="#111111" stroke-width="0.5" />
-<line x1="349.10" y1="426.80" x2="508.70" y2="426.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="428.9" y="422.8" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >핀 줄 간격 22.8 (자료)</text>
-<line x1="520.80" y1="364.20" x2="547.80" y2="364.20" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="376.80" x2="547.80" y2="376.80" stroke="#111111" stroke-width="0.5" />
-<line x1="543.80" y1="364.20" x2="543.80" y2="376.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="548.8" y="374.5" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >1.8 (자료)</text>
-<line x1="520.80" y1="238.20" x2="547.80" y2="238.20" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="364.20" x2="547.80" y2="364.20" stroke="#111111" stroke-width="0.5" />
-<line x1="543.80" y1="238.20" x2="543.80" y2="364.20" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="548.8" y="305.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >9 × 2 = 18 (자료)</text>
-<line x1="520.80" y1="220.00" x2="547.80" y2="220.00" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="238.20" x2="547.80" y2="238.20" stroke="#111111" stroke-width="0.5" />
-<line x1="543.80" y1="220.00" x2="543.80" y2="238.20" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="548.8" y="233.1" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >2.6 (계산)</text>
-<line x1="337.00" y1="296.44" x2="206.00" y2="296.44" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="352.44" x2="206.00" y2="352.44" stroke="#111111" stroke-width="0.5" />
-<line x1="210.00" y1="296.44" x2="210.00" y2="352.44" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="205.0" y="321.9" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >4 × 2</text>
-<text x="205.0" y="334.9" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >= 8 (자료)</text>
-<line x1="337.00" y1="352.44" x2="206.00" y2="352.44" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="376.80" x2="206.00" y2="376.80" stroke="#111111" stroke-width="0.5" />
-<line x1="210.00" y1="352.44" x2="210.00" y2="376.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="205.0" y="368.6" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >3.5 (자료)</text>
-<line x1="947.80" y1="217.00" x2="947.80" y2="192.00" stroke="#111111" stroke-width="0.5" />
-<line x1="1003.80" y1="217.00" x2="1003.80" y2="192.00" stroke="#111111" stroke-width="0.5" />
-<line x1="947.80" y1="196.00" x2="1003.80" y2="196.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="933.80" y1="196.00" x2="947.80" y2="196.00" stroke="#111111" stroke-width="0.6" />
-<text x="931.8" y="200.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >8 (그림 추정)</text>
-<line x1="1003.80" y1="217.00" x2="1003.80" y2="192.00" stroke="#111111" stroke-width="0.5" />
-<line x1="1070.30" y1="217.00" x2="1070.30" y2="192.00" stroke="#111111" stroke-width="0.5" />
-<line x1="1003.80" y1="196.00" x2="1070.30" y2="196.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="1070.30" y1="196.00" x2="1084.30" y2="196.00" stroke="#111111" stroke-width="0.6" />
-<text x="1086.3" y="200.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >9.5 (그림 추정)</text>
-<circle cx="1077.30" cy="303.44" r="1.40" fill="#111111" stroke="#111111" stroke-width="0.5" />
-<line x1="1077.30" y1="303.44" x2="1127.30" y2="383.44" stroke="#111111" stroke-width="0.6" />
-<line x1="1127.30" y1="383.44" x2="1139.30" y2="383.44" stroke="#111111" stroke-width="0.6" />
-<text x="1142.3" y="387.4" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >전극 Ø2.8 × 2 (그림 추정)</text>
-<text x="1142.3" y="401.4" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >y는 캔 중심 (가정)</text>
-<line x1="520.80" y1="663.70" x2="547.80" y2="663.70" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="546.80" x2="547.80" y2="546.80" stroke="#111111" stroke-width="0.5" />
-<line x1="543.80" y1="663.70" x2="543.80" y2="546.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="548.8" y="609.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >캔 16.7 (자료)</text>
-<line x1="520.80" y1="699.05" x2="641.80" y2="699.05" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="546.80" x2="641.80" y2="546.80" stroke="#111111" stroke-width="0.5" />
-<line x1="637.80" y1="699.05" x2="637.80" y2="546.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="642.8" y="626.9" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >21.75 (핀 제외) (계산)</text>
-<line x1="520.80" y1="717.60" x2="791.80" y2="717.60" stroke="#111111" stroke-width="0.5" />
-<line x1="520.80" y1="546.80" x2="791.80" y2="546.80" stroke="#111111" stroke-width="0.5" />
-<line x1="787.80" y1="717.60" x2="787.80" y2="546.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="792.8" y="636.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >24.4 (핀 포함)</text>
-<line x1="337.00" y1="674.90" x2="316.00" y2="674.90" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="663.70" x2="316.00" y2="663.70" stroke="#111111" stroke-width="0.5" />
-<line x1="320.00" y1="674.90" x2="320.00" y2="663.70" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="315.0" y="673.3" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >PCB 1.6 (자료)</text>
-<line x1="337.00" y1="699.05" x2="226.00" y2="699.05" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="674.90" x2="226.00" y2="674.90" stroke="#111111" stroke-width="0.5" />
-<line x1="230.00" y1="699.05" x2="230.00" y2="674.90" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="225.0" y="691.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >전극 3.45 (자료)</text>
-<line x1="337.00" y1="717.60" x2="316.00" y2="717.60" stroke="#111111" stroke-width="0.5" />
-<line x1="337.00" y1="699.05" x2="316.00" y2="699.05" stroke="#111111" stroke-width="0.5" />
-<line x1="320.00" y1="717.60" x2="320.00" y2="699.05" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="315.0" y="712.3" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >2.65 (계산)</text>
-<line x1="359.39" y1="543.80" x2="359.39" y2="522.80" stroke="#111111" stroke-width="0.5" />
-<line x1="499.39" y1="543.80" x2="499.39" y2="522.80" stroke="#111111" stroke-width="0.5" />
-<line x1="359.39" y1="526.80" x2="499.39" y2="526.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="429.4" y="522.8" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >Ø20 (자료)</text>
-<line x1="947.80" y1="702.05" x2="947.80" y2="751.05" stroke="#111111" stroke-width="0.5" />
-<line x1="1104.60" y1="702.05" x2="1104.60" y2="751.05" stroke="#111111" stroke-width="0.5" />
-<line x1="947.80" y1="747.05" x2="1104.60" y2="747.05" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1026.2" y="743.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >22.4 (자료)</text>
-<line x1="1107.60" y1="699.05" x2="1132.60" y2="699.05" stroke="#111111" stroke-width="0.5" />
-<line x1="1107.60" y1="546.80" x2="1132.60" y2="546.80" stroke="#111111" stroke-width="0.5" />
-<line x1="1128.60" y1="699.05" x2="1128.60" y2="546.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1133.6" y="626.9" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >21.75 (계산)</text>
+<text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.</text>
+<text x="40.0" y="110.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
+<path d="M340.00,240.00 L517.80,240.00 L517.80,396.80 L340.00,396.80 L340.00,240.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
+<rect x="346.86" y="314.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="328.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="342.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="356.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="370.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="381.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="367.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="353.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="339.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="325.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="311.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="297.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="283.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="269.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="255.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<circle cx="429.39" cy="316.44" r="70.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="355.39" y1="316.44" x2="503.39" y2="316.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<line x1="429.39" y1="242.44" x2="429.39" y2="390.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<text x="340.0" y="486.8" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >정면도 (위에서 봄)</text>
+<path d="M947.80,240.00 L1125.60,240.00 L1125.60,396.80 L947.80,396.80 L947.80,240.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="1003.80" cy="316.44" r="9.80" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="990.00" y1="316.44" x2="1017.60" y2="316.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<line x1="1003.80" y1="302.64" x2="1003.80" y2="330.24" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<circle cx="1070.30" cy="316.44" r="9.80" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="1056.50" y1="316.44" x2="1084.10" y2="316.44" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<line x1="1070.30" y1="302.64" x2="1070.30" y2="330.24" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<text x="947.8" y="486.8" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >아랫면 (위에서 비춰 봄, 좌우 그대로)</text>
+<rect x="386.20" y="694.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="396.00" y1="689.90" x2="396.00" y2="724.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="452.70" y="694.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="462.50" y1="689.90" x2="462.50" y2="724.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="359.39" y="566.80" width="140.00" height="116.90" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="429.39" y1="561.80" x2="429.39" y2="688.70" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="346.86" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="346.86" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="506.46" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="340.00" y="683.70" width="177.80" height="11.20" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+<text x="340.0" y="841.6" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 1 (정면도 아래 변 쪽에서 봄)</text>
+<rect x="1018.36" y="694.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="1028.16" y1="689.90" x2="1028.16" y2="724.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="1018.36" y="694.90" width="19.60" height="24.15" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="1028.16" y1="689.90" x2="1028.16" y2="724.05" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="958.16" y="566.80" width="140.00" height="116.90" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<line x1="1028.16" y1="561.80" x2="1028.16" y2="688.70" stroke="#111111" stroke-width="0.45" stroke-dasharray="12 3 2 3"/>
+<rect x="1025.92" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1011.92" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="997.92" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="983.92" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="969.92" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="958.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="972.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="986.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1000.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1014.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1028.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1042.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1056.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1070.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1084.16" y="673.20" width="4.48" height="64.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="947.80" y="683.70" width="156.80" height="11.20" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+<text x="947.8" y="815.6" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 2 (정면도 오른쪽 변 쪽에서 봄)</text>
+<line x1="1333.71" y1="400.49" x2="1333.71" y2="352.19" stroke="#111111" stroke-width="1.2" />
+<line x1="1324.61" y1="405.74" x2="1324.61" y2="357.44" stroke="#111111" stroke-width="1.2" />
+<line x1="1315.52" y1="410.99" x2="1315.52" y2="362.69" stroke="#111111" stroke-width="1.2" />
+<line x1="1306.43" y1="416.24" x2="1306.43" y2="367.94" stroke="#111111" stroke-width="1.2" />
+<line x1="1297.33" y1="421.49" x2="1297.33" y2="373.19" stroke="#111111" stroke-width="1.2" />
+<line x1="1393.36" y1="485.75" x2="1393.36" y2="437.45" stroke="#111111" stroke-width="1.2" />
+<line x1="1402.45" y1="480.50" x2="1402.45" y2="432.20" stroke="#111111" stroke-width="1.2" />
+<line x1="1411.54" y1="475.25" x2="1411.54" y2="426.95" stroke="#111111" stroke-width="1.2" />
+<line x1="1420.64" y1="470.00" x2="1420.64" y2="421.70" stroke="#111111" stroke-width="1.2" />
+<line x1="1429.73" y1="464.75" x2="1429.73" y2="416.45" stroke="#111111" stroke-width="1.2" />
+<line x1="1438.82" y1="459.50" x2="1438.82" y2="411.20" stroke="#111111" stroke-width="1.2" />
+<line x1="1447.92" y1="454.25" x2="1447.92" y2="405.95" stroke="#111111" stroke-width="1.2" />
+<line x1="1457.01" y1="449.00" x2="1457.01" y2="400.70" stroke="#111111" stroke-width="1.2" />
+<line x1="1466.10" y1="443.75" x2="1466.10" y2="395.45" stroke="#111111" stroke-width="1.2" />
+<line x1="1475.20" y1="438.50" x2="1475.20" y2="390.20" stroke="#111111" stroke-width="1.2" />
+<ellipse cx="1364.17" cy="404.17" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<rect x="1355.17" y="386.05" width="18.00" height="18.11" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
+<line x1="1355.17" y1="386.05" x2="1355.17" y2="404.17" stroke="#111111" stroke-width="0.8" />
+<line x1="1373.17" y1="386.05" x2="1373.17" y2="404.17" stroke="#111111" stroke-width="0.8" />
+<ellipse cx="1364.17" cy="386.05" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<ellipse cx="1407.36" cy="429.10" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<rect x="1398.36" y="410.99" width="18.00" height="18.11" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
+<line x1="1398.36" y1="410.99" x2="1398.36" y2="429.10" stroke="#111111" stroke-width="0.8" />
+<line x1="1416.36" y1="410.99" x2="1416.36" y2="429.10" stroke="#111111" stroke-width="0.8" />
+<ellipse cx="1407.36" cy="410.99" rx="9.00" ry="5.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<polygon points="1492.93,403.06 1391.08,461.86 1391.08,453.46 1492.93,394.66" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<polygon points="1275.60,395.19 1391.08,461.86 1391.08,453.46 1275.60,386.79" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<polygon points="1377.44,327.99 1492.93,394.66 1391.08,453.46 1275.60,386.79" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<ellipse cx="1385.86" cy="390.18" rx="64.30" ry="37.12" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<rect x="1321.56" y="302.50" width="128.60" height="87.68" rx="0.00" fill="#ffffff" stroke="none" stroke-width="0" />
+<line x1="1321.56" y1="302.50" x2="1321.56" y2="390.18" stroke="#111111" stroke-width="0.8" />
+<line x1="1450.15" y1="302.50" x2="1450.15" y2="390.18" stroke="#111111" stroke-width="0.8" />
+<ellipse cx="1385.86" cy="302.50" rx="64.30" ry="37.12" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
+<text x="1275.6" y="517.4" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >등각도 (앞 오른쪽 위에서, 축척 5.25:1)</text>
+<circle cx="340.00" cy="240.00" r="3.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
+<circle cx="389.24" cy="259.10" r="9.10" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<circle cx="469.54" cy="373.78" r="9.10" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<circle cx="429.39" cy="316.44" r="49.00" fill="none" stroke="#111111" stroke-width="0.55" />
+<text x="429.4" y="298.9" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >캔 (윗면 라벨)</text>
+<rect x="344.90" y="312.24" width="8.40" height="8.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" />
+<text x="356.8" y="318.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >1</text>
+<text x="356.8" y="332.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >2</text>
+<text x="356.8" y="346.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >3</text>
+<text x="356.8" y="360.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >4</text>
+<text x="356.8" y="374.9" font-size="7" font-weight="400" fill="#111111" text-anchor="start" >5 GND</text>
+<rect x="504.50" y="380.00" width="8.40" height="8.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" />
+<text x="501.0" y="386.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >6</text>
+<text x="501.0" y="372.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >RXD 7</text>
+<text x="501.0" y="358.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >TXD 8</text>
+<text x="501.0" y="344.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >9</text>
+<text x="501.0" y="330.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >DAC 10</text>
+<text x="501.0" y="316.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >11</text>
+<text x="501.0" y="302.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >12</text>
+<text x="501.0" y="288.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >13</text>
+<text x="501.0" y="274.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >GND 14</text>
+<text x="501.0" y="260.6" font-size="7" font-weight="400" fill="#111111" text-anchor="end" >Vin 15</text>
+<rect x="954.66" y="314.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="954.66" y="328.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="954.66" y="342.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="954.66" y="356.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="954.66" y="370.20" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="381.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="367.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="353.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="339.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="325.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="311.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="297.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="283.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="269.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<rect x="1114.26" y="255.96" width="4.48" height="4.48" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
+<circle cx="1037.19" cy="316.44" r="70.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
+<line x1="340.00" y1="237.00" x2="340.00" y2="180.00" stroke="#111111" stroke-width="0.5" />
+<line x1="517.80" y1="237.00" x2="517.80" y2="180.00" stroke="#111111" stroke-width="0.5" />
+<line x1="340.00" y1="184.00" x2="517.80" y2="184.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="428.9" y="180.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >25.4</text>
+<line x1="340.00" y1="237.00" x2="340.00" y2="206.00" stroke="#111111" stroke-width="0.5" />
+<line x1="429.39" y1="237.00" x2="429.39" y2="206.00" stroke="#111111" stroke-width="0.5" />
+<line x1="340.00" y1="210.00" x2="429.39" y2="210.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="384.7" y="206.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >캔 중심 12.77</text>
+<line x1="337.00" y1="240.00" x2="116.00" y2="240.00" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="396.80" x2="116.00" y2="396.80" stroke="#111111" stroke-width="0.5" />
+<line x1="120.00" y1="240.00" x2="120.00" y2="396.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="115.0" y="322.4" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >22.4</text>
+<line x1="337.00" y1="316.44" x2="312.00" y2="316.44" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="396.80" x2="312.00" y2="396.80" stroke="#111111" stroke-width="0.5" />
+<line x1="316.00" y1="316.44" x2="316.00" y2="396.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="311.0" y="360.6" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >11.48</text>
+<line x1="340.00" y1="399.80" x2="340.00" y2="424.80" stroke="#111111" stroke-width="0.5" />
+<line x1="349.10" y1="399.80" x2="349.10" y2="424.80" stroke="#111111" stroke-width="0.5" />
+<line x1="340.00" y1="420.80" x2="349.10" y2="420.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="326.00" y1="420.80" x2="340.00" y2="420.80" stroke="#111111" stroke-width="0.6" />
+<text x="324.0" y="424.8" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >1.3</text>
+<line x1="508.70" y1="399.80" x2="508.70" y2="424.80" stroke="#111111" stroke-width="0.5" />
+<line x1="517.80" y1="399.80" x2="517.80" y2="424.80" stroke="#111111" stroke-width="0.5" />
+<line x1="508.70" y1="420.80" x2="517.80" y2="420.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="517.80" y1="420.80" x2="531.80" y2="420.80" stroke="#111111" stroke-width="0.6" />
+<text x="533.8" y="424.8" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >1.3</text>
+<line x1="349.10" y1="399.80" x2="349.10" y2="450.80" stroke="#111111" stroke-width="0.5" />
+<line x1="508.70" y1="399.80" x2="508.70" y2="450.80" stroke="#111111" stroke-width="0.5" />
+<line x1="349.10" y1="446.80" x2="508.70" y2="446.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="428.9" y="442.8" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >핀 줄 간격 22.8</text>
+<line x1="520.80" y1="384.20" x2="547.80" y2="384.20" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="396.80" x2="547.80" y2="396.80" stroke="#111111" stroke-width="0.5" />
+<line x1="543.80" y1="384.20" x2="543.80" y2="396.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="548.8" y="394.5" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >1.8</text>
+<line x1="520.80" y1="258.20" x2="547.80" y2="258.20" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="384.20" x2="547.80" y2="384.20" stroke="#111111" stroke-width="0.5" />
+<line x1="543.80" y1="258.20" x2="543.80" y2="384.20" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="548.8" y="325.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >9 × 2 = 18</text>
+<line x1="520.80" y1="240.00" x2="547.80" y2="240.00" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="258.20" x2="547.80" y2="258.20" stroke="#111111" stroke-width="0.5" />
+<line x1="543.80" y1="240.00" x2="543.80" y2="258.20" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="548.8" y="253.1" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >2.6 5)</text>
+<line x1="337.00" y1="316.44" x2="206.00" y2="316.44" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="372.44" x2="206.00" y2="372.44" stroke="#111111" stroke-width="0.5" />
+<line x1="210.00" y1="316.44" x2="210.00" y2="372.44" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="205.0" y="341.9" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >4 × 2</text>
+<text x="205.0" y="354.9" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >= 8</text>
+<line x1="337.00" y1="372.44" x2="206.00" y2="372.44" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="396.80" x2="206.00" y2="396.80" stroke="#111111" stroke-width="0.5" />
+<line x1="210.00" y1="372.44" x2="210.00" y2="396.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="205.0" y="388.6" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >3.5</text>
+<line x1="947.80" y1="237.00" x2="947.80" y2="212.00" stroke="#111111" stroke-width="0.5" />
+<line x1="1003.80" y1="237.00" x2="1003.80" y2="212.00" stroke="#111111" stroke-width="0.5" />
+<line x1="947.80" y1="216.00" x2="1003.80" y2="216.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="933.80" y1="216.00" x2="947.80" y2="216.00" stroke="#111111" stroke-width="0.6" />
+<text x="931.8" y="220.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >8 1)</text>
+<line x1="1003.80" y1="237.00" x2="1003.80" y2="212.00" stroke="#111111" stroke-width="0.5" />
+<line x1="1070.30" y1="237.00" x2="1070.30" y2="212.00" stroke="#111111" stroke-width="0.5" />
+<line x1="1003.80" y1="216.00" x2="1070.30" y2="216.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="1070.30" y1="216.00" x2="1084.30" y2="216.00" stroke="#111111" stroke-width="0.6" />
+<text x="1086.3" y="220.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >9.5 1)</text>
+<circle cx="1077.30" cy="323.44" r="1.40" fill="#111111" stroke="#111111" stroke-width="0.5" />
+<line x1="1077.30" y1="323.44" x2="1127.30" y2="403.44" stroke="#111111" stroke-width="0.6" />
+<line x1="1127.30" y1="403.44" x2="1139.30" y2="403.44" stroke="#111111" stroke-width="0.6" />
+<text x="1142.3" y="407.4" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >전극 Ø2.8 × 2 1)</text>
+<text x="1142.3" y="421.4" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >y는 캔 중심 3)</text>
+<line x1="520.80" y1="683.70" x2="547.80" y2="683.70" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="566.80" x2="547.80" y2="566.80" stroke="#111111" stroke-width="0.5" />
+<line x1="543.80" y1="683.70" x2="543.80" y2="566.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="548.8" y="629.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >캔 16.7</text>
+<line x1="520.80" y1="719.05" x2="641.80" y2="719.05" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="566.80" x2="641.80" y2="566.80" stroke="#111111" stroke-width="0.5" />
+<line x1="637.80" y1="719.05" x2="637.80" y2="566.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="642.8" y="646.9" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >21.75 (핀 제외) 5)</text>
+<line x1="520.80" y1="737.60" x2="791.80" y2="737.60" stroke="#111111" stroke-width="0.5" />
+<line x1="520.80" y1="566.80" x2="791.80" y2="566.80" stroke="#111111" stroke-width="0.5" />
+<line x1="787.80" y1="737.60" x2="787.80" y2="566.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="792.8" y="656.2" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >24.4 (핀 포함)</text>
+<line x1="337.00" y1="694.90" x2="316.00" y2="694.90" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="683.70" x2="316.00" y2="683.70" stroke="#111111" stroke-width="0.5" />
+<line x1="320.00" y1="694.90" x2="320.00" y2="683.70" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="315.0" y="693.3" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >PCB 1.6</text>
+<line x1="337.00" y1="719.05" x2="226.00" y2="719.05" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="694.90" x2="226.00" y2="694.90" stroke="#111111" stroke-width="0.5" />
+<line x1="230.00" y1="719.05" x2="230.00" y2="694.90" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="225.0" y="711.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >전극 3.45</text>
+<line x1="337.00" y1="737.60" x2="316.00" y2="737.60" stroke="#111111" stroke-width="0.5" />
+<line x1="337.00" y1="719.05" x2="316.00" y2="719.05" stroke="#111111" stroke-width="0.5" />
+<line x1="320.00" y1="737.60" x2="320.00" y2="719.05" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="315.0" y="732.3" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >2.65 5)</text>
+<line x1="359.39" y1="563.80" x2="359.39" y2="542.80" stroke="#111111" stroke-width="0.5" />
+<line x1="499.39" y1="563.80" x2="499.39" y2="542.80" stroke="#111111" stroke-width="0.5" />
+<line x1="359.39" y1="546.80" x2="499.39" y2="546.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="429.4" y="542.8" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >Ø20</text>
+<line x1="947.80" y1="722.05" x2="947.80" y2="771.05" stroke="#111111" stroke-width="0.5" />
+<line x1="1104.60" y1="722.05" x2="1104.60" y2="771.05" stroke="#111111" stroke-width="0.5" />
+<line x1="947.80" y1="767.05" x2="1104.60" y2="767.05" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1026.2" y="763.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >22.4</text>
+<line x1="1107.60" y1="719.05" x2="1132.60" y2="719.05" stroke="#111111" stroke-width="0.5" />
+<line x1="1107.60" y1="566.80" x2="1132.60" y2="566.80" stroke="#111111" stroke-width="0.5" />
+<line x1="1128.60" y1="719.05" x2="1128.60" y2="566.80" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1133.6" y="646.9" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >21.75 5)</text>
 <rect x="1432.93" y="34.00" width="35.00" height="6.00" rx="0.00" fill="#111111" stroke="#111111" stroke-width="0.8" />
 <rect x="1467.93" y="34.00" width="35.00" height="6.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
 <line x1="1432.93" y1="40.00" x2="1432.93" y2="48.00" stroke="#111111" stroke-width="0.8" />
@@ -269,89 +269,89 @@
 <text x="1467.9" y="62.0" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >5</text>
 <text x="1502.9" y="62.0" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >10 mm</text>
 <text x="1422.9" y="45.0" font-size="12" font-weight="700" fill="#111111" text-anchor="end" >축척 7 : 1</text>
-<text x="40.0" y="899.6" font-size="15" font-weight="700" fill="#111111" text-anchor="start" >치수와 출처</text>
-<rect x="40.00" y="911.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
-<text x="46.0" y="927.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >항목</text>
-<text x="296.0" y="927.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >값</text>
-<text x="696.0" y="927.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >출처</text>
-<rect x="40.00" y="933.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="933.60" x2="290.00" y2="955.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="933.60" x2="690.00" y2="955.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="948.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >PCB</text>
-<text x="296.0" y="948.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >25.4 × 22.4 × 1.6</text>
-<text x="696.0" y="948.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="955.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="955.60" x2="290.00" y2="977.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="955.60" x2="690.00" y2="977.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="970.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔</text>
-<text x="296.0" y="970.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >Ø20, 높이 16.7</text>
-<text x="696.0" y="970.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="977.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="977.60" x2="290.00" y2="999.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="977.60" x2="690.00" y2="999.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="992.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔 중심</text>
-<text x="296.0" y="992.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >왼쪽 변 12.77, 아래 변 11.48 (= 1번 핀 높이)</text>
-<text x="696.0" y="992.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="999.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="999.60" x2="290.00" y2="1021.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="999.60" x2="690.00" y2="1021.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1014.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀</text>
-<text x="296.0" y="1014.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >1~5 왼쪽, 6~15 오른쪽, 간격 2, 짧은 변에서 1.3, 줄 간격 22.8</text>
-<text x="696.0" y="1014.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="1021.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1021.60" x2="290.00" y2="1043.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1021.60" x2="690.00" y2="1043.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1036.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >6번 핀 ↔ 아래 변 / 5번 핀</text>
-<text x="296.0" y="1036.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >1.8 / 3.5</text>
-<text x="696.0" y="1036.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="1043.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1043.60" x2="290.00" y2="1065.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1043.60" x2="690.00" y2="1065.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1058.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >아랫면 전극 돌출</text>
-<text x="296.0" y="1058.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >3.45</text>
-<text x="696.0" y="1058.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="1065.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1065.60" x2="290.00" y2="1087.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1065.60" x2="690.00" y2="1087.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1080.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전체 높이 (핀 제외)</text>
-<text x="296.0" y="1080.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >21.75 (= 3.45 + 1.6 + 16.7)</text>
-<text x="696.0" y="1080.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >계산</text>
-<rect x="40.00" y="1087.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1087.60" x2="290.00" y2="1109.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1087.60" x2="690.00" y2="1109.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1102.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전체 높이 (핀 포함)</text>
-<text x="296.0" y="1102.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >24.4 (공식 값 없음)</text>
-<text x="696.0" y="1102.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="1109.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1109.60" x2="290.00" y2="1131.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1109.60" x2="690.00" y2="1131.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1124.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전극 지름·x 위치</text>
-<text x="296.0" y="1124.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >Ø2.8, x 8 / 17.5</text>
-<text x="696.0" y="1124.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >그림 추정</text>
-<rect x="40.00" y="1131.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1131.60" x2="290.00" y2="1153.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1131.60" x2="690.00" y2="1153.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1146.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔 옆 돌기 2개</text>
-<text x="296.0" y="1146.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >왼위·오아래 (Fig1 모양)</text>
-<text x="696.0" y="1146.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >그림 추정</text>
-<rect x="40.00" y="1153.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1153.60" x2="290.00" y2="1175.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1153.60" x2="690.00" y2="1175.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1168.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀 기능 (Fig2)</text>
-<text x="296.0" y="1168.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >15 Vin, 5·14 GND, 7 RXD, 8 TXD, 10 DAC, 나머지 NC·예약</text>
-<text x="696.0" y="1168.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
-<rect x="40.00" y="1175.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="1175.60" x2="290.00" y2="1197.60" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="1175.60" x2="690.00" y2="1197.60" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1190.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
-<text x="296.0" y="1190.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
-<text x="696.0" y="1190.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
-<rect x="810.00" y="881.60" width="702.93" height="112.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" stroke-dasharray="8 4"/>
-<text x="824.0" y="903.6" font-size="14" font-weight="700" fill="#111111" text-anchor="start" >확인 필요 (가정·미확인)</text>
-<text x="824.0" y="929.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 전극 지름·위치 (아랫면에서 직접)</text>
-<text x="824.0" y="951.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 핀 간격 2.0 → 받침 기판·납땜 방법 (브레드보드·만능기판 2.54와 안 맞음)</text>
-<text x="824.0" y="973.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 캔 윗면 가스 구멍 위치 (케이스 통풍구와 맞춤)</text>
-<text x="40.0" y="1227.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >핀 간격이 2.54가 아니라 2.0 (6번 핀만 아래 변에서 1.8) → 브레드보드·2.54 만능기판에 바로 못 꽂음.</text>
-<text x="40.0" y="1246.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >이 장치는 CO 경보기를 대체하지 않음. 캔 윗면은 공기가 닿게 두고 열원(AMS1117)에서 멀리.</text>
-<text x="40.0" y="1265.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >참고: docs/datasheets/ZE07-CO_manual.pdf 3쪽 Fig1 (외형, 사용자 캡처와 같음), 4쪽 Fig2 (핀). 실측과 0.1~0.2 차이는 일반 공차로 덮음.</text>
+<text x="40.0" y="919.6" font-size="15" font-weight="700" fill="#111111" text-anchor="start" >치수와 출처</text>
+<rect x="40.00" y="931.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
+<text x="46.0" y="947.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >항목</text>
+<text x="296.0" y="947.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >값</text>
+<text x="696.0" y="947.6" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >출처</text>
+<rect x="40.00" y="953.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="953.60" x2="290.00" y2="975.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="953.60" x2="690.00" y2="975.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="968.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >PCB</text>
+<text x="296.0" y="968.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >25.4 × 22.4 × 1.6</text>
+<text x="696.0" y="968.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="975.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="975.60" x2="290.00" y2="997.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="975.60" x2="690.00" y2="997.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="990.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔</text>
+<text x="296.0" y="990.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >Ø20, 높이 16.7</text>
+<text x="696.0" y="990.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="997.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="997.60" x2="290.00" y2="1019.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="997.60" x2="690.00" y2="1019.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1012.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔 중심</text>
+<text x="296.0" y="1012.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >왼쪽 변 12.77, 아래 변 11.48 (= 1번 핀 높이)</text>
+<text x="696.0" y="1012.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="1019.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1019.60" x2="290.00" y2="1041.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1019.60" x2="690.00" y2="1041.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1034.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀</text>
+<text x="296.0" y="1034.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >1~5 왼쪽, 6~15 오른쪽, 간격 2, 짧은 변에서 1.3, 줄 간격 22.8</text>
+<text x="696.0" y="1034.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="1041.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1041.60" x2="290.00" y2="1063.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1041.60" x2="690.00" y2="1063.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1056.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >6번 핀 ↔ 아래 변 / 5번 핀</text>
+<text x="296.0" y="1056.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >1.8 / 3.5</text>
+<text x="696.0" y="1056.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="1063.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1063.60" x2="290.00" y2="1085.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1063.60" x2="690.00" y2="1085.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1078.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >아랫면 전극 돌출</text>
+<text x="296.0" y="1078.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >3.45</text>
+<text x="696.0" y="1078.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="1085.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1085.60" x2="290.00" y2="1107.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1085.60" x2="690.00" y2="1107.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1100.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전체 높이 (핀 제외)</text>
+<text x="296.0" y="1100.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >21.75 (= 3.45 + 1.6 + 16.7)</text>
+<text x="696.0" y="1100.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >계산</text>
+<rect x="40.00" y="1107.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1107.60" x2="290.00" y2="1129.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1107.60" x2="690.00" y2="1129.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1122.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전체 높이 (핀 포함)</text>
+<text x="296.0" y="1122.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >24.4 (공식 값 없음)</text>
+<text x="696.0" y="1122.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="1129.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1129.60" x2="290.00" y2="1151.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1129.60" x2="690.00" y2="1151.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1144.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >전극 지름·x 위치</text>
+<text x="296.0" y="1144.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >Ø2.8, x 8 / 17.5</text>
+<text x="696.0" y="1144.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >그림 추정</text>
+<rect x="40.00" y="1151.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1151.60" x2="290.00" y2="1173.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1151.60" x2="690.00" y2="1173.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1166.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >캔 옆 돌기 2개</text>
+<text x="296.0" y="1166.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >왼위·오아래 (Fig1 모양)</text>
+<text x="696.0" y="1166.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >그림 추정</text>
+<rect x="40.00" y="1173.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1173.60" x2="290.00" y2="1195.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1173.60" x2="690.00" y2="1195.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1188.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀 기능 (Fig2)</text>
+<text x="296.0" y="1188.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >15 Vin, 5·14 GND, 7 RXD, 8 TXD, 10 DAC, 나머지 NC·예약</text>
+<text x="696.0" y="1188.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료</text>
+<rect x="40.00" y="1195.60" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1195.60" x2="290.00" y2="1217.60" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1195.60" x2="690.00" y2="1217.60" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1210.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
+<text x="296.0" y="1210.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
+<text x="696.0" y="1210.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
+<rect x="810.00" y="901.60" width="702.93" height="112.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" stroke-dasharray="8 4"/>
+<text x="824.0" y="923.6" font-size="14" font-weight="700" fill="#111111" text-anchor="start" >확인 필요 (가정·미확인)</text>
+<text x="824.0" y="949.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 전극 지름·위치 (아랫면에서 직접)</text>
+<text x="824.0" y="971.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 핀 간격 2.0 → 받침 기판·납땜 방법 (브레드보드·만능기판 2.54와 안 맞음)</text>
+<text x="824.0" y="993.6" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 캔 윗면 가스 구멍 위치 (케이스 통풍구와 맞춤)</text>
+<text x="40.0" y="1247.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >핀 간격이 2.54가 아니라 2.0 (6번 핀만 아래 변에서 1.8) → 브레드보드·2.54 만능기판에 바로 못 꽂음.</text>
+<text x="40.0" y="1266.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >이 장치는 CO 경보기를 대체하지 않음. 캔 윗면은 공기가 닿게 두고 열원(AMS1117)에서 멀리.</text>
+<text x="40.0" y="1285.6" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >참고: docs/datasheets/ZE07-CO_manual.pdf 3쪽 Fig1 (외형, 사용자 캡처와 같음), 4쪽 Fig2 (핀). 실측과 0.1~0.2 차이는 일반 공차로 덮음.</text>
 </svg>

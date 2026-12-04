@@ -15,7 +15,7 @@
 
 좌표 (mm): x = 정면도 왼쪽 → 오른쪽 (긴 변), y = 정면도 위 → 아래, z = 아랫면 → 위 (두께).
 선: 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.
-치수 글자 뒤 괄호 = 출처 (괄호 없음 = 실측, (자료), (사진 추정), (그림 추정), (가정), (해석), (계산)).
+치수 글자 오른쪽 각주 번호 = 출처 (표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산).
 """
 import math
 import os
@@ -34,7 +34,7 @@ SEN_FAN_D, SEN_FAN_X, SEN_FAN_Y = 20.5, 42.4, 12.8   # 면 A 팬 원
 SEN_CIRC_D, SEN_CIRC_X, SEN_CIRC_Y = 6.0, 6.7, 18.2  # 면 A Ø6 (팬과 같은 면, 실물 확인 2026-12-04)
 SEN_SQ = (3.2, 2.8, 10.2, 9.8)            # 면 A 사각 x0, y0, x1, y1 (7 × 7)
 SEN_CH = (10.1, 19.0, 31.7, 41.2, 8.0)    # 긴 면 홈: 위 시작 x, 바닥 x0 (자료 19), 바닥 x1, 위 끝 x, 바닥 z (자료 8)
-SEN_LATCH = ((6.2, 9.3), (43.7, 47.2), (11.5, 15.0))  # 걸쇠 창 x 범위 2개, z 범위 (그림 추정)
+SEN_LATCH = ((6.2, 9.3), (43.7, 47.2), (11.5, 15.0))  # 걸쇠 창 x 범위 2개, z 범위 1)
 SEN_CONN = (17.0, 3.7, 32.0, 8.3)         # 커넥터 자리 (면 A, p15 그림 1에서 그림 추정)
 
 PHOTO = {
@@ -51,8 +51,7 @@ LW_OUT, LW_DET, LW_THIN = 1.6, 0.9, 0.55
 HID = 'stroke-dasharray="4 2.5"'
 CEN = 'stroke-dasharray="12 3 2 3"'
 PHA = 'stroke-dasharray="12 3 2 3 2 3"'
-SUF = {"실측": "", "자료": " (자료)", "가정": " (가정)", "계산": " (계산)", "해석": " (해석)",
-       "사진": " (사진 추정)", "그림": " (그림 추정)", "": ""}
+SUF = {"실측": "", "자료": "", "그림": " 1)", "사진": " 2)", "가정": " 3)", "해석": " 4)", "계산": " 5)", "": ""}
 ISO_C = math.cos(math.radians(30))
 
 
@@ -429,7 +428,7 @@ def sheet(part):
     part["bb"] = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
     pad = part.get("pad", {})
     sv = Svg()
-    TX, TY = 40 + pad.get("left", 110), 110 + pad.get("top", 70)
+    TX, TY = 40 + pad.get("left", 110), 130 + pad.get("top", 70)  # 각주 줄 자리 +20
     top = View(part, "top", TX, TY)
     FY = TY + top.h + pad.get("mid", 150)
     front = View(part, "front", TX, FY)
@@ -448,7 +447,8 @@ def sheet(part):
     sv.text(40, 48, part["title"], 22, 700)
     sv.text(40, 72, part["sub"], 12)
     sv.text(40, 92, "단위 mm, 일반 공차 " + TOL + ". 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, "
-                    "이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).", 12)
+                    "이점쇄선 = 가정한 외곽.", 12)
+    sv.text(40, 110, "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산", 12)
     draw_ortho(sv, top, feats, "정면도 (위에서 봄)", not has_bot)
     if bot:
         draw_ortho(sv, bot, feats, part.get("bot_title", "아랫면 (위에서 비춰 봄, 좌우 그대로)"), False)
@@ -566,7 +566,7 @@ def part_sen68():
         for k in range(6):
             x = (cx0 + cx1) / 2 - 2.5 * 1.25 + k * 1.25
             t.ln(sv, (x, cy0 + 1.0), (x, cy0 + 2.2), LW_THIN)
-        t.tx(sv, ((cx0 + cx1) / 2, cy1 + 1.6), "커넥터 (그림 추정)", 9)
+        t.tx(sv, ((cx0 + cx1) / 2, cy1 + 1.6), "커넥터 1)", 9)
         t.tx(sv, (24.0, SEN_W / 2 + 8.0), "면 A (윗판, 둘레 1.2 안쪽)", 10)
         a0, b0, b1, a1, zb = SEN_CH
         f.pl(sv, [(a0, 0, SEN_H1), (b0, 0, zb), (b1, 0, zb), (a1, 0, SEN_H1)], LW_DET)
@@ -588,15 +588,15 @@ def part_sen68():
         vdim(sv, t, (0, 0, 0), (0, SEN_W, 0), -110, f"{SEN_W:g}", "자료")
         vdim(sv, t, (SEN_L, 0, 0), (SEN_L, cy_fan, 0), 26, f"{cy_fan:g}", "자료")
         vdim(sv, t, (SEN_L - i, SEN_W - i, 0), (SEN_L - i, SEN_W, 0), 26, f"턱 {i:g}", "자료")
-        leader(sv, t, (SEN_FAN_X + 7.25, cy_fan + 7.25, 0), 40, 40, f"팬 Ø{SEN_FAN_D:g} (자료)")
-        leader(sv, t, (SEN_L - 1.26, 1.26, 0), 30, -30, f"R{SEN_R_B:g} / 왼쪽 R{SEN_R_A:g} (자료)")
+        leader(sv, t, (SEN_FAN_X + 7.25, cy_fan + 7.25, 0), 40, 40, f"팬 Ø{SEN_FAN_D:g}")
+        leader(sv, t, (SEN_L - 1.26, 1.26, 0), 30, -30, f"R{SEN_R_B:g} / 왼쪽 R{SEN_R_A:g}")
         hdim(sv, t, (0, SEN_W, 0), (SEN_SQ[0], SEN_W, 0), 24, f"{SEN_SQ[0]:g}", "자료", out="l")
         hdim(sv, t, (SEN_SQ[0], SEN_W, 0), (SEN_SQ[2], SEN_W, 0), 24, f"□{SEN_SQ[2] - SEN_SQ[0]:g}", "자료", out="r")
         hdim(sv, t, (0, SEN_W, 0), (SEN_CIRC_X, SEN_W, 0), 50, f"원·사각 중심 {SEN_CIRC_X:g}", "자료", out="r")
         vdim(sv, t, (0, 0, 0), (0, SEN_SQ[1], 0), -22, f"{SEN_SQ[1]:g}", "자료")
         vdim(sv, t, (0, SEN_SQ[1], 0), (0, SEN_SQ[3], 0), -22, f"{SEN_SQ[3] - SEN_SQ[1]:g}", "자료")
         vdim(sv, t, (0, 0, 0), (0, SEN_CIRC_Y, 0), -66, f"Ø6 중심\n{SEN_CIRC_Y:g}", "자료")
-        leader(sv, t, (SEN_CIRC_X + 2.1, SEN_CIRC_Y + 2.1, 0), 30, 40, f"Ø{SEN_CIRC_D:g} (자료)")
+        leader(sv, t, (SEN_CIRC_X + 2.1, SEN_CIRC_Y + 2.1, 0), 30, 40, f"Ø{SEN_CIRC_D:g}")
         vdim(sv, f, (SEN_L, 0, 0), (SEN_L, 0, SEN_H), 110, f"{SEN_H:g}", "자료")
         vdim(sv, f, (SEN_L, 0, 0), (SEN_L, 0, SEN_H1), 24, f"{SEN_H1:g}", "자료")
         vdim(sv, f, (0, 0, 0), (0, 0, SEN_CH[4]), -24, f"홈 바닥 {SEN_CH[4]:g}", "자료")

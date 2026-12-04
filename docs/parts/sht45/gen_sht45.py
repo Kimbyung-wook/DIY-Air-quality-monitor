@@ -15,7 +15,7 @@
 
 좌표 (mm): x = 정면도 왼쪽 → 오른쪽 (긴 변), y = 정면도 위 → 아래, z = 아랫면 → 위 (두께).
 선: 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.
-치수 글자 뒤 괄호 = 출처 (괄호 없음 = 실측, (자료), (사진 추정), (그림 추정), (가정), (해석), (계산)).
+치수 글자 오른쪽 각주 번호 = 출처 (표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산).
 """
 import math
 import os
@@ -27,9 +27,9 @@ TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 # Adafruit SEN6x 브레이크아웃 #6331 / SHT45 #5665 — Adafruit EAGLE 원본 + 판매 사진
 BO_L, BO_W, BO_R = 25.4, 17.78, 2.54
 BO_HOLE_EDGE, BO_HOLE_D = 2.54, 2.5
-BO_QT = (4.25, 7.0, 2.95)                 # STEMMA QT 깊이 × 폭 (사진 추정) × 높이 (가정), 변에 붙음
-BO_GH = (11.0, 4.5)                       # GH 6핀 폭 × 깊이 (사진 추정), 위 긴 변에 붙음
-BO_HDR_Y, BO_HDR_NAMES = 14.4, ("VIN", "3Vo", "GND", "SCL", "SDA")   # 핀 구멍 줄 y (사진 추정)
+BO_QT = (4.25, 7.0, 2.95)                 # STEMMA QT 깊이 × 폭 2) × 높이 3), 변에 붙음
+BO_GH = (11.0, 4.5)                       # GH 6핀 폭 × 깊이 2), 위 긴 변에 붙음
+BO_HDR_Y, BO_HDR_NAMES = 14.4, ("VIN", "3Vo", "GND", "SCL", "SDA")   # 핀 구멍 줄 y 2)
 SEN6X_T, SHT45_T = 5.9, 4.8
 SHT_CHIP, SHT_CHIP_T, SHT_HOLE = 1.5, 0.54, 0.6   # SHT4x DFN (SHT4x 데이터시트 v7.3 p15)
 SHT_KEEP = (4.6, 4.4)                     # 열차단 홈 (EAGLE)
@@ -48,8 +48,7 @@ LW_OUT, LW_DET, LW_THIN = 1.6, 0.9, 0.55
 HID = 'stroke-dasharray="4 2.5"'
 CEN = 'stroke-dasharray="12 3 2 3"'
 PHA = 'stroke-dasharray="12 3 2 3 2 3"'
-SUF = {"실측": "", "자료": " (자료)", "가정": " (가정)", "계산": " (계산)", "해석": " (해석)",
-       "사진": " (사진 추정)", "그림": " (그림 추정)", "": ""}
+SUF = {"실측": "", "자료": "", "그림": " 1)", "사진": " 2)", "가정": " 3)", "해석": " 4)", "계산": " 5)", "": ""}
 ISO_C = math.cos(math.radians(30))
 
 
@@ -426,7 +425,7 @@ def sheet(part):
     part["bb"] = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
     pad = part.get("pad", {})
     sv = Svg()
-    TX, TY = 40 + pad.get("left", 110), 110 + pad.get("top", 70)
+    TX, TY = 40 + pad.get("left", 110), 130 + pad.get("top", 70)  # 각주 줄 자리 +20
     top = View(part, "top", TX, TY)
     FY = TY + top.h + pad.get("mid", 150)
     front = View(part, "front", TX, FY)
@@ -445,7 +444,8 @@ def sheet(part):
     sv.text(40, 48, part["title"], 22, 700)
     sv.text(40, 72, part["sub"], 12)
     sv.text(40, 92, "단위 mm, 일반 공차 " + TOL + ". 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, "
-                    "이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).", 12)
+                    "이점쇄선 = 가정한 외곽.", 12)
+    sv.text(40, 110, "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산", 12)
     draw_ortho(sv, top, feats, "정면도 (위에서 봄)", not has_bot)
     if bot:
         draw_ortho(sv, bot, feats, part.get("bot_title", "아랫면 (위에서 비춰 봄, 좌우 그대로)"), False)
@@ -593,7 +593,7 @@ def part_breakout(sht):
         hdim(sv, t, (BO_HOLE_EDGE, 0, 0), (BO_L - BO_HOLE_EDGE, 0, 0), -38, f"{BO_L - 2 * BO_HOLE_EDGE:.2f}", "계산")
         vdim(sv, t, (BO_L, 0, 0), (BO_L, BO_W, 0), 110, f"{BO_W:g}\n(0.7\")", "자료")
         vdim(sv, t, (BO_L, BO_HOLE_EDGE, 0), (BO_L, BO_W - BO_HOLE_EDGE, 0), 24, f"{BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산")
-        leader(sv, t, (BO_L - BO_HOLE_EDGE + 0.9, BO_W - BO_HOLE_EDGE + 0.9, 0), 50, 84, f"Ø{BO_HOLE_D:g} × 4 (자료, 부품 이름에서 추정)\n모서리 R{BO_R:g} (자료)")
+        leader(sv, t, (BO_L - BO_HOLE_EDGE + 0.9, BO_W - BO_HOLE_EDGE + 0.9, 0), 50, 84, f"Ø{BO_HOLE_D:g} × 4 (자료, 부품 이름에서 추정)\n모서리 R{BO_R:g}")
         hdim(sv, t, (0, BO_W, 0), (qd, BO_W, 0), 26, f"QT {qd:g}", "사진", out="l")
         hdim(sv, t, (hx0, BO_W, 0), (hx0 + 4 * 2.54, BO_W, 0), 26, "5핀 × 2.54 = 10.16", "사진")
         hdim(sv, t, (0, BO_W, 0), (hx0, BO_W, 0), 52, f"{hx0:.2f}", "계산", out="l")
@@ -602,7 +602,7 @@ def part_breakout(sht):
         vdim(sv, t, (0, BO_HDR_Y, 0), (0, BO_W, 0), -110, f"핀 줄\n{BO_W - BO_HDR_Y:.1f}", "사진")
         if sht:
             leader(sv, t, (BO_L / 2 + SHT_KEEP[0] / 2, cy - SHT_KEEP[1] / 2 + 0.6, 0), 110, -120,
-                   f"칩 {SHT_CHIP:g} × {SHT_CHIP:g} × {SHT_CHIP_T:g}, 구멍 Ø{SHT_HOLE:g} (자료)\n정가운데 ({BO_L / 2:g}, {cy:g}) (자료)\nㄷ자 열차단 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g} (자료)")
+                   f"칩 {SHT_CHIP:g} × {SHT_CHIP:g} × {SHT_CHIP_T:g}, 구멍 Ø{SHT_HOLE:g}\n정가운데 ({BO_L / 2:g}, {cy:g})\nㄷ자 열차단 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}")
         else:
             hdim(sv, t, (BO_L / 2 - gw / 2, 0, 0), (BO_L / 2 + gw / 2, 0, 0), -94, f"GH {gw:g} (가운데)", "사진")
             vdim(sv, t, (BO_L / 2 + gw / 2, 0, 0), (BO_L / 2 + gw / 2, gd, 0), (BO_L / 2 - gw / 2) * t.S + 50, f"GH 깊이 {gd:g}", "사진")
@@ -618,7 +618,7 @@ def part_breakout(sht):
         ("두께 (부품 포함)", f"{T:g} (판매처)", "자료"),
         ("고정 구멍", f"Ø{BO_HOLE_D:g} × 4 (부품 이름에서 추정), 중심 ↔ 변 {BO_HOLE_EDGE:g}", "자료"),
         ("구멍 간격", f"{BO_L - 2 * BO_HOLE_EDGE:.2f} × {BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산"),
-        ("STEMMA QT × 2", f"좌우 짧은 변 가운데 (자료), 변에 붙음, {qd:g} × {qw:g}", "사진 추정"),
+        ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에 붙음, {qd:g} × {qw:g}", "사진 추정"),
         ("QT 높이 / PCB 두께", f"{qh:g} / {PCB_T:g}", "가정"),
         ("핀 구멍 5개", " · ".join(BO_HDR_NAMES) + f", 2.54, 줄 y {BO_HDR_Y:g}", "사진 추정"),
     ]

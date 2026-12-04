@@ -15,7 +15,7 @@
 
 좌표 (mm): x = 정면도 왼쪽 → 오른쪽 (긴 변), y = 정면도 위 → 아래, z = 아랫면 → 위 (두께).
 선: 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.
-치수 글자 뒤 괄호 = 출처 (괄호 없음 = 실측, (자료), (사진 추정), (그림 추정), (가정), (해석), (계산)).
+치수 글자 오른쪽 각주 번호 = 출처 (표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산).
 """
 import math
 import os
@@ -29,7 +29,7 @@ T2_W, T2_BH, T2_T = 10.0, 9.0, 4.5        # 몸통 폭 × 높이 × 두께 (탭 
 T2_H = 15.5                               # 탭 포함 전체 높이 (다리 제외)
 T2_TAB_T, T2_HOLE_D, T2_HOLE_Y = 1.3, 3.6, 2.8
 T2_LEG_P, T2_LEG_L = 2.54, 13.0
-T2_LEG = (0.8, 0.5, 2.0)                  # 다리 폭 × 두께, 탭 뒷면에서 다리 높이 (가정)
+T2_LEG = (0.8, 0.5, 2.0)                  # 다리 폭 × 두께, 탭 뒷면에서 다리 높이 3)
 T2_PINS = ("1 GND(ADJ)", "2 VOUT", "3 VIN")
 
 PHOTO = {
@@ -46,8 +46,7 @@ LW_OUT, LW_DET, LW_THIN = 1.6, 0.9, 0.55
 HID = 'stroke-dasharray="4 2.5"'
 CEN = 'stroke-dasharray="12 3 2 3"'
 PHA = 'stroke-dasharray="12 3 2 3 2 3"'
-SUF = {"실측": "", "자료": " (자료)", "가정": " (가정)", "계산": " (계산)", "해석": " (해석)",
-       "사진": " (사진 추정)", "그림": " (그림 추정)", "": ""}
+SUF = {"실측": "", "자료": "", "그림": " 1)", "사진": " 2)", "가정": " 3)", "해석": " 4)", "계산": " 5)", "": ""}
 ISO_C = math.cos(math.radians(30))
 
 
@@ -424,7 +423,7 @@ def sheet(part):
     part["bb"] = (min(xs), max(xs), min(ys), max(ys), min(zs), max(zs))
     pad = part.get("pad", {})
     sv = Svg()
-    TX, TY = 40 + pad.get("left", 110), 110 + pad.get("top", 70)
+    TX, TY = 40 + pad.get("left", 110), 130 + pad.get("top", 70)  # 각주 줄 자리 +20
     top = View(part, "top", TX, TY)
     FY = TY + top.h + pad.get("mid", 150)
     front = View(part, "front", TX, FY)
@@ -443,7 +442,8 @@ def sheet(part):
     sv.text(40, 48, part["title"], 22, 700)
     sv.text(40, 72, part["sub"], 12)
     sv.text(40, 92, "단위 mm, 일반 공차 " + TOL + ". 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, "
-                    "이점쇄선 = 가정한 외곽. 치수 괄호 = 출처 (괄호 없음 = 실측).", 12)
+                    "이점쇄선 = 가정한 외곽.", 12)
+    sv.text(40, 110, "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산", 12)
     draw_ortho(sv, top, feats, "정면도 (위에서 봄)", not has_bot)
     if bot:
         draw_ortho(sv, bot, feats, part.get("bot_title", "아랫면 (위에서 비춰 봄, 좌우 그대로)"), False)
@@ -552,7 +552,7 @@ def part_to220():
         t = V["top"]
         for x, nm in zip(xs, T2_PINS):
             px, py = t.P(x, T2_H + T2_LEG_L)
-            sv.text(px + 3.5, py + 6, nm + (" = 탭" if "VOUT" in nm else "") + " (가정)", 10, 400, "end",
+            sv.text(px + 3.5, py + 6, nm + (" = 탭" if "VOUT" in nm else "") + " 3)", 10, 400, "end",
                     f'transform="rotate(-90 {px + 3.5:.1f} {py + 6:.1f})"')
 
     def dims(sv, V):
@@ -562,7 +562,7 @@ def part_to220():
         vdim(sv, t, (T2_W, tab_h, 0), (T2_W, T2_H, 0), 24, f"몸통 {T2_BH:g}", "자료")
         vdim(sv, t, (T2_W, 0, 0), (T2_W, tab_h, 0), 24, f"{tab_h:g}", "계산")
         vdim(sv, t, (0, 0, 0), (0, T2_HOLE_Y, 0), -24, f"{T2_HOLE_Y:g}", "자료")
-        leader(sv, t, (cx - 1.27, T2_HOLE_Y - 1.27, 0), -40, -36, f"탭 구멍 Ø{T2_HOLE_D:g} (자료)")
+        leader(sv, t, (cx - 1.27, T2_HOLE_Y - 1.27, 0), -40, -36, f"탭 구멍 Ø{T2_HOLE_D:g}")
         vdim(sv, t, (0, T2_H, 0), (0, T2_H + T2_LEG_L, 0), -24, f"다리 ≈{T2_LEG_L:g}", "자료")
         hdim(sv, t, (xs[0], T2_H, 0), (xs[1], T2_H, 0), 24, f"{T2_LEG_P:g}", "자료", out="l")
         hdim(sv, t, (xs[1], T2_H, 0), (xs[2], T2_H, 0), 24, f"{T2_LEG_P:g}", "자료", out="r")
