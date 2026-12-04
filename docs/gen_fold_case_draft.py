@@ -78,12 +78,13 @@ TFT_PIN_LEFT = 2.0                           # 핀을 헤더 플라스틱 위 2�
 NUT_T, NUT_S = 2.4, 5.5                      # M3 너트 두께·맞변 (TFT 볼트) 3)
 DUPONT_L = 14.0                              # 듀폰 하우징 길이 (핀헤더에 꽂을 때) 3)
 # sen68 (SEN6x 데이터시트 v1.0 p56): 55.2 × 25.6 × 21.3, 면 A 팬 Ø20.5 (42.4, 12.8), Ø6 (6.7, 18.2),
-#        □7 x 3.2~10.2 y 2.8~9.8, 커넥터 x 17~32 y 3.7~8.3 1)
+#        □7 x 3.2~10.2 y 2.8~9.8, 커넥터 x 17~32 y 3.7~8.3 1) — 커넥터는 면 B (환풍구 반대면, 실물 확인 2026-12-04)
 SEN_L, SEN_W, SEN_H = 55.2, 25.6, 21.3
 SEN_FAN = (20.5, 42.4, 12.8)
 SEN_CIRC = (6.0, 6.7, 18.2)
 SEN_SQ = (3.2, 2.8, 10.2, 9.8)
 SEN_CONN = (17.0, 3.7, 32.0, 8.3)
+PLUG_M, PLUG_H = 1.0, 3.0                   # SEN68 플러그 따냄 여유 (한쪽), 면 B 위 플러그·선 높이 3)
 # sen6x_breakout (Adafruit EAGLE): 25.4 × 17.78, 두께 5.9, Ø2.5 × 4 변에서 2.54
 BRK_L, BRK_W, BRK_T = 25.4, 17.78, 5.9
 # sht45 (Adafruit EAGLE + SHT4x v7.3): 25.4 × 17.78, 두께 4.8, Ø2.5 × 4 변에서 2.54, 칩 정가운데
@@ -233,17 +234,30 @@ AMS_MOD = ("P1", 3.0, 3.0 + AMSM_HDR_L, 54.0, 54.0 + AMSM_W)   # 참고: 앵글 
 # 판1 비움: ESP-32S 안테나 위 (금속·배선 없음)
 KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MCU_W + 10.0, "안테나 위")]
 # 판3 창 (원: ("c", X, Y, 지름, 이름, 각주) / 사각: ("r", X0, X1, Y0, Y1, 이름, 각주))
-# SEN68 면 A는 판3을 봄 → 정면에서는 뒤에서 비춰 본 모양: 데이터시트 (x, y) → X = X1 − y, Y = Y0 + x
-sx1 = SEN_X0 + SEN_W
+# SEN68 면 A는 판3을 봄. 위아래 뒤집음 (2026-12-04 사용자, 면 A는 그대로 판3 쪽 = 판 안에서 180° 돌림):
+# 데이터시트 (x = 길이, □7·Ø6 쪽 0 / y = 폭) → X = X0 + y, Y = Y1 − x. (초안 5 처음: X = X1 − y, Y = Y0 + x)
+
+
+def sen_xy(x, y):
+    return SEN_X0 + y, SEN_Y0 + SEN_L - x
+
+
+def sen_rect(x0, x1, y0, y1, m=0.0):
+    (a, b), (c, d) = sen_xy(x0, y0), sen_xy(x1, y1)
+    return min(a, c) - m, max(a, c) + m, min(b, d) - m, max(b, d) + m
+
+
+# 커넥터 = 면 B (판2 쪽). 플러그는 y 0 쪽 (SEN68 왼쪽 긴 변, X0) 으로 나옴 3) → 판2를 관통 따냄해 플러그를 넣고
+# 케이블은 SEN68 왼쪽 옆 (브레이크아웃과 사이)으로 판2 뒤로 올라와 SEN6x 브레이크아웃에 꽂음
+SEN_CONN_R = sen_rect(SEN_CONN[0], SEN_CONN[2], SEN_CONN[1], SEN_CONN[3])
+P2_CUTS = [(3.5 + BRK_W + 1.0, SEN_CONN_R[1] + PLUG_M, SEN_CONN_R[2] - PLUG_M, SEN_CONN_R[3] + PLUG_M, "SEN68 플러그·케이블 따냄")]
 SCD_C = (4.0 + SCD_W / 2, 60.0 + SCD_L - SCD_S_EDGE)       # 센서가 위 끝, 핀헤더 아래
 SHT_C = (3.5 + SHT_W / 2, 2.0 + SHT_L / 2)
 ZE_C = ze_xy(ZE_CAN_X, ZE_CAN_YB)                          # 캔 중심 (판3 창)
 WINDOWS = [
-    ("c", sx1 - SEN_FAN[2], SEN_Y0 + SEN_FAN[1], SEN_FAN[0] + 2 * FIT, f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}", ""),
-    ("c", sx1 - SEN_CIRC[2], SEN_Y0 + SEN_CIRC[1], SEN_CIRC[0] + 2 * FIT, f"Ø{SEN_CIRC[0] + 2 * FIT:g}", ""),
-    ("r", sx1 - SEN_SQ[3] - FIT, sx1 - SEN_SQ[1] + FIT, SEN_Y0 + SEN_SQ[0] - FIT, SEN_Y0 + SEN_SQ[2] + FIT, "□7.2", ""),
-    ("r", sx1 - SEN_CONN[3] - FIT_A, sx1 - SEN_CONN[1] + FIT_A, SEN_Y0 + SEN_CONN[0] - FIT_A, SEN_Y0 + SEN_CONN[2] + FIT_A,
-     "커넥터 따냄", " 1)"),
+    ("c", *sen_xy(SEN_FAN[1], SEN_FAN[2]), SEN_FAN[0] + 2 * FIT, f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}", ""),
+    ("c", *sen_xy(SEN_CIRC[1], SEN_CIRC[2]), SEN_CIRC[0] + 2 * FIT, f"Ø{SEN_CIRC[0] + 2 * FIT:g}", ""),
+    ("r", *sen_rect(SEN_SQ[0], SEN_SQ[2], SEN_SQ[1], SEN_SQ[3], FIT), "□7.2", ""),
     ("c", ZE_C[0], ZE_C[1], ZE_GAS_WIN, f"ZE07 Ø{ZE_GAS_WIN:g}", " 3)"),
     ("r", SCD_C[0] - SCD_CAP1 / 2 - FIT, SCD_C[0] + SCD_CAP1 / 2 + FIT, SCD_C[1] - SCD_CAP1 / 2 - FIT,
      SCD_C[1] + SCD_CAP1 / 2 + FIT, f"□{SCD_CAP1 + 2 * FIT:g}", ""),
@@ -423,6 +437,18 @@ def check():
     wb = [p[7] for p in pp["P1"] if p[7] != "레인 6×6" and overlap(p[2:6], wr, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], wr)]
     (warn if wb else ok).append(f"ZE07 선 (핀 {', '.join(f'{n} {v}' for n, v in ZE_USE.items())}) 경로 X {wr[0]:.2f}~{wr[1]:.2f}, "
                                 f"Y {wr[2]:.1f}~{wr[3]:.1f} → 레인: 판1 부품과 겹침 " + (", ".join(wb) if wb else "없음"))
+    for x0, x1, y0, y1, lab in P2_CUTS:
+        rr = (x0, x1, y0, y1)
+        bad = [p[7] for p in pp["P2"] if p[7] != "SEN68" and overlap(p[2:6], rr, 0.3)]
+        hole2 = (HOLE_XC - HOLE_W / 2, HOLE_XC + HOLE_W / 2, HOLE_Y[0], HOLE_Y[1])
+        if overlap(rr, hole2, 0.5) or overlap(rr, tape2, 0.2) or overlap(rr, tape1, 0.2):
+            bad.append("선 홈·경첩 테이프")
+        (warn if bad else ok).append(f"판2 {lab}: X {x0:.2f}~{x1:.2f}, Y {y0:.2f}~{y1:.2f}, 다른 판2 부품·선 홈·경첩 테이프와 겹침 "
+                                     + (", ".join(bad) if bad else "없음"))
+        room = TAPE_T + TP - PLUG_H
+        p1 = [p[7] for p in pp["P1"] if overlap(p[2:6], rr)]
+        (ok if room >= 0 else warn).append(f"SEN68 플러그 높이 {PLUG_H:g} 3) ≤ 테이프 {TAPE_T:g} + 판2 {TP:g} (여유 {room:.1f}) → 판1은 따내지 않음 "
+                                           f"(판1 뒷면이 덮음. 따내야 하면 판1 {', '.join(p1) or '부품 없음'}과 겹침)")
     poke = ZE_PIN_L - TP
     ok.append(f"ZE07 핀 {ZE_PIN_L:g} 4) − 판2 {TP:g} = 판1 쪽으로 {poke:.2f} → 판1 두께 {TP:g} 안 (따냄 안에서 끝남)")
     alt = ZE_H_PIN - ZE_H - 2 * TP
@@ -680,6 +706,17 @@ def draw_top():
     wu, _u = to_u("P1", ZE_WIRE[0][0], ZE_WIRE[0][0])
     sv.line(px("P1") + wu * S, oy0 + to_v(ZE_WIRE[0][1]) * S, px("P1") + wu * S, oy0 + to_v(ZE_WIRE[1][1]) * S, "#e65100", ZE_WIRE_W * S * 0.5,
             'stroke-dasharray="6 3" stroke-linecap="round"')
+    for x0, x1, y0, y1, lab in P2_CUTS:
+        u0, u1 = to_u("P2", x0, x1)
+        sv.rect(px("P2") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "#ffffff99", "#e65100", 1.6, 2)
+        sv.text(px("P2") + (u0 + u1) / 2 * S, oy0 + to_v(y0) * S + 12, "플러그 따냄 3)", 9, "#e65100", 700, "middle")
+        cu0, cu1 = to_u("P2", SEN_CONN_R[0], SEN_CONN_R[1])
+        sv.rect(px("P2") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1, 0,
+                'stroke-dasharray="3 2"')
+        ym = (y0 + y1) / 2
+        a, _a = to_u("P2", x0 + 1.0, x0 + 1.0)
+        b, _b = to_u("P2", 3.5 + BRK_W - 3.0, 3.5 + BRK_W - 3.0)
+        sv.line(px("P2") + a * S, oy0 + to_v(ym) * S, px("P2") + b * S, oy0 + to_v(ym) * S, "#e65100", 3, 'stroke-dasharray="6 3"')
     for _n, x, y in ZE_PINS:
         u, _u = to_u("P2", x, x)
         sv.circle(px("P2") + u * S, oy0 + to_v(y) * S, 0.45 * S, "#263238", "none", 0)
@@ -712,7 +749,7 @@ def draw_top():
     notes = [
         f"NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 {MCU_X0 - CLR_SIDE:g} 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). "
         f"PCB {MCU_PCB_L:g} × {MCU_W:g}, 높이 {MCU_T:g} + 테이프 {TAPE_T:g} 3). BOOT/EN은 판을 빼서 누름",
-        f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7·커넥터)는 판3 창 쪽 개스킷 {GASKET:g} 3)",
+        f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7)는 판3 창 쪽 개스킷 {GASKET:g} 3)",
         f"SHT45: 칩이 판3 창을 보게 뒤집어 M2 볼트 + 스페이서 {SHT_SPACER:g} 3) (QT 높이 {SHT_QT_H:g} 3) 넘김), 판3 구멍 Ø{SHT_HOLE_D + 2 * FIT:g} × 4. "
         f"SCD41: 뒤집어 덮개 윗면을 판3 □{SCD_CAP1 + 2 * FIT:g} 창에 폼 링으로 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
@@ -725,7 +762,7 @@ def draw_top():
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색)는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
-        "판3 점무늬 = 창 (팬·Ø6·□7·커넥터 따냄·ZE07·SCD41·SHT45), 흰 원 = SHT45 볼트 구멍. 판1 오른쪽 아래 빗금 = 안테나 위 비움",
+        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SCD41·SHT45), 흰 원 = SHT45 볼트 구멍. 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
     for i, s in enumerate(notes):
         sv.text(40, ny + i * 22, "· " + s, 12, "#333")
@@ -903,7 +940,7 @@ def draw_assembly():
     sv.rect(Zc(USB_Z - ut / 2), Yc(USB_Y + uw / 2), ut * S, uw * S, "none", "#e65100", 1.2, 0, 'stroke-dasharray="4 2"')
     sv.line(Zc(USB_Z - ut / 2), Yc(USB_Y), Zc(-TW) - 4, Yc(USB_Y), "#e65100", 0.8)
     sv.text(Zc(-TW) - 6, Yc(USB_Y) + 4, "왼쪽 벽 USB 구멍 (숨은선)", 9, "#e65100", 700, "end")
-    for w in WINDOWS[:1] + WINDOWS[4:5]:
+    for w in [w for w in WINDOWS if w[0] == "c" and ("팬" in w[4] or "ZE07" in w[4])]:
         _, x, y, d, lab, fn = w
         sv.rect(Zc(Z_P3), Yc(y + d / 2), TP * S, d * S, "#ffffff", "#78909c", 1, 0, 'stroke-dasharray="3 2"')
     sv.text(Zc(ID) + 10, Yc(IH / 2), "← 판3 창 = 뒷면 통풍", 11, "#546e7a", 700)
@@ -1092,7 +1129,7 @@ def draw_assembly():
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
         (f"· 레인 기판 크기 3), 470µF 길이 {CAP_LEN:g} 3) (지름 {CAP_D:g} 실측). ZE07 선은 판1 앞 핀 끝 납땜 (핀 끝이 판1 앞면 안쪽 {2 * TP - ZE_PIN_L:.2f} → 납땜 자리 3) 확인), 핀 길이 {ZE_PIN_L:g} 4)", False),
-        ("· SEN68 커넥터 위치 1)·플러그 높이: 면 A가 판3에 붙으므로 판3에 따냄. 플러그가 2 + 개스킷 1보다 높으면 다시 봄", False),
+        (f"· SEN68 커넥터는 면 B (판2 쪽, 위치 1)): 판2 관통 따냄에 플러그, 케이블은 SEN68 왼쪽 옆으로 판2 뒤 → 브레이크아웃. 플러그 높이 {PLUG_H:g} 3) > 테이프 {TAPE_T:g} + 판2 {TP:g}이면 판1 따냄 필요 (판1 MCU·레인과 겹침 → 다시 봄)", False),
         ("· 아직 안 그림: 벽 접합(접착·턱), 선 배치", False),
     ]
     sv.rect(28, ny - 22, 1840, len(notes) * 24 + 16, "#fff8e1", "#ffb300", 1.5, 8, 'stroke-dasharray="8 5"')
