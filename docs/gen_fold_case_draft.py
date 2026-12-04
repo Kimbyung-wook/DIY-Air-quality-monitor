@@ -26,7 +26,7 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
 - 초안 5 보충 2 (2026-12-04): ZE07 핀을 판2에 눌러 박고 판1 따냄에서 핀 끝 납땜, 470µF Ø8.2 실측,
   TFT 두께 액정 3.5 + PCB·SD 5 실측 → 받침판은 PCB 뒤에 닿고 SD만 따냄, 받침판 위 테두리 남기고 핀헤더는 창.
 - 초안 5 보충 3 (2026-12-04): PCB 뒷면에 소자가 있어 받침판은 SD 슬롯 윗면(Z 8.5)을 평평하게 누름 (따냄 없음),
-  TFT 볼트에 스페이서(= SD 슬롯 높이). 케이스 발: 앞벽·옆벽을 바닥 아래로 연장, 가운데 사다리꼴 따냄 (사용자 선택).
+  TFT 볼트에 스페이서(= SD 슬롯 높이) → 황동 인서트로 대신. 케이스 발: 앞벽·옆벽을 바닥 아래로 연장, 가운데 사다리꼴 따냄 (사용자 선택).
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -80,7 +80,8 @@ TFT_SD_H = TFT_T - TFT_LCD_T - PCB_T        # SD 슬롯 높이 3.4 5) (PCB+SD 5 
 TFT_SDPIN_X, TFT_SDPIN_Y0, TFT_SDPIN_N = 74.8, 17.7, 4
 TFT_ACTIVE = (48.96, 36.72)                  # 보이는 영역 (액정 가운데) 2)
 TFT_PIN_LEFT = 2.0                           # 핀을 헤더 플라스틱 위 2만 남기고 선 납땜 (DEC-HW-11) 3)
-NUT_T, NUT_S = 2.4, 5.5                      # M3 너트 두께·맞변 (TFT 볼트) 3)
+# TFT 볼트: 스페이서·너트 없음, 받침판에 3D 프린터용 M3 황동 열압입 인서트 (2026-12-04 사용자)
+INS_L, INS_D = 5.7, 4.6                      # M3 인서트 길이·바깥지름 (흔한 M3 × 5.7, Ø4.6) 3)
 DUPONT_L = 14.0                              # 듀폰 하우징 길이 (핀헤더에 꽂을 때) 3)
 # sen68 (SEN6x 데이터시트 v1.0 p56): 55.2 × 25.6 × 21.3, 면 A 팬 Ø20.5 (42.4, 12.8), Ø6 (6.7, 18.2),
 #        □7 x 3.2~10.2 y 2.8~9.8, 커넥터 x 17~32 y 3.7~8.3 1) — 커넥터는 면 B (환풍구 반대면, 실물 확인 2026-12-04)
@@ -175,9 +176,12 @@ Z_TFT_BACK = TFT_LCD_T + PCB_T            # TFT PCB 뒷면 5.1
 Z_SD_B = TFT_T                            # SD 슬롯 뒤 끝 8.5 (실측 전체 두께) = 받침판 앞면
 Z_PLATE_F = Z_SD_B
 Z_PLATE_B = Z_PLATE_F + TP                # 받침판 뒷면 10.5
-TFT_SPACER = TFT_SD_H                     # PCB ↔ 받침판 스페이서 = SD 슬롯 높이 3.4 5) (실측 후 맞춤)
-TFT_BOLT_L = PCB_T + TFT_SPACER + TP + NUT_T   # 9.4 → M3 × 10
-Z_NUT_B = Z_PLATE_B + NUT_T               # 너트 뒤 끝 12.9 (M3 × 10: PCB + 스페이서 + 받침판 + 너트, 머리는 PCB 앞 여백)
+# 인서트를 받침판 뒤에서 박아 앞(PCB 쪽)으로 SD 슬롯 높이만큼 튀어나오게 → 스페이서 역할, 판 뒤로는 나머지만 나옴
+TFT_SPACER = TFT_SD_H                     # 인서트 앞 돌출 = SD 슬롯 높이 3.4 5) (실측 후 박는 깊이로 맞춤)
+INS_BACK = INS_L - TFT_SPACER - TP        # 받침판 뒤로 나오는 길이 0.3
+INS_HOLE = INS_D - 0.2                    # 받침판 구멍 (인서트 바깥지름 − 0.2) 3)
+TFT_BOLT_L = 6.0                          # M3 × 6: PCB 1.6 + 인서트 안 4.4 (인서트 5.7 안에서 끝남)
+Z_NUT_B = Z_PLATE_B + INS_BACK            # 인서트 뒤 끝 10.8 (볼트 끝 Z {Z_TFT_PCB + 6} < 인서트 뒤 끝)
 Z_PIN_B = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT   # 핀 끝 9.6
 PIN_X0 = TFT_PIN_X - 1.27 - FIT_A         # 핀 쪽 변 → 헤더 플라스틱 시작 − 0.2
 PIN_CUT = TFT_PIN_X + 1.27 + FIT_A        # 핀 쪽 변 → 헤더 플라스틱 끝 + 0.2
@@ -193,8 +197,8 @@ PLATE_SLOT = ("TFT 받침판", Z_PLATE_F, Z_PLATE_B)
 TFT_ZONES = [(CLR_SIDE, IW - CLR_SIDE, 0.0, IH, Z_PLATE_B, "받침판")]
 TFT_ZONES.append((PIN_ZONE[0], PIN_ZONE[1], PIN_ZONE[2], PIN_ZONE[3], Z_PIN_B, "TFT 핀 끝"))
 for hx, hy in TFT_HOLES:
-    r = NUT_S / 2 + 0.6
-    TFT_ZONES.append((hx - r, hx + r, hy - r, hy + r, Z_NUT_B, "TFT 너트"))
+    r = INS_D / 2 + 0.6
+    TFT_ZONES.append((hx - r, hx + r, hy - r, hy + r, Z_NUT_B, "TFT 인서트"))
 
 # ================================================================ 부품 자리 (정면 X, Y)
 # (판, 색, X0, X1, Y0, Y1, 판에서 높이, 이름, 각주)
@@ -203,13 +207,13 @@ SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "
 NL = chr(10)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.1보다 0.4 안쪽), 왼쪽 옆벽을 봄
-MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 너트 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
+MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 인서트(예전 너트) 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
 SEN_X0, SEN_Y0 = 24.2, 1.0
 # SEN6x 브레이크아웃(판2)과 SHT45(판3)를 같은 자리 (2026-12-04 사용자: 같은 크기, 같은 높이, SCD41과 떨어지게).
 # 판2 왼쪽 띠(SEN68 옆)는 한 장만 들어감 → 판은 따로, 정면 X·Y는 같게 (판2–판3 사이에서 마주 봄, QT 선이 짧음)
 BRK_X0, BRK_Y0 = 3.5, 30.0
 SHT_X0, SHT_Y0 = BRK_X0, BRK_Y0
-AMS_Y0 = 62.5                             # AMS1117 모듈 아래 끝 (위 볼트 줄 너트 자리 Y 71.4 아래)
+AMS_Y0 = 62.5                             # AMS1117 모듈 아래 끝 (위 볼트 줄 인서트 자리 아래)
 SCD_X0, SCD_Y0 = 1.0, 1.5                 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
 # ZE07 정면 X 자리 (2026-12-04 사용자): "center" = 판 폭 가운데 (기본, 뚜껑·바닥 통기구 공기 길이 캔 양옆으로 고르게),
@@ -412,9 +416,9 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("앞벽", TW, 0.0, "TFT 창만 (볼트 구멍 없음)"),
     ("TFT 액정+터치 (앞벽에 닿음)", TFT_LCD_T, Z_TFT_PCB, "실측 (전체 8.5 = 3.5 + PCB·SD 5)"),
     ("TFT PCB", PCB_T, Z_TFT_BACK, "3)"),
-    ("SD 슬롯 (PCB 뒷면 소자는 이보다 낮음 3))", TFT_SD_H, Z_SD_B, f"5) 스페이서 {TFT_SPACER:.1f} (볼트 자리), 핀 끝 {Z_PIN_B:g}은 창 안"),
+    ("SD 슬롯 (PCB 뒷면 소자는 이보다 낮음 3))", TFT_SD_H, Z_SD_B, f"5) 볼트 자리는 인서트 앞 돌출 {TFT_SPACER:.1f}, 핀 끝 {Z_PIN_B:g}은 창 안"),
     ("TFT 받침판 (포맥스)", TP, Z_PLATE_B, "SD 슬롯 윗면을 누름 (평판, 핀헤더 창만). 귀·혀로 케이스에 끼움"),
-    ("너트", NUT_T, Z_NUT_B, "볼트 4곳에만 3)"),
+    ("인서트 뒤 끝", INS_BACK, Z_NUT_B, f"M3 인서트 {INS_L:g} 3) 볼트 4곳에만"),
     ("선 여유", WIRE_CLR, None, ""),
     (f"판1 부품 (최대: {max(P1_ROWS, key=lambda r: r[4])[0]})", max(r[3] for r in P1_ROWS), Z_P1, f"470µF Ø{CAP_D:g} + 테이프 {TAPE_T:g}, NodeMCU 5 + 1 = 6"),
     ("판1", TP, Z_P2, ""),
@@ -490,7 +494,7 @@ def check():
     for lab, zl, zb, h, need in P1_ROWS:
         ok.append(f"판1 {lab}: 뒤 장애물 {zl} Z {zb:.1f} + 틈 {WIRE_CLR:g} + 높이 {h:.1f} = {need:.1f} ≤ 판1 앞면 {Z_P1:.1f}")
     # 받침판 ↔ 판1 앞면 (선 여유)
-    ok.append(f"TFT 뒤 최대 Z {max(Z_NUT_B, Z_PIN_B):.1f} (너트·핀 끝) ↔ 판1 앞면 {Z_P1:.1f}: 판1 부품이 없는 곳 틈 {Z_P1 - max(Z_NUT_B, Z_PIN_B):.1f}")
+    ok.append(f"TFT 뒤 최대 Z {max(Z_NUT_B, Z_PIN_B):.1f} (인서트·핀 끝) ↔ 판1 앞면 {Z_P1:.1f}: 판1 부품이 없는 곳 틈 {Z_P1 - max(Z_NUT_B, Z_PIN_B):.1f}")
     # USB 구멍 ↔ 노치·바닥
     uy0, uy1 = USB_Y - USB_HOLE[0] / 2, USB_Y + USB_HOLE[0] / 2
     uz0, uz1 = USB_Z - USB_HOLE[1] / 2, USB_Z + USB_HOLE[1] / 2
@@ -596,14 +600,14 @@ def check():
     (warn if others or edge < 1.5 else ok).append(
         f"판3 SCD41 구멍 X {sw[1]:.2f}~{sw[2]:.2f}, Y {sw[3]:.2f}~{sw[4]:.2f} (센서 중심 {SCD_C[0]:.2f}, {SCD_C[1]:.2f}): 다른 창과 겹침 "
         + (", ".join(others) or "없음") + f", 판 가장자리까지 {edge:.2f}. 덮개 윗면 ↔ 판3 틈 {GAP2 - (TAPE_T + SCD_T):.2f}")
-    # NodeMCU ↔ TFT 고정 홀·너트 (정면 투영)
+    # NodeMCU ↔ TFT 고정 홀·인서트 (정면 투영)
     mr = (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)
-    nut_r = NUT_S / 2 + 0.6
+    nut_r = INS_D / 2 + 0.6
     dh = min(max(mr[2] - hy, hy - mr[3]) for _hx, hy in TFT_HOLES)
     hit = [h for h in TFT_HOLES if overlap(mr, (h[0] - nut_r, h[0] + nut_r, h[1] - nut_r, h[1] + nut_r))]
     (warn if hit else ok).append(
         f"NodeMCU Y {mr[2]:g}~{mr[3]:g} ↔ TFT 고정 홀 줄 Y {min(h[1] for h in TFT_HOLES):g}·{max(h[1] for h in TFT_HOLES):g} (정면): "
-        f"홀 중심까지 {dh:.2f}, 홀 Ø{TFT_HOLE_D:g} 가장자리까지 {dh - TFT_HOLE_D / 2:.2f}, 너트 자리(±{nut_r:.2f})까지 {dh - nut_r:.2f}"
+        f"홀 중심까지 {dh:.2f}, 홀 Ø{TFT_HOLE_D:g} 가장자리까지 {dh - TFT_HOLE_D / 2:.2f}, 인서트 자리(±{nut_r:.2f})까지 {dh - nut_r:.2f}"
         + (" — 겹침" if hit else " → 홀 줄 안쪽"))
     # 케이스 발
     vent_a = len(VENT_X) * VENT_W * VENT_L
@@ -969,15 +973,13 @@ def draw_assembly():
     sv.rect(X(-TW), Zp(USB_Z + ut / 2), TW * S, ut * S, "#fff3e0", "#e65100", 1.4)
     sv.rect(X(-TW) - 9 * S, Zp(USB_Z + PLUG_T / 2), 9 * S, PLUG_T * S, "none", "#e65100", 1.2, 2, 'stroke-dasharray="4 2"')
     sv.text(X(-TW) - 9 * S - 6, Zp(USB_Z) + 4, "USB-C 플러그 3)", 10, "#e65100", 700, "end")
-    # TFT + 받침판 + 너트
+    # TFT + 받침판 + 인서트
     sv.rect(X(TFT_X0), Zp(Z_TFT_BACK), TFT_W * S, Z_TFT_BACK * S, UI + "22", UI, 1, 1)
     sv.rect(X(TFT_X0 + TFT_W - TFT_SD[3]), Zp(Z_SD_B), (TFT_SD[3] - TFT_SD[1]) * S, TFT_SD_H * S, "#b0bec5", "#546e7a", 1)
-    for hx in sorted(set(h[0] for h in TFT_HOLES)):
-        sv.rect(X(hx - 1.5), Zp(Z_SD_B), 3 * S, TFT_SPACER * S, "#ffe082", "#8d6e63", 0.8)
     sv.rect(X(-TW), Zp(Z_PLATE_B), OW * S, TP * S, "#d1c4e9", UI, 0.8)
     sv.rect(X(CLR_SIDE), Zp(Z_PLATE_B), BW * S, TP * S, "#b39ddb", UI, 1)
     for hx in sorted(set(h[0] for h in TFT_HOLES)):
-        sv.rect(X(hx - NUT_S / 2), Zp(Z_NUT_B), NUT_S * S, NUT_T * S, "#9e9e9e", "#424242", 1)
+        sv.rect(X(hx - INS_D / 2), Zp(Z_NUT_B), INS_D * S, INS_L * S, "#ffca28", "#8d6e63", 1)
     sv.text(X(IW / 2), Zp(Z_TFT_BACK / 2) + 4, "TFT", 10, UI, 700, "middle")
     for z0, lab in ((Z_P1, "판1"), (Z_P2, "판2"), (Z_P3, "판3 (뒷면)")):
         sv.rect(X(-TW), Zp(z0 + TP), OW * S, TP * S, "#b0bec5", "#37474f", 1)
@@ -1000,7 +1002,7 @@ def draw_assembly():
     sv.dim_v(X(IW + TW) + 50, Zp(Z_P2B), Zp(Z_P3), f"{GAP2:.1f}", ext_from=X(IW + TW), size=10, side=1)
     sv.dim_v(X(IW + TW) + 50, Zp(Z_P3B), Zp(ID), f"{EXT:g}", ext_from=X(IW + TW), size=10, side=1)
     sv.text(ax - 70, Zp(-TW) + 100, "빨강 = 옆벽 위 노치, 점선 = 바닥 슬롯 (판 아래), 주황 = 왼쪽 옆벽 USB 구멍", 11, "#546e7a")
-    sv.text(ax - 70, Zp(-TW) + 116, "보라 = TFT · 받침판, 하늘 = SD 슬롯 (받침판이 누름), 노랑 = 스페이서, 회색 = M3 너트", 11, "#546e7a")
+    sv.text(ax - 70, Zp(-TW) + 116, "보라 = TFT · 받침판, 하늘 = SD 슬롯 (받침판이 누름), 노랑 = M3 황동 인서트 (앞으로 나와 스페이서 역할)", 11, "#546e7a")
 
     # ---------- B. 정면 단면 (판1 부품면 앞에서 자름)
     bx, by = 880, 230
@@ -1254,9 +1256,9 @@ def draw_assembly():
                               f"(옆벽 노치 Z {Z_PLATE_F:g}~{Z_PLATE_B:g}) + {tl}.",
                               "평판이 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 때문).",
                               "SD 따냄 없음, 핀헤더만 창 2) (위 테두리 남김).",
-                              f"TFT는 받침판에 M3 × {math.ceil(TFT_BOLT_L):g} 볼트 4 + 스페이서 {TFT_SPACER:.1f} 5)",
-                              "(머리 = PCB 앞 여백, 너트 = 받침판 뒤).",
-                              "스페이서 길이 = SD 슬롯 높이 (실측 후 맞춤).",
+                              f"TFT는 M3 × {TFT_BOLT_L:g} 볼트 4 → 받침판 황동 인서트 {INS_L:g} 3)",
+                              f"(구멍 Ø{INS_HOLE:g}, 앞 돌출 {TFT_SPACER:.1f} = SD 높이, 뒤 {INS_BACK:.1f}).",
+                              "포맥스(PVC)는 낮은 온도로 천천히 열압입, 환기 3).",
                               "받침판째 위에서 밀어 넣음, 액정이 앞벽에 닿음."]):
         sv.text(ix0 - 20, yy + j * 16, line, 11, "#555")
 
@@ -1291,7 +1293,7 @@ def draw_assembly():
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
-        ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 2) (SD 슬롯은 누름), TFT 볼트 Ø{TFT_HOLE_D + 2 * FIT:g} × 4 + 스페이서 {TFT_SPACER:.1f}"),
+        ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 2) (SD 슬롯은 누름), M3 인서트 구멍 Ø{INS_HOLE:g} × 4 (앞 돌출 {TFT_SPACER:.1f})"),
         ("Z판 ×3", f"{BW + 2 * EAR_W:g} × {PH:.1f}", f"몸통 {BW:g} × {IH:g} + 귀 + 혀. 판1 따냄 없음, 판3 창 {len(WINDOWS)}종 (보드 고정 구멍 없음, 테이프)"),
     ]
     for i, (a, b, c_) in enumerate(rows):
@@ -1315,7 +1317,7 @@ def draw_assembly():
         (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정", False),
         (f"· USB-C 구멍: 일반 플러그 몸통 {PLUG_W:g} × {PLUG_T:g} 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z", False),
         ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), "
-         "받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 < SD 높이 3)), 볼트에 스페이서 = SD 높이. 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)", False),
+         "받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 < SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)", False),
         (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 핀헤더 창으로 뒤로 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
