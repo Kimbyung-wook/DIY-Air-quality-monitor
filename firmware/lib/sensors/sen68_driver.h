@@ -25,6 +25,7 @@
 #pragma once
 
 #include "driver_base.h"
+#include "sensirion_data.h"
 
 namespace sensors {
 
@@ -71,6 +72,7 @@ class Sen68Driver : public DriverBase {
   void clearValues() override;
   void restart() override;
   void readValues(uint32_t now);
+  void apply(const sensirion_data::Sen68Values& v);
   void measureFail(uint32_t now, Xfer x);
   void cleanFail(uint32_t now, Xfer x);
   bool sendOffset();

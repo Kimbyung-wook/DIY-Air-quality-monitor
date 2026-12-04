@@ -8,6 +8,9 @@
 // SEN6x get_data_ready (0x0202): 1워드, 하위 바이트가 1이면 준비됨
 // SCD4x read_measurement (0xEC05): CO2 ppm, 온도 raw, 습도 raw (3워드)
 // SCD4x get_data_ready_status (0xE4B8): 하위 11비트가 0이 아니면 준비됨
+//
+// 바이트 버퍼(parse*)는 CRC까지 검사, 워드(*FromWords, *Ready)는 CRC를 이미 검사한 워드를 받는다
+// (드라이버는 sensors::readWords가 CRC를 검사하므로 워드 함수를 쓴다).
 #pragma once
 
 #include <stddef.h>
@@ -29,8 +32,21 @@ struct Scd4xValues {
   float rh;
 };
 
-constexpr size_t kSen68Bytes = 27;
-constexpr size_t kScd4xBytes = 9;
+constexpr size_t kSen68Words = 9;
+constexpr size_t kScd4xWords = 3;
+constexpr size_t kSen68Bytes = kSen68Words * 3;
+constexpr size_t kScd4xBytes = kScd4xWords * 3;
+
+// data-ready 워드에서 '준비됨'을 나타내는 비트
+constexpr uint16_t kSen6xDataReadyMask = 0x00FF;  // 하위 바이트
+constexpr uint16_t kScd4xDataReadyMask = 0x07FF;  // 하위 11비트
+
+inline bool sen6xReady(uint16_t w) { return (w & kSen6xDataReadyMask) != 0; }
+inline bool scd4xReady(uint16_t w) { return (w & kScd4xDataReadyMask) != 0; }
+
+// CRC 검사가 끝난 워드 해석 (w: kSen68Words / kScd4xWords개)
+Sen68Values sen68FromWords(const uint16_t* w);
+Scd4xValues scd4xFromWords(const uint16_t* w);
 
 // CRC가 하나라도 틀리면 false (out은 건드리지 않음)
 bool parseSen68(const uint8_t* buf, Sen68Values* out);

@@ -16,8 +16,8 @@ constexpr size_t kMaxWords = 16;  // 가장 긴 응답: SEN68 제품명·시리�
 // 명령 + 인자 워드(각각 CRC 붙임) 전송. NACK이면 false
 bool sendCommand(I2cBus& bus, uint8_t addr, uint16_t cmd, const uint16_t* args = nullptr, size_t nargs = 0);
 
-// n워드 (n*3바이트) 읽기. raw가 있으면 받은 바이트 그대로 복사 (n*3바이트)
-Xfer readWords(I2cBus& bus, uint8_t addr, uint16_t* words, size_t n, uint8_t* raw = nullptr);
+// n워드 (n*3바이트) 읽기, 워드마다 CRC 검사 (틀리면 Xfer::Crc)
+Xfer readWords(I2cBus& bus, uint8_t addr, uint16_t* words, size_t n);
 
 // 문자열 응답 (워드마다 글자 2개, '\0'에서 끝)
 Xfer readString(I2cBus& bus, uint8_t addr, size_t words, char* out, size_t out_len);

@@ -19,12 +19,10 @@ bool sendCommand(I2cBus& bus, uint8_t addr, uint16_t cmd, const uint16_t* args, 
   return bus.write(addr, buf, n);
 }
 
-Xfer readWords(I2cBus& bus, uint8_t addr, uint16_t* words, size_t n, uint8_t* raw) {
+Xfer readWords(I2cBus& bus, uint8_t addr, uint16_t* words, size_t n) {
   uint8_t buf[kMaxWords * 3];
   if (n == 0 || n > kMaxWords) return Xfer::Nack;
   if (!bus.read(addr, buf, n * 3)) return Xfer::Nack;
-  if (raw)
-    for (size_t i = 0; i < n * 3; ++i) raw[i] = buf[i];
   return i2c_check::sensirionWords(buf, n, words) ? Xfer::Ok : Xfer::Crc;
 }
 

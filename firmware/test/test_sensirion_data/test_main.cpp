@@ -121,6 +121,48 @@ void test_data_ready_flags() {
   TEST_ASSERT_FALSE(scd4xDataReady(b, &ready));
 }
 
+// 워드 해석 함수 (드라이버용, CRC는 readWords가 검사) = 바이트 해석과 같은 결과
+void test_words_match_bytes() {
+  const uint16_t sw[kSen68Words] = {32, 51, 60, 68, 4230, static_cast<uint16_t>(-1000), 1020, 0x7FFF, 0xFFFF};
+  uint8_t sb[kSen68Bytes];
+  pack(sw, kSen68Words, sb);
+  Sen68Values a;
+  TEST_ASSERT_TRUE(parseSen68(sb, &a));
+  const Sen68Values b = sen68FromWords(sw);
+  TEST_ASSERT_EQUAL_FLOAT(a.pm1, b.pm1);
+  TEST_ASSERT_EQUAL_FLOAT(a.pm25, b.pm25);
+  TEST_ASSERT_EQUAL_FLOAT(a.pm4, b.pm4);
+  TEST_ASSERT_EQUAL_FLOAT(a.pm10, b.pm10);
+  TEST_ASSERT_EQUAL_FLOAT(a.rh, b.rh);
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, -5.0f, b.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(a.voc_index, b.voc_index);
+  TEST_ASSERT_TRUE(isnan(b.nox_index));
+  TEST_ASSERT_TRUE(isnan(b.hcho_ppb));
+
+  const uint16_t cw[kScd4xWords] = {0x01F4, 0x6667, 0x5EB9};  // 데이터시트 예: 500ppm, 25°C, 37%RH
+  uint8_t cb[kScd4xBytes];
+  pack(cw, kScd4xWords, cb);
+  Scd4xValues c;
+  TEST_ASSERT_TRUE(parseScd4x(cb, &c));
+  const Scd4xValues d = scd4xFromWords(cw);
+  TEST_ASSERT_EQUAL_UINT16(500, d.co2_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(c.temp_c, d.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(c.rh, d.rh);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 25.0f, d.temp_c);
+}
+
+void test_ready_word_masks() {
+  TEST_ASSERT_EQUAL_HEX16(0x00FF, kSen6xDataReadyMask);
+  TEST_ASSERT_EQUAL_HEX16(0x07FF, kScd4xDataReadyMask);
+  TEST_ASSERT_FALSE(sen6xReady(0x0000));
+  TEST_ASSERT_FALSE(sen6xReady(0x0100));  // 상위 바이트만: 준비 안 됨
+  TEST_ASSERT_TRUE(sen6xReady(0x0001));
+  TEST_ASSERT_FALSE(scd4xReady(0x8000));
+  TEST_ASSERT_FALSE(scd4xReady(0xF800));  // 하위 11비트 밖
+  TEST_ASSERT_TRUE(scd4xReady(0x0400));
+  TEST_ASSERT_TRUE(scd4xReady(0x8006));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_sen68_scaling);
@@ -130,5 +172,7 @@ int main(int, char**) {
   RUN_TEST(test_scd4x_datasheet_example);
   RUN_TEST(test_scd4x_crc_error);
   RUN_TEST(test_data_ready_flags);
+  RUN_TEST(test_words_match_bytes);
+  RUN_TEST(test_ready_word_masks);
   return UNITY_END();
 }

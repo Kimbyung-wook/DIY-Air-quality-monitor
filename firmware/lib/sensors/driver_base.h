@@ -77,10 +77,12 @@ class DriverBase {
     failInit(now);
     return false;
   }
-  void enter(State s) {
+  // 상태 바꾸기. Error·Missing으로 가면 값을 NAN으로 (clear_values=false면 값 유지:
+  // 통신은 되는데 센서 자체가 상태 레지스터로 오류를 알린 경우, SEN68)
+  void enter(State s, bool clear_values = true) {
     if (s == state_) return;
     state_ = s;
-    if (s == State::Error || s == State::Missing) clearValues();
+    if (clear_values && (s == State::Error || s == State::Missing)) clearValues();
   }
   virtual void clearValues() = 0;  // 값 NAN으로
   virtual void restart() = 0;      // 단계를 초기화 처음으로

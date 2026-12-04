@@ -148,7 +148,7 @@ void Scd41Driver::poll(uint32_t now) {
       uint16_t w;
       x = readWords(bus_, kAddr, &w, 1);
       if (x != Xfer::Ok) return measureFail(now, x);
-      if ((w & 0x07FF) == 0) {
+      if (!sensirion_data::scd4xReady(w)) {
         step_ = kIdle;
         return waitMs(now, low_power_ ? 5000 : 1000);
       }
@@ -160,13 +160,11 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kMeasureRead;
       return waitMs(now, kCmdMs);
     case kMeasureRead: {
-      uint16_t w[3];
-      uint8_t raw[sensirion_data::kScd4xBytes];
-      x = readWords(bus_, kAddr, w, 3, raw);
+      uint16_t w[sensirion_data::kScd4xWords];
+      x = readWords(bus_, kAddr, w, sensirion_data::kScd4xWords);  // CRC 검사 포함
       if (x != Xfer::Ok) return measureFail(now, x);
-      sensirion_data::Scd4xValues v;
-      sensirion_data::parseScd4x(raw, &v);
-      for (int i = 0; i < 3; ++i) out_.raw.scd41[i] = w[i];
+      const sensirion_data::Scd4xValues v = sensirion_data::scd4xFromWords(w);
+      for (size_t i = 0; i < sensirion_data::kScd4xWords; ++i) out_.raw.scd41[i] = w[i];
       out_.raw.updated_ms[kScd41] = now ? now : 1;
       noteOk();
       last_data_ms_ = now;

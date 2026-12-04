@@ -51,7 +51,7 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors | test_sensors | VER-SEN-01 (H) | 구현 · 실물 미확인 |
+| REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors, lib/sensirion_data (`sen68FromWords`·`scd4xFromWords`, data-ready `sen6xReady`·`scd4xReady`) | test_sensors, test_sensirion_data (test_words_match_bytes, test_ready_word_masks) | VER-SEN-01 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인 (stop은 세정 때만) |
 | REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기), test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
@@ -60,7 +60,7 @@
 | REQ-SEN-07 | DES-SEN-05 | — | lib/sensors/sen68_driver, lib/settings | test_sensors, test_settings | VER-SEN-07 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-08 | DES-SEN-01 | — | lib/sensors | test_sensors | VER-SEN-08 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-09 | DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SEN-09 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-10 | DES-SEN-03 | — | lib/sensors, lib/i2c_check | test_sensors, test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
+| REQ-SEN-10 | DES-SEN-03 | — | lib/sensors (`DriverBase::enter(state, clear_values)`: SEN68 상태 레지스터 오류는 값 유지), lib/i2c_check | test_sensors, test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-11 | DES-SEN-04, DES-HW-03 | DEC-HW-09 | lib/ze07, lib/sensors/ze07_driver | test_ze07, test_sensors | VER-SEN-11 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | lib/sensors/sen68_driver, lib/sensors/fan_clean, lib/sensors/sensor_hub | test_sensors (test_fan_clean_schedule, test_sen68_fan_cleaning_sequence·failure_recovers, test_hub_fan_cleaning) | VER-SEN-13 (T·H) | 구현 · 실물 미확인 (주기 `fan_clean_days`: lib/settings 저장, `/api/settings`, src/main.cpp `setFanCleanDays`) |

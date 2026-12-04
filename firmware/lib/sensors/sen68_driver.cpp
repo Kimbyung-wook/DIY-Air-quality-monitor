@@ -3,8 +3,6 @@
 #include <math.h>
 #include <string.h>
 
-#include "sensirion_data.h"
-
 namespace sensors {
 
 namespace {
@@ -77,13 +75,7 @@ void Sen68Driver::measureFail(uint32_t now, Xfer x) {
   if (failRun(now)) step_ = kIdle;
 }
 
-void Sen68Driver::readValues(uint32_t now) {
-  uint16_t w[9];
-  uint8_t raw[sensirion_data::kSen68Bytes];
-  const Xfer x = readWords(bus_, kAddr, w, 9, raw);
-  if (x != Xfer::Ok) return measureFail(now, x);
-  sensirion_data::Sen68Values v;
-  sensirion_data::parseSen68(raw, &v);
+void Sen68Driver::apply(const sensirion_data::Sen68Values& v) {
   out_.pm1 = v.pm1;
   out_.pm25 = v.pm25;
   out_.pm4 = v.pm4;
@@ -93,19 +85,22 @@ void Sen68Driver::readValues(uint32_t now) {
   out_.voc_index = v.voc_index;
   out_.nox_index = v.nox_index;
   out_.hcho_ppb = v.hcho_ppb;
-  for (int i = 0; i < 9; ++i) out_.raw.sen68[i] = w[i];
+}
+
+void Sen68Driver::readValues(uint32_t now) {
+  uint16_t w[sensirion_data::kSen68Words];
+  const Xfer x = readWords(bus_, kAddr, w, sensirion_data::kSen68Words);  // CRC 검사 포함
+  if (x != Xfer::Ok) return measureFail(now, x);
+  const sensirion_data::Sen68Values v = sensirion_data::sen68FromWords(w);
+  apply(v);
+  for (size_t i = 0; i < sensirion_data::kSen68Words; ++i) out_.raw.sen68[i] = w[i];
   out_.raw.updated_ms[kSen68] = now ? now : 1;
   noteOk();
   last_data_ms_ = now;
   const bool warm = (!isnan(v.nox_index) && !isnan(v.hcho_ppb)) || timeReached(now, start_ms_ + kWarmupMaxMs);
   const bool status_err = (out_.sen68_status & kStatusErrorMask) != 0;
-  enter(status_err ? State::Error : (warm ? State::Ok : State::Warmup));
-  // 상태 레지스터 오류는 값을 지우지 않는다 (enter(Error)가 지운 값을 다시 채움)
-  if (status_err) {
-    out_.pm1 = v.pm1; out_.pm25 = v.pm25; out_.pm4 = v.pm4; out_.pm10 = v.pm10;
-    out_.sen68_rh = v.rh; out_.sen68_temp_c = v.temp_c;
-    out_.voc_index = v.voc_index; out_.nox_index = v.nox_index; out_.hcho_ppb = v.hcho_ppb;
-  }
+  // 상태 레지스터 오류는 값을 지우지 않는다 (센서 자체가 알린 오류, 방금 읽은 값 유지)
+  enter(status_err ? State::Error : (warm ? State::Ok : State::Warmup), /*clear_values=*/false);
   step_ = kIdle;
   waitMs(now, kPollMs);
 }
@@ -176,7 +171,7 @@ void Sen68Driver::poll(uint32_t now) {
       uint16_t w;
       x = readWords(bus_, kAddr, &w, 1);
       if (x != Xfer::Ok) return measureFail(now, x);
-      if ((w & 0x00FF) == 0) {
+      if (!sensirion_data::sen6xReady(w)) {
         step_ = kIdle;
         return waitMs(now, kNotReadyMs);
       }
@@ -213,9 +208,9 @@ void Sen68Driver::poll(uint32_t now) {
       out_.sen68_status = (static_cast<uint32_t>(w[0]) << 16) | w[1];
       next_status_ms_ = now + kStatusEveryMs;
       if (out_.sen68_status & kStatusErrorMask) {
-        state_ = State::Error;  // 값은 유지 (센서 자체가 알린 오류)
+        enter(State::Error, /*clear_values=*/false);  // 값은 유지 (센서 자체가 알린 오류)
       } else if (state_ == State::Error) {
-        state_ = State::Warmup;  // 다음 값 읽기에서 Ok로
+        enter(State::Warmup);  // 다음 값 읽기에서 Ok로
       }
       step_ = kIdle;
       return;
