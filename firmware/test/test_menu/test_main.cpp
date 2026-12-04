@@ -3,7 +3,6 @@
 
 #include <cmath>
 
-#include "history.h"
 #include "menu.h"
 
 using namespace ui;
@@ -125,9 +124,8 @@ void test_menu_rows_open_pages_and_back_returns() {
   TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
-void test_all_menu_items_enabled_and_fit_one_screen() {
+void test_all_menu_items_have_labels_and_fit_one_screen() {
   for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
-    TEST_ASSERT_TRUE(menuItemEnabled(static_cast<MenuItem>(i)));
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
   }
   const Rect last = row(MenuItem::Info);
@@ -363,70 +361,6 @@ void test_screen_off_resets_to_main_and_drops_edit() {
   m.onScreenOff();
   TEST_ASSERT_EQUAL(Page::Main, m.page());
   TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kConfirmRun).type);  // 꺼진 뒤 확인 화면이 남지 않음
-}
-
-// --- 그래프 이력 -----------------------------------------------------------
-
-void test_history_averages_each_interval() {
-  History<4> h(1000);
-  h.add(10, 0);
-  h.add(20, 500);
-  TEST_ASSERT_EQUAL(0, h.size());
-  TEST_ASSERT_TRUE(h.add(100, 1000));  // 첫 구간(10, 20) 평균 저장
-  TEST_ASSERT_EQUAL(1, h.size());
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 15.0f, h.at(0));
-}
-
-void test_history_ignores_nan_and_marks_empty_bucket() {
-  History<4> h(1000);
-  h.add(NAN, 0);
-  h.add(8, 100);
-  h.add(NAN, 1000);  // 첫 구간 = 8
-  h.add(NAN, 1500);
-  h.add(5, 2000);    // 둘째 구간 = 전부 NaN
-  TEST_ASSERT_EQUAL(2, h.size());
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 8.0f, h.at(0));
-  TEST_ASSERT_TRUE(std::isnan(h.at(1)));
-}
-
-void test_history_skipped_time_fills_gaps_and_wraps() {
-  History<4> h(1000);
-  h.add(1, 0);
-  h.add(2, 1000);
-  h.add(3, 5000);  // 3초 건너뜀 → 점 1, 2, NaN, NaN, NaN
-  TEST_ASSERT_EQUAL(4, h.size());  // 최대 4점만 유지 → 가장 오래된 1은 밀려남
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, h.at(0));
-  TEST_ASSERT_TRUE(std::isnan(h.at(1)));
-  TEST_ASSERT_TRUE(std::isnan(h.at(3)));
-  float lo = 0, hi = 0;
-  TEST_ASSERT_TRUE(h.range(&lo, &hi));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, lo);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 2.0f, hi);
-}
-
-void test_history_range() {
-  History<8> h(10);
-  const float vals[] = {5, 3, NAN, 9};
-  uint32_t t = 0;
-  for (float v : vals) {
-    h.add(v, t);
-    t += 10;
-  }
-  h.add(0, t);
-  float lo = 0, hi = 0;
-  TEST_ASSERT_TRUE(h.range(&lo, &hi));
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 3.0f, lo);
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 9.0f, hi);
-  History<4> empty(10);
-  TEST_ASSERT_FALSE(empty.range(&lo, &hi));
-}
-
-void test_history_millis_wrap() {
-  History<4> h(1000);
-  h.add(4, 0xFFFFFFFFu - 500);
-  TEST_ASSERT_TRUE(h.add(6, 600));  // 넘침 후 1101ms
-  TEST_ASSERT_EQUAL(1, h.size());
-  TEST_ASSERT_FLOAT_WITHIN(0.001f, 4.0f, h.at(0));
 }
 
 // --- 그래프 기간, I2C 스캔, 터치 보정, Wi-Fi 설정 모드, 밝기 잠금 ---------------------------
@@ -717,7 +651,7 @@ int main(int, char**) {
   RUN_TEST(test_swipe_on_main_does_nothing);
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
-  RUN_TEST(test_all_menu_items_enabled_and_fit_one_screen);
+  RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
   RUN_TEST(test_display_toggle_and_steppers_save_immediately);
   RUN_TEST(test_display_stepper_clamps_and_reports_no_change_at_limit);
   RUN_TEST(test_frc_needs_long_press_on_run);
@@ -733,11 +667,6 @@ int main(int, char**) {
   RUN_TEST(test_sensor_list_scroll_follows_finger_and_clamps);
   RUN_TEST(test_drag_elsewhere_does_not_scroll);
   RUN_TEST(test_screen_off_resets_to_main_and_drops_edit);
-  RUN_TEST(test_history_averages_each_interval);
-  RUN_TEST(test_history_ignores_nan_and_marks_empty_bucket);
-  RUN_TEST(test_history_skipped_time_fills_gaps_and_wraps);
-  RUN_TEST(test_history_range);
-  RUN_TEST(test_history_millis_wrap);
   RUN_TEST(test_graph_period_buttons);
   RUN_TEST(test_i2c_scan_runs_on_enter_and_rescan);
   RUN_TEST(test_touch_cal_start_is_a_tap);

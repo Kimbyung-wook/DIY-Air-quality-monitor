@@ -14,10 +14,9 @@ const char* describeI2cAddr(uint8_t addr) {
     case Sen68Driver::kAddr: return "SEN68";
     default: break;
   }
+  // 예상 주소 셋은 위에서 끝남 → 나머지는 짐작 목록 (SHT4x B형, 옛 설계 VEML7700·MAX17048 등)
   const char* g = i2c_check::guessUnexpected(addr);
-  if (g) return g;
-  const char* n = i2c_check::expectedName(addr);  // 예전 설계 장치 (VEML7700, MAX17048)
-  return n ? n : "예상 밖 장치";
+  return g ? g : "예상 밖 장치";
 }
 
 SensorHub::SensorHub(I2cBus& i2c, ByteStream* ze07, const HubConfig& cfg)

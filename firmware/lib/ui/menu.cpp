@@ -36,8 +36,6 @@ const char* menuLabel(MenuItem item) {
   }
 }
 
-bool menuItemEnabled(MenuItem item) { return item < MenuItem::kCount; }
-
 int mainItemAt(const Settings& s, int x, int y) {
   if (s.main_layout != kLayoutSelect) {
     for (int i = 0; i < kItemCount; ++i)
@@ -133,9 +131,7 @@ Action Menu::onTap(int x, int y) {
     case Page::Menu:
       for (int i = 0; i < kMenuCount; ++i) {
         if (!layout::menuRow(i).contains(x, y)) continue;
-        const MenuItem item = static_cast<MenuItem>(i);
-        if (!menuItemEnabled(item)) break;
-        switch (item) {
+        switch (static_cast<MenuItem>(i)) {
           case MenuItem::Sensors: go(Page::Sensors); break;
           case MenuItem::I2cScan:
             go(Page::I2cScan);

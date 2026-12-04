@@ -203,16 +203,12 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int i = 0; i < static_cast<int>(ui::MenuItem::kCount); ++i) {
     const auto item = static_cast<ui::MenuItem>(i);
     const ui::Rect r = L::menuRow(i);
-    const bool en = ui::menuItemEnabled(item);
-    c.fillRoundRect(r.x, r.y, r.w, r.h, 4, en && ctx.touch.on(r) ? kTilePress : kTile);
-    text(c, fontLabel(), en ? kText : kFaint, middle_left, 12, r.y + 14, ui::menuLabel(item));
+    c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
+    text(c, fontLabel(), kText, middle_left, 12, r.y + 14, ui::menuLabel(item));
 
     char right[24] = ">";
     uint16_t rc = kDim;
-    if (!en) {
-      snprintf(right, sizeof right, "준비 중");
-      rc = kFaint;
-    } else if (item == ui::MenuItem::Wifi) {
+    if (item == ui::MenuItem::Wifi) {
       snprintf(right, sizeof right, "%s >", s.wifi_connected ? "연결됨" : "끊김");
       rc = s.wifi_connected ? kOk : kDanger;
     } else if (item == ui::MenuItem::Altitude) {

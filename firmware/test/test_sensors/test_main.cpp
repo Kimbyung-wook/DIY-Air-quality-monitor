@@ -566,6 +566,11 @@ void test_hub_scan() {
   TEST_ASSERT_EQUAL(0, bus.device(Scd41Driver::kAddr).pings);  // 동작 중인 센서는 ping 안 함
   TEST_ASSERT_EQUAL(1, bus.device(0x45).pings);
   TEST_ASSERT_EQUAL_STRING("SEN68", describeI2cAddr(0x6B));
+  TEST_ASSERT_EQUAL_STRING("SHT45", describeI2cAddr(0x44));
+  TEST_ASSERT_EQUAL_STRING("SCD41", describeI2cAddr(0x62));
+  TEST_ASSERT_EQUAL_STRING(i2c_check::guessUnexpected(0x45), describeI2cAddr(0x45));  // 짐작 목록
+  TEST_ASSERT_EQUAL_STRING(i2c_check::guessUnexpected(0x10), describeI2cAddr(0x10));  // 옛 설계 VEML7700
+  TEST_ASSERT_EQUAL_STRING("예상 밖 장치", describeI2cAddr(0x20));                    // 짐작도 없음
 }
 
 // ---- SEN68 자동 팬 세정 (REQ-SEN-13·15) ------------------------------------------

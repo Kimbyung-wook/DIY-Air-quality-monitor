@@ -69,7 +69,6 @@ struct SleepSchedule {
   uint8_t brightness_pct = 10;   // 취침 밝기 5~100
 };
 constexpr int kTzDefaultMin = 540;  // UTC+9
-constexpr int kTzMinMin = -720, kTzMaxMin = 840;
 
 // 지금이 취침 시간대인지. 시각을 모르면(epoch 0) 적용 안 함
 bool inSleepWindow(const SleepSchedule& s, uint32_t utc_epoch, int tz_offset_min);

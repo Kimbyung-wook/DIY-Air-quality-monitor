@@ -55,7 +55,6 @@ enum class MenuItem : uint8_t {
 };
 
 const char* menuLabel(MenuItem item);
-bool menuItemEnabled(MenuItem item);
 
 // 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). 없으면 -1
 int mainItemAt(const Settings& s, int x, int y);

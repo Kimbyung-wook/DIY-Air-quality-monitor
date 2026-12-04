@@ -123,7 +123,7 @@
 | REQ-UI-22 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screens.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c), src/display/screens.cpp | test_sensors | VER-UI-25 (H) | 구현 · 실물 미확인 |
+| REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr), src/display/screens.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치") | VER-UI-25 (H) | 구현 · 실물 미확인 |
 | REQ-UI-26 | DES-UI-01 | — | src/display/screens.cpp (팬 세정 줄), src/main.cpp | H | VER-UI-26 (H) | 구현 · 실물 미확인 |
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
