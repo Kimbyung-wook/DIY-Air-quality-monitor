@@ -45,7 +45,7 @@
 | REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 미검증 |
 | REQ-SYS-08 | DES-SYS-03 | — | src/main.cpp (task_wdt) | H | VER-SYS-08 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-09 | DES-SYS-03 | — | src/main.cpp, lib/api | test_api | VER-SYS-09 (T·H) | 구현 · 실물 미확인 |
-| REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`, `formatLocalClockTz`), lib/api, src/display/screens.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz, test_format_local_clock_with_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인 (시간대는 API로만 변경) |
+| REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`, `formatLocalClockTz`), lib/api, src/display/screen_info.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz, test_format_local_clock_with_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인 (시간대는 API로만 변경) |
 
 ## 2. 센서 측정 (SEN)
 
@@ -65,7 +65,7 @@
 | REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | lib/sensors/sen68_driver, lib/sensors/fan_clean, lib/sensors/sensor_hub | test_sensors (test_fan_clean_schedule, test_sen68_fan_cleaning_sequence·failure_recovers, test_hub_fan_cleaning) | VER-SEN-13 (T·H) | 구현 · 실물 미확인 (주기 `fan_clean_days`: lib/settings 저장, `/api/settings`, src/main.cpp `setFanCleanDays`) |
 | REQ-SEN-14 | DES-SEN-01, DES-DATA-01 | DEC-SEN-06 | lib/bridge, lib/history | test_bridge, test_history | VER-SEN-14 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screens.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
+| REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screen_info.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()), lib/api (`/api/info` `link`), lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_sensors, test_api (test_info_fan_clean_and_link_stats), test_bridge (test_info_filled_from_hub) | VER-SEN-16 (T) | 구현 · 실물 미확인 (ZE07은 프레임 수만: ok·crc) |
 
 ## 3. 전원 (PWR)
@@ -108,23 +108,23 @@
 | REQ-UI-07 | DES-UI-04 | DEC-UI-21 | lib/ui/alert | test_ui | VER-UI-07 (T) | 구현 · 실물 미확인 |
 | REQ-UI-08 | DES-UI-04 | DEC-UI-07 | lib/ui/alert | test_ui, test_api (test_validate_threshold_rules) | VER-UI-08 (T) | 구현 · 실물 미확인 |
 | REQ-UI-09 | DES-UI-04 | DEC-UI-08 | lib/ui/alert | test_ui | VER-UI-09 (T·R) | 구현 · 실물 미확인 |
-| REQ-UI-10 | DES-UI-02, DES-UI-04 | — | lib/ui/menu, lib/ui/alert (`formatThresholdValues`·`sameThresholdValues`·`thresholdDecimals`), src/display/screens.cpp | test_menu, test_ui (test_threshold_text_and_same_values) | VER-UI-10 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-11 | DES-UI-01 | DEC-UI-07 | src/display/screens.cpp, lib/ui/touch_layout.h | test_menu | VER-UI-11 (H) | 구현 · 실물 미확인 |
-| REQ-UI-12 | DES-UI-04 | — | lib/ui/alert, src/display/screens.cpp | H | VER-UI-12 (H) | 구현 · 실물 미확인 |
+| REQ-UI-10 | DES-UI-02, DES-UI-04 | — | lib/ui/menu, lib/ui/alert (`formatThresholdValues`·`sameThresholdValues`·`thresholdDecimals`), src/display/screen_settings.cpp | test_menu, test_ui (test_threshold_text_and_same_values) | VER-UI-10 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-11 | DES-UI-01 | DEC-UI-07 | src/display/screen_settings.cpp, lib/ui/touch_layout.h | test_menu | VER-UI-11 (H) | 구현 · 실물 미확인 |
+| REQ-UI-12 | DES-UI-04 | — | lib/ui/alert, src/display/screen_settings.cpp | H | VER-UI-12 (H) | 구현 · 실물 미확인 |
 | REQ-UI-13 | DES-UI-04 | — | lib/ui/alert | test_menu, test_api | VER-UI-13 (T) | 구현 · 실물 미확인 |
 | REQ-UI-14 | DES-UI-04 | — | lib/ui/menu | test_menu | VER-UI-14 (T) | 구현 · 실물 미확인 |
 | REQ-UI-15 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-15 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-16 | DES-DATA-01 | DEC-UI-06, DEC-UI-31 | lib/history, lib/ui/touch_layout.h | test_history, test_menu | VER-UI-16 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-17 | DES-DATA-01, DES-UI-05 | DEC-UI-06 | lib/history, src/display/screens.cpp | test_history | VER-UI-17 (H) | 구현 · 실물 미확인 |
-| REQ-UI-18 | DES-UI-05 | DEC-UI-05 | src/display/screens.cpp | H | VER-UI-18 (H) | 구현 · 실물 미확인 |
-| REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screens.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
-| REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screens.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
+| REQ-UI-17 | DES-DATA-01, DES-UI-05 | DEC-UI-06 | lib/history, src/display/screen_graph.cpp | test_history | VER-UI-17 (H) | 구현 · 실물 미확인 |
+| REQ-UI-18 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-18 (H) | 구현 · 실물 미확인 |
+| REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
+| REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screen_graph.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
 | REQ-UI-21 | DES-UI-02, DES-UI-03 | — | lib/ui/menu | test_menu | VER-UI-21 (T) | 구현 · 실물 미확인 |
 | REQ-UI-22 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screens.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
+| REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screen_sensors.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screens.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 미확인 |
-| REQ-UI-26 | DES-UI-01 | — | lib/ui/ui_logic (`formatFanClean`), src/display/screens.cpp (팬 세정 줄), src/main.cpp | test_ui (test_format_fan_clean), H | VER-UI-26 (H) | 구현 · 실물 미확인 |
+| REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 미확인 |
+| REQ-UI-26 | DES-UI-01 | — | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp | test_ui (test_format_fan_clean), H | VER-UI-26 (H) | 구현 · 실물 미확인 |
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
@@ -135,13 +135,13 @@
 | REQ-UI-34 | DES-UI-05 | DEC-UI-15, DEC-UI-34 | src/display/draw_util.h, src/display/fonts/ (생성: firmware/tools/font_subset.py), lib/ui/font_text, docs/ui/simulator.html | test_font (소스 문자열 글자 ⊂ 글꼴, '?' 치환) | VER-UI-34 (R·T) | 구현 · 실물 미확인 |
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
 | REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (코드 확인: `kRedrawMs = 1000`) |
-| REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screens.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screen_info.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`, `formatHhmm`), lib/ui/settings_model.h (`sleepScheduleOf`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping, test_sleep_schedule_from_settings, test_format_hhmm), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
-| REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screens.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screens.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
-| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screens.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여") |
-| REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screens.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screens.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
+| REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screen_settings.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screen_graph.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
+| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screen_settings.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여") |
+| REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screen_net.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screen_net.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
 | ~~REQ-UI-90~~ | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | ~~REQ-UI-91~~ | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | ~~REQ-UI-92~~ | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -153,7 +153,7 @@
 |---|---|---|---|---|---|---|
 | REQ-NET-01 | DES-NET-01 | DEC-NET-01 | lib/net_logic, src/net | test_net | VER-NET-01 (H) | 구현 · 실물 미확인 |
 | REQ-NET-02 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, src/net/net.cpp | test_net | VER-NET-02 (T·H) | 구현 · 실물 미확인 |
-| REQ-NET-03 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, lib/ui/menu, src/display/screens.cpp | test_net, test_menu | VER-NET-03 (H) | 구현 · 실물 미확인 |
+| REQ-NET-03 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, lib/ui/menu, src/display/screen_net.cpp | test_net, test_menu | VER-NET-03 (H) | 구현 · 실물 미확인 |
 | REQ-NET-04 | DES-NET-01 | — | lib/net_logic | test_net | VER-NET-04 (T) | 구현 · 실물 미확인 |
 | REQ-NET-05 | DES-NET-01 | DEC-NET-06 | lib/net_logic | test_net | VER-NET-05 (H·T) | 구현 · 실물 미확인 |
 | REQ-NET-06 | DES-NET-02 | DEC-NET-04 | lib/net_logic, src/net | test_net | VER-NET-06 (T·H) | 구현 · 실물 미확인 |
@@ -183,7 +183,7 @@
 | REQ-SEC-09 | DES-SEC-03 | DEC-SEC-05 | lib/api (`AuthLimiter`), src/net/net.cpp (`now_ms`) | test_api (test_token_failures_lock_for_a_minute, test_token_failures_spread_out_do_not_lock) | VER-SEC-09 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-10 | DES-SEC-04 | — | README.md, docs/edge/install.md (보안 주의) | R | VER-SEC-10 (R) | 검증 (문서) |
 | REQ-SEC-11 | DES-NET-03, DES-SEC-05 | DEC-SEC-06 | lib/api (`Route::Pair`, `Service::pair`), lib/net_logic (`PairWindow`), src/net/net.cpp | test_api (test_pair_only_while_window_open_and_once, test_pair_without_token_or_when_locked), Edge 통합 (`/api/pair`) | VER-SEC-11 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자 페어링 성공) |
-| REQ-SEC-12 | DES-SEC-05, DES-UI-02 | DEC-SEC-06 | lib/net_logic (`PairWindow`, `formatMinSec`), lib/ui/menu (`OpenPairing`), lib/ui/touch_layout.h (`kTokenPair`·`kTokenRegen`), src/main.cpp (화면 떠나면·재생성 때 닫음), src/display/screens.cpp (`drawToken`) | test_net (test_pair_window_two_minutes_single_use), test_menu (test_token_pairing_needs_long_press), 시뮬레이터 token_pairing·token_paired | VER-SEC-12 (T, H) | 구현 · 시험 통과 · 실물 부분 확인 (2026-12-03, NodeMCU-32S, [허브 연결] 2초로 열림·토큰 전달 확인. 2분 만료·화면 떠남 닫힘은 미확인) |
+| REQ-SEC-12 | DES-SEC-05, DES-UI-02 | DEC-SEC-06 | lib/net_logic (`PairWindow`, `formatMinSec`), lib/ui/menu (`OpenPairing`), lib/ui/touch_layout.h (`kTokenPair`·`kTokenRegen`), src/main.cpp (화면 떠나면·재생성 때 닫음), src/display/screen_net.cpp (`drawToken`) | test_net (test_pair_window_two_minutes_single_use), test_menu (test_token_pairing_needs_long_press), 시뮬레이터 token_pairing·token_paired | VER-SEC-12 (T, H) | 구현 · 시험 통과 · 실물 부분 확인 (2026-12-03, NodeMCU-32S, [허브 연결] 2초로 열림·토큰 전달 확인. 2분 만료·화면 떠남 닫힘은 미확인) |
 
 ## 8. SmartThings Edge 드라이버 (ST)
 

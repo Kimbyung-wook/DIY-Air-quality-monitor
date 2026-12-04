@@ -1,4 +1,4 @@
-// 공통 도구(버튼·제목줄·상태바)와 메인 화면 (UI_DESIGN.md §2, §3.1)
+// 상태바와 메인 화면 (UI_DESIGN.md §2, §3.1). 버튼·제목줄 등 공통 도구는 draw_util.cpp
 #include <stdio.h>
 
 #include "power_monitor.h"
@@ -8,29 +8,6 @@
 namespace screen {
 
 namespace L = ui::layout;
-
-void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const TouchView& t,
-                const ButtonStyle& st) {
-  const bool on = t.on(r);
-  const uint16_t fill = on ? kTilePress : st.fill;
-  if (fill != 0) c.fillRoundRect(r.x, r.y, r.w, r.h, 5, fill);
-  c.drawRoundRect(r.x, r.y, r.w, r.h, 5, st.stroke);
-  if (st.hold && on && t.hold > 0.0f) {  // 2초 누름 진행 막대 (버튼 안을 왼쪽부터 채움)
-    const int w = static_cast<int>((r.w - 2) * (t.hold > 1.0f ? 1.0f : t.hold));
-    c.fillRect(r.x + 1, r.y + 1, w, r.h - 2, st.hold_color);
-  }
-  text(c, st.font ? st.font : fontLabel(), st.color, lgfx::middle_center, r.x + r.w / 2, r.y + r.h / 2 + 1, label);
-}
-
-void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label, const TouchView& t) {
-  c.fillRect(0, 0, kWidth, L::kBarH, kBar);
-  if (back_label != nullptr) {
-    char buf[24];
-    snprintf(buf, sizeof buf, "< %s", back_label);
-    text(c, fontSmall(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);
-  }
-  text(c, fontSmallBold(), kText, lgfx::middle_center, kWidth / 2, 10, title);
-}
 
 // Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 굵은 빨간 사선
 void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, int bars) {

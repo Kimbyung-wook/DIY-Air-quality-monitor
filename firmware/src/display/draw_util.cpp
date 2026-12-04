@@ -1,0 +1,56 @@
+// 화면 그리기 공통 도구: 버튼·제목줄·[-] 값 [+]·하위 화면 줄 (UI_DESIGN.md §2)
+#include "draw_util.h"
+
+#include <stdio.h>
+
+namespace screen {
+
+namespace L = ui::layout;
+
+void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const TouchView& t,
+                const ButtonStyle& st) {
+  const bool on = t.on(r);
+  const uint16_t fill = on ? kTilePress : st.fill;
+  if (fill != 0) c.fillRoundRect(r.x, r.y, r.w, r.h, 5, fill);
+  c.drawRoundRect(r.x, r.y, r.w, r.h, 5, st.stroke);
+  if (st.hold && on && t.hold > 0.0f) {  // 2초 누름 진행 막대 (버튼 안을 왼쪽부터 채움)
+    const int w = static_cast<int>((r.w - 2) * (t.hold > 1.0f ? 1.0f : t.hold));
+    c.fillRect(r.x + 1, r.y + 1, w, r.h - 2, st.hold_color);
+  }
+  text(c, st.font ? st.font : fontLabel(), st.color, lgfx::middle_center, r.x + r.w / 2, r.y + r.h / 2 + 1, label);
+}
+
+void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label, const TouchView& t) {
+  c.fillRect(0, 0, kWidth, L::kBarH, kBar);
+  if (back_label != nullptr) {
+    char buf[24];
+    snprintf(buf, sizeof buf, "< %s", back_label);
+    text(c, fontSmall(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);
+  }
+  text(c, fontSmallBold(), kText, lgfx::middle_center, kWidth / 2, 10, title);
+}
+
+// [-] 값 [+] (화면 밝기·유지 시간·취침 시각)
+void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
+                 const TouchView& t) {
+  ButtonStyle st;
+  st.font = fontMid();
+  drawButton(c, minus, "-", t, st);
+  drawButton(c, plus, "+", t, st);
+  text(c, fontMidBold(), kText, lgfx::middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
+}
+
+void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t) {
+  char buf[12];
+  snprintf(buf, sizeof buf, "%d", value);
+  stepperText(c, minus, plus, buf, t);
+}
+
+void drawEntryRow(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const char* right,
+                  uint16_t right_color, const TouchView& t) {
+  c.fillRoundRect(r.x + 4, r.y + 2, r.w - 8, r.h - 4, 4, t.on(r) ? kTilePress : kTile);
+  text(c, fontLabel(), kText, lgfx::middle_left, 12, r.y + r.h / 2, label);
+  text(c, fontSmall(), right_color, lgfx::middle_right, kWidth - 10, r.y + r.h / 2, right);
+}
+
+}  // namespace screen

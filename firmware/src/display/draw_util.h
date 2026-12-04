@@ -29,6 +29,10 @@ constexpr uint16_t kDanger = 0xFA07;  // 위험 빨강
 constexpr uint16_t kAccent = 0x2BFF;  // 선택·버튼 파랑
 constexpr uint16_t kAvg = 0x7DBF;    // 그래프 평균선
 constexpr uint16_t kBand = 0x11CC;    // 그래프 최소~최대 띠
+constexpr uint16_t kTableHead = 0x0841;   // 표 머리줄 배경 (센서 값·경고 기준)
+constexpr uint16_t kSelFill = 0x19EE;     // 고른 입력 칸 배경 (경고 기준 편집)
+constexpr uint16_t kHoldWarn = 0x6A02;    // 2초 버튼 진행 막대: 어두운 주황 (설정 모드·토큰 재생성)
+constexpr uint16_t kHoldAccent = 0x1A6F;  // 2초 버튼 진행 막대·대기 채움: 진한 파랑 (허브 연결)
 
 // 한글 글꼴은 efontKR에서 쓰는 글자만 뽑은 서브셋 (DEC-UI-34, fonts/aq_font_kr.*, tools/font_subset.py로 재생성).
 // 서브셋에 없는 글자는 '?'로 그려짐. 밖에서 들어온 문자열(SSID 등)은 ui::fontSafeText로 다듬어 그림
@@ -70,10 +74,38 @@ struct ButtonStyle {
   uint16_t hold_color = kDanger;
 };
 
+// 고른(켜진) 버튼은 파랑으로 채움 (기간·조건·켬/끔·저장 등). font nullptr = fontLabel
+inline ButtonStyle selectedStyle(bool selected, const lgfx::IFont* font = nullptr) {
+  ButtonStyle st;
+  st.font = font;
+  if (selected) st.fill = st.stroke = kAccent;
+  return st;
+}
+
+// 2초 누름 버튼: 테두리·글자 color, 진행 막대 hold_color (되돌리기 어려운 동작, REQ-SYS-05)
+inline ButtonStyle holdStyle(uint16_t color, uint16_t hold_color, const lgfx::IFont* font = nullptr) {
+  ButtonStyle st;
+  st.stroke = color;
+  st.color = color;
+  st.font = font;
+  st.hold = true;
+  st.hold_color = hold_color;
+  return st;
+}
+
 void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const TouchView& t,
                 const ButtonStyle& st = ButtonStyle());
 
 // 위 20px 제목줄: 왼쪽 "< 뒤로" (back_label nullptr면 없음), 가운데 제목
 void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label, const TouchView& t);
+
+// [-] 값 [+]: 두 버튼 사이 가운데에 값 글자
+void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
+                 const TouchView& t);
+void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t);
+
+// 누르면 하위 화면으로 가는 줄: 왼쪽 이름, 오른쪽 값 (예: "취침 모드 … 23:00~07:00  >")
+void drawEntryRow(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const char* right,
+                  uint16_t right_color, const TouchView& t);
 
 }  // namespace screen

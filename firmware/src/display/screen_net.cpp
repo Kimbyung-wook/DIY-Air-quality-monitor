@@ -1,0 +1,129 @@
+// Wi-Fi 화면 (UI_DESIGN.md §3.6)·API 토큰 화면 (REQ-SEC-11·12)
+#include "screen_pages.h"
+
+#include <stdio.h>
+#include <string.h>
+
+#include "font_text.h"
+#include "net_logic.h"
+
+namespace screen {
+
+namespace L = ui::layout;
+using lgfx::middle_center;
+using lgfx::middle_left;
+using lgfx::middle_right;
+
+// --- Wi-Fi (§3.6) ------------------------------------------------------------------
+
+void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const ui::Snapshot& s = *ctx.snapshot;
+  char buf[48];
+  if (s.ap_active) {
+    // DEC-SEC-01: WPA2 + 무작위 숫자 8자리. 비밀번호·QR은 1분만 보이고, 화면을 탭하면 다시 1분
+    drawHeader(c, "Wi-Fi 설정 모드", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+    text(c, fontTiny(), kDim, middle_center, kWidth / 2, 34, "QR을 찍거나 아래 Wi-Fi에 접속");
+    constexpr int kQr = 116, kQrX = (kWidth - kQr) / 2, kQrY = 44;
+    if (s.ap_secret_visible && s.ap_pass[0]) {
+      char qr[80];
+      if (net::wifiQrString(s.ap_name, s.ap_pass, qr, sizeof qr) > 0) c.qrcode(qr, kQrX, kQrY, kQr);
+    } else {
+      c.fillRoundRect(kQrX, kQrY, kQr, kQr, 6, kTile);
+      c.drawRoundRect(kQrX, kQrY, kQr, kQr, 6, kLine);
+      text(c, fontSmall(), kDim, middle_center, kWidth / 2, kQrY + kQr / 2 - 10, "가려짐");
+      text(c, fontTiny(), kAccent, middle_center, kWidth / 2, kQrY + kQr / 2 + 12, "탭하면 1분 표시");
+    }
+    text(c, fontTiny(), kDim, middle_left, 14, 180, "Wi-Fi");
+    text(c, &fonts::FreeSansBold12pt7b, kText, middle_left, 70, 180, s.ap_name);
+    text(c, fontTiny(), kDim, middle_left, 14, 206, "비밀번호");
+    if (s.ap_secret_visible && s.ap_pass[0]) {
+      text(c, &fonts::FreeSansBold12pt7b, kAccent, middle_left, 70, 206, s.ap_pass);
+      snprintf(buf, sizeof buf, "%d초", s.ap_secret_seconds);
+      text(c, fontTiny(), kDim, middle_right, kWidth - 12, 206, buf);
+    } else {
+      text(c, &fonts::FreeSansBold12pt7b, kDim, middle_left, 70, 206, "********");
+    }
+    if (s.ap_seconds_left >= 0) {
+      snprintf(buf, sizeof buf, "192.168.4.1 / %d:%02d 뒤 닫힘", s.ap_seconds_left / 60,
+               s.ap_seconds_left % 60);
+    } else {
+      snprintf(buf, sizeof buf, "192.168.4.1 / 계속 열어 둠");
+    }
+    text(c, fontTiny(), kDim, middle_center, kWidth / 2, 234, buf);
+    drawButton(c, L::kApStop, "설정 모드 끝내기", ctx.touch);
+    return;
+  }
+  drawHeader(c, "Wi-Fi", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  char ssid[sizeof s.ssid];  // 공유기 이름은 아무 UTF-8 → 글꼴에 없는 글자는 '?' (DEC-UI-34)
+  ui::fontSafeText(ssid, sizeof ssid, s.ssid);
+  const struct { const char* k; const char* v; uint16_t col; } rows[] = {
+      {"상태", s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 (다시 시도 중)" : "설정 없음"), s.wifi_connected ? kOk : kDanger},
+      {"SSID", ssid[0] ? ssid : "--", kText},
+      {"IP", s.ip, kText},
+  };
+  for (int i = 0; i < 3; ++i) {
+    text(c, fontSmall(), kDim, middle_left, 12, 38 + i * 22, rows[i].k);
+    text(c, fontSmall(), rows[i].col, middle_left, 70, 38 + i * 22, rows[i].v);
+  }
+  if (s.wifi_connected) snprintf(buf, sizeof buf, "%d dBm", s.wifi_rssi);
+  else snprintf(buf, sizeof buf, "--");
+  text(c, fontSmall(), kDim, middle_left, 12, 104, "신호");
+  text(c, fontSmall(), kText, middle_left, 70, 104, buf);
+  text(c, fontSmall(), kDim, middle_left, 12, 126, "MAC");  // STA MAC (REQ-UI-43)
+  text(c, fontSmall(), kText, middle_left, 70, 126, s.mac);
+  c.drawRoundRect(12, 144, kWidth - 24, 66, 5, kLine);
+  snprintf(buf, sizeof buf, "%s 에 접속해", s.ap_name);
+  text(c, fontSmall(), kText, middle_left, 22, 160, "설정 모드를 켜면 폰으로");
+  text(c, fontSmall(), kText, middle_left, 22, 177, buf);
+  text(c, fontSmall(), kText, middle_left, 22, 194, "공유기를 고르고 비밀번호 입력");
+  text(c, fontTiny(), kDim, middle_center, kWidth / 2, 232, "설정 모드는 2초 누르기");
+  drawButton(c, L::kWifiReconnect, "다시 연결", ctx.touch);
+  drawButton(c, L::kWifiSetupMode, "설정 모드", ctx.touch, holdStyle(kWarn, kHoldWarn));
+}
+
+// --- API 토큰 · 기기 정보 ---------------------------------------------------------------
+
+void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  drawHeader(c, "API 토큰", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  const char* token = ctx.token;
+  const bool has = token != nullptr && token[0] != '\0';
+  if (!has) {
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 74, "Wi-Fi 설정 후 생성됩니다");
+  } else {
+    char line[17];
+    const size_t len = strlen(token);
+    for (size_t i = 0, r = 0; i < len && r < 2; i += 16, ++r) {
+      const size_t k = len - i < 16 ? len - i : 16;
+      memcpy(line, token + i, k);
+      line[k] = '\0';
+      text(c, fontMid(), kText, middle_center, kWidth / 2, 62 + static_cast<int>(r) * 24, line);
+    }
+  }
+  // 허브 연결 상태 (REQ-SEC-11·12, DEC-SEC-06): 대기 중 남은 시간 또는 "허브에 연결됨" (30초)
+  const ui::Rect box{8, 106, kWidth - 16, 32};
+  if (ctx.pair_seconds > 0) {
+    char t[8], buf[40];
+    net::formatMinSec(t, sizeof t, ctx.pair_seconds);
+    snprintf(buf, sizeof buf, "허브 연결 대기 중 %s", t);
+    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kAccent);
+    text(c, fontLabel(), kAccent, middle_center, kWidth / 2, box.y + box.h / 2, buf);
+  } else if (ctx.pair_done) {
+    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kOk);
+    text(c, fontLabel(), kOk, middle_center, kWidth / 2, box.y + box.h / 2, "허브에 연결됨");
+  }
+  text(c, fontSmall(), kDim, middle_left, 12, 156, "1. SmartThings 앱에서 기기 추가");
+  text(c, fontSmall(), kDim, middle_left, 12, 174, "2. [허브 연결] 2초, 2분 안에 연결");
+  text(c, fontSmall(), kDim, middle_left, 12, 192, "안 되면 드라이버 설정에 토큰 입력");
+  text(c, fontSmall(), kWarn, middle_left, 12, 232, "재생성하면 허브 연결을 다시 해야 함");
+  // [허브 연결] 2초 (왼쪽, 파랑) · [재생성] 2초 (오른쪽, 주황). 대기 중이면 [허브 연결]을 채움
+  ButtonStyle pair;
+  pair.stroke = kAccent;
+  pair.color = has ? kText : kFaint;
+  pair.hold = has;
+  pair.hold_color = kHoldAccent;
+  if (ctx.pair_seconds > 0) pair.fill = kHoldAccent;
+  drawButton(c, L::kTokenPair, "허브 연결 (2초)", ctx.touch, pair);
+  drawButton(c, L::kTokenRegen, "재생성 (2초)", ctx.touch, holdStyle(kWarn, kHoldWarn, fontSmall()));
+}
+
+}  // namespace screen
