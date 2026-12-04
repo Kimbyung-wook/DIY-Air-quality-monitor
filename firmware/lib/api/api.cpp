@@ -253,48 +253,59 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   return finish(doc, out, cap);
 }
 
+// 표(cfg::kFields)에 없는 형식의 GET 키: 경고 기준·허브 주소·메인 구성·SSID
+static void writeSpecial(JsonObject o, const char* key, const cfg::Config& c) {
+  if (strcmp(key, "thresholds") == 0) {
+    JsonObject th = o["thresholds"].to<JsonObject>();
+    for (int i = 0; i < ui::kItemCount; ++i) {
+      const ui::Threshold& t = c.ui.thr[i];
+      JsonObject e = th[itemKey(i)].to<JsonObject>();
+      e["cond"] = ui::condKey(t.cond);
+      JsonArray w = e["warn"].to<JsonArray>(), d = e["danger"].to<JsonArray>();
+      for (int k = 0; k < ui::condValueCount(t.cond); ++k) {
+        numArr(w, t.warn[k]);
+        numArr(d, t.danger[k]);
+      }
+    }
+  } else if (strcmp(key, "subscribe") == 0) {
+    JsonObject hub = o["subscribe"].to<JsonObject>();
+    if (c.hub_host[0]) {
+      hub["host"] = c.hub_host;
+      hub["port"] = c.hub_port;
+    } else {
+      hub["host"] = nullptr;
+      hub["port"] = nullptr;
+    }
+  } else if (strcmp(key, "main_layout") == 0) {
+    o["main_layout"] = c.ui.main_layout == ui::kLayoutSelect ? "select" : "all";
+  } else if (strcmp(key, "main_rows") == 0) {
+    JsonArray rows = o["main_rows"].to<JsonArray>();
+    for (int k = 0; k < ui::kMainRows; ++k) rows.add(itemKey(c.ui.main_rows[k]));
+  } else if (strcmp(key, "wifi_ssid") == 0) {
+    o["wifi_ssid"] = c.wifi_ssid;
+  }
+}
+
 size_t buildSettings(const cfg::Config& c, char* out, size_t cap) {
   JsonDocument doc;
   JsonObject o = doc.to<JsonObject>();
-  o["screen_timeout_s"] = c.ui.screen_timeout_s;
-  o["brightness_pct"] = c.ui.brightness_pct;
-  o["always_on"] = c.ui.always_on;
-  o["altitude_m"] = c.ui.altitude_m;
-  num(o, "sen68_temp_offset_c", c.sen68_temp_offset_c, 2);
-  num(o, "v5_scale", c.v5_scale, 4);
-  num(o, "v33_scale", c.v33_scale, 4);
-  JsonObject th = o["thresholds"].to<JsonObject>();
-  for (int i = 0; i < ui::kItemCount; ++i) {
-    const ui::Threshold& t = c.ui.thr[i];
-    JsonObject e = th[itemKey(i)].to<JsonObject>();
-    e["cond"] = ui::condKey(t.cond);
-    JsonArray w = e["warn"].to<JsonArray>(), d = e["danger"].to<JsonArray>();
-    for (int k = 0; k < ui::condValueCount(t.cond); ++k) {
-      numArr(w, t.warn[k]);
-      numArr(d, t.danger[k]);
+  for (size_t i = 0; i < cfg::kFieldCount; ++i) {  // 표 순서 = 키 순서 (DES-NET-03)
+    const cfg::FieldSpec& f = cfg::kFields[i];
+    switch (f.json) {
+      case cfg::Json::Bool: o[f.key] = cfg::fieldRef<bool>(c, f); break;
+      case cfg::Json::Int: o[f.key] = cfg::fieldRef<int>(c, f); break;
+      case cfg::Json::Hhmm: {
+        const int m = cfg::fieldRef<int>(c, f);
+        char hm[6];
+        snprintf(hm, sizeof hm, "%02d:%02d", m / 60, m % 60);
+        o[f.key] = hm;
+        break;
+      }
+      case cfg::Json::Float: num(o, f.key, cfg::fieldRef<float>(c, f), f.decimals); break;
+      case cfg::Json::Special: writeSpecial(o, f.key, c); break;
+      case cfg::Json::None: break;  // 비밀값·허브 포트(subscribe에 포함)
     }
   }
-  JsonObject hub = o["subscribe"].to<JsonObject>();
-  if (c.hub_host[0]) {
-    hub["host"] = c.hub_host;
-    hub["port"] = c.hub_port;
-  } else {
-    hub["host"] = nullptr;
-    hub["port"] = nullptr;
-  }
-  o["sleep_enabled"] = c.ui.sleep_enabled;
-  char hm[6];
-  snprintf(hm, sizeof hm, "%02d:%02d", c.ui.sleep_start_min / 60, c.ui.sleep_start_min % 60);
-  o["sleep_start"] = hm;
-  snprintf(hm, sizeof hm, "%02d:%02d", c.ui.sleep_end_min / 60, c.ui.sleep_end_min % 60);
-  o["sleep_end"] = hm;
-  o["sleep_brightness_pct"] = c.ui.sleep_brightness_pct;
-  o["tz_offset_min"] = c.tz_offset_min;
-  o["fan_clean_days"] = c.fan_clean_days;
-  o["main_layout"] = c.ui.main_layout == ui::kLayoutSelect ? "select" : "all";
-  JsonArray rows = o["main_rows"].to<JsonArray>();
-  for (int k = 0; k < ui::kMainRows; ++k) rows.add(itemKey(c.ui.main_rows[k]));
-  o["wifi_ssid"] = c.wifi_ssid;
   return finish(doc, out, cap);
 }
 
@@ -312,8 +323,8 @@ size_t buildError(const char* msg, char* out, size_t cap) {
   return finish(doc, out, cap);
 }
 
-// "HH:MM" (00:00~23:50, 10분 단위) → 분
-static bool readHhmm(JsonVariantConst v, int* out) {
+// "HH:MM" → 분. 범위·칸은 표의 range (취침 시각 ui::kSleepTimeRange: 00:00~23:50, 10분 단위)
+static bool readHhmm(JsonVariantConst v, const ui::NumberRange& r, int* out) {
   if (!v.is<const char*>()) return false;
   const char* s = v.as<const char*>();
   if (strlen(s) != 5 || s[2] != ':') return false;
@@ -321,8 +332,10 @@ static bool readHhmm(JsonVariantConst v, int* out) {
   for (int i = 0; i < 4; ++i)
     if (s[kDigits[i]] < '0' || s[kDigits[i]] > '9') return false;
   const int h = (s[0] - '0') * 10 + (s[1] - '0'), m = (s[3] - '0') * 10 + (s[4] - '0');
-  if (h > 23 || m > 59 || m % 10 != 0) return false;
-  *out = h * 60 + m;
+  if (h > 23 || m > 59) return false;
+  const int k = h * 60 + m;
+  if (k < r.min || k > r.max || (k - r.min) % r.step != 0) return false;
+  *out = k;
   return true;
 }
 
@@ -336,28 +349,22 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
   for (JsonPairConst kv : doc.as<JsonObjectConst>()) {
     const char* k = kv.key().c_str();
     JsonVariantConst v = kv.value();
+    const cfg::FieldSpec* f = cfg::findField(k);
     bool ok = true;
-    if (strcmp(k, "screen_timeout_s") == 0) ok = readSteppedInt(v, ui::kTimeoutRange, &c.ui.screen_timeout_s);
-    else if (strcmp(k, "brightness_pct") == 0) ok = readSteppedInt(v, ui::kBrightnessRange, &c.ui.brightness_pct);
-    else if (strcmp(k, "altitude_m") == 0) ok = readSteppedInt(v, ui::kAltitudeRange, &c.ui.altitude_m);
-    else if (strcmp(k, "always_on") == 0) {
+    if (f != nullptr && f->json == cfg::Json::Bool) {
       ok = v.is<bool>();
-      if (ok) c.ui.always_on = v.as<bool>();
-    } else if (strcmp(k, "sen68_temp_offset_c") == 0) ok = readFloat(v, -10, 10, &c.sen68_temp_offset_c);
-    else if (strcmp(k, "v5_scale") == 0) ok = readFloat(v, 0.8f, 1.2f, &c.v5_scale);
-    else if (strcmp(k, "v33_scale") == 0) ok = readFloat(v, 0.8f, 1.2f, &c.v33_scale);
-    else if (strcmp(k, "sleep_enabled") == 0) {
-      ok = v.is<bool>();
-      if (ok) c.ui.sleep_enabled = v.as<bool>();
-    } else if (strcmp(k, "sleep_start") == 0) ok = readHhmm(v, &c.ui.sleep_start_min);
-    else if (strcmp(k, "sleep_end") == 0) ok = readHhmm(v, &c.ui.sleep_end_min);
-    else if (strcmp(k, "sleep_brightness_pct") == 0)
-      ok = readSteppedInt(v, ui::kSleepBrightnessRange, &c.ui.sleep_brightness_pct);
-    else if (strcmp(k, "tz_offset_min") == 0) ok = readSteppedInt(v, ui::kTzRange, &c.tz_offset_min);
-    else if (strcmp(k, "fan_clean_days") == 0) ok = readSteppedInt(v, ui::kFanCleanDaysRange, &c.fan_clean_days);
-    else if (strcmp(k, "main_layout") == 0) ok = readMainLayout(v, &c.ui.main_layout);
-    else if (strcmp(k, "main_rows") == 0) ok = readMainRows(v, c.ui.main_rows);
-    else if (strcmp(k, "thresholds") == 0) {
+      if (ok) cfg::fieldRef<bool>(c, *f) = v.as<bool>();
+    } else if (f != nullptr && f->json == cfg::Json::Int) {
+      ok = readSteppedInt(v, *f->range, &cfg::fieldRef<int>(c, *f));
+    } else if (f != nullptr && f->json == cfg::Json::Hhmm) {
+      ok = readHhmm(v, *f->range, &cfg::fieldRef<int>(c, *f));
+    } else if (f != nullptr && f->json == cfg::Json::Float) {
+      ok = readFloat(v, f->frange->min, f->frange->max, &cfg::fieldRef<float>(c, *f));
+    } else if (strcmp(k, "main_layout") == 0) {
+      ok = readMainLayout(v, &c.ui.main_layout);
+    } else if (strcmp(k, "main_rows") == 0) {
+      ok = readMainRows(v, c.ui.main_rows);
+    } else if (strcmp(k, "thresholds") == 0) {
       if (!v.is<JsonObjectConst>()) {
         setErr(err, cap, "thresholds: object");
         return false;
@@ -370,7 +377,7 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
         }
         if (!readThreshold(item, t.value(), &c.ui.thr[item], err, cap)) return false;
       }
-    } else {
+    } else {  // "subscribe"·"wifi_ssid"는 GET에만 (POST는 /api/subscribe·설정 모드로)
       setErr(err, cap, "모르는 키 %s", k);
       return false;
     }

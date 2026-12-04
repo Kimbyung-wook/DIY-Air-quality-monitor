@@ -3,6 +3,7 @@
 // 저장 형식 (버전 있음, 필드 추가·삭제에 안전):
 //   "AQCF" | 형식 버전 u8 | 본문 길이 u16 | 본문 = [태그 u8, 길이 u8, 값...]* | CRC32 (앞 전체)
 //   모르는 태그는 건너뛰고, 없는 태그는 기본값. 값이 범위 밖이면 그 필드만 기본값으로 (sanitize)
+//   필드별 태그·형식·범위·API 키는 아래 설정 필드 표 kFields 한 곳 (C6)
 // 쓰기 지연 (플래시 수명): 바뀐 뒤 3초 조용하면 저장, 저장 사이 최소 30초. 토큰·Wi-Fi·허브 주소는 바로 (flush)
 #pragma once
 
@@ -18,17 +19,63 @@ constexpr size_t kMaxBlob = 640;
 
 struct Config {
   ui::Settings ui;                    // 화면·고도·경고 기준 (메뉴에서 편집)
-  float sen68_temp_offset_c = 0.0f;   // -10 ~ 10 (케이스 발열 보정, 실측 필요)
+  float sen68_temp_offset_c = 0.0f;   // kTempOffsetRange -10 ~ 10 (케이스 발열 보정, 실측 필요)
   char hub_host[16] = "";             // /api/subscribe IPv4, "" = 등록 없음
   uint16_t hub_port = 0;
   char token[33] = "";                // API 토큰 (16진수 32자), "" = 아직 없음
   char wifi_ssid[33] = "";            // "" = Wi-Fi 설정 없음 → 설정 모드
   char wifi_pass[65] = "";
-  float v5_scale = 1.0f;              // 전압 보정 배율 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
+  float v5_scale = 1.0f;              // 전압 보정 배율 kVoltScaleRange 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
   float v33_scale = 1.0f;
   int tz_offset_min = 540;            // 시간대 (분, -720 ~ 840, 15 단위). 취침 판정·화면 시각 (API로만 변경)
   int fan_clean_days = 7;             // SEN68 자동 팬 세정 주기 1 ~ 30일 (REQ-SEN-13, API로만 변경)
 };
+
+// 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range
+struct FloatRange {
+  float min, max;
+};
+constexpr FloatRange kTempOffsetRange{-10.0f, 10.0f};  // sen68_temp_offset_c
+constexpr FloatRange kVoltScaleRange{0.8f, 1.2f};      // v5_scale·v33_scale
+
+// 설정 필드 표 (C6): 저장(TLV)·범위 고치기(sanitize)·API GET/POST가 이 표 하나를 따른다.
+// 표 순서 = GET /api/settings JSON 키 순서. 저장은 태그 오름차순 (표 순서와 무관, NVS 형식 불변)
+//   Wire  저장 형식 (필드 C 형식에서 자동): bool → u8, int → i16, uint16_t → u16, uint8_t → u8, float → f32,
+//         char[N] → 문자열, uint8_t[N] → N바이트
+//   Json  API 형식: Bool·Int(범위·칸)·Hhmm("HH:MM", 범위·칸)·Float(범위, 소수 dec자리)는 표대로,
+//         Special은 api.cpp가 손으로 (thresholds·subscribe·main_layout·main_rows·wifi_ssid), None은 API에 없음
+// 경고 기준(태그 0x20+)은 표 밖에서 손으로
+enum class Wire : uint8_t { None, Bool8, U8, I16, U16, F32, Str, Bytes };
+enum class Json : uint8_t { None, Bool, Int, Hhmm, Float, Special };
+
+struct FieldSpec {
+  uint8_t tag;                    // TLV 태그 (0 = 저장 안 함: 표 밖에서 손으로)
+  Wire wire;
+  uint16_t offset;                // Config 안 위치
+  uint16_t size;                  // 바이트 (Str은 버퍼 크기, 끝 '\0' 포함)
+  const char* key;                // JSON 키 (nullptr = API에 없음)
+  Json json;
+  const ui::NumberRange* range;   // Int·Hhmm
+  const FloatRange* frange;       // Float
+  uint8_t decimals;               // Float GET 소수 자릿수
+};
+
+extern const FieldSpec kFields[];
+extern const size_t kFieldCount;
+
+// JSON 키로 찾기 (없으면 nullptr)
+const FieldSpec* findField(const char* key);
+
+// 필드 값 참조 (형식은 f.wire에 맞춰 부를 것: Bool8 → bool, I16 → int, U16 → uint16_t, U8 → uint8_t,
+// F32 → float, Str → char, Bytes → uint8_t)
+template <class T>
+inline T& fieldRef(Config& c, const FieldSpec& f) {
+  return *reinterpret_cast<T*>(reinterpret_cast<uint8_t*>(&c) + f.offset);
+}
+template <class T>
+inline const T& fieldRef(const Config& c, const FieldSpec& f) {
+  return *reinterpret_cast<const T*>(reinterpret_cast<const uint8_t*>(&c) + f.offset);
+}
 
 // 범위 밖 필드를 기본값으로 고친다. 고친 것이 있으면 true
 bool sanitize(Config* c);

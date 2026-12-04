@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include <math.h>
+#include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
 
@@ -94,7 +95,101 @@ bool fixStepped(int* v, const ui::NumberRange& r, int def) {
   return false;
 }
 
+// 필드 C 형식 → 저장 형식 (표의 wire·size를 멤버 형식에서 자동으로 정해 형식 실수를 막음)
+constexpr Wire wireOf(const bool*) { return Wire::Bool8; }
+constexpr Wire wireOf(const int*) { return Wire::I16; }
+constexpr Wire wireOf(const uint16_t*) { return Wire::U16; }
+constexpr Wire wireOf(const uint8_t*) { return Wire::U8; }
+constexpr Wire wireOf(const float*) { return Wire::F32; }
+template <size_t N>
+constexpr Wire wireOf(const char (*)[N]) { return Wire::Str; }
+template <size_t N>
+constexpr Wire wireOf(const uint8_t (*)[N]) { return Wire::Bytes; }
+constexpr Wire wireOf(const ui::Threshold (*)[ui::kItemCount]) { return Wire::None; }  // 경고 기준: 손으로
+
 }  // namespace
+
+#define AQ_MEMBER_PTR(m) static_cast<decltype(&static_cast<Config*>(nullptr)->m)>(nullptr)
+#define AQ_FIELD(tag, m, key, json, range, frange, dec)                                                    \
+  {                                                                                                        \
+    tag, wireOf(AQ_MEMBER_PTR(m)), static_cast<uint16_t>(offsetof(Config, m)),                             \
+        static_cast<uint16_t>(sizeof(static_cast<Config*>(nullptr)->m)), key, Json::json, range, frange, dec \
+  }
+
+// 표 순서 = GET /api/settings 키 순서 (DES-NET-03). 범위는 settings_model.h의 ui::k*Range·이 파일의 k*Range
+const FieldSpec kFields[] = {
+    AQ_FIELD(kTimeout, ui.screen_timeout_s, "screen_timeout_s", Int, &ui::kTimeoutRange, nullptr, 0),
+    AQ_FIELD(kBrightness, ui.brightness_pct, "brightness_pct", Int, &ui::kBrightnessRange, nullptr, 0),
+    AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),
+    AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
+    AQ_FIELD(kV5Scale, v5_scale, "v5_scale", Float, nullptr, &kVoltScaleRange, 4),
+    AQ_FIELD(kV33Scale, v33_scale, "v33_scale", Float, nullptr, &kVoltScaleRange, 4),
+    AQ_FIELD(0, ui.thr, "thresholds", Special, nullptr, nullptr, 0),        // 저장은 kThrBase + 항목
+    AQ_FIELD(kHubHost, hub_host, "subscribe", Special, nullptr, nullptr, 0),  // GET만 {host, port}
+    AQ_FIELD(kHubPort, hub_port, nullptr, None, nullptr, nullptr, 0),
+    AQ_FIELD(kSleepEnabled, ui.sleep_enabled, "sleep_enabled", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kSleepStart, ui.sleep_start_min, "sleep_start", Hhmm, &ui::kSleepTimeRange, nullptr, 0),
+    AQ_FIELD(kSleepEnd, ui.sleep_end_min, "sleep_end", Hhmm, &ui::kSleepTimeRange, nullptr, 0),
+    AQ_FIELD(kSleepBrightness, ui.sleep_brightness_pct, "sleep_brightness_pct", Int, &ui::kSleepBrightnessRange, nullptr, 0),
+    AQ_FIELD(kTzOffset, tz_offset_min, "tz_offset_min", Int, &ui::kTzRange, nullptr, 0),
+    AQ_FIELD(kFanCleanDays, fan_clean_days, "fan_clean_days", Int, &ui::kFanCleanDaysRange, nullptr, 0),
+    AQ_FIELD(kMainLayout, ui.main_layout, "main_layout", Special, nullptr, nullptr, 0),  // "all"/"select"
+    AQ_FIELD(kMainRows, ui.main_rows, "main_rows", Special, nullptr, nullptr, 0),        // 항목 키 4개
+    AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
+    AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
+    AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
+};
+const size_t kFieldCount = sizeof kFields / sizeof kFields[0];
+
+#undef AQ_FIELD
+#undef AQ_MEMBER_PTR
+
+namespace {
+
+// 태그로 찾기 (경고 기준·모르는 태그는 nullptr)
+const FieldSpec* byTag(uint8_t tag) {
+  if (tag == 0) return nullptr;
+  for (size_t i = 0; i < kFieldCount; ++i)
+    if (kFields[i].tag == tag) return &kFields[i];
+  return nullptr;
+}
+
+void writeField(Writer& w, const Config& c, const FieldSpec& f) {
+  switch (f.wire) {
+    case Wire::Bool8: w.u8(f.tag, fieldRef<bool>(c, f) ? 1 : 0); break;
+    case Wire::U8: w.u8(f.tag, fieldRef<uint8_t>(c, f)); break;
+    case Wire::I16: w.i16(f.tag, fieldRef<int>(c, f)); break;
+    case Wire::U16: w.i16(f.tag, fieldRef<uint16_t>(c, f)); break;
+    case Wire::F32: w.f32(f.tag, fieldRef<float>(c, f)); break;
+    case Wire::Str: w.str(f.tag, &fieldRef<char>(c, f)); break;
+    case Wire::Bytes: w.raw(f.tag, &fieldRef<uint8_t>(c, f), f.size); break;
+    case Wire::None: break;
+  }
+}
+
+// 길이가 형식과 다르면 무시 (기본값 유지). 문자열은 버퍼에 맞게 자름
+void readField(Config* c, const FieldSpec& f, const uint8_t* v, size_t n) {
+  switch (f.wire) {
+    case Wire::Bool8: if (n == 1) fieldRef<bool>(*c, f) = v[0] != 0; break;
+    case Wire::U8: if (n == 1) fieldRef<uint8_t>(*c, f) = v[0]; break;
+    case Wire::I16: if (n == 2) fieldRef<int>(*c, f) = rd16(v); break;
+    case Wire::U16: if (n == 2) fieldRef<uint16_t>(*c, f) = static_cast<uint16_t>(rd16(v)); break;
+    case Wire::F32: if (n == 4) fieldRef<float>(*c, f) = rdf(v); break;
+    case Wire::Str: rdstr(&fieldRef<char>(*c, f), f.size, v, n); break;
+    case Wire::Bytes: if (n == f.size) memcpy(&fieldRef<uint8_t>(*c, f), v, n); break;
+    case Wire::None: break;
+  }
+}
+
+}  // namespace
+
+const FieldSpec* findField(const char* key) {
+  if (key == nullptr) return nullptr;
+  for (size_t i = 0; i < kFieldCount; ++i)
+    if (kFields[i].key != nullptr && strcmp(kFields[i].key, key) == 0) return &kFields[i];
+  return nullptr;
+}
 
 bool isIpv4(const char* s) {
   if (s == nullptr) return false;
@@ -137,14 +232,19 @@ bool validPass(const char* s) {
 bool sanitize(Config* c) {
   const Config d;
   bool fixed = false;
-  fixed |= fixStepped(&c->ui.brightness_pct, ui::kBrightnessRange, d.ui.brightness_pct);
-  fixed |= fixStepped(&c->ui.screen_timeout_s, ui::kTimeoutRange, d.ui.screen_timeout_s);
-  fixed |= fixStepped(&c->ui.altitude_m, ui::kAltitudeRange, d.ui.altitude_m);
-  fixed |= fixStepped(&c->ui.sleep_start_min, ui::kSleepTimeRange, d.ui.sleep_start_min);
-  fixed |= fixStepped(&c->ui.sleep_end_min, ui::kSleepTimeRange, d.ui.sleep_end_min);
-  fixed |= fixStepped(&c->ui.sleep_brightness_pct, ui::kSleepBrightnessRange, d.ui.sleep_brightness_pct);
-  fixed |= fixStepped(&c->tz_offset_min, ui::kTzRange, d.tz_offset_min);
-  fixed |= fixStepped(&c->fan_clean_days, ui::kFanCleanDaysRange, d.fan_clean_days);
+  for (size_t i = 0; i < kFieldCount; ++i) {  // 표의 숫자 필드: 범위(·칸) 밖이면 기본값
+    const FieldSpec& f = kFields[i];
+    if (f.json == Json::Int || f.json == Json::Hhmm) {
+      fixed |= fixStepped(&fieldRef<int>(*c, f), *f.range, fieldRef<int>(d, f));
+    } else if (f.json == Json::Float) {
+      float& v = fieldRef<float>(*c, f);
+      if (!inRange(v, f.frange->min, f.frange->max)) {
+        v = fieldRef<float>(d, f);
+        fixed = true;
+      }
+    }
+  }
+  // 아래는 손으로: 메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
   if (c->ui.main_layout != ui::kLayoutAll && c->ui.main_layout != ui::kLayoutSelect) {
     c->ui.main_layout = d.ui.main_layout;
     fixed = true;
@@ -161,9 +261,6 @@ bool sanitize(Config* c) {
       fixed = true;
     }
   }
-  if (!inRange(c->sen68_temp_offset_c, -10.0f, 10.0f)) { c->sen68_temp_offset_c = 0; fixed = true; }
-  if (!inRange(c->v5_scale, 0.8f, 1.2f)) { c->v5_scale = 1; fixed = true; }
-  if (!inRange(c->v33_scale, 0.8f, 1.2f)) { c->v33_scale = 1; fixed = true; }
   if (c->hub_host[0] != '\0' && (!isIpv4(c->hub_host) || c->hub_port == 0)) {
     c->hub_host[0] = '\0';
     c->hub_port = 0;
@@ -181,26 +278,11 @@ bool sanitize(Config* c) {
 size_t serialize(const Config& c, uint8_t* out, size_t cap) {
   if (cap < 11) return 0;
   Writer w(out + 7, cap - 11);
-  w.u8(kAlwaysOn, c.ui.always_on ? 1 : 0);
-  w.i16(kBrightness, c.ui.brightness_pct);
-  w.i16(kTimeout, c.ui.screen_timeout_s);
-  w.i16(kAltitude, c.ui.altitude_m);
-  w.f32(kSen68Offset, c.sen68_temp_offset_c);
-  w.str(kHubHost, c.hub_host);
-  w.i16(kHubPort, c.hub_port);
-  w.str(kToken, c.token);
-  w.str(kSsid, c.wifi_ssid);
-  w.str(kPass, c.wifi_pass);
-  w.f32(kV5Scale, c.v5_scale);
-  w.f32(kV33Scale, c.v33_scale);
-  w.u8(kSleepEnabled, c.ui.sleep_enabled ? 1 : 0);
-  w.i16(kSleepStart, c.ui.sleep_start_min);
-  w.i16(kSleepEnd, c.ui.sleep_end_min);
-  w.i16(kSleepBrightness, c.ui.sleep_brightness_pct);
-  w.i16(kTzOffset, c.tz_offset_min);
-  w.i16(kFanCleanDays, c.fan_clean_days);
-  w.u8(kMainLayout, c.ui.main_layout);
-  w.raw(kMainRows, c.ui.main_rows, ui::kMainRows);
+  // 태그 오름차순 (예전 손으로 쓴 순서와 같음 → 저장 바이트 불변, test_settings 골든 시험)
+  for (int tag = 1; tag < kThrBase; ++tag) {
+    const FieldSpec* f = byTag(static_cast<uint8_t>(tag));
+    if (f != nullptr) writeField(w, c, *f);
+  }
   for (int i = 0; i < ui::kItemCount; ++i) {
     const ui::Threshold& t = c.ui.thr[i];
     uint8_t b[17];
@@ -239,36 +321,15 @@ bool deserialize(const uint8_t* in, size_t len, Config* out) {
       *out = Config();  // 앞에서 읽은 태그가 남지 않게 (CRC는 맞는데 TLV 길이가 틀린 blob)
       return false;
     }
-    switch (tag) {
-      case kAlwaysOn: if (n == 1) out->ui.always_on = v[0] != 0; break;
-      case kBrightness: if (n == 2) out->ui.brightness_pct = rd16(v); break;
-      case kTimeout: if (n == 2) out->ui.screen_timeout_s = rd16(v); break;
-      case kAltitude: if (n == 2) out->ui.altitude_m = rd16(v); break;
-      case kSen68Offset: if (n == 4) out->sen68_temp_offset_c = rdf(v); break;
-      case kHubHost: rdstr(out->hub_host, sizeof out->hub_host, v, n); break;
-      case kHubPort: if (n == 2) out->hub_port = static_cast<uint16_t>(rd16(v)); break;
-      case kToken: rdstr(out->token, sizeof out->token, v, n); break;
-      case kSsid: rdstr(out->wifi_ssid, sizeof out->wifi_ssid, v, n); break;
-      case kPass: rdstr(out->wifi_pass, sizeof out->wifi_pass, v, n); break;
-      case kV5Scale: if (n == 4) out->v5_scale = rdf(v); break;
-      case kV33Scale: if (n == 4) out->v33_scale = rdf(v); break;
-      case kSleepEnabled: if (n == 1) out->ui.sleep_enabled = v[0] != 0; break;
-      case kSleepStart: if (n == 2) out->ui.sleep_start_min = rd16(v); break;
-      case kSleepEnd: if (n == 2) out->ui.sleep_end_min = rd16(v); break;
-      case kSleepBrightness: if (n == 2) out->ui.sleep_brightness_pct = rd16(v); break;
-      case kTzOffset: if (n == 2) out->tz_offset_min = rd16(v); break;
-      case kFanCleanDays: if (n == 2) out->fan_clean_days = rd16(v); break;
-      case kMainLayout: if (n == 1) out->ui.main_layout = v[0]; break;
-      case kMainRows: if (n == ui::kMainRows) memcpy(out->ui.main_rows, v, ui::kMainRows); break;
-      default:
-        if (tag >= kThrBase && tag < kThrBase + ui::kItemCount && n == 17 && v[0] <= 3) {
-          ui::Threshold& t = out->ui.thr[tag - kThrBase];
-          t.cond = static_cast<ui::Cond>(v[0]);
-          memcpy(t.warn, v + 1, 8);
-          memcpy(t.danger, v + 9, 8);
-        }
-        break;  // 모르는 태그는 건너뜀
-    }
+    const FieldSpec* f = byTag(tag);
+    if (f != nullptr) {
+      readField(out, *f, v, n);
+    } else if (tag >= kThrBase && tag < kThrBase + ui::kItemCount && n == 17 && v[0] <= 3) {
+      ui::Threshold& t = out->ui.thr[tag - kThrBase];
+      t.cond = static_cast<ui::Cond>(v[0]);
+      memcpy(t.warn, v + 1, 8);
+      memcpy(t.danger, v + 9, 8);
+    }  // 모르는 태그는 건너뜀
     p = v + n;
   }
   sanitize(out);

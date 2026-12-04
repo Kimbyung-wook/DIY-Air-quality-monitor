@@ -160,7 +160,7 @@
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
 | REQ-NET-09 | DES-NET-03 | — | lib/api, lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_api (test_info_fan_clean_and_link_stats, test_info_worst_case_fits_buffer), test_bridge (test_info_filled_from_hub) | VER-NET-09 (T) | 구현 · 실물 미확인 |
-| REQ-NET-10 | DES-NET-03 | — | lib/api, lib/settings | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
+| REQ-NET-10 | DES-NET-03 | — | lib/api (`buildSettings`·`applySettings`: 표 순서 = 키 순서, 특수 키 손으로), lib/settings (설정 필드 표 `cfg::kFields`·`findField`) | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
@@ -219,4 +219,4 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings, lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings (설정 필드 표 `cfg::kFields`: 태그·형식·범위 한 곳, serialize·deserialize·sanitize 공용), lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
