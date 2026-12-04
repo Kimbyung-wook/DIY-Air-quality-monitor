@@ -143,3 +143,13 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [ ] PC에서 `curl -s -o - -w "%{http_code}" -X POST -H "X-Auth-Token: <토큰>" --data @big.json http://aqmon-xxxx.local/api/settings` (2049 B 이상) → 413 `{"error":"본문이 너무 김"}`, 설정 그대로
 - [ ] `GET /api/info`·`/api/settings` 응답이 끝까지 온전한 JSON (send_P로 바꾼 뒤 길이·한글 깨짐 없음, `Content-Length`가 본문 길이와 같음)
 - [ ] 잘못된 토큰 401·잠김 429 문구 그대로
+
+## 실기 확인 기록 — 2026-12-04 첫 USB 업로드 (커밋 96df4df 빌드, env:esp32)
+- [x] USB 첫 업로드: BOOT/EN 후 esptool `--before no_reset`, 4개 이미지(0x1000·0x8000·0xe000·0x10000) 기록·해시 확인
+- [x] 첫 부팅 LittleFS 포맷: `[hist] LittleFS OK (8192 / 393216 bytes)`, 그래프 기록 빈 상태로 시작
+- [x] NVS 유지: 터치 보정값·Wi-Fi(TARDIS)·허브 등록(`hub_registered: true`) 그대로
+- [x] OTA 준비 로그 `[ota] 준비 (포트 3232, 비밀번호 = API 토큰)`, mDNS `aqmon-f9d0.local`
+- [x] 센서: SHT45·SEN68·SCD41 ok, ZE07 missing(미연결), `/api/status`·`/api/info` 정상 (mac = Status 값)
+- 참고: 기록 파일이 없을 때 `vfs_api open(): ... does not exist` 오류 로그 8줄 (동작 문제 없음, 열기 전에 exists 확인하면 없앨 수 있음)
+- 참고: `WebServer _handleRequest(): request handler not found` 가끔 (없는 경로 요청, 출처 미확인)
+- 남은 확인: OTA 업로드, 화면 항목들, 나머지 위 목록
