@@ -18,6 +18,8 @@ LovyanGFX 1.3.0의 efontKR(u8g2 글꼴 형식, 약 8,300자)에서 펌웨어가 
   python tools/font_subset.py            # 재생성
   python tools/font_subset.py --check    # 생성 파일이 소스와 맞는지만 확인 (다르면 종료 코드 1)
   옵션: --efont PATH  (lgfx_efont_kr.c 경로. 없으면 .pio/libdeps/*/LovyanGFX 에서 찾음 → pio run -e esp32 한 번 필요)
+빌드 전 자동 확인: platformio.ini env:esp32·esp32s3(와 이를 extends 하는 env)의 extra_scripts = pre:tools/pio_font_check.py 가
+  빌드마다 --check 를 돌려, 새 글자가 있으면 자동 재생성(바뀐 글꼴 파일은 커밋할 것), 원본에도 없는 글자면 빌드 중단.
 bring-up 프로그램(src/bringup/)은 원본 efontKR을 그대로 쓴다 (진단용, 서브셋 대상 아님).
 """
 import argparse
