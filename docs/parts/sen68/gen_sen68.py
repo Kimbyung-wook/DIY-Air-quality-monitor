@@ -35,7 +35,7 @@ SEN_CIRC_D, SEN_CIRC_X, SEN_CIRC_Y = 6.0, 6.7, 18.2  # 면 A Ø6 (팬과 같은 
 SEN_SQ = (3.2, 2.8, 10.2, 9.8)            # 면 A 사각 x0, y0, x1, y1 (7 × 7)
 SEN_CH = (10.1, 19.0, 31.7, 41.2, 8.0)    # 긴 면 홈: 위 시작 x, 바닥 x0 (자료 19), 바닥 x1, 위 끝 x, 바닥 z (자료 8)
 SEN_LATCH = ((6.2, 9.3), (43.7, 47.2), (11.5, 15.0))  # 걸쇠 창 x 범위 2개, z 범위 1)
-SEN_CONN = (17.0, 3.7, 32.0, 8.3)         # 커넥터 자리 (면 A, p15 그림 1에서 그림 추정)
+SEN_CONN = (17.0, 3.7, 32.0, 8.3)         # 커넥터 자리: 면 B (환풍구 반대면, 실물 확인 2026-12-04), x·y는 p15 그림 1 그림 추정
 
 PHOTO = {
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
@@ -562,11 +562,12 @@ def part_sen68():
             t.ln(sv, (SEN_FAN_X + 5.0 * math.cos(a), cy_fan + 5.0 * math.sin(a)),
                  (SEN_FAN_X + r1 * math.cos(a), cy_fan + r1 * math.sin(a)), LW_THIN)
         cx0, cy0, cx1, cy1 = SEN_CONN
-        t.rc(sv, (cx0, cy0), (cx1, cy1), LW_DET, PHA, "none")
+        b = V["bot"]
+        b.rc(sv, (cx0, cy0), (cx1, cy1), LW_DET, PHA, "none")
         for k in range(6):
             x = (cx0 + cx1) / 2 - 2.5 * 1.25 + k * 1.25
-            t.ln(sv, (x, cy0 + 1.0), (x, cy0 + 2.2), LW_THIN)
-        t.tx(sv, ((cx0 + cx1) / 2, cy1 + 1.6), "커넥터 1)", 9)
+            b.ln(sv, (x, cy0 + 1.0), (x, cy0 + 2.2), LW_THIN)
+        b.tx(sv, ((cx0 + cx1) / 2, cy1 + 1.6), "커넥터 (면 B) 1)", 9)
         t.tx(sv, (24.0, SEN_W / 2 + 8.0), "면 A (윗판, 둘레 1.2 안쪽)", 10)
         a0, b0, b1, a1, zb = SEN_CH
         f.pl(sv, [(a0, 0, SEN_H1), (b0, 0, zb), (b1, 0, zb), (a1, 0, SEN_H1)], LW_DET)
@@ -583,8 +584,8 @@ def part_sen68():
         t, f, s, b = V["top"], V["front"], V["side"], V["bot"]
         hdim(sv, t, (0, 0, 0), (SEN_L, 0, 0), -64, f"{SEN_L:g}", "자료")
         hdim(sv, t, (0, 0, 0), (SEN_FAN_X, 0, 0), -38, f"팬 중심 {SEN_FAN_X:g}", "자료")
-        hdim(sv, t, (0, 0, 0), (SEN_CONN[0], 0, 0), -14, f"≈{SEN_CONN[0]:g}", "그림", out="l")
-        hdim(sv, t, (SEN_CONN[0], 0, 0), (SEN_CONN[2], 0, 0), -14, f"≈{SEN_CONN[2] - SEN_CONN[0]:g}", "그림")
+        hdim(sv, b, (0, 0, 0), (SEN_CONN[0], 0, 0), -14, f"≈{SEN_CONN[0]:g}", "그림", out="l")
+        hdim(sv, b, (SEN_CONN[0], 0, 0), (SEN_CONN[2], 0, 0), -14, f"≈{SEN_CONN[2] - SEN_CONN[0]:g}", "그림")
         vdim(sv, t, (0, 0, 0), (0, SEN_W, 0), -110, f"{SEN_W:g}", "자료")
         vdim(sv, t, (SEN_L, 0, 0), (SEN_L, cy_fan, 0), 26, f"{cy_fan:g}", "자료")
         vdim(sv, t, (SEN_L - i, SEN_W - i, 0), (SEN_L - i, SEN_W, 0), 26, f"턱 {i:g}", "자료")
@@ -611,9 +612,9 @@ def part_sen68():
     return dict(
         file="sen68.svg", S=5, iso_k=0.75, bottom=True, cap_pad=dict(front=40, bottom=40),
         title="Sensirion SEN68 부품 도면",
-        sub=f"원점(○) = 사각·Ø6 구멍 쪽 짧은 변·위 긴 변 모서리. 팬 원·Ø6·□7은 모두 면 A (실물 확인). 치수 출처 {SEN_DS} 그림 8 (커넥터는 p15 그림 1).",
-        bot_title="면 B (위에서 비춰 봄, 구멍 없음 = 접착 면)",
-        tape="고정 구멍 없음. 접착 면은 구멍 없는 면 B (면 A의 팬·Ø6·□7은 막지 않음)",
+        sub=f"원점(○) = 사각·Ø6 구멍 쪽 짧은 변·위 긴 변 모서리. 팬 원·Ø6·□7은 모두 면 A, 커넥터는 반대면 B (실물 확인). 치수 출처 {SEN_DS} 그림 8 (커넥터 위치는 p15 그림 1 추정).",
+        bot_title="면 B (위에서 비춰 봄, 커넥터 있음 = 접착 면, 커넥터는 피함)",
+        tape="고정 구멍 없음. 접착 면은 환풍구 없는 면 B, 테이프는 커넥터·플러그 자리를 피함 (면 A의 팬·Ø6·□7은 막지 않음)",
         feats=feats, dims=dims, extra=extra, pad=dict(left=150, top=110, mid=150, gap=260),
         table=[
             ("길이 × 폭 × 높이", f"{SEN_L:g} × {SEN_W:g} × {SEN_H:g}", "자료"),
@@ -625,9 +626,9 @@ def part_sen68():
             ("긴 면 공기 홈", f"바닥 z {SEN_CH[4]:g}, 바닥 시작 x {SEN_CH[1]:g} (나머지 모양은 그림에서)", "자료"),
             ("걸쇠 창", "2개, 긴 면 양 끝", "그림 추정"),
             ("커넥터", "ACES 51468-0064N-001 (케이블 GHR-06V-S), 공기 출구 옆", "자료"),
-            ("커넥터 위치", f"면 A, x ≈{SEN_CONN[0]:g}~{SEN_CONN[2]:g}, y ≈{SEN_CONN[1]:g}~{SEN_CONN[3]:g}", "그림 추정"),
+            ("커넥터 위치", f"면 B (환풍구 반대, 실물 확인), x ≈{SEN_CONN[0]:g}~{SEN_CONN[2]:g}, y ≈{SEN_CONN[1]:g}~{SEN_CONN[3]:g}", "그림 추정"),
             ("고정", "구멍 없음 → 양면 접착테이프", "실측"),
-            ("접착 면", "면 B (구멍 없음)", "실물 확인"),
+            ("접착 면", "면 B (환풍구 없음, 커넥터 자리 피함)", "실물 확인"),
         ],
         checks=[                "커넥터 정확한 위치 (데이터시트에 치수 없음, 그림 1에서 읽음)",
                 "공기 흡입·배출 방향 (구멍·홈을 막지 않게 판·테이프 배치)",
