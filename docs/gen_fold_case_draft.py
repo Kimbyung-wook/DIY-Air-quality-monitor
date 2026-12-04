@@ -194,6 +194,10 @@ UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.25보다 0.25 안쪽), 왼쪽 옆벽을 봄
 MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 너트 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
 SEN_X0, SEN_Y0 = 24.2, 1.0
+# SEN6x 브레이크아웃(판2)과 SHT45(판3)를 같은 자리 (2026-12-04 사용자: 같은 크기, 같은 높이, SCD41과 떨어지게).
+# 판2 왼쪽 띠(SEN68 옆)는 한 장만 들어감 → 판은 따로, 정면 X·Y는 같게 (판2–판3 사이에서 마주 봄, QT 선이 짧음)
+BRK_X0, BRK_Y0 = 3.5, 30.0
+SHT_X0, SHT_Y0 = BRK_X0, BRK_Y0
 AMS_Y0 = 62.5                             # AMS1117 모듈 아래 끝 (위 볼트 줄 너트 자리 Y 71.4 아래)
 SCD_X0, SCD_Y0 = 1.0, 1.5                 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
@@ -208,9 +212,9 @@ PARTS = [
     ("P1", PWR, 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
     ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
-    ("P2", BRD, 3.5, 3.5 + BRK_W, 30.0, 30.0 + BRK_L, TAPE_T + BRK_T, "SEN6x 브레이크아웃", ""),
+    ("P2", BRD, BRK_X0, BRK_X0 + BRK_W, BRK_Y0, BRK_Y0 + BRK_L, TAPE_T + BRK_T, "SEN6x 브레이크아웃", ""),
     ("P2", SEN, SCD_X0, SCD_X0 + SCD_L, SCD_Y0, SCD_Y0 + SCD_W, TAPE_T + SCD_T, "SCD41", ""),
-    ("P3", SEN, 3.5, 3.5 + SHT_W, 2.0, 2.0 + SHT_L, SHT_SPACER + PCB_T + M2_NUT, "SHT45", " 3)"),
+    ("P3", SEN, SHT_X0, SHT_X0 + SHT_W, SHT_Y0, SHT_Y0 + SHT_L, SHT_SPACER + PCB_T + M2_NUT, "SHT45", " 3)"),
 
 ]
 def ze_xy(x, yb):
@@ -271,7 +275,7 @@ SCD_C = (SCD_X0 + SCD_S_EDGE, SCD_Y0 + SCD_W / 2)           # 센서는 왼쪽 �
 SCD_HDR = (SCD_X0 + SCD_L - 2.5, SCD_Y0 + SCD_W / 2)        # 4핀 헤더 (2.54, 짧은 변) 3)
 # SCD41 선: 4핀 → SEN6x 브레이크아웃 둘째 QT (I2C 데이지 체인, 경첩을 건너지 않음) 3)
 SCD_WIRE = [(SCD_HDR[0], SCD_Y0 + SCD_W), (SCD_HDR[0], 22.0), (19.0, 22.0), (19.0, 30.0)]
-SHT_C = (3.5 + SHT_W / 2, 2.0 + SHT_L / 2)
+SHT_C = (SHT_X0 + SHT_W / 2, SHT_Y0 + SHT_L / 2)
 ZE_C = ze_xy(ZE_CAN_X, ZE_CAN_YB)                          # 캔 중심 (판3 창)
 WINDOWS = [
     ("c", *sen_xy(SEN_FAN[1], SEN_FAN[2]), SEN_FAN[0] + 2 * FIT, f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}", ""),
@@ -281,7 +285,7 @@ WINDOWS = [
     ("r", SHT_C[0] - 3, SHT_C[0] + 3, SHT_C[1] - 3, SHT_C[1] + 3, "□6", " 3)"),
 ]
 OWN_WIN = {"□6": "SHT45"}   # 센서 자기 창
-SHT_HOLES = [(3.5 + a, 2.0 + b) for a in (SHT_HOLE_E, SHT_W - SHT_HOLE_E) for b in (SHT_HOLE_E, SHT_L - SHT_HOLE_E)]
+SHT_HOLES = [(SHT_X0 + a, SHT_Y0 + b) for a in (SHT_HOLE_E, SHT_W - SHT_HOLE_E) for b in (SHT_HOLE_E, SHT_L - SHT_HOLE_E)]
 
 
 # ================================================================ 깊이 쌓기 (Z)
@@ -521,6 +525,10 @@ def check():
         f"ZE07 핀: 그대로 {ZE_PIN_L:g} 4)면 판2 {TP:g}를 뚫고 {raw:.2f} 나옴 ↔ 판1·판2 틈 {gap12:g} → 판1에 닿음. "
         f"핀을 {ZE_PIN_IN:g}로 잘라 판2 안에서 끝냄 3) (판1 따냄 없음)")
     ok.append(f"ZE07 캔 윗면 ↔ 판3: {GAP2 - ZE_H:.1f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음, 판3 창 Ø{ZE_GAS_WIN:g} 3) 그대로 (Ø{ZE_CAN_D + 0.4:g} 불필요)")
+    # SEN6x 브레이크아웃·SHT45 ↔ SCD41 (정면 Y 거리, 깊이)
+    scd_top = SCD_Y0 + SCD_W
+    ok.append(f"SEN6x 브레이크아웃(판2)·SHT45(판3) 같은 자리 X {BRK_X0:g}~{BRK_X0 + BRK_W:.2f}, Y {BRK_Y0:g}~{BRK_Y0 + BRK_L:g}: "
+              f"SCD41(판2 Y ~{scd_top:g})과 정면 Y 거리 {min(BRK_Y0, SHT_Y0) - scd_top:.1f} (정면에서 안 겹침 → 깊이 충돌 없음)")
     # NodeMCU ↔ TFT 고정 홀·너트 (정면 투영)
     mr = (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)
     nut_r = NUT_S / 2 + 0.6
@@ -792,7 +800,7 @@ def draw_top():
     if SEN_CABLE_RIGHT:
         b, _b = to_u("P2", IW - 0.5, IW - 0.5)
     else:
-        b, _b = to_u("P2", 3.5 + BRK_W - 3.0, 3.5 + BRK_W - 3.0)
+        b, _b = to_u("P2", BRK_X0 + BRK_W - 3.0, BRK_X0 + BRK_W - 3.0)
     sv.line(px("P2") + a * S, oy0 + to_v(SEN_CABLE_Y) * S, px("P2") + b * S, oy0 + to_v(SEN_CABLE_Y) * S, "#e65100", 3, 'stroke-dasharray="6 3"')
     pts = []
     for x, y in SCD_WIRE:
