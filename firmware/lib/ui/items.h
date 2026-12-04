@@ -14,7 +14,7 @@ enum ItemId : uint8_t { kTemp, kRh, kPm1, kCo2, kPm25, kCo, kPm10, kVoc, kNox, k
 
 struct ItemInfo {
   const char* label;
-  const char* unit;  // efontKR에 있는 글자만 (UI_DESIGN §2: µ 대신 u)
+  const char* unit;  // 화면 글꼴에 있는 글자만 (UI_DESIGN §2: µ 대신 u, DEC-UI-34)
   int decimals;
   float min_span;    // 그래프 세로축 최소 폭 (값이 거의 같아도 선이 위아래로 튀지 않게)
 };

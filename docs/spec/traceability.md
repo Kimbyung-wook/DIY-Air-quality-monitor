@@ -132,7 +132,7 @@
 | REQ-UI-31 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-31 (T) | 구현 · 실물 미확인 |
 | REQ-UI-32 | DES-UI-02 | — | lib/ui/touch_layout.h | R | VER-UI-32 (R·T) | 구현 · 실물 미확인 |
 | REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (스프라이트: 본 보드는 내부 RAM 8비트 색, 옛 S3는 PSRAM) | H | VER-UI-33 (H) | 구현 · 실물 미확인 (⚠ 본 보드 PSRAM 없음, DEC-HW-14) |
-| REQ-UI-34 | DES-UI-05 | DEC-UI-15 | src/display/draw_util.h, docs/ui/simulator.html | R | VER-UI-34 (R) | 구현 · 실물 미확인 |
+| REQ-UI-34 | DES-UI-05 | DEC-UI-15, DEC-UI-34 | src/display/draw_util.h, src/display/fonts/ (생성: firmware/tools/font_subset.py), lib/ui/font_text, docs/ui/simulator.html | test_font (소스 문자열 글자 ⊂ 글꼴, '?' 치환) | VER-UI-34 (R·T) | 구현 · 실물 미확인 |
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
 | REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (코드 확인: `kRedrawMs = 1000`) |
 | REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screens.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |

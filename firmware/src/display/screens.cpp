@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "bus.h"  // sensors::kI2cHz
+#include "font_text.h"
 #include "net_logic.h"
 #include "pins.h"
 #include "power_monitor.h"
@@ -279,7 +280,7 @@ uint16_t stateColor(ui::SensorState st) {
 
 void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y) {
   c.fillRect(0, y, kWidth, kSecH, kTile);
-  text(c, &fonts::efontKR_12_b, kText, middle_left, 6, y + kSecH / 2, sec.head);
+  text(c, fontSmallBold(), kText, middle_left, 6, y + kSecH / 2, sec.head);
   if (sec.has_state)
     text(c, fontSmall(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
 }
@@ -356,10 +357,12 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int y = 64 + i * 50;
       c.fillRoundRect(4, y, kWidth - 8, 46, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
-      text(c, &fonts::efontKR_14_b, d.found ? kText : kFaint, middle_left, 12, y + 14, buf);
-      text(c, &fonts::efontKR_12_b, kText, middle_left, 64, y + 14, d.name);
+      text(c, fontMidBold(), d.found ? kText : kFaint, middle_left, 12, y + 14, buf);
+      text(c, fontSmallBold(), kText, middle_left, 64, y + 14, d.name);
       text(c, fontSmall(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
-      text(c, fontTiny(), kDim, middle_left, 64, y + 33, d.found ? d.id : "배선·전원 확인");
+      char id[sizeof d.id];  // 센서가 보낸 이름·시리얼 포함 → 글꼴 밖 바이트는 '?'
+      ui::fontSafeText(id, sizeof id, d.id);
+      text(c, fontTiny(), kDim, middle_left, 64, y + 33, d.found ? id : "배선·전원 확인");
       ok += d.found ? 1 : 0;
     }
     snprintf(buf, sizeof buf, "장치 %d개 / 예상 3개", ok);
@@ -455,7 +458,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const bool danger = blk == 1;
     const int y = danger ? L::kThrDangerY : L::kThrWarnY;
     const uint16_t col = danger ? kDanger : kWarn;
-    text(c, &fonts::efontKR_14_b, col, middle_left, 10, y + 15, danger ? "위험" : "경고");
+    text(c, fontMidBold(), col, middle_left, 10, y + 15, danger ? "위험" : "경고");
     if (range) text(c, fontMid(), kDim, middle_center, 138, y + 15, "~");
     for (int j = 0; j < (range ? 2 : 1); ++j) {
       const int box = blk * 2 + j;
@@ -536,9 +539,11 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     return;
   }
   drawHeader(c, "Wi-Fi", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  char ssid[sizeof s.ssid];  // 공유기 이름은 아무 UTF-8 → 글꼴에 없는 글자는 '?' (DEC-UI-34)
+  ui::fontSafeText(ssid, sizeof ssid, s.ssid);
   const struct { const char* k; const char* v; uint16_t col; } rows[] = {
       {"상태", s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 (다시 시도 중)" : "설정 없음"), s.wifi_connected ? kOk : kDanger},
-      {"SSID", s.ssid[0] ? s.ssid : "--", kText},
+      {"SSID", ssid[0] ? ssid : "--", kText},
       {"IP", s.ip, kText},
   };
   for (int i = 0; i < 3; ++i) {
@@ -579,7 +584,7 @@ void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& pl
   st.font = fontMid();
   drawButton(c, minus, "-", t, st);
   drawButton(c, plus, "+", t, st);
-  text(c, &fonts::efontKR_14_b, kText, middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
+  text(c, fontMidBold(), kText, middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
 }
 
 void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t) {
@@ -589,7 +594,7 @@ void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, 
   drawButton(c, plus, "+", t, st);
   char buf[12];
   snprintf(buf, sizeof buf, "%d", value);
-  text(c, &fonts::efontKR_14_b, kText, middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, buf);
+  text(c, fontMidBold(), kText, middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, buf);
 }
 
 void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -659,7 +664,7 @@ void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), sel ? kText : kFaint, middle_left, 12, p.y + p.h / 2, lbl);
     drawButton(c, p, "<", sel ? ctx.touch : none, arrow);
     drawButton(c, n, ">", sel ? ctx.touch : none, arrow);
-    text(c, &fonts::efontKR_14_b, sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
+    text(c, fontMidBold(), sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
          ui::itemInfo(st.main_rows[k]).label);
   }
   text(c, fontSmall(), kDim, middle_left, 12, 254, "전체: 2열 5행 타일 10개");
@@ -807,7 +812,7 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   drawHeader(c, "기기 정보", "메뉴", ctx.touch);
-  text(c, &fonts::efontKR_12_b, kText, middle_left, 10, 34, "전압");
+  text(c, fontSmallBold(), kText, middle_left, 10, 34, "전압");
   text(c, fontTiny(), kDim, middle_right, 120, 34, "현재");
   text(c, fontTiny(), kDim, middle_right, 175, 34, "최저");
   text(c, fontTiny(), kDim, middle_right, 230, 34, "최고");

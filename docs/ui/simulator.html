@@ -195,6 +195,8 @@ function rrect(x, y, w, h, r, fill, stroke) {
 // 글자 그리기. LCD 모드(기본)는 실물 펌웨어와 같은 비트맵 글꼴로 그림 (fonts.js, gen_fonts.py가 LovyanGFX에서 뽑음):
 //   한글·작은 글자 = efontKR 10/12/14/16/24 (굵게는 _b), 메인 값 = FreeSansBold18pt7b, 보정·고도 큰 숫자 = 24pt7b
 //   efont에 없는 글자는 분홍 상자로 표시 (실물에서도 안 나옴 → 다른 글자로 바꿀 것)
+//   펌웨어는 efontKR 서브셋만 넣으므로 (DEC-UI-34) 서브셋(LCD_FW_CHARSET) 밖 글자는 기기처럼 '?'로, 눈에 띄게 분홍으로 그림
+//   → 펌웨어 소스에 그 문구를 넣고 firmware/tools/font_subset.py·gen_fonts.py를 다시 실행하면 정상 글자로 나옴
 // HD 모드는 PC 글꼴로 2배 해상도 (설계 검토용, 실물과 다름). PC 모드는 바꾸기 전 방식 (PC 글꼴을 240×320에 그려 2배 확대 → 흐림, 비교용)
 let MODE = ['hd', 'pc'].includes(new URLSearchParams(location.search).get('mode')) ? new URLSearchParams(location.search).get('mode') : 'lcd';
 const tcache = new Map();
@@ -206,6 +208,12 @@ function lcdFont(o) {
   const n = sz <= 10 ? '10' : sz <= 12 ? '12' : sz <= 14 ? '14' : sz <= 19 ? '16' : '24';
   return F['kr' + n + (o.b ? '_b' : '')];
 }
+// 기기에서 그려질 글리프: efont이고 펌웨어 서브셋 밖이면 '?' (LovyanGFX가 없는 글자를 코드 0 = '?' 글리프로 그림)
+function fwGlyph(f, ch) {
+  const gl = f.glyphs[ch];
+  if (!gl || f.yAdvance || !window.LCD_FW_CHARSET || ch.codePointAt(0) <= 126 || window.LCD_FW_CHARSET.includes(ch)) return [gl, false];
+  return [f.glyphs['?'], true];
+}
 function hexBits(h, n) {
   const out = new Uint8Array(n);
   for (let i = 0; i < n; i++) out[i] = (parseInt(h.substr(i >> 3 << 1, 2), 16) >> (7 - (i & 7))) & 1;
@@ -214,7 +222,7 @@ function hexBits(h, n) {
 function lcdText(s, o, color) {
   const f = lcdFont(o), box = Math.max(4, Math.round(f.maxh / 2));
   let w = 0;
-  for (const ch of s) { const gl = f.glyphs[ch]; w += gl ? gl[4] : box + 2; }
+  for (const ch of s) { const [gl] = fwGlyph(f, ch); w += gl ? gl[4] : box + 2; }
   const top = -(f.maxh + f.yoff), hgt = f.maxh + 2;  // 기준선 기준 위쪽 끝, 높이
   const c = document.createElement('canvas');
   c.width = Math.max(1, w + 2); c.height = hgt + 2;
@@ -223,7 +231,7 @@ function lcdText(s, o, color) {
   let pen = 1;
   const base = 1 - top;  // 캔버스 안 기준선 y
   for (const ch of s) {
-    const gl = f.glyphs[ch];
+    const [gl, sub] = fwGlyph(f, ch);
     if (!gl) {  // 실물 글꼴에 없는 글자
       cx.putImageData(im, 0, 0);
       cx.strokeStyle = '#ff3cc8'; cx.strokeRect(pen + 0.5, base - box * 2 + 0.5, box, box * 2 - 1);
@@ -235,7 +243,9 @@ function lcdText(s, o, color) {
       if (!bits[yy * gw + xx]) continue;
       const X = pen + gx + xx, Y = base + gy + yy;
       if (X < 0 || Y < 0 || X >= c.width || Y >= c.height) continue;
-      const i = (Y * c.width + X) * 4; d[i] = r; d[i + 1] = gg; d[i + 2] = b; d[i + 3] = 255;
+      const i = (Y * c.width + X) * 4;
+      if (sub) { d[i] = 0xff; d[i + 1] = 0x3c; d[i + 2] = 0xc8; } else { d[i] = r; d[i + 1] = gg; d[i + 2] = b; }
+      d[i + 3] = 255;
     }
     pen += adv;
   }
@@ -249,7 +259,7 @@ function textWidth(s, o) {
   s = String(s);
   if (MODE !== 'lcd' || !window.LCD_FONTS) { g.font = `${o.b ? 'bold ' : ''}${o.s || 12}px ${o.f || FONT}`; return g.measureText(s).width; }
   const f = lcdFont(o); let w = 0;
-  for (const ch of s) { const gl = f.glyphs[ch]; w += gl ? gl[4] : Math.max(4, Math.round(f.maxh / 2)) + 2; }
+  for (const ch of s) { const [gl] = fwGlyph(f, ch); w += gl ? gl[4] : Math.max(4, Math.round(f.maxh / 2)) + 2; }
   return w;
 }
 function txt(s, x, y, o = {}) {

@@ -307,7 +307,7 @@ void loadTouchCalibration() {
     for (uint16_t v : cal) Serial.printf(" %u", v);
     Serial.println();
   } else {
-    Serial.println("[touch] 저장된 보정값 없음 → 메뉴 › 터치 보정 또는 BOOT 2초 (지금은 기본 범위)");
+    Serial.println("[touch] 저장된 보정값 없음 → 메뉴 > 터치 보정 또는 BOOT 2초 (지금은 기본 범위)");
   }
 }
 
@@ -321,7 +321,7 @@ void runTouchCalibration() {
   g_lcd.setBrightness(255);
   g_lcd.fillScreen(TFT_BLACK);
   g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(&fonts::efontKR_14);
+  g_lcd.setFont(screen::fontLabel());
   g_lcd.setTextDatum(lgfx::middle_center);
   g_lcd.drawString("화살표 끝을 차례로 누르세요", screen::kWidth / 2, screen::kHeight / 2);
   uint16_t cal[8];
@@ -365,7 +365,7 @@ void factoryReset() {
   Serial.println("[reset] 공장 초기화 → 재부팅 후 Wi-Fi 설정 모드");
   g_lcd.fillScreen(TFT_BLACK);
   g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(&fonts::efontKR_14);
+  g_lcd.setFont(screen::fontLabel());
   g_lcd.setTextDatum(lgfx::middle_center);
   g_lcd.drawString("공장 초기화 중...", screen::kWidth / 2, screen::kHeight / 2);
   storage::factoryReset(g_cfg.v5_scale, g_cfg.v33_scale);

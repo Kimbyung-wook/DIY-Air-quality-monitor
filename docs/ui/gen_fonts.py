@@ -5,6 +5,9 @@ docs/ui/fonts.js로 저장. 시뮬레이터가 이 비트맵으로 글자를 그
 - efont: u8g2 글꼴 형식 (런 길이 압축 비트맵). 저작권 /efont/ (BSD 형식, LovyanGFX Fonts/efont/COPYRIGHT.txt)
 - FreeSansBold: Adafruit GFX 글꼴 형식 (GNU FreeFont, GPL + 글꼴 예외)
 - 글자 목록: ASCII 32~126 + simulator.html에 나오는 ASCII 밖 글자
+- 펌웨어는 efontKR 서브셋만 넣음 (DEC-UI-34, firmware/tools/font_subset.py). 서브셋 글자 목록
+  (firmware/lib/ui/font_charset.h)을 LCD_FW_CHARSET으로 넘겨, 시뮬레이터가 서브셋 밖 글자를 기기처럼 '?'로 그림
+  → 펌웨어 글꼴을 재생성하면 이것도 다시 실행
 """
 import json
 import pathlib
@@ -148,11 +151,16 @@ def main():
     for f in fonts.values():
         for g in f["glyphs"].values():
             g[5] = pack(g[5])
+    charset_h = (HERE.parent.parent / "firmware/lib/ui/font_charset.h").read_text(encoding="utf-8")
+    fw_chars = "".join(chr(int(v, 16)) for v in re.findall(r"0x([0-9A-F]{4})", charset_h.split("kFontGlyphs")[-1])
+                       if int(v, 16) > 126)
     out = HERE / "fonts.js"
     out.write_text("// 생성 파일: docs/ui/gen_fonts.py (LovyanGFX efontKR, FreeSansBold12/18/24pt7b 비트맵 일부)\n"
                    "// efont 저작권 (c) /efont/ The Electronic Font Open Laboratory (BSD 형식), FreeSans: GNU FreeFont\n"
                    "window.LCD_FONTS = " + json.dumps(fonts, ensure_ascii=False, separators=(",", ":")) + ";\n"
-                   "window.LCD_FONTS_MISSING = " + json.dumps(report, ensure_ascii=False) + ";\n", encoding="utf-8")
+                   "window.LCD_FONTS_MISSING = " + json.dumps(report, ensure_ascii=False) + ";\n"
+                   "// 펌웨어 글꼴 서브셋(DEC-UI-34)에 든 ASCII 밖 글자 (firmware/lib/ui/font_charset.h)\n"
+                   "window.LCD_FW_CHARSET = " + json.dumps(fw_chars, ensure_ascii=False) + ";\n", encoding="utf-8")
     print(out.name, f"{out.stat().st_size // 1024} KB", "글자", len(chars))
     for k, v in report.items():
         print(k, "없는 글자:", v if v.strip() else "(없음)")

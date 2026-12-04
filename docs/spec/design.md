@@ -316,7 +316,7 @@
 
 ### DES-UI-01 화면 설계 본문 — 설계
 
-만족: REQ-UI-01~41 · 결정: DEC-UI-01~32 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인 전체·선택 구성, 그래프, 메뉴, 경고 기준, 센서 값, Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
+만족: REQ-UI-01~41 · 결정: DEC-UI-01~34 · [UI_DESIGN.md](../../UI_DESIGN.md) §2 공통 규칙, §3 화면(메인 전체·선택 구성, 그래프, 메뉴, 경고 기준, 센서 값, Wi-Fi), §4 경고 기준 조건·기본값 표, §5 터치 조작, §6 그래프 기록. 그림 `docs/ui/*.png`, 픽셀 시뮬레이터 `docs/ui/simulator.html` (실물 글꼴 비트맵 `fonts.js` ← `gen_fonts.py`)
 
 ### DES-UI-02 메뉴 상태 머신·터치 영역 — 구현
 
@@ -332,7 +332,7 @@
 
 ### DES-UI-05 그리기 — 구현
 
-만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23 · LovyanGFX 1.3.0, 스프라이트로 전체 갱신(깜빡임 없음. 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB, 옛 S3는 PSRAM 16비트, DEC-HW-14), 글꼴 efontKR(24·16 굵게·10 굵게 제외) + FreeSansBold18pt7b(메인 값), 그래프 눈금 1·2·2.5·5×10ⁿ 4~6칸. 코드 `src/display/`
+만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23·34 · LovyanGFX 1.3.0, 스프라이트로 전체 갱신(깜빡임 없음. 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB, 옛 S3는 PSRAM 16비트, DEC-HW-14), 글꼴 efontKR 서브셋(10·12·14·16·12 굵게·14 굵게, 쓰는 글자만, 없는 글자는 '?', DEC-UI-34, `tools/font_subset.py`로 재생성) + FreeSansBold18pt7b(메인 값), 그래프 눈금 1·2·2.5·5×10ⁿ 4~6칸. 코드 `src/display/`
 
 ### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 

@@ -29,7 +29,7 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
     snprintf(buf, sizeof buf, "< %s", back_label);
     text(c, fontSmall(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);
   }
-  text(c, &fonts::efontKR_12_b, kText, lgfx::middle_center, kWidth / 2, 10, title);
+  text(c, fontSmallBold(), kText, lgfx::middle_center, kWidth / 2, 10, title);
 }
 
 // Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 굵은 빨간 사선

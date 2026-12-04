@@ -80,4 +80,5 @@ bin은 `firmware.bin` 크기, 앱 칸 % = bin / 3,145,728 B (huge_app app0), 정
 | 기준 | 70de97d | 2,657,344 | 84.5% | 63,272 | |
 | A 버그 | 8afae10 | 2,657,504 | 84.5% | 63,304 | B 빌드와 같은 펌웨어 코드 (B는 시험·static_assert만) |
 | B 안전망 시험 | 3584807 | 2,657,504 | 84.5% | 63,304 | 펌웨어 코드 변화 없음. bin은 빌드 시각 칸만 다름 |
-| C1 board.h | (C1 커밋) | 2,657,504 | 84.5% | 63,304 | 7개 env 모두 ELF 할당 섹션(.flash.text·.flash.rodata·.iram0.text·.dram0.data 등) 바이트 동일, bin 크기 동일 (bin 차이는 0xB0의 ELF SHA-256뿐) |
+| C1 board.h | 0d49ebd | 2,657,504 | 84.5% | 63,304 | 7개 env 모두 ELF 할당 섹션(.flash.text·.flash.rodata·.iram0.text·.dram0.data 등) 바이트 동일, bin 크기 동일 (bin 차이는 0xB0의 ELF SHA-256뿐) |
+| 2단계 글꼴 서브셋 | (2단계 커밋) | 1,234,128 | 39.2% | 63,304 | efontKR 6종 1,479,825 B → 서브셋 55,224 B (405자: ASCII 95 + 310, DEC-UI-34). bin −1,423,376 B (−53.6%, 앱 칸 84.5% → 39.2%). 원본 `lgfx_efont_kr_*` 심볼 링크 안 됨 (nm). size_report의 "efontKR 글꼴" 범주 = 서브셋 `aq_efont_kr_sub_*`. env:esp32s3 bin 1,201,968 B |

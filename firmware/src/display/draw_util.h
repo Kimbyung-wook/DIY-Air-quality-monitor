@@ -4,6 +4,7 @@
 #define LGFX_USE_V1
 #include <LovyanGFX.hpp>
 
+#include "fonts/aq_font_kr.h"
 #include "snapshot.h"
 #include "touch_layout.h"
 
@@ -29,15 +30,18 @@ constexpr uint16_t kAccent = 0x2BFF;  // 선택·버튼 파랑
 constexpr uint16_t kAvg = 0x7DBF;    // 그래프 평균선
 constexpr uint16_t kBand = 0x11CC;    // 그래프 최소~최대 띠
 
-inline const lgfx::IFont* fontTiny() { return &fonts::efontKR_10; }
-inline const lgfx::IFont* fontSmall() { return &fonts::efontKR_12; }
-inline const lgfx::IFont* fontLabel() { return &fonts::efontKR_14; }
-inline const lgfx::IFont* fontMid() { return &fonts::efontKR_16; }
-inline const lgfx::IFont* fontMidBold() { return &fonts::efontKR_14_b; }  // 16_b·10_b·24는 플래시 절약으로 안 씀
+// 한글 글꼴은 efontKR에서 쓰는 글자만 뽑은 서브셋 (DEC-UI-34, fonts/aq_font_kr.*, tools/font_subset.py로 재생성).
+// 서브셋에 없는 글자는 '?'로 그려짐. 밖에서 들어온 문자열(SSID 등)은 ui::fontSafeText로 다듬어 그림
+inline const lgfx::IFont* fontTiny() { return &aqfont::kr10; }
+inline const lgfx::IFont* fontSmall() { return &aqfont::kr12; }
+inline const lgfx::IFont* fontSmallBold() { return &aqfont::kr12_b; }
+inline const lgfx::IFont* fontLabel() { return &aqfont::kr14; }
+inline const lgfx::IFont* fontMid() { return &aqfont::kr16; }
+inline const lgfx::IFont* fontMidBold() { return &aqfont::kr14_b; }  // 16_b·10_b·24는 안 씀
 inline const lgfx::IFont* fontNum() { return &fonts::FreeSansBold18pt7b; }   // 메인 값 (DEC-UI-16)
 inline const lgfx::IFont* fontBigNum() { return &fonts::FreeSansBold24pt7b; } // 보정·고도 큰 숫자
 
-// 단위는 efontKR에 있는 글자로 (DEC-UI-15: µ 대신 u)
+// 단위는 글꼴에 있는 글자로 (DEC-UI-15: µ 대신 u)
 constexpr const char* kUnitPm = "ug/m³";
 
 inline void text(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t color, lgfx::textdatum_t d, int x,
