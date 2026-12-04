@@ -24,16 +24,20 @@ import os
 PCB_T = 1.6          # 일반 PCB 두께 (부품마다 출처 따로 표시)
 TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 
-# AMS1117-3.3 모듈 — 실측 2026-12-04 (모듈 도착). 핀헤더 뗀 PCB가 기준 (DEC-PWR-06)
+# AMS1117-3.3 모듈 HW-764 — 외곽 실측 2026-12-04, 부품 위치는 판매 사진 추정 2). 핀헤더 떼고 씀 (DEC-PWR-06)
+# 면: 칩 면 = SOT-223 (탭이 핀 반대쪽), 핀 납땜 패드 3개 / 콘덴서 면 = C1~C4, LED D1, 저항 102, 앵글 핀헤더 플라스틱
+# 도면: 칩 면이 위 (z 위), 콘덴서 면이 아래 (z 0) — 케이스에서는 콘덴서 면을 판에 붙이고 칩 면을 앞(위)으로
 AMS_L, AMS_W, AMS_T = 12.5, 8.5, 4.0      # PCB 길이 × 폭, 두께 (부품 포함) 실측
 AMS_HDR_L, AMS_HDR_T = 19.0, 7.0          # 앵글(ㄱ자) 핀헤더 단 채 전체 길이·높이 실측 (폭 8.5 같음)
 AMS_HDR_OUT = AMS_HDR_L - AMS_L           # 핀헤더가 PCB 짧은 변 밖으로 나온 길이 6.5 (계산)
-AMS_HDR_PL = 2.5                          # 핀헤더 플라스틱 높이 3)
-AMS_HDR_LEG = AMS_HDR_T - AMS_T - 0.1     # 아랫면 밑 핀 다리 (7 − 4.1 계산, 3))
-AMS_PINS, AMS_PIN_X = ("VIN", "GND", "GND", "3V3"), 1.27   # 4핀 2.54, 순서 3)
-AMS_CHIP = (6.5, 3.5, 1.6)                # SOT-223 몸통 (탭 제외) 3)
-AMS_CHIP_X = 7.0                          # 칩 중심 x 3)
-AMS_CAP = (3.2, 1.6, AMS_T - PCB_T)       # 콘덴서 2개 3) (두께 4가 되도록)
+AMS_CAP_H = 0.8                           # 콘덴서 면 부품 높이 = 4 − PCB 1.6 − 칩 1.6 (계산, 가정 PCB)
+AMS_CHIP_H = 1.6                          # SOT-223 높이 3)
+AMS_PINS = ("GND", "OUT", "VIN")          # 정면도 위 → 아래 (사진 실크 VIN · OUT · GND)
+AMS_PIN_X, AMS_PITCH = 1.5, 2.54          # 핀 줄 ↔ 핀 쪽 짧은 변 2), 간격 3)
+AMS_CHIP = (3.3, 5.5, 9.0, 11.2, 1.0, 7.5, 2.6, 6.1)   # 리드 x0, 몸통 x0, 탭 x0, 탭 x1, 몸통 y0, y1, 탭 y0, y1 2)
+AMS_CAPS = [("C4", 5.1, 7.4, 1.0, 2.0), ("C3", 5.0, 7.9, 2.9, 4.2), ("C2", 5.0, 7.9, 5.0, 6.3), ("C1", 5.1, 7.2, 7.1, 8.1)]  # 2)
+AMS_LED = (10.4, 11.5, 2.5, 4.3)          # D1 2)
+AMS_RES = (10.5, 11.8, 5.6, 7.6)          # 저항 102 2)
 
 PHOTO = {
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
@@ -540,73 +544,77 @@ def write_readme(part, rows, here):
 
 def part_ams1117():
     n = len(AMS_PINS)
-    py0 = AMS_W / 2 - (n - 1) * 2.54 / 2
-    cx, cy = AMS_CHIP_X, AMS_W / 2
-    cl, cw, ch = AMS_CHIP
-    kl, kw, kh = AMS_CAP
-    zc = PCB_T + AMS_HDR_PL / 2
-    hz0 = PCB_T - AMS_HDR_T + AMS_T + 0.1 - PCB_T   # 핀 다리 아래 끝 (전체 높이 7이 되게)
+    py0 = AMS_W / 2 - (n - 1) * AMS_PITCH / 2
+    pz0, pz1 = AMS_CAP_H, AMS_CAP_H + PCB_T          # PCB
+    lx0, bx0, tx0, tx1, by0, by1, ty0, ty1 = AMS_CHIP
+    hz0 = AMS_T - AMS_HDR_T                         # 핀헤더 플라스틱 아래 끝 (전체 7이 되게)
+    zc = (hz0 + pz0) / 2
     feats = [
-        box(0, 0, 0, AMS_L, AMS_W, PCB_T, "실측", body=True),
-        box(cx - cl / 2, cy - cw / 2 - 0.6, PCB_T, cx + cl / 2, cy + cw / 2 - 0.6, PCB_T + ch, "가정", "AMS1117", ls=9),
-        # 앵글 핀헤더 (떼고 씀, DEC-PWR-06): 플라스틱 + 가로 핀 + 아래 다리 — 외곽 19 × 8.5 × 7만 실측
-        box(0, py0 - 1.27, PCB_T, 2.54, py0 + (n - 1) * 2.54 + 1.27, PCB_T + AMS_HDR_PL, "가정"),
+        box(0, 0, pz0, AMS_L, AMS_W, pz1, "실측", body=True),
+        box(bx0, by0, pz1, tx0, by1, AMS_T, "사진", "AMS1117", ls=8),
+        box(tx0, ty0, pz1, tx1, ty1, pz1 + 0.3, "사진"),
+        # 앵글 핀헤더 (떼고 씀): 콘덴서 면 쪽 플라스틱 + 가로 핀. 외곽 19 × 8.5 × 7만 실측
+        box(0, py0 - 1.27, hz0, 2.54, py0 + (n - 1) * AMS_PITCH + 1.27, pz0, "가정", face="bottom"),
     ]
-    kx = AMS_L - 1.3
-    for ky in (cy - kl / 2 - 0.4, cy + kl / 2 + 0.4):
-        feats.append(box(kx - kw / 2, ky - kl / 2, PCB_T, kx + kw / 2, ky + kl / 2, PCB_T + kh, "가정"))
     for i in range(n):
-        y = py0 + i * 2.54
-        feats.append(hole(AMS_PIN_X, y, 0.5, 0, PCB_T, "가정", side=False, cl=False))
-        feats.append(box(-AMS_HDR_OUT, y - 0.32, zc - 0.32, AMS_PIN_X + 0.32, y + 0.32, zc + 0.32, "가정"))
-        feats.append(box(AMS_PIN_X - 0.32, y - 0.32, hz0, AMS_PIN_X + 0.32, y + 0.32, zc, "가정"))
+        y = py0 + i * AMS_PITCH
+        feats.append(box(lx0, y - 0.4, pz1, bx0, y + 0.4, pz1 + 0.5, "사진"))       # 칩 리드
+        feats.append(box(AMS_PIN_X - 0.9, y - 0.9, pz1, AMS_PIN_X + 0.9, y + 0.9, pz1 + 0.1, "사진"))   # 패드
+        feats.append(hole(AMS_PIN_X, y, 0.5, pz0, pz1, "사진", side=False, cl=False))
+        feats.append(box(-AMS_HDR_OUT, y - 0.32, zc - 0.32, AMS_PIN_X + 0.32, y + 0.32, zc + 0.32, "가정", face="bottom"))
+    for _nm, x0, x1, y0, y1 in AMS_CAPS:
+        feats.append(box(x0, y0, 0, x1, y1, pz0, "사진", face="bottom"))
+    for x0, x1, y0, y1 in (AMS_LED, AMS_RES):
+        feats.append(box(x0, y0, 0, x1, y1, pz0, "사진", face="bottom"))
 
     def extra(sv, V):
         t = V["top"]
-        y_tab = cy + cw / 2 - 1.0
-        t.rc(sv, (cx - 1.5, y_tab), (cx + 1.5, y_tab + 1.8), LW_THIN, PHA)
-        for dx in (-2.3, 0, 2.3):
-            t.rc(sv, (cx + dx - 0.35, cy - cw / 2 - 1.0 - 1.6), (cx + dx + 0.35, cy - cw / 2 - 1.0), LW_THIN, PHA)
         for i, nm in enumerate(AMS_PINS):
-            t.tx(sv, (AMS_PIN_X + 1.0, py0 + i * 2.54), nm, 8, "start")
+            t.tx(sv, (-AMS_HDR_OUT - 0.4, py0 + i * AMS_PITCH), nm, 8, "end")
+        for nm, x0, x1, y0, y1 in AMS_CAPS:
+            t.tx(sv, ((x0 + x1) / 2, (y0 + y1) / 2), nm, 6)
+        t.tx(sv, ((AMS_LED[0] + AMS_LED[1]) / 2, (AMS_LED[2] + AMS_LED[3]) / 2), "D1", 6)
+        t.tx(sv, ((AMS_RES[0] + AMS_RES[1]) / 2, (AMS_RES[2] + AMS_RES[3]) / 2), "102", 6)
 
     def dims(sv, V):
         t, f, s = V["top"], V["front"], V["side"]
-        hz0 = AMS_T + 0.1 - AMS_HDR_T
         hdim(sv, t, (0, 0, 0), (AMS_L, 0, 0), -34, f"{AMS_L:g}")
         hdim(sv, t, (-AMS_HDR_OUT, 0, 0), (AMS_L, 0, 0), -60, f"핀헤더 포함 {AMS_HDR_L:g}")
         vdim(sv, t, (AMS_L, 0, 0), (AMS_L, AMS_W, 0), 30, f"{AMS_W:g}")
-        vdim(sv, t, (0, py0, 0), (0, py0 + (n - 1) * 2.54, 0), -22 - AMS_HDR_OUT * 10, f"{n}핀 × 2.54\n= {(n - 1) * 2.54:.2f}", "가정")
-        hdim(sv, t, (cx - cl / 2, AMS_W, 0), (cx + cl / 2, AMS_W, 0), 30, f"SOT-223 {cl:g} × {cw:g}", "가정", out="r")
+        vdim(sv, t, (0, py0, 0), (0, py0 + (n - 1) * AMS_PITCH, 0), -40 - AMS_HDR_OUT * 10, f"{n}핀 × 2.54\n= {(n - 1) * AMS_PITCH:.2f}", "가정")
+        hdim(sv, t, (0, AMS_W, 0), (AMS_PIN_X, AMS_W, 0), 30, f"{AMS_PIN_X:g}", "사진", out="l")
+        hdim(sv, t, (bx0, AMS_W, 0), (tx1, AMS_W, 0), 56, f"SOT-223 (탭 포함) {tx1 - bx0:.1f}", "사진", out="r")
         vdim(sv, f, (AMS_L, 0, 0), (AMS_L, 0, AMS_T), 24, f"{AMS_T:g} (부품 포함)")
-        vdim(sv, f, (AMS_L, 0, hz0), (AMS_L, 0, AMS_T + 0.1), 120, f"핀헤더 포함 {AMS_HDR_T:g}")
-        vdim(sv, f, (0, 0, 0), (0, 0, PCB_T), -22 - AMS_HDR_OUT * 10, f"PCB {PCB_T:g}", "가정")
+        vdim(sv, f, (AMS_L, 0, hz0), (AMS_L, 0, AMS_T), 120, f"핀헤더 포함 {AMS_HDR_T:g}")
+        vdim(sv, f, (0, 0, pz0), (0, 0, pz1), -22 - AMS_HDR_OUT * 10, f"PCB {PCB_T:g}", "가정")
         vdim(sv, s, (0, 0, 0), (0, 0, AMS_T), 24, f"{AMS_T:g}")
         hdim(sv, s, (0, AMS_W, 0), (0, 0, 0), 30, f"{AMS_W:g}")
 
     return dict(
         file="ams1117_module.svg", S=10, iso_k=0.7, cap_pad=dict(front=10),
-        title="AMS1117-3.3 모듈 부품 도면 (실측 2026-12-04)",
-        sub="외형 실측: PCB 12.5 × 8.5 × 4 (부품 포함), 앵글 핀헤더 포함 19 × 8.5 × 7. 핀헤더는 떼고 씀 (DEC-PWR-06, 이점쇄선 = 핀헤더·부품 배치 가정). 원점(○) = 핀헤더 쪽 짧은 변·위 긴 변, PCB 아랫면.",
-        tape="고정 구멍 없음 → 핀헤더 떼고 레인 기판 옆에 눕혀 PCB 아랫면을 붙임 (DEC-PWR-06)",
-        feats=feats, dims=dims, extra=extra, pad=dict(left=170, top=100, mid=150, gap=190, gap2=170),
+        title="AMS1117-3.3 모듈 (HW-764) 부품 도면 (외곽 실측 2026-12-04)",
+        sub="정면도 = 칩(SOT-223) 면이 위, 콘덴서 면(C1~C4·D1·102)이 아래 (숨은선). 외곽 실측, 부품 위치 = 판매 사진 추정 2), 핀헤더는 떼고 씀 (DEC-PWR-06). 원점(○) = 핀 쪽 짧은 변·위 긴 변, 콘덴서 면 부품 아래 끝.",
+        tape="구멍 없음 → 핀헤더 떼고 패드에 선 납땜, 콘덴서 면을 판에 양면 폼 테이프로 (칩 면은 앞으로 열 빠짐, DEC-PWR-06)",
+        feats=feats, dims=dims, extra=extra, pad=dict(left=230, top=100, mid=150, gap=190, gap2=170),
         table=[
             ("PCB 외형", f"{AMS_L:g} × {AMS_W:g}", "실측"),
-            ("두께 (부품 포함)", f"{AMS_T:g}", "실측"),
+            ("두께 (부품 포함)", f"{AMS_T:g} (콘덴서 면 {AMS_CAP_H:g} + PCB {PCB_T:g} + 칩 {AMS_CHIP_H:g})", "실측 (나눔 5))"),
             ("앵글 핀헤더 포함", f"{AMS_HDR_L:g} × {AMS_W:g} × {AMS_HDR_T:g} (짧은 변 밖 {AMS_HDR_OUT:g})", "실측"),
-            ("핀헤더", f"한쪽 짧은 변, {n}핀 2.54 (떼고 패드에 납땜)", "가정"),
-            ("핀 이름", " · ".join(AMS_PINS), "가정"),
-            ("레귤레이터", f"SOT-223 {cl:g} × {cw:g} × {ch:g}, 가운데", "가정"),
-            ("콘덴서", f"2개 {kl:g} × {kw:g}, 높이 {kh:g}", "가정"),
-            ("고정", "구멍 없음 → 양면 접착테이프 (DEC-PWR-06)", "실측"),
+            ("핀", f"{n}핀, 핀 쪽 변에서 {AMS_PIN_X:g}, 간격 2.54", "사진 추정"),
+            ("핀 이름 (실크)", "VIN · OUT · GND (정면도 아래 → 위)", "사진"),
+            ("레귤레이터", f"SOT-223, 칩 면, 탭이 핀 반대쪽 (x {tx0:g}~{tx1:g})", "사진 추정"),
+            ("칩 표기", "AMS1117-3.3 (실물 확인 2026-12-04, 사진은 판매 사진의 5.0)", "실측"),
+            ("콘덴서 면", "칩 콘덴서 C1~C4, LED D1, 저항 102", "사진 추정"),
+            ("고정", "구멍 없음 → 콘덴서 면을 양면 접착테이프로 (DEC-PWR-06)", "실측"),
             ("TO-220", "모듈 도착 (2026-12-04), TO-220은 예비 (ams1117_to220.svg)", "실측"),
         ],
-        checks=["핀 수·간격·순서 (4핀 2.54 가정), 칩·콘덴서 위치",
-                "레귤레이터 방열 (탭이 PCB 구리면에 붙는지, 케이스 안 온도)",
+        checks=[
+                "핀 간격 2.54·핀 위치 1.5, 부품 위치 (판매 사진에서 읽음)",
+                "레귤레이터 방열 (칩 면을 앞으로, 케이스 안 온도)",
                 "예비 TO-220 칩: 글자·핀 배치 확인 (ams1117_to220.svg)",
                 "센서(특히 SHT45·SEN68 온도)에서 떨어뜨릴 거리"],
-        notes=["메모: 모듈 도착 (2026-12-04), TO-220은 예비.",
-               "외곽(PCB 12.5 × 8.5 × 4, 핀헤더 포함 19 × 8.5 × 7)만 실측. 이점쇄선(핀헤더 모양, 칩·콘덴서 위치) = 가정."],
+        notes=["메모: 모듈 도착 (2026-12-04), TO-220은 예비. 보드 이름 HW-764.",
+               "외곽(PCB 12.5 × 8.5 × 4, 핀헤더 포함 19 × 8.5 × 7)만 실측. 핀헤더 모양 = 가정, 부품 위치 = 사진 추정."],
     )
 
 
