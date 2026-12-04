@@ -37,6 +37,9 @@ bool g_restart_pending = false;
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;
 char g_portal_msg[96] = "";
+constexpr uint32_t kStatusRefreshMs = 1000;
+uint32_t g_status_ms = 0;    // Status의 느린 칸(IP·RSSI·SSID)을 마지막으로 채운 시각 (D2)
+bool g_status_init = false;
 char g_page[6144];
 
 bool hasCreds() { return g_host->config().wifi_ssid[0] != '\0'; }
@@ -232,14 +235,21 @@ void startServices() {
   }
 }
 
+// 허브 푸시 타임아웃 (D1): 허브와 측정기는 같은 LAN(같은 공유기)이라 TCP 연결은 보통 수 ms, 허브 Edge 드라이버의
+// cosock 서버 응답도 수십 ms 안. 모뎀 절전(WiFi.setSleep(true))의 비컨 간격 지연(약 100~300ms)까지 넣어 연결 300ms,
+// 응답 800ms. sendPush는 loop를 막으므로 허브가 꺼져 있을 때 막히는 시간을 1.5+1.5초에서 최대 약 1.1초로 줄임.
+// 실패하면 PushQueue가 5초 뒤 한 번 더 보내고, 그래도 안 되면 허브의 30초 폴링이 보정 (DES-NET-04)
+constexpr int32_t kPushConnectTimeoutMs = 300;
+constexpr uint16_t kPushReplyTimeoutMs = 800;
+
 bool sendPush(const net::PushEvent& e) {
   const cfg::Config& c = g_host->config();
   if (c.hub_host[0] == '\0' || !g_st.connected) return false;
   char body[128];
   if (api::buildPush(e.event, e.value, e.ts, body, sizeof body) == 0) return false;
   HTTPClient http;
-  http.setConnectTimeout(1500);
-  http.setTimeout(1500);
+  http.setConnectTimeout(kPushConnectTimeoutMs);
+  http.setTimeout(kPushReplyTimeoutMs);
   if (!http.begin(c.hub_host, c.hub_port, "/push")) return false;
   http.addHeader("Content-Type", "application/json");
   const int code = http.POST(reinterpret_cast<uint8_t*>(body), strlen(body));
@@ -288,10 +298,22 @@ void loop(uint32_t now_ms) {
   if (up && !g_services_up) startServices();
   if (g_ota != nullptr) g_ota->handle();
 
-  g_st.connected = up;
-  g_st.rssi = up ? WiFi.RSSI() : 0;
-  snprintf(g_st.ip, sizeof g_st.ip, "%s", up ? WiFi.localIP().toString().c_str() : "--");
-  snprintf(g_st.ssid, sizeof g_st.ssid, "%s", g_host->config().wifi_ssid);
+  // Status (D2): IP·RSSI·SSID는 연결 상태가 바뀔 때와 1초마다만 (화면도 1초마다 다시 그림).
+  // IP는 IPAddress 네 바이트로 바로 써서 String을 만들지 않음. 나머지 칸은 값 읽기뿐이라 매번
+  if (!g_status_init || up != g_st.connected || now_ms - g_status_ms >= kStatusRefreshMs) {
+    g_status_init = true;
+    g_status_ms = now_ms;
+    g_st.connected = up;
+    g_st.rssi = up ? WiFi.RSSI() : 0;
+    if (up) {
+      const IPAddress a = WiFi.localIP();
+      snprintf(g_st.ip, sizeof g_st.ip, "%u.%u.%u.%u", static_cast<unsigned>(a[0]), static_cast<unsigned>(a[1]),
+               static_cast<unsigned>(a[2]), static_cast<unsigned>(a[3]));
+    } else {
+      snprintf(g_st.ip, sizeof g_st.ip, "--");
+    }
+    snprintf(g_st.ssid, sizeof g_st.ssid, "%s", g_host->config().wifi_ssid);
+  }
   g_st.ap_active = g_logic.setupActive();
   g_st.ap_seconds_left = g_logic.apSecondsLeft(hasCreds(), now_ms);
   g_st.ap_secret_visible = g_st.ap_active && g_reveal.visible(now_ms);

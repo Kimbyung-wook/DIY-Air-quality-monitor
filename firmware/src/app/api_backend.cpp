@@ -1,7 +1,6 @@
 #include "app/api_backend.h"
 
 #include <Arduino.h>
-#include <WiFi.h>
 #include <string.h>
 
 #include "info_bridge.h"
@@ -18,9 +17,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->boot_count = boot_.boot_count;
   x->brownout_count = boot_.brownout_count;
   x->watchdog_count = boot_.watchdog_count;
-  static char mac[18];
-  snprintf(mac, sizeof mac, "%s", WiFi.macAddress().c_str());
-  x->mac = mac;
+  x->mac = netio::status().mac;  // netio::begin에서 한 번 만든 "48:AF:…" (D7, WiFi.macAddress() String 안 만듦)
   x->device_id = netio::deviceId();
   x->hostname = netio::hostname();
   x->hub_registered = c.hub_host[0] != '\0';

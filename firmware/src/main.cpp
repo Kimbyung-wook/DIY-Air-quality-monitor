@@ -66,6 +66,7 @@ constexpr uint32_t kRedrawMs = 1000;
 constexpr uint32_t kPressedRedrawMs = 50;  // 누르는 중: 눌림 색·2초 진행 막대
 constexpr uint32_t kTouchPollMs = 10;
 constexpr uint32_t kBootHoldMs = 2000;
+constexpr uint32_t kSnapshotMs = 1000;  // 스냅샷을 새로 만드는 주기 (기록 표본·화면 갱신과 같은 1초, D7)
 
 AqDisplay g_lcd;
 lgfx::LGFX_Sprite g_canvas(&g_lcd);
@@ -99,6 +100,7 @@ ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120�
 bool g_frc_seen_running = false;
 
 bool g_panel_awake = true;
+int g_backlight = -1;  // 마지막으로 보낸 백라이트 값 (-1 = 아직 없음). 같은 값이면 다시 보내지 않음 (D7)
 bool g_dirty = true;
 uint32_t g_last_draw_ms = 0;
 uint32_t g_boot_down_ms = 0;
@@ -119,11 +121,10 @@ void fillDemo(ui::Snapshot& s) {
   if (s.sensors[ui::kZe07] == ui::SensorState::Missing) { s.co_ppm = 0.4f; s.demo = true; }
 }
 
-// for_screen = true면 데모 값을 섞는다 (API·기록에는 false)
-ui::Snapshot collect(uint32_t now, bool for_screen) {
+// 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
+ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
   bridge::fillSnapshot(hub().readings(), &s);
-  if (for_screen && AQ_DEMO_VALUES) fillDemo(s);
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();
@@ -142,8 +143,6 @@ ui::Snapshot collect(uint32_t now, bool for_screen) {
   snprintf(s.ap_name, sizeof s.ap_name, "%s", ns.ap_name);
   s.ap_secret_visible = ns.ap_secret_visible;
   s.ap_secret_seconds = ns.ap_secret_seconds;
-  // AP 비밀번호는 화면용만 (API 응답 스냅숏에는 넣지 않음)
-  if (for_screen && ns.ap_secret_visible) snprintf(s.ap_pass, sizeof s.ap_pass, "%s", ns.ap_pass);
   s.ap_seconds_left = ns.ap_seconds_left;
   s.time_synced = ns.time_synced;
   s.epoch = ns.epoch;
@@ -154,6 +153,36 @@ ui::Snapshot collect(uint32_t now, bool for_screen) {
   s.free_heap = ESP.getFreeHeap();
   s.free_psram = ESP.getFreePsram();
   return s;
+}
+
+// 스냅샷은 1초에 한 번만 만들어 기록·경고 단계·화면·API가 같이 쓴다 (D7).
+// force = 바로 새로 (기록 표본, 누르는 중이 아닐 때 상태가 바뀌어 다시 그릴 때)
+ui::Snapshot g_snap;
+uint32_t g_snap_ms = 0;
+bool g_snap_valid = false;
+
+const ui::Snapshot& refreshSnapshot(uint32_t now, bool force) {
+  if (force || !g_snap_valid || now - g_snap_ms >= kSnapshotMs) {
+    g_snap = collect(now);
+    g_snap_ms = now;
+    g_snap_valid = true;
+  }
+  return g_snap;
+}
+
+// 화면용 = 실제 값 + 데모 값(응답 없는 센서 자리, AQ_DEMO_VALUES) + 설정 모드 AP 비밀번호 (화면에만, API에는 안 나감)
+void screenSnapshot(const ui::Snapshot& real, ui::Snapshot* out) {
+  *out = real;
+  if (AQ_DEMO_VALUES) fillDemo(*out);
+  const netio::Status& ns = netio::status();
+  if (ns.ap_secret_visible) snprintf(out->ap_pass, sizeof out->ap_pass, "%s", ns.ap_pass);
+}
+
+// 백라이트: 값이 바뀔 때만 보냄 (D7, 화면을 그릴 때마다 PWM을 다시 쓰지 않음)
+void setBacklight(uint8_t v) {
+  if (g_backlight == v) return;
+  g_lcd.setBrightness(v);
+  g_backlight = v;
 }
 
 // --- 설정 ------------------------------------------------------------------------------
@@ -185,7 +214,7 @@ void regenerateToken() {
 
 // --- HTTP API·네트워크 (src/app/api_backend·net_host) ------------------------------------------
 
-ui::Snapshot collectForApi(uint32_t now) { return collect(now, false); }
+ui::Snapshot collectForApi(uint32_t now) { return refreshSnapshot(now, false); }  // 1초 안이면 같은 스냅샷
 void markDirty() { g_dirty = true; }
 
 app::NetHost g_net_host(g_settings);
@@ -220,7 +249,7 @@ void runTouchCalibration() {
     g_lcd.wakeup();
     g_panel_awake = true;
   }
-  g_lcd.setBrightness(255);
+  setBacklight(255);
   g_lcd.fillScreen(TFT_BLACK);
   g_lcd.setTextColor(TFT_WHITE);
   g_lcd.setFont(screen::fontLabel());
@@ -386,7 +415,7 @@ void pollSerial() {
 void sampleHistory(uint32_t now) {
   if (now - g_last_sample_ms < 1000) return;
   g_last_sample_ms = now;
-  const ui::Snapshot real = collect(now, false);
+  const ui::Snapshot& real = refreshSnapshot(now, true);
   float vals[ui::kItemCount];
   for (int i = 0; i < ui::kItemCount; ++i) vals[i] = ui::itemValue(real, i);
   if (g_rec != nullptr) {
@@ -394,8 +423,14 @@ void sampleHistory(uint32_t now) {
     if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord(hist::k24h));
     if (closed & (1u << hist::k30d)) storage::historyAppend(hist::k30d, g_rec->lastRecord(hist::k30d));
   }
-  const ui::Snapshot shown = collect(now, true);
-  for (int i = 0; i < ui::kItemCount; ++i) g_levels.update(i, ui::itemValue(shown, i), g_settings.config().ui.thr[i]);
+  // 경고 단계는 화면에 보이는 값 기준 (데모 값 포함). 데모가 없는 빌드면 실제 값 그대로
+  const ui::Snapshot* lv = &real;
+  ui::Snapshot shown;
+  if (AQ_DEMO_VALUES) {
+    screenSnapshot(real, &shown);
+    lv = &shown;
+  }
+  for (int i = 0; i < ui::kItemCount; ++i) g_levels.update(i, ui::itemValue(*lv, i), g_settings.config().ui.thr[i]);
 
   // FRC 결과 기록 (메뉴·API 공통)
   const sensors::FrcResult& r = hub().frcResult();
@@ -437,7 +472,7 @@ void updateScreen(uint32_t now) {
   if (!g_screen.isOn()) {
     if (g_panel_awake) {
       g_menu.onScreenOff();
-      g_lcd.setBrightness(0);
+      setBacklight(0);
       g_lcd.sleep();
       g_panel_awake = false;
     }
@@ -451,13 +486,16 @@ void updateScreen(uint32_t now) {
 
   // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
   const int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
-  g_lcd.setBrightness(static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8)));
+  setBacklight(static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8)));
 
   const uint32_t interval = g_gesture.isPressed() ? kPressedRedrawMs : kRedrawMs;
   if (g_dirty || now - g_last_draw_ms >= interval) {
+    // 상태가 바뀌어 다시 그리면 스냅샷도 새로, 누르는 중(50ms마다)·1초 주기는 1초 안 스냅샷을 그대로 (D7)
+    const bool force = g_dirty && !g_gesture.isPressed();
     g_dirty = false;
     g_last_draw_ms = now;
-    const ui::Snapshot s = collect(now, true);
+    ui::Snapshot s;
+    screenSnapshot(refreshSnapshot(now, force), &s);
     g_info.reset_reason = net::resetReasonKey(g_boot.reason);
     g_info.boot_count = g_boot.boot_count;
     g_info.brownout_count = g_boot.brownout_count;
@@ -492,7 +530,7 @@ void setup() {
   g_lcd.detectPanel();
   g_lcd.init();
   g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
-  g_lcd.setBrightness(0);
+  setBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
