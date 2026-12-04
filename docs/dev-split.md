@@ -7,7 +7,7 @@
 
 | 세션 | 담당 (만들고 고치는 곳) |
 |---|---|
-| **펌웨어 통합** | `firmware/src/main.cpp`, `firmware/src/display/`, `firmware/src/net/`, `firmware/src/power/`, `firmware/src/storage/`, `firmware/lib/ui/`, `firmware/lib/touch/`, 새 `lib/settings/`·`lib/api/`·`lib/net_logic/`·`lib/power_monitor/` 등, 그 테스트, `platformio.ini`의 `[env]`·`[env:esp32s3]`·`[env:native]`, `UI_DESIGN.md`, `docs/ui/`, `README.md` |
+| **펌웨어 통합** | `firmware/src/main.cpp`, `firmware/src/display/`, `firmware/src/net/`, `firmware/src/power/`, `firmware/src/storage/`, `firmware/lib/ui/`, `firmware/lib/touch/`, 새 `lib/settings/`·`lib/api/`·`lib/net_logic/`·`lib/power_monitor/` 등, 그 테스트, `platformio.ini`의 `[env]`·`[env:esp32]`(본 보드 NodeMCU-32S, 2026-12-04 DEC-HW-14)·`[env:esp32s3]`(옛 S3)·`[env:native]`, `UI_DESIGN.md`, `docs/ui/`, `README.md` |
 | **장비 드라이버** | `firmware/lib/sensors/` (단 `readings.h`는 §2 약속), `firmware/lib/sensirion_data/`, `firmware/lib/ze07/`, `firmware/lib/i2c_check/`, `firmware/src/sensors/`, `firmware/src/bringup/`, 그 테스트, `platformio.ini`의 `[env:i2cscan]`·`[env:tfttest]`·`[env:nodemcu]` |
 | **SmartThings Edge 드라이버** | `edge-driver/` 전체, `docs/edge/` |
 
@@ -24,7 +24,7 @@
   - Arduino 어댑터 `src/sensors/` (Wire, HardwareSerial)
 - 통합 세션은 드라이버가 끝나기 전에는 가짜 `Readings`로 화면·API를 개발하고, 끝나면 `main.cpp`에 연결
 - 실제 API (드라이버 세션, 2026-12-03). 헤더 주석이 상세 기준
-  - 보드에서 시작: `#include "sensors/arduino_sensors.h"` → `sensors::SensorHub& hub = sensors::setupSensors(cfg);` (Wire 100kHz GPIO 1·2, Serial1 9600 RX16 수신 전용, `hub.begin()`까지 함. 한 번만). `loop()`: `hub.poll(millis())` (막지 않음, 10ms마다 OK), `hub.readings()` → `sensors::Readings`
+  - 보드에서 시작: `#include "sensors/arduino_sensors.h"` → `sensors::SensorHub& hub = sensors::setupSensors(cfg);` (Wire 100kHz GPIO 21·22 (본 보드 NodeMCU-32S, 옛 S3는 1·2), Serial1 9600 RX16 수신 전용, `hub.begin()`까지 함. 한 번만). `loop()`: `hub.poll(millis())` (막지 않음, 10ms마다 OK), `hub.readings()` → `sensors::Readings`
   - `sensors::HubConfig` (`lib/sensors/sensor_hub.h`): `scd41_low_power`(기본 true = 30초), `ze07_preheat_ms`(기본 180000), `altitude_m`, `sen68_temp_offset_c`, `recovery_min_interval_ms`. NVS 값은 통합 쪽이 읽어 여기 넣음
   - 설정: `hub.setAltitude(uint16_t m)` (SCD41 측정 멈춤→고도→재시작, 최대 5초 뒤 적용), `hub.setSen68TempOffset(float c)` (측정 중 적용)
   - FRC: `sensors::FrcRequest hub.forceRecalibration(uint16_t ppm, millis())` → `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(350~2000 밖)`. 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok
@@ -61,7 +61,7 @@ cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
 
 | 항목 | 왜 | 담당 |
 |---|---|---|
-| 전압 ADC (GPIO 4·5) | 분압 저항이 없어도 코드·보정값·경고는 먼저. 저항 없으면 NAN | 통합 ✅ 2026-12-03 (`-DAQ_HAS_VSENSE=1`로 켬) |
+| 전압 ADC (GPIO 34·35, 옛 S3는 4·5) | 분압 저항이 없어도 코드·보정값·경고는 먼저. 저항 없으면 NAN | 통합 ✅ 2026-12-03 (`-DAQ_HAS_VSENSE=1`로 켬) |
 | 백라이트 구동 방식 플래그 | 실측(10mA 기준)에 따라 PWM / 3.3V 고정. 고정이면 밝기 메뉴 숨김 | 통합 ✅ 2026-12-03 (`AQ_BACKLIGHT_PWM`) |
 | 터치 보정을 메인 펌웨어 메뉴에 | 지금은 `env:tfttest`에서만 보정 가능 | 통합 ✅ 2026-12-03 (메뉴 › 터치 보정, BOOT 2초) |
 | 시간 기준 (NTP 또는 허브) | RTC 없음. 24시간·30일 그래프, 재부팅 뒤 기록 이어 붙이기에 필요 | 통합 ✅ 2026-12-03 허브 시각(`/api/subscribe`의 `time`) + 가동시간 대체. NTP 안 씀 (DEC-NET-02) |

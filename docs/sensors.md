@@ -14,7 +14,7 @@
 | **SHT45** | 온도·습도 (**대표값**) | I2C `0x44` | 센서 3.3V 레일 | 2초 | `lib/sensors/sht45_driver` |
 | **ZE07-CO** | CO | UART1 9600 8N1, **수신 전용** (GPIO 16 ← ZE07 TXD) | **5V** | 1초 (모듈이 자동 송신) | `lib/ze07`, `lib/sensors/ze07_driver` |
 
-- I2C: SDA GPIO 1, SCL GPIO 2, **100kHz 고정** (SEN6x 최대 100 kbit/s, DEC-HW-06). 외부 풀업은 불안정할 때만 4.7kΩ.
+- I2C: SDA GPIO 21, SCL GPIO 22 (본 보드 NodeMCU-32S, 2026-12-04 DEC-HW-14. 옛 S3는 GPIO 1·2), **100kHz 고정** (SEN6x 최대 100 kbit/s, DEC-HW-06). 외부 풀업은 불안정할 때만 4.7kΩ.
 - 센서 3.3V는 AMS1117-3.3 모듈 레일 (MCU 레일과 분리, DEC-PWR-06). ZE07는 5V 레인에서 직접.
 - 상태는 센서마다 `없음 / 예열 / 정상 / 오류` (REQ-SEN-08). 통신 3번 연속 실패 → 오류 → 초기화부터 다시 (REQ-SEN-10, DES-SEN-03). 오류인 센서 값은 API `null`, 화면 `--` (REQ-SEN-09).
 - 화면·API 값은 각 센서의 최신값, 그래프만 1분 평균 (REQ-SEN-14, DEC-SEN-06).

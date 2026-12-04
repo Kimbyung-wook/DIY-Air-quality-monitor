@@ -18,7 +18,18 @@
 | 미검증 | 3 |
 | 검증 | 3 |
 
-실물 확인은 NodeMCU-32S 임시 보드(DEC-HW-12)와 SmartThings Hub v3 기준. ESP32-S3 본 보드에서는 다시 확인 필요
+실물 확인은 NodeMCU-32S와 SmartThings Hub v3 기준. 2026-12-04부터 NodeMCU-32S가 본 보드 (DEC-HW-14, 그 전에는 임시 시험 보드 DEC-HW-12)라 S3에서 다시 확인할 필요는 없음
+
+### 본 보드 변경으로 생긴 미결 (2026-12-04, DEC-HW-14)
+
+상태 개수는 바꾸지 않고 해당 행에 ⚠로 표시. 자세한 것은 [design.md](design.md) DES-HW-07 "본 보드 변경 영향"
+
+| 미결 | 영향받는 REQ | 내용 |
+|---|---|---|
+| OTA 없음 | REQ-NET-14, REQ-SEC-04 | `env:esp32` huge_app 3MB 한 칸, `AQ_HAS_OTA=0` → 지금 충족 못 함. 요구사항 유지, 해결 방법 미정 |
+| PSRAM 없음 | REQ-UI-33, REQ-SYS-07 | 화면 8비트 색(256색) 스프라이트, 그래프 기록 내부 RAM → 24시간 시험에서 `free_heap` 확인 |
+| 핀·ADC | REQ-PWR-04~06, REQ-HW-02 | 전압 ADC GPIO 34·35 (클래식 ESP32 ADC 정확도 실측), `AQ_HAS_VSENSE=0`. 남는 핀 13·14·17·36·39뿐 |
+| USB-C·5V 경로 | REQ-PWR-01·02 | 보드 USB-C → 5V/VIN 핀 경로의 다이오드·전압 강하, 보드 LDO 부품 실측 필요. 보드 크기도 실측 필요 (USB-C 변형) |
 
 
 ## 1. 시스템 (SYS)
@@ -27,7 +38,7 @@
 |---|---|---|---|---|---|---|
 | REQ-SYS-01 | DES-SYS-01, DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SYS-01 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-02 | DES-SYS-01 | DEC-SEN-01 | (BOM) | R: 센서 구성 | VER-SYS-02 (R) | 설계 (하드웨어 미조립) |
-| REQ-SYS-03 | DES-SYS-02 | — | firmware/platformio.ini | B: env:esp32s3 | VER-SYS-03 (R) | 검증 (R) |
+| REQ-SYS-03 | DES-SYS-02 | — | firmware/platformio.ini | B: env:esp32 (본 보드 NodeMCU-32S, DEC-HW-14), env:esp32s3 (옛 S3) | VER-SYS-03 (R) | 검증 (R) |
 | REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제) | test_net, Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
@@ -64,7 +75,7 @@
 | REQ-PWR-01 | DES-PWR-01 | DEC-PWR-02 | — | R | VER-PWR-01 (R) | 설계 (하드웨어 미조립) |
 | REQ-PWR-02 | DES-PWR-01, DES-PWR-04 | — | — | M: 5V 최저값 | VER-PWR-02 (M) | 미검증 (실측 필요) |
 | REQ-PWR-03 | DES-PWR-02 | DEC-PWR-06 | — | M | VER-PWR-03 (M) | 미검증 (실측 필요) |
-| REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인 (분압기 없음 → --) |
+| REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인 (분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14) |
 | REQ-PWR-05 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-05 (T) | 구현 · 실물 미확인 |
 | REQ-PWR-06 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-PWR-07 | DES-PWR-03 | — | lib/power_monitor, lib/settings, lib/api | test_power, test_api | VER-PWR-07 (T) | 구현 · 실물 미확인 |
@@ -75,8 +86,8 @@
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest | VER-HW-01 (H) | 구현 · 실물 미확인 |
-| REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-12 | include/pins.h, include/pins_nodemcu32s.h | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
-| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11 | docs/case-layout-v5.svg | R | VER-HW-03 (R) | 설계 (하드웨어 미조립) |
+| REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/pins.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
+| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13 | docs/case-layout-v5.svg (옛 S3 보드), docs/fold-panel-top.svg·case-fold-assembly.svg (NodeMCU-32S) | R | VER-HW-03 (R) | 설계 (하드웨어 미조립) |
 | REQ-HW-04 | DES-HW-01 | — | — | M | VER-HW-04 (M) | 설계 (하드웨어 미조립) |
 | REQ-HW-05 | DES-HW-01 | — | — | R | VER-HW-05 (R) | 설계 (하드웨어 미조립) |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
@@ -120,7 +131,7 @@
 | REQ-UI-30 | DES-UI-06, DES-HW-05 | DEC-HW-05 | lib/ui/ui_logic, lib/ui/menu (AQ_BACKLIGHT_PWM) | test_ui, test_menu | VER-UI-30 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-31 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-31 (T) | 구현 · 실물 미확인 |
 | REQ-UI-32 | DES-UI-02 | — | lib/ui/touch_layout.h | R | VER-UI-32 (R·T) | 구현 · 실물 미확인 |
-| REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (PSRAM 스프라이트) | H | VER-UI-33 (H) | 구현 · 실물 미확인 |
+| REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (스프라이트: 본 보드는 내부 RAM 8비트 색, 옛 S3는 PSRAM) | H | VER-UI-33 (H) | 구현 · 실물 미확인 (⚠ 본 보드 PSRAM 없음, DEC-HW-14) |
 | REQ-UI-34 | DES-UI-05 | DEC-UI-15 | src/display/draw_util.h, docs/ui/simulator.html | R | VER-UI-34 (R) | 구현 · 실물 미확인 |
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
 | REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (코드 확인: `kRedrawMs = 1000`) |
@@ -153,7 +164,7 @@
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net, src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 |
-| REQ-NET-14 | DES-NET-06 | — | src/net/net.cpp | H | VER-NET-14 (H) | 구현 · 실물 미확인 |
+| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향) | src/net/net.cpp (`AQ_HAS_OTA`) | H | VER-NET-14 (H) | 구현 · 실물 미확인 (⚠ 옛 S3 `env:esp32s3`만. 본 보드 `env:esp32`는 OTA 없음 → 지금 충족 못 함, 미결) |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (2026-12-03, NodeMCU-32S, `/api/info` hub_online true) |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 
@@ -164,7 +175,7 @@
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api | test_api | VER-SEC-01 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-02 | DES-SEC-01 | — | src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave`는 토큰이 있으면 유지) |
-| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04 | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 |
+| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-HW-14 (영향) | src/net/net.cpp (ArduinoOTA.setPassword) | H | VER-SEC-04 (H) | 구현 · 실물 미확인 (⚠ 본 보드 `env:esp32`는 OTA 없음 → 해당 없음, REQ-NET-14와 함께 미결) |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |

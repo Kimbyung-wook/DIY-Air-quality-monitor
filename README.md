@@ -1,8 +1,9 @@
-# DIY 정밀 공기질 측정기 (ESP32-S3 + SmartThings Edge)
+# DIY 정밀 공기질 측정기 (ESP32 NodeMCU-32S + SmartThings Edge)
 
-CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32-S3 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
+CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측정기입니다. ESPHome 없이 ESP32 자체 펌웨어(PlatformIO + Arduino)로 만들고, 자체 **SmartThings Edge 드라이버**로 허브 v3에 연동합니다. 클라우드 없이 집 안 LAN에서만 동작합니다.
 
-- 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 ESP32 보드 USB 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
+- MCU 보드: **NodeMCU-32S** (클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형). 2026-12-04에 ESP32-S3-DevKitC-1-N8R8에서 바꿈 (DEC-HW-14). 이 보드에서는 OTA가 없고 화면 색이 256색입니다
+- 전원: USB 5V 유선 전원만 (5V 2A 충전기 권장, 시험 단계는 보드 USB-C 포트로 급전). 배터리·충전·승압 회로는 2026-12-02 제외
 - 화면: 2.4" 240×320 SPI TFT (터치 포함, 기본 ILI9341 + XPT2046). 터치로 조작 (PIR·조도·엔코더·배터리는 2026-12-02 제외). 케이스에는 180° 돌려 달고 펌웨어가 화면을 180° 회전 (`AQ_TFT_ROTATION`, 기본 2)
 - 연동: mDNS로 자동 검색, 30초 폴링, 센서 오류는 허브로 즉시 푸시
 
@@ -24,7 +25,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 > ⚠️ 이 장치는 **CO 경보기를 대체하지 않습니다.** 가스기기를 쓰는 곳에는 인증된 CO 경보기를 따로 설치하세요. TVOC는 농도가 아니라 상대 지수입니다.
 >
-> 🔒 HTTP API와 OTA는 TLS 없이 평문 HTTP입니다. API 토큰(= OTA 비밀번호)이 같은 LAN 안에서 그대로 오가므로 신뢰할 수 있는 집 안 LAN에서만 쓰세요 (REQ-SEC-10).
+> 🔒 HTTP API와 OTA는 TLS 없이 평문 HTTP입니다. API 토큰(= OTA 비밀번호)이 같은 LAN 안에서 그대로 오가므로 신뢰할 수 있는 집 안 LAN에서만 쓰세요 (REQ-SEC-10). 본 보드 NodeMCU-32S 빌드(`env:esp32`)에는 지금 OTA가 없습니다.
 
 ---
 
@@ -34,42 +35,42 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ![전원·전장 배선도](docs/wiring-fritzing.svg)
 
-현재 설계 (USB 5V 유선, 2026-12-03): 보드 USB → 보드 5V 핀 → 레인 기판 5V → AMS1117-3.3 모듈 센서 레일, ZE07-CO는 5V에서 직접, TXD만 연결 (RXD 미연결, DEC-HW-09). 5V·센서 3.3V는 100kΩ/100kΩ 분압으로 GPIO 4·5에서 잽니다. 그림은 `python docs/gen_wiring_full.py`로 다시 만듭니다.
+현재 설계 (USB 5V 유선, 2026-12-03): 보드 USB → 보드 5V 핀 → 레인 기판 5V → AMS1117-3.3 모듈 센서 레일, ZE07-CO는 5V에서 직접, TXD만 연결 (RXD 미연결, DEC-HW-09). 5V·센서 3.3V는 100kΩ/100kΩ 분압으로 잽니다 (본 보드 NodeMCU-32S는 GPIO 34·35). 그림은 `python docs/gen_wiring_full.py`로 다시 만듭니다.
 
-> 그림은 이해를 돕기 위해 보드 모양과 핀 순서를 단순화했습니다. 실제 배선은 각 보드의 실크 인쇄와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현)를 기준으로 하세요.
+> ⚠ 이 그림과 아래 시험 배선도(`wiring-bringup.svg`)는 **옛 ESP32-S3 보드**(GPIO 번호 포함)를 그린 것입니다. 2026-12-04부터 본 보드는 NodeMCU-32S이므로 핀은 [NodeMCU-32S 배선도](docs/wiring-nodemcu32s.svg)와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-nodemcu-32s--구현)를 기준으로 하세요. 전원 연결 관계(5V 레인·AMS1117·캡)는 그대로입니다. 그림은 보드 모양과 핀 순서를 단순화했습니다.
 
 ### 시험 배선 (USB 전원만: TFT + SCD41 + SHT45 + SEN68 + ZE07-CO)
 
 ![bring-up 배선도](docs/wiring-bringup.svg)
 
-보드의 네이티브 USB 포트 하나로 화면·터치·I2C를 확인합니다. AMS1117 모듈 없이 센서 3개도 보드 3V3에서 받고, ZE07-CO는 보드 5V 핀에서 받는 임시 구성입니다(TXD → IO16만, RXD 미연결). ZE07 값은 본 펌웨어(`env:esp32s3`)에서 확인합니다. 펌웨어는 `pio run -e tfttest -t upload`, 로그는 `pio device monitor -e tfttest`.
+(옛 ESP32-S3 기준 기록) 보드의 네이티브 USB 포트 하나로 화면·터치·I2C를 확인합니다. AMS1117 모듈 없이 센서 3개도 보드 3V3에서 받고, ZE07-CO는 보드 5V 핀에서 받는 임시 구성입니다(TXD → IO16만, RXD 미연결). 펌웨어는 `pio run -e tfttest -t upload`, 로그는 `pio device monitor -e tfttest`. 본 보드에서는 아래 NodeMCU-32S 배선을 쓰세요.
 
-### 임시 시험 (NodeMCU-32S: ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO)
+### 본 보드 배선 (NodeMCU-32S: ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO)
 
-![NodeMCU-32S 시험 배선도](docs/wiring-nodemcu32s.svg)
+![NodeMCU-32S 배선도](docs/wiring-nodemcu32s.svg)
 
-ESP32-S3 보드를 구하기 전, 가진 NodeMCU-32S(클래식 ESP32, 4MB, PSRAM 없음)로 본 펌웨어까지 돌려 보는 구성입니다(DEC-HW-12). 핀은 `firmware/include/pins_nodemcu32s.h`로 S3와 다릅니다(I2C 21·22, SPI 18·23·19 등). 이 보드에서는 OTA가 없고 화면 색이 256색으로 줄어듭니다. 순서: `pio run -e esp32_i2cscan -t upload` → `esp32_tfttest` → `esp32`.
+2026-12-04부터 본 MCU 보드입니다(DEC-HW-14, 처음엔 S3를 구하기 전 임시 시험 보드였음, DEC-HW-12). 클래식 ESP32, 4MB, PSRAM 없음, USB-C 커넥터 변형(보드 크기는 실측 필요). 핀은 `firmware/include/pins_nodemcu32s.h`(I2C 21·22, SPI 18·23·19 등). 지금 배선은 AMS1117 모듈 없이 센서도 보드 3.3V에서 받는 bring-up 구성입니다. 이 보드에서는 **OTA가 없고**(앱 3MB 한 칸) 화면 색이 256색으로 줄어듭니다. 순서: `pio run -e esp32_i2cscan -t upload` → `esp32_tfttest` → `esp32`. 업로드가 자동으로 안 되면 BOOT를 누른 채 EN을 눌렀다 떼고 esptool `--before no_reset`으로 올립니다.
 
 ### 임시 시험 (NodeMCU v3 ESP8266: TFT + SCD41 + SEN68 + ZE07-CO)
 
 ![NodeMCU 시험 배선도](docs/wiring-nodemcu.svg)
 
-ESP32-S3 보드가 오기 전에 NodeMCU로 센서 값과 화면을 먼저 확인합니다. TFT VCC는 VU(USB 5V)에 연결합니다(모듈 뒷면 J1 점퍼가 열려 있을 때만). 펌웨어는 `pio run -e nodemcu -t upload`, 로그는 `pio device monitor -e nodemcu`.
+(기록) ESP32-S3 보드가 오기 전에 NodeMCU로 센서 값과 화면을 먼저 확인합니다. TFT VCC는 VU(USB 5V)에 연결합니다(모듈 뒷면 J1 점퍼가 열려 있을 때만). 펌웨어는 `pio run -e nodemcu -t upload`, 로그는 `pio device monitor -e nodemcu`.
 
 ### 케이스 내부 배치 (3D 프린트, 초안)
 
 ![케이스 내부 배치도](docs/case-layout-v5.svg)
 
-초안 5 (2026-12-03): 앞뚜껑 TFT 뒤로 패널 세 장을 Z자로 접어 넣습니다. 패널 1은 ESP32와 레인 기판(만능기판 6줄×6구멍)·AMS1117 모듈·캡·분압을 한 장에, 패널 2는 SEN68·ZE07(부품면이 뒤), 패널 3은 SCD41·SHT45(뒤집어 달아 감지부가 뒷벽 창을 봄)입니다. 펼치면 모든 부품면이 위로 보여 디버깅·납땜이 쉽고, 핀헤더 없이 패드에 선을 직접 납땜해 깊이를 줄입니다(바깥 약 55 × 91 × 46 mm + 받침 12 mm). 치수는 데이터시트 기준 추정이며 실물을 잰 뒤 `docs/gen_case_layout_v5.py`의 `PARTS` 표를 고쳐 다시 생성합니다. 이전 초안 4(세로, L자 레인 기판)는 [docs/case-layout-v4.svg](docs/case-layout-v4.svg).
+초안 5 (2026-12-03): 앞뚜껑 TFT 뒤로 패널 세 장을 Z자로 접어 넣습니다. 패널 1은 ESP32와 레인 기판(만능기판 6줄×6구멍)·AMS1117 모듈·캡·분압을 한 장에, 패널 2는 SEN68·ZE07(부품면이 뒤), 패널 3은 SCD41·SHT45(뒤집어 달아 감지부가 뒷벽 창을 봄)입니다. 펼치면 모든 부품면이 위로 보여 디버깅·납땜이 쉽고, 핀헤더 없이 패드에 선을 직접 납땜해 깊이를 줄입니다(바깥 약 55 × 91 × 46 mm + 받침 12 mm). 치수는 데이터시트 기준 추정이며 실물을 잰 뒤 `docs/gen_case_layout_v5.py`의 `PARTS` 표를 고쳐 다시 생성합니다. 이전 초안 4(세로, L자 레인 기판)는 [docs/case-layout-v4.svg](docs/case-layout-v4.svg). 이 초안들의 MCU는 옛 ESP32-S3 보드입니다. 본 보드 NodeMCU-32S 기준 포맥스 CNC 케이스 초안(DEC-HW-13)은 [docs/fold-panel-top.svg](docs/fold-panel-top.svg)·[docs/case-fold-assembly.svg](docs/case-fold-assembly.svg).
 
 ### 전원 트리
 
 ```mermaid
 flowchart LR
-    USB["5V 2A 충전기"] --> ESP["ESP32-S3 보드 USB 포트"]
+    USB["5V 2A 충전기"] --> ESP["NodeMCU-32S 보드 USB-C 포트"]
     ESP --> LDO["보드 LDO 3.3V"]
     LDO --> MR["MCU 3.3V 레일<br/>ESP32 · TFT"]
-    ESP -- "보드 5V 핀 (출력)" --> V5["5V 레인<br/>470µF ×2 + 100nF"]
+    ESP -- "보드 5V/VIN 핀 (출력)" --> V5["5V 레인<br/>470µF ×2 + 100nF"]
     V5 --> AMS["AMS1117-3.3 모듈<br/>470µF + 100nF"]
     AMS --> SR["센서 3.3V 레일<br/>SEN68 (+470µF) · SCD41 (+470µF) · SHT45"]
     V5 --> ZE["ZE07-CO 5V"]
@@ -79,22 +80,22 @@ flowchart LR
 - 센서 레일 레귤레이터는 **AMS1117-3.3 모듈**(2026-12-03 LM1117 TO-220에서 변경, DEC-PWR-06, 최대 800mA)입니다. 핀은 GND·OUT·VIN(2.54mm)이고, 핀헤더를 떼고 패드에 직접 납땜합니다. 모듈에는 세라믹 캡만 있어서 출력 핀 옆에 **470µF 일반 전해**를 달아 발진을 막습니다(세라믹만이면 ESR이 너무 낮음). 3.3V 잡음 실측에서 문제가 보이면 10µF 탄탈을 추가합니다. 평균 발열 약 0.14W라 방열판은 필요 없습니다.
 - 캡은 레인 기판에만 답니다. 센서 보드에 100nF가 없으면 센서 쪽에 100nF를 더합니다.
 - 소모 전류는 5V 기준 평균 약 0.15~0.27A, 순간 최대 약 0.72A입니다(실측 필요). 어댑터는 5V 2A를 권장합니다.
-- 시험 단계는 **ESP32 보드의 USB 포트 하나로 전부 급전**합니다(SS34·AO3400 안 씀). 별도 USB-C 전원 입력은 시험 후 정하며, 그때는 보드 USB 포트와 동시에 꽂지 않습니다.
-- TFT 백라이트는 LED 핀 전류가 약 10mA 이하일 때만 GPIO 13 PWM에 바로 연결하고, 더 크면 MCU 3.3V에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드합니다 (DES-HW-05, 실측 필요).
+- 시험 단계는 **보드의 USB-C 포트 하나로 전부 급전**합니다(SS34·AO3400 안 씀). 케이스에서는 USB-C 앵글 플러그를 바닥 구멍으로 꽂습니다. 별도 USB-C 전원 입력은 시험 후 정하며, 그때는 보드 USB 포트와 동시에 꽂지 않습니다. 보드 USB → 5V 핀 경로의 다이오드·전압 강하와 보드 LDO는 실측 필요입니다.
+- TFT 백라이트는 LED 핀 전류가 약 10mA 이하일 때만 GPIO 32(NodeMCU-32S) PWM에 바로 연결하고, 더 크면 MCU 3.3V에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드합니다 (DES-HW-05, 실측 필요).
 
-### 핀 배정 (ESP32-S3-DevKitC-1 N8R8)
+### 핀 배정 (NodeMCU-32S)
 
-기준은 [design.md DES-HW-03](docs/spec/design.md#des-hw-03-핀-배정-esp32-s3-devkitc-1--구현) (요약)
+기준은 [design.md DES-HW-03](docs/spec/design.md#des-hw-03-핀-배정-nodemcu-32s--구현) (요약, 코드 `firmware/include/pins_nodemcu32s.h`)
 
 | 기능 | GPIO | | 기능 | GPIO |
 |---|---|---|---|---|
-| I2C SDA / SCL | 1 / 2 | | TFT SCK / MOSI | 12 / 11 |
-| 5V 전압 ADC (분압) | 4 | | TFT CS / DC / RST | 10 / 9 / 14 |
-| 센서 3.3V 전압 ADC (분압) | 5 | | TFT 백라이트 PWM | 13 |
-| (비움) | 6 / 7 / 15 / 17 / 18 | | UART1 RX ← ZE07 TX (수신 전용, ZE07 RXD 미연결) | 16 |
-| SPI MISO (TFT SDO · 터치 T_DO) | 8 | | 터치 CS / IRQ (XPT2046) | 21 / 39 |
+| I2C SDA / SCL | 21 / 22 | | TFT SCK / MOSI (VSPI) | 18 / 23 |
+| 5V 전압 ADC (분압) | 34 | | TFT CS / DC / RST | 27 / 26 / 25 |
+| 센서 3.3V 전압 ADC (분압) | 35 | | TFT 백라이트 PWM | 32 |
+| (비움) | 13 / 14 / 17 / 36 / 39 | | UART1 RX ← ZE07 TX (수신 전용, ZE07 RXD 미연결) | 16 |
+| SPI MISO (TFT SDO · 터치 T_DO) | 19 | | 터치 CS / IRQ (XPT2046) | 33 / 4 |
 
-사용 금지: 0, 3, 45, 46 (스트래핑), 19, 20 (USB), 35~37 (Octal PSRAM), 38·48 (보드 RGB LED)
+사용 금지: 6~11 (내장 플래시), 0·2·5·12·15 (스트래핑), 1·3 (UART0 = USB 로그·업로드). 34~39는 입력 전용·풀업 없음. 옛 ESP32-S3 핀 표는 design.md DES-HW-03 아래 '옛 표'에 기록으로 남겼습니다.
 
 ---
 
@@ -104,7 +105,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-    subgraph DEV["측정기 (ESP32-S3)"]
+    subgraph DEV["측정기 (ESP32 NodeMCU-32S)"]
         HW["센서 (SEN68 · SCD41 · SHT45 · ZE07)<br/>터치"] --> FW["펌웨어"]
         FW --> TFT["TFT 화면"]
     end
@@ -199,7 +200,7 @@ stateDiagram-v2
 ```mermaid
 sequenceDiagram
     autonumber
-    participant ESP as ESP32-S3 (aqmon-xxxx.local)
+    participant ESP as ESP32 NodeMCU-32S (aqmon-xxxx.local)
     participant DRV as Edge 드라이버 (허브 v3)
     participant APP as SmartThings 앱
 
@@ -270,8 +271,8 @@ airqualitymonitor/
 ├── CLAUDE.md          # 작업 지침 (로컬 전용, git 제외)
 ├── README.md          # 이 문서
 ├── UI_DESIGN.md       # 화면 설계 (그림 docs/ui/*.png, 시뮬레이터 docs/ui/simulator.html)
-├── firmware/          # PlatformIO 프로젝트 (env: esp32s3, native, i2cscan, tfttest, nodemcu)
-│   ├── include/pins.h
+├── firmware/          # PlatformIO 프로젝트 (env: esp32 = 본 보드 NodeMCU-32S, esp32_i2cscan, esp32_tfttest, native; 옛 S3 esp32s3·i2cscan·tfttest, ESP8266 nodemcu)
+│   ├── include/pins_nodemcu32s.h  # 본 보드 핀 (pins.h는 옛 S3 표)
 │   ├── lib/           # 하드웨어 무관 로직: api, bridge, history, i2c_check, net_logic, power_monitor,
 │   │                  #   secure_store, sensirion_data, sensors, settings, touch, ui, ze07
 │   ├── src/           # main.cpp, display/, net/, sensors/, storage/, power/, bringup/ (시험 펌웨어)
@@ -284,10 +285,10 @@ airqualitymonitor/
     ├── project-log.md # 부품·구매·진행 이력
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
-    ├── wiring-*.svg   # 배선도: fritzing 전체 (gen_wiring_full.py) · bringup · nodemcu
+    ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
     └── case-layout-v5.svg  # 케이스 내부 배치 초안 5, TFT 앞뚜껑 + 3면 Z접기 (gen_case_layout_v5.py)
 ```
 
 ## 진행 상황
 
-NodeMCU-32S 임시 보드(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). ZE07-CO 연결, ESP32-S3 본 보드, 전원 실측, 케이스(포맥스 CNC, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.
+NodeMCU-32S(클래식 ESP32)에서 센서 3종(SEN68·SCD41·SHT45)·화면·터치가 동작하고, SmartThings Hub v3에 Edge 드라이버를 설치해 앱으로 값 갱신·허브 시각 동기화·[허브 연결] 페어링까지 확인했습니다 (2026-12-04). 2026-12-04에 이 보드를 본 MCU 보드로 정했습니다 (DEC-HW-14, ESP32-S3에서 변경). 이 보드에는 OTA가 없어(REQ-NET-14 미결) 펌웨어는 USB로 올립니다. ZE07-CO 연결, 전원 실측(보드 USB-C → 5V 핀 경로 포함), 케이스(포맥스 CNC, DEC-HW-13), 보정·24시간 시험이 남았습니다. native 시험 214개, 드라이버 시험 74개 통과. 요구사항별 구현·검증 상태는 [docs/spec/traceability.md](docs/spec/traceability.md), 진행 이력은 [docs/project-log.md](docs/project-log.md)를 참고하세요.

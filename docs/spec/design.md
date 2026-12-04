@@ -1,7 +1,8 @@
 # 설계 (DES)
 
-- 상태: 2026-12-03 기준. 요구사항을 **어떻게** 만족하는가. 각 항목에 만족하는 REQ와 근거 DEC를 적는다
-- **이 문서가 핀 배정(DES-HW-03), I2C 주소(DES-HW-04), HTTP API 스키마(DES-NET-03)의 단일 기준**이다. 다른 문서는 여기를 링크한다. 바꾸면 `firmware/include/pins.h`·`lib/api`와 함께 고친다
+- 상태: 2026-12-03 기준 (2026-12-04 본 보드 NodeMCU-32S 반영, DEC-HW-14). 요구사항을 **어떻게** 만족하는가. 각 항목에 만족하는 REQ와 근거 DEC를 적는다
+- **이 문서가 핀 배정(DES-HW-03), I2C 주소(DES-HW-04), HTTP API 스키마(DES-NET-03)의 단일 기준**이다. 다른 문서는 여기를 링크한다. 바꾸면 `firmware/include/pins_nodemcu32s.h`(본 보드 NodeMCU-32S, 2026-12-04 DEC-HW-14)·`lib/api`와 함께 고친다. `firmware/include/pins.h`의 ESP32-S3 표는 옛 기준
+- 본 MCU 보드는 2026-12-04부터 **NodeMCU-32S** (DEC-HW-14, DES-HW-07). 아래에서 ESP32-S3로 적힌 곳은 옛 기준을 기록으로 남긴 것이고, 보드 변경 영향(미결)은 DES-HW-07 끝에 모음
 - 화면 배치·터치 조작·경고 기준 기본값 표는 [UI_DESIGN.md](../../UI_DESIGN.md)가 설계 본문 (DES-UI-01이 가리킴)
 - 상태: **구현** 코드·테스트 있음 (실물 미확인 포함) · **설계** 문서만 · **계획** 승인된 요구사항이 있으나 설계 미완
 - 실측이 필요한 값은 "실측 필요"로 표시
@@ -13,20 +14,21 @@
 만족: REQ-SYS-01·03·04 · 결정: DEC-SEN-01, DEC-NET-03
 
 ```
-[센서·터치] ─I2C/UART/SPI─ [ESP32-S3 펌웨어 + TFT] ─Wi-Fi/LAN─ [SmartThings Hub v3: Edge 드라이버] ─ SmartThings 앱
+[센서·터치] ─I2C/UART/SPI─ [ESP32(NodeMCU-32S) 펌웨어 + TFT] ─Wi-Fi/LAN─ [SmartThings Hub v3: Edge 드라이버] ─ SmartThings 앱
 
                     [SmartThings Hub v3]
                             │ Wi-Fi (HTTP 폴링, mDNS, 이벤트 즉시 전달, 허브 시각)
- I2C (SDA 1, SCL 2) ── [ESP32-S3] ── UART1 (RX 16 수신 전용, 9600bps) ── ZE07-CO
-  SEN68  0x6B               │     ── SPI2 (SCK 12, MOSI 11, MISO 8, CS 10, DC 9, RST 14) ── TFT, 백라이트 PWM 13, 터치 (CS 21, IRQ 39)
+ I2C (SDA 21, SCL 22) ── [NodeMCU-32S] ── UART1 (RX 16 수신 전용, 9600bps) ── ZE07-CO
+  SEN68  0x6B               │     ── VSPI (SCK 18, MOSI 23, MISO 19, CS 27, DC 26, RST 25) ── TFT, 백라이트 PWM 32, 터치 (CS 33, IRQ 4)
   SCD41  0x62               │
-  SHT45  0x44               ├── ADC1 (GPIO 4 ← 5V 분압, GPIO 5 ← 센서 3.3V 분압)
-                            └── 네이티브 USB (CDC) ── 디버그 로그, 펌웨어 업로드
+  SHT45  0x44               ├── ADC1 (GPIO 34 ← 5V 분압, GPIO 35 ← 센서 3.3V 분압)
+                            └── USB-UART (CP2102/CH340, UART0) ── 디버그 로그, 펌웨어 업로드
 ```
 
-- MCU: ESP32-S3-DevKitC-1-N8R8 (Octal PSRAM → GPIO 35~37 사용 불가)
+- MCU: **NodeMCU-32S** (ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형, 2026-12-04 DEC-HW-14). 자세한 것은 DES-HW-07
+- (옛 기준, 2026-12-04까지) ESP32-S3-DevKitC-1-N8R8: I2C 1·2, SPI2 12·11·8, TFT CS 10·DC 9·RST 14·백라이트 13, 터치 21·39, ADC 4·5, 네이티브 USB CDC. 표는 DES-HW-03 옛 표
 - 펌웨어: PlatformIO + Arduino (espressif32 7.1.3), ESPHome 안 씀. 클라우드·인터넷 서비스 호출 없음 (시각도 허브에서, DES-NET-05)
-- UART는 UART1만 (로그는 USB CDC). SPI는 TFT와 터치(XPT2046)가 SPI2 공유, CS로 구분 (터치 ≤2.5MHz, TFT 40MHz부터)
+- UART는 UART1만 (로그는 UART0 → 보드 USB-UART 칩). SPI는 TFT와 터치(XPT2046)가 VSPI 공유, CS로 구분 (터치 ≤2.5MHz, TFT 40MHz부터)
 
 ### DES-SYS-02 펌웨어 모듈 구성 — 구현
 
@@ -47,13 +49,13 @@
 | `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙 | `test_net` |
 | `lib/power_monitor` | 전압 평균·최저/최고·경고 (DES-PWR-03) | `test_power` |
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
-| `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (`env:esp32s3`) |
+| `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`, 옛 S3 `env:esp32s3`) |
 | `src/display/` | LovyanGFX 그리기 (DES-UI-05) | 빌드 |
 | `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터 | 빌드 |
 | `src/sensors/arduino_sensors.h` | I2C·UART 실물 어댑터 | 빌드 |
 | `src/storage/` | NVS·LittleFS 어댑터 | 빌드 |
 | `src/power/voltage.*` | ADC 어댑터 | 빌드 |
-| `src/bringup/` | 시험 펌웨어 `env:i2cscan`·`tfttest`·`nodemcu` (DES-HW-06) | 빌드 |
+| `src/bringup/` | 시험 펌웨어 `env:esp32_i2cscan`·`esp32_tfttest` (본 보드), `env:i2cscan`·`tfttest` (옛 S3)·`nodemcu` (ESP8266) (DES-HW-06) | 빌드 |
 
 ### DES-SYS-03 워치독·재부팅 기록 — 구현
 
@@ -105,9 +107,9 @@
 만족: REQ-PWR-01·02 · 결정: DEC-PWR-02, DEC-PWR-04, DEC-PWR-05
 
 ```
-시험 단계 (지금): 5V 2A 충전기 ──USB──> ESP32-S3 보드 USB 포트
-   ├──> 온보드 LDO(SGM2212, 800mA) ──> MCU 3.3V 레일 (ESP32, TFT+백라이트)
-   └──> 보드 5V 핀 (출력) ──> 레인 기판 5V 레인 ── 470µF ×2 + 100nF
+시험 단계 (지금): 5V 2A 충전기 ──USB-C──> NodeMCU-32S 보드 USB-C 포트 (2026-12-04 DEC-HW-14, 케이스 바닥으로 앵글 플러그)
+   ├──> 보드 LDO (원판은 AMS1117-3.3 약 800mA, USB-C 변형은 실물 확인 필요) ──> MCU 3.3V 레일 (ESP32, TFT+백라이트)
+   └──> 보드 5V/VIN 핀 (출력) ──> 레인 기판 5V 레인 ── 470µF ×2 + 100nF
           ├──> AMS1117-3.3 모듈 ── 470µF + 100nF ──> 센서 3.3V 레일 ──> SEN68 (+470µF), SCD41 (+470µF), SHT45
           └──> ZE07-CO Vin (+100nF)
 
@@ -115,6 +117,8 @@
    → ESP32 USB 포트와 브레이크아웃을 동시에 꽂지 않음 (업로드 전 브레이크아웃 전원 뽑기)
 ```
 
+- (옛 기준, 2026-12-04까지) ESP32-S3-DevKitC-1 USB 포트 → 온보드 LDO SGM2212 800mA → 보드 5V 핀. 구성은 같음
+- NodeMCU-32S: USB VBUS ↔ 5V/VIN 핀 사이 다이오드·퓨즈 유무와 0.72A에서의 전압 강하는 **실측 필요** (보드 회로가 변형마다 다를 수 있음). 다이오드가 있으면 5V 레인이 그만큼 낮아져 AMS1117 드롭아웃 여유(DES-PWR-02)가 줄어듦
 - 어댑터 5V 2A 권장(최소 1A). PC USB 2.0 포트(500mA)는 피크에서 부족할 수 있음
 - 큰 캡은 수 ms 강하만 메움 → 짧고 굵은 케이블. 강하 여부는 NodeMCU A0 기록(`[vbus]` 최저값)과 DES-PWR-03으로 확인
 
@@ -125,7 +129,7 @@
 - 센서 레일(AMS1117 모듈)과 MCU 레일(보드 LDO)은 잇지 않음 (Wi-Fi 송신·백라이트 전류 변동 차단). GND 공통, USB GND 근처 한 점 접지
 - AMS1117-3.3 모듈: 핀 GND·OUT·VIN (2.54mm), 크기 ≈17×11mm (실측 필요). 핀헤더를 떼고 패드에 전선 직접 납땜 (DEC-HW-11), 부품면이 위로 눕혀 붙임. 모듈에 0805 세라믹 캡 4개(입력·출력)와 전원 LED(D1 + R1 1kΩ, 약 1mA)가 있음. LED 빛이 거슬리면 D1을 떼어냄
 - 출력 캡: 모듈의 세라믹만 있으면 ESR이 너무 낮아 발진할 수 있음 → OUT 패드 바로 옆에 470µF 일반 전해(저ESR 고분자 아님)를 달아 ESR을 채우고 부하 변동도 완충. 10µF 탄탈은 기본으로 달지 않고, VER-PWR-03에서 3.3V 잡음이 30mV p-p를 넘거나 발진하면 OUT–GND에 추가
-- 드롭아웃 약 1.0V (320mA) → VIN 4.3~4.4V 이상이면 3.3V 유지. 보드 5V 핀 4.7~4.9V라 여유 0.3~0.5V (IO4 5V 측정으로 확인). 발열 평균 0.14W, 방열판 불필요
+- 드롭아웃 약 1.0V (320mA) → VIN 4.3~4.4V 이상이면 3.3V 유지. 보드 5V 핀 4.7~4.9V라 여유 0.3~0.5V (5V 측정으로 확인: NodeMCU-32S GPIO 34, 옛 S3 IO4). 발열 평균 0.14W, 방열판 불필요
 - 전해 캡 16V (모두 470µF Ø8): 5V 입력 2개 (1000µF 대신, DEC-PWR-05), AMS1117 출력 1개, SEN68 쪽 1개 (패널 1), SCD41 쪽 1개 (패널 3, SCD41 전원 패드 옆) → 470µF 5개. 각 지점 100nF. 센서 보드에 100nF가 없으면 센서 VDD–GND에 추가 (SCD41 리플 30mV p-p)
 - SEN68 핀 1 VDD, 2 GND, 3 SDA, 4 SCL, 5 GND, 6 VDD → VDD 2개·GND 2개 모두 연결
 
@@ -133,10 +137,12 @@
 
 만족: REQ-PWR-04~07, REQ-UI-01 · 결정: DEC-PWR-01
 
-- 5V 레인 → 100kΩ/100kΩ → GPIO 4 (ADC1_CH3, 약 2.5V). 센서 3.3V → 100kΩ/100kΩ → GPIO 5 (ADC1_CH4, 약 1.65V). 각 ADC 핀에 100nF
+- 본 보드 NodeMCU-32S (2026-12-04 DEC-HW-14): 5V 레인 → 100kΩ/100kΩ → **GPIO 34** (ADC1_CH6, 약 2.5V). 센서 3.3V → 100kΩ/100kΩ → **GPIO 35** (ADC1_CH7, 약 1.65V). 각 ADC 핀에 100nF. 34·35는 입력 전용 핀
+- (옛 S3) GPIO 4 (ADC1_CH3)·GPIO 5 (ADC1_CH4)
 - ADC1만 (ADC2는 Wi-Fi와 충돌). 감쇠 11dB, `analogReadMilliVolts()` × 2, 16회 평균, 1초마다. 부팅 후 최저·최고
+- 클래식 ESP32 ADC는 S3보다 비선형이 커서 11dB 감쇠 위쪽(약 2.5V 이상)·아래쪽 끝에서 오차가 큼. 5V 분압 2.5V가 그 경계라 ±2% 기준(DEC-SYS-02)을 맞추려면 `v5_scale` 보정이 필요할 수 있음 (실측 필요)
 - 경고: 5V < 4.75V, 센서 3.3V가 3.20~3.40V 밖. 보정 배율 `v5_scale`·`v33_scale` (멀티미터 실측)
-- 분압기 장착은 빌드 플래그 `-DAQ_HAS_VSENSE=1`. 코드 `lib/power_monitor`, `src/power/voltage.*`
+- 분압기 장착은 빌드 플래그 `-DAQ_HAS_VSENSE=1`. 본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--" → 분압기를 달면 플래그를 켬. 코드 `lib/power_monitor`, `src/power/voltage.*`
 
 ### DES-PWR-04 전류 예산 — 분석 (실측 필요)
 
@@ -148,7 +154,7 @@
 | SCD41 | 센서 3.3V | 3.2mA (저전력 30초) | 175mA (최대 205mA) | 데이터시트 |
 | SHT45 | 센서 3.3V | 0.1mA 미만 | 약 1mA | |
 | **센서 레일 합** | AMS1117 | **약 80mA** | **약 320mA** | SCD41+SEN68 동시 가정 |
-| ESP32-S3 | MCU 3.3V | 40~100mA | 약 340mA (Wi-Fi 송신) | |
+| ESP32 (NodeMCU-32S) | MCU 3.3V | 40~100mA | 약 340mA (Wi-Fi 송신) | S3 때 값 준용, 클래식 ESP32 송신 피크도 비슷한 수준 (실측 필요) |
 | TFT 패널+백라이트 | MCU 3.3V | 꺼짐 0 / 켜짐 30~80mA | 80mA | 실측 필요 |
 | **MCU 레일 합** | 보드 LDO | **40~145mA** | **약 390mA** | |
 | ZE07-CO | 5V | 수 mA | 10mA 이하 추정 | 매뉴얼 미표기 |
@@ -157,8 +163,8 @@
 | 공급 장치 | 정격 | 요구 (최악) | 판정 |
 |---|---|---|---|
 | USB 어댑터 5V | 2A 권장 (최소 1A) | 0.72A | ✅ |
-| ESP32 보드 USB → 5V 핀 경로 | 보드 정격 확인 필요 | 0.72A | ⚠️ 실측 (보호 소자 전압 강하) |
-| 보드 LDO SGM2212 | 800mA | 390mA | ✅ (평균 0.26W) |
+| NodeMCU-32S USB-C → 5V/VIN 핀 경로 | 보드 정격 확인 필요 | 0.72A | ⚠️ 실측 (다이오드·퓨즈 전압 강하) |
+| NodeMCU-32S 보드 LDO (원판 AMS1117-3.3, 변형은 확인 필요) | 약 800mA | 390mA | ✅ 예상 (평균 약 0.26W, 실물 부품 확인 필요). 옛 S3는 SGM2212 800mA |
 | AMS1117-3.3 모듈 | 800mA | 320mA | ✅ (평균 0.14W, 드롭아웃 여유 0.3~0.5V) |
 
 ## 4. 하드웨어 (HW)
@@ -167,7 +173,7 @@
 
 만족: REQ-HW-03·04·05·07 · 결정: DEC-HW-10 (초안 4 DEC-HW-04 대체), DEC-HW-08, DEC-HW-11
 
-- 그림 `docs/case-layout-v5.svg` (생성 `docs/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표). 안쪽 50×86×≈41.6mm, 바깥 약 54.8×90.8×46.4mm + 받침 12mm
+- 그림 `docs/case-layout-v5.svg` (생성 `docs/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표). 안쪽 50×86×≈41.6mm, 바깥 약 54.8×90.8×46.4mm + 받침 12mm. **이 그림의 MCU는 옛 ESP32-S3 보드** (그대로 둠). 본 보드 NodeMCU-32S(DEC-HW-14) 기준 포맥스 케이스 초안은 `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (DEC-HW-13, 생성 `docs/gen_fold_case_draft.py`)
 - 앞뚜껑 = TFT (따로 고정, 패널 1과 선 11가닥). 패널 48×82 세 장을 펼친 띠 [TFT][1][2][3]로 두고 TFT|1 골접기, 1|2 산접기, 2|3 골접기 → 앞에서 뒤로 TFT·1·2·3
   - 패널 1 = ESP32 (왼쪽 세로, 헤더 없음, 안테나 위·옆 비움, USB 아래 받침으로) + 오른쪽 줄에 레인 기판 6줄×6구멍 (3.3V 센서·GND A·SDA·SCL·5V·GND B)·AMS1117 모듈·470µF ×4 (5V 입력 2, AMS1117 출력 1, SEN68 1)·분압 2조. 부품면이 앞 (TFT 뒷면과 ≈1mm, 절연)
   - 패널 2 SEN68·ZE07: 부품면이 뒤 (흡·배기 면, 캔이 패널 3 창으로). 판 1과 등을 맞댐
@@ -192,9 +198,36 @@
 - `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`). 거꾸로면 `-DAQ_TFT_ROTATION=0`. 시리얼 `[tft]` 로그
 - 터치 XPT2046 저항막 (T_CLK·T_CS·T_DIN·T_DO·T_IRQ), 10ms마다 읽기, 보정값 8개는 NVS
 
-### DES-HW-03 핀 배정 (ESP32-S3-DevKitC-1) — 구현
+### DES-HW-03 핀 배정 (NodeMCU-32S) — 구현
 
-만족: REQ-HW-01, REQ-PWR-04, REQ-SEN-01 · **단일 기준**. 코드 `firmware/include/pins.h` (NodeMCU 임시 시험은 `pins_nodemcu.h`, 별도)
+실물 확인 2026-12-03 (ZE07·전압 분압 제외) · 만족: REQ-HW-01, REQ-PWR-04, REQ-SEN-01 · 결정: DEC-HW-14 (2026-12-04) · **단일 기준**. 코드 `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`, `env:esp32`·`esp32_i2cscan`·`esp32_tfttest`). 배선도 `docs/wiring-nodemcu32s.svg`
+
+| 기능 | GPIO | 연결 |
+|---|---|---|
+| I2C SDA | 21 | SEN68, SCD41, SHT45 (기본 I2C 핀) |
+| I2C SCL | 22 | 〃 |
+| 5V 전압 (ADC) | 34 | 5V 레인 100kΩ/100kΩ 분압 → ADC1_CH6 (입력 전용) |
+| 센서 3.3V 전압 (ADC) | 35 | AMS1117 출력 100kΩ/100kΩ 분압 → ADC1_CH7 (입력 전용) |
+| UART RX | 16 | ZE07-CO TX (3V TTL, UART1 수신 전용) |
+| TFT SCK | 18 | VSPI 기본 (터치 T_CLK 공유) |
+| SPI MISO | 19 | TFT SDO + 터치 T_DO (공유) |
+| TFT MOSI | 23 | (터치 T_DIN 공유) |
+| TFT RST | 25 | |
+| TFT DC | 26 | |
+| TFT CS | 27 | |
+| TFT 백라이트 (PWM) | 32 | LEDC PWM (DES-HW-05) |
+| 터치 CS | 33 | XPT2046 T_CS |
+| 터치 IRQ | 4 | XPT2046 T_IRQ (눌리면 LOW, 하강 에지로 화면 깨우기. 내부 풀업 가능한 핀) |
+| 비움 | 13, 14, 17 | 17은 ZE07 RXD 미연결이라 비움 (DEC-HW-09) |
+| 비움 (입력 전용) | 36 (VP), 39 (VN) | 풀업 없음 |
+| 사용 금지 | 6~11 (내장 플래시), 0·2·5·12·15 (스트래핑. 0은 BOOT 버튼으로만 읽음, 2는 보드 LED), 1·3 (UART0 = USB-UART 로그·업로드) | |
+
+- 남는 핀은 출력 가능 13·14·17, 입력 전용 36·39뿐 → 기능을 더하려면 핀이 빠듯함 (S3 때는 6·7·15·17·18 등 여유)
+- ADC는 ADC1(32~39)만 Wi-Fi와 같이 쓸 수 있음. 34·35는 입력 전용·풀업 없음이라 분압 입력에 적합
+
+#### 옛 표: ESP32-S3-DevKitC-1 (2026-12-04 폐기 → DEC-HW-14) — 기록
+
+코드 `firmware/include/pins.h` (`env:esp32s3`·`i2cscan`·`tfttest`, 코드는 남아 있음). 배선도 `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`와 케이스 초안 3~5 그림(`case-layout*.svg`)은 이 S3 보드를 그린 것
 
 | 기능 | GPIO | 연결 |
 |---|---|---|
@@ -231,27 +264,38 @@
 
 ### DES-HW-05 TFT 백라이트 — 설계 (실측 필요)
 
-만족: REQ-UI-30·39 · 결정: DEC-HW-05 · LED 핀을 3.3V에 물렸을 때 전류를 먼저 잼. 약 10mA 이하면 GPIO 13 LEDC PWM 직결. 크면 LED 핀을 3V3_MCU에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드 (밝기·취침 밝기 메뉴 숨김, 화면 끔은 패널 sleep)
+만족: REQ-UI-30·39 · 결정: DEC-HW-05 · LED 핀을 3.3V에 물렸을 때 전류를 먼저 잼. 약 10mA 이하면 GPIO 32 (NodeMCU-32S, 옛 S3는 GPIO 13) LEDC PWM 직결. 지금 `env:esp32`는 `AQ_BACKLIGHT_PWM=1`로 실물 동작 중이나 전류는 미측정. 크면 LED 핀을 3V3_MCU에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드 (밝기·취침 밝기 메뉴 숨김, 화면 끔은 패널 sleep)
 
 ### DES-HW-06 시제품·bring-up — 구현
 
 만족: REQ-SEN-12 (진품 검증) · 검증 수단
 
 - 브레드보드 830홀 2개. 전원부(AMS1117 모듈, 캡)는 레인 기판에 납땜, 신호선만 점퍼. SEN68은 SEN6x 브레이크아웃 + JST-GH 6핀(핀 순서 1:1 확인), ZE07은 좁은 핀 간격이라 소켓·암 점퍼
-- 시험 펌웨어: `env:i2cscan` (`src/bringup/i2c_scan.cpp`, 풀업·붙잡힘·스캔·ID), `env:tfttest` (`tft_touch_test.cpp`, 패널 판별·색·터치 보정·백라이트), `env:nodemcu` (`nodemcu_test.cpp`, ESP8266 임시 시험 + A0 전압 기록)
-- 시험 펌웨어 (NodeMCU-32S, DES-HW-07): `env:esp32` (본 펌웨어), `env:esp32_i2cscan`, `env:esp32_tfttest`
-- 배선도: `docs/wiring-bringup.svg`, `docs/wiring-nodemcu32s.svg`, `docs/wiring-nodemcu.svg`, `docs/wiring-fritzing.svg`
+- 본 보드 NodeMCU-32S (DES-HW-07, 2026-12-04 DEC-HW-14): `env:esp32` (본 펌웨어), `env:esp32_i2cscan` (`src/bringup/i2c_scan.cpp`, 풀업·붙잡힘·스캔·ID), `env:esp32_tfttest` (`tft_touch_test.cpp`, 패널 판별·색·터치 보정·백라이트)
+- 옛 S3용 `env:i2cscan`·`env:tfttest`, ESP8266 임시 시험 `env:nodemcu` (`nodemcu_test.cpp`, A0 전압 기록)는 그대로 남음
+- 배선도: `docs/wiring-nodemcu32s.svg` (본 보드), `docs/wiring-nodemcu.svg` (ESP8266). `docs/wiring-bringup.svg`·`docs/wiring-fritzing.svg`는 옛 S3 보드를 그린 그림 (다시 그리지 않음, 연결 관계 참고용)
 
-### DES-HW-07 NodeMCU-32S 임시 시험 보드 — 구현 (실물 미확인)
+### DES-HW-07 NodeMCU-32S 본 MCU 보드 — 구현 · 실물 확인 (2026-12-03)
 
-만족: REQ-HW-02 (시험용) · 결정: DEC-HW-12. 코드 `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`), 배선도 `docs/wiring-nodemcu32s.svg` (생성 `docs/gen_wiring_nodemcu32s.py`)
+만족: REQ-HW-02 · 결정: DEC-HW-14 (2026-12-04, 본 보드로 확정. 그 전에는 DEC-HW-12 임시 시험 보드). 코드 `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`), 배선도 `docs/wiring-nodemcu32s.svg` (생성 `docs/gen_wiring_nodemcu32s.py`)
 
-- 보드: NodeMCU-32S (ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-UART 칩). ESP32-S3-N8R8을 구하기 전 시험용. 기준 설계(DES-HW-03)는 그대로
-- 핀: I2C SDA 21·SCL 22, SPI(VSPI) SCK 18·MOSI 23·MISO 19, TFT CS 27·DC 26·RST 25·백라이트 32, 터치 CS 33·IRQ 4, ZE07 RX 16, 전압 ADC 34(5V)·35(센서 3.3V). 금지 6~11(플래시)·0·2·5·12·15(스트래핑), 34~39는 입력 전용·풀업 없음
-- 전원: USB 5V → 보드 레귤레이터 3.3V로 TFT·센서 3개 모두 (AMS1117 모듈 없는 임시 구성), ZE07은 보드 5V 핀. 3.3V 최대 약 700mA
+- 보드: NodeMCU-32S (ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-UART 칩 CP2102/CH340). 사용자 보드는 **USB-C 커넥터 변형**. 크기는 **실측 필요** (Ai-Thinker 데이터시트 25.4 × 48.26 mm는 Micro USB 원판 기준, USB-C 변형은 다를 수 있음)
+- 2026-12-04까지는 ESP32-S3-N8R8을 구하기 전 임시 시험용이었고 기준 설계는 S3였음 (DEC-HW-12). 이제 핀 배정 단일 기준(DES-HW-03)이 이 보드
+- 핀: DES-HW-03 표. 요약 I2C SDA 21·SCL 22, SPI(VSPI) SCK 18·MOSI 23·MISO 19, TFT CS 27·DC 26·RST 25·백라이트 32, 터치 CS 33·IRQ 4, ZE07 RX 16, 전압 ADC 34(5V)·35(센서 3.3V)
+- 전원 (본 설계): USB-C 5V → 보드 LDO 3.3V(MCU·TFT) + 보드 5V/VIN 핀 → 레인 기판 5V → AMS1117 센서 레일·ZE07 (DES-PWR-01). 지금 bring-up 배선은 AMS1117 모듈 없이 보드 3.3V로 TFT·센서 3개 모두, ZE07은 보드 5V 핀 (임시 구성, 3.3V 최대 약 700mA)
 - 펌웨어 차이: 파티션 `huge_app.csv` (앱 3MB 한 칸) → OTA 없음 (`AQ_HAS_OTA=0`). PSRAM이 없어 화면 버퍼(240×320)를 16비트 150KB 대신 8비트 색 77KB로 잡음 (색이 256색으로 줄어듦), 그래프 기록은 내부 RAM. SPI 호스트 VSPI
 - 확인 순서: `esp32_i2cscan` → `esp32_tfttest` → `esp32`
-- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (BOOT만 누른 채 `pio run -t upload`는 실패했음)
+- 업로드: 실물 보드(CP2102)는 첫 업로드 뒤 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN 눌렀다 떼고 BOOT 뗌 → `esptool --before no_reset` (COM8, BOOT만 누른 채 `pio run -t upload`는 실패했음)
+
+#### 본 보드 변경 영향 (2026-12-04, DEC-HW-14) — 미결
+
+1. **OTA 없음**: `env:esp32`는 huge_app(앱 3MB 한 칸) → `AQ_HAS_OTA=0`. REQ-NET-14(OTA)·REQ-SEC-04(OTA 비밀번호)를 지금 충족 못 함 (DES-NET-06). 요구사항은 유지. 선택지: 앱을 1.9MB 아래로 줄여 OTA 두 칸(지금 앱 약 2.6MB), 플래시가 큰 보드 등. 그때까지 펌웨어 갱신은 케이스 바닥 USB-C로 유선
+2. **PSRAM 없음**: 화면 스프라이트가 16비트 150KB 대신 8비트 색 77KB (256색, 그라데이션·중간색이 거칠어짐), 그래프 기록(약 46KB)도 내부 RAM. 깜빡임 없음(REQ-UI-33)은 유지. 24시간 시험(REQ-SYS-07)에서 내부 RAM 여유(`free_heap`)를 볼 것. `/api/info` `free_psram`은 0
+3. **핀·ADC**: 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐. 전압 ADC는 GPIO 34·35 (ADC1), 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03). `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬
+4. **USB·전원**: 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01). USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요. 케이스는 USB-C 앵글 플러그를 바닥 구멍으로 (DEC-HW-13 초안 4 그림은 USB-C 앵글 플러그 구멍 약 13×8. 보드 가로 배치·실측 뒤 다시 맞춤)
+5. **업로드**: 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위)
+6. **옛 S3 그림**: `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠. NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, `docs/fold-panel-top.svg`, `docs/case-fold-assembly.svg`
+7. **펌웨어 주석**: `pins_nodemcu32s.h`·`platformio.ini`·`src/net/net.cpp` 주석이 아직 "임시 시험 보드 (DEC-HW-12)", `pins.h` 기본 표가 S3. 문서만 바꿨고 코드는 건드리지 않음 (다음 펌웨어 작업 때 DEC-HW-14로 정리)
 
 ## 5. 화면·터치 (UI)
 
@@ -273,7 +317,7 @@
 
 ### DES-UI-05 그리기 — 구현
 
-만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23 · LovyanGFX 1.3.0, PSRAM 스프라이트로 전체 갱신(깜빡임 없음), 글꼴 efontKR(24·16 굵게·10 굵게 제외) + FreeSansBold18pt7b(메인 값), 그래프 눈금 1·2·2.5·5×10ⁿ 4~6칸. 코드 `src/display/`
+만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23 · LovyanGFX 1.3.0, 스프라이트로 전체 갱신(깜빡임 없음. 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB, 옛 S3는 PSRAM 16비트, DEC-HW-14), 글꼴 efontKR(24·16 굵게·10 굵게 제외) + FreeSansBold18pt7b(메인 값), 그래프 눈금 1·2·2.5·5×10ⁿ 4~6칸. 코드 `src/display/`
 
 ### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 
@@ -339,9 +383,11 @@
 
 만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04 · 결정: DEC-NET-02 · RTC·NTP 없음. `POST /api/subscribe`의 `time`(UTC epoch 초, 2024-01-01 이후만, 아니면 400)으로 장치 시각이 없거나 5초 넘게 어긋날 때만 `settimeofday`. 인증된 요청만. 받기 전에는 가동시간으로 기록, 재부팅 경계는 그래프 빈 점. 코드 `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
 
-### DES-NET-06 OTA — 구현 (실물 미확인)
+### DES-NET-06 OTA — 구현 (옛 S3 `env:esp32s3`만) · ⚠ 본 보드에서 꺼짐 (미결)
 
 만족: REQ-NET-14, REQ-SEC-04 · 결정: DEC-SEC-04 · ArduinoOTA, 비밀번호 = API 토큰 (토큰이 없으면 OTA를 열지 않음, 토큰 재생성 때 같이 바뀜). 업로드 중 워치독 끔
+
+- ⚠ 본 보드 NodeMCU-32S `env:esp32` (DEC-HW-14): 4MB 플래시에 앱 3MB 한 칸(`huge_app.csv`)이라 `AQ_HAS_OTA=0`으로 OTA 코드를 빼고 빌드 → 지금은 REQ-NET-14·REQ-SEC-04를 충족 못 함. 펌웨어 갱신은 USB 유선. 해결 방법은 미결 (DES-HW-07 "본 보드 변경 영향" 1)
 
 ### DES-NET-07 허브 연결 판정 — 구현
 
