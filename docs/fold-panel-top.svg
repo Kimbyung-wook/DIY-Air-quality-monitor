@@ -1,30 +1,30 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1279" height="984" viewBox="0 0 1279 984">
+<svg xmlns="http://www.w3.org/2000/svg" width="1279" height="982" viewBox="0 0 1279 982">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="1279" height="984" fill="#ffffff"/>
+<rect x="0" y="0" width="1279" height="982" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >Z접기 판 — 펼친 평면도 (부품면 = 위)  초안 2</text>
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >판 3장 + 테이프 경첩 2곳. 모든 부품이 위를 봄 → 접으면 앞에서 뒤로 판1·판2·판3, 판3이 장치 뒷면</text>
 <text x="40.0" y="88.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >(판1 부품 → 앞, 판2 부품 → 뒤, 판3 부품 → 앞). 포맥스 2T, 치수 mm, 모두 실측 전 초안</text>
 <text x="40.0" y="110.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >부품 배치는 케이스 배치 초안 5를 옮긴 것 → 부품 실측 뒤 다시 배치</text>
-<rect x="369.6" y="320.4" width="59.8" height="220.8" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
-<line x1="399.5" y1="196.0" x2="399.5" y2="638.0" stroke="#1565c0" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="369.6" y="334.2" width="59.8" height="161.0" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
+<line x1="399.5" y1="196.0" x2="399.5" y2="636.2" stroke="#1565c0" stroke-width="2" stroke-dasharray="9 5"/>
 <text x="399.5" y="188.0" font-size="12" font-weight="700" fill="#1565c0" text-anchor="middle" >경첩 1 · 산접기</text>
-<rect x="620.4" y="320.4" width="139.4" height="220.8" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
-<line x1="690.0" y1="196.0" x2="690.0" y2="638.0" stroke="#d32f2f" stroke-width="2" stroke-dasharray="9 5"/>
+<rect x="620.4" y="334.2" width="139.4" height="161.0" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
+<line x1="690.0" y1="196.0" x2="690.0" y2="636.2" stroke="#d32f2f" stroke-width="2" stroke-dasharray="9 5"/>
 <text x="690.0" y="188.0" font-size="12" font-weight="700" fill="#d32f2f" text-anchor="middle" >경첩 2 · 골접기</text>
-<polygon points="160.3,219.2 228.2,219.2 228.2,210.0 320.2,210.0 320.2,219.2 388.0,219.2 398.4,219.2 398.4,265.2 388.0,265.2 388.0,320.4 384.6,320.4 384.6,541.2 388.0,541.2 388.0,614.8 320.2,614.8 320.2,624.0 228.2,624.0 228.2,614.8 160.3,614.8 160.3,265.2 150.0,265.2 150.0,219.2" fill="#eceff1" stroke="#455a64" stroke-width="2" />
-<text x="274.2" y="654.0" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 1: ESP32 + 레인 기판·전원 소자</text>
-<rect x="228.2" y="210.0" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<rect x="228.2" y="614.8" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<polygon points="411.0,219.2 478.9,219.2 478.9,210.0 570.9,210.0 570.9,219.2 638.8,219.2 649.1,219.2 649.1,265.2 638.8,265.2 638.8,614.8 570.9,614.8 570.9,624.0 478.9,624.0 478.9,614.8 411.0,614.8 411.0,541.2 414.5,541.2 414.5,320.4 411.0,320.4 411.0,265.2 400.7,265.2 400.7,219.2" fill="#eceff1" stroke="#455a64" stroke-width="2" />
-<text x="524.9" y="654.0" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 2: SEN68 · ZE07</text>
-<rect x="478.9" y="210.0" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<rect x="478.9" y="614.8" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<polygon points="741.3,219.2 809.2,219.2 809.2,210.0 901.2,210.0 901.2,219.2 969.0,219.2 979.4,219.2 979.4,265.2 969.0,265.2 969.0,614.8 901.2,614.8 901.2,624.0 809.2,624.0 809.2,614.8 741.3,614.8 741.3,265.2 731.0,265.2 731.0,219.2" fill="#eceff1" stroke="#455a64" stroke-width="2" />
-<text x="855.2" y="654.0" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 3 (= 뒷면): SCD41 · SHT45, 창</text>
-<rect x="809.2" y="210.0" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<rect x="809.2" y="614.8" width="92.0" height="9.2" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<text x="150.0" y="676.0" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빗금 = 뚜껑·바닥 슬롯 혀 (20 × 2, 끝이 케이스 바깥면과 맞음). 귀 = 옆벽 위 노치에 걸려 높이를 정함</text>
+<polygon points="160.3,218.3 228.2,218.3 228.2,210.0 320.2,210.0 320.2,218.3 388.0,218.3 398.4,218.3 398.4,264.3 388.0,264.3 388.0,334.2 384.6,334.2 384.6,495.2 388.0,495.2 388.0,613.9 375.4,613.9 375.4,622.2 283.4,622.2 283.4,613.9 160.3,613.9 160.3,264.3 150.0,264.3 150.0,218.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<text x="274.2" y="652.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 1: ESP32 + 레인 기판·전원 소자</text>
+<rect x="228.2" y="210.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<rect x="283.4" y="613.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<polygon points="411.0,218.3 478.9,218.3 478.9,210.0 570.9,210.0 570.9,218.3 638.8,218.3 649.1,218.3 649.1,264.3 638.8,264.3 638.8,613.9 515.7,613.9 515.7,622.2 423.7,622.2 423.7,613.9 411.0,613.9 411.0,495.2 414.5,495.2 414.5,334.2 411.0,334.2 411.0,264.3 400.7,264.3 400.7,218.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<text x="524.9" y="652.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 2: SEN68 · ZE07</text>
+<rect x="478.9" y="210.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<rect x="423.7" y="613.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<polygon points="741.3,218.3 809.2,218.3 809.2,210.0 901.2,210.0 901.2,218.3 969.0,218.3 979.4,218.3 979.4,264.3 969.0,264.3 969.0,613.9 956.4,613.9 956.4,622.2 864.4,622.2 864.4,613.9 741.3,613.9 741.3,264.3 731.0,264.3 731.0,218.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<text x="855.2" y="652.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 3 (= 뒷면): SCD41 · SHT45, 창</text>
+<rect x="809.2" y="210.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<rect x="864.4" y="613.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
+<text x="150.0" y="674.2" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빗금 = 혀 20 × 1.8 (바깥면보다 0.2 안쪽). 위 혀 가운데, 아래 혀 오른쪽 (바닥 USB 구멍 피함). 귀 = 옆벽 노치에 걸려 높이 결정. 점무늬 = 판3 창</text>
 <rect x="284.5" y="233.0" width="87.4" height="36.8" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
 <text x="328.2" y="251.4" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 옆 비움</text>
 <rect x="551.3" y="233.0" width="86.5" height="368.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
@@ -72,63 +72,62 @@
 <rect x="742.2" y="481.4" width="81.9" height="116.8" rx="3" fill="#2e7d32cc" stroke="#2e7d32" stroke-width="1.5" />
 <text x="783.2" y="538.8" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" >SHT45</text>
 <text x="783.2" y="551.8" font-size="9" font-weight="400" fill="#e8f5e9" text-anchor="middle" >높이 4.5</text>
-<text x="855.2" y="672.0" font-size="11" font-weight="400" fill="#546e7a" text-anchor="middle" >점무늬 = 판3 창 (뒷면으로 바로 열림)</text>
-<rect x="376.5" y="260.6" width="6.9" height="46.0" rx="3.4499999999999997" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
-<rect x="415.6" y="260.6" width="6.9" height="46.0" rx="3.4499999999999997" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
-<text x="399.5" y="256.0" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" >A</text>
-<rect x="376.5" y="555.0" width="6.9" height="46.0" rx="3.4499999999999997" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
-<rect x="415.6" y="555.0" width="6.9" height="46.0" rx="3.4499999999999997" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
-<text x="399.5" y="550.4" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" >B</text>
-<text x="160.3" y="694.0" font-size="11" font-weight="400" fill="#e65100" text-anchor="start" >주황 = 선 홈 1.5 × 10 (세로로 길게, 플랫 케이블처럼 한 줄) — A: SEN68·ZE07 7가닥, B: SCD41·SHT45 8가닥 (판1·판2를 같이 관통, 접으면 겹침, 가장자리에서 1 안쪽)</text>
-<text x="160.3" y="710.0" font-size="11" font-weight="400" fill="#e65100" text-anchor="start" >경첩 1 쪽 가장자리 0.75 파냄 = 접을 때 감기는 테이프 자리</text>
-<line x1="160.3" y1="628.0" x2="160.3" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="388.0" y1="628.0" x2="388.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="160.3" y1="742.0" x2="388.0" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="274.2" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
-<line x1="388.0" y1="628.0" x2="388.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="411.0" y1="628.0" x2="411.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="388.0" y1="742.0" x2="411.0" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="399.5" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >5</text>
-<line x1="411.0" y1="628.0" x2="411.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="638.8" y1="628.0" x2="638.8" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="411.0" y1="742.0" x2="638.8" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="524.9" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
-<line x1="638.8" y1="628.0" x2="638.8" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="741.3" y1="628.0" x2="741.3" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="638.8" y1="742.0" x2="741.3" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="690.0" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >22.3</text>
-<line x1="741.3" y1="628.0" x2="741.3" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="969.0" y1="628.0" x2="969.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="741.3" y1="742.0" x2="969.0" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="855.2" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
-<line x1="150.0" y1="265.2" x2="150.0" y2="780.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="979.4" y1="265.2" x2="979.4" y2="780.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="150.0" y1="776.0" x2="979.4" y2="776.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="564.7" y="772.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >펼친 전체 ≈ 180.3 (귀 포함)</text>
+<rect x="371.9" y="223.8" width="13.8" height="101.2" rx="6.8999999999999995" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
+<rect x="413.3" y="223.8" width="13.8" height="101.2" rx="6.8999999999999995" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
+<text x="399.5" y="219.2" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" >A</text>
+<rect x="371.9" y="504.4" width="13.8" height="101.2" rx="6.8999999999999995" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
+<rect x="413.3" y="504.4" width="13.8" height="101.2" rx="6.8999999999999995" fill="#ffffff" stroke="#e65100" stroke-width="1.6" />
+<text x="399.5" y="499.8" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" >B</text>
+<text x="160.3" y="692.2" font-size="11" font-weight="400" fill="#e65100" text-anchor="start" >주황 = 선 홈 3 × 22 (핀헤더·듀폰 1×8 통과) A: SEN68·ZE07, B: SCD41·SHT45. 판1·판2 같이 관통, 가장자리에서 0.5 안쪽</text>
+<text x="160.3" y="708.2" font-size="11" font-weight="400" fill="#e65100" text-anchor="start" >경첩 1 쪽 가장자리 0.75 파냄 = 접을 때 감기는 테이프 자리</text>
+<line x1="160.3" y1="626.2" x2="160.3" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="388.0" y1="626.2" x2="388.0" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="160.3" y1="740.2" x2="388.0" y2="740.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="274.2" y="736.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
+<line x1="388.0" y1="626.2" x2="388.0" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="411.0" y1="626.2" x2="411.0" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="388.0" y1="740.2" x2="411.0" y2="740.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="399.5" y="736.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >5</text>
+<line x1="411.0" y1="626.2" x2="411.0" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="638.8" y1="626.2" x2="638.8" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="411.0" y1="740.2" x2="638.8" y2="740.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="524.9" y="736.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
+<line x1="638.8" y1="626.2" x2="638.8" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="741.3" y1="626.2" x2="741.3" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="638.8" y1="740.2" x2="741.3" y2="740.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="690.0" y="736.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >22.3</text>
+<line x1="741.3" y1="626.2" x2="741.3" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="969.0" y1="626.2" x2="969.0" y2="744.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="741.3" y1="740.2" x2="969.0" y2="740.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="855.2" y="736.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >몸통 49.5</text>
+<line x1="150.0" y1="264.3" x2="150.0" y2="778.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="979.4" y1="264.3" x2="979.4" y2="778.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="150.0" y1="774.2" x2="979.4" y2="774.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="564.7" y="770.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >펼친 전체 ≈ 180.3 (귀 포함)</text>
 <line x1="228.2" y1="210.0" x2="128.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="228.2" y1="624.0" x2="128.0" y2="624.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="124.0" y1="210.0" x2="124.0" y2="624.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="118.0" y="421.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >혀 포함 90</text>
-<line x1="150.0" y1="219.2" x2="34.0" y2="219.2" stroke="#78909c" stroke-width="0.8" />
-<line x1="150.0" y1="614.8" x2="34.0" y2="614.8" stroke="#78909c" stroke-width="0.8" />
-<line x1="30.0" y1="219.2" x2="30.0" y2="614.8" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="24.0" y="421.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >몸통 86</text>
-<line x1="979.4" y1="219.2" x2="997.4" y2="219.2" stroke="#78909c" stroke-width="0.8" />
-<line x1="979.4" y1="265.2" x2="997.4" y2="265.2" stroke="#78909c" stroke-width="0.8" />
-<line x1="1001.4" y1="219.2" x2="1001.4" y2="265.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1007.4" y="246.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >귀 10</text>
-<line x1="969.0" y1="219.2" x2="969.0" y2="170.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="979.4" y1="219.2" x2="979.4" y2="170.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="228.2" y1="622.2" x2="128.0" y2="622.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="124.0" y1="210.0" x2="124.0" y2="622.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="118.0" y="420.1" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >혀 포함 89.6</text>
+<line x1="150.0" y1="218.3" x2="34.0" y2="218.3" stroke="#78909c" stroke-width="0.8" />
+<line x1="150.0" y1="613.9" x2="34.0" y2="613.9" stroke="#78909c" stroke-width="0.8" />
+<line x1="30.0" y1="218.3" x2="30.0" y2="613.9" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="24.0" y="420.1" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >몸통 86</text>
+<line x1="979.4" y1="218.3" x2="997.4" y2="218.3" stroke="#78909c" stroke-width="0.8" />
+<line x1="979.4" y1="264.3" x2="997.4" y2="264.3" stroke="#78909c" stroke-width="0.8" />
+<line x1="1001.4" y1="218.3" x2="1001.4" y2="264.3" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1007.4" y="245.3" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >귀 10</text>
+<line x1="969.0" y1="218.3" x2="969.0" y2="170.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="979.4" y1="218.3" x2="979.4" y2="170.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="969.0" y1="166.0" x2="979.4" y2="166.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="974.2" y="162.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >2.25</text>
 <line x1="809.2" y1="210.0" x2="809.2" y2="170.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="901.2" y1="210.0" x2="901.2" y2="170.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="809.2" y1="166.0" x2="901.2" y2="166.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="855.2" y="162.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >혀 20</text>
-<text x="40.0" y="832.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 경첩 테이프(살구색)는 모두 부품면(위)에 붙임: 경첩 1은 접으면 바깥으로 감싸고(판1·판2 뒷면끼리 맞닿음), 경첩 2는 안쪽에서 22.3 다리를 놓음</text>
-<text x="40.0" y="854.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 틈 5 = 마주 보는 귀 둘(2.25×2) + 0.5: 펼쳐 놓았을 때 귀끼리 부딪히지 않게. 접으면 남는 테이프는 파낸 자리(0.75)에 들어가 옆벽 틈 0.25를 넘지 않음</text>
-<text x="40.0" y="876.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프는 v 24~72 구간만 (귀·선 구멍·혀를 피함). 천 테이프 또는 폴리이미드</text>
-<text x="40.0" y="898.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선: 판1 → 구멍 A·B (판1·판2 같이 관통) → 판2 뒷면. 판3 센서 선은 거기서 경첩 2 쪽으로 건너감. TFT 선은 판1 앞면으로 바로 (구멍 없음)</text>
-<text x="40.0" y="920.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선 홈 1.5 × 10: 28AWG 실리콘선(바깥지름 ≈1) 7~8가닥을 한 줄로 눕혀 넘김 → 선 바깥지름 실측 후 폭·길이 결정</text>
-<text x="40.0" y="942.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판2 부품은 왼쪽(구멍 쪽)에 자리를 두려고 초안 5보다 오른쪽으로 3.5 옮김 → SHT45가 경첩 2 가장자리에 붙음, 실측 후 재배치</text>
+<text x="40.0" y="830.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 경첩 테이프(살구색)는 모두 부품면(위)에 붙임: 경첩 1은 접으면 바깥으로 감싸고(판1·판2 뒷면끼리 맞닿음), 경첩 2는 안쪽에서 22.3 다리를 놓음</text>
+<text x="40.0" y="852.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 틈 5 = 마주 보는 귀 둘(2.25×2) + 0.5: 펼쳐 놓았을 때 귀끼리 부딪히지 않게. 접으면 남는 테이프는 파낸 자리(0.75)에 들어가 옆벽 틈 0.25를 넘지 않음</text>
+<text x="40.0" y="874.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프는 v 27~62 구간만 (귀·선 구멍·혀를 피함). 천 테이프 또는 폴리이미드</text>
+<text x="40.0" y="896.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선: 판1 → 구멍 A·B (판1·판2 같이 관통) → 판2 뒷면. 판3 센서 선은 거기서 경첩 2 쪽으로 건너감. TFT 선은 판1 앞면으로 바로 (구멍 없음)</text>
+<text x="40.0" y="918.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선 홈 3 × 22: 2.54 핀헤더·듀폰 하우징(단면 ≈2.5) 1×8까지 세워서 통과 → 실제 커넥터 실측 후 폭·길이 결정</text>
+<text x="40.0" y="940.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판2 부품은 왼쪽(선 홈 쪽)에 자리를 두려고 초안 5보다 오른쪽으로 3.5 옮김 → SHT45가 경첩 2 가장자리에 붙음, 실측 후 재배치</text>
 </svg>

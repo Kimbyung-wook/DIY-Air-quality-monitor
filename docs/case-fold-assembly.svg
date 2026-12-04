@@ -1,34 +1,36 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1450" viewBox="0 0 1800 1450">
+<svg xmlns="http://www.w3.org/2000/svg" width="1800" height="1500" viewBox="0 0 1800 1500">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="1800" height="1450" fill="#ffffff"/>
-<text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 초안 2 (부품 뺌, 뒷벽 없음: 판 3이 뒷면)</text>
-<text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 접은 판 묶음을 위에서 아래로 밀어 넣음 → 귀가 옆벽 위 노치에 걸려 높이 결정 → 혀가 바닥 슬롯에 들어감 → 뚜껑 덮음 (뚜껑 슬롯에 위 혀) → 앞면 TFT 볼트. 포맥스 2T</text>
+<rect x="0" y="0" width="1800" height="1500" fill="#ffffff"/>
+<text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 초안 3 (부품 뺌, 뒷벽 없음: 판 3이 뒷면, 바닥 아래 양 다리)</text>
+<text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 접은 판 묶음을 위에서 아래로 밀어 넣음 → 귀가 옆벽 위 노치에 걸려 높이 결정 → 혀가 바닥 슬롯에 들어감 → 뚜껑 덮음 (뚜껑 슬롯에 위 혀) → 앞면 TFT 볼트 → USB-C 앵글 플러그를 바닥 구멍으로 꽂음 (케이블은 다리 사이로). 포맥스 2T</text>
 <text x="160.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >A. 평면도 (뚜껑 뗌, 위에서 봄 · 아래쪽 = 앞면)</text>
-<rect x="210.0" y="210.0" width="270.0" height="240.5" rx="0" fill="#ffffff" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
+<rect x="220.0" y="210.0" width="250.0" height="230.5" rx="0" fill="#ffffff" stroke="#90a4ae" stroke-width="1" />
 <rect x="210.0" y="440.5" width="270.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6" />
 <rect x="210.0" y="210.0" width="10.0" height="230.5" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6" />
-<rect x="210.0" y="345.8" width="10.0" height="21.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
-<rect x="210.0" y="224.2" width="10.0" height="11.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
+<rect x="210.0" y="345.2" width="10.0" height="22.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
+<rect x="210.0" y="223.8" width="10.0" height="12.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
 <rect x="470.0" y="210.0" width="10.0" height="230.5" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.6" />
-<rect x="470.0" y="345.8" width="10.0" height="21.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
-<rect x="470.0" y="224.2" width="10.0" height="11.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
-<rect x="292.5" y="345.8" width="105.0" height="21.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="292.5" y="224.2" width="105.0" height="11.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="470.0" y="345.2" width="10.0" height="22.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
+<rect x="470.0" y="223.8" width="10.0" height="12.5" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.2" />
+<rect x="353.8" y="345.2" width="102.5" height="22.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="353.8" y="223.8" width="102.5" height="12.5" rx="0" fill="none" stroke="#37474f" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="285.8" y="362.5" width="65.0" height="40.0" rx="3" fill="#fff3e0" stroke="#e65100" stroke-width="1.4" />
+<text x="318.2" y="386.5" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >USB 구멍</text>
 <rect x="210.0" y="356.5" width="270.0" height="10.0" rx="0" fill="#b0bec5" stroke="#37474f" stroke-width="1" />
 <rect x="221.2" y="356.5" width="247.5" height="10.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
-<text x="345.0" y="380.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판1</text>
+<text x="407.5" y="380.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판1</text>
 <rect x="210.0" y="346.5" width="270.0" height="10.0" rx="0" fill="#b0bec5" stroke="#37474f" stroke-width="1" />
 <rect x="221.2" y="346.5" width="247.5" height="10.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
-<text x="345.0" y="341.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판2</text>
+<text x="407.5" y="341.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판2</text>
 <rect x="210.0" y="225.0" width="270.0" height="10.0" rx="0" fill="#b0bec5" stroke="#37474f" stroke-width="1" />
 <rect x="221.2" y="225.0" width="247.5" height="10.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
-<text x="345.0" y="220.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판3 (뒷면)</text>
+<text x="407.5" y="220.0" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >판3 (뒷면)</text>
 <path d="M241.2,346.5 L224.2,346.5 L224.2,235.0 L241.2,235.0" fill="none" stroke="#d7a86e" stroke-width="4"/>
-<text x="492.0" y="360.5" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >← 경첩 1 (산접기, 판 가장자리 감쌈)</text>
+<text x="492.0" y="360.5" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >← 경첩 1 (산접기)</text>
 <text x="198.0" y="290.8" font-size="11" font-weight="700" fill="#d32f2f" text-anchor="end" >경첩 2 (골접기) →</text>
 <rect x="238.0" y="411.5" width="213.5" height="29.0" rx="2" fill="#6a1b9a22" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="5 3"/>
-<text x="345.0" y="430.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >TFT (앞벽에 볼트, 별도)</text>
+<text x="395.0" y="430.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >TFT (앞벽 볼트)</text>
 <text x="345.0" y="202.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="middle" >뒤: 벽 없음, 옆벽·바닥·뚜껑이 판3보다 3 더 나옴</text>
 <text x="345.0" y="468.5" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >앞 (화면)</text>
 <line x1="220.0" y1="440.5" x2="220.0" y2="494.5" stroke="#78909c" stroke-width="0.8" />
@@ -39,10 +41,10 @@
 <line x1="480.0" y1="450.5" x2="480.0" y2="520.5" stroke="#78909c" stroke-width="0.8" />
 <line x1="210.0" y1="516.5" x2="480.0" y2="516.5" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="345.0" y="512.5" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >바깥 54</text>
-<line x1="480.0" y1="450.5" x2="666.0" y2="450.5" stroke="#78909c" stroke-width="0.8" />
-<line x1="480.0" y1="210.0" x2="666.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="670.0" y1="450.5" x2="670.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="676.0" y="334.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >바깥 깊이 48.1</text>
+<line x1="480.0" y1="450.5" x2="626.0" y2="450.5" stroke="#78909c" stroke-width="0.8" />
+<line x1="480.0" y1="210.0" x2="626.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="630.0" y1="450.5" x2="630.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="636.0" y="334.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >바깥 깊이 48.1</text>
 <line x1="210.0" y1="440.5" x2="94.0" y2="440.5" stroke="#78909c" stroke-width="0.8" />
 <line x1="210.0" y1="366.5" x2="94.0" y2="366.5" stroke="#78909c" stroke-width="0.8" />
 <line x1="90.0" y1="440.5" x2="90.0" y2="366.5" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -55,143 +57,165 @@
 <line x1="210.0" y1="210.0" x2="94.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="90.0" y1="225.0" x2="90.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="84.0" y="221.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >3</text>
-<text x="160.0" y="546.5" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빨강 = 옆벽 위 노치 (귀 끝이 벽 바깥면과 맞음), 점선 = 바닥 슬롯 (판 아래, 뚜껑도 같은 자리)</text>
+<text x="160.0" y="546.5" font-size="11" font-weight="400" fill="#546e7a" text-anchor="start" >빨강 = 옆벽 위 노치 (귀 끝 = 벽 바깥면), 점선 = 바닥 슬롯 (판 아래), 주황 = USB-C 앵글 플러그 구멍</text>
 <text x="740.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >B. 정면 단면 (앞벽·TFT 뗌, 판1을 앞에서 봄)</text>
-<rect x="770.0" y="650.0" width="82.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="957.5" y="650.0" width="82.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="770.0" y="210.0" width="82.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
-<rect x="957.5" y="210.0" width="82.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
-<rect x="770.0" y="270.0" width="10.0" height="380.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="1030.0" y="270.0" width="10.0" height="380.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<polygon points="781.2,220.0 855.0,220.0 855.0,210.0 955.0,210.0 955.0,220.0 1028.8,220.0 1040.0,220.0 1040.0,270.0 1028.8,270.0 1028.8,650.0 955.0,650.0 955.0,660.0 855.0,660.0 855.0,650.0 781.2,650.0 781.2,270.0 770.0,270.0 770.0,220.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
+<rect x="770.0" y="210.0" width="83.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
+<rect x="956.2" y="210.0" width="83.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
+<rect x="780.0" y="650.0" width="65.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="910.8" y="650.0" width="3.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="1016.2" y="650.0" width="13.8" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="770.0" y="270.0" width="10.0" height="465.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="1030.0" y="270.0" width="10.0" height="465.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<line x1="740.0" y1="735.0" x2="1070.0" y2="735.0" stroke="#6d4c41" stroke-width="2" />
+<text x="1074.0" y="739.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="start" >땅</text>
+<polygon points="781.2,220.0 855.0,220.0 855.0,211.0 955.0,211.0 955.0,220.0 1028.8,220.0 1040.0,220.0 1040.0,270.0 1028.8,270.0 1028.8,650.0 1015.0,650.0 1015.0,659.0 915.0,659.0 915.0,650.0 781.2,650.0 781.2,270.0 770.0,270.0 770.0,220.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
 <text x="905.0" y="435.0" font-size="16" font-weight="700" fill="#546e7a" text-anchor="middle" >판 1 (부품 뺌)</text>
-<text x="905.0" y="457.0" font-size="12" font-weight="400" fill="#78909c" text-anchor="middle" >판2·판3도 같은 외곽</text>
+<text x="905.0" y="457.0" font-size="12" font-weight="400" fill="#78909c" text-anchor="middle" >판3도 같은 외곽 (판2는 좌우 뒤집힘)</text>
+<rect x="855.8" y="625.0" width="45.0" height="6.0" rx="0" fill="#3949ab55" stroke="#3949ab" stroke-width="1" />
+<rect x="857.2" y="631.0" width="42.0" height="27.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 2"/>
+<rect x="848.2" y="658.0" width="60.0" height="50.0" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="1.5" stroke-dasharray="4 2"/>
+<text x="878.2" y="687.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >앵글 플러그</text>
+<text x="878.2" y="699.0" font-size="9" font-weight="400" fill="#e65100" text-anchor="middle" >케이블 → 뒤</text>
 <line x1="830.0" y1="170.0" x2="830.0" y2="330.0" stroke="#37474f" stroke-width="2.5" marker-end="url(#arr)"/>
 <text x="838.0" y="180.0" font-size="11" font-weight="700" fill="#37474f" text-anchor="start" >위에서 아래로</text>
-<line x1="770.0" y1="660.0" x2="770.0" y2="694.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1040.0" y1="660.0" x2="1040.0" y2="694.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="770.0" y1="690.0" x2="1040.0" y2="690.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="905.0" y="686.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >귀 끝 = 바깥 54</text>
 <line x1="855.0" y1="220.0" x2="855.0" y2="202.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="955.0" y1="220.0" x2="955.0" y2="202.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="855.0" y1="198.0" x2="955.0" y2="198.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="905.0" y="194.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >혀 20</text>
-<line x1="955.0" y1="660.0" x2="1076.0" y2="660.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="955.0" y1="210.0" x2="1076.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
+<text x="905.0" y="194.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >위 혀 20</text>
+<line x1="915.0" y1="659.0" x2="915.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1015.0" y1="659.0" x2="1015.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="915.0" y1="761.0" x2="1015.0" y2="761.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="965.0" y="757.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >아래 혀 20 (오른쪽)</text>
+<line x1="770.0" y1="735.0" x2="770.0" y2="793.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1040.0" y1="735.0" x2="1040.0" y2="793.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="770.0" y1="789.0" x2="1040.0" y2="789.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="905.0" y="785.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >귀 끝 = 바깥 54</text>
+<line x1="1040.0" y1="660.0" x2="1076.0" y2="660.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1040.0" y1="210.0" x2="1076.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1080.0" y1="660.0" x2="1080.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1086.0" y="439.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >판 90 = 바깥 높이</text>
+<text x="1086.0" y="439.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >몸체 90</text>
+<line x1="1040.0" y1="735.0" x2="1076.0" y2="735.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1040.0" y1="660.0" x2="1076.0" y2="660.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1080.0" y1="735.0" x2="1080.0" y2="660.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1086.0" y="701.5" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >다리 15</text>
+<line x1="1040.0" y1="735.0" x2="1146.0" y2="735.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1040.0" y1="210.0" x2="1146.0" y2="210.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1150.0" y1="735.0" x2="1150.0" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1156.0" y="476.5" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >전체 105</text>
 <line x1="770.0" y1="220.0" x2="754.0" y2="220.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="770.0" y1="270.0" x2="754.0" y2="270.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="750.0" y1="220.0" x2="750.0" y2="270.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="744.0" y="249.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >귀 10</text>
-<text x="1260.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >C. 측면 단면 (가운데를 잘라 오른쪽에서 봄 · 왼쪽 = 앞)</text>
-<rect x="1290.0" y="650.0" width="240.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="1373.2" y="650.0" width="21.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
-<rect x="1504.8" y="650.0" width="11.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<text x="1260.0" y="140.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >C. 측면 단면 (X = 30에서 잘라 오른쪽에서 봄 · 왼쪽 = 앞)</text>
+<rect x="1300.0" y="660.0" width="230.5" height="75.0" rx="0" fill="#eceff1" stroke="#90a4ae" stroke-width="1" />
+<text x="1472.9" y="674.0" font-size="10" font-weight="400" fill="#78909c" text-anchor="middle" >왼쪽 다리 (배경)</text>
+<line x1="1270.0" y1="735.0" x2="1550.5" y2="735.0" stroke="#6d4c41" stroke-width="2" />
 <rect x="1290.0" y="210.0" width="240.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
-<rect x="1373.2" y="210.0" width="21.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
-<rect x="1504.8" y="210.0" width="11.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
-<rect x="1290.0" y="220.0" width="10.0" height="430.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="1300.0" y="650.0" width="230.5" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="1372.8" y="650.0" width="22.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="1372.8" y="210.0" width="22.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="1504.2" y="650.0" width="12.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="1504.2" y="210.0" width="12.5" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="1290.0" y="220.0" width="10.0" height="440.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="1290.0" y="280.0" width="10.0" height="310.0" rx="0" fill="#ffffff" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="1284.0" y="435.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="end" >TFT 창</text>
 <rect x="1300.0" y="244.0" width="29.0" height="385.0" rx="2" fill="#6a1b9a22" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="5 3"/>
-<rect x="1374.0" y="210.0" width="10.0" height="450.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1374.0" y="211.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1371.0" y="202.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판1</text>
-<rect x="1384.0" y="210.0" width="10.0" height="450.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1384.0" y="211.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1397.0" y="202.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판2</text>
-<rect x="1505.5" y="210.0" width="10.0" height="450.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1505.5" y="211.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1518.5" y="202.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판3</text>
 <rect x="1505.5" y="260.0" width="10.0" height="350.0" rx="0" fill="url(#vent)" stroke="none" stroke-width="1" />
 <text x="1540.5" y="435.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="start" >← 판3 창 = 뒷면 통풍</text>
 <text x="1449.8" y="435.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >판2·판3 센서</text>
-<text x="1356.5" y="555.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >판1 부품</text>
-<line x1="1300.0" y1="660.0" x2="1300.0" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1374.0" y1="660.0" x2="1374.0" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1300.0" y1="686.0" x2="1374.0" y2="686.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1337.0" y="682.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >14.8</text>
-<line x1="1374.0" y1="660.0" x2="1374.0" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1394.0" y1="660.0" x2="1394.0" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1374.0" y1="686.0" x2="1394.0" y2="686.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1384.0" y="682.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >4</text>
-<line x1="1394.0" y1="660.0" x2="1394.0" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1505.5" y1="660.0" x2="1505.5" y2="690.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1394.0" y1="686.0" x2="1505.5" y2="686.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1449.8" y="682.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >22.3</text>
-<line x1="1515.5" y1="660.0" x2="1515.5" y2="716.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1530.5" y1="660.0" x2="1530.5" y2="716.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1515.5" y1="712.0" x2="1530.5" y2="712.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1523.0" y="708.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >3</text>
-<line x1="1290.0" y1="660.0" x2="1290.0" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1530.5" y1="660.0" x2="1530.5" y2="746.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1290.0" y1="742.0" x2="1530.5" y2="742.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1410.2" y="738.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >바깥 깊이 48.1</text>
-<line x1="1530.5" y1="660.0" x2="1676.5" y2="660.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1530.5" y1="210.0" x2="1676.5" y2="210.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1680.5" y1="660.0" x2="1680.5" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1686.5" y="439.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >바깥 90</text>
-<text x="40.0" y="806.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >D. 귀 · 옆벽 노치 상세 (×8 확대, 오른쪽 벽 위, 앞에서 봄)</text>
-<rect x="294.0" y="1140.0" width="48.0" height="144.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="150.0" y="852.0" width="192.0" height="48.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
-<text x="222.0" y="844.0" font-size="12" font-weight="700" fill="#455a64" text-anchor="middle" >뚜껑</text>
-<polygon points="150.0,900.0 342.0,900.0 342.0,1140.0 288.0,1140.0 288.0,1284.0 150.0,1284.0" fill="#eceff1" stroke="#37474f" stroke-width="2" />
-<line x1="288.0" y1="900.0" x2="288.0" y2="1140.0" stroke="#90a4ae" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="210.0" y="1212.0" font-size="14" font-weight="700" fill="#546e7a" text-anchor="middle" >판</text>
-<text x="306.0" y="1024.0" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" >귀</text>
-<text x="358.0" y="1144.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >← 귀가 노치 바닥에 얹혀 높이 결정</text>
-<text x="358.0" y="920.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >뚜껑이 귀 위를 눌러 들뜸 방지</text>
-<text x="358.0" y="940.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >귀 끝 = 옆벽 바깥면</text>
-<line x1="288.0" y1="1284.0" x2="288.0" y2="1318.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="294.0" y1="1284.0" x2="294.0" y2="1318.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="288.0" y1="1314.0" x2="294.0" y2="1314.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="291.0" y="1310.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >0.25</text>
-<line x1="294.0" y1="1284.0" x2="294.0" y2="1318.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="342.0" y1="1284.0" x2="342.0" y2="1318.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="294.0" y1="1314.0" x2="342.0" y2="1314.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="318.0" y="1310.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >벽 2</text>
-<line x1="288.0" y1="1284.0" x2="288.0" y2="1348.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="342.0" y1="1284.0" x2="342.0" y2="1348.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="288.0" y1="1344.0" x2="342.0" y2="1344.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="315.0" y="1340.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >귀 2.25</text>
-<line x1="150.0" y1="900.0" x2="134.0" y2="900.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="150.0" y1="1140.0" x2="134.0" y2="1140.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="130.0" y1="900.0" x2="130.0" y2="1140.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="124.0" y="1024.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >노치·귀 10</text>
-<text x="640.0" y="826.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >F. 바닥판 (위에서 봄, 뚜껑도 같은 슬롯)</text>
-<rect x="670.0" y="860.0" width="216.0" height="192.4" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
-<rect x="736.0" y="968.6" width="84.0" height="17.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
-<rect x="736.0" y="871.4" width="84.0" height="9.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
-<text x="778.0" y="1068.4" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >앞</text>
-<line x1="736.0" y1="872.0" x2="736.0" y2="856.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="820.0" y1="872.0" x2="820.0" y2="856.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="736.0" y1="852.0" x2="820.0" y2="852.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="778.0" y="848.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >21</text>
-<text x="896.0" y="981.2" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >슬롯 21 × 4.3 (판1+2)</text>
-<text x="896.0" y="880.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >슬롯 21 × 2.3 (판3)</text>
-<text x="640.0" y="1092.4" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바깥 54 × 48.1. 슬롯은 관통, 판 폭의 절반 이하</text>
-<text x="1150.0" y="826.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >E. 케이스 판 목록 (초안, 2T)</text>
-<text x="1150.0" y="860.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >바닥·뚜껑</text>
-<text x="1240.0" y="860.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 48.1</text>
-<text x="1360.0" y="860.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >슬롯 2개씩 (관통)</text>
-<text x="1150.0" y="888.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >앞벽</text>
-<text x="1240.0" y="888.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 86</text>
-<text x="1360.0" y="888.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT 창 + 볼트 구멍 (실측 후)</text>
-<text x="1150.0" y="916.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 ×2</text>
-<text x="1240.0" y="916.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >46.1 × 86</text>
-<text x="1360.0" y="916.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >위 끝 노치 2개씩, 깊이 10</text>
-<text x="1150.0" y="944.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뒷벽</text>
-<text x="1240.0" y="944.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >없음</text>
-<text x="1360.0" y="944.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >판 3이 뒷면</text>
-<text x="1150.0" y="972.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
-<text x="1240.0" y="972.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 90</text>
-<text x="1360.0" y="972.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 49.5 × 86 + 귀 + 혀</text>
-<rect x="1138.0" y="1002.0" width="560.0" height="254.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="1150.0" y="1024.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
-<text x="1150.0" y="1050.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바닥 아랫면·뚜껑 윗면과 맞음</text>
-<text x="1150.0" y="1076.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   → 공차로 혀가 튀어나오면 바닥에서 흔들림: 혀를 0.2 짧게 할지 결정</text>
-<text x="1150.0" y="1102.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 좌우는 옆벽 틈 0.25가 잡음. 슬롯 길이 방향은 0.5 여유</text>
-<text x="1150.0" y="1128.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 슬롯·노치 폭 틈 0.15/쪽, 옆벽 틈 0.25: CNC 공차</text>
-<text x="1150.0" y="1154.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   → 시험 조각으로 끼워 보고 확정</text>
-<text x="1150.0" y="1180.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 옆벽이 판3 뒤로 3 나옴: 노치 뒤 살 ≈2.9</text>
-<text x="1150.0" y="1206.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), USB 구멍,</text>
-<text x="1150.0" y="1232.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   TFT 창·볼트, 받침</text>
+<path d="M1340.5,625.0 L1375.5,625.0 L1375.5,685.0 L1550.5,685.0 L1550.5,710.0 L1340.5,710.0 Z" fill="#fff3e0" fill-opacity="0.6" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
+<text x="1340.5" y="724.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="start" >USB-C 앵글 플러그 + 케이블 → 뒤 (숨은선)</text>
+<line x1="1300.0" y1="735.0" x2="1300.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1374.0" y1="735.0" x2="1374.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1300.0" y1="761.0" x2="1374.0" y2="761.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1337.0" y="757.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >14.8</text>
+<line x1="1394.0" y1="735.0" x2="1394.0" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1505.5" y1="735.0" x2="1505.5" y2="765.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1394.0" y1="761.0" x2="1505.5" y2="761.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1449.8" y="757.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >22.3</text>
+<line x1="1515.5" y1="735.0" x2="1515.5" y2="791.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1530.5" y1="735.0" x2="1530.5" y2="791.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1515.5" y1="787.0" x2="1530.5" y2="787.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1523.0" y="783.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >3</text>
+<line x1="1290.0" y1="735.0" x2="1290.0" y2="821.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1530.5" y1="735.0" x2="1530.5" y2="821.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1290.0" y1="817.0" x2="1530.5" y2="817.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1410.2" y="813.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >바깥 깊이 48.1</text>
+<line x1="1530.5" y1="735.0" x2="1686.5" y2="735.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1530.5" y1="210.0" x2="1686.5" y2="210.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1690.5" y1="735.0" x2="1690.5" y2="210.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1696.5" y="476.5" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >전체 높이 105</text>
+<text x="40.0" y="866.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >D. 귀 · 옆벽 노치 상세 (×8 확대, 오른쪽 벽 위, 앞에서 봄)</text>
+<rect x="294.0" y="1200.0" width="48.0" height="144.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="150.0" y="912.0" width="192.0" height="48.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
+<text x="222.0" y="904.0" font-size="12" font-weight="700" fill="#455a64" text-anchor="middle" >뚜껑</text>
+<polygon points="150.0,960.0 342.0,960.0 342.0,1200.0 288.0,1200.0 288.0,1344.0 150.0,1344.0" fill="#eceff1" stroke="#37474f" stroke-width="2" />
+<line x1="288.0" y1="960.0" x2="288.0" y2="1200.0" stroke="#90a4ae" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="210.0" y="1272.0" font-size="14" font-weight="700" fill="#546e7a" text-anchor="middle" >판</text>
+<text x="306.0" y="1084.0" font-size="14" font-weight="700" fill="#c62828" text-anchor="middle" >귀</text>
+<text x="358.0" y="1204.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >← 귀가 노치 바닥에 얹혀 높이 결정</text>
+<text x="358.0" y="980.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >뚜껑이 귀 위를 눌러 들뜸 방지</text>
+<text x="358.0" y="1000.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >귀 끝 = 옆벽 바깥면</text>
+<line x1="288.0" y1="1344.0" x2="288.0" y2="1378.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="294.0" y1="1344.0" x2="294.0" y2="1378.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="288.0" y1="1374.0" x2="294.0" y2="1374.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="291.0" y="1370.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >0.25</text>
+<line x1="294.0" y1="1344.0" x2="294.0" y2="1378.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="342.0" y1="1344.0" x2="342.0" y2="1378.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="294.0" y1="1374.0" x2="342.0" y2="1374.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="318.0" y="1370.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >벽 2</text>
+<line x1="288.0" y1="1344.0" x2="288.0" y2="1408.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="342.0" y1="1344.0" x2="342.0" y2="1408.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="288.0" y1="1404.0" x2="342.0" y2="1404.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="315.0" y="1400.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >귀 2.25</text>
+<line x1="150.0" y1="960.0" x2="134.0" y2="960.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="150.0" y1="1200.0" x2="134.0" y2="1200.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="130.0" y1="960.0" x2="130.0" y2="1200.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="124.0" y="1084.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >노치·귀 10</text>
+<text x="620.0" y="866.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >F. 바닥판 · 뚜껑 (위에서 봄, 아래 = 앞)</text>
+<rect x="627.2" y="920.0" width="180.0" height="166.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="723.5" y="1017.4" width="73.8" height="16.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
+<rect x="723.5" y="929.9" width="73.8" height="9.0" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
+<rect x="674.5" y="1029.8" width="46.8" height="28.8" rx="3" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
+<text x="717.2" y="1111.2" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >바닥 (옆벽 사이)  50 × 46.1</text>
+<rect x="880.0" y="920.0" width="194.4" height="173.2" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="940.3" y="1017.4" width="73.8" height="16.2" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
+<rect x="940.3" y="929.9" width="73.8" height="9.0" rx="0" fill="#ffffff" stroke="#37474f" stroke-width="1.2" />
+<text x="977.2" y="1111.2" font-size="11" font-weight="700" fill="#263238" text-anchor="middle" >뚜껑 (전체를 덮음)  54 × 48.1</text>
+<text x="620.0" y="1138.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >슬롯 20.5 × 4.5 (판1+2), 20.5 × 2.5 (판3), 관통</text>
+<text x="620.0" y="1156.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 슬롯은 오른쪽 X 27~47, 뚜껑은 가운데. USB 구멍 13 × 8 (주황)</text>
+<text x="1180.0" y="866.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >E. 케이스 판 목록 (초안, 2T)</text>
+<text x="1180.0" y="900.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >바닥</text>
+<text x="1260.0" y="900.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >50 × 46.1</text>
+<text x="1380.0" y="900.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >옆벽 사이. 슬롯 2 + USB 구멍</text>
+<text x="1180.0" y="928.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뚜껑</text>
+<text x="1260.0" y="928.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 48.1</text>
+<text x="1380.0" y="928.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >슬롯 2 (관통)</text>
+<text x="1180.0" y="956.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >앞벽</text>
+<text x="1260.0" y="956.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 88</text>
+<text x="1380.0" y="956.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >바닥 앞 끝까지 덮음. TFT 창·볼트</text>
+<text x="1180.0" y="984.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >옆벽 ×2</text>
+<text x="1260.0" y="984.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >46.1 × 103</text>
+<text x="1380.0" y="984.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >아래 15 = 다리, 위 노치 2 (깊이 10)</text>
+<text x="1180.0" y="1012.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >뒷벽</text>
+<text x="1260.0" y="1012.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >없음</text>
+<text x="1380.0" y="1012.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >판 3이 뒷면</text>
+<text x="1180.0" y="1040.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
+<text x="1260.0" y="1040.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >54 × 89.6</text>
+<text x="1380.0" y="1040.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 49.5 × 86 + 귀 + 혀</text>
+<rect x="1168.0" y="1070.0" width="580.0" height="228.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="1180.0" y="1092.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
+<text x="1180.0" y="1118.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감</text>
+<text x="1180.0" y="1144.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 틈: 옆벽 0.25, 슬롯·노치 폭 0.25/쪽, 슬롯 길이 0.25/쪽</text>
+<text x="1180.0" y="1170.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   → 시험 조각으로 끼워 보고 확정</text>
+<text x="1180.0" y="1196.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 다리 15: USB-C 앵글 플러그 높이 실측 후 (플러그 + 케이블 굽힘)</text>
+<text x="1180.0" y="1222.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB 구멍 위치: ESP32 전원 포트(오른쪽 가정) 실측 후</text>
+<text x="1180.0" y="1248.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >   케이블은 다리 사이로 뒤쪽 (앵글 방향에 따라 앞)</text>
+<text x="1180.0" y="1274.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), TFT 창·볼트</text>
 </svg>
