@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2768" viewBox="0 0 2000 2768">
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="2786" viewBox="0 0 2000 2786">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="2000" height="2768" fill="#ffffff"/>
+<rect x="0" y="0" width="2000" height="2786" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 폴드 판 초안 5 (뒷벽 없음: 판 3이 뒷면, 바닥 평평, USB-C는 왼쪽 옆벽)</text>
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 TFT를 볼트로 단 받침판을 위에서 아래로 밀어 넣음 (귀 → 옆벽 노치, 액정이 앞벽 창에 닿음) → 접은 판 묶음을 같은 방법으로 → 혀가 바닥·뚜껑 슬롯에 → 뚜껑 덮음 → USB-C 플러그를 왼쪽 옆벽 구멍으로. 포맥스 2T</text>
 <text x="40.0" y="88.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면)·설계값, 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
@@ -83,33 +83,33 @@
 <polygon points="890.5,240.0 967.5,240.0 967.5,231.0 1067.5,231.0 1067.5,240.0 1144.5,240.0 1155.0,240.0 1155.0,290.0 1144.5,290.0 1144.5,670.0 1067.5,670.0 1067.5,679.0 967.5,679.0 967.5,670.0 890.5,670.0 890.5,290.0 880.0,290.0 880.0,240.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
 <rect x="892.5" y="485.0" width="250.0" height="130.0" rx="2" fill="#3949ab22" stroke="#3949ab" stroke-width="1.2" />
 <text x="1017.5" y="554.0" font-size="10" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
-<rect x="900.0" y="422.5" width="82.0" height="60.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="941.0" y="450.5" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
-<text x="941.0" y="462.5" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(5V) 3)</text>
-<rect x="987.0" y="393.5" width="89.0" height="89.0" rx="2" fill="#8d6e6322" stroke="#8d6e63" stroke-width="1.2" />
-<text x="1031.5" y="442.0" font-size="10" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6 3)</text>
-<rect x="997.5" y="355.0" width="67.5" height="35.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="1031.2" y="376.5" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<rect x="900.0" y="360.0" width="82.0" height="60.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="941.0" y="388.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
-<text x="941.0" y="400.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(3.3V) 3)</text>
-<rect x="905.0" y="315.0" width="62.5" height="42.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
-<text x="936.2" y="334.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
-<text x="936.2" y="346.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
-<circle cx="960.0" cy="323.5" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="966.5" y="326.5" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >VIN</text>
-<circle cx="960.0" cy="336.2" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="966.5" y="339.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >OUT</text>
-<circle cx="960.0" cy="349.0" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="966.5" y="352.0" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
-<rect x="905.0" y="315.0" width="95.0" height="42.5" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
+<rect x="900.0" y="421.0" width="82.0" height="61.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
+<text x="941.0" y="449.8" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="941.0" y="461.8" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(5V)</text>
+<rect x="987.0" y="382.5" width="89.0" height="100.0" rx="2" fill="#8d6e6322" stroke="#8d6e63" stroke-width="1.2" />
+<text x="1031.5" y="436.5" font-size="10" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6줄 3)</text>
+<rect x="990.0" y="345.0" width="67.5" height="35.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
+<text x="1023.8" y="366.5" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
+<rect x="900.0" y="358.0" width="82.0" height="61.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
+<text x="941.0" y="386.8" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="941.0" y="398.8" font-size="10" font-weight="700" fill="#c62828" text-anchor="middle" >(3.3V)</text>
+<rect x="905.0" y="314.0" width="62.5" height="42.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
+<text x="936.2" y="333.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
+<text x="936.2" y="345.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
+<circle cx="960.0" cy="322.5" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="325.5" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >VIN</text>
+<circle cx="960.0" cy="335.2" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="338.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >OUT</text>
+<circle cx="960.0" cy="348.0" r="4.0" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="966.5" y="351.0" font-size="8" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
+<rect x="905.0" y="314.0" width="95.0" height="42.5" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
 <rect x="892.5" y="527.5" width="36.5" height="45.0" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <rect x="1114.5" y="255.0" width="15.0" height="130.0" rx="7.5" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
 <rect x="954.0" y="270.5" width="127.0" height="112.0" rx="0" fill="none" stroke="#2e7d32" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="1035.0" y="330.5" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07 (판2 뒤)</text>
 <text x="1035.0" y="344.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >판1 따냄 없음</text>
 <text x="1035.0" y="356.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >선: 선 홈 → 레인</text>
-<polyline points="1122.0,380.0 1074.5,380.0 1074.5,391.0" fill="none" stroke="#e65100" stroke-width="6.2" stroke-dasharray="6 3" stroke-linecap="round"/>
+<polyline points="1122.0,377.5 1067.5,377.5 1067.5,382.5" fill="none" stroke="#e65100" stroke-width="6.2" stroke-dasharray="6 3" stroke-linecap="round"/>
 <rect x="770.0" y="519.0" width="110.0" height="62.0" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
 <text x="825.0" y="513.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >USB-C 플러그 3)</text>
 <line x1="840.0" y1="200.0" x2="840.0" y2="300.0" stroke="#37474f" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -177,10 +177,10 @@
 <text x="1753.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판3</text>
 <rect x="1573.5" y="485.0" width="30.0" height="130.0" rx="2" fill="#3949ab33" stroke="#3949ab" stroke-width="1.2" />
 <text x="1592.5" y="550.0" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" transform="rotate(-90 1592.5 550.0)">NodeMCU-32S</text>
-<rect x="1585.5" y="393.5" width="18.0" height="89.0" rx="2" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.2" />
-<text x="1598.5" y="438.0" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" transform="rotate(-90 1598.5 438.0)">레인 6×6</text>
-<rect x="1583.5" y="355.0" width="20.0" height="35.0" rx="2" fill="#c6282833" stroke="#c62828" stroke-width="1.2" />
-<text x="1597.5" y="372.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" transform="rotate(-90 1597.5 372.5)">분압</text>
+<rect x="1585.5" y="382.5" width="18.0" height="100.0" rx="2" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.2" />
+<text x="1598.5" y="432.5" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" transform="rotate(-90 1598.5 432.5)">레인 6줄</text>
+<rect x="1583.5" y="345.0" width="20.0" height="35.0" rx="2" fill="#c6282833" stroke="#c62828" stroke-width="1.2" />
+<text x="1597.5" y="362.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" transform="rotate(-90 1597.5 362.5)">분압</text>
 <rect x="1623.5" y="389.0" width="111.5" height="276.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
 <text x="1679.2" y="531.0" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
 <rect x="1623.5" y="270.5" width="91.5" height="112.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
@@ -447,7 +447,7 @@
 <text x="1000.0" y="1770.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start" >안쪽 깊이 53.0 5), 바깥 깊이 55.0 5) (앞벽 포함). 판1 부품 위치별 필요 깊이:</text>
 <text x="1012.0" y="1792.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU-32S: 뒤 받침판 10.5 + 1 + 6.0 = 17.5</text>
 <text x="1012.0" y="1810.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 470µF ×2 (5V): 뒤 받침판 10.5 + 1 + 9.2 = 20.7</text>
-<text x="1012.0" y="1828.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 6×6: 뒤 받침판 10.5 + 1 + 3.6 = 15.1</text>
+<text x="1012.0" y="1828.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 6줄: 뒤 받침판 10.5 + 1 + 3.6 = 15.1</text>
 <text x="1012.0" y="1846.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 분압: 뒤 받침판 10.5 + 1 + 4.0 = 15.5</text>
 <text x="1012.0" y="1864.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 470µF ×2 (3.3V): 뒤 받침판 10.5 + 1 + 9.2 = 20.7</text>
 <text x="1012.0" y="1882.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· AMS1117 모듈: 뒤 받침판 10.5 + 1 + 5.0 = 16.5</text>
@@ -488,7 +488,7 @@
 <text x="900.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 0.25 (머리는 PCB 앞, 액정 두께 3.5 안)</text>
 <text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 창 Y 77.83~80.77: 위 테두리 살 5.23, 옆 띠 7.42 (귀 10가 띠 위 끝에 붙음)</text>
 <text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 참고: 듀폰 하우징 14 3) 꽂으면 뒤 끝 Z 21.6 &gt; 판1 앞면 20.7 → 안 됨, 핀 헤더 위 2만 남기고 선 납땜 (DEC-HW-11) 유지</text>
-<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 판1 앞 (선 홈 → 레인): (46.4, 58) → (36.9, 58) → (36.9, 55.8), 판1 부품과 겹침 없음</text>
+<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 판1 앞 (선 홈 → 레인): (46.4, 58.5) → (35.5, 58.5) → (35.5, 57.5), 판1 부품과 겹침 없음</text>
 <text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 캔 쪽 (핀 땜 자리 X 36.90, Y 60.1~74.1 → 선 홈 X 46.4): 판2 부품과 겹침 없음, 캔 Ø20 옆 틈 0.08, 판3 창 Ø12(캔 가운데)과 무관</text>
 <text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 케이블 (플러그 몸체 안, 판2 따냄 없음): 왼쪽 긴 변 X 24.2, Y ≈31.7 (길이 방향 확인 중)에서 나옴, 옆 틈 2.92 ↔ SEN6x 브레이크아웃 (꺾을 자리 2 3) 필요)</text>
 <text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 통기구 11개 × 2 (뚜껑·바닥), 2 × 15, X 4.5~46.5, Z 28.85~43.85 (판2 뒤 24.7 ~ 판3 48 사이): 슬롯과 살 4.05, 옆벽과 4.5</text>
@@ -498,19 +498,20 @@
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃(판2)·SHT45(판3) 같은 자리 X 3.5~21.28, Y 30~55.4: SCD41(판2 Y ~14.7)과 정면 Y 거리 15.3 (정면에서 안 겹침 → 깊이 충돌 없음)</text>
 <text x="900.0" y="2372.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN6x 브레이크아웃 ↔ SHT45 핀 줄: 정면 X 6.88, Y 37.62(VIN)~47.78(SDA), SHT45 핀 정면 X 17.90, 높이 차 0.00, 순서 같음 → 펼치면 수평 일직선: 6.78 + 펼친 틈 23.3 + 17.80 = 선 길이 약 47.9</text>
 <text x="900.0" y="2390.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 X 8.89~15.89, Y 39.20~46.20 (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 2.01), 다른 판3 창과 겹침 없음. 칩 앞 공기 틈 = 판2–판3 23.3 − SHT45 5.8 − 마주 보는 브레이크아웃 6.9 = 10.6 (통기구 공기 길 안)</text>
-<text x="900.0" y="2408.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 tesa 천 테이프 0.3 3): 판1+2 가장자리 파냄 0.75 안에서 감김 → 테이프 바깥 ↔ 옆벽 0.55 (판 ↔ 옆벽 틈 0.1)</text>
-<text x="900.0" y="2426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 2.60~12.60, Y 3.10~13.10 (센서 중심 7.60, 8.10): 다른 창과 겹침 없음, 판 가장자리까지 2.50. 덮개 윗면 ↔ 판3 틈 14.45</text>
-<text x="900.0" y="2444.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 인서트 자리(±2.90)까지 0.85 → 홀 줄 안쪽</text>
-<text x="900.0" y="2462.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 5: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 29</text>
-<text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 425 (앞 사다리꼴 따냄 170 + 열린 뒤 255, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.29배</text>
-<text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
-<rect x="28.0" y="2534.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="40.0" y="2556.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
-<text x="40.0" y="2580.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
-<text x="40.0" y="2604.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
-<text x="40.0" y="2628.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
-<text x="40.0" y="2652.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
-<text x="40.0" y="2676.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 크기 3), 470µF 길이 12 3) (지름 8.2 실측). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
-<text x="40.0" y="2700.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
-<text x="40.0" y="2724.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), 선 배치</text>
+<text x="900.0" y="2408.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 기판 폭 20 (실측, 6레인 5V · GND · 3.3V · GND · SDA · SCL 제안) × 길이 17.8 3) (길이 확인 필요): 470µF 8.2 × 12.3 (실측) 눕힘 → 판1 깊이 그대로 (세우면 12.3 + 리드로 판1 앞면 Z +4 이상)</text>
+<text x="900.0" y="2426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 tesa 천 테이프 0.3 3): 판1+2 가장자리 파냄 0.75 안에서 감김 → 테이프 바깥 ↔ 옆벽 0.55 (판 ↔ 옆벽 틈 0.1)</text>
+<text x="900.0" y="2444.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 2.60~12.60, Y 3.10~13.10 (센서 중심 7.60, 8.10): 다른 창과 겹침 없음, 판 가장자리까지 2.50. 덮개 윗면 ↔ 판3 틈 14.45</text>
+<text x="900.0" y="2462.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 인서트 자리(±2.90)까지 0.85 → 홀 줄 안쪽</text>
+<text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 5: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 29</text>
+<text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 425 (앞 사다리꼴 따냄 170 + 열린 뒤 255, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.29배</text>
+<text x="900.0" y="2516.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
+<rect x="28.0" y="2552.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="40.0" y="2574.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
+<text x="40.0" y="2598.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
+<text x="40.0" y="2622.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
+<text x="40.0" y="2646.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
+<text x="40.0" y="2670.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
+<text x="40.0" y="2694.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 크기 3), 470µF 길이 12.3 3) (지름 8.2 실측). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
+<text x="40.0" y="2718.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
+<text x="40.0" y="2742.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 아직 안 그림: 벽 접합(접착·턱), 선 배치</text>
 </svg>

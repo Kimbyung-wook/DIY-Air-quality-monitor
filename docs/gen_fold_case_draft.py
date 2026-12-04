@@ -128,8 +128,11 @@ TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
 AMSM_L, AMSM_W, AMSM_T = 12.5, 8.5, 4.0     # 실측 2026-12-04, 핀헤더 떼고 패드에 납땜 (DEC-PWR-06)
 AMSM_HDR_L = 19.0                            # 앵글 핀헤더 단 채 길이 (높이 7) 실측 → 참고 외곽만
 # 아직 실물 없음·미확인 (초안 값 유지)
-LANE = (17.8, 17.8, 2.6)                     # 레인 기판 6줄 × 6구멍 3)
-CAP_D, CAP_LEN = 8.2, 12.0                   # 470µF 지름 실측 2026-12-04, 길이 3)
+# 레인 기판 (2026-12-04 사용자 실측): 폭 20, 폭 방향 6구멍(2.54) = 레인 6줄. 길이 17.8·두께 2.6은 가정 3) (길이 확인 필요)
+# 레인 배정 제안: 5V · GND · 3.3V · GND · SDA · SCL (전원 사이 GND, I2C는 끝 두 줄)
+LANE = (17.8, 20.0, 2.6)                     # X(레인 길이 방향) × Y(폭, 6레인) × 두께
+LANE_NAMES = ("5V", "GND", "3.3V", "GND", "SDA", "SCL")
+CAP_D, CAP_LEN = 8.2, 12.3                   # 470µF 지름·높이 실측 2026-12-04 (눕혀서 길이 방향 = 높이 12.3, 세우면 12.3 + 리드로 판1 깊이 +4 이상)
 CAP2 = (2 * CAP_D, CAP_LEN, CAP_D)            # 470µF ×2 나란히 눕힘
 DIV = (7.0, 13.5, 3.0)                       # 분압 저항 2조 3)
 
@@ -213,7 +216,7 @@ SEN_X0, SEN_Y0 = 24.2, 1.0
 # 판2 왼쪽 띠(SEN68 옆)는 한 장만 들어감 → 판은 따로, 정면 X·Y는 같게 (판2–판3 사이에서 마주 봄, QT 선이 짧음)
 BRK_X0, BRK_Y0 = 3.5, 30.0
 SHT_X0, SHT_Y0 = BRK_X0, BRK_Y0
-AMS_Y0 = 62.5                             # AMS1117 모듈 아래 끝 (위 볼트 줄 인서트 자리 아래)
+AMS_Y0 = 37.5 + 2 * CAP_LEN + 0.6                             # AMS1117 모듈 아래 끝 (위 볼트 줄 인서트 자리 아래)
 SCD_X0, SCD_Y0 = 1.0, 1.5                 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
 # ZE07 정면 X 자리 (2026-12-04 사용자): "center" = 판 폭 가운데 (기본, 뚜껑·바닥 통기구 공기 길이 캔 양옆으로 고르게),
@@ -225,10 +228,10 @@ ZE_Y0 = 57.5
 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5, 37.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
-    ("P1", BRD, 19.4, 19.4 + LANE[0], 37.5, 37.5 + LANE[1], TAPE_T + LANE[2], "레인 6×6", " 3)"),
-    ("P1", PWR, 21.5, 21.5 + DIV[1], 56.0, 56.0 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (레인 위)
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 50.0, 50.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (3.3V)", " 3)"),
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5, 37.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", ""),
+    ("P1", BRD, 19.4, 19.4 + LANE[0], 37.5, 37.5 + LANE[1], TAPE_T + LANE[2], "레인 6줄", " 3)"),
+    ("P1", PWR, 20.0, 20.0 + DIV[1], 58.0, 58.0 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (레인 위)
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5 + CAP2[1] + 0.3, 37.5 + 2 * CAP2[1] + 0.3, TAPE_T + CAP2[2], "470µF ×2 (3.3V)", ""),
     ("P1", PWR, 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
     ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
@@ -255,7 +258,7 @@ ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
 _uys = [y for n, _x, y in ZE_PINS if n in ZE_USE]
 _ux = ZE_PINS[5][1]
 ZE_WIRE_P2 = [(_ux, max(_uys)), (_ux, min(_uys)), (_ux, 61.0), (HOLE_XC, 61.0)]   # 캔 쪽 (판2–판3 사이): 핀 땜 자리 → 선 홈
-ZE_WIRE = [(HOLE_XC, 58.0), (36.9, 58.0), (36.9, 37.5 + LANE[1] + 0.5)]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 위 끝 (분압 오른쪽)
+ZE_WIRE = [(HOLE_XC, 58.5), (35.5, 58.5), (35.5, 37.5 + LANE[1])]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 위 끝 (분압 오른쪽)
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
 # AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
 # 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
@@ -539,7 +542,7 @@ def check():
     def _segs(pts):
         h = ZE_WIRE_W / 2
         return [(min(a[0], b[0]) - h, max(a[0], b[0]) + h, min(a[1], b[1]) - h, max(a[1], b[1]) + h) for a, b in zip(pts, pts[1:])]
-    wb = sorted({p[7] for r in _segs(ZE_WIRE) for p in pp["P1"] if p[7] != "레인 6×6" and overlap(p[2:6], r, 0.3)}
+    wb = sorted({p[7] for r in _segs(ZE_WIRE) for p in pp["P1"] if p[7] != "레인 6줄" and overlap(p[2:6], r, 0.3)}
                 | {kp[5] for r in _segs(ZE_WIRE) for kp in KEEP if overlap(kp[1:5], r)})
     (warn if wb else ok).append(f"ZE07 선 판1 앞 (선 홈 → 레인): " + " → ".join(f"({x:g}, {y:g})" for x, y in ZE_WIRE) + ", 판1 부품과 겹침 " + (", ".join(wb) or "없음"))
     segs2 = _segs(ZE_WIRE_P2[1:])
@@ -589,6 +592,8 @@ def check():
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
               f"다른 판3 창과 겹침 " + (", ".join(sorted({w[5] for w in WINDOWS if w not in SHT_SLOT and any(overlap(sl[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5) for sl in SHT_SLOT)})) or "없음") + ". "
               f"칩 앞 공기 틈 = 판2–판3 {GAP2:.1f} − SHT45 {TAPE_T + SHT_T:.1f} − 마주 보는 브레이크아웃 {TAPE_T + BRK_T:.1f} = {GAP2 - (TAPE_T + SHT_T) - (TAPE_T + BRK_T):.1f} (통기구 공기 길 안)")
+    ok.append(f"레인 기판 폭 {LANE[1]:g} (실측, 6레인 {' · '.join(LANE_NAMES)} 제안) × 길이 {LANE[0]:g} 3) (길이 확인 필요): "
+              f"470µF {CAP_D:g} × {CAP_LEN:g} (실측) 눕힘 → 판1 깊이 그대로 (세우면 {CAP_LEN:g} + 리드로 판1 앞면 Z +4 이상)")
     # 경첩 테이프 (tesa 천 테이프)
     wg = CLR_SIDE + RELIEF - HINGE_TAPE_T
     (warn if wg < 0.1 else ok).append(
