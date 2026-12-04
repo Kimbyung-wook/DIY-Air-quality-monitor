@@ -35,7 +35,8 @@ TFT_PIN_NAMES = ("VCC", "GND", "CS", "RESET", "DC", "SDI(MOSI)", "SCK", "LED", "
 TFT_PIN_X = 2.2                           # 핀 줄 중심 x 2)
 TFT_HDR_H = 2.5                           # 핀헤더 플라스틱 높이 3)
 TFT_SD = (33.2, 0.5, 61.2, 18.1)          # 뒷면 SD 슬롯 x0, y0, x1, y1 2)
-TFT_SD_H = 2.0                            # SD 슬롯 높이 3)
+TFT_LCD_T = 3.5                           # 액정+터치 두께 (실측 2026-12-04: 전체 8.5 = 액정 3.5 + PCB·SD 슬롯 5)
+TFT_SD_H = TFT_T - TFT_LCD_T - PCB_T      # SD 슬롯 높이 3.4 (계산, PCB 1.6 가정)
 TFT_SDPIN_X, TFT_SDPIN_Y0 = 74.8, 17.7    # SD 핀 구멍 4개 2)
 TFT_ACTIVE = (48.96, 36.72)               # 2.4" 표시 영역 (일반 ILI9341 값, 가정, 액정 가운데)
 
@@ -543,8 +544,9 @@ def write_readme(part, rows, here):
 
 
 def part_tft():
-    hz1 = TFT_HDR_H
-    pz0, pz1 = hz1, hz1 + PCB_T
+    pz0 = TFT_SD_H                        # PCB 아랫면 (SD 슬롯이 가장 낮음 → z 0)
+    pz1 = pz0 + PCB_T
+    hz0 = pz0 - TFT_HDR_H                 # 핀헤더 플라스틱 아랫면
     pin_len = TFT_T_PIN - TFT_T
     n = len(TFT_PIN_NAMES)
     py0 = TFT_W / 2 - (n - 1) * 2.54 / 2
@@ -557,8 +559,8 @@ def part_tft():
     feats = [
         box(0, 0, pz0, TFT_L, TFT_W, pz1, "실측", body=True),
         box(TFT_LCD_X0, 0, pz1, TFT_LCD_X0 + TFT_LCD_L, TFT_W, TFT_T, "실측"),
-        box(TFT_PIN_X - 1.27, py0 - 1.27, 0, TFT_PIN_X + 1.27, py0 + (n - 1) * 2.54 + 1.27, hz1, "가정", face="bottom"),
-        box(sx0, sy0, hz1 - TFT_SD_H, sx1, sy1, hz1, "사진", face="bottom"),
+        box(TFT_PIN_X - 1.27, py0 - 1.27, hz0, TFT_PIN_X + 1.27, py0 + (n - 1) * 2.54 + 1.27, pz0, "가정", face="bottom"),
+        box(sx0, sy0, 0, sx1, sy1, pz0, "사진", face="bottom"),
         pins(pts, -pin_len, pz1 + 0.6, "가정"),
     ]
     for x in hx:
@@ -612,16 +614,17 @@ def part_tft():
         vdim(sv, f, (TFT_L, 0, -pin_len), (TFT_L, 0, TFT_T), 100, f"핀 포함 {TFT_T_PIN:g}")
         vdim(sv, f, (TFT_L, 0, -pin_len), (TFT_L, 0, 0), 24, f"핀 {pin_len:g}", "계산")
         vdim(sv, f, (0, 0, pz0), (0, 0, pz1), -20, f"PCB {PCB_T:g}", "가정")
-        vdim(sv, f, (0, 0, 0), (0, 0, hz1), -120, f"헤더 {TFT_HDR_H:g}", "가정")
-        vdim(sv, f, (0, 0, pz1), (0, 0, TFT_T), -220, f"액정+터치 {TFT_T - pz1:g}", "가정")
-        vdim(sv, f, (sx0, 0, hz1 - TFT_SD_H), (sx0, 0, hz1), -14, f"SD {TFT_SD_H:g}", "가정")
+        vdim(sv, f, (0, 0, hz0), (0, 0, pz0), -120, f"헤더 {TFT_HDR_H:g}", "가정")
+        vdim(sv, f, (0, 0, pz1), (0, 0, TFT_T), -220, f"액정+터치 {TFT_LCD_T:g}")
+        vdim(sv, f, (0, 0, 0), (0, 0, pz1), -220, f"PCB+SD {pz1:g}")
+        vdim(sv, f, (sx0, 0, 0), (sx0, 0, pz0), -14, f"SD {TFT_SD_H:.1f}", "계산")
         vdim(sv, s, (0, 0, 0), (0, 0, TFT_T), 24, f"{TFT_T:g}")
         hdim(sv, s, (0, TFT_W, 0), (0, 0, 0), 50, f"{TFT_W:g}")
 
     return dict(
         file="tft24.svg", S=6, iso_k=0.6, cap_pad=dict(front=10),
         title="2.4\" SPI TFT (ILI9341 + XPT2046 터치) 부품 도면",
-        sub="원점(○) = 핀헤더 쪽 짧은 변·위 긴 변 모서리, 핀헤더 플라스틱 아랫면. 공식 도면 없음 → 실측 + 사진. 액정이 위, 핀헤더·SD 슬롯은 아랫면.",
+        sub="원점(○) = 핀헤더 쪽 짧은 변·위 긴 변 모서리, SD 슬롯 아랫면 (뒷면 가장 낮은 곳). 공식 도면 없음 → 실측 + 사진. 액정이 위, 핀헤더·SD 슬롯은 아랫면.",
         feats=feats, dims=dims, extra=extra, pad=dict(left=350, top=150, mid=190, gap=260),
         table=[
             ("기판 길이 × 폭", f"{TFT_L:g} × {TFT_W:g}", "실측"),
@@ -632,12 +635,13 @@ def part_tft():
             ("구멍 간격", f"{hx[1] - hx[0]:g} × {hy[1] - hy[0]:g}", "계산"),
             ("핀헤더", f"{n}핀 2.54, 핀 이름 순서, 줄 x {TFT_PIN_X:g}", "사진 추정"),
             ("SD 슬롯 (뒷면)·SD 핀 4개", f"x {sx0:g}~{sx1:g}, y {sy0:g}~{sy1:g} / x {TFT_SDPIN_X:g}, 2.54", "사진 추정"),
-            ("두께 나눔 (헤더/PCB/액정)", f"{TFT_HDR_H:g} / {PCB_T:g} / {TFT_T - pz1:g}", "가정"),
+            ("두께 나눔 (액정+터치 / PCB+SD 슬롯)", f"{TFT_LCD_T:g} / {TFT_T - TFT_LCD_T:g}", "실측"),
+            ("PCB / SD 슬롯 / 핀헤더 플라스틱", f"{PCB_T:g} / {TFT_SD_H:.1f} / {TFT_HDR_H:g}", "가정 (SD = 5 − PCB 계산)"),
             ("보이는 화면 영역", f"{TFT_ACTIVE[0]:g} × {TFT_ACTIVE[1]:g}, 액정 가운데", "가정"),
         ],
         checks=["보이는 화면 영역 (액정 안쪽 검은 테두리 폭) → 앞뚜껑 창 크기",
                 "핀 이름 순서 (VCC가 위 긴 변 쪽인지), 핀 줄 위치",
-                "두께 8.5의 나눔: 핀헤더 플라스틱·SD 슬롯·PCB·액정+터치",
+                "PCB 두께 1.6 (→ SD 슬롯 3.4), 핀헤더 플라스틱 높이",
                 "FPC(띠 케이블) 위치와 접힌 두께"],
         notes=["구멍 간격은 실측 위치에서 계산. 액정이 기판 폭 전체를 덮으므로 고정은 구멍 4개 또는 액정 테두리 누름.",
                f"참고 사진: {PHOTO['tft']}"],

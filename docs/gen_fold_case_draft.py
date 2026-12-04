@@ -23,6 +23,8 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
   SEN68은 면 B를 판2에 붙이고 면 A(팬·Ø6·□7)는 판3 창에 개스킷으로. SEN6x 브레이크아웃 자리 추가.
   감압식(저항막) 터치라 TFT 뒤에 받침판(포맥스 2T)을 대고 TFT 볼트 4개로 함께 조임.
   판1·판2 / 판2·판3 / 판1·TFT 사이 겹침과 깊이는 코드로 검사.
+- 초안 5 보충 2 (2026-12-04): ZE07 핀을 판2에 눌러 박고 판1 따냄에서 핀 끝 납땜, 470µF Ø8.2 실측,
+  TFT 두께 액정 3.5 + PCB·SD 5 실측 → 받침판은 PCB 뒤에 닿고 SD만 따냄, 받침판 위 테두리 남기고 핀헤더는 창.
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -60,18 +62,21 @@ USB_W, USB_H, USB_D = 9.0, 3.2, 7.3          # USB-C 리셉터클 3)
 MCU_MOD_W, MCU_ANT = 18.0, 6.5               # ESP-32S 모듈 폭, 안테나 구역 3)
 # USB-C 플러그 몸통 (앵글 케이블 미구매 → 일반 USB-C 플러그) 3)
 PLUG_W, PLUG_T = 12.4, 6.5
-# tft24: 77 × 43, 두께 8.5 (헤더 2.5 / PCB 1.6 / 액정+터치 4.4 3)), 핀 포함 13.5, 액정 60.5 (핀 쪽 변에서 10),
-#        구멍 Ø3.1 × 4 (긴 변 2.75, 핀 쪽 6.75, 반대 2.75), 핀 줄 x 2.2 2), SD 슬롯 x 33.2~61.2 y 0.5~18.1 h 2 2)3)
+# tft24: 77 × 43, 두께 8.5 = 액정+터치 3.5 + PCB·SD 슬롯 5 (실측 2026-12-04, PCB 1.6 3) → SD 슬롯 3.4 5)), 헤더 2.5 3),
+#        핀 포함 13.5, 액정 60.5 (핀 쪽 변에서 10),
+#        구멍 Ø3.1 × 4 (긴 변 2.75, 핀 쪽 6.75, 반대 2.75), 핀 줄 x 2.2 2), SD 슬롯 x 33.2~61.2 y 0.5~18.1 2)
 TFT_L, TFT_W, TFT_T = 77.0, 43.0, 8.5
-TFT_LCD_T, TFT_HDR_H = 4.4, 2.5
+TFT_LCD_T, TFT_HDR_H = 3.5, 2.5            # 액정+터치 실측, 핀헤더 플라스틱 3)
 TFT_LCD_X0, TFT_LCD_L = 10.0, 60.5
 TFT_HOLE_D, TFT_HOLE_LONG, TFT_HOLE_PIN, TFT_HOLE_FAR = 3.1, 2.75, 6.75, 2.75
 TFT_PIN_X = 2.2
-TFT_SD, TFT_SD_H = (33.2, 0.5, 61.2, 18.1), 2.0
+TFT_SD = (33.2, 0.5, 61.2, 18.1)
+TFT_SD_H = TFT_T - TFT_LCD_T - PCB_T        # SD 슬롯 높이 3.4 5) (PCB+SD 5 실측 − PCB 1.6 3))
 TFT_SDPIN_X, TFT_SDPIN_Y0, TFT_SDPIN_N = 74.8, 17.7, 4
 TFT_ACTIVE = (48.96, 36.72)                  # 보이는 영역 (액정 가운데) 2)
 TFT_PIN_LEFT = 2.0                           # 핀을 헤더 플라스틱 위 2만 남기고 선 납땜 (DEC-HW-11) 3)
 NUT_T, NUT_S = 2.4, 5.5                      # M3 너트 두께·맞변 (TFT 볼트) 3)
+DUPONT_L = 14.0                              # 듀폰 하우징 길이 (핀헤더에 꽂을 때) 3)
 # sen68 (SEN6x 데이터시트 v1.0 p56): 55.2 × 25.6 × 21.3, 면 A 팬 Ø20.5 (42.4, 12.8), Ø6 (6.7, 18.2),
 #        □7 x 3.2~10.2 y 2.8~9.8, 커넥터 x 17~32 y 3.7~8.3 1)
 SEN_L, SEN_W, SEN_H = 55.2, 25.6, 21.3
@@ -91,7 +96,10 @@ SCD_L, SCD_W, SCD_T, SCD_CAP1, SCD_S_EDGE = 22.2, 13.2, 7.85, 7.8, 6.6
 # ze07co (매뉴얼 v1.7): PCB 25.4 × 22.4 × 1.6, 캔 Ø20 h16.7 (중심 왼쪽 변 12.77, 아래 변 11.48), 전극 3.45, 핀 포함 24.4 (실측)
 ZE_L, ZE_W, ZE_PCB, ZE_CAN_D, ZE_CAN_H, ZE_EL_H, ZE_H_PIN = 25.4, 22.4, 1.6, 20.0, 16.7, 3.45, 24.4
 ZE_CAN_X, ZE_CAN_YB = 12.77, 11.48
-ZE_H = ZE_EL_H + ZE_PCB + ZE_CAN_H           # 21.75 5) (핀을 전극 높이로 자른다고 가정 3))
+ZE_PIN_L = ZE_EL_H                           # 아랫면 핀 길이 3.45 4) (매뉴얼 그림 아랫면 3.45 = 핀, 사용자 설명)
+ZE_H = ZE_PCB + ZE_CAN_H                     # 18.3 5): 핀을 판2에 눌러 박아 PCB 아랫면이 판2에 닿음 4)
+ZE_PIN_EDGE, ZE_PITCH, ZE_PIN6_YB = 1.3, 2.0, 1.8   # 핀 줄 ↔ 짧은 변, 간격, 6번 핀 ↔ 아래 변
+ZE_CUT_HW, ZE_CUT_END = 1.5, 1.5             # 판1 핀 끝 따냄: 줄 중심 ± 1.5, 끝 핀 + 1.5 3)
 ZE_GAS_WIN = 12.0                            # 캔 윗면 가스 창 지름 3)
 # ams1117_to220 (JEDEC 표준값): 몸통 10 × 9 × 4.5, 탭 포함 15.5, 탭 Ø3.6, 다리 13. 탭 = 3.3V 출력
 TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
@@ -99,7 +107,8 @@ TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
 AMSM_L, AMSM_W, AMSM_T = 22.2, 13.2, 4.0
 # 아직 실물 없음·미확인 (초안 값 유지)
 LANE = (17.8, 17.8, 2.6)                     # 레인 기판 6줄 × 6구멍 3)
-CAP2 = (16.0, 12.0, 8.0)                     # 470µF ×2 (Ø8 × 12 눕힘) 3)
+CAP_D, CAP_LEN = 8.2, 12.0                   # 470µF 지름 실측 2026-12-04, 길이 3)
+CAP2 = (2 * CAP_D, CAP_LEN, CAP_D)            # 470µF ×2 나란히 눕힘
 DIV = (7.0, 13.5, 3.0)                       # 분압 저항 2조 3)
 
 # ================================================================ 케이스 크기 (초안 5)
@@ -139,13 +148,18 @@ def tft_rect(x0, x1, y0, y1):
 
 TFT_HOLES = [tft_xy(x, y) for x in (TFT_HOLE_PIN, TFT_L - TFT_HOLE_FAR) for y in (TFT_HOLE_LONG, TFT_W - TFT_HOLE_LONG)]
 Z_TFT_PCB = TFT_LCD_T                     # TFT PCB 앞면 (액정이 앞벽 안쪽에 닿음)
-Z_TFT_BACK = TFT_LCD_T + PCB_T            # TFT PCB 뒷면 6.0 = 받침판 앞면
-Z_PLATE_B = Z_TFT_BACK + TP               # 받침판 뒷면 8.0 (= SD 슬롯 높이 2와 같은 면)
-Z_NUT_B = Z_PLATE_B + NUT_T               # 너트 뒤 끝 10.4 (M3 × 6: PCB 1.6 + 받침판 2 + 너트 2.4, 머리는 PCB 앞 여백)
-Z_PIN_B = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT   # 핀 끝 10.5
+Z_TFT_BACK = TFT_LCD_T + PCB_T            # TFT PCB 뒷면 5.1 = 받침판 앞면
+# 받침판은 PCB 뒷면에 닿음 (터치 누름을 PCB 전체로 받음), SD 슬롯 자리는 따냄 → 슬롯이 받침판 뒤로 1.4 나옴.
+# (슬롯 뒤에 대면 판이 3.4 뒤로 가고 PCB는 슬롯 한 곳·볼트로만 받쳐져 터치 때 휨 → 버림)
+Z_PLATE_B = Z_TFT_BACK + TP               # 받침판 뒷면 7.1
+Z_SD_B = TFT_T                            # SD 슬롯 뒤 끝 8.5 (실측 전체 두께)
+Z_NUT_B = Z_PLATE_B + NUT_T               # 너트 뒤 끝 9.5 (M3 × 6: PCB 1.6 + 받침판 2 + 너트 2.4, 머리는 PCB 앞 여백)
+Z_PIN_B = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT   # 핀 끝 9.6
+PIN_X0 = TFT_PIN_X - 1.27 - FIT_A         # 핀 쪽 변 → 헤더 플라스틱 시작 − 0.2
 PIN_CUT = TFT_PIN_X + 1.27 + FIT_A        # 핀 쪽 변 → 헤더 플라스틱 끝 + 0.2
 HDR_HALF = (14 - 1) * 2.54 / 2 + 1.27 + FIT_A   # 핀헤더 14핀 길이 반 + 0.2 (폭 가운데 2))
-PIN_ZONE = tft_rect(0.0, PIN_CUT, TFT_W / 2 - HDR_HALF, TFT_W / 2 + HDR_HALF)   # 받침판 핀헤더 따냄 (판 가장자리까지 열림)
+PIN_ZONE = tft_rect(PIN_X0, PIN_CUT, TFT_W / 2 - HDR_HALF, TFT_W / 2 + HDR_HALF)   # 받침판 핀헤더 창 (위 테두리 살 남김)
+SD_ZONE = tft_rect(TFT_SD[0] - FIT_A, TFT_SD[2] + FIT_A, TFT_SD[1] - FIT_A, TFT_SD[3] + FIT_A)   # 받침판 SD 슬롯 따냄
 LCD_C = tft_xy(TFT_LCD_X0 + TFT_LCD_L / 2, TFT_W / 2)    # 액정 가운데 = 보이는 영역 가운데 3)
 LCD_R = tft_rect(TFT_LCD_X0, TFT_LCD_X0 + TFT_LCD_L, 0.0, TFT_W)
 TFT_R = tft_rect(0.0, TFT_L, 0.0, TFT_W)
@@ -153,7 +167,8 @@ TFT_R = tft_rect(0.0, TFT_L, 0.0, TFT_W)
 PLATE_SLOT = ("TFT 받침판", Z_TFT_BACK, Z_PLATE_B)
 # TFT 뒤 장애물 (정면 X0, X1, Y0, Y1, 뒤 끝 Z, 이름) → 판1 부품 깊이 계산
 TFT_ZONES = [(CLR_SIDE, IW - CLR_SIDE, 0.0, IH, Z_PLATE_B, "받침판·SD 슬롯")]
-TFT_ZONES.append((TFT_R[0], TFT_R[1], PIN_ZONE[2], PIN_ZONE[3], Z_PIN_B, "TFT 핀 끝"))
+TFT_ZONES.append((PIN_ZONE[0], PIN_ZONE[1], PIN_ZONE[2], PIN_ZONE[3], Z_PIN_B, "TFT 핀 끝"))
+TFT_ZONES.append((SD_ZONE[0], SD_ZONE[1], SD_ZONE[2], SD_ZONE[3], Z_SD_B, "SD 슬롯"))
 for hx, hy in TFT_HOLES:
     r = NUT_S / 2 + 0.6
     TFT_ZONES.append((hx - r, hx + r, hy - r, hy + r, Z_NUT_B, "TFT 너트"))
@@ -161,7 +176,7 @@ for hx, hy in TFT_HOLES:
 # ================================================================ 부품 자리 (정면 X, Y)
 # (판, 색, X0, X1, Y0, Y1, 판에서 높이, 이름, 각주)
 SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "AMS1117 TO-220": "AMS1117" + chr(10) + "TO-220",
-         "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)"}
+         "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)", "470µF ×2 (3.3V)": "470µF ×2" + chr(10) + "(3.3V)"}
 NL = chr(10)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.25보다 0.25 안쪽), 왼쪽 옆벽을 봄
@@ -170,17 +185,39 @@ SEN_X0, SEN_Y0 = 24.2, 1.0
 ZE_X0, ZE_Y0 = 21.8, 58.0                 # 22.4 (폭)이 X, 25.4 (길이)가 Y
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 29.0, 29.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 27.5, 27.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
     ("P1", BRD, 20.0, 20.0 + LANE[0], 29.0, 29.0 + LANE[1], TAPE_T + LANE[2], "레인 6×6", " 3)"),
     ("P1", PWR, 40.0, 40.0 + DIV[0], 40.0, 40.0 + DIV[1], TAPE_T + DIV[2], "분압", " 3)"),
-    ("P1", PWR, 20.0, 20.0 + CAP2[0], 50.0, 50.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2", " 3)"),
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 40.0, 40.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (3.3V)", " 3)"),
     ("P1", PWR, 3.0, 3.0 + TO_W, 54.0, 54.0 + TO_LEG + TO_TAB, TAPE_T + TO_T, "AMS1117 TO-220", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
-    ("P2", SEN, ZE_X0, ZE_X0 + ZE_W, ZE_Y0, ZE_Y0 + ZE_L, TAPE_T + ZE_H, "ZE07-CO", ""),
+    ("P2", SEN, ZE_X0, ZE_X0 + ZE_W, ZE_Y0, ZE_Y0 + ZE_L, ZE_H, "ZE07-CO", " 4)"),
     ("P2", BRD, 3.5, 3.5 + BRK_W, 30.0, 30.0 + BRK_L, TAPE_T + BRK_T, "SEN6x 브레이크아웃", ""),
     ("P3", SEN, 3.5, 3.5 + SHT_W, 2.0, 2.0 + SHT_L, SHT_SPACER + PCB_T + M2_NUT, "SHT45", " 3)"),
     ("P3", SEN, 4.0, 4.0 + SCD_W, 60.0, 60.0 + SCD_L, GASKET + SCD_T, "SCD41", " 3)"),
 ]
+# ZE07 핀 (정면 X, Y): 데이터시트 x = 긴 변 방향 → Y, 아래 변에서 y → X (캔 면이 판3을 봄)
+ZE_PINS = ([(n + 1, ZE_X0 + ZE_CAN_YB - n * ZE_PITCH, ZE_Y0 + ZE_PIN_EDGE) for n in range(5)]
+           + [(n + 6, ZE_X0 + ZE_PIN6_YB + n * ZE_PITCH, ZE_Y0 + ZE_L - ZE_PIN_EDGE) for n in range(10)])
+
+
+def _row_cut(pins, lab):
+    xs = [x for _n, x, _y in pins]
+    y = pins[0][2]
+    return (min(xs) - ZE_CUT_END, max(xs) + ZE_CUT_END, y - ZE_CUT_HW, y + ZE_CUT_HW, lab)
+
+
+# 판1 따냄: ZE07 핀 끝이 판2를 뚫고 판1 쪽으로 나올 수 있음 (판1·판2 등이 맞닿아 정면 좌표가 같음)
+P1_CUTS = [_row_cut(ZE_PINS[:5], "ZE07 핀 1~5"), _row_cut(ZE_PINS[5:], "ZE07 핀 6~15")]
+# 쓰는 핀 (매뉴얼 Fig2): 8 TXD, 14 GND, 15 Vin → 모두 오른쪽 줄. 판1 앞에서 핀 끝에 납땜 (사용자 결정) → 인두 자리
+ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
+_ux = [x for n, x, _y in ZE_PINS if n in ZE_USE]
+_uy = ZE_PINS[5][2]
+ZE_SOLDER = (min(_ux) - 2.0, max(_ux) + 2.0, _uy - 4.5, _uy + ZE_CUT_HW)   # 인두·납땜 자리 3) (줄 아래로 넓힘)
+P1_CUTS.append((*ZE_SOLDER, "ZE07 납땜 자리"))
+# 납땜한 선 3가닥 경로 (판1 앞면, 정면 X, Y): 납땜 자리 → 아래로 → 레인 기판 위 끝
+ZE_WIRE = [(37.0, ZE_SOLDER[2] + 1.0), (37.0, 47.3)]
+ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
 AMS_MOD = ("P1", 3.0, 3.0 + AMSM_W, 62.0, 62.0 + AMSM_L)   # 모듈이 오면 이 자리 (이점쇄선)
 # 판1 비움: ESP-32S 안테나 위 (금속·배선 없음)
 KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MCU_W + 10.0, "안테나 위")]
@@ -249,15 +286,16 @@ USB_HOLE = (PLUG_W + 2 * FIT_A, PLUG_T + 2 * FIT_A)   # Y × Z
 
 DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("앞벽", TW, 0.0, "TFT 창만 (볼트 구멍 없음)"),
-    ("TFT 액정+터치 (앞벽에 닿음)", TFT_LCD_T, Z_TFT_PCB, "3) 두께 나눔 가정"),
+    ("TFT 액정+터치 (앞벽에 닿음)", TFT_LCD_T, Z_TFT_PCB, "실측 (전체 8.5 = 3.5 + PCB·SD 5)"),
     ("TFT PCB", PCB_T, Z_TFT_BACK, "3)"),
-    ("TFT 받침판 (포맥스)", TP, Z_PLATE_B, "귀·혀로 케이스에 끼움, SD 슬롯 높이 2와 같은 면"),
-    ("TFT 너트 M3 / 핀 끝", max(NUT_T, Z_PIN_B - Z_PLATE_B), max(Z_NUT_B, Z_PIN_B), "TFT ↔ 받침판 볼트 자리·핀 쪽 띠에만 3)"),
+    ("TFT 받침판 (포맥스)", TP, Z_PLATE_B, "PCB 뒷면에 닿음, SD 슬롯 자리 따냄. 귀·혀로 케이스에 끼움"),
+    ("SD 슬롯 / 너트 / 핀 끝", max(Z_SD_B, Z_NUT_B, Z_PIN_B) - Z_PLATE_B, max(Z_SD_B, Z_NUT_B, Z_PIN_B),
+     f"SD {Z_SD_B:g} (슬롯 {TFT_SD_H:.1f} 5)), 너트 {Z_NUT_B:g}, 핀 끝 {Z_PIN_B:g}: 그 자리에만 3)"),
     ("선 여유", WIRE_CLR, None, ""),
-    ("판1 부품 (최대: 470µF Ø8 + 테이프)", max(r[3] for r in P1_ROWS), Z_P1, "NodeMCU 5 + 테이프 1 = 6"),
+    (f"판1 부품 (최대: {max(P1_ROWS, key=lambda r: r[4])[0]})", max(r[3] for r in P1_ROWS), Z_P1, f"470µF Ø{CAP_D:g} + 테이프 {TAPE_T:g}, NodeMCU 5 + 1 = 6"),
     ("판1", TP, Z_P2, ""),
     ("판2", TP, Z_P2B, "판1과 등을 맞댐"),
-    ("테이프 + SEN68 + 개스킷", GAP2, Z_P3, f"1 + {SEN_H:g} + 1 3) (ZE07 {TAPE_T + ZE_H:.2f} + 0.5)"),
+    ("테이프 + SEN68 + 개스킷", GAP2, Z_P3, f"1 + {SEN_H:g} + 1 3) (ZE07 {ZE_H:.2f} 5) + 0.5)"),
     ("판3 (= 뒷면)", TP, Z_P3B, "창"),
     ("옆벽·바닥·뚜껑 연장", EXT, ID, "슬라이드 홈 살"),
 ]
@@ -345,12 +383,42 @@ def check():
     ok.append(f"앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 {zs[0][0]:.2f}")
     # 받침판: 핀 쪽 구멍 ↔ 핀헤더 따냄 살, TFT 볼트 머리(Ø6 가정) ↔ 액정
     lig = min(abs(hy - (PIN_ZONE[2] if TFT_HEADER_UP else PIN_ZONE[3])) for hx, hy in TFT_HOLES) - TFT_HOLE_D / 2 - FIT
-    (warn if lig < 1.0 else ok).append(f"받침판 핀 쪽 볼트 구멍 ↔ 핀헤더 따냄: 살 {lig:.2f} (핀헤더 따냄 X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f})")
+    (warn if lig < 1.0 else ok).append(f"받침판 핀 쪽 볼트 구멍 ↔ 핀헤더 창: 살 {lig:.2f} (핀헤더 창 X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f})")
     head_gap = min(TFT_LCD_X0 - TFT_HOLE_PIN, (TFT_L - TFT_LCD_X0 - TFT_LCD_L) - TFT_HOLE_FAR) - 3.0
     (warn if head_gap < 0 else ok).append(f"TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 {head_gap:.2f} (머리는 PCB 앞, 액정 두께 {TFT_LCD_T:g} 안)")
-    # ZE07 핀을 자르지 않으면
-    zfull = TAPE_T + ZE_H_PIN
-    ok.append(f"참고: ZE07 핀을 자르지 않으면 높이 {zfull:.2f} > 틈 {GAP2:.2f} → 캔이 판3 창으로 {zfull - GAP2:.2f} 들어감 (판3 창 Ø{ZE_CAN_D + 0.4:g} 필요)")
+    # 받침판 위 테두리 (핀헤더 창 위·옆 살)
+    if TFT_HEADER_UP:
+        rim, side = IH - PIN_ZONE[3], min(PIN_ZONE[0] - CLR_SIDE, IW - CLR_SIDE - PIN_ZONE[1])
+        (warn if rim < 2.0 or side < 3.0 else ok).append(
+            f"받침판 핀헤더 창 Y {PIN_ZONE[2]:.2f}~{PIN_ZONE[3]:.2f}: 위 테두리 살 {rim:.2f}, 옆 띠 {side:.2f} (귀 {EAR_H:g}가 띠 위 끝에 붙음)")
+    zd = Z_TFT_BACK + TFT_HDR_H + DUPONT_L
+    ok.append(
+        f"참고: 듀폰 하우징 {DUPONT_L:g} 3) 꽂으면 뒤 끝 Z {zd:.1f} > 판1 앞면 {Z_P1:g} → 안 됨, "
+        f"핀 헤더 위 {TFT_PIN_LEFT:g}만 남기고 선 납땜 (DEC-HW-11) 유지" if zd + WIRE_CLR > Z_P1 else
+        f"듀폰 하우징 {DUPONT_L:g} 3) 뒤 끝 Z {zd:.1f} ≤ 판1 앞면 {Z_P1:g}")
+    # 판1 ZE07 핀 끝 따냄
+    for x0, x1, y0, y1, lab in P1_CUTS:
+        r = (x0, x1, y0, y1)
+        bad = [p[7] for p in pp["P1"] if overlap(p[2:6], r, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], r)]
+        if overlap(r, (AMS_MOD[1], AMS_MOD[2], AMS_MOD[3], AMS_MOD[4]), 0.3):
+            bad.append("AMS1117 모듈 자리")
+        lig = min(HOLE_XC - HOLE_W / 2 - x1, IH - y1, x0 - CLR_SIDE)
+        if bad:
+            warn.append(f"판1 따냄 {lab} ↔ {', '.join(bad)}: 겹침")
+        (warn if lig < 1.0 else ok).append(
+            f"판1 따냄 {lab}: X {x0:.2f}~{x1:.2f}, Y {y0:.2f}~{y1:.2f}, 판1 부품·안테나 비움과 겹침 {'있음' if bad else '없음'}, "
+            f"선 홈·판 끝과 살 {lig:.2f}")
+    wr = (ZE_WIRE[0][0] - ZE_WIRE_W / 2, ZE_WIRE[0][0] + ZE_WIRE_W / 2, ZE_WIRE[1][1], ZE_WIRE[0][1])
+    wb = [p[7] for p in pp["P1"] if p[7] != "레인 6×6" and overlap(p[2:6], wr, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], wr)]
+    (warn if wb else ok).append(f"ZE07 선 (핀 {', '.join(f'{n} {v}' for n, v in ZE_USE.items())}) 경로 X {wr[0]:.2f}~{wr[1]:.2f}, "
+                                f"Y {wr[2]:.1f}~{wr[3]:.1f} → 레인: 판1 부품과 겹침 " + (", ".join(wb) if wb else "없음"))
+    poke = ZE_PIN_L - TP
+    ok.append(f"ZE07 핀 {ZE_PIN_L:g} 4) − 판2 {TP:g} = 판1 쪽으로 {poke:.2f} → 판1 두께 {TP:g} 안 (따냄 안에서 끝남)")
+    alt = ZE_H_PIN - ZE_H - 2 * TP
+    zb = max([z for zx0, zx1, zy0, zy1, z, _n in TFT_ZONES for c in P1_CUTS if overlap(c[:4], (zx0, zx1, zy0, zy1))] + [0.0])
+    ok.append(f"참고: 핀이 실측 전체 {ZE_H_PIN:g} 기준 {ZE_H_PIN - ZE_H:.1f}이면 판1 앞면 밖으로 {alt:.1f} → "
+              f"Z {Z_P1 - alt:.1f}, 뒤 장애물 {zb:.1f}까지 {Z_P1 - alt - zb:.1f} (자르거나 그대로)")
+    ok.append(f"ZE07 캔 윗면 ↔ 판3: {GAP2 - ZE_H:.1f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음, 판3 창 Ø{ZE_GAS_WIN:g} 3) 그대로 (Ø{ZE_CAN_D + 0.4:g} 불필요)")
     return warn, ok
 
 
@@ -446,27 +514,21 @@ def panel_outline(ox, oy, s, relief=(False, False)):
 
 
 def plate_outline():
-    """TFT 받침판 외곽 (정면 X, Y): 몸통 + 양 귀(위) + 핀헤더 반대쪽 혀 + 핀헤더 쪽 열린 따냄."""
+    """TFT 받침판 외곽 (정면 X, Y): 몸통 0~IH (다른 판처럼 뚜껑 바로 아래까지) + 양 귀(위) + 핀헤더 반대쪽 혀.
+    핀헤더는 판 가장자리를 잘라내지 않고 창 (plate_cuts)."""
     L, R = CLR_SIDE, IW - CLR_SIDE
     t0, t1 = TOP_TX
-    n0, n1 = PIN_ZONE[0], PIN_ZONE[1]
     earL = [(L - EAR_W, IH), (L - EAR_W, IH - EAR_H), (L, IH - EAR_H)]
     earR = [(R, IH - EAR_H), (R + EAR_W, IH - EAR_H), (R + EAR_W, IH)]
     if TFT_HEADER_UP:
-        ny = PIN_ZONE[2]
-        return ([(L, 0), (t0, 0), (t0, -TONGUE), (t1, -TONGUE), (t1, 0), (R, 0)] + earR
-                + [(n1, IH), (n1, ny), (n0, ny), (n0, IH)] + earL)
-    ny = PIN_ZONE[3]
-    return ([(L, 0), (n0, 0), (n0, ny), (n1, ny), (n1, 0), (R, 0)] + earR
-            + [(t1, IH), (t1, IH + TONGUE), (t0, IH + TONGUE), (t0, IH)] + earL)
+        return [(L, 0), (t0, 0), (t0, -TONGUE), (t1, -TONGUE), (t1, 0), (R, 0)] + earR + earL
+    return [(L, 0), (R, 0)] + earR + [(t1, IH), (t1, IH + TONGUE), (t0, IH + TONGUE), (t0, IH)] + earL
 
 
 def plate_cuts():
-    """받침판 안쪽 따냄 (SD 슬롯, SD 핀 줄). 정면 사각형 + 이름."""
-    sd = TFT_SD
-    a = tft_rect(sd[0] - FIT_A, sd[2] + FIT_A, sd[1] - FIT_A, sd[3] + FIT_A)
+    """받침판 안쪽 따냄 (핀헤더 창, SD 슬롯, SD 핀 줄). 정면 사각형 + 이름."""
     b = tft_rect(TFT_SDPIN_X - 1.3, TFT_SDPIN_X + 1.3, TFT_SDPIN_Y0 - 1.3, TFT_SDPIN_Y0 + (TFT_SDPIN_N - 1) * 2.54 + 1.3)
-    return [(a, "SD 슬롯 2)"), (b, "SD 핀")]
+    return [(PIN_ZONE, "핀헤더 창 2)"), (SD_ZONE, "SD 슬롯 2)"), (b, "SD 핀")]
 
 
 def plate_spans_at(x):
@@ -475,8 +537,6 @@ def plate_spans_at(x):
     if not (TOP_TX[0] <= x <= TOP_TX[1]):
         lo, hi = max(lo, 0.0), min(hi, IH)
     cuts = []
-    if PIN_ZONE[0] <= x <= PIN_ZONE[1]:
-        cuts.append((PIN_ZONE[2], IH) if TFT_HEADER_UP else (0.0, PIN_ZONE[3]))
     for (x0, x1, y0, y1), _ in plate_cuts():
         if x0 <= x <= x1:
             cuts.append((y0, y1))
@@ -589,6 +649,24 @@ def draw_top():
             u0, u1 = to_u("P3", x0, x1)
             sv.text(px("P3") + u0 * S - 3, oy0 + to_v((y0 + y1) / 2) * S + 4, f"{lab}{fn}", 9, "#546e7a", 700, "end")
 
+    # 판1 ZE07 핀 끝 따냄, 판2 핀 박는 자리 (구멍 없음)
+    for x0, x1, y0, y1, lab in P1_CUTS:
+        u0, u1 = to_u("P1", x0, x1)
+        sv.rect(px("P1") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "#ffffff", "#e65100", 1.6, 2)
+    u0, u1 = to_u("P1", ZE_SOLDER[0], ZE_SOLDER[1])
+    wu0, _u = to_u("P1", ZE_WIRE[0][0] - 1.5, ZE_WIRE[0][0])
+    sv.text(px("P1") + wu0 * S, oy0 + to_v(ZE_SOLDER[2]) * S + 12, "ZE07 핀 끝 납땜 3)", 9, "#e65100", 700, "end")
+    sv.text(px("P1") + wu0 * S, oy0 + to_v(ZE_SOLDER[2]) * S + 24, "선 → 레인", 9, "#e65100", 700, "end")
+    for n, x, y in ZE_PINS:
+        if n in ZE_USE:
+            u, _u = to_u("P1", x, x)
+            sv.circle(px("P1") + u * S, oy0 + to_v(y) * S, 0.6 * S, "#e65100", "none", 0)
+    wu, _u = to_u("P1", ZE_WIRE[0][0], ZE_WIRE[0][0])
+    sv.line(px("P1") + wu * S, oy0 + to_v(ZE_WIRE[0][1]) * S, px("P1") + wu * S, oy0 + to_v(ZE_WIRE[1][1]) * S, "#e65100", ZE_WIRE_W * S * 0.5,
+            'stroke-dasharray="6 3" stroke-linecap="round"')
+    for _n, x, y in ZE_PINS:
+        u, _u = to_u("P2", x, x)
+        sv.circle(px("P2") + u * S, oy0 + to_v(y) * S, 0.45 * S, "#263238", "none", 0)
     # 선 홈 (판1·판2, 접으면 겹침)
     for k in ("P1", "P2"):
         u0, u1 = to_u(k, HOLE_XC - HOLE_W / 2, HOLE_XC + HOLE_W / 2)
@@ -621,7 +699,11 @@ def draw_top():
         f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7·커넥터)는 판3 창 쪽 개스킷 {GASKET:g} 3)",
         f"SHT45: 칩이 판3 창을 보게 뒤집어 M2 볼트 + 스페이서 {SHT_SPACER:g} 3) (QT 높이 {SHT_QT_H:g} 3) 넘김), 판3 구멍 Ø{SHT_HOLE_D + 2 * FIT:g} × 4. "
         f"SCD41: 뒤집어 덮개 윗면을 판3 □{SCD_CAP1 + 2 * FIT:g} 창에 폼 링으로 3)",
-        f"ZE07-CO: 핀을 전극 높이({ZE_EL_H:g})까지 자르고 선 납땜 3) → 높이 {ZE_H:.2f} 5) + 테이프. 캔 윗면 가스 창 Ø{ZE_GAS_WIN:g} 3)",
+        f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
+        f"핀 끝이 판2를 뚫고 판1 쪽으로 약 {ZE_PIN_L - TP:.2f} 나옴 → 판1 같은 자리 따냄 (흰 칸)",
+        f"ZE07 선: 판1 앞에서 나온 핀 끝에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (주황 점), 납땜 자리 {ZE_SOLDER[1] - ZE_SOLDER[0]:.1f} × {ZE_SOLDER[3] - ZE_SOLDER[2]:g} 3), "
+        f"선 3가닥은 주황 점선으로 아래 레인 기판까지 (판1 부품 피함). 핀 끝은 판1 앞면보다 {2 * TP - ZE_PIN_L:.2f} 안쪽",
+        f"ZE07 캔 윗면 ↔ 판3 {GAP2 - ZE_H:.1f} 5) → 판3 가스 창 Ø{ZE_GAS_WIN:g} 3) 그대로. 470µF 지름 {CAP_D:g} (실측), 길이 {CAP_LEN:g} 3)",
         f"AMS1117: 지금 TO-220 (탭 = 3.3V 출력, 금속·선 닿지 않게, 눕혀 테이프), 이점쇄선 = 모듈 {AMSM_L:g} × {AMSM_W:g} 3) 자리",
         f"선 홈 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같이 관통, 오른쪽 가장자리에서 {HOLE_EDGE:g}, SEN68 위·ZE07 옆). 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색)는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (가장자리 {RELIEF:g} 파냄), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
@@ -717,6 +799,17 @@ def draw_assembly():
             'stroke-dasharray="10 3 2 3 2 3"')
     sv.rect(Xb(MCU_X0), Yb(USB_Y + USB_W / 2), USB_D * S, USB_W * S, "#ffffff", MCU, 1.2, 2)
     sv.rect(Xb(HOLE_XC - HOLE_W / 2), Yb(HOLE_Y[1]), HOLE_W * S, HOLE_L * S, "#ffffff", "#e65100", 1.4, HOLE_W / 2 * S)
+    for x0, x1, y0, y1, lab in P1_CUTS:
+        sv.rect(Xb(x0), Yb(y1), (x1 - x0) * S, (y1 - y0) * S, "#ffffff", "#e65100", 1.4, 2)
+    sv.rect(Xb(ZE_X0), Yb(ZE_Y0 + ZE_L), ZE_W * S, ZE_L * S, "none", SEN, 1, 0, 'stroke-dasharray="4 3"')
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 18, "흰 칸 = 판1 따냄", 9, "#e65100", 700, "middle")
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 30, "주황 점 = 납땜 핀", 9, "#e65100", 700, "middle")
+    for n, x, y in ZE_PINS:
+        if n in ZE_USE:
+            sv.circle(Xb(x), Yb(y), 0.6 * S, "#e65100", "none", 0)
+    sv.line(Xb(ZE_WIRE[0][0]), Yb(ZE_WIRE[0][1]), Xb(ZE_WIRE[0][0]), Yb(ZE_WIRE[1][1]), "#e65100", ZE_WIRE_W * S * 0.5,
+            'stroke-dasharray="6 3" stroke-linecap="round"')
     # 플러그 (밖)
     sv.rect(Xb(-TW) - 22 * S, Yb(USB_Y + PLUG_W / 2), 22 * S, PLUG_W * S, "#fff3e0", "#e65100", 1.4, 4, 'stroke-dasharray="4 2"')
     sv.text(Xb(-TW) - 11 * S, Yb(USB_Y + PLUG_W / 2) - 6, "USB-C 플러그 3)", 10, "#e65100", 700, "middle")
@@ -755,6 +848,9 @@ def draw_assembly():
     for y0, y1 in plate_spans_at(XC):
         sv.rect(Zc(Z_TFT_BACK), Yc(y1), TP * S, (y1 - y0) * S, "#b39ddb", UI, 1)
     sv.rect(Zc(Z_TFT_BACK), Yc(PIN_ZONE[3]), (Z_PIN_B - Z_TFT_BACK) * S, (PIN_ZONE[3] - PIN_ZONE[2]) * S, "#ffcc80", "#e65100", 1)
+    if SD_ZONE[0] <= XC <= SD_ZONE[1]:
+        sv.rect(Zc(Z_TFT_BACK), Yc(SD_ZONE[3]), (Z_SD_B - Z_TFT_BACK) * S, (SD_ZONE[3] - SD_ZONE[2]) * S, "#b0bec5", "#546e7a", 1)
+        sv.text(Zc(Z_SD_B) + 3, Yc((SD_ZONE[2] + SD_ZONE[3]) / 2) + 3, "SD", 9, "#546e7a", 700)
 
     sv.text(Zc(Z_TFT_BACK + 1), Yc(IH + TW) - 8, "받침판", 10, UI, 700, "middle")
     for z0, lab in ((Z_P1, "판1"), (Z_P2, "판2"), (Z_P3, "판3")):
@@ -778,6 +874,12 @@ def draw_assembly():
         else:
             sv.text(tx, ty, SHORT.get(lab, lab).split(NL)[0], 9, col, 700, "middle", f'transform="rotate(-90 {tx:.1f} {ty:.1f})"')
     sv.rect(Zc(Z_P3 - GASKET), Yc(SEN_Y0 + SEN_L), GASKET * S, SEN_L * S, "#ffe082", "#ff8f00", 1)
+    for x0, x1, y0, y1, lab in P1_CUTS:   # 판1 따냄 (단면에서 빈칸)
+        if x0 <= XC <= x1:
+            sv.rect(Zc(Z_P1), Yc(y1), TP * S, (y1 - y0) * S, "#ffffff", "#e65100", 1)
+    for _n, x, y in ZE_PINS:
+        if abs(x - XC) < ZE_PITCH / 2:
+            sv.line(Zc(Z_P2B), Yc(y), Zc(Z_P2B - ZE_PIN_L), Yc(y), "#263238", 1.6)
     sv.rect(Zc(USB_Z - ut / 2), Yc(USB_Y + uw / 2), ut * S, uw * S, "none", "#e65100", 1.2, 0, 'stroke-dasharray="4 2"')
     sv.line(Zc(USB_Z - ut / 2), Yc(USB_Y), Zc(-TW) - 4, Yc(USB_Y), "#e65100", 0.8)
     sv.text(Zc(-TW) - 6, Yc(USB_Y) + 4, "왼쪽 벽 USB 구멍 (숨은선)", 9, "#e65100", 700, "end")
@@ -891,13 +993,12 @@ def draw_assembly():
         sv.text(Xi((x0 + x1) / 2), Yi((y0 + y1) / 2) + 4, lab, 9, UI, 700, "middle")
     for hx, hy in TFT_HOLES:
         sv.circle(Xi(hx), Yi(hy), (TFT_HOLE_D / 2 + FIT) * H, "#ffffff", "#263238", 1.2)
-    py = PIN_ZONE[3] if not TFT_HEADER_UP else PIN_ZONE[2]
-    sv.text(Xi(IW / 2), Yi((PIN_ZONE[2] + PIN_ZONE[3]) / 2) + (14 if not TFT_HEADER_UP else -8), "핀헤더 따냄 2) (열림)", 9, "#e65100", 700, "middle")
+    py = PIN_ZONE[2] if not TFT_HEADER_UP else PIN_ZONE[3]
     sv.text(Xi(IW * (0.3 if TFT_HEADER_UP else 0.7)), Yi(LCD_C[1]) - 4, "액정 뒤", 10, "#7e57c2", 700, "middle")
     sv.text(Xi(IW * (0.3 if TFT_HEADER_UP else 0.7)), Yi(LCD_C[1]) + 10, "(넓게 받침)", 10, "#7e57c2", 700, "middle")
     sv.dim_h(Xi(-TW), Xi(IW + TW), Yi(IH + TONGUE) - 14, f"귀 끝 {OW:g}", size=10)
     sv.dim_v(Xi(IW + TW) + 16, Yi(IH), Yi(0), f"{IH:g}", ext_from=Xi(IW + TW), side=1, size=10)
-    sv.dim_v(Xi(-TW) - 14, Yi(py), Yi(0 if not TFT_HEADER_UP else IH), f"{abs(py - (0 if not TFT_HEADER_UP else IH)):.2f} 5)", ext_from=Xi(PIN_ZONE[0]), size=10)
+    sv.dim_v(Xi(-TW) - 14, Yi(py), Yi(0 if not TFT_HEADER_UP else IH), f"살 {abs(py - (0 if not TFT_HEADER_UP else IH)):.2f} 5)", ext_from=Xi(PIN_ZONE[0]), size=10)
     sv.dim_h(Xi(PIN_ZONE[0]), Xi(PIN_ZONE[1]), Yi(-TW) + 26, f"{PIN_ZONE[1] - PIN_ZONE[0]:.2f} 2)", ext_from=Yi(py), size=10)
     tl = "위 혀 → 뚜껑 슬롯, 아래 혀 없음" if not TFT_HEADER_UP else "아래 혀 → 바닥 슬롯, 위 혀 없음"
     yy = Yi(-TW) + 54
@@ -906,7 +1007,8 @@ def draw_assembly():
                               "TFT는 받침판에 M3 × 6 볼트 4 3)",
                               "(머리 = PCB 앞 여백, 너트 = 받침판 뒤).",
                               "받침판째 위에서 밀어 넣음, 액정이 앞벽에 닿음.",
-                              "SD 슬롯·SD 핀·핀헤더 따냄 2).",
+                              "SD 슬롯·SD 핀 따냄, 핀헤더는 창 2) (위 테두리 남김).",
+                              "판이 PCB 뒷면에 닿음, SD 슬롯만 뒤로 1.4 나옴.",
                               "뒷면 칩 자리는 실물 보고 더 따냄 3)"]):
         sv.text(ix0 - 20, yy + j * 16, line, 11, "#555")
 
@@ -941,8 +1043,8 @@ def draw_assembly():
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW:g}", f"위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW:g}", f"위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
-        ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더·SD 따냄 2), TFT 볼트 Ø{TFT_HOLE_D + 2 * FIT:g} × 4"),
-        ("Z판 ×3", f"{BW + 2 * EAR_W:g} × {PH:.1f}", f"몸통 {BW:g} × {IH:g} + 귀 + 혀. 판3 창 {len(WINDOWS)}종 + SHT45 구멍 4"),
+        ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창·SD 따냄 2), TFT 볼트 Ø{TFT_HOLE_D + 2 * FIT:g} × 4"),
+        ("Z판 ×3", f"{BW + 2 * EAR_W:g} × {PH:.1f}", f"몸통 {BW:g} × {IH:g} + 귀 + 혀. 판1 ZE07 핀 끝 따냄 {len(P1_CUTS)}, 판3 창 {len(WINDOWS)}종 + SHT45 구멍 4"),
     ]
     for i, (a, b, c_) in enumerate(rows):
         y = ey + i * 26
@@ -964,12 +1066,12 @@ def draw_assembly():
         ("확인할 것", True),
         (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 → 시험 조각으로 확정", False),
         (f"· USB-C 구멍: 일반 플러그 몸통 {PLUG_W:g} × {PLUG_T:g} 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z", False),
-        ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 액정+터치 두께 4.4 3), "
+        ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), "
          "뒷면 칩 위치 → 받침판 따냄. 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)", False),
-        (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 열린 따냄으로 뒤로 → " +
+        (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 핀헤더 창으로 뒤로 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
-        ("· 레인 기판 크기·470µF 크기 3) (초안 값). 470µF를 Ø6.3으로 하면 판1 앞면 17.5까지 줄어듦 (NodeMCU + TFT 핀이 다음 한계)", False),
+        (f"· 레인 기판 크기 3), 470µF 길이 {CAP_LEN:g} 3) (지름 {CAP_D:g} 실측). ZE07 선은 판1 앞 핀 끝 납땜 (핀 끝이 판1 앞면 안쪽 {2 * TP - ZE_PIN_L:.2f} → 납땜 자리 3) 확인), 핀 길이 {ZE_PIN_L:g} 4)", False),
         ("· SEN68 커넥터 위치 1)·플러그 높이: 면 A가 판3에 붙으므로 판3에 따냄. 플러그가 2 + 개스킷 1보다 높으면 다시 봄", False),
         ("· 아직 안 그림: 벽 접합(접착·턱), 선 배치", False),
     ]
