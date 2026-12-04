@@ -192,19 +192,20 @@ SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크아웃", "
 NL = chr(10)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.25보다 0.25 안쪽), 왼쪽 옆벽을 봄
-MCU_Y0 = 1.0
+MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 너트 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
 SEN_X0, SEN_Y0 = 24.2, 1.0
+AMS_Y0 = 62.5                             # AMS1117 모듈 아래 끝 (위 볼트 줄 너트 자리 Y 71.4 아래)
 SCD_X0, SCD_Y0 = 1.0, 1.5                 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
 ZE_X0, ZE_Y0 = 17.8, 57.5                 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
                                           # 핀 줄 따냄 ↔ 선 홈 살 1 이상 (초안 5: 판3 SCD41을 피해 X0 ≥ 17.2로 잡았음)
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 27.5, 27.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
-    ("P1", BRD, 20.0, 20.0 + LANE[0], 29.0, 29.0 + LANE[1], TAPE_T + LANE[2], "레인 6×6", " 3)"),
-    ("P1", PWR, 40.0, 40.0 + DIV[0], 40.0, 40.0 + DIV[1], TAPE_T + DIV[2], "분압", " 3)"),
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 40.0, 40.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (3.3V)", " 3)"),
-    ("P1", PWR, 3.0, 3.0 + AMSM_L, 54.0, 54.0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5, 37.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
+    ("P1", BRD, 19.4, 19.4 + LANE[0], 37.5, 37.5 + LANE[1], TAPE_T + LANE[2], "레인 6×6", " 3)"),
+    ("P1", PWR, 21.5, 21.5 + DIV[1], 56.0, 56.0 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (레인 위)
+    ("P1", PWR, 2.0, 2.0 + CAP2[0], 50.0, 50.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (3.3V)", " 3)"),
+    ("P1", PWR, 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
     ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
     ("P2", BRD, 3.5, 3.5 + BRK_W, 30.0, 30.0 + BRK_L, TAPE_T + BRK_T, "SEN6x 브레이크아웃", ""),
@@ -230,12 +231,12 @@ ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
 _uys = [y for n, _x, y in ZE_PINS if n in ZE_USE]
 _ux = ZE_PINS[5][1]
 ZE_WIRE_P2 = [(_ux, max(_uys)), (_ux, min(_uys)), (_ux, 61.0), (HOLE_XC, 61.0)]   # 캔 쪽 (판2–판3 사이): 핀 땜 자리 → 선 홈
-ZE_WIRE = [(HOLE_XC, 58.0), (38.3, 58.0), (38.3, 47.3)]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 위 끝 (분압 X 40~ 위·왼쪽으로)
+ZE_WIRE = [(HOLE_XC, 58.0), (36.9, 58.0), (36.9, 37.5 + LANE[1] + 0.5)]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 위 끝 (분압 오른쪽)
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
 # AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
 # 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
-AMSM_PADS = [(nm, 3.0 + AMSM_L - 1.5, 54.0 + AMSM_W / 2 + k * 2.54) for nm, k in (("VIN", 1), ("OUT", 0), ("GND", -1))]
-AMS_MOD = ("P1", 3.0, 3.0 + AMSM_HDR_L, 54.0, 54.0 + AMSM_W)   # 참고: 앵글 핀헤더를 단 채면 (오른쪽으로 6.5, 이점쇄선)
+AMSM_PADS = [(nm, 3.0 + AMSM_L - 1.5, AMS_Y0 + AMSM_W / 2 + k * 2.54) for nm, k in (("VIN", 1), ("OUT", 0), ("GND", -1))]
+AMS_MOD = ("P1", 3.0, 3.0 + AMSM_HDR_L, AMS_Y0, AMS_Y0 + AMSM_W)   # 참고: 앵글 핀헤더를 단 채면 (오른쪽으로 6.5, 이점쇄선)
 # 판1 비움: ESP-32S 안테나 위 (금속·배선 없음)
 KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MCU_W + 10.0, "안테나 위")]
 # 판3 창 (원: ("c", X, Y, 지름, 이름, 각주) / 사각: ("r", X0, X1, Y0, Y1, 이름, 각주))
@@ -520,6 +521,15 @@ def check():
         f"ZE07 핀: 그대로 {ZE_PIN_L:g} 4)면 판2 {TP:g}를 뚫고 {raw:.2f} 나옴 ↔ 판1·판2 틈 {gap12:g} → 판1에 닿음. "
         f"핀을 {ZE_PIN_IN:g}로 잘라 판2 안에서 끝냄 3) (판1 따냄 없음)")
     ok.append(f"ZE07 캔 윗면 ↔ 판3: {GAP2 - ZE_H:.1f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음, 판3 창 Ø{ZE_GAS_WIN:g} 3) 그대로 (Ø{ZE_CAN_D + 0.4:g} 불필요)")
+    # NodeMCU ↔ TFT 고정 홀·너트 (정면 투영)
+    mr = (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)
+    nut_r = NUT_S / 2 + 0.6
+    dh = min(max(mr[2] - hy, hy - mr[3]) for _hx, hy in TFT_HOLES)
+    hit = [h for h in TFT_HOLES if overlap(mr, (h[0] - nut_r, h[0] + nut_r, h[1] - nut_r, h[1] + nut_r))]
+    (warn if hit else ok).append(
+        f"NodeMCU Y {mr[2]:g}~{mr[3]:g} ↔ TFT 고정 홀 줄 Y {min(h[1] for h in TFT_HOLES):g}·{max(h[1] for h in TFT_HOLES):g} (정면): "
+        f"홀 중심까지 {dh:.2f}, 홀 Ø{TFT_HOLE_D:g} 가장자리까지 {dh - TFT_HOLE_D / 2:.2f}, 너트 자리(±{nut_r:.2f})까지 {dh - nut_r:.2f}"
+        + (" — 겹침" if hit else " → 홀 줄 안쪽"))
     # 케이스 발
     vent_a = len(VENT_X) * VENT_W * VENT_L
     inlet = foot_cut_area(OW) + 2 * foot_cut_area(ID) + IW * FOOT_H

@@ -27,28 +27,28 @@
 <text x="891.3" y="696.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >SHT45 · 창</text>
 <rect x="845.3" y="240.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="845.3" y="643.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<rect x="354.0" y="473.7" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
-<text x="383.3" y="500.7" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 위</text>
-<rect x="181.5" y="519.7" width="230.0" height="119.6" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
-<text x="296.5" y="577.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
-<text x="296.5" y="590.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6</text>
-<rect x="188.4" y="462.2" width="75.4" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="226.1" y="480.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
-<text x="226.1" y="493.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >(5V) 3)</text>
-<text x="226.1" y="506.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
-<rect x="271.2" y="428.6" width="81.9" height="81.9" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="312.1" y="467.0" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6 3)</text>
-<text x="312.1" y="480.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
-<rect x="363.2" y="397.8" width="32.2" height="62.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="379.3" y="427.3" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<text x="379.3" y="438.3" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
-<rect x="188.4" y="404.7" width="75.4" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="226.1" y="429.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2 (3.3V) 3)</text>
-<text x="226.1" y="442.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
-<rect x="193.0" y="356.4" width="57.5" height="39.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="221.8" y="368.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
-<text x="221.8" y="379.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
-<text x="221.8" y="390.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
+<rect x="354.0" y="427.7" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
+<text x="383.3" y="454.7" font-size="10" font-weight="700" fill="#546e7a" text-anchor="middle" >안테나 위</text>
+<rect x="181.5" y="473.7" width="230.0" height="119.6" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
+<text x="296.5" y="531.0" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
+<text x="296.5" y="544.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6</text>
+<rect x="188.4" y="416.2" width="75.4" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="226.1" y="434.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2</text>
+<text x="226.1" y="447.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >(5V) 3)</text>
+<text x="226.1" y="460.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
+<rect x="268.4" y="389.5" width="81.9" height="81.9" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
+<text x="309.4" y="427.9" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 6×6 3)</text>
+<text x="309.4" y="440.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.6</text>
+<rect x="278.1" y="354.1" width="62.1" height="32.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="309.1" y="368.7" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
+<text x="309.1" y="379.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
+<rect x="188.4" y="358.7" width="75.4" height="55.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="226.1" y="383.8" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >470µF ×2 (3.3V) 3)</text>
+<text x="226.1" y="396.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 9.2</text>
+<rect x="193.0" y="317.3" width="57.5" height="39.1" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="221.8" y="329.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
+<text x="221.8" y="340.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
+<text x="221.8" y="351.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
 <rect x="440.0" y="385.4" width="117.8" height="253.9" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="498.9" y="509.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
 <text x="498.9" y="522.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
@@ -62,18 +62,18 @@
 <rect x="562.4" y="576.3" width="102.1" height="60.7" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="613.4" y="604.1" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
 <text x="613.4" y="617.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.85</text>
-<rect x="181.5" y="558.8" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
-<text x="188.4" y="554.8" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
-<rect x="381.6" y="538.1" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" stroke-dasharray="3 2"/>
-<text x="396.5" y="631.9" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" >안테나</text>
-<rect x="193.0" y="356.4" width="87.4" height="39.1" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
-<text x="276.4" y="391.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 276.4 391.5)"></text>
-<circle cx="243.6" cy="364.2" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="249.6" y="367.2" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >VIN</text>
-<circle cx="243.6" cy="375.9" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="249.6" y="378.9" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >OUT</text>
-<circle cx="243.6" cy="387.6" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
-<text x="249.6" y="390.6" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
+<rect x="181.5" y="512.8" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
+<text x="188.4" y="508.8" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
+<rect x="381.6" y="492.1" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" stroke-dasharray="3 2"/>
+<text x="396.5" y="585.9" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" >안테나</text>
+<rect x="193.0" y="317.3" width="87.4" height="39.1" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
+<text x="276.4" y="352.4" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 276.4 352.4)"></text>
+<circle cx="243.6" cy="325.1" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="249.6" y="328.1" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >VIN</text>
+<circle cx="243.6" cy="336.8" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="249.6" y="339.8" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >OUT</text>
+<circle cx="243.6" cy="348.5" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
+<text x="249.6" y="351.5" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
 <circle cx="944.2" cy="444.2" r="47.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="944.2" y="391.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SEN68 팬 Ø20.7</text>
 <circle cx="919.3" cy="608.5" r="14.3" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
@@ -92,7 +92,7 @@
 <circle cx="860.2" cy="529.5" r="6.2" fill="#ffffff" stroke="#263238" stroke-width="1" />
 <text x="954.5" y="612.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >□7.2</text>
 <polyline points="476.4,303.0 476.4,367.4 476.4,363.3 456.3,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="391.9,377.1 355.4,377.1 355.4,426.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="391.9,377.1 348.9,377.1 348.9,387.2" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="476.4" cy="303.0" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="476.4" cy="358.2" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="476.4" cy="367.4" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
