@@ -1,0 +1,72 @@
+# 펌웨어 용량 측정 (2026-12-04)
+
+리팩토링 단계마다 `env:esp32`(본 보드 NodeMCU-32S, DEC-HW-14, `huge_app.csv` 앱 칸 3MB 한 칸) 용량을 같은 방법으로 재서 비교한다.
+
+- 측정 도구: `firmware/tools/size_report.py <env> [--md]` (빌드 산출물 `firmware.elf`·`firmware.map`·`firmware.bin`·`partitions.bin`)
+- 범주 합계는 링커 map 입력 섹션을 오브젝트·섹션 이름으로 나눠 더한 값 (플래시 = text+rodata+data). bin과의 차이는 이미지 헤더·정렬 여백
+- 빌드: PlatformIO espressif32@7.1.3 (Arduino 2.x), LovyanGFX 1.3.0, ArduinoJson 7.4.3
+
+## 기준 (리팩토링 전, 커밋 70de97d)
+
+요약: firmware.bin **2,657,344 B (2,595 KB) = 앱 칸 3MB의 84.5%** (남는 477 KB). 한글 글꼴 efontKR 6종이 **1,445 KB (bin의 55.7%)**, FreeSans 18 KB. RAM 정적 사용 63,272 B (pio 보고, 내부 RAM 327,680 B의 19.3%).
+
+#### (a) firmware.bin 과 파티션 앱 칸 (esp32)
+| 항목 | 바이트 | KB | bin 비율 | 남는 KB |
+|---|---:|---:|---:|---:|
+| firmware.bin | 2657344 | 2595.1 |  |  |
+| 앱 칸 app0 @0x10000 | 3145728 | 3072.0 | 84.5% | 476.9 |
+
+#### (b) 영역별 크기 (xtensa size -A, 묶음)
+| 영역 | 바이트 | KB |
+|---|---:|---:|
+| .text | 935271 | 913.4 |
+| .rodata | 1695272 | 1655.5 |
+| .data | 26648 | 26.0 |
+| .bss | 36640 | 35.8 |
+
+#### (d) 범주별 합계 (링커 map 입력 섹션)
+| 범주 | 플래시 B | 플래시 KB | bin 대비 | RAM B (data+bss) |
+|---|---:|---:|---:|---:|
+| efontKR 글꼴 | 1479873 | 1445.2 | 55.7% | 0 |
+| FreeSans 글꼴 | 18324 | 17.9 | 0.7% | 0 |
+| LovyanGFX (글꼴 제외) | 77584 | 75.8 | 2.9% | 556 |
+| Wi-Fi·네트워크 | 532899 | 520.4 | 20.1% | 25588 |
+| Bluetooth | 5853 | 5.7 | 0.2% | 4538 |
+| 프로젝트 lib | 51592 | 50.4 | 1.9% | 4 |
+| 프로젝트 src | 45457 | 44.4 | 1.7% | 13493 |
+| 기타 (IDF·Arduino 코어·libc 등) | 439286 | 429.0 | 16.5% | 18805 |
+| 합계 | 2650868 | 2588.7 | 99.8% | 62984 |
+
+#### (c) 큰 심볼 상위 30 (nm --size-sort)
+| 바이트 | KB | 종류 | 심볼 |
+|---:|---:|---|---|
+| 324224 | 316.6 | D | lgfx_efont_kr_16 |
+| 272713 | 266.3 | D | lgfx_efont_kr_14_b |
+| 265704 | 259.5 | D | lgfx_efont_kr_14 |
+| 226287 | 221.0 | D | lgfx_efont_kr_12 |
+| 225373 | 220.1 | D | lgfx_efont_kr_12_b |
+| 165524 | 161.6 | D | lgfx_efont_kr_10 |
+| 12258 | 12.0 | T | _vfprintf_r |
+| 11979 | 11.7 | T | _svfprintf_r |
+| 9345 | 9.1 | T | __ssvfscanf_r |
+| 8362 | 8.2 | T | _vfiprintf_r |
+| 8143 | 8.0 | d | lgfx::v1::fonts::FreeSansBold24pt7bBitmaps |
+| 8130 | 7.9 | T | _svfiprintf_r |
+| 8081 | 7.9 | T | __ssvfiscanf_r |
+| 6144 | 6.0 | b | netio::(anonymous namespace)::g_page |
+| 5771 | 5.6 | T | mdns_parse_packet |
+| 5352 | 5.2 | T | screen::drawPage(lgfx::v1::LGFX_Sprite&, screen::PageContext const&) |
+| 4548 | 4.4 | t | esp_internal_sha1_parallel_engine_process |
+| 4503 | 4.4 | d | lgfx::v1::fonts::FreeSansBold18pt7bBitmaps |
+| 4096 | 4.0 | T | tcp_input |
+| 3800 | 3.7 | B | g_cnxMgr |
+| 3745 | 3.7 | T | nd6_input |
+| 3538 | 3.5 | t | mbedtls_sha512_software_process |
+| 3426 | 3.3 | T | WebServer::_parseForm(WiFiClient&, String, unsigned int) |
+| 3312 | 3.2 | T | _strtod_l |
+| 3243 | 3.2 | T | WebServer::_parseRequest(WiFiClient&) |
+| 3200 | 3.1 | T | _dtoa_r |
+| 3192 | 3.1 | t | tcp_receive |
+| 3137 | 3.1 | T | ieee80211_sta_new_state |
+| 3132 | 3.1 | b | netio::begin(netio::Host*, api::Backend*, char const*)::service |
+| 2658 | 2.6 | T | __ieee754_pow |
