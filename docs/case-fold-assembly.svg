@@ -103,17 +103,17 @@
 <rect x="905.0" y="357.5" width="95.0" height="42.5" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
 <rect x="892.5" y="577.5" width="36.5" height="45.0" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <rect x="1113.8" y="255.0" width="15.0" height="130.0" rx="7.5" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
-<rect x="1008.9" y="366.0" width="55.0" height="15.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
-<rect x="1000.5" y="252.0" width="105.0" height="15.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
-<rect x="1018.0" y="252.0" width="90.0" height="30.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
-<rect x="999.0" y="253.0" width="112.0" height="127.0" rx="0" fill="none" stroke="#2e7d32" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="1035.0" y="320.5" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07 (판2 뒤)</text>
-<text x="1035.0" y="334.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >흰 칸 = 판1 따냄</text>
-<text x="1035.0" y="346.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >주황 점 = 납땜 핀</text>
-<circle cx="1028.0" cy="259.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="1088.0" cy="259.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="1098.0" cy="259.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
-<line x1="1075.0" y1="277.0" x2="1075.0" y2="433.5" stroke="#e65100" stroke-width="6.25" stroke-dasharray="6 3" stroke-linecap="round"/>
+<rect x="978.0" y="280.4" width="15.0" height="55.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
+<rect x="1092.0" y="272.0" width="15.0" height="105.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
+<rect x="1077.0" y="292.0" width="30.0" height="85.0" rx="2" fill="#ffffff" stroke="#e65100" stroke-width="1.4" />
+<rect x="979.0" y="270.5" width="127.0" height="112.0" rx="0" fill="none" stroke="#2e7d32" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="1035.0" y="330.5" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07 (판2 뒤)</text>
+<text x="1035.0" y="344.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >흰 칸 = 판1 따냄</text>
+<text x="1035.0" y="356.5" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >주황 점 = 납땜 핀</text>
+<circle cx="1099.5" cy="299.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="1099.5" cy="359.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="1099.5" cy="369.5" r="3.0" fill="#e65100" stroke="none" stroke-width="0" />
+<line x1="1081.5" y1="372.0" x2="1081.5" y2="433.5" stroke="#e65100" stroke-width="6.25" stroke-dasharray="6 3" stroke-linecap="round"/>
 <rect x="770.0" y="569.0" width="110.0" height="62.0" rx="4" fill="#fff3e0" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
 <text x="825.0" y="563.0" font-size="10" font-weight="700" fill="#e65100" text-anchor="middle" >USB-C 플러그 3)</text>
 <line x1="840.0" y1="200.0" x2="840.0" y2="300.0" stroke="#37474f" stroke-width="2.5" marker-end="url(#arr)"/>
@@ -185,19 +185,14 @@
 <text x="1581.5" y="480.5" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" transform="rotate(-90 1581.5 480.5)">레인 6×6</text>
 <rect x="1606.5" y="389.0" width="111.5" height="276.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
 <text x="1662.2" y="531.0" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
-<rect x="1606.5" y="253.0" width="91.5" height="127.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
-<text x="1652.2" y="320.5" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO</text>
+<rect x="1606.5" y="270.5" width="91.5" height="112.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
+<text x="1652.2" y="330.5" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO</text>
 <rect x="1718.0" y="389.0" width="5.0" height="276.0" rx="0" fill="#ffe082" stroke="#ff8f00" stroke-width="1" />
-<rect x="1586.5" y="366.0" width="10.0" height="15.0" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="1" />
-<rect x="1586.5" y="252.0" width="10.0" height="15.0" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="1" />
-<rect x="1586.5" y="252.0" width="10.0" height="30.0" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="1" />
-<line x1="1606.5" y1="373.5" x2="1589.2" y2="373.5" stroke="#263238" stroke-width="1.6" />
-<line x1="1606.5" y1="259.5" x2="1589.2" y2="259.5" stroke="#263238" stroke-width="1.6" />
 <rect x="1548.2" y="568.0" width="34.5" height="64.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 2"/>
 <line x1="1548.2" y1="600.0" x2="1486.0" y2="600.0" stroke="#e65100" stroke-width="0.8" />
 <text x="1484.0" y="604.0" font-size="9" font-weight="700" fill="#e65100" text-anchor="end" >왼쪽 벽 USB 구멍 (숨은선)</text>
 <rect x="1723.0" y="401.2" width="10.0" height="103.5" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
-<rect x="1723.0" y="286.2" width="10.0" height="60.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="1723.0" y="297.9" width="10.0" height="60.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
 <text x="1758.0" y="455.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="start" >← 판3 창 = 뒷면 통풍</text>
 <line x1="1500.0" y1="680.0" x2="1500.0" y2="710.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1535.5" y1="680.0" x2="1535.5" y2="710.0" stroke="#78909c" stroke-width="0.8" />
@@ -451,7 +446,7 @@
 <text x="900.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 0.25 (머리는 PCB 앞, 액정 두께 3.5 안)</text>
 <text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 창 Y 77.83~80.77: 위 테두리 살 5.23, 옆 띠 7.27 (귀 10가 띠 위 끝에 붙음)</text>
 <text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 참고: 듀폰 하우징 14 3) 꽂으면 뒤 끝 Z 21.6 &gt; 판1 앞면 17.3 → 안 됨, 핀 헤더 위 2만 남기고 선 납땜 (DEC-HW-11) 유지</text>
-<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 (핀 8 TXD, 14 GND, 15 Vin) 경로 X 35.75~38.25, Y 47.3~78.6 → 레인: 판1 부품과 겹침 없음</text>
+<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 (핀 8 TXD, 14 GND, 15 Vin) 경로 X 37.05~39.55, Y 47.3~59.6 → 레인: 판1 부품과 겹침 없음</text>
 <text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 핀 3.45 4) − 판2 2 = 판1 쪽으로 1.45 → 판1 두께 2 안 (따냄 안에서 끝남)</text>
 <text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 참고: 핀이 실측 전체 24.4 기준 6.1이면 판1 앞면 밖으로 2.1 → Z 15.2, 뒤 장애물 9.6까지 5.6 (자르거나 그대로)</text>
 <text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3: 5.0 (높이 18.30 5)) → 캔이 판3에 안 닿음, 판3 창 Ø12 3) 그대로 (Ø20.4 불필요)</text>

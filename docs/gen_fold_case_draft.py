@@ -183,7 +183,8 @@ UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.25보다 0.25 안쪽), 왼쪽 옆벽을 봄
 MCU_Y0 = 1.0
 SEN_X0, SEN_Y0 = 24.2, 1.0
-ZE_X0, ZE_Y0 = 21.8, 58.0                 # 22.4 (폭)이 X, 25.4 (길이)가 Y
+ZE_X0, ZE_Y0 = 17.8, 57.5                 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
+                                          # X0 ≥ 판3 SCD41 오른쪽 끝 17.2 (마주 보면 높이 합이 틈보다 큼), 핀 줄 따냄 ↔ 선 홈 살 1 이상
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
     ("P1", PWR, 2.0, 2.0 + CAP2[0], 27.5, 27.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", " 3)"),
@@ -192,32 +193,38 @@ PARTS = [
     ("P1", PWR, 2.0, 2.0 + CAP2[0], 40.0, 40.0 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (3.3V)", " 3)"),
     ("P1", PWR, 3.0, 3.0 + AMSM_L, 54.0, 54.0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
     ("P2", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),
-    ("P2", SEN, ZE_X0, ZE_X0 + ZE_W, ZE_Y0, ZE_Y0 + ZE_L, ZE_H, "ZE07-CO", " 4)"),
+    ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
     ("P2", BRD, 3.5, 3.5 + BRK_W, 30.0, 30.0 + BRK_L, TAPE_T + BRK_T, "SEN6x 브레이크아웃", ""),
     ("P3", SEN, 3.5, 3.5 + SHT_W, 2.0, 2.0 + SHT_L, SHT_SPACER + PCB_T + M2_NUT, "SHT45", " 3)"),
     ("P3", SEN, 4.0, 4.0 + SCD_W, 60.0, 60.0 + SCD_L, GASKET + SCD_T, "SCD41", " 3)"),
 ]
-# ZE07 핀 (정면 X, Y): 데이터시트 x = 긴 변 방향 → Y, 아래 변에서 y → X (캔 면이 판3을 봄)
-ZE_PINS = ([(n + 1, ZE_X0 + ZE_CAN_YB - n * ZE_PITCH, ZE_Y0 + ZE_PIN_EDGE) for n in range(5)]
-           + [(n + 6, ZE_X0 + ZE_PIN6_YB + n * ZE_PITCH, ZE_Y0 + ZE_L - ZE_PIN_EDGE) for n in range(10)])
+def ze_xy(x, yb):
+    """ZE07 데이터시트 (x = 긴 변 방향, 1번 핀 쪽 0 / yb = 아래 변에서) → 정면 (X, Y). 캔 면이 판3을 봄.
+    초안 5의 세로 배치 (X = X0 + yb, Y = Y0 + x)를 90° 돌린 것 (뒤집힘 없음)."""
+    return ZE_X0 + x, ZE_Y0 + ZE_W - yb
+
+
+# ZE07 핀 (정면 X, Y): 1~5 = 1번 핀 쪽 줄, 6~15 = 반대쪽 줄 (돌린 뒤 둘 다 세로 줄)
+ZE_PINS = ([(n + 1, *ze_xy(ZE_PIN_EDGE, ZE_CAN_YB - n * ZE_PITCH)) for n in range(5)]
+           + [(n + 6, *ze_xy(ZE_L - ZE_PIN_EDGE, ZE_PIN6_YB + n * ZE_PITCH)) for n in range(10)])
 
 
 def _row_cut(pins, lab):
     xs = [x for _n, x, _y in pins]
-    y = pins[0][2]
-    return (min(xs) - ZE_CUT_END, max(xs) + ZE_CUT_END, y - ZE_CUT_HW, y + ZE_CUT_HW, lab)
+    ys = [y for _n, _x, y in pins]
+    return (min(xs) - ZE_CUT_HW, max(xs) + ZE_CUT_HW, min(ys) - ZE_CUT_END, max(ys) + ZE_CUT_END, lab)
 
 
 # 판1 따냄: ZE07 핀 끝이 판2를 뚫고 판1 쪽으로 나올 수 있음 (판1·판2 등이 맞닿아 정면 좌표가 같음)
 P1_CUTS = [_row_cut(ZE_PINS[:5], "ZE07 핀 1~5"), _row_cut(ZE_PINS[5:], "ZE07 핀 6~15")]
-# 쓰는 핀 (매뉴얼 Fig2): 8 TXD, 14 GND, 15 Vin → 모두 오른쪽 줄. 판1 앞에서 핀 끝에 납땜 (사용자 결정) → 인두 자리
+# 쓰는 핀 (매뉴얼 Fig2): 8 TXD, 14 GND, 15 Vin → 모두 6~15 줄 (오른쪽 세로 줄). 판1 앞에서 핀 끝에 납땜 (사용자 결정) → 인두 자리
 ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
-_ux = [x for n, x, _y in ZE_PINS if n in ZE_USE]
-_uy = ZE_PINS[5][2]
-ZE_SOLDER = (min(_ux) - 2.0, max(_ux) + 2.0, _uy - 4.5, _uy + ZE_CUT_HW)   # 인두·납땜 자리 3) (줄 아래로 넓힘)
+_uys = [y for n, _x, y in ZE_PINS if n in ZE_USE]
+_ux = ZE_PINS[5][1]
+ZE_SOLDER = (_ux - 4.5, _ux + ZE_CUT_HW, min(_uys) - ZE_CUT_HW, max(_uys) + ZE_CUT_HW)   # 인두·납땜 자리 3) (줄 왼쪽으로 넓힘, 선 홈 쪽은 살 남김)
 P1_CUTS.append((*ZE_SOLDER, "ZE07 납땜 자리"))
 # 납땜한 선 3가닥 경로 (판1 앞면, 정면 X, Y): 납땜 자리 → 아래로 → 레인 기판 위 끝
-ZE_WIRE = [(37.0, ZE_SOLDER[2] + 1.0), (37.0, 47.3)]
+ZE_WIRE = [(38.3, ZE_SOLDER[2] + 1.0), (38.3, 47.3)]   # 분압(X 40~) 피해 레인 오른쪽 위 끝으로
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
 # AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
 # 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
@@ -230,7 +237,7 @@ KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MC
 sx1 = SEN_X0 + SEN_W
 SCD_C = (4.0 + SCD_W / 2, 60.0 + SCD_L - SCD_S_EDGE)       # 센서가 위 끝, 핀헤더 아래
 SHT_C = (3.5 + SHT_W / 2, 2.0 + SHT_L / 2)
-ZE_C = (ZE_X0 + ZE_CAN_YB, ZE_Y0 + ZE_CAN_X)               # 캔 면이 판3을 봄 → X = X0 + y, Y = Y0 + x
+ZE_C = ze_xy(ZE_CAN_X, ZE_CAN_YB)                          # 캔 중심 (판3 창)
 WINDOWS = [
     ("c", sx1 - SEN_FAN[2], SEN_Y0 + SEN_FAN[1], SEN_FAN[0] + 2 * FIT, f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}", ""),
     ("c", sx1 - SEN_CIRC[2], SEN_Y0 + SEN_CIRC[1], SEN_CIRC[0] + 2 * FIT, f"Ø{SEN_CIRC[0] + 2 * FIT:g}", ""),
@@ -663,8 +670,9 @@ def draw_top():
         sv.rect(px("P1") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "#ffffff", "#e65100", 1.6, 2)
     u0, u1 = to_u("P1", ZE_SOLDER[0], ZE_SOLDER[1])
     wu0, _u = to_u("P1", ZE_WIRE[0][0] - 1.5, ZE_WIRE[0][0])
-    sv.text(px("P1") + wu0 * S, oy0 + to_v(ZE_SOLDER[2]) * S + 12, "ZE07 핀 끝 납땜 3)", 9, "#e65100", 700, "end")
-    sv.text(px("P1") + wu0 * S, oy0 + to_v(ZE_SOLDER[2]) * S + 24, "선 → 레인", 9, "#e65100", 700, "end")
+    lu, _u = to_u("P1", 29.0, 29.0)
+    sv.text(px("P1") + lu * S, oy0 + to_v(72.0) * S, "ZE07 납땜 3) →", 9, "#e65100", 700, "middle")
+    sv.text(px("P1") + lu * S, oy0 + to_v(72.0) * S + 12, "선 → 레인", 9, "#e65100", 700, "middle")
     for n, x, y in ZE_PINS:
         if n in ZE_USE:
             u, _u = to_u("P1", x, x)
@@ -813,10 +821,10 @@ def draw_assembly():
     sv.rect(Xb(HOLE_XC - HOLE_W / 2), Yb(HOLE_Y[1]), HOLE_W * S, HOLE_L * S, "#ffffff", "#e65100", 1.4, HOLE_W / 2 * S)
     for x0, x1, y0, y1, lab in P1_CUTS:
         sv.rect(Xb(x0), Yb(y1), (x1 - x0) * S, (y1 - y0) * S, "#ffffff", "#e65100", 1.4, 2)
-    sv.rect(Xb(ZE_X0), Yb(ZE_Y0 + ZE_L), ZE_W * S, ZE_L * S, "none", SEN, 1, 0, 'stroke-dasharray="4 3"')
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 18, "흰 칸 = 판1 따냄", 9, "#e65100", 700, "middle")
-    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_L / 2) + 30, "주황 점 = 납땜 핀", 9, "#e65100", 700, "middle")
+    sv.rect(Xb(ZE_X0), Yb(ZE_Y0 + ZE_W), ZE_L * S, ZE_W * S, "none", SEN, 1, 0, 'stroke-dasharray="4 3"')
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 18, "흰 칸 = 판1 따냄", 9, "#e65100", 700, "middle")
+    sv.text(Xb(29.0), Yb(ZE_Y0 + ZE_W / 2) + 30, "주황 점 = 납땜 핀", 9, "#e65100", 700, "middle")
     for n, x, y in ZE_PINS:
         if n in ZE_USE:
             sv.circle(Xb(x), Yb(y), 0.6 * S, "#e65100", "none", 0)
