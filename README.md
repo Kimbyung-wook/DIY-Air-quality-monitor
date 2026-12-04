@@ -63,6 +63,10 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ![케이스 끼움 (부품 뺌)](docs/case-fold-assembly.svg)
 
+![포맥스 한 장 200 × 300 배치](docs/case-sheet-layout.svg)
+
+포맥스 2T 한 장(200 × 300)에서 케이스 판 9장(앞벽·옆벽 ×2·바닥·뚜껑, 핑거 조인트 / Z판 ×3 / TFT 받침판)을 자르는 배치도 (1:1 mm, 간격 6 가정, 사용률 약 58%). DXF는 업체 도면 때 만듭니다.
+
 폴드 판 초안 4 (2026-12-04, 실측 전, DEC-HW-13·DES-HW-01): 포맥스 2T 판 세 장을 테이프 경첩으로 이어 Z자로 접고, 케이스에 위에서 아래로 밀어 넣습니다. 판 귀(길이 10)를 옆벽 위 노치에 걸어 높이를 정하고, 바닥·뚜껑 슬롯에 혀(폭 20)를 끼워 좌우만 잡습니다. 뒷벽은 없고 판 3이 뒷면이라 센서 창이 바로 바깥을 봅니다. 판 1에는 NodeMCU-32S(USB-C 변형, 약 26 × 52로 그림, 실측 필요)를 왼쪽 아래에 세로로 붙여 USB-C가 바닥을 향하고, USB-C 앵글 플러그를 바닥 구멍(약 13 × 8)으로 꽂아 케이블을 바닥 아래 양 다리 사이로 뺍니다. TFT는 판을 넣은 뒤 케이스 앞면에 볼트로 답니다. 바깥 약 54 × 90 × 48.1 mm, 다리 포함 높이 약 105 mm. 생성기 `docs/gen_fold_case_draft.py`의 상수를 실측값으로 고쳐 다시 그립니다.
 
 예정: 보드를 실측하면 판 1에 가로로 눕히고 케이스 안쪽 폭을 보드 길이 + 1 mm로 키우며, USB-C는 옆벽 쪽 구멍으로 뺍니다(다리는 다시 검토).
@@ -292,7 +296,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    ├── fold-panel-top.svg, case-fold-assembly.svg  # 케이스 폴드 판 초안 4 (포맥스, NodeMCU-32S) ← gen_fold_case_draft.py
+    ├── fold-panel-top.svg, case-fold-assembly.svg, case-sheet-layout.svg  # 케이스 폴드 판 초안 5 (포맥스, NodeMCU-32S, 한 장 배치도) ← gen_fold_case_draft.py
     └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 

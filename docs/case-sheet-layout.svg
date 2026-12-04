@@ -1,0 +1,92 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="224.00mm" height="360.00mm" viewBox="0 0 224.00 360.00">
+<defs><pattern id="fr" width="3" height="3" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="3" stroke="#a5d6a7" stroke-width="0.6"/></pattern></defs>
+<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
+<rect x="0" y="0" width="224.00" height="360.00" fill="#ffffff"/>
+<text x="12.00" y="9.00" font-size="4.6" font-weight="700" fill="#222" text-anchor="start" >포맥스 2T 한 장 200 × 300 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5</text>
+<text x="12.00" y="15.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 9장: 앞벽·옆벽 ×2·바닥·뚜껑 (핑거 조인트), Z판 ×3, TFT 받침판. 간격 SHEET_GAP 6 3) (공구 지름 모름)</text>
+<text x="12.00" y="21.00" font-size="3" font-weight="700" fill="#2e7d32" text-anchor="start" >사용률 58% (구멍 뺀 판 넓이 34607 / 60000). 초록 빗금 = 남는 곳. 겹침·간격 검사 통과</text>
+<text x="12.00" y="26.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 결 없음 → 방향 자유. 외곽선 = 자를 선 (톱니·귀·혀·노치·구멍·창·통기구). DXF는 업체 도면 때 만듦.</text>
+<rect x="12.00" y="34.00" width="200.00" height="300.00" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>
+<rect x="79.00" y="299.60" width="116.00" height="28.40" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<text x="137.00" y="314.80" font-size="2.6" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(0 137.00 313.80)">남음 116 × 28</text>
+<rect x="201.00" y="40.00" width="5.00" height="288.00" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
+<text x="203.50" y="185.00" font-size="2.6" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(-90 203.50 184.00)">남음 5 × 288</text>
+<polygon points="18.00,42.00 27.29,42.00 27.29,40.00 34.57,40.00 34.57,42.00 41.86,42.00 41.86,40.00 49.14,40.00 49.14,42.00 56.43,42.00 56.43,40.00 63.71,40.00 63.71,42.00 73.00,42.00 73.00,49.90 71.00,49.90 71.00,58.10 73.00,58.10 73.00,65.90 71.00,65.90 71.00,74.10 73.00,74.10 73.00,81.90 71.00,81.90 71.00,90.10 73.00,90.10 73.00,97.90 71.00,97.90 71.00,106.10 73.00,106.10 73.00,113.90 71.00,113.90 71.00,122.10 73.00,122.10 73.00,137.00 65.00,137.00 58.00,130.00 49.77,130.00 49.77,127.90 41.23,127.90 41.23,130.00 33.00,130.00 26.00,137.00 18.00,137.00 18.00,122.10 20.00,122.10 20.00,113.90 18.00,113.90 18.00,106.10 20.00,106.10 20.00,97.90 18.00,97.90 18.00,90.10 20.00,90.10 20.00,81.90 18.00,81.90 18.00,74.10 20.00,74.10 20.00,65.90 18.00,65.90 18.00,58.10 20.00,58.10 20.00,49.90 18.00,49.90" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="27.04,111.33 63.96,111.33 63.96,62.17 27.04,62.17" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="45.50" y="88.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">앞벽</text>
+<text x="45.50" y="92.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 97.0</text>
+<polygon points="81.00,42.00 82.00,42.00 82.00,40.00 88.40,40.00 88.40,42.00 89.40,42.00 89.40,52.00 91.60,52.00 91.60,42.00 92.60,42.00 92.60,40.00 100.60,40.00 100.60,42.00 101.60,42.00 101.60,52.00 105.80,52.00 105.80,42.00 106.80,42.00 106.80,40.00 113.83,40.00 113.83,42.00 120.87,42.00 120.87,40.00 127.90,40.00 127.90,42.00 128.90,42.00 128.90,52.00 131.10,52.00 131.10,42.00 134.00,42.00 134.00,137.00 81.00,137.00 81.00,122.00 79.00,122.00 79.00,114.00 81.00,114.00 81.00,106.00 79.00,106.00 79.00,98.00 81.00,98.00 81.00,90.00 79.00,90.00 79.00,82.00 81.00,82.00 81.00,74.00 79.00,74.00 79.00,66.00 81.00,66.00 81.00,58.00 79.00,58.00 79.00,50.00 81.00,50.00" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="88.47,130.10 96.24,130.10 96.24,127.90 88.47,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="103.61,130.10 111.39,130.10 111.39,127.90 103.61,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="118.76,130.10 126.53,130.10 126.53,127.90 118.76,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="94.05,110.40 100.95,110.40 100.95,97.60 94.05,97.60" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="106.50" y="76.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">옆벽 왼 (USB)</text>
+<text x="106.50" y="80.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 97.0</text>
+<polygon points="193.00,42.00 192.00,42.00 192.00,40.00 185.60,40.00 185.60,42.00 184.60,42.00 184.60,52.00 182.40,52.00 182.40,42.00 181.40,42.00 181.40,40.00 173.40,40.00 173.40,42.00 172.40,42.00 172.40,52.00 168.20,52.00 168.20,42.00 167.20,42.00 167.20,40.00 160.17,40.00 160.17,42.00 153.13,42.00 153.13,40.00 146.10,40.00 146.10,42.00 145.10,42.00 145.10,52.00 142.90,52.00 142.90,42.00 140.00,42.00 140.00,137.00 193.00,137.00 193.00,122.00 195.00,122.00 195.00,114.00 193.00,114.00 193.00,106.00 195.00,106.00 195.00,98.00 193.00,98.00 193.00,90.00 195.00,90.00 195.00,82.00 193.00,82.00 193.00,74.00 195.00,74.00 195.00,66.00 193.00,66.00 193.00,58.00 195.00,58.00 195.00,50.00 193.00,50.00" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="185.53,130.10 177.76,130.10 177.76,127.90 185.53,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="170.39,130.10 162.61,130.10 162.61,127.90 170.39,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="155.24,130.10 147.47,130.10 147.47,127.90 155.24,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="167.50" y="88.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">옆벽 오른</text>
+<text x="167.50" y="92.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 97.0</text>
+<polygon points="20.10,144.80 35.50,144.80 35.50,143.00 55.50,143.00 55.50,144.80 70.90,144.80 73.00,144.80 73.00,154.80 70.90,154.80 70.90,156.80 70.15,156.80 70.15,172.80 70.90,172.80 70.90,230.80 55.50,230.80 55.50,232.60 35.50,232.60 35.50,230.80 20.10,230.80 20.10,154.80 18.00,154.80 18.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="64.90,173.80 67.90,173.80 67.90,147.80 64.90,147.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="45.50" y="187.80" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판1</text>
+<text x="45.50" y="191.40" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 89.6</text>
+<polygon points="81.10,144.80 96.50,144.80 96.50,143.00 116.50,143.00 116.50,144.80 131.90,144.80 134.00,144.80 134.00,154.80 131.90,154.80 131.90,230.80 116.50,230.80 116.50,232.60 96.50,232.60 96.50,230.80 81.10,230.80 81.10,172.80 81.85,172.80 81.85,156.80 81.10,156.80 81.10,154.80 79.00,154.80 79.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="84.10,173.80 87.10,173.80 87.10,147.80 84.10,147.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="106.50" y="187.80" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판2</text>
+<text x="106.50" y="191.40" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 89.6</text>
+<polygon points="142.10,144.80 157.50,144.80 157.50,143.00 177.50,143.00 177.50,144.80 192.90,144.80 195.00,144.80 195.00,154.80 192.90,154.80 192.90,230.80 177.50,230.80 177.50,232.60 157.50,232.60 157.50,230.80 142.10,230.80 142.10,154.80 140.00,154.80 140.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<circle cx="179.00" cy="187.40" r="10.35" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="173.60" cy="223.10" r="3.10" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="181.90,226.70 189.10,226.70 189.10,219.50 181.90,219.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="167.57" cy="162.38" r="6.00" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="150.89,191.60 157.89,191.60 157.89,184.60 150.89,184.60" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="144.60,227.70 154.60,227.70 154.60,217.70 144.60,217.70" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="167.50" y="199.80" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판3</text>
+<text x="167.50" y="203.40" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 89.6</text>
+<polygon points="20.10,324.60 35.50,324.60 35.50,326.40 55.50,326.40 55.50,324.60 70.90,324.60 70.90,248.60 73.00,248.60 73.00,238.60 18.00,238.60 18.00,248.60 20.10,248.60" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="27.52,246.77 63.48,246.77 63.48,243.83 27.52,243.83" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="64.25" cy="249.85" r="2.20" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="26.75" cy="249.85" r="2.20" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="64.25" cy="317.35" r="2.20" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="26.75" cy="317.35" r="2.20" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="45.50" y="270.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">TFT 받침판</text>
+<text x="45.50" y="274.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 87.8</text>
+<polygon points="81.00,291.60 102.33,291.60 102.33,293.60 110.67,293.60 110.67,291.60 132.00,291.60 132.00,284.03 134.00,284.03 134.00,276.46 132.00,276.46 132.00,268.89 134.00,268.89 134.00,261.31 132.00,261.31 132.00,253.74 134.00,253.74 134.00,246.17 132.00,246.17 132.00,238.60 81.00,238.60 81.00,246.17 79.00,246.17 79.00,253.74 81.00,253.74 81.00,261.31 79.00,261.31 79.00,268.89 81.00,268.89 81.00,276.46 79.00,276.46 79.00,284.03 81.00,284.03" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="85.50,262.75 87.50,262.75 87.50,247.75 85.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="89.50,262.75 91.50,262.75 91.50,247.75 89.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="93.50,262.75 95.50,262.75 95.50,247.75 93.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="97.50,262.75 99.50,262.75 99.50,247.75 97.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="101.50,262.75 103.50,262.75 103.50,247.75 101.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="105.50,262.75 107.50,262.75 107.50,247.75 105.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="109.50,262.75 111.50,262.75 111.50,247.75 109.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="113.50,262.75 115.50,262.75 115.50,247.75 113.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="117.50,262.75 119.50,262.75 119.50,247.75 117.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="121.50,262.75 123.50,262.75 123.50,247.75 121.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="125.50,262.75 127.50,262.75 127.50,247.75 125.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="96.40,283.20 116.60,283.20 116.60,281.00 96.40,281.00" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="96.40,271.00 116.60,271.00 116.60,266.80 96.40,266.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="96.40,243.70 116.60,243.70 116.60,241.50 96.40,241.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="106.50" y="277.10" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">바닥</text>
+<text x="106.50" y="280.70" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 55.0</text>
+<polygon points="140.00,293.60 149.19,293.60 149.19,291.60 156.67,291.60 156.67,293.60 163.76,293.60 163.76,291.60 171.24,291.60 171.24,293.60 178.33,293.60 178.33,291.60 185.81,291.60 185.81,293.60 195.00,293.60 195.00,290.70 193.00,290.70 193.00,284.10 195.00,284.10 195.00,280.10 193.00,280.10 193.00,271.90 195.00,271.90 195.00,265.90 193.00,265.90 193.00,258.67 195.00,258.67 195.00,251.83 193.00,251.83 193.00,244.60 195.00,244.60 195.00,238.60 140.00,238.60 140.00,244.60 142.00,244.60 142.00,251.83 140.00,251.83 140.00,258.67 142.00,258.67 142.00,265.90 140.00,265.90 140.00,271.90 142.00,271.90 142.00,280.10 140.00,280.10 140.00,284.10 142.00,284.10 142.00,290.70 140.00,290.70" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
+<polygon points="146.50,262.75 148.50,262.75 148.50,247.75 146.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="150.50,262.75 152.50,262.75 152.50,247.75 150.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="154.50,262.75 156.50,262.75 156.50,247.75 154.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="158.50,262.75 160.50,262.75 160.50,247.75 158.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="162.50,262.75 164.50,262.75 164.50,247.75 162.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="166.50,262.75 168.50,262.75 168.50,247.75 166.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="170.50,262.75 172.50,262.75 172.50,247.75 170.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="174.50,262.75 176.50,262.75 176.50,247.75 174.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="178.50,262.75 180.50,262.75 180.50,247.75 178.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="182.50,262.75 184.50,262.75 184.50,247.75 182.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="186.50,262.75 188.50,262.75 188.50,247.75 186.50,247.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="157.40,271.00 177.60,271.00 177.60,266.80 157.40,266.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="157.40,243.70 177.60,243.70 177.60,241.50 157.40,241.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<text x="167.50" y="277.10" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">뚜껑</text>
+<text x="167.50" y="280.70" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 55.0</text>
+<text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >시트 200 × 300. 판 이름 아래 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
+<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 선 홈, 판2 경첩 1 파냄은 왼쪽 가장자리, 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
+<text x="12.00" y="352.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >생성기 docs/gen_fold_case_draft.py (SHEET_ROWS·SHEET_GAP). 3) = 가정</text>
+</svg>
