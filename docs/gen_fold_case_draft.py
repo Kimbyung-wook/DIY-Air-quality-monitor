@@ -337,7 +337,32 @@ VENT_Z = (VENT_ZC - VENT_L / 2, VENT_ZC + VENT_L / 2)
 _vn = int((IW - 2 * VENT_EDGE - VENT_W) // VENT_PITCH) + 1          # 옆벽에서 3 이상
 _v0 = (IW - (_vn - 1) * VENT_PITCH) / 2                               # 가운데 맞춤
 VENT_X = [_v0 + i * VENT_PITCH for i in range(_vn)]
-FEET_H = 1.5                                  # 바닥 고무발 높이 1~2 3) → 책상과 사이로 공기가 들어옴
+# 케이스 발 (2026-12-04 사용자: "발은 사다리꼴로"): 앞벽·양 옆벽을 바닥 아래로 FOOT_H 늘려 한 몸으로 발을 만듦.
+# 뒷벽이 없어 뒤는 통째로 열림. 각 벽의 가운데를 따내 양 끝(FOOT_END)만 책상에 닿음.
+# 앞 두 모서리는 앞벽 발 + 옆벽 발이 L자로 붙어 옆으로 안 휨, 따냄 옆면 45° (사다리꼴)라 발 끝이 위로 갈수록 넓어짐.
+FOOT_H = 5.0          # 높이: 바닥 통기구 넓이 11 × 2 × 15 = 330보다 발 사이 입구(앞·옆 따냄 + 열린 뒤)가 2배 이상 3)
+FOOT_SHAPE = "trap"   # "trap" = 사다리꼴 (기본, 사용자 선택), "arch" = 아치 (반타원)
+FOOT_END = 8.0        # 발 끝 책상 닿는 폭 (포맥스 2T가 옆으로 안 휘게 4 × 두께) 3)
+FOOT_RUN = FOOT_H     # 사다리꼴 옆면 가로 길이 (45°)
+OH_T = OH + FOOT_H    # 바깥 높이 (발 포함)
+
+
+def foot_edge(a, b):
+    """벽 아래 끝 (벽 길이 방향 a → b). v = 바닥 아랫면 기준 높이 (0 = 따냄 꼭대기, −FOOT_H = 책상)."""
+    e0, e1 = a + FOOT_END, b - FOOT_END
+    if FOOT_SHAPE == "arch":
+        rx, cxm = (e1 - e0) / 2, (e0 + e1) / 2
+        arc = [(cxm - rx * math.cos(math.pi * i / 24), -FOOT_H + FOOT_H * math.sin(math.pi * i / 24)) for i in range(25)]
+        return [(a, -FOOT_H)] + arc + [(b, -FOOT_H)]
+    return [(a, -FOOT_H), (e0, -FOOT_H), (e0 + FOOT_RUN, 0.0), (e1 - FOOT_RUN, 0.0), (e1, -FOOT_H), (b, -FOOT_H)]
+
+
+def foot_cut_area(L):
+    w = L - 2 * FOOT_END
+    return math.pi / 4 * w * FOOT_H if FOOT_SHAPE == "arch" else (w + w - 2 * FOOT_RUN) / 2 * FOOT_H
+
+
+FOOT_NAME = "아치" if FOOT_SHAPE == "arch" else "사다리꼴"
 
 DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("앞벽", TW, 0.0, "TFT 창만 (볼트 구멍 없음)"),
@@ -493,6 +518,16 @@ def check():
     ok.append(f"참고: 핀이 실측 전체 {ZE_H_PIN:g} 기준 {ZE_H_PIN - ZE_H:.1f}이면 판1 앞면 밖으로 {alt:.1f} → "
               f"Z {Z_P1 - alt:.1f}, 뒤 장애물 {zb:.1f}까지 {Z_P1 - alt - zb:.1f} (자르거나 그대로)")
     ok.append(f"ZE07 캔 윗면 ↔ 판3: {GAP2 - ZE_H:.1f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음, 판3 창 Ø{ZE_GAS_WIN:g} 3) 그대로 (Ø{ZE_CAN_D + 0.4:g} 불필요)")
+    # 케이스 발
+    vent_a = len(VENT_X) * VENT_W * VENT_L
+    inlet = foot_cut_area(OW) + 2 * foot_cut_area(ID) + IW * FOOT_H
+    top_w = OW - 2 * FOOT_END - (0 if FOOT_SHAPE == "arch" else 2 * FOOT_RUN)
+    (warn if FOOT_END < 4 * TW or top_w <= 0 else ok).append(
+        f"발 {FOOT_NAME} 높이 {FOOT_H:g}: 끝 폭 {FOOT_END:g} (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 {top_w:g}")
+    (warn if inlet < 2 * vent_a else ok).append(
+        f"발 사이 입구 {inlet:.0f} (앞 {foot_cut_area(OW):.0f} + 옆 2 × {foot_cut_area(ID):.0f} + 열린 뒤 {IW * FOOT_H:.0f}) ↔ 바닥 통기구 {vent_a:.0f}: {inlet / vent_a:.1f}배")
+    vgap = min(VENT_X[0] - VENT_W / 2, IW - VENT_X[-1] - VENT_W / 2, VENT_Z[0])
+    (warn if vgap <= 0 else ok).append(f"발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 {vgap:g}")
     return warn, ok
 
 
@@ -882,10 +917,12 @@ def draw_assembly():
     for xa, xb_ in ((0, t0), (t1, IW)):
         sv.rect(Xb(xa), Yb(0), (xb_ - xa) * S, TW * S, CASE, "#455a64", 1.5)
     for xw in (-TW, IW):
-        sv.rect(Xb(xw), Yb(IH - EAR_H), TW * S, (IH - EAR_H + TW) * S, CASE, "#455a64", 1.5)
+        sv.rect(Xb(xw), Yb(IH - EAR_H), TW * S, (IH - EAR_H + TW + FOOT_H) * S, CASE, "#455a64", 1.5)
+    fe = foot_edge(-TW, IW + TW)   # 앞벽 발 (단면 앞, 숨은선)
+    sv.e('<polyline points="' + " ".join(f"{Xb(u):.1f},{Yb(-TW + v):.1f}" for u, v in fe) + '" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>')
     sv.rect(Xb(-TW), Yb(USB_Y + uw / 2), TW * S, uw * S, "#ffffff", "#e65100", 1.4, 0, 'stroke-dasharray="4 2"')
-    sv.line(Xb(-TW) - 30, Yb(-TW), Xb(IW + TW) + 30, Yb(-TW), "#6d4c41", 2)
-    sv.text(Xb(IW + TW) + 60, Yb(-TW) + 16, "책상 (바닥판 평평, 다리 없음)", 11, "#6d4c41", 700)
+    sv.line(Xb(-TW) - 30, Yb(-TW - FOOT_H), Xb(IW + TW) + 30, Yb(-TW - FOOT_H), "#6d4c41", 2)
+    sv.text(Xb(IW + TW) + 60, Yb(-TW - FOOT_H) + 16, f"책상 (발 {FOOT_H:g}, 점선 = 앞벽 발 {FOOT_NAME} 따냄)", 11, "#6d4c41", 700)
     sv.poly(panel_outline(Xb(CLR_SIDE), Yb(IH + TONGUE), S), FOREX + "dd", "#37474f", 2)
     for k, col, x0, x1, y0, y1, h, lab, fn in PARTS:
         if k == "P1":
@@ -918,10 +955,10 @@ def draw_assembly():
     sv.text(Xb(-TW) - 48, by - 16, "판 묶음을", 11, "#37474f", 700, "end")
     sv.text(Xb(-TW) - 48, by, "위에서 아래로", 11, "#37474f", 700, "end")
     sv.dim_h(Xb(TOP_TX[0]), Xb(TOP_TX[1]), Yb(IH + TW) - 12, f"혀 {TONGUE_L:g} (위·아래 가운데)", ext_from=Yb(IH))
-    sv.dim_h(Xb(0), Xb(IW), Yb(-TW) + 30, f"안쪽 {IW:g} = {MCU_L:g} + 1", ext_from=Yb(0))
-    sv.dim_h(Xb(MCU_X0), Xb(MCU_X0 + MCU_L), Yb(-TW) + 58, f"NodeMCU-32S {MCU_L:g} (USB-C 포함)", ext_from=Yb(MCU_Y0))
-    sv.dim_h(Xb(-TW), Xb(IW + TW), Yb(-TW) + 86, f"귀 끝 = 바깥 {OW:g}", ext_from=Yb(-TW))
-    sv.dim_v(Xb(IW + TW) + 40, Yb(-TW), Yb(IH + TW), f"바깥 {OH:g}", ext_from=Xb(IW + TW), side=1)
+    sv.dim_h(Xb(0), Xb(IW), Yb(-TW - FOOT_H) + 30, f"안쪽 {IW:g} = {MCU_L:g} + 1", ext_from=Yb(0))
+    sv.dim_h(Xb(MCU_X0), Xb(MCU_X0 + MCU_L), Yb(-TW - FOOT_H) + 58, f"NodeMCU-32S {MCU_L:g} (USB-C 포함)", ext_from=Yb(MCU_Y0))
+    sv.dim_h(Xb(-TW), Xb(IW + TW), Yb(-TW - FOOT_H) + 86, f"귀 끝 = 바깥 {OW:g}", ext_from=Yb(-TW))
+    sv.dim_v(Xb(IW + TW) + 40, Yb(-TW - FOOT_H), Yb(IH + TW), f"바깥 {OH_T:g} (발 {FOOT_H:g} 포함)", ext_from=Xb(IW + TW), side=1)
     sv.dim_v(Xb(-TW) - 120, Yb(USB_Y - uw / 2), Yb(USB_Y + uw / 2), f"구멍 {uw:g} 3)", ext_from=Xb(-TW) - 22 * S, size=10)
     sv.dim_v(Xb(-TW) - 120, Yb(0), Yb(USB_Y), f"중심 {USB_Y:g}", ext_from=Xb(-TW), size=10)
     sv.dim_v(Xb(IW + TW) + 40, Yb(IH), Yb(IH - EAR_H), f"귀 {EAR_H:g}", ext_from=Xb(IW + TW), side=1, size=10)
@@ -932,7 +969,10 @@ def draw_assembly():
     sv.text(cx - 60, cy - 60, f"C. 측면 단면 (X = {XC:g}에서 잘라 오른쪽에서 봄 · 왼쪽 = 앞)", 16, weight=700)
     Zc = lambda z: cx + (z + TW) * S
     Yc = lambda y: cy + (IH + TW - y) * S
-    sv.line(Zc(-TW) - 20, Yc(-TW), Zc(ID) + 20, Yc(-TW), "#6d4c41", 2)
+    sv.line(Zc(-TW) - 20, Yc(-TW - FOOT_H), Zc(ID) + 20, Yc(-TW - FOOT_H), "#6d4c41", 2)
+    sv.rect(Zc(-TW), Yc(-TW), TW * S, FOOT_H * S, "none", "#455a64", 1, 0, 'stroke-dasharray="4 3"')
+    fe = foot_edge(0.0, ID)   # 왼쪽 옆벽 발 (단면 뒤, 숨은선)
+    sv.e('<polyline points="' + " ".join(f"{Zc(u):.1f},{Yc(-TW + v):.1f}" for u, v in fe) + '" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>')
     sv.rect(Zc(-TW), Yc(IH + TW), OD * S, TW * S, CASE, "#455a64", 1.5, 0, 'stroke-dasharray="6 3"')
     sv.rect(Zc(0), Yc(0), ID * S, TW * S, CASE, "#455a64", 1.5)
     for yy, sl in ((-TW, FLOOR_SLOTS), (IH, LID_SLOTS)):
@@ -990,16 +1030,17 @@ def draw_assembly():
     sv.text(Zc(ID) + 10, Yc(IH / 2), "← 판3 창 = 뒷면 통풍", 11, "#546e7a", 700)
     for yy in (-TW, IH):
         sv.rect(Zc(VENT_Z[0]), Yc(yy + TW), VENT_L * S, TW * S, "#ffffff", "#2e7d32", 1, 0, 'stroke-dasharray="3 2"')
-    sv.line(Zc(VENT_ZC - 4), Yc(-TW) + 14, Zc(VENT_ZC - 4), Yc(IH + TW) - 26, "#2e7d32", 2, 'marker-end="url(#arr)" stroke-dasharray="8 4"')
+    sv.line(Zc(VENT_ZC - 4), Yc(-TW - FOOT_H) - 2, Zc(VENT_ZC - 4), Yc(IH + TW) - 26, "#2e7d32", 2, 'marker-end="url(#arr)" stroke-dasharray="8 4"')
     sv.text(Zc(VENT_ZC - 4) + 8, Yc(IH + TW) - 30, "공기 ↑ (바닥 → 뚜껑 통기구)", 10, "#2e7d32", 700)
-    dz = Yc(-TW) + 26
+    dz = Yc(-TW - FOOT_H) + 26
     sv.dim_h(Zc(0), Zc(Z_PLATE_B), dz, f"{Z_PLATE_B:g}", ext_from=Yc(-TW))
     sv.dim_h(Zc(Z_PLATE_B), Zc(Z_P1), dz, f"{Z_P1 - Z_PLATE_B:g}", ext_from=Yc(-TW))
     sv.dim_h(Zc(Z_P2B), Zc(Z_P3), dz, f"{GAP2:.1f}", ext_from=Yc(-TW))
     sv.dim_h(Zc(Z_P3B), Zc(ID), dz + 26, f"{EXT:g}", ext_from=Yc(-TW), size=10)
     sv.dim_h(Zc(0), Zc(Z_P1), dz + 26, f"판1 앞면 {Z_P1:g}", ext_from=Yc(-TW), size=10)
     sv.dim_h(Zc(-TW), Zc(ID), dz + 56, f"바깥 깊이 {OD:.1f} 5)", ext_from=Yc(-TW))
-    sv.dim_v(Zc(ID) + 150, Yc(-TW), Yc(IH + TW), f"바깥 높이 {OH:g}", ext_from=Zc(ID), side=1)
+    sv.dim_v(Zc(ID) + 150, Yc(-TW - FOOT_H), Yc(IH + TW), f"바깥 높이 {OH_T:g} (발 포함)", ext_from=Zc(ID), side=1)
+    sv.dim_v(Zc(ID) + 40, Yc(-TW - FOOT_H), Yc(-TW), f"발 {FOOT_H:g}", ext_from=Zc(ID), side=1, size=10)
 
     # ---------- D. 귀 · 노치 상세 (×8)
     dx, dy = 170, 940
@@ -1047,9 +1088,9 @@ def draw_assembly():
         sv.text(Xf(IW / 2), Zf(-TW) + 36, f"{x1 - x0:g} × {ID - zf:.1f} 5)", 11, "#0d47a1", 700, "middle")
     sv.text(fx - 20, fy + ID * F + 62, f"슬롯 {TONGUE_L + 2 * SLOT_END:g} × {w1:.1f} (판1+2), {TONGUE_L + 2 * SLOT_END:g} × {w3:.1f} (판3·TFT 받침판), 관통, 가운데.", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 80, "TFT 받침판 슬롯은 " + ("바닥" if TFT_HEADER_UP else "뚜껑") + "에만 (반대쪽은 핀헤더 자리)", 11, "#0d47a1", 700)
-    sv.text(fx - 20, fy + ID * F + 98, "바닥 USB 구멍·다리 없음 (초안 4에서 없앰).", 11, "#555")
+    sv.text(fx - 20, fy + ID * F + 98, "바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 발은 앞벽·옆벽에 (G·H).", 11, "#555")
     sv.text(fx - 20, fy + ID * F + 114, f"초록 = 통기구 {len(VENT_X)}개 {VENT_W:g} × {VENT_L:g}, 살 {VENT_PITCH - VENT_W:g} 3) (뚜껑·바닥 같은 자리, 판2–판3 사이)", 11, "#2e7d32", 700)
-    sv.text(fx - 20, fy + ID * F + 130, f"바닥 고무발 {FEET_H:g} 3) (1~2) 필수: 책상에 통기구가 막히지 않게", 11, "#2e7d32", 700)
+    sv.text(fx - 20, fy + ID * F + 130, f"발 {FOOT_H:g} ({FOOT_NAME}, 앞벽·옆벽 연장): 앞·옆 따냄 + 열린 뒤로 공기가 바닥 통기구로", 11, "#2e7d32", 700)
 
     # ---------- I. 왼쪽 옆벽 (바깥에서)
     gx, gy = 1330, 960
@@ -1057,19 +1098,22 @@ def draw_assembly():
     sv.text(gx - 40, gy - 60, "G. 왼쪽 옆벽 (바깥 왼쪽에서 봄 · 왼쪽 = 앞)", 16, weight=700)
     Zg = lambda z: gx + z * G
     Yg = lambda y: gy + (IH - y) * G
-    pts = [(Zg(0), Yg(-TW)), (Zg(0), Yg(IH))]
+    pts = [(Zg(0), Yg(IH))]
     for _, z0, z1 in SLOTS:
         pts += [(Zg(z0 - SLOT_CLR), Yg(IH)), (Zg(z0 - SLOT_CLR), Yg(IH - EAR_H)), (Zg(z1 + SLOT_CLR), Yg(IH - EAR_H)), (Zg(z1 + SLOT_CLR), Yg(IH))]
-    pts += [(Zg(ID), Yg(IH)), (Zg(ID), Yg(-TW))]
+    pts += [(Zg(ID), Yg(IH))] + [(Zg(u), Yg(-TW + v)) for u, v in reversed(foot_edge(0.0, ID))]
     sv.poly(pts, CASE, "#455a64", 1.5)
     sv.rect(Zg(USB_Z - ut / 2), Yg(USB_Y + uw / 2), ut * G, uw * G, "#ffffff", "#e65100", 1.4, 3)
     sv.text(Zg(USB_Z + ut / 2) + 6, Yg(USB_Y) + 4, f"USB 구멍 {ut:g} × {uw:g} 3)", 10, "#e65100", 700)
-    sv.dim_h(Zg(0), Zg(ID), Yg(-TW) + 26, f"{ID:.1f} 5)", ext_from=Yg(-TW))
-    sv.dim_h(Zg(0), Zg(USB_Z), Yg(-TW) + 52, f"중심 {USB_Z:.1f} 5)", ext_from=Yg(USB_Y))
-    sv.dim_v(Zg(ID) + 30, Yg(-TW), Yg(IH), f"{IH + TW:g}", ext_from=Zg(ID), side=1)
+    gb = Yg(-TW - FOOT_H)
+    sv.dim_h(Zg(0), Zg(ID), gb + 26, f"{ID:.1f} 5)", ext_from=gb)
+    sv.dim_h(Zg(0), Zg(USB_Z), gb + 52, f"중심 {USB_Z:.1f} 5)", ext_from=Yg(USB_Y))
+    sv.dim_h(Zg(0), Zg(FOOT_END), gb + 12, f"{FOOT_END:g}", ext_from=gb, size=9)
+    sv.dim_v(Zg(ID) + 30, gb, Yg(IH), f"{IH + TW + FOOT_H:g}", ext_from=Zg(ID), side=1)
+    sv.dim_v(Zg(ID) + 12, gb, Yg(-TW), f"발 {FOOT_H:g}", ext_from=Zg(ID), side=1, size=9)
     sv.dim_v(Zg(0) - 16, Yg(0), Yg(USB_Y), f"{USB_Y:g}", ext_from=Zg(USB_Z), size=10)
     sv.text(Zg(0), Yg(IH) - 12, f"노치 {len(SLOTS)}곳 (받침판·판1+2·판3) 깊이 {EAR_H:g}", 10, "#c62828", 700)
-    sv.text(Zg(0), Yg(-TW) + 84, "오른쪽 옆벽 = 같은 모양, USB 구멍 없음", 11, "#555")
+    sv.text(Zg(0), gb + 84, f"오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 {FOOT_NAME} 따냄 = 발 (끝 {FOOT_END:g})", 11, "#555")
 
     # ---------- H. 앞벽 (앞에서)
     hx0, hy0 = 160, 1480
@@ -1077,7 +1121,8 @@ def draw_assembly():
     sv.text(hx0 - 120, hy0 - 60, "H. 앞벽 (앞에서 봄) — TFT 창", 16, weight=700)
     Xh = lambda x: hx0 + (x + TW) * H
     Yh = lambda y: hy0 + (IH - y) * H
-    sv.rect(Xh(-TW), Yh(IH), OW * H, (IH + TW) * H, CASE, "#455a64", 1.5)
+    sv.poly([(Xh(-TW), Yh(IH)), (Xh(IW + TW), Yh(IH))] + [(Xh(u), Yh(-TW + v)) for u, v in reversed(foot_edge(-TW, IW + TW))],
+            CASE, "#455a64", 1.5)
     sv.rect(Xh(TFT_X0), Yh(TFT_Y0 + TFT_L), TFT_W * H, TFT_L * H, "none", UI, 1, 0, 'stroke-dasharray="4 3"')
     acx = TFT_X0 + TFT_W / 2
     sv.rect(Xh(acx - ah / 2 - FIT), Yh(acy + aw / 2 + FIT), (ah + 2 * FIT) * H, (aw + 2 * FIT) * H, "#ffffff", UI, 1.4)
@@ -1085,9 +1130,12 @@ def draw_assembly():
     sv.dim_h(Xh(acx - ah / 2 - FIT), Xh(acx + ah / 2 + FIT), Yh(IH) - 12, f"창 {ah + 2 * FIT:.2f} 2)", size=10)
     sv.dim_v(Xh(IW + TW) + 18, Yh(acy - aw / 2 - FIT), Yh(acy + aw / 2 + FIT), f"{aw + 2 * FIT:.2f} 2)", ext_from=Xh(acx + ah / 2), side=1, size=10)
     sv.dim_v(Xh(IW + TW) + 18, Yh(-TW), Yh(acy - aw / 2 - FIT), f"{acy - aw / 2 - FIT + TW:.2f} 5)", ext_from=Xh(IW + TW), side=1, size=10)
-    sv.dim_h(Xh(-TW), Xh(acx - ah / 2 - FIT), Yh(-TW) + 22, f"{acx - ah / 2 - FIT + TW:.2f} 5)", ext_from=Yh(-TW), size=10)
-    sv.text(hx0 - 120, Yh(-TW) + 50, f"{OW:g} × {OH - TW:g}. 창 = 보이는 영역 2) + 0.2 (액정 가운데 3)). 볼트 구멍 없음 (TFT는 받침판에 볼트)", 11, "#555")
-    sv.text(hx0 - 120, Yh(-TW) + 66, "TFT 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + ", 점선 = TFT 기판", 11, "#555")
+    sv.dim_v(Xh(IW + TW) + 18, Yh(-TW - FOOT_H), Yh(-TW), f"발 {FOOT_H:g}", ext_from=Xh(IW + TW), side=1, size=9)
+    sv.dim_h(Xh(-TW), Xh(-TW + FOOT_END), Yh(-TW - FOOT_H) + 14, f"{FOOT_END:g}", ext_from=Yh(-TW - FOOT_H), size=9)
+    sv.dim_h(Xh(-TW), Xh(acx - ah / 2 - FIT), Yh(-TW - FOOT_H) + 34, f"{acx - ah / 2 - FIT + TW:.2f} 5)", ext_from=Yh(-TW), size=10)
+    sv.text(hx0 - 120, Yh(-TW - FOOT_H) + 56, f"{OW:g} × {OH - TW + FOOT_H:g}: 발 {FOOT_H:g} {FOOT_NAME} 따냄, 끝 {FOOT_END:g}, 옆면 45°", 11, "#555")
+    sv.text(hx0 - 120, Yh(-TW - FOOT_H) + 72, "창 = 보이는 영역 2) + 0.2 (액정 가운데 3)). 볼트 구멍 없음", 11, "#555")
+    sv.text(hx0 - 120, Yh(-TW - FOOT_H) + 88, "TFT 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + ", 점선 = TFT 기판", 11, "#555")
 
     # ---------- I. TFT 받침판 (앞에서 봄)
     ix0, iy0 = 600, 1480
@@ -1145,11 +1193,11 @@ def draw_assembly():
     ex, ey = 40, 2030
     sv.text(ex, ey - 30, f"F. 케이스 판 목록 (포맥스 {TW:g}T)", 16, weight=700)
     rows = [
-        ("바닥", f"{IW:g} × {ID:.1f}", f"옆벽 사이. 슬롯 {len(FLOOR_SLOTS)} (가운데). 구멍·다리 없음"),
+        ("바닥", f"{IW:g} × {ID:.1f}", f"옆벽 사이. 슬롯 {len(FLOOR_SLOTS)} (가운데), 통기구 {len(VENT_X)}. 평평 (발은 벽에)"),
         ("뚜껑", f"{OW:g} × {OD:.1f}", f"슬롯 {len(LID_SLOTS)} (관통, 가운데)"),
-        ("앞벽", f"{OW:g} × {IH + TW:g}", f"바닥 앞 끝까지 덮음. TFT 창 {ah + 2 * FIT:.2f} × {aw + 2 * FIT:.2f} 2) (볼트 구멍 없음)"),
-        ("옆벽 (왼)", f"{ID:.1f} × {IH + TW:g}", f"위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
-        ("옆벽 (오른)", f"{ID:.1f} × {IH + TW:g}", f"위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
+        ("앞벽", f"{OW:g} × {IH + TW + FOOT_H:g}", f"바닥 아래 발 {FOOT_H:g} ({FOOT_NAME} 따냄). TFT 창 {ah + 2 * FIT:.2f} × {aw + 2 * FIT:.2f} 2) (볼트 구멍 없음)"),
+        ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"발 {FOOT_H:g} ({FOOT_NAME}), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
+        ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"발 {FOOT_H:g} ({FOOT_NAME}), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
         ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 2) (SD 슬롯은 누름), TFT 볼트 Ø{TFT_HOLE_D + 2 * FIT:g} × 4 + 스페이서 {TFT_SPACER:.1f}"),
         ("Z판 ×3", f"{BW + 2 * EAR_W:g} × {PH:.1f}", f"몸통 {BW:g} × {IH:g} + 귀 + 혀. 판1 ZE07 핀 끝 따냄 {len(P1_CUTS)}, 판3 창 {len(WINDOWS)}종 + SHT45 구멍 4"),
@@ -1191,7 +1239,7 @@ def draw_assembly():
 
 
 def report():
-    print(f"안쪽 {IW:g} × {IH:g} × {ID:.2f}, 바깥 {OW:g} × {OH:g} × {OD:.2f} (폭 × 높이 × 깊이, 다리 없음)")
+    print(f"안쪽 {IW:g} × {IH:g} × {ID:.2f}, 바깥 {OW:g} × {OH_T:g} × {OD:.2f} (폭 × 높이 × 깊이, 발 {FOOT_H:g} {FOOT_NAME} 포함, 몸통 {OH:g})")
     print("판1 부품별 필요 판1 앞면 Z:")
     for lab, zl, zb, h, need in P1_ROWS:
         print(f"  {lab:16s} 뒤 {zl} {zb:5.1f} + {WIRE_CLR:g} + {h:5.2f} = {need:5.2f}")
