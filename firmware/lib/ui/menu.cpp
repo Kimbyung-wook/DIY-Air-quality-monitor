@@ -14,11 +14,73 @@ int clampi(int v, int lo, int hi) { return v < lo ? lo : (v > hi ? hi : v); }
 
 int stepped(int v, int dir, const NumberRange& r, int mult) { return clampi(v + dir * r.step * mult, r.min, r.max); }
 
-bool isSubPage(Page p) { return p != Page::Main && p != Page::Graph && p != Page::Menu; }
-
 float* boxValue(Threshold& t, int box) { return box < 2 ? &t.warn[box] : &t.danger[box - 2]; }
 
+// 바로 저장되는 설정 화면(화면·취침 모드)의 −/+ 한 줄
+struct Stepper {
+  const Rect* minus;
+  const Rect* plus;
+  int Settings::*field;
+  const NumberRange* range;
+  bool needs_brightness;  // 백라이트 PWM이 없으면 막음 (setBrightnessAdjustable)
+  bool wrap;              // 끝에서 반대쪽으로 돌아감 (시각: 23:50 → 00:00)
+  int fast;               // 빠른 반복(onTouch mult > 1) 때 몇 칸씩
+};
+
+constexpr Stepper kDisplaySteppers[] = {
+    {&layout::kBrightMinus, &layout::kBrightPlus, &Settings::brightness_pct, &kBrightnessRange, true, false, 10},
+    {&layout::kTimeoutMinus, &layout::kTimeoutPlus, &Settings::screen_timeout_s, &kTimeoutRange, false, false, 10},
+};
+
+constexpr Stepper kSleepSteppers[] = {
+    // 시각은 빠르게 = 1시간씩 (10분 × 6)
+    {&layout::kSleepStartMinus, &layout::kSleepStartPlus, &Settings::sleep_start_min, &kSleepTimeRange, false, true, 6},
+    {&layout::kSleepEndMinus, &layout::kSleepEndPlus, &Settings::sleep_end_min, &kSleepTimeRange, false, true, 6},
+    {&layout::kSleepBrMinus, &layout::kSleepBrPlus, &Settings::sleep_brightness_pct, &kSleepBrightnessRange, true, false, 10},
+};
+
+// 표에서 (x, y)의 −/+를 찾아 값을 바꾼다. 값이 바뀌면 true
+bool applySteppers(const Stepper* table, int n, Settings& s, bool brightness_ok, int x, int y, int mult) {
+  for (int i = 0; i < n; ++i) {
+    const Stepper& st = table[i];
+    if (st.needs_brightness && !brightness_ok) continue;
+    const int dir = st.minus->contains(x, y) ? -1 : (st.plus->contains(x, y) ? 1 : 0);
+    if (dir == 0) continue;
+    const NumberRange& r = *st.range;
+    int& target = s.*st.field;
+    const int m = mult > 1 ? st.fast : 1;
+    int v;
+    if (st.wrap) {
+      const int span = r.max - r.min + r.step;  // 시각: 1440
+      v = ((target - r.min + dir * r.step * m) % span + span) % span + r.min;
+    } else {
+      v = stepped(target, dir, r, m);
+    }
+    if (v == target) return false;
+    target = v;
+    return true;
+  }
+  return false;
+}
+
+template <int N>
+bool applySteppers(const Stepper (&table)[N], Settings& s, bool brightness_ok, int x, int y, int mult) {
+  return applySteppers(table, N, s, brightness_ok, x, y, mult);
+}
+
 }  // namespace
+
+Page parentOf(Page p) {
+  switch (p) {
+    case Page::Main:
+    case Page::Graph:
+    case Page::Menu: return Page::Main;
+    case Page::ThrEdit: return Page::Thresholds;
+    case Page::Sleep:
+    case Page::MainLayout: return Page::Display;
+    default: return Page::Menu;  // 메뉴의 하위 화면
+  }
+}
 
 const char* menuLabel(MenuItem item) {
   switch (item) {
@@ -100,9 +162,7 @@ Action Menu::onTap(int x, int y) {
   // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
-    if (page_ == Page::ThrEdit) go(Page::Thresholds);
-    else if (page_ == Page::Sleep || page_ == Page::MainLayout) go(Page::Display);
-    else go(isSubPage(page_) && !back_to_main_ ? Page::Menu : Page::Main);
+    go(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
     return a;
   }
   switch (page_) {
@@ -310,49 +370,12 @@ void Menu::adjustThreshold(int dir, int mult) {
 Action Menu::onAdjust(int x, int y, int mult) {
   Action a;
   switch (page_) {
-    case Page::Display: {
-      int* target = nullptr;
-      const NumberRange* r = nullptr;
-      int dir = 0;
-      if (brightness_adjustable_ && layout::kBrightMinus.contains(x, y)) { target = &settings_.brightness_pct; r = &kBrightnessRange; dir = -1; }
-      else if (brightness_adjustable_ && layout::kBrightPlus.contains(x, y)) { target = &settings_.brightness_pct; r = &kBrightnessRange; dir = 1; }
-      else if (layout::kTimeoutMinus.contains(x, y)) { target = &settings_.screen_timeout_s; r = &kTimeoutRange; dir = -1; }
-      else if (layout::kTimeoutPlus.contains(x, y)) { target = &settings_.screen_timeout_s; r = &kTimeoutRange; dir = 1; }
-      if (target != nullptr) {
-        const int v = stepped(*target, dir, *r, mult);
-        if (v != *target) {
-          *target = v;
-          a.type = ActionType::SettingsChanged;  // 화면 설정은 바로 저장
-        }
-      }
+    case Page::Display:  // 화면 설정은 바로 저장
+      if (applySteppers(kDisplaySteppers, settings_, brightness_adjustable_, x, y, mult)) a.type = ActionType::SettingsChanged;
       break;
-    }
-    case Page::Sleep: {
-      int* target = nullptr;
-      const NumberRange* r = &kSleepTimeRange;
-      int dir = 0;
-      bool wrap = true;  // 시각은 23:50 → 00:00으로 돌아감
-      if (layout::kSleepStartMinus.contains(x, y)) { target = &settings_.sleep_start_min; dir = -1; }
-      else if (layout::kSleepStartPlus.contains(x, y)) { target = &settings_.sleep_start_min; dir = 1; }
-      else if (layout::kSleepEndMinus.contains(x, y)) { target = &settings_.sleep_end_min; dir = -1; }
-      else if (layout::kSleepEndPlus.contains(x, y)) { target = &settings_.sleep_end_min; dir = 1; }
-      else if (brightness_adjustable_ && layout::kSleepBrMinus.contains(x, y)) { target = &settings_.sleep_brightness_pct; r = &kSleepBrightnessRange; dir = -1; wrap = false; }
-      else if (brightness_adjustable_ && layout::kSleepBrPlus.contains(x, y)) { target = &settings_.sleep_brightness_pct; r = &kSleepBrightnessRange; dir = 1; wrap = false; }
-      if (target != nullptr) {
-        int v;
-        if (wrap) {
-          const int span = r->max - r->min + r->step;  // 1440
-          v = ((*target - r->min + dir * r->step * (mult > 1 ? 6 : 1)) % span + span) % span + r->min;  // 빠르게 = 1시간씩
-        } else {
-          v = stepped(*target, dir, *r, mult);
-        }
-        if (v != *target) {
-          *target = v;
-          a.type = ActionType::SettingsChanged;
-        }
-      }
+    case Page::Sleep:
+      if (applySteppers(kSleepSteppers, settings_, brightness_adjustable_, x, y, mult)) a.type = ActionType::SettingsChanged;
       break;
-    }
     case Page::Co2Set:
       if (layout::kBigMinus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, -1, kFrcRange, mult);
       else if (layout::kBigPlus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, 1, kFrcRange, mult);

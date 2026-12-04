@@ -56,6 +56,10 @@ enum class MenuItem : uint8_t {
 
 const char* menuLabel(MenuItem item);
 
+// [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 그 밖의 하위 화면 → 메뉴.
+// 상태바 바로 가기로 연 화면(Menu::backToMain())은 이와 달리 메인으로 간다.
+Page parentOf(Page p);
+
 // 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). 없으면 -1
 int mainItemAt(const Settings& s, int x, int y);
 

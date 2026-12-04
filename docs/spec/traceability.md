@@ -120,7 +120,7 @@
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
 | REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screen_graph.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
 | REQ-UI-21 | DES-UI-02, DES-UI-03 | — | lib/ui/menu | test_menu | VER-UI-21 (T) | 구현 · 실물 미확인 |
-| REQ-UI-22 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-22 | DES-UI-02 | — | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면) | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screen_sensors.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 미확인 |
@@ -128,7 +128,7 @@
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
-| REQ-UI-30 | DES-UI-06, DES-HW-05 | DEC-HW-05 | lib/ui/ui_logic, lib/ui/menu (AQ_BACKLIGHT_PWM) | test_ui, test_menu | VER-UI-30 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-30 | DES-UI-06, DES-HW-05 | DEC-HW-05 | lib/ui/ui_logic, lib/ui/menu (AQ_BACKLIGHT_PWM, −/+ 표 `kDisplaySteppers`) | test_ui, test_menu | VER-UI-30 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-31 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-31 (T) | 구현 · 실물 미확인 |
 | REQ-UI-32 | DES-UI-02 | — | lib/ui/touch_layout.h | R | VER-UI-32 (R·T) | 구현 · 실물 미확인 |
 | REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (스프라이트: 본 보드는 내부 RAM 8비트 색, 옛 S3는 PSRAM) | H | VER-UI-33 (H) | 구현 · 실물 미확인 (⚠ 본 보드 PSRAM 없음, DEC-HW-14) |
@@ -136,7 +136,7 @@
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
 | REQ-UI-36 | DES-UI-05 | DEC-UI-27 | src/main.cpp | H | VER-UI-36 (H) | 구현 · 실물 미확인 (코드 확인: `kRedrawMs = 1000`) |
 | REQ-UI-37 | DES-UI-07 | DEC-UI-24 | lib/ui/menu (기기 정보 `kFactoryReset` 2초), src/storage (`factoryReset`), src/main.cpp, src/display/screen_info.cpp | test_menu (test_factory_reset_needs_hold_on_info) | VER-UI-37 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`, `formatHhmm`), lib/ui/settings_model.h (`sleepScheduleOf`), lib/ui/menu (취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping, test_sleep_schedule_from_settings, test_format_hhmm), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
+| REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`, `formatHhmm`), lib/ui/settings_model.h (`sleepScheduleOf`), lib/ui/menu (−/+ 표 `kSleepSteppers`: 시각은 돌아감·빠르게 1시간, 취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping, test_sleep_schedule_from_settings, test_format_hhmm), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screen_settings.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screen_graph.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
 | REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screen_settings.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여") |
