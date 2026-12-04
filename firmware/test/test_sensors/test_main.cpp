@@ -285,6 +285,11 @@ void test_scd41_frc() {
   run(d, t, 60000);
   TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::TooSoon), static_cast<int>(d.forceRecalibration(420, t)));
   TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::BadValue), static_cast<int>(d.forceRecalibration(100, t)));
+  // 범위 경계 400~2000 (메뉴·API와 같음): 399·2001 거부, 400·2000은 범위 검사 통과 (여기선 아직 3분 전 → TooSoon)
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::BadValue), static_cast<int>(d.forceRecalibration(399, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::TooSoon), static_cast<int>(d.forceRecalibration(400, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::TooSoon), static_cast<int>(d.forceRecalibration(2000, t)));
+  TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::BadValue), static_cast<int>(d.forceRecalibration(2001, t)));
   run(d, t, 200000);
   TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::Accepted), static_cast<int>(d.forceRecalibration(420, t)));
   TEST_ASSERT_EQUAL(static_cast<int>(FrcRequest::Busy), static_cast<int>(d.forceRecalibration(420, t)));

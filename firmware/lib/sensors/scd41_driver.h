@@ -32,13 +32,16 @@ enum class FrcRequest : uint8_t {
   NotRunning,  // 센서가 측정 중(Ok)이 아님
   TooSoon,     // 측정 시작 후 3분이 안 됨 (데이터시트 조건)
   Busy,        // 이미 FRC 진행 중
-  BadValue,    // 기준값 범위 밖 (350~2000ppm만 받음, 실외 공기 약 420ppm 용도)
+  BadValue,    // 기준값 범위 밖 (kFrcMinPpm~kFrcMaxPpm = 400~2000ppm만 받음, 실외 공기 약 420ppm 용도)
 };
 
 class Scd41Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x62;
   static const uint32_t kFrcMinMeasureMs = 180000;
+  // FRC 기준값 범위 (ppm). 메뉴 ui::kFrcRange·API /api/calibrate/co2와 같은 400~2000 (CLAUDE.md 보정 절)
+  static const uint16_t kFrcMinPpm = 400;
+  static const uint16_t kFrcMaxPpm = 2000;
 
   Scd41Driver(I2cBus& bus, Readings& out) : bus_(bus), out_(out) {}
 

@@ -1,6 +1,6 @@
 // 전압 측정 (REQ-PWR-04, docs/spec/design.md DES-PWR-03). 하드웨어 무관, native 테스트: test/test_power
 //
-// 5V 레인 → 100k/100k → GPIO 4, 센서 3.3V → 100k/100k → GPIO 5. 어댑터(src/power)가 ADC 핀 전압(mV,
+// 5V 레인 → 100k/100k → PIN_ADC_5V, 센서 3.3V → 100k/100k → PIN_ADC_3V3_SENSOR (NodeMCU-32S GPIO 34·35). 어댑터(src/power)가 ADC 핀 전압(mV,
 // analogReadMilliVolts 16회 평균)을 넣으면 1초마다 평균 → × 분압비 × 보정 배율 = 레일 전압.
 // 분압 저항이 없거나 값이 말이 안 되면 (5V 채널 2.5~6.5V, 3.3V 채널 1.5~4.5V 밖) NAN = 화면 "--".
 // 최저·최고는 부팅 후 유효한 1초 평균만.

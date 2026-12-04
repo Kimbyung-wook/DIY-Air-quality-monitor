@@ -1,15 +1,15 @@
 // 메인 펌웨어: 센서(SensorHub) + 2.4" TFT·터치 UI + 설정 NVS + 그래프 기록(LittleFS) + 전압 ADC
-// + Wi-Fi(설정 모드 AP)·mDNS·HTTP API·이벤트 푸시·허브 시각·OTA. 판단 로직은 lib/ (native 테스트), 여기는 연결만.
+// + Wi-Fi(설정 모드 AP)·mDNS·HTTP API·이벤트 푸시·허브 시각·OTA(AQ_HAS_OTA, 본 보드 NodeMCU-32S는 없음). 판단 로직은 lib/ (native 테스트), 여기는 연결만.
 //
 // 입력은 터치만. 화면이 꺼져 있으면 첫 터치는 화면만 켠다 (REQ-UI-28).
-// 보드 BOOT 버튼(GPIO 0)을 2초 누르면 터치 보정 (터치가 어긋나 메뉴를 못 쓸 때 복구용).
+// 보드 BOOT 버튼(PIN_BOOT_BUTTON = GPIO 0)을 2초 누르면 터치 보정 (터치가 어긋나 메뉴를 못 쓸 때 복구용).
 // 되돌리기 어려운 동작(FRC, 토큰 재생성, Wi-Fi 설정 모드)은 메뉴 2초 누름 또는 🔒 API 호출로만.
 //
 // 빌드 옵션 (platformio.ini build_flags):
 //   AQ_DEMO_VALUES=1        응답 없는(Missing) 센서 자리에 예시 값을 화면에만 표시 (API·기록에는 안 들어감)
 //   AQ_BRINGUP_ALWAYS_ON=1  저장된 설정과 상관없이 '화면 상시 켜기'로 시작
 //   AQ_BACKLIGHT_PWM=0      백라이트 3.3V 고정 배선 (밝기 메뉴 숨김)
-//   AQ_HAS_VSENSE=1         전압 분압기(GPIO 4·5)를 달았을 때
+//   AQ_HAS_VSENSE=1         전압 분압기(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)를 달았을 때
 //
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움
 #include <Arduino.h>
@@ -54,6 +54,11 @@
 #error "메인 펌웨어는 터치 입력이 필요: build_flags에 -DAQ_USE_TOUCH=1"
 #endif
 
+// FRC 기준값 범위: 메뉴(ui::kFrcRange, API도 이 값)와 SCD41 드라이버가 같아야 함
+static_assert(ui::kFrcRange.min == sensors::Scd41Driver::kFrcMinPpm &&
+                  ui::kFrcRange.max == sensors::Scd41Driver::kFrcMaxPpm,
+              "FRC 범위가 메뉴와 드라이버에서 다름");
+
 namespace {
 
 constexpr uint32_t kRedrawMs = 1000;
@@ -94,6 +99,7 @@ bool g_dirty = true;
 uint32_t g_last_draw_ms = 0;
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
+bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
 
 // --- 스냅샷 ------------------------------------------------------------------------
 
@@ -406,7 +412,7 @@ void pollTouch(uint32_t now) {
   g_last_touch_poll_ms = now;
 
   int32_t x = 0, y = 0;
-  const bool touched = g_lcd.getTouch(&x, &y) > 0;  // T_IRQ(GPIO 39)가 HIGH면 SPI를 읽지 않음
+  const bool touched = g_lcd.getTouch(&x, &y) > 0;  // T_IRQ(PIN_TOUCH_IRQ)가 HIGH면 SPI를 읽지 않음
   const bool was_pressed = g_gesture.isPressed();
   const touch::Event ev = g_gesture.update(touched, x, y, now);
   const bool pressed = g_gesture.isPressed();
@@ -427,14 +433,20 @@ void pollTouch(uint32_t now) {
   }
 }
 
-// BOOT(GPIO 0) 2초 → 터치 보정
+// BOOT(PIN_BOOT_BUTTON) 2초 → 터치 보정. 보정이 끝난 뒤에도 버튼이 눌려 있으면 뗄 때까지 무시한다.
+// 예전처럼 while로 기다리면 loop가 막혀 계속 누르고 있을 때 워치독(5초)이 재부팅시킴
 void pollBootButton(uint32_t now) {
-  const bool down = digitalRead(0) == LOW;
+  const bool down = digitalRead(PIN_BOOT_BUTTON) == LOW;
+  if (g_boot_wait_release) {
+    if (!down) g_boot_wait_release = false;
+    g_boot_down = false;
+    return;
+  }
   if (down && !g_boot_down) g_boot_down_ms = now;
   if (down && g_boot_down && now - g_boot_down_ms >= kBootHoldMs) {
     g_boot_down = false;
     runTouchCalibration();
-    while (digitalRead(0) == LOW) delay(10);
+    g_boot_wait_release = true;
     return;
   }
   g_boot_down = down;
@@ -580,7 +592,7 @@ void updateScreen(uint32_t now) {
 void setup() {
   Serial.begin(115200);
   pinMode(PIN_TOUCH_IRQ, INPUT_PULLUP);  // PENIRQ 풀업이 없는 모듈 대비
-  pinMode(0, INPUT_PULLUP);              // BOOT 버튼
+  pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);  // BOOT 버튼
 
   // 리셋 이유 (5V 강하로 재부팅되면 brownout) → NVS 횟수, /api/info
   g_boot = storage::recordBoot(static_cast<int>(esp_reset_reason()));
@@ -592,12 +604,12 @@ void setup() {
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
-  // 전체 화면 버퍼(240×320×2 = 150KB)는 PSRAM에. 화면 깜빡임 없이 한 번에 갱신
+  // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 16비트 색(240×320×2 = 150KB)은 PSRAM 있는 보드(옛 S3)만
   g_canvas.setPsram(true);
   g_canvas.setColorDepth(16);
   g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
   if (!g_canvas_ok) {
-    // PSRAM 없는 보드(NodeMCU-32S, DEC-HW-12): 내부 RAM에 150KB 연속 블록이 없음 → 8비트 색(77KB)으로
+    // PSRAM 없는 본 보드(NodeMCU-32S, DEC-HW-14): 내부 RAM에 150KB 연속 블록이 없음 → 8비트 색(77KB)으로
     g_canvas.setPsram(false);
     g_canvas.setColorDepth(8);
     g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
@@ -620,7 +632,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (PSRAM, 약 46KB) + LittleFS에서 24시간·30일 복원
+  // 그래프 기록 (sizeof(hist::Recorder) 약 53KB, PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();

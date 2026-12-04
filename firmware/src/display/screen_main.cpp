@@ -1,6 +1,7 @@
 // 공통 도구(버튼·제목줄·상태바)와 메인 화면 (UI_DESIGN.md §2, §3.1)
 #include <stdio.h>
 
+#include "power_monitor.h"
 #include "screens.h"
 #include "ui_logic.h"
 
@@ -69,7 +70,8 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_mi
   char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
   snprintf(buf, sizeof buf, "%sV(5V)", v);  // 5V 레일 실측 (DEC-PWR-01). 예: 4.96V(5V)
-  const bool bad = !isnan(s.v5) && (s.v5 < 4.75f || s.v3v3_sensor < 3.2f || s.v3v3_sensor > 3.4f);
+  // 경고 기준은 전압 화면과 같은 power_monitor 함수 (DES-PWR-03: 5V < 4.75 또는 3.3V 3.20~3.40 밖)
+  const bool bad = power::v5Low(s.v5) || power::v33OutOfRange(s.v3v3_sensor);
   text(c, fontLabel(), isnan(s.v5) ? kDim : (bad ? kWarn : kText), lgfx::middle_right, kWidth - 3, 10, buf);
 }
 
@@ -146,7 +148,7 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
 
 void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   c.fillScreen(kBg);
-  drawStatusBar(c, *ctx.snapshot, ctx.info != nullptr ? ctx.info->tz_offset_min : 540, ctx.touch);
+  drawStatusBar(c, *ctx.snapshot, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin, ctx.touch);
   if (ctx.menu->settings().main_layout == ui::kLayoutSelect) {
     // 선택: 1행 온도·습도 타일 + 고른 항목 4줄 (REQ-UI-41, DEC-UI-32)
     drawTile(c, ctx, ui::kTemp);

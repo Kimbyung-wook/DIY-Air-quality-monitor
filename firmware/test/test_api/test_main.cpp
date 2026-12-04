@@ -256,7 +256,14 @@ void test_calibrate_co2() {
   FakeBackend b;
   Service s(&b);
   TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/calibrate/co2", "{\"ppm\":300}", kTok)).status);
+  // 하한 경계: 399 거부 (오류 문구는 범위 상수에서), 2001 거부
+  Response e = s.handle(req("POST", "/api/calibrate/co2", "{\"ppm\":399}", kTok));
+  TEST_ASSERT_EQUAL(400, e.status);
+  TEST_ASSERT_NOT_NULL(strstr(e.body, "400~2000"));
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/calibrate/co2", "{\"ppm\":2001}", kTok)).status);
   TEST_ASSERT_EQUAL(0, b.frc_ppm);
+  TEST_ASSERT_EQUAL(202, s.handle(req("POST", "/api/calibrate/co2", "{\"ppm\":400}", kTok)).status);
+  TEST_ASSERT_EQUAL(400, b.frc_ppm);
   Response r = s.handle(req("POST", "/api/calibrate/co2", "{\"ppm\":420}", kTok));
   TEST_ASSERT_EQUAL(202, r.status);
   TEST_ASSERT_EQUAL(420, b.frc_ppm);

@@ -38,7 +38,7 @@ void Scd41Driver::setAltitude(uint16_t m) {
 }
 
 FrcRequest Scd41Driver::forceRecalibration(uint16_t ref_ppm, uint32_t now) {
-  if (ref_ppm < 350 || ref_ppm > 2000) return FrcRequest::BadValue;
+  if (ref_ppm < kFrcMinPpm || ref_ppm > kFrcMaxPpm) return FrcRequest::BadValue;
   if (frc_pending_ || frc_.status == FrcResult::Running) return FrcRequest::Busy;
   if (!measuring() || state_ != State::Ok) return FrcRequest::NotRunning;
   if (!timeReached(now, measure_start_ms_ + kFrcMinMeasureMs)) return FrcRequest::TooSoon;

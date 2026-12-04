@@ -5,9 +5,10 @@
 // NodeMCU v3 임시 시험 (env:nodemcu, docs/wiring-nodemcu.svg). 아래 ESP32-S3 표와 별개
 #include "pins_nodemcu.h"
 #elif defined(AQ_BOARD_NODEMCU32S) && AQ_BOARD_NODEMCU32S
-// NodeMCU-32S (클래식 ESP32) 임시 시험 (env:esp32, docs/wiring-nodemcu32s.svg, DEC-HW-12). 아래 ESP32-S3 표와 별개
+// 본 보드 NodeMCU-32S (클래식 ESP32, env:esp32, docs/wiring-nodemcu32s.svg, DEC-HW-14). 아래 옛 ESP32-S3 표와 별개
 #include "pins_nodemcu32s.h"
 #else
+// 옛 ESP32-S3-DevKitC-1-N8R8 (env:esp32s3, DEC-HW-14로 대체). 빌드 확인용으로 남김
 
 // I2C: SEN68 0x6B, SCD41 0x62, SHT45 0x44 (VEML7700·MAX17048은 2026-12-02 제외)
 constexpr int PIN_I2C_SDA = 1;
@@ -34,6 +35,9 @@ constexpr int PIN_TFT_RST = 14;
 constexpr int PIN_SPI_MISO = 8;     // TFT SDO + 터치 T_DO (터치 쓸 때만 필요)
 constexpr int PIN_TOUCH_CS = 21;    // XPT2046 T_CS
 constexpr int PIN_TOUCH_IRQ = 39;   // XPT2046 T_IRQ (눌리면 LOW)
+
+// 보드 BOOT 버튼 (누르면 LOW). 부팅 뒤에는 입력으로 읽음: 2초 누르면 터치 보정
+constexpr int PIN_BOOT_BUTTON = 0;
 
 // 사용 금지: 0, 3, 45, 46 (스트래핑), 19, 20 (USB), 35~37 (Octal PSRAM),
 //          38 (DevKitC-1 v1.1 RGB LED), 48 (v1.0 RGB LED)

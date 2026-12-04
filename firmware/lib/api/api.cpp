@@ -425,7 +425,7 @@ bool parseCalibrateCo2(const char* body, int* ppm, char* err, size_t cap) {
   }
   const int v = doc["ppm"].as<int>();
   if (v < ui::kFrcRange.min || v > ui::kFrcRange.max) {
-    setErr(err, cap, "ppm: 400~2000");
+    if (err && cap) snprintf(err, cap, "ppm: %d~%d", ui::kFrcRange.min, ui::kFrcRange.max);
     return false;
   }
   *ppm = v;

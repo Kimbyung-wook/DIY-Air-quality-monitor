@@ -201,7 +201,7 @@ bool saveTouchCal(const uint16_t cal[8]) {
 }
 
 bool historyBegin() {
-  // default_8MB.csv의 "spiffs" 파티션 (약 1.5MB). 처음이면 포맷
+  // 파티션 표의 "spiffs" 칸: 본 보드 huge_app.csv 896KB (옛 S3 default_8MB.csv 약 1.5MB). 처음이면 포맷
   g_fs_ok = LittleFS.begin(true, "/littlefs", 4, "spiffs");
   Serial.printf("[hist] LittleFS %s (%u / %u bytes)\n", g_fs_ok ? "OK" : "실패",
                 g_fs_ok ? static_cast<unsigned>(LittleFS.usedBytes()) : 0u,

@@ -27,7 +27,7 @@
   - 보드에서 시작: `#include "sensors/arduino_sensors.h"` → `sensors::SensorHub& hub = sensors::setupSensors(cfg);` (Wire 100kHz GPIO 21·22 (본 보드 NodeMCU-32S, 옛 S3는 1·2), Serial1 9600 RX16 수신 전용, `hub.begin()`까지 함. 한 번만). `loop()`: `hub.poll(millis())` (막지 않음, 10ms마다 OK), `hub.readings()` → `sensors::Readings`
   - `sensors::HubConfig` (`lib/sensors/sensor_hub.h`): `scd41_low_power`(기본 true = 30초), `ze07_preheat_ms`(기본 180000), `altitude_m`, `sen68_temp_offset_c`, `recovery_min_interval_ms`. NVS 값은 통합 쪽이 읽어 여기 넣음
   - 설정: `hub.setAltitude(uint16_t m)` (SCD41 측정 멈춤→고도→재시작, 최대 5초 뒤 적용), `hub.setSen68TempOffset(float c)` (측정 중 적용)
-  - FRC: `sensors::FrcRequest hub.forceRecalibration(uint16_t ppm, millis())` → `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(350~2000 밖)`. 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok
+  - FRC: `sensors::FrcRequest hub.forceRecalibration(uint16_t ppm, millis())` → `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(400~2000 밖, DEC-SEN-08)`. 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok
   - `sensors::I2cScanResult hub.scanI2c()` (REQ-UI-25): `found[]`/`n_found` (0x08~0x77 응답 주소), `expected[3]` (0x44·0x62·0x6B: `found`, `state`, `id` 문자열 예 "SCD41 시리얼 …"), `recoveries`. 동작 중 센서는 ping하지 않음, 새 명령 없음. 예상 밖 주소 설명은 `sensors::describeI2cAddr(addr)`
   - 상태 변화(이벤트 푸시용): `hub.setStateListener(fn, ctx)`, `fn(sensors::Id, State from, State to, void* ctx)`가 `poll()` 안에서 불림
   - 진단: `hub.sen68()/scd41()/sht45()` → `.stats()` (ok·nack·crc·timeout·restarts), `.reinit(now)`, `hub.ze07().frames()/badFrames()/bytes()`, `hub.recoveries()`, `hub.sen68().fanSpeedWarning()`

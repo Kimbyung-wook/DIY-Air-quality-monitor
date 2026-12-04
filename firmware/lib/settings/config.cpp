@@ -235,7 +235,10 @@ bool deserialize(const uint8_t* in, size_t len, Config* out) {
   while (p + 2 <= end) {
     const uint8_t tag = p[0], n = p[1];
     const uint8_t* v = p + 2;
-    if (v + n > end) return false;
+    if (v + n > end) {
+      *out = Config();  // 앞에서 읽은 태그가 남지 않게 (CRC는 맞는데 TLV 길이가 틀린 blob)
+      return false;
+    }
     switch (tag) {
       case kAlwaysOn: if (n == 1) out->ui.always_on = v[0] != 0; break;
       case kBrightness: if (n == 2) out->ui.brightness_pct = rd16(v); break;

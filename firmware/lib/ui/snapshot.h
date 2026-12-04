@@ -33,7 +33,7 @@ struct Snapshot {
   float co_ppm = NAN;
   float temp_c = NAN, rh = NAN;
 
-  // 전압 (GPIO 4·5 분압, 분압기 없으면(AQ_HAS_VSENSE=0) NAN). 최저·최고는 부팅 후
+  // 전압 (PIN_ADC_5V·PIN_ADC_3V3_SENSOR 분압, 분압기 없으면(AQ_HAS_VSENSE=0) NAN). 최저·최고는 부팅 후
   float v5 = NAN, v5_min = NAN, v5_max = NAN;
   float v3v3_sensor = NAN, v3v3_min = NAN, v3v3_max = NAN;
 

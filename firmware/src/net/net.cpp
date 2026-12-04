@@ -14,7 +14,7 @@
 #include "graph_history.h"  // epochValid
 
 #ifndef AQ_HAS_OTA
-#define AQ_HAS_OTA 1  // NodeMCU-32S(4MB, 앱 칸 하나)는 0 (DEC-HW-12)
+#define AQ_HAS_OTA 1  // 본 보드 NodeMCU-32S(4MB, huge_app 앱 칸 하나)는 platformio.ini에서 0 (DEC-HW-14, REQ-NET-14 미결)
 #endif
 
 namespace netio {
@@ -190,7 +190,7 @@ void startServices() {
   }
   const char* tok = g_host->config().token;
   if (!AQ_HAS_OTA) {
-    Serial.println("[ota] 이 보드는 OTA 없음 (앱 칸 하나, DEC-HW-12)");
+    Serial.println("[ota] 이 보드는 OTA 없음 (앱 칸 하나, DEC-HW-14)");
   } else if (tok[0] != '\0') {  // OTA 비밀번호 = API 토큰 (토큰이 없으면 OTA 안 엶)
     ArduinoOTA.setHostname(g_host_name);
     ArduinoOTA.setMdnsEnabled(false);  // mDNS는 위에서 시작함

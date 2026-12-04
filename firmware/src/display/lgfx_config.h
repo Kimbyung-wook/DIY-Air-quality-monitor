@@ -2,7 +2,7 @@
 //
 // 판매 페이지 표기는 "ILI9341 ST7789 480*320 240*320 Drive" (여러 모델 묶음 표기).
 // 2.4"는 240×320이고 컨트롤러는 ILI9341 또는 ST7789 → 부팅 때 ID를 읽어 자동 선택한다.
-//   - 자동 판별은 MISO(TFT SDO → GPIO 8)가 연결돼 있어야 함. 안 되면 기본 ILI9341
+//   - 자동 판별은 MISO(TFT SDO → PIN_SPI_MISO, NodeMCU-32S GPIO 19)가 연결돼 있어야 함. 안 되면 기본 ILI9341
 //   - 강제 지정: build_flags에 -DAQ_TFT_FORCE_ST7789 또는 -DAQ_TFT_FORCE_ILI9341
 // 색이 이상하면 build_flags로 고친다 (env:tfttest의 '패널' 화면에서 확인):
 //   -DAQ_TFT_INVERT_FLIP=1  검정 배경이 흰색으로 보일 때 (색 반전 뒤집기)
@@ -11,8 +11,8 @@
 //   케이스 초안 4는 모듈을 180° 돌려 달아 핀헤더가 위 (원래 핀헤더는 아래 짧은 변) → 기본 2.
 //   실물에서 글자가 거꾸로면 -DAQ_TFT_ROTATION=0. 터치 좌표도 같은 회전을 따름
 //   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:tfttest에서 다시 보정)
-// 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32s3(메인, 입력은 터치만)·tfttest·nodemcu.
-// SPI 호스트: ESP32-S3는 SPI2, 클래식 ESP32(NodeMCU-32S, DEC-HW-12)는 VSPI 기본 핀(18·23·19)이라 VSPI.
+// 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32(메인, 입력은 터치만)·esp32_tfttest·esp32s3·tfttest·nodemcu.
+// SPI 호스트: 본 보드 NodeMCU-32S(클래식 ESP32, DEC-HW-14)는 VSPI 기본 핀(18·23·19)이라 VSPI, 옛 ESP32-S3는 SPI2.
 #if defined(AQ_BOARD_NODEMCU32S) && AQ_BOARD_NODEMCU32S
 #define AQ_SPI_HOST VSPI_HOST
 #else
@@ -43,7 +43,7 @@
 #endif
 static_assert(AQ_TFT_ROTATION == 0 || AQ_TFT_ROTATION == 2, "세로 화면만 지원: AQ_TFT_ROTATION은 0 또는 2");
 
-// AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선 (모듈 LED 전류가 10mA보다 큼) → GPIO 13을 쓰지 않음
+// AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선 (모듈 LED 전류가 10mA보다 큼) → PIN_TFT_BL을 쓰지 않음
 #if defined(ARDUINO_ARCH_ESP8266) || (defined(AQ_BACKLIGHT_PWM) && !AQ_BACKLIGHT_PWM)
 #define AQ_TFT_HAS_LIGHT 0
 #else

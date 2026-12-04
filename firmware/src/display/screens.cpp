@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "bus.h"  // sensors::kI2cHz
 #include "net_logic.h"
 #include "pins.h"
 #include "power_monitor.h"
@@ -255,8 +256,14 @@ int buildSections(const ui::Snapshot& s, Section* out) {
             {{"온도", rw(r2, s.raw_sht45[0]), s.temp_c, 2, "°C"}, {"습도", rw(r2, s.raw_sht45[1]), s.rh, 1, "%RH"}}, 2};
   out[3] = {"ZE07-CO · UART1 9600", s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm"}}, 1};
   auto mv = [](float v) { return isnan(v) ? -1L : static_cast<long>(lroundf(v)); };
+  // 핀 번호는 보드 핀 표(DES-HW-03)에서. 보드마다 다름 (NodeMCU-32S 34·35)
+  static char v5_name[16], v33_name[18];
+  if (v5_name[0] == '\0') {
+    snprintf(v5_name, sizeof v5_name, "5V (GPIO %d)", PIN_ADC_5V);
+    snprintf(v33_name, sizeof v33_name, "3.3V (GPIO %d)", PIN_ADC_3V3_SENSOR);
+  }
   out[4] = {"전압 · ADC1 (raw = 핀 mV)", ui::SensorState::Missing, false,
-            {{"5V (GPIO 4)", mv(s.v5_pin_mv), s.v5, 2, "V"}, {"3.3V (GPIO 5)", mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V"}},
+            {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V"}, {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V"}},
             2};
   return 5;
 }
@@ -331,7 +338,8 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
   char pins[48];
-  snprintf(pins, sizeof pins, "SDA GPIO %d · SCL GPIO %d · 100kHz", PIN_I2C_SDA, PIN_I2C_SCL);
+  snprintf(pins, sizeof pins, "SDA GPIO %d · SCL GPIO %d · %lukHz", PIN_I2C_SDA, PIN_I2C_SCL,
+           static_cast<unsigned long>(sensors::kI2cHz / 1000));
   text(c, fontTiny(), kDim, middle_left, 8, 34, pins);
   const I2cView* v = ctx.i2c;
   if (v == nullptr || !v->driver) {

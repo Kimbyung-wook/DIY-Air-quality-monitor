@@ -8,6 +8,9 @@
 
 namespace sensors {
 
+// I2C 버스 속도 (SEN68·SCD41·SHT45 공용). 화면의 I2C 스캔 표시도 이 값을 씀
+constexpr uint32_t kI2cHz = 100000;
+
 class I2cBus {
  public:
   virtual ~I2cBus() {}

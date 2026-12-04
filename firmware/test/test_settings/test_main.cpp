@@ -111,6 +111,22 @@ void test_unknown_tag_is_skipped_missing_tag_is_default() {
   TEST_ASSERT_EQUAL_UINT8_ARRAY(rows, c.ui.main_rows, 4);
 }
 
+// CRC는 맞지만 마지막 TLV 길이가 본문을 넘는 blob: 거부하고, 앞 태그(밝기 90)가 반쯤 들어가지 않고 전부 기본값
+void test_bad_tlv_length_gives_defaults() {
+  uint8_t b[64] = {'A', 'Q', 'C', 'F', kFormatVersion, 0, 0};
+  const uint8_t body[] = {2, 2, 90, 0, 3, 40, 1, 2};  // 밝기 90, 다음 태그(유지 시간)가 길이 40이라 넘침
+  memcpy(b + 7, body, sizeof body);
+  b[5] = sizeof body;
+  const size_t n = 7 + sizeof body;
+  const uint32_t crc = hist::crc32(b, n);
+  for (int i = 0; i < 4; ++i) b[n + i] = static_cast<uint8_t>(crc >> (8 * i));
+  Config c;
+  c.ui.brightness_pct = 33;  // 호출 전 값도 남으면 안 됨
+  TEST_ASSERT_FALSE(deserialize(b, n + 4, &c));
+  TEST_ASSERT_EQUAL(60, c.ui.brightness_pct);
+  TEST_ASSERT_EQUAL(30, c.ui.screen_timeout_s);
+}
+
 // 메인 화면 구성 범위 검사 (REQ-UI-41, DEC-UI-32): 모드 0/1, 줄은 PM1~HCHO만, 틀린 줄만 기본값
 void test_main_layout_sanitize() {
   Config c;
@@ -220,6 +236,7 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_roundtrip_keeps_every_field);
   RUN_TEST(test_corrupt_blob_gives_defaults);
+  RUN_TEST(test_bad_tlv_length_gives_defaults);
   RUN_TEST(test_unknown_tag_is_skipped_missing_tag_is_default);
   RUN_TEST(test_out_of_range_fields_fall_back_one_by_one);
   RUN_TEST(test_main_layout_sanitize);
