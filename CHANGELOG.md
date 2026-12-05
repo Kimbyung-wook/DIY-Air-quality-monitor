@@ -12,5 +12,5 @@
 
 ## 미출시
 
-- [확인] 2026-12-05 TFT 모듈 J1 점퍼 열림(사용자) → TFT VCC를 레인 5V 칸에 꽂음, 모듈 레귤레이터로 3.3V — 문서 영향: docs/spec/design.md#des-pwr, docs/spec/decisions.md — 반영: ☐
-- [확인] 2026-12-05 분압 저항 100k×2를 레인 밑(NodeMCU 쪽) 납땜 면에 둠(사용자 결정) — 문서 영향: docs/spec/design.md, docs/gen_fold_case_draft.py — 반영: ☐
+- [확인] 2026-12-05 TFT 모듈 J1 점퍼 열림(사용자) → TFT VCC를 레인 5V 칸에 꽂음, 모듈 레귤레이터로 3.3V — 문서 영향: docs/spec/design.md#des-pwr, docs/spec/decisions.md — 반영: ☑ (6bc30eb DEC-PWR-07)
+- [확인] 2026-12-05 분압 저항 100k×2를 레인 밑(NodeMCU 쪽) 납땜 면에 둠(사용자 결정) — 문서 영향: docs/spec/design.md, docs/gen_fold_case_draft.py — 반영: ☑ (3846486·6bc30eb)
