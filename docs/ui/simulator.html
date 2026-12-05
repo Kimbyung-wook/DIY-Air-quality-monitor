@@ -610,9 +610,9 @@ function sensorSections() {
       row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
         fmt(vals.co, 1) + ' ppm'),
     ] },
-    { h: '전압 · ADC1', st: ['정상', C.ok], rows: [
-      ['5V (GPIO 4)', `${r(sys.v5 / 2 * 1000)} mV`, sys.v5.toFixed(2) + ' V'],
-      ['3.3V (GPIO 5)', `${r(sys.v33 / 2 * 1000)} mV`, sys.v33.toFixed(2) + ' V'],
+    { h: '전압 · ADC1 (raw = 핀 mV)', rows: [  // 펌웨어처럼 상태 없음, 핀은 pins_nodemcu32s.h
+      ['5V (GPIO 34)', r(sys.v5 / 2 * 1000), sys.v5.toFixed(2) + ' V'],
+      ['3.3V (GPIO 35)', r(sys.v33 / 2 * 1000), sys.v33.toFixed(2) + ' V'],
     ] },
   ];
 }
@@ -630,7 +630,7 @@ function drawSensors() {
   const secHead = (s, yy) => {
     rect(0, yy, W, HH, '#262626');
     txt(s.h, 6, yy + HH / 2, { s: 14, b: true });
-    txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
+    if (s.st) txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
   };
   secs.forEach((s, si) => {
     let yy = top + starts[si] - S.sScroll;
@@ -647,7 +647,7 @@ function drawSensors() {
   });
   // 지금 보이는 센서의 머리줄은 위에 붙임
   let cur = 0; starts.forEach((st, i) => { if (st <= S.sScroll) cur = i; });
-  if (S.sScroll > starts[cur]) secHead(secs[cur], top);
+  if (S.sScroll > starts[cur]) secHead(secs[cur], cur + 1 < secs.length ? Math.min(top, top + starts[cur + 1] - S.sScroll - HH) : top);  // 다음 머리줄이 오면 밀어 올림
   g.restore();
   if (maxScroll > 0) {  // 스크롤 막대
     const bh = Math.max(20, view * view / total), by = top + (view - bh) * (S.sScroll / maxScroll);
@@ -1086,6 +1086,7 @@ const SHOTS = {
   thresholds: () => go('thresholds'),
   threshold_edit: () => { S.edit = Object.assign({ k: 'temp', sel: 'w1', err: '' }, clone({ cond: 'out', warn: [18, 28], danger: [16, 32] })); go('thrEdit'); },
   sensors: () => go('sensors'),
+  sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
   i2c: () => { S.i2cStart = -1e9; go('i2c'); },
   wifi: () => go('wifi'),
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },

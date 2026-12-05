@@ -279,7 +279,7 @@
 
 센서별 raw 정수와 변환 값을 나란히 보여 주는 점검 화면.
 
-<table><tr><td align="center"><img src="docs/ui/sensors.png" width="240" alt="센서 값 (스크롤, 머리줄 고정)"><br><sub>센서 값 (스크롤, 머리줄 고정)</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/sensors.png" width="240" alt="센서 값 (스크롤, 머리줄 고정)"><br><sub>센서 값 (스크롤, 머리줄 고정)</sub></td><td align="center"><img src="docs/ui/sensors_scrolled.png" width="240" alt="맨 아래 (ZE07·전압, GPIO 34·35)"><br><sub>맨 아래 (ZE07·전압, GPIO 34·35)</sub></td></tr></table>
 
 | 센서 | 보여 주는 값 |
 |---|---|
@@ -292,6 +292,8 @@
 - raw = 센서가 보낸 정수 그대로, 값 = 변환 결과와 단위
 - 글자: 센서 머리줄 14 굵게 (22px), 이름·값 14, raw 12 (줄 21px), 열 머리줄 12
 - 위아래로 끌어 스크롤 (손가락을 따라감)
+- 지금 보이는 센서의 머리줄은 위에 붙고, 다음 센서 머리줄이 올라오면 밀려 올라감 (겹치지 않음)
+- 전압 줄 이름의 핀 번호는 보드 핀 표에서 (NodeMCU-32S GPIO 34·35), raw = 핀 mV 숫자만
 
 ### 3.6 Wi-Fi 연결 (REQ-NET-01~05)
 

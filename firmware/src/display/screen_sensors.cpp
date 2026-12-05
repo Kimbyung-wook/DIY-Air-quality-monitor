@@ -169,7 +169,15 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   int cur = 0;
   for (int i = 0; i < ns; ++i)
     if (starts[i] <= scroll) cur = i;
-  if (scroll > starts[cur]) sectionHead(c, secs[cur], top);
+  // 다음 센서 머리줄이 올라오면 붙은 머리줄을 위로 밀어 겹치지 않게 (겹치면 다음 센서 줄 위에 앞 센서 이름이 보임)
+  if (scroll > starts[cur]) {
+    int hy = top;
+    if (cur + 1 < ns) {
+      const int next_y = top + starts[cur + 1] - scroll;
+      if (next_y - kSecH < hy) hy = next_y - kSecH;
+    }
+    sectionHead(c, secs[cur], hy);
+  }
   c.clearClipRect();
   const int total = sensorsContentHeight();
   if (total > view) {
