@@ -4,7 +4,7 @@
 <rect x="0" y="0" width="224.00" height="360.00" fill="#ffffff"/>
 <text x="12.00" y="9.00" font-size="4.6" font-weight="700" fill="#222" text-anchor="start" >포맥스 2T 한 장 200 × 300 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5</text>
 <text x="12.00" y="15.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 9장: 앞벽·옆벽 ×2·바닥·뚜껑 (핑거 조인트), Z판 ×3, TFT 받침판. 간격 SHEET_GAP 6 3) (공구 지름 모름)</text>
-<text x="12.00" y="21.00" font-size="3" font-weight="700" fill="#2e7d32" text-anchor="start" >사용률 58% (구멍 뺀 판 넓이 34607 / 60000). 초록 빗금 = 남는 곳. 겹침·간격 검사 통과</text>
+<text x="12.00" y="21.00" font-size="3" font-weight="700" fill="#2e7d32" text-anchor="start" >사용률 58% (구멍 뺀 판 넓이 34709 / 60000). 초록 빗금 = 남는 곳. 겹침·간격 검사 통과</text>
 <text x="12.00" y="26.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 결 없음 → 방향 자유. 외곽선 = 자를 선 (톱니·귀·혀·노치·구멍·창·통기구). DXF는 업체 도면 때 만듦.</text>
 <rect x="12.00" y="34.00" width="200.00" height="300.00" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>
 <rect x="79.00" y="299.60" width="116.00" height="28.40" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
@@ -28,12 +28,10 @@
 <polygon points="155.24,130.10 147.47,130.10 147.47,127.90 155.24,127.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <text x="167.50" y="88.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">옆벽 오른</text>
 <text x="167.50" y="92.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 97.0</text>
-<polygon points="20.10,144.80 35.50,144.80 35.50,143.00 55.50,143.00 55.50,144.80 70.90,144.80 73.00,144.80 73.00,154.80 70.90,154.80 70.90,156.80 70.15,156.80 70.15,172.80 70.90,172.80 70.90,230.80 55.50,230.80 55.50,232.60 35.50,232.60 35.50,230.80 20.10,230.80 20.10,154.80 18.00,154.80 18.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
-<polygon points="64.90,173.80 67.90,173.80 67.90,147.80 64.90,147.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="20.10,144.80 35.50,144.80 35.50,143.00 55.50,143.00 55.50,144.80 70.90,144.80 73.00,144.80 73.00,154.80 70.90,154.80 70.90,154.80 68.90,154.80 68.90,174.30 70.90,174.30 70.90,230.80 55.50,230.80 55.50,232.60 35.50,232.60 35.50,230.80 20.10,230.80 20.10,154.80 18.00,154.80 18.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
 <text x="45.50" y="187.80" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판1</text>
 <text x="45.50" y="191.40" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 89.6</text>
-<polygon points="81.10,144.80 96.50,144.80 96.50,143.00 116.50,143.00 116.50,144.80 131.90,144.80 134.00,144.80 134.00,154.80 131.90,154.80 131.90,230.80 116.50,230.80 116.50,232.60 96.50,232.60 96.50,230.80 81.10,230.80 81.10,172.80 81.85,172.80 81.85,156.80 81.10,156.80 81.10,154.80 79.00,154.80 79.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
-<polygon points="84.10,173.80 87.10,173.80 87.10,147.80 84.10,147.80" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="81.10,144.80 96.50,144.80 96.50,143.00 116.50,143.00 116.50,144.80 131.90,144.80 134.00,144.80 134.00,154.80 131.90,154.80 131.90,230.80 116.50,230.80 116.50,232.60 96.50,232.60 96.50,230.80 81.10,230.80 81.10,174.30 83.10,174.30 83.10,154.80 81.10,154.80 81.10,154.80 79.00,154.80 79.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
 <text x="106.50" y="187.80" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판2</text>
 <text x="106.50" y="191.40" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 89.6</text>
 <polygon points="142.10,144.80 157.50,144.80 157.50,143.00 177.50,143.00 177.50,144.80 192.90,144.80 195.00,144.80 195.00,154.80 192.90,154.80 192.90,230.80 177.50,230.80 177.50,232.60 157.50,232.60 157.50,230.80 142.10,230.80 142.10,154.80 140.00,154.80 140.00,144.80" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
@@ -87,6 +85,6 @@
 <text x="167.50" y="277.10" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">뚜껑</text>
 <text x="167.50" y="280.70" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 55.0</text>
 <text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >시트 200 × 300. 판 이름 아래 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
-<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 선 홈, 판2 경첩 1 파냄은 왼쪽 가장자리, 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
+<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
 <text x="12.00" y="352.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >생성기 docs/gen_fold_case_draft.py (SHEET_ROWS·SHEET_GAP). 3) = 가정</text>
 </svg>
