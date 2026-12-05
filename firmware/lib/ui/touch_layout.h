@@ -40,6 +40,9 @@ constexpr int kWifiIconX = 3, kHubIconX = 38;
 
 // 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
 inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
+// 그래프 그리는 칸 (screen_graph.cpp): x 36~236, y 62~296. 점이 놓이는 폭 = 236 − 36 − 2
+constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
+constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
 // 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 12개 (28px, 30px 간격).
 // 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).

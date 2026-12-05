@@ -439,7 +439,14 @@ function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10139
 // 그래프 한 화면·보관 점 수 (펌웨어 hist::periodInfo points·capacity, DEC-UI-40)
 const GVIEW = [60, 60, 144, 180], GCAP = [180, 240, 432, 180];
 const GPOINT_S = [10, 60, 600, 14400], GUNIT_S = [60, 60, 3600, 86400];
-function gMaxOff(p) { const v = GVIEW[p], st = v / 2, extra = GCAP[p] - v; return extra <= 0 ? 0 : Math.ceil(extra / st) * st; }
+function gMaxOff(p) { return Math.max(0, GCAP[p] - GVIEW[p]); }  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
+const GTICK = [12, 15, 36, 60], GUNIT = ['분', '분', '시간', '일'];  // 눈금 간격(점)·단위 (펌웨어 graphTickPoints·graphTimeUnit)
+// 지금에서 d점 전 글자 (펌웨어 graphAgoLabel): 0 → 지금, 정수 "-6", 아니면 "-1.2"
+function gAgo(p, d) {
+  if (d <= 0) return '지금';
+  const t = Math.floor((d * GPOINT_S[p] * 10 + GUNIT_S[p] / 2) / GUNIT_S[p]);
+  return t % 10 ? `-${Math.floor(t / 10)}.${t % 10}` : `-${t / 10}`;
+}
 function hist(k, p) {
   const key = k + p;
   if (histCache[key]) return histCache[key];
@@ -460,11 +467,11 @@ function drawGraph() {
   ['10분', '1시간', '24시간', '30일'].forEach((l, i) => {  // DEC-UI-31
     const sel = S.period === i;
     button('per' + i, 4 + i * 59, 24, 55, 22, l, { fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
-      tap: () => { S.period = i; S.gOff = 0; } });  // 기간 버튼 = 지금으로 (REQ-UI-45)
+      tap: () => { S.period = i; S.gOff = 0; } });  // 기간 버튼 = 지금으로 (REQ-UI-51)
   });
   const px0 = 36, px1 = 236, py0 = 62, py1 = 296;
   txt(m.unit, 2, 54, { s: 12, c: C.dim });  // 세로축 단위 (DEC-UI-31)
-  // 보이는 구간 (REQ-UI-45): 오른쪽 끝 = 최근에서 gOff점 전, 폭 = 한 화면
+  // 보이는 구간 (REQ-UI-51): 오른쪽 끝 = 최근에서 gOff점 전, 폭 = 한 화면
   const all = hist(k, S.period), view = GVIEW[S.period], off = S.gOff || 0;
   const d = all.slice(Math.max(0, all.length - off - view), all.length - off);
   const atEnd = off > 0 && off === gMaxOff(S.period);
@@ -484,10 +491,10 @@ function drawGraph() {
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(6));
   ticks.forEach(v => { if (v > lo && v < hi) hline(px0 + 1, px1 - 1, ym(v), '#262626'); });  // 옅은 눈금선
-  // 시간 눈금: 10분 2분·1시간 15분·24시간 6시간·30일 10일 간격
-  const ndiv = [5, 4, 4, 3][S.period], span = [10, 60, 24, 30][S.period], xu = ['분', '분', '시간', '일'][S.period];
-  const xt = j => px1 - 1 - Math.floor((px1 - px0 - 2) * (ndiv - j) / ndiv);
-  for (let j = 1; j < ndiv; j++) rect(xt(j), py0 + 1, 1, py1 - py0 - 2, '#262626');
+  // 시간 눈금: 10분 2분·1시간 15분·24시간 6시간·30일 10일 간격. 시각에 붙어 끌면 데이터와 같이 움직임 (DEC-UI-43)
+  const tk = GTICK[S.period], dFirst = Math.ceil(off / tk) * tk, dLast = off + view - 1;
+  const xd = dd => px1 - 1 - Math.floor((dd - off) * (px1 - px0 - 2) / (view - 1));
+  for (let dd = dFirst; dd <= dLast; dd += tk) if (dd > off) rect(xd(dd), py0 + 1, 1, py1 - py0 - 2, '#262626');
   rrect(px0, py0, px1 - px0, py1 - py0, 0, null, C.line);
   // 띠 (최소~최대) + 평균선
   g.beginPath();
@@ -513,17 +520,31 @@ function drawGraph() {
     if (!near(y)) { txt(fmt(v, tdec), px0 - 3, y, { s: 12, a: 'right', c: C.dim }); hline(px0 - 2, px0, ym(v), C.dim); }
   });
   labels.forEach(l => txt(l.s, px0 - 3, l.y, { s: 12, a: 'right', c: l.c }));
-  // 시간 눈금 글자: 과거로 옮겼으면 오른쪽 끝은 숫자 "-30" (파랑) (펌웨어 graphTimeLabel)
-  const ou = Math.round(off * GPOINT_S[S.period] / GUNIT_S[S.period]);
-  for (let j = 0; j <= ndiv; j++) {
-    const x = xt(j);
+  // 시간 글자 (펌웨어 screen_graph): 맨 왼쪽 단위, 눈금마다 숫자, 오른쪽 끝 "지금" (과거면 파랑 "-5"·"-1.2"). 겹치는 눈금 글자는 뺌
+  const rl = gAgo(S.period, off);
+  txt(rl, px1, 309, { s: 12, a: 'right', c: off ? C.accent : C.dim });
+  rect(px1 - 1, py1, 1, 3, C.dim);
+  const rightL = px1 - textWidth(rl, { s: 12 }), unitR = 2 + textWidth(GUNIT[S.period], { s: 12 });
+  txt(GUNIT[S.period], 2, 309, { s: 12, c: C.dim });
+  for (let dd = dFirst; dd <= dLast; dd += tk) {
+    if (dd === off) continue;
+    const x = xd(dd), lab = gAgo(S.period, dd), tw = textWidth(lab, { s: 12 });
     rect(x, py1, 1, 3, C.dim);
-    const lab = j === ndiv ? (ou ? `-${ou}` : '지금') : j === 0 ? `-${span + ou}${xu}` : `-${span * (ndiv - j) / ndiv + ou}`;
-    txt(lab, j === 0 ? 2 : j === ndiv ? px1 : x, 309, { s: 12, a: j === 0 ? 'left' : j === ndiv ? 'right' : 'center', c: j === ndiv && ou ? C.accent : C.dim });
+    if (x - tw / 2 < unitR + 4 || x + tw / 2 > rightL - 4) continue;
+    txt(lab, x, 309, { s: 12, a: 'center', c: C.dim });
   }
   if (atEnd) txt('기록 처음', px0 + 4, py0 + 9, { s: 12, c: C.dim });  // 더 옛날 기록 없음
-  // 좌우 = 시간 이동 반 화면씩 (오른쪽으로 밀면 과거, REQ-UI-45), 위아래 = 항목 (위로 밀면 다음, REQ-UI-46)
-  S.onSwipe = (dx, dy) => {
+  // 가로로 끌면 손가락을 따라 점 단위로 시간 이동 (오른쪽으로 끌면 과거, DEC-UI-43, 펌웨어 Menu::onGraphDrag).
+  // 첫 움직임에서 방향을 정함: 세로면 뗄 때 항목 (위로 밀면 다음, REQ-UI-46). 거꾸로 4px 이하는 떨림으로 무시
+  S.onDrag = (first, x, dx, dy) => {
+    if (first) { Object.assign(P, { gAxis: Math.abs(dx) >= Math.abs(dy) ? 'time' : 'item', gStart: S.gOff || 0, gX0: x, gPos: 0, gDir: 0 }); return; }
+    if (P.gAxis !== 'time') return;
+    const raw = x - P.gX0, dd = raw - P.gPos;
+    if (dd > 0 && (P.gDir >= 0 || dd > 4)) { P.gPos = raw; P.gDir = 1; }
+    else if (dd < 0 && (P.gDir <= 0 || -dd > 4)) { P.gPos = raw; P.gDir = -1; }
+    S.gOff = Math.min(gMaxOff(S.period), Math.max(0, P.gStart + Math.round(P.gPos * (view - 1) / (px1 - px0 - 2))));
+  };
+  S.onSwipe = (dx, dy) => {  // 끌기 없이 튕긴 가로 스와이프만 반 화면 (펌웨어와 같음)
     if (dx !== 0) S.gOff = Math.min(gMaxOff(S.period), Math.max(0, (S.gOff || 0) + (dx > 0 ? 1 : -1) * view / 2));
     else S.gItem = (S.gItem + (dy < 0 ? 1 : GRID.length - 1)) % GRID.length;
   };
@@ -1010,7 +1031,7 @@ const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawS
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
   altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes };
 function draw() {
-  hits = []; S.onSwipe = null; S.scrollKey = null;
+  hits = []; S.onSwipe = null; S.onDrag = null; S.scrollKey = null;
   rect(0, 0, W, H, C.bg);
   if (!S.screenOn) return;
   if (S.page !== 'token') S.pairUntil = 0;  // 토큰 화면을 떠나면 허브 연결 창 닫힘 (DEC-SEC-06)
@@ -1031,7 +1052,7 @@ cv.addEventListener('pointerdown', ev => {
   cv.setPointerCapture(ev.pointerId);
   const [x, y] = toLcd(ev), now = performance.now();
   Object.assign(P, { down: true, x0: x, y0: y, x, y, t0: now, moved: false, fired: false, repeats: 0, nextRep: now + T_REPEAT_DELAY,
-    scrolling: false, swallow: false, id: null, scroll0: S.scrollKey ? S[S.scrollKey] : 0 });
+    scrolling: false, swallow: false, id: null, gAxis: null, scroll0: S.scrollKey ? S[S.scrollKey] : 0 });
   S.lastTouch = now;
   if (!S.screenOn) { S.screenOn = true; P.swallow = true; go('main'); return; }  // 첫 터치는 화면만 켬
   const h = hits.slice().reverse().find(h => inRect(h, x, y));
@@ -1045,7 +1066,8 @@ cv.addEventListener('pointermove', ev => {
   if (!P.moved && (Math.abs(dx) > T_MOVE || Math.abs(dy) > T_MOVE)) {
     P.moved = true;
     if (S.scrollKey && Math.abs(dy) > Math.abs(dx)) P.scrolling = true;
-  }
+    if (S.onDrag && !P.swallow) S.onDrag(true, x, dx, dy);
+  } else if (P.moved && S.onDrag && !P.swallow) S.onDrag(false, x, dx, dy);
   if (P.scrolling && !P.swallow) S[S.scrollKey] = Math.min(S.scrollMax, Math.max(0, P.scroll0 - dy));
 });
 cv.addEventListener('pointerup', ev => {
@@ -1056,7 +1078,9 @@ cv.addEventListener('pointerup', ev => {
   if (!P.moved && !P.fired) {
     const h = hits.find(h => h.id === P.id);
     if (h && h.tap) h.tap();
-  } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dx) >= T_SWIPE && Math.abs(dx) * 2 > Math.abs(dy) * 3) {
+  } else if (P.gAxis === 'time') {
+    // 그래프 가로 끌기는 이미 따라감 (뗀 자리에서 멈춤)
+  } else if (P.moved && !P.scrolling && !P.gAxis && S.onSwipe && Math.abs(dx) >= T_SWIPE && Math.abs(dx) * 2 > Math.abs(dy) * 3) {
     S.onSwipe(dx, 0);
   } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dy) >= T_SWIPE && Math.abs(dy) * 2 > Math.abs(dx) * 3) {
     S.onSwipe(0, dy);  // 세로 스와이프 (스크롤 화면이 아닐 때만: 그래프)
@@ -1144,7 +1168,8 @@ const SHOTS = {
   graph: () => { S.gItem = 3; S.period = 1; go('graph'); },
   graph_10m: () => { S.gItem = 3; S.period = 0; go('graph'); },
   graph_24h: () => { S.gItem = 4; S.period = 2; go('graph'); },
-  graph_past: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 60; },  // 1시간 그래프를 두 번 밀어 -60분 (REQ-UI-45)
+  graph_past: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 60; },  // 1시간 그래프를 끌어 -60분 (REQ-UI-51)
+  graph_drag: () => { S.gItem = 3; S.period = 0; go('graph'); S.gOff = 37; },  // 10분 그래프를 끌다 점 단위로 멈춤 (-6.2분, DEC-UI-43)
   graph_oldest: () => { S.gItem = 4; S.period = 2; go('graph'); S.gOff = gMaxOff(2); },  // 24시간 맨 끝 (3일 전, 기록 처음)
   menu: () => go('menu'),
   thresholds: () => go('thresholds'),

@@ -242,6 +242,16 @@ size_t Recorder::size(int period) const {
   }
 }
 
+uint32_t Recorder::pushed(int period) const {
+  switch (period) {
+    case k10m: return m10_.pushed();
+    case k1h: return h1_.pushed();
+    case k24h: return h24_.pushed();
+    case k30d: return d30_.pushed();
+    default: return 0;
+  }
+}
+
 Point Recorder::at(int period, int item, size_t i) const {
   if (item < 0 || item >= kItems || i >= size(period)) return Point();
   switch (period) {

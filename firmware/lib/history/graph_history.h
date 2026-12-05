@@ -2,7 +2,7 @@
 //
 // - 1초마다 항목 10개 값을 넣으면 1분 구간의 평균·최소·최대를 만든다 (NaN은 빼고, 구간이 모두 NaN이면 점도 NaN)
 // - 한 화면 = 10초 점 60개 (10분), 1분 점 60개 (1시간), 10분 점 144개 (24시간), 4시간 점 180개 (30일)
-// - 보관 (그래프 시간 이동, REQ-UI-45, DEC-UI-40): 10초 점 180개 = 30분, 1분 점 240개 = 4시간 (둘 다 RAM만),
+// - 보관 (그래프 시간 이동, REQ-UI-51, DEC-UI-40): 10초 점 180개 = 30분, 1분 점 240개 = 4시간 (둘 다 RAM만),
 //   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (플래시에도). 1분 점 10개 → 10분 점, 10분 점 24개 → 4시간 점
 // - 구간은 가동시간(millis) 기준으로 끊는다. 10분·4시간 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
 // - 시각(epoch, 허브가 준 시각 DEC-NET-02)은 Record에 같이 적는다. 다시 읽을 때 두 점의 시각 차이만큼 빈 점(NaN)을 넣어
@@ -77,13 +77,17 @@ class Tier {
     }
     head_ = static_cast<uint16_t>((head_ + 1) % N);
     if (size_ < N) ++size_;
+    ++pushed_;
   }
   void pushEmpty() {
     for (int k = 0; k < kItems; ++k) q_[head_][k][0] = q_[head_][k][1] = q_[head_][k][2] = kQNan;
     head_ = static_cast<uint16_t>((head_ + 1) % N);
     if (size_ < N) ++size_;
+    ++pushed_;
   }
   size_t size() const { return size_; }
+  // 지금까지 넣은 점 수 (보관분이 차도 계속 늚). 그래프 끌기 중 새 점 보정 (DEC-UI-43)
+  uint32_t pushed() const { return pushed_; }
   static constexpr size_t capacity() { return N; }
   // 0 = 가장 오래된 점, size()-1 = 가장 최근
   Point at(int item, size_t i) const {
@@ -97,6 +101,7 @@ class Tier {
   static_assert(N < 0xFFFF, "head/size uint16");
   uint16_t q_[N][kItems][3];
   uint16_t head_ = 0, size_ = 0;
+  uint32_t pushed_ = 0;
 };
 
 // 플래시에 덧붙이는 한 줄 (10분 점 또는 4시간 점, 항목 10개)
@@ -130,6 +135,7 @@ class Recorder {
   void finishRestore();
 
   size_t size(int period) const;
+  uint32_t pushed(int period) const;  // 넣은 점 수 (줄지 않음, Tier::pushed)
   // i = 0 가장 오래된 점
   Point at(int period, int item, size_t i) const;
   static size_t capacity(int period) { return periodInfo(period).capacity; }  // 보관 점 수 (플래시 정리도 이만큼 남김)

@@ -123,6 +123,7 @@ void Menu::go(Page p) {
   page_ = p;
   scroll_ = 0;
   graph_offset_ = 0;
+  drag_axis_ = kDragNone;
   back_to_main_ = false;
 }
 
@@ -146,26 +147,32 @@ bool Menu::isHoldButton(int x, int y) const {
 }
 
 Action Menu::onTouch(const touch::Event& ev) {
+  // 그래프 끌기는 Drag 사이에서만 이어짐. 다른 이벤트(뗌·탭 …)가 오면 끝 (방향은 아래 스와이프 판정에 씀)
+  const int drag_axis = drag_axis_;
+  if (ev.type != EventType::Drag) drag_axis_ = kDragNone;
   switch (ev.type) {
     case EventType::Tap: return onTap(ev.x, ev.y);
     case EventType::Repeat: return onAdjust(ev.x, ev.y, ev.repeat_count > kRepeatFastAfter ? 10 : 1);
     case EventType::LongPress: return onLongPress(ev.x, ev.y);
     case EventType::SwipeLeft:
     case EventType::SwipeRight:
-      if (page_ == Page::Graph) {  // 오른쪽으로 밀면 과거 (종이를 밀어 왼쪽 것을 보듯), 왼쪽은 최근 쪽. 반 화면씩
+      // 그래프는 끄는 동안 이미 손가락을 따라 움직였음 (DEC-UI-43). 끌기 없이 바로 튕긴 스와이프만 반 화면씩
+      if (page_ == Page::Graph && drag_axis == kDragNone) {  // 오른쪽으로 밀면 과거, 왼쪽은 최근 쪽
         const int step = kGraphViewPoints[graph_period_] / 2;
         graph_offset_ = clampi(graph_offset_ + (ev.type == EventType::SwipeRight ? step : -step), 0, graphMaxOffset());
       }
       return Action();
     case EventType::SwipeUp:
     case EventType::SwipeDown:
-      if (page_ == Page::Graph) {  // 위로 밀면 다음 항목 (메인 순서), 아래는 이전. 시간 위치는 그대로
+      if (page_ == Page::Graph && drag_axis != kDragTime) {  // 위로 밀면 다음 항목 (메인 순서), 아래는 이전. 시간 위치는 그대로
         const int dir = ev.type == EventType::SwipeUp ? 1 : -1;
         graph_item_ = (graph_item_ + dir + kItemCount) % kItemCount;
       }
       return Action();
     case EventType::Drag:
-      if (page_ == Page::Sensors || page_ == Page::FontSizes) {
+      if (page_ == Page::Graph) {
+        onGraphDrag(ev);
+      } else if (page_ == Page::Sensors || page_ == Page::FontSizes) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
       } else if (page_ == Page::Menu) {
@@ -453,16 +460,49 @@ Action Menu::onLongPress(int x, int y) {
 }
 
 int Menu::graphMaxOffset() const {
-  const int view = kGraphViewPoints[graph_period_], step = view / 2;
-  const int extra = graph_avail_[graph_period_] - view;  // 한 화면을 넘는 점
-  if (extra <= 0) return 0;
-  // 반 화면 단위로 올림 (왼쪽이 조금 빌 수 있음). 보관분 − 한 화면이 반 화면의 배수라 보관분을 넘지 않음
-  return (extra + step - 1) / step * step;
+  const int extra = graph_avail_[graph_period_] - kGraphViewPoints[graph_period_];  // 한 화면을 넘는 점
+  return extra > 0 ? extra : 0;  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
 }
 
-void Menu::setGraphAvailable(int period, int n) {
+// 가로로 끌면 손가락을 따라 점 단위로 시간 이동 (DEC-UI-43). 오른쪽으로 끌면 과거 (종이를 끌어 왼쪽 것을 보듯)
+void Menu::onGraphDrag(const touch::Event& ev) {
+  if (ev.first) {
+    // 첫 Drag(움직임 20px 넘음)에서 방향을 정함. 이때까지 움직인 20px는 버림 (그래프가 갑자기 튀지 않게)
+    const int ax = ev.dx < 0 ? -ev.dx : ev.dx, ay = ev.dy < 0 ? -ev.dy : ev.dy;
+    drag_axis_ = ax >= ay ? kDragTime : kDragItem;
+    drag_start_off_ = graph_offset_;
+    drag_raw_px_ = drag_pos_px_ = drag_dir_ = 0;
+    return;
+  }
+  if (drag_axis_ != kDragTime) return;  // 세로: 뗄 때 SwipeUp/Down으로 항목
+  drag_raw_px_ += ev.dx;
+  // 떨림 거르기: 같은 방향은 바로 따라가고, 거꾸로는 kGraphJitterPx를 넘어야 따라감
+  const int d = drag_raw_px_ - drag_pos_px_;
+  if (d > 0 && (drag_dir_ >= 0 || d > kGraphJitterPx)) {
+    drag_pos_px_ = drag_raw_px_;
+    drag_dir_ = 1;
+  } else if (d < 0 && (drag_dir_ <= 0 || -d > kGraphJitterPx)) {
+    drag_pos_px_ = drag_raw_px_;
+    drag_dir_ = -1;
+  }
+  // px → 점: 점 간격 = 그래프 폭 / (한 화면 점 − 1). 반올림
+  const int span = kGraphViewPoints[graph_period_] - 1, w = layout::kGraphPlotW;
+  const int num = drag_pos_px_ * span;
+  const int pts = num >= 0 ? (num + w / 2) / w : -((-num + w / 2) / w);
+  graph_offset_ = clampi(drag_start_off_ + pts, 0, graphMaxOffset());
+}
+
+void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
   if (period < 0 || period >= kPeriodCount) return;
   graph_avail_[period] = n < 0 ? 0 : n;
+  // 끄는 중(과거를 보는 중) 새 점이 들어오면 그만큼 더 옛날로: 보던 점이 손가락 밑에 그대로 (DEC-UI-43)
+  if (pushed != 0 && graph_pushed_[period] != 0 && pushed > graph_pushed_[period] && period == graph_period_ &&
+      drag_axis_ == kDragTime && graph_offset_ > 0) {
+    const int d = static_cast<int>(pushed - graph_pushed_[period]);
+    graph_offset_ += d;
+    drag_start_off_ += d;
+  }
+  if (pushed != 0) graph_pushed_[period] = pushed;
   if (period == graph_period_) graph_offset_ = clampi(graph_offset_, 0, graphMaxOffset());
 }
 

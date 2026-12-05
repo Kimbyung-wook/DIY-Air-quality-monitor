@@ -9,7 +9,9 @@
 //                  그래프는 Swipe만 씀, REQ-UI-46)
 //   Repeat     : 움직이지 않고 0.5초 누르면 시작, 0.12초마다 (−/+ 버튼 연속 조절). repeat_count = 1, 2, …
 //   LongPress  : 움직이지 않고 2초 누르면 한 번 (손을 떼기 전에 나감)
-//   Drag       : 20px 넘게 움직인 뒤 손가락이 움직일 때마다. dx, dy = 지난 Drag 이후 이동량 (스크롤용)
+//   Drag       : 20px 넘게 움직인 뒤 손가락이 움직일 때마다. dx, dy = 지난 Drag 이후 이동량 (스크롤용).
+//                이번 누름의 첫 Drag는 first = true (그래프가 끌기 방향을 정함, DEC-UI-43)
+//   DragEnd    : 움직였지만 스와이프 조건이 안 되고 뗌 (그래프 끌기 끝)
 // 메뉴는 필요한 이벤트만 쓰고 나머지는 무시한다 (예: 확인 화면은 LongPress만, 숫자 편집은 Tap·Repeat).
 #pragma once
 
@@ -25,13 +27,14 @@ constexpr uint32_t kRepeatDelayMs = 500;
 constexpr uint32_t kRepeatIntervalMs = 120;
 constexpr uint32_t kLongPressMs = 2000;
 
-enum class EventType : uint8_t { None, Tap, SwipeLeft, SwipeRight, Repeat, LongPress, Drag, SwipeUp, SwipeDown };
+enum class EventType : uint8_t { None, Tap, SwipeLeft, SwipeRight, Repeat, LongPress, Drag, SwipeUp, SwipeDown, DragEnd };
 
 struct Event {
   EventType type = EventType::None;
   int x = 0, y = 0;      // 누르기 시작한 위치 (화면 좌표)
   int repeat_count = 0;  // Repeat일 때 이번 누름에서 몇 번째인지
   int dx = 0, dy = 0;    // Drag일 때 지난 Drag 이후 이동량 (아래로 끌면 dy > 0)
+  bool first = false;    // 이번 누름의 첫 Drag
 };
 
 class GestureDetector {
@@ -57,6 +60,7 @@ class GestureDetector {
   int x0_ = 0, y0_ = 0, x_ = 0, y_ = 0;
   int drag_x_ = 0, drag_y_ = 0;  // 마지막 Drag를 낸 위치
   bool moved_ = false;
+  bool dragged_ = false;          // 이번 누름에서 Drag를 냈는지
   bool long_fired_ = false;
   int repeats_ = 0;
   uint32_t next_repeat_ms_ = 0;

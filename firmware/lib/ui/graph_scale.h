@@ -1,6 +1,6 @@
 // 그래프 축 계산 (UI_DESIGN.md §3.2, REQ-UI-20, DEC-UI-31). 하드웨어 무관, native 테스트: test/test_ui
 //   세로축: 데이터와 경고선을 포함, 최소 폭 보장, 5% 여유, 1·2·2.5·5 × 10^n 눈금 4~6칸, 축 끝을 눈금에 맞춤
-//   시간축: 10분 = 2분, 1시간 = 15분, 24시간 = 6시간, 30일 = 10일 간격
+//   시간축: 10분 = 2분, 1시간 = 15분, 24시간 = 6시간, 30일 = 10일 간격. 눈금은 시각에 붙어 그래프와 같이 움직임 (DEC-UI-43)
 #pragma once
 
 #include <stddef.h>
@@ -19,11 +19,13 @@ struct GraphScale {
 GraphScale graphScale(float data_lo, float data_hi, const float* marks, int n_marks, float min_span,
                       bool allow_negative);
 
-// 시간축 칸 수 (period = hist::Period 순서 0~3, 범위 밖은 0번)
-int graphTimeDivs(int period);
-// 시간축 눈금 글자: j = 0 (가장 옛날, 단위 포함 "-10분") ~ graphTimeDivs (오른쪽 끝 "지금"), 가운데는 숫자만 "-8".
-// offset_points > 0 (시간 이동, REQ-UI-45): 오른쪽 끝도 숫자 "-30" (화면이 파랑으로), 나머지는 그만큼 더 옛날
-void graphTimeLabel(char* buf, size_t n, int period, int j, int offset_points = 0);
+// 시간 눈금 간격 (점 수, period = hist::Period 순서 0~3, 범위 밖은 0번): 12 (2분) · 15 (15분) · 36 (6시간) · 60 (10일).
+// 눈금은 '지금에서 d점 전'의 d가 이 값의 배수인 곳 (시각에 붙음: 끌어도 눈금과 데이터가 같이 움직임)
+int graphTickPoints(int period);
+// 시간 글자의 단위 "분"·"분"·"시간"·"일" (가로축 맨 왼쪽에 한 번)
+const char* graphTimeUnit(int period);
+// 지금에서 d점 전을 단위 숫자로: 0 → "지금", 정수면 "-6", 아니면 소수 한 자리 "-1.2" (끌어서 점 단위로 멈출 때)
+void graphAgoLabel(char* buf, size_t n, int period, int d_points);
 // 점이 아직 없을 때 안내 ("모으는 중 (10초에 한 점)" …)
 const char* graphWaitText(int period);
 

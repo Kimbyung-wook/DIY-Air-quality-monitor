@@ -105,6 +105,33 @@ void test_mostly_vertical_move_is_drag_not_swipe() {
   TEST_ASSERT_EQUAL(1, count(r, EventType::Drag));
 }
 
+// 첫 Drag만 first, 스와이프가 안 되는 끌기는 뗄 때 DragEnd (DEC-UI-43)
+void test_first_drag_flag_and_drag_end() {
+  GestureDetector g;
+  Run r;
+  feed(g, r, true, 100, 150, 0, 60);
+  feed(g, r, true, 125, 152, 60, 80);
+  feed(g, r, true, 135, 150, 80, 100);
+  feed(g, r, true, 130, 151, 100, 120);  // 다시 왼쪽: 처음 자리에서 30px (스와이프 50 안 됨)
+  feed(g, r, false, 0, 0, 120, 250);
+  TEST_ASSERT_TRUE(count(r, EventType::Drag) >= 3);
+  int firsts = 0;
+  for (int i = 0; i < r.n; ++i) firsts += r.ev[i].type == EventType::Drag && r.ev[i].first;
+  TEST_ASSERT_EQUAL(1, firsts);
+  TEST_ASSERT_EQUAL(EventType::Drag, r.ev[0].type);
+  TEST_ASSERT_TRUE(r.ev[0].first);
+  TEST_ASSERT_EQUAL(1, count(r, EventType::DragEnd));
+  TEST_ASSERT_EQUAL(0, count(r, EventType::Tap));
+
+  Run r2;  // 다음 누름은 다시 first
+  feed(g, r2, true, 100, 150, 1000, 1060);
+  feed(g, r2, true, 170, 150, 1060, 1100);
+  feed(g, r2, false, 0, 0, 1100, 1250);
+  TEST_ASSERT_TRUE(r2.ev[0].first);
+  TEST_ASSERT_EQUAL(1, count(r2, EventType::SwipeRight));
+  TEST_ASSERT_EQUAL(0, count(r2, EventType::DragEnd));
+}
+
 void test_drag_reports_incremental_moves() {
   GestureDetector g;
   Run r;
@@ -241,5 +268,6 @@ int main(int, char**) {
   RUN_TEST(test_reset_clears_press);
   RUN_TEST(test_millis_wrap);
   RUN_TEST(test_swipe_up_and_down);
+  RUN_TEST(test_first_drag_flag_and_drag_end);
   return UNITY_END();
 }

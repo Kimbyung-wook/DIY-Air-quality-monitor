@@ -356,11 +356,16 @@ void pollTouch(uint32_t now) {
     if (!pressed) g_swallow = false;  // 뗄 때 나온 Tap도 버림
     return;
   }
+  // 그래프 시간 이동 한계와 새 점 (REQ-UI-51). 끄는 중 새 점이 들어와도 그래프가 안 튀게 터치를 읽을 때마다 (DEC-UI-43)
+  if (g_rec != nullptr)
+    for (int p = 0; p < ui::kPeriodCount; ++p)
+      g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)), g_rec->pushed(p));
   if (ev.type != touch::EventType::None) {
-    if (g_rec != nullptr)  // 그래프 시간 이동 한계 (REQ-UI-45)
-      for (int p = 0; p < ui::kPeriodCount; ++p) g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)));
+    // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게)
+    const bool graph_drag = ev.type == touch::EventType::Drag && g_menu.page() == ui::Page::Graph;
+    const int off_before = g_menu.graphOffset();
     handleAction(g_menu.onTouch(ev));
-    g_dirty = true;
+    if (!graph_drag || g_menu.graphOffset() != off_before) g_dirty = true;
   }
 }
 
@@ -462,6 +467,23 @@ screen::TouchView touchView(uint32_t now) {
   return t;
 }
 
+// 그래프 한 장 그리는 시간 (DEC-UI-43 끌기 속도 확인용): 2초마다 한 줄, 그동안 평균·최대
+// [gfx] graph frame 45 ms (그리기 9 + 전송 36), 최대 52 ms, 2초 동안 31장
+void logGraphFrame(uint32_t now, uint32_t draw_us, uint32_t push_us) {
+  static uint32_t since_ms = 0, n = 0, sum_draw = 0, sum_push = 0, max_us = 0;
+  if (n == 0) since_ms = now;
+  ++n;
+  sum_draw += draw_us;
+  sum_push += push_us;
+  if (draw_us + push_us > max_us) max_us = draw_us + push_us;
+  if (now - since_ms < 2000) return;
+  Serial.printf("[gfx] graph frame %lu ms (그리기 %lu + 전송 %lu), 최대 %lu ms, %lu초 동안 %lu장\n",
+                static_cast<unsigned long>((sum_draw + sum_push) / n / 1000), static_cast<unsigned long>(sum_draw / n / 1000),
+                static_cast<unsigned long>(sum_push / n / 1000), static_cast<unsigned long>(max_us / 1000),
+                static_cast<unsigned long>((now - since_ms + 500) / 1000), static_cast<unsigned long>(n));
+  n = sum_draw = sum_push = max_us = 0;
+}
+
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
   // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
@@ -514,8 +536,11 @@ void updateScreen(uint32_t now) {
                               &g_i2c, &g_info, touchView(now)};
       ctx.pair_seconds = netio::status().pair_seconds_left;
       ctx.pair_done = netio::status().pair_done;
+      const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
+      const uint32_t t1 = micros();
       g_canvas.pushSprite(0, 0);
+      if (g_menu.page() == ui::Page::Graph) logGraphFrame(now, t1 - t0, micros() - t1);
     }
   }
 }

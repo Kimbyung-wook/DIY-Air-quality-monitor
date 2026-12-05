@@ -451,29 +451,24 @@ void test_graph_scale_invariants_over_many_ranges() {
   TEST_ASSERT_EQUAL(350, cases);
 }
 
+// 시간 눈금은 시각에 붙음 (DEC-UI-43): 간격(점)·단위·'몇 전' 글자. 점 단위로 멈추면 소수 한 자리
 void test_graph_time_axis_labels() {
-  TEST_ASSERT_EQUAL(5, graphTimeDivs(0));
-  TEST_ASSERT_EQUAL(4, graphTimeDivs(1));
-  TEST_ASSERT_EQUAL(4, graphTimeDivs(2));
-  TEST_ASSERT_EQUAL(3, graphTimeDivs(3));
-  TEST_ASSERT_EQUAL(5, graphTimeDivs(9));  // 범위 밖은 10분
+  TEST_ASSERT_EQUAL(12, graphTickPoints(0));  // 10초 점 × 12 = 2분
+  TEST_ASSERT_EQUAL(15, graphTickPoints(1));  // 15분
+  TEST_ASSERT_EQUAL(36, graphTickPoints(2));  // 10분 점 × 36 = 6시간
+  TEST_ASSERT_EQUAL(60, graphTickPoints(3));  // 4시간 점 × 60 = 10일
+  TEST_ASSERT_EQUAL(12, graphTickPoints(9));  // 범위 밖은 10분
+  TEST_ASSERT_EQUAL_STRING("분", graphTimeUnit(0));
+  TEST_ASSERT_EQUAL_STRING("시간", graphTimeUnit(2));
+  TEST_ASSERT_EQUAL_STRING("일", graphTimeUnit(3));
   char b[16];
-  const struct { int p, j; const char* s; } cases[] = {
-      {0, 0, "-10분"}, {0, 1, "-8"},  {0, 4, "-2"},     {0, 5, "지금"}, {1, 0, "-60분"}, {1, 1, "-45"},
-      {1, 3, "-15"},   {2, 0, "-24시간"}, {2, 2, "-12"}, {2, 4, "지금"}, {3, 0, "-30일"}, {3, 1, "-20"},
-      {3, 2, "-10"},   {3, 3, "지금"},
+  const struct { int p, d; const char* s; } cases[] = {
+      {0, 0, "지금"}, {0, 12, "-2"},   {0, 48, "-8"},  {0, 30, "-5"},   {0, 7, "-1.2"}, {1, 15, "-15"},
+      {1, 7, "-7"},   {1, 180, "-180"}, {2, 36, "-6"}, {2, 7, "-1.2"},  {2, 288, "-48"}, {3, 60, "-10"},
+      {3, 1, "-0.2"}, {3, -3, "지금"},
   };
   for (const auto& c : cases) {
-    graphTimeLabel(b, sizeof b, c.p, c.j);
-    TEST_ASSERT_EQUAL_STRING(c.s, b);
-  }
-  // 시간 이동 (REQ-UI-45): 오른쪽 끝은 숫자만 (단위는 맨 왼쪽), 반 화면씩이면 정수
-  const struct { int p, j, off; const char* s; } shifted[] = {
-      {0, 5, 30, "-5"},    {0, 0, 30, "-15분"}, {0, 1, 30, "-13"},   {1, 4, 30, "-30"}, {1, 0, 180, "-240분"},
-      {1, 2, 180, "-210"}, {2, 4, 72, "-12"},   {2, 0, 288, "-72시간"}, {2, 4, 0, "지금"},
-  };
-  for (const auto& c : shifted) {
-    graphTimeLabel(b, sizeof b, c.p, c.j, c.off);
+    graphAgoLabel(b, sizeof b, c.p, c.d);
     TEST_ASSERT_EQUAL_STRING(c.s, b);
   }
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(0));

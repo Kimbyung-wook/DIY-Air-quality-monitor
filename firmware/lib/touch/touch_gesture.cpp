@@ -30,6 +30,7 @@ Event GestureDetector::update(bool touched, int x, int y, uint32_t now) {
     press_ms_ = candidate_ms_;
     last_touch_ms_ = now;
     moved_ = false;
+    dragged_ = false;
     long_fired_ = false;
     repeats_ = 0;
     next_repeat_ms_ = press_ms_ + kRepeatDelayMs;
@@ -46,6 +47,8 @@ Event GestureDetector::update(bool touched, int x, int y, uint32_t now) {
       ev.y = y0_;
       ev.dx = x - drag_x_;
       ev.dy = y - drag_y_;
+      ev.first = !dragged_;
+      dragged_ = true;
       drag_x_ = x;
       drag_y_ = y;
       return ev;
@@ -61,6 +64,8 @@ Event GestureDetector::update(bool touched, int x, int y, uint32_t now) {
         ev.type = dx < 0 ? EventType::SwipeLeft : EventType::SwipeRight;
       else if (absi(dy) >= kSwipeMinPx && absi(dy) * 2 > absi(dx) * 3)
         ev.type = dy < 0 ? EventType::SwipeUp : EventType::SwipeDown;
+      else
+        ev.type = EventType::DragEnd;
     } else if (repeats_ == 0 && !long_fired_) {
       ev.type = EventType::Tap;
     }

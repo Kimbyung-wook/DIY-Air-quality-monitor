@@ -799,7 +799,7 @@ void test_font_sizes_page_scrolls() {
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
 }
 
-// 그래프 시간 이동 (REQ-UI-45): 오른쪽으로 밀면 과거로 반 화면씩, 왼쪽은 최근 쪽, 끝에서 멈춤, 기간 버튼·나가기 = 지금
+// 그래프 시간 이동 (REQ-UI-51): 끌기 없이 튕긴 스와이프는 반 화면씩, 끝에서 멈춤, 기간 버튼·나가기 = 지금
 void test_graph_time_shift() {
   for (int p = 0; p < kPeriodCount; ++p) TEST_ASSERT_EQUAL(hist::periodInfo(p).points, kGraphViewPoints[p]);
   Menu m;
@@ -837,7 +837,7 @@ void test_graph_time_shift() {
   TEST_ASSERT_EQUAL(0, m.graphOffset());  // 화면이 꺼지면 메인, 지금
 }
 
-// 기록이 덜 모였을 때: 한 화면 이하면 못 움직임, 넘으면 반 화면 단위로 올림 (왼쪽이 조금 빔)
+// 기록이 덜 모였을 때: 한 화면 이하면 못 움직임, 넘으면 가장 오래된 점이 왼쪽 끝에 닿는 곳까지 (DEC-UI-43)
 void test_graph_time_shift_partial_history() {
   Menu m;
   tap(m, layout::tileRect(kPm25));  // 10분: 한 화면 60, 반 화면 30
@@ -847,11 +847,11 @@ void test_graph_time_shift_partial_history() {
   m.onTouch(e);
   TEST_ASSERT_EQUAL(0, m.graphOffset());
   TEST_ASSERT_EQUAL(0, m.graphMaxOffset());
-  m.setGraphAvailable(0, 75);  // 15점 넘음 → 30까지
-  TEST_ASSERT_EQUAL(30, m.graphMaxOffset());
+  m.setGraphAvailable(0, 75);  // 15점 넘음 → 15까지
+  TEST_ASSERT_EQUAL(15, m.graphMaxOffset());
   m.onTouch(e);
   m.onTouch(e);
-  TEST_ASSERT_EQUAL(30, m.graphOffset());
+  TEST_ASSERT_EQUAL(15, m.graphOffset());
   m.setGraphAvailable(0, 50);  // 재부팅 등으로 줄면 한계로 당김
   TEST_ASSERT_EQUAL(0, m.graphOffset());
   tap(m, layout::periodButton(2));  // 24시간: 반 화면 72
@@ -863,6 +863,95 @@ void test_graph_time_shift_partial_history() {
   m.setGraphAvailable(3, 180);
   m.onTouch(e);
   TEST_ASSERT_EQUAL(0, m.graphOffset());
+}
+
+namespace {
+Event dragEv(int dx, int dy, bool first = false) {
+  Event e;
+  e.type = EventType::Drag;
+  e.x = 120;
+  e.y = 180;
+  e.dx = dx;
+  e.dy = dy;
+  e.first = first;
+  return e;
+}
+}  // namespace
+
+// 가로로 끌면 손가락을 따라 점 단위로 이동 (DEC-UI-43): 1시간 = 60점 / 198px → 점 하나 약 3.36px
+void test_graph_drag_follows_finger() {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  tap(m, layout::periodButton(1));
+  m.setGraphAvailable(1, 240);
+  m.onTouch(dragEv(22, 3, true));  // 첫 Drag: 방향만 정함 (20px 문턱은 버림)
+  TEST_ASSERT_TRUE(m.graphDragging());
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  m.onTouch(dragEv(10, 0));  // 10px × 59/198 = 2.98 → 3점
+  TEST_ASSERT_EQUAL(3, m.graphOffset());
+  m.onTouch(dragEv(100, 2));  // 110px → 32.8 → 33점
+  TEST_ASSERT_EQUAL(33, m.graphOffset());
+  m.onTouch(dragEv(-3, 0));  // 거꾸로 3px: 떨림으로 보고 안 따라감
+  TEST_ASSERT_EQUAL(33, m.graphOffset());
+  m.onTouch(dragEv(-3, 0));  // 거꾸로 합 6px > 4 → 따라감 (104px → 31점)
+  TEST_ASSERT_EQUAL(31, m.graphOffset());
+  m.onTouch(dragEv(-1000, 0));  // 지금에서 멈춤
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  m.onTouch(dragEv(5000, 0));  // 가장 옛날에서 멈춤
+  TEST_ASSERT_EQUAL(180, m.graphOffset());
+  Event e;  // 뗄 때 스와이프가 나가도 반 화면을 더 가지 않음, 끌기 끝
+  e.type = EventType::SwipeLeft;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(180, m.graphOffset());
+  TEST_ASSERT_FALSE(m.graphDragging());
+  // 다음 끌기는 그 자리에서 시작
+  m.onTouch(dragEv(-25, 0, true));
+  m.onTouch(dragEv(-20, 0));  // 20px → 5.96 → 6점
+  TEST_ASSERT_EQUAL(174, m.graphOffset());
+  e.type = EventType::DragEnd;
+  m.onTouch(e);
+  TEST_ASSERT_FALSE(m.graphDragging());
+  TEST_ASSERT_EQUAL(174, m.graphOffset());
+}
+
+// 처음 방향이 세로면 시간은 안 움직이고 뗄 때 항목을 바꿈. 가로 끌기 뒤 SwipeUp은 무시
+void test_graph_drag_axis_lock() {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  m.setGraphAvailable(0, 180);
+  m.onTouch(dragEv(5, 21, true));
+  TEST_ASSERT_FALSE(m.graphDragging());
+  m.onTouch(dragEv(40, 30));
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  Event e;
+  e.type = EventType::SwipeUp;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL((kCo2 + 1) % kItemCount, m.graphItem());
+
+  m.onTouch(dragEv(21, 4, true));
+  m.onTouch(dragEv(30, 40));
+  TEST_ASSERT_TRUE(m.graphOffset() > 0);
+  m.onTouch(e);  // 가로로 정한 끌기 끝의 SwipeUp: 항목 그대로
+  TEST_ASSERT_EQUAL((kCo2 + 1) % kItemCount, m.graphItem());
+}
+
+// 끄는 중 새 점이 들어오면 offset을 그만큼 늘려 보던 점이 손가락 밑에 그대로. 끌기 밖·지금(0)에서는 안 늘림
+void test_graph_drag_keeps_points_when_new_point_arrives() {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  m.setGraphAvailable(0, 180, 500);  // 10분: 보관 꽉 참 (size는 그대로, 넣은 수만 늚)
+  m.onTouch(dragEv(21, 0, true));
+  m.onTouch(dragEv(67, 0));  // 67px × 59/198 = 19.96 → 20점
+  TEST_ASSERT_EQUAL(20, m.graphOffset());
+  m.setGraphAvailable(0, 180, 501);
+  TEST_ASSERT_EQUAL(21, m.graphOffset());
+  m.onTouch(dragEv(0, 1));  // 손가락은 그대로 → 21 유지 (시작점도 같이 옮김)
+  TEST_ASSERT_EQUAL(21, m.graphOffset());
+  Event e;
+  e.type = EventType::DragEnd;
+  m.onTouch(e);
+  m.setGraphAvailable(0, 180, 503);  // 끌기 밖: DEC-UI-40대로 지금에서 몇 점 전 유지
+  TEST_ASSERT_EQUAL(21, m.graphOffset());
 }
 
 int main(int, char**) {
@@ -913,5 +1002,8 @@ int main(int, char**) {
   RUN_TEST(test_font_sizes_page_scrolls);
   RUN_TEST(test_graph_time_shift);
   RUN_TEST(test_graph_time_shift_partial_history);
+  RUN_TEST(test_graph_drag_follows_finger);
+  RUN_TEST(test_graph_drag_axis_lock);
+  RUN_TEST(test_graph_drag_keeps_points_when_new_point_arrives);
   return UNITY_END();
 }

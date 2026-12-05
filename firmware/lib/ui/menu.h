@@ -2,7 +2,7 @@
 // 동작 기준은 UI_DESIGN.md §3·§5, 터치 영역은 touch_layout.h (시뮬레이터와 같은 좌표).
 //
 // 메인: 타일을 누르면 그 항목의 그래프, [메뉴]를 누르면 메뉴
-// 그래프: 오른쪽으로 밀면 과거·왼쪽은 최근 쪽으로 반 화면씩 (REQ-UI-45), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
+// 그래프: 가로로 끌면 손가락을 따라 시간 이동, 오른쪽 = 과거 (REQ-UI-51, DEC-UI-43), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
 //        위 버튼으로 10분/1시간/24시간/30일 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
@@ -85,8 +85,10 @@ int mainItemAt(const Settings& s, int x, int y);
 
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
 constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
-// 그래프 한 화면 점 수 (hist::periodInfo().points와 같음, test_menu가 확인). 시간 이동은 이 반씩
+// 그래프 한 화면 점 수 (hist::periodInfo().points와 같음, test_menu가 확인)
 constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144, 180};
+// 그래프 가로 끌기 (DEC-UI-43): 방향을 바꿀 때 이만큼(px) 넘게 움직여야 따라감 (저항막 좌표 떨림이 그래프 흔들림이 되지 않게)
+constexpr int kGraphJitterPx = 4;
 
 enum class ActionType : uint8_t {
   None,
@@ -137,12 +139,15 @@ class Menu {
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }
-  // 시간 이동 (REQ-UI-45): 오른쪽 끝이 지금보다 몇 점 전인지 (0 = 지금). 화면을 떠나거나 기간 버튼을 누르면 0
+  // 시간 이동 (REQ-UI-51): 오른쪽 끝이 지금보다 몇 점 전인지 (0 = 지금). 화면을 떠나거나 기간 버튼을 누르면 0
   int graphOffset() const { return graph_offset_; }
-  // 더 갈 수 있는 가장 옛날 (반 화면 단위로 올림, 보관분을 넘지 않음). offset == max > 0이면 기록 처음
+  // 더 갈 수 있는 가장 옛날 (가장 오래된 점이 왼쪽 끝에 닿는 곳). offset == max > 0이면 기록 처음
   int graphMaxOffset() const;
-  // 기간마다 지금 모인 점 수 (hist::Recorder::size). main이 터치 처리 전에 알려 줌
-  void setGraphAvailable(int period, int n);
+  // 그래프를 가로로 끄는 중 (손가락을 따라 점 단위로 움직임, DEC-UI-43)
+  bool graphDragging() const { return drag_axis_ == kDragTime; }
+  // 기간마다 지금 모인 점 수 (hist::Recorder::size)와 지금까지 넣은 점 수 (Recorder::pushed, 0 = 모름).
+  // main이 터치를 읽을 때마다 알려 줌. 끄는 중 새 점이 들어오면 그만큼 offset을 늘려 그래프가 손가락 밑에서 안 튐
+  void setGraphAvailable(int period, int n, uint32_t pushed = 0);
   int scroll() const { return page_ == Page::Menu ? menu_scroll_ : scroll_; }  // 센서 값·메뉴 목록
   int frcPpm() const { return frc_ppm_; }
   int altitudeEdit() const { return altitude_edit_; }
@@ -172,6 +177,15 @@ class Menu {
   int graph_period_ = 0;
   int graph_offset_ = 0;
   int graph_avail_[kPeriodCount] = {};
+  uint32_t graph_pushed_[kPeriodCount] = {};
+  // 그래프 끌기 (DEC-UI-43): 첫 Drag에서 방향을 정함. 가로면 시간, 세로면 뗄 때 항목 (SwipeUp/Down)
+  static constexpr int kDragNone = 0, kDragTime = 1, kDragItem = 2;
+  int drag_axis_ = kDragNone;
+  int drag_start_off_ = 0;  // 끌기 시작 때 offset
+  int drag_raw_px_ = 0;     // 방향을 정한 뒤 손가락 가로 이동 합
+  int drag_pos_px_ = 0;     // 떨림을 거른 위치 (방향을 바꿀 땐 kGraphJitterPx를 넘어야 따라감)
+  int drag_dir_ = 0;        // 마지막으로 따라간 방향 (−1, 0, 1)
+  void onGraphDrag(const touch::Event& ev);
   int scroll_ = 0;
   int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때 0
   int content_h_ = 0;

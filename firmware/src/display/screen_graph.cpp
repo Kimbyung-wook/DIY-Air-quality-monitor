@@ -1,4 +1,5 @@
-// 그래프 화면 (UI_DESIGN.md §3.2, REQ-UI-17~20·40·45): 10분 / 1시간 / 24시간 / 30일, 평균선 + 최소~최대 띠, 좌우로 밀어 시간 이동
+// 그래프 화면 (UI_DESIGN.md §3.2, REQ-UI-17~20·40·51): 10분 / 1시간 / 24시간 / 30일, 평균선 + 최소~최대 띠,
+// 가로로 끌면 손가락을 따라 시간 이동 (DEC-UI-43)
 #include "screen_pages.h"
 
 #include <math.h>
@@ -44,9 +45,9 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
 
   // 세로축 단위는 축 위 왼쪽 (DEC-UI-31). 그래프 영역은 그 아래부터
-  const int px0 = 36, px1 = 236, py0 = 62, py1 = 296;
+  const int px0 = L::kGraphX0, px1 = L::kGraphX1, py0 = L::kGraphY0, py1 = L::kGraphY1;
   text(c, fontSmall(), kDim, lgfx::middle_left, 2, 54, info.unit);
-  // 보이는 구간 (REQ-UI-45): 오른쪽 끝 = 가장 최근 점에서 off개 전, 폭 = 한 화면 점 수
+  // 보이는 구간 (REQ-UI-51): 오른쪽 끝 = 가장 최근 점에서 off개 전, 폭 = 한 화면 점 수
   const int n = static_cast<int>(h.size(period)), view = hist::periodInfo(period).points;
   const int off = ctx.menu->graphOffset();
   const int i1 = n - 1 - off, i0 = i1 - (view - 1) > 0 ? i1 - (view - 1) : 0;  // i1 < i0이면 빈 구간
@@ -67,7 +68,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
          off > 0 ? "이 구간은 기록 없음" : ui::graphWaitText(period));
     if (off > 0) {
       char lab[16];
-      ui::graphTimeLabel(lab, sizeof lab, period, ui::graphTimeDivs(period), off);
+      ui::graphAgoLabel(lab, sizeof lab, period, off);
       text(c, fontSmall(), kAccent, middle_right, px1, 309, lab);
     }
     return;
@@ -80,14 +81,18 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const int tdec = gs.decimals;
   auto ym = [&](float v) { return py1 - static_cast<int>(lroundf((v - lo) / (hi - lo) * (py1 - py0))); };
   // 오른쪽 끝이 i1 (off = 0이면 가장 최근), 그래프 폭 = 한 화면 (점이 덜 모였으면 왼쪽이 빔)
-  const int w = px1 - px0 - 2;
+  const int w = L::kGraphPlotW;
   auto xm = [&](int i) { return px1 - 1 - (i1 - i) * w / (view - 1); };
 
   for (float v = lo + step; v < hi - step / 2; v += step) hline(c, px0 + 1, px1 - 1, ym(v), kGrid, false);
-  // 시간 눈금 (DEC-UI-31): 10분은 2분, 1시간은 15분, 24시간은 6시간, 30일은 10일 간격. 세로 격자 + 아래 눈금
-  const int ndiv = ui::graphTimeDivs(period);
-  auto xt = [&](int j) { return px1 - 1 - w * (ndiv - j) / ndiv; };  // j = 0 가장 옛날 ~ ndiv 지금
-  for (int j = 1; j < ndiv; ++j) c.drawFastVLine(xt(j), py0 + 1, py1 - py0 - 2, kGrid);
+  // 시간 눈금 (DEC-UI-31·43): 10분은 2분, 1시간은 15분, 24시간은 6시간, 30일은 10일 간격.
+  // 지금에서 d점 전의 d가 간격의 배수인 곳 → 시각에 붙어 끄는 동안 데이터와 같이 움직임. 세로 격자 + 아래 눈금
+  const int tick = ui::graphTickPoints(period);
+  const int d_first = (off + tick - 1) / tick * tick;            // 보이는 가장 최근 눈금
+  const int d_last = off + view - 1;                             // 왼쪽 끝
+  auto xd = [&](int d) { return px1 - 1 - (d - off) * w / (view - 1); };
+  for (int d = d_first; d <= d_last; d += tick)
+    if (d > off) c.drawFastVLine(xd(d), py0 + 1, py1 - py0 - 2, kGrid);
 
   // 최소~최대 띠
   for (int i = i0; i <= i1; ++i) {
@@ -117,7 +122,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const hist::Point last = h.at(period, k, i1);
     if (last.valid()) c.fillCircle(xm(i1), ym(last.avg), 1, kAvg);
   }
-  // 더 옛날 기록이 없으면 그래프 안 왼쪽 위에 표시 (REQ-UI-45)
+  // 더 옛날 기록이 없으면 그래프 안 왼쪽 위에 표시 (REQ-UI-51)
   if (at_end) text(c, fontSmall(), kDim, middle_left, px0 + 4, py0 + 9, "기록 처음");
 
   // 기준선: 축 왼쪽에 값만 (글자 '경고'·'위험' 없음, REQ-UI-19). 위험선이 범위 밖이면 "2000↑"
@@ -158,15 +163,24 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   for (int i = 0; i < nl; ++i) text(c, fontSmall(), labels[i].col, middle_right, px0 - 3, labels[i].y, labels[i].s);
 
-  // 아래 시간 눈금 글자 (12px): 맨 왼쪽은 단위 포함, 가운데는 숫자만, 맨 오른쪽 "지금"
-  // (과거로 옮겼으면 오른쪽 끝은 "-30"처럼 숫자, 파랑으로 '지금이 아님'을 표시)
-  for (int j = 0; j <= ndiv; ++j) {
-    const int x = xt(j);
+  // 아래 시간 글자 (12px): 맨 왼쪽 단위 ("분"), 눈금마다 숫자, 오른쪽 끝 "지금".
+  // 과거를 보면 오른쪽 끝은 파랑 숫자 ("-5", 점 단위로 멈추면 "-1.2"). 서로 겹치는 눈금 글자는 뺌 (눈금선은 남김)
+  char lab[16];
+  ui::graphAgoLabel(lab, sizeof lab, period, off);
+  text(c, fontSmall(), off > 0 ? kAccent : kDim, middle_right, px1, 309, lab);
+  const int right_l = px1 - c.textWidth(lab);
+  c.drawFastVLine(px1 - 1, py1, 3, kDim);
+  const char* unit = ui::graphTimeUnit(period);
+  text(c, fontSmall(), kDim, middle_left, 2, 309, unit);
+  const int unit_r = 2 + c.textWidth(unit);
+  for (int d = d_first; d <= d_last; d += tick) {
+    if (d == off) continue;  // 오른쪽 끝 글자가 있음
+    const int x = xd(d);
     c.drawFastVLine(x, py1, 3, kDim);
-    char lab[16];
-    ui::graphTimeLabel(lab, sizeof lab, period, j, off);
-    text(c, fontSmall(), (j == ndiv && off > 0) ? kAccent : kDim, j == 0 ? middle_left : (j == ndiv ? middle_right : middle_center),
-         j == 0 ? 2 : (j == ndiv ? px1 : x), 309, lab);  // 맨 왼쪽은 축 왼쪽 빈 곳부터 (12px "-24시간"이 다음 눈금과 안 겹치게)
+    ui::graphAgoLabel(lab, sizeof lab, period, d);
+    const int tw = c.textWidth(lab);
+    if (x - tw / 2 < unit_r + 4 || x + tw / 2 > right_l - 4) continue;
+    text(c, fontSmall(), kDim, middle_center, x, 309, lab);
   }
 }
 
