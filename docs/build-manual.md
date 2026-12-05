@@ -815,21 +815,16 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 
 ## 11. 문서 간 불일치
 
-남은 불일치 9건, 해결 16건. 이 매뉴얼은 **날짜·결정이 더 최신인 쪽**을 씀.[^s11]
+남은 불일치 4건, 해결 22건. 이 매뉴얼은 **날짜·결정이 더 최신인 쪽**을 씀.[^s11]
 
 ### 남은 불일치
 
 | # | 항목 | 옛 값 (문서) | 이 매뉴얼이 쓴 값 (문서) |
 |---|---|---|---|
-| 1 | CLAUDE.md 케이스 값 | CLAUDE.md 진행 상황·traceability REQ-HW-03[^m1] | design.md DES-HW-01 현재 기준: 틈 0.1, 안쪽 51 × 86 × 57.5, 바깥 55 × 97 (발 7) × 59.5, 1000µF ×2 |
-| 9 | AMS1117 모듈 | 핀헤더 떼고 패드 납땜, 눕힘 · 미도착 · 보유 확인[^m9] | DEC-PWR-06 (2026-12-05): 앵글 핀헤더로 레인에 세워 꽂음 / part-dimensions: "모듈 도착 (2026-12-04)" |
-| 10 | TFT VCC | project-log §1: "모듈 VCC는 MCU 3.3V 레일" | DEC-PWR-07 (2026-12-05): 레인 칸 4 5V, GND는 같은 칸 GND 단 |
+| 9 | AMS1117 모듈 | docs/parts/README.md: "AMS1117-3.3 모듈 (미도착)" | part-dimensions: "모듈 도착 (2026-12-04)", DEC-PWR-06: 앵글 핀헤더로 레인에 세워 꽂음 |
 | 12 | 전선 굵기 | design.md DES-HW-01 "패널 구성" (옛 그림 기록 절): 실리콘 28AWG | 생성기 `WIRE_D`: AWG26 실리콘 (가정). 매뉴얼은 둘 다 적음 |
-| 13 | 핀헤더 사용 | DEC-HW-11·design.md "패널 구성" 절: 모듈 핀헤더 안 쓰고 패드 직접 납땜 | 레인은 암 핀헤더 + 듀폰·점퍼 (DEC-PWR-06, DES-HW-01 현재 기준). TFT는 여전히 핀 잘라 납땜 (DEC-HW-11 유지) |
 | 14 | ZE07 핀 처리 | part-dimensions 표: "판1 따냄에서 핀 끝에 선 납땜" | 생성기·DES-HW-01: 핀 1.8로 잘라 판2 안에서 끝냄, 판1 따냄 없음, 캔 쪽 핀 땜 자리에 납땜 |
-| 15 | OTA | CLAUDE.md 작업 순서 9·진행 상황 "본 보드는 지금 OTA 없음" | DEC-NET-07·VERIFY_LOG (2026-12-04): OTA 켬, 실물 성공 |
 | 17 | 케이스 판 크기 표기 | case-fold-assembly.svg F 판 목록 (몸통으로 보임)[^m17a] | case-sheet-layout.svg (외곽 사각, 핑거·발 포함으로 보임 — 확인 필요)[^m17b] |
-| 18 | Edge 시험 수 | edge/install.md: "통과 62" | CLAUDE.md: 74개 (최신) |
 
 ### 해결 (2026-12-05 커밋)
 
@@ -851,6 +846,12 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 | 22 | 100nF 수량 | 2026-12-05 사용자: ADC 2곳(IO34·IO35)만, 나머지 생략 (design.md·project-log·이 매뉴얼 같음) |
 | 23 | DES-PWR-02 레인 3단 잔재 | 커밋 0aab39c: 5단 한 덩어리로 |
 | 24 | QT 남는 길이·처리 | 커밋 0aab39c: QT① 약 128 잘라 냄, QT② 약 69 묶어 정리 (DES-HW-01·생성기·§2.1 같음) |
+| 1 | CLAUDE.md·traceability 케이스 값 | CLAUDE.md 진행 상황 초안 5 값, traceability REQ-HW-03 초안 5 (커밋 e33f422)[^m1] |
+| 10 | TFT VCC | project-log §1: 레인 칸 4 5V, 모듈 레귤레이터 (DEC-PWR-07) |
+| 13 | 핀헤더 사용 | decisions.md DEC-HW-11 "일부 유효": 레인은 암 핀헤더 (DEC-PWR-06), TFT는 핀 잘라 납땜 (커밋 ed466f8) |
+| 15 | OTA | CLAUDE.md: OTA 켬·실물 확인 (DEC-NET-07) |
+| 18 | Edge 시험 수 | edge/install.md: 통과 74 (커밋 fcfa6ec) |
+| 9a | AMS1117 장착 (project-log) | project-log §1: 앵글 핀헤더로 레인 칸 6에 세움[^m9] |
 
 [^s11]: 2026-12-05 커밋 7dc2223·9b8705a·fe12610·0ad1d3e (생성기·design.md DES-HW-01 현재 기준·DEC-PWR-05 갱신)와 259b027로 풀린 것은 "해결"에 남김. #21~#24는 design.md·project-log를 고치면 해결로 옮김. 이 매뉴얼 작성 때 다른 파일은 고치지 않음.
 [^m1]: CLAUDE.md 진행 상황: 틈 0.25, 안쪽 51 × 86 × 50.3, 바깥 55 × 90 × 52.3, "다리 없음", 470µF. traceability REQ-HW-03: "초안 4, 바깥 약 54 × 90 × 48.1 + 다리 15".
