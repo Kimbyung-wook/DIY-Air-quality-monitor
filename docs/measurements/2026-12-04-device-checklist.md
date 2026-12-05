@@ -106,7 +106,7 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [ ] 센서 값 화면: SEN68 PM1/2.5/4/10·VOC·NOx·HCHO·SEN68 온습도 raw·변환 값, SCD41 CO2·온습도 raw가 전처럼 1초·30초마다 갱신
 - [ ] SEN68 예열 → 정상 (NOx·HCHO 나온 뒤 Ok), SCD41 저전력 첫 값 약 30초 뒤 Ok
 - [ ] (가능하면) SEN68 상태 레지스터 오류 때 상태는 오류로, 값은 계속 보이는지 (팬 막힘 등. 재현 어려우면 생략)
-- [ ] `/api/info` `link`의 sen68·scd41 `crc` 수가 평소처럼 0 근처
+- [x] `/api/info` `link`의 sen68·scd41 `crc` 수가 평소처럼 0 근처 — 2026-12-05 API: sen68 crc 0 · scd41 crc 0 (가동 460초)
 
 ## C9 main.cpp 정리 (설정 경로 정리, 동작 불변)
 
@@ -126,7 +126,7 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [ ] Wi-Fi 화면: IP·RSSI·SSID가 연결 직후 바로 보이고 1초마다 갱신, 공유기를 끄면 바로 "--"·끊김 표시 (연결 상태 변화는 즉시)
 - [ ] 메인·센서 값 화면 값이 1초마다 갱신, 버튼을 누르고 있는 동안 화면이 버벅이지 않음 (스냅샷 재사용)
 - [ ] 설정 모드 화면 AP 비밀번호·QR 표시·1분 뒤 가림, 비밀번호가 `/api/status`·`/api/info`에 안 나옴
-- [ ] `/api/info`의 `mac`이 전과 같음 (대문자 "48:AF:F3:6F:F9:D0" 형식)
+- [x] `/api/info`의 `mac`이 전과 같음 (대문자 "48:AF:F3:6F:F9:D0" 형식) — 2026-12-05 API: "48:AF:F3:6F:F9:D0"
 - [ ] 밝기 −/+ 바로 반영, 화면 꺼짐 → 터치로 켜짐 때 밝기 복귀, 취침 모드 들어갈 때·나올 때 밝기 바뀜, 터치 보정 때 최대 밝기 → 끝나면 원래 밝기
 
 ## D5 설정 포털 (버퍼 malloc, String 복사 제거)
@@ -140,8 +140,8 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 ## D6 API 입력 제한 (413·중첩 4단계, 응답 send_P)
 
 - [ ] SmartThings 허브 폴링(`GET /api/status` 30초)·구독(`POST /api/subscribe`)·설정 변경이 전처럼 200, 앱 값 갱신
-- [ ] PC에서 `curl -s -o - -w "%{http_code}" -X POST -H "X-Auth-Token: <토큰>" --data @big.json http://aqmon-xxxx.local/api/settings` (2049 B 이상) → 413 `{"error":"본문이 너무 김"}`, 설정 그대로
-- [ ] `GET /api/info`·`/api/settings` 응답이 끝까지 온전한 JSON (send_P로 바꾼 뒤 길이·한글 깨짐 없음, `Content-Length`가 본문 길이와 같음)
+- [x] PC에서 `curl -s -o - -w "%{http_code}" -X POST -H "X-Auth-Token: <토큰>" --data @big.json http://aqmon-xxxx.local/api/settings` (2049 B 이상) → 413 `{"error":"본문이 너무 김"}`, 설정 그대로 — 2026-12-05 PC: 2110 B 본문 → 413 `{"error":"본문이 너무 김"}` (크기 검사가 인증보다 먼저라 토큰 없이 확인), 뒤 `GET /api/settings` 바이트 그대로
+- [x] `GET /api/info`·`/api/settings` 응답이 끝까지 온전한 JSON (send_P로 바꾼 뒤 길이·한글 깨짐 없음, `Content-Length`가 본문 길이와 같음) — 2026-12-05 PC: status 278 B·info 962 B·settings 903 B, `Content-Length` = 본문 길이, JSON 파싱 OK, 한글 없음 깨짐 없음
 - [ ] 잘못된 토큰 401·잠김 429 문구 그대로
 
 ## 실기 확인 기록 — 2026-12-04 첫 USB 업로드 (커밋 96df4df 빌드, env:esp32)
@@ -162,3 +162,24 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [x] 센서: SEN68·SCD41·SHT45 ok (SHT45 nack 1회, 재시도로 회복), ZE07 missing (미연결)
 - [x] 두 번째 OTA 성공 (app0 ↔ app1 번갈아): `boot_count` 19 → 20, `reset_reason: software`, 허브·시각·센서 유지, 워치독 0. 그 직전 틀린 토큰(`wrong`) 재시도는 인증 실패, 기기 영향 없음
 - 남은 확인: 빈 토큰 거부, 토큰 재생성 뒤 옛 토큰 거부, 업로드 중간 끊기, SmartThings 앱 값 갱신 (앱에서 확인)
+
+## 실기 확인 기록 — 2026-12-05 PC에서 API로 확인 (Claude, 토큰 없이 GET·오류 응답만)
+- 대상: `aqmon-f9d0` 192.168.0.25, fw `0.2.0-dev`, `boot_count` 21 (`reset_reason: poweron`), 가동 366~460초, 패널 ILI9341
+- [x] JSON·길이: `/api/status`·`/api/info`·`/api/settings` 200, `Content-Length` = 본문, 파싱 OK (D6)
+- [x] 413: 2110 B 본문 → 413 "본문이 너무 김", 설정 그대로 (D6)
+- [x] 401: 토큰 없이 `POST /api/settings` → 401 "X-Auth-Token 필요" 1회. **429는 안 봄** (60초 잠금이 허브 폴링도 막음 → native 시험 test_api로 대신)
+- [x] `/api/info` 필드: `frc.status` none, `fan_clean` (days 7, running false, last_epoch null), `link`, `i2c_recoveries` 5, `ze07_frames` 0, `hub_registered`·`hub_online`·`time_synced` true, `mac` 대문자 형식 (C4·C9·D2 일부)
+- [x] 비밀값 노출 없음: `/api/status`·`/api/info`·`/api/settings`에 토큰·Wi-Fi 비밀번호 없음 (settings에는 SSID만) (D2 일부)
+- [x] CRC: sen68 0 · scd41 0 (C8)
+- 참고: SHT45 `link` nack 9 · crc 6 · restarts 13, `i2c_recoveries` 5 — 366초와 460초 사이에 늘지 않음 → 전원 켠 직후에 생긴 것으로 보임. 계속 늘면 배선·풀업 점검
+- 참고: `free_heap` 102,928 → 102,256 B (94초 사이), 12-04 OTA 뒤 103,296 B와 비슷. D3·D4 **전** 값 기록이 없어 "약 27KB 증가"는 판정 못 함
+- 참고: `always_on` true는 저장된 설정 (env:esp32 `AQ_BRINGUP_ALWAYS_ON=0` 코드 확인). 끄고 재부팅해 꺼짐 유지되는지는 화면에서
+- 참고: CO2 2196 ppm (실내, 환기 필요 수준)
+
+### 코드로 미리 본 화면 문구 (글꼴 글자 폭으로 계산, 눈 확인은 여전히 필요)
+- 센서 값 전압 줄: "5V (GPIO 34)" / "3.3V (GPIO 35)" — 핀 번호는 `pins_nodemcu32s.h`에서 찍음 → 옛 "GPIO 4·5" 안 나옴
+- I2C 화면 아래 줄: "SDA GPIO 21 · SCL GPIO 22 · 100kHz", kr10 170 px (x 8 → 178, 화면 폭 240 안)
+- 기기 정보 "시각": "HH:MM (UTC+9)" kr12 78 px, 허브 전 "모름 (허브 시각 전)" 114 px → x 90~240 (150 px) 안
+- ⚠ 기기 정보 "팬 세정": 팬 세정을 한 번이라도 한 뒤 문구 "가동 N일 N시간 전 · N일 주기"가 kr12로 **174~192 px → 150 px 칸을 넘음** (오른쪽 잘림). 지금은 세정 기록 없음("기록 없음 · 7일 주기" 126 px, 안 넘음). 글자 줄이기 필요
+- 글꼴 서브셋: 화면 문구 글자가 서브셋에 있는지는 native test_font가 검사 (이번에 다시 돌리지 못함: 이 PC 셸에서 pio를 못 찾음)
+
