@@ -90,10 +90,10 @@ int buildSections(const ui::Snapshot& s, Section* out) {
   // 핀 번호는 보드 핀 표(DES-HW-03)에서. 보드마다 다름 (NodeMCU-32S 34·35)
   static char v5_name[16], v33_name[18];
   if (v5_name[0] == '\0') {
-    snprintf(v5_name, sizeof v5_name, "5V (GPIO %d)", PIN_ADC_5V);
-    snprintf(v33_name, sizeof v33_name, "3.3V (GPIO %d)", PIN_ADC_3V3_SENSOR);
+    snprintf(v5_name, sizeof v5_name, "전체 5V");  // 핀 표시는 뺌 (2026-12-05 사용자)
+    snprintf(v33_name, sizeof v33_name, "센서 3.3V");
   }
-  out[4] = {"전압 · ADC1 (raw = 핀 mV)", ui::SensorState::Missing, false,
+  out[4] = {"전압 (raw = 핀 mV)", ui::SensorState::Missing, false,
             {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V"}, {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V"}},
             2};
   return kSections;

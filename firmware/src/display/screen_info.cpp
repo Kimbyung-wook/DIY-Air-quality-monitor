@@ -18,12 +18,12 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   drawHeader(c, "기기 정보", "메뉴", ctx.touch);
   // 글자: 모두 14 (DEC-UI-41)
-  pillText(c, fontLabel(), kText, middle_left, 6, 34, "전압");  // 알약 (DEC-UI-42)
+  text(c, fontLabel(), kText, middle_left, 10, 34, "전압");  // 보통 글씨 (DEC-UI-42 보완)
   text(c, fontLabel(), kDim, middle_right, 120, 34, "현재");
   text(c, fontLabel(), kDim, middle_right, 175, 34, "최저");
   text(c, fontLabel(), kDim, middle_right, 230, 34, "최고");
   const struct { const char* n; float v, lo, hi; bool bad; } rows[] = {
-      {"5V", s.v5, s.v5_min, s.v5_max, power::v5Low(s.v5)},
+      {"전체 5V", s.v5, s.v5_min, s.v5_max, power::v5Low(s.v5)},
       {"센서 3.3V", s.v3v3_sensor, s.v3v3_min, s.v3v3_max, power::v33OutOfRange(s.v3v3_sensor)},
   };
   for (int i = 0; i < 2; ++i) {
