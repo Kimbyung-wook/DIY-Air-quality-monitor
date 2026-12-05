@@ -147,7 +147,7 @@ LANE_X0, LANE_Y0 = 23.0, 47.5          # 레인 자리: AMS 앵글 핀헤더 참
 LANE_H = 2.6                                 # 판1 위 높이: PCB 1.6 + 납땜·선 1.0 3)
 # 2026-12-05 사용자 승인 "레인 순서 최적화": 배선 그림 판1 선 교차가 가장 적은 순서 (lane_order_search, 생성기 검사).
 # ~~5V · GND · 3.3V · GND · SDA · SCL (16 교차)~~ → SDA · GND · 5V · SCL · GND · 3.3V (12 교차, 전원 사이 GND 유지, GND 2줄)
-LANE_ORDER = ("5V", "GND", "3.3V", "GND2", "SDA", "SCL")   # 아래부터 (GND2 = 둘째 GND, SPARE = 예비)
+LANE_ORDER = ("SDA", "GND", "5V", "SCL", "GND2", "3.3V")   # 아래부터 (GND2 = 둘째 GND, SPARE = 예비)
 LANE_ORDER_OLD = ("5V", "GND", "3.3V", "GND2", "SDA", "SCL")
 LANE_XV = (0, 1, 2, 3)                       # 센서 묶음이 레인 오른쪽에서 꺾는 X 차례 (배선 그림)
 LANE_NAMES = tuple({"GND2": "GND", "SPARE": "예비"}.get(n, n) for n in LANE_ORDER)

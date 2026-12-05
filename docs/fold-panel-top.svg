@@ -64,12 +64,12 @@
 <rect x="606.1" y="537.2" width="60.7" height="102.1" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="636.4" y="585.7" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
 <text x="636.4" y="598.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 21.85</text>
-<text x="380.0" y="420.2" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >5V</text>
+<text x="380.0" y="420.2" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >SDA</text>
 <text x="380.0" y="404.9" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >GND</text>
-<text x="380.0" y="389.5" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >3.3V</text>
-<text x="380.0" y="374.2" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >GND</text>
-<text x="380.0" y="358.9" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >SDA</text>
-<text x="380.0" y="343.5" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >SCL</text>
+<text x="380.0" y="389.5" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >5V</text>
+<text x="380.0" y="374.2" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >SCL</text>
+<text x="380.0" y="358.9" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >GND</text>
+<text x="380.0" y="343.5" font-size="6.5" font-weight="700" fill="#8d6e63" text-anchor="start" >3.3V</text>
 <rect x="181.5" y="512.8" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <text x="188.4" y="508.8" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
 <rect x="382.3" y="492.1" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" />
