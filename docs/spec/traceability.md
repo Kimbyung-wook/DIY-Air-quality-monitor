@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 147 = 유효 136 + 폐기 11).
+상태별 개수 (2026-12-05 표에서 셈, 전체 149 = 유효 136 + 폐기 13).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 11 | 대체 ID는 상태 칸에 |
+| 폐기 | 13 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 6 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 8 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 1 | 8 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -176,7 +176,7 @@
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
 | REQ-UI-30 | DES-UI-06, DES-HW-05 | DEC-HW-05 | lib/ui/ui_logic, lib/ui/menu (AQ_BACKLIGHT_PWM, −/+ 표 `kDisplaySteppers`) | test_ui, test_menu | VER-UI-30 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-31 | DES-UI-02 | — | lib/ui/menu | test_menu | VER-UI-31 (T) | 구현 · 실물 미확인 |
-| REQ-UI-32 | DES-UI-02 | — | lib/ui/touch_layout.h | R | VER-UI-32 (R·T) | 구현 · 실물 미확인 |
+| REQ-UI-32 | DES-UI-02 | DEC-UI-39 | lib/ui/touch_layout.h | R (2026-12-05 값 대조), 메뉴 줄 실물 사용자 확인 | VER-UI-32 (R·H) | 구현 · 실물 미확인 (메뉴 28px 줄만 사용자 확인) |
 | REQ-UI-33 | DES-UI-05 | DEC-UI-23 | src/display (스프라이트: 본 보드는 내부 RAM 8비트 색, 옛 S3는 PSRAM) | H | VER-UI-33 (H) | 구현 · 실물 미확인 ⚠[^ui-33] |
 | REQ-UI-34 | DES-UI-05 | DEC-UI-15, DEC-UI-34 | src/display/draw_util.h, src/display/fonts/ (생성: firmware/tools/font_subset.py), lib/ui/font_text, docs/ui/simulator.html | test_font (소스 문자열 글자 ⊂ 글꼴, '?' 치환) | VER-UI-34 (R·T) | 구현 · 실물 미확인 |
 | REQ-UI-35 | DES-UI-02 | DEC-UI-26 | lib/ui/menu, src/main.cpp | test_menu | VER-UI-35 (H) | 구현 · 실물 미확인 |
@@ -194,6 +194,8 @@
 | REQ-UI-93 | — | — | — | — | — | 폐기 → REQ-UI-16 (2026-12-03) |
 | REQ-UI-94 | — | — | — | — | — | 폐기 → REQ-UI-22 (2026-12-05) |
 | REQ-UI-95 | — | — | — | — | — | 폐기 → REQ-UI-11 (2026-12-05) |
+| REQ-UI-96 | — | — | — | — | — | 폐기 → REQ-UI-11 (2026-12-05, 목록 → 표) |
+| REQ-UI-97 | — | — | — | — | — | 폐기 → REQ-UI-32 (2026-12-05) |
 
 ## 6. 네트워크·API (NET)
 
