@@ -2499,7 +2499,8 @@ def _riser_slots():
     return slots[:RISER_N]
 
 
-for _i, (_x, _y) in enumerate(_riser_slots()):
+RISER_ON_SHEET = False   # 2026-12-05 사용자: 받침은 대충 잘라 만듦 → 판 배치도에서 뺌 (조립도·부품 그림에는 그대로)
+for _i, (_x, _y) in enumerate(_riser_slots() if RISER_ON_SHEET else []):
     SHEET.append((f"받침{_i + 1}", [(_x, _y), (_x + RISER_W, _y), (_x + RISER_W, _y + RISER_L), (_x, _y + RISER_L)], [],
                   (_x, _y, _x + RISER_W, _y + RISER_L)))
 _sw, _so, SHEET_USED = sheet_check(SHEET)
@@ -2524,7 +2525,9 @@ def draw_sheet():
     o.append('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>')
     o.append(f'<rect x="0" y="0" width="{f(W)}" height="{f(H)}" fill="#ffffff"/>')
     T(M, 9, f"포맥스 {TW:g}T 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5", 4.6, w=700)
-    T(M, 15.5, f"판 {len(SHEET) - RISER_N}장 (+ SCD41 받침 조각 {RISER_N}장 {RISER_W:g} × {RISER_L:g}, 남는 칸에)을 눕혀 200 방향에 두 장씩 (97 + 97 + 간격 2 × 3 = 200). 간격 {SHEET_GAP:g} = 공구 지름 3) (업체 답 오면 바꿈)", 3, "#555")
+    _nr = RISER_N if RISER_ON_SHEET else 0
+    _rs = f"(+ SCD41 받침 조각 {RISER_N}장 {RISER_W:g} × {RISER_L:g}, 남는 칸에)" if RISER_ON_SHEET else "(SCD41 받침은 남는 조각으로 손으로 자름, 배치도에 없음)"
+    T(M, 15.5, f"판 {len(SHEET) - _nr}장 {_rs}을 눕혀 200 방향에 두 장씩 (97 + 97 + 간격 2 × 3 = 200). 간격 {SHEET_GAP:g} = 공구 지름 3) (업체 답 오면 바꿈)", 3, "#555")
     T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
     T(M, 26.5, "외곽선 = 자를 선. 포맥스는 결이 없어 판을 돌려도 됨. DXF는 업체 도면 때.", 3, "#555")
