@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="3056" viewBox="0 0 2000 3056">
+<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="3074" viewBox="0 0 2000 3074">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="2000" height="3056" fill="#ffffff"/>
+<rect x="0" y="0" width="2000" height="3074" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >케이스 + 접은 Z접기 판 끼움 — 폴드 판 초안 5 (뒷벽 없음: 판 3이 뒷면, 바닥 평평, USB-C는 왼쪽 옆벽)</text>
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >뚜껑을 떼고 TFT를 볼트로 단 받침판을 위에서 아래로 밀어 넣음 (귀 → 옆벽 노치, 액정이 앞벽 창에 닿음) → 접은 판 묶음을 같은 방법으로 → 혀가 바닥·뚜껑 슬롯에 → 뚜껑 덮음 → USB-C 플러그를 왼쪽 옆벽 구멍으로. 포맥스 2T</text>
 <text x="40.0" y="88.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면)·설계값, 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
@@ -188,7 +188,7 @@
 <rect x="1565.2" y="518.0" width="34.5" height="64.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 2"/>
 <line x1="1565.2" y1="550.0" x2="1486.0" y2="550.0" stroke="#e65100" stroke-width="0.8" />
 <text x="1484.0" y="554.0" font-size="9" font-weight="700" fill="#e65100" text-anchor="end" >왼쪽 벽 USB 구멍 (숨은선)</text>
-<rect x="1740.0" y="401.2" width="10.0" height="103.5" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="1740.0" y="399.2" width="10.0" height="107.5" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
 <rect x="1740.0" y="297.9" width="10.0" height="60.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" stroke-dasharray="3 2"/>
 <text x="1775.0" y="455.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="start" >← 판3 창 = 뒷면 통풍</text>
 <rect x="1644.2" y="670.0" width="75.0" height="10.0" rx="0" fill="#ffffff" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
@@ -498,7 +498,7 @@
 <text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 판1 앞 (경첩·선 따냄 → 레인): (49.9, 58.5) → (43, 58.5), 판1 부품과 겹침 없음</text>
 <text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 캔 쪽 (핀 땜 자리 X 36.90, Y 60.1~74.1 → 경첩·선 따냄 X 49.9): 판2 부품과 겹침 없음, 캔 Ø20 옆 틈 0.08, 판3 창 Ø12(캔 가운데)과 무관</text>
 <text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 케이블 (판3에 붙음, 면 B 커넥터가 판2 쪽, 플러그 몸체 안): 왼쪽 긴 변 X 24.2, Y ≈31.7 (길이 방향 확인 중)에서 나옴, 옆 틈 2.92 ↔ SHT45 (꺾을 자리 2 3) 필요)</text>
-<text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 판3에 테이프 1: 면 A가 판3 창 (팬·Ø6·□7) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 1.0, 판2 부품과 정면 겹침 없음. 판2 X 24.2~49.8 · Y 1~56.2는 비어 있음 (판2 재배치 2026-12-05: SCD41 180° 돌림, ZE07 그대로 — 아래 항목)</text>
+<text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 판3에 테이프 1: 면 A가 판3 창 (팬 Ø21.5·Ø7·□8) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 1.0, 판2 부품과 정면 겹침 없음. 판2 X 24.2~49.8 · Y 1~56.2는 비어 있음 (판2 재배치 2026-12-05: SCD41 180° 돌림, ZE07 그대로 — 아래 항목)</text>
 <text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 통기구 11개 × 2 (뚜껑·바닥), 2 × 15, X 4.5~46.5, Z 28.85~43.85 (판2 뒤 24.7 ~ 판3 48 사이): 슬롯과 살 4.05, 옆벽과 4.5</text>
 <text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SCD41 선 (판2 4핀 (3.5, 7.6) → 판3 스택 브레이크아웃 QT (12.4, 30.0) 3)): 접으면 판2–판3 틈을 바로 건넘, 정면 거리 24.1. 펼친 상태(납땜할 때)는 4핀 ↔ 경첩 2 쪽 가장자리 3.4 + 펼친 틈 23.3 + QT ↔ 가장자리 12.3, 높이 차 22.4 → 선 약 45 (접으면 남는 길이는 판2–판3 사이에서 휨)</text>
 <text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 재배치 (2026-12-05, ZE07·SCD41만): SCD41 X 1~23.2, Y 1~14.2 (바닥 통기구 쪽 아래 끝, 180° 돌림), 판1 열원 정면 겹침 = NodeMCU 71 mm² (보드 왼쪽 끝 Y 11~14.2), ESP-32S 모듈 0, AMS1117 0. 센서 중심 (16.6, 7.6)는 NodeMCU 아래. ZE07 X 12.8~38.2(판 폭 가운데), Y 57.5~79.9 그대로 (선 따냄 Y 56.5~76 바로 옆, 선 약 13)</text>
@@ -510,30 +510,31 @@
 <text x="900.0" y="2444.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 X 8.89~15.89, Y 39.20~46.20 (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 2.01), 다른 판3 창과 겹침 없음. 칩 위는 스택 브레이크아웃 (아래 항목)</text>
 <text x="900.0" y="2462.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 기판 20 × 20 × 1.6 (실측, 6레인 5V · GND · 3.3V · GND · SDA · SCL 제안, 납땜·선 포함 높이 2.6 3)): 470µF 8.2 × 12.3 (실측) 눕힘 → 판1 깊이 그대로 (세우면 12.3 + 리드로 판1 앞면 Z +4 이상)</text>
 <text x="900.0" y="2480.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 tesa 천 테이프 0.3 3): 판1+2 귀 아래 따냄 2 안에서 감김 → 테이프 바깥 ↔ 옆벽 1.80 (판 ↔ 옆벽 틈 0.1)</text>
-<text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 11.60~21.60, Y 2.60~12.60 (센서 중심 16.60, 7.60): 다른 창과 겹침 없음, 판 가장자리까지 2.60. 덮개 윗면 ↔ 판3 틈 14.45</text>
-<text x="900.0" y="2516.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 인서트 자리(±2.90)까지 0.85 → 홀 줄 안쪽</text>
-<text x="900.0" y="2534.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 7: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 25</text>
-<text x="900.0" y="2552.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 581 (앞 사다리꼴 따냄 224 + 열린 뒤 357, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.76배</text>
-<text x="900.0" y="2570.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
-<text x="900.0" y="2588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩·선 따냄 2 × 19.5 (Y 56.5~76, 귀 아래 끝에 붙음): 판1·판2 가장자리 부품 위 끝 37과 19.5, 테이프 Y 57~75.5 따냄 안, 테이프 바깥 ↔ 옆벽 1.8 ≥ 선 Ø1.3 3) (선은 한 줄로 Y 방향에 늘어놓음), 귀 아래 판 폭 48.8 (몸통 50.8 − 2), 귀 자리(옆벽 노치 바닥 X 51~53)는 그대로</text>
-<text x="900.0" y="2606.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 핑거 조인트 (톱니 깊이 2, 끼움 0.1/쪽): 앞벽↔옆벽 11등분 8.0 (옆벽 혀 Y 6.0~14.0, 22.0~30.0, 38.0~46.0, 54.0~62.0, 70.0~78.0), 바닥↔옆벽 7등분 (바닥 혀 Z 7.6~15.1, 22.7~30.3, 37.9~45.4 → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 3등분 (X 21.3~29.7), 뚜껑↔앞벽 7등분 (앞벽 혀 X 7.3~14.6, 21.9~29.1, 36.4~43.7), 뚜껑↔옆벽 (옆벽 혀 Z 1.0~7.4, 11.6~19.6, 25.8~32.8, 39.9~46.9). 가장 좁은 톱니 6.4</text>
-<text x="900.0" y="2624.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑↔옆벽 톱니 ↔ 옆벽 귀 노치 3곳: 겹침 없음, 최소 살 1.0 → 노치 위는 모두 뚜껑 (뚜껑이 귀를 누름)</text>
-<text x="900.0" y="2642.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 ↔ 톱니: 앞 끝(Z 0)까지 13.0, 바닥 혀 구멍 위 끝까지 17.5</text>
-<text x="900.0" y="2660.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 바닥 혀 구멍 7.77 × 2.2 × 3: 아래 발 살 6.9, 앞 끝 살 7.5, 뒤 끝 살 7.5 (닫힌 구멍)</text>
-<text x="900.0" y="2678.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X 13~38): 살 8.2, 노치 윗면 Y 0.1 (바닥 윗면)</text>
-<text x="900.0" y="2696.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 TFT 창 ↔ 톱니: 위(뚜껑 혀 뿌리 Y 86)까지 20.17, 옆 노치(X 0·51)까지 7.04</text>
-<text x="900.0" y="2714.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑·바닥 슬롯(Z ≥ 8.4)·통기구(X 4.5~46.5) ↔ 톱니(앞 Z &lt; 0, 옆 X &lt; 0·&gt; 51): 겹침 없음</text>
-<text x="900.0" y="2732.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑 빼기: 뚜껑 노치는 모두 위(+Y)로 열리고 Z접기 판 위 혀도 세로 → 뒤 열린 쪽에서 손으로 밀어 올리면 세로로 빠짐 (걸림 없음)</text>
-<text x="900.0" y="2750.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (9장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장까지): 모두 들어감, 줄 앞벽 + 판3 / 옆벽 오른 + 옆벽 왼 (USB) / 판1 + 판2 / TFT 받침판 / 바닥 + 뚜껑</text>
-<text x="900.0" y="2768.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.0 (외곽 사각 기준) ≥ SHEET_GAP 2 (공구 지름 3))</text>
-<text x="900.0" y="2786.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 58% (구멍 뺀 판 넓이 34709 / 60000), 남는 곳 (간격 뺀): 81.5 × 124.5, 24.5 × 54.5, 114.5 × 10.5, 12.5 × 57.0, 5.0 × 55.0</text>
-<rect x="28.0" y="2822.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
-<text x="40.0" y="2844.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
-<text x="40.0" y="2868.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
-<text x="40.0" y="2892.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
-<text x="40.0" y="2916.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
-<text x="40.0" y="2940.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
-<text x="40.0" y="2964.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 20 × 20 × 1.6·470µF 8.2 × 12.3 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
-<text x="40.0" y="2988.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
-<text x="40.0" y="3012.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 벽 접합: 핑거 조인트 (E·G·H, 끼움 0.1/쪽 → 시험 조각으로 맞춤). 뚜껑도 핑거 (뒤가 열려 밀어 올리기 쉬움, 접착 안 함), 다른 벽은 접착 여부 미정. A·B·C 단면은 톱니 생략. 아직 안 그림: 선 배치</text>
+<text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 창 +1 (팬 Ø21.5·Ø7·□8, 중심 그대로; SHT45 □7·SCD41 □10 그대로): SEN68 창끼리 살 최소 4.40, SEN68 외곽(면 A 테이프 자리)까지 최소 2.05; SHT45 □ ↔ 핀 줄 2.01, PCB 뒷면 테이프 자리 □ 양옆 5.39 (핀 줄 쪽) · 5.39; 판3 창 전체 서로 최소 4.40</text>
+<text x="900.0" y="2516.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 11.60~21.60, Y 2.60~12.60 (센서 중심 16.60, 7.60): 다른 창과 겹침 없음, 판 가장자리까지 2.60. 덮개 윗면 ↔ 판3 틈 14.45</text>
+<text x="900.0" y="2534.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU Y 11~37 ↔ TFT 고정 홀 줄 Y 7.25·74.75 (정면): 홀 중심까지 3.75, 홀 Ø3.1 가장자리까지 2.20, 인서트 자리(±2.90)까지 0.85 → 홀 줄 안쪽</text>
+<text x="900.0" y="2552.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사다리꼴 높이 7: 끝 폭 8 (≥ 두께 × 4), 앞벽 따냄 꼭대기 폭 25</text>
+<text x="900.0" y="2570.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발 사이 입구 581 (앞 사다리꼴 따냄 224 + 열린 뒤 357, 옆벽 발은 평평) ↔ 바닥 통기구 330: 1.76배</text>
+<text x="900.0" y="2588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 발(앞벽·옆벽 아래, 바닥 둘레 밖) ↔ 바닥 통기구: 겹침 없음, 최소 거리 4.5</text>
+<text x="900.0" y="2606.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩·선 따냄 2 × 19.5 (Y 56.5~76, 귀 아래 끝에 붙음): 판1·판2 가장자리 부품 위 끝 37과 19.5, 테이프 Y 57~75.5 따냄 안, 테이프 바깥 ↔ 옆벽 1.8 ≥ 선 Ø1.3 3) (선은 한 줄로 Y 방향에 늘어놓음), 귀 아래 판 폭 48.8 (몸통 50.8 − 2), 귀 자리(옆벽 노치 바닥 X 51~53)는 그대로</text>
+<text x="900.0" y="2624.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 핑거 조인트 (톱니 깊이 2, 끼움 0.1/쪽): 앞벽↔옆벽 11등분 8.0 (옆벽 혀 Y 6.0~14.0, 22.0~30.0, 38.0~46.0, 54.0~62.0, 70.0~78.0), 바닥↔옆벽 7등분 (바닥 혀 Z 7.6~15.1, 22.7~30.3, 37.9~45.4 → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 3등분 (X 21.3~29.7), 뚜껑↔앞벽 7등분 (앞벽 혀 X 7.3~14.6, 21.9~29.1, 36.4~43.7), 뚜껑↔옆벽 (옆벽 혀 Z 1.0~7.4, 11.6~19.6, 25.8~32.8, 39.9~46.9). 가장 좁은 톱니 6.4</text>
+<text x="900.0" y="2642.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑↔옆벽 톱니 ↔ 옆벽 귀 노치 3곳: 겹침 없음, 최소 살 1.0 → 노치 위는 모두 뚜껑 (뚜껑이 귀를 누름)</text>
+<text x="900.0" y="2660.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 ↔ 톱니: 앞 끝(Z 0)까지 13.0, 바닥 혀 구멍 위 끝까지 17.5</text>
+<text x="900.0" y="2678.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 바닥 혀 구멍 7.77 × 2.2 × 3: 아래 발 살 6.9, 앞 끝 살 7.5, 뒤 끝 살 7.5 (닫힌 구멍)</text>
+<text x="900.0" y="2696.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X 13~38): 살 8.2, 노치 윗면 Y 0.1 (바닥 윗면)</text>
+<text x="900.0" y="2714.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 TFT 창 ↔ 톱니: 위(뚜껑 혀 뿌리 Y 86)까지 20.17, 옆 노치(X 0·51)까지 7.04</text>
+<text x="900.0" y="2732.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑·바닥 슬롯(Z ≥ 8.4)·통기구(X 4.5~46.5) ↔ 톱니(앞 Z &lt; 0, 옆 X &lt; 0·&gt; 51): 겹침 없음</text>
+<text x="900.0" y="2750.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑 빼기: 뚜껑 노치는 모두 위(+Y)로 열리고 Z접기 판 위 혀도 세로 → 뒤 열린 쪽에서 손으로 밀어 올리면 세로로 빠짐 (걸림 없음)</text>
+<text x="900.0" y="2768.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (9장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장까지): 모두 들어감, 줄 앞벽 + 판3 / 옆벽 오른 + 옆벽 왼 (USB) / 판1 + 판2 / TFT 받침판 / 바닥 + 뚜껑</text>
+<text x="900.0" y="2786.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.0 (외곽 사각 기준) ≥ SHEET_GAP 2 (공구 지름 3))</text>
+<text x="900.0" y="2804.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 58% (구멍 뺀 판 넓이 34662 / 60000), 남는 곳 (간격 뺀): 81.5 × 124.5, 24.5 × 54.5, 114.5 × 10.5, 12.5 × 57.0, 5.0 × 55.0</text>
+<rect x="28.0" y="2840.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="40.0" y="2862.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
+<text x="40.0" y="2886.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
+<text x="40.0" y="2910.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
+<text x="40.0" y="2934.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 &lt; SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)</text>
+<text x="40.0" y="2958.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 9.6 ↔ 판1 앞면 20.7, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
+<text x="40.0" y="2982.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 레인 기판 20 × 20 × 1.6·470µF 8.2 × 12.3 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 3.45 4) → 1.8로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜</text>
+<text x="40.0" y="3006.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로</text>
+<text x="40.0" y="3030.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 벽 접합: 핑거 조인트 (E·G·H, 끼움 0.1/쪽 → 시험 조각으로 맞춤). 뚜껑도 핑거 (뒤가 열려 밀어 올리기 쉬움, 접착 안 함), 다른 벽은 접착 여부 미정. A·B·C 단면은 톱니 생략. 아직 안 그림: 선 배치</text>
 </svg>

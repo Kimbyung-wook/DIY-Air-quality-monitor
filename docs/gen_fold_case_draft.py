@@ -60,6 +60,7 @@ HOLE_W, HOLE_L, HOLE_EDGE = RELIEF, 19.5, 0.0   # 따냄 (깊이 × 길이, 가�
 # ================================================================ 부품 치수 (docs/parts에서 옮김)
 PCB_T = 1.6         # 일반 PCB 두께 3)
 FIT = 0.1           # 공식·실측 값 부품의 자리·창·구멍 한쪽 여유 (합 0.2)
+WIN_EXTRA = 1.0     # 판3 SEN68 창 = 데이터시트 구멍 + 1 (지름·변 전체, 한쪽 0.5), 중심 그대로 (2026-12-05 사용자 "1mm 정도 크게"). SHT45 □7·SCD41 □10은 그대로
 FIT_A = 0.2         # 가정 값 부품의 한쪽 여유
 TAPE_T = 1.0        # 양면 폼 테이프 두께 약 1.0 (2026-12-04 사용자): 테이프 모듈은 판에서 1.0 떨어짐
 GASKET = 0.0        # (안 씀) SEN68은 판3에 테이프로 바로 붙음 (2026-12-04)
@@ -314,22 +315,24 @@ SCD_C = (SCD_X0 + SCD_L - SCD_S_EDGE, SCD_Y0 + SCD_W / 2)   # 센서 (오른쪽 
 SCD_HDR = (SCD_X0 + 2.5, SCD_Y0 + SCD_W / 2)                # 4핀 헤더 (2.54, 왼쪽 짧은 변) 3)
 SHT_C = (SHT_X0 + SHT_W / 2, SHT_Y0 + SHT_L / 2)
 ZE_C = ze_xy(ZE_CAN_X, ZE_CAN_YB)                          # 캔 중심 (판3 창)
+SEN_SQ_NAME = f"□{SEN_SQ[2] - SEN_SQ[0] + WIN_EXTRA:g}"
+SEN_WIN_TXT = f"팬 Ø{SEN_FAN[0] + WIN_EXTRA:g}·Ø{SEN_CIRC[0] + WIN_EXTRA:g}·{SEN_SQ_NAME}"
 WINDOWS = [
-    ("c", *sen_xy(SEN_FAN[1], SEN_FAN[2]), SEN_FAN[0] + 2 * FIT, f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}", ""),
-    ("c", *sen_xy(SEN_CIRC[1], SEN_CIRC[2]), SEN_CIRC[0] + 2 * FIT, f"Ø{SEN_CIRC[0] + 2 * FIT:g}", ""),
-    ("r", *sen_rect(SEN_SQ[0], SEN_SQ[2], SEN_SQ[1], SEN_SQ[3], FIT), "□7.2", ""),
+    ("c", *sen_xy(SEN_FAN[1], SEN_FAN[2]), SEN_FAN[0] + WIN_EXTRA, f"SEN68 팬 Ø{SEN_FAN[0] + WIN_EXTRA:g}", ""),
+    ("c", *sen_xy(SEN_CIRC[1], SEN_CIRC[2]), SEN_CIRC[0] + WIN_EXTRA, f"Ø{SEN_CIRC[0] + WIN_EXTRA:g}", ""),
+    ("r", *sen_rect(SEN_SQ[0], SEN_SQ[2], SEN_SQ[1], SEN_SQ[3], WIN_EXTRA / 2), SEN_SQ_NAME, ""),
     ("c", ZE_C[0], ZE_C[1], ZE_GAS_WIN, f"ZE07 Ø{ZE_GAS_WIN:g}", " 3)"),
 ]
 # SHT45 판3 사각 구멍 (2026-12-04 사용자 "넉넉히 사각 구멍"): 칩 중심, ㄷ자 홈 바깥 4.6 × 4.4를 다 덮고 둘레 여유 ≥ 1.2 → 7 × 7.
 # 핀 줄(칩 중심에서 5.51)·QT(짧은 변 4.25)와 안 겹치고, 양옆에 테이프 붙일 PCB 면(≈9 폭)이 남음
-SHT_WIN = 7.0
-SHT_SLOT = [("r", SHT_C[0] - SHT_WIN / 2, SHT_C[0] + SHT_WIN / 2, SHT_C[1] - SHT_WIN / 2, SHT_C[1] + SHT_WIN / 2, f"□{SHT_WIN:g}", "")]
+SHT_WIN = 7.0   # 2026-12-05 사용자: 그대로 (보드 공기구멍 약 5.5 실측 + 여유)
+SHT_SLOT = [("r", SHT_C[0] - SHT_WIN / 2, SHT_C[0] + SHT_WIN / 2, SHT_C[1] - SHT_WIN / 2, SHT_C[1] + SHT_WIN / 2, f"SHT45 □{SHT_WIN:g}", "")]
 WINDOWS += SHT_SLOT
 # 판3 SCD41 사각 구멍 (2026-12-04 사용자): 센서 중심 기준, 덮개(아래 8.5 → 위 7.8)를 다 덮고 둘레 여유 → 10 × 10.
 # SCD41은 판2에 있고 덮개 윗면 ↔ 판3 틈이 있어 구멍은 바깥 공기 길 (예전 "판3 SCD41 창 없앰"을 되돌림)
-SCD_WIN = 10.0
+SCD_WIN = 10.0  # 2026-12-05 사용자: 그대로
 WINDOWS.append(("r", SCD_C[0] - SCD_WIN / 2, SCD_C[0] + SCD_WIN / 2, SCD_C[1] - SCD_WIN / 2, SCD_C[1] + SCD_WIN / 2, f"SCD41 □{SCD_WIN:g}", ""))
-OWN_WIN = {f"□{SHT_WIN:g}": "SHT45", f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}": "SEN68", f"Ø{SEN_CIRC[0] + 2 * FIT:g}": "SEN68", "□7.2": "SEN68"}   # 센서 자기 창 (부품이 창 위에 붙음)
+OWN_WIN = {f"SHT45 □{SHT_WIN:g}": "SHT45", f"SEN68 팬 Ø{SEN_FAN[0] + WIN_EXTRA:g}": "SEN68", f"Ø{SEN_CIRC[0] + WIN_EXTRA:g}": "SEN68", SEN_SQ_NAME: "SEN68"}   # 센서 자기 창 (부품이 창 위에 붙음)
 # 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 방향, y = GH 쪽 긴 변(y = 0)에서, 핀 줄 y 14.4, VIN이 x 작은 쪽) → 정면 (앞에서 봄).
 # 스택(SHT45 + 브레이크아웃)은 둘 다 부품면이 판2 쪽, 같은 방향. 2026-12-05 사용자 "경첩 방향으로 선이 나가도록 … JST-GH 핀도 SEN68 방향으로"
 # → 판 안에서 180° 돌림 (뒤집지 않음): 핀 줄(y 14.4)이 왼쪽 = 경첩 2 쪽, GH 긴 변(y = 0)이 오른쪽 = SEN68 쪽, VIN이 위.
@@ -716,7 +719,7 @@ def check():
     sen = [p for p in pp["P3"] if p[7] == "SEN68"][0]
     sen_back = GAP2 - sen[6]
     (warn if sen_back < WIRE_CLR - 1e-9 else ok).append(
-        f"SEN68 판3에 테이프 {TAPE_T:g}: 면 A가 판3 창 (팬·Ø6·□7) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 {sen_back:.1f}, "
+        f"SEN68 판3에 테이프 {TAPE_T:g}: 면 A가 판3 창 ({SEN_WIN_TXT}) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 {sen_back:.1f}, "
         f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 있음 (판2 재배치 2026-12-05: SCD41 180° 돌림, ZE07 그대로 — 아래 항목)")
     # 통기구 ↔ 바닥·뚜껑 슬롯, 옆벽
     vz0, vz1 = VENT_Z
@@ -769,6 +772,28 @@ def check():
     wg = CLR_SIDE + RELIEF - HINGE_TAPE_T
     (warn if wg < 0.1 else ok).append(
         f"경첩 1 tesa 천 테이프 {HINGE_TAPE_T:g} 3): 판1+2 귀 아래 따냄 {RELIEF:g} 안에서 감김 → 테이프 바깥 ↔ 옆벽 {wg:.2f} (판 ↔ 옆벽 틈 {CLR_SIDE:g})")
+    # 센서 창 +1 (2026-12-05): 창끼리 살, 센서 외곽(테이프 자리)까지 살
+    def wbox(w):
+        return (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5]
+    def wgap(a, b):
+        if a[0] == "c" and b[0] == "c":
+            return math.hypot(a[1] - b[1], a[2] - b[2]) - (a[3] + b[3]) / 2
+        ra, rb = wbox(a), wbox(b)
+        dx = max(ra[0] - rb[1], rb[0] - ra[1], 0.0)
+        dy = max(ra[2] - rb[3], rb[2] - ra[3], 0.0)
+        return math.hypot(dx, dy) if dx > 0 and dy > 0 else max(dx, dy) if (dx or dy) else -1.0
+    sw3 = [w for w in WINDOWS if OWN_WIN.get(w[5] if w[0] == "r" else w[4]) == "SEN68"]
+    nm = lambda w: w[5] if w[0] == "r" else w[4]
+    g_in = min(wgap(a, b) for i, a in enumerate(sw3) for b in sw3[i + 1:])
+    g_out = min(min(wbox(w)[0] - SEN_X0, SEN_X0 + SEN_W - wbox(w)[1], wbox(w)[2] - SEN_Y0, SEN_Y0 + SEN_L - wbox(w)[3]) for w in sw3)
+    shw = SHT_SLOT[0]
+    tape_l = shw[1] - SHT_X0
+    pin_gap = shw[1] - max(x for _n, x, _y in SHT_PINS) if SHT_PINS[0][1] < SHT_C[0] else min(x for _n, x, _y in SHT_PINS) - shw[2]
+    allw = [w for w in WINDOWS]
+    g_all = min(wgap(a, b) for i, a in enumerate(allw) for b in allw[i + 1:])
+    (warn if g_in < 1.0 or g_out < 1.0 or pin_gap < 1.0 or g_all < 1.0 else ok).append(
+        f"SEN68 창 +{WIN_EXTRA:g} ({SEN_WIN_TXT}, 중심 그대로; SHT45 □{SHT_WIN:g}·SCD41 □{SCD_WIN:g} 그대로): SEN68 창끼리 살 최소 {g_in:.2f}, SEN68 외곽(면 A 테이프 자리)까지 최소 {g_out:.2f}; "
+        f"SHT45 □ ↔ 핀 줄 {pin_gap:.2f}, PCB 뒷면 테이프 자리 □ 양옆 {tape_l:.2f} (핀 줄 쪽) · {SHT_X0 + SHT_W - shw[2]:.2f}; 판3 창 전체 서로 최소 {g_all:.2f}")
     # 판3 SCD41 구멍
     sw = [w for w in WINDOWS if w[5].startswith("SCD41")][0]
     others = sorted({w[5] for w in WINDOWS if w is not sw and overlap(sw[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5)})
@@ -1175,7 +1200,7 @@ def draw_top():
     notes = [
         f"NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 {MCU_X0 - CLR_SIDE:g} 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). "
         f"PCB {MCU_PCB_L:g} × {MCU_W:g}, 높이 {MCU_T:g} + 테이프 {TAPE_T:g} 3). BOOT/EN은 판을 빼서 누름",
-        f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 A(팬·Ø6·□7)를 판3 창에 테이프 (창·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽",
+        f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 A({SEN_WIN_TXT})를 판3 창에 테이프 (창·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽",
         f"SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 "
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 {STACK_GAP:g} 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
@@ -1191,7 +1216,7 @@ def draw_top():
         f"경첩·선 따냄 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같은 자리, 귀 바로 아래, 경첩 1 가장자리로 열림): 경첩 1 테이프가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 틈으로 판 옆면을 따라 지나감. 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (귀 아래 경첩·선 따냄 {RELIEF:g} 안), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
-        "판3 점무늬 = 창 (팬·Ø6·□7·ZE07·SHT45 □7·SCD41 □10), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
+        f"판3 점무늬 = 창 ({SEN_WIN_TXT}·ZE07 Ø{ZE_GAS_WIN:g}·SHT45 □{SHT_WIN:g}·SCD41 □{SCD_WIN:g}, SEN68 창은 구멍 + {WIN_EXTRA:g}), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
     for i, s in enumerate(notes):
         sv.text(40, ny + i * 22, "· " + s, 12, "#333")
@@ -1786,7 +1811,7 @@ def draw_sheet():
         T(cx, cy, n, 3.4, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.8" paint-order="stroke"')
         T(cx, cy + 3.6, f"{x1 - x0:.1f} × {y1 - y0:.1f}", 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
     T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
-    T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
+    T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (" + SEN_WIN_TXT + "·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
     T(M, TOPM + SHEET_H + 18, "생성기 docs/gen_fold_case_draft.py (SHEET_GAP·SHEET_ORDER). 3) = 가정", 3, "#555")
     o.append("</svg>")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case-sheet-layout.svg")

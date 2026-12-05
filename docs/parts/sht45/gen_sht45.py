@@ -33,6 +33,7 @@ BO_HDR_Y, BO_HDR_NAMES = 14.4, ("VIN", "3Vo", "GND", "SCL", "SDA")   # 핀 구�
 SEN6X_T, SHT45_T = 5.9, 4.8
 SHT_CHIP, SHT_CHIP_T, SHT_HOLE = 1.5, 0.54, 0.6   # SHT4x DFN (SHT4x 데이터시트 v7.3 p15)
 SHT_KEEP = (4.6, 4.4)                     # 열차단 홈 (EAGLE)
+SHT_AIR_HOLE = 5.5                        # 보드 공기구멍 약 5.5 (실측 2026-12-05 사용자)
 
 PHOTO = {
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
@@ -624,7 +625,8 @@ def part_breakout(sht):
     ]
     if sht:
         rows += [("SHT45 칩 (DFN)", f"{SHT_CHIP:g} × {SHT_CHIP:g} × {SHT_CHIP_T:g}, 구멍 Ø{SHT_HOLE:g} (SHT4x v7.3 p15)", "자료"),
-                 ("칩 위치·열차단 홈", f"정가운데, ㄷ자 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g} (EAGLE)", "자료")]
+                 ("칩 위치·열차단 홈", f"정가운데, ㄷ자 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g} (EAGLE)", "자료"),
+                 ("보드 공기구멍 (칩 둘레)", f"약 {SHT_AIR_HOLE:g} → 케이스 판3 창 □7 (2026-12-05)", "실측")]
         checks = ["실물 두께·구멍 지름 (자료값 4.8 / Ø2.5 추정)",
                   "QT 커넥터 몸통 크기와 케이블 꽂는 여유",
                   "칩 쪽 면을 케이스 통풍구로 (열원에서 멀리)"]

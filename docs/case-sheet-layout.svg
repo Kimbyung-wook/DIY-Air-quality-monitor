@@ -22,9 +22,9 @@
 <text x="30.50" y="62.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">앞벽</text>
 <text x="30.50" y="66.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">97.0 × 55.0</text>
 <polygon points="200.80,38.10 200.80,53.50 202.60,53.50 202.60,73.50 200.80,73.50 200.80,88.90 200.80,91.00 190.80,91.00 190.80,88.90 114.80,88.90 114.80,73.50 113.00,73.50 113.00,53.50 114.80,53.50 114.80,38.10 190.80,38.10 190.80,36.00 200.80,36.00" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
-<circle cx="158.20" cy="75.00" r="10.35" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
-<circle cx="122.50" cy="69.60" r="3.10" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
-<polygon points="118.90,77.90 118.90,85.10 126.10,85.10 126.10,77.90" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="158.20" cy="75.00" r="10.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="122.50" cy="69.60" r="3.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<polygon points="118.50,77.50 118.50,85.50 126.50,85.50 126.50,77.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <circle cx="183.22" cy="63.57" r="6.00" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="154.00,46.89 154.00,53.89 161.00,53.89 161.00,46.89" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="117.40,49.60 117.40,59.60 127.40,59.60 127.40,49.60" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
@@ -91,6 +91,6 @@
 <text x="84.50" y="290.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">뚜껑</text>
 <text x="84.50" y="294.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">55.0 × 55.0</text>
 <text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 이름 아래 숫자 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
-<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
+<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬 Ø21.5·Ø7·□8·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
 <text x="12.00" y="352.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >생성기 docs/gen_fold_case_draft.py (SHEET_GAP·SHEET_ORDER). 3) = 가정</text>
 </svg>
