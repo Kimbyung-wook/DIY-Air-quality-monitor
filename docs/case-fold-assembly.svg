@@ -522,9 +522,9 @@
 <text x="900.0" y="2660.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 TFT 창 ↔ 톱니: 위(뚜껑 혀 뿌리 Y 86)까지 20.17, 옆 노치(X 0·51)까지 7.04</text>
 <text x="900.0" y="2678.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑·바닥 슬롯(Z ≥ 8.4)·통기구(X 4.5~46.5) ↔ 톱니(앞 Z &lt; 0, 옆 X &lt; 0·&gt; 51): 겹침 없음</text>
 <text x="900.0" y="2696.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑 빼기: 뚜껑 노치는 모두 위(+Y)로 열리고 Z접기 판 위 혀도 세로 → 뒤 열린 쪽에서 손으로 밀어 올리면 세로로 빠짐 (걸림 없음)</text>
-<text x="900.0" y="2714.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (9장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장): 모두 들어감, 300 방향으로 285.0까지 씀</text>
+<text x="900.0" y="2714.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (9장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장까지): 모두 들어감, 줄 앞벽 + 판3 / 옆벽 오른 + 옆벽 왼 (USB) / 판1 + 판2 / TFT 받침판 / 바닥 + 뚜껑</text>
 <text x="900.0" y="2732.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.0 (외곽 사각 기준) ≥ SHEET_GAP 2 (공구 지름 3))</text>
-<text x="900.0" y="2750.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 58% (구멍 뺀 판 넓이 34709 / 60000), 남는 곳 (간격 뺀): 139.0 × 68.0, 49.2 × 55.0, 12.8 × 55.0, 55.0 × 11.0, 5.4 × 55.0</text>
+<text x="900.0" y="2750.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 58% (구멍 뺀 판 넓이 34709 / 60000), 남는 곳 (간격 뺀): 81.5 × 124.5, 24.5 × 54.5, 114.5 × 10.5, 12.5 × 57.0, 5.0 × 55.0</text>
 <rect x="28.0" y="2786.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="40.0" y="2808.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
 <text x="40.0" y="2832.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>

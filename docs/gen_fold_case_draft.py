@@ -1607,9 +1607,11 @@ def sheet_pieces():
     return pcs
 
 
-# 배치 (2026-12-04 사용자 "타이트하게 붙여서 가공"): 판을 눕혀 판 높이를 시트 200 방향으로, 한 줄에 두 장씩 (긴 것부터 넣는 선반 배치).
-# 줄 높이 = 판 폭 55. 줄을 300 방향으로 쌓고, 남는 곳은 아래쪽 한 덩어리로 모음 (재료 절약·다른 조각용).
-SHEET_ORDER = ["앞벽", "옆벽 왼 (USB)", "옆벽 오른", "판1", "판2", "판3", "TFT 받침판", "바닥", "뚜껑"]
+# 배치 (2026-12-04 사용자): 판을 눕혀 판 높이를 시트 200 방향으로, 한 줄에 두 장 (간격 SHEET_GAP).
+# 줄 높이 = 판 폭 55, 줄을 300 방향으로 쌓음. 사용자 "옆벽 왼 과 판 3을 서로 교체, 바닥을 뚜껑과 같이 옆에" →
+# 줄1 앞벽 + 판3, 줄2 옆벽 둘, 줄3 판1 + 판2, 줄4 받침판, 줄5 바닥 + 뚜껑 → 남는 곳이 오른쪽 아래 한 덩어리로 모임.
+SHEET_ROWS = [("앞벽", "판3"), ("옆벽 오른", "옆벽 왼 (USB)"), ("판1", "판2"), ("TFT 받침판",), ("바닥", "뚜껑")]
+SHEET_ORDER = [n for r in SHEET_ROWS for n in r]
 
 
 def sheet_label_xy(n, holes, bb):
@@ -1637,54 +1639,62 @@ def sheet_label_xy(n, holes, bb):
 
 def sheet_layout():
     pcs = {n: (o, h) for n, o, h in sheet_pieces()}
-    items = []
-    for n in SHEET_ORDER:
-        o, h = pcs[n]
-        a0, a1 = min(p[0] for p in o), max(p[0] for p in o)
-        b0, b1 = min(p[1] for p in o), max(p[1] for p in o)
-        items.append((n, o, h, a0, a1, b0, b1))
-    items.sort(key=lambda it: -(it[6] - it[5]))           # 판 높이(눕히면 200 방향 길이) 긴 것부터
-    rows = []                                             # [[남은 x, 줄 높이, [item...]]]
-    for it in items:
-        L, Wd = it[6] - it[5], it[4] - it[3]
-        for r in rows:
-            if r[0] + L + SHEET_GAP <= SHEET_W + 1e-9 and Wd <= r[1] + 1e-9:
-                r[2].append(it)
-                r[0] += L + SHEET_GAP
-                break
-        else:
-            rows.append([SHEET_GAP + L + SHEET_GAP, Wd, [it]])
     placed, y = [], SHEET_GAP
-    for _x, rh, its in rows:
-        x = SHEET_GAP
-        for n, o, h, a0, a1, b0, b1 in its:
+    for row in SHEET_ROWS:
+        x, rh = SHEET_GAP, 0.0
+        for n in row:
+            o, h = pcs[n]
+            a0, a1 = min(p[0] for p in o), max(p[0] for p in o)
+            b0, b1 = min(p[1] for p in o), max(p[1] for p in o)
             # 시계 방향 90° 돌림 (뒤집지 않음): 판 높이 b → 시트 x, 판 폭 a → 시트 y
             tf = lambda a, b, x=x, y=y, a0=a0, b0=b0: (x + b - b0, y + a - a0)
             placed.append((n, [tf(*p) for p in o],
                            [("p", [tf(*q) for q in hh[1]]) if hh[0] == "p" else ("c", *tf(hh[1], hh[2]), hh[3]) for hh in h],
                            (x, y, x + b1 - b0, y + a1 - a0)))
             x += b1 - b0 + SHEET_GAP
+            rh = max(rh, a1 - a0)
         y += rh + SHEET_GAP
     return placed
 
 
-def sheet_free_rects():
-    """남는 곳 (간격 뺀 실제): 줄마다 오른쪽 끝, 마지막 줄 오른쪽 ~ 시트 아래 끝 덩어리, 마지막 줄 아래 띠."""
-    rows = {}
-    for n, _o, _h, b in SHEET:
-        rows.setdefault(round(b[1], 3), []).append(b)
-    ys = sorted(rows)
-    fr = []
-    for i, y0 in enumerate(ys):
-        bs = rows[y0]
-        xe = max(b[2] for b in bs) + SHEET_GAP
-        y1 = max(b[3] for b in bs)
-        last = i == len(ys) - 1
-        if SHEET_W - SHEET_GAP - xe > 1:
-            fr.append((xe, y0, SHEET_W - SHEET_GAP, SHEET_H - SHEET_GAP if last else y1))
-        if last and SHEET_H - SHEET_GAP - (y1 + SHEET_GAP) > 1:
-            fr.append((SHEET_GAP, y1 + SHEET_GAP, xe - SHEET_GAP, SHEET_H - SHEET_GAP))
-    return fr
+def sheet_free_rects(step=0.5):
+    """남는 곳 (간격 뺀 실제): 판 외곽 사각을 SHEET_GAP만큼 키운 것을 뺀 빈칸에서 가장 큰 사각부터 차례로 (겹치지 않게)."""
+    nx, ny = int(SHEET_W / step), int(SHEET_H / step)
+    occ = [[False] * nx for _ in range(ny)]
+    for i in range(ny):
+        yc = (i + 0.5) * step
+        for k in range(nx):
+            xc = (k + 0.5) * step
+            if xc < SHEET_GAP or yc < SHEET_GAP or xc > SHEET_W - SHEET_GAP or yc > SHEET_H - SHEET_GAP:
+                occ[i][k] = True
+    for *_r, (x0, y0, x1, y1) in SHEET:
+        for i in range(max(0, int((y0 - SHEET_GAP) / step)), min(ny, int((y1 + SHEET_GAP) / step) + 1)):
+            for k in range(max(0, int((x0 - SHEET_GAP) / step)), min(nx, int((x1 + SHEET_GAP) / step) + 1)):
+                occ[i][k] = True
+    out = []
+    while True:
+        best, hgt = (0, None), [0] * nx
+        for i in range(ny):
+            for k in range(nx):
+                hgt[k] = 0 if occ[i][k] else hgt[k] + 1
+            st = []
+            for k in range(nx + 1):
+                hk = hgt[k] if k < nx else 0
+                while st and hgt[st[-1]] >= hk:
+                    top = st.pop()
+                    w = k if not st else k - st[-1] - 1
+                    a = hgt[top] * w
+                    if a > best[0]:
+                        best = (a, (k - w, i - hgt[top] + 1, k, i + 1))
+                st.append(k)
+        if best[1] is None or best[0] * step * step < 200:
+            break
+        k0, i0, k1, i1 = best[1]
+        out.append((k0 * step, i0 * step, k1 * step, i1 * step))
+        for i in range(i0, i1):
+            for k in range(k0, k1):
+                occ[i][k] = True
+    return out
 
 
 def sheet_check(placed):
@@ -1695,15 +1705,15 @@ def sheet_check(placed):
                for i, (_n, _o, _h, a) in enumerate(placed) for (_m, _p, _g, b) in placed[i + 1:])
     used = sum(_area(o) - sum(_area(h[1]) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
     by = max(b[3] for *_r, b in placed)
-    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장): " +
-                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 300 방향으로 {by:.1f}까지 씀"))
+    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장까지): " +
+                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 줄 {' / '.join(' + '.join(r) for r in SHEET_ROWS)}"))
     (warn if gmin < SHEET_GAP - 1e-9 else ok).append(f"판끼리 최소 간격 {gmin:.1f} (외곽 사각 기준) ≥ SHEET_GAP {SHEET_GAP:g} (공구 지름 3))")
     return warn, ok, used
 
 
 SHEET = sheet_layout()
 _sw, _so, SHEET_USED = sheet_check(SHEET)
-SHEET_FREE = sorted(sheet_free_rects(), key=lambda r: -(r[2] - r[0]) * (r[3] - r[1]))
+SHEET_FREE = sheet_free_rects()   # 큰 것부터
 _so.append(f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}), 남는 곳 (간격 뺀): " +
            ", ".join(f"{r[2] - r[0]:.1f} × {r[3] - r[1]:.1f}" for r in SHEET_FREE))
 WARN += _sw
