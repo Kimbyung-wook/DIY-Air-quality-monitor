@@ -426,6 +426,17 @@ void test_token_failures_lock_for_a_minute() {
   Response r = s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 8000));  // 맞는 토큰도 막힘
   TEST_ASSERT_EQUAL(429, r.status);
   TEST_ASSERT_NOT_NULL(strstr(r.body, "\"retry_after_s\":59"));
+  // 상태 줄 reason phrase + Retry-After 헤더 (본문 retry_after_s도 유지)
+  TEST_ASSERT_EQUAL_UINT32(59, r.retry_after_s);
+  char head[160];
+  const size_t blen = strlen(r.body);
+  TEST_ASSERT_TRUE(buildResponseHead(r, blen, head, sizeof head) > 0);
+  TEST_ASSERT_EQUAL(0, strncmp(head, "HTTP/1.1 429 Too Many Requests\r\n", 32));
+  TEST_ASSERT_NOT_NULL(strstr(head, "\r\nRetry-After: 59\r\n"));
+  char cl[40];
+  snprintf(cl, sizeof cl, "\r\nContent-Length: %u\r\n", static_cast<unsigned>(blen));
+  TEST_ASSERT_NOT_NULL(strstr(head, cl));
+  TEST_ASSERT_NOT_NULL(strstr(head, "\r\n\r\n"));
   TEST_ASSERT_EQUAL(200, s.handle(at(req("GET", "/api/status"), 9000)).status);  // 조회는 그대로
   TEST_ASSERT_EQUAL(429, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 66999)).status);
   TEST_ASSERT_EQUAL(200, s.handle(at(req("DELETE", "/api/subscribe", "", kTok), 67000)).status);  // 1분 뒤 풀림
@@ -784,6 +795,20 @@ void test_settings_worst_case_fits_buffer() {
   reportMargin("/api/settings", n);
 }
 
+// reason phrase·응답 머리 (DES-NET-03): 잠기지 않은 응답에는 Retry-After 없음, 버퍼가 작으면 0
+void test_reason_phrase_and_head() {
+  TEST_ASSERT_EQUAL_STRING("Too Many Requests", reasonPhrase(429));
+  TEST_ASSERT_EQUAL_STRING("Unauthorized", reasonPhrase(401));
+  TEST_ASSERT_EQUAL_STRING("", reasonPhrase(299));
+  Response ok;
+  char head[160];
+  TEST_ASSERT_TRUE(buildResponseHead(ok, 2, head, sizeof head) > 0);
+  TEST_ASSERT_EQUAL(0, strncmp(head, "HTTP/1.1 200 OK\r\n", 17));
+  TEST_ASSERT_NULL(strstr(head, "Retry-After"));
+  char tiny[20];
+  TEST_ASSERT_EQUAL(0, buildResponseHead(ok, 2, tiny, sizeof tiny));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_routes_and_methods);
@@ -811,5 +836,6 @@ int main(int, char**) {
   RUN_TEST(test_settings_get_post_roundtrip);
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_settings_worst_case_fits_buffer);
+  RUN_TEST(test_reason_phrase_and_head);
   return UNITY_END();
 }

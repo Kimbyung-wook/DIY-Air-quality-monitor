@@ -511,9 +511,39 @@ Response Service::error(int status, const char* msg) { return json(status, build
 
 Response Service::lockedResponse(uint32_t now_ms) {
   JsonDocument doc;
+  const uint32_t wait = limiter_.retryAfterS(now_ms);
   doc["error"] = "토큰 오답이 많아 잠시 막음";
-  doc["retry_after_s"] = limiter_.retryAfterS(now_ms);
-  return json(429, finish(doc, buf_, sizeof buf_));
+  doc["retry_after_s"] = wait;  // 본문에도 유지 (헤더를 못 읽는 클라이언트·Edge 드라이버용)
+  Response r = json(429, finish(doc, buf_, sizeof buf_));
+  if (r.status == 429) r.retry_after_s = wait > 0 ? wait : 1;
+  return r;
+}
+
+const char* reasonPhrase(int status) {
+  switch (status) {
+    case 200: return "OK";
+    case 400: return "Bad Request";
+    case 401: return "Unauthorized";
+    case 403: return "Forbidden";
+    case 404: return "Not Found";
+    case 405: return "Method Not Allowed";
+    case 409: return "Conflict";
+    case 413: return "Content Too Large";
+    case 429: return "Too Many Requests";
+    case 500: return "Internal Server Error";
+    case 503: return "Service Unavailable";
+    default: return "";
+  }
+}
+
+size_t buildResponseHead(const Response& r, size_t body_len, char* out, size_t cap) {
+  char retry[40] = "";
+  if (r.retry_after_s > 0) snprintf(retry, sizeof retry, "Retry-After: %lu\r\n", static_cast<unsigned long>(r.retry_after_s));
+  const int n = snprintf(out, cap,
+                         "HTTP/1.1 %d %s\r\nContent-Type: application/json\r\nContent-Length: %lu\r\n%s"
+                         "Connection: close\r\n\r\n",
+                         r.status, reasonPhrase(r.status), static_cast<unsigned long>(body_len), retry);
+  return (n > 0 && static_cast<size_t>(n) < cap) ? static_cast<size_t>(n) : 0;
 }
 
 // 허브 연결 (REQ-SEC-11·12, DEC-SEC-06): 창이 열려 있을 때 한 번만 토큰을 주고 바로 닫음.

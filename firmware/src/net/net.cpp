@@ -170,8 +170,21 @@ void handleAll() {
     q.remote_ip = ip;
     q.now_ms = millis();
     const api::Response r = g_api->handle(q);
+    const size_t len = strlen(r.body);
+    if (r.retry_after_s > 0) {
+      // 429 (DES-SEC-03): WebServer는 429의 reason phrase를 비워 보내고 Retry-After를 넣을 길이 없어 소켓에 직접 씀.
+      // 핸들러가 아무것도 send하지 않으면 WebServer는 응답을 더 쓰지 않음 (_finalizeResponse는 chunked일 때만)
+      char head[160];
+      const size_t h = api::buildResponseHead(r, len, head, sizeof head);
+      WiFiClient cl = g_server.client();
+      if (h > 0) {
+        cl.write(reinterpret_cast<const uint8_t*>(head), h);
+        cl.write(reinterpret_cast<const uint8_t*>(r.body), len);
+        return;
+      }
+    }
     // 응답 버퍼(최대 3 KB)를 그대로 보냄 (send(…, const char*)는 String으로 한 번 복사함, D6)
-    g_server.send_P(r.status, "application/json", r.body, strlen(r.body));
+    g_server.send_P(r.status, "application/json", r.body, len);
     return;
   }
   if (g_st.ap_active) {

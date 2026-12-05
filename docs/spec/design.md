@@ -880,7 +880,7 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
 
 ### DES-NET-03 HTTP API — 구현 · **스키마 단일 기준**
 
-HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤더 필수, 틀리면 401.
+HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤더 필수, 틀리면 401. 오답이 많아 잠긴 동안(DES-SEC-03)은 🔒 요청에 `429 Too Many Requests` + `Retry-After: <초>` 헤더, 본문 `{"error", "retry_after_s"}`.
 
 만족: REQ-NET-08~12, REQ-SEC-01·08 · 코드 `lib/api` (ArduinoJson 7.4.3), 시험 `test_api`
 

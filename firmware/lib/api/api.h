@@ -129,8 +129,17 @@ class AuthLimiter {
 
 struct Response {
   int status = 200;
-  const char* body = "";  // JSON (Service 안의 버퍼)
+  const char* body = "";       // JSON (Service 안의 버퍼)
+  uint32_t retry_after_s = 0;  // 0이 아니면 `Retry-After` 헤더 (429, DES-SEC-03)
 };
+
+// HTTP 상태 줄의 reason phrase (RFC 9110). Arduino WebServer는 429 등을 빈 문자열로 보내므로 직접 씀. 모르면 ""
+const char* reasonPhrase(int status);
+
+// 응답 머리 (상태 줄 + Content-Type·Content-Length·[Retry-After]·Connection: close + 빈 줄).
+// WebServer::send가 reason phrase나 Retry-After를 못 넣는 응답(429)을 net.cpp가 소켓에 직접 쓸 때 씀.
+// 반환: 길이 (cap이 모자라면 0)
+size_t buildResponseHead(const Response& r, size_t body_len, char* out, size_t cap);
 
 class Backend {
  public:
