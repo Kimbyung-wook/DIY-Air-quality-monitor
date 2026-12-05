@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1168" viewBox="0 0 1300 1168">
-<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1168" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1144" fill="none" stroke="#111" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1190" viewBox="0 0 1300 1190">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1190" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1166" fill="none" stroke="#111" stroke-width="1.2"/>
 <text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >SCD41 모듈 (알리익스프레스) 부품 도면</text>
 <text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원점(○) = 핀헤더 쪽 짧은 변·위 긴 변 모서리, PCB 아랫면. PCB는 실측 (공식 도면 없음), SCD41 본체는 SCD4x 데이터시트 v1.7 §4.1.</text>
 <text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.</text>
@@ -256,21 +256,27 @@
 <rect x="40.00" y="1026.50" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1026.50" x2="290.00" y2="1048.50" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="1026.50" x2="690.00" y2="1048.50" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1041.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >고정</text>
-<text x="296.0" y="1041.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >구멍 없음 → 양면 접착테이프 (PCB 아랫면)</text>
-<text x="696.0" y="1041.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<text x="46.0" y="1041.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >케이스 연결</text>
+<text x="296.0" y="1041.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >STEMMA QT 케이블 (한쪽 끝 4가닥을 4핀에 납땜, 다른 끝 → SEN6x 브레이크아웃 QT①, 2026-12-05 사용자. ~~4핀 → 스택 핀 줄 선 납땜~~). QT 색: 빨 → VCC, 검 → GND, 노 → SCL, 파 → SDA</text>
+<text x="696.0" y="1041.5" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
 <rect x="40.00" y="1048.50" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1048.50" x2="290.00" y2="1070.50" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="1048.50" x2="690.00" y2="1070.50" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
-<text x="296.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
-<text x="696.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
+<text x="46.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >고정</text>
+<text x="296.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >구멍 없음 → 양면 접착테이프 (PCB 아랫면)</text>
+<text x="696.0" y="1063.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="1070.50" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="1070.50" x2="290.00" y2="1092.50" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="1070.50" x2="690.00" y2="1092.50" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="1085.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
+<text x="296.0" y="1085.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
+<text x="696.0" y="1085.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
 <rect x="810.00" y="754.50" width="450.00" height="134.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" stroke-dasharray="8 4"/>
 <text x="824.0" y="776.5" font-size="14" font-weight="700" fill="#111111" text-anchor="start" >확인 필요 (가정·미확인)</text>
 <text x="824.0" y="802.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 센서 중심 ↔ 짧은 변 6.6 해석이 맞는지 (중심 x = 15.6)</text>
 <text x="824.0" y="824.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 핀 이름 순서·핀 줄 위치</text>
 <text x="824.0" y="846.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 뒷면 부품 높이 (테이프 자리)</text>
 <text x="824.0" y="868.5" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 센서 위 흰 막(필터)을 막지 않게, 통풍구 쪽으로</text>
-<text x="40.0" y="1100.5" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >"해석" = 사용자 설명을 치수로 옮긴 값. 바닥판·덮개 모양은 docs/datasheets/SCD4x_datasheet_v1.7_2025-04.pdf p24 그림 3.</text>
-<text x="40.0" y="1119.5" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >흰 보호막은 떼지 말 것 (데이터시트).</text>
+<text x="40.0" y="1122.5" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >"해석" = 사용자 설명을 치수로 옮긴 값. 바닥판·덮개 모양은 docs/datasheets/SCD4x_datasheet_v1.7_2025-04.pdf p24 그림 3.</text>
+<text x="40.0" y="1141.5" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >흰 보호막은 떼지 말 것 (데이터시트).</text>
 </svg>

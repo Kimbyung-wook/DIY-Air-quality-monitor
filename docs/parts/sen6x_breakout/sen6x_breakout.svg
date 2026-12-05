@@ -89,12 +89,20 @@
 <line x1="342.50" y1="393.90" x2="351.50" y2="393.90" stroke="#111111" stroke-width="0.55" />
 <line x1="342.50" y1="403.90" x2="351.50" y2="403.90" stroke="#111111" stroke-width="0.55" />
 <text x="327.2" y="392.0" font-size="9" font-weight="400" fill="#111111" text-anchor="middle" >QT</text>
+<line x1="295.00" y1="388.90" x2="265.00" y2="388.90" stroke="#111111" stroke-width="0.55" />
+<line x1="295.00" y1="388.90" x2="287.00" y2="394.90" stroke="#111111" stroke-width="0.55" />
+<line x1="295.00" y1="388.90" x2="287.00" y2="382.90" stroke="#111111" stroke-width="0.55" />
+<text x="278.0" y="407.3" font-size="7" font-weight="400" fill="#111111" text-anchor="middle" >케이블</text>
 <rect x="541.00" y="362.90" width="10.00" height="52.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.55" />
 <line x1="511.50" y1="373.90" x2="502.50" y2="373.90" stroke="#111111" stroke-width="0.55" />
 <line x1="511.50" y1="383.90" x2="502.50" y2="383.90" stroke="#111111" stroke-width="0.55" />
 <line x1="511.50" y1="393.90" x2="502.50" y2="393.90" stroke="#111111" stroke-width="0.55" />
 <line x1="511.50" y1="403.90" x2="502.50" y2="403.90" stroke="#111111" stroke-width="0.55" />
 <text x="526.8" y="392.0" font-size="9" font-weight="400" fill="#111111" text-anchor="middle" >QT</text>
+<line x1="559.00" y1="388.90" x2="589.00" y2="388.90" stroke="#111111" stroke-width="0.55" />
+<line x1="559.00" y1="388.90" x2="567.00" y2="394.90" stroke="#111111" stroke-width="0.55" />
+<line x1="559.00" y1="388.90" x2="567.00" y2="382.90" stroke="#111111" stroke-width="0.55" />
+<text x="576.0" y="407.3" font-size="7" font-weight="400" fill="#111111" text-anchor="middle" >케이블</text>
 <text x="376.2" y="462.8" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >VIN</text>
 <text x="401.6" y="430.8" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >3Vo</text>
 <text x="427.0" y="462.8" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >GND</text>
@@ -243,13 +251,13 @@
 <line x1="290.00" y1="974.80" x2="290.00" y2="996.80" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="974.80" x2="690.00" y2="996.80" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="989.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >STEMMA QT × 2</text>
-<text x="296.0" y="989.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >좌우 짧은 변 가운데, 변에 붙음, 4.25 × 7</text>
-<text x="696.0" y="989.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
+<text x="296.0" y="989.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >좌우 짧은 변 가운데, 변에 붙음, 4.25 × 7. 입구가 짧은 변 바깥을 봄 (케이블은 보드 면과 나란히 바깥에서 꽂음, 그림 화살표)</text>
+<text x="696.0" y="989.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >자료·사진 (Adafruit 안내서 Pinouts: GH = 위 긴 변, STEMMA = 왼쪽 위 LED 아래 → 좌우 짧은 변 + 판매 사진)</text>
 <rect x="40.00" y="996.80" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="996.80" x2="290.00" y2="1018.80" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="996.80" x2="690.00" y2="1018.80" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >STEMMA QT 사용</text>
-<text x="296.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >안 씀 (2026-12-05 사용자): 선은 0.1인치 핀 줄에 납땜. QT는 외형·높이(깊이 겹침 검사)로만</text>
+<text x="296.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >~~안 씀~~ → 씀 (2026-12-05 사용자 "되도록이면 STEMMA QT 핀을 활용"): QT① ← SCD41 케이블, QT② → 레인 버스 케이블. 케이스 판3에서 짧은 변 = 위·아래 (스택 180°)</text>
 <text x="696.0" y="1011.8" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
 <rect x="40.00" y="1018.80" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1018.80" x2="290.00" y2="1040.80" stroke="#111111" stroke-width="0.5" />

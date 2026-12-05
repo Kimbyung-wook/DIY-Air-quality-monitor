@@ -567,6 +567,10 @@ def part_breakout(sht):
                 yy = cy - 1.5 + k * 1.0
                 t.ln(sv, (x_out + sg * qd, yy), (x_out + sg * (qd + 0.9), yy), LW_THIN)
             t.tx(sv, (x_out + sg * qd / 2 + sg * 0.6, cy), "QT", 9)
+            t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 3.5, cy), LW_THIN)   # 케이블 꽂는 방향: 입구가 짧은 변 바깥을 봄
+            t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 1.3, cy + 0.6), LW_THIN)
+            t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 1.3, cy - 0.6), LW_THIN)
+            t.tx(sv, (x_out - sg * 2.2, cy + 1.6), "케이블", 7)
         for k, nm in enumerate(BO_HDR_NAMES):
             x = hx0 + k * 2.54
             t.tx(sv, (x, BO_HDR_Y + (1.6 if k % 2 == 0 else -1.6)), nm, 8)
@@ -618,8 +622,8 @@ def part_breakout(sht):
         ("두께 (부품 포함)", f"{T:g} (판매처)", "자료"),
         ("고정 구멍", f"Ø{BO_HOLE_D:g} × 4 (부품 이름에서 추정), 중심 ↔ 변 {BO_HOLE_EDGE:g}", "자료"),
         ("구멍 간격", f"{BO_L - 2 * BO_HOLE_EDGE:.2f} × {BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산"),
-        ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에 붙음, {qd:g} × {qw:g}", "사진 추정"),
-        ("STEMMA QT 사용", "안 씀 (2026-12-05 사용자): 선은 0.1인치 핀 줄에 납땜. QT는 외형·높이(깊이 겹침 검사)로만", "해석"),
+        ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에 붙음, {qd:g} × {qw:g}. 입구가 짧은 변 바깥을 봄 (케이블은 보드 면과 나란히 바깥에서 꽂음, 그림 화살표)", "자료·사진 (Adafruit 안내서 Pinouts: GH = 위 긴 변, STEMMA = 왼쪽 위 LED 아래 → 좌우 짧은 변 + 판매 사진)"),
+        ("STEMMA QT 사용", "~~안 씀~~ → 씀 (2026-12-05 사용자 \"되도록이면 STEMMA QT 핀을 활용\"): QT① ← SCD41 케이블, QT② → 레인 버스 케이블. 케이스 판3에서 짧은 변 = 위·아래 (스택 180°)", "해석"),
         ("QT 높이 / PCB 두께", f"{qh:g} / {PCB_T:g}", "가정"),
         ("핀 구멍 5개", " · ".join(BO_HDR_NAMES) + f", 2.54, 줄 y {BO_HDR_Y:g}", "사진 추정"),
     ]
