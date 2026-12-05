@@ -58,6 +58,49 @@ size_t decodeOne(const unsigned char* s, uint32_t* cp) {
 
 }  // namespace
 
+namespace {
+int glyphWidth(uint32_t cp, int px) {
+  const bool wide = (cp >= 0x1100 && cp <= 0x11FF) || (cp >= 0x2E80 && cp != 0xFFFFFFFFu);
+  return wide ? px : px / 2;
+}
+}  // namespace
+
+int textWidthPx(const char* utf8, int px) {
+  int w = 0;
+  const unsigned char* s = reinterpret_cast<const unsigned char*>(utf8 ? utf8 : "");
+  while (*s) {
+    uint32_t cp;
+    s += decodeOne(s, &cp);
+    w += glyphWidth(cp, px);
+  }
+  return w;
+}
+
+size_t fitText(char* out, size_t out_size, const char* in, int px, int max_w) {
+  if (out_size == 0) return 0;
+  static const char kEllipsis[] = "\xE2\x80\xA6";  // "…" (폭 px/2)
+  const unsigned char* s = reinterpret_cast<const unsigned char*>(in ? in : "");
+  const bool fits = textWidthPx(in, px) <= max_w;
+  const int limit = fits ? max_w : max_w - px / 2;
+  const size_t tail = fits ? 0 : sizeof kEllipsis - 1;
+  size_t w = 0;
+  int width = 0;
+  while (*s) {
+    uint32_t cp;
+    const size_t n = decodeOne(s, &cp);
+    const int g = glyphWidth(cp, px);
+    if (width + g > limit || w + n + tail + 1 > out_size) break;
+    for (size_t i = 0; i < n; ++i) out[w++] = static_cast<char>(s[i]);
+    width += g;
+    s += n;
+  }
+  if (*s && w + tail + 1 <= out_size) {
+    for (size_t i = 0; i < tail; ++i) out[w++] = kEllipsis[i];
+  }
+  out[w] = '\0';
+  return w;
+}
+
 size_t fontSafeText(char* out, size_t out_size, const char* in) {
   if (out_size == 0) return 0;
   size_t w = 0;

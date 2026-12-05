@@ -54,8 +54,10 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     return;
   }
   drawHeader(c, "Wi-Fi", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
-  char ssid[sizeof s.ssid];  // 공유기 이름은 아무 UTF-8 → 글꼴에 없는 글자는 '?' (DEC-UI-34)
-  ui::fontSafeText(ssid, sizeof ssid, s.ssid);
+  // 공유기 이름은 아무 UTF-8 → 글꼴에 없는 글자는 '?' (DEC-UI-34). 값 칸(x 60~232, 172px)을 넘으면 "…" (24자쯤부터)
+  char safe[sizeof s.ssid], ssid[sizeof s.ssid + 4];
+  ui::fontSafeText(safe, sizeof safe, s.ssid);
+  ui::fitText(ssid, sizeof ssid, safe, 14, kWidth - 8 - 60);
   const struct { const char* k; const char* v; uint16_t col; } rows[] = {
       {"상태", s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 (다시 시도 중)" : "설정 없음"), s.wifi_connected ? kOk : kDanger},
       {"SSID", ssid[0] ? ssid : "--", kText},

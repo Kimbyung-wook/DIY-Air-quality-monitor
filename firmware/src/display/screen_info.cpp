@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 
+#include "font_text.h"
 #include "power_monitor.h"
 #include "ui_logic.h"
 
@@ -48,8 +49,10 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   char reason[40] = "?", boot[32] = "?", clock[32], fan[ui::kFanCleanTextLen] = "-";
   const int tz = ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin;
   if (ctx.info != nullptr) {
-    snprintf(reason, sizeof reason, "%s · 저전압 %lu", ctx.info->reset_reason,
-             static_cast<unsigned long>(ctx.info->brownout_count));
+    // 값 칸 158px (x 82~240): 가장 긴 "deepsleep·저전압 99999" 154px (공백·가운뎃점 사이 띄움 빼서 줄임)
+    char raw[40];
+    snprintf(raw, sizeof raw, "%s·저전압 %lu", ctx.info->reset_reason, static_cast<unsigned long>(ctx.info->brownout_count));
+    ui::fitText(reason, sizeof reason, raw, 14, kWidth - 82);
     snprintf(boot, sizeof boot, "%lu번째", static_cast<unsigned long>(ctx.info->boot_count));
     const InfoView& f = *ctx.info;  // 팬 세정 (REQ-UI-26)
     ui::formatFanClean(fan, sizeof fan, f.fan_known, f.fan_running, f.fan_ever, f.fan_since_s, f.fan_days);

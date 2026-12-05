@@ -256,6 +256,33 @@ void test_safe_text_truncates_on_char_boundary() {
   TEST_ASSERT_EQUAL_STRING(s32, ssid);
 }
 
+// 글자 폭 (efont 고정폭: 한글 px, ASCII·기호 px/2). 문구 넘침 검사용
+void test_text_width_px() {
+  TEST_ASSERT_EQUAL(35, textWidthPx("PM2.5", 14));
+  TEST_ASSERT_EQUAL(28, textWidthPx("\xEC\x98\xA8\xEB\x8F\x84", 14));  // "온도"
+  TEST_ASSERT_EQUAL(7, textWidthPx("\xC2\xB7", 14));                   // "·"
+  TEST_ASSERT_EQUAL(7, textWidthPx("\xE2\x80\xA6", 14));               // "…"
+  TEST_ASSERT_EQUAL(0, textWidthPx(nullptr, 14));
+}
+
+// 긴 SSID: 칸(172px)에 맞게 자르고 "…" (Wi-Fi 화면)
+void test_fit_text_ellipsis() {
+  char out[40];
+  fitText(out, sizeof out, "short", 14, 172);
+  TEST_ASSERT_EQUAL_STRING("short", out);
+  const char* ssid = "ABCDEFGHIJKLMNOPQRSTUVWXYZ012345";  // 32자 = 224px
+  fitText(out, sizeof out, ssid, 14, 172);
+  TEST_ASSERT_TRUE(textWidthPx(out, 14) <= 172);
+  TEST_ASSERT_EQUAL_STRING("ABCDEFGHIJKLMNOPQRSTUVW\xE2\x80\xA6", out);  // 23자 + "…" = 168px
+  // 한글은 글자 경계에서 자름 ("가나다라" 56px → 40px 칸: "가나" 28 + "…" 7)
+  fitText(out, sizeof out, "\xEA\xB0\x80\xEB\x82\x98\xEB\x8B\xA4\xEB\x9D\xBC", 14, 40);
+  TEST_ASSERT_EQUAL_STRING("\xEA\xB0\x80\xEB\x82\x98\xE2\x80\xA6", out);
+  // 버퍼가 작아도 UTF-8 중간에서 끊지 않음
+  char tiny[5];
+  fitText(tiny, sizeof tiny, "\xEA\xB0\x80\xEB\x82\x98\xEB\x8B\xA4", 14, 20);
+  TEST_ASSERT_TRUE(strlen(tiny) == 0 || strlen(tiny) == 3);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_charset_sorted_and_has_printable_ascii);
@@ -264,5 +291,7 @@ int main(int, char**) {
   RUN_TEST(test_safe_text_replaces_missing_glyphs);
   RUN_TEST(test_safe_text_broken_utf8);
   RUN_TEST(test_safe_text_truncates_on_char_boundary);
+  RUN_TEST(test_text_width_px);
+  RUN_TEST(test_fit_text_ellipsis);
   return UNITY_END();
 }

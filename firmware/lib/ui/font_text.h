@@ -15,4 +15,12 @@ bool fontHasGlyph(uint32_t cp);
 // 반환: out에 쓴 바이트 수 (NUL 제외). out_size 0이면 아무것도 안 씀.
 size_t fontSafeText(char* out, size_t out_size, const char* in);
 
+// 한글 글꼴(efontKR 서브셋) px 크기에서 글자 폭 합 (px). efont는 고정폭: 한글·한자(U+1100~11FF, U+2E80~)는 px,
+// 그 밖(ASCII, '·' '°' '³' '…' 등)은 px/2. 깨진 바이트는 '?'(px/2)로 셈
+int textWidthPx(const char* utf8, int px);
+
+// in이 max_w(px)를 넘으면 글자 경계에서 잘라 끝에 "…"를 붙임 (결과 폭 ≤ max_w). 들어가면 그대로 복사.
+// 반환: out에 쓴 바이트 수. 밖에서 온 문자열은 먼저 fontSafeText로 다듬을 것
+size_t fitText(char* out, size_t out_size, const char* in, int px, int max_w);
+
 }  // namespace ui
