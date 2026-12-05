@@ -1530,7 +1530,7 @@ def draw_assembly():
 
     side_section(1490, 230, 30.0, False, "C. 측면 단면 (X = 30에서 잘라 오른쪽에서 봄 · 왼쪽 = 앞)")
     XC2 = SCD_C[0]
-    pass  # side_section(2340, 230, XC2, True, f"C'. 반대편 측면 단면 (X = {XC2:g}에서 잘라 왼쪽에서 봄 · 오른쪽 = 앞)")
+    side_section(2340, 230, XC2, True, f"C'. 반대편 측면 단면 (X = {XC2:g}에서 잘라 왼쪽에서 봄 · 오른쪽 = 앞)")
 
     # ---------- D. 귀 · 노치 상세 (×8)
     dx, dy = 170, 940

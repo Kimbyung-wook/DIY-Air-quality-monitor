@@ -228,6 +228,100 @@
 <line x1="1765.0" y1="680.0" x2="1801.0" y2="680.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1805.0" y1="715.0" x2="1805.0" y2="680.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1811.0" y="701.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="start" >발 7</text>
+<text x="2280.0" y="170.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >C'. 반대편 측면 단면 (X = 7.1에서 잘라 왼쪽에서 봄 · 오른쪽 = 앞)</text>
+<line x1="2635.0" y1="715.0" x2="2320.0" y2="715.0" stroke="#6d4c41" stroke-width="2" />
+<rect x="2605.0" y="680.0" width="10.0" height="35.0" rx="0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
+<polyline points="2605.0,715.0 2340.0,715.0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="2340.0" y="230.0" width="275.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
+<rect x="2340.0" y="670.0" width="265.0" height="10.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="2552.0" y="670.0" width="11.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="2481.0" y="670.0" width="21.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="2354.5" y="670.0" width="11.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="2481.0" y="230.0" width="21.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="2354.5" y="230.0" width="11.0" height="10.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<rect x="2605.0" y="240.0" width="10.0" height="440.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
+<rect x="2605.0" y="340.9" width="10.0" height="245.8" rx="0" fill="#ffffff" stroke="#6a1b9a" stroke-width="1.2" />
+<text x="2621.0" y="467.8" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="start" >TFT 창</text>
+<rect x="2587.5" y="312.5" width="17.5" height="302.5" rx="0" fill="#6a1b9a33" stroke="#6a1b9a" stroke-width="1" />
+<rect x="2579.5" y="262.5" width="8.0" height="385.0" rx="0" fill="#43a04755" stroke="#2e7d32" stroke-width="1" />
+<rect x="2552.5" y="240.0" width="10.0" height="430.0" rx="0" fill="#b39ddb" stroke="#6a1b9a" stroke-width="1" />
+<rect x="2557.0" y="266.2" width="22.5" height="14.7" rx="0" fill="#ffcc80" stroke="#e65100" stroke-width="1" />
+<text x="2557.5" y="222.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >받침판</text>
+<rect x="2491.5" y="231.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<text x="2504.5" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판1</text>
+<rect x="2481.5" y="231.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<text x="2478.5" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판2</text>
+<rect x="2355.0" y="231.0" width="10.0" height="448.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<text x="2352.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판3</text>
+<rect x="2501.5" y="485.0" width="30.0" height="130.0" rx="2" fill="#3949ab33" stroke="#3949ab" stroke-width="1.2" />
+<text x="2512.5" y="550.0" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" transform="rotate(-90 2512.5 550.0)">NodeMCU-32S</text>
+<rect x="2501.5" y="421.0" width="46.0" height="61.5" rx="2" fill="#c6282833" stroke="#c62828" stroke-width="1.2" />
+<text x="2520.5" y="451.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" transform="rotate(-90 2520.5 451.8)">470µF ×2</text>
+<rect x="2501.5" y="358.0" width="46.0" height="61.5" rx="2" fill="#c6282833" stroke="#c62828" stroke-width="1.2" />
+<text x="2520.5" y="388.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" transform="rotate(-90 2520.5 388.8)">470µF ×2</text>
+<rect x="2501.5" y="314.0" width="25.0" height="42.5" rx="2" fill="#c6282833" stroke="#c62828" stroke-width="1.2" />
+<text x="2510.0" y="335.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" transform="rotate(-90 2510.0 335.2)">AMS</text>
+<rect x="2390.0" y="270.5" width="91.5" height="112.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
+<text x="2435.8" y="330.5" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO</text>
+<rect x="2416.5" y="582.0" width="60.0" height="80.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="1.2" />
+<line x1="2466.5" y1="582.0" x2="2466.5" y2="662.0" stroke="#90a4ae" stroke-width="0.8" />
+<line x1="2456.5" y1="582.0" x2="2456.5" y2="662.0" stroke="#90a4ae" stroke-width="0.8" />
+<line x1="2446.5" y1="582.0" x2="2446.5" y2="662.0" stroke="#90a4ae" stroke-width="0.8" />
+<line x1="2436.5" y1="582.0" x2="2436.5" y2="662.0" stroke="#90a4ae" stroke-width="0.8" />
+<line x1="2426.5" y1="582.0" x2="2426.5" y2="662.0" stroke="#90a4ae" stroke-width="0.8" />
+<text x="2446.5" y="622.0" font-size="9" font-weight="700" fill="#455a64" text-anchor="middle" transform="rotate(-90 2446.5 622.0)" stroke="#fff" stroke-width="3" paint-order="stroke">받침 2T × 6</text>
+<rect x="2372.2" y="554.0" width="39.2" height="111.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
+<text x="2391.9" y="609.5" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(-90 2391.9 609.5)">SCD41</text>
+<rect x="2365.0" y="393.0" width="29.0" height="127.0" rx="2" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.2" />
+<text x="2375.5" y="456.5" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(-90 2375.5 456.5)">SHT45</text>
+<rect x="2403.0" y="393.0" width="29.5" height="127.0" rx="2" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.2" />
+<text x="2413.8" y="456.5" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" transform="rotate(-90 2413.8 456.5)">브레이크아웃</text>
+<rect x="2355.0" y="607.0" width="10.0" height="50.0" rx="0" fill="#ffffff" stroke="#78909c" stroke-width="1" />
+<text x="2330.0" y="369.0" font-size="11" font-weight="700" fill="#546e7a" text-anchor="end" >판3 창 = 뒷면 통풍 →</text>
+<rect x="2385.8" y="670.0" width="75.0" height="10.0" rx="0" fill="#ffffff" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<rect x="2385.8" y="230.0" width="75.0" height="10.0" rx="0" fill="#ffffff" stroke="#2e7d32" stroke-width="1" stroke-dasharray="3 2"/>
+<line x1="2443.2" y1="713.0" x2="2443.2" y2="204.0" stroke="#2e7d32" stroke-width="2" marker-end="url(#arr)" stroke-dasharray="8 4"/>
+<text x="2435.2" y="200.0" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="end" >공기 ↑ (바닥 → 뚜껑 통기구)</text>
+<line x1="2605.0" y1="680.0" x2="2605.0" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2552.5" y1="680.0" x2="2552.5" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2605.0" y1="741.0" x2="2552.5" y2="741.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2578.8" y="737.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >10.5</text>
+<line x1="2552.5" y1="680.0" x2="2552.5" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2501.5" y1="680.0" x2="2501.5" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2552.5" y1="741.0" x2="2501.5" y2="741.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2527.0" y="737.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >10.2</text>
+<line x1="2481.5" y1="680.0" x2="2481.5" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2365.0" y1="680.0" x2="2365.0" y2="745.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2481.5" y1="741.0" x2="2365.0" y2="741.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2423.2" y="737.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >23.3</text>
+<line x1="2355.0" y1="680.0" x2="2355.0" y2="771.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2340.0" y1="680.0" x2="2340.0" y2="771.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2355.0" y1="767.0" x2="2340.0" y2="767.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2347.5" y="763.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >3</text>
+<line x1="2605.0" y1="680.0" x2="2605.0" y2="771.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2501.5" y1="680.0" x2="2501.5" y2="771.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2605.0" y1="767.0" x2="2501.5" y2="767.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2553.2" y="763.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >판1 앞면 20.7</text>
+<line x1="2615.0" y1="680.0" x2="2615.0" y2="801.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2340.0" y1="680.0" x2="2340.0" y2="801.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2615.0" y1="797.0" x2="2340.0" y2="797.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2477.5" y="793.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >바깥 깊이 55.0 5)</text>
+<line x1="2481.5" y1="662.0" x2="2481.5" y2="831.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2372.2" y1="662.0" x2="2372.2" y2="831.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2481.5" y1="827.0" x2="2372.2" y2="827.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2426.9" y="823.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >SCD41 + 받침 21.85</text>
+<line x1="2372.2" y1="665.0" x2="2372.2" y2="857.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2365.0" y1="680.0" x2="2365.0" y2="857.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2372.2" y1="853.0" x2="2365.0" y2="853.0" stroke="#37474f" stroke-width="1" />
+<text x="2359.0" y="857.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >덮개 ↔ 판3 1.45</text>
+<line x1="2340.0" y1="715.0" x2="2254.0" y2="715.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2340.0" y1="230.0" x2="2254.0" y2="230.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2250.0" y1="715.0" x2="2250.0" y2="230.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2244.0" y="476.5" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >바깥 높이 97 (발 포함)</text>
+<line x1="2340.0" y1="715.0" x2="2314.0" y2="715.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2340.0" y1="680.0" x2="2314.0" y2="680.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="2310.0" y1="715.0" x2="2310.0" y2="680.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="2304.0" y="701.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >발 7</text>
 <text x="40.0" y="900.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >D. 귀 · 옆벽 노치 상세 (확대, 오른쪽 벽 위, 앞에서 봄)</text>
 <rect x="266.0" y="1140.0" width="32.0" height="96.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" />
 <rect x="170.0" y="948.0" width="128.0" height="32.0" rx="0" fill="#cfd8dc" stroke="#455a64" stroke-width="1.5" stroke-dasharray="6 3"/>
