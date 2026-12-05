@@ -31,7 +31,7 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
 - 제작성 검토 반영 (2026-12-05, 사용자 결정): 공구 지름 TOOL_D 하나에서 판 간격·도그본·최소 절단 폭 (업체 답 오면 이 값만),
   자를 선에 도그본, 고정 = 앞벽·옆벽·바닥 접착 / 뚜껑·Z판 묶음·TFT 받침판 끼움, TFT 받침판 뒤 덧판 2T + M3 × 8 인서트(에폭시),
   받침판 핀헤더 창 장원형, 앞벽 ↔ 터치 틈, 앞 칸 통기구, 경첩 1 테이프 폭, 살 검사, 슬롯 폭 = 실두께 TW_REAL,
-  DXF 내보내기 → docs/case-sheet-layout.dxf (R12 ASCII, mm). 바깥 깊이 59.5 → 60.6
+  DXF 내보내기 → docs/case-sheet-layout.dxf (R12, mm, 한글 글자는 ANSI_949). 바깥 깊이 59.5 → 60.6
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -2805,10 +2805,11 @@ def _flat_holes(holes):
     return [path_flat(h[1]) if h[0] == "p" else (h[1], h[2], h[3]) for h in holes]
 
 
-def sheet_label_xy(n, holes, bb):
-    """판 이름(2줄, 약 15 × 7.5) 자리: 가운데에서 가까운 순으로 구멍·창 사각과 안 겹치는 곳."""
+def sheet_label_xy(n, holes, bb, scale=1.0, margin=3.0, strict=False):
+    """판 이름(2줄, 약 15 × 7.5) 자리: 가운데에서 가까운 순으로 구멍·창 사각과 안 겹치는 곳.
+    scale = 글자 크기 비율, strict = 자리 없으면 None (DXF가 더 작은 글자로 다시 찾음)."""
     x0, y0, x1, y1 = bb
-    hw, hh = max(len(n) * 1.9, 7.5), 4.2
+    hw, hh = max(len(n) * 1.9, 7.5) * scale, 4.2 * scale
     boxes = []
     for h in holes:
         if h[0] == "p":
@@ -2822,11 +2823,11 @@ def sheet_label_xy(n, holes, bb):
                    key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
     for lx, ly in cands:
         r = (lx - hw, ly - hh - 1.0, lx + hw, ly + hh)
-        if r[0] < x0 + 3 or r[2] > x1 - 3 or r[1] < y0 + 3 or r[3] > y1 - 3:
+        if r[0] < x0 + margin or r[2] > x1 - margin or r[1] < y0 + margin or r[3] > y1 - margin:
             continue
         if not any(r[0] < b[2] + 0.5 and b[0] - 0.5 < r[2] and r[1] < b[3] + 0.5 and b[1] - 0.5 < r[3] for b in boxes):
             return lx, ly - 1.0
-    return cx, cy
+    return None if strict else (cx, cy)
 
 
 def _place(n, o, h, x, y, rot):
@@ -3026,20 +3027,27 @@ WARN += _sw + _fw
 OKS += _so + _fo
 
 
-# ---------------------------------------------------------------- DXF (2026-12-05): 업체 도면, AutoCAD R12 ASCII, mm, 새 의존성 없음
-def _dxf_str(s):
-    return "".join(c if ord(c) < 128 else f"\\U+{ord(c):04X}" for c in s)
+# ---------------------------------------------------------------- DXF (2026-12-05): 업체 도면, AutoCAD R12 (ANSI_949), mm, 새 의존성 없음
+# 한글 글자 (2026-12-05 사용자 "한국어 화자가 볼 내용"): R12 유지 + 헤더 $DWGCODEPAGE ANSI_949 + 글자 바이트 CP949 +
+# 글꼴 스타일 HANGUL (malgun.ttf). R12에는 UTF-8이 없지만 코드 페이지는 있음 → AutoCAD·국내 CAM·ezdxf가 그대로 한글로 읽음.
+# ~~\U+ 이스케이프~~ (읽는 프로그램마다 달라 □·? 로 깨짐) → ~~영문 약칭 DXF_NAMES (252a73b)~~ → 이 방식
+DXF_CODEPAGE, DXF_ENC = "ANSI_949", "cp949"
+DXF_STYLE, DXF_FONT = "HANGUL", "malgun.ttf"   # 맑은 고딕 (윈도우 기본). 없으면 업체 CAD가 비슷한 글꼴로 바꿈
 
 
-# 2026-12-05 ezdxf 1.4.5 검토: R12에는 UTF-8이 없어 한글 이름(\U+ 이스케이프)이 업체 CAD·CAM 글꼴에 따라 □·? 로 깨짐
-# → DXF 이름은 영문 약칭 (뜻은 build-manual §4.2 표). 덧판 = D + 위치
-DXF_NAMES = {"앞벽": "FRONT", "옆벽 왼 (USB)": "SIDE-L (USB)", "옆벽 오른": "SIDE-R", "바닥": "BOTTOM", "뚜껑": "LID",
-             "판1": "P1", "판2": "P2", "판3": "P3", "TFT 받침판": "TFT-PLATE",
-             "덧판 왼위": "D-LT", "덧판 오른위": "D-RT", "덧판 왼아래": "D-LB", "덧판 오른아래": "D-RB"}
+def dxf_text_tables(g):
+    """TABLES 안 STYLE 표 (글꼴). 두 생성기 (gen_fit_coupon.py 포함)가 같이 씀."""
+    g(0, "TABLE"); g(2, "STYLE"); g(70, 1)
+    g(0, "STYLE"); g(2, DXF_STYLE); g(70, 0); g(40, 0.0); g(41, 1.0); g(50, 0.0); g(71, 0); g(42, 2.5); g(3, DXF_FONT); g(4, "")
+    g(0, "ENDTAB")
 
 
-def _dxf_name(n):
-    return DXF_NAMES.get(n) or _dxf_str(n)
+def dxf_text(g, x, y, h, s, layer="LABEL", center=False):
+    """center = True: (x, y)가 글자 가운데 (R12 가로 맞춤 72 = 1, 세로는 기준선을 h/2 내림)."""
+    yb = y - h / 2 if center else y
+    g(0, "TEXT"); g(8, layer); g(10, float(x)); g(20, float(yb)); g(30, 0.0); g(40, float(h)); g(1, s); g(7, DXF_STYLE)
+    if center:
+        g(72, 1); g(11, float(x)); g(21, float(yb)); g(31, 0.0)
 
 
 def write_dxf(name="case-sheet-layout.dxf"):
@@ -3063,14 +3071,16 @@ def write_dxf(name="case-sheet-layout.dxf"):
     g(999, "case-sheet-layout.dxf - gen_fold_case_draft.py, units mm, layer CUT = cut lines only")
     g(0, "SECTION"); g(2, "HEADER")
     g(9, "$ACADVER"); g(1, "AC1009")
+    g(9, "$DWGCODEPAGE"); g(3, DXF_CODEPAGE)
     g(9, "$INSBASE"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
-    g(9, "$EXTMIN"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
+    g(9, "$EXTMIN"); g(10, 0.0); g(20, -12.0); g(30, 0.0)
     g(9, "$EXTMAX"); g(10, SHEET_W); g(20, SHEET_H); g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"); g(2, "TABLES")
     g(0, "TABLE"); g(2, "LTYPE"); g(70, 1)
     g(0, "LTYPE"); g(2, "CONTINUOUS"); g(70, 0); g(3, "Solid line"); g(72, 65); g(73, 0); g(40, 0.0)
     g(0, "ENDTAB")
+    dxf_text_tables(g)
     layers = (("0", 7), ("CUT", 1), ("LABEL", 5), ("SHEET", 8))
     g(0, "TABLE"); g(2, "LAYER"); g(70, len(layers))
     for nm, col in layers:
@@ -3087,18 +3097,26 @@ def write_dxf(name="case-sheet-layout.dxf"):
             else:
                 x, y = fy(h[1], h[2])
                 g(0, "CIRCLE"); g(8, "CUT"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, float(h[3]))
-        small = n.startswith("덧판")
-        lx, ly = ((bb[0] + 0.8, bb[3] - 0.8) if small else sheet_label_xy(n, holes, bb))
-        x, y = fy(lx, ly)
-        g(0, "TEXT"); g(8, "LABEL"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, 1.2 if small else 3.0)
-        g(1, _dxf_name(n))
+        if n.startswith("덧판"):      # 10 × 10 조각: "왼위" 처럼 위치만 (덧판 4장은 한 덩어리라 구별됨)
+            x, y = fy(bb[0] + 0.8, bb[3] - 0.8)
+            dxf_text(g, x, y, 1.2, n.replace("덧판 ", ""))
+            continue
+        # 가운데 글자 (높이 3)가 구멍·통기구와 겹치면 작게 (바닥·뚜껑은 통기구 사이 여백에 높이 1.2~1.8)
+        for sc, mg in ((1.0, 3.0), (0.6, 1.5), (0.4, 1.0)):
+            at = sheet_label_xy(n, holes, bb, sc, mg, strict=True)
+            if at:
+                break
+        else:
+            sc, at = 0.4, ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
+        x, y = fy(*at)
+        dxf_text(g, x, y, 3.0 * sc, n, center=True)
     # 시트 아래 (시트 밖, 안 자름): 단위·재료·레이어 안내 (R12는 $INSUNITS 없음 → 글로 적음)
-    g(0, "TEXT"); g(8, "LABEL"); g(10, 0.0); g(20, -6.0); g(30, 0.0); g(40, 3.0)
-    g(1, f"UNITS mm, 1:1  SHEET {SHEET_W:g} x {SHEET_H:g}  FOAM PVC (FORMEX) 2T  CUT = layer CUT only. Lines = finished edges: tool offset OUTSIDE outlines, INSIDE holes (assumed tool D {TOOL_D:g})")
+    dxf_text(g, 0.0, -6.0, 3.0, f"본 가공 · 단위 mm, 1:1 · 원판 {SHEET_W:g} × {SHEET_H:g} · 포맥스(발포 PVC) 2T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
+    dxf_text(g, 0.0, -11.0, 3.0, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g} (엔드밀 지름 {TOOL_D:g} 가정)")
     g(0, "ENDSEC")
     g(0, "EOF")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
-    with open(path, "w", encoding="ascii", newline="\r\n") as fh:
+    with open(path, "w", encoding=DXF_ENC, newline="\r\n") as fh:
         fh.write("\n".join(L) + "\n")
     print("wrote", path)
     return path
@@ -3114,7 +3132,7 @@ def dxf_readback(path):
         return True, f"ezdxf {ezdxf.__version__}로 읽음: CUT 개체 {n_cut}개"
     except ImportError:
         pass
-    with open(path, encoding="ascii") as fh:
+    with open(path, encoding=DXF_ENC) as fh:
         raw = fh.read().splitlines()
     if len(raw) % 2:
         return False, "코드/값 줄 수가 홀수"
@@ -3266,7 +3284,7 @@ if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     _dxf = write_dxf()
     _good, _msg = dxf_readback(_dxf)
-    (OKS if _good else WARN).append(f"DXF {os.path.basename(_dxf)} (R12 ASCII, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: {_msg}")
+    (OKS if _good else WARN).append(f"DXF {os.path.basename(_dxf)} (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: {_msg}")
     report()
     draw_top()
     draw_wiring()

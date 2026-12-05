@@ -3,7 +3,7 @@
 
 실행: python docs/gen_fit_coupon.py   (gen_fold_case_draft.py의 상수·도그본 코드를 그대로 가져옴 → TOOL_D·TW_REAL·틈을
       거기서 바꾸면 이 조각도 같이 바뀜)
-  → docs/fit-coupon.svg (1:1 그림 + 설명), docs/fit-coupon.dxf (업체 도면, R12 ASCII, mm, 레이어 CUT·LABEL·SHEET)
+  → docs/fit-coupon.svg (1:1 그림 + 설명), docs/fit-coupon.dxf (업체 도면, R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT·LABEL·SHEET)
 
 무엇을 시험하나 (본 케이스의 끼움을 그대로 옮김, 왼쪽 → 오른쪽 한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20):
   A 슬롯판 (뚜껑·바닥 슬롯): 닫힌 슬롯 한 장 폭 TW_REAL + 2c, 두 장(판1+판2) 폭 2·TW_REAL + 2c, 길이 = 혀 20 + 2 × SLOT_END.
@@ -162,11 +162,12 @@ def write_dxf(path):
         g(0, "SEQEND"); g(8, layer)
 
     def text(x, y, h, s):
-        g(0, "TEXT"); g(8, "LABEL"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, float(h)); g(1, s)
+        G.dxf_text(g, x, y, h, s)
 
     g(999, "fit-coupon.dxf - gen_fit_coupon.py, units mm, layer CUT = cut lines only")
     g(0, "SECTION"); g(2, "HEADER")
     g(9, "$ACADVER"); g(1, "AC1009")
+    g(9, "$DWGCODEPAGE"); g(3, G.DXF_CODEPAGE)
     g(9, "$INSBASE"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
     g(9, "$EXTMIN"); g(10, 0.0); g(20, -12.0); g(30, 0.0)
     g(9, "$EXTMAX"); g(10, float(SHEET_W)); g(20, float(SHEET_H)); g(30, 0.0)
@@ -175,6 +176,7 @@ def write_dxf(path):
     g(0, "TABLE"); g(2, "LTYPE"); g(70, 1)
     g(0, "LTYPE"); g(2, "CONTINUOUS"); g(70, 0); g(3, "Solid line"); g(72, 65); g(73, 0); g(40, 0.0)
     g(0, "ENDTAB")
+    G.dxf_text_tables(g)
     layers = (("0", 7), ("CUT", 1), ("LABEL", 5), ("SHEET", 8))
     g(0, "TABLE"); g(2, "LAYER"); g(70, len(layers))
     for nm, col in layers:
@@ -190,16 +192,20 @@ def write_dxf(path):
                 poly(h[1], "CUT")
             else:
                 g(0, "CIRCLE"); g(8, "CUT"); g(10, float(h[1])); g(20, float(h[2])); g(30, 0.0); g(40, float(h[3]))
-    text(AX + 4, AY + AH - 5, 2.5, "A")
-    text(BX + 4, BY + 3, 2.5, "B")
-    text(CX0 + 18, CY0 + 18, 2.5, "C")
-    text(DX0 + 18, DY0 + 8, 2.5, "D")
-    text(0.0, -5.0, 2.5, f"FIT TEST COUPON  UNITS mm, 1:1  FOAM PVC (FORMEX) 2T  CUT = layer CUT only")
-    text(0.0, -10.0, 2.5, f"Lines = finished edges: tool offset OUTSIDE outlines, INSIDE holes (assumed tool D {G.TOOL_D:g}). "
-                          f"Clearance per side left->right 0.05/0.10/0.15/0.20")
+    text(AX + 4, AY + AH - 5, 2.5, "A 슬롯판")
+    text(BX + 4, BY + 3, 2.5, "B 노치판")
+    text(CX0 + 10, CY0 + 18, 2.5, "C 핑거 받는 판")
+    text(DX0 + 11, DY0 + 8, 2.5, "D 핑거 혀 판")
+    for i, c in enumerate(CS):     # 한쪽 틈 (A 슬롯 아래, B 노치 아래)
+        for x in (AX + 8 + 8 * i, AX + 44 + 10 * i):
+            text(x - 2.2, AY + 2.5, 1.5, f"{c:.2f}")
+            text(x - 2.2, BY + BH - NOTCH_D - 3.5, 1.5, f"{c:.2f}")
+    text(0.0, -5.0, 2.5, f"끼움 시험 조각 · 단위 mm, 1:1 · 포맥스(발포 PVC) 2T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
+    text(0.0, -10.0, 2.5, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 (엔드밀 지름 {G.TOOL_D:g} 가정) · "
+                          f"숫자 = 한쪽 틈, 왼쪽 → 오른쪽 0.05 · 0.10 · 0.15 · 0.20")
     g(0, "ENDSEC")
     g(0, "EOF")
-    with open(path, "w", encoding="ascii", newline="\r\n") as fh:
+    with open(path, "w", encoding=G.DXF_ENC, newline="\r\n") as fh:
         fh.write("\n".join(L) + "\n")
 
 
