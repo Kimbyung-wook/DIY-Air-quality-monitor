@@ -122,8 +122,13 @@ constexpr Rect kRescan{70, 262, 100, 36};
 // 터치 보정 [시작]
 constexpr Rect kTouchCalStart{70, 230, 100, 40};
 
-// 경고 기준 목록 (REQ-UI-11, 2026-12-05 표 → 목록): 제목줄 아래 y 24부터 한 줄 26px, 10줄 → 284. 아래 안내 1줄
-constexpr int kThrTop = 24, kThrRowH = 26;
+// 경고 기준 표 (REQ-UI-11, DEC-UI-38): 머리줄 22~42, 줄 43부터 한 줄 25px, 10줄 → 293. 아래 안내 1줄
+// 열 4개 (항목·단위·경고·위험, 조건 열 없음): 값 열이 76px라 범위 값 "4950~5000*"(70px)도 14px로 들어감
+constexpr int kThrHeadY = 22, kThrHeadH = 20;
+constexpr int kThrTop = 43, kThrRowH = 25;
+constexpr int kThrColLabelX = 6, kThrColUnitX = 48;      // 왼쪽 맞춤
+constexpr int kThrColWarnX = 124, kThrColDangerX = 200;  // 가운데 맞춤 (각 열 76px)
+constexpr int kThrValueColW = 76;
 inline Rect thresholdRow(int i) { return Rect{0, kThrTop + i * kThrRowH, kWidth, kThrRowH}; }
 
 // 경고 기준 편집: 조건 4개, 값 상자(경고 y 62, 위험 y 122), −/+, [기본값으로], [저장]

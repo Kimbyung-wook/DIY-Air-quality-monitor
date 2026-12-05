@@ -728,24 +728,30 @@ function drawWifi() {
   button('apmode', 120, 262, 108, 36, '설정 모드', { stroke: C.warn, c: C.warn, hold: () => { S.wifiState = 'ap'; S.apStart = S.apReveal = performance.now(); S.apPass = newApPass(); }, holdColor: '#6b4310' });
 }
 
-// ---------------------------------------------------------------- 화면: 경고 기준 (목록, 2026-12-05 표 → 목록)
-// 한 줄 26px (y 24~284): 이름 왼쪽, 오른쪽 "경고 / 위험 단위" 14px. 범위 조건은 "18~28", 바꾼 값 뒤 '*'
+// ---------------------------------------------------------------- 화면: 경고 기준 (표, DEC-UI-38)
+// 2026-12-05 사용자 결정 "표 형식이 보기 좋은데": 항목·단위·경고·위험 4열 (조건 열은 편집 화면에).
+// 머리줄 22~42 (12px), 줄 43부터 25px (값·단위 14px). 값 열 76px 가운데 맞춤 → "4950~5000*"(70px)도 들어감
 function drawThresholds() {
   header('경고 기준', '메뉴', 'menu');
+  const X = { label: 6, unit: 48, warn: 124, danger: 200 };
+  rect(0, 22, W, 20, '#080808');
+  txt('항목', X.label, 32, { s: 12, c: C.dim });
+  txt('단위', X.unit, 32, { s: 12, c: C.dim });
+  txt('경고', X.warn, 32, { s: 12, a: 'center', c: C.warn });
+  txt('위험', X.danger, 32, { s: 12, a: 'center', c: C.danger });
   THR_ORDER.forEach((k, i) => {
-    const y = 24 + i * 26, t = thr[k], d = DEF[k], id = 'thr_' + k;
-    if (pressed(id)) rect(0, y, W, 26, C.tilePress);
+    const y = 43 + i * 25, t = thr[k], d = DEF[k], id = 'thr_' + k;
+    if (pressed(id)) rect(0, y, W, 25, C.tilePress);
     const modW = t.cond !== d.cond || thrText(t.cond, t.warn) !== thrText(d.cond, d.warn);
     const modD = t.cond !== d.cond || thrText(t.cond, t.danger) !== thrText(d.cond, d.danger);
-    txt(ITEMS[k].label, 8, y + 13, { s: 14 });
-    const parts = [[thrText(t.cond, t.warn) + (modW ? '*' : ''), C.warn], [' / ', C.dim],
-      [thrText(t.cond, t.danger) + (modD ? '*' : ''), C.danger], [' ' + ITEMS[k].unit, C.dim]];
-    let x = W - 8;
-    for (let j = parts.length - 1; j >= 0; j--) { txt(parts[j][0], x, y + 13, { s: 14, a: 'right', c: parts[j][1] }); x -= textWidth(parts[j][0], { s: 14 }); }
-    hline(0, W, y + 25, '#232323');
-    hit(id, 0, y, W, 26, { tap: () => { S.edit = Object.assign({ k, sel: 'w0', err: '' }, clone({ cond: t.cond, warn: t.warn, danger: t.danger })); go('thrEdit'); } });
+    txt(ITEMS[k].label, X.label, y + 12, { s: 14 });
+    txt(ITEMS[k].unit, X.unit, y + 12, { s: 14, c: C.dim });
+    txt(thrText(t.cond, t.warn) + (modW ? '*' : ''), X.warn, y + 12, { s: 14, a: 'center', c: C.warn });
+    txt(thrText(t.cond, t.danger) + (modD ? '*' : ''), X.danger, y + 12, { s: 14, a: 'center', c: C.danger });
+    hline(0, W, y + 24, '#232323');
+    hit(id, 0, y, W, 25, { tap: () => { S.edit = Object.assign({ k, sel: 'w0', err: '' }, clone({ cond: t.cond, warn: t.warn, danger: t.danger })); go('thrEdit'); } });
   });
-  txt('경고 / 위험 · * 바꾼 값 · 눌러 편집', W / 2, 302, { s: 12, a: 'center', c: C.dim });
+  txt('* 바꾼 값 · 줄을 눌러 편집 (조건도)', W / 2, 306, { s: 12, a: 'center', c: C.dim });
 }
 function validEdit(e) {
   const [w, d] = [e.warn, e.danger];

@@ -553,6 +553,15 @@ void test_threshold_rows_follow_table_order() {
   TEST_ASSERT_TRUE(last.y + last.h <= layout::kHeight);
 }
 
+// 경고 기준 표 (DEC-UI-38): 머리줄 아래부터 줄, 값 열 두 개가 화면 안, 범위 값 최대 10글자(14px 글꼴 70px)가 들어감
+void test_threshold_table_columns_fit() {
+  TEST_ASSERT_TRUE(layout::thresholdRow(0).y >= layout::kThrHeadY + layout::kThrHeadH);
+  TEST_ASSERT_TRUE(layout::kThrColWarnX + layout::kThrValueColW / 2 <= layout::kThrColDangerX - layout::kThrValueColW / 2);
+  TEST_ASSERT_TRUE(layout::kThrColDangerX + layout::kThrValueColW / 2 <= layout::kWidth);
+  TEST_ASSERT_TRUE(layout::kThrColWarnX - layout::kThrValueColW / 2 >= layout::kThrColUnitX + 35);  // 단위 "ug/m³" 35px
+  TEST_ASSERT_TRUE(layout::kThrValueColW >= 10 * 7);  // "4950~5000*"
+}
+
 void test_threshold_edit_adjust_and_save() {
   Menu m = editRow(6);  // CO2 초과 1000 / 2000, 한 칸 50
   tap(m, layout::kThrPlus);
@@ -792,6 +801,7 @@ int main(int, char**) {
   RUN_TEST(test_wifi_setup_active_shows_stop_button);
   RUN_TEST(test_brightness_locked_when_backlight_fixed);
   RUN_TEST(test_threshold_rows_follow_table_order);
+  RUN_TEST(test_threshold_table_columns_fit);
   RUN_TEST(test_threshold_edit_adjust_and_save);
   RUN_TEST(test_threshold_save_rejects_looser_danger);
   RUN_TEST(test_threshold_condition_change_moves_values);

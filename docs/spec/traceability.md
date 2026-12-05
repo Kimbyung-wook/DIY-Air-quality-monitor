@@ -155,7 +155,7 @@
 | REQ-UI-08 | DES-UI-04 | DEC-UI-07 | lib/ui/alert | test_ui, test_api (test_validate_threshold_rules) | VER-UI-08 (T) | 구현 · 실물 미확인 |
 | REQ-UI-09 | DES-UI-04 | DEC-UI-08 | lib/ui/alert | test_ui | VER-UI-09 (T·R) | 구현 · 실물 미확인 |
 | REQ-UI-10 | DES-UI-02, DES-UI-04 | — | lib/ui/menu, lib/ui/alert (`formatThresholdValues`·`sameThresholdValues`·`thresholdDecimals`), src/display/screen_settings.cpp | test_menu, test_ui (test_threshold_text_and_same_values) | VER-UI-10 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-11 | DES-UI-01 | DEC-UI-07, DEC-UI-37 | src/display/screen_settings.cpp (`drawThresholds` 목록 2026-12-05, 편집 화면 조건·근거), lib/ui/touch_layout.h (`thresholdRow`) | test_menu, 시뮬레이터 thresholds.png·threshold_edit.png | VER-UI-11 (H) | 구현 · 실물 미확인 |
+| REQ-UI-11 | DES-UI-01 | DEC-UI-07, DEC-UI-38 | src/display/screen_settings.cpp (`drawThresholds` 4열 표, 편집 화면 조건·근거), lib/ui/touch_layout.h (`thresholdRow`, `kThrCol*`) | test_menu (test_threshold_table_columns_fit), 시뮬레이터 thresholds.png·threshold_edit.png | VER-UI-11 (H) | 구현 · 실물 미확인 |
 | REQ-UI-12 | DES-UI-04 | — | lib/ui/alert, src/display/screen_settings.cpp | H | VER-UI-12 (H) | 구현 · 실물 미확인 |
 | REQ-UI-13 | DES-UI-04 | — | lib/ui/alert | test_menu, test_api | VER-UI-13 (T) | 구현 · 실물 미확인 |
 | REQ-UI-14 | DES-UI-04 | — | lib/ui/menu | test_menu | VER-UI-14 (T) | 구현 · 실물 미확인 |

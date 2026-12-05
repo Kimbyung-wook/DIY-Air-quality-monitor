@@ -35,9 +35,15 @@ void footer(lgfx::LGFX_Sprite& c, const char* right, const TouchView& t) {
 // --- 경고 기준 (§3.4, REQ-UI-10·12·11·08) -------------------------------------------------
 
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  // 목록 (2026-12-05, 표가 좁다는 지적): 한 줄에 "이름 … 경고 / 위험 단위", 14px.
-  // 경고 주황·위험 빨강, 범위 조건(범위 내·외)은 "18~28", 기본값과 다르면 값 뒤 '*'. 조건·근거는 편집 화면에
+  // 표 (DEC-UI-38, 2026-12-05 사용자 결정 "표 형식이 보기 좋은데"): 항목·단위·경고·위험 4열, 머리줄 12, 값·단위 14.
+  // 조건 열은 없음 (편집 화면에). 범위 조건은 "18~28", 기본값과 다르면(조건 포함) 값 뒤 '*'
   drawHeader(c, "경고 기준", "메뉴", ctx.touch);
+  const int hy = L::kThrHeadY + L::kThrHeadH / 2;
+  c.fillRect(0, L::kThrHeadY, kWidth, L::kThrHeadH, kTableHead);
+  text(c, fontSmall(), kDim, middle_left, L::kThrColLabelX, hy, "항목");
+  text(c, fontSmall(), kDim, middle_left, L::kThrColUnitX, hy, "단위");
+  text(c, fontSmall(), kWarn, middle_center, L::kThrColWarnX, hy, "경고");
+  text(c, fontSmall(), kDanger, middle_center, L::kThrColDangerX, hy, "위험");
   for (int r = 0; r < ui::kThresholdRows; ++r) {
     const int k = ui::thresholdRowItem(r);
     const ui::Rect row = L::thresholdRow(r);
@@ -45,28 +51,20 @@ void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const ui::Threshold& d = ui::defaultThreshold(k);
     if (ctx.touch.on(row)) c.fillRect(row.x, row.y, row.w, row.h, kTilePress);
     const int y = row.y + row.h / 2;
-    char w[24], dd[24], unit[16];
+    char w[24], dd[24];
     const int dec = ui::thresholdDecimals(t.warn[0]) | ui::thresholdDecimals(t.warn[1]) |
                     ui::thresholdDecimals(t.danger[0]) | ui::thresholdDecimals(t.danger[1]);
     ui::formatThresholdValues(w, sizeof w - 1, t, false, dec);
     ui::formatThresholdValues(dd, sizeof dd - 1, t, true, dec);
     if (!ui::sameThresholdValues(t, d, false)) strcat(w, "*");
     if (!ui::sameThresholdValues(t, d, true)) strcat(dd, "*");
-    snprintf(unit, sizeof unit, " %s", ui::itemInfo(k).unit);
-    text(c, fontLabel(), kText, middle_left, 8, y, ui::itemInfo(k).label);
-    // 오른쪽부터: 단위(회색) · 위험(빨강) · " / " · 경고(주황)
-    c.setFont(fontLabel());
-    int x = kWidth - 8;
-    text(c, fontLabel(), kDim, middle_right, x, y, unit);
-    x -= c.textWidth(unit);
-    text(c, fontLabel(), kDanger, middle_right, x, y, dd);
-    x -= c.textWidth(dd);
-    text(c, fontLabel(), kDim, middle_right, x, y, " / ");
-    x -= c.textWidth(" / ");
-    text(c, fontLabel(), kWarn, middle_right, x, y, w);
+    text(c, fontLabel(), kText, middle_left, L::kThrColLabelX, y, ui::itemInfo(k).label);
+    text(c, fontLabel(), kDim, middle_left, L::kThrColUnitX, y, ui::itemInfo(k).unit);
+    text(c, fontLabel(), kWarn, middle_center, L::kThrColWarnX, y, w);
+    text(c, fontLabel(), kDanger, middle_center, L::kThrColDangerX, y, dd);
     c.drawFastHLine(0, row.y + row.h - 1, kWidth, kGrid);
   }
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 302, "경고 / 위험 · * 바꾼 값 · 눌러 편집");
+  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 306, "* 바꾼 값 · 줄을 눌러 편집 (조건도)");
 }
 
 void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
