@@ -66,9 +66,10 @@ void test_ten_second_points_for_10m_graph() {
   TEST_ASSERT_EQUAL(2, r.size(k10m));
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 4.0f, r.at(k10m, 0, 0).avg);
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 8.0f, r.at(k10m, 0, 1).avg);
-  feed(r, &t, 15 * 60, 1);
-  TEST_ASSERT_EQUAL(60, r.size(k10m));  // 10분(60점)에서 멈춤
+  feed(r, &t, 35 * 60, 1);
+  TEST_ASSERT_EQUAL(180, r.size(k10m));  // 30분(180점) 보관에서 멈춤 (한 화면 60점 × 3, DEC-UI-40)
   TEST_ASSERT_EQUAL(10, periodInfo(k10m).seconds);
+  TEST_ASSERT_EQUAL(60, periodInfo(k10m).points);
 }
 
 void test_ten_minutes_make_one_24h_point_and_record() {
@@ -98,7 +99,7 @@ void test_four_hours_make_one_30d_point() {
   TEST_ASSERT_TRUE(bits & (1u << k30d));
   TEST_ASSERT_EQUAL(1, r.size(k30d));
   TEST_ASSERT_EQUAL(24, r.size(k24h));
-  TEST_ASSERT_EQUAL(60, r.size(k1h));  // 1시간 링은 60점에서 멈춤
+  TEST_ASSERT_EQUAL(240, r.size(k1h));  // 1분 점 링은 4시간(240점)에서 멈춤
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, r.at(k30d, 0, 0).avg);
   TEST_ASSERT_FALSE(r.lastRecord(k24h).boot_first);  // 두 번째부터는 부팅 첫 기록 아님
 }
@@ -408,7 +409,7 @@ void test_compact_keeps_last_records_with_small_buffer() {
 void test_compact_real_records_still_decode() {
   FakeFs fs;
   std::vector<uint8_t> v;
-  for (int i = 0; i < 300; ++i) {
+  for (int i = 0; i < 1000; ++i) {  // 2 × 보관 432개를 넘게
     Record a;
     a.epoch = kEpoch0 + i * 600u;
     for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
@@ -422,12 +423,12 @@ void test_compact_real_records_still_decode() {
                     static_cast<int>(compactRecords(fs, "/h24.bin", "/h24.tmp", kRecordSize,
                                                     Recorder::capacity(k24h), buf, sizeof buf)));
   const std::vector<uint8_t>& got = fs.files["/h24.bin"];
-  TEST_ASSERT_EQUAL(144 * kRecordSize, got.size());
+  TEST_ASSERT_EQUAL(432 * kRecordSize, got.size());  // 3일분 남김
   Record first, last;
   TEST_ASSERT_TRUE(decodeRecord(got.data(), &first));
-  TEST_ASSERT_TRUE(decodeRecord(got.data() + 143 * kRecordSize, &last));
-  TEST_ASSERT_EQUAL_FLOAT(156.0f, first.p[0].avg);
-  TEST_ASSERT_EQUAL_FLOAT(299.0f, last.p[0].avg);
+  TEST_ASSERT_TRUE(decodeRecord(got.data() + 431 * kRecordSize, &last));
+  TEST_ASSERT_EQUAL_FLOAT(568.0f, first.p[0].avg);
+  TEST_ASSERT_EQUAL_FLOAT(999.0f, last.p[0].avg);
 }
 
 void test_compact_write_failure_keeps_original() {
@@ -470,6 +471,35 @@ void test_compact_rename_fallback_and_recovery() {
   TEST_ASSERT_FALSE(g.exists("/h.tmp"));
 }
 
+// 보관 분량 (그래프 시간 이동, DEC-UI-40): 한 화면의 배수, 보관 − 한 화면은 반 화면의 배수 (이동 끝이 딱 맞게)
+void test_capacity_is_multiple_of_view() {
+  const int cap[kPeriodCount] = {180, 240, 432, 180};
+  for (int p = 0; p < kPeriodCount; ++p) {
+    const PeriodInfo& pi = periodInfo(p);
+    TEST_ASSERT_EQUAL(cap[p], pi.capacity);
+    TEST_ASSERT_EQUAL(cap[p], static_cast<int>(Recorder::capacity(p)));
+    TEST_ASSERT_EQUAL(0, pi.capacity % pi.points);
+    TEST_ASSERT_EQUAL(0, (pi.capacity - pi.points) % (pi.points / 2));
+  }
+  // 예산: 점 하나 60B × 1032점 + 누적기 (RAM 여유 60KB 이상 목표, 기기 free_heap 약 103KB에서 +35KB)
+  TEST_ASSERT_TRUE(sizeof(Recorder) < 64u * 1024u);
+}
+
+// 옛 펌웨어 기록 파일(24시간 144개 남김)을 그대로 읽어 3일 링을 채우기 시작 (형식 같음, 마이그레이션 없음)
+void test_restore_old_short_file_then_grow() {
+  Recorder r;
+  for (int i = 0; i < 288; ++i) {  // 옛 파일 최대 2 × 144
+    Record a;
+    a.epoch = kEpoch0 + i * 600u;
+    for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
+    r.restore(k24h, a);
+  }
+  r.finishRestore();
+  TEST_ASSERT_EQUAL(288, r.size(k24h));  // 예전엔 144에서 잘렸음
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.at(k24h, 0, 0).avg);
+  TEST_ASSERT_EQUAL_FLOAT(287.0f, r.at(k24h, 0, 287).avg);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
@@ -493,5 +523,7 @@ int main(int, char**) {
   RUN_TEST(test_compact_real_records_still_decode);
   RUN_TEST(test_compact_write_failure_keeps_original);
   RUN_TEST(test_compact_rename_fallback_and_recovery);
+  RUN_TEST(test_capacity_is_multiple_of_view);
+  RUN_TEST(test_restore_old_short_file_then_grow);
   return UNITY_END();
 }

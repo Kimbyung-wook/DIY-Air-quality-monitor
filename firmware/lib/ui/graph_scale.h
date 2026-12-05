@@ -21,8 +21,9 @@ GraphScale graphScale(float data_lo, float data_hi, const float* marks, int n_ma
 
 // 시간축 칸 수 (period = hist::Period 순서 0~3, 범위 밖은 0번)
 int graphTimeDivs(int period);
-// 시간축 눈금 글자: j = 0 (가장 옛날, 단위 포함 "-10분") ~ graphTimeDivs (오른쪽 끝 "지금"), 가운데는 숫자만 "-8"
-void graphTimeLabel(char* buf, size_t n, int period, int j);
+// 시간축 눈금 글자: j = 0 (가장 옛날, 단위 포함 "-10분") ~ graphTimeDivs (오른쪽 끝 "지금"), 가운데는 숫자만 "-8".
+// offset_points > 0 (시간 이동, REQ-UI-45): 오른쪽 끝도 숫자 "-30" (화면이 파랑으로), 나머지는 그만큼 더 옛날
+void graphTimeLabel(char* buf, size_t n, int period, int j, int offset_points = 0);
 // 점이 아직 없을 때 안내 ("모으는 중 (10초에 한 점)" …)
 const char* graphWaitText(int period);
 

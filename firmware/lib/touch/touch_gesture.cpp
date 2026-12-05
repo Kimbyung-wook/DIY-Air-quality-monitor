@@ -59,6 +59,8 @@ Event GestureDetector::update(bool touched, int x, int y, uint32_t now) {
     if (moved_) {
       if (absi(dx) >= kSwipeMinPx && absi(dx) * 2 > absi(dy) * 3)
         ev.type = dx < 0 ? EventType::SwipeLeft : EventType::SwipeRight;
+      else if (absi(dy) >= kSwipeMinPx && absi(dy) * 2 > absi(dx) * 3)
+        ev.type = dy < 0 ? EventType::SwipeUp : EventType::SwipeDown;
     } else if (repeats_ == 0 && !long_fired_) {
       ev.type = EventType::Tap;
     }

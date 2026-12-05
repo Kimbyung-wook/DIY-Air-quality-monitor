@@ -357,6 +357,8 @@ void pollTouch(uint32_t now) {
     return;
   }
   if (ev.type != touch::EventType::None) {
+    if (g_rec != nullptr)  // 그래프 시간 이동 한계 (REQ-UI-45)
+      for (int p = 0; p < ui::kPeriodCount; ++p) g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)));
     handleAction(g_menu.onTouch(ev));
     g_dirty = true;
   }
@@ -562,10 +564,15 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (sizeof(hist::Recorder) 27,912B = uint16 양자화, 예전 float 54,856B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
+  // 그래프 기록 (sizeof(hist::Recorder) 약 63KB = uint16 양자화 1032점, DEC-UI-40. 예전 한 화면분 27,912B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
+  const uint32_t max_block = ESP.getMaxAllocHeap();
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();
+  // 한 덩어리로 잡으므로 실물에서 확인: 실패하면 그래프가 비고 기록도 안 남음
+  Serial.printf("[hist] 기록 %u B %s (잡기 전 가장 큰 빈 블록 %lu B, 남은 힙 %lu B)\n",
+                static_cast<unsigned>(sizeof(hist::Recorder)), g_rec != nullptr ? "OK" : "할당 실패",
+                static_cast<unsigned long>(max_block), static_cast<unsigned long>(ESP.getFreeHeap()));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값

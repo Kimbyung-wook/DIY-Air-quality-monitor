@@ -213,7 +213,7 @@ bool saveTouchCal(const uint16_t cal[8]) {
 bool historyBegin() {
   // 파티션 표의 "spiffs" 칸: 본 보드 partitions_aq_4mb.csv 384KB (옛 S3 default_8MB.csv 약 1.5MB).
   // 마운트 실패(처음, 또는 huge_app에서 파티션을 바꿔 위치가 달라진 첫 부팅)면 포맷 → 기록은 지워지고 NVS 설정은 남음.
-  // 기록 파일 최대: /h24.bin 2×144×132 = 38,016 B, /h30.bin 2×180×132 = 47,520 B, 정리 중 임시 파일 최대 23,760 B → 약 109KB (384KB 안)
+  // 기록 파일 최대: /h24.bin 2×432×132 = 114,048 B, /h30.bin 2×180×132 = 47,520 B, 정리 중 임시 파일 최대 57,024 B → 약 219KB (384KB 안, DEC-UI-40)
   g_fs_ok = LittleFS.begin(true, "/littlefs", 4, "spiffs");
   Serial.printf("[hist] LittleFS %s (%u / %u bytes)\n", g_fs_ok ? "OK" : "실패",
                 g_fs_ok ? static_cast<unsigned>(LittleFS.usedBytes()) : 0u,

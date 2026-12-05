@@ -5,6 +5,8 @@
 // 이벤트 (update()가 한 번에 하나씩 돌려줌)
 //   Tap        : 움직이지 않고 뗌 (반복·길게 누름이 이미 나갔으면 Tap 없음). 좌표 = 누른 위치
 //   SwipeLeft/Right : 가로로 50px 이상, 세로 이동의 1.5배 넘게 움직이고 뗌
+//   SwipeUp/Down : 세로로 50px 이상, 가로 이동의 1.5배 넘게 움직이고 뗌 (끄는 동안 Drag도 나감: 스크롤 화면은 Drag만,
+//                  그래프는 Swipe만 씀, REQ-UI-46)
 //   Repeat     : 움직이지 않고 0.5초 누르면 시작, 0.12초마다 (−/+ 버튼 연속 조절). repeat_count = 1, 2, …
 //   LongPress  : 움직이지 않고 2초 누르면 한 번 (손을 떼기 전에 나감)
 //   Drag       : 20px 넘게 움직인 뒤 손가락이 움직일 때마다. dx, dy = 지난 Drag 이후 이동량 (스크롤용)
@@ -23,7 +25,7 @@ constexpr uint32_t kRepeatDelayMs = 500;
 constexpr uint32_t kRepeatIntervalMs = 120;
 constexpr uint32_t kLongPressMs = 2000;
 
-enum class EventType : uint8_t { None, Tap, SwipeLeft, SwipeRight, Repeat, LongPress, Drag };
+enum class EventType : uint8_t { None, Tap, SwipeLeft, SwipeRight, Repeat, LongPress, Drag, SwipeUp, SwipeDown };
 
 struct Event {
   EventType type = EventType::None;

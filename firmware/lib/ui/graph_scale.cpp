@@ -52,14 +52,23 @@ int graphTimeDivs(int period) {
   return kXDiv[periodIndex(period)];
 }
 
-void graphTimeLabel(char* buf, size_t n, int period, int j) {
+void graphTimeLabel(char* buf, size_t n, int period, int j, int offset_points) {
   static const int kXSpan[kPeriods] = {10, 60, 24, 30};
   static const char* const kXUnit[kPeriods] = {"분", "분", "시간", "일"};
+  static const long kPointS[kPeriods] = {10, 60, 600, 14400};    // 한 점 길이 (hist::periodInfo와 같음)
+  static const long kUnitS[kPeriods] = {60, 60, 3600, 86400};   // 글자 단위 길이
   const int p = periodIndex(period);
   const int ndiv = graphTimeDivs(p);
-  if (j >= ndiv) snprintf(buf, n, "지금");
-  else if (j <= 0) snprintf(buf, n, "-%d%s", kXSpan[p], kXUnit[p]);
-  else snprintf(buf, n, "-%d", kXSpan[p] * (ndiv - j) / ndiv);
+  // 이동량을 글자 단위로 (반 화면씩 움직이면 정수: 5분·30분·12시간)
+  const long off = offset_points > 0 ? (offset_points * kPointS[p] + kUnitS[p] / 2) / kUnitS[p] : 0;
+  if (j >= ndiv) {
+    if (off == 0) snprintf(buf, n, "지금");
+    else snprintf(buf, n, "-%ld", off);  // 숫자만 (단위는 맨 왼쪽 글자, 넓으면 옆 눈금과 겹침). 파랑으로 그림
+  } else if (j <= 0) {
+    snprintf(buf, n, "-%ld%s", kXSpan[p] + off, kXUnit[p]);
+  } else {
+    snprintf(buf, n, "-%ld", kXSpan[p] * (ndiv - j) / ndiv + off);
+  }
 }
 
 const char* graphWaitText(int period) {

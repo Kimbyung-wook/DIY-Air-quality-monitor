@@ -1,6 +1,6 @@
 // 자동 생성 파일: firmware/tools/font_subset.py — 직접 고치지 말 것.
 // 재생성: cd firmware && python tools/font_subset.py   (확인만: --check)
-// LovyanGFX 1.3.0 efontKR(u8g2 형식)에서 펌웨어가 쓰는 글자 422자(ASCII 95 + 그 밖 327)만 뽑은 서브셋 (DEC-UI-34).
+// LovyanGFX 1.3.0 efontKR(u8g2 형식)에서 펌웨어가 쓰는 글자 426자(ASCII 95 + 그 밖 331)만 뽑은 서브셋 (DEC-UI-34).
 // 글꼴 저작권: (c) 2000-2003 /efont/ The Electronic Font Open Laboratory (BSD 형식, LovyanGFX Fonts/efont/COPYRIGHT.txt)
 // 없는 글자는 코드 0 글리프('?')로 그려짐 (LovyanGFX가 없는 글자를 코드 0으로 바꿈).
 #pragma once
@@ -10,11 +10,11 @@
 #include <LovyanGFX.hpp>
 
 extern "C" {
-extern const uint8_t aq_efont_kr_sub_12[9268];
-extern const uint8_t aq_efont_kr_sub_14[9902];
-extern const uint8_t aq_efont_kr_sub_16[12251];
-extern const uint8_t aq_efont_kr_sub_12_b[9270];
-extern const uint8_t aq_efont_kr_sub_14_b[10002];
+extern const uint8_t aq_efont_kr_sub_12[9372];
+extern const uint8_t aq_efont_kr_sub_14[10015];
+extern const uint8_t aq_efont_kr_sub_16[12406];
+extern const uint8_t aq_efont_kr_sub_12_b[9372];
+extern const uint8_t aq_efont_kr_sub_14_b[10110];
 }
 
 namespace aqfont {

@@ -3,6 +3,7 @@
 
 #include <cmath>
 
+#include "graph_history.h"
 #include "menu.h"
 
 using namespace ui;
@@ -92,14 +93,15 @@ void test_tile_grid_matches_main_order() {
   TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
+// 위로 밀면 다음 항목, 아래로 밀면 이전 (REQ-UI-46)
 void test_graph_swipe_cycles_items_both_ways() {
   Menu m;
   tap(m, layout::tileRect(kTemp));
   Event e;
-  e.type = EventType::SwipeLeft;
+  e.type = EventType::SwipeUp;
   m.onTouch(e);
   TEST_ASSERT_EQUAL(kRh, m.graphItem());
-  e.type = EventType::SwipeRight;
+  e.type = EventType::SwipeDown;
   m.onTouch(e);
   m.onTouch(e);
   TEST_ASSERT_EQUAL(kHcho, m.graphItem());  // 처음에서 뒤로 → 마지막
@@ -490,7 +492,7 @@ void test_graph_period_buttons() {
   TEST_ASSERT_EQUAL(0, m.graphPeriod());
   tap(m, layout::periodButton(2));
   TEST_ASSERT_EQUAL(2, m.graphPeriod());
-  m.onTouch(ev(EventType::SwipeLeft, layout::tileRect(4)));  // 항목을 바꿔도 기간 유지
+  m.onTouch(ev(EventType::SwipeUp, layout::tileRect(4)));  // 항목을 바꿔도 기간 유지
   TEST_ASSERT_EQUAL(2, m.graphPeriod());
   TEST_ASSERT_EQUAL(kPm25, m.graphItem());
   tap(m, layout::periodButton(1));
@@ -797,6 +799,72 @@ void test_font_sizes_page_scrolls() {
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
 }
 
+// 그래프 시간 이동 (REQ-UI-45): 오른쪽으로 밀면 과거로 반 화면씩, 왼쪽은 최근 쪽, 끝에서 멈춤, 기간 버튼·나가기 = 지금
+void test_graph_time_shift() {
+  for (int p = 0; p < kPeriodCount; ++p) TEST_ASSERT_EQUAL(hist::periodInfo(p).points, kGraphViewPoints[p]);
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  tap(m, layout::periodButton(1));  // 1시간: 한 화면 60점, 반 화면 30
+  m.setGraphAvailable(1, 240);      // 4시간분 꽉 참
+  TEST_ASSERT_EQUAL(180, m.graphMaxOffset());
+  Event e;
+  e.type = EventType::SwipeRight;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(30, m.graphOffset());
+  for (int i = 0; i < 10; ++i) m.onTouch(e);
+  TEST_ASSERT_EQUAL(180, m.graphOffset());  // 맨 끝에서 멈춤
+  e.type = EventType::SwipeLeft;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(150, m.graphOffset());
+  e.type = EventType::SwipeUp;  // 항목을 바꿔도 시간 위치 유지
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(150, m.graphOffset());
+  TEST_ASSERT_EQUAL(1, m.graphPeriod());
+  e.type = EventType::SwipeLeft;
+  for (int i = 0; i < 10; ++i) m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.graphOffset());  // 지금에서 멈춤
+
+  e.type = EventType::SwipeRight;
+  m.onTouch(e);
+  tap(m, layout::periodButton(1));  // 같은 기간 버튼 = 지금으로
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  m.onTouch(e);
+  tap(m, layout::kBack);
+  tap(m, layout::tileRect(kCo2));
+  TEST_ASSERT_EQUAL(0, m.graphOffset());  // 다시 들어오면 지금
+  m.onTouch(e);
+  m.onScreenOff();
+  TEST_ASSERT_EQUAL(0, m.graphOffset());  // 화면이 꺼지면 메인, 지금
+}
+
+// 기록이 덜 모였을 때: 한 화면 이하면 못 움직임, 넘으면 반 화면 단위로 올림 (왼쪽이 조금 빔)
+void test_graph_time_shift_partial_history() {
+  Menu m;
+  tap(m, layout::tileRect(kPm25));  // 10분: 한 화면 60, 반 화면 30
+  m.setGraphAvailable(0, 60);
+  Event e;
+  e.type = EventType::SwipeRight;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  TEST_ASSERT_EQUAL(0, m.graphMaxOffset());
+  m.setGraphAvailable(0, 75);  // 15점 넘음 → 30까지
+  TEST_ASSERT_EQUAL(30, m.graphMaxOffset());
+  m.onTouch(e);
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(30, m.graphOffset());
+  m.setGraphAvailable(0, 50);  // 재부팅 등으로 줄면 한계로 당김
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  tap(m, layout::periodButton(2));  // 24시간: 반 화면 72
+  m.setGraphAvailable(2, 432);
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(72, m.graphOffset());
+  TEST_ASSERT_EQUAL(288, m.graphMaxOffset());
+  tap(m, layout::periodButton(3));  // 30일: 보관 = 한 화면 → 못 움직임
+  m.setGraphAvailable(3, 180);
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tile_opens_graph_of_that_item);
@@ -843,5 +911,7 @@ int main(int, char**) {
   RUN_TEST(test_select_rows_open_graph_of_chosen_item);
   RUN_TEST(test_factory_reset_needs_hold_on_info);
   RUN_TEST(test_font_sizes_page_scrolls);
+  RUN_TEST(test_graph_time_shift);
+  RUN_TEST(test_graph_time_shift_partial_history);
   return UNITY_END();
 }

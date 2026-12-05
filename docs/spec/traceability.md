@@ -7,17 +7,17 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 150 = 유효 137 + 폐기 13).
+상태별 개수 (2026-12-05 표에서 셈, 전체 153 = 유효 139 + 폐기 14).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
 | 실물 부분 확인 | 5 | 구현 · 실물 부분 확인 4, 구현 · 시험 통과 · 실물 부분 확인 1 |
-| 실물 미확인 | 107 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 미확인 | 109 | 구현 · 실물 미확인 105, 구현 · 시험 통과 · 실물 미확인 4 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 13 | 대체 ID는 상태 칸에 |
+| 폐기 | 14 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -27,11 +27,11 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 41 | 0 | 0 | 0 | 8 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 42 | 0 | 0 | 0 | 9 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 1 | 8 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 0 | 7 | 0 | 0 | 0 | 0 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -141,7 +141,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 43: 확인 2 · 부분 1 · 미확인 40. 폐기 6.
+유효 45: 확인 2 · 부분 1 · 미확인 42. 폐기 9.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -165,7 +165,7 @@
 | REQ-UI-18 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-18 (H) | 구현 · 실물 미확인 |
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
 | REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screen_graph.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
-| REQ-UI-21 | DES-UI-02, DES-UI-03 | — | lib/ui/menu | test_menu | VER-UI-21 (T) | 구현 · 실물 미확인 |
+| REQ-UI-21 | — | DEC-UI-40 | — | — | — | 폐기 → REQ-UI-45, REQ-UI-46 (2026-12-05) |
 | REQ-UI-22 | DES-UI-02 | DEC-UI-35 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-23 | DES-UI-01 | DEC-UI-36 | lib/sensors/readings.h, lib/ui/snapshot.h (`sht45_*`·`sen68_*`·`scd41_*` 온습도, `sen68_status`), lib/bridge, src/display/screen_sensors.cpp (`buildSections`) | test_bridge (test_snapshot_gets_representative_and_per_sensor_climate), 시뮬레이터 sensors.png | VER-UI-23 (H) | 구현 · 실물 미확인[^ui-23] |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
@@ -189,6 +189,8 @@
 | REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screen_net.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screen_net.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
 | REQ-UI-44 | DES-UI-01 | — | lib/ui/menu (`Page::FontSizes`), lib/ui/touch_layout.h (`kFontRowH`), src/display/screen_fonts.cpp (`drawFontSizes`) | test_menu `test_font_sizes_page_scrolls`, 시뮬레이터 font_sizes.png | VER-UI-44 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-45 | DES-UI-01, DES-UI-03 | DEC-UI-40 | lib/ui/menu (`graphOffset`·`graphMaxOffset`·`setGraphAvailable`), lib/ui/graph_scale (`graphTimeLabel` offset), src/display/screen_graph.cpp, src/main.cpp | test_menu `test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_ui 눈금 글자, 시뮬레이터 graph_past.png·graph_oldest.png | VER-UI-45 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-46 | DES-UI-03 | DEC-UI-40 | lib/touch (`SwipeUp`·`SwipeDown`), lib/ui/menu | test_touch `test_swipe_up_and_down`, test_menu `test_graph_swipe_cycles_items_both_ways` | VER-UI-46 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -268,12 +270,13 @@
 
 ## 9. 데이터 (DATA)
 
-유효 7: 모두 미확인.
+유효 8: 모두 미확인.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-DATA-08 | DES-DATA-01 | DEC-UI-40 | lib/history (`PeriodInfo::capacity`, Tier 180·240·432·180), src/storage (정리 때 보관분 남김), src/main.cpp (부팅 로그 힙) | test_history `test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-08 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |

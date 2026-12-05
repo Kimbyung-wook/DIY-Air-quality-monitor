@@ -466,6 +466,15 @@ void test_graph_time_axis_labels() {
     graphTimeLabel(b, sizeof b, c.p, c.j);
     TEST_ASSERT_EQUAL_STRING(c.s, b);
   }
+  // 시간 이동 (REQ-UI-45): 오른쪽 끝은 숫자만 (단위는 맨 왼쪽), 반 화면씩이면 정수
+  const struct { int p, j, off; const char* s; } shifted[] = {
+      {0, 5, 30, "-5"},    {0, 0, 30, "-15분"}, {0, 1, 30, "-13"},   {1, 4, 30, "-30"}, {1, 0, 180, "-240분"},
+      {1, 2, 180, "-210"}, {2, 4, 72, "-12"},   {2, 0, 288, "-72시간"}, {2, 4, 0, "지금"},
+  };
+  for (const auto& c : shifted) {
+    graphTimeLabel(b, sizeof b, c.p, c.j, c.off);
+    TEST_ASSERT_EQUAL_STRING(c.s, b);
+  }
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(0));
   TEST_ASSERT_EQUAL_STRING("모으는 중 (4시간에 한 점)", graphWaitText(3));
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(-1));

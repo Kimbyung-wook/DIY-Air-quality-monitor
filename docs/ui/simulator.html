@@ -333,7 +333,7 @@ function header(title, backLabel, backTo) {
   }
   txt(title, W / 2, 10, { s: 16, a: 'center' });  // 제목 16 (2026-12-05)
 }
-function go(page) { if (page === 'menu' && S.page === 'main') S.menuScroll = 0; S.page = page; S.sScroll = 0; S.backMain = false; }  // 메뉴 스크롤은 하위 화면에서 돌아와도 유지
+function go(page) { if (page === 'menu' && S.page === 'main') S.menuScroll = 0; S.page = page; S.sScroll = 0; S.gOff = 0; S.backMain = false; }  // 메뉴 스크롤은 하위 화면에서 돌아와도 유지
 // 상태바 아이콘으로 연 Wi-Fi·API 토큰 화면은 [< 메인]으로 메인에 (REQ-UI-42, DEC-UI-33)
 const backLabel = () => (S.backMain ? '메인' : '메뉴'), backPage = () => (S.backMain ? 'main' : 'menu');
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
@@ -426,10 +426,14 @@ const BASE = { temp: [24, 4], rh: [48, 18], pm1: [8, 10], pm25: [14, 22], pm10: 
   co2: [850, 450], co: [0.8, 2], voc: [115, 70], hcho: [45, 50] };
 const histCache = {};
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
+// 그래프 한 화면·보관 점 수 (펌웨어 hist::periodInfo points·capacity, DEC-UI-40)
+const GVIEW = [60, 60, 144, 180], GCAP = [180, 240, 432, 180];
+const GPOINT_S = [10, 60, 600, 14400], GUNIT_S = [60, 60, 3600, 86400];
+function gMaxOff(p) { const v = GVIEW[p], st = v / 2, extra = GCAP[p] - v; return extra <= 0 ? 0 : Math.ceil(extra / st) * st; }
 function hist(k, p) {
   const key = k + p;
   if (histCache[key]) return histCache[key];
-  const n = [60, 60, 144, 180][p], cyc = [0.5, 1, 2, 9][p], r = rng(k.length * 97 + p * 13 + k.charCodeAt(0));
+  const n = GCAP[p], cyc = [1.5, 4, 6, 9][p], r = rng(k.length * 97 + p * 13 + k.charCodeAt(0));  // 보관분 전체 (DEC-UI-40)
   const [b, a] = BASE[k], ph = r() * 6, out = [];
   for (let i = 0; i < n; i++) {
     const t = i / n;
@@ -446,11 +450,14 @@ function drawGraph() {
   ['10분', '1시간', '24시간', '30일'].forEach((l, i) => {  // DEC-UI-31
     const sel = S.period === i;
     button('per' + i, 4 + i * 59, 24, 55, 22, l, { fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
-      tap: () => { S.period = i; } });
+      tap: () => { S.period = i; S.gOff = 0; } });  // 기간 버튼 = 지금으로 (REQ-UI-45)
   });
   const px0 = 36, px1 = 236, py0 = 62, py1 = 296;
   txt(m.unit, 2, 54, { s: 12, c: C.dim });  // 세로축 단위 (DEC-UI-31)
-  const d = hist(k, S.period);
+  // 보이는 구간 (REQ-UI-45): 오른쪽 끝 = 최근에서 gOff점 전, 폭 = 한 화면
+  const all = hist(k, S.period), view = GVIEW[S.period], off = S.gOff || 0;
+  const d = all.slice(Math.max(0, all.length - off - view), all.length - off);
+  const atEnd = off > 0 && off === gMaxOff(S.period);
   let dmin = Infinity, dmax = -Infinity;
   d.forEach(p => { dmin = Math.min(dmin, p.min); dmax = Math.max(dmax, p.max); });
   let lo = Math.min(dmin, ...t.warn), hi = Math.max(dmax, ...t.warn);
@@ -462,7 +469,7 @@ function drawGraph() {
   lo = Math.floor(lo / step + 1e-9) * step; hi = Math.ceil(hi / step - 1e-9) * step;
   const tdec = step < 1 ? 1 : step % 1 ? 1 : 0;
   const ym = v => py1 - (v - lo) / (hi - lo) * (py1 - py0);
-  const xm = i => px0 + 1 + i * (px1 - px0 - 2) / (d.length - 1);
+  const xm = i => px1 - 1 - (d.length - 1 - i) * (px1 - px0 - 2) / (view - 1);
 
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(6));
@@ -496,13 +503,20 @@ function drawGraph() {
     if (!near(y)) { txt(fmt(v, tdec), px0 - 3, y, { s: 12, a: 'right', c: C.dim }); hline(px0 - 2, px0, ym(v), C.dim); }
   });
   labels.forEach(l => txt(l.s, px0 - 3, l.y, { s: 12, a: 'right', c: l.c }));
+  // 시간 눈금 글자: 과거로 옮겼으면 오른쪽 끝은 숫자 "-30" (파랑) (펌웨어 graphTimeLabel)
+  const ou = Math.round(off * GPOINT_S[S.period] / GUNIT_S[S.period]);
   for (let j = 0; j <= ndiv; j++) {
     const x = xt(j);
     rect(x, py1, 1, 3, C.dim);
-    const lab = j === ndiv ? '지금' : j === 0 ? `-${span}${xu}` : `-${span * (ndiv - j) / ndiv}`;
-    txt(lab, j === 0 ? 2 : j === ndiv ? px1 : x, 309, { s: 12, a: j === 0 ? 'left' : j === ndiv ? 'right' : 'center', c: C.dim });
+    const lab = j === ndiv ? (ou ? `-${ou}` : '지금') : j === 0 ? `-${span + ou}${xu}` : `-${span * (ndiv - j) / ndiv + ou}`;
+    txt(lab, j === 0 ? 2 : j === ndiv ? px1 : x, 309, { s: 12, a: j === 0 ? 'left' : j === ndiv ? 'right' : 'center', c: j === ndiv && ou ? C.accent : C.dim });
   }
-  S.onSwipe = dir => { S.gItem = (S.gItem + (dir < 0 ? 1 : GRID.length - 1)) % GRID.length; };
+  if (atEnd) txt('기록 처음', px0 + 4, py0 + 9, { s: 12, c: C.dim });  // 더 옛날 기록 없음
+  // 좌우 = 시간 이동 반 화면씩 (오른쪽으로 밀면 과거, REQ-UI-45), 위아래 = 항목 (위로 밀면 다음, REQ-UI-46)
+  S.onSwipe = (dx, dy) => {
+    if (dx !== 0) S.gOff = Math.min(gMaxOff(S.period), Math.max(0, (S.gOff || 0) + (dx > 0 ? 1 : -1) * view / 2));
+    else S.gItem = (S.gItem + (dy < 0 ? 1 : GRID.length - 1)) % GRID.length;
+  };
 }
 
 // ---------------------------------------------------------------- 화면: 메뉴
@@ -1033,7 +1047,9 @@ cv.addEventListener('pointerup', ev => {
     const h = hits.find(h => h.id === P.id);
     if (h && h.tap) h.tap();
   } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dx) >= T_SWIPE && Math.abs(dx) * 2 > Math.abs(dy) * 3) {
-    S.onSwipe(dx);
+    S.onSwipe(dx, 0);
+  } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dy) >= T_SWIPE && Math.abs(dy) * 2 > Math.abs(dx) * 3) {
+    S.onSwipe(0, dy);  // 세로 스와이프 (스크롤 화면이 아닐 때만: 그래프)
   }
 });
 cv.addEventListener('pointercancel', () => { P.down = false; });
@@ -1118,6 +1134,8 @@ const SHOTS = {
   graph: () => { S.gItem = 3; S.period = 1; go('graph'); },
   graph_10m: () => { S.gItem = 3; S.period = 0; go('graph'); },
   graph_24h: () => { S.gItem = 4; S.period = 2; go('graph'); },
+  graph_past: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 60; },  // 1시간 그래프를 두 번 밀어 -60분 (REQ-UI-45)
+  graph_oldest: () => { S.gItem = 4; S.period = 2; go('graph'); S.gOff = gMaxOff(2); },  // 24시간 맨 끝 (3일 전, 기록 처음)
   menu: () => go('menu'),
   thresholds: () => go('thresholds'),
   threshold_edit: () => { S.edit = Object.assign({ k: 'temp', sel: 'w1', err: '' }, clone({ cond: 'out', warn: [18, 28], danger: [16, 32] })); go('thrEdit'); },

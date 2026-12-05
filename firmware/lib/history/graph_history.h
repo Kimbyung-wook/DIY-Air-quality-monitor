@@ -1,7 +1,9 @@
 // 그래프 기록 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16·17, REQ-DATA-01~03, DEC-UI-31). 하드웨어 무관, native 테스트: test/test_history
 //
 // - 1초마다 항목 10개 값을 넣으면 1분 구간의 평균·최소·최대를 만든다 (NaN은 빼고, 구간이 모두 NaN이면 점도 NaN)
-// - 10초 점 60개 = 10분 (RAM만, DEC-UI-31), 1분 점 60개 = 1시간 (RAM만), 1분 점 10개 → 10분 점 144개 = 24시간, 10분 점 24개 → 4시간 점 180개 = 30일
+// - 한 화면 = 10초 점 60개 (10분), 1분 점 60개 (1시간), 10분 점 144개 (24시간), 4시간 점 180개 (30일)
+// - 보관 (그래프 시간 이동, REQ-UI-45, DEC-UI-40): 10초 점 180개 = 30분, 1분 점 240개 = 4시간 (둘 다 RAM만),
+//   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (플래시에도). 1분 점 10개 → 10분 점, 10분 점 24개 → 4시간 점
 // - 구간은 가동시간(millis) 기준으로 끊는다. 10분·4시간 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
 // - 시각(epoch, 허브가 준 시각 DEC-NET-02)은 Record에 같이 적는다. 다시 읽을 때 두 점의 시각 차이만큼 빈 점(NaN)을 넣어
 //   꺼져 있던 시간을 그래프에 비워 둔다. 시각을 모르면 (0) 부팅 경계에 빈 점 하나만 넣고 이어 붙인다
@@ -18,8 +20,9 @@ constexpr int kItems = 10;  // ui::kItemCount와 같음 (메인 순서)
 enum Period : uint8_t { k10m, k1h, k24h, k30d, kPeriodCount };
 
 struct PeriodInfo {
-  uint32_t seconds;  // 한 점의 길이
-  uint16_t points;   // 점 개수 (그래프 폭)
+  uint32_t seconds;   // 한 점의 길이
+  uint16_t points;    // 한 화면 점 개수 (그래프 폭)
+  uint16_t capacity;  // 보관하는 점 개수 (시간 이동으로 볼 수 있는 범위, points의 배수)
 };
 const PeriodInfo& periodInfo(int p);
 
@@ -129,7 +132,7 @@ class Recorder {
   size_t size(int period) const;
   // i = 0 가장 오래된 점
   Point at(int period, int item, size_t i) const;
-  static size_t capacity(int period) { return periodInfo(period).points; }
+  static size_t capacity(int period) { return periodInfo(period).capacity; }  // 보관 점 수 (플래시 정리도 이만큼 남김)
 
  private:
   struct TierState {
@@ -140,11 +143,11 @@ class Recorder {
   template <size_t N>
   void pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch, bool boot_first);
 
-  // uint16 양자화 (점 하나 60B): 444점 × 60B ≈ 26.6KB (float로 두면 53KB)
-  Tier<60> m10_;   // 10초 점 (10분 그래프)
-  Tier<60> h1_;
-  Tier<144> h24_;
-  Tier<180> d30_;
+  // uint16 양자화 (점 하나 60B): 1032점 × 60B ≈ 61.9KB (예전 한 화면분 444점 26.6KB, 예산 DEC-UI-40)
+  Tier<180> m10_;  // 10초 점 (10분 그래프, 30분 보관)
+  Tier<240> h1_;   // 1분 점 (4시간)
+  Tier<432> h24_;  // 10분 점 (3일)
+  Tier<180> d30_;  // 4시간 점 (30일)
   TierState st24_, st30_;
 
   bool started_ = false;

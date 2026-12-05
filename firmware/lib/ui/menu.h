@@ -2,7 +2,8 @@
 // 동작 기준은 UI_DESIGN.md §3·§5, 터치 영역은 touch_layout.h (시뮬레이터와 같은 좌표).
 //
 // 메인: 타일을 누르면 그 항목의 그래프, [메뉴]를 누르면 메뉴
-// 그래프: 좌우로 밀면 이전·다음 항목 (메인 순서), 위 버튼으로 1시간/24시간/30일, [< 뒤로] = 메인
+// 그래프: 오른쪽으로 밀면 과거·왼쪽은 최근 쪽으로 반 화면씩 (REQ-UI-45), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
+//        위 버튼으로 10분/1시간/24시간/30일 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
 // 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드)은 버튼을 2초 누름(LongPress)으로만
@@ -84,6 +85,8 @@ int mainItemAt(const Settings& s, int x, int y);
 
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
 constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
+// 그래프 한 화면 점 수 (hist::periodInfo().points와 같음, test_menu가 확인). 시간 이동은 이 반씩
+constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144, 180};
 
 enum class ActionType : uint8_t {
   None,
@@ -134,6 +137,12 @@ class Menu {
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }
+  // 시간 이동 (REQ-UI-45): 오른쪽 끝이 지금보다 몇 점 전인지 (0 = 지금). 화면을 떠나거나 기간 버튼을 누르면 0
+  int graphOffset() const { return graph_offset_; }
+  // 더 갈 수 있는 가장 옛날 (반 화면 단위로 올림, 보관분을 넘지 않음). offset == max > 0이면 기록 처음
+  int graphMaxOffset() const;
+  // 기간마다 지금 모인 점 수 (hist::Recorder::size). main이 터치 처리 전에 알려 줌
+  void setGraphAvailable(int period, int n);
   int scroll() const { return page_ == Page::Menu ? menu_scroll_ : scroll_; }  // 센서 값·메뉴 목록
   int frcPpm() const { return frc_ppm_; }
   int altitudeEdit() const { return altitude_edit_; }
@@ -161,6 +170,8 @@ class Menu {
   Page page_ = Page::Main;
   int graph_item_ = 0;
   int graph_period_ = 0;
+  int graph_offset_ = 0;
+  int graph_avail_[kPeriodCount] = {};
   int scroll_ = 0;
   int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때 0
   int content_h_ = 0;

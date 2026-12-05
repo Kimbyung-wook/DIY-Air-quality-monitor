@@ -122,6 +122,7 @@ int mainItemAt(const Settings& s, int x, int y) {
 void Menu::go(Page p) {
   page_ = p;
   scroll_ = 0;
+  graph_offset_ = 0;
   back_to_main_ = false;
 }
 
@@ -151,8 +152,15 @@ Action Menu::onTouch(const touch::Event& ev) {
     case EventType::LongPress: return onLongPress(ev.x, ev.y);
     case EventType::SwipeLeft:
     case EventType::SwipeRight:
-      if (page_ == Page::Graph) {
-        const int dir = ev.type == EventType::SwipeLeft ? 1 : -1;  // 왼쪽으로 밀면 다음 항목
+      if (page_ == Page::Graph) {  // 오른쪽으로 밀면 과거 (종이를 밀어 왼쪽 것을 보듯), 왼쪽은 최근 쪽. 반 화면씩
+        const int step = kGraphViewPoints[graph_period_] / 2;
+        graph_offset_ = clampi(graph_offset_ + (ev.type == EventType::SwipeRight ? step : -step), 0, graphMaxOffset());
+      }
+      return Action();
+    case EventType::SwipeUp:
+    case EventType::SwipeDown:
+      if (page_ == Page::Graph) {  // 위로 밀면 다음 항목 (메인 순서), 아래는 이전. 시간 위치는 그대로
+        const int dir = ev.type == EventType::SwipeUp ? 1 : -1;
         graph_item_ = (graph_item_ + dir + kItemCount) % kItemCount;
       }
       return Action();
@@ -199,7 +207,10 @@ Action Menu::onTap(int x, int y) {
 
     case Page::Graph:
       for (int i = 0; i < kPeriodCount; ++i)
-        if (layout::periodButton(i).contains(x, y)) graph_period_ = i;
+        if (layout::periodButton(i).contains(x, y)) {
+          graph_period_ = i;
+          graph_offset_ = 0;  // 기간 버튼 = '지금'으로 (같은 기간을 다시 눌러도)
+        }
       break;
 
     case Page::Menu:
@@ -439,6 +450,20 @@ Action Menu::onLongPress(int x, int y) {
     default: break;
   }
   return a;
+}
+
+int Menu::graphMaxOffset() const {
+  const int view = kGraphViewPoints[graph_period_], step = view / 2;
+  const int extra = graph_avail_[graph_period_] - view;  // 한 화면을 넘는 점
+  if (extra <= 0) return 0;
+  // 반 화면 단위로 올림 (왼쪽이 조금 빌 수 있음). 보관분 − 한 화면이 반 화면의 배수라 보관분을 넘지 않음
+  return (extra + step - 1) / step * step;
+}
+
+void Menu::setGraphAvailable(int period, int n) {
+  if (period < 0 || period >= kPeriodCount) return;
+  graph_avail_[period] = n < 0 ? 0 : n;
+  if (period == graph_period_) graph_offset_ = clampi(graph_offset_, 0, graphMaxOffset());
 }
 
 void Menu::onScreenOff() {

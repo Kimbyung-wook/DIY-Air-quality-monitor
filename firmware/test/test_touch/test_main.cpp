@@ -100,6 +100,7 @@ void test_mostly_vertical_move_is_drag_not_swipe() {
   feed(g, r, true, 180, 180, 60, 120);  // dx 60, dy 80 → 세로가 큼
   feed(g, r, false, 0, 0, 120, 250);
   TEST_ASSERT_EQUAL(0, count(r, EventType::SwipeLeft) + count(r, EventType::SwipeRight));
+  TEST_ASSERT_EQUAL(0, count(r, EventType::SwipeUp) + count(r, EventType::SwipeDown));  // 대각선은 어느 쪽도 아님 (80 < 60×1.5)
   TEST_ASSERT_EQUAL(0, count(r, EventType::Tap));
   TEST_ASSERT_EQUAL(1, count(r, EventType::Drag));
 }
@@ -199,6 +200,30 @@ void test_millis_wrap() {
   TEST_ASSERT_EQUAL(1, count(r, EventType::LongPress));
 }
 
+// 세로 스와이프 (그래프 항목 바꾸기, REQ-UI-46): 끄는 동안 Drag도 나가고, 뗄 때 SwipeUp/Down
+void test_swipe_up_and_down() {
+  GestureDetector g;
+  Run r;
+  feed(g, r, true, 120, 220, 0, 60);
+  feed(g, r, true, 130, 140, 60, 120);  // 위로 80, 옆 10
+  feed(g, r, false, 0, 0, 120, 250);
+  TEST_ASSERT_EQUAL(1, count(r, EventType::SwipeUp));
+  TEST_ASSERT_TRUE(count(r, EventType::Drag) >= 1);
+  TEST_ASSERT_EQUAL(0, count(r, EventType::Tap));
+
+  Run r2;
+  feed(g, r2, true, 120, 100, 1000, 1060);
+  feed(g, r2, true, 110, 160, 1060, 1120);  // 아래로 60
+  feed(g, r2, false, 0, 0, 1120, 1250);
+  TEST_ASSERT_EQUAL(1, count(r2, EventType::SwipeDown));
+
+  Run r3;  // 짧은 세로 이동(40px)은 스와이프 아님
+  feed(g, r3, true, 120, 100, 2000, 2060);
+  feed(g, r3, true, 120, 140, 2060, 2120);
+  feed(g, r3, false, 0, 0, 2120, 2250);
+  TEST_ASSERT_EQUAL(0, count(r3, EventType::SwipeUp) + count(r3, EventType::SwipeDown));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_short_tap);
@@ -215,5 +240,6 @@ int main(int, char**) {
   RUN_TEST(test_held_ms_counts_from_first_contact);
   RUN_TEST(test_reset_clears_press);
   RUN_TEST(test_millis_wrap);
+  RUN_TEST(test_swipe_up_and_down);
   return UNITY_END();
 }
