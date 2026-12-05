@@ -1,6 +1,24 @@
 # 사양 문서 (docs/spec)
 
-이 폴더가 요구사항·설계·결정의 기준이다 (2026-12-03, DEC-SYS-01). 다른 문서(`CLAUDE.md`, `UI_DESIGN.md`, `README.md`)는 여기를 링크한다.
+요구사항·설계·결정의 기준 폴더 (2026-12-03, DEC-SYS-01).
+무엇을·어떻게·왜 정했는지 찾을 때 여기서 시작함 — 다른 문서(`CLAUDE.md`, `UI_DESIGN.md`, `README.md`)는 여기를 링크함.
+
+## 한눈에 보기
+
+| 찾는 것 | 볼 문서 |
+|---|---|
+| 장치가 무엇을 해야 하는가 | [requirements.md](requirements.md) (`REQ-`) |
+| 어떻게 만드는가, 핀·I2C 주소·API 스키마 | [design.md](design.md) (`DES-`) |
+| 왜 그렇게 골랐는가 | [decisions.md](decisions.md) (`DEC-`) |
+| 구현·검증이 어디까지 됐는가 | [traceability.md](traceability.md) |
+| 옛 ID의 새 ID | [id-map.md](id-map.md) |
+| 화면 배치·터치·경고 기준 | [../../UI_DESIGN.md](../../UI_DESIGN.md) |
+
+- 세부: [문서 목록](#문서-목록) · [식별자](#식별자) · [고치는 규칙](#고치는-규칙)
+
+## 문서 목록
+
+기준 문서 5개 + 기록용 2개 + 화면 설계 본문.
 
 | 문서 | 내용 |
 |---|---|
@@ -10,10 +28,12 @@
 | [traceability.md](traceability.md) | 추적표: REQ ↔ DES ↔ DEC ↔ 코드·시험 ↔ `VER-<영역>-nn`, 구현·검증 상태 |
 | [id-map.md](id-map.md) | 옛 ID(SYS-01, UI-13, D-25, DEC-47 …) → 새 ID |
 | [requirements-review.md](requirements-review.md) | 정제 과정 기록 (모순·중복·질문 Q-01~21과 답). 기록용, 고치지 않음 |
-| [handoff-phase2.md](handoff-phase2.md) | 2단계 인계 기록 (2026-12-03 당시 미구현 항목·주석 ID 변경). 기록용, 지금 상태는 traceability.md |
+| [handoff-phase2.md](handoff-phase2.md) | 2단계 인계 기록[^handoff]. 기록용, 지금 상태는 traceability.md |
 | [../../UI_DESIGN.md](../../UI_DESIGN.md) | 화면 설계 본문 (DES-UI-01): 화면 배치, 터치 조작, 경고 기준 기본값 표 |
 
 ## 식별자
+
+ID는 `<종류>-<영역>-nn` 형식.
 
 | 종류 | 형식 | 예 | 뜻 |
 |---|---|---|---|
@@ -23,13 +43,46 @@
 | 검증 | `VER-<영역>-nn` | `VER-SEN-03` | 요구사항 확인 시험. 번호는 REQ와 같음 |
 | 질문 | `Q-nn` | `Q-03` | 확정 전 사용자에게 묻는 것. 답하면 DEC |
 
-영역: **SYS** 시스템·안정성·안전 · **SEN** 센서 측정 · **PWR** 전원·전압 감시 · **HW** 화면·입력 장치·케이스·핀 · **UI** 화면·터치 · **NET** Wi-Fi·mDNS·API·푸시·OTA · **SEC** 인증·비밀값 · **ST** SmartThings Edge 드라이버 · **DATA** 기록·설정 저장
+영역:
 
-검증 방법: T native 단위 테스트 · B 빌드 · H 실물 시험 · M 계측 · R 검토 · A 분석
+| 영역 | 범위 |
+|---|---|
+| **SYS** | 시스템·안정성·안전 |
+| **SEN** | 센서 측정 |
+| **PWR** | 전원·전압 감시 |
+| **HW** | 화면·입력 장치·케이스·핀 |
+| **UI** | 화면·터치 |
+| **NET** | Wi-Fi·mDNS·API·푸시·OTA |
+| **SEC** | 인증·비밀값 |
+| **ST** | SmartThings Edge 드라이버 |
+| **DATA** | 기록·설정 저장 |
+
+검증 방법:
+
+| 기호 | 방법 |
+|---|---|
+| T | native 단위 테스트 |
+| B | 빌드 |
+| H | 실물 시험 |
+| M | 계측 |
+| R | 검토 |
+| A | 분석 |
 
 ## 고치는 규칙
 
-- 요구사항·결정을 바꾸면 지우지 않고 `폐기 → 대체 ID`로 남긴다 (폐기 요구사항 번호는 90번대)
-- 새 요구사항은 사용자 확인을 받고 넣는다. 새 기능을 만들면 [traceability.md](traceability.md)의 코드·시험·상태 열을 갱신한다
-- 코드 주석에는 새 ID를 쓴다 (예: `// 히스테리시스 2% (DEC-UI-21)`)
-- 핀·I2C 주소·API 스키마를 바꾸면 [design.md](design.md)와 `firmware/include/pins_nodemcu32s.h`(본 보드, 보드 기능 플래그는 `board.h`)·`firmware/lib/api`를 함께 고친다
+지우지 않고 남기며, 코드·핀·API를 바꾸면 문서와 함께 고침.
+
+- 요구사항·결정을 바꾸면 지우지 않고 `폐기 → 대체 ID`로 남김
+  - 폐기 요구사항 번호는 90번대
+- 새 요구사항은 사용자 확인을 받고 넣음
+- 새 기능을 만들면 [traceability.md](traceability.md)의 코드·시험·상태 열을 갱신함
+- 코드 주석에는 새 ID를 씀 (예: `// 히스테리시스 2% (DEC-UI-21)`)
+- 핀·I2C 주소·API 스키마를 바꾸면 함께 고침:
+  - [design.md](design.md)
+  - `firmware/include/pins_nodemcu32s.h` (본 보드)
+  - 보드 기능 플래그 `board.h`
+  - `firmware/lib/api`
+
+## 각주
+
+[^handoff]: 2026-12-03 당시 미구현 항목·주석 ID 변경.
