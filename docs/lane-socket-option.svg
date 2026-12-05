@@ -41,7 +41,10 @@
 <text x="395.0" y="332.5" font-size="9" fill="#000" font-weight="700" text-anchor="start">소켓 칸 (위 줄부터, 파란 점선 = 꽂힌 하우징 14 3))</text>
 <rect x="261.0" y="256.5" width="98.0" height="53.3" fill="none" stroke="#1565c0" stroke-dasharray="5,3"/>
 <rect x="264.5" y="200.8" width="87.5" height="58.1" fill="#c8e6c9" fill-opacity="1.0" stroke="#2e7d32" stroke-width="1" />
-<text x="308.2" y="232.8" font-size="8" fill="#1b5e20" font-weight="700" text-anchor="middle">AMS1117 (위 단, 칩 면 앞)</text>
+<text x="267.5" y="215.0" font-size="6.5" fill="#1b5e20" font-weight="700" text-anchor="start">VIN</text>
+<text x="267.5" y="232.8" font-size="6.5" fill="#1b5e20" font-weight="700" text-anchor="start">VOUT</text>
+<text x="267.5" y="250.6" font-size="6.5" fill="#1b5e20" font-weight="700" text-anchor="start">GND</text>
+<text x="308.2" y="197.8" font-size="8" fill="#1b5e20" font-weight="700" text-anchor="middle">AMS1117 (칩 면 뒤)</text>
 <rect x="126.6" y="277.6" width="43.4" height="11.2" fill="#ffe082" fill-opacity="1.0" stroke="#8d6e63" stroke-width="1" />
 <rect x="126.6" y="224.2" width="43.4" height="11.2" fill="#ffe082" fill-opacity="1.0" stroke="#8d6e63" stroke-width="1" />
 <text x="148.3" y="337.5" font-size="7.5" fill="#5d4037" font-weight="700" text-anchor="middle">분압 2조 (납땜)</text>
@@ -60,24 +63,25 @@
 <line x1="379.3" y1="250.9" x2="409.3" y2="250.9" stroke="#2e7d32" stroke-width="2"/>
 <text x="413.3" y="253.9" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">QT② 끝 듀폰 SDA·SCL·GND → 소켓, 3.3V → 납땜</text>
 <text x="205.0" y="405.0" font-size="7.5" fill="#333" font-weight="400" text-anchor="middle">NodeMCU SDA·SCL·GND 점퍼 → 소켓, 5V → 납땜 · 분압 탭 → IO34·35 납땜</text>
-<text x="395.0" y="426.5" font-size="11" fill="#000" font-weight="700" text-anchor="start">검사 (경고 3)</text>
+<text x="395.0" y="426.5" font-size="11" fill="#000" font-weight="700" text-anchor="start">검사 (경고 2)</text>
 <text x="395.0" y="441.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">경고: 소켓 입구 X 33 → 하우징 14 끝 X 47, 옆벽·경첩 1 따냄까지 4.0 (</text>
 <text x="395.0" y="452.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">굽힘 5 3)은 위·아래로 꺾음, 모자람)</text>
-<text x="395.0" y="467.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">경고: 깊이 AMS1117 (핀헤더가 콘덴서 면 쪽이면 = 부품 도면 가정, 아래 단·칩 </text>
-<text x="395.0" y="478.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">면 앞) 9.60 &gt; 9.2 → 판1 +0.4 또는 칩 면 뒤로</text>
-<text x="395.0" y="493.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">경고: 소켓 칸: 필요 13 (AMS 3 + 선 10), 6핀 2단 12칸 중 AMS 밑 </text>
-<text x="395.0" y="504.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">3 못 씀 → 꽂힘 9, 나머지 4는 레인 왼쪽 납땜 (6핀 1단이면 6)</text>
-<text x="395.0" y="519.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">AMS1117 X 33.5~46.0 (옆벽 51까지 5.0), Y 56.2~64.5</text>
-<text x="395.0" y="530.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start"> (경첩 1 따냄 X 48.9까지 2.9)</text>
-<text x="395.0" y="545.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 소켓 2단 (+ 하우징) 7.68 ≤ 판1 앞 공간 9.2</text>
-<text x="395.0" y="560.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 AMS1117 (위 단 높이, 칩 면 앞) 7.68 ≤ 판1 앞 공간 9.2</text>
-<text x="395.0" y="575.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 470µF 눕힘 (판 위 테이프) 9.20 ≤ 판1 앞 공간 9.2</text>
-<text x="395.0" y="590.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">AMS1117 모듈 아래 끝 Z 0.68 (판1 위, 앵글 핀 중심 = 모듈 아래에</text>
-<text x="395.0" y="601.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">서 5.73 3))</text>
-<text x="395.0" y="616.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">470µF 위 끝 Y 71.0 (뚜껑 86까지 15.0)</text>
-<text x="395.0" y="640.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">3) 가정: 소켓 8.5 × 2.54, 하우징 14, 굽힘 5, 앵글 핀 중심 높이 5.73</text>
-<text x="395.0" y="653.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">위 3줄 = AMS 핀 VIN·OUT·GND (위→아래, 확인 필요) → 전원 묶음 5V·3.3V·GND</text>
-<text x="395.0" y="666.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">한 줄 한 칸 (6핀 1단) = 6칸 &lt; 필요 13 → 2단, 그래도 AMS 밑 3칸 못 씀</text>
-<text x="395.0" y="679.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">납땜으로 남김: NodeMCU 5V → 5V 줄, ZE07 Vin → 5V 줄, ZE07 GND → GND 줄, QT② 3.3V → 3.3V 줄</text>
-<text x="395.0" y="692.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">   + 470µF ×4 다리, 분압 2조 (입력·GND)</text>
+<text x="395.0" y="467.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">경고: 소켓 칸: 필요 13 (AMS 3 + 선 10), 6핀 2단 12칸 중 AMS 밑 </text>
+<text x="395.0" y="478.5" font-size="8" fill="#c62828" font-weight="400" text-anchor="start">3 못 씀 → 꽂힘 9, 나머지 4는 레인 왼쪽 납땜 (6핀 1단이면 6)</text>
+<text x="395.0" y="493.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">AMS1117 X 33.5~46.0 (옆벽 51까지 5.0), Y 56.2~64.5</text>
+<text x="395.0" y="504.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start"> (경첩 1 따냄 X 48.9까지 2.9)</text>
+<text x="395.0" y="519.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 소켓 2단 (+ 하우징) 7.68 ≤ 판1 앞 공간 9.2</text>
+<text x="395.0" y="534.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 AMS1117 (위 단, 칩 면 뒤 = 적용) 7.68 ≤ 판1 앞 공간 9.</text>
+<text x="395.0" y="545.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">2</text>
+<text x="395.0" y="560.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">깊이 470µF 눕힘 (판 위 테이프) 9.20 ≤ 판1 앞 공간 9.2</text>
+<text x="395.0" y="575.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">(버린 안) AMS1117 칩 면 앞 (아래 단) 9.60 &gt; 9.2 → 판1·케이</text>
+<text x="395.0" y="586.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">스 깊이 +0.4 필요</text>
+<text x="395.0" y="601.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">AMS1117 모듈 아래 끝 Z 0.68 (판1 위, 앵글 핀 중심 = 모듈 아래에</text>
+<text x="395.0" y="612.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">서 5.73 3))</text>
+<text x="395.0" y="627.5" font-size="8" fill="#2e7d32" font-weight="400" text-anchor="start">470µF 위 끝 Y 71.0 (뚜껑 86까지 15.0)</text>
+<text x="395.0" y="651.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">3) 가정: 소켓 8.5 × 2.54, 하우징 14, 굽힘 5, 앵글 핀 중심 높이 5.73</text>
+<text x="395.0" y="664.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">위 3줄 = AMS 핀 VIN·VOUT·GND (실물 확인) → 전원 묶음 위부터 5V·3.3V·GND</text>
+<text x="395.0" y="677.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">한 줄 한 칸 (6핀 1단) = 6칸 &lt; 필요 13 → 2단, 그래도 AMS 밑 3칸 못 씀</text>
+<text x="395.0" y="690.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">납땜으로 남김 (제안, 사용자 답 대기): NodeMCU 5V → 5V 줄, ZE07 Vin → 5V 줄, ZE07 GND → GND 줄, QT② 3.3V → 3.3V 줄</text>
+<text x="395.0" y="703.5" font-size="8" fill="#444" font-weight="400" text-anchor="start">   + 470µF ×4 다리, 분압 2조 (입력·GND)</text>
 </svg>

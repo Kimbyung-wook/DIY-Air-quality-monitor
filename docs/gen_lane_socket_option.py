@@ -15,7 +15,7 @@ SOCK_BODY = 8.5          # 직선 암 소켓 높이 (눕히면 X 길이)
 SOCK_T = 2.54            # 소켓 단면 (눕히면 높이)
 HOUSING = 14.0           # 듀폰·점퍼 수 하우징 길이 (입구 앞)
 BEND = 5.0               # 선 굽힘 반경
-AMS_PIN_Z = 7.0 - 1.27   # 앵글 핀 중심 = 모듈 아래(콘덴서 면)에서 (핀헤더가 칩 면 쪽, 높이 7 중 맨 위 줄) 3)
+AMS_PIN_Z = 7.0 - 1.27   # 앵글 핀 중심 = 모듈 아래(칩 면, 판1 쪽)에서. 핀헤더는 콘덴서 면 쪽 (실물 확인 2026-12-05) → 칩 면 뒤로 두면 핀이 맨 위 3)
 AMS_IN = 0.5             # 꽂은 뒤 모듈 PCB 끝 ↔ 소켓 입구 3)
 AMS_W = 8.3              # 실측 (2026-12-05 사용자)
 CAP_D, CAP_L = 8.2, 12.3  # 470µF 실측
@@ -24,10 +24,10 @@ CAP_D, CAP_L = 8.2, 12.3  # 470µF 실측
 # 판1은 펼친 그림에서도 정면과 같은 방향 (to_u 거울 없음) → 오른쪽 = 펼친 그림 오른쪽.
 BX0, BY0, BW_, BH = 13.0, 46.5, 20.0, 20.0
 ROWS = [BY0 + BH / 2 + (i - 2.5) * P for i in range(6)]          # 아래부터 줄 Y (실제 간격 2.54)
-NAMES = ["SCL", "SDA", "GND", "GND", "3.3V", "5V"]                 # 위 3줄 = AMS 핀 VIN·OUT·GND (위→아래) 3)
+NAMES = ["SCL", "SDA", "GND", "GND", "3.3V", "5V"]                 # 위 3줄 = AMS 핀 VIN·VOUT·GND (위→아래, 실물 확인 2026-12-05)
 KEYS = ["SCL", "SDA", "GND2", "GND", "3.3V", "5V"]
 COL = {"5V": "#b71c1c", "3.3V": "#e53935", "GND": "#263238", "SDA": "#1e88e5", "SCL": "#f9c80e"}
-# 오른쪽 끝: 눕힌 6핀 소켓 2단 (위 단 = 긴 핀 소켓), 입구 +X. AMS는 위 3줄의 위 단에 꽂힘 (칩 면 앞) → 그 3줄 아래 단은 모듈 밑이라 못 씀
+# 오른쪽 끝: 눕힌 6핀 소켓 2단 (위 단 = 긴 핀 소켓), 입구 +X. AMS는 위 3줄의 위 단에 꽂힘 (칩 면 뒤 = 판1 쪽, 깊이 안 늘림) → 그 3줄 아래 단은 모듈 밑이라 못 씀
 SK = (BX0 + BW_ - SOCK_BODY, BX0 + BW_)
 LS = SK
 AMS = (SK[1] + AMS_IN, SK[1] + AMS_IN + g.AMSM_L, (ROWS[3] + ROWS[5]) / 2 - AMS_W / 2, (ROWS[3] + ROWS[5]) / 2 + AMS_W / 2)
@@ -79,11 +79,11 @@ def checks():
     sock_c_up = g.TAPE_T + g.LANE[2] + SOCK_T * 1.5
     ams_lo = sock_c_up - AMS_PIN_Z
     ams_hi = ams_lo + 7.0
-    for nm, h in (("소켓 2단 (+ 하우징)", socket2), ("AMS1117 (위 단 높이, 칩 면 앞)", ams_hi), ("470µF 눕힘 (판 위 테이프)", g.TAPE_T + CAP_D)):
+    for nm, h in (("소켓 2단 (+ 하우징)", socket2), ("AMS1117 (위 단, 칩 면 뒤 = 적용)", ams_hi), ("470µF 눕힘 (판 위 테이프)", g.TAPE_T + CAP_D)):
         (ok if h <= FRONT + 1e-6 else warn).append(f"깊이 {nm} {h:.2f} ≤ 판1 앞 공간 {FRONT:.1f}")
-    alt_hi = g.TAPE_T + g.LANE[2] + SOCK_T / 2 - 1.27 + 7.0   # 핀헤더가 콘덴서 면 쪽이면: 아래 단에 칩 면 앞 → 위 끝
-    (ok if alt_hi <= FRONT else warn).append(f"깊이 AMS1117 (핀헤더가 콘덴서 면 쪽이면 = 부품 도면 가정, 아래 단·칩 면 앞) {alt_hi:.2f} {'≤' if alt_hi <= FRONT else '>'} {FRONT:.1f}"
-                                             + (" → 판1 +%.1f 또는 칩 면 뒤로" % (alt_hi - FRONT) if alt_hi > FRONT else ""))
+    alt_hi = g.TAPE_T + g.LANE[2] + SOCK_T / 2 - 1.27 + 7.0   # 버린 안: 칩 면 앞 (아래 단) → 위 끝
+    ok.append(f"(버린 안) AMS1117 칩 면 앞 (아래 단) {alt_hi:.2f} {'≤' if alt_hi <= FRONT else '>'} {FRONT:.1f}"
+                                             + (" → 판1·케이스 깊이 +%.1f 필요" % (alt_hi - FRONT) if alt_hi > FRONT else ""))
     (ok if ams_lo >= 0 else warn).append(f"AMS1117 모듈 아래 끝 Z {ams_lo:.2f} (판1 위, 앵글 핀 중심 = 모듈 아래에서 {AMS_PIN_Z:.2f} 3))")
     for c in CAPS:
         for z in INSERTS:
@@ -143,7 +143,9 @@ def svg():
     o.append(f'<rect x="{X(SK[1]):.1f}" y="{Y(ROWS[2] + P / 2):.1f}" width="{HOUSING * S:.1f}" height="{3 * P * S:.1f}" '
              f'fill="none" stroke="#1565c0" stroke-dasharray="5,3"/>')
     r(*AMS[:4], "#c8e6c9", "#2e7d32")
-    t(X((AMS[0] + AMS[1]) / 2), Y((AMS[2] + AMS[3]) / 2) + 3, "AMS1117 (위 단, 칩 면 앞)", 8, "#1b5e20", 700, "middle")
+    for k, pn in enumerate(("VIN", "VOUT", "GND")):
+        t(X(AMS[0]) + 3, Y(ROWS[5 - k]) + 3, pn, 6.5, "#1b5e20", 700)
+    t(X((AMS[0] + AMS[1]) / 2), Y(AMS[3]) - 3, "AMS1117 (칩 면 뒤)", 8, "#1b5e20", 700, "middle")
     # 납땜 쪽: 분압 2조, 470µF
     for d in DIVS:
         r(*d, "#ffe082", "#8d6e63")
@@ -171,9 +173,9 @@ def svg():
             yy += 11 if k + 46 < len(s) else 0
     yy += 24
     for s in ["3) 가정: 소켓 8.5 × 2.54, 하우징 14, 굽힘 5, 앵글 핀 중심 높이 5.73",
-              "위 3줄 = AMS 핀 VIN·OUT·GND (위→아래, 확인 필요) → 전원 묶음 5V·3.3V·GND",
+              "위 3줄 = AMS 핀 VIN·VOUT·GND (실물 확인) → 전원 묶음 위부터 5V·3.3V·GND",
               "한 줄 한 칸 (6핀 1단) = 6칸 < 필요 13 → 2단, 그래도 AMS 밑 3칸 못 씀",
-              "납땜으로 남김: " + ", ".join(SOLDER[:4]),
+              "납땜으로 남김 (제안, 사용자 답 대기): " + ", ".join(SOLDER[:4]),
               "   + " + ", ".join(SOLDER[4:])]:
         t(xx, yy, s, 8, "#444")
         yy += 13
