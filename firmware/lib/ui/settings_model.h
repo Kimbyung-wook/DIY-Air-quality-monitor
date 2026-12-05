@@ -25,6 +25,16 @@ inline int cycleRowItem(int id, int dir) {
 }
 constexpr uint8_t kDefaultMainRows[kMainRows] = {kCo2, kPm25, kVoc, kHcho};
 
+// 온습도 출처 (REQ-SEN-03, 메뉴 › 온습도 출처, API temp_source_mode)
+//   자동: SHT45 → (없음·오류면) SEN68 → SCD41. 고정: 그 센서만 (없음·오류면 값 없음)
+enum TempSourceMode : uint8_t { kTempAuto = 0, kTempSht45 = 1, kTempSen68 = 2, kTempScd41 = 3, kTempModeCount = 4 };
+inline bool tempModeValid(int m) { return m >= kTempAuto && m < kTempModeCount; }
+// API 값 "auto"·"sht45"·"sen68"·"scd41"
+inline const char* tempModeKey(int m) {
+  static const char* const k[kTempModeCount] = {"auto", "sht45", "sen68", "scd41"};
+  return tempModeValid(m) ? k[m] : "auto";
+}
+
 struct Settings {
   bool always_on = false;
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
@@ -39,6 +49,7 @@ struct Settings {
   // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
   uint8_t main_layout = kLayoutAll;
   uint8_t main_rows[kMainRows];  // 선택 모드 2~5행 항목 (rowItemValid)
+  uint8_t temp_source_mode = kTempAuto;  // 온습도 출처 (TempSourceMode)
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);

@@ -36,7 +36,9 @@ constexpr uint16_t kHoldAccent = 0x1A6F;  // 2초 버튼 진행 막대·대기 �
 
 // 한글 글꼴은 efontKR에서 쓰는 글자만 뽑은 서브셋 (DEC-UI-34, fonts/aq_font_kr.*, tools/font_subset.py로 재생성).
 // 서브셋에 없는 글자는 '?'로 그려짐. 밖에서 들어온 문자열(SSID 등)은 ui::fontSafeText로 다듬어 그림
-inline const lgfx::IFont* fontTiny() { return &aqfont::kr10; }
+// 한글 글자 크기는 세 가지 (2026-12-05 사용자 결정, UI_DESIGN §2 글자 크기 표):
+//   12 보조 (그래프 눈금, raw 열, 상태바, 표 머리, 작은 안내) · 14 본문 (목록·표·값·설명) · 16 제목·버튼·강조
+//   10(kr10)은 쓰지 않음 (작아서 실물에서 읽기 어려움)
 inline const lgfx::IFont* fontSmall() { return &aqfont::kr12; }
 inline const lgfx::IFont* fontSmallBold() { return &aqfont::kr12_b; }
 inline const lgfx::IFont* fontLabel() { return &aqfont::kr14; }
@@ -69,12 +71,12 @@ struct ButtonStyle {
   uint16_t fill = 0;          // 0 = 채우지 않음
   uint16_t stroke = kLine;
   uint16_t color = kText;
-  const lgfx::IFont* font = nullptr;  // nullptr = fontLabel
+  const lgfx::IFont* font = nullptr;  // nullptr = fontMid (버튼 글자 16, 2026-12-05)
   bool hold = false;                  // 2초 버튼: 진행 막대
   uint16_t hold_color = kDanger;
 };
 
-// 고른(켜진) 버튼은 파랑으로 채움 (기간·조건·켬/끔·저장 등). font nullptr = fontLabel
+// 고른(켜진) 버튼은 파랑으로 채움 (기간·조건·켬/끔·저장 등). font nullptr = fontMid
 inline ButtonStyle selectedStyle(bool selected, const lgfx::IFont* font = nullptr) {
   ButtonStyle st;
   st.font = font;

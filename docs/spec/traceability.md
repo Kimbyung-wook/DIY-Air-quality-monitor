@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 144 = 유효 136 + 폐기 8).
+상태별 개수 (2026-12-05 표에서 셈, 전체 147 = 유효 136 + 폐기 11).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,17 +17,17 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 8 | 대체 ID는 상태 칸에 |
+| 폐기 | 11 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 0 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 4 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 6 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 1 | 8 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -86,13 +86,13 @@
 
 ## 2. 센서 측정 (SEN)
 
-유효 16: 모두 미확인.
+유효 16: 모두 미확인. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors, lib/sensirion_data (`sen68FromWords`·`scd4xFromWords`, data-ready `sen6xReady`·`scd4xReady`) | test_sensors, test_sensirion_data (test_words_match_bytes, test_ready_word_masks) | VER-SEN-01 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인[^sen-02] |
-| REQ-SEN-03 | DES-SEN-01 | — | lib/bridge, lib/api | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기), test_api | VER-SEN-03 (T) | 구현 · 실물 미확인 |
+| REQ-SEN-03 | DES-SEN-01, DES-NET-03 | DEC-SEN-09 | lib/bridge (`temp_select.h` `pickTemperature`, `fillSnapshot`), lib/ui/snapshot.h (`TempSource`, `tempSourceKey`·`tempSourceLabel`), lib/api (`temp_source`), src/display/screen_main.cpp (`drawTile` 출처 표시), src/main.cpp (`fillDemo`: 대표 값 없을 때만, `collect`: 설정 `temp_source_mode` 전달), 수동 고정: lib/ui/settings_model.h (`TempSourceMode`), lib/settings (태그 22 `temp_source_mode`), lib/api (`/api/settings` `temp_source_mode`), lib/ui/menu (`Page::TempSource`), src/display/screens.cpp (`drawTempSource`: 데이터시트 정확도) | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기, test_temp_prefers_sht45_when_ok_or_warming, test_temp_falls_back_to_sen68_when_sht45_missing_or_error, test_temp_falls_back_to_scd41_then_none, test_temp_returns_to_sht45_immediately, test_temp_fixed_mode_uses_only_that_sensor, test_snapshot_gets_representative_and_per_sensor_climate), test_api (test_status_json_matches_schema, test_status_temp_source_values, test_settings_temp_source_mode), test_settings (test_v1_golden_bytes_load_with_auto_temp_source, test_temp_source_mode_sanitize), test_menu (test_temp_source_page), 시뮬레이터 main_fallback.png·temp_source.png | VER-SEN-03 (T, H) | 구현 · 실물 미확인[^sen-03] |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-05 | DES-SEN-02 | DEC-SEN-03 | lib/sensors/scd41_driver | test_sensors | VER-SEN-05 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-06 | DES-SEN-02 | DEC-SEN-08 | lib/sensors/scd41_driver (`kFrcMinPpm·kFrcMaxPpm`), lib/api, lib/ui/settings_model.h (`kFrcRange`), lib/bridge/info_bridge.h (`toFrcStart`·`frcStatusKey`) | test_sensors (test_scd41_frc, 399·2001 거부), test_api (test_calibrate_co2, 399 거부·400 허용), test_menu, test_bridge (test_frc_status_and_request_mapping) | VER-SEN-06 (T·H) | 구현 · 실물 미확인 |
@@ -106,6 +106,7 @@
 | REQ-SEN-14 | DES-SEN-01, DES-DATA-01 | DEC-SEN-06 | lib/bridge, lib/history | test_bridge, test_history | VER-SEN-14 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screen_info.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()), lib/api (`/api/info` `link`), lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_sensors, test_api (test_info_fan_clean_and_link_stats), test_bridge (test_info_filled_from_hub) | VER-SEN-16 (T) | 구현 · 실물 미확인[^sen-16] |
+| REQ-SEN-90 | — | — | — | — | — | 폐기 → REQ-SEN-03 (2026-12-05) |
 
 ## 3. 전원 (PWR)
 
@@ -140,7 +141,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 43: 확인 2 · 부분 1 · 미확인 40. 폐기 4.
+유효 43: 확인 2 · 부분 1 · 미확인 40. 폐기 6.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -154,7 +155,7 @@
 | REQ-UI-08 | DES-UI-04 | DEC-UI-07 | lib/ui/alert | test_ui, test_api (test_validate_threshold_rules) | VER-UI-08 (T) | 구현 · 실물 미확인 |
 | REQ-UI-09 | DES-UI-04 | DEC-UI-08 | lib/ui/alert | test_ui | VER-UI-09 (T·R) | 구현 · 실물 미확인 |
 | REQ-UI-10 | DES-UI-02, DES-UI-04 | — | lib/ui/menu, lib/ui/alert (`formatThresholdValues`·`sameThresholdValues`·`thresholdDecimals`), src/display/screen_settings.cpp | test_menu, test_ui (test_threshold_text_and_same_values) | VER-UI-10 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-11 | DES-UI-01 | DEC-UI-07 | src/display/screen_settings.cpp, lib/ui/touch_layout.h | test_menu | VER-UI-11 (H) | 구현 · 실물 미확인 |
+| REQ-UI-11 | DES-UI-01 | DEC-UI-07, DEC-UI-37 | src/display/screen_settings.cpp (`drawThresholds` 목록 2026-12-05, 편집 화면 조건·근거), lib/ui/touch_layout.h (`thresholdRow`) | test_menu, 시뮬레이터 thresholds.png·threshold_edit.png | VER-UI-11 (H) | 구현 · 실물 미확인 |
 | REQ-UI-12 | DES-UI-04 | — | lib/ui/alert, src/display/screen_settings.cpp | H | VER-UI-12 (H) | 구현 · 실물 미확인 |
 | REQ-UI-13 | DES-UI-04 | — | lib/ui/alert | test_menu, test_api | VER-UI-13 (T) | 구현 · 실물 미확인 |
 | REQ-UI-14 | DES-UI-04 | — | lib/ui/menu | test_menu | VER-UI-14 (T) | 구현 · 실물 미확인 |
@@ -165,8 +166,8 @@
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
 | REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screen_graph.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
 | REQ-UI-21 | DES-UI-02, DES-UI-03 | — | lib/ui/menu | test_menu | VER-UI-21 (T) | 구현 · 실물 미확인 |
-| REQ-UI-22 | DES-UI-02 | — | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면) | test_menu | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-23 | DES-UI-01 | — | lib/sensors/readings.h, lib/ui/snapshot.h, src/display/screen_sensors.cpp | test_bridge | VER-UI-23 (H) | 구현 · 실물 미확인 |
+| REQ-UI-22 | DES-UI-02 | DEC-UI-35 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-23 | DES-UI-01 | DEC-UI-36 | lib/sensors/readings.h, lib/ui/snapshot.h (`sht45_*`·`sen68_*`·`scd41_*` 온습도, `sen68_status`), lib/bridge, src/display/screen_sensors.cpp (`buildSections`) | test_bridge (test_snapshot_gets_representative_and_per_sensor_climate), 시뮬레이터 sensors.png | VER-UI-23 (H) | 구현 · 실물 미확인[^ui-23] |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 미확인 |
 | REQ-UI-26 | DES-UI-01 | — | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp | test_ui (test_format_fan_clean), H | VER-UI-26 (H) | 구현 · 실물 미확인 |
@@ -191,6 +192,8 @@
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
 | REQ-UI-93 | — | — | — | — | — | 폐기 → REQ-UI-16 (2026-12-03) |
+| REQ-UI-94 | — | — | — | — | — | 폐기 → REQ-UI-22 (2026-12-05) |
+| REQ-UI-95 | — | — | — | — | — | 폐기 → REQ-UI-11 (2026-12-05) |
 
 ## 6. 네트워크·API (NET)
 
@@ -207,7 +210,7 @@
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api, src/net (응답 `send_P`) | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
 | REQ-NET-09 | DES-NET-03 | — | lib/api, lib/bridge/info_bridge.h (`fillInfoFromHub`), src/app/api_backend (`ApiBackend::info`), src/main.cpp | test_api (test_info_fan_clean_and_link_stats, test_info_worst_case_fits_buffer), test_bridge (test_info_filled_from_hub) | VER-NET-09 (T) | 구현 · 실물 미확인 |
-| REQ-NET-10 | DES-NET-03 | — | lib/api (`buildSettings`·`applySettings`: 표 순서 = 키 순서, 특수 키 손으로), lib/settings (설정 필드 표 `cfg::kFields`·`findField`) | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
+| REQ-NET-10 | DES-NET-03 | — | lib/api (`buildSettings`·`applySettings`: 표 순서 = 키 순서, 특수 키 손으로), lib/settings (설정 필드 표 `cfg::kFields`·`findField`) | test_api (test_settings_sleep_tz_fan_clean, test_settings_main_layout, test_settings_temp_source_mode, test_settings_get_post_roundtrip, test_settings_worst_case_fits_buffer), test_settings | VER-NET-10 (T) | 구현 · 실물 미확인 |
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net (`sendPush`: 연결 300 ms·응답 800 ms, LAN 기준), src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인[^net-13] |
@@ -272,7 +275,7 @@
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
-| REQ-DATA-06 | DES-DATA-02 | — | lib/settings (설정 필드 표 `cfg::kFields`: 태그·형식·범위 한 곳, serialize·deserialize·sanitize 공용), lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-06 | DES-DATA-02 | — | lib/settings (설정 필드 표 `cfg::kFields`: 태그·형식·범위 한 곳, serialize·deserialize·sanitize 공용), lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트, test_v1_golden_bytes_load_with_auto_temp_source: 태그 22 없는 옛 설정) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
 
 ## 각주
 
@@ -283,6 +286,8 @@
 [^sen-02]: stop은 세정 때만
 [^sen-13]: 주기 `fan_clean_days`: lib/settings 저장, `/api/settings`, src/main.cpp `setFanCleanDays`
 [^sen-16]: ZE07은 프레임 수만: ok·crc
+[^sen-03]: 2026-12-05 대체 순서 추가 (SHT45 없음·오류 → SEN68 → SCD41, 옛 문구 REQ-SEN-90). 기기 확인 항목: docs/measurements/2026-12-04-device-checklist.md
+[^ui-23]: 2026-12-05 버그 고침: 전에는 SEN68 PM·VOC·NOx·HCHO와 SCD41 CO2만 보였음. SEN68 온도·습도·상태 레지스터, SCD41 온도·습도·변종 추가
 [^pwr-04]: 분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14
 [^hw-03]: 현재 기준 폴드 판 초안 5 (design.md DES-HW-01, 2026-12-05): NodeMCU-32S 가로, 안쪽 51 × 86 × 57.5, 바깥 55 × 97 × 59.5 (높이 = 몸통 90 + 발 7). 하드웨어 미조립. 옛 값: 설계 초안 4, 실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1
 [^hw-draft]: 옛 값: 폴드 판 초안 4 → 초안 5 (2026-12-05, DES-HW-01).

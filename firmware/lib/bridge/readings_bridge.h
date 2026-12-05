@@ -6,11 +6,12 @@
 
 #include "readings.h"
 #include "snapshot.h"
+#include "temp_select.h"
 
 namespace bridge {
 
-// 측정값·센서 상태·raw만 옮긴다 (Wi-Fi·전압·가동시간은 그대로 둠)
-inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s) {
+// 측정값·센서 상태·raw만 옮긴다 (Wi-Fi·전압·가동시간은 그대로 둠). temp_mode = 온습도 출처 설정 (ui::TempSourceMode)
+inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t temp_mode = ui::kTempAuto) {
   s->pm1 = r.pm1;
   s->pm25 = r.pm25;
   s->pm4 = r.pm4;
@@ -20,8 +21,17 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s) {
   s->hcho_ppb = r.hcho_ppb;
   s->co2_ppm = r.co2_ppm;
   s->co_ppm = r.co_ppm;
-  s->temp_c = r.temp_c;
-  s->rh = r.rh;
+  const TempPick t = pickTemperature(r, temp_mode);  // 대표 온습도 (REQ-SEN-03: SHT45, 없음·오류면 SEN68 → SCD41)
+  s->temp_c = t.temp_c;
+  s->rh = t.rh;
+  s->temp_source = t.source;
+  s->sht45_temp_c = r.temp_c;
+  s->sht45_rh = r.rh;
+  s->sen68_temp_c = r.sen68_temp_c;
+  s->sen68_rh = r.sen68_rh;
+  s->scd41_temp_c = r.scd41_temp_c;
+  s->scd41_rh = r.scd41_rh;
+  s->sen68_status = r.sen68_status;
   for (int i = 0; i < ui::kSensorCount && i < sensors::kCount; ++i) {
     s->sensors[i] = static_cast<ui::SensorState>(r.state[i]);
     s->raw_valid[i] = r.raw.updated_ms[i] != 0;

@@ -28,8 +28,8 @@ struct Readings {
   float hcho_ppb = NAN;                                // ppb (SEN68)
   float co2_ppm = NAN;                                 // ppm (SCD41)
   float co_ppm = NAN;                                  // ppm (ZE07-CO)
-  float temp_c = NAN, rh = NAN;                        // SHT45 (기준 온습도)
-  float sen68_temp_c = NAN, sen68_rh = NAN;            // 비교용 (오프셋 정할 때)
+  float temp_c = NAN, rh = NAN;                        // SHT45 값 (화면·API 대표 온습도는 bridge::pickTemperature, REQ-SEN-03)
+  float sen68_temp_c = NAN, sen68_rh = NAN;            // 오프셋 적용된 값. 비교용 + SHT45 없을 때 대표
   float scd41_temp_c = NAN, scd41_rh = NAN;
 
   State state[kCount] = {};     // 기본 Missing

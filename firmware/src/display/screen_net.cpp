@@ -22,7 +22,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   if (s.ap_active) {
     // DEC-SEC-01: WPA2 + 무작위 숫자 8자리. 비밀번호·QR은 1분만 보이고, 화면을 탭하면 다시 1분
     drawHeader(c, "Wi-Fi 설정 모드", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
-    text(c, fontTiny(), kDim, middle_center, kWidth / 2, 34, "QR을 찍거나 아래 Wi-Fi에 접속");
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 33, "QR을 찍거나 아래 Wi-Fi에 접속");
     constexpr int kQr = 116, kQrX = (kWidth - kQr) / 2, kQrY = 44;
     if (s.ap_secret_visible && s.ap_pass[0]) {
       char qr[80];
@@ -30,16 +30,16 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     } else {
       c.fillRoundRect(kQrX, kQrY, kQr, kQr, 6, kTile);
       c.drawRoundRect(kQrX, kQrY, kQr, kQr, 6, kLine);
-      text(c, fontSmall(), kDim, middle_center, kWidth / 2, kQrY + kQr / 2 - 10, "가려짐");
-      text(c, fontTiny(), kAccent, middle_center, kWidth / 2, kQrY + kQr / 2 + 12, "탭하면 1분 표시");
+      text(c, fontLabel(), kDim, middle_center, kWidth / 2, kQrY + kQr / 2 - 10, "가려짐");
+      text(c, fontSmall(), kAccent, middle_center, kWidth / 2, kQrY + kQr / 2 + 12, "탭하면 1분 표시");
     }
-    text(c, fontTiny(), kDim, middle_left, 14, 180, "Wi-Fi");
+    text(c, fontSmall(), kDim, middle_left, 12, 180, "Wi-Fi");
     text(c, &fonts::FreeSansBold12pt7b, kText, middle_left, 70, 180, s.ap_name);
-    text(c, fontTiny(), kDim, middle_left, 14, 206, "비밀번호");
+    text(c, fontSmall(), kDim, middle_left, 12, 206, "비밀번호");
     if (s.ap_secret_visible && s.ap_pass[0]) {
       text(c, &fonts::FreeSansBold12pt7b, kAccent, middle_left, 70, 206, s.ap_pass);
       snprintf(buf, sizeof buf, "%d초", s.ap_secret_seconds);
-      text(c, fontTiny(), kDim, middle_right, kWidth - 12, 206, buf);
+      text(c, fontSmall(), kDim, middle_right, kWidth - 12, 206, buf);
     } else {
       text(c, &fonts::FreeSansBold12pt7b, kDim, middle_left, 70, 206, "********");
     }
@@ -49,7 +49,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     } else {
       snprintf(buf, sizeof buf, "192.168.4.1 / 계속 열어 둠");
     }
-    text(c, fontTiny(), kDim, middle_center, kWidth / 2, 234, buf);
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 234, buf);
     drawButton(c, L::kApStop, "설정 모드 끝내기", ctx.touch);
     return;
   }
@@ -62,21 +62,22 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       {"IP", s.ip, kText},
   };
   for (int i = 0; i < 3; ++i) {
-    text(c, fontSmall(), kDim, middle_left, 12, 38 + i * 22, rows[i].k);
-    text(c, fontSmall(), rows[i].col, middle_left, 70, 38 + i * 22, rows[i].v);
+    text(c, fontLabel(), kDim, middle_left, 12, 38 + i * 22, rows[i].k);
+    text(c, fontLabel(), rows[i].col, middle_left, 60, 38 + i * 22, rows[i].v);
   }
   if (s.wifi_connected) snprintf(buf, sizeof buf, "%d dBm", s.wifi_rssi);
   else snprintf(buf, sizeof buf, "--");
-  text(c, fontSmall(), kDim, middle_left, 12, 104, "신호");
-  text(c, fontSmall(), kText, middle_left, 70, 104, buf);
-  text(c, fontSmall(), kDim, middle_left, 12, 126, "MAC");  // STA MAC (REQ-UI-43)
-  text(c, fontSmall(), kText, middle_left, 70, 126, s.mac);
+  text(c, fontLabel(), kDim, middle_left, 12, 104, "신호");
+  text(c, fontLabel(), kText, middle_left, 60, 104, buf);
+  text(c, fontLabel(), kDim, middle_left, 12, 126, "MAC");  // STA MAC (REQ-UI-43)
+  text(c, fontLabel(), kText, middle_left, 60, 126, s.mac);
   c.drawRoundRect(12, 144, kWidth - 24, 66, 5, kLine);
   snprintf(buf, sizeof buf, "%s 에 접속해", s.ap_name);
-  text(c, fontSmall(), kText, middle_left, 22, 160, "설정 모드를 켜면 폰으로");
-  text(c, fontSmall(), kText, middle_left, 22, 177, buf);
-  text(c, fontSmall(), kText, middle_left, 22, 194, "공유기를 고르고 비밀번호 입력");
-  text(c, fontTiny(), kDim, middle_center, kWidth / 2, 232, "설정 모드는 2초 누르기");
+  // 안내 4줄 모두 14 (2026-12-05: 아래 "2초 누르기"가 다른 글자보다 작다는 지적)
+  text(c, fontLabel(), kText, middle_left, 20, 158, "설정 모드를 켜면 폰으로");
+  text(c, fontLabel(), kText, middle_left, 20, 177, buf);
+  text(c, fontLabel(), kText, middle_left, 20, 196, "공유기를 고르고 비밀번호 입력");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 232, "설정 모드는 2초 누르기");
   drawButton(c, L::kWifiReconnect, "다시 연결", ctx.touch);
   drawButton(c, L::kWifiSetupMode, "설정 모드", ctx.touch, holdStyle(kWarn, kHoldWarn));
 }
@@ -122,6 +123,7 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   pair.hold = has;
   pair.hold_color = kHoldAccent;
   if (ctx.pair_seconds > 0) pair.fill = kHoldAccent;
+  pair.font = fontLabel();  // 토큰 화면은 그대로 (120px 칸에 16이면 꽉 참)
   drawButton(c, L::kTokenPair, "허브 연결 (2초)", ctx.touch, pair);
   drawButton(c, L::kTokenRegen, "재생성 (2초)", ctx.touch, holdStyle(kWarn, kHoldWarn, fontSmall()));
 }

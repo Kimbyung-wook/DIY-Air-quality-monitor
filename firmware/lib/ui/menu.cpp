@@ -84,18 +84,24 @@ Page parentOf(Page p) {
 
 const char* menuLabel(MenuItem item) {
   switch (item) {
-    case MenuItem::Sensors: return "센서 값 확인";
-    case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::Wifi: return "Wi-Fi 연결";
-    case MenuItem::Thresholds: return "경고 기준";
+    case MenuItem::Token: return "API 토큰";
     case MenuItem::Display: return "화면 (밝기·유지 시간)";
+    case MenuItem::TouchCal: return "터치 보정";
+    case MenuItem::Sensors: return "센서 값 확인";
+    case MenuItem::Thresholds: return "경고 기준";
     case MenuItem::Co2Calibration: return "CO2 보정";
     case MenuItem::Altitude: return "설치 고도";
-    case MenuItem::Token: return "API 토큰";
-    case MenuItem::TouchCal: return "터치 보정";
+    case MenuItem::TempSource: return "온습도 출처";
+    case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
     default: return "?";
   }
+}
+
+const char* menuGroupLabel(int group) {
+  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타"};
+  return (group >= 0 && group < layout::kMenuGroupCount) ? kNames[group] : "?";
 }
 
 int mainItemAt(const Settings& s, int x, int y) {
@@ -122,6 +128,8 @@ void Menu::clampScroll() {
   const int view = layout::kHeight - layout::kListTop;
   const int max = content_h_ > view ? content_h_ - view : 0;
   scroll_ = clampi(scroll_, 0, max);
+  const int mview = layout::kHeight - layout::kMenuTop;
+  menu_scroll_ = clampi(menu_scroll_, 0, layout::kMenuContentH > mview ? layout::kMenuContentH - mview : 0);
 }
 
 bool Menu::isHoldButton(int x, int y) const {
@@ -150,6 +158,9 @@ Action Menu::onTouch(const touch::Event& ev) {
       if (page_ == Page::Sensors) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
+      } else if (page_ == Page::Menu) {
+        menu_scroll_ -= ev.dy;
+        clampScroll();
       }
       return Action();
     default:
@@ -175,6 +186,7 @@ Action Menu::onTap(int x, int y) {
       }
       if (layout::kMenuButton.contains(x, y)) {
         go(Page::Menu);
+        menu_scroll_ = 0;  // 메인에서 열면 맨 위부터
       } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
         // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
         go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : Page::Token);
@@ -189,8 +201,9 @@ Action Menu::onTap(int x, int y) {
       break;
 
     case Page::Menu:
+      if (y < layout::kMenuTop) break;  // 제목줄 (뒤로는 위에서 처리)
       for (int i = 0; i < kMenuCount; ++i) {
-        if (!layout::menuRow(i).contains(x, y)) continue;
+        if (!layout::menuRow(i).contains(x, y + menu_scroll_)) continue;  // 줄 좌표는 내용 좌표
         switch (static_cast<MenuItem>(i)) {
           case MenuItem::Sensors: go(Page::Sensors); break;
           case MenuItem::I2cScan:
@@ -209,6 +222,7 @@ Action Menu::onTap(int x, int y) {
             go(Page::Altitude);
             break;
           case MenuItem::Token: go(Page::Token); break;
+          case MenuItem::TempSource: go(Page::TempSource); break;
           case MenuItem::TouchCal: go(Page::TouchCal); break;
           case MenuItem::Info: go(Page::Info); break;
           default: break;
@@ -251,6 +265,17 @@ Action Menu::onTap(int x, int y) {
         return a;
       }
       return onAdjust(x, y, 1);
+
+    case Page::TempSource:  // REQ-SEN-03: 줄을 누르면 바로 저장
+      for (int m = 0; m < kTempModeCount; ++m) {
+        if (!layout::tempModeRow(m).contains(x, y)) continue;
+        if (settings_.temp_source_mode != m) {
+          settings_.temp_source_mode = static_cast<uint8_t>(m);
+          a.type = ActionType::SettingsChanged;
+        }
+        break;
+      }
+      return a;
 
     case Page::MainLayout: {  // REQ-UI-41, DEC-UI-32: 바로 저장
       uint8_t mode = settings_.main_layout;
@@ -415,6 +440,7 @@ Action Menu::onLongPress(int x, int y) {
 
 void Menu::onScreenOff() {
   go(Page::Main);
+  menu_scroll_ = 0;
   frc_ppm_ = kFrcDefaultPpm;
   altitude_edit_ = settings_.altitude_m;
   thr_err_ = ThresholdError::None;

@@ -32,6 +32,7 @@ enum Tag : uint8_t {
   kFanCleanDays = 19,
   kMainLayout = 20,  // u8 0 전체 / 1 선택 (REQ-UI-41, DEC-UI-32)
   kMainRows = 21,    // u8 × 4 선택 줄 항목
+  kTempSourceMode = 22,  // u8 온습도 출처 0 자동 / 1 SHT45 / 2 SEN68 / 3 SCD41 (REQ-SEN-03, 2026-12-05 추가: 옛 저장값엔 없음 → 자동)
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -136,6 +137,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kFanCleanDays, fan_clean_days, "fan_clean_days", Int, &ui::kFanCleanDaysRange, nullptr, 0),
     AQ_FIELD(kMainLayout, ui.main_layout, "main_layout", Special, nullptr, nullptr, 0),  // "all"/"select"
     AQ_FIELD(kMainRows, ui.main_rows, "main_rows", Special, nullptr, nullptr, 0),        // 항목 키 4개
+    AQ_FIELD(kTempSourceMode, ui.temp_source_mode, "temp_source_mode", Special, nullptr, nullptr, 0),  // "auto"…
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
@@ -247,6 +249,10 @@ bool sanitize(Config* c) {
   // 아래는 손으로: 메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
   if (c->ui.main_layout != ui::kLayoutAll && c->ui.main_layout != ui::kLayoutSelect) {
     c->ui.main_layout = d.ui.main_layout;
+    fixed = true;
+  }
+  if (!ui::tempModeValid(c->ui.temp_source_mode)) {
+    c->ui.temp_source_mode = d.ui.temp_source_mode;
     fixed = true;
   }
   for (int k = 0; k < ui::kMainRows; ++k) {  // 줄마다 따로: 범위 밖이면 그 줄만 기본값

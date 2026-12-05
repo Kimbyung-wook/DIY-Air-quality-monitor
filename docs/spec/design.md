@@ -896,7 +896,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -911,7 +911,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
   "hcho_ppb": 12.5,
   "co2_ppm": 612,
   "co_ppm": 0.4,
-  "temp_c": 23.41, "rh": 42.3,
+  "temp_c": 23.41, "rh": 42.3, "temp_source": "sht45",
   "wifi_rssi": -58,
   "status": { "sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok" },
   "uptime_s": 12345,
@@ -919,6 +919,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 }
 ```
 
+- `temp_c`·`rh`: 대표 온습도. `temp_source`: 그 값을 준 센서 `"sht45"`·`"sen68"`·`"scd41"`, 셋 다 못 쓰면 null (REQ-SEN-03, 2026-12-05 키 추가)
 - `hub_registered`: 구독 주소 있음
 - `time_synced`: 허브 시각 받음
 - 두 키는 드라이버가 구독 유실·재시작을 알아채 다시 구독하는 데 씀 (REQ-ST-18, DEC-ST-05)[^status-keys]
@@ -1206,8 +1207,8 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^ins-old]: 옛 값: M3 × 5.7 열압입, 받침판 2만 물고 뒤 0.3 (Z 10.8).
 [^touch-old]: 옛 안: 액정이 앞벽 안쪽에 닿음, 창 = 보이는 영역 + 0.1/쪽 (앞벽 창 가장자리가 터치 필름을 누를 수 있음).
 [^sheet-old]: 옛 값: 간격 2 따로, 사용률 60%, 가장 큰 남는 칸 72.5 × 115.5, 도그본 없음, SVG만.
-[^fjm-old]: 옛 값 1.0.
 [^dxf-name]: 2026-12-05 전: 한글 이름 (\U+ 이스케이프) → R12에 UTF-8이 없어 업체 CAM 글꼴에 따라 깨짐.
+[^fjm-old]: 옛 값 1.0.
 [^hw07-history]: 그 전에는 DEC-HW-12 임시 시험 보드. 2026-12-04까지는 ESP32-S3-N8R8을 구하기 전 임시 시험용이었고 기준 설계는 S3였음. 이제 핀 배정 단일 기준(DES-HW-03)이 이 보드.
 [^board-size]: Ai-Thinker 데이터시트 25.4 × 48.26 mm는 Micro USB 원판 기준, USB-C 변형은 다를 수 있음.
 [^hw07-tft]: 옛 안: 보드 LDO 3.3V가 MCU와 TFT에 같이 감 (DEC-PWR-07로 TFT는 5V 레인으로).

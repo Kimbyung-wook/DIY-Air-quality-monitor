@@ -91,6 +91,19 @@ bool readMainLayout(JsonVariantConst v, uint8_t* out) {
   return true;
 }
 
+// 온습도 출처 (REQ-SEN-03): "auto"·"sht45"·"sen68"·"scd41"
+bool readTempMode(JsonVariantConst v, uint8_t* out) {
+  if (!v.is<const char*>()) return false;
+  const char* s = v.as<const char*>();
+  for (int m = 0; m < ui::kTempModeCount; ++m) {
+    if (strcmp(s, ui::tempModeKey(m)) == 0) {
+      *out = static_cast<uint8_t>(m);
+      return true;
+    }
+  }
+  return false;
+}
+
 // 선택 줄 4개: 항목 키 배열 (temp·rh 제외, 중복 허용)
 bool readMainRows(JsonVariantConst v, uint8_t* out) {
   if (!v.is<JsonArrayConst>()) return false;
@@ -201,6 +214,9 @@ size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t
   num(o, "co_ppm", s.co_ppm, 1);
   num(o, "temp_c", s.temp_c, 2);
   num(o, "rh", s.rh, 1);
+  // 대표 온습도를 준 센서 (REQ-SEN-03): "sht45"|"sen68"|"scd41", 없으면 null
+  if (const char* src = ui::tempSourceKey(s.temp_source)) o["temp_source"] = src;
+  else o["temp_source"] = nullptr;
   if (s.wifi_connected) o["wifi_rssi"] = s.wifi_rssi;
   else o["wifi_rssi"] = nullptr;
   sensorStates(o["status"].to<JsonObject>(), s);
@@ -290,6 +306,8 @@ static void writeSpecial(JsonObject o, const char* key, const cfg::Config& c) {
     }
   } else if (strcmp(key, "main_layout") == 0) {
     o["main_layout"] = c.ui.main_layout == ui::kLayoutSelect ? "select" : "all";
+  } else if (strcmp(key, "temp_source_mode") == 0) {
+    o["temp_source_mode"] = ui::tempModeKey(c.ui.temp_source_mode);
   } else if (strcmp(key, "main_rows") == 0) {
     JsonArray rows = o["main_rows"].to<JsonArray>();
     for (int k = 0; k < ui::kMainRows; ++k) rows.add(itemKey(c.ui.main_rows[k]));
@@ -377,6 +395,8 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
       ok = readMainLayout(v, &c.ui.main_layout);
     } else if (strcmp(k, "main_rows") == 0) {
       ok = readMainRows(v, c.ui.main_rows);
+    } else if (strcmp(k, "temp_source_mode") == 0) {
+      ok = readTempMode(v, &c.ui.temp_source_mode);
     } else if (strcmp(k, "thresholds") == 0) {
       if (!v.is<JsonObjectConst>()) {
         setErr(err, cap, "thresholds: object");

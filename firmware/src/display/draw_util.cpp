@@ -17,7 +17,7 @@ void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, cons
     const int w = static_cast<int>((r.w - 2) * (t.hold > 1.0f ? 1.0f : t.hold));
     c.fillRect(r.x + 1, r.y + 1, w, r.h - 2, st.hold_color);
   }
-  text(c, st.font ? st.font : fontLabel(), st.color, lgfx::middle_center, r.x + r.w / 2, r.y + r.h / 2 + 1, label);
+  text(c, st.font ? st.font : fontMid(), st.color, lgfx::middle_center, r.x + r.w / 2, r.y + r.h / 2 + 1, label);
 }
 
 void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label, const TouchView& t) {
@@ -27,7 +27,7 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
     snprintf(buf, sizeof buf, "< %s", back_label);
     text(c, fontSmall(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);
   }
-  text(c, fontSmallBold(), kText, lgfx::middle_center, kWidth / 2, 10, title);
+  text(c, fontMid(), kText, lgfx::middle_center, kWidth / 2, 10, title);  // 제목 16 (2026-12-05)
 }
 
 // [-] 값 [+] (화면 밝기·유지 시간·취침 시각)

@@ -37,24 +37,41 @@ enum class Page : uint8_t {
   Token,       // API 토큰 보기·허브 연결·재생성 (이 화면을 떠나면 허브 연결 창 닫힘, main.cpp)
   TouchCal,    // 터치 보정 안내 ([시작])
   Info,        // 기기 정보
+  TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
 };
 
-// 메뉴 목록 순서 (UI_DESIGN §3.3)
+// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 분류별로 통신 → 화면 → 센서 → 기타.
+// 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
 enum class MenuItem : uint8_t {
-  Sensors,
-  I2cScan,
+  // 통신
   Wifi,
-  Thresholds,
+  Token,
+  // 화면
   Display,
+  TouchCal,
+  // 센서
+  Sensors,
+  Thresholds,
   Co2Calibration,
   Altitude,
-  Token,
-  TouchCal,
+  TempSource,
+  I2cScan,
+  // 기타
   Info,
   kCount
 };
 
+static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
+                  layout::kMenuGroupFirst[1] == static_cast<int>(MenuItem::Display) &&
+                  layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Sensors) &&
+                  layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Info) &&
+                  layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
+              "메뉴 분류 경계");
+
 const char* menuLabel(MenuItem item);
+
+// 메뉴 분류 머리줄 이름 (0 통신, 1 화면, 2 센서, 3 기타)
+const char* menuGroupLabel(int group);
 
 // [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 그 밖의 하위 화면 → 메뉴.
 // 상태바 바로 가기로 연 화면(Menu::backToMain())은 이와 달리 메인으로 간다.
@@ -96,7 +113,7 @@ class Menu {
   // 화면이 꺼지면 편집 중이던 값은 버리고 메인으로 돌아간다.
   void onScreenOff();
 
-  // 스크롤 화면(센서 값)의 내용 높이. 화면 그리기가 알려 준다 (스크롤 한계 계산)
+  // 스크롤 화면(센서 값)의 내용 높이. 화면 그리기가 알려 준다 (스크롤 한계 계산). 메뉴는 layout::kMenuContentH
   void setScrollContentHeight(int h) { content_h_ = h; clampScroll(); }
 
   // 백라이트를 PWM으로 못 하면 (3.3V 고정) 밝기 −/+를 막는다 (화면에서도 숨김)
@@ -115,7 +132,7 @@ class Menu {
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }
-  int scroll() const { return scroll_; }
+  int scroll() const { return page_ == Page::Menu ? menu_scroll_ : scroll_; }  // 센서 값·메뉴 목록
   int frcPpm() const { return frc_ppm_; }
   int altitudeEdit() const { return altitude_edit_; }
   const Settings& settings() const { return settings_; }
@@ -143,6 +160,7 @@ class Menu {
   int graph_item_ = 0;
   int graph_period_ = 0;
   int scroll_ = 0;
+  int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때 0
   int content_h_ = 0;
   int frc_ppm_ = kFrcDefaultPpm;
   int altitude_edit_ = 0;

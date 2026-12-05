@@ -117,14 +117,15 @@ void fillDemo(ui::Snapshot& s) {
     s.demo = true;
   }
   if (s.sensors[ui::kScd41] == ui::SensorState::Missing) { s.co2_ppm = 612; s.demo = true; }
-  if (s.sensors[ui::kSht45] == ui::SensorState::Missing) { s.temp_c = 23.4f; s.rh = 42.3f; s.demo = true; }
+  // 온습도는 대표 값이 없을 때만 (SHT45가 없어도 SEN68·SCD41 대체 값이 있으면 그것을 보임, REQ-SEN-03)
+  if (s.temp_source == ui::TempSource::None) { s.temp_c = 23.4f; s.rh = 42.3f; s.demo = true; }
   if (s.sensors[ui::kZe07] == ui::SensorState::Missing) { s.co_ppm = 0.4f; s.demo = true; }
 }
 
 // 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
-  bridge::fillSnapshot(hub().readings(), &s);
+  bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode);  // 온습도 출처 (REQ-SEN-03)
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();

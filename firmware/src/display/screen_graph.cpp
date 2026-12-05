@@ -40,12 +40,12 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, title, "뒤로", ctx.touch);
   static const char* const kPeriod[ui::kPeriodCount] = {"10분", "1시간", "24시간", "30일"};
   for (int i = 0; i < ui::kPeriodCount; ++i) {
-    drawButton(c, L::periodButton(i), kPeriod[i], ctx.touch, selectedStyle(i == period, fontSmall()));
+    drawButton(c, L::periodButton(i), kPeriod[i], ctx.touch, selectedStyle(i == period));  // 버튼 16
   }
 
   // 세로축 단위는 축 위 왼쪽 (DEC-UI-31). 그래프 영역은 그 아래부터
   const int px0 = 36, px1 = 236, py0 = 62, py1 = 296;
-  text(c, fontTiny(), kDim, lgfx::middle_left, 2, 54, info.unit);
+  text(c, fontSmall(), kDim, lgfx::middle_left, 2, 54, info.unit);
   const size_t n = h.size(period), cap = hist::Recorder::capacity(period);
   float lo = 0, hi = 0;
   bool any = false;
@@ -132,28 +132,28 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int i = 0; i < nthr; ++i) put(th.danger[i], kDanger, true);
   for (int i = 0; i < nthr; ++i) put(th.warn[i], kWarn, false);
 
-  // 눈금 값 (회색). 기준 값 글자와 10px 안이면 뺌 (기준 값 우선)
+  // 눈금 값 (회색). 기준 값 글자와 13px 안이면 뺌 (기준 값 우선)
   for (float v = lo; v <= hi + step / 2; v += step) {
     int y = ym(v);
     y = y < py0 + 5 ? py0 + 5 : (y > py1 - 5 ? py1 - 5 : y);
     bool near = false;
-    for (int i = 0; i < nl; ++i) near |= abs(labels[i].y - y) < 10;
+    for (int i = 0; i < nl; ++i) near |= abs(labels[i].y - y) < 13;  // 12px 글자 높이 + 1
     if (near) continue;
     char num[12];
     ui::formatFixed(num, sizeof num, v, tdec);
-    text(c, fontTiny(), kDim, middle_right, px0 - 3, y, num);
+    text(c, fontSmall(), kDim, middle_right, px0 - 3, y, num);
     c.drawFastHLine(px0 - 2, ym(v), 2, kDim);
   }
-  for (int i = 0; i < nl; ++i) text(c, fontTiny(), labels[i].col, middle_right, px0 - 3, labels[i].y, labels[i].s);
+  for (int i = 0; i < nl; ++i) text(c, fontSmall(), labels[i].col, middle_right, px0 - 3, labels[i].y, labels[i].s);
 
-  // 아래 시간 눈금 글자: 맨 왼쪽은 단위 포함, 가운데는 숫자만, 맨 오른쪽 "지금"
+  // 아래 시간 눈금 글자 (12px): 맨 왼쪽은 단위 포함, 가운데는 숫자만, 맨 오른쪽 "지금"
   for (int j = 0; j <= ndiv; ++j) {
     const int x = xt(j);
     c.drawFastVLine(x, py1, 3, kDim);
     char lab[16];
     ui::graphTimeLabel(lab, sizeof lab, period, j);
-    text(c, fontTiny(), kDim, j == 0 ? middle_left : (j == ndiv ? middle_right : middle_center),
-         j == 0 ? px0 : (j == ndiv ? px1 : x), 309, lab);
+    text(c, fontSmall(), kDim, j == 0 ? middle_left : (j == ndiv ? middle_right : middle_center),
+         j == 0 ? 2 : (j == ndiv ? px1 : x), 309, lab);  // 맨 왼쪽은 축 왼쪽 빈 곳부터 (12px "-24시간"이 다음 눈금과 안 겹치게)
   }
 }
 

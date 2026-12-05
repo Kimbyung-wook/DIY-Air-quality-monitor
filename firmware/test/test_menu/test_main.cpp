@@ -25,7 +25,25 @@ Event ev(EventType t, Rect r, int repeat = 0) {
 Action tap(Menu& m, Rect r) { return m.onTouch(ev(EventType::Tap, r)); }
 Action hold(Menu& m, Rect r) { return m.onTouch(ev(EventType::LongPress, r)); }
 Action rep(Menu& m, Rect r, int n) { return m.onTouch(ev(EventType::Repeat, r, n)); }
-Rect row(MenuItem i) { return layout::menuRow(static_cast<int>(i)); }
+Rect row(MenuItem i) { return layout::menuRow(static_cast<int>(i)); }  // 내용 좌표 (스크롤 0)
+
+// 메뉴 목록을 끌어 그 줄이 보이게 한 뒤 화면 좌표의 줄 (메뉴는 스크롤됨)
+Rect visibleRow(Menu& m, MenuItem i) {
+  Rect r = row(i);
+  const int top = layout::kMenuTop, bottom = layout::kHeight;
+  int y = r.y - m.scroll();
+  if (y < top || y + r.h > bottom) {
+    Event e;
+    e.type = EventType::Drag;
+    e.x = 120;
+    e.y = 200;
+    e.dy = y < top ? top - y : bottom - (y + r.h);  // 위로 끌면(dy<0) 아래 내용이 보임
+    m.onTouch(e);
+  }
+  r.y -= m.scroll();
+  return r;
+}
+Action tapItem(Menu& m, MenuItem i) { return tap(m, visibleRow(m, i)); }
 
 Menu inMenu() {
   Menu m;
@@ -34,7 +52,7 @@ Menu inMenu() {
 }
 Menu at(MenuItem item) {
   Menu m = inMenu();
-  tap(m, row(item));
+  tapItem(m, item);
   return m;
 }
 
@@ -111,7 +129,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
-      {MenuItem::TouchCal, Page::TouchCal},
+      {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
   };
   for (const auto& c : cases) {
     Menu m = at(c.item);
@@ -129,7 +147,105 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
   }
   const Rect last = row(MenuItem::Info);
-  TEST_ASSERT_TRUE(last.y + last.h <= layout::kHeight);  // 10줄이 한 화면에 들어감
+  TEST_ASSERT_EQUAL(last.y + last.h + 4 - layout::kMenuTop, layout::kMenuContentH);  // 스크롤 한계 = 마지막 줄 끝
+  TEST_ASSERT_TRUE(row(MenuItem::Wifi).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
+}
+
+// 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·API 토큰) → 화면(화면·터치 보정) →
+// 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔) → 기타(기기 정보)
+void test_menu_groups_order_and_headers() {
+  const struct { MenuItem item; int group; } order[] = {
+      {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::TouchCal, 1},
+      {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
+      {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},
+      {MenuItem::Info, 3},
+  };
+  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), static_cast<int>(sizeof order / sizeof order[0]));
+  int prev_bottom = 0;
+  for (int k = 0; k < static_cast<int>(MenuItem::kCount); ++k) {
+    TEST_ASSERT_EQUAL(k, static_cast<int>(order[k].item));  // 위에서 아래 순서
+    TEST_ASSERT_EQUAL(order[k].group, layout::menuGroupOfRow(k));
+    const Rect r = row(order[k].item);
+    TEST_ASSERT_TRUE(r.y >= prev_bottom);  // 줄끼리 겹치지 않음
+    // 분류 첫 줄이면 바로 위에 머리줄
+    if (k == layout::kMenuGroupFirst[order[k].group]) {
+      const int hy = layout::menuHeadY(order[k].group);
+      TEST_ASSERT_EQUAL(r.y, hy + layout::kMenuHeadH);
+      TEST_ASSERT_TRUE(hy >= prev_bottom);
+    }
+    prev_bottom = r.y + r.h;
+  }
+  TEST_ASSERT_EQUAL_STRING("통신", menuGroupLabel(0));
+  TEST_ASSERT_EQUAL_STRING("화면", menuGroupLabel(1));
+  TEST_ASSERT_EQUAL_STRING("센서", menuGroupLabel(2));
+  TEST_ASSERT_EQUAL_STRING("기타", menuGroupLabel(3));
+  // 머리줄을 눌러도 아무 화면도 안 열림
+  for (int g = 0; g < layout::kMenuGroupCount; ++g) {
+    Menu m = inMenu();
+    const Rect head{4, layout::menuHeadY(g), layout::kWidth - 8, layout::kMenuHeadH};
+    TEST_ASSERT_EQUAL(ActionType::None, tap(m, head).type);
+    TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  }
+}
+
+// 메뉴 목록 스크롤: 끌면 따라가고 한계에서 멈춤, 하위 화면에서 돌아오면 유지, 메인에서 열면 맨 위
+void test_menu_scrolls_and_keeps_position() {
+  Menu m = inMenu();
+  TEST_ASSERT_EQUAL(0, m.scroll());
+  const int max = layout::kMenuContentH - (layout::kHeight - layout::kMenuTop);
+  TEST_ASSERT_TRUE(max > 0);
+  Event e;
+  e.type = EventType::Drag;
+  e.x = 120;
+  e.y = 200;
+  e.dy = -1000;  // 위로 크게 끌기
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(max, m.scroll());
+  const Rect info = visibleRow(m, MenuItem::Info);
+  TEST_ASSERT_TRUE(info.y + info.h <= layout::kHeight);  // 맨 아래 줄이 보임
+  tap(m, info);
+  TEST_ASSERT_EQUAL(Page::Info, m.page());
+  TEST_ASSERT_EQUAL(0, m.scroll());  // 하위 화면은 자기 스크롤
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  TEST_ASSERT_EQUAL(max, m.scroll());  // 돌아오면 그 자리
+  // 스크롤된 자리에서 첫 줄(Wi-Fi)의 원래 좌표를 누르면 다른 줄이 눌림 → 스크롤 반영 확인
+  const Rect wifi = visibleRow(m, MenuItem::Wifi);  // 끌어서 첫 줄이 보이게
+  TEST_ASSERT_TRUE(m.scroll() < max);
+  tap(m, wifi);
+  TEST_ASSERT_EQUAL(Page::Wifi, m.page());
+  tap(m, layout::kBack);
+  e.dy = -1000;
+  m.onTouch(e);
+  tap(m, layout::kBack);  // 메인
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  tap(m, layout::kMenuButton);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+  e.dy = 500;  // 아래로 끌어도 0 밑으로 안 감
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+  // 제목줄(y < kMenuTop)은 목록이 아님
+  Menu t = inMenu();
+  TEST_ASSERT_EQUAL(ActionType::None, tap(t, Rect{100, 0, 20, 20}).type);
+}
+
+// 온습도 출처 (REQ-SEN-03): 줄을 누르면 바로 저장, 같은 줄은 동작 없음, 뒤로 → 메뉴
+void test_temp_source_page() {
+  Menu m = at(MenuItem::TempSource);
+  TEST_ASSERT_EQUAL(Page::TempSource, m.page());
+  TEST_ASSERT_EQUAL(kTempAuto, m.settings().temp_source_mode);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::tempModeRow(kTempAuto)).type);
+  for (int k = kTempSht45; k < kTempModeCount; ++k) {
+    TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::tempModeRow(k)).type);
+    TEST_ASSERT_EQUAL(k, m.settings().temp_source_mode);
+  }
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::tempModeRow(kTempAuto)).type);
+  TEST_ASSERT_EQUAL(kTempAuto, m.settings().temp_source_mode);
+  const Rect last = layout::tempModeRow(kTempModeCount - 1);
+  TEST_ASSERT_TRUE(last.y + last.h <= layout::kHeight);
+  TEST_ASSERT_TRUE(layout::tempModeRow(0).y >= layout::kBack.h);
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
 }
 
 // --- 화면 설정 -------------------------------------------------------------
@@ -204,7 +320,7 @@ void test_frc_resets_to_default_each_time() {
   Menu m = at(MenuItem::Co2Calibration);
   tap(m, layout::kBigPlus);
   tap(m, layout::kBack);
-  tap(m, row(MenuItem::Co2Calibration));
+  tapItem(m, MenuItem::Co2Calibration);
   TEST_ASSERT_EQUAL(kFrcDefaultPpm, m.frcPpm());
 }
 
@@ -219,14 +335,14 @@ void test_altitude_save_and_cancel() {
   tap(m, layout::kFooterLeft);                     // 취소
   TEST_ASSERT_EQUAL(0, m.settings().altitude_m);
 
-  tap(m, row(MenuItem::Altitude));
+  tapItem(m, MenuItem::Altitude);
   TEST_ASSERT_EQUAL(0, m.altitudeEdit());
   tap(m, layout::kBigPlus);
   Action a = tap(m, layout::kFooterRight);  // 저장
   TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
   TEST_ASSERT_EQUAL(10, m.settings().altitude_m);
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
-  tap(m, row(MenuItem::Altitude));
+  tapItem(m, MenuItem::Altitude);
   TEST_ASSERT_EQUAL(10, m.altitudeEdit());  // 다시 열면 저장된 값부터
   tap(m, layout::kBigMinus);
   tap(m, layout::kBigMinus);
@@ -339,7 +455,7 @@ void test_sensor_list_scroll_follows_finger_and_clamps() {
 }
 
 void test_drag_elsewhere_does_not_scroll() {
-  Menu m = inMenu();
+  Menu m = at(MenuItem::Display);  // 스크롤 없는 화면 (메뉴 목록·센서 값만 스크롤)
   m.setScrollContentHeight(1000);
   Event e;
   e.type = EventType::Drag;
@@ -382,7 +498,7 @@ void test_graph_period_buttons() {
 
 void test_i2c_scan_runs_on_enter_and_rescan() {
   Menu m = inMenu();
-  TEST_ASSERT_EQUAL(ActionType::RunI2cScan, tap(m, row(MenuItem::I2cScan)).type);
+  TEST_ASSERT_EQUAL(ActionType::RunI2cScan, tapItem(m, MenuItem::I2cScan).type);
   TEST_ASSERT_EQUAL(Page::I2cScan, m.page());
   TEST_ASSERT_EQUAL(ActionType::RunI2cScan, tap(m, layout::kRescan).type);
   TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{10, 100, 10, 10}).type);
@@ -652,6 +768,9 @@ int main(int, char**) {
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
   RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
+  RUN_TEST(test_menu_groups_order_and_headers);
+  RUN_TEST(test_menu_scrolls_and_keeps_position);
+  RUN_TEST(test_temp_source_page);
   RUN_TEST(test_display_toggle_and_steppers_save_immediately);
   RUN_TEST(test_display_stepper_clamps_and_reports_no_change_at_limit);
   RUN_TEST(test_frc_needs_long_press_on_run);

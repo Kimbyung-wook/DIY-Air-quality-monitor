@@ -6,6 +6,7 @@
 
 #include "fake_bus.h"
 #include "info_bridge.h"
+#include "items.h"
 #include "readings_bridge.h"
 
 void setUp() {}
@@ -40,6 +41,131 @@ void test_values_states_and_raw_are_copied() {
   TEST_ASSERT_TRUE(s.raw_valid[ui::kScd41]);
   TEST_ASSERT_FALSE(s.raw_valid[ui::kSen68]);
   TEST_ASSERT_EQUAL(77, s.uptime_s);  // 센서 밖 값은 그대로
+}
+
+// --- 대표 온습도 (REQ-SEN-03) ---------------------------------------------------------------
+
+namespace {
+using sensors::State;
+using ui::TempSource;
+
+// 세 센서 모두 값이 있고 상태를 정해 줌
+sensors::Readings climate(State sht, State sen, State scd) {
+  sensors::Readings r;
+  r.temp_c = 22.0f; r.rh = 40.0f;
+  r.sen68_temp_c = 23.0f; r.sen68_rh = 41.0f;
+  r.scd41_temp_c = 24.0f; r.scd41_rh = 42.0f;
+  r.state[sensors::kSht45] = sht;
+  r.state[sensors::kSen68] = sen;
+  r.state[sensors::kScd41] = scd;
+  return r;
+}
+
+void expectPick(const sensors::Readings& r, TempSource src, float t, float h) {
+  const bridge::TempPick p = bridge::pickTemperature(r);
+  TEST_ASSERT_EQUAL(static_cast<int>(src), static_cast<int>(p.source));
+  if (std::isnan(t)) TEST_ASSERT_TRUE(std::isnan(p.temp_c));
+  else TEST_ASSERT_EQUAL_FLOAT(t, p.temp_c);
+  if (std::isnan(h)) TEST_ASSERT_TRUE(std::isnan(p.rh));
+  else TEST_ASSERT_EQUAL_FLOAT(h, p.rh);
+}
+}  // namespace
+
+void test_temp_prefers_sht45_when_ok_or_warming() {
+  expectPick(climate(State::Ok, State::Ok, State::Ok), TempSource::Sht45, 22.0f, 40.0f);
+  // 예열 중(첫 측정 전, 값 NAN)이어도 다른 센서로 넘기지 않음
+  sensors::Readings r = climate(State::Warmup, State::Ok, State::Ok);
+  r.temp_c = r.rh = NAN;
+  expectPick(r, TempSource::Sht45, NAN, NAN);
+}
+
+void test_temp_falls_back_to_sen68_when_sht45_missing_or_error() {
+  expectPick(climate(State::Missing, State::Ok, State::Ok), TempSource::Sen68, 23.0f, 41.0f);
+  expectPick(climate(State::Error, State::Ok, State::Ok), TempSource::Sen68, 23.0f, 41.0f);
+  // SEN68 예열 중(NOx·HCHO 대기, 세정)이라도 온습도 값이 있으면 씀
+  expectPick(climate(State::Missing, State::Warmup, State::Ok), TempSource::Sen68, 23.0f, 41.0f);
+}
+
+void test_temp_falls_back_to_scd41_then_none() {
+  expectPick(climate(State::Error, State::Error, State::Ok), TempSource::Scd41, 24.0f, 42.0f);  // SEN68 상태 오류(값 유지)도 건너뜀
+  expectPick(climate(State::Missing, State::Missing, State::Warmup), TempSource::Scd41, 24.0f, 42.0f);
+  // SEN68 값이 NAN이면 (온도나 습도 하나라도) SCD41
+  sensors::Readings r = climate(State::Missing, State::Ok, State::Ok);
+  r.sen68_rh = NAN;
+  expectPick(r, TempSource::Scd41, 24.0f, 42.0f);
+  r.scd41_temp_c = NAN;  // SCD41도 값 없음 → 없음
+  expectPick(r, TempSource::None, NAN, NAN);
+  expectPick(climate(State::Error, State::Missing, State::Error), TempSource::None, NAN, NAN);
+  expectPick(sensors::Readings(), TempSource::None, NAN, NAN);  // 부팅 직후 모두 없음
+}
+
+void test_temp_returns_to_sht45_immediately() {
+  sensors::Readings r = climate(State::Error, State::Ok, State::Ok);
+  expectPick(r, TempSource::Sen68, 23.0f, 41.0f);
+  r.state[sensors::kSht45] = State::Ok;  // 복구 → 다음 스냅샷에서 바로
+  expectPick(r, TempSource::Sht45, 22.0f, 40.0f);
+}
+
+// 온습도 출처 고정 (메뉴 › 온습도 출처): 그 센서만, 없음·오류면 값 없음이고 출처는 그 센서
+void test_temp_fixed_mode_uses_only_that_sensor() {
+  sensors::Readings r = climate(State::Ok, State::Ok, State::Ok);
+  bridge::TempPick p = bridge::pickTemperature(r, ui::kTempSen68);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(p.source));
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, p.temp_c);
+  p = bridge::pickTemperature(r, ui::kTempScd41);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Scd41), static_cast<int>(p.source));
+  TEST_ASSERT_EQUAL_FLOAT(42.0f, p.rh);
+  p = bridge::pickTemperature(r, ui::kTempSht45);
+  TEST_ASSERT_EQUAL_FLOAT(22.0f, p.temp_c);
+  // 고정한 센서가 없음·오류 → NAN (다른 센서로 넘기지 않음)
+  r.state[sensors::kSen68] = State::Error;  // SEN68 오류는 값이 남아 있어도 안 씀
+  p = bridge::pickTemperature(r, ui::kTempSen68);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(p.source));
+  TEST_ASSERT_TRUE(std::isnan(p.temp_c) && std::isnan(p.rh));
+  r.state[sensors::kSht45] = State::Missing;
+  p = bridge::pickTemperature(r, ui::kTempSht45);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sht45), static_cast<int>(p.source));
+  TEST_ASSERT_TRUE(std::isnan(p.temp_c));
+  // 자동이면 같은 상태에서 SCD41로 넘어감
+  p = bridge::pickTemperature(r, ui::kTempAuto);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Scd41), static_cast<int>(p.source));
+  // 모르는 값(저장 오류)은 자동처럼
+  p = bridge::pickTemperature(r, 7);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Scd41), static_cast<int>(p.source));
+  // fillSnapshot에 모드 전달
+  ui::Snapshot s;
+  bridge::fillSnapshot(climate(State::Ok, State::Ok, State::Ok), &s, ui::kTempScd41);
+  TEST_ASSERT_EQUAL_FLOAT(24.0f, s.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(22.0f, s.sht45_temp_c);
+}
+
+void test_snapshot_gets_representative_and_per_sensor_climate() {
+  sensors::Readings r = climate(State::Missing, State::Ok, State::Ok);
+  r.temp_c = r.rh = NAN;  // SHT45 없음 → 드라이버가 NAN
+  r.sen68_status = 0x00200010u;
+  ui::Snapshot s;
+  bridge::fillSnapshot(r, &s);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(s.temp_source));
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, s.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(41.0f, s.rh);
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, ui::itemValue(s, ui::kTemp));  // 기록·경고·메인이 쓰는 값
+  TEST_ASSERT_TRUE(std::isnan(s.sht45_temp_c));
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, s.sen68_temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(41.0f, s.sen68_rh);
+  TEST_ASSERT_EQUAL_FLOAT(24.0f, s.scd41_temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(42.0f, s.scd41_rh);
+  TEST_ASSERT_EQUAL_UINT32(0x00200010u, s.sen68_status);
+  TEST_ASSERT_EQUAL_STRING("SEN68", ui::tempSourceLabel(s.temp_source));
+  TEST_ASSERT_EQUAL_STRING("sen68", ui::tempSourceKey(s.temp_source));
+
+  r.state[sensors::kSht45] = State::Ok;
+  r.temp_c = 22.0f; r.rh = 40.0f;
+  bridge::fillSnapshot(r, &s);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sht45), static_cast<int>(s.temp_source));
+  TEST_ASSERT_EQUAL_FLOAT(22.0f, s.sht45_temp_c);
+  TEST_ASSERT_EQUAL_STRING("", ui::tempSourceLabel(s.temp_source));  // SHT45면 표시 없음
+  TEST_ASSERT_EQUAL_STRING("sht45", ui::tempSourceKey(s.temp_source));
+  TEST_ASSERT_NULL(ui::tempSourceKey(TempSource::None));
 }
 
 void test_frc_status_and_request_mapping() {
@@ -103,6 +229,12 @@ void test_info_filled_from_hub() {
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_values_states_and_raw_are_copied);
+  RUN_TEST(test_temp_prefers_sht45_when_ok_or_warming);
+  RUN_TEST(test_temp_falls_back_to_sen68_when_sht45_missing_or_error);
+  RUN_TEST(test_temp_falls_back_to_scd41_then_none);
+  RUN_TEST(test_temp_returns_to_sht45_immediately);
+  RUN_TEST(test_temp_fixed_mode_uses_only_that_sensor);
+  RUN_TEST(test_snapshot_gets_representative_and_per_sensor_climate);
   RUN_TEST(test_frc_status_and_request_mapping);
   RUN_TEST(test_info_filled_from_hub);
   return UNITY_END();

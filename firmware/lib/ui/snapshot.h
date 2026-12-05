@@ -16,6 +16,28 @@ inline const char* sensorName(int id) {
   return (id >= 0 && id < kSensorCount) ? kNames[id] : "?";
 }
 
+// 대표 온습도(temp_c·rh)를 준 센서 (REQ-SEN-03): SHT45가 없음·오류면 SEN68, 그것도 못 쓰면 SCD41
+enum class TempSource : uint8_t { None, Sht45, Sen68, Scd41 };
+
+// /api/status "temp_source" 값 (None = null)
+inline const char* tempSourceKey(TempSource t) {
+  switch (t) {
+    case TempSource::Sht45: return "sht45";
+    case TempSource::Sen68: return "sen68";
+    case TempSource::Scd41: return "scd41";
+    default: return nullptr;
+  }
+}
+
+// 메인 화면 온도·습도 타일 이름 옆 표시 (SHT45·없음이면 빈 문자열 = 표시 안 함)
+inline const char* tempSourceLabel(TempSource t) {
+  switch (t) {
+    case TempSource::Sen68: return "SEN68";
+    case TempSource::Scd41: return "SCD41";
+    default: return "";
+  }
+}
+
 inline const char* sensorStateLabel(SensorState s) {
   switch (s) {
     case SensorState::Ok: return "정상";
@@ -31,7 +53,14 @@ struct Snapshot {
   float hcho_ppb = NAN;
   float co2_ppm = NAN;
   float co_ppm = NAN;
-  float temp_c = NAN, rh = NAN;
+  float temp_c = NAN, rh = NAN;  // 대표 온습도 (보통 SHT45, temp_source 참고)
+  TempSource temp_source = TempSource::None;
+
+  // 센서별 온습도 (센서 값 화면, REQ-UI-23). SEN68 온도는 설정 오프셋이 센서 안에서 적용된 값
+  float sht45_temp_c = NAN, sht45_rh = NAN;
+  float sen68_temp_c = NAN, sen68_rh = NAN;
+  float scd41_temp_c = NAN, scd41_rh = NAN;
+  uint32_t sen68_status = 0;  // SEN68 장치 상태 레지스터 (0 = 이상 없음)
 
   // 전압 (PIN_ADC_5V·PIN_ADC_3V3_SENSOR 분압, 분압기 없으면(AQ_HAS_VSENSE=0) NAN). 최저·최고는 부팅 후
   float v5 = NAN, v5_min = NAN, v5_max = NAN;

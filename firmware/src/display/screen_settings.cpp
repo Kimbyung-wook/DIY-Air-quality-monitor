@@ -35,14 +35,9 @@ void footer(lgfx::LGFX_Sprite& c, const char* right, const TouchView& t) {
 // --- 경고 기준 (§3.4, REQ-UI-10·12·11·08) -------------------------------------------------
 
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  // 목록 (2026-12-05, 표가 좁다는 지적): 한 줄에 "이름 … 경고 / 위험 단위", 14px.
+  // 경고 주황·위험 빨강, 범위 조건(범위 내·외)은 "18~28", 기본값과 다르면 값 뒤 '*'. 조건·근거는 편집 화면에
   drawHeader(c, "경고 기준", "메뉴", ctx.touch);
-  const int cx[5] = {6, 70, 116, 164, 212};
-  c.fillRect(0, 21, kWidth, 20, kTableHead);
-  text(c, fontTiny(), kDim, middle_left, cx[0], 31, "항목");
-  text(c, fontTiny(), kDim, middle_center, cx[1], 31, "단위");
-  text(c, fontTiny(), kWarn, middle_center, cx[2], 31, "경고");
-  text(c, fontTiny(), kDanger, middle_center, cx[3], 31, "위험");
-  text(c, fontTiny(), kDim, middle_center, cx[4], 31, "조건");
   for (int r = 0; r < ui::kThresholdRows; ++r) {
     const int k = ui::thresholdRowItem(r);
     const ui::Rect row = L::thresholdRow(r);
@@ -50,21 +45,28 @@ void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const ui::Threshold& d = ui::defaultThreshold(k);
     if (ctx.touch.on(row)) c.fillRect(row.x, row.y, row.w, row.h, kTilePress);
     const int y = row.y + row.h / 2;
-    char w[24], dd[24];
+    char w[24], dd[24], unit[16];
     const int dec = ui::thresholdDecimals(t.warn[0]) | ui::thresholdDecimals(t.warn[1]) |
                     ui::thresholdDecimals(t.danger[0]) | ui::thresholdDecimals(t.danger[1]);
     ui::formatThresholdValues(w, sizeof w - 1, t, false, dec);
     ui::formatThresholdValues(dd, sizeof dd - 1, t, true, dec);
     if (!ui::sameThresholdValues(t, d, false)) strcat(w, "*");
     if (!ui::sameThresholdValues(t, d, true)) strcat(dd, "*");
-    text(c, fontSmall(), kText, middle_left, cx[0], y, ui::itemInfo(k).label);
-    text(c, fontTiny(), kDim, middle_center, cx[1], y, ui::itemInfo(k).unit);
-    text(c, fontSmall(), kWarn, middle_center, cx[2], y, w);
-    text(c, fontSmall(), kDanger, middle_center, cx[3], y, dd);
-    text(c, fontTiny(), kText, middle_center, cx[4], y, ui::condLabel(t.cond));
+    snprintf(unit, sizeof unit, " %s", ui::itemInfo(k).unit);
+    text(c, fontLabel(), kText, middle_left, 8, y, ui::itemInfo(k).label);
+    // 오른쪽부터: 단위(회색) · 위험(빨강) · " / " · 경고(주황)
+    c.setFont(fontLabel());
+    int x = kWidth - 8;
+    text(c, fontLabel(), kDim, middle_right, x, y, unit);
+    x -= c.textWidth(unit);
+    text(c, fontLabel(), kDanger, middle_right, x, y, dd);
+    x -= c.textWidth(dd);
+    text(c, fontLabel(), kDim, middle_right, x, y, " / ");
+    x -= c.textWidth(" / ");
+    text(c, fontLabel(), kWarn, middle_right, x, y, w);
     c.drawFastHLine(0, row.y + row.h - 1, kWidth, kGrid);
   }
-  text(c, fontTiny(), kFaint, middle_center, kWidth / 2, 308, "* = 기본값에서 바꿈 · 줄을 눌러 편집");
+  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 302, "경고 / 위험 · * 바꾼 값 · 눌러 편집");
 }
 
 void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -78,7 +80,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, title, "취소", ctx.touch);
   for (int i = 0; i < 4; ++i) {
     drawButton(c, L::condButton(i), ui::condLabel(static_cast<ui::Cond>(i)), ctx.touch,
-               selectedStyle(static_cast<int>(e.cond) == i, fontTiny()));
+               selectedStyle(static_cast<int>(e.cond) == i, fontLabel()));  // 56px 칸: 14 ("범위 내" 49px)
   }
   const ui::ThresholdSpec& sp = ui::thresholdSpec(k);
   const int dec = (sp.step < 1.0f) ? 1 : 0;
@@ -107,14 +109,14 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       ui::formatThresholdValues(dv, sizeof dv, d, danger, 0);
       snprintf(src, sizeof src, "사용자 설정 (기본 %s %s)", dv, ui::condLabel(d.cond));
     }
-    text(c, fontTiny(), kFaint, middle_left, 10, y + 42, src);
+    text(c, fontSmall(), kDim, middle_left, 10, y + 42, src);  // 근거 기관 12
   }
   const int box = m.thresholdEditBox();
   char sel[48], stepb[12];
   ui::formatFixed(stepb, sizeof stepb, sp.step, dec);
   snprintf(sel, sizeof sel, "선택: %s%s · 한 칸 %s", box < 2 ? "경고" : "위험",
            range ? (box % 2 == 0 ? " 아래" : " 위") : "", stepb);
-  text(c, fontTiny(), kDim, middle_center, kWidth / 2, 196, sel);
+  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 196, sel);
   ButtonStyle big;
   big.font = &fonts::FreeSansBold18pt7b;  // "-" "+"만 (efontKR_24는 플래시를 많이 씀)
   drawButton(c, L::kThrMinus, "-", ctx.touch, big);

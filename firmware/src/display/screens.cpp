@@ -1,6 +1,7 @@
 // 메뉴·터치 보정 화면과 drawPage (UI_DESIGN.md §3.3). 다른 화면은 screen_pages.h의 파일별로. 좌표는 touch_layout.h = 시뮬레이터와 같음
 #include "screens.h"
 
+#include <math.h>
 #include <stdio.h>
 
 #include "screen_pages.h"
@@ -17,14 +18,29 @@ using lgfx::middle_right;
 
 // --- 메뉴 (§3.3) ------------------------------------------------------------------
 
+// 메뉴 줄 오른쪽에 보일 온습도 출처 이름
+const char* tempModeName(int m) {
+  static const char* const k[ui::kTempModeCount] = {"자동", "SHT45", "SEN68", "SCD41"};
+  return ui::tempModeValid(m) ? k[m] : "자동";
+}
+
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  drawHeader(c, "메뉴", "메인", ctx.touch);
+  // 목록은 분류 머리줄(12) + 줄(14), 위아래로 끌어 스크롤 (11줄 + 머리줄 4 = 396px > 298px)
+  const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
+  c.setClipRect(0, top, kWidth, view);
+  for (int g = 0; g < L::kMenuGroupCount; ++g) {
+    const int y = L::menuHeadY(g) - scroll;
+    text(c, fontSmall(), kDim, middle_left, 8, y + L::kMenuHeadH / 2, ui::menuGroupLabel(g));
+    c.drawFastHLine(38, y + L::kMenuHeadH / 2, kWidth - 46, kGrid);
+  }
   for (int i = 0; i < static_cast<int>(ui::MenuItem::kCount); ++i) {
     const auto item = static_cast<ui::MenuItem>(i);
-    const ui::Rect r = L::menuRow(i);
+    ui::Rect r = L::menuRow(i);
+    r.y -= scroll;  // 화면 좌표 (누름 표시도 화면 좌표)
+    if (r.y + r.h < top || r.y > kHeight) continue;
     c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
-    text(c, fontLabel(), kText, middle_left, 12, r.y + 14, ui::menuLabel(item));
+    text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ui::menuLabel(item));
 
     char right[24] = ">";
     uint16_t rc = kDim;
@@ -33,9 +49,66 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       rc = s.wifi_connected ? kOk : kDanger;
     } else if (item == ui::MenuItem::Altitude) {
       snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
+    } else if (item == ui::MenuItem::TempSource) {
+      snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
     }
-    text(c, fontSmall(), rc, middle_right, kWidth - 12, r.y + 14, right);
+    text(c, fontSmall(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
+  c.clearClipRect();
+  drawHeader(c, "메뉴", "메인", ctx.touch);  // 목록 위에 (스크롤된 줄이 제목줄을 덮지 않게)
+  const int total = L::kMenuContentH;
+  if (total > view) {  // 스크롤 막대
+    const int bh = view * view / total < 20 ? 20 : view * view / total;
+    c.fillRect(kWidth - 3, top + (view - bh) * scroll / (total - view), 3, bh, kFaint);
+  }
+}
+
+// --- 온습도 출처 (REQ-SEN-03, UI_DESIGN §3.3) ---------------------------------------------------
+// 고르는 근거 = 각 센서의 온습도 정확도 (데이터시트 typ. 값, 2026-12-05 PDF에서 확인):
+//   SHT45: 온도 ±0.1 °C typ. (SHT4x 데이터시트 v7.3 p.6 Table 2, 범위별 max는 Figure 13),
+//          습도 ±1.0 %RH typ. (같은 문서 p.4 Table 1, 범위별 Figure 5·9)
+//   SEN68: 온도 ±0.45 °C typ. / ±0.7 max (@15~30 °C, 50 %RH), 습도 ±4.5 %RH typ. / ±6 max (@25 °C, 30~70 %RH)
+//          (SEN6x 데이터시트 v1.0 p.6 Table 3). 모듈 자체 발열은 보상된 값이지만 케이스 안 발열은
+//          온도 오프셋 설정(sen68_temp_offset_c, REQ-SEN-07)에 달림
+//   SCD41: 온도 ±0.8 °C typ. (15~35 °C) / ±1.5 °C (-10~60 °C), 습도 ±6 %RH typ. (15~35 °C, 20~65 %RH) / ±9 %RH
+//          (SCD4x 데이터시트 v1.7 p.3 Table 2·3). 자체 발열·설치 상태 영향, 온도 오프셋을 맞춰야 이 값
+struct TempModeInfo {
+  const char* name;
+  const char* acc;  // 둘째 줄 (12px)
+};
+constexpr TempModeInfo kTempModes[ui::kTempModeCount] = {
+    {"자동 (권장)", "SHT45 → 없음·오류면 SEN68 → SCD41"},
+    {"SHT45", "±0.1°C · ±1.0%RH (typ.)"},
+    {"SEN68", "±0.45°C · ±4.5%RH (오프셋 따라)"},
+    {"SCD41", "±0.8°C · ±6%RH (15~35°C)"},
+};
+
+void drawTempSource(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const ui::Snapshot& s = *ctx.snapshot;
+  drawHeader(c, "온습도 출처", "메뉴", ctx.touch);
+  const int mode = ctx.menu->settings().temp_source_mode;
+  const float tv[ui::kTempModeCount] = {s.temp_c, s.sht45_temp_c, s.sen68_temp_c, s.scd41_temp_c};
+  const float hv[ui::kTempModeCount] = {s.rh, s.sht45_rh, s.sen68_rh, s.scd41_rh};
+  for (int m = 0; m < ui::kTempModeCount; ++m) {
+    const ui::Rect r = L::tempModeRow(m);
+    const bool sel = m == mode;
+    c.fillRoundRect(r.x, r.y, r.w, r.h, 5, ctx.touch.on(r) ? kTilePress : (sel ? kSelFill : kTile));
+    if (sel) c.drawRoundRect(r.x, r.y, r.w, r.h, 5, kAccent);
+    text(c, fontLabel(), sel ? kText : kDim, middle_left, r.x + 10, r.y + 16, kTempModes[m].name);
+    // 오른쪽: 지금 값 (자동은 대표 값과 출처)
+    char t[12], h[12], buf[32];
+    ui::formatFixed(t, sizeof t, tv[m], 1);
+    ui::formatFixed(h, sizeof h, hv[m], 0);
+    snprintf(buf, sizeof buf, "%s°C %s%%", t, h);
+    text(c, fontLabel(), isnan(tv[m]) ? kFaint : kText, middle_right, r.x + r.w - 10, r.y + 16, buf);
+    text(c, fontSmall(), kDim, middle_left, r.x + 10, r.y + 37, kTempModes[m].acc);
+  }
+  char now[40];
+  static const char* const kSrcName[] = {"없음", "SHT45", "SEN68", "SCD41"};  // ui::TempSource 순서
+  snprintf(now, sizeof now, "지금 대표 값: %s", kSrcName[static_cast<int>(s.temp_source)]);
+  text(c, fontSmall(), kDim, middle_left, 8, 256, now);
+  text(c, fontSmall(), kDim, middle_left, 8, 274, "정확도 = 데이터시트 typ. 값");
+  text(c, fontSmall(), kDim, middle_left, 8, 292, "고정하면 그 센서가 없을 때 온습도 --");
 }
 
 void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -70,6 +143,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Altitude: drawAltitude(c, ctx); break;
     case ui::Page::Token: drawToken(c, ctx); break;
     case ui::Page::Info: drawInfo(c, ctx); break;
+    case ui::Page::TempSource: drawTempSource(c, ctx); break;
   }
 }
 

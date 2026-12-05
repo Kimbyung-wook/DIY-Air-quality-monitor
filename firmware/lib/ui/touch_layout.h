@@ -41,9 +41,28 @@ constexpr int kWifiIconX = 3, kHubIconX = 38;
 // 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
 inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
 
-// 메뉴 목록: 한 줄 28px, 30px 간격
-constexpr int kMenuTop = 22, kMenuPitch = 30, kMenuRowH = 28;
-inline Rect menuRow(int i) { return Rect{4, kMenuTop + i * kMenuPitch, kWidth - 8, kMenuRowH}; }
+// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 11개 (28px, 30px 간격).
+// 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
+// 내용(396px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
+constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
+constexpr int kMenuGroupCount = 4;
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 4, 10, 11};
+inline int menuGroupOfRow(int i) {
+  int g = 0;
+  while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
+  return g;
+}
+inline int menuHeadY(int g) { return kMenuTop + g * kMenuHeadH + kMenuGroupFirst[g] * kMenuPitch; }
+inline Rect menuRow(int i) {
+  return Rect{4, kMenuTop + (menuGroupOfRow(i) + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+}
+// 스크롤 한계 계산용: 목록 내용 높이 (제목줄 아래부터 마지막 줄 끝 + 여백 4)
+constexpr int kMenuContentH =
+    kMenuGroupCount * kMenuHeadH + kMenuGroupFirst[kMenuGroupCount] * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
+
+// 온습도 출처 (REQ-SEN-03): 자동·SHT45·SEN68·SCD41 네 줄 (이름 14px + 정확도 12px 두 줄)
+constexpr int kTempModeY0 = 26, kTempModePitch = 56, kTempModeH = 52;
+inline Rect tempModeRow(int i) { return Rect{4, kTempModeY0 + i * kTempModePitch, kWidth - 8, kTempModeH}; }
 
 // 센서 값 (위아래 끌어 스크롤): 제목줄 아래 열 머리줄(21~37) 고정, 목록은 38부터
 constexpr int kListTop = 38;
@@ -103,8 +122,8 @@ constexpr Rect kRescan{70, 262, 100, 36};
 // 터치 보정 [시작]
 constexpr Rect kTouchCalStart{70, 230, 100, 40};
 
-// 경고 기준 표: 머리줄 21~41, 한 줄 25px (REQ-UI-11)
-constexpr int kThrTop = 42, kThrRowH = 25;
+// 경고 기준 목록 (REQ-UI-11, 2026-12-05 표 → 목록): 제목줄 아래 y 24부터 한 줄 26px, 10줄 → 284. 아래 안내 1줄
+constexpr int kThrTop = 24, kThrRowH = 26;
 inline Rect thresholdRow(int i) { return Rect{0, kThrTop + i * kThrRowH, kWidth, kThrRowH}; }
 
 // 경고 기준 편집: 조건 4개, 값 상자(경고 y 62, 위험 y 122), −/+, [기본값으로], [저장]

@@ -27,6 +27,7 @@ class FakeBackend : public Backend {
     s->pm1 = 3.2f; s->pm25 = 5.1f; s->pm4 = 6.0f; s->pm10 = 6.8f;
     s->voc_index = 102; s->nox_index = 1; s->hcho_ppb = 12.5f;
     s->co2_ppm = 612; s->co_ppm = NAN; s->temp_c = 23.414f; s->rh = 42.3f;
+    s->temp_source = temp_source;
     s->wifi_connected = true; s->wifi_rssi = -58; s->uptime_s = 12345;
     s->sensors[ui::kSen68] = ui::SensorState::Ok;
     s->sensors[ui::kScd41] = ui::SensorState::Ok;
@@ -51,6 +52,7 @@ class FakeBackend : public Backend {
     x->ze07_bad_frames = 9;
   }
   FanCleanInfo fan;
+  ui::TempSource temp_source = ui::TempSource::Sht45;
   const cfg::Config& config() override { return cfg_; }
   void applyConfig(const cfg::Config& c, bool flush) override {
     cfg_ = c;
@@ -131,9 +133,11 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL_STRING("error", d["status"]["ze07"]);
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
-                        "temp_c", "rh", "wifi_rssi", "status", "uptime_s", "hub_registered", "time_synced"};
+                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "uptime_s", "hub_registered",
+                        "time_synced"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(16, o.size());
+  TEST_ASSERT_EQUAL(17, o.size());
+  TEST_ASSERT_EQUAL_STRING("sht45", d["temp_source"]);
   // 드라이버 다시 구독 판단용 (REQ-ST-18): 구독 주소가 없으면 false
   TEST_ASSERT_TRUE(d["hub_registered"].is<bool>());
   TEST_ASSERT_FALSE(d["hub_registered"].as<bool>());
@@ -145,6 +149,24 @@ void test_status_json_matches_schema() {
   }
   TEST_ASSERT_EQUAL_STRING("192.168.0.10", b.polled_by);
   TEST_ASSERT_NULL(strstr(r.body, "NaN"));
+}
+
+// 대표 온습도 출처 (REQ-SEN-03): 대체 센서 이름, 셋 다 못 쓰면 null
+void test_status_temp_source_values() {
+  const struct { ui::TempSource src; const char* key; } cases[] = {
+      {ui::TempSource::Sen68, "sen68"}, {ui::TempSource::Scd41, "scd41"}, {ui::TempSource::None, nullptr}};
+  for (const auto& c : cases) {
+    FakeBackend b;
+    b.temp_source = c.src;
+    Service s(&b);
+    const Response r = s.handle(req("GET", "/api/status"));
+    JsonDocument d;
+    TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+    TEST_ASSERT_TRUE(d["temp_source"].is<const char*>() || d["temp_source"].isNull());
+    if (c.key) TEST_ASSERT_EQUAL_STRING(c.key, d["temp_source"]);
+    else TEST_ASSERT_TRUE(d["temp_source"].isNull());
+    TEST_ASSERT_NOT_NULL(strstr(r.body, "\"temp_source\""));  // null이어도 키는 있음
+  }
 }
 
 void test_info_has_supply_and_reset_reason() {
@@ -339,6 +361,31 @@ void test_settings_main_layout() {
                        "{\"main_rows\":[\"co2\",\"pm25\",\"voc\",3]}"};
   for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
   TEST_ASSERT_EQUAL(ui::kPm1, b.cfg_.ui.main_rows[0]);
+}
+
+// 온습도 출처 설정 (REQ-SEN-03): GET 기본 "auto", POST로 고정·되돌리기, 다른 값은 400
+void test_settings_temp_source_mode() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL_STRING("auto", d["temp_source_mode"]);
+  const struct { const char* key; int mode; } ok[] = {
+      {"sht45", ui::kTempSht45}, {"sen68", ui::kTempSen68}, {"scd41", ui::kTempScd41}, {"auto", ui::kTempAuto}};
+  for (const auto& c : ok) {
+    char body[64];
+    snprintf(body, sizeof body, "{\"temp_source_mode\":\"%s\"}", c.key);
+    TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", body, kTok)).status);
+    TEST_ASSERT_EQUAL(c.mode, b.cfg_.ui.temp_source_mode);
+    deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+    TEST_ASSERT_EQUAL_STRING(c.key, d["temp_source_mode"]);
+  }
+  b.cfg_.ui.temp_source_mode = ui::kTempSen68;
+  const char* bad[] = {"{\"temp_source_mode\":\"SHT45\"}", "{\"temp_source_mode\":2}",
+                       "{\"temp_source_mode\":\"sht40\"}", "{\"temp_source_mode\":null}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
+  TEST_ASSERT_EQUAL(ui::kTempSen68, b.cfg_.ui.temp_source_mode);
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"temp_source_mode\":\"auto\"}")).status);
 }
 
 // fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
@@ -742,6 +789,7 @@ int main(int, char**) {
   RUN_TEST(test_routes_and_methods);
   RUN_TEST(test_token_compare);
   RUN_TEST(test_status_json_matches_schema);
+  RUN_TEST(test_status_temp_source_values);
   RUN_TEST(test_info_has_supply_and_reset_reason);
   RUN_TEST(test_protected_routes_need_token);
   RUN_TEST(test_settings_partial_update);
@@ -750,6 +798,7 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_main_layout);
+  RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_fan_clean_and_link_stats);
   RUN_TEST(test_token_failures_lock_for_a_minute);
   RUN_TEST(test_token_failures_spread_out_do_not_lock);

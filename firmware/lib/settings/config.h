@@ -43,7 +43,7 @@ constexpr FloatRange kVoltScaleRange{0.8f, 1.2f};      // v5_scale·v33_scale
 //   Wire  저장 형식 (필드 C 형식에서 자동): bool → u8, int → i16, uint16_t → u16, uint8_t → u8, float → f32,
 //         char[N] → 문자열, uint8_t[N] → N바이트
 //   Json  API 형식: Bool·Int(범위·칸)·Hhmm("HH:MM", 범위·칸)·Float(범위, 소수 dec자리)는 표대로,
-//         Special은 api.cpp가 손으로 (thresholds·subscribe·main_layout·main_rows·wifi_ssid), None은 API에 없음
+//         Special은 api.cpp가 손으로 (thresholds·subscribe·main_layout·main_rows·temp_source_mode·wifi_ssid), None은 API에 없음
 // 경고 기준(태그 0x20+)은 표 밖에서 손으로
 enum class Wire : uint8_t { None, Bool8, U8, I16, U16, F32, Str, Bytes };
 enum class Json : uint8_t { None, Bool, Int, Hhmm, Float, Special };
