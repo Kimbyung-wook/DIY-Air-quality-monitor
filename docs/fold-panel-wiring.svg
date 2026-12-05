@@ -226,16 +226,16 @@
 <text x="579.0" y="519.5" font-size="9" font-weight="700" fill="#fff" text-anchor="middle" transform="rotate(-90 579.0 515.5)">470µF</text>
 <text x="542.0" y="646.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" stroke="#0b2e6b" stroke-width="3" paint-order="stroke">5V</text>
 <text x="542.0" y="520.5" font-size="11" font-weight="700" fill="#fff" text-anchor="middle" stroke="#0b2e6b" stroke-width="3" paint-order="stroke">3.3V</text>
-<rect x="470.0" y="366.0" width="125.0" height="85.0" rx="4" fill="#1a3a6b" stroke="#0d2547" stroke-width="1.5" filter="url(#sh)"/>
-<rect x="488.0" y="394.5" width="36.0" height="28.0" rx="2" fill="#263238" stroke="#111" stroke-width="1" />
-<text x="506.0" y="412.5" font-size="9" font-weight="400" fill="#cfd8dc" text-anchor="middle" >1117</text>
-<text x="474.0" y="360.0" font-size="10" font-weight="700" fill="#1a3a6b" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">AMS1117-3.3 모듈 (센서 3.3V)</text>
-<circle cx="580.0" cy="383.1" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<text x="571.0" y="387.1" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >VIN</text>
-<circle cx="580.0" cy="408.5" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<text x="571.0" y="412.5" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >OUT</text>
-<circle cx="580.0" cy="433.9" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<text x="571.0" y="437.9" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >GND</text>
+<rect x="470.0" y="368.0" width="125.0" height="83.0" rx="4" fill="#1a3a6b" stroke="#0d2547" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="488.0" y="395.5" width="36.0" height="28.0" rx="2" fill="#263238" stroke="#111" stroke-width="1" />
+<text x="506.0" y="413.5" font-size="9" font-weight="400" fill="#cfd8dc" text-anchor="middle" >1117</text>
+<text x="474.0" y="362.0" font-size="10" font-weight="700" fill="#1a3a6b" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">AMS1117-3.3 모듈 (센서 3.3V)</text>
+<circle cx="580.0" cy="384.1" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<text x="571.0" y="388.1" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >VIN</text>
+<circle cx="580.0" cy="409.5" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<text x="571.0" y="413.5" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >OUT</text>
+<circle cx="580.0" cy="434.9" r="5.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<text x="571.0" y="438.9" font-size="8" font-weight="700" fill="#fff" text-anchor="end" >GND</text>
 <rect x="640.0" y="625.0" width="135.0" height="31.0" rx="3" fill="#2e7d32" stroke="#1b5e20" stroke-width="1" />
 <rect x="661.2" y="635.5" width="32.0" height="10.0" rx="4" fill="#e8d5a8" stroke="#8d6e63" stroke-width="1" />
 <rect x="669.2" y="635.5" width="3.0" height="10.0" rx="0" fill="#8d6e63" stroke="none" stroke-width="1" />
@@ -386,21 +386,21 @@
 <polyline points="624.0,673.0 634.0,673.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="624.0,673.0 634.0,673.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="624.0,673.0 634.0,673.0" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,383.1 700.0,383.1 700.0,519.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="580.0,383.1 700.0,383.1 700.0,519.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,383.1 700.0,383.1 700.0,519.7" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,408.5 653.0,408.5 653.0,586.3 686.0,586.3" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="580.0,408.5 653.0,408.5 653.0,586.3 686.0,586.3" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,408.5 653.0,408.5 653.0,586.3 686.0,586.3" fill="none" stroke="#ff6d00" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,433.9 646.0,433.9 646.0,419.7 686.0,419.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="580.0,433.9 646.0,433.9 646.0,419.7 686.0,419.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="580.0,433.9 646.0,433.9 646.0,419.7 686.0,419.7" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,384.1 700.0,384.1 700.0,519.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="580.0,384.1 700.0,384.1 700.0,519.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,384.1 700.0,384.1 700.0,519.7" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,409.5 653.0,409.5 653.0,586.3 686.0,586.3" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="580.0,409.5 653.0,409.5 653.0,586.3 686.0,586.3" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,409.5 653.0,409.5 653.0,586.3 686.0,586.3" fill="none" stroke="#ff6d00" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,434.9 646.0,434.9 646.0,419.7 686.0,419.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="580.0,434.9 646.0,434.9 646.0,419.7 686.0,419.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="580.0,434.9 646.0,434.9 646.0,419.7 686.0,419.7" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="624.0,503.0 653.0,503.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="624.0,503.0 653.0,503.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="624.0,503.0 653.0,503.0" fill="none" stroke="#ff6d00" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="624.0,468.0 642.5,468.0 642.5,433.9 646.0,433.9" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="624.0,468.0 642.5,468.0 642.5,433.9 646.0,433.9" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="624.0,468.0 642.5,468.0 642.5,433.9 646.0,433.9" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="624.0,468.0 642.5,468.0 642.5,434.9 646.0,434.9" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="624.0,468.0 642.5,468.0 642.5,434.9 646.0,434.9" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="624.0,468.0 642.5,468.0 642.5,434.9 646.0,434.9" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="627.0,640.5 647.0,640.5" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="627.0,640.5 647.0,640.5" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="627.0,640.5 647.0,640.5" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -463,16 +463,16 @@
 <circle cx="627.0" cy="613.0" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="624.0" cy="673.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="634.0" cy="673.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
-<circle cx="580.0" cy="383.1" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
+<circle cx="580.0" cy="384.1" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="700.0" cy="519.7" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
-<circle cx="580.0" cy="408.5" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
+<circle cx="580.0" cy="409.5" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
 <circle cx="686.0" cy="586.3" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
-<circle cx="580.0" cy="433.9" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
+<circle cx="580.0" cy="434.9" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="686.0" cy="419.7" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="624.0" cy="503.0" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
 <circle cx="653.0" cy="503.0" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
 <circle cx="624.0" cy="468.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
-<circle cx="646.0" cy="433.9" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
+<circle cx="646.0" cy="434.9" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="627.0" cy="640.5" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="647.0" cy="640.5" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="647.0" cy="675.5" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />

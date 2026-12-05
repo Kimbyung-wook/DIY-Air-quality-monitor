@@ -1,175 +1,174 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1071" viewBox="0 0 1300 1071">
-<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1071" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1047" fill="none" stroke="#111" stroke-width="1.2"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1069" viewBox="0 0 1300 1069">
+<defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1069" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1045" fill="none" stroke="#111" stroke-width="1.2"/>
 <text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >AMS1117-3.3 모듈 (HW-764) 부품 도면 (외곽 실측 2026-12-04)</text>
-<text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >정면도 = 칩(SOT-223) 면이 위, 콘덴서 면(C1~C4·D1·102)이 아래 (숨은선). 외곽 실측, 부품 위치 = 판매 사진 추정 2), 핀헤더는 떼고 씀 (DEC-PWR-06). 원점(○) = 핀 쪽 짧은 변·위 긴 변, 콘덴서 면 부품 아래 끝.</text>
+<text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >정면도 = 칩(SOT-223) 면이 위, 콘덴서 면(C1~C4·D1·102)이 아래 (숨은선). 외곽 실측, 부품 위치 = 판매 사진 추정 2), ~~핀헤더는 떼고 씀~~ → 앵글 핀헤더 그대로 레인 눕힌 소켓에 꽂음 (2026-12-05). 원점(○) = 핀 쪽 짧은 변·위 긴 변, 콘덴서 면 부품 아래 끝.</text>
 <text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.</text>
 <text x="40.0" y="110.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
-<path d="M335.00,230.00 L460.00,230.00 L460.00,315.00 L335.00,315.00 L335.00,230.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
-<circle cx="350.00" cy="247.10" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<circle cx="350.00" cy="272.50" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<circle cx="350.00" cy="297.90" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<path d="M341.00,238.10 L359.00,238.10 L359.00,256.10 L341.00,256.10 L341.00,238.10 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
-<path d="M341.00,263.50 L359.00,263.50 L359.00,281.50 L341.00,281.50 L341.00,263.50 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
-<path d="M341.00,288.90 L359.00,288.90 L359.00,306.90 L341.00,306.90 L341.00,288.90 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M335.00,230.00 L460.00,230.00 L460.00,313.00 L335.00,313.00 L335.00,230.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
+<circle cx="350.00" cy="246.10" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<circle cx="350.00" cy="271.50" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<circle cx="350.00" cy="296.90" r="5.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<path d="M341.00,237.10 L359.00,237.10 L359.00,255.10 L341.00,255.10 L341.00,237.10 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M341.00,262.50 L359.00,262.50 L359.00,280.50 L341.00,280.50 L341.00,262.50 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M341.00,287.90 L359.00,287.90 L359.00,305.90 L341.00,305.90 L341.00,287.90 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
 <path d="M425.00,256.00 L447.00,256.00 L447.00,291.00 L425.00,291.00 L425.00,256.00 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
-<path d="M368.00,243.10 L390.00,243.10 L390.00,251.10 L368.00,251.10 L368.00,243.10 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
-<path d="M368.00,268.50 L390.00,268.50 L390.00,276.50 L368.00,276.50 L368.00,268.50 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
-<path d="M368.00,293.90 L390.00,293.90 L390.00,301.90 L368.00,301.90 L368.00,293.90 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M368.00,242.10 L390.00,242.10 L390.00,250.10 L368.00,250.10 L368.00,242.10 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M368.00,267.50 L390.00,267.50 L390.00,275.50 L368.00,275.50 L368.00,267.50 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
+<path d="M368.00,292.90 L390.00,292.90 L390.00,300.90 L368.00,300.90 L368.00,292.90 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
 <path d="M390.00,240.00 L425.00,240.00 L425.00,305.00 L390.00,305.00 L390.00,240.00 Z" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-linejoin="round" />
 <text x="407.5" y="276.5" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >AMS1117</text>
-<rect x="335.00" y="234.40" width="25.40" height="76.20" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
-<rect x="270.00" y="243.90" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
-<rect x="270.00" y="269.30" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
-<rect x="270.00" y="294.70" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
+<rect x="335.00" y="233.40" width="25.40" height="76.20" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
+<rect x="270.00" y="242.90" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
+<rect x="270.00" y="268.30" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
+<rect x="270.00" y="293.70" width="83.20" height="6.40" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="386.00" y="240.00" width="23.00" height="10.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="385.00" y="259.00" width="29.00" height="13.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="385.00" y="280.00" width="29.00" height="13.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="386.00" y="301.00" width="21.00" height="10.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="439.00" y="255.00" width="11.00" height="18.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
 <rect x="440.00" y="286.00" width="13.00" height="20.00" rx="0.00" fill="none" stroke="#111111" stroke-width="0.55" stroke-dasharray="4 2.5"/>
-<text x="270.0" y="405.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >정면도 (위에서 봄)</text>
-<rect x="386.00" y="497.00" width="23.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="270.00" y="512.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="368.00" y="476.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="341.00" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="385.00" y="497.00" width="29.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="439.00" y="497.00" width="11.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="270.00" y="512.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="368.00" y="476.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="341.00" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="425.00" y="478.00" width="22.00" height="3.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="385.00" y="497.00" width="29.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="270.00" y="512.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="368.00" y="476.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="390.00" y="465.00" width="35.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="440.00" y="497.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="341.00" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="335.00" y="497.00" width="25.40" height="38.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="386.00" y="497.00" width="21.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="335.00" y="481.00" width="125.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
-<text x="270.0" y="619.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 1 (정면도 아래 변 쪽에서 봄)</text>
-<rect x="714.70" y="512.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="689.30" y="512.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="663.90" y="512.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="708.90" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="683.50" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="658.10" y="480.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="654.40" y="497.00" width="76.20" height="38.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
-<rect x="713.90" y="476.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="688.50" y="476.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="663.10" y="476.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="654.00" y="497.00" width="10.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="715.00" y="497.00" width="10.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="693.00" y="497.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="672.00" y="497.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="660.00" y="465.00" width="65.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="674.00" y="478.00" width="35.00" height="3.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="692.00" y="497.00" width="18.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="659.00" y="497.00" width="20.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
-<rect x="650.00" y="481.00" width="85.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
-<text x="650.0" y="613.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 2 (정면도 오른쪽 변 쪽에서 봄)</text>
-<polygon points="1000.24,288.23 954.04,314.90 954.04,288.30 1000.24,261.63" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="938.65,306.01 954.04,314.90 954.04,288.30 938.65,279.41" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="984.84,252.74 1000.24,261.63 954.04,288.30 938.65,279.41" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="990.11,277.98 986.23,280.22 986.23,275.74 990.11,273.50" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="935.80,251.09 986.23,280.22 986.23,275.74 935.80,246.62" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="939.68,244.38 990.11,273.50 986.23,275.74 935.80,246.62" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="974.72,286.87 970.84,289.11 970.84,284.62 974.72,282.38" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="920.40,259.99 970.84,289.11 970.84,284.62 920.40,255.51" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="924.28,253.27 974.72,282.38 970.84,284.62 920.40,255.51" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="959.32,295.75 955.44,298.00 955.44,293.51 959.32,291.28" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="905.00,268.88 955.44,298.00 955.44,293.51 905.00,264.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="908.88,262.16 959.32,291.28 955.44,293.51 905.00,264.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
-<polygon points="1026.30,286.20 1020.24,289.70 1020.24,284.10 1026.30,280.60" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1006.30,281.65 1020.24,289.70 1020.24,284.10 1006.30,276.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1012.36,272.55 1026.30,280.60 1020.24,284.10 1006.30,276.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1017.82,294.60 1009.94,299.15 1009.94,293.55 1017.82,289.00" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="992.36,289.00 1009.94,299.15 1009.94,293.55 992.36,283.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1000.24,278.85 1017.82,289.00 1009.94,293.55 992.36,283.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1005.09,301.95 997.21,306.50 997.21,300.90 1005.09,296.35" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="979.63,296.35 997.21,306.50 997.21,300.90 979.63,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="987.51,286.20 1005.09,296.35 997.21,300.90 979.63,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="988.11,306.85 982.05,310.35 982.05,304.75 988.11,301.25" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="969.32,303.00 982.05,310.35 982.05,304.75 969.32,297.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="975.38,293.90 988.11,301.25 982.05,304.75 969.32,297.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1042.07,305.80 1031.15,312.10 1031.15,306.50 1042.07,300.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1024.49,308.25 1031.15,312.10 1031.15,306.50 1024.49,302.65" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1035.40,296.35 1042.07,300.20 1031.15,306.50 1024.49,302.65" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1025.09,317.70 1012.97,324.70 1012.97,319.10 1025.09,312.10" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1005.09,320.15 1012.97,324.70 1012.97,319.10 1005.09,314.55" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1017.21,307.55 1025.09,312.10 1012.97,319.10 1005.09,314.55" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1063.28,294.95 1011.75,324.70 1011.75,313.50 1063.28,283.75" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<polygon points="935.98,280.95 1011.75,324.70 1011.75,313.50 935.98,269.75" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<polygon points="987.51,240.00 1063.28,283.75 1011.75,313.50 935.98,269.75" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
-<ellipse cx="986.23" cy="251.24" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
-<ellipse cx="970.84" cy="260.12" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
-<ellipse cx="955.44" cy="269.01" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
-<polygon points="997.15,251.24 986.23,257.54 986.23,256.83 997.15,250.53" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="975.32,251.24 986.23,257.54 986.23,256.83 975.32,250.53" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="986.23,244.24 997.15,250.53 986.23,256.83 975.32,250.53" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="981.75,260.12 970.84,266.43 970.84,265.73 981.75,259.43" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="959.92,260.12 970.84,266.43 970.84,265.73 959.92,259.43" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="970.84,253.12 981.75,259.43 970.84,265.73 959.92,259.43" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1012.91,263.84 1008.06,266.63 1008.06,263.13 1012.91,260.34" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="994.72,258.94 1008.06,266.63 1008.06,263.13 994.72,255.44" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="999.57,252.64 1012.91,260.34 1008.06,263.13 994.72,255.44" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="966.35,269.01 955.44,275.31 955.44,274.62 966.35,268.31" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="944.53,269.01 955.44,275.31 955.44,274.62 944.53,268.31" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="955.44,262.01 966.35,268.31 955.44,274.62 944.53,268.31" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1036.00,275.00 996.60,297.75 996.60,286.55 1036.00,263.80" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="975.38,285.50 996.60,297.75 996.60,286.55 975.38,274.30" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1014.79,251.55 1036.00,263.80 996.60,286.55 975.38,274.30" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="997.51,272.73 992.66,275.53 992.66,272.03 997.51,269.23" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="979.32,267.82 992.66,275.53 992.66,272.03 979.32,264.32" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="984.17,261.53 997.51,269.23 992.66,272.03 979.32,264.32" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="982.11,281.62 977.26,284.42 977.26,280.92 982.11,278.12" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="963.92,276.72 977.26,284.42 977.26,280.92 963.92,273.22" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="968.77,270.42 982.11,278.12 977.26,280.92 963.92,273.22" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1039.64,288.30 1018.42,300.55 1018.42,298.45 1039.64,286.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1005.09,292.85 1018.42,300.55 1018.42,298.45 1005.09,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<polygon points="1026.30,278.50 1039.64,286.20 1018.42,298.45 1005.09,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
-<text x="905.0" y="354.7" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >등각도 (앞 오른쪽 위에서, 축척 7:1)</text>
+<text x="270.0" y="403.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >정면도 (위에서 봄)</text>
+<rect x="270.00" y="510.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="386.00" y="495.00" width="23.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="368.00" y="474.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="341.00" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="385.00" y="495.00" width="29.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="439.00" y="495.00" width="11.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="270.00" y="510.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="368.00" y="474.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="341.00" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="425.00" y="476.00" width="22.00" height="3.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="385.00" y="495.00" width="29.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="270.00" y="510.80" width="83.20" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="368.00" y="474.00" width="22.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="390.00" y="463.00" width="35.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="341.00" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="440.00" y="495.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="335.00" y="495.00" width="25.40" height="38.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="386.00" y="495.00" width="21.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="335.00" y="479.00" width="125.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+<text x="270.0" y="617.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 1 (정면도 아래 변 쪽에서 봄)</text>
+<rect x="713.70" y="510.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="688.30" y="510.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="662.90" y="510.80" width="6.40" height="6.40" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="707.90" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="682.50" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="657.10" y="478.00" width="18.00" height="1.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="653.40" y="495.00" width="76.20" height="38.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" stroke-dasharray="12 3 2 3 2 3"/>
+<rect x="712.90" y="474.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="687.50" y="474.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="662.10" y="474.00" width="8.00" height="5.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="652.00" y="495.00" width="10.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="713.00" y="495.00" width="10.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="691.00" y="495.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="670.00" y="495.00" width="13.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="658.00" y="463.00" width="65.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="672.00" y="476.00" width="35.00" height="3.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="690.00" y="495.00" width="18.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="657.00" y="495.00" width="20.00" height="8.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.9" />
+<rect x="650.00" y="479.00" width="83.00" height="16.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1.6" />
+<text x="650.0" y="611.0" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >측면도 2 (정면도 오른쪽 변 쪽에서 봄)</text>
+<polygon points="998.24,287.88 952.04,314.55 952.04,287.95 998.24,261.28" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="936.65,305.66 952.04,314.55 952.04,287.95 936.65,279.06" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="982.84,252.39 998.24,261.28 952.04,287.95 936.65,279.06" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="988.11,277.62 984.23,279.87 984.23,275.38 988.11,273.14" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="933.80,250.75 984.23,279.87 984.23,275.38 933.80,246.27" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="937.68,244.03 988.11,273.14 984.23,275.38 933.80,246.27" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="972.72,286.51 968.84,288.75 968.84,284.28 972.72,282.04" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="918.40,259.63 968.84,288.75 968.84,284.28 918.40,255.16" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="922.28,252.92 972.72,282.04 968.84,284.28 918.40,255.16" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="957.32,295.41 953.44,297.64 953.44,293.17 957.32,290.93" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="903.00,268.53 953.44,297.64 953.44,293.17 903.00,264.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="906.88,261.81 957.32,290.93 953.44,293.17 903.00,264.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" stroke-dasharray="12 3 2 3 2 3"/>
+<polygon points="1023.70,286.20 1017.64,289.70 1017.64,284.10 1023.70,280.60" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1003.69,281.65 1017.64,289.70 1017.64,284.10 1003.69,276.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1009.75,272.55 1023.70,280.60 1017.64,284.10 1003.69,276.05" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1015.21,294.60 1007.33,299.15 1007.33,293.55 1015.21,289.00" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="989.75,289.00 1007.33,299.15 1007.33,293.55 989.75,283.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="997.63,278.85 1015.21,289.00 1007.33,293.55 989.75,283.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1002.48,301.95 994.60,306.50 994.60,300.90 1002.48,296.35" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="977.02,296.35 994.60,306.50 994.60,300.90 977.02,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="984.90,286.20 1002.48,296.35 994.60,300.90 977.02,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="985.51,306.85 979.44,310.35 979.44,304.75 985.51,301.25" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="966.71,303.00 979.44,310.35 979.44,304.75 966.71,297.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="972.78,293.90 985.51,301.25 979.44,304.75 966.71,297.40" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1039.46,305.80 1028.55,312.10 1028.55,306.50 1039.46,300.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1021.88,308.25 1028.55,312.10 1028.55,306.50 1021.88,302.65" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1032.79,296.35 1039.46,300.20 1028.55,306.50 1021.88,302.65" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1022.49,317.70 1010.36,324.70 1010.36,319.10 1022.49,312.10" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1002.48,320.15 1010.36,324.70 1010.36,319.10 1002.48,314.55" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1014.60,307.55 1022.49,312.10 1010.36,319.10 1002.48,314.55" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1060.68,294.95 1010.36,324.00 1010.36,312.80 1060.68,283.75" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<polygon points="934.58,280.25 1010.36,324.00 1010.36,312.80 934.58,269.05" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<polygon points="984.90,240.00 1060.68,283.75 1010.36,312.80 934.58,269.05" fill="#ffffff" stroke="#111111" stroke-width="1.1" stroke-linejoin="round" />
+<ellipse cx="984.23" cy="250.89" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
+<ellipse cx="968.84" cy="259.78" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
+<ellipse cx="953.44" cy="268.67" rx="4.29" ry="2.47" fill="#ffffff" stroke="#111111" stroke-width="0.7" />
+<polygon points="995.15,250.89 984.23,257.19 984.23,256.49 995.15,250.19" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="973.32,250.89 984.23,257.19 984.23,256.49 973.32,250.19" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="984.23,243.89 995.15,250.19 984.23,256.49 973.32,250.19" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="979.75,259.78 968.84,266.07 968.84,265.38 979.75,259.07" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="957.92,259.78 968.84,266.07 968.84,265.38 957.92,259.07" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="968.84,252.78 979.75,259.07 968.84,265.38 957.92,259.07" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1010.91,263.49 1006.06,266.29 1006.06,262.79 1010.91,259.99" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="992.72,258.59 1006.06,266.29 1006.06,262.79 992.72,255.09" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="997.57,252.28 1010.91,259.99 1006.06,262.79 992.72,255.09" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="964.35,268.67 953.44,274.97 953.44,274.26 964.35,267.97" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="942.53,268.67 953.44,274.97 953.44,274.26 942.53,267.97" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="953.44,261.67 964.35,267.97 953.44,274.26 942.53,267.97" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1033.40,275.00 993.99,297.75 993.99,286.55 1033.40,263.80" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="972.78,285.50 993.99,297.75 993.99,286.55 972.78,274.30" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1012.18,251.55 1033.40,263.80 993.99,286.55 972.78,274.30" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="995.51,272.38 990.66,275.18 990.66,271.68 995.51,268.88" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="977.32,267.48 990.66,275.18 990.66,271.68 977.32,263.98" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="982.17,261.18 995.51,268.88 990.66,271.68 977.32,263.98" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="980.11,281.26 975.26,284.06 975.26,280.56 980.11,277.76" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="961.92,276.37 975.26,284.06 975.26,280.56 961.92,272.87" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="966.77,270.06 980.11,277.76 975.26,280.56 961.92,272.87" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1037.03,288.30 1015.82,300.55 1015.82,298.45 1037.03,286.20" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1002.48,292.85 1015.82,300.55 1015.82,298.45 1002.48,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<polygon points="1023.70,278.50 1037.03,286.20 1015.82,298.45 1002.48,290.75" fill="#ffffff" stroke="#111111" stroke-width="0.8" stroke-linejoin="round" />
+<text x="903.0" y="354.7" font-size="13" font-weight="700" fill="#111111" text-anchor="start" >등각도 (앞 오른쪽 위에서, 축척 7:1)</text>
 <circle cx="335.00" cy="230.00" r="3.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
-<rect x="335.00" y="498.50" width="125.00" height="4.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.6" />
-<line x1="338.00" y1="502.50" x2="342.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="344.00" y1="502.50" x2="348.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="350.00" y1="502.50" x2="354.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="356.00" y1="502.50" x2="360.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="362.00" y1="502.50" x2="366.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="368.00" y1="502.50" x2="372.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="374.00" y1="502.50" x2="378.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="380.00" y1="502.50" x2="384.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="386.00" y1="502.50" x2="390.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="392.00" y1="502.50" x2="396.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="398.00" y1="502.50" x2="402.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="404.00" y1="502.50" x2="408.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="410.00" y1="502.50" x2="414.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="416.00" y1="502.50" x2="420.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="422.00" y1="502.50" x2="426.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="428.00" y1="502.50" x2="432.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="434.00" y1="502.50" x2="438.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="440.00" y1="502.50" x2="444.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="446.00" y1="502.50" x2="450.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="452.00" y1="502.50" x2="456.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<rect x="650.00" y="498.50" width="85.00" height="4.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.6" />
-<line x1="653.00" y1="502.50" x2="657.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="659.00" y1="502.50" x2="663.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="665.00" y1="502.50" x2="669.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="671.00" y1="502.50" x2="675.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="677.00" y1="502.50" x2="681.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="683.00" y1="502.50" x2="687.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="689.00" y1="502.50" x2="693.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="695.00" y1="502.50" x2="699.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="701.00" y1="502.50" x2="705.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="707.00" y1="502.50" x2="711.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="713.00" y1="502.50" x2="717.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="719.00" y1="502.50" x2="723.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="725.00" y1="502.50" x2="729.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<line x1="731.00" y1="502.50" x2="735.00" y2="498.50" stroke="#111111" stroke-width="0.5" />
-<text x="270.0" y="641.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >빗금 띠 = 양면 접착테이프 (판에 닿는 면). 구멍 없음 → 핀헤더 떼고 패드에 선 납땜, 콘덴서 면을 판에 양면 폼 테이프로 (칩 면은 앞으로 열 빠짐, DEC-PWR-06)</text>
-<text x="266.0" y="249.9" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >GND</text>
-<text x="266.0" y="275.3" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >OUT</text>
-<text x="266.0" y="300.7" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >VIN</text>
+<rect x="335.00" y="496.50" width="125.00" height="4.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.6" />
+<line x1="338.00" y1="500.50" x2="342.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="344.00" y1="500.50" x2="348.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="350.00" y1="500.50" x2="354.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="356.00" y1="500.50" x2="360.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="362.00" y1="500.50" x2="366.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="368.00" y1="500.50" x2="372.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="374.00" y1="500.50" x2="378.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="380.00" y1="500.50" x2="384.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="386.00" y1="500.50" x2="390.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="392.00" y1="500.50" x2="396.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="398.00" y1="500.50" x2="402.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="404.00" y1="500.50" x2="408.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="410.00" y1="500.50" x2="414.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="416.00" y1="500.50" x2="420.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="422.00" y1="500.50" x2="426.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="428.00" y1="500.50" x2="432.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="434.00" y1="500.50" x2="438.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="440.00" y1="500.50" x2="444.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="446.00" y1="500.50" x2="450.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="452.00" y1="500.50" x2="456.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<rect x="650.00" y="496.50" width="83.00" height="4.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.6" />
+<line x1="653.00" y1="500.50" x2="657.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="659.00" y1="500.50" x2="663.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="665.00" y1="500.50" x2="669.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="671.00" y1="500.50" x2="675.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="677.00" y1="500.50" x2="681.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="683.00" y1="500.50" x2="687.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="689.00" y1="500.50" x2="693.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="695.00" y1="500.50" x2="699.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="701.00" y1="500.50" x2="705.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="707.00" y1="500.50" x2="711.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="713.00" y1="500.50" x2="717.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="719.00" y1="500.50" x2="723.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<line x1="725.00" y1="500.50" x2="729.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
+<text x="270.0" y="639.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >빗금 띠 = 양면 접착테이프 (판에 닿는 면). 구멍 없음 → ~~핀헤더 떼고 패드에 선 납땜, 콘덴서 면을 판에 양면 폼 테이프로~~ → 앵글 핀헤더를 레인 기판 눕힌 암 소켓에 꽂아 지지 (모듈 PCB는 판1과 평행, 필요하면 테이프 보조). 칩 면 앞 유지 여부는 핀헤더가 어느 면에 있는지에 달림 (확인 필요)</text>
+<text x="266.0" y="248.9" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >GND</text>
+<text x="266.0" y="274.3" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >OUT</text>
+<text x="266.0" y="299.7" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >VIN</text>
 <text x="397.5" y="247.1" font-size="6" font-weight="400" fill="#111111" text-anchor="middle" >C4</text>
 <text x="399.5" y="267.6" font-size="6" font-weight="400" fill="#111111" text-anchor="middle" >C3</text>
 <text x="399.5" y="288.6" font-size="6" font-weight="400" fill="#111111" text-anchor="middle" >C2</text>
@@ -185,44 +184,44 @@
 <line x1="270.00" y1="170.00" x2="460.00" y2="170.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="365.0" y="166.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >핀헤더 포함 19</text>
 <line x1="463.00" y1="230.00" x2="494.00" y2="230.00" stroke="#111111" stroke-width="0.5" />
-<line x1="463.00" y1="315.00" x2="494.00" y2="315.00" stroke="#111111" stroke-width="0.5" />
-<line x1="490.00" y1="230.00" x2="490.00" y2="315.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="495.0" y="276.5" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >8.5</text>
-<line x1="332.00" y1="247.10" x2="226.00" y2="247.10" stroke="#111111" stroke-width="0.5" />
-<line x1="332.00" y1="297.90" x2="226.00" y2="297.90" stroke="#111111" stroke-width="0.5" />
-<line x1="230.00" y1="247.10" x2="230.00" y2="297.90" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="225.0" y="270.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >3핀 × 2.54</text>
-<text x="225.0" y="283.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >= 5.08 3)</text>
-<line x1="335.00" y1="318.00" x2="335.00" y2="349.00" stroke="#111111" stroke-width="0.5" />
-<line x1="350.00" y1="318.00" x2="350.00" y2="349.00" stroke="#111111" stroke-width="0.5" />
-<line x1="335.00" y1="345.00" x2="350.00" y2="345.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="321.00" y1="345.00" x2="335.00" y2="345.00" stroke="#111111" stroke-width="0.6" />
-<text x="319.0" y="349.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >1.5 2)</text>
-<line x1="390.00" y1="318.00" x2="390.00" y2="375.00" stroke="#111111" stroke-width="0.5" />
-<line x1="447.00" y1="318.00" x2="447.00" y2="375.00" stroke="#111111" stroke-width="0.5" />
-<line x1="390.00" y1="371.00" x2="447.00" y2="371.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<line x1="447.00" y1="371.00" x2="461.00" y2="371.00" stroke="#111111" stroke-width="0.6" />
-<text x="463.0" y="375.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >SOT-223 (탭 포함) 5.7 2)</text>
-<line x1="463.00" y1="505.00" x2="488.00" y2="505.00" stroke="#111111" stroke-width="0.5" />
-<line x1="463.00" y1="465.00" x2="488.00" y2="465.00" stroke="#111111" stroke-width="0.5" />
-<line x1="484.00" y1="505.00" x2="484.00" y2="465.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="489.0" y="489.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >4 (부품 포함)</text>
-<line x1="463.00" y1="535.00" x2="584.00" y2="535.00" stroke="#111111" stroke-width="0.5" />
-<line x1="463.00" y1="465.00" x2="584.00" y2="465.00" stroke="#111111" stroke-width="0.5" />
-<line x1="580.00" y1="535.00" x2="580.00" y2="465.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="585.0" y="504.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >핀헤더 포함 7</text>
-<line x1="332.00" y1="497.00" x2="244.00" y2="497.00" stroke="#111111" stroke-width="0.5" />
-<line x1="332.00" y1="481.00" x2="244.00" y2="481.00" stroke="#111111" stroke-width="0.5" />
-<line x1="248.00" y1="497.00" x2="248.00" y2="481.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="243.0" y="493.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >PCB 1.6 3)</text>
-<line x1="738.00" y1="505.00" x2="763.00" y2="505.00" stroke="#111111" stroke-width="0.5" />
-<line x1="738.00" y1="465.00" x2="763.00" y2="465.00" stroke="#111111" stroke-width="0.5" />
-<line x1="759.00" y1="505.00" x2="759.00" y2="465.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="764.0" y="489.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >4</text>
-<line x1="650.00" y1="508.00" x2="650.00" y2="539.00" stroke="#111111" stroke-width="0.5" />
-<line x1="735.00" y1="508.00" x2="735.00" y2="539.00" stroke="#111111" stroke-width="0.5" />
-<line x1="650.00" y1="535.00" x2="735.00" y2="535.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="692.5" y="531.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >8.5</text>
+<line x1="463.00" y1="313.00" x2="494.00" y2="313.00" stroke="#111111" stroke-width="0.5" />
+<line x1="490.00" y1="230.00" x2="490.00" y2="313.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="495.0" y="275.5" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >8.3</text>
+<line x1="332.00" y1="246.10" x2="226.00" y2="246.10" stroke="#111111" stroke-width="0.5" />
+<line x1="332.00" y1="296.90" x2="226.00" y2="296.90" stroke="#111111" stroke-width="0.5" />
+<line x1="230.00" y1="246.10" x2="230.00" y2="296.90" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="225.0" y="269.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >3핀 × 2.54</text>
+<text x="225.0" y="282.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >= 5.08 3)</text>
+<line x1="335.00" y1="316.00" x2="335.00" y2="347.00" stroke="#111111" stroke-width="0.5" />
+<line x1="350.00" y1="316.00" x2="350.00" y2="347.00" stroke="#111111" stroke-width="0.5" />
+<line x1="335.00" y1="343.00" x2="350.00" y2="343.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="321.00" y1="343.00" x2="335.00" y2="343.00" stroke="#111111" stroke-width="0.6" />
+<text x="319.0" y="347.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >1.5 2)</text>
+<line x1="390.00" y1="316.00" x2="390.00" y2="373.00" stroke="#111111" stroke-width="0.5" />
+<line x1="447.00" y1="316.00" x2="447.00" y2="373.00" stroke="#111111" stroke-width="0.5" />
+<line x1="390.00" y1="369.00" x2="447.00" y2="369.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<line x1="447.00" y1="369.00" x2="461.00" y2="369.00" stroke="#111111" stroke-width="0.6" />
+<text x="463.0" y="373.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >SOT-223 (탭 포함) 5.7 2)</text>
+<line x1="463.00" y1="503.00" x2="488.00" y2="503.00" stroke="#111111" stroke-width="0.5" />
+<line x1="463.00" y1="463.00" x2="488.00" y2="463.00" stroke="#111111" stroke-width="0.5" />
+<line x1="484.00" y1="503.00" x2="484.00" y2="463.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="489.0" y="487.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >4 (부품 포함)</text>
+<line x1="463.00" y1="533.00" x2="584.00" y2="533.00" stroke="#111111" stroke-width="0.5" />
+<line x1="463.00" y1="463.00" x2="584.00" y2="463.00" stroke="#111111" stroke-width="0.5" />
+<line x1="580.00" y1="533.00" x2="580.00" y2="463.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="585.0" y="502.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >핀헤더 포함 7</text>
+<line x1="332.00" y1="495.00" x2="244.00" y2="495.00" stroke="#111111" stroke-width="0.5" />
+<line x1="332.00" y1="479.00" x2="244.00" y2="479.00" stroke="#111111" stroke-width="0.5" />
+<line x1="248.00" y1="495.00" x2="248.00" y2="479.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="243.0" y="491.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >PCB 1.6 3)</text>
+<line x1="736.00" y1="503.00" x2="761.00" y2="503.00" stroke="#111111" stroke-width="0.5" />
+<line x1="736.00" y1="463.00" x2="761.00" y2="463.00" stroke="#111111" stroke-width="0.5" />
+<line x1="757.00" y1="503.00" x2="757.00" y2="463.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="762.0" y="487.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >4</text>
+<line x1="650.00" y1="506.00" x2="650.00" y2="537.00" stroke="#111111" stroke-width="0.5" />
+<line x1="733.00" y1="506.00" x2="733.00" y2="537.00" stroke="#111111" stroke-width="0.5" />
+<line x1="650.00" y1="533.00" x2="733.00" y2="533.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="691.5" y="529.0" font-size="11" font-weight="400" fill="#111111" text-anchor="middle" >8.3</text>
 <rect x="1150.00" y="34.00" width="50.00" height="6.00" rx="0.00" fill="#111111" stroke="#111111" stroke-width="0.8" />
 <rect x="1200.00" y="34.00" width="50.00" height="6.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.8" />
 <line x1="1150.00" y1="40.00" x2="1150.00" y2="48.00" stroke="#111111" stroke-width="0.8" />
@@ -240,83 +239,83 @@
 <text x="1200.0" y="62.0" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >5</text>
 <text x="1250.0" y="62.0" font-size="10" font-weight="400" fill="#111111" text-anchor="middle" >10 mm</text>
 <text x="1140.0" y="45.0" font-size="12" font-weight="700" fill="#111111" text-anchor="end" >축척 10 : 1</text>
-<text x="40.0" y="697.0" font-size="15" font-weight="700" fill="#111111" text-anchor="start" >치수와 출처</text>
-<rect x="40.00" y="709.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
-<text x="46.0" y="725.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >항목</text>
-<text x="296.0" y="725.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >값</text>
-<text x="696.0" y="725.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >출처</text>
-<rect x="40.00" y="731.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="731.00" x2="290.00" y2="753.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="731.00" x2="690.00" y2="753.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="746.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >PCB 외형</text>
-<text x="296.0" y="746.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >12.5 × 8.5</text>
-<text x="696.0" y="746.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="753.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="753.00" x2="290.00" y2="775.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="753.00" x2="690.00" y2="775.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="768.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >두께 (부품 포함)</text>
-<text x="296.0" y="768.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >4 (콘덴서 면 0.8 + PCB 1.6 + 칩 1.6)</text>
-<text x="696.0" y="768.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측 (나눔 5))</text>
-<rect x="40.00" y="775.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="775.00" x2="290.00" y2="797.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="775.00" x2="690.00" y2="797.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="790.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >앵글 핀헤더 포함</text>
-<text x="296.0" y="790.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >19 × 8.5 × 7 (짧은 변 밖 6.5)</text>
-<text x="696.0" y="790.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="797.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="797.00" x2="290.00" y2="819.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="797.00" x2="690.00" y2="819.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="812.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀</text>
-<text x="296.0" y="812.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >3핀, 핀 쪽 변에서 1.5, 간격 2.54</text>
-<text x="696.0" y="812.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
-<rect x="40.00" y="819.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="819.00" x2="290.00" y2="841.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="819.00" x2="690.00" y2="841.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="834.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀 이름 (실크)</text>
-<text x="296.0" y="834.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >VIN · OUT · GND (정면도 아래 → 위)</text>
-<text x="696.0" y="834.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진</text>
-<rect x="40.00" y="841.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="841.00" x2="290.00" y2="863.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="841.00" x2="690.00" y2="863.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="856.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >레귤레이터</text>
-<text x="296.0" y="856.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >SOT-223, 칩 면, 탭이 핀 반대쪽 (x 9~11.2)</text>
-<text x="696.0" y="856.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
-<rect x="40.00" y="863.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="863.00" x2="290.00" y2="885.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="863.00" x2="690.00" y2="885.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="878.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >칩 표기</text>
-<text x="296.0" y="878.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >AMS1117-3.3 (실물 확인 2026-12-04, 사진은 판매 사진의 5.0)</text>
-<text x="696.0" y="878.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="885.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="885.00" x2="290.00" y2="907.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="885.00" x2="690.00" y2="907.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="900.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >콘덴서 면</text>
-<text x="296.0" y="900.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >칩 콘덴서 C1~C4, LED D1, 저항 102</text>
-<text x="696.0" y="900.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
-<rect x="40.00" y="907.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="907.00" x2="290.00" y2="929.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="907.00" x2="690.00" y2="929.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="922.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >고정</text>
-<text x="296.0" y="922.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >구멍 없음 → 콘덴서 면을 양면 접착테이프로 (DEC-PWR-06)</text>
-<text x="696.0" y="922.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="929.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="929.00" x2="290.00" y2="951.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="929.00" x2="690.00" y2="951.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="944.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >TO-220</text>
-<text x="296.0" y="944.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >모듈 도착 (2026-12-04), TO-220은 예비 (ams1117_to220.svg)</text>
-<text x="696.0" y="944.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
-<rect x="40.00" y="951.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
-<line x1="290.00" y1="951.00" x2="290.00" y2="973.00" stroke="#111111" stroke-width="0.5" />
-<line x1="690.00" y1="951.00" x2="690.00" y2="973.00" stroke="#111111" stroke-width="0.5" />
-<text x="46.0" y="966.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
-<text x="296.0" y="966.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
-<text x="696.0" y="966.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
-<rect x="810.00" y="679.00" width="450.00" height="134.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" stroke-dasharray="8 4"/>
-<text x="824.0" y="701.0" font-size="14" font-weight="700" fill="#111111" text-anchor="start" >확인 필요 (가정·미확인)</text>
-<text x="824.0" y="727.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 핀 간격 2.54·핀 위치 1.5, 부품 위치 (판매 사진에서 읽음)</text>
-<text x="824.0" y="749.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 레귤레이터 방열 (칩 면을 앞으로, 케이스 안 온도)</text>
-<text x="824.0" y="771.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 예비 TO-220 칩: 글자·핀 배치 확인 (ams1117_to220.svg)</text>
-<text x="824.0" y="793.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 센서(특히 SHT45·SEN68 온도)에서 떨어뜨릴 거리</text>
-<text x="40.0" y="1003.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >메모: 모듈 도착 (2026-12-04), TO-220은 예비. 보드 이름 HW-764.</text>
-<text x="40.0" y="1022.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >외곽(PCB 12.5 × 8.5 × 4, 핀헤더 포함 19 × 8.5 × 7)만 실측. 핀헤더 모양 = 가정, 부품 위치 = 사진 추정.</text>
+<text x="40.0" y="695.0" font-size="15" font-weight="700" fill="#111111" text-anchor="start" >치수와 출처</text>
+<rect x="40.00" y="707.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" />
+<text x="46.0" y="723.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >항목</text>
+<text x="296.0" y="723.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >값</text>
+<text x="696.0" y="723.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >출처</text>
+<rect x="40.00" y="729.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="729.00" x2="290.00" y2="751.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="729.00" x2="690.00" y2="751.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="744.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >PCB 외형</text>
+<text x="296.0" y="744.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >12.5 × 8.3</text>
+<text x="696.0" y="744.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="751.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="751.00" x2="290.00" y2="773.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="751.00" x2="690.00" y2="773.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="766.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >두께 (부품 포함)</text>
+<text x="296.0" y="766.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >4 (콘덴서 면 0.8 + PCB 1.6 + 칩 1.6)</text>
+<text x="696.0" y="766.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측 (나눔 5))</text>
+<rect x="40.00" y="773.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="773.00" x2="290.00" y2="795.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="773.00" x2="690.00" y2="795.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="788.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >앵글 핀헤더 포함</text>
+<text x="296.0" y="788.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >19 × 8.3 × 7 (짧은 변 밖 6.5)</text>
+<text x="696.0" y="788.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="795.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="795.00" x2="290.00" y2="817.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="795.00" x2="690.00" y2="817.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="810.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀</text>
+<text x="296.0" y="810.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >3핀, 핀 쪽 변에서 1.5, 간격 2.54</text>
+<text x="696.0" y="810.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
+<rect x="40.00" y="817.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="817.00" x2="290.00" y2="839.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="817.00" x2="690.00" y2="839.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="832.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >핀 이름 (실크)</text>
+<text x="296.0" y="832.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >VIN · OUT · GND (정면도 아래 → 위)</text>
+<text x="696.0" y="832.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진</text>
+<rect x="40.00" y="839.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="839.00" x2="290.00" y2="861.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="839.00" x2="690.00" y2="861.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="854.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >레귤레이터</text>
+<text x="296.0" y="854.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >SOT-223, 칩 면, 탭이 핀 반대쪽 (x 9~11.2)</text>
+<text x="696.0" y="854.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
+<rect x="40.00" y="861.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="861.00" x2="290.00" y2="883.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="861.00" x2="690.00" y2="883.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="876.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >칩 표기</text>
+<text x="296.0" y="876.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >AMS1117-3.3 (실물 확인 2026-12-04, 사진은 판매 사진의 5.0)</text>
+<text x="696.0" y="876.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="883.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="883.00" x2="290.00" y2="905.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="883.00" x2="690.00" y2="905.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="898.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >콘덴서 면</text>
+<text x="296.0" y="898.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >칩 콘덴서 C1~C4, LED D1, 저항 102</text>
+<text x="696.0" y="898.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >사진 추정</text>
+<rect x="40.00" y="905.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="905.00" x2="290.00" y2="927.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="905.00" x2="690.00" y2="927.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="920.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >고정</text>
+<text x="296.0" y="920.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >구멍 없음 → ~~콘덴서 면 테이프~~ 앵글 핀헤더를 레인 소켓에 꽂음 (2026-12-05 사용자, 꽂힘·장착 사용자 확인)</text>
+<text x="696.0" y="920.0" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
+<rect x="40.00" y="927.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="927.00" x2="290.00" y2="949.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="927.00" x2="690.00" y2="949.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="942.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >TO-220</text>
+<text x="296.0" y="942.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >모듈 도착 (2026-12-04), TO-220은 예비 (ams1117_to220.svg)</text>
+<text x="696.0" y="942.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >실측</text>
+<rect x="40.00" y="949.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
+<line x1="290.00" y1="949.00" x2="290.00" y2="971.00" stroke="#111111" stroke-width="0.5" />
+<line x1="690.00" y1="949.00" x2="690.00" y2="971.00" stroke="#111111" stroke-width="0.5" />
+<text x="46.0" y="964.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >일반 공차</text>
+<text x="296.0" y="964.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >±0.2 (실물 편차 반영). 케이스 자리·창·구멍은 + 여유 0.2</text>
+<text x="696.0" y="964.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원칙</text>
+<rect x="810.00" y="677.00" width="450.00" height="134.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="1" stroke-dasharray="8 4"/>
+<text x="824.0" y="699.0" font-size="14" font-weight="700" fill="#111111" text-anchor="start" >확인 필요 (가정·미확인)</text>
+<text x="824.0" y="725.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 핀 간격 2.54·핀 위치 1.5, 부품 위치 (판매 사진에서 읽음)</text>
+<text x="824.0" y="747.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 레귤레이터 방열 (칩 면을 앞으로, 케이스 안 온도)</text>
+<text x="824.0" y="769.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 예비 TO-220 칩: 글자·핀 배치 확인 (ams1117_to220.svg)</text>
+<text x="824.0" y="791.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 센서(특히 SHT45·SEN68 온도)에서 떨어뜨릴 거리</text>
+<text x="40.0" y="1001.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >메모: 모듈 도착 (2026-12-04), TO-220은 예비. 보드 이름 HW-764.</text>
+<text x="40.0" y="1020.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >외곽(PCB 12.5 × 8.3 × 4, 핀헤더 포함 19 × 8.3 × 7)만 실측 (폭 8.5 → 8.3 2026-12-05). 핀헤더 모양 = 가정, 부품 위치 = 사진 추정.</text>
 </svg>
