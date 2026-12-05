@@ -12,8 +12,8 @@
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 4 | 구현 · 실물 부분 확인 3, 구현 · 시험 통과 · 실물 부분 확인 1 |
-| 실물 미확인 | 107 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 부분 확인 | 5 | 구현 · 실물 부분 확인 4, 구현 · 시험 통과 · 실물 부분 확인 1 |
+| 실물 미확인 | 106 | 구현 · 실물 미확인 103, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -24,7 +24,7 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 0 | 16 | 0 | 0 | 0 | 0 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 0 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 4 |
@@ -101,7 +101,7 @@
 | REQ-SEN-09 | DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SEN-09 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-10 | DES-SEN-03 | — | lib/sensors (`DriverBase::enter(state, clear_values)`: SEN68 상태 레지스터 오류는 값 유지), lib/i2c_check | test_sensors, test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-11 | DES-SEN-04, DES-HW-03 | DEC-HW-09 | lib/ze07, lib/sensors/ze07_driver | test_ze07, test_sensors | VER-SEN-11 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 미확인 |
+| REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sen-12] |
 | REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | lib/sensors/sen68_driver, lib/sensors/fan_clean, lib/sensors/sensor_hub | test_sensors (test_fan_clean_schedule, test_sen68_fan_cleaning_sequence·failure_recovers, test_hub_fan_cleaning) | VER-SEN-13 (T·H) | 구현 · 실물 미확인[^sen-13] |
 | REQ-SEN-14 | DES-SEN-01, DES-DATA-01 | DEC-SEN-06 | lib/bridge, lib/history | test_bridge, test_history | VER-SEN-14 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screen_info.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
@@ -290,6 +290,7 @@
 [^hw-07]: NodeMCU-32S 가로 배치, 안테나는 오른쪽 끝 비움 (DES-HW-01 초안 5). 조립 뒤 안테나 둘레 확인 필요, 하드웨어 미조립. 옛 문구: 가로 배치 때 안테나 둘레 다시 확인
 [^ui-01]: 2026-12-03, NodeMCU-32S, 사용자: 상태바 아이콘·시계·전압, 시계 → 메뉴
 [^ui-03]: 2026-12-03, NodeMCU-32S, 사용자: 24pt 값이 이름과 겹침 → 기준선 정렬로 고침(20f6345), 고친 뒤 선택 모드 온습도 타일 "잘 보여". 전체 모드 10칸은 고친 뒤 따로 확인 안 함
+[^sen-12]: 2026-12-03, NodeMCU-32S, `esp32_tfttest` I2C 스캔에서 SCD41 시리얼 586DD9073BA9·변종 SCD41 (0x1441) 읽음 (진품 검증 1·2단계, project-log). 본 펌웨어 I2C 화면·`/api/info` 표시는 미확인.
 [^ui-33]: 본 보드 PSRAM 없음, DEC-HW-14
 [^ui-36]: 코드 확인: `kRedrawMs = 1000`
 [^ui-41]: 2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여"

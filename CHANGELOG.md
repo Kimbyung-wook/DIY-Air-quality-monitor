@@ -24,3 +24,4 @@
 - [확인] 2026-12-05 AMS1117-3.3 모듈(HW-764) 도착(사용자) — 문서 영향: docs/parts/README.md, CLAUDE.md — 반영: ☑
 - [확인] 2026-12-05 판 사이·TFT 전선은 실리콘 28AWG로 통일(사용자) — 문서 영향: docs/gen_fold_case_draft.py, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-05 케이스 판 크기 이름 분리: 본체(혀·귀 뺀 판, 조립도 F) / 외곽(혀·귀 포함 자를 크기, 배치도)(사용자) — 문서 영향: docs/gen_fold_case_draft.py, docs/case-fold-assembly.svg, docs/case-sheet-layout.svg, docs/build-manual.md — 반영: ☑
+- [확인] 2026-12-05 REQ-SEN-12 실물 부분 확인으로 올림 (2026-12-03 bring-up SCD41 시리얼·변종), REQ-SYS-01은 CO 미확인이라 그대로(사용자) — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md — 반영: ☑

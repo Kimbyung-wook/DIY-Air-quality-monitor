@@ -33,6 +33,7 @@
 | 2026-12-03 | NodeMCU-32S | REQ-ST-15 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자: 토큰 비우고 [허브 연결] 2초 → 페어링 성공 (traceability.md에서 옮김) |
 | 2026-12-03 | NodeMCU-32S | REQ-ST-16 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자 페어링 성공 (traceability.md에서 옮김) |
 | 2026-12-03 | NodeMCU-32S | REQ-ST-18 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 펌웨어 업로드 재부팅 44초 뒤 hub_registered·time_synced true (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-SEN-12 | 실물 | 부분 | 2026-12-03, NodeMCU-32S, `esp32_tfttest` I2C 스캔 SCD41 시리얼 586DD9073BA9·변종 SCD41 (0x1441). 본 펌웨어 I2C 화면·`/api/info` 표시는 미확인 (2026-12-05 사용자 승인, project-log bring-up 기록) |
 | 2026-12-03 | NodeMCU-32S | REQ-UI-01 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자: 상태바 아이콘·시계·전압, 시계 → 메뉴 (traceability.md에서 옮김) |
 | 2026-12-03 | NodeMCU-32S | REQ-UI-03 | 실물 | 부분 | 2026-12-03, NodeMCU-32S, 사용자: 24pt 값이 이름과 겹침 → 기준선 정렬로 고침(20f6345), 고친 뒤 선택 모드 온습도 타일 "잘 보여". 전체 모드 10칸은 고친 뒤 따로 확인 안 함 (traceability.md에서 옮김) |
 | 2026-12-03 | NodeMCU-32S | REQ-UI-41 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여" (traceability.md에서 옮김) |
