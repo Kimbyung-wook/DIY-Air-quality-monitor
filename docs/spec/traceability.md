@@ -164,7 +164,7 @@
 | REQ-NET-11 | DES-NET-03, DES-SEN-02 | — | lib/api | test_api | VER-NET-11 (T) | 구현 · 실물 미확인 |
 | REQ-NET-12 | DES-NET-03 | — | lib/api, src/storage | test_api | VER-NET-12 (T) | 구현 · 실물 미확인 |
 | REQ-NET-13 | DES-NET-04 | — | src/net (`sendPush`: 연결 300 ms·응답 800 ms, LAN 기준), src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인 (2026-12-04 리팩토링 D1: 푸시 타임아웃 1.5 s → 300/800 ms, 기기 확인 필요) |
-| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` | H | VER-NET-14 (H) | 구현 · 실물 확인 (2026-12-04 OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md) |
+| REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` | H | VER-NET-14 (H) | 구현 · 실물 확인 (2026-12-04, NodeMCU-32S, OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md) |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (2026-12-03, NodeMCU-32S, `/api/info` hub_online true) |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 
@@ -175,7 +175,7 @@
 | REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api (본문 2048 B 넘으면 413, JSON 중첩 4단계) | test_api (test_body_too_large_413, test_deep_nesting_400) | VER-SEC-01 (T) | 구현 · 실물 미확인 (2026-12-04 리팩토링 D6: 입력 크기·중첩 제한) |
 | REQ-SEC-02 | DES-SEC-01 | — | src/app/settings_ctl (`ensureToken`·`regenerateToken`: 토큰 생성 한 곳 `newToken`), src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp, src/app/net_host (`setWifiCredentials`·`ensureToken`), src/app/settings_ctl | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인 (코드 확인: 설정 모드 저장 `handleSave` → `Host::ensureToken()`은 토큰이 있으면 유지, `setWifiCredentials`는 Wi-Fi만 바꿔 바로 저장. 2026-12-04 C9: 포털이 설정을 직접 고치던 경로 없앰) |
-| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-NET-07 | src/net/net.cpp (`startOta` setPassword = 토큰, `tokenChanged`에서 다시 엶) | H | VER-SEC-04 (H) | 구현 · 실물 확인 (2026-12-04 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인) |
+| REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-NET-07 | src/net/net.cpp (`startOta` setPassword = 토큰, `tokenChanged`에서 다시 엶) | H | VER-SEC-04 (H) | 구현 · 실물 확인 (2026-12-04, NodeMCU-32S, 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인) |
 | REQ-SEC-05 | DES-SEC-02 | DEC-SEC-02 | lib/secure_store, src/storage | test_secure_store | VER-SEC-05 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-06 | DES-SEC-02 | — | lib/secure_store | test_secure_store | VER-SEC-06 (T) | 구현 · 실물 미확인 |
 | REQ-SEC-07 | DES-SEC-02 | — | lib/secure_store (키 공급원 주입) | R | VER-SEC-07 (R) | 구현 · 실물 미확인 |

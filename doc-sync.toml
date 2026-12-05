@@ -1,0 +1,63 @@
+# doc-sync 설정. 이 파일이 있는 폴더 기준으로 경로를 읽는다.
+# 필요 없는 절은 지우면 그 점검을 건너뛴다.
+
+[project]
+root = "."                 # 저장소 루트(이 파일 기준 상대 경로, ~·환경 변수 가능)
+language = "ko"            # 출력 언어: ko | en
+default_role = "PM"        # 아래 roles에 안 걸린 파일의 담당
+
+# 파일 ↔ 담당 역할. 위에서부터 첫 일치. glob의 *는 /도 넘는다(예: "*.md"는 모든 .md).
+# 좁은 규칙을 넓은 규칙보다 위에 둔다.
+[[roles]]
+role = "케이스"
+globs = ["docs/gen_fold_case_draft.py", "docs/gen_lane_socket_option.py", "docs/fold-panel-*.svg", "docs/case-*.svg", "docs/lane-socket-option.svg", "docs/parts/*"]
+
+[[roles]]
+role = "개발"
+globs = ["firmware/*", "edge-driver/*", "tools/*"]
+
+[[roles]]
+role = "문서"
+globs = ["*.md", "docs/*"]
+
+# 변경 기록: 미출시 절의 미반영 줄을 센다
+[changelog]
+path = "CHANGELOG.md"
+unreleased_heading = "미출시"     # "## 미출시" 절
+todo_suffix = "반영: ☐"           # 이것으로 끝나는 "- [" 줄이 미반영
+item_prefix = "- ["
+
+# 요구사항 문서: 첫 칸이 식별자인 표의 행만 읽는다(생성 구역 안은 뺌)
+[requirements]
+path = "docs/spec/traceability.md"
+id_pattern = 'REQ-[A-Z]+-\d+'
+status_column = -1                # 상태 칸 위치(-1 = 마지막 칸)
+segment_separator = "§§"          # traceability 상태 칸은 "구현 · 실물 확인 (...)" 형식 → 나누지 않고 칸 전체를 봄
+confirm_prefixes = ["구현 · 실물 확인", "구현 · 실물 부분 확인", "구현 · 시험 통과 · 실물 확인", "구현 · 시험 통과 · 실물 부분 확인"]  # "실물 미확인"은 해당 없음
+
+# 확인 기록(실기·환경 확인의 근거). 표 칸 순서를 columns로 지정
+[verify_log]
+path = "docs/VERIFY_LOG.md"
+results = ["통과", "부분", "실패"]
+checked_results = ["통과", "부분"]  # 상태 칸과 대조하는 결과
+unknown_date = "이전"               # 날짜를 모를 때 쓰는 값
+columns = { date = 0, target = 1, ids = 2, scope = 3, result = 4, note = 5 }
+
+# 확인 대상(보드·환경·고객 등). 정식 이름만 인정
+[targets]
+names = ["NodeMCU-32S", "Hub v3"]   # 본 기기(aqmon-f9d0), SmartThings 허브
+short_prefixes = []               # 예: ["SAYO_"] → 상태 칸의 "2X6"도 SAYO_2X6으로 인정
+
+
+# 프로젝트 생성 도구의 검사 명령(종료 코드 0 = 최신). {python} = 지금 Python
+# [[generated]]
+# name = "gen_docs"
+# command = ["{python}", "tools/gen_docs.py", "--check"]
+# timeout = 120
+
+# 집계 문서: 패턴의 첫 그룹 날짜가 마지막 커밋보다 오래되면 주의
+# [[aggregates]]
+# name = "작업 시간 집계"
+# path = "docs/WORK_TIME.md"
+# pattern = '(\d{4}-\d{2}-\d{2})\s*집계'
+# required = false                # true면 파일이 없을 때도 주의

@@ -1,0 +1,44 @@
+# 확인 기록
+
+- 실제 대상(보드·환경 등)에서 확인한 결과를 모은 곳. 요구사항 상태 칸의 "확인"은 이 기록이 근거
+- 행은 고치지 않고 더함. 같은 식별자·대상을 다시 보면 새 행. 순서는 날짜순
+- 칸 규칙
+  - 날짜: `YYYY-MM-DD`, 모르면 `이전`
+  - 대상: 설정 `targets.names`의 정식 이름 하나
+  - REQ: 식별자 하나, 또는 `, `로 여러 개
+  - 결과: `통과`, `부분`, `실패` 중 하나. 일부만 봤으면 `부분`
+  - 범위·근거: 자유(무엇을 봤나, 버전·ID·누가)
+
+## 기록
+
+| 날짜 | 대상 | REQ | 범위 | 결과 | 근거 |
+|---|---|---|---|---|---|
+| 2026-12-03 | Hub v3 | REQ-ST-01 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 앱 주변 기기 검색으로 `aqmon-f9d0` 생성 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-04 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-05 | 실물 | 부분 | 2026-12-03, NodeMCU-32S·Hub v3, devices:status에 CO2·온도·PM2.5 값. 나머지 capability·CO는 미확인, ZE07 미연결 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-07 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 센서 상태 "ze07: 없음" (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-14 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 구독 등록 뒤 장치 time_synced true. push 서버 reuseaddr 수정 70b57eb 뒤 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-15 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자: 토큰 비우고 [허브 연결] 2초 → 페어링 성공 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-16 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자 페어링 성공 (traceability.md에서 옮김) |
+| 2026-12-03 | Hub v3 | REQ-ST-18 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 펌웨어 업로드 재부팅 44초 뒤 hub_registered·time_synced true (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-NET-15 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, `/api/info` hub_online true (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-SEC-11 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자 페어링 성공 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-SEC-12 | 실물 | 부분 | 2026-12-03, NodeMCU-32S, [허브 연결] 2초로 열림·토큰 전달 확인. 2분 만료·화면 떠남 닫힘은 미확인 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-01 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 앱 주변 기기 검색으로 `aqmon-f9d0` 생성 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-02 | 실물 | 부분 | 2026-12-03, NodeMCU-32S, 기기 IP preference 입력으로 폴링 동작. IP 입력 필요 기기 생성 경로는 미확인 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-04 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-05 | 실물 | 부분 | 2026-12-03, NodeMCU-32S·Hub v3, devices:status에 CO2·온도·PM2.5 값. 나머지 capability·CO는 미확인, ZE07 미연결 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-07 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 센서 상태 "ze07: 없음" (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-14 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 구독 등록 뒤 장치 time_synced true. push 서버 reuseaddr 수정 70b57eb 뒤 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-15 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자: 토큰 비우고 [허브 연결] 2초 → 페어링 성공 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-16 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 사용자 페어링 성공 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-ST-18 | 실물 | 통과 | 2026-12-03, NodeMCU-32S·Hub v3, 펌웨어 업로드 재부팅 44초 뒤 hub_registered·time_synced true (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-UI-01 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자: 상태바 아이콘·시계·전압, 시계 → 메뉴 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-UI-03 | 실물 | 부분 | 2026-12-03, NodeMCU-32S, 사용자: 24pt 값이 이름과 겹침 → 기준선 정렬로 고침(20f6345), 고친 뒤 선택 모드 온습도 타일 "잘 보여". 전체 모드 10칸은 고친 뒤 따로 확인 안 함 (traceability.md에서 옮김) |
+| 2026-12-03 | NodeMCU-32S | REQ-UI-41 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여" (traceability.md에서 옮김) |
+| 2026-12-04 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-04, NodeMCU-32S, OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md (traceability.md에서 옮김) |
+| 2026-12-04 | NodeMCU-32S | REQ-SEC-04 | 실물 | 통과 | 2026-12-04, NodeMCU-32S, 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인 (traceability.md에서 옮김) |
+
+## 이력
+
+- 2026-12-05: 처음 만듦(doc-sync init)
