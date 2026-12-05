@@ -544,14 +544,16 @@ void test_format_fan_clean() {
   formatFanClean(b, sizeof b, true, false, false, 100, 7);
   TEST_ASSERT_EQUAL_STRING("기록 없음 · 7일 주기", b);
   formatFanClean(b, sizeof b, true, false, true, 3 * 86400 + 4 * 3600 + 3599, 7);
-  TEST_ASSERT_EQUAL_STRING("가동 3일 4시간 전 · 7일 주기", b);
+  TEST_ASSERT_EQUAL_STRING("3일 전 · 7일 주기", b);
   formatFanClean(b, sizeof b, true, false, true, 0, 30);
-  TEST_ASSERT_EQUAL_STRING("가동 0일 0시간 전 · 30일 주기", b);
+  TEST_ASSERT_EQUAL_STRING("0시간 전 · 30일 주기", b);
+  formatFanClean(b, sizeof b, true, false, true, 86399, 7);  // 하루 안은 시간만
+  TEST_ASSERT_EQUAL_STRING("23시간 전 · 7일 주기", b);
   // 예전 화면 버퍼(40)는 이 길이(41바이트)에서 "주기"가 UTF-8 중간에 잘렸음
   formatFanClean(b, sizeof b, true, false, true, 12 * 86400 + 15 * 3600, 30);
-  TEST_ASSERT_EQUAL_STRING("가동 12일 15시간 전 · 30일 주기", b);
+  TEST_ASSERT_EQUAL_STRING("12일 전 · 30일 주기", b);
   formatFanClean(b, sizeof b, true, false, true, 0xFFFFFFFFu, 30);  // 최악 길이도 버퍼 안
-  TEST_ASSERT_EQUAL_STRING("가동 49710일 6시간 전 · 30일 주기", b);
+  TEST_ASSERT_EQUAL_STRING("49710일 전 · 30일 주기", b);
 }
 
 void test_sleep_schedule_from_settings() {

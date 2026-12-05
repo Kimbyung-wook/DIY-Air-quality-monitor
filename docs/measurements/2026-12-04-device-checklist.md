@@ -6,7 +6,7 @@
 ## A 버그 (8afae10)
 
 - [ ] 상시 켜기 꺼짐: env:esp32가 더 이상 '화면 상시 켜기'를 강제하지 않음 (`AQ_BRINGUP_ALWAYS_ON=0`). 메뉴에서 상시 켜기를 끈 상태로 두면 유지 시간 뒤 화면이 꺼지는지, 재부팅 뒤에도 저장된 설정(꺼짐)을 따르는지
-- [ ] 센서 값 화면 전압 줄 머리말이 "5V (GPIO 34)" / "3.3V (GPIO 35)"로 보이는지 (옛 "GPIO 4·5" 아님)
+- [x] 센서 값 화면 전압 줄 머리말이 "5V (GPIO 34)" / "3.3V (GPIO 35)"로 보이는지 (옛 "GPIO 4·5" 아님) — 2026-12-05 사용자 "잘 나와"
 - [ ] I2C 화면 아래 줄이 "SDA GPIO 21 · SCL GPIO 22 · 100kHz"로 보이는지
 - [ ] BOOT 2초 → 터치 보정 시작. 보정이 끝난 뒤에도 BOOT를 계속 누르고 있으면 재부팅·보정 반복 없이 무시되고, 뗀 뒤 다시 2초 누르면 다시 열리는지
 - [ ] CO2 보정(FRC) 400ppm을 화면 −/+ 하한과 `POST /api/calibrate/co2` `{"ppm":400}` 모두 받아들이는지 (399는 API가 거절, 문구에 범위 400~2000)
@@ -142,7 +142,7 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - [ ] SmartThings 허브 폴링(`GET /api/status` 30초)·구독(`POST /api/subscribe`)·설정 변경이 전처럼 200, 앱 값 갱신
 - [x] PC에서 `curl -s -o - -w "%{http_code}" -X POST -H "X-Auth-Token: <토큰>" --data @big.json http://aqmon-xxxx.local/api/settings` (2049 B 이상) → 413 `{"error":"본문이 너무 김"}`, 설정 그대로 — 2026-12-05 PC: 2110 B 본문 → 413 `{"error":"본문이 너무 김"}` (크기 검사가 인증보다 먼저라 토큰 없이 확인), 뒤 `GET /api/settings` 바이트 그대로
 - [x] `GET /api/info`·`/api/settings` 응답이 끝까지 온전한 JSON (send_P로 바꾼 뒤 길이·한글 깨짐 없음, `Content-Length`가 본문 길이와 같음) — 2026-12-05 PC: status 278 B·info 962 B·settings 903 B, `Content-Length` = 본문 길이, JSON 파싱 OK, 한글 없음 깨짐 없음
-- [ ] 잘못된 토큰 401·잠김 429 문구 그대로
+- [x] 잘못된 토큰 401·잠김 429 문구 그대로 — 2026-12-05 PC (사용자 허락): 토큰 없이 6번 401 "X-Auth-Token 필요" → 7번째 429 `{"error":"토큰 오답이 많아 잠시 막음","retry_after_s":60}`, 잠긴 동안 `GET /api/status` 200, 62초 뒤 401로 풀림
 
 ## 실기 확인 기록 — 2026-12-04 첫 USB 업로드 (커밋 96df4df 빌드, env:esp32)
 - [x] USB 첫 업로드: BOOT/EN 후 esptool `--before no_reset`, 4개 이미지(0x1000·0x8000·0xe000·0x10000) 기록·해시 확인
@@ -167,7 +167,7 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - 대상: `aqmon-f9d0` 192.168.0.25, fw `0.2.0-dev`, `boot_count` 21 (`reset_reason: poweron`), 가동 366~460초, 패널 ILI9341
 - [x] JSON·길이: `/api/status`·`/api/info`·`/api/settings` 200, `Content-Length` = 본문, 파싱 OK (D6)
 - [x] 413: 2110 B 본문 → 413 "본문이 너무 김", 설정 그대로 (D6)
-- [x] 401: 토큰 없이 `POST /api/settings` → 401 "X-Auth-Token 필요" 1회. **429는 안 봄** (60초 잠금이 허브 폴링도 막음 → native 시험 test_api로 대신)
+- [x] 401·429: 토큰 없이 6번 401 → 7번째 429 "토큰 오답이 많아 잠시 막음" (`retry_after_s` 60), 잠긴 동안 GET은 200 (허브 폴링 영향 없음), 62초 뒤 풀림. 참고: 429 응답 상태 줄에 이유 글자 없음 (`HTTP/1.1 429 `), `Retry-After` 머리글 없음 — 동작 문제 없음
 - [x] `/api/info` 필드: `frc.status` none, `fan_clean` (days 7, running false, last_epoch null), `link`, `i2c_recoveries` 5, `ze07_frames` 0, `hub_registered`·`hub_online`·`time_synced` true, `mac` 대문자 형식 (C4·C9·D2 일부)
 - [x] 비밀값 노출 없음: `/api/status`·`/api/info`·`/api/settings`에 토큰·Wi-Fi 비밀번호 없음 (settings에는 SSID만) (D2 일부)
 - [x] CRC: sen68 0 · scd41 0 (C8)
@@ -177,9 +177,9 @@ CRC는 이제 `readWords`에서 한 번만 검사 (예전에도 같은 바이트
 - 참고: CO2 2196 ppm (실내, 환기 필요 수준)
 
 ### 코드로 미리 본 화면 문구 (글꼴 글자 폭으로 계산, 눈 확인은 여전히 필요)
-- 센서 값 전압 줄: "5V (GPIO 34)" / "3.3V (GPIO 35)" — 핀 번호는 `pins_nodemcu32s.h`에서 찍음 → 옛 "GPIO 4·5" 안 나옴
+- 센서 값 전압 줄: "5V (GPIO 34)" / "3.3V (GPIO 35)" — 2026-12-05 사용자 화면 확인 "잘 나와"
 - I2C 화면 아래 줄: "SDA GPIO 21 · SCL GPIO 22 · 100kHz", kr10 170 px (x 8 → 178, 화면 폭 240 안)
 - 기기 정보 "시각": "HH:MM (UTC+9)" kr12 78 px, 허브 전 "모름 (허브 시각 전)" 114 px → x 90~240 (150 px) 안
-- ⚠ 기기 정보 "팬 세정": 팬 세정을 한 번이라도 한 뒤 문구 "가동 N일 N시간 전 · N일 주기"가 kr12로 **174~192 px → 150 px 칸을 넘음** (오른쪽 잘림). 지금은 세정 기록 없음("기록 없음 · 7일 주기" 126 px, 안 넘음). 글자 줄이기 필요
+- 기기 정보 "팬 세정": 옛 문구 "가동 N일 N시간 전 · N일 주기"가 kr12로 174~192 px → 150 px 칸을 넘었음 → **2026-12-05 고침**: "N일 전 · N일 주기" (하루 안이면 "N시간 전 · …"), 최악 "49710일 전 · 30일 주기" 132 px. 기기에 올린 뒤 눈 확인
 - 글꼴 서브셋: 화면 문구 글자가 서브셋에 있는지는 native test_font가 검사 (이번에 다시 돌리지 못함: 이 PC 셸에서 pio를 못 찾음)
 

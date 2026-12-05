@@ -99,7 +99,7 @@ void formatLocalClockTz(char* buf, size_t n, bool synced, uint32_t epoch, int tz
 
 // 기기 정보 "팬 세정" 줄 (REQ-UI-26, DES-SEN-05): 세정 뒤 누적 가동시간 기준 (꺼져 있던 시간은 안 셈)
 //   known=false(드라이버 없음) "-", 세정 중 "세정 중 · 7일 주기", 기록 없음 "기록 없음 · 7일 주기",
-//   그 밖 "가동 3일 4시간 전 · 7일 주기". 버퍼는 kFanCleanTextLen (가동 일수 5자리까지 안 잘림)
+//   그 밖 "3일 전 · 7일 주기" (하루 안이면 "4시간 전 · 7일 주기"). 버퍼는 kFanCleanTextLen (일수 5자리까지 안 잘림), 화면 폭 150 px 안 (kr12 최악 132 px)
 constexpr size_t kFanCleanTextLen = 48;
 void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, uint32_t since_s, int days);
 

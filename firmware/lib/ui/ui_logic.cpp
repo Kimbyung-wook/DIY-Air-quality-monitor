@@ -125,8 +125,11 @@ void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, ui
   } else if (!ever) {
     snprintf(buf, n, "기록 없음 · %d일 주기", days);
   } else {
-    snprintf(buf, n, "가동 %lu일 %lu시간 전 · %d일 주기", static_cast<unsigned long>(since_s / 86400),
-             static_cast<unsigned long>((since_s / 3600) % 24), days);
+    // 기기 정보 칸(kr12, x 90~240 = 150 px)에 들어가게 짧게 (2026-12-05): 하루 넘으면 일, 아니면 시간만
+    if (since_s >= 86400)
+      snprintf(buf, n, "%lu일 전 · %d일 주기", static_cast<unsigned long>(since_s / 86400), days);
+    else
+      snprintf(buf, n, "%lu시간 전 · %d일 주기", static_cast<unsigned long>(since_s / 3600), days);
   }
 }
 
