@@ -619,6 +619,7 @@ def part_breakout(sht):
         ("고정 구멍", f"Ø{BO_HOLE_D:g} × 4 (부품 이름에서 추정), 중심 ↔ 변 {BO_HOLE_EDGE:g}", "자료"),
         ("구멍 간격", f"{BO_L - 2 * BO_HOLE_EDGE:.2f} × {BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산"),
         ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에 붙음, {qd:g} × {qw:g}", "사진 추정"),
+        ("STEMMA QT 사용", "안 씀 (2026-12-05 사용자): 선은 0.1인치 핀 줄에 납땜. QT는 외형·높이(깊이 겹침 검사)로만", "해석"),
         ("QT 높이 / PCB 두께", f"{qh:g} / {PCB_T:g}", "가정"),
         ("핀 구멍 5개", " · ".join(BO_HDR_NAMES) + f", 2.54, 줄 y {BO_HDR_Y:g}", "사진 추정"),
     ]
