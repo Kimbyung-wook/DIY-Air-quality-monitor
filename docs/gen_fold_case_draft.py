@@ -1546,7 +1546,7 @@ def draw_assembly():
 # 2026-12-04 사용자 승인: 케이스 판 + Z판 3 + TFT 받침판을 포맥스 2T 한 장(200 × 300)에서 자름. 판 결 없음 → 방향 자유.
 # 외곽선은 E·G·H·Z판·받침판 그림과 같은 실제 윤곽(톱니·귀·혀·노치·구멍·창·통기구). DXF는 업체 도면 때 (지금은 SVG만).
 SHEET_W, SHEET_H = 200.0, 300.0
-SHEET_GAP = 6.0     # 판 사이·가장자리 간격 (업체 공구 지름 몰라 가정 3))
+SHEET_GAP = 2.0     # 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공", 지름 미정 → 2 가정 3), 업체 답 오면 이 값만)
 
 
 def _rect_pts(x0, y0, x1, y1):
@@ -1590,28 +1590,84 @@ def sheet_pieces():
     return pcs
 
 
-# 배치 (줄마다 왼쪽부터, 세로 300). 옆벽 높이 97(톱니·발 포함) 때문에 옆벽 둘을 앞벽과 한 줄에, 바닥·뚜껑은 받침판 줄로.
-SHEET_LABEL_DY = {"옆벽 왼 (USB)": -12.0, "판3": 12.0, "TFT 받침판": -12.0, "바닥": 11.0, "뚜껑": 11.0}   # 판 이름 위치 (mm, 아래 +)
-SHEET_ROWS = [("앞벽", "옆벽 왼 (USB)", "옆벽 오른"), ("판1", "판2", "판3"), ("TFT 받침판", "바닥", "뚜껑")]
+# 배치 (2026-12-04 사용자 "타이트하게 붙여서 가공"): 판을 눕혀 판 높이를 시트 200 방향으로, 한 줄에 두 장씩 (긴 것부터 넣는 선반 배치).
+# 줄 높이 = 판 폭 55. 줄을 300 방향으로 쌓고, 남는 곳은 아래쪽 한 덩어리로 모음 (재료 절약·다른 조각용).
+SHEET_ORDER = ["앞벽", "옆벽 왼 (USB)", "옆벽 오른", "판1", "판2", "판3", "TFT 받침판", "바닥", "뚜껑"]
+
+
+def sheet_label_xy(n, holes, bb):
+    """판 이름(2줄, 약 15 × 7.5) 자리: 가운데에서 가까운 순으로 구멍·창 사각과 안 겹치는 곳."""
+    x0, y0, x1, y1 = bb
+    hw, hh = max(len(n) * 1.9, 7.5), 4.2
+    boxes = []
+    for h in holes:
+        if h[0] == "p":
+            xs, ys = [q[0] for q in h[1]], [q[1] for q in h[1]]
+            boxes.append((min(xs), min(ys), max(xs), max(ys)))
+        else:
+            boxes.append((h[1] - h[3], h[2] - h[3], h[1] + h[3], h[2] + h[3]))
+    cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
+    cands = sorted(((cx + dx, cy + dy) for dx in range(-40, 41, 2) for dy in range(-20, 21, 2)),
+                   key=lambda c: (c[0] - cx) ** 2 + (c[1] - cy) ** 2)
+    for lx, ly in cands:
+        r = (lx - hw, ly - hh - 1.0, lx + hw, ly + hh)
+        if r[0] < x0 + 3 or r[2] > x1 - 3 or r[1] < y0 + 3 or r[3] > y1 - 3:
+            continue
+        if not any(r[0] < b[2] + 0.5 and b[0] - 0.5 < r[2] and r[1] < b[3] + 0.5 and b[1] - 0.5 < r[3] for b in boxes):
+            return lx, ly - 1.0
+    return cx, cy
 
 
 def sheet_layout():
     pcs = {n: (o, h) for n, o, h in sheet_pieces()}
+    items = []
+    for n in SHEET_ORDER:
+        o, h = pcs[n]
+        a0, a1 = min(p[0] for p in o), max(p[0] for p in o)
+        b0, b1 = min(p[1] for p in o), max(p[1] for p in o)
+        items.append((n, o, h, a0, a1, b0, b1))
+    items.sort(key=lambda it: -(it[6] - it[5]))           # 판 높이(눕히면 200 방향 길이) 긴 것부터
+    rows = []                                             # [[남은 x, 줄 높이, [item...]]]
+    for it in items:
+        L, Wd = it[6] - it[5], it[4] - it[3]
+        for r in rows:
+            if r[0] + L + SHEET_GAP <= SHEET_W + 1e-9 and Wd <= r[1] + 1e-9:
+                r[2].append(it)
+                r[0] += L + SHEET_GAP
+                break
+        else:
+            rows.append([SHEET_GAP + L + SHEET_GAP, Wd, [it]])
     placed, y = [], SHEET_GAP
-    for row in SHEET_ROWS:
-        x, rh = SHEET_GAP, 0.0
-        for n in row:
-            o, h = pcs[n]
-            a0, a1 = min(p[0] for p in o), max(p[0] for p in o)
-            b0, b1 = min(p[1] for p in o), max(p[1] for p in o)
-            tf = lambda a, b, x=x, y=y, a0=a0, b1=b1: (x + a - a0, y + b1 - b)   # 시트 좌표 (아래로 +)
+    for _x, rh, its in rows:
+        x = SHEET_GAP
+        for n, o, h, a0, a1, b0, b1 in its:
+            # 시계 방향 90° 돌림 (뒤집지 않음): 판 높이 b → 시트 x, 판 폭 a → 시트 y
+            tf = lambda a, b, x=x, y=y, a0=a0, b0=b0: (x + b - b0, y + a - a0)
             placed.append((n, [tf(*p) for p in o],
                            [("p", [tf(*q) for q in hh[1]]) if hh[0] == "p" else ("c", *tf(hh[1], hh[2]), hh[3]) for hh in h],
-                           (x, y, x + a1 - a0, y + b1 - b0)))
-            x += a1 - a0 + SHEET_GAP
-            rh = max(rh, b1 - b0)
+                           (x, y, x + b1 - b0, y + a1 - a0)))
+            x += b1 - b0 + SHEET_GAP
         y += rh + SHEET_GAP
     return placed
+
+
+def sheet_free_rects():
+    """남는 곳 (간격 뺀 실제): 줄마다 오른쪽 끝, 마지막 줄 오른쪽 ~ 시트 아래 끝 덩어리, 마지막 줄 아래 띠."""
+    rows = {}
+    for n, _o, _h, b in SHEET:
+        rows.setdefault(round(b[1], 3), []).append(b)
+    ys = sorted(rows)
+    fr = []
+    for i, y0 in enumerate(ys):
+        bs = rows[y0]
+        xe = max(b[2] for b in bs) + SHEET_GAP
+        y1 = max(b[3] for b in bs)
+        last = i == len(ys) - 1
+        if SHEET_W - SHEET_GAP - xe > 1:
+            fr.append((xe, y0, SHEET_W - SHEET_GAP, SHEET_H - SHEET_GAP if last else y1))
+        if last and SHEET_H - SHEET_GAP - (y1 + SHEET_GAP) > 1:
+            fr.append((SHEET_GAP, y1 + SHEET_GAP, xe - SHEET_GAP, SHEET_H - SHEET_GAP))
+    return fr
 
 
 def sheet_check(placed):
@@ -1621,37 +1677,20 @@ def sheet_check(placed):
     gmin = min(max(max(b[0] - a[2], a[0] - b[2]), max(b[1] - a[3], a[1] - b[3]))
                for i, (_n, _o, _h, a) in enumerate(placed) for (_m, _p, _g, b) in placed[i + 1:])
     used = sum(_area(o) - sum(_area(h[1]) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
-    bx = max(b[2] for *_r, b in placed)
     by = max(b[3] for *_r, b in placed)
-    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장): " +
-                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 판 묶음 {bx - SHEET_GAP:.1f} × {by - SHEET_GAP:.1f} (가장자리 {SHEET_GAP:g} 제외)"))
-    (warn if gmin < SHEET_GAP - 1e-9 else ok).append(f"판끼리 최소 간격 {gmin:.1f} (외곽 사각 기준) ≥ SHEET_GAP {SHEET_GAP:g} 3)")
-    ok.append(f"사용률 {used / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {used:.0f} / 시트 {SHEET_W * SHEET_H:.0f}), "
-              f"남는 곳 (가장자리 포함): 오른쪽 띠 {SHEET_W - bx:.1f} × {SHEET_H:g}, 아래 띠 {SHEET_W:g} × {SHEET_H - by:.1f}, 바닥·뚜껑 아래 (그림 빗금)")
+    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장): " +
+                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 300 방향으로 {by:.1f}까지 씀"))
+    (warn if gmin < SHEET_GAP - 1e-9 else ok).append(f"판끼리 최소 간격 {gmin:.1f} (외곽 사각 기준) ≥ SHEET_GAP {SHEET_GAP:g} (공구 지름 3))")
     return warn, ok, used
 
 
 SHEET = sheet_layout()
 _sw, _so, SHEET_USED = sheet_check(SHEET)
+SHEET_FREE = sorted(sheet_free_rects(), key=lambda r: -(r[2] - r[0]) * (r[3] - r[1]))
+_so.append(f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}), 남는 곳 (간격 뺀): " +
+           ", ".join(f"{r[2] - r[0]:.1f} × {r[3] - r[1]:.1f}" for r in SHEET_FREE))
 WARN += _sw
 OKS += _so
-
-
-def sheet_free_rects():
-    """남는 영역 (빗금): 바닥·뚜껑 아래, 오른쪽 띠, 아래 띠 (간격 SHEET_GAP 뺀 실제로 쓸 수 있는 곳)."""
-    bb = {n: b for n, _o, _h, b in SHEET}
-    bx = max(b[2] for b in bb.values())
-    by = max(b[3] for b in bb.values())
-    fr = []
-    f, l = bb["바닥"], bb["뚜껑"]
-    under = max(f[3], l[3]) + SHEET_GAP
-    if SHEET_H - SHEET_GAP - under > 1:
-        fr.append((f[0], under, l[2], SHEET_H - SHEET_GAP))
-    if SHEET_W - SHEET_GAP - (bx + SHEET_GAP) > 1:
-        fr.append((bx + SHEET_GAP, SHEET_GAP, SHEET_W - SHEET_GAP, SHEET_H - SHEET_GAP))
-    if SHEET_H - SHEET_GAP - (by + SHEET_GAP) > 1:
-        fr.append((SHEET_GAP, by + SHEET_GAP, SHEET_W - SHEET_GAP, SHEET_H - SHEET_GAP))
-    return fr
 
 
 def draw_sheet():
@@ -1668,12 +1707,12 @@ def draw_sheet():
     o.append('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>')
     o.append(f'<rect x="0" y="0" width="{f(W)}" height="{f(H)}" fill="#ffffff"/>')
     T(M, 9, f"포맥스 {TW:g}T 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5", 4.6, w=700)
-    T(M, 15.5, f"판 {len(SHEET)}장: 앞벽·옆벽 ×2·바닥·뚜껑 (핑거 조인트), Z판 ×3, TFT 받침판. 간격 SHEET_GAP {SHEET_GAP:g} 3) (공구 지름 모름)", 3, "#555")
-    T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}). 초록 빗금 = 남는 곳. "
+    T(M, 15.5, f"판 {len(SHEET)}장을 눕혀 200 방향에 두 장씩 (97 + 97 + 간격 2 × 3 = 200). 간격 {SHEET_GAP:g} = 공구 지름 3) (업체 답 오면 바꿈)", 3, "#555")
+    T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
-    T(M, 26.5, "판 결 없음 → 방향 자유. 외곽선 = 자를 선 (톱니·귀·혀·노치·구멍·창·통기구). DXF는 업체 도면 때 만듦.", 3, "#555")
+    T(M, 26.5, "외곽선 = 자를 선. 포맥스는 결이 없어 판을 돌려도 됨. DXF는 업체 도면 때.", 3, "#555")
     o.append(f'<rect x="{f(M)}" y="{f(TOPM)}" width="{f(SHEET_W)}" height="{f(SHEET_H)}" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>')
-    for x0, y0, x1, y1 in sheet_free_rects():
+    for x0, y0, x1, y1 in SHEET_FREE:
         o.append(f'<rect x="{f(M + x0)}" y="{f(TOPM + y0)}" width="{f(x1 - x0)}" height="{f(y1 - y0)}" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
         T(M + (x0 + x1) / 2, TOPM + (y0 + y1) / 2 + 1, f"남음 {x1 - x0:.0f} × {y1 - y0:.0f}", 2.6, "#2e7d32", 700, "middle",
           f'transform="rotate({-90 if y1 - y0 > 2 * (x1 - x0) else 0} {f(M + (x0 + x1) / 2)} {f(TOPM + (y0 + y1) / 2)})"')
@@ -1684,13 +1723,13 @@ def draw_sheet():
                 o.append(f'<polygon points="{P(h[1])}" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>')
             else:
                 o.append(f'<circle cx="{f(M + h[1])}" cy="{f(TOPM + h[2])}" r="{f(h[3])}" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>')
-        cx = M + (x0 + x1) / 2
-        cy = TOPM + (y0 + y1) / 2 + SHEET_LABEL_DY.get(n, 0.0)   # 이름은 가운데 (구멍·창을 피해 조금 옮김)
+        lx, ly = sheet_label_xy(n, holes, (x0, y0, x1, y1))   # 이름: 구멍·창을 피한 자리 (자동)
+        cx, cy = M + lx, TOPM + ly
         T(cx, cy, n, 3.4, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.8" paint-order="stroke"')
         T(cx, cy + 3.6, f"{x1 - x0:.1f} × {y1 - y0:.1f}", 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
-    T(M, TOPM + SHEET_H + 7, f"시트 {SHEET_W:g} × {SHEET_H:g}. 판 이름 아래 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
+    T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
     T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬·Ø6·□7.2·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
-    T(M, TOPM + SHEET_H + 18, "생성기 docs/gen_fold_case_draft.py (SHEET_ROWS·SHEET_GAP). 3) = 가정", 3, "#555")
+    T(M, TOPM + SHEET_H + 18, "생성기 docs/gen_fold_case_draft.py (SHEET_GAP·SHEET_ORDER). 3) = 가정", 3, "#555")
     o.append("</svg>")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case-sheet-layout.svg")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
