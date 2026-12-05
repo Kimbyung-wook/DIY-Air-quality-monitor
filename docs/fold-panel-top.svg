@@ -83,21 +83,21 @@
 <rect x="791.5" y="389.0" width="81.8" height="116.8" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
 <text x="832.4" y="497.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 13.5</text>
 <text x="832.4" y="404.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
-<text x="852.7" y="414.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="end" >+ 브레이크</text>
-<text x="852.7" y="426.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="end" >아웃 스택</text>
-<circle cx="803.1" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<circle cx="861.6" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<circle cx="803.1" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<text x="832.4" y="414.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >+ 브레이크</text>
+<text x="832.4" y="425.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >아웃 스택</text>
 <circle cx="861.6" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<text x="869.3" y="510.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
-<text x="869.3" y="522.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
-<circle cx="857.7" cy="470.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="857.7" cy="459.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="857.7" cy="447.5" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="857.7" cy="435.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="857.7" cy="424.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<text x="863.7" y="473.8" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >VIN</text>
-<text x="863.7" y="427.1" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >SDA</text>
+<circle cx="803.1" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<circle cx="861.6" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<circle cx="803.1" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<text x="832.4" y="373.0" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
+<text x="832.4" y="383.0" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
+<circle cx="807.0" cy="424.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="807.0" cy="435.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="807.0" cy="447.5" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="807.0" cy="459.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="807.0" cy="470.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<text x="801.0" y="427.1" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
+<text x="801.0" y="473.8" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="781.3" y="610.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >SCD41 □10</text>
 <polyline points="499.4,303.0 499.4,367.4 499.4,363.3 439.6,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="408.7,374.8 377.0,374.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -105,10 +105,10 @@
 <circle cx="499.4" cy="358.2" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="499.4" cy="367.4" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="903.7" y="463.6" width="21.2" height="69.0" rx="0" fill="none" stroke="#e65100" stroke-width="1" stroke-dasharray="3 2"/>
-<polyline points="914.3,498.1 886.7,498.1 791.5,447.5" fill="none" stroke="#e65100" stroke-width="3" stroke-dasharray="6 3"/>
-<circle cx="791.5" cy="447.5" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
-<polyline points="573.9,606.6 668.6,542.2 775.8,542.2 805.3,505.9" fill="none" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 3"/>
-<circle cx="805.3" cy="505.9" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
+<polyline points="914.3,498.1 886.7,498.1 873.2,447.5" fill="none" stroke="#e65100" stroke-width="3" stroke-dasharray="6 3"/>
+<circle cx="873.2" cy="447.5" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
+<polyline points="573.9,606.6 668.6,542.2 775.8,542.2 832.4,505.9" fill="none" stroke="#e65100" stroke-width="2.5" stroke-dasharray="6 3"/>
+<circle cx="832.4" cy="505.9" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
 <text x="722.2" y="536.2" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >SCD41 → QT</text>
 <circle cx="604.2" cy="329.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <circle cx="604.2" cy="319.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
@@ -172,7 +172,7 @@
 <text x="40.0" y="832.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 0.4 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). PCB 48.5 × 26, 높이 5 + 테이프 1 3). BOOT/EN은 판을 빼서 누름</text>
 <text x="40.0" y="854.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 A(팬·Ø6·□7)를 판3 창에 테이프 (창·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽</text>
 <text x="40.0" y="876.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 5 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지</text>
-<text x="40.0" y="898.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 점선) → 왼쪽으로 스택 위를 건너 브레이크아웃 GH (판3 안)</text>
+<text x="40.0" y="898.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 점선) → 왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)</text>
 <text x="40.0" y="920.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 14.5). 4핀 → 경첩 2를 건너 판3 스택 브레이크아웃 QT (주황 점선) 3)</text>
 <text x="40.0" y="942.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 핀(길이 3.45 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 18.30 5). 핀 3.45이면 판2를 뚫고 1.45 나와 판1(틈 0)에 닿음 → 핀을 1.8로 잘라 박음 (사용자 결정). 판1 따냄 없음</text>
 <text x="40.0" y="964.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 레인 기판 (주황 점선). 캔 Ø20·판3 창 Ø12과 안 겹침</text>

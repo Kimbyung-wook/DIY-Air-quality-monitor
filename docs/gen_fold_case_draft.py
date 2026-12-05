@@ -108,7 +108,7 @@ SHT_QT_H = 2.95                              # QT 커넥터 높이 3)
 STACK_GAP = 5.0                              # SHT45 PCB 윗면 ↔ 브레이크아웃 PCB 아랫면, 사용자 값 "대략 5mm 정도가 뜨겠어" (2026-12-04)
 STACK_PINS = ("VIN", "GND", "SCL", "SDA")
 STACK_H = TAPE_T + PCB_T + STACK_GAP + BRK_T  # 판3에서 스택 윗면까지 (테이프 + SHT45 PCB + 간격 + 브레이크아웃 PCB·GH·QT)
-BRK_QT = (0.0, 3.0)                          # 브레이크아웃 QT 하나 (SCD41 쪽 짧은 변, 왼쪽 끝 가까이) 3)
+BRK_QT = (BRK_L, BRK_W / 2)                  # 브레이크아웃 QT 하나 = 짧은 변 가운데, 돌린 뒤 아래 (SCD41 쪽) 3)
 BRK_GH = (BRK_L / 2, 0.0)                    # GH (SEN68 케이블) = 긴 변 y = 0 가운데 4)
 # SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (2026-12-04 사용자). 보드 고정 홀 Ø2.5는 외형으로만 그림.
 # SHT45는 뒤집지 않음 (2026-12-04 사용자): 부품면(칩·QT)이 판2 쪽, 뒷면을 판3 벽에 테이프 1.0으로 바로 붙임.
@@ -329,15 +329,16 @@ WINDOWS += SHT_SLOT
 SCD_WIN = 10.0
 WINDOWS.append(("r", SCD_C[0] - SCD_WIN / 2, SCD_C[0] + SCD_WIN / 2, SCD_C[1] - SCD_WIN / 2, SCD_C[1] + SCD_WIN / 2, f"SCD41 □{SCD_WIN:g}", ""))
 OWN_WIN = {f"□{SHT_WIN:g}": "SHT45", f"SEN68 팬 Ø{SEN_FAN[0] + 2 * FIT:g}": "SEN68", f"Ø{SEN_CIRC[0] + 2 * FIT:g}": "SEN68", "□7.2": "SEN68"}   # 센서 자기 창 (부품이 창 위에 붙음)
-# 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 오른쪽, y = 위 긴 변에서 아래로, 핀 줄 y 14.4, VIN이 x 작은 쪽) → 정면 (앞에서 봄):
-# 브레이크아웃은 부품면이 판3 쪽 (앞에서 뒷면이 보임), GH 쪽 긴 변(y = 0)이 SEN68 쪽 → X = X0 + W − y, Y = Y0 + x
-# SHT45는 부품면이 판2 쪽 (앞에서 부품면이 보임) → 같은 핀 순서(VIN 아래)가 되려면 X = X0 + y, Y = Y0 + x
-# → 핀 줄은 정면 X가 다르지만(6.88 / 17.9) Y와 순서가 같음 → 펼친 그림에서 경첩 2를 건너 수평 일직선 5가닥 (2026-12-04 사용자)
-def brd_xy(x0, y0, x, y):
-    return x0 + BRK_W - y, y0 + x
+# 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 방향, y = GH 쪽 긴 변(y = 0)에서, 핀 줄 y 14.4, VIN이 x 작은 쪽) → 정면 (앞에서 봄).
+# 스택(SHT45 + 브레이크아웃)은 둘 다 부품면이 판2 쪽, 같은 방향. 2026-12-05 사용자 "경첩 방향으로 선이 나가도록 … JST-GH 핀도 SEN68 방향으로"
+# → 판 안에서 180° 돌림 (뒤집지 않음): 핀 줄(y 14.4)이 왼쪽 = 경첩 2 쪽, GH 긴 변(y = 0)이 오른쪽 = SEN68 쪽, VIN이 위.
+# (~~X = X0 + y, Y = Y0 + x: 핀 줄이 SEN68 쪽, GH가 왼쪽 옆벽 쪽~~)
+STACK_ROT = 180
 
 
 def sht_xy(x0, y0, x, y):
+    if STACK_ROT == 180:
+        return x0 + SHT_W - y, y0 + SHT_L - x
     return x0 + y, y0 + x
 
 
@@ -739,14 +740,14 @@ def check():
     dxy = max(math.hypot(a[1] - b[1], a[2] - b[2]) for a, b in zip(BRK_PINS, SHT_PINS))
     qt_clr = STACK_GAP - SHT_QT_H
     (warn if dxy > 0.01 or qt_clr < 1.0 else ok).append(
-        f"SEN6x 브레이크아웃을 SHT45 위에 스택 (같은 자리 X {BRK_X0:g}~{BRK_X0 + BRK_W:.2f}, Y {BRK_Y0:g}~{BRK_Y0 + BRK_L:g}, 같은 방향): 핀 줄 위아래 어긋남 {dxy:.2f}, "
+        f"SEN6x 브레이크아웃을 SHT45 위에 스택 (같은 자리 X {BRK_X0:g}~{BRK_X0 + BRK_W:.2f}, Y {BRK_Y0:g}~{BRK_Y0 + BRK_L:g}, 같은 방향, 판 안에서 {STACK_ROT}° 돌림 → 핀 줄 X {SHT_PINS[0][1]:.2f} = 경첩 2 쪽, GH 긴 변 X {BRK_GH_XY[0]:.2f} = SEN68 쪽): 핀 줄 위아래 어긋남 {dxy:.2f}, "
         f"{'·'.join(STACK_PINS)}만 선 약 {STACK_GAP + PCB_T:.1f}로 이음 (3Vo 안 이음). 보드 사이 약 {STACK_GAP:g} (사용자 값) − SHT45 QT {SHT_QT_H:g} = {qt_clr:.2f} "
         f"(브레이크아웃 아랫면이 SHT45 칩·QT에 안 닿음). 스택 높이 = 테이프 {TAPE_T:g} + PCB {PCB_T:g} + {STACK_GAP:g} + 브레이크아웃 {BRK_T:g} = {STACK_H:.1f} "
         f"≤ 판2–판3 {GAP2:.1f} − 선 여유 {WIRE_CLR:g}, 판2 부품(ZE07·SCD41)과 정면 겹침 없음 (SCD41 위 끝 Y {scd_top:g}과 {BRK_Y0 - scd_top:.1f})")
     ok.append(f"SHT45 공기 (스택): 보드 사이 약 {STACK_GAP:g} 띄움 (사용자가 띄워 공기 길 확보) + 판3 {SHT_WIN:g} × {SHT_WIN:g} 구멍")
-    ok.append(f"SEN68 GH 케이블 → 브레이크아웃 GH (둘 다 판3): SEN68 왼쪽 긴 변 X {SEN_CABLE_X:g}, Y ≈{SEN_CABLE_Y:.1f}에서 나와 판2 쪽 공간(스택 윗면 ↔ 판2 {GAP2 - STACK_H:.1f})으로 "
-              f"스택 위를 건너 GH ({BRK_GH_XY[0]:.1f}, {BRK_GH_XY[1]:.1f}, 긴 변 가운데 4))에 꽂음, 정면 거리 약 {math.hypot(SEN_CABLE_X - BRK_GH_XY[0], SEN_CABLE_Y - BRK_GH_XY[1]):.0f}. "
-              f"판2에는 ZE07·SCD41만 남음 → 판2 재배치 여지 (옮기지 않음)")
+    ok.append(f"SEN68 GH 케이블 → 브레이크아웃 GH (둘 다 판3): SEN68 왼쪽 긴 변 X {SEN_CABLE_X:g}, Y ≈{SEN_CABLE_Y:.1f}에서 나와 "
+              f"바로 옆 브레이크아웃 GH ({BRK_GH_XY[0]:.1f}, {BRK_GH_XY[1]:.1f}, 긴 변 가운데 4))에 꽂음, 정면 거리 약 {math.hypot(SEN_CABLE_X - BRK_GH_XY[0], SEN_CABLE_Y - BRK_GH_XY[1]):.0f}. "
+              f"(SEN68 ↔ 스택 틈 {SEN_X0 - BRK_X0 - BRK_W:.2f}, 케이블은 판2 쪽으로 꺾어 꽂음)")
     ok.append(f"SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 {TAPE_T:g} (뒷면 납땜 끝 ≤ {PIN_TAIL_MAX:g}로 자름 3)), "
               f"칩(중심 {SHT_C[0]:.2f}, {SHT_C[1]:.2f})은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 "
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
@@ -1069,9 +1070,8 @@ def draw_top():
                 continue
             if lab == "SHT45":
                 box(k, x0, x1, y0, y1, col, "SHT45", STACK_H, solid=True, at="top", h_bottom=True)
-                ux = px(k) + to_u(k, SHT_PINS[0][1], SHT_PINS[0][1])[0] * S - 5   # 핀 줄 왼쪽에 오른쪽 끝 맞춤
-                for j, t in enumerate(("+ 브레이크", "아웃 스택")):
-                    sv.text(ux, oy0 + to_v(y1) * S + 13 + 12 * (j + 1), t, 9, col, 700, "end")
+                for j, t in enumerate(("+ 브레이크", "아웃 스택")):   # 위 고정 홀 사이 (좁음)
+                    sv.text(px(k) + sum(to_u(k, x0, x1)) / 2 * S, oy0 + to_v(y1) * S + 25 + 11 * j, t, 9, col, 700, "middle")
                 continue
             box(k, x0, x1, y0, y1, col, lab + fn + "".join(chr(10) + "창 " + t for t in wl), h, solid=True,
                 at="bot" if lab == "SCD41" else "top")
@@ -1084,14 +1084,14 @@ def draw_top():
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, SHT_HOLE_D / 2 * S, col + "55", col, 1.0)
         hx = [px(pnl) + to_u(pnl, x, x)[0] * S for x, _y in holes]
         hy = max(oy0 + to_v(y) * S for _x, y in holes)
-        for j, t in enumerate(("○ 부품 홀", "(판 구멍 아님)")):   # 두 줄, 오른쪽 끝 맞춤: 보드 아래 가운데로 오는 SCD41 → QT 선과 안 겹치게
-            sv.text(max(hx) + SHT_HOLE_D / 2 * S + 2, hy + SHT_HOLE_D / 2 * S + 11 + j * 12, t, 8, col, 700, "end", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
+        for j, t in enumerate(("○ 부품 홀", "(판 구멍 아님)")):   # 두 줄, 보드 위 (아래 가운데는 SCD41 → QT 선)
+            sv.text(sum(hx) / len(hx), min(oy0 + to_v(y) * S for _x, y in holes) - SHT_HOLE_D / 2 * S - 22 + j * 10, t, 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
         for _n, x, y in pins:
             u, _u = to_u(pnl, x, x)
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, 0.5 * S, "#ffd54f", "#5d4037", 0.8)
     ub, _u = to_u("P3", SHT_PINS[0][1], SHT_PINS[0][1])
     for n, x, y in (SHT_PINS[0], SHT_PINS[-1]):
-        sv.text(px("P3") + ub * S + 6, oy0 + to_v(y) * S + 3, n, 8, "#5d4037", 700)
+        sv.text(px("P3") + ub * S - 6, oy0 + to_v(y) * S + 3, n, 8, "#5d4037", 700, "end")   # 핀 줄 왼쪽 (오른쪽은 □7)
     # 판3 사각 창 이름 (센서 자기 창은 부품 글자에 같이 씀)
     for w in WINDOWS:
         if w[0] == "r" and w[5] not in OWN_WIN:
@@ -1114,7 +1114,7 @@ def draw_top():
     cu0, cu1 = to_u("P3", SEN_CONN_R[0], SEN_CONN_R[1])
     sv.rect(px("P3") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1, 0,
             'stroke-dasharray="3 2"')
-    # SEN68 GH 케이블 (판3 안): 커넥터 → 왼쪽 긴 변 → 스택 위를 건너 브레이크아웃 GH
+    # SEN68 GH 케이블 (판3 안): 커넥터 → 왼쪽 긴 변 → 바로 옆 브레이크아웃 GH
     q = [to_u("P3", x, x)[0] for x in ((SEN_CONN_R[0] + SEN_CONN_R[1]) / 2, SEN_CABLE_X, BRK_GH_XY[0])]
     sv.e(f'<polyline points="{px("P3") + q[0] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} {px("P3") + q[1] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} '
          f'{px("P3") + q[2] * S:.1f},{oy0 + to_v(BRK_GH_XY[1]) * S:.1f}" fill="none" stroke="#e65100" stroke-width="3" stroke-dasharray="6 3"/>')
@@ -1166,7 +1166,7 @@ def draw_top():
         f"SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 "
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 {STACK_GAP:g} 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
-        + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽으로 스택 위를 건너 브레이크아웃 GH (판3 안)"),
+        + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)"),
         f"SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - TAPE_T - SCD_T:.1f}). 4핀 → 경첩 2를 건너 판3 스택 브레이크아웃 QT (주황 점선) 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(틈 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 따냄 없음",
