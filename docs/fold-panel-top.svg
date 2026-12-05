@@ -19,12 +19,12 @@
 <rect x="250.5" y="643.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <polygon points="435.0,248.3 505.8,248.3 505.8,240.0 597.8,240.0 597.8,248.3 668.6,248.3 678.3,248.3 678.3,294.3 668.6,294.3 668.6,643.9 597.8,643.9 597.8,652.2 505.8,652.2 505.8,643.9 435.0,643.9 435.0,384.0 444.2,384.0 444.2,294.3 435.0,294.3 435.0,294.3 425.3,294.3 425.3,248.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
 <text x="551.8" y="678.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 2 (부품 → 뒤)</text>
-<text x="551.8" y="696.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >SEN68 · ZE07 · SCD41 · SEN6x</text>
+<text x="551.8" y="696.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >ZE07 · SCD41 · SEN6x 브레이크아웃</text>
 <rect x="505.8" y="240.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="505.8" y="643.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <polygon points="775.8,248.3 846.7,248.3 846.7,240.0 938.7,240.0 938.7,248.3 1009.5,248.3 1019.2,248.3 1019.2,294.3 1009.5,294.3 1009.5,643.9 938.7,643.9 938.7,652.2 846.7,652.2 846.7,643.9 775.8,643.9 775.8,294.3 766.2,294.3 766.2,248.3" fill="#eceff1" stroke="#455a64" stroke-width="2" />
 <text x="892.7" y="678.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 3 = 뒷면 (부품 → 앞)</text>
-<text x="892.7" y="696.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >SHT45 · SEN68·ZE07 창</text>
+<text x="892.7" y="696.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >SEN68 · SHT45 · ZE07 창</text>
 <rect x="846.7" y="240.0" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="846.7" y="643.9" width="92.0" height="8.3" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="354.7" y="427.7" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" stroke-dasharray="5 4"/>
@@ -50,9 +50,6 @@
 <text x="221.8" y="326.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
 <text x="221.8" y="339.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
 <text x="221.8" y="352.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
-<rect x="440.0" y="385.4" width="117.8" height="253.9" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="498.9" y="508.8" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
-<text x="498.9" y="523.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
 <rect x="493.4" y="276.3" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="551.8" y="324.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
 <text x="551.8" y="339.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
@@ -76,14 +73,17 @@
 <circle cx="243.6" cy="347.6" r="3.7" fill="#ffffff" stroke="#c62828" stroke-width="1" />
 <text x="249.6" y="350.6" font-size="7" font-weight="700" fill="#c62828" text-anchor="start" >GND</text>
 <circle cx="945.6" cy="444.2" r="47.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="945.6" y="391.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SEN68 팬 Ø20.7</text>
 <circle cx="920.7" cy="608.5" r="14.3" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="920.7" y="634.7" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >Ø6.2</text>
 <rect x="958.9" y="591.9" width="33.1" height="33.1" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <circle cx="893.0" cy="329.1" r="27.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="893.0" y="368.7" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >ZE07 Ø12 3)</text>
 <rect x="816.3" y="431.4" width="32.2" height="32.2" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="787.3" y="583.6" width="46.0" height="46.0" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
+<rect x="886.7" y="385.4" width="117.8" height="253.9" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
+<text x="945.6" y="516.3" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" ></text>
+<text x="945.6" y="531.9" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
+<text x="945.6" y="545.9" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >면 A → 판3 테이프</text>
+<text x="945.6" y="559.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
 <rect x="791.5" y="389.0" width="81.8" height="116.8" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
 <text x="832.4" y="497.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5.8</text>
 <text x="832.4" y="404.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
@@ -117,7 +117,6 @@
 <line x1="637.5" y1="424.1" x2="857.7" y2="424.1" stroke="#e65100" stroke-width="1.2" />
 <text x="863.7" y="473.8" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >VIN</text>
 <text x="863.7" y="427.1" font-size="8" font-weight="700" fill="#5d4037" text-anchor="start" >SDA</text>
-<text x="952.9" y="612.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >□7.2</text>
 <text x="781.3" y="610.6" font-size="9" font-weight="700" fill="#546e7a" text-anchor="end" >SCD41 □10</text>
 <polyline points="499.4,303.0 499.4,367.4 499.4,363.3 439.6,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="408.7,374.8 377.0,374.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>
@@ -187,7 +186,7 @@
 <line x1="250.5" y1="200.0" x2="342.5" y2="200.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="296.5" y="196.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >혀 20 × 1.8</text>
 <text x="40.0" y="832.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 0.4 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). PCB 48.5 × 26, 높이 5 + 테이프 1 3). BOOT/EN은 판을 빼서 누름</text>
-<text x="40.0" y="854.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 B를 판2에, 면 A(팬·Ø6·□7)는 판3 창 쪽 개스킷 1 3)</text>
+<text x="40.0" y="854.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 A(팬·Ø6·□7)를 판3 창에 테이프 (창·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽</text>
 <text x="40.0" y="876.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 핀 줄 5개(노랑)는 펼친 상태에서 같은 높이·같은 순서 → 경첩 2를 건너 일직선 선 5가닥 (주황)</text>
 <text x="40.0" y="898.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 점선) → 왼쪽 옆으로 꺾여 브레이크아웃</text>
 <text x="40.0" y="920.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 14.5). 4핀 → 브레이크아웃 QT (주황 점선) 3)</text>
