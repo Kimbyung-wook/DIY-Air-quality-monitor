@@ -532,6 +532,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 **남은 일**
 
 - 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → 시험 조각으로 틈 확정 → `docs/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13)
+  - 시험 조각 도면 `docs/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·귀 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 틈 0.05·0.10·0.15·0.20 (build-manual §4.2.1)
 - 부품별 3면도 + 등각도는 `docs/parts/` (완료)
 - 옛 초안 5의 `PARTS` 표·패널 CAD 계획은 폴드 판 초안으로 대체
 
