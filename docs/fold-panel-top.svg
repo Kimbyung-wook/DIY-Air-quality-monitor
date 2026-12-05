@@ -31,8 +31,8 @@
 <text x="443.0" y="636.3" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SEN68</text>
 <rect x="571.2" y="389.0" width="81.8" height="116.8" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="574.2" y="502.9" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SHT45 스택</text>
-<rect x="834.2" y="276.3" width="116.8" height="103.0" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
-<text x="837.2" y="376.4" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">ZE07-CO</text>
+<rect x="785.0" y="276.3" width="116.8" height="103.0" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
+<text x="788.0" y="376.4" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">ZE07-CO</text>
 <rect x="777.7" y="537.2" width="60.7" height="102.1" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="780.7" y="636.3" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SCD41</text>
 <rect x="354.7" y="427.7" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" />
@@ -58,9 +58,9 @@
 <text x="221.8" y="326.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS</text>
 <text x="221.8" y="339.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >모듈</text>
 <text x="221.8" y="352.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 5</text>
-<rect x="493.4" y="276.3" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="551.8" y="324.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
-<text x="551.8" y="339.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
+<rect x="542.6" y="276.3" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
+<text x="601.0" y="324.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
+<text x="601.0" y="339.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
 <rect x="606.1" y="537.2" width="60.7" height="102.1" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="636.4" y="585.7" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
 <text x="636.4" y="598.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.85</text>
@@ -79,8 +79,8 @@
 <circle cx="945.6" cy="444.2" r="49.4" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <circle cx="920.7" cy="608.5" r="16.1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="957.1" y="590.1" width="36.8" height="36.8" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
-<circle cx="893.0" cy="329.1" r="27.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
-<text x="893.0" y="368.7" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >ZE07 Ø12 3)</text>
+<circle cx="843.8" cy="329.1" r="27.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
+<text x="843.8" y="368.7" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >ZE07 Ø12 3)</text>
 <rect x="816.3" y="431.4" width="32.2" height="32.2" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="785.0" y="585.9" width="46.0" height="46.0" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
 <rect x="886.7" y="385.4" width="117.8" height="253.9" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
@@ -107,31 +107,31 @@
 <text x="801.0" y="427.1" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
 <text x="801.0" y="473.8" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="808.0" y="581.9" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SCD41 □10</text>
-<polyline points="499.4,303.0 499.4,367.4 499.4,363.3 439.6,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="548.6,303.0 548.6,367.4 548.6,363.3 439.6,363.3" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="408.7,374.8 377.0,374.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="499.4" cy="303.0" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="358.2" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="367.4" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="303.0" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="358.2" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="367.4" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="903.7" y="463.6" width="21.2" height="69.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" />
 <polyline points="914.3,498.1 886.7,498.1 873.2,447.5" fill="none" stroke="#e65100" stroke-width="3"/>
 <circle cx="873.2" cy="447.5" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
 <polyline points="636.4,548.7 668.6,530.3 775.8,530.3 814.4,510.5 814.4,470.8 807.0,470.8" fill="none" stroke="#e65100" stroke-width="2.5" stroke-linejoin="round"/>
 <text x="722.2" y="524.3" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >SCD41 → 핀 줄</text>
-<circle cx="604.2" cy="329.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="604.2" cy="319.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="604.2" cy="310.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="604.2" cy="301.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="604.2" cy="292.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="284.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="293.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="303.0" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="312.2" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="321.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="330.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="339.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="349.0" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="358.2" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="499.4" cy="367.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="653.5" cy="329.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="653.5" cy="319.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="653.5" cy="310.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="653.5" cy="301.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="653.5" cy="292.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="284.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="293.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="303.0" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="312.2" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="321.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="330.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="339.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="349.0" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="358.2" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="548.6" cy="367.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <polyline points="413.3,294.3 404.1,294.3 404.1,384.0 413.3,384.0" fill="none" stroke="#e65100" stroke-width="1.6"/>
 <polyline points="435.0,294.3 444.2,294.3 444.2,384.0 435.0,384.0" fill="none" stroke="#e65100" stroke-width="1.6"/>
 <text x="400.1" y="275.9" font-size="11" font-weight="700" fill="#e65100" text-anchor="end" >경첩·선 따냄</text>

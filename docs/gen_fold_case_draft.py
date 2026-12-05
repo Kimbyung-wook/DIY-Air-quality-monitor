@@ -239,9 +239,12 @@ SCD_X0 = CLR_SIDE + SCD_WIN_RIB + 10.0 / 2 - SCD_FW / 2   # = 0.5 (□10 창 가
 SCD_Y0 = 1.0                              # 센서 아래 끝 → 바닥 통기구 쪽 (~~가로 X 1~23.2, Y 1~14.2~~)
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
 # ZE07 정면 X 자리 (2026-12-04 사용자): "center" = 판 폭 가운데 (기본, 뚜껑·바닥 통기구 공기 길이 캔 양옆으로 고르게),
-# "edge" = 펼친 그림 판2 오른쪽 끝 = 정면 X 작은 쪽 (통기구를 한쪽으로 막음), "hole" = 정면 오른쪽 끝 (선 홈 − 0.3)
-ZE_POS = "center"
-ZE_X0 = {"center": (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2, "edge": 1.0,
+# "edge" = 펼친 그림 판2 오른쪽 끝 = 정면 X 작은 쪽 (통기구를 한쪽으로 막음), "hole" = 정면 오른쪽 끝 (선 홈 − 0.3), "wall" = edge + 살 2 (지금)
+# ~~"center" 판 가운데 = 통기 길 고르게 (2026-12-04)~~ → 2026-12-05 사용자 "ZE07도 선 따냄 반대편 벽으로 붙여줘 … SEN68 쪽에 공간":
+# "wall" = 선 따냄 반대쪽 (정면 X 작은 쪽 = 경첩 2·왼쪽 옆벽 쪽) 가장자리에서 ZE_EDGE_RIB 띄움
+ZE_EDGE_RIB = 2.0
+ZE_POS = "wall"
+ZE_X0 = {"center": (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2, "edge": 1.0, "wall": CLR_SIDE + ZE_EDGE_RIB,
          "hole": HOLE_XC - HOLE_W / 2 - 0.3 - ZE_L}[ZE_POS]
 ZE_Y0 = 57.5
 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
@@ -727,7 +730,7 @@ def check():
     sen_back = GAP2 - sen[6]
     (warn if sen_back < WIRE_CLR - 1e-9 else ok).append(
         f"SEN68 판3에 테이프 {TAPE_T:g}: 면 A가 판3 창 ({SEN_WIN_TXT}) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 {sen_back:.1f}, "
-        f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 있음 (판2 재배치 2026-12-05: SCD41 세로, ZE07 그대로 — 아래 항목)")
+        f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 있음 (판2 재배치 2026-12-05: SCD41 세로, ZE07 벽 쪽 — 아래 항목)")
     # 통기구 ↔ 바닥·뚜껑 슬롯, 옆벽
     vz0, vz1 = VENT_Z
     near = min(min(abs(vz0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - vz1)) for _n, z0, z1 in FLOOR_SLOTS + LID_SLOTS)
@@ -745,10 +748,24 @@ def check():
     ams = (3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W)
     scd = (SCD_X0, SCD_X0 + SCD_FW, SCD_Y0, SCD_Y0 + SCD_FH)
     ov = lambda a, b: max(0.0, min(a[1], b[1]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[2], b[2]))
+    def plen(pts):
+        return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    zx0_c = (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2
+    ze_len_c = plen([(p[0] - ZE_X0 + zx0_c, p[1]) for p in ZE_WIRE_P2[:3]] + [ZE_WIRE_P2[3]])
+    zw = [w for w in WINDOWS if w[0] == "c" and w[4].startswith("ZE07")][0]
+    zrib = zw[1] - zw[3] / 2 - CLR_SIDE
+    vblk = [vx for vx in VENT_X if ZE_X0 - VENT_W / 2 < vx < ZE_X0 + ZE_L + VENT_W / 2]
+    vblk_c = [vx for vx in VENT_X if zx0_c - VENT_W / 2 < vx < zx0_c + ZE_L + VENT_W / 2]
+    free_x = (ZE_X0 + ZE_L, IW - CLR_SIDE - RELIEF)
+    (warn if zrib < 2.0 else ok).append(
+        f"ZE07 벽 쪽 (2026-12-05 사용자, ~~판 가운데~~): X {ZE_X0:.1f}~{ZE_X0 + ZE_L:.1f} (판 가장자리 살 {ZE_X0 - CLR_SIDE:g}), Y {ZE_Y0:g}~{ZE_Y0 + ZE_W:g}, 판3 Ø{ZE_GAS_WIN:g} 창 중심 X {zw[1]:.1f} (가장자리 살 {zrib:.1f}). "
+        f"선 (핀 땜 자리 → 선 따냄) 약 {ze_len_c:.0f} → {plen(ZE_WIRE_P2):.0f}. 선 따냄 주변 여유 (사용자 목적): ZE07 오른쪽 끝 ↔ 선 따냄 {free_x[1] - (zx0_c + ZE_L):.1f} → {free_x[1] - free_x[0]:.1f}, "
+        f"빈 곳 X {free_x[0]:.1f}~{free_x[1]:.1f} × Y {ZE_Y0:g}~{ZE_Y0 + ZE_W:g} ({free_x[1] - free_x[0]:.1f} × {ZE_W:g}, 선 따냄 Y {HOLE_Y[0]:g}~{HOLE_Y[1]:g} 옆). "
+        f"통기 길: ZE07 정면 X 범위 뒤 통기구 {len(vblk)}/{len(VENT_X)}개 (가운데일 때 {len(vblk_c)}/{len(VENT_X)}개) — 비슷, 막는 쪽만 왼쪽으로 몰림")
     ok.append(f"판2 재배치 (2026-12-05, ZE07·SCD41만): SCD41 세로 X {SCD_X0:g}~{SCD_X0 + SCD_FW:g}, Y {SCD_Y0:g}~{SCD_Y0 + SCD_FH:g} (센서 아래 끝 = 바닥 통기구 쪽, 4핀 위 끝 = 스택 쪽), "
               f"판1 열원 정면 겹침 = NodeMCU {ov(scd, (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)):.0f} mm² (보드 왼쪽 끝 Y {MCU_Y0:g}~{SCD_Y0 + SCD_FH:g}, USB-C 쪽), "
               f"ESP-32S 모듈 {ov(scd, mod):.0f}, AMS1117 {ov(scd, ams):.0f}. 센서 중심 ({SCD_C[0]:.1f}, {SCD_C[1]:.1f})는 NodeMCU 아래. "
-              f"ZE07 X {ZE_X0:.1f}~{ZE_X0 + ZE_L:.1f}(판 폭 가운데), Y {ZE_Y0:g}~{ZE_Y0 + ZE_W:g} 그대로 (선 따냄 Y {HOLE_Y[0]:g}~{HOLE_Y[1]:g} 바로 옆, 선 약 {HOLE_XC - ZE_PINS[5][1]:.0f})")
+              f"ZE07 X {ZE_X0:.1f}~{ZE_X0 + ZE_L:.1f} (선 따냄 반대쪽 벽, 아래 항목)")
     gap12 = Z_P2 - (Z_P1 + TP)   # 판1 뒷면 ↔ 판2 앞면 (등 맞댐)
     raw = ZE_PIN_L - TP
     (warn if ZE_PIN_IN - TP > gap12 else ok).append(
