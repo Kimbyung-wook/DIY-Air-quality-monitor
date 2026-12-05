@@ -137,23 +137,41 @@ ZE_GAS_WIN = 12.0                            # 캔 윗면 가스 창 지름 3)
 # ams1117_to220 (JEDEC 표준값): 몸통 10 × 9 × 4.5, 탭 포함 15.5, 탭 Ø3.6, 다리 13. 탭 = 3.3V 출력
 TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
 # ams1117_module (실측): PCB 12.5 × 8.5, 두께 4 (부품 포함), 앵글 핀헤더 포함 19 × 8.5 × 7
-AMSM_L, AMSM_W, AMSM_T = 12.5, 8.3, 4.0     # 실측 2026-12-04 (폭 ~~8.5~~ → 8.3 사용자 2026-12-05), ~~핀헤더 떼고 패드에 납땜~~ → 앵글 핀헤더로 레인 소켓에 꽂음 (배치안 docs/lane-socket-option.svg, 아직 적용 전)
+AMSM_L, AMSM_W, AMSM_T = 12.5, 8.3, 4.0     # 실측 2026-12-04 (폭 ~~8.5~~ → 8.3 사용자 2026-12-05), ~~핀헤더 떼고 패드에 납땜~~ → 앵글 핀헤더로 전원 레인에 세워 꽂음 (AMS_ST)
 AMSM_HDR_L = 19.0                            # 앵글 핀헤더 단 채 길이 (높이 7) 실측 → 참고 외곽만
 # 아직 실물 없음·미확인 (초안 값 유지)
-# 레인 기판 (2026-12-04 사용자 실측): 20 × 20 × 1.6 [정정 2026-12-05: 실제 레인은 눕힌 암 핀헤더 3단 + 좁은 PCB 띠 (docs/lane-socket-option.svg), 이 20 × 20 가정은 적용 때 바꿈], 폭 방향 6구멍(2.54) = 레인 6줄. 깊이 계산 높이는 납땜·선 포함 2.6 (가정 3), 기존 유지)
-# 레인 배정: 아래 LANE_ORDER (배선 교차 최소안, ~~5V · GND · 3.3V · GND · SDA · SCL 제안~~)
-LANE = (20.0, 20.0, 1.6)                     # X(레인 길이 방향) × Y(폭, 6레인) × PCB 두께 (모두 실측)
-LANE_X0, LANE_Y0 = 23.0, 47.5          # 레인 자리: AMS 앵글 핀헤더 참고 외곽(X 22) 오른쪽, 안테나 위 칸(Y 47) 아래
-LANE_H = 2.6                                 # 판1 위 높이: PCB 1.6 + 납땜·선 1.0 3)
-# 2026-12-05 사용자 승인 "레인 순서 최적화": 배선 그림 판1 선 교차가 가장 적은 순서 (lane_order_search, 생성기 검사).
-# ~~5V · GND · 3.3V · GND · SDA · SCL (16 교차)~~ → ~~SDA · GND · 5V · SCL · GND · 3.3V (12 교차)~~
-# 2026-12-05 사용자 "5V/3.3V/GND, SCL/SDA/GND 세 줄씩 나누기": 두 묶음 제약 (LANE_GROUPS) 안에서 교차 최소 →
-# 아래 전원 묶음 3.3V · GND · 5V, 위 신호 묶음 SDA · SCL · GND (13 교차, 전원 사이 GND)
-LANE_GROUPS = (("5V", "3.3V", "GND"), ("SCL", "SDA", "GND2"))   # 3줄 묶음 (각 묶음에 GND 1줄)
-LANE_ORDER = ("3.3V", "GND", "5V", "SDA", "SCL", "GND2")   # 아래부터 (GND2 = 둘째 GND, SPARE = 예비)
-LANE_ORDER_OLD = ("5V", "GND", "3.3V", "GND2", "SDA", "SCL")
-LANE_XV = (0, 1, 2, 3)                       # 센서 묶음이 레인 오른쪽에서 꺾는 X 차례 (배선 그림)
-LANE_NAMES = tuple({"GND2": "GND", "SPARE": "예비"}.get(n, n) for n in LANE_ORDER)
+# ~~레인 기판 20 × 20 × 1.6 (2026-12-04 사용자 실측 값, 6줄 가로 레인)~~ → 정정·승인 2026-12-05 (docs/lane-socket-option.svg, 사용자 "Yes, apply it"):
+# 레인 = 눕힌 3핀 암 핀헤더를 판1 위로 3단 쌓고 (높이 Z, 2.54) 핀 꼬리 쪽(왼쪽)에 세운 좁은 PCB 띠로 같은 단끼리 이음. 입구는 오른쪽(+X).
+# 덩어리 2개: 전원 (아래, 단 아래부터 GND·3.3V·5V) · 신호 (위, GND·SCL·SDA) — 사용자: 전원은 아래 NodeMCU에서 오고 신호는 경첩 1 따냄에 가까움.
+# 칸(Y) × 단 3: 전원 4칸 (2026-12-05 TFT VCC 5V 추가로 3 → 4, 5V 단이 모자람) · 신호 3칸 = 21칸. 꽂는 것: AMS1117 (세움), NodeMCU 점퍼 수 핀, ZE07·QT②·TFT 듀폰.
+# 470µF는 띠 왼쪽, 분압은 전원 레인 아래 (-Y, NodeMCU 쪽, 2026-12-05 사용자 "레인 밑에 두면 선이 짧겠네") — 둘 다 띠 뒤 납땜.
+# ~~lane_order_search (옛 6줄 순서 검색, 16 → 12 → 13 교차)~~ 지움 — 새 구조는 줄 순서를 사용자가 정함
+LANE_P = 2.54
+LANE_HDR_L = 8.5                              # 직선 암 핀헤더 몸통 (눕히면 X 길이) 3)
+LANE_STRIP_T = 1.6                            # 세운 PCB 띠 두께 3)
+LANE_STRIP_X = 14.0                           # 띠 왼쪽 면 (470µF 오른쪽 끝 13.3 + 0.7)
+LANE_ENT_X = LANE_STRIP_X + LANE_STRIP_T + LANE_HDR_L   # 소켓 입구 (오른쪽)
+LANE_STACK_H = 3 * LANE_P                     # 3단 높이 (+ 테이프)
+DUPONT_BEND = 5.0                             # 꽂힌 듀폰·점퍼 하우징 (DUPONT_L) 뒤 선 굽힘 반경 3)
+LANE_X_END = LANE_ENT_X + DUPONT_L            # 하우징 끝 (선이 나오는 곳)
+LANE_BLOCKS = [("전원", ("GND", "3.3V", "5V"), 51.0), ("신호", ("GND", "SCL", "SDA"), 67.5)]   # (이름, 단 아래부터, 첫 칸 Y)
+LANE_NCOL = {"전원": 4, "신호": 3}            # 칸 수 (전원 4: NodeMCU · ZE07/QT② · TFT · AMS)
+LANE_NSLOT = sum(LANE_NCOL.values()) * 3
+LANE_COLS = {nm: [y0 + k * LANE_P for k in range(LANE_NCOL[nm])] for nm, _r, y0 in LANE_BLOCKS}
+LANE_ROWS = {nm: rows for nm, rows, _y in LANE_BLOCKS}
+LANE_YR = {nm: (c[0] - LANE_P / 2 - 0.6, c[-1] + LANE_P / 2 + 0.6) for nm, c in LANE_COLS.items()}   # 띠 Y 범위
+# 칸 배정 {(덩어리, 칸): {단: 꽂는 것}}. AMS1117은 전원 맨 위 칸 (모듈 몸통이 +Y로 나가 다른 칸 안 막음)
+LANE_SLOTS = {("전원", 0): {"GND": "NodeMCU GND", "5V": "NodeMCU 5V"},
+              ("전원", 1): {"GND": "ZE07 GND", "3.3V": "QT② 3.3V", "5V": "ZE07 Vin"},
+              ("전원", 2): {"GND": "TFT GND", "5V": "TFT VCC"},          # TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 확인됨 (사용자 2026-12-05)
+              ("전원", 3): {"GND": "AMS GND", "3.3V": "AMS VOUT", "5V": "AMS VIN"},
+              ("신호", 0): {"SCL": "NodeMCU SCL", "SDA": "NodeMCU SDA"},
+              ("신호", 1): {"GND": "QT② GND", "SCL": "QT② SCL", "SDA": "QT② SDA"},
+              ("신호", 2): {}}
+AMS_HDR_OUT = 3.0                             # 앵글 핀헤더 플라스틱이 콘덴서 면 밖으로 (높이 7 − 모듈 4)
+AMS_COL_Y = LANE_COLS["전원"][-1]
+AMS_ST = (LANE_ENT_X + 1.0, LANE_ENT_X + 1.0 + 12.5, AMS_COL_Y - LANE_P / 2 + 0.5, AMS_COL_Y + AMS_HDR_OUT + 4.0)   # 세운 모듈 정면 투영 3)
+AMS_ST_Z = (1.0 + 1.5 * LANE_P - 8.3 / 2, 1.0 + 1.5 * LANE_P + 8.3 / 2)   # 세운 모듈 높이 (가운데 단 = 핀 가운데 3)), 폭 8.3 실측
 CAP_D, CAP_LEN = 8.2, 12.3                   # 470µF 지름·높이 실측 2026-12-04 (눕혀서 길이 방향 = 높이 12.3, 세우면 12.3 + 리드로 판1 깊이 +4 이상)
 CAP2 = (2 * CAP_D, CAP_LEN, CAP_D)            # 470µF ×2 나란히 눕힘
 DIV = (7.0, 13.5, 3.0)                       # 분압 저항 2조 3)
@@ -230,7 +248,7 @@ for hx, hy in TFT_HOLES:
 SHORT = {"SEN6x 브레이크아웃": "SEN6x" + chr(10) + "브레이크" + chr(10) + "아웃", "AMS1117 모듈": "AMS" + chr(10) + "모듈",
          "470µF ×2 (5V)": "470µF ×2" + chr(10) + "(5V)", "470µF ×2 (3.3V)": "470µF ×2" + chr(10) + "(3.3V)"}
 NL = chr(10)
-B_LABEL_DY = {"레인 6줄": -5.0, "470µF ×2 (3.3V)": -3.0}   # B 단면 글자 위치 내림 (ZE07 점선 외곽 아래 끝 선을 피함)
+B_LABEL_DY = {}   # B 단면 글자 위치 내림 (ZE07 점선 외곽 아래 끝 선을 피함)
 UI, MCU, SEN, PWR, BRD, WIRE = "#6a1b9a", "#3949ab", "#2e7d32", "#c62828", "#8d6e63", "#455a64"
 MCU_X0 = (IW - MCU_L) / 2                 # USB-C 끝 0.5 (판 가장자리 0.1보다 0.4 안쪽), 왼쪽 옆벽을 봄
 MCU_Y0 = 11.0                             # TFT 아래 볼트 줄(Y 7.25) 인서트(예전 너트) 자리 위로 올려 정면에서 고정 홀 줄 안쪽 (2026-12-04 사용자)
@@ -238,7 +256,10 @@ SEN_X0, SEN_Y0 = 24.2, 1.0
 # SHT45(판3) 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 쌓음 (2026-12-04 사용자). ~~브레이크아웃은 판2 같은 자리~~
 BRK_X0, BRK_Y0 = 3.5, 30.0
 SHT_X0, SHT_Y0 = BRK_X0, BRK_Y0
-AMS_Y0 = 37.5 + 2 * CAP_LEN + 0.6                             # AMS1117 모듈 아래 끝 (위 볼트 줄 인서트 자리 아래)
+# ~~AMS_Y0 (AMS1117 눕혀 테이프)~~ → 세워서 전원 레인에 꽂음 (AMS_ST)
+# 470µF 4개: 띠 왼쪽에 하나씩 눕힘 (길이 12.3이 X), 아래부터 3.3V·3.3V·5V·5V, 다리는 띠 뒤 납땜. 분압 2조는 그 위 (왼쪽 TFT 인서트 자리는 높이 4라 괜찮음)
+CAPS_P1 = [(1.0, 1.0 + CAP_LEN, 37.5 + k * 8.5, 37.5 + k * 8.5 + CAP_D, nm) for k, nm in enumerate(("3.3V", "3.3V", "5V", "5V"))]
+DIV_R = (16.6, 16.6 + DIV[1], 39.0, 39.0 + DIV[0])   # 전원 레인 아래 (-Y), NodeMCU 위 (2026-12-05 사용자). 왼쪽 X 15.3·15.9는 NodeMCU GND·5V 선 자리
 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 덮개가 판3 쪽. 2026-12-05 사용자 "SCD41을 세로로 세워줄래? 선이 최대한 가깝게":
 # 세로 (긴 변 22.2가 Y), 센서(덮개)는 아래 끝, 4핀은 위 끝 = 판3 스택 핀 줄 쪽. 판3 □10 창은 옆벽(경첩 2 쪽 판 가장자리) 쪽으로 붙이고
 # 창 ↔ 판 가장자리 살 SCD_WIN_RIB (사용자 "2mm 정도 띄워줘") → 센서 중심 X = 가장자리 + 살 + 창/2, 보드는 센서 중심에 맞춤
@@ -267,11 +288,11 @@ ZE_Y0 = 59.5                                  # ~~57.5~~ (2026-12-05 위로 2, Q
 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5, 37.5 + CAP2[1], TAPE_T + CAP2[2], "470µF ×2 (5V)", ""),
-    ("P1", BRD, LANE_X0, LANE_X0 + LANE[0], LANE_Y0, LANE_Y0 + LANE[1], TAPE_T + LANE_H, "레인 6줄", ""),   # 안테나 위 칸(Y ~47) 아래
-    ("P1", PWR, 20.0, 20.0 + DIV[1], 38.5, 38.5 + DIV[0], TAPE_T + DIV[2], "분압", " 3)"),   # 눕힘 (NodeMCU 아래, 안테나 칸 왼쪽)
-    ("P1", PWR, 2.0, 2.0 + CAP2[0], 37.5 + CAP2[1] + 0.3, 37.5 + 2 * CAP2[1] + 0.3, TAPE_T + CAP2[2], "470µF ×2 (3.3V)", ""),
-    ("P1", PWR, 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W, TAPE_T + AMSM_T, "AMS1117 모듈", ""),
+] + [("P1", PWR, x0, x1, y0, y1, TAPE_T + CAP_D, f"470µF {nm}" + "①②"[k % 2], "") for k, (x0, x1, y0, y1, nm) in enumerate(CAPS_P1)] + [
+    ("P1", BRD, LANE_STRIP_X, LANE_ENT_X, *LANE_YR["전원"], TAPE_T + LANE_STACK_H, "전원 레인", " 3)"),
+    ("P1", BRD, LANE_STRIP_X, LANE_ENT_X, *LANE_YR["신호"], TAPE_T + LANE_STACK_H, "신호 레인", " 3)"),
+    ("P1", PWR, *DIV_R, TAPE_T + DIV[2], "분압", " 3)"),
+    ("P1", PWR, *AMS_ST, AMS_ST_Z[1], "AMS1117 (세움)", ""),
     ("P3", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),   # 면 A(팬·Ø6·□7)를 판3에 양면 테이프 (2026-12-04 사용자)
     ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
     ("P2", SEN, SCD_X0, SCD_X0 + SCD_FW, SCD_Y0, SCD_Y0 + SCD_FH, SCD_H, "SCD41", ""),   # 받침 위 (RISER)
@@ -292,17 +313,13 @@ ZE_PINS = ([(n + 1, *ze_xy(ZE_PIN_EDGE, ZE_CAN_YB - n * ZE_PITCH)) for n in rang
 
 P1_CUTS = []   # 판1 따냄 없음 (2026-12-04 사용자: ZE07은 판2에 박고 캔 쪽에서 선 납땜)
 # 쓰는 핀 (매뉴얼 Fig2): 8 TXD, 14 GND, 15 Vin → 모두 6~15 줄 (오른쪽 세로 줄).
-# 선은 PCB 캔 쪽 면(판3 쪽)의 핀 땜 자리에 납땜 → 판2–판3 사이에서 오른쪽 선 홈으로 → 판1 앞으로 나와 레인 기판
+# 선은 PCB 캔 쪽 면(판3 쪽)의 핀 땜 자리에 납땜 → 판2–판3 사이에서 오른쪽 선 홈으로 → 판1 앞: Vin·GND → 전원 레인 (듀폰), TXD → IO16
 ZE_USE = {8: "TXD", 14: "GND", 15: "Vin"}
 _uys = [y for n, _x, y in ZE_PINS if n in ZE_USE]
 _ux = ZE_PINS[5][1]
 ZE_WIRE_P2 = [(_ux, max(_uys)), (_ux, min(_uys)), (_ux, 61.0), (HOLE_XC, 61.0)]   # 캔 쪽 (판2–판3 사이): 핀 땜 자리 → 선 홈
-ZE_WIRE = [(HOLE_XC, 58.5), (LANE_X0 + LANE[0], 58.5)]   # 판1 앞: 선 홈 아래 끝 → 레인 오른쪽 변 (바로 옆)
 ZE_WIRE_W = 2.5                               # 선 3가닥 묶음 폭 3)
-# AMS1117 모듈 HW-764: 칩(SOT-223) 면이 앞, 콘덴서 면을 판1에 테이프. 핀 쪽 변이 오른쪽 (X 15.5) →
-# 핀헤더 뗀 패드 3개 (핀 쪽 변에서 1.5 2), 2.54 3)): 위에서 VIN · OUT · GND (docs/parts/ams1117_module)
-AMSM_PADS = [(nm, 3.0 + AMSM_L - 1.5, AMS_Y0 + AMSM_W / 2 + k * 2.54) for nm, k in (("VIN", 1), ("OUT", 0), ("GND", -1))]
-AMS_MOD = ("P1", 3.0, 3.0 + AMSM_HDR_L, AMS_Y0, AMS_Y0 + AMSM_W)   # 참고: 앵글 핀헤더를 단 채면 (오른쪽으로 6.5, 이점쇄선)
+# ~~AMSM_PADS·AMS_MOD (핀헤더 뗀 패드, 눕혀 테이프)~~ → 세워서 전원 레인에 꽂음 (AMS_ST, 2026-12-05)
 # 판1 비움: ESP-32S 안테나 위 (금속·배선 없음)
 KEEP = [("P1", IW - CLR_SIDE - 12.75, IW - CLR_SIDE, MCU_Y0 + MCU_W, MCU_Y0 + MCU_W + 10.0, "안테나 위")]
 # 판3 창 (원: ("c", X, Y, 지름, 이름, 각주) / 사각: ("r", X0, X1, Y0, Y1, 이름, 각주))
@@ -397,7 +414,7 @@ QT_SIDE = 1.6                                     # 케이블이 판3 가장자�
 QT1_CROSS_Y = TAPE2_Y[0] + 1.0                    # 경첩 2 건너는 Y (테이프 구간 안)
 QT2_CROSS_Y = TAPE2_Y[1] - 2.0
 QT2_SLIT_Y = 57.3                                 # 판2 SEN68 그림자 위 끝 ~ ZE07 캔 아래 끝 사이 → 경첩 1 따냄
-QT2_FAN = (46.5, QT2_SLIT_Y)                      # 판1 레인 오른쪽: 케이블 끝 (4가닥을 레인 줄에 납땜)
+QT2_FAN = (46.5, QT2_SLIT_Y)                      # 판1 레인 오른쪽: 케이블 끝 (듀폰 4가닥 → 레인 칸에 꽂음)
 # 케이블 중심선 (정면 좌표, 판별). 플러그 = 첫 구간
 QT1_ROUTE = [("P3", [(QT_X, QT1[1]), (QT_X, QT1[1] - QT_PLUG_L - 0.4), (QT_SIDE, QT1[1] - QT_PLUG_L - 0.4), (QT_SIDE, QT1_CROSS_Y), (CLR_SIDE, QT1_CROSS_Y)]),
              ("P2", [(CLR_SIDE, QT1_CROSS_Y), (SCD_HDR[0], QT1_CROSS_Y), (SCD_HDR[0], SCD_Y0 + SCD_FH + 0.8)])]
@@ -746,8 +763,6 @@ def check():
     for x0, x1, y0, y1, lab in P1_CUTS:
         r = (x0, x1, y0, y1)
         bad = [p[7] for p in pp["P1"] if overlap(p[2:6], r, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], r)]
-        if overlap(r, (AMS_MOD[1], AMS_MOD[2], AMS_MOD[3], AMS_MOD[4]), 0.3):
-            bad.append("AMS1117 핀헤더 단 외곽")
         lig = min(HOLE_XC - HOLE_W / 2 - x1, IH - y1, x0 - CLR_SIDE)
         if bad:
             warn.append(f"판1 따냄 {lab} ↔ {', '.join(bad)}: 겹침")
@@ -757,9 +772,9 @@ def check():
     def _segs(pts):
         h = ZE_WIRE_W / 2
         return [(min(a[0], b[0]) - h, max(a[0], b[0]) + h, min(a[1], b[1]) - h, max(a[1], b[1]) + h) for a, b in zip(pts, pts[1:])]
-    wb = sorted({p[7] for r in _segs(ZE_WIRE) for p in pp["P1"] if p[7] != "레인 6줄" and overlap(p[2:6], r, 0.3)}
+    wb = sorted({p[7] for r in _segs(ZE_WIRE)  for p in pp["P1"] if overlap(p[2:6], r, 0.3)}
                 | {kp[5] for r in _segs(ZE_WIRE) for kp in KEEP if overlap(kp[1:5], r)})
-    (warn if wb else ok).append(f"ZE07 선 판1 앞 (경첩·선 따냄 → 레인): " + " → ".join(f"({x:g}, {y:g})" for x, y in ZE_WIRE) + ", 판1 부품과 겹침 " + (", ".join(wb) or "없음"))
+    (warn if wb else ok).append(f"ZE07 Vin·GND 선 판1 앞 (경첩·선 따냄 → 전원 레인 하우징 끝, 묶음 폭 {ZE_WIRE_W:g} 3)): 판1 부품과 겹침 " + (", ".join(wb) or "없음"))
     segs2 = _segs(ZE_WIRE_P2[1:])
     wb2 = sorted({p[7] for r in segs2 for p in pp["P2"] if p[7] != "ZE07-CO" and overlap(p[2:6], r, 0.3)})
     can_r = ZE_CAN_D / 2
@@ -826,7 +841,7 @@ def check():
     (warn if bad else ok).append("판 사이 선은 경첩 테이프·따냄 구간 안 (양 끝 0.5 이상): "
                                  + (", ".join(bad) if bad else "; ".join(f"{n} Y {y:g} ⊂ {h} {r[0]:g}~{r[1]:g}" for n, h, y, r in crossings)))
     mod = (MCU_X0 + MCU_L - MCU_MOD_W, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)   # ESP-32S 모듈 (안테나 오른쪽 끝) 3)
-    ams = (3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W)
+    ams = AMS_ST[:4]
     scd = (SCD_X0, SCD_X0 + SCD_FW, SCD_Y0, SCD_Y0 + SCD_FH)
     ov = lambda a, b: max(0.0, min(a[1], b[1]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[2], b[2]))
     def plen(pts):
@@ -871,8 +886,31 @@ def check():
               f"X {min(r[1] for r in SHT_SLOT):.2f}~{max(r[2] for r in SHT_SLOT):.2f}, Y {min(r[3] for r in SHT_SLOT):.2f}~{max(r[4] for r in SHT_SLOT):.2f} (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 {HDR_Y - SHT_W / 2 - SHT_WIN / 2:.2f}), "
               f"다른 판3 창과 겹침 " + (", ".join(sorted({w[5] for w in WINDOWS if w not in SHT_SLOT and any(overlap(sl[1:5], (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5], 0.5) for sl in SHT_SLOT)})) or "없음") + ". "
               f"칩 위는 스택 브레이크아웃 (아래 항목)")
-    ok.append(f"레인 기판 {LANE[0]:g} × {LANE[1]:g} × {LANE[2]:g} (실측, 6레인 {' · '.join(LANE_NAMES)} 제안, 납땜·선 포함 높이 {LANE_H:g} 3)): "
-              f"470µF {CAP_D:g} × {CAP_LEN:g} (실측) 눕힘 → 판1 깊이 그대로 (세우면 {CAP_LEN:g} + 리드로 판1 앞면 Z +4 이상)")
+    # 레인 (2026-12-05 정정·승인): 꽂힌 하우징 구역 ↔ 판1 부품·안테나 비움·따냄, 굽힘 여유, 깊이
+    front = Z_P1 - Z_PLATE_B - WIRE_CLR
+    lane_bad = []
+    for blk, c, x0, x1, y0, y1 in LANE_PLUGS:
+        r = (x0, x1, y0, y1)
+        hit = [p[7] for p in pp["P1"] if not p[7].endswith("레인") and overlap(p[2:6], r, 0.3)] + [kp[5] for kp in KEEP if overlap(kp[1:5], r)]
+        if overlap(r, hole, 0.3):
+            hit.append("경첩 1 따냄")
+        if hit:
+            lane_bad.append(f"{blk} 칸 {c + 1} 하우징 ↔ {', '.join(hit)}")
+    lim = min(HOLE_XC - HOLE_W / 2, IW - CLR_SIDE)
+    bend = lim - LANE_X_END
+    if bend < DUPONT_BEND:
+        lane_bad.append(f"하우징 끝 X {LANE_X_END:.1f} ↔ 따냄·옆벽 {bend:.1f} < 굽힘 {DUPONT_BEND:g}")
+    stack = TAPE_T + LANE_STACK_H
+    if stack > front or AMS_ST_Z[1] > front or AMS_ST_Z[0] < 0:
+        lane_bad.append(f"깊이: 레인 {stack:.2f} · AMS 세움 Z {AMS_ST_Z[0]:.2f}~{AMS_ST_Z[1]:.2f} vs 판1 앞 {front:.1f}")
+    warn.extend("레인: " + b for b in lane_bad)
+    nslot = sum(len(v) for v in LANE_SLOTS.values())
+    (warn if lane_bad else ok).append(
+        f"레인 (2026-12-05 정정·승인, ~~20 × 20 레인 기판~~): 눕힌 3핀 암 핀헤더 3단 + 세운 PCB 띠 {LANE_STRIP_T:g} 3), X {LANE_STRIP_X:g}~{LANE_ENT_X:.1f} (입구 오른쪽), "
+        f"전원 Y {LANE_YR['전원'][0]:.1f}~{LANE_YR['전원'][1]:.1f} (단 아래부터 {'·'.join(LANE_ROWS['전원'])}), 신호 Y {LANE_YR['신호'][0]:.1f}~{LANE_YR['신호'][1]:.1f} ({'·'.join(LANE_ROWS['신호'])}). "
+        f"칸 {nslot}/{LANE_NSLOT} 사용 (전원 {LANE_NCOL['전원']}칸 · 신호 {LANE_NCOL['신호']}칸 × 3단). 깊이 3단 {stack:.2f} · AMS1117 세움 Z {AMS_ST_Z[0]:.2f}~{AMS_ST_Z[1]:.2f} 3) ≤ 판1 앞 {front:.1f}. "
+        f"꽂힌 하우징 {DUPONT_L:g} 3) 끝 X {LANE_X_END:.1f} → 따냄·옆벽까지 {bend:.1f} (굽힘 {DUPONT_BEND:g} 3)), 판1 부품·안테나 비움과 겹침 없음. "
+        f"470µF {CAP_D:g} × {CAP_LEN:g} ×4 눕힘 (띠 왼쪽, 다리 띠 뒤 납땜), 분압 2조 전원 레인 아래 X {DIV_R[0]:g}~{DIV_R[1]:g} Y {DIV_R[2]:g}~{DIV_R[3]:g}")
     # 경첩 테이프 (tesa 천 테이프)
     wg = CLR_SIDE + RELIEF - HINGE_TAPE_T
     (warn if wg < 0.1 else ok).append(
@@ -980,7 +1018,6 @@ def check():
     return warn, ok
 
 
-WARN, OKS = check()
 
 FOREX, CASE, TAPE = "#eceff1", "#cfd8dc", "#d7a86e"
 NOTE = "각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면)·설계값, 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산"
@@ -1187,10 +1224,14 @@ def draw_top():
         name = SHORT.get(lab, lab)
         pin_brd = lab == "SEN6x 브레이크아웃"   # 브레이크아웃: 이름은 핀 줄 위 두 줄, 높이는 핀 줄 아래
         box(k, x0, x1, y0, y1, col, ("SEN6x\n브레이크아웃" if pin_brd else name) + fn, h, at="top" if pin_brd else "mid", h_bottom=pin_brd)
-    # 레인 줄 이름 (아래부터 LANE_ORDER, 배선 그림 교차 최소안) — 레인 오른쪽 옆
-    for i, nm in enumerate(LANE_NAMES):
-        u, _u = to_u("P1", LANE_X0 + LANE[0], LANE_X0 + LANE[0])
-        sv.text(px("P1") + u * S + 3, oy0 + to_v(LANE_Y0 + (i + 0.5) * LANE[1] / 6) * S + 2.5, nm, 6.5, BRD, 700)
+    # 레인: 단 이름 (아래부터) + 꽂힌 하우징 구역 (점선)
+    for blk, rows, _y0 in LANE_BLOCKS:
+        u, _u = to_u("P1", LANE_STRIP_X, LANE_STRIP_X)
+        sv.text(px("P1") + u * S + 2, oy0 + to_v(LANE_YR[blk][1]) * S - 3, f"{blk} 레인 (단 아래부터 {'·'.join(rows)})", 7, BRD, 700)
+    for blk, c, x0, x1, y0, y1 in LANE_PLUGS:
+        box("P1", x0, x1, y0, y1, PWR if blk == "전원" else SEN, "", dash=True)
+    u, _u = to_u("P1", LANE_ENT_X, LANE_ENT_X)
+    sv.text(px("P1") + (u + 0.5) * S, oy0 + to_v(LANE_YR["전원"][0]) * S + 9, f"꽂힌 듀폰·점퍼 하우징 {DUPONT_L:g} 3) (점선)", 7, "#555")
     # NodeMCU 안 USB-C·안테나 표시
     u0, u1 = to_u("P1", MCU_X0, MCU_X0 + USB_D)
     sv.rect(px("P1") + u0 * S, oy0 + to_v(USB_Y + USB_W / 2) * S, (u1 - u0) * S, USB_W * S, "#ffffff", MCU, 1.2, 2)
@@ -1199,11 +1240,6 @@ def draw_top():
     ym = MCU_Y0 + MCU_W / 2
     sv.rect(px("P1") + a0 * S, oy0 + to_v(ym + MCU_MOD_W / 2) * S, (a1 - a0) * S, MCU_MOD_W * S, "none", MCU, 1, 0)   # 모듈 윗면 (보임) → 실선
     sv.text(px("P1") + (a0 + a1) / 2 * S, oy0 + to_v(ym - MCU_MOD_W / 2) * S + 11, "안테나", 9, MCU, 700, "middle")
-    box(AMS_MOD[0], *AMS_MOD[1:5], PWR, "", dash=True)
-    for nm, x, y in AMSM_PADS:
-        u, _u = to_u("P1", x, x)
-        sv.circle(px("P1") + u * S, oy0 + to_v(y) * S, 0.8 * S, "#ffffff", PWR, 1)
-        sv.text(px("P1") + (u + 1.3) * S, oy0 + to_v(y) * S + 3, nm, 7, PWR, 700)
     # 판3: 창 → 부품
     for w in WINDOWS:
         if w[0] == "c":
@@ -1342,10 +1378,10 @@ def draw_top():
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(틈 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 따냄 없음",
         f"ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → "
-        f"판1 앞으로 나와 레인 기판 (주황 실선). 캔 Ø{ZE_CAN_D:g}·판3 창 Ø{ZE_GAS_WIN:g}과 안 겹침",
+        f"판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø{ZE_CAN_D:g}·판3 창 Ø{ZE_GAS_WIN:g}과 안 겹침",
         f"ZE07 캔 윗면 ↔ 판3 {GAP2 - ZE_H:.1f} 5) → 판3 가스 창 Ø{ZE_GAS_WIN:g} 3) 그대로. 470µF 지름 {CAP_D:g} (실측), 길이 {CAP_LEN:g} 3)",
-        f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): 핀헤더 떼고 패드 3개(흰 원, 위에서 VIN·OUT·GND)에 선 납땜, 콘덴서 면을 판1에 테이프·칩(SOT-223) 면이 앞 (열), 3.3V 470µF 위 (DEC-PWR-06). "
-        f"이점쇄선 = 앵글 핀헤더를 단 채면 {AMSM_HDR_L:g} (참고). TO-220은 예비 (판1에 자리 없음)",
+        f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): ~~핀헤더 떼고 패드 납땜·테이프~~ → 앵글 핀헤더(콘덴서 면) 그대로 세워 (PCB ⟂ 판1, 높이 Z {AMS_ST_Z[0]:.2f}~{AMS_ST_Z[1]:.2f} 3)) 전원 레인 맨 위 칸에 오른쪽에서 꽂음 (DEC-PWR-06). "
+        f"점선 = 꽂힌 듀폰·점퍼 하우징 {DUPONT_L:g} 3). TO-220은 예비 (판1에 자리 없음)",
         f"경첩·선 따냄 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같은 자리, 귀 바로 아래, 경첩 1 가장자리로 열림): 경첩 1 테이프가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 틈으로 판 옆면을 따라 지나감. 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (귀 아래 경첩·선 따냄 {RELIEF:g} 안), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
@@ -1361,7 +1397,7 @@ def draw_top():
 
 # ================================================================ (1b) 펼친 판 배선 그림 (Fritzing 브레드보드 보기 스타일)
 # 2026-12-05 사용자 "패널 탑 모양은 Fritz 스타일로 … 결국 완성해야 하니까": 같은 좌표 (PARTS·핀·선 경로)로 그려 부품 자리가 항상 같음.
-# 치수선 없음 (치수는 fold-panel-top.svg). 연결 = docs/spec/design.md DES-HW-03 + 레인 6줄. 선 경로는 대략 (실제 길이·묶음은 조립 때)
+# 치수선 없음 (치수는 fold-panel-top.svg). 연결 = docs/spec/design.md DES-HW-03 + 레인 2덩어리 (전원·신호). 선 경로는 대략 (실제 길이·묶음은 조립 때)
 WC = {"5V": "#b71c1c", "3V3": "#e53935", "3V3S": "#ff6d00", "GND": "#263238", "SDA": "#1e88e5", "SCL": "#f9c80e",
       "TXD": "#2e7d32", "ADC": "#78909c", "SCK": "#8e24aa", "MOSI": "#43a047", "MISO": "#00acc1", "CS": "#00897b",
       "DC": "#8d6e63", "RST": "#9e9e9e", "LED": "#ec407a", "TCS": "#ad1457", "TIRQ": "#9ccc65", "GH": "#b0bec5"}
@@ -1378,78 +1414,85 @@ def mcu_pin(row, name):
     return IW / 2 - 9 * 2.54 + 2.54 * (19 - n), y
 
 
-def lane_rows(order):
-    """레인 순서 (아래부터 6개 이름: 5V·3.3V·SDA·SCL·GND·GND2 또는 GND·SPARE) → {이름: 정면 Y}."""
-    return {nm: LANE_Y0 + (i + 0.5) * LANE[1] / 6 for i, nm in enumerate(order)}
-
-
-LANE_L, LANE_R = LANE_X0 + 1.6, LANE_X0 + LANE[0] - 1.2   # 레인 납땜 점 (왼쪽·오른쪽 끝)
-DIV_PADS = {"5V": 38.5 + 3 * DIV[0] / 4, "3V3S": 38.5 + DIV[0] / 4}   # 분압 2조 (위 5V → IO34, 아래 센서 3.3V → IO35) 3)
-DIV_IN_X, DIV_G_X, DIV_T_X = 20.7, 26.75, 32.8                       # 패드: 입력 · GND · 탭 (R1 입력→탭, R2 탭→GND) 3)
-RELIEF_Y = {"SDA": 56.6, "SCL": 57.05, "GND": 57.5, "3V3S": 57.95, "ZE_VIN": 69.8, "ZE_GND": 70.4, "ZE_TXD": 71.0}   # 따냄을 지나는 선 Y (아래부터)
+# 분압 2조 (DIV_R, 전원 레인 아래): 패드 = 입력 (왼쪽, 띠 쪽) · GND · 탭 (오른쪽, → IO34·35). 위 5V → IO34, 아래 센서 3.3V → IO35 3)
+DIV_PADS = {"5V": DIV_R[2] + 3 * DIV[0] / 4, "3V3S": DIV_R[2] + DIV[0] / 4}
+DIV_IN_X, DIV_G_X, DIV_T_X = DIV_R[0] + 1.0, (DIV_R[0] + DIV_R[1]) / 2, DIV_R[1] - 1.0
+RELIEF_Y = {"ZE_VIN": 69.8, "ZE_GND": 70.4, "ZE_TXD": 71.0}   # 따냄을 지나는 ZE07 선 Y (아래부터, 판2 교차 0 유지)
 SCD_HDR_PINS = [(nm, SCD_HDR[0] + (i - 1.5) * 2.54, SCD_HDR[1]) for i, nm in enumerate(("VCC", "GND", "SCL", "SDA"))]   # 순서 3) (docs/parts/scd41_module)
 STACK_Y = {n: y for n, _x, y in BRK_PINS}
 STACK_X = BRK_PINS[0][1]
 _j = lambda nm, row="J1": mcu_pin(row, nm)
 _ZP = {n: (x, y) for n, x, y in ZE_PINS}
 QT_CABLES = [("QT①", QT1_ROUTE), ("QT②", QT2_ROUTE)]   # STEMMA QT 케이블 (띠로 그림)
-SENSOR_BUNDLE = (("SDA", "SDA", "SDA"), ("SCL", "SCL", "SCL"), ("GND", "GND2", "GND"), ("3V3S", "3.3V", "VIN"))   # (색, 레인 줄, 스택 핀)
 
 
-def _stub(x0, y_cap, xv, span):
-    """470µF 다리 → 세로 선 (xv, span) 위 점: 다리 높이가 선 구간 밖이면 꺾어 가장 가까운 끝으로."""
-    lo, hi = min(span), max(span)
-    if lo <= y_cap <= hi:
-        return [(x0, y_cap), (xv, y_cap)]
-    return [(x0, y_cap), (xv - 0.35, y_cap), (xv - 0.35, min(max(y_cap, lo), hi)), (xv, min(max(y_cap, lo), hi))]
+# 칸 끝 (하우징 끝 X, 칸 Y + 그림 어긋남). 단(Z)은 겹쳐 보이므로 그림에서만 Y로 살짝 벌림 (선 교차가 적게)
+SLOT_OFF = {("전원", 0): {"GND": -0.6, "5V": 0.6}, ("전원", 1): {"5V": -0.6, "3.3V": 0.0, "GND": 0.6}, ("전원", 2): {"GND": -0.4, "5V": 0.4},
+            ("신호", 0): {"SCL": -0.3, "SDA": 0.3}, ("신호", 1): {"GND": -0.6, "SCL": 0.0, "SDA": 0.6}}
+QT2_FAN_Y = {"3.3V": 56.6, "GND": 57.05, "SCL": 57.5, "SDA": 57.95}   # (QT2_FAN 끝 Y에 맞춤)   # QT② 끝 듀폰 4가닥이 갈라지는 Y
 
 
-def build_wires(order, xv_order=(0, 1, 2, 3)):
+def slot_end(blk, col, row):
+    return (LANE_X_END, LANE_COLS[blk][col] + SLOT_OFF[(blk, col)][row])
+
+
+def build_wires():
     """선: (색 키, [(판, [(X, Y), ...]), ...]) — 정면 좌표, 판이 바뀌면 경첩 (판2–판3은 TAPE2_Y 안, 판1–판2는 따냄 HOLE_Y 안).
-    order = 레인 순서 (lane_rows), xv_order = 센서 묶음 4가닥이 레인 오른쪽에서 꺾는 X 차례."""
-    R = lane_rows(order)
-    R.setdefault("GND2", R["GND"])   # GND 1줄 + 예비 → GND2 쓰는 선도 GND 줄로
-    a_out, a_gnd = AMSM_PADS[1][2], AMSM_PADS[2][2]
+    판1: 꽂는 선 (NodeMCU 점퍼 · ZE07·QT② 듀폰)은 레인 하우징 끝 (오른쪽)에서 나옴. 띠 뒤 납땜 선은 BACK_WIRES (따로)."""
+    e = slot_end
+    xg, x5, xc, xd = 38.6, 39.1, 39.7, 40.2            # NodeMCU 선이 하우징 끝 오른쪽에서 오르는 X (높은 칸일수록 오른쪽)
     W = [
-        # 판1 전원: 보드 5V 핀 → 레인 5V, 보드 GND → 레인 GND (USB-C 5V가 보드 5V 핀으로 나옴, DEC-PWR-06)
-        ("5V", [("P1", [_j("5V"), (_j("5V")[0], 37.15), (18.7, 37.15), (18.7, R["5V"]), (LANE_L, R["5V"])])]),
-        ("GND", [("P1", [_j("GND"), (_j("GND")[0], 36.45), (19.4, 36.45), (19.4, R["GND"]), (LANE_L, R["GND"])])]),
-        # 470µF (5V) 다리 → 5V·GND 선
-        ("5V", [("P1", _stub(18.4, 46.5, 18.7, (37.15, R["5V"])))]),
-        ("GND", [("P1", _stub(18.4, 40.5, 19.4, (36.45, R["GND"])))]),
-        # AMS1117: VIN ← 5V (레인 위로 넘어), OUT → 레인 3.3V, GND → 레인 GND2. 3.3V 470µF 다리
-        ("5V", [("P1", [AMSM_PADS[0][1:], (26.0, AMSM_PADS[0][2]), (26.0, R["5V"])])]),
-        ("3V3S", [("P1", [AMSM_PADS[1][1:], (21.3, a_out), (21.3, R["3.3V"]), (LANE_L, R["3.3V"])])]),
-        ("GND", [("P1", [AMSM_PADS[2][1:], (20.6, a_gnd), (20.6, R["GND2"]), (LANE_L, R["GND2"])])]),
-        ("3V3S", [("P1", _stub(18.4, 57.5, 21.3, (a_out, R["3.3V"])))]),
-        ("GND", [("P1", _stub(18.4, 61.0, 20.6, (a_gnd, R["GND2"])))]),
-        # 분압 2조: 입력 ← 5V·3.3V, GND 패드 → 레인 GND, 탭 → IO34·IO35
-        ("5V", [("P1", [(18.7, DIV_PADS["5V"]), (DIV_IN_X, DIV_PADS["5V"])])]),
-        ("3V3S", [("P1", [(DIV_IN_X, DIV_PADS["3V3S"]), (20.1, DIV_PADS["3V3S"]), (20.1, R["3.3V"]), (21.3, R["3.3V"])])]),
-        ("GND", [("P1", [(DIV_G_X, DIV_PADS["3V3S"]), (DIV_G_X, DIV_PADS["5V"]), (DIV_G_X, R["GND"])])]),
-        ("ADC", [("P1", [(DIV_T_X, DIV_PADS["5V"]), (37.55, DIV_PADS["5V"]), (37.55, 36.5), (_j("34")[0], 36.5), _j("34")])]),
-        ("ADC", [("P1", [(DIV_T_X, DIV_PADS["3V3S"]), (_j("35")[0], DIV_PADS["3V3S"]), _j("35")])]),
-        # I2C·TXD 길: 분압 오른쪽 ↔ 안테나 비움 왼쪽 (X 36.1~37.1)을 지나 보드 위(모듈 위)를 건넘
-        ("SDA", [("P1", [_j("21", "J3"), (_j("21", "J3")[0], 16.0), (36.1, 16.0), (36.1, R["SDA"])])]),
-        ("SCL", [("P1", [_j("22", "J3"), (_j("22", "J3")[0], 16.0), (37.1, 16.0), (37.1, R["SCL"])])]),
-        # ZE07 (판2 캔 쪽 핀 땜 자리) → 따냄 위쪽 → 판1: 레인 위로 넘어 Vin → 5V 줄, GND → GND 줄, TXD → 보드 IO16
+        # NodeMCU 핀 납땜 → 점퍼 수 핀 → 레인 (보드 위 → 안테나 비움 왼쪽 X 33~36.2로 올라 → 안테나 위 칸 Y 47.3~48.4로 오른쪽 → 칸)
+        # GND·5V: 분압 왼쪽 (X 15.3·15.9)으로 올라 전원 레인 바로 아래 Y 48.4·48.0으로 오른쪽 (2026-12-05 분압 이동)
+        ("GND", [("P1", [_j("GND"), (_j("GND")[0], 48.4), (xg, 48.4), (xg, e("전원", 0, "GND")[1]), e("전원", 0, "GND")])]),
+        ("5V", [("P1", [_j("5V"), (_j("5V")[0], 35.2), (15.9, 35.2), (15.9, 48.0), (x5, 48.0), (x5, e("전원", 0, "5V")[1]), e("전원", 0, "5V")])]),
+        ("SCL", [("P1", [_j("22", "J3"), (_j("22", "J3")[0], 11.6), (34.9, 11.6), (34.9, 47.6), (xc, 47.6), (xc, e("신호", 0, "SCL")[1]), e("신호", 0, "SCL")])]),
+        ("SDA", [("P1", [_j("21", "J3"), (_j("21", "J3")[0], 16.0), (36.2, 16.0), (36.2, 47.3), (xd, 47.3), (xd, e("신호", 0, "SDA")[1]), e("신호", 0, "SDA")])]),
+        # 분압 탭 (분압 오른쪽) → 보드 위 Y 36.3·36.8로 오른쪽 → IO35·IO34 (납땜, 2026-12-05 분압을 레인 아래로 옮겨 짧아짐)
+        ("ADC", [("P1", [(DIV_T_X, DIV_PADS["5V"]), (DIV_T_X + 0.8, DIV_PADS["5V"]), (DIV_T_X + 0.8, 36.8), (_j("34")[0], 36.8), _j("34")])]),
+        ("ADC", [("P1", [(DIV_T_X, DIV_PADS["3V3S"]), (DIV_T_X + 0.3, DIV_PADS["3V3S"]), (DIV_T_X + 0.3, 36.3), (_j("35")[0], 36.3), _j("35")])]),
+        # ZE07 (판2 캔 쪽 핀 땜 자리) → 따냄 → 판1: Vin·GND 듀폰 → 전원 레인 칸 1, TXD → 보드 IO16 납땜 (레인 안 거침)
         ("5V", [("P2", [_ZP[15], (_ZP[15][0] + 3.0, _ZP[15][1]), (_ZP[15][0] + 3.0, RELIEF_Y["ZE_VIN"]), (HOLE_XC, RELIEF_Y["ZE_VIN"])]),
-                ("P1", [(HOLE_XC, RELIEF_Y["ZE_VIN"]), (41.0, RELIEF_Y["ZE_VIN"]), (41.0, R["5V"])])]),
+                ("P1", [(HOLE_XC, RELIEF_Y["ZE_VIN"]), (47.7, RELIEF_Y["ZE_VIN"]), (47.7, e("전원", 1, "5V")[1]), e("전원", 1, "5V")])]),
         ("GND", [("P2", [_ZP[14], (_ZP[14][0] + 2.2, _ZP[14][1]), (_ZP[14][0] + 2.2, RELIEF_Y["ZE_GND"]), (HOLE_XC, RELIEF_Y["ZE_GND"])]),
-                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_GND"]), (40.4, RELIEF_Y["ZE_GND"]), (40.4, R["GND"])])]),
+                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_GND"]), (47.2, RELIEF_Y["ZE_GND"]), (47.2, e("전원", 1, "GND")[1]), e("전원", 1, "GND")])]),
         ("TXD", [("P2", [_ZP[8], (_ZP[8][0] + 3.8, _ZP[8][1]), (_ZP[8][0] + 3.8, RELIEF_Y["ZE_TXD"]), (HOLE_XC, RELIEF_Y["ZE_TXD"])]),
-                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_TXD"]), (36.6, RELIEF_Y["ZE_TXD"]), (36.6, 19.5), (_j("16", "J3")[0], 19.5), _j("16", "J3")])]),
+                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_TXD"]), (48.4, RELIEF_Y["ZE_TXD"]), (48.4, 47.05), (37.6, 47.05), (37.6, 19.5),
+                         (_j("16", "J3")[0], 19.5), _j("16", "J3")])]),
     ]
-    # QT② 케이블 끝 (판1 레인 오른쪽) → 4가닥을 레인 줄에 납땜 (케이블은 QT_CABLES로 따로 그림)
-    for i, (net, row, _pin) in enumerate(SENSOR_BUNDLE):
-        ry, xv1 = QT2_FAN[1] + (i - 1.5) * 0.45, 43.6 + 0.65 * xv_order[i]
-        W.append((net, [("P1", [(LANE_R, R[row]), (xv1, R[row]), (xv1, ry), (QT2_FAN[0], ry)])]))
+    # QT② 케이블 끝 (판1, 듀폰 4가닥) → 3.3V는 전원 레인, GND·SCL·SDA는 신호 레인 (높은 칸일수록 오른쪽 X에서 오름)
+    fx = QT2_FAN[0]
+    W.append(("3V3S", [("P1", [(fx, QT2_FAN_Y["3.3V"]), (44.4, QT2_FAN_Y["3.3V"]), (44.4, e("전원", 1, "3.3V")[1]), e("전원", 1, "3.3V")])]))
+    for net, xv in (("GND", 41.6), ("SCL", 42.2), ("SDA", 42.8)):
+        t = e("신호", 1, net)
+        W.append((net, [("P1", [(fx, QT2_FAN_Y[net]), (xv, QT2_FAN_Y[net]), (xv, t[1]), t])]))
     # QT① 케이블 끝 (판2 SCD41 위) → 4핀 (VCC·GND·SCL·SDA) 납땜
     for i, (nm, x, y) in enumerate(SCD_HDR_PINS):
         net = {"VCC": "3V3S", "GND": "GND", "SCL": "SCL", "SDA": "SDA"}[nm]
-        e = QT1_ROUTE[-1][1][-1]
-        W.append((net, [("P2", [(e[0] + (i - 1.5) * 0.45, e[1]), (x, y + 1.6), (x, y)])]))
+        q = QT1_ROUTE[-1][1][-1]
+        W.append((net, [("P2", [(q[0] + (i - 1.5) * 0.45, q[1]), (x, y + 1.6), (x, y)])]))
     return W
+
+
+def build_back_wires():
+    """띠 뒤 납땜 (판1, 띠 왼쪽 면 X = LANE_STRIP_X): 470µF 다리, 분압 입력·GND, 두 레인 GND 잇기.
+    띠 뒤 패드는 단(높이)마다 따로라 그림에서 겹쳐 보여도 이어지지 않음 → 교차 셈에서 뺌."""
+    sx = LANE_STRIP_X
+    pw0, pw1 = LANE_YR["전원"]
+    B = []
+    for k, (x0, x1, y0, y1, nm) in enumerate(CAPS_P1):
+        yc = (y0 + y1) / 2
+        net = "5V" if nm == "5V" else "3V3S"
+        for n_, yl in ((net, yc + 1.6), ("GND", yc - 1.6)):
+            yt = min(max(yl, pw0 + 0.4), pw1 - 0.4)
+            xb = 13.75 if n_ != "GND" else 13.5
+            B.append((n_, [("P1", [(x1, yl), (xb, yl), (xb, yt), (sx, yt)] if abs(yt - yl) > 1e-6 else [(x1, yl), (sx, yl)])]))
+    # 분압 (전원 레인 바로 아래): 입력 2·GND 1 → 위로 올라 띠 아래 끝 (전원 띠 뒤). NodeMCU GND·5V 선 (Y 48.0·48.4)을 넘음
+    for n_, yp, xv, yh in (("5V", DIV_PADS["5V"], DIV_IN_X - 0.5, pw0 + 0.25), ("3V3S", DIV_PADS["3V3S"], DIV_IN_X - 0.8, pw0 + 0.55)):
+        B.append((n_, [("P1", [(DIV_IN_X, yp), (xv, yp), (xv, yh), (sx, yh)])]))
+    B.append(("GND", [("P1", [(DIV_G_X, DIV_R[3]), (DIV_G_X, pw0 + 0.85), (sx, pw0 + 0.85)])]))
+    B.append(("GND", [("P1", [(sx, LANE_YR["신호"][0] + 0.5), (sx - 0.3, LANE_YR["신호"][0] + 0.5), (sx - 0.3, pw1 - 0.3), (sx, pw1 - 0.3)])]))   # 두 레인 GND 잇기
+    return B
 
 
 def _segs(wires, panel=None):
@@ -1483,40 +1526,15 @@ def count_crossings(wires, panel="P1", cables=None):
                if S_[i][0] != S_[j][0] and _touch(S_[i][2], S_[i][3], S_[j][2], S_[j][3]))
 
 
-def grouped(o):
-    """아래 3줄·위 3줄이 각각 LANE_GROUPS 한 묶음 (GND·GND2는 어느 묶음이든 1줄)."""
-    norm = lambda h: frozenset("G" if n.startswith("GND") else n for n in h)
-    return {norm(o[:3]), norm(o[3:])} == {norm(g) for g in LANE_GROUPS}
-
-
-def lane_order_search(groups=True):
-    """레인 6줄 순서를 전부 (GND 2줄 720 + GND 1줄·예비 720, groups = 두 묶음 LANE_GROUPS 144만) 시험해 판1 교차 수 → [(교차, 전원 사이 GND, 순서, 센서 꺾는 차례)] 작은 것부터.
-    1단계 센서 꺾는 차례 기본, 2단계 상위 40개만 24가지 차례."""
-    from itertools import permutations
-    res = []
-    for tail in ("GND2", "SPARE"):
-        for order in permutations(("5V", "3.3V", "SDA", "SCL", "GND", tail)):
-            if not groups or (tail == "GND2" and grouped(order)):
-                res.append((count_crossings(build_wires(order)), order, (0, 1, 2, 3)))
-    res.sort(key=lambda r: r[0])
-    best = []
-    for _c, order, _x in res[:40]:
-        for xv in permutations(range(4)):
-            best.append((count_crossings(build_wires(order, xv)), order, xv))
-    best.sort(key=lambda r: (r[0], "SPARE" in r[1], not gnd_between(r[1])))
-    return [(c, gnd_between(o), o, xv) for c, o, xv in best]
-
-
-def gnd_between(o):
-    """전원 5V·3.3V 사이에 GND 줄이 있음 (이웃 안 함)."""
-    a, b = sorted((o.index("5V"), o.index("3.3V")))
-    return any(o[i].startswith("GND") for i in range(a + 1, b))
-
-
-LANE_ROW = lane_rows(LANE_ORDER)
-WIRES = build_wires(LANE_ORDER, LANE_XV)
+WIRES = build_wires()
+BACK_WIRES = build_back_wires()
+ZE_WIRE = [pts for net, segs in WIRES for k, pts in segs if k == "P1" and net == "5V" and pts[0][0] == HOLE_XC][0]   # 판1 ZE07 Vin 선 (묶음 대표, 검사용)
+LANE_PLUGS = [(blk, c, LANE_ENT_X, LANE_X_END, LANE_COLS[blk][c] - LANE_P / 2, LANE_COLS[blk][c] + LANE_P / 2)
+              for (blk, c), sl in LANE_SLOTS.items() if sl and not any(v.startswith("AMS") for v in sl.values())]   # 꽂힌 하우징 구역
+WARN, OKS = check()
 # TFT (앞벽, 판 아님): 보드 핀에서 짧은 꼬리 + 이름표 (선은 판1 앞 ↔ TFT 핀헤더)
-TFT_NETS = [("VCC", "3V3", "J1", "3V3"), ("GND", "GND", "J1", "GND"), ("CS", "CS", "J1", "27"), ("RESET", "RST", "J1", "25"),
+# VCC·GND는 레인 전원 칸 3 (5V·GND, 듀폰) — TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 확인됨 (사용자 2026-12-05). ~~보드 3V3 → TFT VCC~~
+TFT_NETS = [("VCC", "5V", "LANE", "5V"), ("GND", "GND", "LANE", "GND"), ("CS", "CS", "J1", "27"), ("RESET", "RST", "J1", "25"),
             ("DC", "DC", "J1", "26"), ("SDI(MOSI)", "MOSI", "J3", "23"), ("SCK", "SCK", "J3", "18"), ("LED", "LED", "J1", "32"),
             ("SDO(MISO)", "MISO", "J3", "19"), ("T_CLK", "SCK", "J3", "18"), ("T_CS", "TCS", "J1", "33"), ("T_DIN", "MOSI", "J3", "23"),
             ("T_DO", "MISO", "J3", "19"), ("T_IRQ", "TIRQ", "J3", "4")]
@@ -1551,7 +1569,7 @@ def draw_wiring():
          '<pattern id="perf" width="25.4" height="25.4" patternUnits="userSpaceOnUse"><circle cx="12.7" cy="12.7" r="3" fill="#7a5a2e"/></pattern></defs>')
     sv.text(40, 40, "Z접기 판 — 배선 그림 (Fritzing 브레드보드 보기 스타일, 부품면 = 위)  폴드 판 초안 5", 22, weight=700)
     sv.text(40, 66, "부품 자리·선 경로는 펼친 평면도(fold-panel-top.svg)와 같은 좌표 (같은 생성기 gen_fold_case_draft.py). 치수는 그쪽 도면. "
-                    "연결은 docs/spec/design.md DES-HW-03 + 레인 6줄", 13, "#555")
+                    "연결은 docs/spec/design.md DES-HW-03 + 레인 2덩어리 (전원·신호, 눕힌 암 핀헤더 3단)", 13, "#555")
     sv.text(40, 88, "선 경로는 대략 (실제 길이·묶음은 조립 때). 판 사이 선은 경첩 1 따냄(판1–판2) · 경첩 2 테이프 구간(판2–판3) 안으로만 건넘. "
                     "선이 겹쳐 보이는 곳 = 위로 지나감 (점이 있어야 이어짐)", 13, "#555")
     sv.text(40, 110, "빨간 ▲ = 확인 필요 (실물 인쇄·실측으로 확인 후 생성기 상수만 고침)", 13, "#c62828", 700)
@@ -1615,8 +1633,8 @@ def draw_wiring():
         sv.rect(*r_, "#e0e0e0", "#555", 1, 2)
         sv.text(r_[0] + r_[2] + 4, r_[1] + r_[3] / 2 + 4, lab, 9, "#bdbdbd", 700)
     sv.text(bx + 150, by + bh / 2 + 5, "NodeMCU-32S", 15, "#eceff1", 700, "middle")
-    used = {"J1": {"5V", "GND", "3V3", "34", "35", "32", "33", "25", "26", "27"}, "J3": {"21", "22", "23", "19", "18", "16", "4"}}
-    tail_pins = {(row, mp) for _pn, _n, row, mp in TFT_NETS if mp != "GND"}
+    used = {"J1": {"5V", "GND", "34", "35", "32", "33", "25", "26", "27"}, "J3": {"21", "22", "23", "19", "18", "16", "4"}}
+    tail_pins = {(row, mp) for _pn, _n, row, mp in TFT_NETS if row != "LANE"}
     for row, names in (("J1", MCU_J1), ("J3", MCU_J3)):
         for nm in names:
             x, y = P("P1", *mcu_pin(row, nm))
@@ -1629,51 +1647,55 @@ def draw_wiring():
                 sv.text(x, y + 26, nm, 9 if on else 8, "#ffffff" if on else "#8a8a8a", 700 if on else 400, "middle")
             else:             # 아래 줄: 보드 밖 (판 위)
                 sv.text(x, y + 28, nm, 9 if on else 8, "#263238" if on else "#9e9e9e", 700 if on else 400, "middle")
-    warn(bx + 4, by - 46, "핀 순서·1번 핀 방향 (38핀 판 가정, 보드 인쇄로 확인)", size=10)
+    warn(bx + 4, by + bh + 46, "핀 순서·1번 핀 방향 (38핀 판 가정, 보드 인쇄로 확인)", size=10)
 
-    # ---- 판1: 470µF, AMS1117, 분압, 레인
-    for y0 in (37.5, 37.5 + CAP2[1] + 0.3):
-        for i in range(2):
-            x0 = 2.0 + i * CAP_D
-            r_ = R("P1", x0 + 0.2, x0 + CAP_D - 0.2, y0, y0 + CAP_LEN)
-            sv.rect(*r_, "url(#capg)", "#0b2e6b", 1, 10, 'filter="url(#sh)"')
-            sv.rect(r_[0] + r_[2] - 16, r_[1] + 4, 9, r_[3] - 8, "#bbdefb", rx=3)   # − 줄
-            sv.text(r_[0] + r_[2] / 2 - 4, r_[1] + r_[3] / 2 + 4, "470µF", 9, "#fff", 700, "middle", f'transform="rotate(-90 {r_[0] + r_[2] / 2 - 4:.1f} {r_[1] + r_[3] / 2:.1f})"')
-    for y0, lab in ((37.5, "5V"), (37.5 + CAP2[1] + 0.3, "3.3V")):
-        x, y = P("P1", 10.2, y0 + CAP_LEN / 2)
-        sv.text(x, y + 5, lab, 11, "#fff", 700, "middle", 'stroke="#0b2e6b" stroke-width="3" paint-order="stroke"')
-    ar = R("P1", 3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W)
-    sv.rect(*ar, "#1a3a6b", "#0d2547", 1.5, 4, 'filter="url(#sh)"')
-    sv.rect(ar[0] + 18, ar[1] + ar[3] / 2 - 14, 36, 28, "#263238", "#111", 1, 2)
-    sv.text(ar[0] + 36, ar[1] + ar[3] / 2 + 4, "1117", 9, "#cfd8dc", 400, "middle")
-    sv.text(ar[0] + 4, ar[1] - 6, "AMS1117-3.3 모듈 (센서 3.3V)", 10, "#1a3a6b", 700, "start", lab_halo)
-    for nm, x, y in AMSM_PADS:
-        X, Y = P("P1", x, y)
-        sv.circle(X, Y, 5.5, "#d4af37", "#6b5a1e", 1)
-        sv.text(X - 9, Y + 4, nm, 8, "#fff", 700, "end")
+    # ---- 판1: 470µF ×4, 분압 (띠 왼쪽 납땜), 레인 2덩어리 (눕힌 암 핀헤더 3단 + 세운 PCB 띠), AMS1117 세움, 꽂힌 하우징
+    for x0, x1, y0, y1, nm in CAPS_P1:
+        r_ = R("P1", x0, x1 - 0.2, y0 + 0.2, y1 - 0.2)
+        sv.rect(*r_, "url(#capg)", "#0b2e6b", 1, 10, 'filter="url(#sh)"')
+        sv.rect(r_[0] + 4, r_[1] + r_[3] - 16, r_[2] - 8, 9, "#bbdefb", rx=3)   # − 줄 (아래)
+        sv.text(r_[0] + r_[2] / 2, r_[1] + r_[3] / 2 + 2, f"470µF {nm}", 10, "#fff", 700, "middle", 'stroke="#0b2e6b" stroke-width="3" paint-order="stroke"')
     for nm, yc in DIV_PADS.items():
-        r_ = R("P1", 20.0, 20.0 + DIV[1], yc - DIV[0] / 4, yc + DIV[0] / 4)
+        r_ = R("P1", DIV_R[0], DIV_R[1], yc - DIV[0] / 4, yc + DIV[0] / 4)
         sv.rect(r_[0], r_[1] + 2, r_[2], r_[3] - 4, "#2e7d32", "#1b5e20", 1, 3)
-        for xr in ((DIV_IN_X + DIV_G_X) / 2, (DIV_G_X + DIV_T_X) / 2):
+        for xr in ((DIV_T_X + DIV_G_X) / 2, (DIV_G_X + DIV_IN_X) / 2):
             X, Y = P("P1", xr, yc)
             sv.rect(X - 16, Y - 5, 32, 10, "#e8d5a8", "#8d6e63", 1, 4)
             for dx, cc in ((-8, "#8d6e63"), (-3, "#000"), (2, "#ffb300")):
                 sv.rect(X + dx, Y - 5, 3, 10, cc)
-        for xp in (DIV_IN_X, DIV_G_X, DIV_T_X):
+        for xp in (DIV_T_X, DIV_G_X, DIV_IN_X):
             X, Y = P("P1", xp, yc)
             sv.circle(X, Y, 4, "#d4af37", "#6b5a1e", 1)
-    x, y = P("P1", 20.0, 45.5)
-    sv.text(x + 2, y - 5, "분압 100k/100k ×2 (입력·GND·탭)", 9, "#1b5e20", 700, "start", lab_halo)
-    lr = R("P1", LANE_X0, LANE_X0 + LANE[0], LANE_Y0, LANE_Y0 + LANE[1])
-    sv.rect(*lr, "#c9a26b", "#8d6e63", 1.5, 3, 'filter="url(#sh)"')
-    for nm, yc in LANE_ROW.items():
-        r_ = R("P1", LANE_X0 + 0.4, LANE_X0 + LANE[0] - 0.4, yc - LANE[1] / 12 + 0.35, yc + LANE[1] / 12 - 0.35)
-        sv.rect(*r_, "#d98c4a", "#a0522d", 0.8, 2)
-        sv.rect(*r_, "url(#perf)", "none", 0, 2, 'opacity="0.6"')
-        X, Y = P("P1", LANE_X0 + LANE[0] / 2, yc)
-        sv.text(X, Y + 4, {"GND2": "GND", "SPARE": "예비"}.get(nm, nm), 10, "#3e2723", 700, "middle", 'stroke="#f3c79a" stroke-width="3" paint-order="stroke"')
-    wx, wy = P("P1", 2.0, IH - 3.0)
-    for j, t in enumerate((f"레인 순서 = 교차 최소안 (아래부터 {'·'.join(LANE_NAMES)}), 실물 납땜 때 확인", "AMS1117 패드 순서 VIN·OUT·GND (실물 인쇄)",
+    x, y = P("P1", DIV_R[0], DIV_R[2])
+    sv.text(x + 2, y + 11, "분압 100k/100k ×2 (입력 · GND · 탭)", 8, "#1b5e20", 700, "start", lab_halo)
+    for blk, rows, _y0 in LANE_BLOCKS:
+        y0, y1 = LANE_YR[blk]
+        sv.rect(*R("P1", LANE_STRIP_X, LANE_STRIP_X + LANE_STRIP_T, y0, y1), "#2e7d32", "#1b5e20", 1, 1, 'filter="url(#sh)"')   # 세운 PCB 띠
+        for k, yc in enumerate(LANE_COLS[blk]):
+            hr = R("P1", LANE_STRIP_X + LANE_STRIP_T, LANE_ENT_X, yc - LANE_P / 2 + 0.05, yc + LANE_P / 2 - 0.05)
+            sv.rect(*hr, "#1c1c1c", "#000", 1, 1)                                                                        # 눕힌 암 핀헤더 (맨 위 단)
+            X, Y = P("P1", LANE_ENT_X - 0.6, yc)
+            sv.rect(X - 4, Y - 4, 8, 8, "#000", "#555", 1)                                                               # 입구
+        X, Y = P("P1", LANE_STRIP_X, y1)
+        sv.text(X, Y - 5, f"{blk} ↑{'·'.join(rows)}", 9, "#1b5e20", 700, "start", lab_halo)
+    # 꽂힌 듀폰·점퍼 하우징 (칸마다 3단 겹침, 위에서 맨 위 하우징만 보임)
+    for blk, c, x0, x1, y0, y1 in LANE_PLUGS:
+        hr = R("P1", x0, x1, y0 + 0.15, y1 - 0.15)
+        sv.rect(*hr, "#263238", "#000", 1, 2, 'filter="url(#sh)"')
+        sv.rect(hr[0] + hr[2] - 6, hr[1] + 3, 4, hr[3] - 6, "#b0bec5", rx=1)   # 하우징 끝 (선 나옴)
+        X, Y = P("P1", (x0 + x1) / 2, (y0 + y1) / 2)
+        sv.text(X, Y + 4, " · ".join(LANE_SLOTS[(blk, c)].values()), 8, "#eceff1", 700, "middle")
+        if any(v.startswith("TFT") for v in LANE_SLOTS[(blk, c)].values()):   # TFT 듀폰 2가닥: 하우징 끝에서 앞벽 TFT로 (위 = 앞, Z)
+            for row, v in LANE_SLOTS[(blk, c)].items():
+                Xe, Ye = P("P1", *slot_end(blk, c, row))
+                sv.circle(Xe + 5, Ye, 4.5, WC["GND" if row == "GND" else "5V"], "#fff", 1.5)
+                sv.circle(Xe + 5, Ye, 1.5, "#fff", "none", 0)
+    ar = R("P1", *AMS_ST)
+    sv.rect(*ar, "#1a3a6b", "#0d2547", 1.5, 3, 'filter="url(#sh)"')
+    sv.text(ar[0] + ar[2] / 2, ar[1] + ar[3] / 2 - 4, "AMS1117 세움 (칩 면 +Y)", 9, "#cfd8dc", 700, "middle")
+    sv.text(ar[0] + ar[2] / 2, ar[1] + ar[3] / 2 + 10, "VIN·VOUT·GND 꽂음", 8, "#cfd8dc", 400, "middle")
+    wx, wy = P("P1", DIV_R[1] + 1.0, IH - 2.0)
+    for j, t in enumerate(("레인 띠·핀헤더 치수 3), 하우징 14·굽힘 5 3)", "AMS1117 앵글 핀 = 폭 가운데 3) (세운 높이 0.66~8.96)",
                            "470µF 다리 방향·분압 패드 배치 3)")):
         warn(wx, wy + j * 16, t, size=10)
 
@@ -1769,6 +1791,12 @@ def draw_wiring():
         for j, c in enumerate((WC["GND"], "#e53935", WC["SDA"], WC["SCL"])):
             o = offset(pts, (j - 1.5) * 2.5)
             sv.e('<polyline points="' + " ".join(f"{a:.1f},{b:.1f}" for a, b in o) + f'" fill="none" stroke="{c if c != WC["GND"] else "#90a4ae"}" stroke-width="1.6" stroke-linejoin="round"/>')
+    # ---- 띠 뒤 납땜 선 (가는 선, 단마다 따로라 겹쳐 보여도 안 이어짐)
+    for net, segs in BACK_WIRES:
+        for k, q in segs:
+            d = " ".join(f"{a:.1f},{b:.1f}" for a, b in (P(k, x, y) for x, y in q))
+            sv.e(f'<polyline points="{d}" fill="none" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round"/>')
+            sv.e(f'<polyline points="{d}" fill="none" stroke="{WC[net]}" stroke-width="2" stroke-linejoin="round"/>')
     # ---- 선 (테 → 그림자 → 색)
     dots = []
     for net, segs in WIRES:
@@ -1808,11 +1836,13 @@ def draw_wiring():
         sv.circle(tx0 + 8, yy - 4, 6, "#d4af37", "#6b5a1e", 1)
         sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, WC[net], 4, 'stroke-linecap="round"')
         sv.text(tx0 + 66, yy, pn, 11, "#263238", 700)
-        sv.text(tx0 + 150, yy, f"→ {'IO' + mp if mp.isdigit() else mp}", 11, WC[net] if net not in ("SCL", "TIRQ") else "#555", 700)
+        sv.text(tx0 + 150, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else mp)}", 11, WC[net] if net not in ("SCL", "TIRQ") else "#555", 700)
     warn(tx0, ly0 + len(TFT_NETS) * 21 + 6, "TFT 핀 순서·이름 (모듈 인쇄)", size=10)
     # 보드 쪽 TFT 꼬리 (판1 핀에서 짧게 + 이름표)
     tails = {}
     for pn, net, row, mp in TFT_NETS:
+        if row == "LANE":
+            continue
         tails.setdefault((row, mp), (net, pn))
     for (row, mp), (net, pn) in tails.items():
         if mp == "GND":
@@ -1831,7 +1861,7 @@ def draw_wiring():
     sv.text(lx, ly, "선 색", 14, weight=700)
     legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
               ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"), ("TXD", "ZE07 TXD → IO16 (UART1 RX)"),
-              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("3V3", "보드 3V3 → TFT VCC"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
+              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
     for i, (k, t) in enumerate(legend):
         xx, yy = lx + (i % 3) * 470, ly + 24 + (i // 3) * 24
         if k == "QT":
@@ -1846,15 +1876,15 @@ def draw_wiring():
         sv.text(xx + 50, yy, t, 12, "#333")
     ny = ly + 24 * 4 + 10
     notes = [
-        "판1: USB-C(왼쪽 옆벽) → 보드 5V 핀 → 레인 5V → 470µF(5V)·AMS1117 VIN·분압·ZE07 Vin. AMS1117 OUT → 레인 3.3V (센서 전용, 보드 3V3와 안 이음) → 470µF(3.3V)·센서 묶음. "
-        "보드 GND → 레인 GND 두 줄 (레인 기판 안에서 GND 두 줄 이음)",
-        "판1 I2C·TXD: IO21·IO22(아래 줄)와 ZE07 TXD → IO16은 분압 오른쪽 ↔ 안테나 위 빗금 칸 왼쪽 길(X 36~37)로 보드(모듈) 위를 건넘. 빗금 칸에는 선을 두지 않음",
+        "판1 전원: USB-C(왼쪽 옆벽) → 보드 5V·GND 핀 납땜 → 점퍼 수 핀 → 전원 레인 (눕힌 암 핀헤더 3단, 아래부터 GND·3.3V·5V). AMS1117은 세워 맨 위 칸에 꽂음 (VIN → 5V, VOUT → 3.3V 센서 전용, 보드 3V3와 안 이음)",
+        "레인 띠 뒤 납땜 (가는 선): 470µF ×4 다리 · 분압 입력·GND · 전원 레인 GND ↔ 신호 레인 GND. 꽂는 선 끝 = 듀폰·점퍼 하우징 (검은 막대, 칸마다 3단 겹침)",
+        "판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 33~36)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 신호 레인 칸 1. ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)",
         f"STEMMA QT ② (약 {L2:.0f} → {std2} mm): 브레이크아웃 위 변 QT② → 판3 가장자리 → 경첩 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 경첩 1 따냄 → 판1 레인 오른쪽에서 4가닥 납땜 (3.3V·GND·SDA·SCL)",
         f"STEMMA QT ① (약 {L1:.0f} → {std1} mm): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
         "SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
-        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 경첩 1 따냄 위쪽 → 판1 레인 위를 넘어 5V·GND 줄, TXD는 같은 길로 보드 아래 줄 IO16. RXD 미연결 (DEC-HW-09)",
+        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 경첩 1 따냄 위쪽 → 판1: Vin·GND 듀폰 → 전원 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰: 3.3V → 전원 칸 2, GND·SCL·SDA → 신호 칸 2. RXD 미연결 (DEC-HW-09)",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). 보드 GND는 TFT GND에도",
-        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, AMS1117 패드 순서, SCD41 핀 순서, TFT 핀 순서, 분압 패드 배치 3), 470µF 다리 방향 3), QT 플러그 길이 3)",
+        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 470µF 다리 방향 3), QT 플러그 길이 3)",
     ]
     for i, s in enumerate(notes):
         sv.text(lx, ny + i * 22, "· " + s, 12, "#c62828" if s.startswith("▲") else "#333", 700 if s.startswith("▲") else 400)
@@ -1945,11 +1975,8 @@ def draw_assembly():
             fs = 10 if x1 - x0 > 14 else 8
             for i, t in enumerate(ls):   # 줄 간격 = 글자 + 4 (줄끼리 안 겹치게)
                 sv.text(Xb((x0 + x1) / 2), Yb((y0 + y1) / 2 + B_LABEL_DY.get(lab, 0.0)) + 4 + (i - (len(ls) - 1) / 2) * (fs + 4), t, fs, col, 700, "middle")
-    for nm, x, y in AMSM_PADS:
-        sv.circle(Xb(x), Yb(y), 0.8 * S, "#ffffff", PWR, 1)
-        sv.text(Xb(x + 1.3), Yb(y) + 3, nm, 8, PWR, 700)
-    sv.rect(Xb(AMS_MOD[1]), Yb(AMS_MOD[4]), (AMS_MOD[2] - AMS_MOD[1]) * S, (AMS_MOD[4] - AMS_MOD[3]) * S, "none", PWR, 1, 0,
-            'stroke-dasharray="10 3 2 3 2 3"')
+    for blk, c, x0, x1, y0, y1 in LANE_PLUGS:   # 꽂힌 하우징 (점선)
+        sv.rect(Xb(x0), Yb(y1), (x1 - x0) * S, (y1 - y0) * S, "none", PWR if blk == "전원" else SEN, 1, 0, 'stroke-dasharray="10 3 2 3 2 3"')
     sv.rect(Xb(MCU_X0), Yb(USB_Y + USB_W / 2), USB_D * S, USB_W * S, "#ffffff", MCU, 1.2, 2)
     sv.e(f'<polyline points="{Xb(IW - CLR_SIDE):.1f},{Yb(HOLE_Y[1]):.1f} {Xb(IW - CLR_SIDE - HOLE_W):.1f},{Yb(HOLE_Y[1]):.1f} '
          f'{Xb(IW - CLR_SIDE - HOLE_W):.1f},{Yb(HOLE_Y[0]):.1f} {Xb(IW - CLR_SIDE):.1f},{Yb(HOLE_Y[0]):.1f}" fill="none" stroke="#e65100" stroke-width="1.4"/>')
@@ -1959,7 +1986,7 @@ def draw_assembly():
     sv.rect(Xb(SCD_X0), Yb(SCD_Y0 + SCD_FH), SCD_FW * S, SCD_FH * S, "none", SEN, 1, 0, 'stroke-dasharray="4 3"')   # SCD41 (판2 뒤, 받침 위)
     sv.rect(Xb(RISER_R[0]), Yb(RISER_R[3]), RISER_W * S, RISER_L * S, "none", "#455a64", 0.8, 0, 'stroke-dasharray="2 2"')
     sv.text(Xb(SCD_X0 + SCD_FW) + 6, Yb(6.0) + 4, f"← SCD41 + 받침 (판2 뒤, 높이 {SCD_H:.2f})", 9, SEN, 700)
-    zlx, zly = (max(ZE_X0, AMS_MOD[2]) + ZE_X0 + ZE_L) / 2, ZE_Y0 + ZE_W - 1.3   # ZE07 외곽 위쪽 (AMS·레인 위 빈칸)
+    zlx, zly = (DIV_R[1] + ZE_X0 + ZE_L) / 2, ZE_Y0 + ZE_W - 1.3   # ZE07 외곽 위쪽 (분압 오른쪽·신호 레인 위 빈칸)
     sv.text(Xb(zlx), Yb(zly) + 4, "ZE07 (판2 뒤)", 9, SEN, 700, "middle")
     sv.text(Xb(zlx), Yb(zly) + 16, "판1 따냄 없음", 9, "#e65100", 700, "middle")
     sv.text(Xb(zlx), Yb(zly) + 28, "선: 따냄 → 레인", 9, "#e65100", 700, "middle")
@@ -2291,7 +2318,7 @@ def draw_assembly():
         (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 핀헤더 창으로 뒤로 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
-        (f"· 레인 기판 {LANE[0]:g} × {LANE[1]:g} × {LANE[2]:g}·470µF {CAP_D:g} × {CAP_LEN:g} 실측 (레인 납땜·선 높이 3)). ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
+        (f"· 레인: 눕힌 3핀 암 핀헤더 3단 + PCB 띠 3) (~~20 × 20 레인 기판~~), AMS1117 세움 (폭 8.3 실측, 핀 가운데 3)), 470µF {CAP_D:g} × {CAP_LEN:g} 실측. ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
         ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로", False),
         (f"· 벽 접합: 핑거 조인트 (E·G·H, 끼움 {FJ_CLR:g}/쪽 → 시험 조각으로 맞춤). 뚜껑도 핑거 (뒤가 열려 밀어 올리기 쉬움, 접착 안 함), 다른 벽은 접착 여부 미정. A·B·C 단면은 톱니 생략. 아직 안 그림: 선 배치", False),
     ]
@@ -2538,14 +2565,8 @@ def report():
         print(f"  {name:28s} {t:6.2f}  끝 Z {'' if zend is None else f'{zend:6.2f}'}  {memo}")
     print(f"USB 구멍 Y {USB_Y:g} Z {USB_Z:.2f}, {USB_HOLE[1]:g} (Z) × {USB_HOLE[0]:g} (Y)")
     WARN.extend("배선 그림: " + b for b in wiring_check())   # 판 사이 선은 경첩 구간 안
-    lo = lane_order_search()
-    cur, old = count_crossings(WIRES), count_crossings(build_wires(LANE_ORDER_OLD))
-    free = lane_order_search(groups=False)[0][0]
-    (WARN if lo[0][0] < cur or not grouped(LANE_ORDER) else OKS).append(
-        f"레인 순서 (아래부터 {' · '.join(LANE_NAMES)}, 두 묶음 {'맞음' if grouped(LANE_ORDER) else '안 맞음'}): 판1 배선 교차 {cur} "
-        f"(처음 순서 {old}, 묶음 제약 없는 최소 {free}), 묶음 안 순서 {sum(1 for o in __import__('itertools').permutations(LANE_ORDER) if grouped(o))}가지 중 최소 {lo[0][0]} "
-        f"({sum(1 for r in lo if r[0] == lo[0][0] and r[3] == (0, 1, 2, 3))}안), 전원 사이 GND {'있음' if gnd_between(LANE_ORDER) else '없음'}"
-        + (f" → 더 적은 순서 {lo[0][2]}" if lo[0][0] < cur else ""))
+    cur, cur2 = count_crossings(WIRES), count_crossings(WIRES, "P2")
+    OKS.append(f"배선 교차 (다른 색 선끼리 닿는 곳, 그림 기준): 판1 {cur} (~~옛 20 × 20 레인 13~~), 판2 {cur2}. 띠 뒤 납땜 선 (470µF·분압·두 레인 GND)은 단(높이)마다 따로라 셈에서 뺌")
     print(f"겹침 검사: 경고 {len(WARN)}건")
     for w in WARN:
         print("  경고:", w)
