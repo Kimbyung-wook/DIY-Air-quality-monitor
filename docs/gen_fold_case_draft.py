@@ -146,8 +146,11 @@ LANE = (20.0, 20.0, 1.6)                     # X(레인 길이 방향) × Y(폭,
 LANE_X0, LANE_Y0 = 23.0, 47.5          # 레인 자리: AMS 앵글 핀헤더 참고 외곽(X 22) 오른쪽, 안테나 위 칸(Y 47) 아래
 LANE_H = 2.6                                 # 판1 위 높이: PCB 1.6 + 납땜·선 1.0 3)
 # 2026-12-05 사용자 승인 "레인 순서 최적화": 배선 그림 판1 선 교차가 가장 적은 순서 (lane_order_search, 생성기 검사).
-# ~~5V · GND · 3.3V · GND · SDA · SCL (16 교차)~~ → SDA · GND · 5V · SCL · GND · 3.3V (12 교차, 전원 사이 GND 유지, GND 2줄)
-LANE_ORDER = ("SDA", "GND", "5V", "SCL", "GND2", "3.3V")   # 아래부터 (GND2 = 둘째 GND, SPARE = 예비)
+# ~~5V · GND · 3.3V · GND · SDA · SCL (16 교차)~~ → ~~SDA · GND · 5V · SCL · GND · 3.3V (12 교차)~~
+# 2026-12-05 사용자 "5V/3.3V/GND, SCL/SDA/GND 세 줄씩 나누기": 두 묶음 제약 (LANE_GROUPS) 안에서 교차 최소 →
+# 아래 전원 묶음 3.3V · GND · 5V, 위 신호 묶음 SDA · SCL · GND (13 교차, 전원 사이 GND)
+LANE_GROUPS = (("5V", "3.3V", "GND"), ("SCL", "SDA", "GND2"))   # 3줄 묶음 (각 묶음에 GND 1줄)
+LANE_ORDER = ("3.3V", "GND", "5V", "SDA", "SCL", "GND2")   # 아래부터 (GND2 = 둘째 GND, SPARE = 예비)
 LANE_ORDER_OLD = ("5V", "GND", "3.3V", "GND2", "SDA", "SCL")
 LANE_XV = (0, 1, 2, 3)                       # 센서 묶음이 레인 오른쪽에서 꺾는 X 차례 (배선 그림)
 LANE_NAMES = tuple({"GND2": "GND", "SPARE": "예비"}.get(n, n) for n in LANE_ORDER)
@@ -1480,14 +1483,21 @@ def count_crossings(wires, panel="P1", cables=None):
                if S_[i][0] != S_[j][0] and _touch(S_[i][2], S_[i][3], S_[j][2], S_[j][3]))
 
 
-def lane_order_search():
-    """레인 6줄 순서를 전부 (GND 2줄 720 + GND 1줄·예비 720) 시험해 판1 교차 수 → [(교차, 전원 사이 GND, 순서, 센서 꺾는 차례)] 작은 것부터.
+def grouped(o):
+    """아래 3줄·위 3줄이 각각 LANE_GROUPS 한 묶음 (GND·GND2는 어느 묶음이든 1줄)."""
+    norm = lambda h: frozenset("G" if n.startswith("GND") else n for n in h)
+    return {norm(o[:3]), norm(o[3:])} == {norm(g) for g in LANE_GROUPS}
+
+
+def lane_order_search(groups=True):
+    """레인 6줄 순서를 전부 (GND 2줄 720 + GND 1줄·예비 720, groups = 두 묶음 LANE_GROUPS 144만) 시험해 판1 교차 수 → [(교차, 전원 사이 GND, 순서, 센서 꺾는 차례)] 작은 것부터.
     1단계 센서 꺾는 차례 기본, 2단계 상위 40개만 24가지 차례."""
     from itertools import permutations
     res = []
     for tail in ("GND2", "SPARE"):
         for order in permutations(("5V", "3.3V", "SDA", "SCL", "GND", tail)):
-            res.append((count_crossings(build_wires(order)), order, (0, 1, 2, 3)))
+            if not groups or (tail == "GND2" and grouped(order)):
+                res.append((count_crossings(build_wires(order)), order, (0, 1, 2, 3)))
     res.sort(key=lambda r: r[0])
     best = []
     for _c, order, _x in res[:40]:
@@ -2530,8 +2540,10 @@ def report():
     WARN.extend("배선 그림: " + b for b in wiring_check())   # 판 사이 선은 경첩 구간 안
     lo = lane_order_search()
     cur, old = count_crossings(WIRES), count_crossings(build_wires(LANE_ORDER_OLD))
-    (WARN if lo[0][0] < cur else OKS).append(
-        f"레인 순서 (아래부터 {' · '.join(LANE_NAMES)}): 판1 배선 교차 {cur} (이전 순서 {old}), 1440가지 중 최소 {lo[0][0]} "
+    free = lane_order_search(groups=False)[0][0]
+    (WARN if lo[0][0] < cur or not grouped(LANE_ORDER) else OKS).append(
+        f"레인 순서 (아래부터 {' · '.join(LANE_NAMES)}, 두 묶음 {'맞음' if grouped(LANE_ORDER) else '안 맞음'}): 판1 배선 교차 {cur} "
+        f"(처음 순서 {old}, 묶음 제약 없는 최소 {free}), 묶음 안 순서 {sum(1 for o in __import__('itertools').permutations(LANE_ORDER) if grouped(o))}가지 중 최소 {lo[0][0]} "
         f"({sum(1 for r in lo if r[0] == lo[0][0] and r[3] == (0, 1, 2, 3))}안), 전원 사이 GND {'있음' if gnd_between(LANE_ORDER) else '없음'}"
         + (f" → 더 적은 순서 {lo[0][2]}" if lo[0][0] < cur else ""))
     print(f"겹침 검사: 경고 {len(WARN)}건")

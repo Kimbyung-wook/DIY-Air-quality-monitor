@@ -610,7 +610,7 @@
 <text x="900.0" y="2498.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 공기 (스택): 보드 사이 약 5 띄움 (사용자가 띄워 공기 길 확보) + 판3 7 × 7 구멍</text>
 <text x="900.0" y="2516.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 GH 케이블 → 브레이크아웃 GH (둘 다 판3): SEN68 왼쪽 긴 변 X 24.2, Y ≈31.7에서 나와 바로 옆 브레이크아웃 GH (21.3, 42.7, 긴 변 가운데 4))에 꽂음, 정면 거리 약 11. (SEN68 ↔ 스택 틈 2.92, 케이블은 판2 쪽으로 꺾어 꽂음)</text>
 <text x="900.0" y="2534.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 X 8.89~15.89, Y 39.20~46.20 (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 2.01), 다른 판3 창과 겹침 없음. 칩 위는 스택 브레이크아웃 (아래 항목)</text>
-<text x="900.0" y="2552.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 기판 20 × 20 × 1.6 (실측, 6레인 SDA · GND · 5V · SCL · GND · 3.3V 제안, 납땜·선 포함 높이 2.6 3)): 470µF 8.2 × 12.3 (실측) 눕힘 → 판1 깊이 그대로 (세우면 12.3 + 리드로 판1 앞면 Z +4 이상)</text>
+<text x="900.0" y="2552.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 기판 20 × 20 × 1.6 (실측, 6레인 3.3V · GND · 5V · SDA · SCL · GND 제안, 납땜·선 포함 높이 2.6 3)): 470µF 8.2 × 12.3 (실측) 눕힘 → 판1 깊이 그대로 (세우면 12.3 + 리드로 판1 앞면 Z +4 이상)</text>
 <text x="900.0" y="2570.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 1 tesa 천 테이프 0.3 3): 판1+2 귀 아래 따냄 2 안에서 감김 → 테이프 바깥 ↔ 옆벽 1.80 (판 ↔ 옆벽 틈 0.1)</text>
 <text x="900.0" y="2588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 창 +1 (팬 Ø21.5·Ø7·□8, 중심 그대로; SHT45 □7·SCD41 □10 그대로): SEN68 창끼리 살 최소 4.40, SEN68 외곽(면 A 테이프 자리)까지 최소 2.05; SHT45 □ ↔ 핀 줄 2.01, PCB 뒷면 테이프 자리 □ 양옆 5.39 (핀 줄 쪽) · 5.39; 판3 창 전체 서로 최소 4.40</text>
 <text x="900.0" y="2606.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판3 SCD41 구멍 X 2.10~12.10, Y 2.60~12.60 (센서 중심 7.10, 7.60): 다른 창과 겹침 없음, 판 가장자리까지 2.00. 덮개 윗면 ↔ 판3 틈 1.45 (받침 12)</text>
@@ -631,7 +631,7 @@
 <text x="900.0" y="2876.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (15장, 판 높이를 200 방향으로 눕혀 한 줄에 두 장까지): 모두 들어감, 줄 앞벽 + 판3 / 옆벽 오른 + 옆벽 왼 (USB) / 판1 + 판2 / TFT 받침판 / 바닥 + 뚜껑</text>
 <text x="900.0" y="2894.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.0 (외곽 사각 기준) ≥ SHEET_GAP 2 (공구 지름 3))</text>
 <text x="900.0" y="2912.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 60% (구멍 뺀 판 넓이 35814 / 60000), 남는 곳 (간격 뺀): 81.5 × 106.5, 112.5 × 10.5, 12.5 × 57.0, 39.0 × 18.0, 10.0 × 54.5, 5.0 × 55.0</text>
-<text x="900.0" y="2930.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 순서 (아래부터 SDA · GND · 5V · SCL · GND · 3.3V): 판1 배선 교차 12 (이전 순서 16), 1440가지 중 최소 12 (6안), 전원 사이 GND 있음</text>
+<text x="900.0" y="2930.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 순서 (아래부터 3.3V · GND · 5V · SDA · SCL · GND, 두 묶음 맞음): 판1 배선 교차 13 (처음 순서 16, 묶음 제약 없는 최소 12), 묶음 안 순서 144가지 중 최소 13 (3안), 전원 사이 GND 있음</text>
 <rect x="28.0" y="2966.0" width="1840.0" height="208.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="40.0" y="2988.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
 <text x="40.0" y="3012.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0.1, 슬롯·노치 0.1/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정</text>
