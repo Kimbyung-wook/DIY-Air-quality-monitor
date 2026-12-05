@@ -20,3 +20,4 @@
 - [확인] 2026-12-05 전해 캡 1000µF ×2(5V 1, 3.3V 1), 크기 Ø10.3 × 17.5 실측(사용자) — 문서 영향: docs/spec/decisions.md#dec-pwr-05, docs/spec/design.md — 반영: ☑ (7dc2223·fe12610)
 - [확인] 2026-12-05 STEMMA QT 암-점퍼 200mm ×2(QT① SCD41 납땜, QT② 레인), QT-QT 케이블 안 씀(사용자) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md, docs/project-log.md — 반영: ☑ (0ad1d3e·011f272)
 - [확인] 2026-12-05 부품 가격은 1대 기준, USB 케이블·충전기·테이프·듀폰은 측정기 품목 아님, 6핀 암 핀헤더 110원, 저항 무료(사용자) — 문서 영향: docs/project-log.md#부품-가격-2026-12-05-사용자-정리, docs/build-manual.md — 반영: ☑ (011f272, 매뉴얼은 커밋 전)
+- [확인] 2026-12-05 100nF 세라믹은 ADC 2곳(IO34·IO35)만, 레인 5V·3.3V 단·ZE07 Vin·센서는 생략(사용자: 모듈에 디커플링 있음) — 문서 영향: docs/spec/design.md#des-pwr, docs/build-manual.md, docs/project-log.md, README.md — 반영: ☑
