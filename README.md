@@ -61,6 +61,8 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 측정하는 DIY 측�
 
 ![Z접기 판 펼친 평면도](docs/fold-panel-top.svg)
 
+![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](docs/fold-panel-wiring.svg)
+
 ![케이스 끼움 (부품 뺌)](docs/case-fold-assembly.svg)
 
 ![포맥스 한 장 200 × 300 배치](docs/case-sheet-layout.svg)
@@ -296,7 +298,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    ├── fold-panel-top.svg, case-fold-assembly.svg, case-sheet-layout.svg  # 케이스 폴드 판 초안 5 (포맥스, NodeMCU-32S, 한 장 배치도) ← gen_fold_case_draft.py
+    ├── fold-panel-top.svg, fold-panel-wiring.svg, case-fold-assembly.svg, case-sheet-layout.svg  # 케이스 폴드 판 초안 5 (포맥스, NodeMCU-32S, Fritzing 스타일 배선 그림, 한 장 배치도) ← gen_fold_case_draft.py
     └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 
