@@ -1035,7 +1035,7 @@ def draw_top():
         u0, u1 = to_u(k, x0, x1)
         x, y, w, hh = px(k) + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S
         if keep:
-            sv.rect(x, y, w, hh, "url(#hatch)", "#90a4ae", 1, 3, 'stroke-dasharray="5 4"')
+            sv.rect(x, y, w, hh, "url(#hatch)", "#90a4ae", 1, 3)   # 보이는 판 면의 비움 구역 → 실선
             sv.text(x + w / 2, y + hh / 2 + 4, lab, 10, "#546e7a", 700, "middle")
             return
         if dash:
@@ -1071,7 +1071,7 @@ def draw_top():
     sv.text(px("P1") + (u0 + 1.5) * S, oy0 + to_v(USB_Y + USB_W / 2) * S - 4, "USB-C → 왼쪽 옆벽", 9, MCU, 700)
     a0, a1 = to_u("P1", IW - CLR_SIDE - MCU_ANT - 0.25, IW - CLR_SIDE - 0.25)
     ym = MCU_Y0 + MCU_W / 2
-    sv.rect(px("P1") + a0 * S, oy0 + to_v(ym + MCU_MOD_W / 2) * S, (a1 - a0) * S, MCU_MOD_W * S, "none", MCU, 1, 0, 'stroke-dasharray="3 2"')
+    sv.rect(px("P1") + a0 * S, oy0 + to_v(ym + MCU_MOD_W / 2) * S, (a1 - a0) * S, MCU_MOD_W * S, "none", MCU, 1, 0)   # 모듈 윗면 (보임) → 실선
     sv.text(px("P1") + (a0 + a1) / 2 * S, oy0 + to_v(ym - MCU_MOD_W / 2) * S + 11, "안테나", 9, MCU, 700, "middle")
     box(AMS_MOD[0], *AMS_MOD[1:5], PWR, "", dash=True)
     for nm, x, y in AMSM_PADS:
@@ -1083,14 +1083,14 @@ def draw_top():
         if w[0] == "c":
             _, x, y, d, lab, fn = w
             u, _u = to_u("P3", x, x)
-            sv.circle(px("P3") + u * S, oy0 + to_v(y) * S, d / 2 * S, "url(#vent)", "#78909c", 1, 'stroke-dasharray="4 3"')
+            sv.circle(px("P3") + u * S, oy0 + to_v(y) * S, d / 2 * S, "url(#vent)", "#78909c", 1, 'stroke-dasharray="4 3"' if lab in OWN_WIN else "")   # 점선 = 부품 아래 (가려짐)
             ly = oy0 + to_v(y) * S + ((-d / 2 * S - 5) if "팬" in lab else (d / 2 * S + 12))
             if lab not in OWN_WIN:   # 부품이 덮는 자기 창 이름은 부품 글자에
                 sv.text(px("P3") + u * S, ly, lab + fn, 9, "#546e7a", 700, "middle")
         else:
             _, x0, x1, y0, y1, lab, fn = w
             u0, u1 = to_u("P3", x0, x1)
-            sv.rect(px("P3") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "url(#vent)", "#78909c", 1, 1, 'stroke-dasharray="4 3"')
+            sv.rect(px("P3") + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "url(#vent)", "#78909c", 1, 1, 'stroke-dasharray="4 3"' if lab in OWN_WIN else "")
     for k, col, x0, x1, y0, y1, h, lab, fn in PARTS:
         if k == "P3":
             wl = list(dict.fromkeys(w[5] + w[6] for w in WINDOWS if w[0] == "r" and OWN_WIN.get(w[5]) == lab))
@@ -1146,18 +1146,17 @@ def draw_top():
             u, _u = to_u(pnl, x, x)
             q.append(f"{px(pnl) + u * S:.1f},{oy0 + to_v(y) * S:.1f}")
         sv.e(f'<polyline points="{" ".join(q)}" fill="none" stroke="#e65100" stroke-width="{ZE_WIRE_W * S * 0.5:.1f}" '
-             'stroke-dasharray="6 3" stroke-linecap="round" stroke-linejoin="round"/>')
+             'stroke-linecap="round" stroke-linejoin="round"/>')   # 보이는 면 위 → 실선
     for n, x, y in ZE_PINS:
         if n in ZE_USE:
             u, _u = to_u("P2", x, x)
             sv.circle(px("P2") + u * S, oy0 + to_v(y) * S, 0.7 * S, "#e65100", "none", 0)
     cu0, cu1 = to_u("P3", SEN_CONN_R[0], SEN_CONN_R[1])
-    sv.rect(px("P3") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1, 0,
-            'stroke-dasharray="3 2"')
+    sv.rect(px("P3") + cu0 * S, oy0 + to_v(SEN_CONN_R[3]) * S, (cu1 - cu0) * S, (SEN_CONN_R[3] - SEN_CONN_R[2]) * S, "none", "#e65100", 1.2, 0)   # 면 B 커넥터 (보임) → 실선
     # SEN68 GH 케이블 (판3 안): 커넥터 → 왼쪽 긴 변 → 바로 옆 브레이크아웃 GH
     q = [to_u("P3", x, x)[0] for x in ((SEN_CONN_R[0] + SEN_CONN_R[1]) / 2, SEN_CABLE_X, BRK_GH_XY[0])]
     sv.e(f'<polyline points="{px("P3") + q[0] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} {px("P3") + q[1] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} '
-         f'{px("P3") + q[2] * S:.1f},{oy0 + to_v(BRK_GH_XY[1]) * S:.1f}" fill="none" stroke="#e65100" stroke-width="3" stroke-dasharray="6 3"/>')
+         f'{px("P3") + q[2] * S:.1f},{oy0 + to_v(BRK_GH_XY[1]) * S:.1f}" fill="none" stroke="#e65100" stroke-width="3"/>')
     sv.circle(px("P3") + q[2] * S, oy0 + to_v(BRK_GH_XY[1]) * S, 1.0 * S, "#e65100", "none", 0)
     # SCD41 4핀 (판2) → 경첩 2를 건너 → 판3 스택 핀 줄 (아래 끝 핀부터, QT 안 씀)
     ua = to_u("P2", SCD_HDR[0], SCD_HDR[0])[0]
@@ -1208,18 +1207,19 @@ def draw_top():
         f"SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 "
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 {STACK_GAP:g} 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
-        + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)"),
+        + "케이블 (주황 실선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)"),
         f"SCD41: 판2 왼쪽 아래(바닥 통기구 쪽)에 180° 돌려 PCB 테이프 — 4핀 헤더가 경첩 2 쪽, 센서가 오른쪽 끝 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - TAPE_T - SCD_T:.1f}). 4핀 → 경첩 2를 건너 판3 스택 핀 줄 VIN·GND·SCL·SDA에 선 4가닥 납땜 (주황 실선, QT 커넥터는 안 씀)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(틈 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 따냄 없음",
         f"ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → "
-        f"판1 앞으로 나와 레인 기판 (주황 점선). 캔 Ø{ZE_CAN_D:g}·판3 창 Ø{ZE_GAS_WIN:g}과 안 겹침",
+        f"판1 앞으로 나와 레인 기판 (주황 실선). 캔 Ø{ZE_CAN_D:g}·판3 창 Ø{ZE_GAS_WIN:g}과 안 겹침",
         f"ZE07 캔 윗면 ↔ 판3 {GAP2 - ZE_H:.1f} 5) → 판3 가스 창 Ø{ZE_GAS_WIN:g} 3) 그대로. 470µF 지름 {CAP_D:g} (실측), 길이 {CAP_LEN:g} 3)",
         f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): 핀헤더 떼고 패드 3개(흰 원, 위에서 VIN·OUT·GND)에 선 납땜, 콘덴서 면을 판1에 테이프·칩(SOT-223) 면이 앞 (열), 3.3V 470µF 위 (DEC-PWR-06). "
         f"이점쇄선 = 앵글 핀헤더를 단 채면 {AMSM_HDR_L:g} (참고). TO-220은 예비 (판1에 자리 없음)",
         f"경첩·선 따냄 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같은 자리, 귀 바로 아래, 경첩 1 가장자리로 열림): 경첩 1 테이프가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 틈으로 판 옆면을 따라 지나감. 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (귀 아래 경첩·선 따냄 {RELIEF:g} 안), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
+        "선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 창), 굵은 긴 점선 = 접는 선 (경첩), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)",
         f"판3 점무늬 = 창 ({SEN_WIN_TXT}·ZE07 Ø{ZE_GAS_WIN:g}·SHT45 □{SHT_WIN:g}·SCD41 □{SCD_WIN:g}, SEN68 창은 구멍 + {WIN_EXTRA:g}), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
     for i, s in enumerate(notes):
