@@ -141,9 +141,9 @@ AMSM_L, AMSM_W, AMSM_T = 12.5, 8.3, 4.0     # 실측 2026-12-04 (폭 ~~8.5~~ →
 AMSM_HDR_L = 19.0                            # 앵글 핀헤더 단 채 길이 (높이 7) 실측 → 참고 외곽만
 # 아직 실물 없음·미확인 (초안 값 유지)
 # ~~레인 기판 20 × 20 × 1.6 (2026-12-04 사용자 실측 값, 6줄 가로 레인)~~ → 정정·승인 2026-12-05 (docs/lane-socket-option.svg, 사용자 "Yes, apply it"):
-# 레인 = 눕힌 3핀 암 핀헤더를 판1 위로 3단 쌓고 (높이 Z, 2.54) 핀 꼬리 쪽(왼쪽)에 세운 좁은 PCB 띠로 같은 단끼리 이음. 입구는 오른쪽(+X).
+# 레인 = 눕힌 암 핀헤더 (전원 6핀·신호 4핀)를 판1 위로 3단 쌓고 (높이 Z, 2.54) 핀 꼬리 쪽(왼쪽)에 세운 좁은 PCB 띠로 같은 단끼리 이음. 입구는 오른쪽(+X).
 # 덩어리 2개: 전원 (아래, 단 아래부터 GND·3.3V·5V) · 신호 (위, GND·SCL·SDA) — 사용자: 전원은 아래 NodeMCU에서 오고 신호는 경첩 1 따냄에 가까움.
-# 칸(Y) × 단 3: 전원 4칸 (2026-12-05 TFT VCC 5V 추가로 3 → 4, 5V 단이 모자람) · 신호 3칸 = 21칸. 꽂는 것: AMS1117 (세움), NodeMCU 점퍼 수 핀, ZE07·QT②·TFT 듀폰.
+# 칸(Y) × 단 3: ~~전원 4칸 · 신호 3칸 = 21칸~~ → 2026-12-05 사용자 "전원 Lane은 6핀 핀헤더, I2C는 4핀 Lane": 전원 6칸 (15.24) · 신호 4칸 (10.16) = 30칸, 남는 칸은 빈 칸. 꽂는 것: AMS1117 (세움), NodeMCU 점퍼 수 핀, ZE07·QT②·TFT 듀폰.
 # 470µF는 띠 왼쪽, 분압은 전원 레인 아래 (-Y, NodeMCU 쪽, 2026-12-05 사용자 "레인 밑에 두면 선이 짧겠네") — 둘 다 띠 뒤 납땜.
 # ~~lane_order_search (옛 6줄 순서 검색, 16 → 12 → 13 교차)~~ 지움 — 새 구조는 줄 순서를 사용자가 정함
 LANE_P = 2.54
@@ -154,8 +154,8 @@ LANE_ENT_X = LANE_STRIP_X + LANE_STRIP_T + LANE_HDR_L   # 소켓 입구 (오른�
 LANE_STACK_H = 3 * LANE_P                     # 3단 높이 (+ 테이프)
 DUPONT_BEND = 5.0                             # 꽂힌 듀폰·점퍼 하우징 (DUPONT_L) 뒤 선 굽힘 반경 3)
 LANE_X_END = LANE_ENT_X + DUPONT_L            # 하우징 끝 (선이 나오는 곳)
-LANE_BLOCKS = [("전원", ("GND", "3.3V", "5V"), 51.0), ("신호", ("GND", "SCL", "SDA"), 67.5)]   # (이름, 단 아래부터, 첫 칸 Y)
-LANE_NCOL = {"전원": 4, "신호": 3}            # 칸 수 (전원 4: NodeMCU · ZE07/QT② · TFT · AMS)
+LANE_BLOCKS = [("전원", ("GND", "3.3V", "5V"), 51.0), ("신호", ("GND", "SCL", "SDA"), 72.6)]   # (이름, 단 아래부터, 첫 칸 Y)
+LANE_NCOL = {"전원": 6, "신호": 4}            # 칸 수 = 핀헤더 핀 수 (전원 6핀: NodeMCU · ZE07/QT② · TFT · 빈 · 빈 · AMS, 신호 4핀: NodeMCU · QT② · 빈 · 빈)
 LANE_NSLOT = sum(LANE_NCOL.values()) * 3
 LANE_COLS = {nm: [y0 + k * LANE_P for k in range(LANE_NCOL[nm])] for nm, _r, y0 in LANE_BLOCKS}
 LANE_ROWS = {nm: rows for nm, rows, _y in LANE_BLOCKS}
@@ -164,10 +164,11 @@ LANE_YR = {nm: (c[0] - LANE_P / 2 - 0.6, c[-1] + LANE_P / 2 + 0.6) for nm, c in 
 LANE_SLOTS = {("전원", 0): {"GND": "NodeMCU GND", "5V": "NodeMCU 5V"},
               ("전원", 1): {"GND": "ZE07 GND", "3.3V": "QT② 3.3V", "5V": "ZE07 Vin"},
               ("전원", 2): {"GND": "TFT GND", "5V": "TFT VCC"},          # TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 확인됨 (사용자 2026-12-05)
-              ("전원", 3): {"GND": "AMS GND", "3.3V": "AMS VOUT", "5V": "AMS VIN"},
+              ("전원", 3): {}, ("전원", 4): {},                          # 빈 칸 (AMS 몸통 +Y가 위 칸을 막지 않게 AMS는 맨 위 칸)
+              ("전원", 5): {"GND": "AMS GND", "3.3V": "AMS VOUT", "5V": "AMS VIN"},
               ("신호", 0): {"SCL": "NodeMCU SCL", "SDA": "NodeMCU SDA"},
               ("신호", 1): {"GND": "QT② GND", "SCL": "QT② SCL", "SDA": "QT② SDA"},
-              ("신호", 2): {}}
+              ("신호", 2): {}, ("신호", 3): {}}
 AMS_HDR_OUT = 3.0                             # 앵글 핀헤더 플라스틱이 콘덴서 면 밖으로 (높이 7 − 모듈 4)
 AMS_COL_Y = LANE_COLS["전원"][-1]
 AMS_ST = (LANE_ENT_X + 1.0, LANE_ENT_X + 1.0 + 12.5, AMS_COL_Y - LANE_P / 2 + 0.5, AMS_COL_Y + AMS_HDR_OUT + 4.0)   # 세운 모듈 정면 투영 3)
@@ -906,7 +907,7 @@ def check():
     warn.extend("레인: " + b for b in lane_bad)
     nslot = sum(len(v) for v in LANE_SLOTS.values())
     (warn if lane_bad else ok).append(
-        f"레인 (2026-12-05 정정·승인, ~~20 × 20 레인 기판~~): 눕힌 3핀 암 핀헤더 3단 + 세운 PCB 띠 {LANE_STRIP_T:g} 3), X {LANE_STRIP_X:g}~{LANE_ENT_X:.1f} (입구 오른쪽), "
+        f"레인 (2026-12-05 정정·승인, ~~20 × 20 레인 기판~~): 눕힌 암 핀헤더 (전원 6핀·신호 4핀) 3단 + 세운 PCB 띠 {LANE_STRIP_T:g} 3), X {LANE_STRIP_X:g}~{LANE_ENT_X:.1f} (입구 오른쪽), "
         f"전원 Y {LANE_YR['전원'][0]:.1f}~{LANE_YR['전원'][1]:.1f} (단 아래부터 {'·'.join(LANE_ROWS['전원'])}), 신호 Y {LANE_YR['신호'][0]:.1f}~{LANE_YR['신호'][1]:.1f} ({'·'.join(LANE_ROWS['신호'])}). "
         f"칸 {nslot}/{LANE_NSLOT} 사용 (전원 {LANE_NCOL['전원']}칸 · 신호 {LANE_NCOL['신호']}칸 × 3단). 깊이 3단 {stack:.2f} · AMS1117 세움 Z {AMS_ST_Z[0]:.2f}~{AMS_ST_Z[1]:.2f} 3) ≤ 판1 앞 {front:.1f}. "
         f"꽂힌 하우징 {DUPONT_L:g} 3) 끝 X {LANE_X_END:.1f} → 따냄·옆벽까지 {bend:.1f} (굽힘 {DUPONT_BEND:g} 3)), 판1 부품·안테나 비움과 겹침 없음. "
@@ -2318,7 +2319,7 @@ def draw_assembly():
         (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 받침판 핀헤더 창으로 뒤로 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
-        (f"· 레인: 눕힌 3핀 암 핀헤더 3단 + PCB 띠 3) (~~20 × 20 레인 기판~~), AMS1117 세움 (폭 8.3 실측, 핀 가운데 3)), 470µF {CAP_D:g} × {CAP_LEN:g} 실측. ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
+        (f"· 레인: 눕힌 암 핀헤더 (전원 6핀·신호 4핀) 3단 + PCB 띠 3) (~~20 × 20 레인 기판~~), AMS1117 세움 (폭 8.3 실측, 핀 가운데 3)), 470µF {CAP_D:g} × {CAP_LEN:g} 실측. ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
         ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로", False),
         (f"· 벽 접합: 핑거 조인트 (E·G·H, 끼움 {FJ_CLR:g}/쪽 → 시험 조각으로 맞춤). 뚜껑도 핑거 (뒤가 열려 밀어 올리기 쉬움, 접착 안 함), 다른 벽은 접착 여부 미정. A·B·C 단면은 톱니 생략. 아직 안 그림: 선 배치", False),
     ]
