@@ -446,7 +446,7 @@ flowchart LR
 
 ## HTTP API 요약
 
-GET 외는 토큰 필요 — 스키마 기준은 [design.md DES-NET-03](docs/spec/design.md#des-net-03-http-api--구현-일부-계획--스키마-단일-기준).
+GET 외는 토큰 필요 — 스키마 기준은 [design.md DES-NET-03](docs/spec/design.md#des-net-03-http-api--구현--스키마-단일-기준).
 
 - 🔒 표시: `X-Auth-Token` 헤더 필요
 - 토큰 생성: 처음 설정할 때
