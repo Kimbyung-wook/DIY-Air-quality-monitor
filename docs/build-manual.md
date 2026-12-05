@@ -130,7 +130,7 @@
 
 **쓰지 않거나 보류한 부품**
 
-- USB-C 전원 브레이크아웃: 보류, 시험 후 결정 (DEC-PWR-04)[^bo]
+- USB-C 전원 브레이크아웃: 안 씀, 보드 USB-C 포트로만 급전 (DEC-PWR-08, 2026-12-05)[^bo]
 - 18650 홀더·셀, ESP32-S3-DevKitC-1: 사용 안 함[^unused]
 
 [^s2]: 근거: [project-log.md](project-log.md) §1 BOM·구매 내역, [design.md](spec/design.md) DES-PWR-01·02·HW-01, [measurements/2026-12-04-part-dimensions.md](measurements/2026-12-04-part-dimensions.md), [parts/README.md](parts/README.md), 생성기 상수 ([gen_fold_case_draft.py](gen_fold_case_draft.py)).
@@ -145,7 +145,7 @@
 [^c1000]: Ø10.3 × 17.5 (실측). 사용자 결정 2026-12-05, 예전 470µF 대신. §11 #8.
 [^usbc]: 구멍은 일반 플러그 몸통 12.4 × 6.5 **(가정)** → 사면 몸통 실측 후 구멍 수정.
 [^qt]: QT①: 브레이크아웃 QT → SCD41, 점퍼 끝을 잘라 SCD41 4핀에 납땜 (경로 약 83, 남는 약 128은 잘라 냄). QT②: 브레이크아웃 QT → 레인 소켓 칸 3에 점퍼 핀을 꽂음 (경로 약 151, 남는 약 69는 묶어 정리). 브레이크아웃·SHT45는 QT-QT로 잇지 않음 (SHT45는 핀헤더 4핀 납땜 스택).
-[^bo]: 쓰면 보드 USB와 동시에 꽂지 말 것.
+[^bo]: 옛 상태: 보류, 시험 후 결정 (DEC-PWR-04). 썼다면 보드 USB와 동시에 꽂지 말아야 했음.
 [^unused]: 2026-12-02 배터리 제외, 2026-12-04 DEC-HW-14.
 
 ### 2.2 소모품
@@ -813,7 +813,6 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 - 백라이트 전류 → `AQ_BACKLIGHT_PWM` 결정
 - 클래식 ESP32 ADC 34·35 정확도[^adc]
 - AMS1117 발열·3.3V 잡음, 드롭아웃 여유 (보드 5V 4.7~4.9V 가정)
-- USB-C 전원 브레이크아웃 사용 여부 (시험 후 결정)
 
 ### 부품·치수 (케이스 생성기에 영향)
 
