@@ -144,6 +144,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Token: drawToken(c, ctx); break;
     case ui::Page::Info: drawInfo(c, ctx); break;
     case ui::Page::TempSource: drawTempSource(c, ctx); break;
+    case ui::Page::FontSizes: drawFontSizes(c, ctx); break;
   }
 }
 

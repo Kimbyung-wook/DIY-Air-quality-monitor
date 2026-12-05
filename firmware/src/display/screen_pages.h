@@ -25,5 +25,6 @@ void drawAltitude(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 
 }  // namespace screen

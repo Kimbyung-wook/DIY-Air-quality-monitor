@@ -507,13 +507,13 @@ function drawGraph() {
 
 // ---------------------------------------------------------------- 화면: 메뉴
 // 분류별 (2026-12-05 사용자 결정): 통신 → 화면 → 센서 → 기타. 펌웨어 lib/ui/menu.h MenuItem·touch_layout.h menuRow와 같은 좌표
-// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 396px > 298px → 위아래로 끌어 스크롤
+// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 426px > 298px → 위아래로 끌어 스크롤
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['API 토큰', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
     ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c']]],
-  ['기타', [['기기 정보 (전압·버전)', 'info']]],
+  ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
@@ -650,6 +650,42 @@ function drawSensors() {
   if (S.sScroll > starts[cur]) secHead(secs[cur], cur + 1 < secs.length ? Math.min(top, top + starts[cur + 1] - S.sScroll - HH) : top);  // 다음 머리줄이 오면 밀어 올림
   g.restore();
   if (maxScroll > 0) {  // 스크롤 막대
+    const bh = Math.max(20, view * view / total), by = top + (view - bh) * (S.sScroll / maxScroll);
+    rrect(W - 4, by, 3, bh, 1, '#6a6a6a');
+  }
+}
+
+// ---------------------------------------------------------------- 화면: 글자 크기 보기 (REQ-UI-44)
+// 펌웨어 src/display/screen_fonts.cpp와 같은 배치: 덩어리 높이 touch_layout.h kFontRowH, 설명 12px 위 + 예시 y+17부터
+const FONT_ROWS = [
+  ['12px', '단위·설명·표 머리', { s: 12 }, '온도 23.5°C · PM2.5 12 ug/m³', 36],
+  ['12px 굵게', '지금 안 씀', { s: 12, b: true }, '온도 23.5°C · PM2.5 12 ug/m³', 36],
+  ['14px', '본문·목록·값', { s: 14 }, '온도 23.5°C PM2.5 12 ug/m³', 38],
+  ['14px 굵게', '타일 이름·경고 단계', { s: 14, b: true }, '온도 23.5°C PM2.5 12', 38],
+  ['16px', '제목줄·버튼', { s: 16 }, '온도 23.5°C PM2.5', 40],
+  ['숫자 12pt', '알약 이름·기준 값·AP', { f: NUM, s: 20, b: true }, 'PM2.5 12345678', 40],
+  ['숫자 18pt', '넘칠 때 값·큰 -/+', { f: NUM, s: 28, b: true }, '23.5 1000 -+', 48],
+  ['숫자 24pt', '메인 값·보정·고도', { f: NUM, s: 34, b: true }, '23.5 420', 60],
+];
+const FONT_MID = [6, 6, 7, 7, 8, 9, 13, 17];  // 예시 글자 위쪽(y+17)에서 글자 가운데까지
+function drawFontSizes() {
+  header('글자 크기', '메뉴', 'menu');
+  rect(0, 21, W, 16, '#101010');
+  txt('화면 글자 기준 · 위아래로 끌어 보기', 8, 29, { s: 12, c: C.dim });
+  const top = 38, total = FONT_ROWS.reduce((a, r) => a + r[4], 4), view = H - top, maxScroll = Math.max(0, total - view);
+  S.sScroll = Math.min(Math.max(0, S.sScroll), maxScroll);
+  S.scrollKey = 'sScroll'; S.scrollMax = maxScroll;
+  g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
+  let y = top + 2 - S.sScroll;
+  FONT_ROWS.forEach(([size, use, o, sample, h], i) => {
+    txt(size, 8, y + 8, { s: 12, c: C.accent });
+    txt(use, W - 8, y + 8, { s: 12, a: 'right', c: C.dim });
+    txt(sample, 8, y + 17 + FONT_MID[i], o);
+    hline(4, W - 4, y + h - 1, '#202020');
+    y += h;
+  });
+  g.restore();
+  if (maxScroll > 0) {
     const bh = Math.max(20, view * view / total), by = top + (view - bh) * (S.sScroll / maxScroll);
     rrect(W - 4, by, 3, bh, 1, '#6a6a6a');
   }
@@ -948,7 +984,7 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes };
 function draw() {
   hits = []; S.onSwipe = null; S.scrollKey = null;
   rect(0, 0, W, H, C.bg);
@@ -1087,6 +1123,8 @@ const SHOTS = {
   threshold_edit: () => { S.edit = Object.assign({ k: 'temp', sel: 'w1', err: '' }, clone({ cond: 'out', warn: [18, 28], danger: [16, 32] })); go('thrEdit'); },
   sensors: () => go('sensors'),
   sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
+  font_sizes: () => go('fontSizes'),
+  font_sizes_scrolled: () => { go('fontSizes'); S.sScroll = 1000; },  // 맨 아래 (숫자 18·24pt)
   i2c: () => { S.i2cStart = -1e9; go('i2c'); },
   wifi: () => go('wifi'),
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },

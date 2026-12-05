@@ -95,6 +95,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
+    case MenuItem::FontSizes: return "글자 크기 보기";
     default: return "?";
   }
 }
@@ -126,7 +127,8 @@ void Menu::go(Page p) {
 
 void Menu::clampScroll() {
   const int view = layout::kHeight - layout::kListTop;
-  const int max = content_h_ > view ? content_h_ - view : 0;
+  const int content = page_ == Page::FontSizes ? layout::kFontContentH : content_h_;  // 그 밖(센서 값)은 main이 알려 준 높이
+  const int max = content > view ? content - view : 0;
   scroll_ = clampi(scroll_, 0, max);
   const int mview = layout::kHeight - layout::kMenuTop;
   menu_scroll_ = clampi(menu_scroll_, 0, layout::kMenuContentH > mview ? layout::kMenuContentH - mview : 0);
@@ -155,7 +157,7 @@ Action Menu::onTouch(const touch::Event& ev) {
       }
       return Action();
     case EventType::Drag:
-      if (page_ == Page::Sensors) {
+      if (page_ == Page::Sensors || page_ == Page::FontSizes) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
       } else if (page_ == Page::Menu) {
@@ -225,6 +227,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::TempSource: go(Page::TempSource); break;
           case MenuItem::TouchCal: go(Page::TouchCal); break;
           case MenuItem::Info: go(Page::Info); break;
+          case MenuItem::FontSizes: go(Page::FontSizes); break;
           default: break;
         }
         break;

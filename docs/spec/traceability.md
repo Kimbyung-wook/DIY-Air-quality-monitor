@@ -7,13 +7,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 149 = 유효 136 + 폐기 13).
+상태별 개수 (2026-12-05 표에서 셈, 전체 150 = 유효 137 + 폐기 13).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
 | 실물 부분 확인 | 5 | 구현 · 실물 부분 확인 4, 구현 · 시험 통과 · 실물 부분 확인 1 |
-| 실물 미확인 | 106 | 구현 · 실물 미확인 103, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 미확인 | 107 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 40 | 0 | 0 | 0 | 8 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 41 | 0 | 0 | 0 | 8 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 1 | 8 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -188,6 +188,7 @@
 | REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screen_settings.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-41] |
 | REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screen_net.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screen_net.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
+| REQ-UI-44 | DES-UI-01 | — | lib/ui/menu (`Page::FontSizes`), lib/ui/touch_layout.h (`kFontRowH`), src/display/screen_fonts.cpp (`drawFontSizes`) | test_menu `test_font_sizes_page_scrolls`, 시뮬레이터 font_sizes.png | VER-UI-44 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |

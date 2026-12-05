@@ -38,6 +38,7 @@ enum class Page : uint8_t {
   TouchCal,    // 터치 보정 안내 ([시작])
   Info,        // 기기 정보
   TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
+  FontSizes,   // 글자 크기 보기 (읽기 전용, 스크롤, REQ-UI-44)
 };
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 분류별로 통신 → 화면 → 센서 → 기타.
@@ -58,6 +59,7 @@ enum class MenuItem : uint8_t {
   I2cScan,
   // 기타
   Info,
+  FontSizes,
   kCount
 };
 

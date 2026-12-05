@@ -41,12 +41,12 @@ constexpr int kWifiIconX = 3, kHubIconX = 38;
 // 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
 inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
 
-// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 11개 (28px, 30px 간격).
+// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 12개 (28px, 30px 간격).
 // 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
 // 내용(396px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 4, 10, 11};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 4, 10, 12};
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
@@ -59,6 +59,12 @@ inline Rect menuRow(int i) {
 // 스크롤 한계 계산용: 목록 내용 높이 (제목줄 아래부터 마지막 줄 끝 + 여백 4)
 constexpr int kMenuContentH =
     kMenuGroupCount * kMenuHeadH + kMenuGroupFirst[kMenuGroupCount] * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
+
+// 글자 크기 보기 (REQ-UI-44): 크기마다 한 덩어리 (설명 12px 한 줄 + 예시 글자), 센서 값처럼 위아래 끌어 스크롤.
+// 순서: 12 · 12 굵게 · 14 · 14 굵게 · 16 · 숫자 12pt · 숫자 18pt · 숫자 24pt. 높이 = 설명 16 + 예시 칸 + 여백
+constexpr int kFontRowCount = 8;
+constexpr int kFontRowH[kFontRowCount] = {36, 36, 38, 38, 40, 40, 48, 60};
+constexpr int kFontContentH = 36 + 36 + 38 + 38 + 40 + 40 + 48 + 60 + 4;  // 340 (test_menu가 합을 확인)
 
 // 온습도 출처 (REQ-SEN-03): 자동·SHT45·SEN68·SCD41 네 줄 (이름 14px + 정확도 12px 두 줄)
 constexpr int kTempModeY0 = 26, kTempModePitch = 56, kTempModeH = 52;

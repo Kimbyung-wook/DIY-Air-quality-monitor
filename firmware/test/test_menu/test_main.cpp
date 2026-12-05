@@ -130,6 +130,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
+      {MenuItem::FontSizes, Page::FontSizes},
   };
   for (const auto& c : cases) {
     Menu m = at(c.item);
@@ -146,7 +147,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
   for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
   }
-  const Rect last = row(MenuItem::Info);
+  const Rect last = row(MenuItem::FontSizes);
   TEST_ASSERT_EQUAL(last.y + last.h + 4 - layout::kMenuTop, layout::kMenuContentH);  // 스크롤 한계 = 마지막 줄 끝
   TEST_ASSERT_TRUE(row(MenuItem::Wifi).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
 }
@@ -158,7 +159,7 @@ void test_menu_groups_order_and_headers() {
       {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::TouchCal, 1},
       {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
       {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},
-      {MenuItem::Info, 3},
+      {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},
   };
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), static_cast<int>(sizeof order / sizeof order[0]));
   int prev_bottom = 0;
@@ -202,7 +203,9 @@ void test_menu_scrolls_and_keeps_position() {
   m.onTouch(e);
   TEST_ASSERT_EQUAL(max, m.scroll());
   const Rect info = visibleRow(m, MenuItem::Info);
-  TEST_ASSERT_TRUE(info.y + info.h <= layout::kHeight);  // 맨 아래 줄이 보임
+  TEST_ASSERT_TRUE(info.y + info.h <= layout::kHeight);
+  const Rect fonts = visibleRow(m, MenuItem::FontSizes);
+  TEST_ASSERT_TRUE(fonts.y + fonts.h <= layout::kHeight);  // 맨 아래 줄이 보임
   tap(m, info);
   TEST_ASSERT_EQUAL(Page::Info, m.page());
   TEST_ASSERT_EQUAL(0, m.scroll());  // 하위 화면은 자기 스크롤
@@ -768,6 +771,32 @@ void test_factory_reset_needs_hold_on_info() {
   TEST_ASSERT_TRUE(hold(other, layout::kFactoryReset).type != ActionType::FactoryReset);
 }
 
+// 글자 크기 보기 (REQ-UI-44): 기타 › 글자 크기 보기, 읽기 전용, 끌어 스크롤 (한계에서 멈춤), 뒤로 → 메뉴
+void test_font_sizes_page_scrolls() {
+  int sum = 4;
+  for (int i = 0; i < layout::kFontRowCount; ++i) sum += layout::kFontRowH[i];
+  TEST_ASSERT_EQUAL(sum, layout::kFontContentH);
+  Menu m = at(MenuItem::FontSizes);
+  TEST_ASSERT_EQUAL(Page::FontSizes, m.page());
+  TEST_ASSERT_EQUAL_STRING("글자 크기 보기", menuLabel(MenuItem::FontSizes));
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{20, 150, 10, 10}).type);  // 내용을 눌러도 아무 일 없음
+  TEST_ASSERT_EQUAL(Page::FontSizes, m.page());
+  Event e;
+  e.type = EventType::Drag;
+  e.x = 120;
+  e.y = 200;
+  e.dy = -1000;
+  m.onTouch(e);
+  const int max = layout::kFontContentH - (layout::kHeight - layout::kListTop);
+  TEST_ASSERT_TRUE(max > 0);
+  TEST_ASSERT_EQUAL(max, m.scroll());
+  e.dy = 1000;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+  tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tile_opens_graph_of_that_item);
@@ -813,5 +842,6 @@ int main(int, char**) {
   RUN_TEST(test_main_layout_page_navigation_and_cycling);
   RUN_TEST(test_select_rows_open_graph_of_chosen_item);
   RUN_TEST(test_factory_reset_needs_hold_on_info);
+  RUN_TEST(test_font_sizes_page_scrolls);
   return UNITY_END();
 }
