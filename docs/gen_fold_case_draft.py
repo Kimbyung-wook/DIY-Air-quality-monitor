@@ -424,15 +424,18 @@ QT1_ROUTE = [("P3", [(QT_X, QT1[1]), (QT_X, QT1[1] - QT_PLUG_L - 0.4), (QT_SIDE,
 QT2_ROUTE = [("P3", [(QT_X, QT2[1]), (QT_X, QT2[1] + QT_PLUG_L + 1.2), (QT_SIDE, QT2[1] + QT_PLUG_L + 1.2), (QT_SIDE, QT2_CROSS_Y), (CLR_SIDE, QT2_CROSS_Y)]),
              ("P2", [(CLR_SIDE, QT2_CROSS_Y), (1.0, QT2_CROSS_Y), (1.0, QT2_SLIT_Y), (HOLE_XC, QT2_SLIT_Y)]),
              ("P1", [(HOLE_XC, QT2_SLIT_Y), QT2_FAN])]
-QT_STD = (50, 100, 150, 200, 300)                 # 흔한 STEMMA QT 케이블 길이 (mm)
+# ~~QT_STD = (50, 100, 150, 200, 300) 경로 + 15 %로 규격 고르기~~ → 2026-12-05 사용자: 둘 다 "STEMMA QT 암 - 점퍼핀 수 100mm" (QT-QT 안 씀).
+# QT① 점퍼 끝을 잘라 SCD41에 납땜, QT② 점퍼 핀을 레인 소켓에 꽂음 → 100 고정으로 검사 (경로 + 15 % ≤ 100)
+QT_FIXED = 100
+QT_MARGIN = 1.15
 
 
 def qt_len(route, z_rise=Z_BRK_TOP + QT_PLUG_H / 2):
     """케이블 길이: 펼친 경로 + 경첩 틈 (판2–판3 GAP2, 판1–판2 GAP1) + 플러그 높이에서 판으로 내려옴. → (경로, 필요(+15 %), 규격)"""
     L = sum(math.hypot(b[0] - a[0], b[1] - a[1]) for _k, q in route for a, b in zip(q, q[1:]))
     L += sum(GAP2 if {a[0], b[0]} == {"P2", "P3"} else GAP1 for a, b in zip(route, route[1:])) + z_rise
-    need = L * 1.15
-    return L, need, next((c for c in QT_STD if c >= need), None)
+    need = L * QT_MARGIN
+    return L, need, (QT_FIXED if need <= QT_FIXED else None)
 
 
 # ================================================================ 깊이 쌓기 (Z)
@@ -808,10 +811,25 @@ def check():
                                   f"Z {vz0:.2f}~{vz1:.2f} (판2 뒤 {Z_P2B:g} ~ 판3 {Z_P3:g} 사이): 슬롯과 살 {near:.2f}, 옆벽과 {VENT_X[0] - VENT_W / 2:g}"
                                   + (f" — 겹침 {vbad}" if vbad else ""))
     # STEMMA QT 케이블 2개: 길이·규격, 플러그 (입구 앞 여유) ↔ 판3 창·SEN68·SCD41+받침·GH·ZE07 캔
-    for nm, route, to in (("QT①", QT1_ROUTE, "SCD41 4핀"), ("QT②", QT2_ROUTE, "레인 (판1)")):
+    for nm, route, to in (("QT①", QT1_ROUTE, "SCD41 4핀 (점퍼 끝 잘라 납땜)"), ("QT②", QT2_ROUTE, "레인 (판1, 점퍼 핀 꽂음)")):
         L, need, std = qt_len(route)
-        (warn if std is None else ok).append(f"STEMMA QT 케이블 {nm} 브레이크아웃 → {to}: 펼친 경로 + 경첩 틈 + 플러그 높이 {Z_BRK_TOP + QT_PLUG_H / 2:.1f} = {L:.0f}, "
-                                             f"+15 % = {need:.0f} → 규격 {std} mm 3)")
+        extra = ""
+        if nm == "QT②":   # 판1 팬 → 칸 하우징 끝까지 (점퍼 4가닥 중 가장 긴 것)
+            fan = max(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(q, q[1:])) for _n, sg in WIRES for k, q in sg
+                      if k == "P1" and abs(q[0][0] - QT2_FAN[0]) < 1e-6)
+            L += fan
+            need = L * QT_MARGIN
+            std = QT_FIXED if need <= QT_FIXED else None
+            extra = f" (판1 팬 → 칸 {fan:.0f} 포함)"
+            # 대안: 판2–판3 틈 안에서 경첩 1 따냄으로 바로 (경첩 2 안 거침) → 판3를 펼칠 때 QT② 플러그를 뽑음
+            q2 = (QT_X, QT2[1] + QT_PLUG_L + 1.2)
+            Ld = QT_PLUG_L + 1.2 + abs(QT2_SLIT_Y - q2[1]) + abs(HOLE_XC - q2[0]) + GAP1 + Z_BRK_TOP + QT_PLUG_H / 2 + fan
+        msg = (f"STEMMA QT 케이블 {nm} 브레이크아웃 → {to}: 펼친 경로 + 경첩 틈 + 플러그 높이 {Z_BRK_TOP + QT_PLUG_H / 2:.1f}{extra} = {L:.0f}, "
+               f"+{(QT_MARGIN - 1) * 100:.0f} % = {need:.0f} " + (f"≤ {QT_FIXED} mm (사용자 케이블)" if std else f"> {QT_FIXED} mm (사용자 케이블) 모자람"))
+        if nm == "QT②" and std is None:
+            msg += (f" → 대안 ① 150~200 mm 암-점퍼 케이블, ② 판2–판3 틈 안에서 경첩 1 따냄으로 바로 (경첩 2·판2 건너기 안 함, 약 {Ld:.0f} + 15 % = {Ld * QT_MARGIN:.0f}): "
+                    f"판3를 펼칠 때 QT② 플러그를 브레이크아웃에서 뽑음")
+        (warn if std is None else ok).append(msg)
     plug_z = (Z_BRK_TOP, Z_BRK_TOP + QT_PLUG_H)   # 판3에서
     def zr(h_from_p2):   # 판2 부품 높이 → 판3에서 Z 구간
         return (GAP2 - h_from_p2, GAP2)
@@ -1822,8 +1840,8 @@ def draw_wiring():
     # 경첩을 건너는 곳 표시
     L1, _n1, std1 = qt_len(QT1_ROUTE)
     L2, _n2, std2 = qt_len(QT2_ROUTE)
-    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[0]) * S + 22, f"QT① → SCD41 ({std1} mm)", 10, "#455a64", 700, "middle", lab_halo)
-    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[1]) * S - 10, f"QT② → 레인 ({std2} mm)", 10, "#455a64", 700, "middle", lab_halo)
+    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[0]) * S + 22, f"QT① → SCD41 ({QT_FIXED} mm 암-점퍼, 끝 잘라 납땜)", 10, "#455a64", 700, "middle", lab_halo)
+    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[1]) * S - 10, f"QT② → 레인 ({QT_FIXED} mm 암-점퍼, 핀 꽂음" + (")" if std2 else " · 모자람 ▲)"), 10, "#455a64", 700, "middle", lab_halo)
     sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + to_v(HOLE_Y[1]) * S - 12, "따냄: QT② + ZE07 3가닥", 10, "#455a64", 700, "middle", lab_halo)
 
     # ---- TFT (앞벽, 판 아님): 핀헤더 + 이름표
@@ -1885,8 +1903,8 @@ def draw_wiring():
         "판1 전원: USB-C(왼쪽 옆벽) → 보드 5V·GND 핀 납땜 → 점퍼 수 핀 → 레인 칸 1 (눕힌 6핀 암 핀헤더 5단, 아래부터 GND·3.3V·5V·SCL·SDA). AMS1117은 세워 맨 위 칸 6에 꽂음 (VIN → 5V, VOUT → 3.3V 센서 전용, 보드 3V3와 안 이음, 칸 6 SCL 단은 몸통에 막힘)",
         f"레인 띠 뒤 납땜 (가는 선): {CAP_UF}µF ×2 다리 (5V · 3.3V) · 분압 입력·GND. 꽂는 선 끝 = 듀폰·점퍼 하우징 (검은 막대, 칸마다 5단 겹침)",
         "판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)",
-        f"STEMMA QT ② (약 {L2:.0f} → {std2} mm): 브레이크아웃 위 변 QT② → 판3 가장자리 → 경첩 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 경첩 1 따냄 → 판1 레인 오른쪽에서 4가닥 납땜 (3.3V·GND·SDA·SCL)",
-        f"STEMMA QT ① (약 {L1:.0f} → {std1} mm): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
+        f"STEMMA QT ② 암-점퍼 {QT_FIXED} mm (경로 약 {L2:.0f}, 판1 팬 → 칸 약 10 더함" + (")" if std2 else " → 모자람 ▲)") + ": 브레이크아웃 위 변 QT② → 판3 가장자리 → 경첩 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 경첩 1 따냄 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)",
+        f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
         "SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
         "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 경첩 1 따냄 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND → 칸 4. RXD 미연결 (DEC-HW-09)",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). 보드 GND는 TFT GND에도",
