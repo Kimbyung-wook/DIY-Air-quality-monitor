@@ -18,7 +18,7 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   drawHeader(c, "기기 정보", "메뉴", ctx.touch);
   // 글자: 모두 14 (DEC-UI-41)
-  text(c, fontLabel(), kText, middle_left, 10, 34, "전압");
+  pillText(c, fontLabel(), kText, middle_left, 6, 34, "전압");  // 알약 (DEC-UI-42)
   text(c, fontLabel(), kDim, middle_right, 120, 34, "현재");
   text(c, fontLabel(), kDim, middle_right, 175, 34, "최저");
   text(c, fontLabel(), kDim, middle_right, 230, 34, "최고");

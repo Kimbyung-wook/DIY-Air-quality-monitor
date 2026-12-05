@@ -23,7 +23,7 @@ void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   // 순서·높이는 touch_layout.h kFontRowH (메뉴 스크롤 한계와 같은 값)
   const FontRow rows[L::kFontRowCount] = {
       {"12px", "메뉴 밖만: 단위·눈금", fontSmall(), "온도 23.5°C · PM2.5 12 ug/m³"},
-      {"14px", "메뉴·목록·값·안내", fontLabel(), "온도 23.5°C PM2.5 12 ug/m³"},
+      {"14px", "메뉴·목록·값·안내", fontLabel(), "온도 23.5°C"},
       {"16px", "제목줄·버튼", fontMid(), "온도 23.5°C PM2.5"},
       {"숫자 12pt", "알약 이름·기준 값·AP", &fonts::FreeSansBold12pt7b, "PM2.5 12345678"},
       {"숫자 18pt", "넘칠 때 값·큰 -/+", fontNum(), "23.5 1000 -+"},
@@ -42,6 +42,10 @@ void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       text(c, fontLabel(), kAccent, top_left, 8, y + 2, r.size);  // 설명 14 (메뉴 안, DEC-UI-41)
       text(c, fontLabel(), kDim, top_right, kWidth - 8, y + 2, r.use);
       text(c, r.font, kText, top_left, 8, y + 19, r.sample);
+      if (i == 1) {  // 14 줄: 옛 굵은 글자 자리의 알약 반전도 보임 (DEC-UI-42)
+        c.setFont(r.font);
+        pillText(c, fontLabel(), kText, top_left, 8 + c.textWidth(r.sample) + 8, y + 18, "강조 알약");
+      }
       c.drawFastHLine(4, y + h - 1, kWidth - 8, kGrid);
     }
     y += h;

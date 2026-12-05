@@ -39,7 +39,7 @@ constexpr uint16_t kHoldAccent = 0x1A6F;  // 2초 버튼 진행 막대·대기 �
 // 한글 글자 크기는 세 가지 (2026-12-05 사용자 결정, UI_DESIGN §2 글자 크기 표):
 //   12 보조 (그래프 눈금, raw 열, 상태바, 표 머리, 작은 안내) · 14 본문 (목록·표·값·설명) · 16 제목·버튼·강조
 //   10(kr10)은 쓰지 않음 (작아서 실물에서 읽기 어려움)
-// 글자 규칙 (DEC-UI-41): 굵은 글꼴 없음 (강조는 색), 메뉴와 메뉴 안 화면은 14 이상. 12는 메뉴 밖(메인 단위·상태바·그래프 눈금)만
+// 글자 규칙 (DEC-UI-41): 굵은 글꼴 없음 (강조는 알약 반전 pillText, DEC-UI-42), 메뉴와 메뉴 안 화면은 14 이상. 12는 메뉴 밖(메인 단위·상태바·그래프 눈금)만
 inline const lgfx::IFont* fontSmall() { return &aqfont::kr12; }  // 메뉴 밖에서만
 inline const lgfx::IFont* fontLabel() { return &aqfont::kr14; }
 inline const lgfx::IFont* fontMid() { return &aqfont::kr16; }
@@ -74,6 +74,13 @@ struct ButtonStyle {
   bool hold = false;                  // 2초 버튼: 진행 막대
   uint16_t hold_color = kDanger;
 };
+
+// 알약 반전 글자 (DEC-UI-42): 양 끝 반원 상자를 box 색으로 채우고 글자는 검정. 옛 굵은 글자 자리
+// 높이 = 글꼴 높이 + 4 (14 → 18), 반지름 = 높이/2, 좌우 여백 = 반지름 − 2 (글자가 반원 안쪽까지 와도 안 닿음)
+// d: 상자 기준점 (left·center·right × top·middle). 반환: 상자 폭
+int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t box, lgfx::textdatum_t d, int x, int y,
+             const char* s);
+int pillWidth(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s);
 
 // 고른(켜진) 버튼은 파랑으로 채움 (기간·조건·켬/끔·저장 등). font nullptr = fontMid
 inline ButtonStyle selectedStyle(bool selected, const lgfx::IFont* font = nullptr) {

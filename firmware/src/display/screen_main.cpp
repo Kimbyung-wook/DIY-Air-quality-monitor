@@ -81,15 +81,13 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   ui::formatFixed(num, sizeof num, v, info.decimals);
   const uint16_t col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
   // 윗줄: 이름 왼쪽, 단위 오른쪽. 아랫부분: 값 (24pt, 칸을 넘으면 18pt로)
-  text(c, fontLabel(), kDim, lgfx::top_left, r.x + 5, r.y + 3, info.label);
+  const int lw = pillText(c, fontLabel(), kText, lgfx::top_left, r.x + 4, r.y + 3, info.label);  // 이름 알약 (DEC-UI-42)
   text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 5, r.y + 4, info.unit);
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03, 전체·선택 구성 모두 이 타일)
   if (i == ui::kTemp || i == ui::kRh) {
     const char* src = ui::tempSourceLabel(ctx.snapshot->temp_source);
     if (src[0] != '\0') {
-      c.setFont(fontLabel());
-      const int lw = c.textWidth(info.label);
-      text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, src);
+      text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 4 + lw + 4, r.y + 6, src);
     }
   }
   c.setFont(fontBigNum());

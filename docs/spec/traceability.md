@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 156 = 유효 140 + 폐기 16).
+상태별 개수 (2026-12-05 표에서 셈, 전체 157 = 유효 140 + 폐기 17).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 16 | 대체 ID는 상태 칸에 |
+| 폐기 | 17 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 2 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 43 | 0 | 0 | 0 | 11 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 43 | 0 | 0 | 0 | 12 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -141,7 +141,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 46: 확인 2 · 부분 1 · 미확인 43. 폐기 11.
+유효 46: 확인 2 · 부분 1 · 미확인 43. 폐기 12.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -193,7 +193,8 @@
 | REQ-UI-46 | DES-UI-03 | DEC-UI-40 | lib/touch (`SwipeUp`·`SwipeDown`), lib/ui/menu | test_touch `test_swipe_up_and_down`, test_menu `test_graph_swipe_cycles_items_both_ways` | VER-UI-46 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-47 | DES-UI-01 | DEC-UI-41 | lib/ui/menu (`Page::FontSizes`), lib/ui/touch_layout.h (`kFontRowH`), src/display/screen_fonts.cpp (`drawFontSizes`) | test_menu `test_font_sizes_page_scrolls`, 시뮬레이터 font_sizes.png | VER-UI-47 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-48 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29, DEC-UI-41 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-48 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-03] (굵게 → 보통 14는 실물 미확인) |
-| REQ-UI-49 | DES-UI-01 | DEC-UI-41 | src/display/draw_util.h (굵은 글꼴 함수 삭제, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-49 (T·R·H) | 구현 · 실물 미확인 |
+| REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
+| REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 미확인 |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |

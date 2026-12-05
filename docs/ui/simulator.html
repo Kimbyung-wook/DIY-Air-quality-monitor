@@ -282,6 +282,16 @@ function txt(s, x, y, o = {}) {
   const dx = a === 'center' ? x - c.tw / 2 : a === 'right' ? x - c.tw : x;
   g.drawImage(c, Math.round(dx - 1), Math.round(y - (o.v === 'base' ? c.base : c.mid)));
 }
+// 알약 반전 글자 (DEC-UI-42, 펌웨어 pillText): 높이 = 글자 크기 + 4, 반지름 = 높이/2, 좌우 여백 = 반지름 - 2, 글자 검정
+// o.box 상자 색, o.a left/center/right, o.v 'top'이면 y가 상자 위, 아니면 가운데. 반환: 상자 폭
+function pill(s, x, y, o = {}) {
+  const sz = o.s || 14, h = sz + 4, r = h >> 1, pad = r - 2, w = Math.round(textWidth(s, { s: sz })) + 2 * pad;
+  const a = o.a || 'left', left = a === 'center' ? x - (w >> 1) : a === 'right' ? x - w : x;
+  const top = o.v === 'top' ? y : y - (h >> 1);
+  g.beginPath(); g.roundRect(left, top, w, h, r); g.fillStyle = o.box || C.text; g.fill();
+  txt(s, left + w / 2, top + h / 2, { s: sz, a: 'center', c: '#000' });
+  return w;
+}
 function applyMode() {
   const k = MODE === 'hd' ? 2 : 1;
   cv.width = W * k; cv.height = H * k;
@@ -386,11 +396,11 @@ function drawTile(i) {
   const m = ITEMS[k], x = 3 + (i % 2) * (tw + 4), y = 23 + (i >> 1) * (th + 2);
   const id = 'tile_' + k, v = value(k);
   rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-  txt(m.label, x + 5, y + 10, { s: 14, c: C.dim });
+  const lw = pill(m.label, x + 4, y + 3, { s: 14, v: 'top' });  // 이름 알약 (DEC-UI-42)
   txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03)
   const src = (k === 'temp' || k === 'rh') ? tempSource() : null;
-  if (src && src !== 'sht45') txt(src.toUpperCase(), x + 5 + textWidth(m.label, { s: 14 }) + 4, y + 11, { s: 12, c: C.accent });
+  if (src && src !== 'sht45') txt(src.toUpperCase(), x + 4 + lw + 4, y + 12, { s: 12, c: C.accent });
   const sv = fmt(v, m.dec), col = v == null ? C.faint : levelColor(level(k, v));
   const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= tw - 10;  // 칸을 넘으면 18pt로
   txt(sv, x + tw - 5, y + 54, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });  // 기준선 정렬 (펌웨어 baseline_right)
@@ -643,7 +653,7 @@ function drawSensors() {
   g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
   const secHead = (s, yy) => {
     rect(0, yy, W, HH, '#262626');
-    txt(s.h, 6, yy + HH / 2, { s: 14 });
+    pill(s.h, 4, yy + HH / 2, { s: 14 });
     if (s.st) txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
   };
   secs.forEach((s, si) => {
@@ -673,7 +683,7 @@ function drawSensors() {
 // 펌웨어 src/display/screen_fonts.cpp와 같은 배치: 덩어리 높이 touch_layout.h kFontRowH, 설명 12px 위 + 예시 y+17부터
 const FONT_ROWS = [  // 굵게 없음, 12는 메뉴 밖만 (DEC-UI-41, REQ-UI-47)
   ['12px', '메뉴 밖만: 단위·눈금', { s: 12 }, '온도 23.5°C · PM2.5 12 ug/m³', 38],
-  ['14px', '메뉴·목록·값·안내', { s: 14 }, '온도 23.5°C PM2.5 12 ug/m³', 40],
+  ['14px', '메뉴·목록·값·안내', { s: 14 }, '온도 23.5°C', 40],
   ['16px', '제목줄·버튼', { s: 16 }, '온도 23.5°C PM2.5', 42],
   ['숫자 12pt', '알약 이름·기준 값·AP', { f: NUM, s: 20, b: true }, 'PM2.5 12345678', 42],
   ['숫자 18pt', '넘칠 때 값·큰 -/+', { f: NUM, s: 28, b: true }, '23.5 1000 -+', 50],
@@ -693,6 +703,7 @@ function drawFontSizes() {
     txt(size, 8, y + 9, { s: 14, c: C.accent });
     txt(use, W - 8, y + 9, { s: 14, a: 'right', c: C.dim });
     txt(sample, 8, y + 19 + FONT_MID[i], o);
+    if (i === 1) pill('강조 알약', 8 + textWidth(sample, o) + 8, y + 18, { s: 14, v: 'top' });  // 옛 굵은 글자 자리 (DEC-UI-42)
     hline(4, W - 4, y + h - 1, '#202020');
     y += h;
   });
@@ -717,7 +728,7 @@ function drawI2c() {
     list.forEach(([a, n, s, id], i) => {
       const y = 64 + i * 50;
       rrect(4, y, W - 8, 46, 4, C.tile);
-      txt(a, 12, y + 14, { s: 14, c: sensOk[s] ? C.text : C.faint });
+      pill(a, 10, y + 14, { s: 14, box: sensOk[s] ? C.text : C.faint });
       txt(n, 64, y + 14, { s: 14 });
       txt(sensOk[s] ? '응답' : '응답 없음', W - 12, y + 14, { s: 14, a: 'right', c: sensOk[s] ? C.ok : C.danger });
       const l2 = sensOk[s] ? id : '배선·전원 확인';
@@ -827,7 +838,7 @@ function drawThrEdit() {
   });
   const same = (a, b) => thrText('', a) === thrText('', b) && e.cond === d.cond;
   const block = (label, color, arr, key, y, srcIdx) => {
-    txt(label, 10, y + 15, { s: 13, c: color });
+    pill(label, 8, y + 15, { s: 14, box: color });
     const boxes = arr.length === 2 ? [[56, 70], [150, 70]] : [[90, 80]];
     if (arr.length === 2) txt('~', 138, y + 15, { s: 14, a: 'center', c: C.dim });
     boxes.forEach(([bx, bw], i) => {
@@ -864,7 +875,7 @@ function drawThrEdit() {
 function stepper(id, x, y, val, set, step, lo, hi) {
   const f = dir => () => set(Math.min(hi, Math.max(lo, val() + dir * step)));
   button(id + '-', x, y, 36, 26, '-', { s: 16, tap: f(-1), repeat: f(-1) });
-  txt(String(val()), x + 64, y + 14, { s: 14, a: 'center', b: true, f: NUM });
+  pill(String(val()), x + 64, y + 13, { s: 14, a: 'center' });
   button(id + '+', x + 92, y, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
 }
 function drawDisplay() {
@@ -906,7 +917,7 @@ function drawMainLayout() {
       rrect(100, y, 36, 26, 5, null, '#242424'); txt('<', 118, y + 14, { s: 16, a: 'center', c });
       rrect(192, y, 36, 26, 5, null, '#242424'); txt('>', 210, y + 14, { s: 16, a: 'center', c });
     }
-    txt(ITEMS[settings.mainRows[r]].label, 164, y + 13, { s: 14, a: 'center', c });
+    pill(ITEMS[settings.mainRows[r]].label, 164, y + 13, { s: 14, a: 'center', box: c });
   }
   txt('전체: 2열 5행 타일 10개', 12, 254, { s: 14, c: C.dim });
   txt('선택: 온도·습도 + 고른 4줄', 12, 272, { s: 14, c: C.dim });
@@ -927,7 +938,7 @@ function drawCo2Cal() {
 }
 function drawCo2Confirm() {
   header('CO2 보정 (2/2)', null);
-  txt('CO2 보정을 실행할까요?', W / 2, 70, { s: 16, a: 'center' });  // 굵게 대신 16 (DEC-UI-41)
+  pill('CO2 보정을 실행할까요?', W / 2, 70, { s: 16, a: 'center' });  // 16 알약 (DEC-UI-42)
   txt(`기준 ${S.frc} ppm`, W / 2, 98, { s: 13, a: 'center' });
   txt('보정값이 바뀌고 되돌릴 수 없음', W / 2, 126, { s: 14, a: 'center', c: C.warn });
   txt('실행은 2초 누르기', W / 2, 172, { s: 14, a: 'center', c: C.dim });
@@ -975,7 +986,7 @@ function drawInfo() {
   header('기기 정보', '메뉴', 'menu');
   v5Hist.min = Math.min(v5Hist.min, sys.v5); v5Hist.max = Math.max(v5Hist.max, sys.v5);
   v33Hist.min = Math.min(v33Hist.min, sys.v33); v33Hist.max = Math.max(v33Hist.max, sys.v33);
-  txt('전압', 10, 34, { s: 14 });
+  pill('전압', 6, 34, { s: 14 });
   txt('현재', 120, 34, { s: 14, a: 'right', c: C.dim }); txt('최저', 175, 34, { s: 14, a: 'right', c: C.dim }); txt('최고', 230, 34, { s: 14, a: 'right', c: C.dim });
   [['5V', sys.v5, v5Hist, sys.v5 < 4.75], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4]].forEach(([n, v, h, bad], i) => {
     const y = 54 + i * 19;

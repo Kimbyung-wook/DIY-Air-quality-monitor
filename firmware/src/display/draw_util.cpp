@@ -1,4 +1,4 @@
-// 화면 그리기 공통 도구: 버튼·제목줄·[-] 값 [+]·하위 화면 줄 (UI_DESIGN.md §2)
+﻿// 화면 그리기 공통 도구: 버튼·제목줄·[-] 값 [+]·하위 화면 줄 (UI_DESIGN.md §2)
 #include "draw_util.h"
 
 #include <stdio.h>
@@ -30,6 +30,33 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
   text(c, fontMid(), kText, lgfx::middle_center, kWidth / 2, 10, title);  // 제목 16 (2026-12-05)
 }
 
+namespace {
+struct PillBox { int h, r, pad, w; };
+PillBox pillBox(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s) {
+  c.setFont(f);
+  PillBox b;
+  b.h = c.fontHeight() + 4;
+  b.r = b.h / 2;
+  b.pad = b.r - 2;
+  b.w = c.textWidth(s) + 2 * b.pad;
+  return b;
+}
+}  // namespace
+
+int pillWidth(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s) { return pillBox(c, f, s).w; }
+
+int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t box, lgfx::textdatum_t d, int x, int y,
+             const char* s) {
+  const PillBox b = pillBox(c, f, s);
+  const int h_align = d & 3;  // 0 left, 1 center, 2 right
+  const int v_align = d & 12; // 0 top, 4 middle
+  const int left = h_align == 1 ? x - b.w / 2 : h_align == 2 ? x - b.w : x;
+  const int top = v_align == 4 ? y - b.h / 2 : y;
+  c.fillRoundRect(left, top, b.w, b.h, b.r, box);
+  text(c, f, kBg, lgfx::middle_center, left + b.w / 2, top + b.h / 2, s);
+  return b.w;
+}
+
 // [-] 값 [+] (화면 밝기·유지 시간·취침 시각)
 void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
                  const TouchView& t) {
@@ -37,7 +64,7 @@ void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& pl
   st.font = fontMid();
   drawButton(c, minus, "-", t, st);
   drawButton(c, plus, "+", t, st);
-  text(c, fontLabel(), kText, lgfx::middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
+  pillText(c, fontLabel(), kText, lgfx::middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
 }
 
 void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t) {

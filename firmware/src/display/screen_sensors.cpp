@@ -117,7 +117,7 @@ uint16_t stateColor(ui::SensorState st) {
 
 void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y) {
   c.fillRect(0, y, kWidth, kSecH, kTile);
-  text(c, fontLabel(), kText, middle_left, 6, y + kSecH / 2, sec.head);
+  pillText(c, fontLabel(), kText, middle_left, 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
   if (sec.has_state)
     text(c, fontLabel(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
 }
@@ -211,7 +211,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int y = 64 + i * 50;
       c.fillRoundRect(4, y, kWidth - 8, 46, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
-      text(c, fontLabel(), d.found ? kText : kFaint, middle_left, 12, y + 14, buf);
+      pillText(c, fontLabel(), d.found ? kText : kFaint, middle_left, 10, y + 14, buf);  // 알약 (DEC-UI-42)
       text(c, fontLabel(), kText, middle_left, 64, y + 14, d.name);
       text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
       char id[sizeof d.id];  // 센서가 보낸 이름·시리얼 포함 → 글꼴 밖 바이트는 '?'

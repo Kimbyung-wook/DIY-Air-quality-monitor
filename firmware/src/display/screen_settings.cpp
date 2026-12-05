@@ -88,7 +88,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const bool danger = blk == 1;
     const int y = danger ? L::kThrDangerY : L::kThrWarnY;
     const uint16_t col = danger ? kDanger : kWarn;
-    text(c, fontLabel(), col, middle_left, 10, y + 15, danger ? "위험" : "경고");
+    pillText(c, fontLabel(), col, middle_left, 8, y + 15, danger ? "위험" : "경고");  // 단계 색 알약 (DEC-UI-42)
     if (range) text(c, fontMid(), kDim, middle_center, 138, y + 15, "~");
     for (int j = 0; j < (range ? 2 : 1); ++j) {
       const int box = blk * 2 + j;
@@ -184,7 +184,7 @@ void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), sel ? kText : kFaint, middle_left, 12, p.y + p.h / 2, lbl);
     drawButton(c, p, "<", sel ? ctx.touch : none, arrow);
     drawButton(c, n, ">", sel ? ctx.touch : none, arrow);
-    text(c, fontLabel(), sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
+    pillText(c, fontLabel(), sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
          ui::itemInfo(st.main_rows[k]).label);
   }
   text(c, fontLabel(), kDim, middle_left, 12, 254, "전체: 2열 5행 타일 10개");
@@ -229,7 +229,7 @@ void drawCo2Set(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawCo2Confirm(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "CO2 보정 (2/2)", nullptr, ctx.touch);
   char buf[32];
-  text(c, fontMid(), kText, middle_center, kWidth / 2, 70, "CO2 보정을 실행할까요?");  // 굵게 대신 16
+  pillText(c, fontMid(), kText, middle_center, kWidth / 2, 70, "CO2 보정을 실행할까요?");  // 16 알약 (DEC-UI-42)
   snprintf(buf, sizeof buf, "기준 %d ppm", ctx.menu->frcPpm());
   text(c, fontLabel(), kText, middle_center, kWidth / 2, 98, buf);
   text(c, fontLabel(), kWarn, middle_center, kWidth / 2, 126, "보정값이 바뀌고 되돌릴 수 없음");
