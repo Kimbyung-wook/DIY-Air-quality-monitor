@@ -87,7 +87,7 @@
 <circle cx="2106.0" cy="644.0" r="107.5" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <circle cx="2052.0" cy="1001.0" r="35.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="2131.0" y="961.0" width="80.0" height="80.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<circle cx="1884.7" cy="393.8" r="60.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<circle cx="1909.7" cy="373.8" r="60.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1824.9" y="616.0" width="70.0" height="70.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1757.0" y="952.0" width="100.0" height="100.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1824.9" y="616.0" width="70.0" height="70.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -298,29 +298,29 @@
 <circle cx="1395.9" cy="871.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <text x="1395.9" y="891.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" >SDA</text>
 <text x="1362.0" y="822.0" font-size="9" font-weight="700" fill="#c62828" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">▲ SCD41 핀 순서 VCC·GND·SCL·SDA</text>
-<rect x="1230.0" y="279.0" width="254.0" height="224.0" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5" filter="url(#sh)"/>
-<circle cx="1356.3" cy="393.8" r="100.0" fill="url(#zecan)" stroke="#78909c" stroke-width="1.5" />
-<circle cx="1356.3" cy="393.8" r="48.0" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1" />
-<text x="1356.3" y="389.8" font-size="13" font-weight="700" fill="#37474f" text-anchor="middle" >ZE07-CO</text>
-<text x="1356.3" y="406.8" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle" >5V · UART 9600</text>
-<circle cx="1471.0" cy="393.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1471.0" cy="373.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1471.0" cy="353.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1471.0" cy="333.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1471.0" cy="313.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="297.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="317.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="337.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1251.0" y="331.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">8 TXD</text>
-<circle cx="1243.0" cy="357.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="377.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="397.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="417.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="437.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1243.0" cy="457.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1251.0" y="451.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">14 GND</text>
-<circle cx="1243.0" cy="477.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1251.0" y="471.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">15 Vin</text>
+<rect x="1205.0" y="259.0" width="254.0" height="224.0" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="1331.3" cy="373.8" r="100.0" fill="url(#zecan)" stroke="#78909c" stroke-width="1.5" />
+<circle cx="1331.3" cy="373.8" r="48.0" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1" />
+<text x="1331.3" y="369.8" font-size="13" font-weight="700" fill="#37474f" text-anchor="middle" >ZE07-CO</text>
+<text x="1331.3" y="386.8" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle" >5V · UART 9600</text>
+<circle cx="1446.0" cy="373.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1446.0" cy="353.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1446.0" cy="333.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1446.0" cy="313.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1446.0" cy="293.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="277.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="297.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="317.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1226.0" y="311.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">8 TXD</text>
+<circle cx="1218.0" cy="337.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="357.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="377.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="397.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="417.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1218.0" cy="437.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1226.0" y="431.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">14 GND</text>
+<circle cx="1218.0" cy="457.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1226.0" y="451.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">15 Vin</text>
 <rect x="1978.0" y="516.0" width="256.0" height="552.0" rx="6" fill="url(#sen)" stroke="#1f2427" stroke-width="1.5" filter="url(#sh)"/>
 <text x="2147.0" y="784.0" font-size="18" font-weight="700" fill="#eceff1" text-anchor="middle" >SEN68</text>
 <text x="2147.0" y="804.0" font-size="10" font-weight="400" fill="#cfd8dc" text-anchor="middle" >PM·VOC·NOx·HCHO</text>
@@ -422,15 +422,15 @@
 <polyline points="872.8,955.0 872.8,918.0 811.0,918.0 811.0,486.3" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="872.8,955.0 872.8,918.0 811.0,918.0 811.0,486.3" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="872.8,955.0 872.8,918.0 811.0,918.0 811.0,486.3" fill="none" stroke="#f9c80e" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,477.0 1213.0,477.0 1213.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1243.0,477.0 1213.0,477.0 1213.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,477.0 1213.0,477.0 1213.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,457.0 1221.0,457.0 1221.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1243.0,457.0 1221.0,457.0 1221.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,457.0 1221.0,457.0 1221.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,337.0 1205.0,337.0 1205.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1243.0,337.0 1205.0,337.0 1205.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1243.0,337.0 1205.0,337.0 1205.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,457.0 1188.0,457.0 1188.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1218.0,457.0 1188.0,457.0 1188.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,457.0 1188.0,457.0 1188.0,380.0 1006.0,380.0 939.0,380.0 850.0,380.0 850.0,519.7" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,437.0 1196.0,437.0 1196.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1218.0,437.0 1196.0,437.0 1196.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,437.0 1196.0,437.0 1196.0,374.0 1006.0,374.0 939.0,374.0 844.0,374.0 844.0,553.0" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,317.0 1180.0,317.0 1180.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1218.0,317.0 1180.0,317.0 1180.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1218.0,317.0 1180.0,317.0 1180.0,368.0 1006.0,368.0 939.0,368.0 806.0,368.0 806.0,883.0 644.2,883.0 644.2,955.0" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="858.0,586.3 876.0,586.3 876.0,511.8 905.0,511.8" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="858.0,586.3 876.0,586.3 876.0,511.8 905.0,511.8" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="858.0,586.3 876.0,586.3 876.0,511.8 905.0,511.8" fill="none" stroke="#1e88e5" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -487,11 +487,11 @@
 <circle cx="801.0" cy="586.3" r="3.6" fill="#1e88e5" stroke="#111" stroke-width="1" />
 <circle cx="872.8" cy="955.0" r="3.6" fill="#f9c80e" stroke="#111" stroke-width="1" />
 <circle cx="811.0" cy="486.3" r="3.6" fill="#f9c80e" stroke="#111" stroke-width="1" />
-<circle cx="1243.0" cy="477.0" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
+<circle cx="1218.0" cy="457.0" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="850.0" cy="519.7" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
-<circle cx="1243.0" cy="457.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
+<circle cx="1218.0" cy="437.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="844.0" cy="553.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
-<circle cx="1243.0" cy="337.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
+<circle cx="1218.0" cy="317.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
 <circle cx="644.2" cy="955.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
 <circle cx="858.0" cy="586.3" r="3.6" fill="#1e88e5" stroke="#111" stroke-width="1" />
 <circle cx="905.0" cy="511.8" r="3.6" fill="#1e88e5" stroke="#111" stroke-width="1" />

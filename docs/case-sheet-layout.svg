@@ -27,7 +27,7 @@
 <circle cx="158.20" cy="75.00" r="10.75" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <circle cx="122.50" cy="69.60" r="3.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="118.50,77.50 118.50,85.50 126.50,85.50 126.50,77.50" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
-<circle cx="183.22" cy="52.87" r="6.00" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="185.22" cy="55.37" r="6.00" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="154.00,46.89 154.00,53.89 161.00,53.89 161.00,46.89" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="117.40,40.10 117.40,50.10 127.40,50.10 127.40,40.10" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <text x="145.80" y="58.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">판3</text>

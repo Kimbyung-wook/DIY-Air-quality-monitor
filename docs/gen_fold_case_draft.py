@@ -254,10 +254,13 @@ SCD_Y0 = 1.0                              # 센서 아래 끝 → 바닥 통기�
 # ~~"center" 판 가운데 = 통기 길 고르게 (2026-12-04)~~ → 2026-12-05 사용자 "ZE07도 선 따냄 반대편 벽으로 붙여줘 … SEN68 쪽에 공간":
 # "wall" = 선 따냄 반대쪽 (정면 X 작은 쪽 = 경첩 2·왼쪽 옆벽 쪽) 가장자리에서 ZE_EDGE_RIB 띄움
 ZE_EDGE_RIB = 2.0
+# 2026-12-05 사용자 "ZE07은 위로 올려줘. 그리고 판2에서 살짝 좌측으로": 펼친 그림(판2 거울) 왼쪽 = 정면 X 큰 쪽 (선 따냄 쪽) → ZE_SHIFT,
+# 위로 = ZE_Y0 57.5 → 59.5 (QT② 플러그 입구 앞 여유 5가 캔에 안 닿게)
+ZE_SHIFT = 2.5
 ZE_POS = "wall"
-ZE_X0 = {"center": (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2, "edge": 1.0, "wall": CLR_SIDE + ZE_EDGE_RIB,
+ZE_X0 = {"center": (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2, "edge": 1.0, "wall": CLR_SIDE + ZE_EDGE_RIB + ZE_SHIFT,
          "hole": HOLE_XC - HOLE_W / 2 - 0.3 - ZE_L}[ZE_POS]
-ZE_Y0 = 57.5
+ZE_Y0 = 59.5                                  # ~~57.5~~ (2026-12-05 위로 2, QT② 플러그)
 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
@@ -1427,11 +1430,11 @@ def build_wires(order, xv_order=(0, 1, 2, 3)):
         ("SDA", [("P1", [_j("21", "J3"), (_j("21", "J3")[0], 16.0), (36.1, 16.0), (36.1, R["SDA"])])]),
         ("SCL", [("P1", [_j("22", "J3"), (_j("22", "J3")[0], 16.0), (37.1, 16.0), (37.1, R["SCL"])])]),
         # ZE07 (판2 캔 쪽 핀 땜 자리) → 따냄 위쪽 → 판1: 레인 위로 넘어 Vin → 5V 줄, GND → GND 줄, TXD → 보드 IO16
-        ("5V", [("P2", [_ZP[15], (29.2, _ZP[15][1]), (29.2, RELIEF_Y["ZE_VIN"]), (HOLE_XC, RELIEF_Y["ZE_VIN"])]),
+        ("5V", [("P2", [_ZP[15], (_ZP[15][0] + 3.0, _ZP[15][1]), (_ZP[15][0] + 3.0, RELIEF_Y["ZE_VIN"]), (HOLE_XC, RELIEF_Y["ZE_VIN"])]),
                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_VIN"]), (41.0, RELIEF_Y["ZE_VIN"]), (41.0, R["5V"])])]),
-        ("GND", [("P2", [_ZP[14], (28.4, _ZP[14][1]), (28.4, RELIEF_Y["ZE_GND"]), (HOLE_XC, RELIEF_Y["ZE_GND"])]),
+        ("GND", [("P2", [_ZP[14], (_ZP[14][0] + 2.2, _ZP[14][1]), (_ZP[14][0] + 2.2, RELIEF_Y["ZE_GND"]), (HOLE_XC, RELIEF_Y["ZE_GND"])]),
                  ("P1", [(HOLE_XC, RELIEF_Y["ZE_GND"]), (40.4, RELIEF_Y["ZE_GND"]), (40.4, R["GND"])])]),
-        ("TXD", [("P2", [_ZP[8], (30.0, _ZP[8][1]), (30.0, RELIEF_Y["ZE_TXD"]), (HOLE_XC, RELIEF_Y["ZE_TXD"])]),
+        ("TXD", [("P2", [_ZP[8], (_ZP[8][0] + 3.8, _ZP[8][1]), (_ZP[8][0] + 3.8, RELIEF_Y["ZE_TXD"]), (HOLE_XC, RELIEF_Y["ZE_TXD"])]),
                  ("P1", [(HOLE_XC, RELIEF_Y["ZE_TXD"]), (36.6, RELIEF_Y["ZE_TXD"]), (36.6, 19.5), (_j("16", "J3")[0], 19.5), _j("16", "J3")])]),
     ]
     # QT② 케이블 끝 (판1 레인 오른쪽) → 4가닥을 레인 줄에 납땜 (케이블은 QT_CABLES로 따로 그림)
