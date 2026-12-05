@@ -65,7 +65,7 @@ FIT_A = 0.2         # 가정 값 부품의 한쪽 여유
 TAPE_T = 1.0        # 양면 폼 테이프 두께 약 1.0 (2026-12-04 사용자): 테이프 모듈은 판에서 1.0 떨어짐
 GASKET = 0.0        # (안 씀) SEN68은 판3에 테이프로 바로 붙음 (2026-12-04)
 WIRE_CLR = 1.0      # 부품 끝 ↔ 마주 보는 면 최소 틈 (선·납땜 돌기)
-WIRE_D = 1.3        # 선 한 가닥 바깥지름 (AWG26 실리콘 선) 3)
+WIRE_D = 1.1        # 선 한 가닥 바깥지름 (28AWG 실리콘 선) 3). 2026-12-05 사용자: 전선 28AWG로 통일 (옛 AWG26 1.3)
 # nodemcu32s: PCB 48.5 × 26, USB-C 포함 50 (1.5 돌출), 두께 5 (핀헤더 없음), USB-C 짧은 변 가운데 (실측)
 MCU_PCB_L, MCU_L, MCU_W, MCU_T = 48.5, 50.0, 26.0, 5.0
 USB_W, USB_H, USB_D = 9.0, 3.2, 7.3          # USB-C 리셉터클 3)
@@ -2306,7 +2306,12 @@ def draw_assembly():
 
     # ---------- F. 판 목록
     ex, ey = 40, 2030
-    sv.text(ex, ey - 30, f"F. 케이스 판 목록 (포맥스 {TW:g}T)", 16, weight=700)
+    sv.text(ex, ey - 30, f"F. 케이스 판 목록 (포맥스 {TW:g}T) — 본체 = 혀·귀 뺀 판 (벽은 발 포함), 외곽 = 혀·귀까지 둘러싼 자를 크기 (배치도 숫자). 2026-12-05 사용자: 두 크기를 이름으로 나눔", 16, weight=700)
+    _bb = {}
+    for _n, _out, _h in sheet_pieces():
+        _a = [p[0] for p in _out]; _b = [p[1] for p in _out]
+        _bb[_n] = (max(_a) - min(_a), max(_b) - min(_b))
+    _key = {"옆벽 (왼)": "옆벽 왼 (USB)", "옆벽 (오른)": "옆벽 오른", "Z판 ×3": "판1"}
     rows = [
         ("바닥", f"{IW:g} × {ID:.1f}", f"옆벽 사이 (혀 포함 {OW:g} × {ID + TW:.1f}): 혀 옆 {len(FJ_FLOOR_SIDE)} × 2 → 옆벽 구멍, 앞 {len(FJ_FLOOR_FRONT)} → 앞벽. 슬롯 {len(FLOOR_SLOTS)} (가운데), 통기구 {len(VENT_X)}. 평평 (발은 벽에)"),
         ("뚜껑", f"{OW:g} × {OD:.1f}", f"노치 앞 {len(FJ_FRONT_LID)}·옆 {len(FJ_SIDE_LID)} × 2 (벽 혀가 들어옴, 위로 빠짐). 슬롯 {len(LID_SLOTS)} (관통, 가운데), 통기구 {len(VENT_X)}"),
@@ -2314,14 +2319,18 @@ def draw_assembly():
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"앞 혀 {len(FJ_SIDE_FRONT)}, 위 혀 {len(FJ_SIDE_LID)}, 바닥 혀 구멍 {len(SIDE_MORTISES)}. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"왼쪽과 같은 톱니·구멍. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
-        ("TFT 받침판", f"{BW + 2 * EAR_W:g} × {IH + TONGUE:.1f}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 2) (SD 슬롯은 누름), M3 인서트 구멍 Ø{INS_HOLE:g} × 4 (앞 돌출 {TFT_SPACER:.1f})"),
-        ("Z판 ×3", f"{BW + 2 * EAR_W:g} × {PH:.1f}", f"몸통 {BW:g} × {IH:g} + 귀 + 혀. 판1 따냄 없음, 판3 창 {len(WINDOWS)}종 (보드 고정 구멍 없음, 테이프)"),
+        ("TFT 받침판", f"{BW:g} × {IH:g}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 2) (SD 슬롯은 누름), M3 인서트 구멍 Ø{INS_HOLE:g} × 4 (앞 돌출 {TFT_SPACER:.1f})"),
+        ("Z판 ×3", f"{BW:g} × {IH:g}", f"본체 + 귀 + 혀. 판1 따냄 없음, 판3 창 {len(WINDOWS)}종 (보드 고정 구멍 없음, 테이프)"),
     ]
+    sv.text(ex + 110, ey - 8, "본체", 11, "#0d47a1", 700)
+    sv.text(ex + 210, ey - 8, "외곽", 11, "#455a64", 700)
     for i, (a, b, c_) in enumerate(rows):
-        y = ey + i * 26
+        y = ey + 8 + i * 26
+        _o = _bb.get(_key.get(a, a))
         sv.text(ex, y, a, 13, "#222", 700)
         sv.text(ex + 110, y, b, 13, "#0d47a1", 700)
-        sv.text(ex + 240, y, c_, 11, "#555")
+        sv.text(ex + 210, y, f"{_o[0]:.1f} × {_o[1]:.1f}" if _o else "—", 13, "#455a64", 400)
+        sv.text(ex + 320, y, c_, 11, "#555")
 
     # ---------- K. 겹침 검사
     kx, ky = 900, 2030
@@ -2332,7 +2341,7 @@ def draw_assembly():
     yk = ky + len(lines) * 18 + 10
 
     # ---------- 메모
-    ny = max(ey + len(rows) * 26, yk) + 30
+    ny = max(ey + 8 + len(rows) * 26, yk) + 30
     notes = [
         ("확인할 것", True),
         (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정", False),
@@ -2572,7 +2581,7 @@ def draw_sheet():
         small = x1 - x0 < 30
         T(cx, cy, n, 2.4 if small else 3.4, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.8" paint-order="stroke"')
         T(cx, cy + (2.8 if small else 3.6), f"{x1 - x0:.0f} × {y1 - y0:.0f}" if small else f"{x1 - x0:.1f} × {y1 - y0:.1f}", 1.8 if small else 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
-    T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
+    T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 (혀·귀까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(혀·귀 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
     T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (" + SEN_WIN_TXT + "·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
     T(M, TOPM + SHEET_H + 18, "생성기 docs/gen_fold_case_draft.py (SHEET_GAP·SHEET_ORDER). 3) = 가정", 3, "#555")
     o.append("</svg>")

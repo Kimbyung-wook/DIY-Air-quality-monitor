@@ -86,7 +86,7 @@
 <polygon points="129.90,290.40 129.90,310.60 132.10,310.60 132.10,290.40" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <text x="93.25" y="299.50" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">뚜껑</text>
 <text x="93.25" y="303.10" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">59.5 × 55.0</text>
-<text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 이름 아래 숫자 = 외곽 사각 (가로 × 세로). 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
+<text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 이름 아래 숫자 = 외곽 (혀·귀까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(혀·귀 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
 <text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (팬 Ø21.5·Ø7·□8·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.</text>
 <text x="12.00" y="352.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >생성기 docs/gen_fold_case_draft.py (SHEET_GAP·SHEET_ORDER). 3) = 가정</text>
 </svg>
