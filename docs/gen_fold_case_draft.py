@@ -360,7 +360,12 @@ BRK_HOLES = [sht_xy(BRK_X0, BRK_Y0, a, b) for a in (SHT_HOLE_E, BRK_L - SHT_HOLE
 # SCD41 4선은 스택 핀 줄 (VIN·GND·SCL·SDA)에 납땜 (2026-12-05 사용자 "QT … 안 쓰는데" → ~~브레이크아웃 QT~~)
 SCD_PIN_NEAR = min((p for p in BRK_PINS if p[0] in STACK_PINS), key=lambda p: p[2])   # 핀 줄에서 SCD41 쪽 (아래) 끝
 SCD_PIN_FAR = max((p for p in BRK_PINS if p[0] in STACK_PINS), key=lambda p: p[2])
-SCD_WIRE_X = SCD_PIN_NEAR[1] + 1.6            # 핀 줄 오른쪽 옆 (고정 홀·□7 피함) 으로 올라와 핀에 납땜
+# 판 사이 선은 경첩 테이프 구간 안으로 건넘 (2026-12-05 사용자 "판2-3 간에 선은 경첩을 통해서 이동"). 경첩 2 테이프 Y 30~56은
+# 그대로 (아래로 늘리면 판2 SCD41 보드 X 0.5와 테이프 폭 2.5가 겹침) → 선이 테이프 아래 끝 + 1에서 건넘.
+# 경로 (정면 좌표): 판2 4핀 → 경첩 2 가장자리 (건넘 Y) / 판3 가장자리 → 보드 왼쪽 옆 X 3.0 → 고정 홀 위 Y 35.5 → 핀 줄 아래로 SDA
+SCD_CROSS_Y = TAPE2_Y[0] + 1.0
+SCD_ROUTE_P2 = [(SCD_HDR[0], SCD_HDR[1]), (CLR_SIDE, SCD_CROSS_Y)]
+SCD_ROUTE_P3 = [(CLR_SIDE, SCD_CROSS_Y), (BRK_X0 - 0.5, SCD_CROSS_Y), (BRK_X0 - 0.5, 35.5), (SCD_PIN_NEAR[1], 35.5), (SCD_PIN_NEAR[1], SCD_PIN_NEAR[2])]
 BRK_GH_XY = sht_xy(BRK_X0, BRK_Y0, *BRK_GH)
 
 
@@ -738,12 +743,23 @@ def check():
     (warn if vbad else ok).append(f"통기구 {len(VENT_X)}개 × 2 (뚜껑·바닥), {VENT_W:g} × {VENT_L:g}, X {VENT_X[0] - VENT_W / 2:g}~{VENT_X[-1] + VENT_W / 2:g}, "
                                   f"Z {vz0:.2f}~{vz1:.2f} (판2 뒤 {Z_P2B:g} ~ 판3 {Z_P3:g} 사이): 슬롯과 살 {near:.2f}, 옆벽과 {VENT_X[0] - VENT_W / 2:g}"
                                   + (f" — 겹침 {vbad}" if vbad else ""))
-    def unf(p):   # 펼친 상태 선 길이 (4핀 ↔ 경첩 2 쪽 가장자리 + 펼친 틈 + 핀 ↔ 가장자리, 높이 차)
+    def plen2(pts):
+        return sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(pts, pts[1:]))
+    def unf(p):   # 경첩을 안 따진 곧은 선 (이전 값, 비교용)
         return math.hypot(SCD_HDR[0] + p[1] - 2 * CLR_SIDE + GAP2, p[2] - SCD_HDR[1])
+    route = plen2(SCD_ROUTE_P2) + GAP2 + plen2(SCD_ROUTE_P3)
+    far = SCD_PIN_FAR[2] - SCD_PIN_NEAR[2]
     ok.append(
-        f"SCD41 선 4가닥 (판2 4핀 ({SCD_HDR[0]:.1f}, {SCD_HDR[1]:.1f}) → 경첩 2 → 판3 스택 핀 줄 X {SCD_PIN_NEAR[1]:.2f}, {SCD_PIN_NEAR[0]} Y {SCD_PIN_NEAR[2]:.2f} ~ {SCD_PIN_FAR[0]} Y {SCD_PIN_FAR[2]:.2f}에 납땜, QT 안 씀): "
-        f"펼친 상태(납땜할 때) 선 약 {unf(SCD_PIN_NEAR):.0f} ({SCD_PIN_NEAR[0]}) ~ {unf(SCD_PIN_FAR):.0f} ({SCD_PIN_FAR[0]}), "
-        f"접으면 정면 거리 {math.hypot(SCD_PIN_NEAR[1] - SCD_HDR[0], SCD_PIN_NEAR[2] - SCD_HDR[1]):.0f}~{math.hypot(SCD_PIN_FAR[1] - SCD_HDR[0], SCD_PIN_FAR[2] - SCD_HDR[1]):.0f} + 판2–판3 틈 안에서 휨")
+        f"SCD41 선 4가닥 (판2 4핀 ({SCD_HDR[0]:.1f}, {SCD_HDR[1]:.1f}) → 경첩 2 테이프 구간 Y {SCD_CROSS_Y:g}에서 건넘 → 판3 스택 핀 줄 X {SCD_PIN_NEAR[1]:.2f}, "
+        f"{SCD_PIN_NEAR[0]} Y {SCD_PIN_NEAR[2]:.2f} ~ {SCD_PIN_FAR[0]} Y {SCD_PIN_FAR[2]:.2f}에 납땜, QT 안 씀): 펼친 상태 선 약 {route:.0f} ({SCD_PIN_NEAR[0]}) ~ {route + far:.0f} ({SCD_PIN_FAR[0]}) "
+        f"(경첩 밖 곧은 선이면 {unf(SCD_PIN_NEAR):.0f}~{unf(SCD_PIN_FAR):.0f})")
+    # 판 사이 선은 경첩 테이프(따냄) 구간 안 (2026-12-05 사용자)
+    crossings = [("SCD41 4가닥", "경첩 2", SCD_CROSS_Y, TAPE2_Y),
+                 ("ZE07 3가닥 (판2 쪽)", "경첩 1 따냄", ZE_WIRE_P2[-1][1], (HOLE_Y[0], HOLE_Y[1])),
+                 ("ZE07 3가닥 (판1 쪽)", "경첩 1 따냄", ZE_WIRE[0][1], (HOLE_Y[0], HOLE_Y[1]))]
+    bad = [f"{n} Y {y:g} ↔ {h} {r[0]:g}~{r[1]:g}" for n, h, y, r in crossings if not (r[0] + 0.5 <= y <= r[1] - 0.5)]
+    (warn if bad else ok).append("판 사이 선은 경첩 테이프·따냄 구간 안 (양 끝 0.5 이상): "
+                                 + (", ".join(bad) if bad else "; ".join(f"{n} Y {y:g} ⊂ {h} {r[0]:g}~{r[1]:g}" for n, h, y, r in crossings)))
     mod = (MCU_X0 + MCU_L - MCU_MOD_W, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)   # ESP-32S 모듈 (안테나 오른쪽 끝) 3)
     ams = (3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W)
     scd = (SCD_X0, SCD_X0 + SCD_FW, SCD_Y0, SCD_Y0 + SCD_FH)
@@ -1152,8 +1168,8 @@ def draw_top():
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, SHT_HOLE_D / 2 * S, col + "55", col, 1.0)
         hx = [px(pnl) + to_u(pnl, x, x)[0] * S for x, _y in holes]
         hy = max(oy0 + to_v(y) * S for _x, y in holes)
-        for j, t in enumerate(("○ 부품 홀", "(판 구멍 아님)")):   # 두 줄, 보드 위
-            sv.text(sum(hx) / len(hx), min(oy0 + to_v(y) * S for _x, y in holes) - SHT_HOLE_D / 2 * S - 22 + j * 10, t, 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
+        for j, t in enumerate(("○ 부품 홀", "(판 구멍 아님)")):   # 두 줄, 보드 아래 (위는 ZE07 Ø12 창 이름)
+            sv.text(sum(hx) / len(hx), hy + SHT_HOLE_D / 2 * S + 11 + j * 11, t, 8, col, 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
         for _n, x, y in pins:
             u, _u = to_u(pnl, x, x)
             sv.circle(px(pnl) + u * S, oy0 + to_v(y) * S, 0.5 * S, "#ffd54f", "#5d4037", 0.8)
@@ -1189,15 +1205,11 @@ def draw_top():
     sv.e(f'<polyline points="{px("P3") + q[0] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} {px("P3") + q[1] * S:.1f},{oy0 + to_v(SEN_CABLE_Y) * S:.1f} '
          f'{px("P3") + q[2] * S:.1f},{oy0 + to_v(BRK_GH_XY[1]) * S:.1f}" fill="none" stroke="#e65100" stroke-width="3"/>')
     sv.circle(px("P3") + q[2] * S, oy0 + to_v(BRK_GH_XY[1]) * S, 1.0 * S, "#e65100", "none", 0)
-    # SCD41 4핀 (판2) → 경첩 2를 건너 → 판3 스택 핀 줄 (아래 끝 핀부터, QT 안 씀)
-    ua = to_u("P2", SCD_HDR[0], SCD_HDR[0])[0]
-    ub = to_u("P3", SCD_WIRE_X, SCD_WIRE_X)[0]
-    up = to_u("P3", SCD_PIN_NEAR[1], SCD_PIN_NEAR[1])[0]
-    yh = min(SCD_HDR[1] + 4.0, BRK_Y0 - 3.0)   # 경첩 테이프 아래로 건넘
-    pts = [(px("P2") + ua * S, to_v(SCD_HDR[1])), (px("P2") + BW * S, to_v(yh)), (px("P3"), to_v(yh)),
-           (px("P3") + ub * S, to_v(BRK_Y0 - 1.0)), (px("P3") + ub * S, to_v(SCD_PIN_NEAR[2])), (px("P3") + up * S, to_v(SCD_PIN_NEAR[2]))]
+    # SCD41 4핀 (판2) → 경첩 2 테이프 구간 안에서 건넘 → 판3 스택 핀 줄 (아래 끝 핀부터, QT 안 씀)
+    pts = ([(px("P2") + to_u("P2", x, x)[0] * S, to_v(y)) for x, y in SCD_ROUTE_P2]
+           + [(px("P3") + to_u("P3", x, x)[0] * S, to_v(y)) for x, y in SCD_ROUTE_P3])
     sv.e('<polyline points="' + " ".join(f"{x:.1f},{oy0 + v * S:.1f}" for x, v in pts) + '" fill="none" stroke="#e65100" stroke-width="2.5" stroke-linejoin="round"/>')
-    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(yh) * S - 6, "SCD41 → 핀 줄", 9, "#e65100", 700, "middle")
+    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(SCD_CROSS_Y) * S + 14, "SCD41 → 핀 줄", 9, "#e65100", 700, "middle")
     for _n, x, y in ZE_PINS:
         u, _u = to_u("P2", x, x)
         sv.circle(px("P2") + u * S, oy0 + to_v(y) * S, 0.45 * S, "#263238", "none", 0)

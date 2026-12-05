@@ -97,8 +97,8 @@
 <circle cx="803.1" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="861.6" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="803.1" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<text x="832.4" y="373.0" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
-<text x="832.4" y="383.0" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
+<text x="832.4" y="510.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
+<text x="832.4" y="521.9" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
 <circle cx="807.0" cy="424.1" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="807.0" cy="435.8" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
 <circle cx="807.0" cy="447.5" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
@@ -115,8 +115,8 @@
 <rect x="903.7" y="463.6" width="21.2" height="69.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" />
 <polyline points="914.3,498.1 886.7,498.1 873.2,447.5" fill="none" stroke="#e65100" stroke-width="3"/>
 <circle cx="873.2" cy="447.5" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
-<polyline points="636.4,548.7 668.6,530.3 775.8,530.3 814.4,510.5 814.4,470.8 807.0,470.8" fill="none" stroke="#e65100" stroke-width="2.5" stroke-linejoin="round"/>
-<text x="722.2" y="524.3" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >SCD41 → 핀 줄</text>
+<polyline points="636.4,548.7 668.6,501.3 775.8,501.3 789.2,501.3 789.2,480.6 807.0,480.6 807.0,470.8" fill="none" stroke="#e65100" stroke-width="2.5" stroke-linejoin="round"/>
+<text x="722.2" y="515.3" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >SCD41 → 핀 줄</text>
 <circle cx="653.5" cy="329.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <circle cx="653.5" cy="319.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <circle cx="653.5" cy="310.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
