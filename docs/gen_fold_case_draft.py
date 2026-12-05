@@ -3031,6 +3031,17 @@ def _dxf_str(s):
     return "".join(c if ord(c) < 128 else f"\\U+{ord(c):04X}" for c in s)
 
 
+# 2026-12-05 ezdxf 1.4.5 검토: R12에는 UTF-8이 없어 한글 이름(\U+ 이스케이프)이 업체 CAD·CAM 글꼴에 따라 □·? 로 깨짐
+# → DXF 이름은 영문 약칭 (뜻은 build-manual §4.2 표). 덧판 = D + 위치
+DXF_NAMES = {"앞벽": "FRONT", "옆벽 왼 (USB)": "SIDE-L (USB)", "옆벽 오른": "SIDE-R", "바닥": "BOTTOM", "뚜껑": "LID",
+             "판1": "P1", "판2": "P2", "판3": "P3", "TFT 받침판": "TFT-PLATE",
+             "덧판 왼위": "D-LT", "덧판 오른위": "D-RT", "덧판 왼아래": "D-LB", "덧판 오른아래": "D-RB"}
+
+
+def _dxf_name(n):
+    return DXF_NAMES.get(n) or _dxf_str(n)
+
+
 def write_dxf(name="case-sheet-layout.dxf"):
     """배치도 그대로 (위 = 시트 위). 레이어 CUT = 자를 선 (바깥선·구멍, 닫힌 POLYLINE + 호는 bulge, 원은 CIRCLE),
     LABEL = 이름 (자르지 않음), SHEET = 200 × 300 원판 테두리 (자르지 않음)."""
@@ -3080,7 +3091,10 @@ def write_dxf(name="case-sheet-layout.dxf"):
         lx, ly = ((bb[0] + 0.8, bb[3] - 0.8) if small else sheet_label_xy(n, holes, bb))
         x, y = fy(lx, ly)
         g(0, "TEXT"); g(8, "LABEL"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, 1.2 if small else 3.0)
-        g(1, _dxf_str(n.replace("덧판 ", "") if small else n))
+        g(1, _dxf_name(n))
+    # 시트 아래 (시트 밖, 안 자름): 단위·재료·레이어 안내 (R12는 $INSUNITS 없음 → 글로 적음)
+    g(0, "TEXT"); g(8, "LABEL"); g(10, 0.0); g(20, -6.0); g(30, 0.0); g(40, 3.0)
+    g(1, f"UNITS mm, 1:1  SHEET {SHEET_W:g} x {SHEET_H:g}  FOAM PVC (FORMEX) 2T  CUT = layer CUT only. Lines = finished edges: tool offset OUTSIDE outlines, INSIDE holes (assumed tool D {TOOL_D:g})")
     g(0, "ENDSEC")
     g(0, "EOF")
     path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)

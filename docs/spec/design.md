@@ -503,6 +503,8 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - **업체 도면 DXF** `docs/case-sheet-layout.dxf` (2026-12-05): 배치도와 같은 배치, AutoCAD R12 ASCII, mm
   - 레이어 CUT = 자를 선 (닫힌 POLYLINE, 호는 bulge, 원은 CIRCLE), LABEL = 이름, SHEET = 원판 테두리 (자르지 않음)
   - 생성기가 다시 읽어 확인 (닫힘·시트 안·넓이 = 배치도)
+  - 2026-12-05 ezdxf 1.4.5로 따로 검사 통과: audit 오류 0, 경로 77개 닫힘·자기 교차 없음, 판 사이 2.0, 지름 2 공구가 모든 구멍에 들어감 (build-manual §4.2)
+  - 판 이름은 영문 약칭 (FRONT·SIDE-L·P1 …, 생성기 `DXF_NAMES`)[^dxf-name], 시트 아래에 "UNITS mm"·공구 보정 방향 (바깥선 바깥, 구멍 안) 안내
 
 **제작성 (2026-12-05, DEC-HW-17)**
 
@@ -1204,6 +1206,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^touch-old]: 옛 안: 액정이 앞벽 안쪽에 닿음, 창 = 보이는 영역 + 0.1/쪽 (앞벽 창 가장자리가 터치 필름을 누를 수 있음).
 [^sheet-old]: 옛 값: 간격 2 따로, 사용률 60%, 가장 큰 남는 칸 72.5 × 115.5, 도그본 없음, SVG만.
 [^fjm-old]: 옛 값 1.0.
+[^dxf-name]: 2026-12-05 전: 한글 이름 (\U+ 이스케이프) → R12에 UTF-8이 없어 업체 CAM 글꼴에 따라 깨짐.
 [^hw07-history]: 그 전에는 DEC-HW-12 임시 시험 보드. 2026-12-04까지는 ESP32-S3-N8R8을 구하기 전 임시 시험용이었고 기준 설계는 S3였음. 이제 핀 배정 단일 기준(DES-HW-03)이 이 보드.
 [^board-size]: Ai-Thinker 데이터시트 25.4 × 48.26 mm는 Micro USB 원판 기준, USB-C 변형은 다를 수 있음.
 [^hw07-tft]: 옛 안: 보드 LDO 3.3V가 MCU와 TFT에 같이 감 (DEC-PWR-07로 TFT는 5V 레인으로).
