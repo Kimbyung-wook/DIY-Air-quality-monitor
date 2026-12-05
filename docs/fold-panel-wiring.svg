@@ -470,8 +470,8 @@
 <circle cx="1421.3" cy="871.0" r="3.6" fill="#f9c80e" stroke="#111" stroke-width="1" />
 <circle cx="1427.2" cy="838.0" r="3.6" fill="#1e88e5" stroke="#111" stroke-width="1" />
 <circle cx="1395.9" cy="871.0" r="3.6" fill="#1e88e5" stroke="#111" stroke-width="1" />
-<text x="1620.5" y="800.0" font-size="10" font-weight="700" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT① → SCD41 (100 mm 암-점퍼, 끝 잘라 납땜)</text>
-<text x="1620.5" y="508.0" font-size="10" font-weight="700" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT② → 레인 (100 mm 암-점퍼, 핀 꽂음 · 모자람 ▲)</text>
+<text x="1620.5" y="800.0" font-size="10" font-weight="700" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT① → SCD41 (200 mm 암-점퍼, 끝 잘라 납땜)</text>
+<text x="1620.5" y="508.0" font-size="10" font-weight="700" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT② → 레인 (200 mm 암-점퍼, 핀 꽂음)</text>
 <text x="972.5" y="306.0" font-size="10" font-weight="700" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">따냄: QT② + ZE07 3가닥</text>
 <rect x="40.0" y="240.0" width="260.0" height="470.0" rx="8" fill="#c62828" stroke="#7f0000" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="70.0" y="270.0" width="200.0" height="350.0" rx="2" fill="#111" stroke="#333" stroke-width="1" />
@@ -600,8 +600,8 @@
 <text x="420.0" y="1272.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판1 전원: USB-C(왼쪽 옆벽) → 보드 5V·GND 핀 납땜 → 점퍼 수 핀 → 레인 칸 1 (눕힌 6핀 암 핀헤더 5단, 아래부터 GND·3.3V·5V·SCL·SDA). AMS1117은 세워 맨 위 칸 6에 꽂음 (VIN → 5V, VOUT → 3.3V 센서 전용, 보드 3V3와 안 이음, 칸 6 SCL 단은 몸통에 막힘)</text>
 <text x="420.0" y="1294.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 레인 띠 뒤 납땜 (가는 선): 1000µF ×2 다리 (5V · 3.3V) · 분압 입력·GND. 꽂는 선 끝 = 듀폰·점퍼 하우징 (검은 막대, 칸마다 5단 겹침)</text>
 <text x="420.0" y="1316.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)</text>
-<text x="420.0" y="1338.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ② 암-점퍼 100 mm (경로 약 121, 판1 팬 → 칸 약 10 더함 → 모자람 ▲): 브레이크아웃 위 변 QT② → 판3 가장자리 → 경첩 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 경첩 1 따냄 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)</text>
-<text x="420.0" y="1360.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ① 암-점퍼 100 mm (경로 약 72, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y 31) → 판2 SCD41 4핀 (받침 2T × 6 위, 흰 점선) 납땜. SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)</text>
+<text x="420.0" y="1338.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ② 암-점퍼 200 mm (경로 약 121, 판1 팬 → 칸 약 10 더함): 브레이크아웃 위 변 QT② → 판3 가장자리 → 경첩 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 경첩 1 따냄 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)</text>
+<text x="420.0" y="1360.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ① 암-점퍼 200 mm (경로 약 72, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y 31) → 판2 SCD41 4핀 (받침 2T × 6 위, 흰 점선) 납땜. SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)</text>
 <text x="420.0" y="1382.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 경첩 1 따냄 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND → 칸 4. RXD 미연결 (DEC-HW-09)</text>
 <text x="420.0" y="1404.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). 보드 GND는 TFT GND에도</text>
 <text x="420.0" y="1426.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >· ▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3)</text>

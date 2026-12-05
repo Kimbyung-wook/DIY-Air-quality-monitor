@@ -572,25 +572,25 @@
 <text x="40.0" y="2212.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
 <text x="150.0" y="2212.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >55 × 89.6</text>
 <text x="280.0" y="2212.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 50.8 × 86 + 귀 + 혀. 판1 따냄 없음, 판3 창 6종 (보드 고정 구멍 없음, 테이프)</text>
-<text x="900.0" y="2000.0" font-size="16" font-weight="700" fill="#c62828" text-anchor="start" >K. 겹침 검사 (생성기가 계산) — 경고 1건</text>
-<text x="900.0" y="2030.0" font-size="11" font-weight="400" fill="#c62828" text-anchor="start" >⚠ STEMMA QT 케이블 QT② 브레이크아웃 → 레인 (판1, 점퍼 핀 꽂음): 펼친 경로 + 경첩 틈 + 플러그 높이 10.7 (판1 팬 → 칸 10 포함) = 131, +15 % = 151 &gt; 100 mm (사용자 케이블) 모자람 → 대안 ① 150~200 mm 암-점퍼 케이블, ② 판2–판3 틈 안에서 경첩 1 따냄으로 바로 (경첩 2·판2 건너기 안 함, 약 73 + 15 % = 84): 판3를 펼칠 때 QT② 플러그를 브레이크아웃에서 뽑음</text>
-<text x="900.0" y="2048.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (틈 0.3), 판 몸통 안, 경첩·선 따냄·경첩 1 테이프(판1·판2), 경첩 2 테이프(판2·판3): 겹침 없음 (부품 11개)</text>
-<text x="900.0" y="2066.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 ↔ 판3 부품: 정면에서 겹치는 짝 없음 (틈 23.3)</text>
-<text x="900.0" y="2084.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 뒤 최대 Z 10.8 (인서트·핀 끝) ↔ 판1 앞면 25.2: 판1 부품이 없는 곳 틈 14.4</text>
-<text x="900.0" y="2102.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 Y 17.6~30.4, Z 17.55~24.45: 바닥 윗면 위 17.6, 노치 아래 45.6</text>
-<text x="900.0" y="2120.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 TFT 받침판 Z 8.40~10.60 ↔ 판1+판2 Z 25.10~29.30: 사이 벽 살 14.50</text>
-<text x="900.0" y="2138.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 판1+판2 Z 25.10~29.30 ↔ 판3 Z 52.40~54.60: 사이 벽 살 23.10</text>
-<text x="900.0" y="2156.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 8.40</text>
-<text x="900.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀 쪽 볼트 구멍 ↔ 핀헤더 창: 살 1.43 (핀헤더 창 X 7.52~43.48)</text>
-<text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 0.25 (머리는 PCB 앞, 액정 두께 3.5 안)</text>
-<text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 창 Y 77.83~80.77: 위 테두리 살 5.23, 옆 띠 7.42 (귀 10가 띠 위 끝에 붙음)</text>
-<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 듀폰 하우징 14 3) 뒤 끝 Z 21.6 ≤ 판1 앞면 25.2</text>
-<text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 Vin·GND 선 판1 앞 (경첩·선 따냄 → 전원 레인 하우징 끝, 묶음 폭 2.5 3)): 판1 부품과 겹침 없음</text>
-<text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 캔 쪽 (핀 땜 자리 X 28.70, Y 62.1~76.1 → 경첩·선 따냄 X 49.9): 판2 부품과 겹침 없음, 캔 Ø20 옆 틈 0.08, 판3 창 Ø12(캔 가운데)과 무관</text>
-<text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 케이블 (판3에 붙음, 면 B 커넥터가 판2 쪽, 플러그 몸체 안): 왼쪽 긴 변 X 24.2, Y ≈31.7 (길이 방향 확인 중)에서 나옴, 옆 틈 2.92 ↔ SHT45 (꺾을 자리 2 3) 필요)</text>
-<text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 판3에 테이프 1: 면 A가 판3 창 (팬 Ø21.5·Ø7·□8) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 1.0, 판2 부품과 정면 겹침 없음. 판2 X 24.2~49.8 · Y 1~56.2는 비어 있음 (판2 재배치 2026-12-05: SCD41 세로, ZE07 벽 쪽 — 아래 항목)</text>
-<text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 통기구 11개 × 2 (뚜껑·바닥), 2 × 15, X 4.5~46.5, Z 33.35~48.35 (판2 뒤 29.2 ~ 판3 52.5 사이): 슬롯과 살 4.05, 옆벽과 4.5</text>
-<text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT 케이블 QT① 브레이크아웃 → SCD41 4핀 (점퍼 끝 잘라 납땜): 펼친 경로 + 경첩 틈 + 플러그 높이 10.7 = 72, +15 % = 83 ≤ 100 mm (사용자 케이블)</text>
+<text x="900.0" y="2000.0" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="start" >K. 겹침 검사 (생성기가 계산) — 경고 0건</text>
+<text x="900.0" y="2030.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (틈 0.3), 판 몸통 안, 경첩·선 따냄·경첩 1 테이프(판1·판2), 경첩 2 테이프(판2·판3): 겹침 없음 (부품 11개)</text>
+<text x="900.0" y="2048.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 ↔ 판3 부품: 정면에서 겹치는 짝 없음 (틈 23.3)</text>
+<text x="900.0" y="2066.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 뒤 최대 Z 10.8 (인서트·핀 끝) ↔ 판1 앞면 25.2: 판1 부품이 없는 곳 틈 14.4</text>
+<text x="900.0" y="2084.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 Y 17.6~30.4, Z 17.55~24.45: 바닥 윗면 위 17.6, 노치 아래 45.6</text>
+<text x="900.0" y="2102.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 TFT 받침판 Z 8.40~10.60 ↔ 판1+판2 Z 25.10~29.30: 사이 벽 살 14.50</text>
+<text x="900.0" y="2120.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 판1+판2 Z 25.10~29.30 ↔ 판3 Z 52.40~54.60: 사이 벽 살 23.10</text>
+<text x="900.0" y="2138.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 8.40</text>
+<text x="900.0" y="2156.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀 쪽 볼트 구멍 ↔ 핀헤더 창: 살 1.43 (핀헤더 창 X 7.52~43.48)</text>
+<text x="900.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 0.25 (머리는 PCB 앞, 액정 두께 3.5 안)</text>
+<text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 창 Y 77.83~80.77: 위 테두리 살 5.23, 옆 띠 7.42 (귀 10가 띠 위 끝에 붙음)</text>
+<text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 듀폰 하우징 14 3) 뒤 끝 Z 21.6 ≤ 판1 앞면 25.2</text>
+<text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 Vin·GND 선 판1 앞 (경첩·선 따냄 → 전원 레인 하우징 끝, 묶음 폭 2.5 3)): 판1 부품과 겹침 없음</text>
+<text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선 캔 쪽 (핀 땜 자리 X 28.70, Y 62.1~76.1 → 경첩·선 따냄 X 49.9): 판2 부품과 겹침 없음, 캔 Ø20 옆 틈 0.08, 판3 창 Ø12(캔 가운데)과 무관</text>
+<text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 케이블 (판3에 붙음, 면 B 커넥터가 판2 쪽, 플러그 몸체 안): 왼쪽 긴 변 X 24.2, Y ≈31.7 (길이 방향 확인 중)에서 나옴, 옆 틈 2.92 ↔ SHT45 (꺾을 자리 2 3) 필요)</text>
+<text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 판3에 테이프 1: 면 A가 판3 창 (팬 Ø21.5·Ø7·□8) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 1.0, 판2 부품과 정면 겹침 없음. 판2 X 24.2~49.8 · Y 1~56.2는 비어 있음 (판2 재배치 2026-12-05: SCD41 세로, ZE07 벽 쪽 — 아래 항목)</text>
+<text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 통기구 11개 × 2 (뚜껑·바닥), 2 × 15, X 4.5~46.5, Z 33.35~48.35 (판2 뒤 29.2 ~ 판3 52.5 사이): 슬롯과 살 4.05, 옆벽과 4.5</text>
+<text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT 케이블 QT① 브레이크아웃 → SCD41 4핀 (점퍼 끝 잘라 납땜): 펼친 경로 + 경첩 틈 + 플러그 높이 10.7 = 72, +15 % = 83 ≤ 200 mm (사용자 케이블), 남는 약 128는 묶어 정리</text>
+<text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT 케이블 QT② 브레이크아웃 → 레인 (판1, 점퍼 핀 꽂음): 펼친 경로 + 경첩 틈 + 플러그 높이 10.7 (판1 팬 → 칸 10 포함) = 131, +15 % = 151 ≤ 200 mm (사용자 케이블), 남는 약 69는 묶어 정리</text>
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· QT 플러그 (입구 앞 5 × 폭 6, 판3에서 Z 9.2~12.2) ↔ 판3 창·SEN68·SCD41·받침·GH: 겹침 없음 (QT① 앞 끝 Y 25.0 ↔ SCD41 위 끝 23.2 = 1.8)</text>
 <text x="900.0" y="2372.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· QT② 플러그 ↔ ZE07 캔 (판2, 판3에서 Z 5.0~): 입구 ↔ 캔 아래 끝 5.22 ≥ 꽂을 여유 5 3)</text>
 <text x="900.0" y="2390.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판 사이 선은 경첩 테이프·따냄 구간 안 (양 끝 0.5 이상): QT① (SCD41) Y 31 ⊂ 경첩 2 30~56; QT② (레인) Y 54 ⊂ 경첩 2 30~56; QT② (레인) Y 57.3 ⊂ 경첩 1 따냄 56.5~76; ZE07 3가닥 (판2 쪽) Y 61 ⊂ 경첩 1 따냄 56.5~76; ZE07 3가닥 (판1 쪽) Y 69.8 ⊂ 경첩 1 따냄 56.5~76</text>

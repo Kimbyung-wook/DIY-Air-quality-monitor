@@ -424,9 +424,9 @@ QT1_ROUTE = [("P3", [(QT_X, QT1[1]), (QT_X, QT1[1] - QT_PLUG_L - 0.4), (QT_SIDE,
 QT2_ROUTE = [("P3", [(QT_X, QT2[1]), (QT_X, QT2[1] + QT_PLUG_L + 1.2), (QT_SIDE, QT2[1] + QT_PLUG_L + 1.2), (QT_SIDE, QT2_CROSS_Y), (CLR_SIDE, QT2_CROSS_Y)]),
              ("P2", [(CLR_SIDE, QT2_CROSS_Y), (1.0, QT2_CROSS_Y), (1.0, QT2_SLIT_Y), (HOLE_XC, QT2_SLIT_Y)]),
              ("P1", [(HOLE_XC, QT2_SLIT_Y), QT2_FAN])]
-# ~~QT_STD = (50, 100, 150, 200, 300) 경로 + 15 %로 규격 고르기~~ → 2026-12-05 사용자: 둘 다 "STEMMA QT 암 - 점퍼핀 수 100mm" (QT-QT 안 씀).
-# QT① 점퍼 끝을 잘라 SCD41에 납땜, QT② 점퍼 핀을 레인 소켓에 꽂음 → 100 고정으로 검사 (경로 + 15 % ≤ 100)
-QT_FIXED = 100
+# ~~QT_STD = (50, 100, 150, 200, 300) 경로 + 15 %로 규격 고르기~~ → 2026-12-05 사용자: 둘 다 "STEMMA QT 암 - 점퍼핀 수" (QT-QT 안 씀), 길이 ~~100~~ → 200mm (사용자 정정 2026-12-05). 남는 길이는 묶어 정리.
+# QT① 점퍼 끝을 잘라 SCD41에 납땜, QT② 점퍼 핀을 레인 소켓에 꽂음 → 200 고정으로 검사 (경로 + 15 % ≤ 200)
+QT_FIXED = 200
 QT_MARGIN = 1.15
 
 
@@ -825,7 +825,7 @@ def check():
             q2 = (QT_X, QT2[1] + QT_PLUG_L + 1.2)
             Ld = QT_PLUG_L + 1.2 + abs(QT2_SLIT_Y - q2[1]) + abs(HOLE_XC - q2[0]) + GAP1 + Z_BRK_TOP + QT_PLUG_H / 2 + fan
         msg = (f"STEMMA QT 케이블 {nm} 브레이크아웃 → {to}: 펼친 경로 + 경첩 틈 + 플러그 높이 {Z_BRK_TOP + QT_PLUG_H / 2:.1f}{extra} = {L:.0f}, "
-               f"+{(QT_MARGIN - 1) * 100:.0f} % = {need:.0f} " + (f"≤ {QT_FIXED} mm (사용자 케이블)" if std else f"> {QT_FIXED} mm (사용자 케이블) 모자람"))
+               f"+{(QT_MARGIN - 1) * 100:.0f} % = {need:.0f} " + (f"≤ {QT_FIXED} mm (사용자 케이블), 남는 약 {QT_FIXED - L:.0f}는 묶어 정리" if std else f"> {QT_FIXED} mm (사용자 케이블) 모자람"))
         if nm == "QT②" and std is None:
             msg += (f" → 대안 ① 150~200 mm 암-점퍼 케이블, ② 판2–판3 틈 안에서 경첩 1 따냄으로 바로 (경첩 2·판2 건너기 안 함, 약 {Ld:.0f} + 15 % = {Ld * QT_MARGIN:.0f}): "
                     f"판3를 펼칠 때 QT② 플러그를 브레이크아웃에서 뽑음")
