@@ -165,7 +165,7 @@
 <line x1="713.00" y1="500.50" x2="717.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
 <line x1="719.00" y1="500.50" x2="723.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
 <line x1="725.00" y1="500.50" x2="729.00" y2="496.50" stroke="#111111" stroke-width="0.5" />
-<text x="270.0" y="639.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >빗금 띠 = 양면 접착테이프 (판에 닿는 면). 구멍 없음 → ~~핀헤더 떼고 패드에 선 납땜, 콘덴서 면을 판에 양면 폼 테이프로~~ → 앵글 핀헤더를 레인 기판 눕힌 암 소켓에 꽂아 지지 (모듈 PCB는 판1과 평행, 필요하면 테이프 보조). 핀헤더가 콘덴서 면 쪽 (실물 확인) → 레인 소켓 위 단에 꽂으면 칩 면이 뒤(판1 쪽), 칩 ↔ 판1 약 0.7 (케이스 깊이 안 늘림, 발열 평균 0.14W)</text>
+<text x="270.0" y="639.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >빗금 띠 = 양면 접착테이프 (판에 닿는 면). 구멍 없음 → ~~핀헤더 떼고 패드에 선 납땜, 콘덴서 면을 판에 양면 폼 테이프로~~ → 모듈을 세워 (PCB ⟂ 판1, 폭 8.3이 높이) 앵글 핀헤더를 전원 레인 (눕힌 암 핀헤더 3단, 아래부터 GND·3.3V·5V)에 오른쪽에서 꽂아 지지. 핀헤더는 콘덴서 면 쪽, 핀 VIN·VOUT·GND (실물 확인 2026-12-05)</text>
 <text x="266.0" y="248.9" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >GND</text>
 <text x="266.0" y="274.3" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >OUT</text>
 <text x="266.0" y="299.7" font-size="8" font-weight="400" fill="#111111" text-anchor="end" >VIN</text>
