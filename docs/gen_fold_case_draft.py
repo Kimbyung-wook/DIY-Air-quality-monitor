@@ -230,7 +230,7 @@ SEN_X0, SEN_Y0 = 24.2, 1.0
 BRK_X0, BRK_Y0 = 3.5, 30.0
 SHT_X0, SHT_Y0 = BRK_X0, BRK_Y0
 AMS_Y0 = 37.5 + 2 * CAP_LEN + 0.6                             # AMS1117 모듈 아래 끝 (위 볼트 줄 인서트 자리 아래)
-SCD_X0, SCD_Y0 = 1.0, 1.5                 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
+SCD_X0, SCD_Y0 = 1.0, 1.0                 # SCD41 판2 왼쪽 아래 (2026-12-05 Y 1.5 → 1.0: NodeMCU와 정면 겹침 3.2) (2026-12-04 사용자 제안: 판3 → 판2), 가로, 덮개가 판3 쪽.
                                           # 바닥 통기구로 들어온 바깥 공기를 먼저 받음, 판1 열원(ESP-32S 모듈 오른쪽·AMS1117 위)과 먼 쪽
 # ZE07 정면 X 자리 (2026-12-04 사용자): "center" = 판 폭 가운데 (기본, 뚜껑·바닥 통기구 공기 길이 캔 양옆으로 고르게),
 # "edge" = 펼친 그림 판2 오른쪽 끝 = 정면 X 작은 쪽 (통기구를 한쪽으로 막음), "hole" = 정면 오른쪽 끝 (선 홈 − 0.3)
@@ -307,10 +307,11 @@ SEN_CABLE_X = sen_xy(0.0, SEN_W)[0]          # 케이블이 나오는 긴 변의
 SEN_CABLE_RIGHT = SEN_CABLE_X > SEN_X0 + SEN_W / 2
 SEN_CABLE_Y = (SEN_CONN_R[2] + SEN_CONN_R[3]) / 2
 P2_CUTS = []
-SCD_C = (SCD_X0 + SCD_S_EDGE, SCD_Y0 + SCD_W / 2)           # 센서는 왼쪽 끝, 4핀 헤더는 오른쪽 끝 3)
-SCD_HDR = (SCD_X0 + SCD_L - 2.5, SCD_Y0 + SCD_W / 2)        # 4핀 헤더 (2.54, 짧은 변) 3)
-# SCD41 선: 4핀 → SEN6x 브레이크아웃 둘째 QT (I2C 데이지 체인, 경첩을 건너지 않음) 3)
-SCD_WIRE = [(SCD_HDR[0], SCD_Y0 + SCD_W), (SCD_HDR[0], 22.0), (19.0, 22.0), (19.0, 30.0)]
+# 2026-12-05 판2 재배치 (사용자 "판2 부품 재배치"): 판2에는 ZE07·SCD41만. SCD41은 자리(왼쪽 아래, 바닥 통기구 쪽) 그대로
+# 판 안에서 180° 돌림 → 4핀 헤더가 왼쪽 = 경첩 2 쪽 (판3 스택 QT로 가는 선이 짧음), 센서는 오른쪽 끝.
+# (~~센서 왼쪽 끝, 헤더 오른쪽 끝~~) 센서 중심 Y 7.6은 NodeMCU(Y 11~37) 아래, X 16.6은 ESP-32S 모듈(오른쪽 끝)과 먼 쪽
+SCD_C = (SCD_X0 + SCD_L - SCD_S_EDGE, SCD_Y0 + SCD_W / 2)   # 센서 (오른쪽 끝) 3)
+SCD_HDR = (SCD_X0 + 2.5, SCD_Y0 + SCD_W / 2)                # 4핀 헤더 (2.54, 왼쪽 짧은 변) 3)
 SHT_C = (SHT_X0 + SHT_W / 2, SHT_Y0 + SHT_L / 2)
 ZE_C = ze_xy(ZE_CAN_X, ZE_CAN_YB)                          # 캔 중심 (판3 창)
 WINDOWS = [
@@ -716,7 +717,7 @@ def check():
     sen_back = GAP2 - sen[6]
     (warn if sen_back < WIRE_CLR - 1e-9 else ok).append(
         f"SEN68 판3에 테이프 {TAPE_T:g}: 면 A가 판3 창 (팬·Ø6·□7) 바로 위 (테이프는 창·구멍을 피해 붙임), 면 B(커넥터 쪽) ↔ 판2 {sen_back:.1f}, "
-        f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 판2 부품 옮길 여지 (옮기지 않음)")
+        f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 있음 (판2 재배치 2026-12-05: SCD41 180° 돌림, ZE07 그대로 — 아래 항목)")
     # 통기구 ↔ 바닥·뚜껑 슬롯, 옆벽
     vz0, vz1 = VENT_Z
     near = min(min(abs(vz0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - vz1)) for _n, z0, z1 in FLOOR_SLOTS + LID_SLOTS)
@@ -728,7 +729,16 @@ def check():
     sdz = GAP2 - (TAPE_T + SCD_T) - STACK_H
     (warn if sdz < 0 else ok).append(
         f"SCD41 선 (판2 4핀 ({SCD_HDR[0]:.1f}, {SCD_HDR[1]:.1f}) → 판3 스택 브레이크아웃 QT ({BRK_QT_XY[0]:.1f}, {BRK_QT_XY[1]:.1f}) 3)): 접으면 판2–판3 틈을 바로 건넘, "
-        f"정면 거리 {math.hypot(sdx, sdy):.1f} + 깊이 ≤ {GAP2:.1f} → 선 약 {math.hypot(sdx, sdy) + GAP2:.0f} 이하 (펼친 그림에서는 경첩 2를 건넘)")
+        f"정면 거리 {math.hypot(sdx, sdy):.1f}. 펼친 상태(납땜할 때)는 4핀 ↔ 경첩 2 쪽 가장자리 {SCD_HDR[0] - CLR_SIDE:.1f} + 펼친 틈 {GAP2:.1f} + QT ↔ 가장자리 {BRK_QT_XY[0] - CLR_SIDE:.1f}, "
+        f"높이 차 {abs(sdy):.1f} → 선 약 {math.hypot(SCD_HDR[0] + BRK_QT_XY[0] - 2 * CLR_SIDE + GAP2, sdy):.0f} (접으면 남는 길이는 판2–판3 사이에서 휨)")
+    mod = (MCU_X0 + MCU_L - MCU_MOD_W, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)   # ESP-32S 모듈 (안테나 오른쪽 끝) 3)
+    ams = (3.0, 3.0 + AMSM_L, AMS_Y0, AMS_Y0 + AMSM_W)
+    scd = (SCD_X0, SCD_X0 + SCD_L, SCD_Y0, SCD_Y0 + SCD_W)
+    ov = lambda a, b: max(0.0, min(a[1], b[1]) - max(a[0], b[0])) * max(0.0, min(a[3], b[3]) - max(a[2], b[2]))
+    ok.append(f"판2 재배치 (2026-12-05, ZE07·SCD41만): SCD41 X {SCD_X0:g}~{SCD_X0 + SCD_L:g}, Y {SCD_Y0:g}~{SCD_Y0 + SCD_W:g} (바닥 통기구 쪽 아래 끝, 180° 돌림), "
+              f"판1 열원 정면 겹침 = NodeMCU {ov(scd, (MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W)):.0f} mm² (보드 왼쪽 끝 Y {MCU_Y0:g}~{SCD_Y0 + SCD_W:g}), "
+              f"ESP-32S 모듈 {ov(scd, mod):.0f}, AMS1117 {ov(scd, ams):.0f}. 센서 중심 ({SCD_C[0]:.1f}, {SCD_C[1]:.1f})는 NodeMCU 아래. "
+              f"ZE07 X {ZE_X0:.1f}~{ZE_X0 + ZE_L:.1f}(판 폭 가운데), Y {ZE_Y0:g}~{ZE_Y0 + ZE_W:g} 그대로 (선 따냄 Y {HOLE_Y[0]:g}~{HOLE_Y[1]:g} 바로 옆, 선 약 {HOLE_XC - ZE_PINS[5][1]:.0f})")
     gap12 = Z_P2 - (Z_P1 + TP)   # 판1 뒷면 ↔ 판2 앞면 (등 맞댐)
     raw = ZE_PIN_L - TP
     (warn if ZE_PIN_IN - TP > gap12 else ok).append(
@@ -1097,7 +1107,10 @@ def draw_top():
         if w[0] == "r" and w[5] not in OWN_WIN:
             _, x0, x1, y0, y1, lab, fn = w
             u0, u1 = to_u("P3", x0, x1)
-            sv.text(px("P3") + u0 * S - 6, oy0 + to_v((y0 + y1) / 2) * S + 4, f"{lab}{fn}", 9, "#546e7a", 700, "end")
+            if u0 * S < 70:   # 왼쪽 자리 좁음 → 창 위 가운데
+                sv.text(px("P3") + (u0 + u1) / 2 * S, oy0 + to_v(y1) * S - 4, f"{lab}{fn}", 9, "#546e7a", 700, "middle")
+            else:
+                sv.text(px("P3") + u0 * S - 6, oy0 + to_v((y0 + y1) / 2) * S + 4, f"{lab}{fn}", 9, "#546e7a", 700, "end")
 
     # ZE07 선: 판2 캔 쪽 (핀 땜 자리 → 선 홈), 판1 앞 (선 홈 → 레인). 판1 따냄 없음
     for pnl, pts in (("P2", ZE_WIRE_P2), ("P1", ZE_WIRE)):
@@ -1167,7 +1180,7 @@ def draw_top():
         f"(부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 {STACK_GAP:g} 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지",
         f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
         + "케이블 (주황 점선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)"),
-        f"SCD41: 판2 왼쪽 아래에 PCB 테이프 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - TAPE_T - SCD_T:.1f}). 4핀 → 경첩 2를 건너 판3 스택 브레이크아웃 QT (주황 점선) 3)",
+        f"SCD41: 판2 왼쪽 아래(바닥 통기구 쪽)에 180° 돌려 PCB 테이프 — 4핀 헤더가 경첩 2 쪽, 센서가 오른쪽 끝 (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - TAPE_T - SCD_T:.1f}). 4핀 → 경첩 2를 건너 판3 스택 브레이크아웃 QT (주황 점선) 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(틈 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 따냄 없음",
         f"ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → "
