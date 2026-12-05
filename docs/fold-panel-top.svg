@@ -63,7 +63,7 @@
 <text x="601.0" y="339.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
 <rect x="606.1" y="537.2" width="60.7" height="102.1" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="636.4" y="585.7" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
-<text x="636.4" y="598.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.85</text>
+<text x="636.4" y="598.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 21.85</text>
 <rect x="181.5" y="512.8" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <text x="188.4" y="508.8" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
 <rect x="382.3" y="492.1" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" />
@@ -93,6 +93,8 @@
 <text x="832.4" y="404.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
 <text x="832.4" y="414.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >+ 브레이크</text>
 <text x="832.4" y="425.0" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >아웃 스택</text>
+<rect x="608.8" y="562.9" width="55.2" height="73.6" rx="0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="636.4" y="632.5" font-size="8" font-weight="700" fill="#455a64" text-anchor="middle" >받침 2T×6</text>
 <circle cx="861.6" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="803.1" cy="400.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <circle cx="861.6" cy="494.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
@@ -180,7 +182,7 @@
 <text x="40.0" y="854.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 A(팬 Ø21.5·Ø7·□8)를 판3 창에 테이프 (창·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽</text>
 <text x="40.0" y="876.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 5 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4개만 짧은 선, 3Vo 안 이음. 판2에는 ZE07·SCD41만 → 재배치 여지</text>
 <text x="40.0" y="898.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 따냄 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 실선) → 왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)</text>
-<text x="40.0" y="920.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 없음, 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 14.5). 4핀 → 경첩 2를 건너 판3 스택 핀 줄 VIN·GND·SCL·SDA에 선 4가닥 납땜 (주황 실선, QT 커넥터는 안 씀)</text>
+<text x="40.0" y="920.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 = 포맥스 2T × 6 블록 12 × 16 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 1.45). 4핀 → 경첩 2를 건너 판3 스택 핀 줄 VIN·GND·SCL·SDA에 선 4가닥 납땜 (주황 실선, QT 커넥터는 안 씀)</text>
 <text x="40.0" y="942.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 핀(길이 3.45 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 18.30 5). 핀 3.45이면 판2를 뚫고 1.45 나와 판1(틈 0)에 닿음 → 핀을 1.8로 잘라 박음 (사용자 결정). 판1 따냄 없음</text>
 <text x="40.0" y="964.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 레인 기판 (주황 실선). 캔 Ø20·판3 창 Ø12과 안 겹침</text>
 <text x="40.0" y="986.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3 5.0 5) → 판3 가스 창 Ø12 3) 그대로. 470µF 지름 8.2 (실측), 길이 12.3 3)</text>

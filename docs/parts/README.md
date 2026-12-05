@@ -21,6 +21,7 @@ SVG와 README는 생성기가 다시 씀. 값을 바꿀 때는 생성기 맨 위
 | SEN6x 브레이크아웃 (Adafruit #6331) | [sen6x_breakout](sen6x_breakout/README.md) | Adafruit EAGLE + 사진 | Ø2.5 × 4 |
 | SHT45 모듈 (Adafruit #5665) | [sht45](sht45/README.md) | Adafruit EAGLE + SHT4x 데이터시트 v7.3 | Ø2.5 × 4 |
 | SCD41 모듈 (알리익스프레스) | [scd41_module](scd41_module/README.md) | PCB 실측 + SCD4x 데이터시트 v1.7 (센서 몸체) | 구멍 없음 → 양면 접착테이프 |
+| SCD41 받침 (포맥스 2T × 6 겹침, 케이스에서 자름) | [scd41_riser](scd41_riser/README.md) | 설계값 (케이스 생성기 RISER_* 와 같게) | 위·아래 양면 접착테이프 |
 | Winsen ZE07-CO | [ze07co](ze07co/README.md) | ZE07-CO 매뉴얼 v1.7 Fig1·Fig2 | 핀 납땜 (간격 2.0, 2.54 아님) |
 | AMS1117-3.3 모듈 (미도착) | [ams1117_module](ams1117_module/README.md) | 전부 가정 (자리 잡기용) | 구멍 없음 → 양면 접착테이프 (DEC-PWR-06) |
 | AMS1117 TO-220 (지금 임시로 쓰는 칩) | [ams1117_to220](ams1117_to220/README.md) | JEDEC TO-220 표준값 | 탭 구멍 Ø3.6 (탭 = 출력 전압) |
