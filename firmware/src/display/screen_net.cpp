@@ -31,17 +31,17 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       c.fillRoundRect(kQrX, kQrY, kQr, kQr, 6, kTile);
       c.drawRoundRect(kQrX, kQrY, kQr, kQr, 6, kLine);
       text(c, fontLabel(), kDim, middle_center, kWidth / 2, kQrY + kQr / 2 - 10, "가려짐");
-      text(c, fontSmall(), kAccent, middle_center, kWidth / 2, kQrY + kQr / 2 + 12, "탭하면 1분 표시");
+      text(c, fontLabel(), kAccent, middle_center, kWidth / 2, kQrY + kQr / 2 + 12, "탭하면 1분 표시");
     }
-    text(c, fontSmall(), kDim, middle_left, 12, 180, "Wi-Fi");
-    text(c, &fonts::FreeSansBold12pt7b, kText, middle_left, 70, 180, s.ap_name);
-    text(c, fontSmall(), kDim, middle_left, 12, 206, "비밀번호");
+    text(c, fontLabel(), kDim, middle_left, 12, 180, "Wi-Fi");
+    text(c, &fonts::FreeSansBold12pt7b, kText, middle_left, 72, 180, s.ap_name);
+    text(c, fontLabel(), kDim, middle_left, 12, 206, "비밀번호");
     if (s.ap_secret_visible && s.ap_pass[0]) {
-      text(c, &fonts::FreeSansBold12pt7b, kAccent, middle_left, 70, 206, s.ap_pass);
+      text(c, &fonts::FreeSansBold12pt7b, kAccent, middle_left, 72, 206, s.ap_pass);
       snprintf(buf, sizeof buf, "%d초", s.ap_secret_seconds);
-      text(c, fontSmall(), kDim, middle_right, kWidth - 12, 206, buf);
+      text(c, fontLabel(), kDim, middle_right, kWidth - 12, 206, buf);
     } else {
-      text(c, &fonts::FreeSansBold12pt7b, kDim, middle_left, 70, 206, "********");
+      text(c, &fonts::FreeSansBold12pt7b, kDim, middle_left, 72, 206, "********");
     }
     if (s.ap_seconds_left >= 0) {
       snprintf(buf, sizeof buf, "192.168.4.1 / %d:%02d 뒤 닫힘", s.ap_seconds_left / 60,
@@ -114,10 +114,12 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kOk);
     text(c, fontLabel(), kOk, middle_center, kWidth / 2, box.y + box.h / 2, "허브에 연결됨");
   }
-  text(c, fontSmall(), kDim, middle_left, 12, 156, "1. SmartThings 앱에서 기기 추가");
-  text(c, fontSmall(), kDim, middle_left, 12, 174, "2. [허브 연결] 2초, 2분 안에 연결");
-  text(c, fontSmall(), kDim, middle_left, 12, 192, "안 되면 드라이버 설정에 토큰 입력");
-  text(c, fontSmall(), kWarn, middle_left, 12, 232, "재생성하면 허브 연결을 다시 해야 함");
+  // 안내 14 (DEC-UI-41): x 12부터 216px 안. 넘치던 문구는 줄을 나눔
+  text(c, fontLabel(), kDim, middle_left, 12, 152, "1. SmartThings 앱: 기기 추가");
+  text(c, fontLabel(), kDim, middle_left, 12, 170, "2. [허브 연결] 2초 누르기");
+  text(c, fontLabel(), kDim, middle_left, 12, 188, "   2분 안에 허브가 연결함");
+  text(c, fontLabel(), kDim, middle_left, 12, 206, "안 되면 드라이버에 토큰 입력");
+  text(c, fontLabel(), kWarn, middle_left, 12, 234, "재생성하면 허브 연결 다시");
   // [허브 연결] 2초 (왼쪽, 파랑) · [재생성] 2초 (오른쪽, 주황). 대기 중이면 [허브 연결]을 채움
   ButtonStyle pair;
   pair.stroke = kAccent;
@@ -127,7 +129,7 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   if (ctx.pair_seconds > 0) pair.fill = kHoldAccent;
   pair.font = fontLabel();  // 토큰 화면은 그대로 (120px 칸에 16이면 꽉 참)
   drawButton(c, L::kTokenPair, "허브 연결 (2초)", ctx.touch, pair);
-  drawButton(c, L::kTokenRegen, "재생성 (2초)", ctx.touch, holdStyle(kWarn, kHoldWarn, fontSmall()));
+  drawButton(c, L::kTokenRegen, "재생성 2초", ctx.touch, holdStyle(kWarn, kHoldWarn, fontLabel()));  // 88px 칸에 14
 }
 
 }  // namespace screen

@@ -25,7 +25,7 @@ void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label,
   if (back_label != nullptr) {
     char buf[24];
     snprintf(buf, sizeof buf, "< %s", back_label);
-    text(c, fontSmall(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);
+    text(c, fontLabel(), t.on(L::kBack) ? kAccent : kText, lgfx::middle_left, 5, 10, buf);  // 14 (DEC-UI-41, 그래프 제목줄도 같음)
   }
   text(c, fontMid(), kText, lgfx::middle_center, kWidth / 2, 10, title);  // 제목 16 (2026-12-05)
 }
@@ -37,7 +37,7 @@ void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& pl
   st.font = fontMid();
   drawButton(c, minus, "-", t, st);
   drawButton(c, plus, "+", t, st);
-  text(c, fontMidBold(), kText, lgfx::middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
+  text(c, fontLabel(), kText, lgfx::middle_center, (minus.x + minus.w + plus.x) / 2, minus.y + minus.h / 2, value);
 }
 
 void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t) {
@@ -50,7 +50,7 @@ void drawEntryRow(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, co
                   uint16_t right_color, const TouchView& t) {
   c.fillRoundRect(r.x + 4, r.y + 2, r.w - 8, r.h - 4, 4, t.on(r) ? kTilePress : kTile);
   text(c, fontLabel(), kText, lgfx::middle_left, 12, r.y + r.h / 2, label);
-  text(c, fontSmall(), right_color, lgfx::middle_right, kWidth - 10, r.y + r.h / 2, right);
+  text(c, fontLabel(), right_color, lgfx::middle_right, kWidth - 10, r.y + r.h / 2, right);
 }
 
 }  // namespace screen

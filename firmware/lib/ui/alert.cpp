@@ -103,7 +103,7 @@ const ThresholdSpec& thresholdSpec(int item) {
 const char* thresholdSource(int item, bool danger) {
   static const char* const kSrc[kItemCount][2] = {
       {"교육부 · 학교보건법 시행규칙", "공식 기준 없음 (제안)"},
-      {"하한 교육부 · 상한 70 사용자 결정", "상한 교육부 · 하한 20 제안"},
+      {"하한 교육부 · 상한 70 (사용자)", "상한 교육부 · 하한 20 제안"},  // 14px 220px 안 (DEC-UI-41)
       {"기준 없음 · 환경부 PM2.5 준용", "기준 없음 · 환경부 PM2.5 준용"},
       {"환경부 · 실내공기질 유지기준", "독일 연방환경청(UBA)"},
       {"환경부 · 실내공기질 유지기준", "환경부 · 대기질 예보 매우나쁨"},

@@ -26,12 +26,12 @@ const char* tempModeName(int m) {
 
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  // 목록은 분류 머리줄(12) + 줄(14), 위아래로 끌어 스크롤 (11줄 + 머리줄 4 = 396px > 298px)
+  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (12줄 + 머리줄 4 = 426px > 298px)
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
   for (int g = 0; g < L::kMenuGroupCount; ++g) {
     const int y = L::menuHeadY(g) - scroll;
-    text(c, fontSmall(), kDim, middle_left, 8, y + L::kMenuHeadH / 2, ui::menuGroupLabel(g));
+    text(c, fontLabel(), kDim, middle_left, 8, y + L::kMenuHeadH / 2, ui::menuGroupLabel(g));
     c.drawFastHLine(38, y + L::kMenuHeadH / 2, kWidth - 46, kGrid);
   }
   for (int i = 0; i < static_cast<int>(ui::MenuItem::kCount); ++i) {
@@ -52,7 +52,7 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     } else if (item == ui::MenuItem::TempSource) {
       snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
     }
-    text(c, fontSmall(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
+    text(c, fontLabel(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
   c.clearClipRect();
   drawHeader(c, "메뉴", "메인", ctx.touch);  // 목록 위에 (스크롤된 줄이 제목줄을 덮지 않게)
@@ -74,12 +74,12 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 //          (SCD4x 데이터시트 v1.7 p.3 Table 2·3). 자체 발열·설치 상태 영향, 온도 오프셋을 맞춰야 이 값
 struct TempModeInfo {
   const char* name;
-  const char* acc;  // 둘째 줄 (12px)
+  const char* acc;  // 둘째 줄 (14px, 줄 안 212px)
 };
 constexpr TempModeInfo kTempModes[ui::kTempModeCount] = {
-    {"자동 (권장)", "SHT45 → 없음·오류면 SEN68 → SCD41"},
+    {"자동 (권장)", "SHT45 · SEN68 · SCD41 순서"},
     {"SHT45", "±0.1°C · ±1.0%RH (typ.)"},
-    {"SEN68", "±0.45°C · ±4.5%RH (오프셋 따라)"},
+    {"SEN68", "±0.45°C · ±4.5%RH (오프셋)"},
     {"SCD41", "±0.8°C · ±6%RH (15~35°C)"},
 };
 
@@ -101,14 +101,14 @@ void drawTempSource(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     ui::formatFixed(h, sizeof h, hv[m], 0);
     snprintf(buf, sizeof buf, "%s°C %s%%", t, h);
     text(c, fontLabel(), isnan(tv[m]) ? kFaint : kText, middle_right, r.x + r.w - 10, r.y + 16, buf);
-    text(c, fontSmall(), kDim, middle_left, r.x + 10, r.y + 37, kTempModes[m].acc);
+    text(c, fontLabel(), kDim, middle_left, r.x + 10, r.y + 37, kTempModes[m].acc);
   }
   char now[40];
   static const char* const kSrcName[] = {"없음", "SHT45", "SEN68", "SCD41"};  // ui::TempSource 순서
   snprintf(now, sizeof now, "지금 대표 값: %s", kSrcName[static_cast<int>(s.temp_source)]);
-  text(c, fontSmall(), kDim, middle_left, 8, 256, now);
-  text(c, fontSmall(), kDim, middle_left, 8, 274, "정확도 = 데이터시트 typ. 값");
-  text(c, fontSmall(), kDim, middle_left, 8, 292, "고정하면 그 센서가 없을 때 온습도 --");
+  text(c, fontLabel(), kDim, middle_left, 8, 256, now);
+  text(c, fontLabel(), kDim, middle_left, 8, 274, "정확도 = 데이터시트 typ. 값");
+  text(c, fontLabel(), kDim, middle_left, 8, 292, "고정하면 센서가 없을 때 --");
 }
 
 void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -117,7 +117,7 @@ void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
                          "정확히 눌러 주세요.", "", "보정값은 바로 저장됩니다.",
                          "터치가 어긋나 메뉴를 못 쓰면", "보드의 BOOT 버튼을 2초 누르세요."};
   for (int i = 0; i < 8; ++i)
-    text(c, fontSmall(), i >= 6 ? kWarn : kText, middle_center, kWidth / 2, 50 + i * 20, lines[i]);
+    text(c, fontLabel(), i >= 6 ? kWarn : kText, middle_center, kWidth / 2, 50 + i * 20, lines[i]);
   drawButton(c, L::kTouchCalStart, "시작", ctx.touch, selectedStyle(true));
 }
 

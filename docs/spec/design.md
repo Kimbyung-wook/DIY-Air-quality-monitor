@@ -811,7 +811,7 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
 만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23·34
 
 - 스프라이트: 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB (DEC-HW-14). 옛 S3는 PSRAM 16비트
-- 글꼴: efontKR 서브셋 (10·12·14·16·12 굵게·14 굵게) + FreeSansBold18pt7b (메인 값)
+- 글꼴: efontKR 서브셋 (12·14·16, 굵게 없음, DEC-UI-41) + FreeSansBold 12·18·24pt (숫자)
   - 쓰는 글자만, 없는 글자는 '?' (DEC-UI-34)
   - `tools/font_subset.py`로 재생성
 - 그래프 눈금: 1·2·2.5·5×10ⁿ 4~6칸

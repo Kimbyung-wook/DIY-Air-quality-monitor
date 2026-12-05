@@ -19,8 +19,8 @@ using lgfx::middle_right;
 
 namespace {
 
-// 글자 (2026-12-05 크기 통일): 머리줄 14 굵게, 이름·값 14, raw 열 12, 열 머리 12.
-// 열: 이름 x 8~, raw 오른쪽 끝 x 140 (12px "65535" 30px), 값 오른쪽 끝 x 234 (14px "1000.0 ug/m³" 84px → 150~)
+// 글자 (DEC-UI-41): 모두 14 (머리줄·이름·값·raw·열 머리, 굵게 없음).
+// 열: 이름 x 8~ (최대 "3.3V (GPIO 35)" 98px → 106), raw 오른쪽 끝 x 140 ("0x00000000" 70px → 70~), 값 오른쪽 끝 x 234 ("1000.0 ug/m³" 84px → 150~)
 constexpr int kSecH = 22, kRowH = 21;
 constexpr int kRawRight = 140, kValRight = 234;
 
@@ -99,10 +99,11 @@ int buildSections(const ui::Snapshot& s, Section* out) {
   return kSections;
 }
 
-// 14px로 칸(max_w)을 넘으면 12px로 (센서가 보낸 시리얼처럼 길이를 모르는 글자)
-const lgfx::IFont* fitFont(lgfx::LGFX_Sprite& c, const char* s, int max_w) {
-  c.setFont(fontLabel());
-  return c.textWidth(s) <= max_w ? fontLabel() : fontSmall();
+// 14px로 칸(max_w)을 넘으면 끝을 "…"로 (센서가 보낸 시리얼처럼 길이를 모르는 글자, DEC-UI-41: 12로 줄이지 않음)
+void fitLine(lgfx::LGFX_Sprite& c, uint16_t col, int x, int y, const char* s, int max_w) {
+  char buf[64];
+  ui::fitText(buf, sizeof buf, s, 14, max_w);
+  text(c, fontLabel(), col, middle_left, x, y, buf);
 }
 
 uint16_t stateColor(ui::SensorState st) {
@@ -116,7 +117,7 @@ uint16_t stateColor(ui::SensorState st) {
 
 void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y) {
   c.fillRect(0, y, kWidth, kSecH, kTile);
-  text(c, fontMidBold(), kText, middle_left, 6, y + kSecH / 2, sec.head);
+  text(c, fontLabel(), kText, middle_left, 6, y + kSecH / 2, sec.head);
   if (sec.has_state)
     text(c, fontLabel(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
 }
@@ -129,9 +130,9 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const int top = L::kListTop, view = kHeight - top, scroll = ctx.menu->scroll();
   drawHeader(c, "센서 값", "메뉴", ctx.touch);
   c.fillRect(0, 21, kWidth, 16, kTableHead);
-  text(c, fontSmall(), kDim, middle_left, 8, 29, "항목");
-  text(c, fontSmall(), kDim, middle_right, kRawRight, 29, "raw");
-  text(c, fontSmall(), kDim, middle_right, kValRight, 29, "값");
+  text(c, fontLabel(), kDim, middle_left, 8, 29, "항목");
+  text(c, fontLabel(), kDim, middle_right, kRawRight, 29, "raw");
+  text(c, fontLabel(), kDim, middle_right, kValRight, 29, "값");
   c.setClipRect(0, top, kWidth, view);
   int starts[kSections];
   int y = 0;
@@ -160,7 +161,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
       else snprintf(raw, sizeof raw, "%ld", row.raw);
       text(c, fontLabel(), kText, middle_left, 8, yy + kRowH / 2, row.name);
-      text(c, fontSmall(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
+      text(c, fontLabel(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
       text(c, fontLabel(), col, middle_right, kValRight, yy + kRowH / 2, buf);
       c.drawFastHLine(4, yy + kRowH - 1, kWidth - 8, kGrid);
     }
@@ -192,9 +193,9 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
   char pins[48];
-  snprintf(pins, sizeof pins, "SDA GPIO %d · SCL GPIO %d · %lukHz", PIN_I2C_SDA, PIN_I2C_SCL,
+  snprintf(pins, sizeof pins, "GPIO SDA %d · SCL %d · %lukHz", PIN_I2C_SDA, PIN_I2C_SCL,
            static_cast<unsigned long>(sensors::kI2cHz / 1000));
-  text(c, fontSmall(), kDim, middle_left, 8, 33, pins);
+  text(c, fontLabel(), kDim, middle_left, 8, 33, pins);
   const I2cView* v = ctx.i2c;
   if (v == nullptr || !v->driver) {
     text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "센서 드라이버가 연결되지 않음");
@@ -210,13 +211,13 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int y = 64 + i * 50;
       c.fillRoundRect(4, y, kWidth - 8, 46, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
-      text(c, fontMidBold(), d.found ? kText : kFaint, middle_left, 12, y + 14, buf);
-      text(c, fontMidBold(), kText, middle_left, 64, y + 14, d.name);
+      text(c, fontLabel(), d.found ? kText : kFaint, middle_left, 12, y + 14, buf);
+      text(c, fontLabel(), kText, middle_left, 64, y + 14, d.name);
       text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
       char id[sizeof d.id];  // 센서가 보낸 이름·시리얼 포함 → 글꼴 밖 바이트는 '?'
       ui::fontSafeText(id, sizeof id, d.id);
-      const char* line2 = d.found ? id : "배선·전원 확인";  // 14, 칸 왼쪽부터 (216px), 넘으면 12
-      text(c, fitFont(c, line2, kWidth - 24), kDim, middle_left, 12, y + 33, line2);
+      const char* line2 = d.found ? id : "배선·전원 확인";  // 14, 칸 왼쪽부터 (216px), 넘으면 "…"
+      fitLine(c, kDim, 12, y + 33, line2, kWidth - 24);
       ok += d.found ? 1 : 0;
     }
     snprintf(buf, sizeof buf, "장치 %d개 / 예상 3개", ok);
@@ -228,7 +229,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         snprintf(a, sizeof a, " 0x%02X", v->extra[i]);
         strncat(ex, a, sizeof ex - strlen(ex) - 1);
       }
-      text(c, fitFont(c, ex, kWidth - 16), kWarn, middle_left, 8, 242, ex);
+      fitLine(c, kWarn, 8, 242, ex, kWidth - 16);
     }
   }
   drawButton(c, L::kRescan, "다시 스캔", ctx.touch);

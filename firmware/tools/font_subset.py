@@ -32,7 +32,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 FW = os.path.dirname(HERE)
 
 # 서브셋으로 만드는 글꼴 (원본 이름 접미사 → 생성 이름). 펌웨어가 쓰는 것만 (draw_util.h, screens.cpp, main.cpp)
-FONTS = ["12", "14", "16", "12_b", "14_b"]  # 10은 2026-12-05 뺌 (글자 크기 12·14·16 세 가지)
+FONTS = ["12", "14", "16"]  # 10은 2026-12-05 뺌, 굵게(12_b·14_b)도 같은 날 뺌 (DEC-UI-41)
 SCAN_DIRS = ["src", "lib"]
 SCAN_EXCLUDE = [os.path.join("src", "bringup"), os.path.join("src", "display", "fonts"),
                 os.path.join("lib", "ui", "font_charset.h")]

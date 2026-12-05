@@ -17,11 +17,11 @@ using lgfx::middle_right;
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   drawHeader(c, "기기 정보", "메뉴", ctx.touch);
-  // 글자: 머리(현재·최저·최고) 12, 줄 14 (2026-12-05 크기 통일)
-  text(c, fontMidBold(), kText, middle_left, 10, 34, "전압");
-  text(c, fontSmall(), kDim, middle_right, 120, 34, "현재");
-  text(c, fontSmall(), kDim, middle_right, 175, 34, "최저");
-  text(c, fontSmall(), kDim, middle_right, 230, 34, "최고");
+  // 글자: 모두 14 (DEC-UI-41)
+  text(c, fontLabel(), kText, middle_left, 10, 34, "전압");
+  text(c, fontLabel(), kDim, middle_right, 120, 34, "현재");
+  text(c, fontLabel(), kDim, middle_right, 175, 34, "최저");
+  text(c, fontLabel(), kDim, middle_right, 230, 34, "최고");
   const struct { const char* n; float v, lo, hi; bool bad; } rows[] = {
       {"5V", s.v5, s.v5_min, s.v5_max, power::v5Low(s.v5)},
       {"센서 3.3V", s.v3v3_sensor, s.v3v3_min, s.v3v3_max, power::v33OutOfRange(s.v3v3_sensor)},

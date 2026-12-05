@@ -773,7 +773,7 @@ void test_factory_reset_needs_hold_on_info() {
   TEST_ASSERT_TRUE(hold(other, layout::kFactoryReset).type != ActionType::FactoryReset);
 }
 
-// 글자 크기 보기 (REQ-UI-44): 기타 › 글자 크기 보기, 읽기 전용, 끌어 스크롤 (한계에서 멈춤), 뒤로 → 메뉴
+// 글자 크기 보기 (REQ-UI-47): 기타 › 글자 크기 보기, 읽기 전용, 끌어 스크롤 (한계에서 멈춤), 뒤로 → 메뉴
 void test_font_sizes_page_scrolls() {
   int sum = 4;
   for (int i = 0; i < layout::kFontRowCount; ++i) sum += layout::kFontRowH[i];
@@ -789,8 +789,8 @@ void test_font_sizes_page_scrolls() {
   e.y = 200;
   e.dy = -1000;
   m.onTouch(e);
-  const int max = layout::kFontContentH - (layout::kHeight - layout::kListTop);
-  TEST_ASSERT_TRUE(max > 0);
+  const int over = layout::kFontContentH - (layout::kHeight - layout::kListTop);
+  const int max = over > 0 ? over : 0;  // 굵게 줄을 뺀 뒤(DEC-UI-41) 한 화면에 들어감 → 스크롤 0에서 멈춤
   TEST_ASSERT_EQUAL(max, m.scroll());
   e.dy = 1000;
   m.onTouch(e);

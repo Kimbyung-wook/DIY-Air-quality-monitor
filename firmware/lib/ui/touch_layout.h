@@ -60,11 +60,11 @@ inline Rect menuRow(int i) {
 constexpr int kMenuContentH =
     kMenuGroupCount * kMenuHeadH + kMenuGroupFirst[kMenuGroupCount] * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
 
-// 글자 크기 보기 (REQ-UI-44): 크기마다 한 덩어리 (설명 12px 한 줄 + 예시 글자), 센서 값처럼 위아래 끌어 스크롤.
-// 순서: 12 · 12 굵게 · 14 · 14 굵게 · 16 · 숫자 12pt · 숫자 18pt · 숫자 24pt. 높이 = 설명 16 + 예시 칸 + 여백
-constexpr int kFontRowCount = 8;
-constexpr int kFontRowH[kFontRowCount] = {36, 36, 38, 38, 40, 40, 48, 60};
-constexpr int kFontContentH = 36 + 36 + 38 + 38 + 40 + 40 + 48 + 60 + 4;  // 340 (test_menu가 합을 확인)
+// 글자 크기 보기 (REQ-UI-47): 크기마다 한 덩어리 (설명 14px 한 줄 + 예시 글자), 센서 값처럼 위아래 끌어 스크롤.
+// 순서: 12 (메뉴 밖만) · 14 · 16 · 숫자 12pt · 숫자 18pt · 숫자 24pt (굵게 없음, DEC-UI-41). 높이 = 설명 18 + 예시 칸 + 여백
+constexpr int kFontRowCount = 6;
+constexpr int kFontRowH[kFontRowCount] = {38, 40, 42, 42, 50, 62};
+constexpr int kFontContentH = 38 + 40 + 42 + 42 + 50 + 62 + 4;  // 278 (test_menu가 합을 확인)
 
 // 온습도 출처 (REQ-SEN-03): 자동·SHT45·SEN68·SCD41 네 줄 (이름 14px + 정확도 12px 두 줄)
 constexpr int kTempModeY0 = 26, kTempModePitch = 56, kTempModeH = 52;

@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "alert.h"
+#include "font_text.h"
 #include "graph_scale.h"
 #include "panel_id.h"
 #include "settings_model.h"
@@ -586,6 +587,15 @@ void test_sleep_schedule_from_settings() {
   TEST_ASSERT_FALSE(inSleepWindow(d, 1704067200u, 0));
 }
 
+// 경고 기준 편집 화면의 근거 기관 줄: 14px로 x 10~230 (220px) 안 (DEC-UI-41, 12px로 줄이지 않음)
+void test_threshold_source_fits_14px() {
+  for (int k = 0; k < kItemCount; ++k)
+    for (int d = 0; d < 2; ++d) {
+      const char* src = thresholdSource(k, d == 1);
+      if (textWidthPx(src, 14) > 220) TEST_FAIL_MESSAGE(src);
+    }
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_panel_st7789_by_rddid);
@@ -629,5 +639,6 @@ int main(int, char**) {
   RUN_TEST(test_format_local_clock_with_tz);
   RUN_TEST(test_format_fan_clean);
   RUN_TEST(test_sleep_schedule_from_settings);
+  RUN_TEST(test_threshold_source_fits_14px);
   return UNITY_END();
 }

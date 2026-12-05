@@ -39,11 +39,10 @@ constexpr uint16_t kHoldAccent = 0x1A6F;  // 2초 버튼 진행 막대·대기 �
 // 한글 글자 크기는 세 가지 (2026-12-05 사용자 결정, UI_DESIGN §2 글자 크기 표):
 //   12 보조 (그래프 눈금, raw 열, 상태바, 표 머리, 작은 안내) · 14 본문 (목록·표·값·설명) · 16 제목·버튼·강조
 //   10(kr10)은 쓰지 않음 (작아서 실물에서 읽기 어려움)
-inline const lgfx::IFont* fontSmall() { return &aqfont::kr12; }
-inline const lgfx::IFont* fontSmallBold() { return &aqfont::kr12_b; }
+// 글자 규칙 (DEC-UI-41): 굵은 글꼴 없음 (강조는 색), 메뉴와 메뉴 안 화면은 14 이상. 12는 메뉴 밖(메인 단위·상태바·그래프 눈금)만
+inline const lgfx::IFont* fontSmall() { return &aqfont::kr12; }  // 메뉴 밖에서만
 inline const lgfx::IFont* fontLabel() { return &aqfont::kr14; }
 inline const lgfx::IFont* fontMid() { return &aqfont::kr16; }
-inline const lgfx::IFont* fontMidBold() { return &aqfont::kr14_b; }  // 16_b·10_b·24는 안 씀
 inline const lgfx::IFont* fontNum() { return &fonts::FreeSansBold18pt7b; }   // 메인 값 (DEC-UI-16)
 inline const lgfx::IFont* fontBigNum() { return &fonts::FreeSansBold24pt7b; } // 보정·고도 큰 숫자
 

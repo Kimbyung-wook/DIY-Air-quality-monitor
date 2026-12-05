@@ -1,6 +1,8 @@
 // 설정 화면: 경고 기준·편집 (UI_DESIGN.md §3.4), 화면·취침 모드·메인 화면 구성, CO2 보정·설치 고도 (§3.3)
 #include "screen_pages.h"
 
+#include "font_text.h"
+
 #include <stdio.h>
 #include <string.h>
 
@@ -35,15 +37,15 @@ void footer(lgfx::LGFX_Sprite& c, const char* right, const TouchView& t) {
 // --- 경고 기준 (§3.4, REQ-UI-10·12·11·08) -------------------------------------------------
 
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  // 표 (DEC-UI-38, 2026-12-05 사용자 결정 "표 형식이 보기 좋은데"): 항목·단위·경고·위험 4열, 머리줄 12, 값·단위 14.
+  // 표 (DEC-UI-38, 2026-12-05 사용자 결정 "표 형식이 보기 좋은데"): 항목·단위·경고·위험 4열, 머리줄·값·단위 14 (DEC-UI-41).
   // 조건 열은 없음 (편집 화면에). 범위 조건은 "18~28", 기본값과 다르면(조건 포함) 값 뒤 '*'
   drawHeader(c, "경고 기준", "메뉴", ctx.touch);
   const int hy = L::kThrHeadY + L::kThrHeadH / 2;
   c.fillRect(0, L::kThrHeadY, kWidth, L::kThrHeadH, kTableHead);
-  text(c, fontSmall(), kDim, middle_left, L::kThrColLabelX, hy, "항목");
-  text(c, fontSmall(), kDim, middle_left, L::kThrColUnitX, hy, "단위");
-  text(c, fontSmall(), kWarn, middle_center, L::kThrColWarnX, hy, "경고");
-  text(c, fontSmall(), kDanger, middle_center, L::kThrColDangerX, hy, "위험");
+  text(c, fontLabel(), kDim, middle_left, L::kThrColLabelX, hy, "항목");
+  text(c, fontLabel(), kDim, middle_left, L::kThrColUnitX, hy, "단위");
+  text(c, fontLabel(), kWarn, middle_center, L::kThrColWarnX, hy, "경고");
+  text(c, fontLabel(), kDanger, middle_center, L::kThrColDangerX, hy, "위험");
   for (int r = 0; r < ui::kThresholdRows; ++r) {
     const int k = ui::thresholdRowItem(r);
     const ui::Rect row = L::thresholdRow(r);
@@ -64,7 +66,7 @@ void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), kDanger, middle_center, L::kThrColDangerX, y, dd);
     c.drawFastHLine(0, row.y + row.h - 1, kWidth, kGrid);
   }
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 306, "* 바꾼 값 · 줄을 눌러 편집 (조건도)");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 306, "* 바꾼 값 · 줄 누르면 편집");
 }
 
 void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -74,7 +76,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Threshold& d = ui::defaultThreshold(k);
   const bool range = ui::isRangeCond(e.cond);
   char title[40];
-  snprintf(title, sizeof title, "%s 기준 (%s)", ui::itemInfo(k).label, ui::itemInfo(k).unit);
+  snprintf(title, sizeof title, "%s 기준 %s", ui::itemInfo(k).label, ui::itemInfo(k).unit);  // 괄호 없이: 최대 "PM2.5 기준 ug/m³" 128px, [< 취소] 14와 9px 띄움
   drawHeader(c, title, "취소", ctx.touch);
   for (int i = 0; i < 4; ++i) {
     drawButton(c, L::condButton(i), ui::condLabel(static_cast<ui::Cond>(i)), ctx.touch,
@@ -86,7 +88,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const bool danger = blk == 1;
     const int y = danger ? L::kThrDangerY : L::kThrWarnY;
     const uint16_t col = danger ? kDanger : kWarn;
-    text(c, fontMidBold(), col, middle_left, 10, y + 15, danger ? "위험" : "경고");
+    text(c, fontLabel(), col, middle_left, 10, y + 15, danger ? "위험" : "경고");
     if (range) text(c, fontMid(), kDim, middle_center, 138, y + 15, "~");
     for (int j = 0; j < (range ? 2 : 1); ++j) {
       const int box = blk * 2 + j;
@@ -105,22 +107,24 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     } else {
       char dv[24];
       ui::formatThresholdValues(dv, sizeof dv, d, danger, 0);
-      snprintf(src, sizeof src, "사용자 설정 (기본 %s %s)", dv, ui::condLabel(d.cond));
+      snprintf(src, sizeof src, "바꿈 · 기본 %s %s", dv, ui::condLabel(d.cond));
     }
-    text(c, fontSmall(), kDim, middle_left, 10, y + 42, src);  // 근거 기관 12
+    char fit[72];
+    ui::fitText(fit, sizeof fit, src, 14, kWidth - 20);  // 근거 기관 14, 220px (test_ui가 기본 문구 폭 확인)
+    text(c, fontLabel(), kDim, middle_left, 10, y + 42, fit);
   }
   const int box = m.thresholdEditBox();
   char sel[48], stepb[12];
   ui::formatFixed(stepb, sizeof stepb, sp.step, dec);
   snprintf(sel, sizeof sel, "선택: %s%s · 한 칸 %s", box < 2 ? "경고" : "위험",
            range ? (box % 2 == 0 ? " 아래" : " 위") : "", stepb);
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 196, sel);
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 196, sel);
   ButtonStyle big;
   big.font = &fonts::FreeSansBold18pt7b;  // "-" "+"만 (efontKR_24는 플래시를 많이 씀)
   drawButton(c, L::kThrMinus, "-", ctx.touch, big);
   drawButton(c, L::kThrPlus, "+", ctx.touch, big);
   if (m.thresholdEditError() != ui::ThresholdError::None)
-    text(c, fontSmall(), kDanger, middle_center, kWidth / 2, 256, ui::thresholdErrorText(m.thresholdEditError()));
+    text(c, fontLabel(), kDanger, middle_center, kWidth / 2, 256, ui::thresholdErrorText(m.thresholdEditError()));
   drawButton(c, L::kThrDefault, "기본값으로", ctx.touch);
   drawButton(c, L::kThrSave, "저장", ctx.touch, selectedStyle(true));
 }
@@ -154,8 +158,8 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   // 메인 화면 구성 줄 (REQ-UI-41, DEC-UI-32) → 누르면 구성 화면
   const bool sel = st.main_layout == ui::kLayoutSelect;
   drawEntryRow(c, L::kMainLayoutEntry, "메인 화면 구성", sel ? "선택  >" : "전체  >", sel ? kAccent : kDim, ctx.touch);
-  text(c, fontSmall(), kDim, middle_left, 12, 254, "밝기는 고정값 (조도 센서 없음)");
-  text(c, fontSmall(), kDim, middle_left, 12, 272, "바로 적용, 몇 초 뒤 저장");
+  text(c, fontLabel(), kDim, middle_left, 12, 254, "밝기는 고정값 (조도 센서 없음)");
+  text(c, fontLabel(), kDim, middle_left, 12, 272, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)
@@ -180,12 +184,12 @@ void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), sel ? kText : kFaint, middle_left, 12, p.y + p.h / 2, lbl);
     drawButton(c, p, "<", sel ? ctx.touch : none, arrow);
     drawButton(c, n, ">", sel ? ctx.touch : none, arrow);
-    text(c, fontMidBold(), sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
+    text(c, fontLabel(), sel ? kText : kFaint, middle_center, (p.x + p.w + n.x) / 2, p.y + p.h / 2,
          ui::itemInfo(st.main_rows[k]).label);
   }
-  text(c, fontSmall(), kDim, middle_left, 12, 254, "전체: 2열 5행 타일 10개");
-  text(c, fontSmall(), kDim, middle_left, 12, 272, "선택: 온도·습도 + 고른 4줄 (크게)");
-  text(c, fontSmall(), kDim, middle_left, 12, 290, "바로 적용, 몇 초 뒤 저장");
+  text(c, fontLabel(), kDim, middle_left, 12, 254, "전체: 2열 5행 타일 10개");
+  text(c, fontLabel(), kDim, middle_left, 12, 272, "선택: 온도·습도 + 고른 4줄");
+  text(c, fontLabel(), kDim, middle_left, 12, 290, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 취침 모드 (REQ-UI-38·39, DES-UI-06): 켜기·시작·끝(10분 단위, 자정 넘김 가능)·취침 밝기
@@ -205,9 +209,9 @@ void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), kText, middle_left, 12, 182, "취침 밝기 (%)");
     stepper(c, L::kSleepBrMinus, L::kSleepBrPlus, st.sleep_brightness_pct, ctx.touch);
   }
-  text(c, fontSmall(), kDim, middle_left, 12, 216, "현지 시각 기준, 허브 시각 전에는 적용 안 함");
-  text(c, fontSmall(), kDim, middle_left, 12, 234, "취침 중에는 상시 켜기 무시");
-  text(c, fontSmall(), kDim, middle_left, 12, 252, "오래 누르면 1시간씩");
+  text(c, fontLabel(), kDim, middle_left, 12, 216, "허브 시각을 받은 뒤 적용");
+  text(c, fontLabel(), kDim, middle_left, 12, 234, "취침 중에는 상시 켜기 무시");
+  text(c, fontLabel(), kDim, middle_left, 12, 252, "오래 누르면 1시간씩");
 }
 
 // --- CO2 보정 · 설치 고도 ------------------------------------------------------------
@@ -215,21 +219,21 @@ void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawCo2Set(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "CO2 보정 (1/2)", "취소", ctx.touch);
   text(c, fontLabel(), kText, middle_center, kWidth / 2, 44, "기준 농도를 맞추세요");
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 64, "실외 공기는 약 420 ppm");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 64, "실외 공기는 약 420 ppm");
   bigNumber(c, ctx.menu->frcPpm(), 134, ctx.touch);
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 168, "ppm");
-  text(c, fontSmall(), kWarn, middle_center, kWidth / 2, 214, "창밖 공기에 5분 이상 둔 뒤 실행");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 168, "ppm");
+  text(c, fontLabel(), kWarn, middle_center, kWidth / 2, 214, "창밖 공기에 5분 이상 둔 뒤 실행");
   footer(c, "다음", ctx.touch);
 }
 
 void drawCo2Confirm(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "CO2 보정 (2/2)", nullptr, ctx.touch);
   char buf[32];
-  text(c, fontMidBold(), kText, middle_center, kWidth / 2, 70, "CO2 보정을 실행할까요?");
+  text(c, fontMid(), kText, middle_center, kWidth / 2, 70, "CO2 보정을 실행할까요?");  // 굵게 대신 16
   snprintf(buf, sizeof buf, "기준 %d ppm", ctx.menu->frcPpm());
   text(c, fontLabel(), kText, middle_center, kWidth / 2, 98, buf);
-  text(c, fontSmall(), kWarn, middle_center, kWidth / 2, 126, "센서 보정값이 바뀌며 되돌릴 수 없습니다");
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 172, "실행은 2초 누르기");
+  text(c, fontLabel(), kWarn, middle_center, kWidth / 2, 126, "보정값이 바뀌고 되돌릴 수 없음");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 172, "실행은 2초 누르기");
   ButtonStyle cancel;
   cancel.font = fontMid();
   drawButton(c, L::kConfirmCancel, "취소", ctx.touch, cancel);
@@ -238,11 +242,11 @@ void drawCo2Confirm(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 void drawAltitude(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "설치 고도 (m)", "취소", ctx.touch);
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 44, "SCD41 압력 보정에 씀");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 44, "SCD41 압력 보정에 씀");
   bigNumber(c, ctx.menu->altitudeEdit(), 136, ctx.touch);
   char buf[32];
   snprintf(buf, sizeof buf, "%d ~ %d (한 칸 %d)", ui::kAltitudeRange.min, ui::kAltitudeRange.max, ui::kAltitudeRange.step);
-  text(c, fontSmall(), kDim, middle_center, kWidth / 2, 190, buf);
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 190, buf);
   footer(c, "저장", ctx.touch);
 }
 
