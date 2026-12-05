@@ -25,6 +25,8 @@ int fileIndex(int period) { return period == hist::k30d ? 1 : 0; }
 class LittleFsIo : public hist::FileIo {
  public:
   bool openRead(const char* path, size_t* size) override {
+    // 없는 파일을 "r"로 열면 Arduino vfs_api가 "[E][vfs_api.cpp] open(): ... does not exist" 오류 로그를 남김 → 먼저 확인
+    if (!LittleFS.exists(path)) return false;
     r_ = LittleFS.open(path, "r");
     if (!r_) return false;
     *size = r_.size();
@@ -225,6 +227,7 @@ int historyRestore(hist::Recorder& r) {
   const int periods[2] = {hist::k24h, hist::k30d};
   for (int k = 0; k < 2; ++k) {
     compactIfNeeded(periods[k]);
+    if (!LittleFS.exists(kFile[k])) continue;  // 첫 부팅·초기화 뒤: 오류 로그 없이 건너뜀
     File f = LittleFS.open(kFile[k], "r");
     if (!f) continue;
     uint8_t buf[hist::kRecordSize];
