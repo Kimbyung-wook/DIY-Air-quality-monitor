@@ -609,7 +609,6 @@ function sensorSections() {
     { h: 'ZE07-CO · UART1 9600', st: st('ze07'), rows: [
       row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
         fmt(vals.co, 1) + ' ppm'),
-      row('ze07', '예열', '', '완료'),
     ] },
     { h: '전압 · ADC1', st: ['정상', C.ok], rows: [
       ['5V (GPIO 4)', `${r(sys.v5 / 2 * 1000)} mV`, sys.v5.toFixed(2) + ' V'],
