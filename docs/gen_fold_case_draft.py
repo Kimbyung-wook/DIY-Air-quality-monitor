@@ -1031,6 +1031,15 @@ def draw_top():
             a = TOP_TX[0] - CLR_SIDE
             sv.rect(px(k) + a * S, oy0 + v0 * S, TONGUE_L * S, TONGUE * S, "url(#hatch)", "none")
 
+    # 마주 보는 판 (판2 ↔ 판3)의 부품 자리 "그림자" (2026-12-05 사용자): 테두리 없이 연한 채우기, 판 자기 부품·창보다 뒤.
+    # 부품은 정면 좌표라 to_u가 판2 거울을 처리 → 접었을 때 겹치는 자리. 판1 ↔ 판2(등 맞댐)는 안 그림
+    for k, other in (("P2", "P3"), ("P3", "P2")):
+        for ok_, col, x0, x1, y0, y1, h, lab, fn in PARTS:
+            if ok_ != other or lab == "SEN6x 브레이크아웃":   # 브레이크아웃은 SHT45와 같은 자리
+                continue
+            u0, u1 = to_u(k, x0, x1)
+            sv.rect(px(k) + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, col + "1f", "none", 0, 2)
+            sv.text(px(k) + u0 * S + 3, oy0 + to_v(y0) * S - 3, ("SHT45 스택" if lab == "SHT45" else lab), 7, col, 400, "start", 'opacity="0.45"')   # 왼쪽 아래 구석 (창 피함)
     def box(k, x0, x1, y0, y1, col, lab, h=None, solid=False, keep=False, dash=False, at="mid", h_bottom=False):
         u0, u1 = to_u(k, x0, x1)
         x, y, w, hh = px(k) + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S
@@ -1219,6 +1228,7 @@ def draw_top():
         f"경첩·선 따냄 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같은 자리, 귀 바로 아래, 경첩 1 가장자리로 열림): 경첩 1 테이프가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 틈으로 판 옆면을 따라 지나감. 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
         f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에 폭 {TAPE_WD:g}씩: 경첩 1 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} (귀 아래 경첩·선 따냄 {RELIEF:g} 안), 경첩 2 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
+        "연한 초록 (테두리 없음) = 마주 보는 판의 부품 자리 (판2 위 = 판3 부품, 판3 위 = 판2 부품, 접으면 겹치는 곳)",
         "선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 창), 굵은 긴 점선 = 접는 선 (경첩), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)",
         f"판3 점무늬 = 창 ({SEN_WIN_TXT}·ZE07 Ø{ZE_GAS_WIN:g}·SHT45 □{SHT_WIN:g}·SCD41 □{SCD_WIN:g}, SEN68 창은 구멍 + {WIN_EXTRA:g}), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움",
     ]
