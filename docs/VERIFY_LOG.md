@@ -39,7 +39,11 @@
 | 2026-12-03 | NodeMCU-32S | REQ-UI-41 | 실물 | 통과 | 2026-12-03, NodeMCU-32S, 사용자: 선택 모드 "잘 보여" (traceability.md에서 옮김) |
 | 2026-12-04 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-04, NodeMCU-32S, OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md (traceability.md에서 옮김) |
 | 2026-12-04 | NodeMCU-32S | REQ-SEC-04 | 실물 | 통과 | 2026-12-04, NodeMCU-32S, 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인 (traceability.md에서 옮김) |
+| 2026-12-05 | NodeMCU-32S | REQ-SEN-03 | 실물 | 부분 | 2026-12-05, NodeMCU-32S fw 0.2.0-dev (0709c05·f0b0182 빌드), Claude API GET만: SHT45 배선 불안정 → link nack 증가·status sht45 missing → `temp_source` sen68 (20.1°C·59.7%), 사용자가 배선 고친 뒤 sht45 ok·`temp_source` sht45 (23.5°C·54.8%). 메인 "SEN68" 표시·SCD41 대체·고정 모드 미확인 |
+| 2026-12-05 | NodeMCU-32S | REQ-DATA-08 | 실물 | 부분 | 2026-12-05, NodeMCU-32S f0b0182 빌드 (그래프 보관 늘림) 부팅 뒤 `/api/info` `free_heap` 69,180 B → 여유 힙 60KB 이상 통과 (전 약 103KB). 보관 범위 실물 미확인 |
+| 2026-12-05 | NodeMCU-32S | REQ-SEC-01 | 실물 | 부분 | 2026-12-05, NodeMCU-32S, Claude: `POST /api/settings` 토큰 없이 → 401. 틀린 토큰·맞는 토큰은 안 씀 |
 
 ## 이력
 
 - 2026-12-05: 처음 만듦(doc-sync init)
+- 2026-12-05: REQ-SEN-03·REQ-DATA-08·REQ-SEC-01 실물 결과 더함 (device-checklist 2026-12-05 PM 확인 절)

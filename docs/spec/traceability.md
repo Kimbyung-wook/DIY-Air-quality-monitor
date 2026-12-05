@@ -12,8 +12,8 @@
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 5 | 구현 · 실물 부분 확인 4, 구현 · 시험 통과 · 실물 부분 확인 1 |
-| 실물 미확인 | 109 | 구현 · 실물 미확인 105, 구현 · 시험 통과 · 실물 미확인 4 |
+| 실물 부분 확인 | 8 | 구현 · 실물 부분 확인 6, 구현 · 시험 통과 · 실물 부분 확인 2 |
+| 실물 미확인 | 106 | 구현 · 실물 미확인 103, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -24,14 +24,14 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 1 | 15 | 0 | 0 | 0 | 1 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 2 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 42 | 0 | 0 | 0 | 9 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
-| [7. 보안 (SEC)](#7-보안-sec) | 2 | 1 | 8 | 0 | 0 | 1 | 0 |
+| [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 0 | 8 | 0 | 0 | 0 | 0 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 0 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -86,13 +86,13 @@
 
 ## 2. 센서 측정 (SEN)
 
-유효 16: 모두 미확인. 폐기 1.
+유효 16: 부분 2 · 미확인 14. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors, lib/sensirion_data (`sen68FromWords`·`scd4xFromWords`, data-ready `sen6xReady`·`scd4xReady`) | test_sensors, test_sensirion_data (test_words_match_bytes, test_ready_word_masks) | VER-SEN-01 (H) | 구현 · 실물 미확인 |
 | REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인[^sen-02] |
-| REQ-SEN-03 | DES-SEN-01, DES-NET-03 | DEC-SEN-09 | lib/bridge (`temp_select.h` `pickTemperature`, `fillSnapshot`), lib/ui/snapshot.h (`TempSource`, `tempSourceKey`·`tempSourceLabel`), lib/api (`temp_source`), src/display/screen_main.cpp (`drawTile` 출처 표시), src/main.cpp (`fillDemo`: 대표 값 없을 때만, `collect`: 설정 `temp_source_mode` 전달), 수동 고정: lib/ui/settings_model.h (`TempSourceMode`), lib/settings (태그 22 `temp_source_mode`), lib/api (`/api/settings` `temp_source_mode`), lib/ui/menu (`Page::TempSource`), src/display/screens.cpp (`drawTempSource`: 데이터시트 정확도) | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기, test_temp_prefers_sht45_when_ok_or_warming, test_temp_falls_back_to_sen68_when_sht45_missing_or_error, test_temp_falls_back_to_scd41_then_none, test_temp_returns_to_sht45_immediately, test_temp_fixed_mode_uses_only_that_sensor, test_snapshot_gets_representative_and_per_sensor_climate), test_api (test_status_json_matches_schema, test_status_temp_source_values, test_settings_temp_source_mode), test_settings (test_v1_golden_bytes_load_with_auto_temp_source, test_temp_source_mode_sanitize), test_menu (test_temp_source_page), 시뮬레이터 main_fallback.png·temp_source.png | VER-SEN-03 (T, H) | 구현 · 실물 미확인[^sen-03] |
+| REQ-SEN-03 | DES-SEN-01, DES-NET-03 | DEC-SEN-09 | lib/bridge (`temp_select.h` `pickTemperature`, `fillSnapshot`), lib/ui/snapshot.h (`TempSource`, `tempSourceKey`·`tempSourceLabel`), lib/api (`temp_source`), src/display/screen_main.cpp (`drawTile` 출처 표시), src/main.cpp (`fillDemo`: 대표 값 없을 때만, `collect`: 설정 `temp_source_mode` 전달), 수동 고정: lib/ui/settings_model.h (`TempSourceMode`), lib/settings (태그 22 `temp_source_mode`), lib/api (`/api/settings` `temp_source_mode`), lib/ui/menu (`Page::TempSource`), src/display/screens.cpp (`drawTempSource`: 데이터시트 정확도) | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기, test_temp_prefers_sht45_when_ok_or_warming, test_temp_falls_back_to_sen68_when_sht45_missing_or_error, test_temp_falls_back_to_scd41_then_none, test_temp_returns_to_sht45_immediately, test_temp_fixed_mode_uses_only_that_sensor, test_snapshot_gets_representative_and_per_sensor_climate), test_api (test_status_json_matches_schema, test_status_temp_source_values, test_settings_temp_source_mode), test_settings (test_v1_golden_bytes_load_with_auto_temp_source, test_temp_source_mode_sanitize), test_menu (test_temp_source_page), 시뮬레이터 main_fallback.png·temp_source.png | VER-SEN-03 (T, H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sen-03] |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-05 | DES-SEN-02 | DEC-SEN-03 | lib/sensors/scd41_driver | test_sensors | VER-SEN-05 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-06 | DES-SEN-02 | DEC-SEN-08 | lib/sensors/scd41_driver (`kFrcMinPpm·kFrcMaxPpm`), lib/api, lib/ui/settings_model.h (`kFrcRange`), lib/bridge/info_bridge.h (`toFrcStart`·`frcStatusKey`) | test_sensors (test_scd41_frc, 399·2001 거부), test_api (test_calibrate_co2, 399 거부·400 허용), test_menu, test_bridge (test_frc_status_and_request_mapping) | VER-SEN-06 (T·H) | 구현 · 실물 미확인 |
@@ -225,11 +225,11 @@
 
 ## 7. 보안 (SEC)
 
-유효 12: 확인 2 · 부분 1 · 미확인 8 · 검증 1.
+유효 12: 확인 2 · 부분 2 · 미확인 7 · 검증 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api (본문 2048 B 넘으면 413, JSON 중첩 4단계) | test_api (test_body_too_large_413, test_deep_nesting_400) | VER-SEC-01 (T) | 구현 · 실물 미확인[^sec-01] |
+| REQ-SEC-01 | DES-SEC-01, DES-NET-03 | — | lib/api (본문 2048 B 넘으면 413, JSON 중첩 4단계) | test_api (test_body_too_large_413, test_deep_nesting_400) | VER-SEC-01 (T) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sec-01] |
 | REQ-SEC-02 | DES-SEC-01 | — | src/app/settings_ctl (`ensureToken`·`regenerateToken`: 토큰 생성 한 곳 `newToken`), src/net, lib/ui/menu | test_menu | VER-SEC-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEC-03 | DES-SEC-01 | DEC-SEC-03 | lib/ui/menu, src/main.cpp, src/app/net_host (`setWifiCredentials`·`ensureToken`), src/app/settings_ctl | test_menu | VER-SEC-03 (T) | 구현 · 실물 미확인[^sec-03] |
 | REQ-SEC-04 | DES-NET-06 | DEC-SEC-04, DEC-NET-07 | src/net/net.cpp (`startOta` setPassword = 토큰, `tokenChanged`에서 다시 엶) | H | VER-SEC-04 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^sec-04] |
@@ -270,13 +270,13 @@
 
 ## 9. 데이터 (DATA)
 
-유효 8: 모두 미확인.
+유효 8: 부분 1 · 미확인 7.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-DATA-08 | DES-DATA-01 | DEC-UI-40 | lib/history (`PeriodInfo::capacity`, Tier 180·240·432·180), src/storage (정리 때 보관분 남김), src/main.cpp (부팅 로그 힙) | test_history `test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-08 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-DATA-08 | DES-DATA-01 | DEC-UI-40 | lib/history (`PeriodInfo::capacity`, Tier 180·240·432·180), src/storage (정리 때 보관분 남김), src/main.cpp (부팅 로그 힙) | test_history `test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-08 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-08] |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
@@ -292,7 +292,7 @@
 [^sen-02]: stop은 세정 때만
 [^sen-13]: 주기 `fan_clean_days`: lib/settings 저장, `/api/settings`, src/main.cpp `setFanCleanDays`
 [^sen-16]: ZE07은 프레임 수만: ok·crc
-[^sen-03]: 2026-12-05 대체 순서 추가 (SHT45 없음·오류 → SEN68 → SCD41, 옛 문구 REQ-SEN-90). 기기 확인 항목: docs/measurements/2026-12-04-device-checklist.md
+[^sen-03]: 2026-12-05 대체 순서 추가 (SHT45 없음·오류 → SEN68 → SCD41, 옛 문구 REQ-SEN-90). 기기 확인 항목: docs/measurements/2026-12-04-device-checklist.md. 2026-12-05 NodeMCU-32S: SHT45 배선 불안정으로 missing → API `temp_source` sen68 (20.1°C·59.7%), 배선 고친 뒤 sht45로 복귀 (23.5°C·54.8%). 메인 화면 "SEN68" 표시·SCD41 대체·고정 모드는 미확인
 [^ui-23]: 2026-12-05 버그 고침: 전에는 SEN68 PM·VOC·NOx·HCHO와 SCD41 CO2만 보였음. SEN68 온도·습도·상태 레지스터, SCD41 온도·습도·변종 추가
 [^pwr-04]: 분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14
 [^hw-03]: 현재 기준 폴드 판 초안 5 (design.md DES-HW-01, 2026-12-05): NodeMCU-32S 가로, 안쪽 51 × 86 × 57.5, 바깥 55 × 97 × 59.5 (높이 = 몸통 90 + 발 7). 하드웨어 미조립. 옛 값: 설계 초안 4, 실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1
@@ -309,7 +309,8 @@
 [^net-13]: 2026-12-04 리팩토링 D1: 푸시 타임아웃 1.5 s → 300/800 ms, 기기 확인 필요
 [^net-14]: 2026-12-04, NodeMCU-32S, OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md
 [^net-15]: 2026-12-03, NodeMCU-32S, `/api/info` hub_online true
-[^sec-01]: 2026-12-04 리팩토링 D6: 입력 크기·중첩 제한
+[^sec-01]: 2026-12-04 리팩토링 D6: 입력 크기·중첩 제한. 2026-12-05 NodeMCU-32S: `POST /api/settings` 토큰 없이 401 (토큰 없이 6번 401 뒤 429 잠김도 확인), 413 확인. 틀린 토큰 401·맞는 토큰 실행은 미확인 (토큰 안 씀)
+[^data-08]: 2026-12-05 NodeMCU-32S: f0b0182 부팅 뒤 `free_heap` 69,180 B (60KB 이상, 전 약 103KB). 30분·4시간·3일·30일 보관 범위를 기기에서 끝까지 본 것은 아님
 [^sec-03]: 코드 확인: 설정 모드 저장 `handleSave` → `Host::ensureToken()`은 토큰이 있으면 유지, `setWifiCredentials`는 Wi-Fi만 바꿔 바로 저장. 2026-12-04 C9: 포털이 설정을 직접 고치던 경로 없앰
 [^sec-04]: 2026-12-04, NodeMCU-32S, 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인
 [^sec-11]: 2026-12-03, NodeMCU-32S, 사용자 페어링 성공
