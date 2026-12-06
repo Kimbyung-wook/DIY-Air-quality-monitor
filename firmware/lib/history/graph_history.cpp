@@ -78,7 +78,7 @@ float dequantize(int item, uint16_t q) {
 }
 
 const PeriodInfo& periodInfo(int p) {
-  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 180}, {60, 60, 240}, {600, 144, 432}, {14400, 180, 180}};
+  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 360}, {60, 60, 360}, {600, 144, 432}, {14400, 180, 180}};  // B8 (0.3.1): 10분 60분·1시간 6시간
   return kInfo[(p >= 0 && p < kPeriodCount) ? p : 0];
 }
 
