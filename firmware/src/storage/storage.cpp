@@ -16,9 +16,12 @@ namespace storage {
 
 namespace {
 
-// 1분 점(1시간 그래프, DEC-DATA-02)·10분 점(24시간)·4시간 점(30일)
-const char* kFile[3] = {"/h1.bin", "/h24.bin", "/h30.bin"};
-const char* kTmp[3] = {"/h1.tmp", "/h24.tmp", "/h30.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
+// 1분 점(1시간 그래프, DEC-DATA-02)·10분 점(24시간)
+constexpr int kFileCount = 2;
+const char* kFile[kFileCount] = {"/h1.bin", "/h24.bin"};
+const char* kTmp[kFileCount] = {"/h1.tmp", "/h24.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
+// 0.3.2에서 없앤 30일 기록 (4시간 점): 남아 있으면 부팅 때 지움 (LittleFS 최대 약 47KB 확보)
+const char* kOldFiles[2] = {"/h30.bin", "/h30.tmp"};
 bool g_fs_ok = false;
 
 // 파일이 있는지: LittleFS.exists()는 안에서 "r"로 열어 보다가 없으면 vfs_api 오류 로그
@@ -30,7 +33,7 @@ bool fsExists(const char* path) {
   return stat(full, &st) == 0;
 }
 
-int fileIndex(int period) { return period == hist::k1h ? 0 : period == hist::k30d ? 2 : 1; }
+int fileIndex(int period) { return period == hist::k1h ? 0 : 1; }
 
 // LittleFS를 hist::FileIo로 (정리 로직은 lib/history/history_compact, native 시험)
 class LittleFsIo : public hist::FileIo {
@@ -224,21 +227,27 @@ bool saveTouchCal(const uint16_t cal[8]) {
 bool historyBegin() {
   // 파티션 표의 "spiffs" 칸: 본 보드 partitions_aq_4mb.csv 384KB (옛 S3 default_8MB.csv 약 1.5MB).
   // 마운트 실패(처음, 또는 huge_app에서 파티션을 바꿔 위치가 달라진 첫 부팅)면 포맷 → 기록은 지워지고 NVS 설정은 남음.
-  // 기록 파일 최대 (B8 0.3.1): /h1.bin 2×360×132 = 95,040 B, /h24.bin 2×432×132 = 114,048 B, /h30.bin 2×180×132 = 47,520 B,
-  // 정리 중 임시 파일 최대 432×132 = 57,024 B → 313,632 B 약 306KB (+ 파일마다 4KB 블록 올림·메타 몇 블록, 384KB 안, DEC-UI-40·DEC-DATA-02)
+  // 기록 파일 최대 (B8 0.3.1, 30일 없앤 0.3.2): /h1.bin 2×360×132 = 95,040 B, /h24.bin 2×432×132 = 114,048 B,
+  // 정리 중 임시 파일 최대 432×132 = 57,024 B → 266,112 B 약 260KB (+ 파일마다 4KB 블록 올림·메타 몇 블록, 384KB 안, DEC-UI-40·DEC-DATA-02)
   g_fs_ok = LittleFS.begin(true, "/littlefs", 4, "spiffs");
   Serial.printf("[hist] LittleFS %s (%u / %u bytes)\n", g_fs_ok ? "OK" : "실패",
                 g_fs_ok ? static_cast<unsigned>(LittleFS.usedBytes()) : 0u,
                 g_fs_ok ? static_cast<unsigned>(LittleFS.totalBytes()) : 0u);
+  if (g_fs_ok) {
+    for (const char* old : kOldFiles) {
+      if (!fsExists(old)) continue;  // 없으면 조용히
+      const bool ok = LittleFS.remove(old);
+      Serial.printf("[hist] 30일 기록 %s 지움 %s\n", old, ok ? "OK" : "실패");
+    }
+  }
   return g_fs_ok;
 }
 
 int historyRestore(hist::Recorder& r) {
   if (!g_fs_ok) return 0;
-  int total = 0, made30 = 0;
-  // 30일 → 24시간 → 1시간 순: 24시간 기록을 읽으며 마지막 4시간 점 뒤의 10분 점을 시각 고정 칸(epoch/14400)으로 다시 모음 (B5)
-  const int periods[3] = {hist::k30d, hist::k24h, hist::k1h};
-  for (int k = 0; k < 3; ++k) {
+  int total = 0;
+  const int periods[kFileCount] = {hist::k24h, hist::k1h};
+  for (int k = 0; k < kFileCount; ++k) {
     compactIfNeeded(periods[k]);
     const char* path = kFile[fileIndex(periods[k])];
     if (!fsExists(path)) continue;  // 첫 부팅·초기화 뒤: 오류 로그 없이 건너뜀
@@ -249,10 +258,7 @@ int historyRestore(hist::Recorder& r) {
     while (f.read(buf, sizeof buf) == sizeof buf) {
       hist::Record rec;
       if (hist::decodeRecord(buf, &rec)) {
-        if (r.restore(periods[k], rec) & (1u << hist::k30d)) {
-          historyAppend(hist::k30d, r.lastRecord(hist::k30d));
-          ++made30;
-        }
+        r.restore(periods[k], rec);
         ++good;
       } else {
         ++bad;
@@ -262,7 +268,6 @@ int historyRestore(hist::Recorder& r) {
     Serial.printf("[hist] %s: %d개 읽음, 깨진 것 %d\n", path, good, bad);
     total += good;
   }
-  if (made30 > 0) Serial.printf("[hist] 10분 기록으로 4시간 점 %d개 만듦 (/h30.bin)\n", made30);
   r.finishRestore();
   return total;
 }
@@ -286,10 +291,12 @@ bool historyAppendMany(int period, const hist::Record* recs, int n) {
 
 void historyErase() {
   if (!g_fs_ok) return;
-  for (int k = 0; k < 3; ++k) {
+  for (int k = 0; k < kFileCount; ++k) {
     if (fsExists(kFile[k])) LittleFS.remove(kFile[k]);
     if (fsExists(kTmp[k])) LittleFS.remove(kTmp[k]);
   }
+  for (const char* old : kOldFiles)
+    if (fsExists(old)) LittleFS.remove(old);
   if (fsExists("/tmp.bin")) LittleFS.remove("/tmp.bin");  // 예전 펌웨어의 임시 파일
 }
 

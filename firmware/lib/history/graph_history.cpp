@@ -96,7 +96,7 @@ void tierFree(void* p) {
 }
 
 const PeriodInfo& periodInfo(int p) {
-  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 360}, {60, 60, 360}, {600, 144, 432}, {14400, 180, 180}};  // B8 (0.3.1): 10분 60분·1시간 6시간
+  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 360}, {60, 60, 360}, {600, 144, 432}};  // B8 (0.3.1): 10분 60분·1시간 6시간. 30일은 0.3.2에서 없앰
   return kInfo[(p >= 0 && p < kPeriodCount) ? p : 0];
 }
 
@@ -155,11 +155,6 @@ bool decodeRecord(const uint8_t* in, Record* out) {
   }
   return true;
 }
-
-constexpr uint32_t Recorder::kFourSpan;
-constexpr uint16_t Recorder::kTenPerFour;
-constexpr uint16_t Recorder::kMinTenPerFour;
-constexpr uint32_t Recorder::kFourTzOffset;
 
 Recorder::Recorder() {}
 
@@ -220,17 +215,16 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
     ten_n_ = 0;
     closed |= 1u << k1h;
 
-    Record& r = last_rec_[0];
+    Record& r = last_rec_;
     r.epoch = epoch;
-    r.boot_first = first_after_boot_[0];
-    first_after_boot_[0] = false;
+    r.boot_first = first_after_boot_;
+    first_after_boot_ = false;
     for (int i = 0; i < kItems; ++i) {
       r.p[i] = ten_acc_[i].result();
       ten_acc_[i].reset();
     }
     pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
     closed |= 1u << k24h;
-    closed |= addToFour(r.p, epoch, true);
   }
   for (int i = 0; i < kItems; ++i) {
     min_acc_[i].add(v[i]);
@@ -239,79 +233,14 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
   return closed;
 }
 
-uint8_t Recorder::restore(int period, const Record& r) {
+void Recorder::restore(int period, const Record& r) {
   if (period == k1h) pushTier(h1_, st1_, periodInfo(k1h).seconds, r.p, r.epoch, r.boot_first);
-  else if (period == k30d) pushTier(d30_, st30_, periodInfo(k30d).seconds, r.p, r.epoch, r.boot_first);
-  if (period != k24h) return 0;
-  pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
-  return addToFour(r.p, r.epoch, false);  // 마지막 4시간 점 뒤의 10분 점을 고정 칸으로 (B5)
-}
-
-// 4시간 칸 닫기: 10분 점이 kMinTenPerFour개 이상이면 4시간 점 (시각 = 칸 끝, 시각 모름 모드면 0)
-uint8_t Recorder::closeFour(bool live) {
-  const uint16_t n = four_n_;
-  const uint32_t slot = four_slot_;
-  four_n_ = 0;
-  if (n < (slot ? kMinTenPerFour : kTenPerFour)) {
-    for (Acc& a : four_acc_) a.reset();
-    return 0;
-  }
-  Record& q = last_rec_[1];
-  q.epoch = slot ? slot * kFourSpan - kFourTzOffset : 0;  // 칸 끝 (UTC epoch)
-  q.boot_first = live && first_after_boot_[1];
-  if (live) first_after_boot_[1] = false;
-  for (int i = 0; i < kItems; ++i) {
-    q.p[i] = four_acc_[i].result();
-    four_acc_[i].reset();
-  }
-  pushTier(d30_, st30_, kFourSpan, q.p, q.epoch, q.boot_first);
-  return 1u << k30d;
-}
-
-uint8_t Recorder::addToFour(const Point* p, uint32_t epoch, bool live) {
-  if (!util::epochValid(epoch)) {
-    // 시각 모름: 순서를 알 수 없는 옛 기록은 모으지 않고, 실시간은 이번 부팅 연속 24개로 (시각 0)
-    if (!live) {
-      for (Acc& a : four_acc_) a.reset();
-      four_n_ = 0;
-      four_slot_ = 0;
-      return 0;
-    }
-    if (four_slot_ != 0) {  // 시각을 알던 칸에서 넘어옴 (시계를 잃는 일은 보통 없음): 그 칸은 닫음
-      const uint8_t c = closeFour(live);
-      four_slot_ = 0;
-      for (int i = 0; i < kItems; ++i) four_acc_[i].add(p[i], 1);
-      four_n_ = 1;
-      return c;
-    }
-    for (int i = 0; i < kItems; ++i) four_acc_[i].add(p[i], 1);
-    return ++four_n_ >= kTenPerFour ? closeFour(live) : 0;
-  }
-  // 복원: 마지막 4시간 점의 시각을 모르면 순서를 알 수 없어 모으지 않음
-  if (!live && st30_.any && !util::epochValid(st30_.last_epoch)) return 0;
-  const uint32_t slot = (epoch + kFourTzOffset - 1) / kFourSpan + 1;  // 10분 점 시각 = 구간 끝 → 칸 경계에 끝난 점은 앞 칸
-  uint8_t closed = 0;
-  if (four_n_ > 0 && four_slot_ != slot) {
-    if (four_slot_ == 0) {  // 시각 모름 모드 조각: 시각을 알게 됐으니 버림 (10분 점은 24시간 기록에 남음)
-      for (Acc& a : four_acc_) a.reset();
-      four_n_ = 0;
-    } else {
-      closed = closeFour(live);
-    }
-  }
-  // 이미 4시간 점이 있는 칸 (꽉 차서 닫힌 칸, 옛 형식의 점이 걸친 칸, 시계가 뒤로 감): 건너뜀
-  const uint32_t slot_start = (slot - 1) * kFourSpan - kFourTzOffset;
-  if (st30_.any && util::epochValid(st30_.last_epoch) && slot_start < st30_.last_epoch) return closed;
-  four_slot_ = slot;
-  for (int i = 0; i < kItems; ++i) four_acc_[i].add(p[i], 1);
-  if (++four_n_ >= kTenPerFour) closed |= closeFour(live);
-  return closed;
+  else if (period == k24h) pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
 }
 
 void Recorder::finishRestore() {
   st1_.boundary_pending = st1_.any;
   st24_.boundary_pending = st24_.any;
-  st30_.boundary_pending = st30_.any;
 }
 
 size_t Recorder::size(int period) const {
@@ -319,7 +248,6 @@ size_t Recorder::size(int period) const {
     case k10m: return m10_.size();
     case k1h: return h1_.size();
     case k24h: return h24_.size();
-    case k30d: return d30_.size();
     default: return 0;
   }
 }
@@ -329,7 +257,6 @@ uint32_t Recorder::pushed(int period) const {
     case k10m: return m10_.pushed();
     case k1h: return h1_.pushed();
     case k24h: return h24_.pushed();
-    case k30d: return d30_.pushed();
     default: return 0;
   }
 }
@@ -340,7 +267,6 @@ Point Recorder::at(int period, int item, size_t i) const {
     case k10m: return m10_.at(item, i);
     case k1h: return h1_.at(item, i);
     case k24h: return h24_.at(item, i);
-    case k30d: return d30_.at(item, i);
     default: return Point();
   }
 }

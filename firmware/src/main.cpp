@@ -466,8 +466,7 @@ void sampleHistory(uint32_t now) {
       const hist::Record* recs = g_rec->minuteBatch(&n);
       storage::historyAppendMany(hist::k1h, recs, n);
     }
-    if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord(hist::k24h));
-    if (closed & (1u << hist::k30d)) storage::historyAppend(hist::k30d, g_rec->lastRecord(hist::k30d));
+    if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord());
   }
   // 경고 단계는 화면에 보이는 값 기준 (데모 값 포함). 데모가 없는 빌드면 실제 값 그대로
   const ui::Snapshot* lv = &real;
@@ -630,7 +629,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (점 버퍼 1332점 × 60B = 79,920B (B8 0.3.1), DEC-UI-40) + LittleFS에서 24시간·30일 복원.
+  // 그래프 기록 (점 버퍼 1152점 × 60B = 69,120B (B8 0.3.1, 30일 없앤 0.3.2), DEC-UI-40) + LittleFS에서 1시간·24시간 복원.
   // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
   // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
   hist::setTierAllocator(tierAllocIramFirst, nullptr);
