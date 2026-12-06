@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-06 표에서 셈, 전체 160 = 유효 141 + 폐기 19).
+상태별 개수 (2026-12-06 표에서 셈, 전체 161 = 유효 141 + 폐기 20).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 19 | 대체 ID는 상태 칸에 |
+| 폐기 | 20 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 3 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 6 | 3 | 37 | 0 | 0 | 0 | 13 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 6 | 3 | 37 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -142,7 +142,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 46: 확인 6 · 부분 3 · 미확인 37. 폐기 13.
+유효 46: 확인 6 · 부분 3 · 미확인 37. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -167,7 +167,7 @@
 | REQ-UI-19 | DES-UI-05 | DEC-UI-05 | src/display/screen_graph.cpp | H | VER-UI-19 (H) | 구현 · 실물 미확인 |
 | REQ-UI-20 | DES-UI-05 | DEC-UI-31 | lib/ui/graph_scale (`graphScale`·`graphTimeDivs`·`graphTimeLabel`), src/display/screen_graph.cpp | test_ui (test_graph_scale_*: CO2·온도 2.5 간격·최소 폭·0 자르기·350개 범위 불변식, test_graph_time_axis_labels), H | VER-UI-20 (T) | 구현 · 실물 미확인 |
 | REQ-UI-21 | — | DEC-UI-40 | — | — | — | 폐기 → REQ-UI-45, REQ-UI-46 (2026-12-05) |
-| REQ-UI-22 | DES-UI-02 | DEC-UI-35 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-22 | — | — | — | — | — | 폐기 → REQ-UI-52 (2026-12-06) |
 | REQ-UI-23 | DES-UI-01 | DEC-UI-41 | lib/sensors/readings.h, lib/ui/snapshot.h (`sht45_*`·`sen68_*`·`scd41_*` 온습도, `sen68_status`), lib/bridge, src/display/screen_sensors.cpp (`buildSections`) | test_bridge (test_snapshot_gets_representative_and_per_sensor_climate), 시뮬레이터 sensors.png | VER-UI-23 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^ui-23] |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 확인 (NodeMCU-32S) |
@@ -186,7 +186,7 @@
 | REQ-UI-38 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`inSleepWindow`, `ScreenPolicy::update(sleeping)`, `formatHhmm`), lib/ui/settings_model.h (`sleepScheduleOf`), lib/ui/menu (−/+ 표 `kSleepSteppers`: 시각은 돌아감·빠르게 1시간, 취침 모드 화면), lib/settings, lib/api, src/main.cpp | test_ui (test_sleep_window_*, test_always_on_ignored_while_sleeping, test_sleep_schedule_from_settings, test_format_hhmm), test_menu (test_sleep_page_toggle_times_and_back), test_settings, test_api | VER-UI-38 (T) | 구현 · 실물 미확인 |
 | REQ-UI-39 | DES-UI-06 | DEC-UI-25 | lib/ui/ui_logic (`effectiveBrightnessPct`), lib/ui/menu, src/main.cpp, src/display/screen_settings.cpp | test_menu (test_sleep_brightness_locked_when_backlight_fixed) | VER-UI-39 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-40 | DES-UI-01, DES-UI-05 | DEC-UI-31 | src/display/screen_graph.cpp (`drawGraph`) | H, 시뮬레이터 | VER-UI-40 (H) | 구현 · 실물 미확인 |
-| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `kMainLayoutEntry`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screen_settings.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-41] |
+| REQ-UI-41 | DES-UI-01, DES-UI-02, DES-NET-03 | DEC-UI-32 | lib/ui/settings_model.h (`Settings::main_layout`·`main_rows`, `rowItemValid`), lib/ui/menu (`mainItemAt`, `Page::MainLayout`), lib/ui/touch_layout.h (`selectRowRect`, `layoutRowPrev/Next`), lib/settings (태그 20·21, sanitize), lib/api (`main_layout`·`main_rows`), src/display/screen_main.cpp (`drawSelectRow`), src/display/screen_settings.cpp (`drawMainLayout`) | test_menu (test_main_layout_defaults_and_geometry, test_main_layout_page_navigation_and_cycling, test_select_rows_open_graph_of_chosen_item), test_settings (test_main_layout_sanitize, roundtrip), test_api (test_settings_main_layout), 시뮬레이터 | VER-UI-41 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-41] |
 | REQ-UI-42 | DES-UI-01, DES-UI-02 | DEC-UI-33 | lib/ui/touch_layout.h (`kWifiIconButton`·`kHubIconButton`·`kHubIconX`), lib/ui/menu (`backToMain`), src/display/screen_main.cpp (`drawStatusBar` 눌림), src/display/screen_net.cpp ([< 메인]) | test_menu (test_status_bar_icon_shortcuts), 시뮬레이터 | VER-UI-42 (T, H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-43 | DES-UI-01 | — | src/net (`Status::mac`), lib/ui/snapshot.h (`mac`), src/display/screen_net.cpp (`drawWifi`) | 시뮬레이터 wifi.png | VER-UI-43 (H) | 구현 · 실물 미확인 |
 | REQ-UI-44 | — | DEC-UI-41 | — | — | — | 폐기 → REQ-UI-47 (2026-12-05) |
@@ -197,11 +197,12 @@
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44 | lib/ui/menu (`onGraphDrag`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
+| REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
 | REQ-UI-93 | — | — | — | — | — | 폐기 → REQ-UI-16 (2026-12-03) |
-| REQ-UI-94 | — | — | — | — | — | 폐기 → REQ-UI-22 (2026-12-05) |
+| REQ-UI-94 | — | — | — | — | — | 폐기 → REQ-UI-22 → REQ-UI-52 (2026-12-05·06) |
 | REQ-UI-95 | — | — | — | — | — | 폐기 → REQ-UI-11 (2026-12-05) |
 | REQ-UI-96 | — | — | — | — | — | 폐기 → REQ-UI-11 (2026-12-05, 목록 → 표) |
 | REQ-UI-97 | — | — | — | — | — | 폐기 → REQ-UI-32 (2026-12-05) |
