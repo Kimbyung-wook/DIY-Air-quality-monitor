@@ -355,6 +355,7 @@ void pollTouch(uint32_t now) {
     if (g_screen.onUserInput(now) && !was_pressed) g_swallow = true;
   }
   if (pressed != was_pressed) g_dirty = true;  // 눌림 색 표시·해제
+  if (g_menu.tick(now, pressed)) g_dirty = true;  // 메인 복귀 (B1)·끌기 관성 (B3): onTouch보다 먼저
 
   if (g_swallow) {
     if (!pressed) g_swallow = false;  // 뗄 때 나온 Tap도 버림
@@ -498,6 +499,7 @@ void logGraphFrame(uint32_t now, uint32_t draw_us, uint32_t push_us) {
 
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
+  g_menu.setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
   // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
   if (g_menu.page() != ui::Page::Token) netio::closePairing();
   // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
