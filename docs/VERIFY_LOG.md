@@ -42,8 +42,15 @@
 | 2026-12-05 | NodeMCU-32S | REQ-SEN-03 | 실물 | 부분 | 2026-12-05, NodeMCU-32S fw 0.2.0-dev (0709c05·f0b0182 빌드), Claude API GET만: SHT45 배선 불안정 → link nack 증가·status sht45 missing → `temp_source` sen68 (20.1°C·59.7%), 사용자가 배선 고친 뒤 sht45 ok·`temp_source` sht45 (23.5°C·54.8%). 메인 "SEN68" 표시·SCD41 대체·고정 모드 미확인 |
 | 2026-12-05 | NodeMCU-32S | REQ-DATA-08 | 실물 | 부분 | 2026-12-05, NodeMCU-32S f0b0182 빌드 (그래프 보관 늘림) 부팅 뒤 `/api/info` `free_heap` 69,180 B → 여유 힙 60KB 이상 통과 (전 약 103KB). 보관 범위 실물 미확인 |
 | 2026-12-05 | NodeMCU-32S | REQ-SEC-01 | 실물 | 부분 | 2026-12-05, NodeMCU-32S, Claude: `POST /api/settings` 토큰 없이 → 401. 틀린 토큰·맞는 토큰은 안 씀 |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-23 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0 (dbeca96), 사용자: 센서 값 화면 값/단위 분리, raw·변환 값 (2026-12-05 SEN68·SCD41 온습도 줄 빠짐은 0.2.0에서 고침) |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-25 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: I2C ID 스캔 [다시 스캔] 눌림 색·"n번째 스캔" (화면 자체는 2026-12-05 "잘 나옴") |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-26 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 기기 정보 "전체 5V"·여유 RAM (전체) 병기 등. 전압 현재·최저·최고 값은 분압기 미연결이라 못 봄 |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-50 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 화면 설정 글자 16·−/+ 값 숫자 글꼴. 다른 메뉴 화면 14px 이상·알약 강조는 따로 안 봄 |
+| 2026-12-06 | NodeMCU-32S | REQ-SEN-17 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: "예열 m:ss" 표시, Claude: API scd41 warmup. USB 재연결 때 HCHO 10분·NOx 5분 예열, 그래프·기록 제외는 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-DATA-09 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, Claude: `free_heap` 66,936 / `heap_total` 301,132 B (60KB 이상), 재부팅 뒤 `/h24.bin` 29개 복원·깨진 것 0. 1시간 기록 재부팅 뒤 유지·보관 범위 미확인 |
 
 ## 이력
 
 - 2026-12-05: 처음 만듦(doc-sync init)
 - 2026-12-05: REQ-SEN-03·REQ-DATA-08·REQ-SEC-01 실물 결과 더함 (device-checklist 2026-12-05 PM 확인 절)
+- 2026-12-06: fw 0.2.0 실물 결과 더함 (REQ-UI-23·25·26·50, REQ-SEN-17, REQ-DATA-09, device-checklist 2026-12-06 절)

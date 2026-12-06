@@ -59,3 +59,4 @@
 **시험**
 - native 287+ 통과, esp32 빌드 (플래시 67.0%)
 - 기기 확인: [2026-12-04-device-checklist.md](measurements/2026-12-04-device-checklist.md) 2026-12-05·06 절
+- 2026-12-06 실물 (fw 0.2.0, NodeMCU-32S): 사용자 화면 5건 통과·API 힙 66,936 B·24시간 기록 복원 → REQ-UI-23·25 확인, REQ-UI-26·50·SEN-17·DATA-09 부분. 남음: 1시간 기록 재부팅 유지, 그래프 끌기·위아래, USB 재연결 예열 ([확인 기록](measurements/2026-12-04-device-checklist.md#실기-확인-기록--2026-12-06-fw-020-dbeca96-usb-장입), [VERIFY_LOG](VERIFY_LOG.md))
