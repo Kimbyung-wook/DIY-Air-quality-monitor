@@ -895,7 +895,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `screen_timeout_s`, `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `POST /api/settings` | 🔒 | `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -1130,7 +1130,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 `lib/history`가 4단(10분·1시간·24시간·30일)으로 평균·최소·최대를 기록함.
 
-만족: REQ-DATA-01~05·07·09, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01)·03, DEC-UI-06
+만족: REQ-DATA-01~05·07·09, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01)·04 (옛 DEC-DATA-03), DEC-UI-06
 
 | 단 | 간격 × 점 | 저장 |
 |---|---|---|
@@ -1142,6 +1142,13 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 각 점: 평균·최소·최대
 - 꺼진 시간은 빈 구간, 시각을 모르면 부팅 경계만
 - 쓰기는 하루 약 150번 수준 (UI_DESIGN §6)
+
+**4시간 점 모으기** (DEC-DATA-04, fw 0.3.0)
+
+- 10분 점을 한국 시각 4시간 고정 칸 (`(epoch + 9h) / 14400`, 00·04·08·12·16·20시)에 모음. 24개 차면 바로, 아니면 다음 칸 점이 올 때 닫음
+- 10분 점 6개 이상이면 4시간 점 (시각 = 칸 끝), 모자라면 버림. 복원·실시간이 같은 칸 상태
+- 허브 시각이 없으면 이번 부팅 연속 24개 → 시각 0 점. 이미 점이 있는 칸은 건너뜀
+- 시험: `test_history` 고정 칸 7개 (다음 칸에서 닫힘, 여러 부팅 조각, 6개 미만 버림, 24개 즉시 닫힘·초과 무시, 옛 형식 점, 시각 없음 24개, 시각 모름 조각 버림)[^four-old]
 
 **RAM 저장** (2026-12-04 리팩토링 D4)
 
@@ -1176,7 +1183,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 만족: REQ-DATA-05·06, REQ-SEN-04
 
 - 비밀값은 DES-SEC-02
-- 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기
+- 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기·메인 복귀 시간 (태그 23 `menu_timeout_s`, 2026-12-06 fw 0.3.0. 태그가 없는 옛 저장값·범위 밖은 30초, 형식 버전 1 그대로)
 - 마지막 세정 기록은 NVS `aqfan`에 따로 (DES-SEN-05)
 
 ---
@@ -1224,3 +1231,4 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 [^ams-size]: 옛 값 ≈17×11mm (실측 전 추정) → 12.5 × 8.3 × 4 (사용자 실측, 2026-12-05).
 [^pwr-bo-old]: 옛 블록 (2026-12-05까지): "나중에 USB-C 전원 브레이크아웃을 쓰면: 브레이크아웃(CC1/CC2 5.1kΩ) → 5V 레인 → 보드 5V 핀 (입력, 다이오드 없음). ESP32 USB 포트와 브레이크아웃을 동시에 꽂지 않음 (업로드 전 브레이크아웃 전원 뽑기)".
+[^four-old]: 2026-12-06 0.2.x까지 (DEC-DATA-03): RAM에서 10분 점 24개가 이어져야 4시간 점, 재부팅 땐 24시간 기록에서 이어 모음.
