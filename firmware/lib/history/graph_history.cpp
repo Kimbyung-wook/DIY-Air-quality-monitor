@@ -96,7 +96,7 @@ void tierFree(void* p) {
 }
 
 const PeriodInfo& periodInfo(int p) {
-  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 360}, {60, 60, 360}, {600, 144, 432}};  // B8 (0.3.1): 10분 60분·1시간 6시간. 30일은 0.3.2에서 없앰
+  static const PeriodInfo kInfo[kPeriodCount] = {{10, 60, 360}, {60, 60, 360}, {600, 144, 144}};  // B8 (0.3.1): 10분 60분·1시간 6시간. 30일은 0.3.2, 24시간 3일 → 24시간은 0.3.3
   return kInfo[(p >= 0 && p < kPeriodCount) ? p : 0];
 }
 

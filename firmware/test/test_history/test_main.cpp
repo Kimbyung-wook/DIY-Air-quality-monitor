@@ -250,9 +250,9 @@ void test_long_off_time_caps_gap_at_capacity() {
   r.restore(k24h, a);
   a.epoch = kEpoch0 + 400u * 86400u;  // 400일 뒤
   r.restore(k24h, a);
-  TEST_ASSERT_EQUAL(432, r.size(k24h));
+  TEST_ASSERT_EQUAL(144, r.size(k24h));
   TEST_ASSERT_FALSE(r.at(k24h, 0, 0).valid());  // 옛 점은 밀려남
-  TEST_ASSERT_TRUE(r.at(k24h, 0, 431).valid());
+  TEST_ASSERT_TRUE(r.at(k24h, 0, 143).valid());
 }
 
 void test_clock_jump_backwards_adds_no_gap() {
@@ -467,7 +467,7 @@ void test_compact_keeps_last_records_with_small_buffer() {
 void test_compact_real_records_still_decode() {
   FakeFs fs;
   std::vector<uint8_t> v;
-  for (int i = 0; i < 1000; ++i) {  // 2 × 보관 432개를 넘게
+  for (int i = 0; i < 1000; ++i) {  // 0.3.2 이하 파일 (2 × 432)보다도 많게
     Record a;
     a.epoch = kEpoch0 + i * 600u;
     for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
@@ -481,11 +481,11 @@ void test_compact_real_records_still_decode() {
                     static_cast<int>(compactRecords(fs, "/h24.bin", "/h24.tmp", kRecordSize,
                                                     Recorder::capacity(k24h), buf, sizeof buf)));
   const std::vector<uint8_t>& got = fs.files["/h24.bin"];
-  TEST_ASSERT_EQUAL(432 * kRecordSize, got.size());  // 3일분 남김
+  TEST_ASSERT_EQUAL(144 * kRecordSize, got.size());  // 24시간분 남김 (0.3.3)
   Record first, last;
   TEST_ASSERT_TRUE(decodeRecord(got.data(), &first));
-  TEST_ASSERT_TRUE(decodeRecord(got.data() + 431 * kRecordSize, &last));
-  TEST_ASSERT_EQUAL_FLOAT(568.0f, first.p[0].avg);
+  TEST_ASSERT_TRUE(decodeRecord(got.data() + 143 * kRecordSize, &last));
+  TEST_ASSERT_EQUAL_FLOAT(856.0f, first.p[0].avg);
   TEST_ASSERT_EQUAL_FLOAT(999.0f, last.p[0].avg);
 }
 
@@ -531,7 +531,7 @@ void test_compact_rename_fallback_and_recovery() {
 
 // 보관 분량 (그래프 시간 이동, DEC-UI-40): 한 화면의 배수, 보관 − 한 화면은 반 화면의 배수 (이동 끝이 딱 맞게)
 void test_capacity_is_multiple_of_view() {
-  const int cap[kPeriodCount] = {360, 360, 432};  // B8: 10분 60분·1시간 6시간 (30일은 0.3.2에서 없앰)
+  const int cap[kPeriodCount] = {360, 360, 144};  // B8: 10분 60분·1시간 6시간, 0.3.3: 24시간은 화면 한 장
   for (int p = 0; p < kPeriodCount; ++p) {
     const PeriodInfo& pi = periodInfo(p);
     TEST_ASSERT_EQUAL(cap[p], pi.capacity);
@@ -543,7 +543,7 @@ void test_capacity_is_multiple_of_view() {
   TEST_ASSERT_TRUE(sizeof(Recorder) < 8u * 1024u);
 }
 
-// 단 버퍼 할당기 (0.3.2): 펌웨어는 IRAM 먼저. 세 단 = 3번, 합 1152점 × 60B (30일 없앰)
+// 단 버퍼 할당기 (0.3.2): 펌웨어는 IRAM 먼저. 세 단 = 3번, 합 864점 × 60B (30일 없앰, 24시간 보관 0.3.3)
 namespace {
 size_t g_alloc_n = 0, g_alloc_bytes = 0, g_free_n = 0;
 void* countingAlloc(size_t b) {
@@ -566,7 +566,7 @@ void test_tier_allocator_counts_three_buffers() {
     TEST_ASSERT_TRUE(r->tiersOk());
     TEST_ASSERT_EQUAL(3, g_alloc_n);
     TEST_ASSERT_EQUAL(Recorder::kTierBytes, g_alloc_bytes);
-    TEST_ASSERT_EQUAL(1152u * 60u, g_alloc_bytes);
+    TEST_ASSERT_EQUAL(864u * 60u, g_alloc_bytes);
     delete r;
   }
   TEST_ASSERT_EQUAL(3, g_free_n);
@@ -608,19 +608,54 @@ void test_packed_storage_keeps_every_field() {
   TEST_ASSERT_FALSE(t.at(0, 3).valid());  // size 밖
 }
 
-// 옛 펌웨어 기록 파일(24시간 144개 남김)을 그대로 읽어 3일 링을 채우기 시작 (형식 같음, 마이그레이션 없음)
-void test_restore_old_short_file_then_grow() {
+// 0.3.0~0.3.2 /h24.bin (3일 보관, 정리 전 최대 2 × 432줄, 형식 같음)을 그대로 읽고 최근 144점(24시간)만 남김 (0.3.3)
+void test_restore_old_three_day_file_keeps_last_24h() {
   Recorder r;
-  for (int i = 0; i < 288; ++i) {  // 옛 파일 최대 2 × 144
+  for (int i = 0; i < 864; ++i) {
     Record a;
     a.epoch = kEpoch0 + i * 600u;
-    for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
+    for (int k = 0; k < kItems; ++k) a.p[k] = Point(i * 0.5f, 0, 1000);  // 0번 항목(온도) 양자화 범위 안
     r.restore(k24h, a);
   }
   r.finishRestore();
-  TEST_ASSERT_EQUAL(288, r.size(k24h));  // 예전엔 144에서 잘렸음
-  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.at(k24h, 0, 0).avg);
-  TEST_ASSERT_EQUAL_FLOAT(287.0f, r.at(k24h, 0, 287).avg);
+  TEST_ASSERT_EQUAL(144, r.size(k24h));
+  TEST_ASSERT_EQUAL_FLOAT(360.0f, r.at(k24h, 0, 0).avg);  // 가장 오래된 720개는 밀려남
+  TEST_ASSERT_EQUAL_FLOAT(431.5f, r.at(k24h, 0, 143).avg);
+  // 부팅 뒤 새 10분 점은 이어서 (빈 점 없이, 시각 차 600초)
+  float vals[kItems];
+  for (float& x : vals) x = 5;
+  for (uint32_t s = 0; s <= 600; ++s) r.add(vals, s * 1000u, kEpoch0 + 864u * 600u + s - 600u);
+  TEST_ASSERT_EQUAL(144, r.size(k24h));
+  TEST_ASSERT_EQUAL_FLOAT(360.5f, r.at(k24h, 0, 0).avg);
+  TEST_ASSERT_EQUAL_FLOAT(5.0f, r.at(k24h, 0, 143).avg);  // 새 점
+}
+
+// 0.3.2 이하 /h24.bin 정리 (부팅 때 compactIfNeeded): 2 × 144줄을 넘으면 최근 144줄로 줄임, 짧으면 그대로
+void test_compact_old_three_day_file_to_24h() {
+  FakeFs fs;
+  std::vector<uint8_t> v;
+  for (int i = 0; i < 432; ++i) {  // 0.3.2가 정리한 직후 크기 (3일)
+    Record a;
+    a.epoch = kEpoch0 + i * 600u;
+    for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
+    uint8_t b[kRecordSize];
+    encodeRecord(a, b);
+    v.insert(v.end(), b, b + kRecordSize);
+  }
+  fs.files["/h24.bin"] = v;
+  uint8_t buf[512];
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kDone),
+                    static_cast<int>(compactRecords(fs, "/h24.bin", "/h24.tmp", kRecordSize,
+                                                    Recorder::capacity(k24h), buf, sizeof buf)));
+  const std::vector<uint8_t>& got = fs.files["/h24.bin"];
+  TEST_ASSERT_EQUAL(144 * kRecordSize, got.size());
+  Record first;
+  TEST_ASSERT_TRUE(decodeRecord(got.data(), &first));
+  TEST_ASSERT_EQUAL_FLOAT(288.0f, first.p[0].avg);
+  // 이미 짧은 파일 (144줄)은 손대지 않음
+  TEST_ASSERT_EQUAL(static_cast<int>(CompactResult::kNotNeeded),
+                    static_cast<int>(compactRecords(fs, "/h24.bin", "/h24.tmp", kRecordSize,
+                                                    Recorder::capacity(k24h), buf, sizeof buf)));
 }
 
 // 0.3.0 이하 /h1.bin (최대 2 × 240, 형식 같음)을 그대로 읽고, 6시간(360) 링에서 멈춤 (B8)
@@ -668,6 +703,7 @@ int main(int, char**) {
   RUN_TEST(test_compact_write_failure_keeps_original);
   RUN_TEST(test_compact_rename_fallback_and_recovery);
   RUN_TEST(test_capacity_is_multiple_of_view);
-  RUN_TEST(test_restore_old_short_file_then_grow);
+  RUN_TEST(test_restore_old_three_day_file_keeps_last_24h);
+  RUN_TEST(test_compact_old_three_day_file_to_24h);
   return UNITY_END();
 }
