@@ -1067,9 +1067,14 @@ function drawInfo() {
   // 펌웨어 drawInfo와 같은 10줄 (이름 x 10, 값 x 82, 14px, 17px 간격). 팬 세정 최악 "49710일 전 · 30일 주기" 154px
   const up = Math.floor((performance.now() - bootMs) / 1000);
   [['펌웨어', '0.1.0'], ['가동', `${Math.floor(up / 86400)}일 ${String(Math.floor(up / 3600) % 24).padStart(2, '0')}:${String(Math.floor(up / 60) % 60).padStart(2, '0')}`],
-    ['화면', 'ILI9341'], ['여유 RAM', '70KB (전체 290KB)']  /* 8비트 힙 기준 (0.3.2) */, ['24시간', '최소 48 · 최대 70KB'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
-    ['시각', '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b], i) => {
-    txt(a, 10, 98 + i * 17, { s: 14, c: C.dim }); txt(b, 82, 98 + i * 17, { s: 14 });  // 10줄 17px (B9 여유 힙 24시간 줄)
+    ['화면', 'ILI9341'], ['가용/전체', ['65 KB', '266 KB']], ['Min/Max', ['47 KB', '77 KB'], up >= 86400 ? '24시간' : '켠 뒤'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
+    ['시각', '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b, note], i) => {
+    const y = 98 + i * 17;
+    txt(a, 10, y, { s: 14, c: C.dim });  // 10줄 17px
+    if (!Array.isArray(b)) { txt(b, 82, y, { s: 14 }); return; }
+    // RAM 두 줄 (0.3.3, 8비트 힙): "/"를 x 133에 맞춤, 앞 값 오른쪽·뒤 값 왼쪽 맞춤 (펌웨어 kSlashX)
+    txt(b[0], 124, y, { s: 14, a: 'right' }); txt('/', 133, y, { s: 14, a: 'center', c: C.dim }); txt(b[1], 142, y, { s: 14 });
+    if (note) txt(note, 236, y, { s: 12, a: 'right', c: C.dim });
   });
   button('factory', 40, 266, 160, 34, '공장 초기화 (2초)', { stroke: C.danger, c: C.danger, hold: () => toast('공장 초기화 (시뮬레이터)') });
 }
