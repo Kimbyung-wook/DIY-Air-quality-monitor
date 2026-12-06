@@ -974,6 +974,168 @@ void test_graph_drag_keeps_points_when_new_point_arrives() {
   TEST_ASSERT_EQUAL(21, m.graphOffset());
 }
 
+// --- 메인 복귀 (B1) ------------------------------------------------------------------
+
+// 메인 밖에서 menu_timeout_s 동안 누름이 없으면 메인으로. 편집 중 기준은 저장 안 하고 버림
+void test_menu_timeout_returns_to_main_and_cancels_edit() {
+  Menu m;
+  m.tick(1000, false);
+  tap(m, layout::kMenuButton);
+  tapItem(m, MenuItem::Thresholds);
+  tap(m, layout::thresholdRow(0));
+  TEST_ASSERT_EQUAL(Page::ThrEdit, m.page());
+  const Threshold before = m.settings().thr[m.thresholdEditItem()];
+  rep(m, layout::kThrPlus, 1);  // 편집 중 값만 바뀜
+  TEST_ASSERT_FALSE(m.tick(1000 + 29999, false));
+  TEST_ASSERT_EQUAL(Page::ThrEdit, m.page());
+  TEST_ASSERT_FALSE(m.tick(1000 + 40000, true));  // 누르는 동안은 안 돌아감, 시간 다시 셈
+  TEST_ASSERT_FALSE(m.tick(1000 + 69000, false));
+  TEST_ASSERT_TRUE(m.tick(1000 + 70000, false));
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_EQUAL_FLOAT(before.warn[0], m.settings().thr[0].warn[0]);  // 저장 안 됨
+  TEST_ASSERT_FALSE(m.tick(1000 + 200000, false));  // 메인에서는 아무 일 없음
+}
+
+// Wi-Fi 설정 모드 안내·허브 연결 창이 열린 토큰 화면은 그대로. 닫히면 시간이 지난 만큼 돌아감
+void test_menu_timeout_exemptions() {
+  Menu m;
+  m.tick(0, false);
+  tap(m, layout::kMenuButton);
+  tapItem(m, MenuItem::Wifi);
+  m.setWifiSetupActive(true);
+  TEST_ASSERT_FALSE(m.tick(100000, false));
+  TEST_ASSERT_EQUAL(Page::Wifi, m.page());
+  m.setWifiSetupActive(false);
+  TEST_ASSERT_TRUE(m.tick(100010, false));
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  tap(m, layout::kHubIconButton);  // 토큰 화면 (바로 가기)
+  TEST_ASSERT_EQUAL(Page::Token, m.page());
+  m.setPairingActive(true);
+  TEST_ASSERT_FALSE(m.tick(300000, false));
+  m.setPairingActive(false);
+  TEST_ASSERT_TRUE(m.tick(300010, false));
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+// 화면 설정 "복귀 (초)" −/+ : 10~300, 10 단위, 바로 저장
+void test_display_menu_timeout_stepper() {
+  Menu m = at(MenuItem::Display);
+  TEST_ASSERT_EQUAL(30, m.settings().menu_timeout_s);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kMenuTimeoutPlus).type);
+  TEST_ASSERT_EQUAL(40, m.settings().menu_timeout_s);
+  for (int i = 0; i < 40; ++i) tap(m, layout::kMenuTimeoutMinus);
+  TEST_ASSERT_EQUAL(10, m.settings().menu_timeout_s);
+  rep(m, layout::kMenuTimeoutPlus, kRepeatFastAfter + 1);  // 빠른 반복 100초씩
+  TEST_ASSERT_EQUAL(110, m.settings().menu_timeout_s);
+  TEST_ASSERT_FALSE(layout::kMenuTimeoutMinus.y < layout::kTimeoutMinus.y + layout::kTimeoutMinus.h);  // 겹치지 않음
+  TEST_ASSERT_TRUE(layout::kSleepEntry.y >= layout::kMenuTimeoutMinus.y + layout::kMenuTimeoutMinus.h);
+}
+
+// --- 메인 쪽 넘기기 (B2) --------------------------------------------------------------
+
+void test_main_pages_in_select_layout() {
+  Settings s;
+  TEST_ASSERT_EQUAL(1, mainPageCount(s));  // 전체 구성: 1쪽
+  s.main_layout = kLayoutSelect;           // 기본 CO2·PM2.5·VOC·HCHO → 나머지 PM1·CO·PM10·NOx
+  TEST_ASSERT_EQUAL(2, mainPageCount(s));
+  const int want[] = {kPm1, kCo, kPm10, kNox};
+  for (int k = 0; k < kMainRows; ++k) {
+    TEST_ASSERT_EQUAL(s.main_rows[k], mainRowItem(s, 0, k));
+    TEST_ASSERT_EQUAL(want[k], mainRowItem(s, 1, k));
+  }
+  s.main_rows[1] = kCo2;  // 중복 → 고른 것 3개, 나머지 5개 → 2쪽 4줄 + 3쪽 1줄
+  TEST_ASSERT_EQUAL(3, mainPageCount(s));
+  TEST_ASSERT_EQUAL(kPm25, mainRowItem(s, 1, 1));  // PM1·PM2.5·CO·PM10 | NOx
+  TEST_ASSERT_EQUAL(kNox, mainRowItem(s, 2, 0));
+  TEST_ASSERT_EQUAL(-1, mainRowItem(s, 2, 1));
+}
+
+void test_main_page_swipe_tap_and_reset() {
+  Settings s;
+  s.main_layout = kLayoutSelect;
+  Menu m(s);
+  m.tick(0, false);
+  Event e;
+  e.type = EventType::SwipeRight;  // 1쪽에서 더 오른쪽: 그대로
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.mainPage());
+  e.type = EventType::SwipeLeft;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(1, m.mainPage());
+  m.onTouch(e);  // 마지막 쪽에서 멈춤 (돌지 않음)
+  TEST_ASSERT_EQUAL(1, m.mainPage());
+  tap(m, layout::selectRowRect(1));  // 2쪽 둘째 줄 = CO
+  TEST_ASSERT_EQUAL(Page::Graph, m.page());
+  TEST_ASSERT_EQUAL(kCo, m.graphItem());
+  tap(m, layout::kBack);  // 그래프에서 돌아오면 보던 쪽
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_EQUAL(1, m.mainPage());
+  TEST_ASSERT_TRUE(m.tick(30000, false));  // 복귀 시간 뒤 1쪽
+  TEST_ASSERT_EQUAL(0, m.mainPage());
+  m.onTouch(e);
+  m.onScreenOff();  // 화면이 꺼져도 1쪽
+  TEST_ASSERT_EQUAL(0, m.mainPage());
+  Settings all;  // 전체 구성: 스와이프 없음
+  Menu a(all);
+  a.onTouch(e);
+  TEST_ASSERT_EQUAL(0, a.mainPage());
+}
+
+// --- 그래프 관성 (B3) -----------------------------------------------------------------
+
+namespace {
+// 1시간 그래프 (240점, 최대 180)에서 dt_ms마다 dx px씩 n번 끌고 뗌
+Menu flick(int dx, uint32_t dt_ms, int n, uint32_t still_ms = 0) {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  tap(m, layout::periodButton(1));
+  m.setGraphAvailable(1, 240);
+  uint32_t t = 1000;
+  m.tick(t, true);
+  m.onTouch(dragEv(22, 0, true));
+  for (int i = 0; i < n; ++i) {
+    t += dt_ms;
+    m.tick(t, true);
+    m.onTouch(dragEv(dx, 0));
+  }
+  t += still_ms + 10;
+  m.tick(t, false);
+  Event e;
+  e.type = EventType::DragEnd;
+  m.onTouch(e);
+  return m;
+}
+}  // namespace
+
+// 빠르게 튕기면 떼고 나서도 같은 방향으로 더 가다 멈춤. 다시 누르면 그 자리에서 멈춤
+void test_graph_glide_after_fast_flick() {
+  Menu m = flick(15, 10, 6);  // 1.5 px/ms, 90px → 27점
+  const int at_release = m.graphOffset();
+  TEST_ASSERT_EQUAL(27, at_release);
+  TEST_ASSERT_TRUE(m.graphGliding());
+  uint32_t t = 1100;
+  for (int i = 0; i < 100 && m.graphGliding(); ++i) m.tick(t += 20, false);
+  TEST_ASSERT_FALSE(m.graphGliding());
+  // 1.5px/ms에서 0.004px/ms²로 멈추면 약 281px ≈ 84점 더
+  TEST_ASSERT_INT_WITHIN(10, at_release + 84, m.graphOffset());
+  // 기록 끝에서 멈춤
+  Menu e = flick(30, 10, 6);
+  t = 1100;
+  for (int i = 0; i < 100 && e.graphGliding(); ++i) e.tick(t += 20, false);
+  TEST_ASSERT_EQUAL(180, e.graphOffset());
+  // 미끄러지는 중 누르면 멈춤
+  Menu p = flick(15, 10, 6);
+  p.tick(1100, false);
+  p.tick(1120, true);
+  TEST_ASSERT_FALSE(p.graphGliding());
+}
+
+// 손가락을 멈췄다 떼거나 천천히 끌면 관성 없음 (지금처럼 그 자리, DEC-UI-43)
+void test_graph_no_glide_when_finger_stopped() {
+  TEST_ASSERT_FALSE(flick(15, 10, 6, 200).graphGliding());
+  TEST_ASSERT_FALSE(flick(2, 20, 10).graphGliding());  // 0.1 px/ms
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_tile_opens_graph_of_that_item);
@@ -1026,5 +1188,12 @@ int main(int, char**) {
   RUN_TEST(test_graph_drag_axis_lock);
   RUN_TEST(test_graph_drag_blocked_when_record_shorter_than_screen);
   RUN_TEST(test_graph_drag_keeps_points_when_new_point_arrives);
+  RUN_TEST(test_menu_timeout_returns_to_main_and_cancels_edit);
+  RUN_TEST(test_menu_timeout_exemptions);
+  RUN_TEST(test_display_menu_timeout_stepper);
+  RUN_TEST(test_main_pages_in_select_layout);
+  RUN_TEST(test_main_page_swipe_tap_and_reset);
+  RUN_TEST(test_graph_glide_after_fast_flick);
+  RUN_TEST(test_graph_no_glide_when_finger_stopped);
   return UNITY_END();
 }

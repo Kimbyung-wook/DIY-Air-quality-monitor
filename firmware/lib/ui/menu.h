@@ -81,8 +81,8 @@ const char* menuGroupLabel(int group);
 // 상태바 바로 가기로 연 화면(Menu::backToMain())은 이와 달리 메인으로 간다.
 Page parentOf(Page p);
 
-// 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). 없으면 -1
-int mainItemAt(const Settings& s, int x, int y);
+// 메인 화면에서 (x, y)에 있는 항목 (타일 또는 선택 줄). page = 선택 구성의 쪽 (B2). 없으면 -1
+int mainItemAt(const Settings& s, int x, int y, int page = 0);
 
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
 constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
@@ -90,6 +90,10 @@ constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 3
 constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144, 180};
 // 그래프 가로 끌기 (DEC-UI-43): 방향을 바꿀 때 이만큼(px) 넘게 움직여야 따라감 (저항막 좌표 떨림이 그래프 흔들림이 되지 않게)
 constexpr int kGraphJitterPx = 4;
+// 그래프 끌기 관성 (B3): 떼기 직전 kGlideWindowMs 동안의 속도가 kGlideMinV(px/ms) 넘으면 더 미끄러지다
+// kGlideDecel(px/ms²)로 줄어 멈춤. 손가락이 kGlideStillMs 넘게 멈췄다 떼면 관성 없음
+constexpr float kGlideMinV = 0.4f, kGlideMaxV = 3.0f, kGlideDecel = 0.004f;
+constexpr uint32_t kGlideWindowMs = 120, kGlideStillMs = 80;
 
 enum class ActionType : uint8_t {
   None,
@@ -118,8 +122,23 @@ class Menu {
   // 화면이 켜진 상태의 터치 이벤트만 넣는다 (꺼져 있을 때 첫 누름은 main.cpp가 소비).
   Action onTouch(const touch::Event& ev);
 
-  // 화면이 꺼지면 편집 중이던 값은 버리고 메인으로 돌아간다.
+  // 화면이 꺼지면 편집 중이던 값은 버리고 메인(1쪽)으로 돌아간다.
   void onScreenOff();
+
+  // 시간 흐름 (B1 메인 복귀, B3 관성). main이 터치를 읽을 때마다 onTouch보다 먼저 부름. 다시 그려야 하면 true.
+  //   메인 밖 화면(또는 메인 2쪽 이상)에서 menu_timeout_s 동안 누름이 없으면 onScreenOff처럼 메인 1쪽으로
+  //   (편집 중 값은 저장 안 하고 버림. 2초 누름 동작은 자동 실행 안 함, REQ-SYS-05).
+  //   예외: Wi-Fi 설정 모드 안내 화면 (AP 비밀번호를 보며 휴대폰에 입력 중), 허브 연결 창이 열린 API 토큰 화면
+  bool tick(uint32_t now_ms, bool pressed);
+  // 허브 연결 창(2분)이 열려 있는지 (열린 동안 토큰 화면에서 메인 복귀 안 함)
+  void setPairingActive(bool on) { pairing_active_ = on; }
+  // 메인 쪽 (B2): 0 = 1쪽 (선택 구성의 고른 4줄), 1~ = 나머지 항목. 전체 구성은 늘 0
+  int mainPage() const {
+    const int n = mainPageCount(settings_);
+    return main_page_ < n ? main_page_ : n - 1;
+  }
+  // 그래프가 관성으로 미끄러지는 중 (B3)
+  bool graphGliding() const { return glide_v_ != 0.0f; }
 
   // 스크롤 화면(센서 값)의 내용 높이. 화면 그리기가 알려 준다 (스크롤 한계 계산). 메뉴는 layout::kMenuContentH
   void setScrollContentHeight(int h) { content_h_ = h; clampScroll(); }
@@ -173,6 +192,10 @@ class Menu {
   void adjustThreshold(int dir, int mult);
   void go(Page p);
   void clampScroll();
+  bool menuTimeoutExempt() const;
+  void startGlide();
+  bool stepGlide(uint32_t now);
+  int dragPoints(int px) const;  // 끈 거리(px) → 점 수 (반올림)
 
   Settings settings_;
   Page page_ = Page::Main;
@@ -188,6 +211,17 @@ class Menu {
   int drag_raw_px_ = 0;     // 방향을 정한 뒤 손가락 가로 이동 합
   int drag_pos_px_ = 0;     // 떨림을 거른 위치 (방향을 바꿀 땐 kGraphJitterPx를 넘어야 따라감)
   int drag_dir_ = 0;        // 마지막으로 따라간 방향 (−1, 0, 1)
+  // 관성 (B3): 최근 끌기 위치·시각 고리, 미끄러지는 속도(px/ms, 0 = 멈춤)·위치
+  static constexpr int kVelSamples = 8;
+  uint32_t vel_t_[kVelSamples] = {};
+  int vel_px_[kVelSamples] = {};
+  int vel_n_ = 0;
+  float glide_v_ = 0.0f, glide_px_ = 0.0f;
+  uint32_t glide_ms_ = 0;
+  // 시간 (B1): 마지막 tick 시각, 마지막 입력 시각
+  uint32_t now_ms_ = 0, last_input_ms_ = 0;
+  bool pairing_active_ = false;
+  int main_page_ = 0;
   void onGraphDrag(const touch::Event& ev);
   int scroll_ = 0;
   int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때 0

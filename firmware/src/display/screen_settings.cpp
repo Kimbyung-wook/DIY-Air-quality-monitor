@@ -145,6 +145,9 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   text(c, fontMid(), kText, middle_left, 12, 136, "유지 (초)");  // [-](x 100)와 겹치지 않게 짧게
   stepper(c, L::kTimeoutMinus, L::kTimeoutPlus, st.screen_timeout_s, ctx.touch);
+  // 메인 복귀 (B1): 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로 (화면 꺼짐과 별개)
+  text(c, fontMid(), kText, middle_left, 12, 182, "복귀 (초)");
+  stepper(c, L::kMenuTimeoutMinus, L::kMenuTimeoutPlus, st.menu_timeout_s, ctx.touch);
   // 취침 모드 줄 (REQ-UI-38·39) → 누르면 취침 모드 화면
   char buf[24];
   if (st.sleep_enabled) {
@@ -157,8 +160,9 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   drawEntryRow(c, L::kSleepEntry, "취침 모드", buf, st.sleep_enabled ? kAccent : kDim, ctx.touch);
   // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
-  text(c, fontMid(), kDim, middle_left, 12, 218, "조도 센서 없음: 밝기 고정");
-  text(c, fontMid(), kDim, middle_left, 12, 240, "바로 적용, 몇 초 뒤 저장");
+  text(c, fontMid(), kDim, middle_left, 12, 262, "복귀: 터치 없으면 메인으로");
+  text(c, fontMid(), kDim, middle_left, 12, 284, "조도 센서 없음: 밝기 고정");
+  text(c, fontMid(), kDim, middle_left, 12, 306, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)

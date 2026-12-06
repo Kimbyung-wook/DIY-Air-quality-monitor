@@ -130,7 +130,7 @@ const vals = Object.assign({}, PRESETS.normal);
 const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
 const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true };
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
-const settings = { alwaysOn: false, brightness: 70, timeout: 30, altitude: 0,
+const settings = { alwaysOn: false, brightness: 70, timeout: 30, menuTimeout: 30, altitude: 0,  // menuTimeout: 메인 복귀 (B1)
   mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'], tempMode: 'auto' };  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 const ROW_ITEMS = GRID.slice(2);  // 선택 줄에 고를 수 있는 8개 (온도·습도 제외, 중복 허용)
 let token = 'a3f9c2e17b4d8e60f1a2b3c4d5e6f708';
@@ -140,7 +140,8 @@ const S = {
   page: 'main', gItem: 3, period: 0, sScroll: 0, menuScroll: 0, edit: null, frc: 420, alt: 0,
   i2cStart: 0, wifiState: 'connected', wifiT: 0, apStart: 0, apReveal: 0, apPass: '48203917', toast: null, backMain: false, pairUntil: 0, pairedAt: -1e9,
   screenOn: true, lastTouch: performance.now(),
-  warm: {}, learn: {},  // 예열 남은 초·학습 중 (항목 키, REQ-SEN-17, DEC-SEN-10)
+  warm: {}, learn: {},
+  mainPage: 0, glide: null,  // 메인 쪽 (B2), 그래프 관성 (B3)  // 예열 남은 초·학습 중 (항목 키, REQ-SEN-17, DEC-SEN-10)
 };
 
 // 대표 온습도 (REQ-SEN-03): SHT45가 없으면 SEN68, 그것도 없으면 SCD41 (센서 값 화면과 같은 차이로 흉내)
@@ -346,7 +347,7 @@ function header(title, backLabel, backTo) {
   }
   txt(title, W / 2, 10, { s: 16, a: 'center' });  // 제목 16 (2026-12-05)
 }
-function go(page) { if (page === 'menu' && S.page === 'main') S.menuScroll = 0; S.page = page; S.sScroll = 0; S.gOff = 0; S.backMain = false; }  // 메뉴 스크롤은 하위 화면에서 돌아와도 유지
+function go(page) { if (page === 'menu' && S.page === 'main') S.menuScroll = 0; S.page = page; S.sScroll = 0; S.gOff = 0; S.backMain = false; S.glide = null; }  // 메뉴 스크롤은 하위 화면에서 돌아와도 유지
 // 상태바 아이콘으로 연 Wi-Fi·API 토큰 화면은 [< 메인]으로 메인에 (REQ-UI-42, DEC-UI-33)
 const backLabel = () => (S.backMain ? '메인' : '메뉴'), backPage = () => (S.backMain ? 'main' : 'menu');
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
@@ -417,8 +418,15 @@ function drawTile(i) {
 }
 // 선택 구성 줄 (REQ-UI-41, DEC-UI-32): 가로 3~237, 높이 57. PV28-CW처럼 왼쪽 알약(86×32, 단계 색) 안에 이름,
 // 단위는 오른쪽 위 작게, 값은 오른쪽 정렬 24pt (기준선 y+50)
+// 메인 쪽 넘기기 (B2, 펌웨어 ui::mainRowItem): 1쪽 = 고른 4줄, 2쪽부터 고르지 않은 나머지 (메인 순서) 4줄씩
+const mainExtra = () => ROW_ITEMS.filter(k => !settings.mainRows.includes(k));
+const mainPageCount = () => settings.mainLayout === 'select' ? 1 + Math.ceil(mainExtra().length / 4) : 1;
+const mainPage = () => Math.min(S.mainPage, mainPageCount() - 1);
+const mainRowItem = r => mainPage() === 0 ? settings.mainRows[r] : (mainExtra()[(mainPage() - 1) * 4 + r] || null);
 function drawSelectRow(r) {
-  const k = settings.mainRows[r], m = ITEMS[k], x = 3, w = 234, h = 57, y = 23 + (r + 1) * 59;
+  const k = mainRowItem(r);
+  if (!k) return;  // 마지막 쪽의 빈 줄
+  const m = ITEMS[k], x = 3, w = 234, h = 57, y = 23 + (r + 1) * 59;
   const wt = warmText(k), id = 'row_' + r, v = value(k), lv = v == null || wt ? -1 : S.learn[k] ? 0 : level(k, v);
   rrect(x, y, w, h, 4, pressed(id) ? C.tilePress : C.tile);
   const py = y + 12, pill = wt ? C.accent : lv < 0 ? C.faint : [C.ok, C.warn, C.danger][lv];
@@ -436,6 +444,10 @@ function drawMain() {
   if (settings.mainLayout === 'select') {
     drawTile(0); drawTile(1);
     for (let r = 0; r < 4; r++) drawSelectRow(r);
+    // 쪽 점 (B2): 상태바 허브 아이콘과 시계 사이 (x 64부터 9px 간격), 지금 쪽만 밝게
+    const n = mainPageCount();
+    if (n > 1) for (let i = 0; i < n; i++) { g.beginPath(); g.arc(64 + i * 9, 10, 3, 0, 7); g.fillStyle = i === mainPage() ? C.text : C.faint; g.fill(); }
+    S.onSwipe = (dx, dy) => { if (dx) S.mainPage = Math.min(n - 1, Math.max(0, mainPage() + (dx < 0 ? 1 : -1))); };  // 왼쪽으로 밀면 다음 쪽, 끝에서 멈춤
     return;
   }
   GRID.forEach((k, i) => drawTile(i));
@@ -557,6 +569,7 @@ function drawGraph() {
     if (dd > 0 && (P.gDir >= 0 || dd > 4)) { P.gPos = raw; P.gDir = 1; }
     else if (dd < 0 && (P.gDir <= 0 || -dd > 4)) { P.gPos = raw; P.gDir = -1; }
     S.gOff = Math.min(gMaxOff(S.period), Math.max(0, P.gStart + Math.round(P.gPos * (view - 1) / (px1 - px0 - 2))));
+    (P.gSamples = P.gSamples || []).push([performance.now(), P.gPos]);  // 관성 속도용 (B3)
   };
   S.onSwipe = (dx, dy) => {  // 끌기 없이 튕긴 가로 스와이프만 반 화면 (펌웨어와 같음)
     if (dx !== 0) S.gOff = Math.min(gMaxOff(S.period), Math.max(0, (S.gOff || 0) + (dx > 0 ? 1 : -1) * view / 2));
@@ -939,10 +952,13 @@ function drawDisplay() {
   stepper('bri', 100, 77, () => settings.brightness, v => { settings.brightness = v; }, 10, 10, 100);
   txt('유지 (초)', 12, 136, { s: 16 });  // [-](x 100)와 겹치지 않게
   stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
-  entryRow('sleepE', 160, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
+  txt('복귀 (초)', 12, 182, { s: 16 });  // 메인 복귀 (B1): 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로
+  stepper('mto', 100, 169, () => settings.menuTimeout, v => { settings.menuTimeout = v; }, 10, 10, 300);
+  entryRow('sleepE', 206, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
   // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
-  txt('조도 센서 없음: 밝기 고정', 12, 218, { s: 16, c: C.dim });
-  txt('바로 적용, 몇 초 뒤 저장', 12, 240, { s: 16, c: C.dim });
+  txt('복귀: 터치 없으면 메인으로', 12, 262, { s: 16, c: C.dim });
+  txt('조도 센서 없음: 밝기 고정', 12, 284, { s: 16, c: C.dim });
+  txt('바로 적용, 몇 초 뒤 저장', 12, 306, { s: 16, c: C.dim });
 }
 function entryRow(id, y, label, right, rc, tap) {
   rrect(4, y + 2, 232, 32, 4, pressed(id) ? C.tilePress : C.tile);
@@ -1082,8 +1098,9 @@ cv.addEventListener('pointerdown', ev => {
   cv.setPointerCapture(ev.pointerId);
   const [x, y] = toLcd(ev), now = performance.now();
   Object.assign(P, { down: true, x0: x, y0: y, x, y, t0: now, moved: false, fired: false, repeats: 0, nextRep: now + T_REPEAT_DELAY,
-    scrolling: false, swallow: false, id: null, gAxis: null, scroll0: S.scrollKey ? S[S.scrollKey] : 0 });
+    scrolling: false, swallow: false, id: null, gAxis: null, gSamples: [], scroll0: S.scrollKey ? S[S.scrollKey] : 0 });
   S.lastTouch = now;
+  S.glide = null;  // 누르면 관성 멈춤
   if (!S.screenOn) { S.screenOn = true; P.swallow = true; go('main'); return; }  // 첫 터치는 화면만 켬
   const h = hits.slice().reverse().find(h => inRect(h, x, y));
   P.id = h ? h.id : null;
@@ -1109,7 +1126,13 @@ cv.addEventListener('pointerup', ev => {
     const h = hits.find(h => h.id === P.id);
     if (h && h.tap) h.tap();
   } else if (P.gAxis === 'time') {
-    // 그래프 가로 끌기는 이미 따라감 (뗀 자리에서 멈춤)
+    // 그래프 가로 끌기는 이미 따라감. 빠르게 튕겼으면 관성 (B3, 펌웨어 Menu::startGlide): 떼기 전 120ms 평균 속도
+    const now = performance.now(), sm = P.gSamples || [], last = sm[sm.length - 1];
+    if (last && now - last[0] <= 80) {
+      const first = sm.find(s => last[0] - s[0] <= 120);
+      const v = (last[1] - first[1]) / Math.max(1, last[0] - first[0]);
+      if (Math.abs(v) >= 0.4) S.glide = { v: Math.max(-3, Math.min(3, v)), px: P.gPos, start: P.gStart, t: now };
+    }
   } else if (P.moved && !P.scrolling && !P.gAxis && S.onSwipe && Math.abs(dx) >= T_SWIPE && Math.abs(dx) * 2 > Math.abs(dy) * 3) {
     S.onSwipe(dx, 0);
   } else if (P.moved && !P.scrolling && S.onSwipe && Math.abs(dy) >= T_SWIPE && Math.abs(dy) * 2 > Math.abs(dx) * 3) {
@@ -1126,7 +1149,21 @@ function tick() {
     if (h && h.repeat && now >= P.nextRep) { P.fired = true; h.repeat(); P.nextRep = now + T_REPEAT; }
   }
   if (S.screenOn && !settings.alwaysOn && !P.down && now - S.lastTouch > settings.timeout * 1000) {
-    S.screenOn = false; S.edit = S.page === 'thrEdit' ? null : S.edit; go('main');  // 꺼지면 메인으로, 편집값 버림
+    S.screenOn = false; S.edit = S.page === 'thrEdit' ? null : S.edit; go('main'); S.mainPage = 0;  // 꺼지면 메인 1쪽, 편집값 버림
+  }
+  // 메인 복귀 (B1, 펌웨어 Menu::tick): 메인 밖(또는 2쪽)에서 터치 없이 menuTimeout초 → 메인 1쪽, 편집값 버림.
+  // 예외: Wi-Fi 설정 모드 안내, 허브 연결 창이 열린 토큰 화면
+  const exempt = (S.page === 'wifi' && S.wifiState === 'ap') || (S.page === 'token' && S.pairUntil > now);
+  if (S.screenOn && !P.down && (S.page !== 'main' || mainPage() !== 0) && !exempt && now - S.lastTouch > settings.menuTimeout * 1000) {
+    S.edit = null; go('main'); S.mainPage = 0;
+  }
+  // 그래프 관성 (B3): 0.004 px/ms²로 줄어 멈춤, 기록 끝에서 멈춤
+  if (S.glide && !P.down) {
+    const gl = S.glide, dt = Math.min(100, now - gl.t), v1 = gl.v > 0 ? Math.max(0, gl.v - 0.004 * dt) : Math.min(0, gl.v + 0.004 * dt);
+    gl.px += (gl.v + v1) / 2 * dt; gl.v = v1; gl.t = now;
+    const target = gl.start + Math.round(gl.px * (GVIEW[S.period] - 1) / 198), max = gMaxOff(S.period);
+    S.gOff = Math.min(max, Math.max(0, target));
+    if (S.page !== 'graph' || v1 === 0 || target <= 0 || target >= max) S.glide = null;
   }
   draw();
   updatePanel();
@@ -1218,6 +1255,7 @@ const SHOTS = {
   info: () => go('info'),
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
+  main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)
   main_select_alert: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'hcho', 'co'];
     Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },
   main_layout: () => { settings.mainLayout = 'select'; go('mainLayout'); },
