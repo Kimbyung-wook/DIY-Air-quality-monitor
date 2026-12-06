@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-06 표에서 셈, 전체 165 = 유효 143 + 폐기 22).
+상태별 개수 (2026-12-06 표에서 셈, 전체 166 = 유효 143 + 폐기 23).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 22 | 대체 ID는 상태 칸에 |
+| 폐기 | 23 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -31,7 +31,7 @@
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 3 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -171,7 +171,7 @@
 | REQ-UI-23 | DES-UI-01 | DEC-UI-41 | lib/sensors/readings.h, lib/ui/snapshot.h (`sht45_*`·`sen68_*`·`scd41_*` 온습도, `sen68_status`), lib/bridge, src/display/screen_sensors.cpp (`buildSections`) | test_bridge (test_snapshot_gets_representative_and_per_sensor_climate), 시뮬레이터 sensors.png | VER-UI-23 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^ui-23] |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 확인 (NodeMCU-32S) |
-| REQ-UI-26 | DES-UI-01 | DEC-SYS-03 | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp, lib/sysstat (`MinMaxWindow`), src/main.cpp (`collect` 1초 표본 → 스냅샷 `free_heap_min_24h`·`free_heap_max_24h`), lib/api (`/api/info` 두 키), src/display/screen_info.cpp (24시간 줄), src/main.cpp (8비트 힙 값, 0.3.2) | test_ui (test_format_fan_clean), test_sysstat (6개), test_api `test_info_free_heap_24h`, 시뮬레이터 info.png, H | VER-UI-26 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
+| REQ-UI-26 | DES-UI-01 | DEC-SYS-03, DEC-UI-47 | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp, lib/sysstat (`MinMaxWindow`), src/main.cpp (`collect` 1초 표본 → 스냅샷 `free_heap_min_24h`·`free_heap_max_24h`), lib/api (`/api/info` 두 키), src/display/screen_info.cpp (24시간 줄), src/main.cpp (8비트 힙 값, 0.3.2), src/display/screen_info.cpp (RAM 두 줄 "/" 맞춤, 0.3.3 da8daec) | test_ui (test_format_fan_clean), test_sysstat (6개), test_api `test_info_free_heap_24h`, 시뮬레이터 info.png, H | VER-UI-26 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
@@ -279,16 +279,17 @@
 
 ## 9. 데이터 (DATA)
 
-유효 8: 부분 1 · 미확인 7. 폐기 3.
+유효 8: 부분 1 · 미확인 7. 폐기 4.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 → REQ-DATA-10 → REQ-DATA-11 (2026-12-06) |
-| REQ-DATA-09 | — | — | — | — | — | 폐기 → REQ-DATA-10 → REQ-DATA-11 (2026-12-06) |
-| REQ-DATA-10 | — | DEC-DATA-05 | — | — | — | 폐기 → REQ-DATA-11 (2026-12-06) |
-| REQ-DATA-11 | DES-DATA-01 | DEC-DATA-06, DEC-DATA-05, DEC-SYS-03, DEC-DATA-02, DEC-UI-40 | lib/history (`PeriodInfo::capacity` 3단, Tier 360·360·432, `setTierAllocator`·32비트 묶음 (35ce6b8), 30일 단 삭제 (5b50649), `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김 360줄, `/h30.bin` 부팅 때 지움), src/main.cpp (`tierAllocIramFirst`, `sampleHistory`, 부팅 로그 IRAM·DRAM) | test_history 할당기·할당 실패 안전·32비트 묶음 (35ce6b8)·`test_restore_old_h1_file_then_hold_six_hours`·`test_minute_batch_of_ten_with_epochs`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-11 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-11] |
+| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-09 | — | — | — | — | — | 폐기 → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-10 | — | DEC-DATA-05 | — | — | — | 폐기 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-11 | — | DEC-DATA-06 | — | — | — | 폐기 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-12 | DES-DATA-01 | DEC-DATA-07, DEC-DATA-06, DEC-DATA-05, DEC-SYS-03, DEC-DATA-02, DEC-UI-40 | lib/history (`PeriodInfo::capacity` 3단, Tier 360·360·144 (c4acc09), `setTierAllocator`·32비트 묶음 (35ce6b8), 30일 단 삭제 (5b50649), `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김 360줄, `/h30.bin` 부팅 때 지움), src/main.cpp (`tierAllocIramFirst`, `sampleHistory`, 부팅 로그 IRAM·DRAM) | test_history `test_restore_old_three_day_file_keeps_last_24h`·`test_compact_old_three_day_file_to_24h` (c4acc09)·할당기·할당 실패 안전·32비트 묶음 (35ce6b8)·`test_restore_old_h1_file_then_hold_six_hours`·`test_minute_batch_of_ten_with_epochs`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-12 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-12] |
 | REQ-DATA-02 | DES-DATA-01 | DEC-DATA-06 | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-02, DEC-DATA-06 | lib/history (graph_history, history_compact), src/storage (`/h30.bin` 부팅 때 지움, 0.3.2) | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
@@ -339,5 +340,6 @@
 [^sen-01-dev]: 2026-12-06 NodeMCU-32S fw 0.2.1: SHT45 2초 읽기 nack 0 (측정 대기 15ms, 8e6aef5). 2026-12-05 사용자: SEN68·SHT45 1초 화면 갱신, SCD41 값 바뀜. 주기를 로그로 잰 것은 아님.
 [^ui-51]: 2026-12-06 fw 0.2.0 사용자: 끌기 통과 (VERIFY_LOG). fw 0.3.0에서 관성(DEC-UI-45)을 더해 관성 부분은 실물 미확인.
 [^ui-53]: 2026-12-06 NodeMCU-32S fw 0.3.0 사용자: 기본 30초 메인 복귀 확인. 예외 화면·편집 값 버림·복귀 시간 변경은 미확인.
+[^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
 [^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한 40KB (사용자 2026-12-06): 24시간 최소 40KB 이상은 미확인, 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].

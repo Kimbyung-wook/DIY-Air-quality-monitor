@@ -61,6 +61,8 @@
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-10 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.1, Claude: `free_heap` 59,684 / `heap_total` 301,988 B, `free_heap_min_24h` 59,684·`max_24h` 62,412 (부팅 직후). 힙 하한 미정 (옛 60KB보다 1.8KB 적음), 60분·6시간 보관 끌기·재부팅 유지는 미확인 |
 | 2026-12-06 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.3.2 (USB 16:47 장입 뒤), 사용자: OTA 성공 (16:50 software 재부팅). PC Windows 방화벽 인바운드 TCP 3233 규칙 + `--host_port=3233` (c404db7). 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03) |
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-11 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.2, Claude: `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200, 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0 (0.3.1은 약 2분마다 task_wdt 재부팅: 40분에 boot 45→65·watchdog 12→32). OTA 1회 성공. 24시간 최소 40KB·보관 끝까지 끌기 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.3.3, 사용자: OTA로 장입 성공 (`fw` "0.3.3") |
+| 2026-12-06 | NodeMCU-32S | REQ-DATA-12 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.3, Claude: `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0 → 힙 40KB 부팅 직후 충족, OTA 1회 성공. 24시간 최소·보관 끝까지 끌기 미확인 |
 
 ## 이력
 
@@ -73,3 +75,4 @@
 - 2026-12-06: fw 0.3.0 실물 결과 (REQ-UI-53·54, REQ-DATA-09 힙)
 - 2026-12-06: fw 0.3.1 실물 결과 (REQ-UI-26·51, REQ-DATA-10)
 - 2026-12-06: fw 0.3.2 실물 결과 (REQ-NET-14 OTA, REQ-DATA-11 힙·워치독)
+- 2026-12-06: fw 0.3.3 실물 결과 (REQ-NET-14 OTA, REQ-DATA-12 힙)
