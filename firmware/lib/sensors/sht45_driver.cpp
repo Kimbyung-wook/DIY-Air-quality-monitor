@@ -12,7 +12,7 @@ const uint8_t kCmdSerial = 0x89;
 const uint8_t kCmdMeasureHigh = 0xFD;
 const uint32_t kResetMs = 2;
 const uint32_t kSerialMs = 2;
-const uint32_t kMeasureMs = 10;
+const uint32_t kMeasureMs = 15;  // 고정밀 측정 데이터시트 최대 8.3ms (v7.3) + 호환 부품 여유: 0.2.0 실물에서 10ms면 첫 읽기 NACK 1회 (Wire 263)
 
 Xfer read2(I2cBus& bus, uint16_t* w) {
   uint8_t b[6];
