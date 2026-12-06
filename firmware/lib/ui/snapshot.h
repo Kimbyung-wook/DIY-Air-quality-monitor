@@ -105,6 +105,8 @@ struct Snapshot {
   const char* fw_version = "?";
   uint32_t free_heap = 0, free_psram = 0;  // 바이트
   uint32_t heap_total = 0;  // 힙 전체 (ESP.getHeapSize, 내부 RAM 중 힙으로 잡힌 크기). 기기 정보 "(전체 …)"
+  // 여유 힙 24시간 최소·최대 (B9, 바이트, 0 = 아직 없음). 켠 지 24시간 전이면 켠 뒤 값. main이 채움
+  uint32_t free_heap_min_24h = 0, free_heap_max_24h = 0;
 
   bool demo = false;  // 화면 배치 확인용 가짜 값이면 상태바에 "데모" 표시
 };
