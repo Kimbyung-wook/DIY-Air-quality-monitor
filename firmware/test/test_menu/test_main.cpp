@@ -128,6 +128,7 @@ void test_main_ignores_long_press_and_repeat() {
 void test_menu_rows_open_pages_and_back_returns() {
   struct { MenuItem item; Page page; } cases[] = {
       {MenuItem::Sensors, Page::Sensors}, {MenuItem::Wifi, Page::Wifi},       {MenuItem::Display, Page::Display},
+      {MenuItem::MainLayout, Page::MainLayout},
       {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
@@ -154,11 +155,11 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
   TEST_ASSERT_TRUE(row(MenuItem::Wifi).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
 }
 
-// 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·API 토큰) → 화면(화면·터치 보정) →
+// 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·API 토큰) → 화면(화면·메인 화면 구성·터치 보정) →
 // 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔) → 기타(기기 정보)
 void test_menu_groups_order_and_headers() {
   const struct { MenuItem item; int group; } order[] = {
-      {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::TouchCal, 1},
+      {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::MainLayout, 1}, {MenuItem::TouchCal, 1},
       {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
       {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},
       {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},
@@ -702,8 +703,7 @@ void test_main_layout_defaults_and_geometry() {
 }
 
 void test_main_layout_page_navigation_and_cycling() {
-  Menu m = at(MenuItem::Display);
-  tap(m, layout::kMainLayoutEntry);
+  Menu m = at(MenuItem::MainLayout);  // 메뉴 첫 단계 (B6)
   TEST_ASSERT_EQUAL(Page::MainLayout, m.page());
   // 전체 구성이면 줄 </>는 흐리게, 누름 무시
   TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::layoutRowNext(0)).type);
@@ -725,9 +725,7 @@ void test_main_layout_page_navigation_and_cycling() {
   TEST_ASSERT_EQUAL(kLayoutAll, m.settings().main_layout);
   TEST_ASSERT_EQUAL(kHcho, m.settings().main_rows[0]);  // 전체로 바꿔도 고른 줄은 남음
   tap(m, layout::kBack);
-  TEST_ASSERT_EQUAL(Page::Display, m.page());  // 뒤로 → 화면 설정
-  tap(m, layout::kBack);
-  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());  // 뒤로 → 메뉴 (B6)
 }
 
 void test_select_rows_open_graph_of_chosen_item() {

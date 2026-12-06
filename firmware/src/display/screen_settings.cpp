@@ -156,18 +156,16 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     snprintf(buf, sizeof buf, "끔  >");
   }
   drawEntryRow(c, L::kSleepEntry, "취침 모드", buf, st.sleep_enabled ? kAccent : kDim, ctx.touch);
-  // 메인 화면 구성 줄 (REQ-UI-41, DEC-UI-32) → 누르면 구성 화면
-  const bool sel = st.main_layout == ui::kLayoutSelect;
-  drawEntryRow(c, L::kMainLayoutEntry, "메인 화면 구성", sel ? "선택  >" : "전체  >", sel ? kAccent : kDim, ctx.touch);
-  text(c, fontMid(), kDim, middle_left, 12, 256, "조도 센서 없음: 밝기 고정");
-  text(c, fontMid(), kDim, middle_left, 12, 278, "바로 적용, 몇 초 뒤 저장");
+  // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
+  text(c, fontMid(), kDim, middle_left, 12, 218, "조도 센서 없음: 밝기 고정");
+  text(c, fontMid(), kDim, middle_left, 12, 240, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)
 void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Settings& st = ctx.menu->settings();
   const bool sel = st.main_layout == ui::kLayoutSelect;
-  drawHeader(c, "메인 화면 구성", "화면", ctx.touch);
+  drawHeader(c, "메인 화면 구성", "메뉴", ctx.touch);
   text(c, fontLabel(), kText, middle_left, 12, 44, "구성");
   drawButton(c, L::kLayoutAllBtn, "전체", ctx.touch, selectedStyle(!sel));
   drawButton(c, L::kLayoutSelBtn, "선택", ctx.touch, selectedStyle(sel));

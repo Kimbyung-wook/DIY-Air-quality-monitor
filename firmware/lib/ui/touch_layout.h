@@ -44,12 +44,12 @@ inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
 constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
 constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
-// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 12개 (28px, 30px 간격).
+// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 13개 (28px, 30px 간격).
 // 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
-// 내용(396px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
+// 내용(426px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 4, 10, 12};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 11, 13};
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
@@ -84,8 +84,6 @@ constexpr Rect kTimeoutMinus{100, 123, 36, 26};
 constexpr Rect kTimeoutPlus{192, 123, 36, 26};
 // 화면 › [취침 모드] 줄 → 취침 화면 (DES-UI-06)
 constexpr Rect kSleepEntry{0, 160, 240, 36};
-// 화면 › [메인 화면 구성] 줄 → 구성 화면 (REQ-UI-41, DEC-UI-32)
-constexpr Rect kMainLayoutEntry{0, 198, 240, 36};
 
 // 메인 화면 구성: [전체]/[선택] 두 버튼, 1줄~4줄 항목 </> (−/+와 같은 36×26)
 constexpr Rect kLayoutAllBtn{100, 31, 62, 26};

@@ -31,7 +31,7 @@ enum class Page : uint8_t {
   ThrEdit,     // 경고 기준 편집 (thresholdEditItem())
   Display,     // 화면: 상시 켜기, 밝기, 유지 시간 (바로 저장), [취침 모드] 줄
   Sleep,       // 취침 모드: 켜기, 시작·끝, 취침 밝기 (바로 저장, 뒤로 → 화면)
-  MainLayout,  // 메인 화면 구성: 전체/선택, 선택 4줄 항목 (바로 저장, 뒤로 → 화면) (REQ-UI-41, DEC-UI-32)
+  MainLayout,  // 메인 화면 구성: 전체/선택, 선택 4줄 항목 (바로 저장, 뒤로 → 메뉴) (REQ-UI-41, DEC-UI-32)
   Co2Set,      // CO2 보정 기준값 맞추기
   Co2Confirm,  // CO2 보정 실행 확인 ([실행] 2초)
   Altitude,    // 설치 고도 편집
@@ -50,6 +50,7 @@ enum class MenuItem : uint8_t {
   Token,
   // 화면
   Display,
+  MainLayout,  // 메인 화면 구성 (B6, 2026-12-06: 화면 설정 안에서 메뉴 첫 단계로)
   TouchCal,
   // 센서
   Sensors,

@@ -569,7 +569,7 @@ function drawGraph() {
 // 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 426px > 298px → 위아래로 끌어 스크롤
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['API 토큰', 'token']]],
-  ['화면', [['화면 (밝기·유지 시간)', 'display'], ['터치 보정', 'touchcal']]],
+  ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
     ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c']]],
   ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes']]],
@@ -940,10 +940,9 @@ function drawDisplay() {
   txt('유지 (초)', 12, 136, { s: 16 });  // [-](x 100)와 겹치지 않게
   stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
   entryRow('sleepE', 160, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
-  const sel = settings.mainLayout === 'select';
-  entryRow('layoutE', 198, '메인 화면 구성', sel ? '선택  >' : '전체  >', sel ? C.accent : C.dim, () => go('mainLayout'));
-  txt('조도 센서 없음: 밝기 고정', 12, 256, { s: 16, c: C.dim });
-  txt('바로 적용, 몇 초 뒤 저장', 12, 278, { s: 16, c: C.dim });
+  // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
+  txt('조도 센서 없음: 밝기 고정', 12, 218, { s: 16, c: C.dim });
+  txt('바로 적용, 몇 초 뒤 저장', 12, 240, { s: 16, c: C.dim });
 }
 function entryRow(id, y, label, right, rc, tap) {
   rrect(4, y + 2, 232, 32, 4, pressed(id) ? C.tilePress : C.tile);
@@ -953,7 +952,7 @@ function entryRow(id, y, label, right, rc, tap) {
 }
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 1줄~4줄 </> (전체면 흐리게, 누름 무시)
 function drawMainLayout() {
-  header('메인 화면 구성', '화면', 'display');
+  header('메인 화면 구성', '메뉴', 'menu');
   const sel = settings.mainLayout === 'select';
   txt('구성', 12, 44, { s: 13 });
   button('lyAll', 100, 31, 62, 26, '전체', { s: 13, fill: sel ? null : C.accent, stroke: sel ? C.line : C.accent, tap: () => { settings.mainLayout = 'all'; } });

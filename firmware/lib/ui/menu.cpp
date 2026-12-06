@@ -76,8 +76,7 @@ Page parentOf(Page p) {
     case Page::Graph:
     case Page::Menu: return Page::Main;
     case Page::ThrEdit: return Page::Thresholds;
-    case Page::Sleep:
-    case Page::MainLayout: return Page::Display;
+    case Page::Sleep: return Page::Display;
     default: return Page::Menu;  // 메뉴의 하위 화면
   }
 }
@@ -87,6 +86,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::Wifi: return "Wi-Fi 연결";
     case MenuItem::Token: return "API 토큰";
     case MenuItem::Display: return "화면 (밝기·유지 시간)";
+    case MenuItem::MainLayout: return "메인 화면 구성";
     case MenuItem::TouchCal: return "터치 보정";
     case MenuItem::Sensors: return "센서 값 확인";
     case MenuItem::Thresholds: return "경고 기준";
@@ -233,6 +233,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::Wifi: go(Page::Wifi); break;
           case MenuItem::Thresholds: go(Page::Thresholds); break;
           case MenuItem::Display: go(Page::Display); break;
+          case MenuItem::MainLayout: go(Page::MainLayout); break;
           case MenuItem::Co2Calibration:
             frc_ppm_ = kFrcDefaultPpm;
             go(Page::Co2Set);
@@ -279,10 +280,6 @@ Action Menu::onTap(int x, int y) {
       }
       if (layout::kSleepEntry.contains(x, y)) {
         go(Page::Sleep);
-        return a;
-      }
-      if (layout::kMainLayoutEntry.contains(x, y)) {
-        go(Page::MainLayout);
         return a;
       }
       return onAdjust(x, y, 1);
