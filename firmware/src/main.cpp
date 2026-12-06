@@ -27,6 +27,7 @@
 #include "board.h"
 #include "config.h"
 #include "display/lgfx_config.h"
+#include "display/ota_box.h"
 #include "display/screens.h"
 #include "graph_history.h"
 #include "minmax_window.h"
@@ -124,6 +125,10 @@ bool g_panel_awake = true;
 int g_backlight = -1;  // 마지막으로 보낸 백라이트 값 (-1 = 아직 없음). 같은 값이면 다시 보내지 않음 (D7)
 bool g_dirty = true;
 uint32_t g_last_draw_ms = 0;
+// OTA 실패 상자 (B10, 0.3.4): onError에서 그린 "업데이트 실패"를 이만큼 둔 뒤 원래 화면으로 (updateScreen이 기다림)
+constexpr uint32_t kOtaFailHoldMs = 1500;
+bool g_ota_fail_hold = false;
+uint32_t g_ota_fail_ms = 0;
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
 bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
@@ -250,6 +255,39 @@ ui::Snapshot collectForApi(uint32_t now) { return refreshSnapshot(now, false); }
 void markDirty() { g_dirty = true; }
 
 app::NetHost g_net_host(g_settings);
+
+// OTA 안내 상자 (B10, 0.3.4): OTA 동안 loop가 막히므로 net의 OTA 콜백 안에서 g_lcd에 바로 그림 (screen::drawOtaBox).
+// 인증 실패(틀린 토큰)는 net이 알리지 않음 (화면 안 깜빡이게)
+void onOtaEvent(netio::OtaEvent ev, int percent, int /*error*/) {
+  switch (ev) {
+    case netio::OtaEvent::Start:
+      if (!g_panel_awake) {  // 화면이 꺼져 있으면 깨움. 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
+        g_lcd.wakeup();
+        g_panel_awake = true;
+      }
+      setBacklight(255);
+      g_ota_fail_hold = false;
+      screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0);
+      break;
+    case netio::OtaEvent::Progress:
+      screen::drawOtaBox(g_lcd, screen::OtaPhase::Progress, percent);  // 10% 거르기는 함수 안
+      break;
+    case netio::OtaEvent::Done:
+      screen::drawOtaBox(g_lcd, screen::OtaPhase::Done, 100);  // 곧 재부팅
+      break;
+    case netio::OtaEvent::Failed:
+      // Update.begin 실패는 Start 없이 옴 → 화면이 꺼져 있었으면 여기서 깨움
+      if (!g_panel_awake) {
+        g_lcd.wakeup();
+        g_panel_awake = true;
+      }
+      setBacklight(255);
+      screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0);
+      g_ota_fail_hold = true;  // 1.5초 뒤 updateScreen이 원래 화면을 다시 그림
+      g_ota_fail_ms = millis();
+      break;
+  }
+}
 
 void onSensorState(sensors::Id id, sensors::State from, sensors::State to, void*) {
   Serial.printf("[sensor] %s: %d → %d\n", net::sensorKey(id), static_cast<int>(from), static_cast<int>(to));
@@ -536,6 +574,14 @@ void updateScreen(uint32_t now) {
   const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), conf.tz_offset_min);
   g_screen.update(now, sleeping);
 
+  // OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐)
+  if (g_ota_fail_hold) {
+    if (now - g_ota_fail_ms < kOtaFailHoldMs) return;
+    g_ota_fail_hold = false;
+    g_backlight = -1;  // 밝기를 설정 값으로 다시 보냄
+    g_dirty = true;
+  }
+
   if (!g_screen.isOn()) {
     if (g_panel_awake) {
       g_menu.onScreenOff();
@@ -661,6 +707,7 @@ void setup() {
   g_settings.applyAll();
   static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
   api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
+  netio::setOtaListener(onOtaEvent);  // B10: OTA 안내 상자
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
