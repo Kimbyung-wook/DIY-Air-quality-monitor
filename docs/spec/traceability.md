@@ -12,8 +12,8 @@
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 17 | 구현 · 실물 확인 11, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 11 | 구현 · 실물 부분 확인 9, 구현 · 시험 통과 · 실물 부분 확인 2 |
-| 실물 미확인 | 101 | 구현 · 실물 미확인 98, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 부분 확인 | 12 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 2 |
+| 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -24,7 +24,7 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 3 | 14 | 0 | 0 | 0 | 1 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 6 | 3 | 37 | 0 | 0 | 0 | 14 |
@@ -86,11 +86,11 @@
 
 ## 2. 센서 측정 (SEN)
 
-유효 17: 부분 3 · 미확인 14. 폐기 1.
+유효 17: 부분 4 · 미확인 13. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors, lib/sensirion_data (`sen68FromWords`·`scd4xFromWords`, data-ready `sen6xReady`·`scd4xReady`) | test_sensors, test_sensirion_data (test_words_match_bytes, test_ready_word_masks) | VER-SEN-01 (H) | 구현 · 실물 미확인 |
+| REQ-SEN-01 | DES-SEN-01 | DEC-SEN-03 | lib/sensors, lib/sensirion_data (`sen68FromWords`·`scd4xFromWords`, data-ready `sen6xReady`·`scd4xReady`) | test_sensors, test_sensirion_data (test_words_match_bytes, test_ready_word_masks) | VER-SEN-01 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sen-01-dev] |
 | REQ-SEN-02 | DES-SEN-05 | DEC-SEN-04 | lib/sensors/sen68_driver | test_sensors (test_sen68_normal: 세정 밖 stop 없음, test_sen68_fan_cleaning_sequence) | VER-SEN-02 (R·T) | 구현 · 실물 미확인[^sen-02] |
 | REQ-SEN-03 | DES-SEN-01, DES-NET-03 | DEC-SEN-09 | lib/bridge (`temp_select.h` `pickTemperature`, `fillSnapshot`), lib/ui/snapshot.h (`TempSource`, `tempSourceKey`·`tempSourceLabel`), lib/api (`temp_source`), src/display/screen_main.cpp (`drawTile` 출처 표시), src/main.cpp (`fillDemo`: 대표 값 없을 때만, `collect`: 설정 `temp_source_mode` 전달), 수동 고정: lib/ui/settings_model.h (`TempSourceMode`), lib/settings (태그 22 `temp_source_mode`), lib/api (`/api/settings` `temp_source_mode`), lib/ui/menu (`Page::TempSource`), src/display/screens.cpp (`drawTempSource`: 데이터시트 정확도) | test_bridge (+ readings_bridge.h static_assert: 상태·센서 순서·개수·raw 크기, test_temp_prefers_sht45_when_ok_or_warming, test_temp_falls_back_to_sen68_when_sht45_missing_or_error, test_temp_falls_back_to_scd41_then_none, test_temp_returns_to_sht45_immediately, test_temp_fixed_mode_uses_only_that_sensor, test_snapshot_gets_representative_and_per_sensor_climate), test_api (test_status_json_matches_schema, test_status_temp_source_values, test_settings_temp_source_mode), test_settings (test_v1_golden_bytes_load_with_auto_temp_source, test_temp_source_mode_sanitize), test_menu (test_temp_source_page), 시뮬레이터 main_fallback.png·temp_source.png | VER-SEN-03 (T, H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sen-03] |
 | REQ-SEN-04 | DES-SEN-02, DES-DATA-02 | — | lib/sensors/scd41_driver, lib/settings | test_sensors, test_settings | VER-SEN-04 (T·H) | 구현 · 실물 미확인 |
@@ -332,3 +332,4 @@
 [^st-15]: 2026-12-03, NodeMCU-32S·Hub v3, 사용자: 토큰 비우고 [허브 연결] 2초 → 페어링 성공
 [^st-16]: 2026-12-03, NodeMCU-32S·Hub v3, 사용자 페어링 성공
 [^st-18]: 2026-12-03, NodeMCU-32S·Hub v3, 펌웨어 업로드 재부팅 44초 뒤 hub_registered·time_synced true
+[^sen-01-dev]: 2026-12-06 NodeMCU-32S fw 0.2.1: SHT45 2초 읽기 nack 0 (측정 대기 15ms, 8e6aef5). 2026-12-05 사용자: SEN68·SHT45 1초 화면 갱신, SCD41 값 바뀜. 주기를 로그로 잰 것은 아님.

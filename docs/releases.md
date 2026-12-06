@@ -40,6 +40,7 @@
 **시험**
 - native 293 통과, esp32 빌드 (플래시 67.0%)
 - 기기 확인: 부팅 로그에 Wire 263 없음, `link.sht45.nack` 0, 메뉴 '화면' 분류에서 메인 화면 구성 진입·뒤로
+- 2026-12-06 실물 (fw 0.2.1, USB 장입): `fw` "0.2.1", 부팅 20초 `[E]` 0줄 (Wire 263 없음), `link.sht45` ok 12·nack 0 → SHT45 15ms 수정 확인. 메뉴 '화면' 분류 이동(REQ-UI-52)은 사용자 화면 확인 대기 ([확인 기록](measurements/2026-12-04-device-checklist.md#실기-확인-기록--2026-12-06-fw-021-usb-장입), [VERIFY_LOG](VERIFY_LOG.md))
 
 ## 0.2.0
 

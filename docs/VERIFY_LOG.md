@@ -51,6 +51,7 @@
 | 2026-12-06 | NodeMCU-32S | REQ-UI-51 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 그래프 가로 끌기 = 손가락 따라 시간 이동 (DEC-UI-43) |
 | 2026-12-06 | NodeMCU-32S | REQ-UI-46 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 그래프 위아래 스와이프로 항목 전환 |
 | 2026-12-06 | NodeMCU-32S | REQ-SEN-17 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 전원 차단 후 재연결 때 SEN68 예열 표시 (HCHO·NOx 등). 그래프·기록 제외는 따로 안 봄 |
+| 2026-12-06 | NodeMCU-32S | REQ-SEN-01 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.1 (SHT45 측정 대기 15ms, 8e6aef5), Claude: 부팅 로그 20초 `[E]` 0줄 (Wire Error 263 없음), `link.sht45` ok 12·nack 0 → 2초 온습도 읽기 정상. 다른 센서 주기는 따로 안 잼 |
 
 ## 이력
 
@@ -58,3 +59,4 @@
 - 2026-12-05: REQ-SEN-03·REQ-DATA-08·REQ-SEC-01 실물 결과 더함 (device-checklist 2026-12-05 PM 확인 절)
 - 2026-12-06: fw 0.2.0 실물 결과 더함 (REQ-UI-23·25·26·50, REQ-SEN-17, REQ-DATA-09, device-checklist 2026-12-06 절)
 - 2026-12-06: 같은 날 추가 확인 (REQ-UI-51·46 통과, REQ-SEN-17 재연결 예열)
+- 2026-12-06: fw 0.2.1 SHT45 15ms 수정 실물 확인 (REQ-SEN-01)
