@@ -7,7 +7,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-06 표에서 셈, 전체 163 = 유효 143 + 폐기 20).
+상태별 개수 (2026-12-06 표에서 셈, 전체 164 = 유효 143 + 폐기 21).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -17,7 +17,7 @@
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 20 | 대체 ID는 상태 칸에 |
+| 폐기 | 21 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -31,7 +31,7 @@
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 1 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 2 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -171,7 +171,7 @@
 | REQ-UI-23 | DES-UI-01 | DEC-UI-41 | lib/sensors/readings.h, lib/ui/snapshot.h (`sht45_*`·`sen68_*`·`scd41_*` 온습도, `sen68_status`), lib/bridge, src/display/screen_sensors.cpp (`buildSections`) | test_bridge (test_snapshot_gets_representative_and_per_sensor_climate), 시뮬레이터 sensors.png | VER-UI-23 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^ui-23] |
 | REQ-UI-24 | DES-UI-03 | — | lib/touch, lib/ui/menu | test_touch, test_menu | VER-UI-24 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-25 | DES-SEN-01, DES-UI-01 | — | lib/sensors/sensor_hub (scanI2c, describeI2cAddr, `kExpectedI2cAddrs`·`isExpectedI2cAddr`), src/display/screen_sensors.cpp, src/main.cpp | test_sensors (test_hub_scan: 예상 셋·짐작 목록·"예상 밖 장치", test_expected_i2c_addresses_match_drivers) | VER-UI-25 (H) | 구현 · 실물 확인 (NodeMCU-32S) |
-| REQ-UI-26 | DES-UI-01 | — | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp | test_ui (test_format_fan_clean), H | VER-UI-26 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
+| REQ-UI-26 | DES-UI-01 | — | lib/ui/ui_logic (`formatFanClean`), src/display/screen_info.cpp (팬 세정 줄), src/main.cpp, lib/sysstat (`MinMaxWindow`), src/main.cpp (`collect` 1초 표본 → 스냅샷 `free_heap_min_24h`·`free_heap_max_24h`), lib/api (`/api/info` 두 키), src/display/screen_info.cpp (24시간 줄) | test_ui (test_format_fan_clean), test_sysstat (6개), test_api `test_info_free_heap_24h`, 시뮬레이터 info.png, H | VER-UI-26 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-27 | DES-UI-02 | DEC-UI-10 | lib/ui/menu | test_menu | VER-UI-27 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-28 | DES-UI-02 | — | src/main.cpp | test_menu | VER-UI-28 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-29 | DES-UI-06 | — | lib/ui/ui_logic | test_ui | VER-UI-29 (T) | 구현 · 실물 미확인 |
@@ -196,7 +196,7 @@
 | REQ-UI-48 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29, DEC-UI-41 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-48 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-03] (굵게 → 보통 14는 실물 미확인) |
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
-| REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44, DEC-UI-45 | lib/ui/menu (`onGraphDrag`·관성 `tick`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·관성 시험 (b9941f2)·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-51] |
+| REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44, DEC-UI-45 | lib/ui/menu (`onGraphDrag`·관성 `tick`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel` "-HH:MM"·`graphTickLabelEvery`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·관성 시험 (b9941f2)·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels` (HH:MM·반올림·0 = 지금·4분 글자, 2787fd8), 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-51] |
 | REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-52 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-53 | DES-UI-02, DES-NET-03, DES-DATA-02 | DEC-UI-46 | lib/ui/menu (`Menu::tick` 메인 복귀, `setPairingActive`·`setWifiSetupActive` 예외), lib/ui/settings_model.h (`menu_timeout_s`, `kMenuTimeoutRange`), lib/ui/touch_layout.h·src/display/screen_settings.cpp ("복귀 (초)" −/+), lib/settings/config.cpp (태그 23), lib/api (`menu_timeout_s`), src/main.cpp (`pollTouch` → `g_menu.tick`, `updateScreen` → `setPairingActive`) | test_menu (복귀·예외·스텝퍼, b9941f2), test_settings (태그 23 왕복·0.2.x 골든 바이트 → 30·범위 밖), test_api (menu_timeout_s 400), 시뮬레이터 display.png | VER-UI-53 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-53] |
 | REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
@@ -279,14 +279,15 @@
 
 ## 9. 데이터 (DATA)
 
-유효 8: 부분 1 · 미확인 7. 폐기 1.
+유효 8: 부분 1 · 미확인 7. 폐기 2.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 (2026-12-06) |
-| REQ-DATA-09 | DES-DATA-01 | DEC-UI-40, DEC-DATA-02, DEC-DATA-04 | lib/history (`PeriodInfo::capacity`, 4시간 고정 칸 `kFourTzOffset`·`kMinTenPerFour`, Tier 180·240·432·180, `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김), src/main.cpp (`sampleHistory`, 부팅 로그 힙) | test_history 고정 칸 7개 (631be59·73086ff)·`test_minute_batch_of_ten_with_epochs`·`test_restore_regroups_ten_minute_points_into_30d`·`test_stale_30d_seed_is_dropped`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-09 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-08] |
+| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 → REQ-DATA-10 (2026-12-06) |
+| REQ-DATA-09 | — | — | — | — | — | 폐기 → REQ-DATA-10 (2026-12-06) |
+| REQ-DATA-10 | DES-DATA-01 | DEC-DATA-05, DEC-DATA-02, DEC-DATA-04, DEC-UI-40 | lib/history (`PeriodInfo::capacity`, 4시간 고정 칸 `kFourTzOffset`·`kMinTenPerFour`, Tier 360·360·432·180 (1848ad0), `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김 360줄), src/main.cpp (`sampleHistory`, 부팅 로그 힙) | test_history `test_restore_old_h1_file_then_hold_six_hours`·고정 칸 7개 (631be59·73086ff)·`test_minute_batch_of_ten_with_epochs`·`test_restore_regroups_ten_minute_points_into_30d`·`test_stale_30d_seed_is_dropped`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-10 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-10] |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-02 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
@@ -337,3 +338,4 @@
 [^sen-01-dev]: 2026-12-06 NodeMCU-32S fw 0.2.1: SHT45 2초 읽기 nack 0 (측정 대기 15ms, 8e6aef5). 2026-12-05 사용자: SEN68·SHT45 1초 화면 갱신, SCD41 값 바뀜. 주기를 로그로 잰 것은 아님.
 [^ui-51]: 2026-12-06 fw 0.2.0 사용자: 끌기 통과 (VERIFY_LOG). fw 0.3.0에서 관성(DEC-UI-45)을 더해 관성 부분은 실물 미확인.
 [^ui-53]: 2026-12-06 NodeMCU-32S fw 0.3.0 사용자: 기본 30초 메인 복귀 확인. 예외 화면·편집 값 버림·복귀 시간 변경은 미확인.
+[^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한은 사용자 확인 대기 (requirements 각주). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].
