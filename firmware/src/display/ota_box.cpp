@@ -41,7 +41,7 @@ void drawFrame(lgfx::LovyanGFX& d, uint16_t border) {
 }
 }  // namespace
 
-bool drawOtaBox(lgfx::LovyanGFX& d, OtaPhase phase, int percent) {
+bool drawOtaBox(lgfx::LovyanGFX& d, OtaPhase phase, int percent, int err) {
   const int decile = ui::otaDecile(percent);
   if (phase == OtaPhase::Progress) {
     if (g_last_decile < 0) phase = OtaPhase::Start;    // Start 없이 진행부터 오면 상자부터
@@ -68,13 +68,17 @@ bool drawOtaBox(lgfx::LovyanGFX& d, OtaPhase phase, int percent) {
       drawBar(d, 10);
       g_last_decile = -1;
       break;
-    case OtaPhase::Failed:
+    case OtaPhase::Failed: {
+      char why[32];
+      snprintf(why, sizeof why, "오류 %d · %s", err, ui::otaErrorName(err));
       drawFrame(d, kDanger);
       say(d, fontMid(), kDanger, kBoxY + 20, "업데이트 실패");
-      say(d, fontLabel(), kDim, kBoxY + 50, "지금 펌웨어 그대로 동작");
-      say(d, fontLabel(), kDim, kBoxY + 72, "곧 원래 화면으로");
+      say(d, fontLabel(), kText, kBoxY + 46, why);
+      say(d, fontLabel(), kDim, kBoxY + 68, "지금 펌웨어 그대로 동작");
+      say(d, fontLabel(), kDim, kBoxY + 88, "곧 원래 화면으로");
       g_last_decile = -1;
       break;
+    }
   }
   d.endWrite();
   return true;

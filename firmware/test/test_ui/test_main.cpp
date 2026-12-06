@@ -236,6 +236,11 @@ void test_ota_decile() {
   TEST_ASSERT_EQUAL(9, otaDecile(99));
   TEST_ASSERT_EQUAL(10, otaDecile(100));
   TEST_ASSERT_EQUAL(10, otaDecile(250));
+  TEST_ASSERT_EQUAL_STRING("인증", otaErrorName(0));
+  TEST_ASSERT_EQUAL_STRING("수신", otaErrorName(3));
+  TEST_ASSERT_EQUAL_STRING("마무리", otaErrorName(4));
+  TEST_ASSERT_EQUAL_STRING("알 수 없음", otaErrorName(7));
+  TEST_ASSERT_EQUAL_STRING("알 수 없음", otaErrorName(-1));
 }
 
 void test_format_warm_left() {

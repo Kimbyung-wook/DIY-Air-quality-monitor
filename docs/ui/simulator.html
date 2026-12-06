@@ -1091,8 +1091,10 @@ function drawOtaBox(o) {
   const cx = bx + bw / 2;
   if (o.phase === 'fail') {
     txt('업데이트 실패', cx, by + 20, { s: 16, a: 'center', c: C.danger });
-    txt('지금 펌웨어 그대로 동작', cx, by + 50, { s: 14, a: 'center', c: C.dim });
-    txt('곧 원래 화면으로', cx, by + 72, { s: 14, a: 'center', c: C.dim });
+    const name = ['인증', '시작', '연결', '수신', '마무리'][o.err] || '알 수 없음';  // ArduinoOTA ota_error_t (ui::otaErrorName)
+    txt(`오류 ${o.err} · ${name}`, cx, by + 46, { s: 14, a: 'center' });
+    txt('지금 펌웨어 그대로 동작', cx, by + 68, { s: 14, a: 'center', c: C.dim });
+    txt('곧 원래 화면으로', cx, by + 88, { s: 14, a: 'center', c: C.dim });
     return;
   }
   const done = o.phase === 'done', dd = done ? 10 : d;
@@ -1285,7 +1287,8 @@ const SHOTS = {
   info: () => go('info'),
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
-  ota_box: () => { S.ota = { phase: 'progress', pct: 60 }; },  // OTA 중 화면 위 상자 (B10, 0.3.4)
+  ota_box: () => { S.ota = { phase: 'progress', pct: 60 }; },
+  ota_box_fail: () => { S.ota = { phase: 'fail', pct: 0, err: 3 }; },  // OTA 수신 오류 (B10)  // OTA 중 화면 위 상자 (B10, 0.3.4)
   main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)
   main_select_alert: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'hcho', 'co'];
     Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },
