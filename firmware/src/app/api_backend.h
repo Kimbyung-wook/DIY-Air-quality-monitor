@@ -30,6 +30,8 @@ class ApiBackend : public api::Backend {
   void onPaired(const char* ip) override;
   void onStatusPolled(const char* ip) override;
 
+  uint32_t hist_iram_bytes = 0;  // 그래프 점 버퍼 중 IRAM에 잡힌 바이트 (main이 부팅 때 채움, 0.3.2)
+
  private:
   SettingsCtl& settings_;
   sensors::SensorHub& hub_;

@@ -51,6 +51,10 @@ class FakeBackend : public Backend {
     x->link[1].crc = 2;
     x->i2c_recoveries = 1;
     x->ze07_bad_frames = 9;
+    x->heap8_free = 21000;
+    x->heap8_min = 9000;
+    x->heap8_max_block = 11000;
+    x->hist_iram_bytes = 79920;
   }
   FanCleanInfo fan;
   ui::TempSource temp_source = ui::TempSource::Sht45;
@@ -437,6 +441,11 @@ void test_info_free_heap_24h() {
   TEST_ASSERT_EQUAL_UINT32(61000, d["free_heap"].as<uint32_t>());
   TEST_ASSERT_EQUAL_UINT32(48500, d["free_heap_min_24h"].as<uint32_t>());
   TEST_ASSERT_EQUAL_UINT32(70200, d["free_heap_max_24h"].as<uint32_t>());
+  // 0.3.2 8비트 힙
+  TEST_ASSERT_EQUAL_UINT32(21000, d["heap8_free"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(9000, d["heap8_min"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(11000, d["heap8_max_block"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(79920, d["hist_iram_bytes"].as<uint32_t>());
 }
 
 // fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
@@ -799,6 +808,7 @@ void test_info_worst_case_fits_buffer() {
   x.fan_clean.running = false;
   for (LinkStats& l : x.link) l.ok = l.nack = l.crc = l.timeout = l.restarts = UINT32_MAX;
   x.i2c_recoveries = x.ze07_frames = x.ze07_bad_frames = UINT32_MAX;
+  x.heap8_free = x.heap8_min = x.heap8_max_block = x.hist_iram_bytes = UINT32_MAX;
 
   static char buf[Service::kBufSize];
   const size_t n = buildInfo(s, x, buf, sizeof buf);
