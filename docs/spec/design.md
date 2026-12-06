@@ -1093,6 +1093,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 만족: REQ-ST-09·10·13·14 · 결정: DEC-NET-02·03
 
 - push 받기 → 보낸 IP로 기기 찾고 즉시 폴링 (`sensor_error`·`sensor_ok` 모두)
+  - 요청 읽기 `httpwire.read_request`: 머리는 빈 줄까지, 본문은 Content-Length만큼 (기기가 응답을 450 ms만 기다림, REQ-NET-17). Content-Length 없음·잘못된 값·8192바이트 초과·시간 초과 → 400[^push-read-old]
 - 구독 `POST /api/subscribe`: init·토큰 변경·허브 IP/포트 변경·1시간마다
   - 본문에 `time: os.time()` (허브 시계 2024 전이면 뺌)
 - 기기 삭제 때 `DELETE /api/subscribe`
@@ -1250,3 +1251,4 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^four-old]: 2026-12-06 0.2.x까지 (DEC-DATA-03): RAM에서 10분 점 24개가 이어져야 4시간 점, 재부팅 땐 24시간 기록에서 이어 모음.
 [^ota-box-old]: 0.3.3까지: 화면 표시 없음 (OTA 동안 화면이 멈춰 보임).
 [^keep-old]: 0.3.0까지 (DEC-UI-40): 10분 180점 (30분)·1시간 240점 (4시간), 합 1,032점, 플래시 최대 약 251KB. 0.3.1: 30일 180점 포함 합 1,332점, 플래시 최대 313,632 B ≈ 306KB. 0.3.2: 24시간 432점 (3일), 합 1,152점 69,120 B, 플래시 최대 266,112 B.
+[^push-read-old]: 2026-12-06 ecb1058 전에는 `receive(512)`로 읽어, 512바이트보다 짧은 push는 시간 제한 3초가 지나야 처리됨 → 기기는 늘 실패로 셈.
