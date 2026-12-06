@@ -33,6 +33,7 @@ enum Tag : uint8_t {
   kMainLayout = 20,  // u8 0 전체 / 1 선택 (REQ-UI-41, DEC-UI-32)
   kMainRows = 21,    // u8 × 4 선택 줄 항목
   kTempSourceMode = 22,  // u8 온습도 출처 0 자동 / 1 SHT45 / 2 SEN68 / 3 SCD41 (REQ-SEN-03, 2026-12-05 추가: 옛 저장값엔 없음 → 자동)
+  kMenuTimeout = 23,     // i16 메인 복귀 초 (B1, 0.3.0 추가: 옛 저장값엔 없음 → 기본 30)
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -120,6 +121,7 @@ constexpr Wire wireOf(const ui::Threshold (*)[ui::kItemCount]) { return Wire::No
 // 표 순서 = GET /api/settings 키 순서 (DES-NET-03). 범위는 settings_model.h의 ui::k*Range·이 파일의 k*Range
 const FieldSpec kFields[] = {
     AQ_FIELD(kTimeout, ui.screen_timeout_s, "screen_timeout_s", Int, &ui::kTimeoutRange, nullptr, 0),
+    AQ_FIELD(kMenuTimeout, ui.menu_timeout_s, "menu_timeout_s", Int, &ui::kMenuTimeoutRange, nullptr, 0),
     AQ_FIELD(kBrightness, ui.brightness_pct, "brightness_pct", Int, &ui::kBrightnessRange, nullptr, 0),
     AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),

@@ -358,6 +358,26 @@ void test_settings_sleep_tz_fan_clean() {
   TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
 }
 
+// 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
+void test_settings_menu_timeout() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL(30, d["menu_timeout_s"].as<int>());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"menu_timeout_s\":60}")).status);
+  TEST_ASSERT_EQUAL(30, b.cfg_.ui.menu_timeout_s);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"menu_timeout_s\":300}", kTok)).status);
+  TEST_ASSERT_EQUAL(300, b.cfg_.ui.menu_timeout_s);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"menu_timeout_s\":10}", kTok)).status);
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL(10, d["menu_timeout_s"].as<int>());
+  const char* bad[] = {"{\"menu_timeout_s\":0}", "{\"menu_timeout_s\":310}", "{\"menu_timeout_s\":125}",
+                       "{\"menu_timeout_s\":\"60\"}", "{\"menu_timeout_s\":60.5}", "{\"menu_timeout_s\":true}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
+  TEST_ASSERT_EQUAL(10, b.cfg_.ui.menu_timeout_s);
+}
+
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 void test_settings_main_layout() {
   FakeBackend b;
@@ -845,6 +865,7 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_and_unsubscribe_flush_immediately);
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
+  RUN_TEST(test_settings_menu_timeout);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_fan_clean_and_link_stats);
