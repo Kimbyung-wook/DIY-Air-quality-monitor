@@ -52,8 +52,10 @@ int graphTickPoints(int period) {
   return kTick[periodIndex(period)];
 }
 
+int graphTickLabelEvery(int period) { return periodIndex(period) == 0 ? 2 : 1; }
+
 const char* graphTimeUnit(int period) {
-  static const char* const kXUnit[kPeriods] = {"분", "분", "시간", "일"};
+  static const char* const kXUnit[kPeriods] = {"", "", "시간", "일"};  // 10분·1시간은 HH:MM이라 단위 글자 없음
   return kXUnit[periodIndex(period)];
 }
 
@@ -66,10 +68,11 @@ void graphAgoLabel(char* buf, size_t n, int period, int d_points) {
     return;
   }
   const long tenths = (d_points * kPointS[p] * 10 + kUnitS[p] / 2) / kUnitS[p];  // 단위의 0.1 배수 (반올림)
-  // 분 단위(10분·1시간 그래프)에서 60분 이상이면 "시간:분" (사용자 2026-12-06): -345 → -5:45, -60 → -1:00. 분은 반올림
-  if (kUnitS[p] == 60 && tenths >= 600) {
+  // 분 단위(10분·1시간 그래프)는 모두 "-HH:MM" 두 자리 (사용자 2026-12-06): -345 → -05:45, -45 → -00:45.
+  // 분은 반올림 (10초 점에서 멈춘 "-1.2분"은 "-00:01")
+  if (kUnitS[p] == 60) {
     const long m = (tenths + 5) / 10;
-    snprintf(buf, n, "-%ld:%02ld", m / 60, m % 60);
+    snprintf(buf, n, "-%02ld:%02ld", m / 60, m % 60);
     return;
   }
   if (tenths % 10 == 0) snprintf(buf, n, "-%ld", tenths / 10);

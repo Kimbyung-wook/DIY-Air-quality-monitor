@@ -182,6 +182,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     if (d == off) continue;  // 오른쪽 끝 글자가 있음
     const int x = xd(d);
     c.drawFastVLine(x, py1, 3, kDim);
+    if ((d / tick) % ui::graphTickLabelEvery(period) != 0) continue;  // 10분: 글자는 4분마다 (HH:MM 폭)
     ui::graphAgoLabel(lab, sizeof lab, period, d);
     const int tw = c.textWidth(lab);
     if (x - tw / 2 < unit_r + 4 || x + tw / 2 > right_l - 4) continue;
