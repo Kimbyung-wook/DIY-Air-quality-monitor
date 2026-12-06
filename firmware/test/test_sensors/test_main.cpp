@@ -101,6 +101,51 @@ void test_sen68_warmup_until_nox_hcho() {
   TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
 }
 
+// 새로 켠 SEN68 (시작 전 data ready False): 값별 예열·학습 끝 시각 (REQ-SEN-17, DEC-SEN-10)
+void test_sen68_fresh_start_sets_value_warmup() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  bus.device(Sen68Driver::kAddr).respondWords(0x0202, {0x0000});  // 아직 측정 안 함
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 2500);  // 시작 전 묻기 약 1.3초 → 시작
+  TEST_ASSERT_EQUAL(1, bus.device(Sen68Driver::kAddr).countCommand(0x0021));
+  bus.device(Sen68Driver::kAddr).respondWords(0x0202, {0x0001});
+  run(d, t, 4000);
+  const uint32_t s0 = 1300, s1 = 2500;  // 시작 시각 범위
+  TEST_ASSERT_UINT32_WITHIN((s1 - s0) / 2, (s0 + s1) / 2 + Sen68Driver::kPmWarmMs, r.warm_until_ms[kWarmPm]);
+  TEST_ASSERT_UINT32_WITHIN((s1 - s0) / 2, (s0 + s1) / 2 + Sen68Driver::kHchoWarmMs, r.warm_until_ms[kWarmHcho]);
+  TEST_ASSERT_UINT32_WITHIN((s1 - s0) / 2, (s0 + s1) / 2 + Sen68Driver::kNoxWarmMs, r.warm_until_ms[kWarmNox]);
+  TEST_ASSERT_UINT32_WITHIN((s1 - s0) / 2, (s0 + s1) / 2 + Sen68Driver::kVocLearnMs, r.learn_until_ms[kWarmVoc]);
+  TEST_ASSERT_EQUAL_UINT32(0, r.warm_until_ms[kWarmCo2]);
+  // 팬 세정: 세정 동안 + 다시 시작 뒤 30초 PM 예열, 가스는 그대로
+  const uint32_t hcho = r.warm_until_ms[kWarmHcho];
+  const uint32_t t0 = t;
+  TEST_ASSERT_TRUE(d.startFanCleaning(t));
+  TEST_ASSERT_TRUE(r.warm_until_ms[kWarmPm] >= t0 + Sen68Driver::kFanCleanWaitMs + Sen68Driver::kPmWarmMs);
+  run(d, t, t0 + 15000);
+  TEST_ASSERT_EQUAL(2, bus.device(Sen68Driver::kAddr).countCommand(0x0021));
+  TEST_ASSERT_TRUE(r.warm_until_ms[kWarmPm] >= t0 + Sen68Driver::kFanCleanWaitMs + Sen68Driver::kPmWarmMs);
+  TEST_ASSERT_EQUAL_UINT32(hcho, r.warm_until_ms[kWarmHcho]);
+}
+
+// ESP만 재시작 (센서는 측정 중, data ready True): 예열 없음
+void test_sen68_already_measuring_no_warmup() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  r.warm_until_ms[kWarmHcho] = 12345;  // 이전 값이 남아 있어도 지움
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  for (int w = 0; w < kWarmCount; ++w) TEST_ASSERT_EQUAL_UINT32(0, r.warm_until_ms[w]);
+  TEST_ASSERT_EQUAL_UINT32(0, r.learn_until_ms[kWarmVoc]);
+  TEST_ASSERT_EQUAL(1, bus.device(Sen68Driver::kAddr).countCommand(0x0021));  // 시작 명령은 그대로 보냄
+}
+
 void test_sen68_warmup_cap() {
   FakeI2c bus;
   fakeSen68(bus);
@@ -259,6 +304,23 @@ void test_scd41_warmup_until_data() {
   bus.device(Scd41Driver::kAddr).respondWords(0xE4B8, {0x8006});
   run(d, t, 32000);
   TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+}
+
+// CO2 예열: 두 번째 유효 값까지 (DEC-SEN-10)
+void test_scd41_warmup_until_second_reading() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 2000);
+  TEST_ASSERT_TRUE(r.warm_until_ms[kWarmCo2] > 30000);
+  run(d, t, 8000);  // 첫 값 (5초 뒤)
+  TEST_ASSERT_FALSE(isnan(r.co2_ppm));
+  TEST_ASSERT_TRUE(r.warm_until_ms[kWarmCo2] != 0);
+  run(d, t, 13000);  // 두 번째 값
+  TEST_ASSERT_EQUAL_UINT32(0, r.warm_until_ms[kWarmCo2]);
 }
 
 void test_scd41_old_firmware_variant_unknown() {
@@ -769,7 +831,10 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_sen68_normal);
   RUN_TEST(test_sen68_warmup_until_nox_hcho);
+  RUN_TEST(test_sen68_fresh_start_sets_value_warmup);
+  RUN_TEST(test_sen68_already_measuring_no_warmup);
   RUN_TEST(test_sen68_warmup_cap);
+  RUN_TEST(test_scd41_warmup_until_second_reading);
   RUN_TEST(test_sen68_crc_error_retried);
   RUN_TEST(test_sen68_missing);
   RUN_TEST(test_sen68_nack_error_and_recover);

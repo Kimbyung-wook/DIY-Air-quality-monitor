@@ -77,6 +77,15 @@ void formatFixed(char* buf, size_t n, float v, int decimals) {
   snprintf(buf, n, "%.*f", decimals, static_cast<double>(v));
 }
 
+void formatWarmLeft(char* buf, size_t n, int left_s) {
+  if (n == 0) return;
+  if (left_s <= 0) {
+    buf[0] = '\0';
+    return;
+  }
+  snprintf(buf, n, "예열 %d:%02d", left_s / 60, left_s % 60);
+}
+
 void formatUptime(char* buf, size_t n, uint32_t s) {
   if (n == 0) return;
   const unsigned long d = s / 86400, h = (s % 86400) / 3600, m = (s % 3600) / 60;

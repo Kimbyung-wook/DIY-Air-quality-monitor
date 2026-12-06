@@ -6,6 +6,7 @@
 
 - 코드 주석의 `§`·`Table` 번호는 아래 [목록](#목록)의 판 (version) 기준
 - PDF는 git에 넣지 않음 → 아래 주소에서 받아 이 폴더에 같은 이름으로 둠[^pdf]
+- [예열 시간](#예열-시간-2026-12-06-검토-req-sen-17-dec-sen-10): 값별 예열·학습 시간과 근거 페이지 (SEN6x p.5·7·9, SCD4x p.3, SHT4x p.4·6, ZE07 p.3·6)
 - [검토 결과](#검토-결과-2026-12-03): SEN68은 대기 시간 등 반영, SCD41·SHT45·ZE07은 주석 정리·추가
 - ⚠ ZE07-CO RXD (핀 7)는 연결하지 않음 (DEC-HW-09)
 - 센서별 연결·동작·보정·한계 정리는 [../sensors.md](../sensors.md)
@@ -25,6 +26,18 @@
 
 - SCD4x Sensor Operation Guide (2026-10): https://sensirion.com/media/documents/9D6E378D/6AC75EB6/CD_AN_Sensor_Operation_Guide_D1.pdf
 - SCD4x 저전력 운용 노트: https://sensirion.com/en/media/documents/077BC86F/62BF01B9/CD_AN_SCD4x_Low_Power_Operation_D1.pdf
+
+## 예열 시간 (2026-12-06 검토, REQ-SEN-17, DEC-SEN-10)
+
+| 센서 | 값 | 예열 (값 숨김) | 학습 (보이되 경고 안 함) | 데이터시트 근거 |
+|---|---|---|---|---|
+| SEN68 | PM1·2.5·4·10 | 30초 | — | SEN6x v1.0 Table 2 p.5 "Start-up time" 30 s (측정 시작 → 안정) |
+| SEN68 | VOC 지수 | 60초 | 1시간 | Table 4 p.7 SRAW_VOC <60 s, VOC Index 사양까지 <1 h |
+| SEN68 | NOx 지수 | 5분 | 6시간 | Table 4 p.7 SRAW_NOx <300 s, NOx Index 사양까지 <6 h |
+| SEN68 | HCHO | 10분 | — | Table 7 p.9 "Start-up time" 10 min |
+| SCD41 | CO2 | 유효 값 2개째까지 (약 65초) | — | SCD4x v1.7 Table 1 p.3 응답 τ63 60 s (예열 항목은 없음, 설계 선택) |
+| SHT45 | 온도·습도 | 없음 | — | SHT4x v7.3 p.4·6 tPU 최대 1ms |
+| ZE07-CO | CO | 부팅 뒤 3분 | — | 매뉴얼 v1.7 p.3 "Warm up time" 3 min, 새 모듈 5분 이상 p.6 Cautions 5 |
 
 ## 검토 결과 (2026-12-03)
 

@@ -35,6 +35,7 @@ struct SensorRow {
   const char* str;      // nullptr = 숫자 값. 숫자 대신 글자 값 (SCD41 변종, SEN68 상태)
   bool warn;            // 글자 값을 주황으로 (상태 레지스터에 비트가 켜짐)
   const char* raw_str;  // nullptr = raw 숫자. raw 열 글자 (SEN68 상태 레지스터 16진)
+  int8_t warm;          // 예열 묶음 (ui::WarmId), -1 = 없음 (REQ-SEN-17)
 };
 
 constexpr int kMaxRows = 10;  // SEN68: PM 4 + VOC·NOx·HCHO + 온도·습도 + 상태
@@ -65,29 +66,29 @@ int buildSections(const ui::Snapshot& s, Section* out) {
   Section& sen = out[0];
   sen = {"SEN68 · I2C 0x6B", s.sensors[ui::kSen68], true, {}, 0};
   const SensorRow sen_rows[] = {
-      {"PM1", rw(r0, s.raw_sen68[0]), s.pm1, 1, kUnitPm},
-      {"PM2.5", rw(r0, s.raw_sen68[1]), s.pm25, 1, kUnitPm},
-      {"PM4", rw(r0, s.raw_sen68[2]), s.pm4, 1, kUnitPm},
-      {"PM10", rw(r0, s.raw_sen68[3]), s.pm10, 1, kUnitPm},
-      {"VOC", rw(r0, s.raw_sen68[6]), s.voc_index, 0, ""},
-      {"NOx", rw(r0, s.raw_sen68[7]), s.nox_index, 0, ""},
-      {"HCHO", rw(r0, s.raw_sen68[8]), s.hcho_ppb, 1, "ppb"},
-      {"온도", rw(r0, s.raw_sen68[5]), s.sen68_temp_c, 2, "°C"},
-      {"습도", rw(r0, s.raw_sen68[4]), s.sen68_rh, 1, "%RH"},
-      {"상태", -1L, NAN, 0, "", status_text, r0 && s.sen68_status != 0, status_hex},
+      {"PM1", rw(r0, s.raw_sen68[0]), s.pm1, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
+      {"PM2.5", rw(r0, s.raw_sen68[1]), s.pm25, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
+      {"PM4", rw(r0, s.raw_sen68[2]), s.pm4, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
+      {"PM10", rw(r0, s.raw_sen68[3]), s.pm10, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
+      {"VOC", rw(r0, s.raw_sen68[6]), s.voc_index, 0, "", nullptr, false, nullptr, ui::kWarmVoc},
+      {"NOx", rw(r0, s.raw_sen68[7]), s.nox_index, 0, "", nullptr, false, nullptr, ui::kWarmNox},
+      {"HCHO", rw(r0, s.raw_sen68[8]), s.hcho_ppb, 1, "ppb", nullptr, false, nullptr, ui::kWarmHcho},
+      {"온도", rw(r0, s.raw_sen68[5]), s.sen68_temp_c, 2, "°C", nullptr, false, nullptr, -1},
+      {"습도", rw(r0, s.raw_sen68[4]), s.sen68_rh, 1, "%RH", nullptr, false, nullptr, -1},
+      {"상태", -1L, NAN, 0, "", status_text, r0 && s.sen68_status != 0, status_hex, -1},
   };
   for (const SensorRow& r : sen_rows) sen.rows[sen.n++] = r;
   out[1] = {"SCD41 · I2C 0x62", s.sensors[ui::kScd41], true,
-            {{"CO2", rw(r1, s.raw_scd41[0]), s.co2_ppm, 0, "ppm"},
-             {"온도", rw(r1, s.raw_scd41[1]), s.scd41_temp_c, 2, "°C"},
-             {"습도", rw(r1, s.raw_scd41[2]), s.scd41_rh, 1, "%RH"},
-             {"변종", -1L, NAN, 0, "", variant, false, nullptr}},
+            {{"CO2", rw(r1, s.raw_scd41[0]), s.co2_ppm, 0, "ppm", nullptr, false, nullptr, ui::kWarmCo2},
+             {"온도", rw(r1, s.raw_scd41[1]), s.scd41_temp_c, 2, "°C", nullptr, false, nullptr, -1},
+             {"습도", rw(r1, s.raw_scd41[2]), s.scd41_rh, 1, "%RH", nullptr, false, nullptr, -1},
+             {"변종", -1L, NAN, 0, "", variant, false, nullptr, -1}},
             4};
   out[2] = {"SHT45 · I2C 0x44", s.sensors[ui::kSht45], true,
-            {{"온도", rw(r2, s.raw_sht45[0]), s.sht45_temp_c, 2, "°C"},
-             {"습도", rw(r2, s.raw_sht45[1]), s.sht45_rh, 1, "%RH"}},
+            {{"온도", rw(r2, s.raw_sht45[0]), s.sht45_temp_c, 2, "°C", nullptr, false, nullptr, -1},
+             {"습도", rw(r2, s.raw_sht45[1]), s.sht45_rh, 1, "%RH", nullptr, false, nullptr, -1}},
             2};
-  out[3] = {"ZE07-CO · UART1 9600", s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm"}}, 1};
+  out[3] = {"ZE07-CO · UART1 9600", s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm", nullptr, false, nullptr, ui::kWarmCo}}, 1};
   auto mv = [](float v) { return isnan(v) ? -1L : static_cast<long>(lroundf(v)); };
   // 핀 번호는 보드 핀 표(DES-HW-03)에서. 보드마다 다름 (NodeMCU-32S 34·35)
   static char v5_name[16], v33_name[18];
@@ -96,7 +97,8 @@ int buildSections(const ui::Snapshot& s, Section* out) {
     snprintf(v33_name, sizeof v33_name, "센서 3.3V");
   }
   out[4] = {"전압 (raw = 핀 mV)", ui::SensorState::Missing, false,
-            {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V"}, {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V"}},
+            {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V", nullptr, false, nullptr, -1},
+             {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V", nullptr, false, nullptr, -1}},
             2};
   return kSections;
 }
@@ -111,7 +113,7 @@ void fitLine(lgfx::LGFX_Sprite& c, uint16_t col, int x, int y, const char* s, in
 uint16_t stateColor(ui::SensorState st) {
   switch (st) {
     case ui::SensorState::Ok: return kOk;
-    case ui::SensorState::Warmup: return kWarn;
+    case ui::SensorState::Warmup: return kAccent;  // 예열은 경고 색 아님 (DEC-SEN-10)
     case ui::SensorState::Error: return kDanger;
     default: return kDim;
   }
@@ -157,12 +159,17 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       else snprintf(raw, sizeof raw, "%ld", row.raw);
       text(c, fontLabel(), kText, middle_left, 8, yy + kRowH / 2, row.name);
       text(c, fontLabel(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
-      if (row.str != nullptr) {
+      char warm[20] = "";
+      if (row.warm >= 0) ui::formatWarmLeft(warm, sizeof warm, ctx.snapshot->warm_left_s[row.warm]);
+      if (warm[0] != '\0') {  // 예열 중: 값·단위 자리에 "예열 2:30" (REQ-SEN-17)
+        text(c, fontLabel(), kAccent, middle_right, kStrRight, yy + kRowH / 2, warm);
+      } else if (row.str != nullptr) {
         const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint : (row.warn ? kWarn : kText);
         text(c, fontLabel(), col, middle_right, kStrRight, yy + kRowH / 2, row.str);
       } else {
         ui::formatFixed(num, sizeof num, row.v, row.dec);
-        text(c, fontLabel(), isnan(row.v) ? kFaint : kText, middle_right, kNumRight, yy + kRowH / 2, num);
+        const bool learn = row.warm >= 0 && ctx.snapshot->learning[row.warm];  // 학습 중 값은 흐리게
+        text(c, fontLabel(), isnan(row.v) ? kFaint : (learn ? kDim : kText), middle_right, kNumRight, yy + kRowH / 2, num);
         if (row.unit[0]) text(c, fontLabel(), kDim, middle_left, kUnitLeft, yy + kRowH / 2, row.unit);
       }
       c.drawFastHLine(4, yy + kRowH - 1, kWidth - 8, kGrid);

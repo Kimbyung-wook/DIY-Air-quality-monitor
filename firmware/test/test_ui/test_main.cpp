@@ -227,6 +227,16 @@ void test_format_uptime() {
   TEST_ASSERT_EQUAL_STRING("2d3h", b);
 }
 
+void test_format_warm_left() {
+  char b[20];
+  formatWarmLeft(b, sizeof b, 150);
+  TEST_ASSERT_EQUAL_STRING("예열 2:30", b);
+  formatWarmLeft(b, sizeof b, 600);
+  TEST_ASSERT_EQUAL_STRING("예열 10:00", b);
+  formatWarmLeft(b, sizeof b, 0);
+  TEST_ASSERT_EQUAL_STRING("", b);
+}
+
 void test_format_clock() {
   char b[16];
   formatClock(b, sizeof b, false, 1700000000u, 540);
@@ -613,6 +623,7 @@ int main(int, char**) {
   RUN_TEST(test_format_fixed);
   RUN_TEST(test_format_fixed_truncates_small_buffer);
   RUN_TEST(test_format_uptime);
+  RUN_TEST(test_format_warm_left);
   RUN_TEST(test_format_clock);
   RUN_TEST(test_wifi_bars);
   RUN_TEST(test_hub_online);

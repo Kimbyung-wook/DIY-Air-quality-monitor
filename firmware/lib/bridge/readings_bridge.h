@@ -44,6 +44,37 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t te
   s->raw_ze07 = r.raw.ze07;
 }
 
+// 예열 (REQ-SEN-17, DEC-SEN-10): 예열 중인 값은 NAN으로 (화면 "예열", API null, 기록·경고 없음),
+// 남은 초·학습 중 표시를 채우고, 정상인 센서라도 값 하나가 예열 중이면 상태를 예열로 (API "warmup").
+// fillSnapshot 뒤에 부름. 대표 온습도 고르기(pickTemperature)는 드라이버 상태 그대로 씀
+inline void applyWarmup(const sensors::Readings& r, ui::Snapshot* s, uint32_t now_ms) {
+  static const uint8_t kOwner[ui::kWarmCount] = {ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68, ui::kScd41, ui::kZe07};
+  for (int w = 0; w < ui::kWarmCount; ++w) {
+    const uint32_t until = r.warm_until_ms[w], learn = r.learn_until_ms[w];
+    const int32_t left_ms = until ? static_cast<int32_t>(until - now_ms) : 0;
+    const bool warm = left_ms > 0;
+    const uint32_t left_s = warm ? (static_cast<uint32_t>(left_ms) + 999) / 1000 : 0;
+    s->warm_left_s[w] = static_cast<uint16_t>(left_s > 65535 ? 65535 : left_s);
+    s->learning[w] = !warm && learn != 0 && static_cast<int32_t>(learn - now_ms) > 0;
+    ui::SensorState& st = s->sensors[kOwner[w]];
+    if (!warm) continue;
+    if (st == ui::SensorState::Missing || st == ui::SensorState::Error) {
+      s->warm_left_s[w] = 0;  // 없음·오류가 먼저 (값은 드라이버가 이미 NAN 또는 마지막 값)
+      continue;
+    }
+    st = ui::SensorState::Warmup;
+    switch (w) {
+      case ui::kWarmPm: s->pm1 = s->pm25 = s->pm4 = s->pm10 = NAN; break;
+      case ui::kWarmVoc: s->voc_index = NAN; break;
+      case ui::kWarmNox: s->nox_index = NAN; break;
+      case ui::kWarmHcho: s->hcho_ppb = NAN; break;
+      case ui::kWarmCo2: s->co2_ppm = NAN; break;
+      case ui::kWarmCo: s->co_ppm = NAN; break;
+      default: break;
+    }
+  }
+}
+
 // 두 쪽 enum·배열이 같은 배치여야 static_cast·memcpy가 맞다 (어긋나면 컴파일 오류)
 static_assert(static_cast<int>(sensors::State::Missing) == static_cast<int>(ui::SensorState::Missing) &&
                   static_cast<int>(sensors::State::Warmup) == static_cast<int>(ui::SensorState::Warmup) &&
@@ -57,6 +88,11 @@ static_assert(static_cast<int>(sensors::kSen68) == static_cast<int>(ui::kSen68) 
                   static_cast<int>(sensors::kZe07) == static_cast<int>(ui::kZe07),
               "센서 순서");
 static_assert(static_cast<int>(sensors::kCount) == static_cast<int>(ui::kSensorCount), "센서 개수");
+static_assert(static_cast<int>(sensors::kWarmPm) == static_cast<int>(ui::kWarmPm) &&
+                  static_cast<int>(sensors::kWarmCo2) == static_cast<int>(ui::kWarmCo2) &&
+                  static_cast<int>(sensors::kWarmCo) == static_cast<int>(ui::kWarmCo) &&
+                  static_cast<int>(sensors::kWarmCount) == static_cast<int>(ui::kWarmCount),
+              "예열 순서");
 static_assert(sizeof(sensors::Raw::sen68) == sizeof(ui::Snapshot::raw_sen68) &&
                   sizeof(sensors::Raw::scd41) == sizeof(ui::Snapshot::raw_scd41) &&
                   sizeof(sensors::Raw::sht45) == sizeof(ui::Snapshot::raw_sht45) &&

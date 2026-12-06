@@ -120,6 +120,9 @@ void Scd41Driver::poll(uint32_t now) {
       return waitMs(now, kCmdMs);
     case kStarted:
       measure_start_ms_ = now;
+      reads_since_start_ = 0;
+      // 예열: 두 번째 유효 값까지 (저전력 약 60초). 끝 시각은 어림, 두 번째 값이 오면 바로 끝 (DEC-SEN-10)
+      out_.warm_until_ms[kWarmCo2] = warmStamp(now + kWarmReads * intervalMs() + 5000);
       last_data_ms_ = now;
       ever_ok_ = true;
       enter(State::Warmup);
@@ -170,6 +173,7 @@ void Scd41Driver::poll(uint32_t now) {
       last_data_ms_ = now;
       if (v.co2_ppm != 0) {  // 0 = 아직 유효하지 않음 (첫 측정 직후)
         out_.co2_ppm = static_cast<float>(v.co2_ppm);
+        if (reads_since_start_ < kWarmReads && ++reads_since_start_ >= kWarmReads) out_.warm_until_ms[kWarmCo2] = 0;
         out_.scd41_temp_c = v.temp_c;
         out_.scd41_rh = v.rh;
         enter(State::Ok);

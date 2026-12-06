@@ -9,6 +9,8 @@ namespace sensors {
 void Ze07Driver::begin(uint32_t now, uint32_t preheat_ms) {
   begin_ms_ = now;
   preheat_ms_ = preheat_ms;
+  // 예열 동안 값은 화면·API·기록에 안 냄 (REQ-SEN-17·11, DEC-SEN-10. 매뉴얼 v1.7 p.3 Warm up time ≤3 min)
+  out_.warm_until_ms[kWarmCo] = warmStamp(now + preheat_ms);
   parser_.reset();
   ever_ = false;
   state_ = State::Missing;

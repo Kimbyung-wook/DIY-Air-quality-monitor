@@ -126,6 +126,7 @@ void fillDemo(ui::Snapshot& s) {
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
   bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode);  // 온습도 출처 (REQ-SEN-03)
+  bridge::applyWarmup(hub().readings(), &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();
@@ -447,7 +448,9 @@ void sampleHistory(uint32_t now) {
     screenSnapshot(real, &shown);
     lv = &shown;
   }
-  for (int i = 0; i < ui::kItemCount; ++i) g_levels.update(i, ui::itemValue(*lv, i), g_settings.config().ui.thr[i]);
+  // 학습 중(VOC·NOx)은 경고 판정 안 함 (DEC-SEN-10). 예열 중은 값이 NAN이라 저절로 빠짐
+  for (int i = 0; i < ui::kItemCount; ++i)
+    g_levels.update(i, ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i), g_settings.config().ui.thr[i]);
 
   // FRC 결과 기록 (메뉴·API 공통)
   const sensors::FrcResult& r = hub().frcResult();

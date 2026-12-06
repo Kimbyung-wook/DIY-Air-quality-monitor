@@ -37,6 +37,8 @@ bool Sen68Driver::startFanCleaning(uint32_t now) {
   if (cleaning_ || state_ != State::Ok || step_ != kIdle) return false;
   cleaning_ = true;
   fails_ = 0;
+  // 세정 동안(약 12초)과 다시 시작한 뒤 PM 30초: 마지막 값 대신 예열 (DEC-SEN-10)
+  out_.warm_until_ms[kWarmPm] = warmStamp(now + kStopWaitMs + kFanCleanWaitMs + kStartWaitMs + kPmWarmMs);
   enter(State::Warmup);
   step_ = kCleanStop;
   due_ = now;
@@ -46,6 +48,31 @@ bool Sen68Driver::startFanCleaning(uint32_t now) {
 void Sen68Driver::cleanFail(uint32_t now, Xfer x) {
   count(x);
   failRun(now);  // 3번까지 같은 단계 재시도, 넘으면 restart()가 실패로 기록
+}
+
+// 측정 시작 때 값별 예열·학습 끝 시각 (REQ-SEN-17, DEC-SEN-10)
+//   새로 켠 센서: PM 30초, VOC 60초(학습 1시간), NOx 5분(학습 6시간), HCHO 10분
+//   팬 세정 뒤 다시 시작: PM 30초만 (가스 알고리즘 상태 유지)
+//   이미 측정 중이던 센서 (ESP만 재시작): 예열 없음
+void Sen68Driver::setWarm(uint32_t now) {
+  uint32_t* w = out_.warm_until_ms;
+  uint32_t* l = out_.learn_until_ms;
+  if (after_clean_) {
+    w[kWarmPm] = warmStamp(now + kPmWarmMs);
+    after_clean_ = false;
+    return;
+  }
+  if (!fresh_) {
+    w[kWarmPm] = w[kWarmVoc] = w[kWarmNox] = w[kWarmHcho] = 0;
+    l[kWarmVoc] = l[kWarmNox] = 0;
+    return;
+  }
+  w[kWarmPm] = warmStamp(now + kPmWarmMs);
+  w[kWarmVoc] = warmStamp(now + kVocWarmMs);
+  w[kWarmNox] = warmStamp(now + kNoxWarmMs);
+  w[kWarmHcho] = warmStamp(now + kHchoWarmMs);
+  l[kWarmVoc] = warmStamp(now + kVocLearnMs);
+  l[kWarmNox] = warmStamp(now + kNoxLearnMs);
 }
 
 void Sen68Driver::setTempOffset(float c) {
@@ -129,14 +156,37 @@ void Sen68Driver::poll(uint32_t now) {
       return;
     case kOffset:
       if (!sendOffset()) return count(Xfer::Nack), failInit(now);
-      step_ = kStart;
+      step_ = kProbe;
+      probe_n_ = 0;
       return waitMs(now, kCmdWaitMs);
+    case kProbe:
+      // 이미 측정 중인지 (DEC-SEN-10): get_data_ready는 측정 중이 아니면 False (v1.0 §4.8.3 Table 30).
+      // 측정 중이면 1초마다 새 값 → 1.3초 안에 True. 실패(NACK)는 "아직 모름"으로 보고 다시 물음
+      if (!sendCommand(bus_, kAddr, kCmdDataReady)) {
+        step_ = kProbeRead;
+        return;
+      }
+      step_ = kProbeRead;
+      return waitMs(now, kCmdWaitMs);
+    case kProbeRead: {
+      uint16_t w = 0;
+      const bool ready = readWords(bus_, kAddr, &w, 1) == Xfer::Ok && sensirion_data::sen6xReady(w);
+      if (ready || ++probe_n_ >= kProbeTries) {
+        fresh_ = !ready;
+        after_clean_ = false;
+        step_ = kStart;
+        return;
+      }
+      step_ = kProbe;
+      return waitMs(now, kNotReadyMs);
+    }
     case kStart:
       // 이미 측정 중이면 '효과 없음'(ACK) 또는 NACK일 수 있음 → NACK이어도 진행하고 data_ready로 판단
       if (!sendCommand(bus_, kAddr, kCmdStart)) count(Xfer::Nack);
       step_ = kStarted;
       return waitMs(now, kStartWaitMs);
     case kStarted:
+      setWarm(now);
       start_ms_ = now;
       last_data_ms_ = now;
       next_status_ms_ = now + kStatusEveryMs;
@@ -199,6 +249,7 @@ void Sen68Driver::poll(uint32_t now) {
       fails_ = 0;
       cleaning_ = false;
       clean_result_ = CleanResult::Done;
+      after_clean_ = true;
       step_ = kStarted;  // 평소 시작과 같음: Warmup → NOx·HCHO 나오면 Ok
       return waitMs(now, kStartWaitMs);
     case kStatusRead: {

@@ -84,6 +84,9 @@ inline int effectiveBrightnessPct(int normal_pct, const SleepSchedule& s, bool s
 // v를 소수점 decimals자리로. NaN·무한대는 "--". 버퍼가 작으면 잘라서 끝에 '\0'.
 void formatFixed(char* buf, size_t n, float v, int decimals);
 
+// 예열 남은 시간 "예열 2:30" (REQ-SEN-17). 0 이하면 빈 문자열
+void formatWarmLeft(char* buf, size_t n, int left_s);
+
 // 가동 시간: "45s", "12m", "3h12m", "2d3h"
 void formatUptime(char* buf, size_t n, uint32_t seconds);
 

@@ -7,13 +7,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-06 표에서 셈, 전체 159 = 유효 140 + 폐기 19).
+상태별 개수 (2026-12-06 표에서 셈, 전체 160 = 유효 141 + 폐기 19).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
 | 실물 부분 확인 | 7 | 구현 · 실물 부분 확인 6, 구현 · 시험 통과 · 실물 부분 확인 1 |
-| 실물 미확인 | 108 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 4 |
+| 실물 미확인 | 109 | 구현 · 실물 미확인 105, 구현 · 시험 통과 · 실물 미확인 4 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -24,7 +24,7 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 2 | 14 | 0 | 0 | 0 | 1 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 2 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 2 | 1 | 43 | 0 | 0 | 0 | 13 |
@@ -86,7 +86,7 @@
 
 ## 2. 센서 측정 (SEN)
 
-유효 16: 부분 2 · 미확인 14. 폐기 1.
+유효 17: 부분 2 · 미확인 15. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -106,6 +106,7 @@
 | REQ-SEN-14 | DES-SEN-01, DES-DATA-01 | DEC-SEN-06 | lib/bridge, lib/history | test_bridge, test_history | VER-SEN-14 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screen_info.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()), lib/api (`/api/info` `link`), lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_sensors, test_api (test_info_fan_clean_and_link_stats), test_bridge (test_info_filled_from_hub) | VER-SEN-16 (T) | 구현 · 실물 미확인[^sen-16] |
+| REQ-SEN-17 | DES-SEN-01, DES-NET-03 | DEC-SEN-10 | lib/sensors (`readings.h` `warm_until_ms`·`learn_until_ms`, sen68_driver 시작 전 data ready 묻기·`setWarm`·팬 세정 PM 예열, scd41_driver 유효 값 2개째, ze07_driver 3분), lib/bridge/readings_bridge.h (`applyWarmup`: NAN·남은 초·상태), lib/ui (`items.h` `itemWarmLeft`·`itemLearning`, `formatWarmLeft`), lib/api (`warmup_s`·`learning`), src/main.cpp (학습 중 경고 판정 안 함), src/display/screen_main.cpp·screen_sensors.cpp ("예열 m:ss"), 시뮬레이터 main_warmup.png·sensors_warmup.png | test_sensors (test_sen68_fresh_start_sets_value_warmup, test_sen68_already_measuring_no_warmup, test_scd41_warmup_until_second_reading), test_bridge (test_warmup_hides_values_and_marks_sensor), test_api (test_status_warmup_fields, test_status_json_matches_schema), test_ui (test_format_warm_left) | VER-SEN-17 (T, H) | 구현 · 실물 미확인 |
 | REQ-SEN-90 | — | — | — | — | — | 폐기 → REQ-SEN-03 (2026-12-05) |
 
 ## 3. 전원 (PWR)

@@ -133,10 +133,12 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL_STRING("error", d["status"]["ze07"]);
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
-                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "uptime_s", "hub_registered",
-                        "time_synced"};
+                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "warmup_s", "learning", "uptime_s",
+                        "hub_registered", "time_synced"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(17, o.size());
+  TEST_ASSERT_EQUAL(19, o.size());
+  TEST_ASSERT_EQUAL(0, d["warmup_s"].as<JsonObject>().size());  // 예열 없으면 빈 객체·빈 배열
+  TEST_ASSERT_EQUAL(0, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("sht45", d["temp_source"]);
   // 드라이버 다시 구독 판단용 (REQ-ST-18): 구독 주소가 없으면 false
   TEST_ASSERT_TRUE(d["hub_registered"].is<bool>());
@@ -149,6 +151,23 @@ void test_status_json_matches_schema() {
   }
   TEST_ASSERT_EQUAL_STRING("192.168.0.10", b.polled_by);
   TEST_ASSERT_NULL(strstr(r.body, "NaN"));
+}
+
+// 예열 (REQ-SEN-17, DEC-SEN-10): 남은 초는 예열 중인 것만, 학습 중 목록
+void test_status_warmup_fields() {
+  ui::Snapshot s;
+  s.warm_left_s[ui::kWarmPm] = 25;
+  s.warm_left_s[ui::kWarmHcho] = 540;
+  s.learning[ui::kWarmVoc] = true;
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildStatus(s, false, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(2, d["warmup_s"].as<JsonObject>().size());
+  TEST_ASSERT_EQUAL(25, d["warmup_s"]["pm"].as<int>());
+  TEST_ASSERT_EQUAL(540, d["warmup_s"]["hcho"].as<int>());
+  TEST_ASSERT_EQUAL(1, d["learning"].as<JsonArray>().size());
+  TEST_ASSERT_EQUAL_STRING("voc", d["learning"][0]);
 }
 
 // 대표 온습도 출처 (REQ-SEN-03): 대체 센서 이름, 셋 다 못 쓰면 null
@@ -755,6 +774,10 @@ void test_info_worst_case_fits_buffer() {
   TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
   TEST_ASSERT_EQUAL_UINT32(UINT32_MAX, d["link"]["ze07"]["restarts"].as<uint32_t>());
   reportMargin("/api/info", n);
+  for (int w = 0; w < ui::kWarmCount; ++w) {
+    s.warm_left_s[w] = 65535;
+    s.learning[w] = true;
+  }
   const size_t st = buildStatus(s, true, buf, sizeof buf);
   TEST_ASSERT_TRUE(st > 0);
   reportMargin("/api/status", st);
@@ -835,6 +858,7 @@ int main(int, char**) {
   RUN_TEST(test_deep_nesting_400);
   RUN_TEST(test_settings_get_post_roundtrip);
   RUN_TEST(test_info_worst_case_fits_buffer);
+  RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);
   return UNITY_END();

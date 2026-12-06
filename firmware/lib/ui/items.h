@@ -30,6 +30,28 @@ inline const ItemInfo& itemInfo(int id) {
   return (id >= 0 && id < kItemCount) ? kInfo[id] : kUnknown;
 }
 
+// 메인 항목의 예열 묶음 (온도·습도는 없음 = -1)
+inline int itemWarmId(int id) {
+  switch (id) {
+    case kPm1: case kPm25: case kPm10: return kWarmPm;
+    case kCo2: return kWarmCo2;
+    case kCo: return kWarmCo;
+    case kVoc: return kWarmVoc;
+    case kNox: return kWarmNox;
+    case kHcho: return kWarmHcho;
+    default: return -1;
+  }
+}
+// 예열 남은 초 (0 = 예열 아님), 학습 중
+inline int itemWarmLeft(const Snapshot& s, int id) {
+  const int w = itemWarmId(id);
+  return w < 0 ? 0 : s.warm_left_s[w];
+}
+inline bool itemLearning(const Snapshot& s, int id) {
+  const int w = itemWarmId(id);
+  return w >= 0 && s.learning[w];
+}
+
 inline float itemValue(const Snapshot& s, int id) {
   switch (id) {
     case kTemp: return s.temp_c;

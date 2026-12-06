@@ -12,6 +12,13 @@ enum class State : uint8_t { Missing, Warmup, Ok, Error };  // ui::SensorState�
 
 enum Id : uint8_t { kSen68, kScd41, kSht45, kZe07, kCount };  // ui::SensorId와 같은 순서
 
+// 예열·안정화가 따로 필요한 값 묶음 (REQ-SEN-17, DEC-SEN-10). ui::WarmId와 같은 순서
+//   PM(1·2.5·4·10)·VOC·NOx·HCHO = SEN68, CO2 = SCD41, CO = ZE07. 온습도는 예열 없음
+enum WarmId : uint8_t { kWarmPm, kWarmVoc, kWarmNox, kWarmHcho, kWarmCo2, kWarmCo, kWarmCount };
+
+// millis 시각 표시 (0 = 없음이라 0이 되면 1로)
+inline uint32_t warmStamp(uint32_t t) { return t ? t : 1; }
+
 // 센서 값 화면의 raw 열 (REQ-UI-23): 센서가 보낸 정수 그대로
 struct Raw {
   uint16_t sen68[9] = {};   // read_measured_values 9워드 (sensirion_data 순서)
@@ -40,6 +47,11 @@ struct Readings {
   uint64_t scd41_serial = 0, sht45_serial = 0;
 
   Raw raw;
+
+  // 예열 끝 시각 (millis, 0 = 예열 없음). 이때까지 값은 화면·API·기록에 안 냄 (bridge::applyWarmup)
+  uint32_t warm_until_ms[kWarmCount] = {};
+  // 학습(안정화) 끝 시각: 값은 내지만 경고 판정은 안 함 (VOC 1시간·NOx 6시간, SEN6x v1.0 Table 4)
+  uint32_t learn_until_ms[kWarmCount] = {};
 };
 
 }  // namespace sensors

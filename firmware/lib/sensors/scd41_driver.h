@@ -77,6 +77,9 @@ class Scd41Driver : public DriverBase {
   bool reconfigure_ = false;
   bool frc_pending_ = false;
   uint32_t measure_start_ms_ = 0;
+  // 측정 시작 뒤 유효한 CO2 값 개수. kWarmReads개째부터 화면·API에 냄 (REQ-SEN-16, DEC-SEN-10)
+  uint8_t reads_since_start_ = 0;
+  static const uint8_t kWarmReads = 2;  // 첫 값 약 30초(§3.9 p.15) + 한 주기 ≈ 응답 시간 τ63 60 s (Table 1 p.3)
   uint32_t last_data_ms_ = 0;
   FrcResult frc_;
 };

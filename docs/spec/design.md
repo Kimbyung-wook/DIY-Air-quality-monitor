@@ -913,12 +913,17 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
   "temp_c": 23.41, "rh": 42.3, "temp_source": "sht45",
   "wifi_rssi": -58,
   "status": { "sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok" },
+  "warmup_s": {}, "learning": [],
   "uptime_s": 12345,
   "hub_registered": true, "time_synced": true
 }
 ```
 
 - `temp_c`·`rh`: 대표 온습도. `temp_source`: 그 값을 준 센서 `"sht45"`·`"sen68"`·`"scd41"`, 셋 다 못 쓰면 null (REQ-SEN-03, 2026-12-05 키 추가)
+- 예열 (REQ-SEN-17, DEC-SEN-10, 2026-12-06 키 추가)
+  - 예열 중인 값은 null, 그 센서 `status`는 `"warmup"`
+  - `warmup_s`: 예열 중인 묶음만 남은 초. 키 `pm`(PM 넷)·`voc`·`nox`·`hcho`·`co2`·`co`. 예: `{"nox": 170, "hcho": 470}`
+  - `learning`: 값은 나오지만 학습 중이라 믿기 이른 묶음. 예: `["voc", "nox"]`
 - `hub_registered`: 구독 주소 있음
 - `time_synced`: 허브 시각 받음
 - 두 키는 드라이버가 구독 유실·재시작을 알아채 다시 구독하는 데 씀 (REQ-ST-18, DEC-ST-05)[^status-keys]

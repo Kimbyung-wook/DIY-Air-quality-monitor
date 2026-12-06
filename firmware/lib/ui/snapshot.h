@@ -11,6 +11,9 @@ enum class SensorState : uint8_t { Missing, Warmup, Ok, Error };
 
 enum SensorId : uint8_t { kSen68, kScd41, kSht45, kZe07, kSensorCount };
 
+// 예열·학습이 따로 있는 값 묶음 (REQ-SEN-17, DEC-SEN-10). sensors::WarmId와 같은 순서
+enum WarmId : uint8_t { kWarmPm, kWarmVoc, kWarmNox, kWarmHcho, kWarmCo2, kWarmCo, kWarmCount };
+
 inline const char* sensorName(int id) {
   static const char* const kNames[kSensorCount] = {"SEN68", "SCD41", "SHT45", "ZE07-CO"};
   return (id >= 0 && id < kSensorCount) ? kNames[id] : "?";
@@ -84,7 +87,11 @@ struct Snapshot {
   bool time_synced = false;     // 허브 시각을 받았는지 (DEC-NET-02)
   uint32_t epoch = 0;           // UTC 초 (모르면 0)
 
-  SensorState sensors[kSensorCount] = {};  // 기본 Missing
+  SensorState sensors[kSensorCount] = {};  // 기본 Missing. 값 하나라도 예열 중이면 Warmup (bridge::applyWarmup)
+  // 예열 남은 초 (0 = 끝). 그동안 그 값들은 NAN (화면 "예열 2:30", API null, 기록·경고 없음)
+  uint16_t warm_left_s[kWarmCount] = {};
+  // 학습 중 (VOC 1시간·NOx 6시간): 값은 내지만 흐리게, 경고 판정 안 함
+  bool learning[kWarmCount] = {};
   const char* scd41_variant = "?";         // "SCD41" 등 (get_sensor_variant)
   const char* sen68_product = "";
 

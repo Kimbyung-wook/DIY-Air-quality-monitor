@@ -39,6 +39,14 @@ class Sen68Driver : public DriverBase {
   static const uint32_t kDataTimeoutMs = 5000; // 이 시간 동안 새 값 없으면 실패 1회
   static const uint32_t kStatusEveryMs = 10000;
   static const uint32_t kWarmupMaxMs = 120000; // NOx·HCHO가 이때까지 안 나와도 Ok로 (값은 NAN)
+  // 값별 예열·학습 (REQ-SEN-17, DEC-SEN-10, SEN6x v1.0 2026-10). 새로 측정을 시작했을 때만
+  static const uint32_t kPmWarmMs = 30000;        // Table 2 p.5 start-up time 30 s (측정 시작 → 안정)
+  static const uint32_t kVocWarmMs = 60000;       // Table 4 p.7 SRAW_VOC <60 s (변화를 믿을 수 있을 때까지)
+  static const uint32_t kVocLearnMs = 3600000;    // Table 4 p.7 VOC Index 사양까지 <1 h
+  static const uint32_t kNoxWarmMs = 300000;      // Table 4 p.7 SRAW_NOx <300 s
+  static const uint32_t kNoxLearnMs = 21600000;   // Table 4 p.7 NOx Index 사양까지 <6 h
+  static const uint32_t kHchoWarmMs = 600000;     // Table 7 p.9 start-up time 10 min (사양 안으로)
+  static const uint8_t kProbeTries = 6;           // 시작 전 data ready 묻기 (250ms 간격 ≈ 1.3초, 측정 주기 1초보다 길게)
 
   Sen68Driver(I2cBus& bus, Readings& out) : bus_(bus), out_(out) {}
 
@@ -65,7 +73,7 @@ class Sen68Driver : public DriverBase {
 
  private:
   enum Step : uint8_t {
-    kName, kNameRead, kSerial, kSerialRead, kOffset, kStart, kStarted,
+    kName, kNameRead, kSerial, kSerialRead, kOffset, kProbe, kProbeRead, kStart, kStarted,
     kIdle, kReadyRead, kValues, kValuesRead, kStatusRead, kOffsetDone,
     kCleanStop, kCleanFan, kCleanStart
   };
@@ -83,6 +91,11 @@ class Sen68Driver : public DriverBase {
   float offset_c_ = 0.0f;
   bool offset_pending_ = false;
   uint32_t start_ms_ = 0;      // 측정 시작 명령 시각
+  // 시작 전에 이미 측정 중이었는지 (ESP만 재시작, 센서 전원은 그대로) → 아니면 새로 켠 것: 예열 (DEC-SEN-10)
+  bool fresh_ = true;
+  bool after_clean_ = false;  // 팬 세정 뒤 다시 시작: PM만 예열 (VOC 상태는 유지 §4.8.28)
+  uint8_t probe_n_ = 0;
+  void setWarm(uint32_t now);
   uint32_t last_data_ms_ = 0;  // 마지막 새 값 (또는 시작) 시각
   uint32_t next_status_ms_ = 0;
   bool cleaning_ = false;

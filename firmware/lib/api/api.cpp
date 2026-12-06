@@ -220,6 +220,14 @@ size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t
   if (s.wifi_connected) o["wifi_rssi"] = s.wifi_rssi;
   else o["wifi_rssi"] = nullptr;
   sensorStates(o["status"].to<JsonObject>(), s);
+  // 예열 (REQ-SEN-17, DEC-SEN-10): 예열 중인 값은 위에서 null, 남은 초는 여기 (예열 중인 것만). 학습 중 목록
+  static const char* const kWarmKey[ui::kWarmCount] = {"pm", "voc", "nox", "hcho", "co2", "co"};
+  JsonObject wo = o["warmup_s"].to<JsonObject>();
+  JsonArray la = o["learning"].to<JsonArray>();
+  for (int w = 0; w < ui::kWarmCount; ++w) {
+    if (s.warm_left_s[w] > 0) wo[kWarmKey[w]] = s.warm_left_s[w];
+    if (s.learning[w]) la.add(kWarmKey[w]);
+  }
   o["uptime_s"] = s.uptime_s;
   o["hub_registered"] = hub_registered;
   o["time_synced"] = s.time_synced;

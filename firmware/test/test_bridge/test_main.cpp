@@ -226,6 +226,36 @@ void test_info_filled_from_hub() {
   TEST_ASSERT_TRUE(x.hub_registered);
 }
 
+// 예열 (REQ-SEN-17, DEC-SEN-10): 예열 값은 NAN·남은 초, 학습은 값 유지, 없음·오류 센서는 그대로
+void test_warmup_hides_values_and_marks_sensor() {
+  sensors::Readings r;
+  r.pm25 = 5.0f; r.hcho_ppb = 900; r.voc_index = 100; r.co2_ppm = 600; r.co_ppm = 3;
+  r.state[sensors::kSen68] = sensors::State::Ok;
+  r.state[sensors::kScd41] = sensors::State::Ok;
+  r.state[sensors::kZe07] = sensors::State::Missing;
+  const uint32_t now = 0xFFFFF000u;            // millis 넘침 직전
+  r.warm_until_ms[sensors::kWarmHcho] = now + 150500;  // 넘침 지나 끝남
+  r.learn_until_ms[sensors::kWarmVoc] = now + 3600000;
+  r.warm_until_ms[sensors::kWarmCo2] = now - 10;       // 이미 끝남
+  r.warm_until_ms[sensors::kWarmCo] = now + 60000;     // 센서 없음 → 무시
+  ui::Snapshot s;
+  bridge::fillSnapshot(r, &s);
+  bridge::applyWarmup(r, &s, now);
+  TEST_ASSERT_TRUE(std::isnan(s.hcho_ppb));
+  TEST_ASSERT_EQUAL(151, s.warm_left_s[ui::kWarmHcho]);
+  TEST_ASSERT_EQUAL_FLOAT(5.0f, s.pm25);
+  TEST_ASSERT_EQUAL(ui::SensorState::Warmup, s.sensors[ui::kSen68]);
+  TEST_ASSERT_EQUAL_FLOAT(100, s.voc_index);
+  TEST_ASSERT_TRUE(s.learning[ui::kWarmVoc]);
+  TEST_ASSERT_EQUAL_FLOAT(600, s.co2_ppm);
+  TEST_ASSERT_EQUAL(0, s.warm_left_s[ui::kWarmCo2]);
+  TEST_ASSERT_EQUAL(ui::SensorState::Ok, s.sensors[ui::kScd41]);
+  TEST_ASSERT_EQUAL(0, s.warm_left_s[ui::kWarmCo]);
+  TEST_ASSERT_EQUAL(ui::SensorState::Missing, s.sensors[ui::kZe07]);
+  TEST_ASSERT_TRUE(ui::itemWarmLeft(s, ui::kHcho) == 151);
+  TEST_ASSERT_TRUE(ui::itemLearning(s, ui::kVoc));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_values_states_and_raw_are_copied);
@@ -237,5 +267,6 @@ int main(int, char**) {
   RUN_TEST(test_snapshot_gets_representative_and_per_sensor_climate);
   RUN_TEST(test_frc_status_and_request_mapping);
   RUN_TEST(test_info_filled_from_hub);
+  RUN_TEST(test_warmup_hides_values_and_marks_sensor);
   return UNITY_END();
 }

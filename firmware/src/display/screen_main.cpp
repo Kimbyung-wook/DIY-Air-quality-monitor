@@ -71,6 +71,15 @@ constexpr int kValueBaseY = 54;
 
 namespace {
 
+// 예열 중이면 값 자리에 "예열 2:30" (REQ-SEN-17, DEC-SEN-10). 경고 색 없이 강조색 16px. 그렸으면 true
+bool drawWarm(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int id, int right, int base_y) {
+  char buf[20];
+  ui::formatWarmLeft(buf, sizeof buf, ui::itemWarmLeft(s, id));
+  if (buf[0] == '\0') return false;
+  text(c, fontMid(), kAccent, lgfx::baseline_right, right, base_y - 4, buf);
+  return true;
+}
+
 void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   const ui::Rect r = L::tileRect(i);
   const ui::ItemInfo& info = ui::itemInfo(i);
@@ -92,6 +101,9 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
       text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, src);
     }
   }
+  if (ui::itemLearning(*ctx.snapshot, i))  // VOC·NOx 학습 중: 값은 보이되 경고 판정 안 함 (DEC-SEN-10)
+    text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, "학습");
+  if (drawWarm(c, *ctx.snapshot, i, r.x + r.w - 5, r.y + kValueBaseY)) return;
   c.setFont(fontBigNum());
   const lgfx::IFont* vf = c.textWidth(num) <= r.w - 10 ? fontBigNum() : fontNum();
   text(c, vf, col, lgfx::baseline_right, r.x + r.w - 5, r.y + kValueBaseY, num);
@@ -111,16 +123,18 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
   c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
 
   const ui::Level lv = ctx.levels->level(id);
-  const uint16_t pill = isnan(v) ? kFaint
+  const bool warm = ui::itemWarmLeft(*ctx.snapshot, id) > 0;
+  const uint16_t pill = warm ? kAccent : isnan(v) ? kFaint
                         : lv == ui::kLevelDanger ? kDanger
                         : lv == ui::kLevelWarn   ? kWarn
                                                  : kOk;
   const int py = r.y + (r.h - kPillH) / 2;
   c.fillRoundRect(r.x + kPillX, py, kPillW, kPillH, kPillH / 2, pill);
-  text(c, &fonts::FreeSansBold12pt7b, isnan(v) ? kText : kBg, lgfx::middle_center, r.x + kPillX + kPillW / 2,
+  text(c, &fonts::FreeSansBold12pt7b, isnan(v) && !warm ? kText : kBg, lgfx::middle_center, r.x + kPillX + kPillW / 2,
        py + kPillH / 2 + 1, info.label);
 
   text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 6, r.y + 3, info.unit);
+  if (drawWarm(c, *ctx.snapshot, id, r.x + r.w - 6, r.y + kRowValueBaseY)) return;
   char num[16];
   ui::formatFixed(num, sizeof num, v, info.decimals);
   const uint16_t col = isnan(v) ? kFaint : levelColor(lv);
