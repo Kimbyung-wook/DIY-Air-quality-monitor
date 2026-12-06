@@ -316,6 +316,13 @@ void startOta() {
   });
   g_ota->onError([](ota_error_t e) {
     otaRestoreWdt();
+    if (e == OTA_AUTH_ERROR) {
+      // 인증 실패 (틀린 토큰): 화면 상자 안 띄움 — 같은 LAN 다른 기기가 두드리기만 해도 화면이 깜빡이지 않게. 로그·횟수만
+      static uint32_t auth_fails = 0;
+      ++auth_fails;
+      Serial.printf("[ota] 인증 실패 (부팅 뒤 %lu번)\n", static_cast<unsigned long>(auth_fails));
+      return;
+    }
     if (g_ota_listener != nullptr) g_ota_listener(OtaEvent::Failed, 0, static_cast<int>(e));
     // 1 시작 = Update.begin 실패: 대개 4KB 버퍼 malloc 실패 (일반 RAM 부족). 그때 8비트 힙을 같이 남김
     Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝), 8비트 힙 %u B, 가장 큰 블록 %u B\n",
