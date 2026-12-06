@@ -11,9 +11,9 @@
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
-| 실물 확인 | 17 | 구현 · 실물 확인 11, 구현 · 시험 통과 · 실물 확인 6 |
+| 실물 확인 | 18 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 6 |
 | 실물 부분 확인 | 12 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 2 |
-| 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 6 | 3 | 37 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 3 | 36 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -142,7 +142,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 46: 확인 6 · 부분 3 · 미확인 37. 폐기 14.
+유효 46: 확인 7 · 부분 3 · 미확인 36. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -197,7 +197,7 @@
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44 | lib/ui/menu (`onGraphDrag`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
-| REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-22 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
