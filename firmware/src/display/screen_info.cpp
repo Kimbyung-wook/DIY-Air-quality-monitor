@@ -48,6 +48,12 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     snprintf(mem, sizeof mem, "%luKB (전체 %luKB)", static_cast<unsigned long>(s.free_heap / 1024),
              static_cast<unsigned long>(s.heap_total / 1024));
   }
+  // 여유 힙 24시간 최소·최대 (B9): "최소 48 · 최대 70KB". 켠 지 24시간 전이면 이름을 "켠 뒤"로 (그동안의 값)
+  char heap24[32] = "-";
+  if (s.free_heap_min_24h > 0 && s.free_heap_max_24h > 0)
+    snprintf(heap24, sizeof heap24, "최소 %lu · 최대 %luKB", static_cast<unsigned long>(s.free_heap_min_24h / 1024),
+             static_cast<unsigned long>(s.free_heap_max_24h / 1024));
+  const char* heap24_name = s.uptime_s >= 86400 ? "24시간" : "켠 뒤";
   char reason[40] = "?", boot[32] = "?", clock[32], fan[ui::kFanCleanTextLen] = "-";
   const int tz = ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin;
   if (ctx.info != nullptr) {
@@ -61,11 +67,12 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   ui::formatLocalClockTz(clock, sizeof clock, s.time_synced, s.epoch, tz);
   const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up},     {"화면", s.panel}, {"여유 RAM", mem},
-                            {"IP", s.ip},             {"리셋", reason}, {"부팅", boot},    {"시각", clock},
-                            {"팬 세정", fan}};
-  for (int i = 0; i < 9; ++i) {
-    text(c, fontLabel(), kDim, middle_left, 10, 100 + i * 18, rows2[i][0]);
-    text(c, fontLabel(), kText, middle_left, 82, 100 + i * 18, rows2[i][1]);
+                            {heap24_name, heap24},    {"IP", s.ip},     {"리셋", reason}, {"부팅", boot},
+                            {"시각", clock},          {"팬 세정", fan}};
+  // 10줄, 17px 간격 (y 98~251): 공장 초기화 버튼(y 266~)과 겹치지 않게 (B9로 한 줄 늘어 18 → 17)
+  for (int i = 0; i < 10; ++i) {
+    text(c, fontLabel(), kDim, middle_left, 10, 98 + i * 17, rows2[i][0]);
+    text(c, fontLabel(), kText, middle_left, 82, 98 + i * 17, rows2[i][1]);
   }
   // 공장 초기화 (REQ-UI-37, DEC-UI-24): 2초 누름
   drawButton(c, L::kFactoryReset, "공장 초기화 (2초)", ctx.touch, holdStyle(kDanger, kDanger));

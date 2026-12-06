@@ -459,7 +459,7 @@ const BASE = { temp: [24, 4], rh: [48, 18], pm1: [8, 10], pm25: [14, 22], pm10: 
 const histCache = {};
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 // 그래프 한 화면·보관 점 수 (펌웨어 hist::periodInfo points·capacity, DEC-UI-40)
-const GVIEW = [60, 60, 144, 180], GCAP = [180, 240, 432, 180];
+const GVIEW = [60, 60, 144, 180], GCAP = [360, 360, 432, 180];  // B8 (0.3.1): 10분 60분·1시간 6시간 보관
 const GPOINT_S = [10, 60, 600, 14400], GUNIT_S = [60, 60, 3600, 86400];
 // 모인 점 수: 보통 보관분 전체, 스크린샷 graph_short는 짧은 기록 (S.gShort[p])
 function gAvail(p) { return S.gShort && S.gShort[p] != null ? S.gShort[p] : GCAP[p]; }
@@ -1062,12 +1062,12 @@ function drawInfo() {
     txt(h.min.toFixed(2), 175, y, { s: 14, a: 'right', c: C.dim });
     txt(h.max.toFixed(2), 230, y, { s: 14, a: 'right', c: C.dim });
   });
-  // 펌웨어 drawInfo와 같은 9줄 (이름 x 10, 값 x 82, 14px, 18px 간격). 팬 세정 최악 "49710일 전 · 30일 주기" 154px
+  // 펌웨어 drawInfo와 같은 10줄 (이름 x 10, 값 x 82, 14px, 17px 간격). 팬 세정 최악 "49710일 전 · 30일 주기" 154px
   const up = Math.floor((performance.now() - bootMs) / 1000);
   [['펌웨어', '0.1.0'], ['가동', `${Math.floor(up / 86400)}일 ${String(Math.floor(up / 3600) % 24).padStart(2, '0')}:${String(Math.floor(up / 60) % 60).padStart(2, '0')}`],
-    ['화면', 'ILI9341'], ['여유 RAM', '70KB (전체 290KB)'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
+    ['화면', 'ILI9341'], ['여유 RAM', '70KB (전체 290KB)'], ['24시간', '최소 48 · 최대 70KB'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
     ['시각', '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b], i) => {
-    txt(a, 10, 100 + i * 18, { s: 14, c: C.dim }); txt(b, 82, 100 + i * 18, { s: 14 });
+    txt(a, 10, 98 + i * 17, { s: 14, c: C.dim }); txt(b, 82, 98 + i * 17, { s: 14 });  // 10줄 17px (B9 여유 힙 24시간 줄)
   });
   button('factory', 40, 266, 160, 34, '공장 초기화 (2초)', { stroke: C.danger, c: C.danger, hold: () => toast('공장 초기화 (시뮬레이터)') });
 }
