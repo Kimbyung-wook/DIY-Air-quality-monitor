@@ -82,4 +82,98 @@ T.case("응답 조립", function()
   T.eq(r, 'HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: 11\r\nConnection: close\r\n\r\n{"ok":true}')
 end)
 
+-- 가짜 소켓: luasocket receive 흉내. 가진 바이트보다 많이 달라고 하면 실제 소켓처럼 시간 제한까지
+-- 기다렸다 timeout을 냄 → waits로 셈 (예전 receive(512)가 짧은 요청에서 3초 늦던 원인)
+local function fake_sock(data)
+  local s = { data = data, pos = 1, waits = 0, calls = 0 }
+  s.recv = function(pattern)
+    s.calls = s.calls + 1
+    local rest = s.data:sub(s.pos)
+    if pattern == "*l" then
+      local i = rest:find("\n", 1, true)
+      if not i then
+        s.waits = s.waits + 1
+        s.pos = #s.data + 1
+        return nil, "timeout", rest
+      end
+      s.pos = s.pos + i
+      return (rest:sub(1, i - 1):gsub("\r", ""))
+    end
+    if #rest < pattern then
+      s.waits = s.waits + 1
+      s.pos = #s.data + 1
+      return nil, "timeout", rest
+    end
+    s.pos = s.pos + pattern
+    return rest:sub(1, pattern)
+  end
+  return s
+end
+
+local PUSH_BODY = '{"event":"sensor_error","value":"scd41","ts":12345}'
+local PUSH = "POST /push HTTP/1.1\r\nHost: 192.168.0.8:35417\r\nContent-Type: application/json\r\nContent-Length: "
+  .. #PUSH_BODY .. "\r\nConnection: close\r\n\r\n" .. PUSH_BODY
+
+T.case("read_request: 짧은 push 요청을 기다림 없이 바로 읽음", function()
+  T.truthy(#PUSH < 512, "512바이트보다 짧은 요청")
+  local s = fake_sock(PUSH)
+  local req, err = w.read_request(s.recv)
+  T.is_nil(err)
+  T.eq(req.method, "POST"); T.eq(req.path, "/push"); T.eq(req.body, PUSH_BODY)
+  T.eq(s.waits, 0, "시간 제한까지 기다린 횟수")
+  T.eq(s.pos, #PUSH + 1, "요청 바이트를 정확히 다 읽음")
+end)
+
+T.case("read_request: 본문 없는 GET", function()
+  local s = fake_sock("GET /push HTTP/1.1\r\nHost: x\r\n\r\n")
+  local req = w.read_request(s.recv)
+  T.eq(req.method, "GET"); T.eq(req.body, ""); T.eq(s.waits, 0)
+end)
+
+T.case("read_request: LF만 쓰는 요청", function()
+  local s = fake_sock("POST /push HTTP/1.1\nContent-Length: 2\n\n{}")
+  local req = w.read_request(s.recv)
+  T.eq(req.body, "{}"); T.eq(s.waits, 0)
+end)
+
+T.case("read_request: 뒤에 더 온 바이트는 읽지 않음", function()
+  local s = fake_sock(PUSH .. "GARBAGE")
+  T.eq(w.read_request(s.recv).body, PUSH_BODY)
+  T.eq(s.data:sub(s.pos), "GARBAGE")
+end)
+
+T.case("read_request: Content-Length 없는 POST → 오류(400)", function()
+  local s = fake_sock("POST /push HTTP/1.1\r\nHost: x\r\n\r\n{}")
+  local req, err = w.read_request(s.recv)
+  T.is_nil(req); T.eq(err, "no content-length"); T.eq(s.waits, 0)
+end)
+
+T.case("read_request: 잘못된·음수·소수 Content-Length", function()
+  for _, v in ipairs({ "abc", "-1", "1.5" }) do
+    local req, err = w.read_request(fake_sock("POST /push HTTP/1.1\r\nContent-Length: " .. v .. "\r\n\r\n").recv)
+    T.is_nil(req, v); T.eq(err, "bad content-length", v)
+  end
+end)
+
+T.case("read_request: 너무 큼 (본문 길이·머리)", function()
+  local req, err = w.read_request(fake_sock("POST /push HTTP/1.1\r\nContent-Length: 9000\r\n\r\n").recv)
+  T.is_nil(req); T.eq(err, "too large")
+  req, err = w.read_request(fake_sock("POST /push HTTP/1.1\r\nX: " .. string.rep("a", 9000) .. "\r\n\r\n").recv)
+  T.is_nil(req); T.eq(err, "too large")
+end)
+
+T.case("read_request: 머리·본문이 덜 오면 시간 초과 오류", function()
+  local req, err = w.read_request(fake_sock("POST /push HTTP/1.1\r\nContent-Le").recv)
+  T.is_nil(req); T.eq(err, "head: timeout")
+  req, err = w.read_request(fake_sock("POST /push HTTP/1.1\r\nContent-Length: 10\r\n\r\n{\"a\"").recv)
+  T.is_nil(req); T.eq(err, "body: timeout (4/10)")
+end)
+
+T.case("read_request: 빈 요청·잘못된 요청줄", function()
+  local req, err = w.read_request(fake_sock("\r\n").recv)
+  T.is_nil(req); T.eq(err, "empty request")
+  req, err = w.read_request(fake_sock("HELLO\r\n\r\n").recv)
+  T.is_nil(req); T.eq(err, "bad request line")
+end)
+
 return T

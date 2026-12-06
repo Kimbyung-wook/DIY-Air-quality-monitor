@@ -115,6 +115,54 @@ function M.parse_request(buf)
   return { method = method, path = path, headers = h, body = rest:sub(1, n) }
 end
 
+-- 소켓에서 요청 하나 읽기 (허브 /push 서버).
+-- recv(pattern)은 luasocket receive와 같은 약속: "*l" → 줄(LF·CR 뺌), 숫자 n → n바이트,
+-- 실패면 nil, 오류("timeout"·"closed"), 받은 부분.
+-- 머리는 줄 단위로 빈 줄까지, 본문은 Content-Length만큼만 받음 → 연결을 닫지 않는 짧은 요청도
+-- 바로 처리됨 (예전에는 receive(512)가 512바이트나 시간 제한(3초)을 기다려 늘 3초 늦었음, 2026-12-06).
+-- 반환: parse_request와 같은 표, 또는 nil, 오류
+function M.read_request(recv)
+  local head = {}
+  local size = 0
+  while true do
+    local line, err = recv("*l")
+    if not line then return nil, "head: " .. tostring(err) end
+    line = line:gsub("\r$", "")
+    size = size + #line + 2
+    if size > M.MAX_REQUEST then return nil, "too large" end
+    if line == "" then
+      if #head == 0 then return nil, "empty request" end
+      break
+    end
+    head[#head + 1] = line
+  end
+  local method, path = head[1]:match("^(%u+)%s+(%S+)%s+HTTP/%d%.%d$")
+  if not method then return nil, "bad request line" end
+  table.remove(head, 1)
+  local req = { method = method, path = path, headers = lower_headers(head) }
+  local cl = req.headers["content-length"]
+  -- 본문이 있는 메서드는 Content-Length 필수 (chunked 요청은 받지 않음)
+  if not cl and (req.method == "POST" or req.method == "PUT") then
+    return nil, "no content-length"
+  end
+  local n = 0
+  if cl then
+    n = tonumber(cl)
+    if not n or n < 0 or n ~= math.floor(n) then return nil, "bad content-length" end
+  end
+  if size + n > M.MAX_REQUEST then return nil, "too large" end
+  local body = ""
+  if n > 0 then
+    local data, err, partial = recv(n)
+    if not data then
+      return nil, "body: " .. tostring(err) .. " (" .. #(partial or "") .. "/" .. n .. ")"
+    end
+    body = data
+  end
+  req.body = body
+  return req
+end
+
 function M.build_response(code, reason, body)
   body = body or ""
   return string.format(

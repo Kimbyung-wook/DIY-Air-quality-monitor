@@ -216,6 +216,49 @@ def run_integration(lua) -> tuple[int, list[str]]:
         assert "hub_registered" in doc and "time_synced" in doc
     case("/api/pair 창 열림에만 한 번", pair)
 
+    def push_read_fast():
+        """실제 TCP 소켓으로: 연결을 닫지 않는 짧은 push 요청이 시간 제한(3초)을 기다리지 않고 바로 읽혀야 함.
+        recv는 cosock/luasocket receive("*l" | n)를 흉내 (시간 제한 3초 = push_server settimeout)."""
+        import time
+        listener = socket.socket()
+        listener.bind(("127.0.0.1", 0))
+        listener.listen(1)
+        lport = listener.getsockname()[1]
+        body = b'{"event":"sensor_error","value":"scd41","ts":12345}'
+        head = (b"POST /push HTTP/1.1\r\nHost: 127.0.0.1\r\nContent-Type: application/json\r\n"
+                b"Content-Length: %d\r\n\r\n" % len(body))
+        cli = socket.create_connection(("127.0.0.1", lport), timeout=5)
+        cli.sendall(head + body)  # 기기처럼 보내고 응답을 기다림 (닫지 않음)
+        conn, _ = listener.accept()
+        conn.settimeout(3)
+        f = conn.makefile("rb")
+
+        def recv(pattern):
+            try:
+                if pattern == "*l":
+                    line = f.readline()
+                    if not line:
+                        return None, "closed", ""
+                    return line.rstrip(b"\n").replace(b"\r", b"").decode("utf-8")
+                data = f.read(int(pattern))
+                if len(data) < int(pattern):
+                    return None, "closed", data.decode("utf-8")
+                return data.decode("utf-8")
+            except socket.timeout:
+                return None, "timeout", ""
+        t0 = time.monotonic()
+        req, err = two(wire.read_request)(recv)
+        elapsed = time.monotonic() - t0
+        conn.sendall(wire.build_response(200, "OK", '{"ok":true}').encode("utf-8"))
+        reply = cli.recv(4096)
+        for s_ in (f, conn, cli, listener):
+            s_.close()
+        assert req is not None, err
+        assert req.path == "/push" and req.body == body.decode(), req.body
+        assert elapsed < 0.5, f"{elapsed:.2f}s (3초 시간 제한을 기다림)"
+        assert reply.startswith(b"HTTP/1.1 200 OK"), reply
+    case("짧은 push 요청이 기다림 없이 바로 처리됨 (실제 소켓)", push_read_fast)
+
     srv.shutdown()
     print(f"  integration: 통과 {passed}, 실패 {len(failures)}")
     return passed, failures

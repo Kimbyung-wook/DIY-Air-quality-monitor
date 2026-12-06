@@ -35,18 +35,9 @@ function M.start(driver, on_push)
   local function handle(client)
     client:settimeout(3)
     local peer_ip = client:getpeername()
-    local buf, req = "", nil
-    while true do
-      local data, rerr, partial = client:receive(512)
-      data = data or partial
-      if data and #data > 0 then buf = buf .. data end
-      local perr
-      req, perr = wire.parse_request(buf)
-      if req or perr or rerr then
-        if perr then log.warn("[aq] push 요청 해석 실패: " .. perr) end
-        break
-      end
-    end
+    -- 머리는 줄 단위, 본문은 Content-Length만큼 (receive(512)는 짧은 요청에서 3초 시간 제한까지 기다렸음)
+    local req, perr = wire.read_request(function(pattern) return client:receive(pattern) end)
+    if not req then log.warn("[aq] push 요청 해석 실패 " .. tostring(peer_ip) .. ": " .. tostring(perr)) end
     local code, reason, body = 400, "Bad Request", '{"ok":false}'
     if req and req.method == "POST" and req.path == "/push" then
       local doc = json.decode(req.body)
