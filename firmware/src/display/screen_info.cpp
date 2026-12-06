@@ -44,7 +44,9 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     snprintf(mem, sizeof mem, "%luK · PSRAM %luK", static_cast<unsigned long>(s.free_heap / 1024),
              static_cast<unsigned long>(s.free_psram / 1024));
   } else {
-    snprintf(mem, sizeof mem, "%lu KB", static_cast<unsigned long>(s.free_heap / 1024));
+    // 여유 / 전체 = 힙 기준 (ESP.getFreeHeap / getHeapSize). 칩 SRAM 520KB 중 힙으로 잡힌 몫이라 전체가 그보다 작음 (사용자 2026-12-06)
+    snprintf(mem, sizeof mem, "%luKB (전체 %luKB)", static_cast<unsigned long>(s.free_heap / 1024),
+             static_cast<unsigned long>(s.heap_total / 1024));
   }
   char reason[40] = "?", boot[32] = "?", clock[32], fan[ui::kFanCleanTextLen] = "-";
   const int tz = ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin;

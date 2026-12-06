@@ -152,6 +152,7 @@ ui::Snapshot collect(uint32_t now) {
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
   s.free_heap = ESP.getFreeHeap();
+  s.heap_total = ESP.getHeapSize();
   s.free_psram = ESP.getFreePsram();
   return s;
 }

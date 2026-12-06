@@ -728,7 +728,7 @@ void test_info_worst_case_fits_buffer() {
   s.sen68_product = product;
   s.panel = "unknown";
   s.fw_version = fw;
-  s.free_heap = s.free_psram = UINT32_MAX;
+  s.free_heap = s.free_psram = s.heap_total = UINT32_MAX;
   s.wifi_connected = true;
   s.wifi_rssi = INT32_MIN;
 
