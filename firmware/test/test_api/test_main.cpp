@@ -51,10 +51,13 @@ class FakeBackend : public Backend {
     x->link[1].crc = 2;
     x->i2c_recoveries = 1;
     x->ze07_bad_frames = 9;
-    x->heap8_free = 21000;
-    x->heap8_min = 9000;
-    x->heap8_max_block = 11000;
-    x->hist_iram_bytes = 79920;
+    x->free_heap_min_boot = 9000;
+    x->heap_max_block = 11000;
+    x->hist_iram_bytes = 69120;
+    x->http_ok = 120;
+    x->http_fail = 3;
+    x->push_ok = 7;
+    x->push_fail = 1;
   }
   FanCleanInfo fan;
   ui::TempSource temp_source = ui::TempSource::Sht45;
@@ -441,11 +444,15 @@ void test_info_free_heap_24h() {
   TEST_ASSERT_EQUAL_UINT32(61000, d["free_heap"].as<uint32_t>());
   TEST_ASSERT_EQUAL_UINT32(48500, d["free_heap_min_24h"].as<uint32_t>());
   TEST_ASSERT_EQUAL_UINT32(70200, d["free_heap_max_24h"].as<uint32_t>());
-  // 0.3.2 8비트 힙
-  TEST_ASSERT_EQUAL_UINT32(21000, d["heap8_free"].as<uint32_t>());
-  TEST_ASSERT_EQUAL_UINT32(9000, d["heap8_min"].as<uint32_t>());
-  TEST_ASSERT_EQUAL_UINT32(11000, d["heap8_max_block"].as<uint32_t>());
-  TEST_ASSERT_EQUAL_UINT32(79920, d["hist_iram_bytes"].as<uint32_t>());
+  // 0.3.2 8비트 힙 (free_heap과 같은 기준)·송신 통계
+  TEST_ASSERT_EQUAL_UINT32(9000, d["free_heap_min_boot"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(11000, d["heap_max_block"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(69120, d["hist_iram_bytes"].as<uint32_t>());
+  TEST_ASSERT_TRUE(d["heap8_free"].isNull());  // 0.3.2 개발 중 이름은 없앰 (free_heap과 같음)
+  TEST_ASSERT_EQUAL_UINT32(120, d["net"]["http_ok"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(3, d["net"]["http_fail"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(7, d["net"]["push_ok"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(1, d["net"]["push_fail"].as<uint32_t>());
 }
 
 // fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
@@ -808,7 +815,8 @@ void test_info_worst_case_fits_buffer() {
   x.fan_clean.running = false;
   for (LinkStats& l : x.link) l.ok = l.nack = l.crc = l.timeout = l.restarts = UINT32_MAX;
   x.i2c_recoveries = x.ze07_frames = x.ze07_bad_frames = UINT32_MAX;
-  x.heap8_free = x.heap8_min = x.heap8_max_block = x.hist_iram_bytes = UINT32_MAX;
+  x.free_heap_min_boot = x.heap_max_block = x.hist_iram_bytes = UINT32_MAX;
+  x.http_ok = x.http_fail = x.push_ok = x.push_fail = UINT32_MAX;
 
   static char buf[Service::kBufSize];
   const size_t n = buildInfo(s, x, buf, sizeof buf);
@@ -865,6 +873,7 @@ void test_settings_worst_case_fits_buffer() {
 void test_reason_phrase_and_head() {
   TEST_ASSERT_EQUAL_STRING("Too Many Requests", reasonPhrase(429));
   TEST_ASSERT_EQUAL_STRING("Unauthorized", reasonPhrase(401));
+  TEST_ASSERT_EQUAL_STRING("Accepted", reasonPhrase(202));  // FRC 시작 (0.3.2: 모든 응답 머리를 직접 만듦)
   TEST_ASSERT_EQUAL_STRING("", reasonPhrase(299));
   Response ok;
   char head[160];

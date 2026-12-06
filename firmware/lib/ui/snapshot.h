@@ -103,9 +103,11 @@ struct Snapshot {
   bool raw_valid[kSensorCount] = {};
   const char* panel = "?";                 // TFT 컨트롤러 이름 (기기 정보 화면)
   const char* fw_version = "?";
-  uint32_t free_heap = 0, free_psram = 0;  // 바이트
-  uint32_t heap_total = 0;  // 힙 전체 (ESP.getHeapSize, 내부 RAM 중 힙으로 잡힌 크기). 기기 정보 "(전체 …)"
-  // 여유 힙 24시간 최소·최대 (B9, 바이트, 0 = 아직 없음). 켠 지 24시간 전이면 켠 뒤 값. main이 채움
+  // 여유 RAM (바이트, 0.3.2부터 8비트 힙 = MALLOC_CAP_INTERNAL|8BIT: malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM.
+  // 예전 ESP.getFreeHeap()은 IRAM 32비트 전용 힙까지 세서 실제보다 컸음). free_psram은 PSRAM 보드만
+  uint32_t free_heap = 0, free_psram = 0;
+  uint32_t heap_total = 0;  // 8비트 힙 전체 (heap_caps_get_total_size, 같은 기준). 기기 정보 "(전체 …)"
+  // 여유 RAM 24시간 최소·최대 (B9, 바이트, free_heap과 같은 기준, 0 = 아직 없음). 켠 지 24시간 전이면 켠 뒤 값. main이 채움
   uint32_t free_heap_min_24h = 0, free_heap_max_24h = 0;
 
   bool demo = false;  // 화면 배치 확인용 가짜 값이면 상태바에 "데모" 표시

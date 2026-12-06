@@ -175,8 +175,10 @@ ui::Snapshot collect(uint32_t now) {
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
-  s.free_heap = ESP.getFreeHeap();
-  s.heap_total = ESP.getHeapSize();
+  // 여유 RAM = 8비트 힙 (0.3.2): malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM. ESP.getFreeHeap()(MALLOC_CAP_INTERNAL)은
+  // IRAM 32비트 전용 힙까지 세서 실제 여유보다 큼 (0.3.1 OTA 실패 때 free_heap 49KB인데 4KB malloc 실패)
+  s.free_heap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  s.heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   // 여유 힙 24시간 최소·최대 (B9 0.3.1): 스냅샷마다(1초) 표본 → 1시간 칸 24개
   g_heap24.add(s.free_heap, now);
   s.free_heap_min_24h = g_heap24.min();
@@ -633,7 +635,7 @@ void setup() {
   // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
   // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
   hist::setTierAllocator(tierAllocIramFirst, nullptr);
-  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();
@@ -642,8 +644,8 @@ void setup() {
                 g_rec != nullptr && g_rec->tiersOk() ? "OK" : "할당 실패", static_cast<unsigned>(g_tier_iram_bytes),
                 static_cast<unsigned>(g_tier_dram_bytes), static_cast<unsigned>(g_tier_fail),
                 static_cast<unsigned>(sizeof(hist::Recorder)), static_cast<unsigned long>(heap8_before),
-                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
-                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
+                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
+                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값

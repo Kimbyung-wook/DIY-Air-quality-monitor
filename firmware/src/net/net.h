@@ -58,6 +58,9 @@ void closePairing();
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms);
 
 const Status& status();
+// HTTP 응답·허브 푸시 송신 통계 (0.3.2, /api/info "net")
+const net::SendStats& httpStats();
+const net::SendStats& pushStats();
 uint32_t epochNow();  // 허브가 시각을 주기 전이면 0 (DEC-NET-02)
 // 허브 시각 (UTC epoch). 장치 시각이 없거나 5초 넘게 어긋날 때만 맞춤. 맞췄으면 true
 bool setClockFromHub(uint32_t hub_epoch);

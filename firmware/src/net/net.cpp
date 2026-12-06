@@ -4,11 +4,12 @@
 #include <ArduinoOTA.h>
 #include <DNSServer.h>
 #include <ESPmDNS.h>
-#include <HTTPClient.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <errno.h>
 #include <esp_heap_caps.h>
 #include <esp_random.h>
+#include <lwip/sockets.h>  // send·select (제한 시간 송신, 0.3.2)
 #include <sys/time.h>
 #include <time.h>
 
@@ -37,6 +38,11 @@ ArduinoOTAClass* g_ota = nullptr;
 // OTA 중 loop 워치독을 우리가 껐는지 (0.3.2). ArduinoOTA는 Update.begin 실패(메모리 부족 등) 때 onStart 없이
 // onError를 부름 → 끄지 않은 워치독을 다시 켜면 esp_task_wdt_add 실패 ("Failed to add loop task to WDT")
 bool g_ota_wdt_off = false;
+// 8비트 힙 = malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM (IRAM 32비트 전용 힙 제외, 0.3.2)
+constexpr uint32_t kHeap8 = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+// 송신 통계·로그 줄이기 (0.3.2, /api/info "net")
+net::SendStats g_http_stats, g_push_stats;
+net::LogThrottle g_http_log, g_push_log;
 bool g_restart_pending = false;
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;
@@ -157,6 +163,60 @@ void handleSave() {
   g_restart_at = millis() + 2000;
 }
 
+// 제한 시간 송신 (0.3.2): 머리 + 본문을 소켓에 MSG_DONTWAIT로 직접, 전체 BoundedSend::kBudgetMs까지.
+// WiFiClient::write는 EAGAIN이면 select 1초 × 10번까지 loop를 막아 워치독 재부팅을 부름 (0.3.1 기기, 8비트 힙 부족 때).
+// 결과: Done 또는 GiveUp*. 포기 처리(연결 닫기·통계·로그)는 부른 쪽
+net::BoundedSend::Next writeBounded(WiFiClient& cl, const char* head, size_t hn, const char* body, size_t bn,
+                                    uint32_t budget_ms, size_t* sent) {
+  const int fd = cl.fd();
+  net::BoundedSend b;
+  net::BoundedSend::Next nx = fd < 0 ? net::BoundedSend::Next::GiveUpError : b.begin(hn + bn, millis(), budget_ms);
+  while (nx == net::BoundedSend::Next::Write || nx == net::BoundedSend::Next::Wait) {
+    if (nx == net::BoundedSend::Next::Wait) {
+      fd_set ws;
+      FD_ZERO(&ws);
+      FD_SET(fd, &ws);
+      timeval tv;
+      tv.tv_sec = 0;
+      tv.tv_usec = static_cast<long>(b.waitMs(millis())) * 1000L;
+      select(fd + 1, nullptr, &ws, nullptr, &tv);  // 쓸 수 있거나 시간이 되면 다시 send (결과는 onResult가 판단)
+    }
+    const size_t off = b.sent();
+    const char* p = off < hn ? head + off : body + (off - hn);
+    const size_t n = off < hn ? hn - off : bn - (off - hn);
+    const ssize_t r = send(fd, p, n, MSG_DONTWAIT);
+    const int err = errno;
+    const bool would_block = r < 0 ? (err == EAGAIN || err == EWOULDBLOCK) : r == 0;
+    nx = b.onResult(static_cast<long>(r), would_block, millis());
+  }
+  if (sent != nullptr) *sent = b.sent();
+  return nx;
+}
+
+// API 응답 (상태 줄·Content-Length·Connection: close, 429면 Retry-After). WebServer send_P 대신 직접 써서 막히는 시간을 제한.
+// 핸들러가 send하지 않으면 WebServer는 응답을 더 쓰지 않음 (_finalizeResponse는 chunked일 때만)
+void sendApiResponse(const api::Response& r) {
+  const size_t len = strlen(r.body);
+  char head[192];
+  const size_t h = api::buildResponseHead(r, len, head, sizeof head);
+  WiFiClient cl = g_server.client();
+  if (h == 0) {  // 머리가 안 들어감 (일어나지 않음): 연결만 닫음
+    cl.stop();
+    return;
+  }
+  size_t sent = 0;
+  const net::BoundedSend::Next nx = writeBounded(cl, head, h, r.body, len, net::BoundedSend::kBudgetMs, &sent);
+  g_http_stats.count(nx);
+  if (nx == net::BoundedSend::Next::Done) return;
+  uint32_t skipped = 0;
+  if (g_http_log.allow(millis(), &skipped))
+    Serial.printf("[net] HTTP 응답 송신 포기 (%s, %u/%u B, 8비트 힙 %u B, 실패 누적 %lu, 줄인 로그 %lu)\n",
+                  nx == net::BoundedSend::Next::GiveUpTimeout ? "시간 초과" : "연결 오류", static_cast<unsigned>(sent),
+                  static_cast<unsigned>(h + len), static_cast<unsigned>(heap_caps_get_free_size(kHeap8)),
+                  static_cast<unsigned long>(g_http_stats.failures()), static_cast<unsigned long>(skipped));
+  cl.stop();
+}
+
 void handleAll() {
   const String uri = g_server.uri();
   if (uri.startsWith("/api/")) {
@@ -173,22 +233,7 @@ void handleAll() {
              static_cast<unsigned>(a[2]), static_cast<unsigned>(a[3]));
     q.remote_ip = ip;
     q.now_ms = millis();
-    const api::Response r = g_api->handle(q);
-    const size_t len = strlen(r.body);
-    if (r.retry_after_s > 0) {
-      // 429 (DES-SEC-03): WebServer는 429의 reason phrase를 비워 보내고 Retry-After를 넣을 길이 없어 소켓에 직접 씀.
-      // 핸들러가 아무것도 send하지 않으면 WebServer는 응답을 더 쓰지 않음 (_finalizeResponse는 chunked일 때만)
-      char head[160];
-      const size_t h = api::buildResponseHead(r, len, head, sizeof head);
-      WiFiClient cl = g_server.client();
-      if (h > 0) {
-        cl.write(reinterpret_cast<const uint8_t*>(head), h);
-        cl.write(reinterpret_cast<const uint8_t*>(r.body), len);
-        return;
-      }
-    }
-    // 응답 버퍼(최대 3 KB)를 그대로 보냄 (send(…, const char*)는 String으로 한 번 복사함, D6)
-    g_server.send_P(r.status, "application/json", r.body, len);
+    sendApiResponse(g_api->handle(q));
     return;
   }
   if (g_st.ap_active) {
@@ -209,7 +254,10 @@ void handleAll() {
   // 모르는 경로: 누가 부르는지 볼 수 있게 시리얼에 (예: favicon, 옛 경로)
   Serial.printf("[http] 404 %s %s (%s)\n", methodName(g_server.method()), uri.c_str(),
                 g_server.client().remoteIP().toString().c_str());
-  g_server.send(404, "application/json", "{\"error\":\"not found\"}");
+  api::Response r;
+  r.status = 404;
+  r.body = "{\"error\":\"not found\"}";
+  sendApiResponse(r);
 }
 
 // 모든 경로·메서드를 handleAll로 보내는 핸들러 (본문 "plain"은 WebServer가 그대로 읽음)
@@ -266,8 +314,8 @@ void startOta() {
     otaRestoreWdt();
     // 1 시작 = Update.begin 실패: 대개 4KB 버퍼 malloc 실패 (일반 RAM 부족). 그때 8비트 힙을 같이 남김
     Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝), 8비트 힙 %u B, 가장 큰 블록 %u B\n",
-                  static_cast<int>(e), static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
-                  static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
+                  static_cast<int>(e), static_cast<unsigned>(heap_caps_get_free_size(kHeap8)),
+                  static_cast<unsigned>(heap_caps_get_largest_free_block(kHeap8)));
   });
   g_ota->begin();
   static bool advertised = false;  // _arduino._tcp 광고 (비밀번호 있음), 한 번만
@@ -298,25 +346,63 @@ void startServices() {
 
 // 허브 푸시 타임아웃 (D1): 허브와 측정기는 같은 LAN(같은 공유기)이라 TCP 연결은 보통 수 ms, 허브 Edge 드라이버의
 // cosock 서버 응답도 수십 ms 안. 모뎀 절전(WiFi.setSleep(true))의 비컨 간격 지연(약 100~300ms)까지 넣어 연결 300ms,
-// 응답 800ms. sendPush는 loop를 막으므로 허브가 꺼져 있을 때 막히는 시간을 1.5+1.5초에서 최대 약 1.1초로 줄임.
-// 실패하면 PushQueue가 5초 뒤 한 번 더 보내고, 그래도 안 되면 허브의 30초 폴링이 보정 (DES-NET-04)
-constexpr int32_t kPushConnectTimeoutMs = 300;
-constexpr uint16_t kPushReplyTimeoutMs = 800;
+// 응답 800ms였음. 0.3.2: loop가 막히는 시간을 1초 안으로 (연결 250 + 송신 250 + 응답 450 ms).
+// HTTPClient 대신 WiFiClient에 직접: HTTPClient·WiFiClient::write는 EAGAIN이면 최대 10초 막힘 (8비트 힙 부족 때).
+// 응답이 늦어 실패로 셌어도 PushQueue가 5초 뒤 한 번 더 보내고 (허브는 같은 이벤트를 두 번 받아도 같은 값),
+// 그래도 안 되면 허브의 30초 폴링이 보정 (DES-NET-04)
+constexpr int32_t kPushConnectTimeoutMs = 250;
+constexpr uint32_t kPushSendBudgetMs = 250;
+constexpr uint32_t kPushReplyTimeoutMs = 450;
 
 bool sendPush(const net::PushEvent& e) {
   const cfg::Config& c = g_host->config();
   if (c.hub_host[0] == '\0' || !g_st.connected) return false;
   char body[128];
-  if (api::buildPush(e.event, e.value, e.ts, body, sizeof body) == 0) return false;
-  HTTPClient http;
-  http.setConnectTimeout(kPushConnectTimeoutMs);
-  http.setTimeout(kPushReplyTimeoutMs);
-  if (!http.begin(c.hub_host, c.hub_port, "/push")) return false;
-  http.addHeader("Content-Type", "application/json");
-  const int code = http.POST(reinterpret_cast<uint8_t*>(body), strlen(body));
-  http.end();
-  Serial.printf("[push] %s %s → %d\n", e.event, e.value, code);
-  return code >= 200 && code < 300;
+  const size_t bn = api::buildPush(e.event, e.value, e.ts, body, sizeof body);
+  if (bn == 0) return false;
+  char head[160];
+  const size_t hn = net::buildPushHead(c.hub_host, static_cast<uint16_t>(c.hub_port), bn, head, sizeof head);
+  if (hn == 0) return false;
+  WiFiClient cl;
+  if (!cl.connect(c.hub_host, static_cast<uint16_t>(c.hub_port), kPushConnectTimeoutMs)) {
+    g_push_stats.count(net::BoundedSend::Next::GiveUpError);
+    uint32_t skipped = 0;
+    if (g_push_log.allow(millis(), &skipped))
+      Serial.printf("[push] %s:%d 연결 실패 (실패 누적 %lu, 줄인 로그 %lu)\n", c.hub_host, c.hub_port,
+                    static_cast<unsigned long>(g_push_stats.failures()), static_cast<unsigned long>(skipped));
+    return false;
+  }
+  size_t sent = 0;
+  net::BoundedSend::Next nx = writeBounded(cl, head, hn, body, bn, kPushSendBudgetMs, &sent);
+  int code = -1;
+  if (nx == net::BoundedSend::Next::Done) {
+    // 상태 줄 한 줄만 읽음 (본문은 버림)
+    char line[48];
+    size_t k = 0;
+    const uint32_t t0 = millis();
+    while (millis() - t0 < kPushReplyTimeoutMs) {
+      if (cl.available() > 0) {
+        const int ch = cl.read();
+        if (ch < 0 || ch == '\n') break;
+        if (k < sizeof line - 1) line[k++] = static_cast<char>(ch);
+      } else if (!cl.connected()) {
+        break;
+      } else {
+        delay(2);
+      }
+    }
+    line[k] = '\0';
+    code = net::parseHttpStatus(line);
+    if (code < 0) nx = net::BoundedSend::Next::GiveUpTimeout;  // 응답이 없거나 늦음
+  }
+  cl.stop();
+  const bool ok = code >= 200 && code < 300;
+  g_push_stats.count(ok ? net::BoundedSend::Next::Done
+                        : (nx == net::BoundedSend::Next::GiveUpError ? nx : net::BoundedSend::Next::GiveUpTimeout));
+  uint32_t skipped = 0;
+  if (ok || g_push_log.allow(millis(), &skipped))
+    Serial.printf("[push] %s %s → %d\n", e.event, e.value, code);
+  return ok;
 }
 
 }  // namespace
@@ -425,6 +511,8 @@ void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) 
 }
 
 const Status& status() { return g_st; }
+const net::SendStats& httpStats() { return g_http_stats; }
+const net::SendStats& pushStats() { return g_push_stats; }
 const char* deviceId() { return g_id; }
 const char* hostname() { return g_host_name; }
 
