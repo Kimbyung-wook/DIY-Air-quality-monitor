@@ -56,7 +56,8 @@
 **시험**
 - native 308 통과, esp32 빌드 (플래시 67.1%·RAM 18.3%)
 - 장입 직후 (PM, API): `fw` "0.3.0", `free_heap` 67,164, `menu_timeout_s` 30, `link.sht45` nack 0
-- 사용자 화면 확인 전: 메인 복귀·예외, 화면 설정 "복귀 (초)", 메인 쪽 넘기기·쪽 점, 그래프 관성 (속도·감속 조정), 30일 점 생성 (4시간 칸이 지나야 보임)
+- 2026-12-06 사용자 확인 (fw 0.3.0, USB 장입): 메인 복귀 통과 (REQ-UI-53, 예외·설정 변경은 아직), 메인 쪽 넘기기 통과 (REQ-UI-54). API `heap_total` 300,980, sen68·sht45 nack 0
+- 남음: 그래프 관성 (기록이 짧아 못 봄, REQ-UI-51·DEC-UI-45), 30일 고정 칸 점 (기록이 쌓인 뒤, DEC-DATA-04) ([확인 기록](measurements/2026-12-04-device-checklist.md#실기-확인-기록--2026-12-06-fw-030-usb-장입), [VERIFY_LOG](VERIFY_LOG.md))
 
 ## 0.2.1
 

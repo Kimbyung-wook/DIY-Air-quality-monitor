@@ -11,9 +11,9 @@
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
-| 실물 확인 | 17 | 구현 · 실물 확인 11, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 13 | 구현 · 실물 부분 확인 11, 구현 · 시험 통과 · 실물 부분 확인 2 |
-| 실물 미확인 | 101 | 구현 · 실물 미확인 98, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 확인 | 18 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 6 |
+| 실물 부분 확인 | 14 | 구현 · 실물 부분 확인 12, 구현 · 시험 통과 · 실물 부분 확인 2 |
+| 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 6 | 4 | 38 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 5 | 36 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
@@ -142,7 +142,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 48: 확인 6 · 부분 4 · 미확인 38. 폐기 14.
+유효 48: 확인 7 · 부분 5 · 미확인 36. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -198,8 +198,8 @@
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44, DEC-UI-45 | lib/ui/menu (`onGraphDrag`·관성 `tick`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·관성 시험 (b9941f2)·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-51] |
 | REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-52 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
-| REQ-UI-53 | DES-UI-02, DES-NET-03, DES-DATA-02 | DEC-UI-46 | lib/ui/menu (`Menu::tick` 메인 복귀, `setPairingActive`·`setWifiSetupActive` 예외), lib/ui/settings_model.h (`menu_timeout_s`, `kMenuTimeoutRange`), lib/ui/touch_layout.h·src/display/screen_settings.cpp ("복귀 (초)" −/+), lib/settings/config.cpp (태그 23), lib/api (`menu_timeout_s`), src/main.cpp (`pollTouch` → `g_menu.tick`, `updateScreen` → `setPairingActive`) | test_menu (복귀·예외·스텝퍼, b9941f2), test_settings (태그 23 왕복·0.2.x 골든 바이트 → 30·범위 밖), test_api (menu_timeout_s 400), 시뮬레이터 display.png | VER-UI-53 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-53 | DES-UI-02, DES-NET-03, DES-DATA-02 | DEC-UI-46 | lib/ui/menu (`Menu::tick` 메인 복귀, `setPairingActive`·`setWifiSetupActive` 예외), lib/ui/settings_model.h (`menu_timeout_s`, `kMenuTimeoutRange`), lib/ui/touch_layout.h·src/display/screen_settings.cpp ("복귀 (초)" −/+), lib/settings/config.cpp (태그 23), lib/api (`menu_timeout_s`), src/main.cpp (`pollTouch` → `g_menu.tick`, `updateScreen` → `setPairingActive`) | test_menu (복귀·예외·스텝퍼, b9941f2), test_settings (태그 23 왕복·0.2.x 골든 바이트 → 30·범위 밖), test_api (menu_timeout_s 400), 시뮬레이터 display.png | VER-UI-53 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-53] |
+| REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -336,3 +336,4 @@
 [^st-18]: 2026-12-03, NodeMCU-32S·Hub v3, 펌웨어 업로드 재부팅 44초 뒤 hub_registered·time_synced true
 [^sen-01-dev]: 2026-12-06 NodeMCU-32S fw 0.2.1: SHT45 2초 읽기 nack 0 (측정 대기 15ms, 8e6aef5). 2026-12-05 사용자: SEN68·SHT45 1초 화면 갱신, SCD41 값 바뀜. 주기를 로그로 잰 것은 아님.
 [^ui-51]: 2026-12-06 fw 0.2.0 사용자: 끌기 통과 (VERIFY_LOG). fw 0.3.0에서 관성(DEC-UI-45)을 더해 관성 부분은 실물 미확인.
+[^ui-53]: 2026-12-06 NodeMCU-32S fw 0.3.0 사용자: 기본 30초 메인 복귀 확인. 예외 화면·편집 값 버림·복귀 시간 변경은 미확인.
