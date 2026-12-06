@@ -68,7 +68,7 @@
 | 동작 | 결과 | 뒤처리 | 근거 |
 |---|---|---|---|
 | CO2 FRC | 준 기준값으로 센서 보정이 바뀜 | 실외·환기된 공기(약 420ppm)에서만[^frc] | [sensors.md](sensors.md) SCD41, DES-SEN-02 |
-| API 토큰 [재생성] | 옛 토큰으로 API 401·OTA 거부 | 측정기 [허브 연결] 2초 다시, `AQ_OTA_TOKEN`에 새 토큰[^regen] | [edge/install.md](edge/install.md) §6, [firmware-upload.md](firmware-upload.md) §2 |
+| API 토큰 [재생성] | 옛 토큰으로 API 401·OTA 거부 | 측정기 [허브 연결] 2초 다시, `AQ_OTA_TOKEN`에 새 토큰[^regen] | [edge/install.md](edge/install.md) §6, [firmware-upload.md](firmware-upload.md) §3 |
 | 공장 초기화 | 설정·경고 기준·토큰·**Wi-Fi**·구독·그래프 기록·팬 세정 기록 지움[^reset] | Wi-Fi 설정(§7 S5)·[허브 연결]·OTA 토큰 다시 | DES-UI-07, [UI_DESIGN.md](../UI_DESIGN.md) |
 | Wi-Fi 설정 모드 | 새 설정 저장 전까지 기존 설정 유지 | 자격 증명이 있으면 10분 뒤 닫힘 | DES-NET-01 |
 
@@ -624,11 +624,11 @@ SEN68과 SHT45 + 브레이크아웃 스택을 붙이고 QT 케이블 2개를 냄
 1. `cd firmware` → `pio run -e esp32`
 2. 다운로드 모드: **BOOT를 누른 채 EN을 눌렀다 떼고, BOOT를 뗌** (이 보드는 자동 리셋이 안 됨)
 3. `pio run -e esp32 -t upload --upload-port COMn`[^comport]
-   - 실패하면 esptool `--before no_reset` 직접 (명령 원문은 [firmware-upload.md §1](firmware-upload.md))
+   - 실패하면 esptool `--before no_reset` 직접 (명령 원문은 [firmware-upload.md 부록 A](firmware-upload.md#부록-a-예전-기기-이전-2026-12-04))
 4. 시리얼 `pio device monitor -e esp32`: `[hist] LittleFS OK (… / 393216 bytes)`, `[ota] 준비 (포트 3232, 비밀번호 = API 토큰)`
 
 - 새 보드는 첫 부팅에 LittleFS를 포맷하고 Wi-Fi 설정 모드로 시작 (§7 S5)
-- 옛 `huge_app` 파티션 기기를 옮기는 경우: 그래프 기록(LittleFS)은 지워지고 NVS 설정·토큰·터치 보정은 유지 ([firmware-upload.md](firmware-upload.md) §1)
+- 옛 `huge_app` 파티션 기기를 옮기는 경우: 그래프 기록(LittleFS)은 지워지고 NVS 설정·토큰·터치 보정은 유지 ([firmware-upload.md](firmware-upload.md) 부록 A)
 
 **OTA**
 

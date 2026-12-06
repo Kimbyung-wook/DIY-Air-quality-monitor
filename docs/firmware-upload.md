@@ -1,19 +1,225 @@
-# 펌웨어 올리기 (본 보드 NodeMCU-32S, env:esp32)
+# 펌웨어 올리기 안내서 (처음 보는 사람용)
 
-NodeMCU-32S에 펌웨어를 올리는 절차. 첫 번째는 USB, 그다음부터는 Wi-Fi OTA.
-2026-12-04 리팩토링 4단계부터 `env:esp32`는 파티션 표 `firmware/partitions_aq_4mb.csv`를 쓰고 OTA가 켜져 있음 (DEC-NET-07, REQ-NET-14·SEC-04).
+이 저장소를 처음 받은 사람이 공기질 측정기(NodeMCU-32S)에 펌웨어를 올리는 순서.
+
+- 첫 번째는 USB, 그다음부터는 Wi-Fi(OTA)로 올림
+- Windows PowerShell 기준. Git Bash·macOS/Linux는 다른 점만 짧게 적음
+- 위에서부터 순서대로 따라 하면 됨. 막히면 [5. 문제 해결](#5-문제-해결)
 
 ## 한눈에 보기
 
-1. [처음 한 번: USB로 4개 이미지 전부](#1-처음-한-번-usb로-4개-이미지-전부-huge_app--새-파티션) — 파티션 표가 바뀌므로 반드시 USB
-   1. 빌드 → 2. BOOT/EN으로 다운로드 모드 → 3. 올리기 → 4. 첫 부팅 시리얼 확인
-2. [그다음부터: OTA (Wi-Fi)](#2-그다음부터-ota-wi-fi) — 비밀번호 = API 토큰, 환경변수 `AQ_OTA_TOKEN`
-3. [되돌리기](#3-되돌리기) — `huge_app.csv`(앱 3MB 한 칸)로 복귀
+| 순서 | 할 일 | 한 번만? |
+|---|---|---|
+| [0. 준비](#0-준비) | Git·Python·PlatformIO 설치, USB 드라이버, 저장소 받기 | PC마다 한 번 |
+| [1. 기기 정보 알아내기](#1-기기-정보-알아내기) | 화면 메뉴에서 기기 이름·IP·펌웨어 버전·API 토큰 보기 | 올릴 때마다 |
+| [2. 처음 한 번: USB](#2-처음-한-번-usb) | COM 포트 찾기 → BOOT 누른 채 EN → 올리기 | 새 보드·고장 때 |
+| [3. OTA (Wi-Fi)](#3-ota-wi-fi) | 토큰을 환경변수로 → `pio run -e esp32_ota -t upload` | 평소 |
+| [4. 성공 확인](#4-성공-확인) | 브라우저로 `http://<IP>/api/info`의 `fw` | 올릴 때마다 |
 
-- 지키기: `erase_flash`(칩 전체 지우기)는 쓰지 않음 → NVS의 설정·토큰·터치 보정까지 지워짐
-- 첫 USB 업로드 뒤 그래프 기록은 지워지고 NVS 설정은 남음
+꼭 지킬 것
 
-## 파티션 표
+- **모든 `pio` 명령은 `firmware` 폴더에서** 실행 (저장소 맨 위 폴더가 아님)
+- **API 토큰은 파일·커밋·채팅에 남기지 않음**: 환경변수로만 넘김
+- `erase_flash`(칩 전체 지우기)는 쓰지 않음: Wi-Fi 설정·토큰·터치 보정까지 지워짐
+- OTA는 암호화(TLS)가 없음 → 믿을 수 있는 집 안 LAN에서만 (REQ-SEC-10)
+
+## 0. 준비
+
+### 설치할 것
+
+| 무엇 | 어떻게 | 확인 명령 |
+|---|---|---|
+| Git | https://git-scm.com 에서 설치 | `git --version` |
+| Python 3 | https://www.python.org 에서 설치 ("Add python.exe to PATH" 체크)[^py] | `python --version` |
+| PlatformIO Core | 아래 둘 중 하나 | `pio --version` |
+
+PlatformIO 설치 (둘 중 하나)
+
+- 명령줄: `pip install -U platformio`
+  - `pio`를 못 찾으면 `python -m platformio` 로 바꿔 쓰면 됨
+- VS Code: 확장 "PlatformIO IDE" 설치 → 아래 터미널 창에서 `pio` 사용
+- 확인한 버전: PlatformIO Core 6.2.0[^pio-ver]
+- 보드 지원 패키지(`espressif32@7.1.3`)와 라이브러리 버전은 `firmware/platformio.ini`에 고정되어 있어, 첫 빌드 때 자동으로 받음 (몇 분 걸림)
+
+### USB 케이블·드라이버
+
+- 케이블: **데이터선이 있는** USB-C 케이블 (충전 전용 케이블은 COM 포트가 안 생김)
+- 보드의 USB-UART 칩에 맞는 드라이버[^uart]
+  - 보드 USB-C 옆 작은 칩 글자를 보거나, 꽂은 뒤 장치 관리자 이름으로 구분
+  - **CP2102** (이 프로젝트 실물): Silicon Labs "CP210x USB to UART Bridge VCP" 드라이버
+  - **CH340**: WCH "CH341SER" 드라이버
+  - Windows 11은 자동으로 잡히는 경우가 많음 → 먼저 꽂아 보고 [COM 포트 찾기](#com-포트-찾기)
+
+### 저장소 받기
+
+```powershell
+git clone <저장소 주소>
+```
+
+```powershell
+cd <받은 폴더>\firmware
+```
+
+- 이 뒤의 `pio` 명령은 모두 이 `firmware` 폴더에서 실행
+- 폴더가 틀리면 `NotPlatformIOProjectError` (→ [문제 해결](#5-문제-해결))
+
+### 빌드만 먼저 해 보기 (선택)
+
+```powershell
+pio run -e esp32
+```
+
+- 끝에 `SUCCESS`가 나오면 준비 끝
+- 빌드 전에 한글 글꼴 검사 스크립트가 자동으로 돎 (`tools/pio_font_check.py`, 따로 할 일 없음)
+
+## 1. 기기 정보 알아내기
+
+측정기 화면(터치)에서 봄. 화면이 꺼져 있으면 아무 곳이나 한 번 눌러 깨움.
+
+- **메뉴 여는 법**: 화면 맨 위 상태바의 **시계**를 누름
+- 메뉴는 분류별로 나뉨: 통신 · 화면 · 센서 · 기타
+
+| 알고 싶은 것 | 화면 위치 | 모양 |
+|---|---|---|
+| IP 주소 | 메뉴 › 통신 › **Wi-Fi** (또는 메뉴 › 기타 › 기기 정보) | 예: `192.168.0.25` |
+| 기기 이름 | 메뉴 › 통신 › **Wi-Fi**의 MAC 끝 4자리 | `aqmon-` + 끝 4자리 소문자, 예: MAC `…:F9:D0` → `aqmon-f9d0` |
+| 펌웨어 버전 | 메뉴 › 기타 › **기기 정보** | 예: `0.3.1` |
+| API 토큰 (OTA 비밀번호) | 메뉴 › 통신 › **API 토큰** (상태바 왼쪽 집 모양 아이콘으로도 열림) | 16진수 32자, 화면에 16자씩 두 줄 → **두 줄을 이어 붙인 것**이 토큰 |
+
+- Wi-Fi 화면 상단 상태바의 Wi-Fi 아이콘을 눌러도 Wi-Fi 화면이 열림
+- 토큰 자리에 "Wi-Fi 설정 후 생성됩니다"가 보이면 아직 Wi-Fi 설정 전 → Wi-Fi 화면 [설정 모드]를 2초 눌러 공유기에 먼저 연결[^wifi-setup]
+- 토큰 화면의 **[재생성]은 누르지 않음**: 누르면 토큰이 바뀌어 SmartThings 허브 연결을 다시 해야 함
+- IP를 알면 PC 브라우저로 `http://<IP>/api/info` 에서도 `hostname`·`ip`·`fw`를 볼 수 있음 (토큰은 안 나옴)
+
+## 2. 처음 한 번: USB
+
+새 보드, 칩을 지운 보드, 파티션이 다른 옛 펌웨어 보드는 USB로 올려야 함. OTA는 이미 이 펌웨어가 들어 있는 기기에서만 됨.
+
+### COM 포트 찾기
+
+1. 보드를 PC에 USB로 꽂음
+2. 시작 버튼 오른쪽 클릭 → **장치 관리자** → **포트(COM & LPT)** 펼치기
+3. `Silicon Labs CP210x USB to UART Bridge (COM8)` 또는 `USB-SERIAL CH340 (COM5)` 같은 줄의 **COMn**이 포트
+   - 뺐다 꽂을 때 사라졌다 나타나는 줄이 이 보드
+   - 명령으로 보려면 `pio device list`
+
+### 올리기
+
+1. **다운로드 모드로 넣기**: 보드의 **BOOT 버튼을 누른 채 EN 버튼을 눌렀다 떼고, BOOT를 뗌**
+   - 이 보드는 PC가 자동으로 다운로드 모드로 넣지 못함 (DEC-NET-07)
+2. 올리기 (`COM8` 자리에 찾은 포트):
+
+   ```powershell
+   pio run -e esp32 -t upload --upload-port COM8
+   ```
+
+   - `Connecting....` 에서 멈추거나 실패하면 1번을 다시 하고 바로 다시 실행
+   - 그래도 안 되면 [부록 A](#부록-a-예전-기기-이전-2026-12-04)의 esptool 직접 명령 (`--before no_reset`)
+3. 끝나고 `Hard resetting via RTS pin...` 이 나와도 기기가 안 켜지면 **EN을 한 번** 누름
+
+### 확인
+
+```powershell
+pio device monitor -e esp32
+```
+
+- 시리얼 로그에 다음 줄이 보이면 정상 (끝낼 때 `Ctrl+C`)
+  - `[net] mDNS aqmon-xxxx.local, …` → 기기 이름
+  - `[ota] 준비 (포트 3232, 비밀번호 = API 토큰)` → 다음부터 OTA 가능
+  - `[ota] API 토큰이 없어 OTA를 열지 않음` → Wi-Fi 설정 전 ([1.](#1-기기-정보-알아내기)의 설정 모드)
+- 화면에 메인 측정값이 뜨는지 봄
+
+## 3. OTA (Wi-Fi)
+
+PC와 측정기가 **같은 공유기(LAN)**에 있어야 함. 비밀번호는 API 토큰.
+
+### 1) 토큰을 환경변수로 넣기
+
+PowerShell 창에서 아래 줄을 **글자 그대로** 실행:
+
+```powershell
+$env:AQ_OTA_TOKEN = Read-Host "API 토큰"
+```
+
+- `API 토큰:` 프롬프트가 뜨면 **토큰(32자)을 붙여 넣고 Enter**
+  - 따옴표 안 "API 토큰"은 프롬프트에 보일 안내문일 뿐, 바꾸지 않음
+  - 명령 줄 자체에 토큰을 적지 않음 → 명령 기록에 안 남음
+- 들어갔는지 확인 (토큰 값은 보이지 않고 길이만):
+
+  ```powershell
+  $env:AQ_OTA_TOKEN.Length
+  ```
+
+  - `32`가 나와야 함. `0`이나 빈 줄이면 다시 넣기
+- 이 값은 **지금 이 PowerShell 창에만** 있음: 창을 닫거나 다른 창에서는 다시 넣어야 함
+
+### 2) 올리기 (같은 창에서)
+
+```powershell
+pio run -e esp32_ota -t upload --upload-port 192.168.0.25
+```
+
+- `192.168.0.25` 자리에 [1.](#1-기기-정보-알아내기)에서 본 IP
+  - 기기 이름도 됨: `--upload-port aqmon-f9d0.local` (안 풀리면 IP로)
+  - `--upload-port`를 빼면 `platformio.ini` 기본값 `aqmon-f9d0.local` (이 프로젝트 실물)로 감
+- 진행: `Authenticating...OK` → `Uploading: [====…] 100%` → `SUCCESS`
+- 올리는 동안 측정기 화면·센서·HTTP API가 잠깐 멈춤. 끝나면 스스로 재부팅 (정상)[^ota-wdt]
+- 실패해도 기기는 원래 펌웨어로 계속 동작 (앱 칸 2개를 번갈아 씀)
+
+### 3) 끝나면 토큰 지우기 (선택)
+
+```powershell
+Remove-Item Env:AQ_OTA_TOKEN
+```
+
+### 다른 셸
+
+- Git Bash: `read -rsp "API 토큰: " AQ_OTA_TOKEN; export AQ_OTA_TOKEN` → `echo ${#AQ_OTA_TOKEN}` 로 길이 확인 → 같은 창에서 `pio run …`
+- macOS/Linux: 위 Git Bash와 같음. USB 포트는 `/dev/cu.SLAB_USBtoUART`(macOS)·`/dev/ttyUSB0`(Linux) 꼴
+
+### 토큰 다루기
+
+- 파일(`platformio.ini`, 메모장, 스크립트)·커밋·채팅·스크린숏에 남기지 않음
+- 토큰이 새어 나갔다고 생각되면 기기 화면 API 토큰 › [재생성] 2초 → OTA 비밀번호도 곧바로 새 토큰으로 바뀜 (허브 연결은 다시)[^regen]
+
+## 4. 성공 확인
+
+브라우저 주소창에:
+
+```
+http://192.168.0.25/api/info
+```
+
+- 맨 앞 `"fw":"0.3.1"` 같은 값이 **올린 버전**이면 성공
+  - 올린 버전은 `firmware/src/main.cpp`의 `AQ_FW_VERSION`[^ver]
+- 측정기 화면 메뉴 › 기타 › 기기 정보의 펌웨어 버전도 같아야 함
+- 한 번 더 확인하려면 `"uptime_s"`가 작은 수 (방금 재부팅)
+
+## 5. 문제 해결
+
+| 증상 (화면·로그) | 원인 | 할 일 |
+|---|---|---|
+| `NotPlatformIOProjectError` | `firmware` 폴더가 아닌 곳에서 실행 | `cd <받은 폴더>\firmware` 뒤 다시 |
+| `'auth': ''` 이 보이고 `Authenticating...FAIL` | **이 창에 토큰이 없음**: 다른 창에서 넣었거나 `Read-Host`에서 빈 Enter | 같은 창에서 [3-1)](#1-토큰을-환경변수로-넣기) 다시, `.Length`가 32인지 확인 |
+| `auth` 값은 있는데 `Authenticating...FAIL` | 토큰이 틀림 (오타·앞뒤 공백·두 줄 중 한 줄만) 또는 기기에서 재생성됨 | 기기 화면 API 토큰을 다시 보고 넣기 (시리얼에는 `[ota] 오류 0`) |
+| `Host aqmon-xxxx.local Not Found` 등 이름이 안 풀림 | PC에서 mDNS(.local)가 안 됨 | `--upload-port <IP>` 로 |
+| 인증은 OK인데 업로드가 멈추거나 시간 초과 | Windows 방화벽이 Python을 막음[^espota-port] | "Windows Defender 방화벽 › 앱 허용"에서 Python(개인 네트워크) 허용, 첫 실행 때 뜨는 허용 창에서 "허용" |
+| 포트 `3232` 연결 안 됨 | 기기가 OTA를 안 엶 (토큰 없음·Wi-Fi 끊김·OTA 없는 옛 펌웨어) | 화면에서 Wi-Fi 연결·토큰 확인, 옛 펌웨어면 [2.](#2-처음-한-번-usb) USB로 |
+| 장치 관리자에 COM 포트가 없음 | 충전 전용 케이블·드라이버 없음 | 데이터 케이블로 바꾸기, [드라이버](#usb-케이블드라이버) 설치 |
+| `Could not open COM8` / 접근 거부 | 다른 프로그램(시리얼 모니터 등)이 포트를 잡고 있음 | 모니터 창 `Ctrl+C`로 닫고 다시 |
+| `Failed to connect to ESP32: … Wrong boot mode` / `Connecting....` 반복 | 다운로드 모드가 아님 | BOOT 누른 채 EN → BOOT 떼고 곧바로 다시 실행 |
+| OTA 중 화면이 멈춤·센서 값이 안 바뀜 | 정상 (업로드 중에는 다른 일을 멈춤) | 끝나고 재부팅될 때까지 기다림 (1분 안쪽) |
+| `pio`를 찾을 수 없음 | PlatformIO가 PATH에 없음 | `python -m platformio run …` 또는 VS Code PlatformIO 터미널 |
+
+## 부록 A. 예전 기기 이전 (2026-12-04)
+
+2026-12-04 전 펌웨어(파티션 `huge_app.csv`, 앱 3MB 한 칸, OTA 없음)가 든 기기를 지금 파티션으로 옮길 때만 해당. 새 보드는 [2.](#2-처음-한-번-usb)만 하면 됨.
+
+- OTA로는 파티션 표를 바꿀 수 없음[^ota-fail] → 반드시 USB로 4개 이미지 전부 (부트로더·파티션 표·boot_app0·앱)
+- 첫 USB 업로드 뒤 그래프 기록은 지워지고 NVS 설정(Wi-Fi·토큰·터치 보정)은 남음
+- `env:esp32`는 파티션 표 `firmware/partitions_aq_4mb.csv`를 씀 (DEC-NET-07, REQ-NET-14·SEC-04)
+
+### 파티션 표
 
 새 파티션: 앱 칸 2개 (1.75MB씩) + LittleFS 384KB. NVS는 예전 자리 그대로.
 
@@ -26,97 +232,51 @@ NodeMCU-32S에 펌웨어를 올리는 절차. 첫 번째는 USB, 그다음부터
 | spiffs | data/spiffs | 0x390000 | 0x60000 (384KB) | LittleFS 그래프 기록. **위치가 바뀌어 첫 부팅에 포맷 (기록 지워짐)**[^spiffs-old] |
 | coredump | data/coredump | 0x3F0000 | 0x10000 (64KB) | huge_app.csv와 같음. 끝 0x400000 = 4MB |
 
-## 1. 처음 한 번: USB로 4개 이미지 전부 (huge_app → 새 파티션)
+### esptool 직접 올리기
 
-부트로더·파티션 표·boot_app0·앱 4개를 모두 **반드시 USB**로 올림.
+`pio run -e esp32 -t upload`가 다운로드 모드에서도 실패할 때. 먼저 `pio run -e esp32`로 빌드하고, BOOT 누른 채 EN으로 다운로드 모드에 넣은 뒤 `firmware` 폴더에서 (`<PIO>` = PlatformIO 코어 폴더, 보통 `$env:USERPROFILE\.platformio`):
 
-- OTA로는 파티션 표를 바꿀 수 없음[^ota-fail]
+```powershell
+python <PIO>\packages\tool-esptoolpy\esptool.py --chip esp32 --port COM8 --baud 460800 --before no_reset --after hard_reset write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB 0x1000 .pio\build\esp32\bootloader.bin 0x8000 .pio\build\esp32\partitions.bin 0xe000 <PIO>\packages\framework-arduinoespressif32\tools\partitions\boot_app0.bin 0x10000 .pio\build\esp32\firmware.bin
+```
 
-**1단계 빌드**: `cd firmware` → `pio run -e esp32`
-
-**2단계 다운로드 모드**: **BOOT를 누른 채 EN을 눌렀다 떼고, BOOT를 뗌**
-
-- 자동 리셋은 이 보드에서 안 됨 (DEC-NET-07)
-
-**3단계 올리기** (둘 중 하나)
-
-- PlatformIO: `pio run -e esp32 -t upload --upload-port COM8`
-  - 4개 이미지를 모두 올림
-  - 자동 리셋이 실패하면 아래 esptool로
-- esptool 직접 (`<PIO>` = PlatformIO 코어 폴더, 보통 `%USERPROFILE%\.platformio`):
-  ```
-  python <PIO>/packages/tool-esptoolpy/esptool.py --chip esp32 --port COM8 --baud 460800 --before no_reset --after hard_reset ^
-    write_flash -z --flash_mode dio --flash_freq 40m --flash_size 4MB ^
-    0x1000  .pio/build/esp32/bootloader.bin ^
-    0x8000  .pio/build/esp32/partitions.bin ^
-    0xe000  <PIO>/packages/framework-arduinoespressif32/tools/partitions/boot_app0.bin ^
-    0x10000 .pio/build/esp32/firmware.bin
-  ```
-- (선택) 옛 기록 자리 비우기: 위 write_flash 전에 같은 다운로드 모드에서
-  `esptool.py --chip esp32 --port COM8 --before no_reset --after no_reset erase_region 0x390000 0x60000`
+- (선택) 옛 기록 자리 비우기: 위 명령 전에 같은 다운로드 모드에서
+  `python <PIO>\packages\tool-esptoolpy\esptool.py --chip esp32 --port COM8 --before no_reset --after no_reset erase_region 0x390000 0x60000`
   - NVS 0x9000은 건드리지 않음
   - 안 해도 첫 부팅에 마운트 실패 → 자동 포맷
 
-**4단계 첫 부팅 시리얼 확인** (`pio device monitor -e esp32`)
+### 첫 부팅 확인 (`pio device monitor -e esp32`)
 
 - `[hist] LittleFS OK (… / 393216 bytes)`[^lfs-first]
 - Wi-Fi가 예전 설정으로 바로 연결되고 API 토큰이 그대로 (NVS 유지)
 - `[ota] 준비 (포트 3232, 비밀번호 = API 토큰)`
 
-## 2. 그다음부터: OTA (Wi-Fi)
+### espota 직접 (OTA 대안)
 
-비밀번호는 API 토큰 (화면 메뉴 > API 토큰, DEC-SEC-04). 토큰은 파일에 적지 않고 환경변수 `AQ_OTA_TOKEN`으로 넘김.
+`pio run -e esp32_ota`가 안 될 때 같은 일을 직접 (`-a`가 비밀번호, 환경변수에서 읽음):
 
-```
-# PowerShell
-$env:AQ_OTA_TOKEN = "<TOKEN>"
-pio run -e esp32_ota -t upload                              # 기본 aqmon-f9d0.local
-pio run -e esp32_ota -t upload --upload-port 192.168.0.25   # .local 이름이 안 풀리면 IP
-
-# Git Bash
-export AQ_OTA_TOKEN=<TOKEN>
-pio run -e esp32_ota -t upload
+```powershell
+python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.25 -p 3232 -a $env:AQ_OTA_TOKEN -f .pio\build\esp32\firmware.bin
 ```
 
-설정·대안
+### 되돌리기 (huge_app로)
 
-- `env:esp32_ota` = `env:esp32`와 같은 펌웨어를 `upload_protocol = espota`, `--port=3232 --auth=${sysenv.AQ_OTA_TOKEN}`로 올림
-- espota.py 직접 (`-a`가 비밀번호):
-  `python <PIO>/packages/framework-arduinoespressif32/tools/espota.py -i aqmon-f9d0.local -p 3232 -a <TOKEN> -f .pio/build/esp32/firmware.bin`
-- 다른 기기 이름이면 `--upload-port aqmon-xxxx.local` (xxxx = MAC 끝 4자리)
-- Windows 방화벽이 Python을 막으면 허용 필요[^espota-port]
-
-업로드 중·실패
-
-- 업로드 중에는 화면이 멈추고 센서 읽기·HTTP API·허브 폴링이 멈춤[^ota-wdt]
-- 진행: 시리얼 `[ota] 10%…`
-- 실패: `[ota] 오류 n` 뒤 그대로 동작 (기존 앱 칸 유지)
-- 토큰이 틀리면: espota가 인증 실패 (Authenticating…FAIL)로 끝나고 기기는 바뀌지 않음 (시리얼 `[ota] 오류 0`)
-
-토큰
-
-- 토큰을 재생성하면 OTA 비밀번호도 곧바로 새 토큰으로 바뀜
-- 토큰이 없으면 (Wi-Fi 설정 전) OTA를 열지 않음
-
-> 🔒 OTA는 TLS가 없음 (REQ-SEC-10).
-> - 비밀번호는 MD5 챌린지로 오감
-> - 펌웨어 자체는 LAN 안에서 평문으로 전송됨
-> - 신뢰할 수 있는 집 안 LAN에서만 사용
-
-## 3. 되돌리기
-
-`huge_app.csv`(앱 3MB 한 칸)로 돌아가는 법.
-
-1. `platformio.ini`의 `board_build.partitions`를 바꿈
-2. `-DAQ_HAS_OTA=0`을 더함
-3. 1번처럼 USB로 4개 이미지를 올림
+1. `platformio.ini`의 `board_build.partitions`를 `huge_app.csv`로 바꿈
+2. `build_flags`에 `-DAQ_HAS_OTA=0`을 더함
+3. 위처럼 USB로 4개 이미지를 올림
 
 - 그래프 기록은 다시 지워지고 NVS 설정은 남음
 
 ## 각주
 
+[^py]: PlatformIO가 Python 위에서 돎. 확인한 버전 Python 3.12.
+[^pio-ver]: 2026-12-06 이 프로젝트 PC 기준. PlatformIO Core 버전 자체는 저장소에 고정하지 않음 (보드 패키지·라이브러리는 `platformio.ini`에 고정).
+[^uart]: NodeMCU-32S는 판매처에 따라 CP2102 또는 CH340을 씀 (DEC-HW-14). 이 프로젝트 실물은 CP2102, COM8.
+[^wifi-setup]: 설정 모드를 열면 측정기가 AP `AQMON-XXXX`를 열고 화면에 비밀번호(숫자 8자리)를 보여 줌. 폰으로 접속하면 설정 페이지가 뜨고(안 뜨면 `http://192.168.4.1`), 2.4GHz 공유기를 골라 저장. API 토큰은 이때 처음 만들어짐. 자세한 화면 설명은 [UI_DESIGN.md](../UI_DESIGN.md) §3.3 Wi-Fi.
+[^ota-wdt]: 업로드 중에는 loop 워치독을 끔. 끝나면 다시 켜고 재부팅. 시리얼에는 `[ota] 시작` → `[ota] 10%…` → `[ota] 끝, 재부팅`, 실패면 `[ota] 오류 n (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)`.
+[^regen]: 재생성하면 SmartThings 쪽은 측정기 API 토큰 화면 [허브 연결] 2초로 다시 이어야 함 ([edge/install.md](edge/install.md)). 옛 토큰으로는 API 401·OTA 거부.
+[^ver]: 버전 규칙은 [releases.md](releases.md).
+[^espota-port]: espota는 PC 쪽에서 임시 TCP 포트를 열고, 인증 뒤 기기가 그 포트로 접속해 펌웨어를 받아 감. 그래서 PC 방화벽이 들어오는 연결을 막으면 인증은 되고 업로드만 멈춤.
+[^ota-fail]: 옛 huge_app 표에는 app1 칸이 없어 OTA가 실패함.
 [^spiffs-old]: 예전 위치·크기 0x310000 896KB.
-[^ota-fail]: 지금 기기의 huge_app 표에는 app1 칸이 없어 OTA가 실패함.
 [^lfs-first]: 마운트 실패 → 포맷 → OK. 그래프 24시간·30일 기록은 비어 있음.
-[^espota-port]: espota는 PC 쪽에서 임시 TCP 포트를 열고 기기가 거기로 접속해 받아 감.
-[^ota-wdt]: loop 워치독은 그동안 끔. 끝나면 다시 켜고 재부팅.

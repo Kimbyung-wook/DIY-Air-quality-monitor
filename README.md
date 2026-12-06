@@ -156,7 +156,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 - 파티션을 바꾼 **첫 업로드는 USB로 4개 이미지 전부**[^first-upload]
 - 이후: `AQ_OTA_TOKEN=<토큰>` 환경변수를 두고 `pio run -e esp32_ota -t upload`
-- 자세한 방법: [docs/firmware-upload.md](docs/firmware-upload.md)
+- 자세한 방법 (처음 보는 사람용 안내서, PowerShell 기준): [docs/firmware-upload.md](docs/firmware-upload.md)
 
 ### 케이스 (포맥스 CNC, 폴드 판 초안 5)
 
