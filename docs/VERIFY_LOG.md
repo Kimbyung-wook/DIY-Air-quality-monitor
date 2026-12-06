@@ -48,9 +48,13 @@
 | 2026-12-06 | NodeMCU-32S | REQ-UI-50 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 화면 설정 글자 16·−/+ 값 숫자 글꼴. 다른 메뉴 화면 14px 이상·알약 강조는 따로 안 봄 |
 | 2026-12-06 | NodeMCU-32S | REQ-SEN-17 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: "예열 m:ss" 표시, Claude: API scd41 warmup. USB 재연결 때 HCHO 10분·NOx 5분 예열, 그래프·기록 제외는 미확인 |
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-09 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, Claude: `free_heap` 66,936 / `heap_total` 301,132 B (60KB 이상), 재부팅 뒤 `/h24.bin` 29개 복원·깨진 것 0. 1시간 기록 재부팅 뒤 유지·보관 범위 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-51 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 그래프 가로 끌기 = 손가락 따라 시간 이동 (DEC-UI-43) |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-46 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 그래프 위아래 스와이프로 항목 전환 |
+| 2026-12-06 | NodeMCU-32S | REQ-SEN-17 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.2.0, 사용자: 전원 차단 후 재연결 때 SEN68 예열 표시 (HCHO·NOx 등). 그래프·기록 제외는 따로 안 봄 |
 
 ## 이력
 
 - 2026-12-05: 처음 만듦(doc-sync init)
 - 2026-12-05: REQ-SEN-03·REQ-DATA-08·REQ-SEC-01 실물 결과 더함 (device-checklist 2026-12-05 PM 확인 절)
 - 2026-12-06: fw 0.2.0 실물 결과 더함 (REQ-UI-23·25·26·50, REQ-SEN-17, REQ-DATA-09, device-checklist 2026-12-06 절)
+- 2026-12-06: 같은 날 추가 확인 (REQ-UI-51·46 통과, REQ-SEN-17 재연결 예열)
