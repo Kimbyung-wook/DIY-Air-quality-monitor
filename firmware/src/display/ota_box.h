@@ -1,0 +1,30 @@
+// OTA 안내 상자 (백로그 B10, 0.3.4): OTA 중엔 loop가 ArduinoOTA.handle() 안에서 막혀 화면이 멈춤 →
+// OTA 콜백(onStart/onProgress/onEnd/onError)에서 이 함수로 화면(g_lcd)에 바로 그림. 캔버스(스프라이트)를 거치지 않음
+//
+// 부르는 쪽 (main.cpp, 드라이버 세션):
+//   onStart    : 화면이 꺼져 있으면 먼저 깨우기 (g_lcd.wakeup() + setBacklight(255), 백라이트 캐시를 맞추려고 main의 setBacklight로)
+//                → drawOtaBox(g_lcd, OtaPhase::Start, 0)
+//   onProgress : drawOtaBox(g_lcd, OtaPhase::Progress, done * 100 / total)  (10% 단위가 바뀔 때만 실제로 그림, 나머지는 바로 반환)
+//   onEnd      : drawOtaBox(g_lcd, OtaPhase::Done, 100)  ("재부팅 중", 곧 재부팅)
+//   onError    : drawOtaBox(g_lcd, OtaPhase::Failed, 0) → 1.5초쯤 기다린 뒤 다음 loop에서 화면 전체 다시 그리기 (g_dirty = true).
+//                화면을 깨웠었다면 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
+// 한 번 그리기는 상자 영역만 (수 ms). Wi-Fi 수신 버퍼가 밀리지 않게 진행은 10% 단위로만
+#pragma once
+
+#define LGFX_USE_V1
+#include <LovyanGFX.hpp>
+
+namespace screen {
+
+enum class OtaPhase : uint8_t {
+  Start,     // "펌웨어 업데이트 중" + 빈 막대
+  Progress,  // 막대·% (10% 단위)
+  Done,      // 100% + "재부팅 중"
+  Failed,    // "업데이트 실패" (부르는 쪽이 잠깐 뒤 원래 화면 복귀)
+};
+
+// lcd = 화면 장치 (g_lcd) 또는 스프라이트. percent 0~100 (범위 밖은 자름).
+// 실제로 그렸으면 true (Progress에서 10% 단위가 그대로면 false)
+bool drawOtaBox(lgfx::LovyanGFX& lcd, OtaPhase phase, int percent);
+
+}  // namespace screen
