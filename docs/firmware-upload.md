@@ -10,7 +10,7 @@
 
 | 순서 | 할 일 | 한 번만? |
 |---|---|---|
-| [0. 준비](#0-준비) | Git·Python·PlatformIO 설치, USB 드라이버, 저장소 받기 | PC마다 한 번 |
+| [0. 준비](#0-준비) | Git·Python·PlatformIO 설치, USB 드라이버, 저장소 받기, OTA용 방화벽 규칙 | PC마다 한 번 |
 | [1. 기기 정보 알아내기](#1-기기-정보-알아내기) | 화면 메뉴에서 기기 이름·IP·펌웨어 버전·API 토큰 보기 | 올릴 때마다 |
 | [2. 처음 한 번: USB](#2-처음-한-번-usb) | COM 포트 찾기 → BOOT 누른 채 EN → 올리기 | 새 보드·고장 때 |
 | [3. OTA (Wi-Fi)](#3-ota-wi-fi) | 토큰을 환경변수로 → `pio run -e esp32_ota -t upload` | 평소 |
@@ -71,6 +71,29 @@ pio run -e esp32
 
 - 끝에 `SUCCESS`가 나오면 준비 끝
 - 빌드 전에 한글 글꼴 검사 스크립트가 자동으로 돎 (`tools/pio_font_check.py`, 따로 할 일 없음)
+
+### OTA용 방화벽 열기 (PC마다 한 번, 확인 전)
+
+OTA는 인증 뒤 **기기가 PC 쪽 TCP 3233 포트로 거꾸로 접속**해 펌웨어를 받아 감[^espota-port]. Windows 방화벽이 이 연결을 막으면 `No response from device`로 실패함 (특히 Wi-Fi가 '공용(Public)' 네트워크일 때).
+
+1. 네트워크 종류 확인 (일반 창에서 됨):
+
+   ```powershell
+   Get-NetConnectionProfile
+   ```
+
+   - `NetworkCategory`가 `Public`이면 막힐 가능성이 큼
+2. **관리자 권한 PowerShell**을 엶: 시작 메뉴에서 PowerShell 오른쪽 클릭 → "관리자 권한으로 실행"
+   - 일반 창에서 하면 `액세스가 거부되었습니다` (Windows System Error 5)
+3. 규칙 추가 (`<기기 IP>` 자리에 [1.](#1-기기-정보-알아내기)에서 본 IP):
+
+   ```powershell
+   New-NetFirewallRule -DisplayName "AQ monitor OTA (espota 3233)" -Direction Inbound -Protocol TCP -LocalPort 3233 -RemoteAddress <기기 IP> -Action Allow -Profile Any
+   ```
+
+   - 기기 IP가 바뀌면 규칙도 바꿔야 함. 번거로우면 `-RemoteAddress LocalSubnet` (같은 공유기 안 모든 기기 허용, 조금 덜 좁음)
+   - 받는 포트 3233은 `platformio.ini` `env:esp32_ota`의 `--host_port=3233`으로 고정해 둔 값
+- 2026-12-06 OTA 시험에서 찾은 방법이고, 이 규칙으로 OTA 성공은 아직 확인 전
 
 ## 1. 기기 정보 알아내기
 
@@ -180,6 +203,7 @@ Remove-Item Env:AQ_OTA_TOKEN
 ### 토큰 다루기
 
 - 파일(`platformio.ini`, 메모장, 스크립트)·커밋·채팅·스크린숏에 남기지 않음
+- **OTA 출력을 로그·이슈·채팅에 붙일 때 `'auth': '…'` 줄을 지움**: 토큰이 그대로 찍혀 나옴. 이미 붙였으면 토큰 재생성
 - 토큰이 새어 나갔다고 생각되면 기기 화면 API 토큰 › [재생성] 2초 → OTA 비밀번호도 곧바로 새 토큰으로 바뀜 (허브 연결은 다시)[^regen]
 
 ## 4. 성공 확인
@@ -203,7 +227,9 @@ http://192.168.0.25/api/info
 | `'auth': ''` 이 보이고 `Authenticating...FAIL` | **이 창에 토큰이 없음**: 다른 창에서 넣었거나 `Read-Host`에서 빈 Enter | 같은 창에서 [3-1)](#1-토큰을-환경변수로-넣기) 다시, `.Length`가 32인지 확인 |
 | `auth` 값은 있는데 `Authenticating...FAIL` | 토큰이 틀림 (오타·앞뒤 공백·두 줄 중 한 줄만) 또는 기기에서 재생성됨 | 기기 화면 API 토큰을 다시 보고 넣기 (시리얼에는 `[ota] 오류 0`) |
 | `Host aqmon-xxxx.local Not Found` 등 이름이 안 풀림 | PC에서 mDNS(.local)가 안 됨 | `--upload-port <IP>` 로 |
-| 인증은 OK인데 업로드가 멈추거나 시간 초과 | Windows 방화벽이 Python을 막음[^espota-port] | "Windows Defender 방화벽 › 앱 허용"에서 Python(개인 네트워크) 허용, 첫 실행 때 뜨는 허용 창에서 "허용" |
+| `Authenticating...OK` 뒤 `Waiting for device...` → `No response from device` | 기기가 PC 3233 포트로 거꾸로 접속하는데 Windows 방화벽이 막음 (특히 '공용' 네트워크)[^espota-port] | [방화벽 열기](#ota용-방화벽-열기-pc마다-한-번-확인-전) 규칙 추가, 기기 IP가 바뀌었으면 규칙의 `-RemoteAddress`도 바꿈 (확인 전) |
+| `New-NetFirewallRule` 에서 `액세스가 거부되었습니다` (System Error 5) | 일반 PowerShell 창 | 관리자 권한 PowerShell에서 다시 |
+| 인증은 OK인데 업로드가 멈추거나 시간 초과 | Windows 방화벽이 Python을 막음[^espota-port] | 위 3233 규칙, 또는 "Windows Defender 방화벽 › 앱 허용"에서 Python 허용 |
 | 포트 `3232` 연결 안 됨 | 기기가 OTA를 안 엶 (토큰 없음·Wi-Fi 끊김·OTA 없는 옛 펌웨어) | 화면에서 Wi-Fi 연결·토큰 확인, 옛 펌웨어면 [2.](#2-처음-한-번-usb) USB로 |
 | 장치 관리자에 COM 포트가 없음 | 충전 전용 케이블·드라이버 없음 | 데이터 케이블로 바꾸기, [드라이버](#usb-케이블드라이버) 설치 |
 | `Could not open COM8` / 접근 거부 | 다른 프로그램(시리얼 모니터 등)이 포트를 잡고 있음 | 모니터 창 `Ctrl+C`로 닫고 다시 |
@@ -256,7 +282,7 @@ python <PIO>\packages\tool-esptoolpy\esptool.py --chip esp32 --port COM8 --baud 
 `pio run -e esp32_ota`가 안 될 때 같은 일을 직접 (`-a`가 비밀번호, 환경변수에서 읽음):
 
 ```powershell
-python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.25 -p 3232 -a $env:AQ_OTA_TOKEN -f .pio\build\esp32\firmware.bin
+python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.25 -p 3232 -P 3233 -a $env:AQ_OTA_TOKEN -f .pio\build\esp32\firmware.bin
 ```
 
 ### 되돌리기 (huge_app로)
@@ -276,7 +302,7 @@ python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.
 [^ota-wdt]: 업로드 중에는 loop 워치독을 끔. 끝나면 다시 켜고 재부팅. 시리얼에는 `[ota] 시작` → `[ota] 10%…` → `[ota] 끝, 재부팅`, 실패면 `[ota] 오류 n (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)`.
 [^regen]: 재생성하면 SmartThings 쪽은 측정기 API 토큰 화면 [허브 연결] 2초로 다시 이어야 함 ([edge/install.md](edge/install.md)). 옛 토큰으로는 API 401·OTA 거부.
 [^ver]: 버전 규칙은 [releases.md](releases.md).
-[^espota-port]: espota는 PC 쪽에서 임시 TCP 포트를 열고, 인증 뒤 기기가 그 포트로 접속해 펌웨어를 받아 감. 그래서 PC 방화벽이 들어오는 연결을 막으면 인증은 되고 업로드만 멈춤.
+[^espota-port]: espota는 PC 쪽에서 TCP 포트를 열고, 인증 뒤 기기가 그 포트로 접속해 펌웨어를 받아 감. 그래서 PC 방화벽이 들어오는 연결을 막으면 인증은 되고 업로드만 멈춤. 포트는 원래 매번 임의로 정해지는데, 방화벽 규칙을 하나로 두려고 `--host_port=3233`(espota `-P`)으로 고정 (2026-12-06).
 [^ota-fail]: 옛 huge_app 표에는 app1 칸이 없어 OTA가 실패함.
 [^spiffs-old]: 예전 위치·크기 0x310000 896KB.
 [^lfs-first]: 마운트 실패 → 포맷 → OK. 그래프 24시간·30일 기록은 비어 있음.
