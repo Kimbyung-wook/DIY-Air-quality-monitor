@@ -175,8 +175,10 @@ ui::Snapshot collect(uint32_t now) {
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
-  s.free_heap = ESP.getFreeHeap();
-  s.heap_total = ESP.getHeapSize();
+  // 여유 RAM = 8비트 힙 (0.3.2): malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM. ESP.getFreeHeap()(MALLOC_CAP_INTERNAL)은
+  // IRAM 32비트 전용 힙까지 세서 실제 여유보다 큼 (0.3.1 OTA 실패 때 free_heap 49KB인데 4KB malloc 실패)
+  s.free_heap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  s.heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   // 여유 힙 24시간 최소·최대 (B9 0.3.1): 스냅샷마다(1초) 표본 → 1시간 칸 24개
   g_heap24.add(s.free_heap, now);
   s.free_heap_min_24h = g_heap24.min();
@@ -466,8 +468,7 @@ void sampleHistory(uint32_t now) {
       const hist::Record* recs = g_rec->minuteBatch(&n);
       storage::historyAppendMany(hist::k1h, recs, n);
     }
-    if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord(hist::k24h));
-    if (closed & (1u << hist::k30d)) storage::historyAppend(hist::k30d, g_rec->lastRecord(hist::k30d));
+    if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord());
   }
   // 경고 단계는 화면에 보이는 값 기준 (데모 값 포함). 데모가 없는 빌드면 실제 값 그대로
   const ui::Snapshot* lv = &real;
@@ -630,11 +631,11 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (점 버퍼 1332점 × 60B = 79,920B (B8 0.3.1), DEC-UI-40) + LittleFS에서 24시간·30일 복원.
+  // 그래프 기록 (점 버퍼 1152점 × 60B = 69,120B (B8 0.3.1, 30일 없앤 0.3.2), DEC-UI-40) + LittleFS에서 1시간·24시간 복원.
   // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
   // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
   hist::setTierAllocator(tierAllocIramFirst, nullptr);
-  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_8BIT);
+  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();
@@ -643,8 +644,8 @@ void setup() {
                 g_rec != nullptr && g_rec->tiersOk() ? "OK" : "할당 실패", static_cast<unsigned>(g_tier_iram_bytes),
                 static_cast<unsigned>(g_tier_dram_bytes), static_cast<unsigned>(g_tier_fail),
                 static_cast<unsigned>(sizeof(hist::Recorder)), static_cast<unsigned long>(heap8_before),
-                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
-                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
+                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
+                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값

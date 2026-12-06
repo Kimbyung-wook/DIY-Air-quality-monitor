@@ -25,11 +25,16 @@ void ApiBackend::info(api::InfoExtra* x) {
   // FRC 결과·팬 세정 기록·센서 통신 통계 (lib/bridge/info_bridge.h, REQ-NET-09·REQ-SEN-16)
   bridge::fillInfoFromHub(hub_, x);
   x->tz_offset_min = c.tz_offset_min;
-  // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙)
-  x->heap8_free = heap_caps_get_free_size(MALLOC_CAP_8BIT);
-  x->heap8_min = heap_caps_get_minimum_free_size(MALLOC_CAP_8BIT);
-  x->heap8_max_block = heap_caps_get_largest_free_block(MALLOC_CAP_8BIT);
+  // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)
+  x->free_heap_min_boot = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
+  x->heap_max_block = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   x->hist_iram_bytes = hist_iram_bytes;
+  const net::SendStats& hs = netio::httpStats();
+  const net::SendStats& ps = netio::pushStats();
+  x->http_ok = hs.ok;
+  x->http_fail = hs.failures();
+  x->push_ok = ps.ok;
+  x->push_fail = ps.failures();
 }
 
 api::FrcStart ApiBackend::runFrc(int ppm) {

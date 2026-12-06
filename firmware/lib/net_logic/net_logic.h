@@ -184,4 +184,62 @@ struct ScanEntry {
 size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char* current_ssid, const char* msg,
                        char* out, size_t cap);
 
+// --- 제한 시간 송신 (0.3.2) --------------------------------------------------------------
+// 메모리가 모자라 lwIP가 송신 버퍼를 못 주면 send()가 EAGAIN을 돌려줌. Arduino WiFiClient::write는 그때
+// select 1초 × 최대 10번을 기다려 loop를 막고, 쌓이면 loop 워치독(5초)으로 재부팅됨 (0.3.1 기기).
+// → 소켓에 MSG_DONTWAIT로 직접 쓰고 한 응답·푸시 전체에 예산(kBudgetMs)까지만. 넘거나 오류면 그 요청만 포기하고 연결을 닫음.
+//   다음 요청(허브 30초 폴링·푸시 재시도)이 다시 시도
+class BoundedSend {
+ public:
+  static constexpr uint32_t kBudgetMs = 800;     // 한 응답·푸시 전체 (loop 워치독 5초보다 충분히 짧게)
+  static constexpr uint32_t kWaitSliceMs = 50;   // 쓸 수 없을 때 한 번 기다리는 길이 (select)
+  enum class Next : uint8_t {
+    Write,          // 바로 다음 조각을 씀
+    Wait,           // 쓸 수 있을 때까지 waitMs() 기다린 뒤 다시 씀
+    Done,           // 다 보냄
+    GiveUpTimeout,  // 예산 다 씀 (EAGAIN이 이어짐)
+    GiveUpError     // 소켓 오류 (연결 끊김 등)
+  };
+
+  // total = 보낼 바이트 (머리 + 본문). 0이면 바로 Done
+  Next begin(size_t total, uint32_t now_ms, uint32_t budget_ms = kBudgetMs);
+  // send() 한 번의 결과. res > 0 = 보낸 바이트. res <= 0이면 would_block(EAGAIN·EWOULDBLOCK, 또는 0)인지
+  Next onResult(long res, bool would_block, uint32_t now_ms);
+  uint32_t waitMs(uint32_t now_ms) const;  // 남은 예산과 kWaitSliceMs 중 작은 것
+  size_t sent() const { return sent_; }
+  size_t total() const { return total_; }
+
+ private:
+  size_t total_ = 0, sent_ = 0;
+  uint32_t start_ms_ = 0, budget_ms_ = kBudgetMs;
+};
+
+// 송신 통계 (/api/info "net"). 실패 로그는 LogThrottle로 줄임
+struct SendStats {
+  uint32_t ok = 0;
+  uint32_t timeout = 0;  // 예산 초과 (메모리 부족·상대가 안 받음)
+  uint32_t error = 0;    // 소켓 오류·연결 실패
+  void count(BoundedSend::Next n);
+  uint32_t failures() const { return timeout + error; }
+};
+
+// 같은 종류 로그를 interval_ms에 한 줄만. 막힌 줄 수는 다음 줄에 붙여 보임
+class LogThrottle {
+ public:
+  explicit LogThrottle(uint32_t interval_ms = 60000) : interval_ms_(interval_ms) {}
+  // true면 지금 찍음. *skipped = 지난 줄 뒤로 건너뛴 수 (찍을 때만 의미, 그 뒤 0으로)
+  bool allow(uint32_t now_ms, uint32_t* skipped);
+
+ private:
+  uint32_t interval_ms_;
+  uint32_t last_ms_ = 0;
+  bool any_ = false;
+  uint32_t skipped_ = 0;
+};
+
+// 허브 푸시 요청 머리 "POST /push HTTP/1.1 …" (Connection: close). 안 들어가면 0
+size_t buildPushHead(const char* host, uint16_t port, size_t body_len, char* out, size_t cap);
+// HTTP 상태 줄 "HTTP/1.1 204 No Content" → 204. 형식이 아니면 -1
+int parseHttpStatus(const char* line);
+
 }  // namespace net

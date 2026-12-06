@@ -325,8 +325,86 @@ void test_should_set_clock_from_hub() {
   TEST_ASSERT_TRUE(shouldSetClock(1796255994u, 1796256000u));
 }
 
+// --- 제한 시간 송신 (0.3.2) ---
+void test_bounded_send_done_in_pieces() {
+  net::BoundedSend b;
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Write, b.begin(100, 0));
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Write, b.onResult(60, false, 10));
+  TEST_ASSERT_EQUAL(60, b.sent());
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Done, b.onResult(40, false, 20));
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Done, b.begin(0, 0));  // 보낼 것 없음
+}
+
+void test_bounded_send_waits_then_gives_up_at_budget() {
+  net::BoundedSend b;
+  b.begin(100, 1000);
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Wait, b.onResult(-1, true, 1000));  // EAGAIN
+  TEST_ASSERT_EQUAL_UINT32(net::BoundedSend::kWaitSliceMs, b.waitMs(1000));
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Wait, b.onResult(0, true, 1500));
+  TEST_ASSERT_EQUAL_UINT32(50, b.waitMs(1500));
+  TEST_ASSERT_EQUAL_UINT32(20, b.waitMs(1780));  // 남은 예산 20ms
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::GiveUpTimeout, b.onResult(-1, true, 1800));
+  TEST_ASSERT_EQUAL_UINT32(0, b.waitMs(1900));
+  // 일부만 나가고 예산이 끝나도 포기
+  b.begin(100, 0);
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::GiveUpTimeout, b.onResult(10, false, 800));
+}
+
+void test_bounded_send_error_and_millis_wrap() {
+  net::BoundedSend b;
+  b.begin(10, 0);
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::GiveUpError, b.onResult(-1, false, 5));  // ECONNRESET 등
+  b.begin(10, 0xFFFFFF00u);  // millis 넘침 직전
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::Wait, b.onResult(-1, true, 0x00000100u));  // 512ms 지남
+  TEST_ASSERT_EQUAL(net::BoundedSend::Next::GiveUpTimeout, b.onResult(-1, true, 0x00000300u));  // 1024ms
+}
+
+void test_send_stats_and_log_throttle() {
+  net::SendStats s;
+  s.count(net::BoundedSend::Next::Done);
+  s.count(net::BoundedSend::Next::GiveUpTimeout);
+  s.count(net::BoundedSend::Next::GiveUpTimeout);
+  s.count(net::BoundedSend::Next::GiveUpError);
+  s.count(net::BoundedSend::Next::Wait);  // 끝난 결과가 아니면 안 셈
+  TEST_ASSERT_EQUAL_UINT32(1, s.ok);
+  TEST_ASSERT_EQUAL_UINT32(3, s.failures());
+  net::LogThrottle lt(60000);
+  uint32_t skipped = 99;
+  TEST_ASSERT_TRUE(lt.allow(5, &skipped));
+  TEST_ASSERT_EQUAL_UINT32(0, skipped);
+  TEST_ASSERT_FALSE(lt.allow(10000, &skipped));
+  TEST_ASSERT_FALSE(lt.allow(30000, &skipped));
+  TEST_ASSERT_TRUE(lt.allow(60005, &skipped));
+  TEST_ASSERT_EQUAL_UINT32(2, skipped);
+}
+
+void test_push_head_and_status_line() {
+  char head[200];
+  const size_t n = net::buildPushHead("192.168.0.10", 39500, 57, head, sizeof head);
+  TEST_ASSERT_TRUE(n > 0);
+  TEST_ASSERT_EQUAL(strlen(head), n);
+  TEST_ASSERT_NOT_NULL(strstr(head, "POST /push HTTP/1.1\r\n"));
+  TEST_ASSERT_NOT_NULL(strstr(head, "Host: 192.168.0.10:39500\r\n"));
+  TEST_ASSERT_NOT_NULL(strstr(head, "Content-Length: 57\r\n"));
+  TEST_ASSERT_NOT_NULL(strstr(head, "Connection: close\r\n\r\n"));
+  char tiny[20];
+  TEST_ASSERT_EQUAL(0, net::buildPushHead("192.168.0.10", 39500, 57, tiny, sizeof tiny));
+  TEST_ASSERT_EQUAL(204, net::parseHttpStatus("HTTP/1.1 204 No Content"));
+  TEST_ASSERT_EQUAL(200, net::parseHttpStatus("HTTP/1.0 200 OK\r"));
+  TEST_ASSERT_EQUAL(500, net::parseHttpStatus("HTTP/1.1 500"));
+  TEST_ASSERT_EQUAL(-1, net::parseHttpStatus("HTTP/2 200"));
+  TEST_ASSERT_EQUAL(-1, net::parseHttpStatus("garbage"));
+  TEST_ASSERT_EQUAL(-1, net::parseHttpStatus(""));
+  TEST_ASSERT_EQUAL(-1, net::parseHttpStatus(nullptr));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_bounded_send_done_in_pieces);
+  RUN_TEST(test_bounded_send_waits_then_gives_up_at_budget);
+  RUN_TEST(test_bounded_send_error_and_millis_wrap);
+  RUN_TEST(test_send_stats_and_log_throttle);
+  RUN_TEST(test_push_head_and_status_line);
   RUN_TEST(test_no_credentials_opens_ap_and_keeps_it);
   RUN_TEST(test_setup_mode_closes_after_10_idle_minutes_with_credentials);
   RUN_TEST(test_stop_setup_by_button);

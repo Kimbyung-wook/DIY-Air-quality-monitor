@@ -23,9 +23,6 @@ void tearDown() {}
 namespace {
 
 constexpr uint32_t kEpoch0 = 1764000000u;  // 2025-11
-// 4시간 칸 경계 (B5): 한국 시각 00·04·08…시 = (epoch + 9h) % 4h == 0. kEpoch0 = 2025-11-24 16:00 UTC → +3h = 2025-11-25 04:00 KST
-constexpr uint32_t kSlot0 = kEpoch0 + 10800u;
-static_assert((kSlot0 + Recorder::kFourTzOffset) % Recorder::kFourSpan == 0, "kSlot0은 KST 4시간 칸 경계");
 
 // 모든 항목에 같은 값 v를 1초마다 넣는다 (seconds초 동안). 닫힌 비트 OR
 uint8_t feed(Recorder& r, uint32_t* t_ms, uint32_t seconds, float v, uint32_t epoch0 = 0) {
@@ -90,22 +87,22 @@ void test_ten_minutes_make_one_24h_point_and_record() {
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 15.0f, p.avg);
   TEST_ASSERT_EQUAL_FLOAT(10, p.min);
   TEST_ASSERT_EQUAL_FLOAT(20, p.max);
-  const Record& rec = r.lastRecord(k24h);
+  const Record& rec = r.lastRecord();
   TEST_ASSERT_TRUE(rec.boot_first);
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 15.0f, rec.p[3].avg);
 }
 
-void test_four_hours_make_one_30d_point() {
+// 4시간: 10분 점 24개·1분 점 240개 (30일 단은 0.3.2에서 없앰: 닫힘 비트는 k1h·k24h뿐)
+void test_four_hours_of_points() {
   Recorder r;
   uint32_t t = 0;
   uint8_t bits = feed(r, &t, 4 * 3600, 5);
   bits |= feed(r, &t, 1, 5);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
-  TEST_ASSERT_EQUAL(1, r.size(k30d));
+  TEST_ASSERT_EQUAL((1u << k24h) | (1u << k1h), bits);
   TEST_ASSERT_EQUAL(24, r.size(k24h));
   TEST_ASSERT_EQUAL(240, r.size(k1h));  // 4시간 = 1분 점 240개 (보관 360 = 6시간 안)
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, r.at(k30d, 0, 0).avg);
-  TEST_ASSERT_FALSE(r.lastRecord(k24h).boot_first);  // 두 번째부터는 부팅 첫 기록 아님
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, r.at(k24h, 0, 23).avg);
+  TEST_ASSERT_FALSE(r.lastRecord().boot_first);  // 두 번째부터는 부팅 첫 기록 아님
 }
 
 void test_stalled_loop_fills_empty_minutes() {
@@ -175,151 +172,6 @@ void test_restore_minute_points_after_reboot() {
   TEST_ASSERT_FALSE(r.at(k1h, 0, 20).valid());
   TEST_ASSERT_FALSE(r.at(k1h, 0, 24).valid());
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 9.0f, r.at(k1h, 0, 25).avg);
-}
-
-// 4시간 넘게 켜 있던 적이 없어도 30일 점이 생김 (B5 고정 칸, 2026-12-06 기기: /h24.bin 25개, /h30.bin 없음)
-// 첫 칸 10분 점 24개 → 복원 때 4시간 점, 둘째 칸의 6개는 부팅 뒤 같은 칸 10분 점과 이어짐 → 18개 더 모이면 닫힘
-void test_restore_regroups_ten_minute_points_into_30d() {
-  Recorder r;
-  Record a;
-  for (int i = 0; i < kItems; ++i) a.p[i] = Point{2, 2, 2};
-  uint8_t bits = 0;
-  int made = 0;
-  for (int j = 0; j < 30; ++j) {
-    a.epoch = kSlot0 + 600 * (j + 1);
-    a.boot_first = j % 5 == 0;  // 재부팅이 잦았음
-    const uint8_t b = r.restore(k24h, a);
-    if (b & (1u << k30d)) {
-      ++made;
-      TEST_ASSERT_EQUAL_UINT32(kSlot0 + 600 * 24, r.lastRecord(k30d).epoch);
-    }
-    bits |= b;
-  }
-  r.finishRestore();
-  TEST_ASSERT_EQUAL(1, made);
-  TEST_ASSERT_EQUAL(1, r.size(k30d));
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2.0f, r.at(k30d, 0, 0).avg);
-  // 부팅 뒤 바로 이어서 (마지막 기록 10분 뒤 시각): 10분 점 17개로는 아직, 18개째에 닫힘
-  uint32_t t = 0;
-  const uint32_t boot_epoch = kSlot0 + 600 * 30;
-  bits = feed(r, &t, 17 * 600 + 1, 8, boot_epoch);
-  TEST_ASSERT_FALSE(bits & (1u << k30d));
-  bits = feed(r, &t, 600, 8, boot_epoch);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
-  TEST_ASSERT_EQUAL(2, r.size(k30d));
-  // 평균 = (2 × 6 + 8 × 18) / 24 = 6.5
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 6.5f, r.lastRecord(k30d).p[0].avg);
-}
-
-// ---- 30일 4시간 점 고정 칸 (B5): 칸 = (epoch + 9h) / 14400 = KST 00·04·08…시, kSlot0은 칸 경계 ----------------------------
-
-namespace {
-Record flat(float v, uint32_t epoch, bool boot_first = false) {
-  Record a;
-  for (int i = 0; i < kItems; ++i) a.p[i] = Point{v, v, v};
-  a.epoch = epoch;
-  a.boot_first = boot_first;
-  return a;
-}
-}  // namespace
-
-// 앞 칸에 조각만 있어도 다음 칸 점이 오면 닫혀 4시간 점 (시각 = 칸 끝). 부팅 뒤 칸 중간부터 시작해도 그 칸이 됨
-void test_partial_slot_closes_when_next_slot_starts() {
-  Recorder r;
-  for (int j = 0; j < 6; ++j) TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(2, kSlot0 + 600 * (j + 1))));
-  r.finishRestore();
-  uint32_t t = 0;
-  const uint32_t boot_epoch = kSlot0 + 6 * 3600;  // 5시간 꺼져 있었음 → 둘째 칸 중간
-  uint8_t bits = feed(r, &t, 600 + 1, 8, boot_epoch);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));  // 첫 칸 (10분 점 6개 = 1시간) 닫힘
-  TEST_ASSERT_EQUAL_UINT32(kSlot0 + Recorder::kFourSpan, r.lastRecord(k30d).epoch);
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 2.0f, r.lastRecord(k30d).p[0].avg);
-  // 둘째 칸: 6시간 10분 ~ 8시간 = 12개, 셋째 칸 첫 점에서 닫힘
-  bits = feed(r, &t, 11 * 600, 8, boot_epoch);
-  TEST_ASSERT_FALSE(bits & (1u << k30d));
-  bits = feed(r, &t, 600, 8, boot_epoch);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
-  TEST_ASSERT_EQUAL_UINT32(kSlot0 + 2 * Recorder::kFourSpan, r.lastRecord(k30d).epoch);
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 8.0f, r.lastRecord(k30d).p[0].avg);
-  TEST_ASSERT_EQUAL(2, r.size(k30d));  // 칸 끝 시각이 4시간 간격 → 빈 점 없음
-}
-
-// 재부팅이 잦아 조각이 흩어져도 같은 칸이면 모임
-void test_fragments_from_many_boots_fill_one_slot() {
-  Recorder r;
-  const int js[6] = {0, 1, 2, 10, 11, 20};  // 세 번 부팅 (사이사이 꺼짐)
-  for (int k = 0; k < 6; ++k) TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(k < 3 ? 1.0f : 4.0f, kSlot0 + 600 * (js[k] + 1), k == 0 || k == 3 || k == 5)));
-  const uint8_t b = r.restore(k24h, flat(9, kSlot0 + Recorder::kFourSpan + 600));  // 다음 칸
-  TEST_ASSERT_TRUE(b & (1u << k30d));
-  TEST_ASSERT_EQUAL_UINT32(kSlot0 + Recorder::kFourSpan, r.lastRecord(k30d).epoch);
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 2.5f, r.lastRecord(k30d).p[0].avg);  // (1×3 + 4×3) / 6
-  TEST_ASSERT_EQUAL_FLOAT(1.0f, r.lastRecord(k30d).p[0].min);
-  TEST_ASSERT_EQUAL_FLOAT(4.0f, r.lastRecord(k30d).p[0].max);
-}
-
-// 10분 점이 kMinTenPerFour개(1시간) 미만인 칸은 4시간 점을 만들지 않음 (10분 점은 24시간 기록에 남음)
-void test_slot_with_too_few_points_is_dropped() {
-  Recorder r;
-  for (int j = 0; j < Recorder::kMinTenPerFour - 1; ++j) r.restore(k24h, flat(2, kSlot0 + 600 * (j + 1)));
-  TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(3, kSlot0 + Recorder::kFourSpan + 600)));
-  TEST_ASSERT_EQUAL(0, r.size(k30d));
-}
-
-// 칸이 24개로 차면 바로 닫고, 같은 칸에 더 오는 점(재부팅으로 10분 경계가 밀림)은 건너뜀
-void test_full_slot_closes_at_24_and_ignores_extra() {
-  Recorder r;
-  uint8_t bits = 0;
-  for (int j = 0; j < 24; ++j) bits |= r.restore(k24h, flat(5, kSlot0 + 600 * (j + 1) - (j >= 12 ? 300 : 0)));
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
-  TEST_ASSERT_EQUAL(1, r.size(k30d));
-  TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(7, kSlot0 + Recorder::kFourSpan)));  // 같은 칸 25번째
-  TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(7, kSlot0 + Recorder::kFourSpan + 600)));  // 다음 칸 시작
-  TEST_ASSERT_EQUAL(1, r.size(k30d));
-}
-
-// 옛 형식(0.2.x, 칸에 안 맞는 시각)의 4시간 점이 걸친 칸은 건너뛰고, 그 뒤 칸부터 모음 (파일 형식 그대로)
-void test_old_unaligned_30d_point_covers_its_slot() {
-  Recorder r;
-  r.restore(k30d, flat(1, kSlot0 + 5000));  // 옛 방식: 마지막 10분 점 시각
-  for (int j = 9; j < 24; ++j) TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(2, kSlot0 + 600 * (j + 1))));
-  for (int j = 24; j < 30; ++j) TEST_ASSERT_EQUAL(0, r.restore(k24h, flat(3, kSlot0 + 600 * (j + 1))));
-  const uint8_t b = r.restore(k24h, flat(3, kSlot0 + 2 * Recorder::kFourSpan + 600));
-  TEST_ASSERT_TRUE(b & (1u << k30d));
-  TEST_ASSERT_EQUAL_UINT32(kSlot0 + 2 * Recorder::kFourSpan, r.lastRecord(k30d).epoch);
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 3.0f, r.lastRecord(k30d).p[0].avg);
-  // 옛 점과 새 점 사이 빈 점은 시각 차 반올림 (옛 점 시각이 칸 중간이라 한 번만 1칸 어긋날 수 있음)
-  TEST_ASSERT_TRUE(r.size(k30d) >= 2 && r.size(k30d) <= 3);
-}
-
-// 허브 시각 없음: 이번 부팅 연속 10분 점 24개 → 시각 0인 4시간 점 (예전 방식). 시각 있는 칸 조각은 그 전에 닫음
-void test_unknown_time_falls_back_to_24_in_a_row() {
-  Recorder r;
-  for (int j = 0; j < 6; ++j) r.restore(k24h, flat(2, kSlot0 + 600 * (j + 1)));
-  r.finishRestore();
-  uint32_t t = 0;
-  uint8_t bits = feed(r, &t, 600 + 1, 8, 0);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));  // 시각 있던 칸 (6개) 닫힘
-  TEST_ASSERT_EQUAL_UINT32(kSlot0 + Recorder::kFourSpan, r.lastRecord(k30d).epoch);
-  bits = feed(r, &t, 22 * 600, 8, 0);
-  TEST_ASSERT_FALSE(bits & (1u << k30d));  // 23개
-  bits = feed(r, &t, 600, 8, 0);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
-  TEST_ASSERT_EQUAL_UINT32(0, r.lastRecord(k30d).epoch);
-  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 8.0f, r.lastRecord(k30d).p[0].avg);
-  // 시각 모르는 옛 10분 기록은 복원 때 모으지 않음
-  Recorder r2;
-  for (int j = 0; j < 30; ++j) TEST_ASSERT_EQUAL(0, r2.restore(k24h, flat(2, 0, j == 0)));
-}
-
-// 시각 모름 조각은 시각을 알게 되면 버림 (순서·칸을 알 수 없음)
-void test_unknown_time_fragment_dropped_when_time_arrives() {
-  Recorder r;
-  uint32_t t = 0;
-  feed(r, &t, 10 * 600 + 1, 4, 0);  // 시각 모름 10개
-  uint8_t bits = feed(r, &t, 24 * 600, 6, kSlot0);  // 시각을 알게 됨: 이 부팅 t 기준 epoch
-  // 버려진 10개는 4시간 점이 안 되고, 시각 있는 점만 칸에 모임
-  for (size_t i = 0; i < r.size(k30d); ++i) TEST_ASSERT_FLOAT_WITHIN(1e-3f, 6.0f, r.at(k30d, 0, i).avg);
-  TEST_ASSERT_TRUE(bits & (1u << k30d));
 }
 
 void test_record_encode_decode_and_crc() {
@@ -395,12 +247,12 @@ void test_long_off_time_caps_gap_at_capacity() {
   Record a;
   for (int i = 0; i < kItems; ++i) a.p[i] = Point{1, 1, 1};
   a.epoch = kEpoch0;
-  r.restore(k30d, a);
+  r.restore(k24h, a);
   a.epoch = kEpoch0 + 400u * 86400u;  // 400일 뒤
-  r.restore(k30d, a);
-  TEST_ASSERT_EQUAL(180, r.size(k30d));
-  TEST_ASSERT_FALSE(r.at(k30d, 0, 0).valid());  // 옛 점은 밀려남
-  TEST_ASSERT_TRUE(r.at(k30d, 0, 179).valid());
+  r.restore(k24h, a);
+  TEST_ASSERT_EQUAL(432, r.size(k24h));
+  TEST_ASSERT_FALSE(r.at(k24h, 0, 0).valid());  // 옛 점은 밀려남
+  TEST_ASSERT_TRUE(r.at(k24h, 0, 431).valid());
 }
 
 void test_clock_jump_backwards_adds_no_gap() {
@@ -679,7 +531,7 @@ void test_compact_rename_fallback_and_recovery() {
 
 // 보관 분량 (그래프 시간 이동, DEC-UI-40): 한 화면의 배수, 보관 − 한 화면은 반 화면의 배수 (이동 끝이 딱 맞게)
 void test_capacity_is_multiple_of_view() {
-  const int cap[kPeriodCount] = {360, 360, 432, 180};  // B8: 10분 60분·1시간 6시간
+  const int cap[kPeriodCount] = {360, 360, 432};  // B8: 10분 60분·1시간 6시간 (30일은 0.3.2에서 없앰)
   for (int p = 0; p < kPeriodCount; ++p) {
     const PeriodInfo& pi = periodInfo(p);
     TEST_ASSERT_EQUAL(cap[p], pi.capacity);
@@ -691,7 +543,7 @@ void test_capacity_is_multiple_of_view() {
   TEST_ASSERT_TRUE(sizeof(Recorder) < 8u * 1024u);
 }
 
-// 단 버퍼 할당기 (0.3.2): 펌웨어는 IRAM 먼저. 네 단 = 4번, 합 1332점 × 60B
+// 단 버퍼 할당기 (0.3.2): 펌웨어는 IRAM 먼저. 세 단 = 3번, 합 1152점 × 60B (30일 없앰)
 namespace {
 size_t g_alloc_n = 0, g_alloc_bytes = 0, g_free_n = 0;
 void* countingAlloc(size_t b) {
@@ -706,18 +558,18 @@ void countingFree(void* p) {
 void* failingAlloc(size_t) { return nullptr; }
 }  // namespace
 
-void test_tier_allocator_counts_four_buffers() {
+void test_tier_allocator_counts_three_buffers() {
   g_alloc_n = g_alloc_bytes = g_free_n = 0;
   hist::setTierAllocator(countingAlloc, countingFree);
   {
     Recorder* r = new Recorder();
     TEST_ASSERT_TRUE(r->tiersOk());
-    TEST_ASSERT_EQUAL(4, g_alloc_n);
+    TEST_ASSERT_EQUAL(3, g_alloc_n);
     TEST_ASSERT_EQUAL(Recorder::kTierBytes, g_alloc_bytes);
-    TEST_ASSERT_EQUAL(1332u * 60u, g_alloc_bytes);
+    TEST_ASSERT_EQUAL(1152u * 60u, g_alloc_bytes);
     delete r;
   }
-  TEST_ASSERT_EQUAL(4, g_free_n);
+  TEST_ASSERT_EQUAL(3, g_free_n);
   hist::setTierAllocator(nullptr, nullptr);
 }
 
@@ -788,25 +640,17 @@ void test_restore_old_h1_file_then_hold_six_hours() {
 
 int main(int, char**) {
   UNITY_BEGIN();
-  RUN_TEST(test_tier_allocator_counts_four_buffers);
+  RUN_TEST(test_tier_allocator_counts_three_buffers);
   RUN_TEST(test_tier_alloc_failure_is_safe);
   RUN_TEST(test_packed_storage_keeps_every_field);
   RUN_TEST(test_restore_old_h1_file_then_hold_six_hours);
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
   RUN_TEST(test_ten_second_points_for_10m_graph);
   RUN_TEST(test_ten_minutes_make_one_24h_point_and_record);
-  RUN_TEST(test_four_hours_make_one_30d_point);
+  RUN_TEST(test_four_hours_of_points);
   RUN_TEST(test_stalled_loop_fills_empty_minutes);
   RUN_TEST(test_minute_batch_of_ten_with_epochs);
   RUN_TEST(test_restore_minute_points_after_reboot);
-  RUN_TEST(test_restore_regroups_ten_minute_points_into_30d);
-  RUN_TEST(test_partial_slot_closes_when_next_slot_starts);
-  RUN_TEST(test_fragments_from_many_boots_fill_one_slot);
-  RUN_TEST(test_slot_with_too_few_points_is_dropped);
-  RUN_TEST(test_full_slot_closes_at_24_and_ignores_extra);
-  RUN_TEST(test_old_unaligned_30d_point_covers_its_slot);
-  RUN_TEST(test_unknown_time_falls_back_to_24_in_a_row);
-  RUN_TEST(test_unknown_time_fragment_dropped_when_time_arrives);
   RUN_TEST(test_record_encode_decode_and_crc);
   RUN_TEST(test_restore_with_epochs_leaves_off_time_empty);
   RUN_TEST(test_restore_without_time_marks_boot_boundary_once);

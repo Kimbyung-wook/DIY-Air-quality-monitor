@@ -26,7 +26,7 @@ BootInfo recordBoot(int reason);
 bool loadTouchCal(uint16_t cal[8]);
 bool saveTouchCal(const uint16_t cal[8]);
 
-// --- 그래프 기록 (LittleFS /h1.bin, /h24.bin, /h30.bin, REQ-DATA-03, DEC-DATA-02) ---
+// --- 그래프 기록 (LittleFS /h1.bin, /h24.bin, REQ-DATA-03. 옛 /h30.bin은 부팅 때 지움 (0.3.2), DEC-DATA-02) ---
 bool historyBegin();                      // 마운트 (처음이면 포맷)
 int historyRestore(hist::Recorder& r);    // 읽은 기록 수
 bool historyAppend(int period, const hist::Record& rec);

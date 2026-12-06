@@ -288,10 +288,14 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["heap_total"] = s.heap_total;
   o["free_heap_min_24h"] = s.free_heap_min_24h;  // B9 (0.3.1): 최근 24시간 (켠 지 24시간 전이면 켠 뒤), 0 = 아직 없음
   o["free_heap_max_24h"] = s.free_heap_max_24h;
-  o["heap8_free"] = x.heap8_free;  // 0.3.2: 8비트 힙 (InfoExtra 주석)
-  o["heap8_min"] = x.heap8_min;
-  o["heap8_max_block"] = x.heap8_max_block;
+  o["free_heap_min_boot"] = x.free_heap_min_boot;  // 0.3.2: free_heap·heap_total과 같은 8비트 힙 기준 (InfoExtra 주석)
+  o["heap_max_block"] = x.heap_max_block;
   o["hist_iram_bytes"] = x.hist_iram_bytes;
+  JsonObject nt = o["net"].to<JsonObject>();  // 송신 통계 (0.3.2)
+  nt["http_ok"] = x.http_ok;
+  nt["http_fail"] = x.http_fail;
+  nt["push_ok"] = x.push_ok;
+  nt["push_fail"] = x.push_fail;
   o["free_psram"] = s.free_psram;
   return finish(doc, out, cap);
 }
@@ -537,6 +541,8 @@ Response Service::lockedResponse(uint32_t now_ms) {
 const char* reasonPhrase(int status) {
   switch (status) {
     case 200: return "OK";
+    case 202: return "Accepted";  // FRC 시작 (0.3.2부터 모든 응답을 직접 씀)
+    case 204: return "No Content";
     case 400: return "Bad Request";
     case 401: return "Unauthorized";
     case 403: return "Forbidden";

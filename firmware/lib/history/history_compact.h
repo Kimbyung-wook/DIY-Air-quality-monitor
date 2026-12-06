@@ -1,6 +1,6 @@
 // 그래프 기록 파일 정리 (REQ-DATA-03). 하드웨어 무관, native 테스트: test/test_history
 //
-// 기록 파일(/h24.bin, /h30.bin)은 Record(kRecordSize B)를 덧붙이기만 한다. 기록이 2·keep개를 넘으면
+// 기록 파일(/h1.bin, /h24.bin)은 Record(kRecordSize B)를 덧붙이기만 한다. 기록이 2·keep개를 넘으면
 // 마지막 keep개만 임시 파일에 작은 버퍼로 나눠 복사한 뒤 원래 이름으로 바꾼다 (큰 malloc 없음).
 // 파일 접근은 FileIo로 감싸 기기에서는 LittleFS, 시험에서는 메모리 가짜 파일을 쓴다.
 #pragma once
