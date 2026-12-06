@@ -63,6 +63,9 @@
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-11 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.2, Claude: `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200, 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0 (0.3.1은 약 2분마다 task_wdt 재부팅: 40분에 boot 45→65·watchdog 12→32). OTA 1회 성공. 24시간 최소 40KB·보관 끝까지 끌기 미확인 |
 | 2026-12-06 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.3.3, 사용자: OTA로 장입 성공 (`fw` "0.3.3") |
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-12 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.3, Claude: `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0 → 힙 40KB 부팅 직후 충족, OTA 1회 성공. 24시간 최소·보관 끝까지 끌기 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-26 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.3, 사용자: 기기 정보 RAM 두 줄 "가용/전체"·"Min/Max" 통과 ("잘 나와", DEC-UI-47). 전압 줄은 분압기 미연결로 여전히 못 봄 |
+| 2026-12-06 | NodeMCU-32S | REQ-UI-55 | 실물 | 부분 | 2026-12-06, NodeMCU-32S, 사용자: 0.3.4가 받는 쪽인 두 번째 OTA에서 안내 상자 잘 나옴 (0.3.3 → 0.3.4 첫 OTA는 받는 쪽이 0.3.3이라 상자 없음, 정상). 화면 꺼진 상태 OTA·틀린 토큰 때 화면 그대로·실패 상자는 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.3.4, 사용자: OTA 장입 두 번 성공, Claude: `/api/info` `fw` "0.3.4", `free_heap` 81,252, `watchdog_count` 36 그대로 |
 
 ## 이력
 
@@ -76,3 +79,4 @@
 - 2026-12-06: fw 0.3.1 실물 결과 (REQ-UI-26·51, REQ-DATA-10)
 - 2026-12-06: fw 0.3.2 실물 결과 (REQ-NET-14 OTA, REQ-DATA-11 힙·워치독)
 - 2026-12-06: fw 0.3.3 실물 결과 (REQ-NET-14 OTA, REQ-DATA-12 힙)
+- 2026-12-06: fw 0.3.3 RAM 두 줄 사용자 확인, fw 0.3.4 실물 결과 (REQ-UI-26·55, REQ-NET-14)

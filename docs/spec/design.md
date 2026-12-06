@@ -971,8 +971,10 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 - 코드: `src/net/net.cpp` `startOta()`
   - Wi-Fi 처음 연결 때(`startServices`)와 토큰이 바뀔 때(`tokenChanged`) ArduinoOTA 객체를 새로 만들어 비밀번호 = 토큰으로 엶 (ArduinoOTA는 begin 뒤 setPassword를 무시하므로)
   - mDNS `_arduino._tcp` 광고, 포트 3232
-  - 진행은 시리얼 `[ota] n%`(10% 단위), 화면 표시는 없음
+  - 진행은 시리얼 `[ota] n%`(10% 단위)
   - 업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤, 끝나면 재부팅
+  - 화면 안내 상자 (fw 0.3.4, REQ-UI-55, DEC-UI-48)[^ota-box-old]: `netio::setOtaListener` → `src/main.cpp` `onOtaEvent` → `screen::drawOtaBox` (`src/display/ota_box.cpp`, LCD에 바로). 시작 때 화면이 꺼져 있으면 켬, 실패 뒤 1.5초 원래 화면
+  - 인증 실패는 화면에 안 띄우고 로그만 (12a693a). Update.begin 실패·연결·수신·끝 오류는 실패 상자 (오류 번호)
 - 업로드: 첫 번째는 USB로 4개 이미지, 이후 `pio run -e esp32_ota -t upload`
   - espota, `--auth=${sysenv.AQ_OTA_TOKEN}`, 토큰은 파일에 안 적음
   - 절차 `docs/firmware-upload.md`
@@ -1246,4 +1248,5 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^ams-size]: 옛 값 ≈17×11mm (실측 전 추정) → 12.5 × 8.3 × 4 (사용자 실측, 2026-12-05).
 [^pwr-bo-old]: 옛 블록 (2026-12-05까지): "나중에 USB-C 전원 브레이크아웃을 쓰면: 브레이크아웃(CC1/CC2 5.1kΩ) → 5V 레인 → 보드 5V 핀 (입력, 다이오드 없음). ESP32 USB 포트와 브레이크아웃을 동시에 꽂지 않음 (업로드 전 브레이크아웃 전원 뽑기)".
 [^four-old]: 2026-12-06 0.2.x까지 (DEC-DATA-03): RAM에서 10분 점 24개가 이어져야 4시간 점, 재부팅 땐 24시간 기록에서 이어 모음.
+[^ota-box-old]: 0.3.3까지: 화면 표시 없음 (OTA 동안 화면이 멈춰 보임).
 [^keep-old]: 0.3.0까지 (DEC-UI-40): 10분 180점 (30분)·1시간 240점 (4시간), 합 1,032점, 플래시 최대 약 251KB. 0.3.1: 30일 180점 포함 합 1,332점, 플래시 최대 313,632 B ≈ 306KB. 0.3.2: 24시간 432점 (3일), 합 1,152점 69,120 B, 플래시 최대 266,112 B.

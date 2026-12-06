@@ -187,6 +187,8 @@ pio run -e esp32_ota -t upload --upload-port 192.168.0.25
   - `--upload-port`를 빼면 `platformio.ini` 기본값 `aqmon-f9d0.local` (이 프로젝트 실물)로 감
 - 진행: `Authenticating...OK` → `Uploading: [====…] 100%` → `SUCCESS`
 - 올리는 동안 측정기 화면·센서·HTTP API가 잠깐 멈춤. 끝나면 스스로 재부팅 (정상)[^ota-wdt]
+- fw 0.3.4부터 측정기 화면에 "펌웨어 업데이트 중" 상자와 진행 %가 뜸. **새 기능은 그다음 OTA부터 보임**: 상자를 그리는 건 지금 기기에 들어 있는 (받는 쪽) 펌웨어라, 0.3.3에서 0.3.4로 올릴 때는 상자가 없음
+- 토큰이 틀리면 화면에는 아무것도 안 뜨고 PC에 `Authenticating...FAIL`만 나옴
 - 실패해도 기기는 원래 펌웨어로 계속 동작 (앱 칸 2개를 번갈아 씀)
 
 ### 3) 끝나면 토큰 지우기 (선택)
