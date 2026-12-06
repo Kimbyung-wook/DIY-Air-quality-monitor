@@ -27,6 +27,7 @@
 #include "display/lgfx_config.h"
 #include "display/screens.h"
 #include "graph_history.h"
+#include "minmax_window.h"
 #include "items.h"
 #include "menu.h"
 #include "net/net.h"
@@ -122,6 +123,8 @@ void fillDemo(ui::Snapshot& s) {
   if (s.sensors[ui::kZe07] == ui::SensorState::Missing) { s.co_ppm = 0.4f; s.demo = true; }
 }
 
+sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B9 0.3.1, collect에서 표본)
+
 // 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
@@ -154,6 +157,10 @@ ui::Snapshot collect(uint32_t now) {
   s.fw_version = AQ_FW_VERSION;
   s.free_heap = ESP.getFreeHeap();
   s.heap_total = ESP.getHeapSize();
+  // 여유 힙 24시간 최소·최대 (B9 0.3.1): 스냅샷마다(1초) 표본 → 1시간 칸 24개
+  g_heap24.add(s.free_heap, now);
+  s.free_heap_min_24h = g_heap24.min();
+  s.free_heap_max_24h = g_heap24.max();
   s.free_psram = ESP.getFreePsram();
   return s;
 }

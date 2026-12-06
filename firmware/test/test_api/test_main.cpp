@@ -36,6 +36,7 @@ class FakeBackend : public Backend {
     s->v5 = 4.97f; s->v5_min = 4.81f;
     s->fw_version = "1.0";
     s->scd41_variant = "SCD41";
+    s->free_heap = 61000; s->free_heap_min_24h = 48500; s->free_heap_max_24h = 70200;
   }
   void info(InfoExtra* x) override {
     x->reset_reason = "brownout";
@@ -427,6 +428,17 @@ void test_settings_temp_source_mode() {
   TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"temp_source_mode\":\"auto\"}")).status);
 }
 
+// 여유 힙 24시간 최소·최대 (B9 0.3.1)
+void test_info_free_heap_24h() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/info")).body);
+  TEST_ASSERT_EQUAL_UINT32(61000, d["free_heap"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(48500, d["free_heap_min_24h"].as<uint32_t>());
+  TEST_ASSERT_EQUAL_UINT32(70200, d["free_heap_max_24h"].as<uint32_t>());
+}
+
 // fan_clean·센서 통신 통계 (REQ-NET-09, REQ-SEN-16)
 void test_info_fan_clean_and_link_stats() {
   FakeBackend b;
@@ -768,6 +780,7 @@ void test_info_worst_case_fits_buffer() {
   s.panel = "unknown";
   s.fw_version = fw;
   s.free_heap = s.free_psram = s.heap_total = UINT32_MAX;
+  s.free_heap_min_24h = s.free_heap_max_24h = UINT32_MAX;
   s.wifi_connected = true;
   s.wifi_rssi = INT32_MIN;
 
@@ -868,6 +881,7 @@ int main(int, char**) {
   RUN_TEST(test_settings_menu_timeout);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
+  RUN_TEST(test_info_free_heap_24h);
   RUN_TEST(test_info_fan_clean_and_link_stats);
   RUN_TEST(test_token_failures_lock_for_a_minute);
   RUN_TEST(test_token_failures_spread_out_do_not_lock);

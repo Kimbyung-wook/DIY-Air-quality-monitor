@@ -286,6 +286,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["panel"] = s.panel;
   o["free_heap"] = s.free_heap;
   o["heap_total"] = s.heap_total;
+  o["free_heap_min_24h"] = s.free_heap_min_24h;  // B9 (0.3.1): 최근 24시간 (켠 지 24시간 전이면 켠 뒤), 0 = 아직 없음
+  o["free_heap_max_24h"] = s.free_heap_max_24h;
   o["free_psram"] = s.free_psram;
   return finish(doc, out, cap);
 }
