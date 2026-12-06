@@ -24,7 +24,8 @@ GraphScale graphScale(float data_lo, float data_hi, const float* marks, int n_ma
 int graphTickPoints(int period);
 // 시간 글자의 단위 "분"·"분"·"시간"·"일" (가로축 맨 왼쪽에 한 번)
 const char* graphTimeUnit(int period);
-// 지금에서 d점 전을 단위 숫자로: 0 → "지금", 정수면 "-6", 아니면 소수 한 자리 "-1.2" (끌어서 점 단위로 멈출 때)
+// 지금에서 d점 전을 단위 숫자로: 0 → "지금", 정수면 "-6", 아니면 소수 한 자리 "-1.2" (끌어서 점 단위로 멈출 때).
+// 분 단위(10분·1시간 그래프)는 60분 이상이면 "시간:분" ("-5:45", 분은 반올림)
 void graphAgoLabel(char* buf, size_t n, int period, int d_points);
 // 점이 아직 없을 때 안내 ("모으는 중 (10초에 한 점)" …)
 const char* graphWaitText(int period);

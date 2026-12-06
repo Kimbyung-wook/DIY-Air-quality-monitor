@@ -469,6 +469,7 @@ const GTICK = [12, 15, 36, 60], GUNIT = ['분', '분', '시간', '일'];  // 눈
 function gAgo(p, d) {
   if (d <= 0) return '지금';
   const t = Math.floor((d * GPOINT_S[p] * 10 + GUNIT_S[p] / 2) / GUNIT_S[p]);
+  if (GUNIT_S[p] === 60 && t >= 600) { const m = Math.floor((t + 5) / 10); return `-${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`; }  // 60분 이상 "시간:분" (2026-12-06)
   return t % 10 ? `-${Math.floor(t / 10)}.${t % 10}` : `-${t / 10}`;
 }
 function hist(k, p) {
@@ -1235,6 +1236,7 @@ const SHOTS = {
   graph: () => { S.gItem = 3; S.period = 1; go('graph'); },
   graph_10m: () => { S.gItem = 3; S.period = 0; go('graph'); },
   graph_24h: () => { S.gItem = 4; S.period = 2; go('graph'); },
+  graph_past_hours: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 285; },  // 1시간 그래프를 끌어 -4:45 (60분 이상 "시간:분")
   graph_past: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 60; },  // 1시간 그래프를 끌어 -60분 (REQ-UI-51)
   graph_drag: () => { S.gItem = 3; S.period = 0; go('graph'); S.gOff = 37; },  // 10분 그래프를 끌다 점 단위로 멈춤 (-6.2분, DEC-UI-43)
   graph_oldest: () => { S.gItem = 4; S.period = 2; go('graph'); S.gOff = gMaxOff(2); },  // 24시간 맨 끝 (3일 전, 기록 처음)
