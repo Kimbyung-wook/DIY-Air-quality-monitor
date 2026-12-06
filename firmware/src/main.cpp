@@ -631,7 +631,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (점 버퍼 1152점 × 60B = 69,120B (B8 0.3.1, 30일 없앤 0.3.2), DEC-UI-40) + LittleFS에서 1시간·24시간 복원.
+  // 그래프 기록 (점 버퍼 864점 × 60B = 51,840B (B8 0.3.1, 30일 없앤 0.3.2, 24시간 보관 0.3.3), DEC-UI-40) + LittleFS에서 1시간·24시간 복원.
   // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
   // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
   hist::setTierAllocator(tierAllocIramFirst, nullptr);

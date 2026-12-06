@@ -4,7 +4,7 @@
 // - 1초마다 항목 10개 값을 넣으면 1분 구간의 평균·최소·최대를 만든다 (NaN은 빼고, 구간이 모두 NaN이면 점도 NaN)
 // - 한 화면 = 10초 점 60개 (10분), 1분 점 60개 (1시간), 10분 점 144개 (24시간)
 // - 보관 (그래프 시간 이동, REQ-UI-51, DEC-UI-40, B8 0.3.1): 10초 점 360개 = 60분 (RAM만), 1분 점 360개 = 6시간,
-//   10분 점 432개 = 3일 (1분·10분은 플래시에도. 1분 점은 10개씩 묶어 10분마다, DEC-DATA-02). 1분 점 10개 → 10분 점
+//   10분 점 144개 = 24시간 = 화면 한 장 (0.3.3, 예전 432 = 3일) (1분·10분은 플래시에도. 1분 점은 10개씩 묶어 10분마다, DEC-DATA-02). 1분 점 10개 → 10분 점
 // - 1분·10분 구간은 가동시간(millis) 기준으로 끊는다. 10분 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
 // - 시각(epoch, 허브가 준 시각 DEC-NET-02)은 Record에 같이 적는다. 다시 읽을 때 두 점의 시각 차이만큼 빈 점(NaN)을 넣어
 //   꺼져 있던 시간을 그래프에 비워 둔다. 시각을 모르면 (0) 부팅 경계에 빈 점 하나만 넣고 이어 붙인다
@@ -191,15 +191,15 @@ class Recorder {
   template <size_t N>
   void pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch, bool boot_first);
 
-  // uint16 양자화 (점 하나 60B): 1152점 × 60B ≈ 67.5KB (0.3.1 1332점 78.0KB, 30일 180점을 0.3.2에서 뺌, DEC-UI-40·B8).
+  // uint16 양자화 (점 하나 60B): 864점 × 60B = 51,840B (0.3.1 1332점 78.0KB → 0.3.2 30일 뺌 1152점 → 0.3.3 24시간 3일 → 24시간, DEC-UI-40·B8).
   // 0.3.2: 점 버퍼는 단마다 따로 할당 (tierAlloc, 펌웨어는 IRAM 먼저). Recorder 객체 자체는 누적기·Record 몇 KB
  public:
-  static constexpr size_t kTierBytes = 1152 * 60;  // 네 단 버퍼 합 (시험·로그용)
+  static constexpr size_t kTierBytes = 864 * 60;  // 세 단 버퍼 합 (시험·로그용)
   bool tiersOk() const { return m10_.ok() && h1_.ok() && h24_.ok(); }
  private:
   Tier<360> m10_;  // 10초 점 (10분 그래프, 60분 보관)
   Tier<360> h1_;   // 1분 점 (6시간)
-  Tier<432> h24_;  // 10분 점 (3일)
+  Tier<144> h24_;  // 10분 점 (24시간, 0.3.3)
   TierState st1_, st24_;
 
   bool started_ = false;
