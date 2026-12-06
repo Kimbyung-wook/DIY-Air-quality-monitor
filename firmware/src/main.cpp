@@ -15,7 +15,9 @@
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움
 #include <Arduino.h>
 #include <WiFi.h>
+#include <esp_heap_caps.h>
 #include <esp_system.h>
+#include <soc/soc_memory_layout.h>  // esp_ptr_executable (그래프 점 버퍼가 IRAM에 잡혔는지)
 #include <new>
 
 #include "alert.h"
@@ -90,6 +92,24 @@ ui::Menu g_menu;
 ui::ScreenPower g_screen;
 ui::LevelTracker g_levels;
 hist::Recorder* g_rec = nullptr;
+
+// 그래프 점 버퍼 할당 (0.3.2, OTA 실패 원인): ESP32(클래식)는 IRAM 남는 곳이 32비트 접근 전용 힙으로 잡힘.
+// ESP.getFreeHeap()(MALLOC_CAP_INTERNAL)은 이 IRAM까지 세므로 여유가 커 보이지만 malloc(8비트)은 못 씀.
+// 0.3.1은 점 버퍼 80KB가 일반 RAM에 있어 8비트 힙이 모자라 Updater 4KB malloc·lwIP 송신이 실패함
+// → 점 버퍼(Tier는 uint32 읽기·쓰기만)를 MALLOC_CAP_32BIT로 잡아 IRAM 먼저, 없으면 일반 RAM
+size_t g_tier_iram_bytes = 0, g_tier_dram_bytes = 0, g_tier_fail = 0;
+void* tierAllocIramFirst(size_t bytes) {
+  void* p = heap_caps_malloc(bytes, MALLOC_CAP_32BIT);
+  if (p == nullptr) p = heap_caps_malloc(bytes, MALLOC_CAP_8BIT);
+  if (p == nullptr) {
+    ++g_tier_fail;
+  } else if (esp_ptr_executable(p)) {  // IRAM 주소
+    g_tier_iram_bytes += bytes;
+  } else {
+    g_tier_dram_bytes += bytes;
+  }
+  return p;
+}
 uint32_t g_last_sample_ms = 0;
 
 power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
@@ -610,15 +630,21 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (sizeof(hist::Recorder) 약 80KB = uint16 양자화 1332점 (B8 0.3.1), DEC-UI-40. 예전 한 화면분 27,912B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
-  const uint32_t max_block = ESP.getMaxAllocHeap();
+  // 그래프 기록 (점 버퍼 1332점 × 60B = 79,920B (B8 0.3.1), DEC-UI-40) + LittleFS에서 24시간·30일 복원.
+  // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
+  // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
+  hist::setTierAllocator(tierAllocIramFirst, nullptr);
+  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_8BIT);
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
   if (mem != nullptr) g_rec = new (mem) hist::Recorder();
-  // 한 덩어리로 잡으므로 실물에서 확인: 실패하면 그래프가 비고 기록도 안 남음
-  Serial.printf("[hist] 기록 %u B %s (잡기 전 가장 큰 빈 블록 %lu B, 남은 힙 %lu B)\n",
-                static_cast<unsigned>(sizeof(hist::Recorder)), g_rec != nullptr ? "OK" : "할당 실패",
-                static_cast<unsigned long>(max_block), static_cast<unsigned long>(ESP.getFreeHeap()));
+  // 실패하면 그 단은 비고 기록도 안 남음 (죽지는 않음)
+  Serial.printf("[hist] 기록 %s: 점 버퍼 IRAM %u B + DRAM %u B (실패 %u), 객체 %u B. 8비트 힙 %lu → %lu B, 가장 큰 블록 %lu B\n",
+                g_rec != nullptr && g_rec->tiersOk() ? "OK" : "할당 실패", static_cast<unsigned>(g_tier_iram_bytes),
+                static_cast<unsigned>(g_tier_dram_bytes), static_cast<unsigned>(g_tier_fail),
+                static_cast<unsigned>(sizeof(hist::Recorder)), static_cast<unsigned long>(heap8_before),
+                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
+                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값
@@ -633,6 +659,7 @@ void setup() {
   vsense::begin();
   g_settings.applyAll();
   static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
+  api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠

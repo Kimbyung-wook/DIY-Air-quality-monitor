@@ -1,5 +1,7 @@
 #include "graph_history.h"
 
+#include <stdlib.h>
+
 #include "aq_util.h"  // crc32·epochValid
 
 #include <string.h>
@@ -75,6 +77,22 @@ float dequantize(int item, uint16_t q) {
   if (q == kQNan) return NAN;
   const Quant& z = quant(item);
   return static_cast<float>(static_cast<int32_t>(q) - z.zero) / static_cast<float>(z.div);
+}
+
+namespace {
+void* defaultAlloc(size_t bytes) { return malloc(bytes); }
+void defaultFree(void* p) { free(p); }
+TierAllocFn g_alloc = defaultAlloc;
+TierFreeFn g_free = defaultFree;
+}  // namespace
+
+void setTierAllocator(TierAllocFn alloc, TierFreeFn free_fn) {
+  g_alloc = alloc != nullptr ? alloc : defaultAlloc;
+  g_free = free_fn != nullptr ? free_fn : defaultFree;
+}
+void* tierAlloc(size_t bytes) { return g_alloc(bytes); }
+void tierFree(void* p) {
+  if (p != nullptr) g_free(p);
 }
 
 const PeriodInfo& periodInfo(int p) {

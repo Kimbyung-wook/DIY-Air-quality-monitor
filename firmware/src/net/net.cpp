@@ -7,6 +7,7 @@
 #include <HTTPClient.h>
 #include <WebServer.h>
 #include <WiFi.h>
+#include <esp_heap_caps.h>
 #include <esp_random.h>
 #include <sys/time.h>
 #include <time.h>
@@ -33,6 +34,9 @@ Status g_st;
 bool g_services_up = false;  // mDNS·OTA (처음 연결 때 한 번)
 // ArduinoOTA는 begin 뒤나 비밀번호를 한 번 정한 뒤에는 setPassword가 무시됨 → 토큰이 바뀌면 객체를 새로 만든다
 ArduinoOTAClass* g_ota = nullptr;
+// OTA 중 loop 워치독을 우리가 껐는지 (0.3.2). ArduinoOTA는 Update.begin 실패(메모리 부족 등) 때 onStart 없이
+// onError를 부름 → 끄지 않은 워치독을 다시 켜면 esp_task_wdt_add 실패 ("Failed to add loop task to WDT")
+bool g_ota_wdt_off = false;
 bool g_restart_pending = false;
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;
@@ -221,6 +225,12 @@ AllHandler g_all_handler;
 
 // OTA (REQ-NET-14·SEC-04, DEC-SEC-04·NET-07): 비밀번호 = API 토큰, 토큰이 없으면 열지 않음.
 // 업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤 (SEN68·SCD41은 센서 쪽에서 계속 측정), loop 워치독은 끔
+void otaRestoreWdt() {
+  if (!g_ota_wdt_off) return;
+  g_ota_wdt_off = false;
+  enableLoopWDT();
+}
+
 void startOta() {
   if (!AQ_HAS_OTA) return;
   if (g_ota != nullptr) {
@@ -239,6 +249,7 @@ void startOta() {
   g_ota->setPassword(tok);
   g_ota->onStart([]() {
     disableLoopWDT();  // 업로드 동안 loop가 막힘
+    g_ota_wdt_off = true;
     Serial.println("[ota] 시작");
   });
   g_ota->onProgress([](unsigned int done, unsigned int total) {
@@ -248,12 +259,15 @@ void startOta() {
     last = pct;
   });
   g_ota->onEnd([]() {
-    enableLoopWDT();
+    otaRestoreWdt();
     Serial.println("[ota] 끝, 재부팅");
   });
   g_ota->onError([](ota_error_t e) {
-    enableLoopWDT();
-    Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)\n", static_cast<int>(e));
+    otaRestoreWdt();
+    // 1 시작 = Update.begin 실패: 대개 4KB 버퍼 malloc 실패 (일반 RAM 부족). 그때 8비트 힙을 같이 남김
+    Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝), 8비트 힙 %u B, 가장 큰 블록 %u B\n",
+                  static_cast<int>(e), static_cast<unsigned>(heap_caps_get_free_size(MALLOC_CAP_8BIT)),
+                  static_cast<unsigned>(heap_caps_get_largest_free_block(MALLOC_CAP_8BIT)));
   });
   g_ota->begin();
   static bool advertised = false;  // _arduino._tcp 광고 (비밀번호 있음), 한 번만

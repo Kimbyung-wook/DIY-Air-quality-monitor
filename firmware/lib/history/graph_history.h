@@ -69,26 +69,45 @@ float dequantize(int item, uint16_t q);
 inline float quantMin(int item) { return dequantize(item, 0); }
 inline float quantMax(int item) { return dequantize(item, kQMax); }
 
+// 단 버퍼 할당 (0.3.2): 펌웨어는 IRAM(32비트 접근 전용 힙)을 먼저 쓰고 모자라면 일반 RAM (main.cpp).
+// 기본은 malloc/free. 실패(nullptr)하면 그 단은 비어 있는 채로 동작 (점을 넣어도 size 0, at은 빈 점)
+using TierAllocFn = void* (*)(size_t bytes);
+using TierFreeFn = void (*)(void* p);
+void setTierAllocator(TierAllocFn alloc, TierFreeFn free_fn);  // nullptr이면 기본
+void* tierAlloc(size_t bytes);
+void tierFree(void* p);
+
 // 한 단(tier)의 원형 버퍼: 점 N개 × 항목 10개 × (평균·최소·최대) uint16. head/size는 단마다 하나
+// 저장은 uint16 두 개를 uint32 하나에 묶어 32비트 읽기·쓰기만 한다 (ESP32 IRAM 힙은 8·16비트 접근이 예외, 0.3.2).
+// volatile: 컴파일러가 16비트 읽기로 줄이지 못하게
 template <size_t N>
 class Tier {
  public:
+  static constexpr size_t kHalves = kItems * 3;            // 점 하나 uint16 30개
+  static constexpr size_t kWords = (kHalves + 1) / 2;      // = uint32 15개 (60B)
+  static constexpr size_t kBytes = N * kWords * sizeof(uint32_t);
+
+  Tier() : w_(static_cast<uint32_t*>(tierAlloc(kBytes))) {}
+  ~Tier() { tierFree(w_); }
+  Tier(const Tier&) = delete;
+  Tier& operator=(const Tier&) = delete;
+  bool ok() const { return w_ != nullptr; }
+
   // pts = 항목 kItems개
   void push(const Point* pts) {
+    uint16_t h[kWords * 2];
     for (int k = 0; k < kItems; ++k) {
-      q_[head_][k][0] = quantize(k, pts[k].avg);
-      q_[head_][k][1] = quantize(k, pts[k].min);
-      q_[head_][k][2] = quantize(k, pts[k].max);
+      h[k * 3] = quantize(k, pts[k].avg);
+      h[k * 3 + 1] = quantize(k, pts[k].min);
+      h[k * 3 + 2] = quantize(k, pts[k].max);
     }
-    head_ = static_cast<uint16_t>((head_ + 1) % N);
-    if (size_ < N) ++size_;
-    ++pushed_;
+    for (size_t j = kHalves; j < kWords * 2; ++j) h[j] = kQNan;
+    store(h);
   }
   void pushEmpty() {
-    for (int k = 0; k < kItems; ++k) q_[head_][k][0] = q_[head_][k][1] = q_[head_][k][2] = kQNan;
-    head_ = static_cast<uint16_t>((head_ + 1) % N);
-    if (size_ < N) ++size_;
-    ++pushed_;
+    uint16_t h[kWords * 2];
+    for (size_t j = 0; j < kWords * 2; ++j) h[j] = kQNan;
+    store(h);
   }
   size_t size() const { return size_; }
   // 지금까지 넣은 점 수 (보관분이 차도 계속 늚). 그래프 끌기 중 새 점 보정 (DEC-UI-43)
@@ -96,15 +115,30 @@ class Tier {
   static constexpr size_t capacity() { return N; }
   // 0 = 가장 오래된 점, size()-1 = 가장 최근
   Point at(int item, size_t i) const {
-    const uint16_t* q = q_[(head_ + N - size_ + i) % N][item];
-    if (q[0] == kQNan) return Point();
-    return Point(dequantize(item, q[0]), dequantize(item, q[1]), dequantize(item, q[2]));
+    if (w_ == nullptr || i >= size_) return Point();
+    const volatile uint32_t* p = w_ + ((head_ + N - size_ + i) % N) * kWords;
+    const uint16_t a = half(p, item * 3);
+    if (a == kQNan) return Point();
+    return Point(dequantize(item, a), dequantize(item, half(p, item * 3 + 1)), dequantize(item, half(p, item * 3 + 2)));
   }
   void clear() { head_ = size_ = 0; }
 
  private:
   static_assert(N < 0xFFFF, "head/size uint16");
-  uint16_t q_[N][kItems][3];
+  static uint16_t half(const volatile uint32_t* p, size_t idx) {
+    const uint32_t w = p[idx >> 1];
+    return static_cast<uint16_t>((idx & 1) ? (w >> 16) : (w & 0xFFFF));
+  }
+  void store(const uint16_t* h) {
+    ++pushed_;
+    if (w_ == nullptr) return;
+    volatile uint32_t* p = w_ + head_ * kWords;
+    for (size_t j = 0; j < kWords; ++j) p[j] = static_cast<uint32_t>(h[2 * j]) | (static_cast<uint32_t>(h[2 * j + 1]) << 16);
+    head_ = static_cast<uint16_t>((head_ + 1) % N);
+    if (size_ < N) ++size_;
+  }
+
+  uint32_t* w_;
   uint16_t head_ = 0, size_ = 0;
   uint32_t pushed_ = 0;
 };
@@ -170,7 +204,12 @@ class Recorder {
   uint8_t addToFour(const Point* p, uint32_t epoch, bool live);
   uint8_t closeFour(bool live);
 
-  // uint16 양자화 (점 하나 60B): 1332점 × 60B ≈ 78.0KB (0.3.0 1032점 61.9KB, 예전 한 화면분 444점 26.6KB, DEC-UI-40·B8)
+  // uint16 양자화 (점 하나 60B): 1332점 × 60B ≈ 78.0KB (0.3.0 1032점 61.9KB, 예전 한 화면분 444점 26.6KB, DEC-UI-40·B8).
+  // 0.3.2: 점 버퍼는 단마다 따로 할당 (tierAlloc, 펌웨어는 IRAM 먼저). Recorder 객체 자체는 누적기·Record 몇 KB
+ public:
+  static constexpr size_t kTierBytes = 1332 * 60;  // 네 단 버퍼 합 (시험·로그용)
+  bool tiersOk() const { return m10_.ok() && h1_.ok() && h24_.ok() && d30_.ok(); }
+ private:
   Tier<360> m10_;  // 10초 점 (10분 그래프, 60분 보관)
   Tier<360> h1_;   // 1분 점 (6시간)
   Tier<432> h24_;  // 10분 점 (3일)

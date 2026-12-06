@@ -1,4 +1,5 @@
 // 그래프 3단 기록·플래시 기록 형식 (native): pio test -e native -f test_history
+#include <stdlib.h>
 #include <unity.h>
 
 #include <cmath>
@@ -686,8 +687,73 @@ void test_capacity_is_multiple_of_view() {
     TEST_ASSERT_EQUAL(0, pi.capacity % pi.points);
     TEST_ASSERT_EQUAL(0, (pi.capacity - pi.points) % (pi.points / 2));
   }
-  // 예산: 점 하나 60B × 1332점 + 누적기 (B8. 0.3.0 기기 free_heap 약 67KB에서 −18KB)
-  TEST_ASSERT_TRUE(sizeof(Recorder) < 84u * 1024u);  // B8: 1332점 약 78KB + 누적기 (0.3.0 기기 free_heap 약 67KB → 약 49KB 예상)
+  // 예산: 점 버퍼 60B × 1332점은 단마다 따로 할당 (0.3.2), Recorder 객체는 누적기·Record만
+  TEST_ASSERT_TRUE(sizeof(Recorder) < 8u * 1024u);
+}
+
+// 단 버퍼 할당기 (0.3.2): 펌웨어는 IRAM 먼저. 네 단 = 4번, 합 1332점 × 60B
+namespace {
+size_t g_alloc_n = 0, g_alloc_bytes = 0, g_free_n = 0;
+void* countingAlloc(size_t b) {
+  ++g_alloc_n;
+  g_alloc_bytes += b;
+  return malloc(b);
+}
+void countingFree(void* p) {
+  ++g_free_n;
+  free(p);
+}
+void* failingAlloc(size_t) { return nullptr; }
+}  // namespace
+
+void test_tier_allocator_counts_four_buffers() {
+  g_alloc_n = g_alloc_bytes = g_free_n = 0;
+  hist::setTierAllocator(countingAlloc, countingFree);
+  {
+    Recorder* r = new Recorder();
+    TEST_ASSERT_TRUE(r->tiersOk());
+    TEST_ASSERT_EQUAL(4, g_alloc_n);
+    TEST_ASSERT_EQUAL(Recorder::kTierBytes, g_alloc_bytes);
+    TEST_ASSERT_EQUAL(1332u * 60u, g_alloc_bytes);
+    delete r;
+  }
+  TEST_ASSERT_EQUAL(4, g_free_n);
+  hist::setTierAllocator(nullptr, nullptr);
+}
+
+// 할당 실패: 그 단은 비어 있는 채로, 넣어도 죽지 않음
+void test_tier_alloc_failure_is_safe() {
+  hist::setTierAllocator(failingAlloc, nullptr);
+  Recorder* r = new Recorder();
+  hist::setTierAllocator(nullptr, nullptr);
+  TEST_ASSERT_FALSE(r->tiersOk());
+  float v[kItems];
+  for (int k = 0; k < kItems; ++k) v[k] = 10.0f;
+  for (uint32_t s = 0; s <= 3600; ++s) r->add(v, s * 1000u, 0);
+  for (int p = 0; p < hist::kPeriodCount; ++p) TEST_ASSERT_EQUAL(0, r->size(p));
+  TEST_ASSERT_TRUE(r->pushed(hist::k10m) > 0);
+  TEST_ASSERT_FALSE(r->at(hist::k10m, 0, 0).valid());
+  delete r;
+}
+
+// 32비트 묶음 저장: 항목 10개 × 평균·최소·최대가 섞이지 않음 (홀짝 칸)
+void test_packed_storage_keeps_every_field() {
+  hist::Tier<4> t;
+  Point pts[kItems];
+  for (int k = 0; k < kItems; ++k) pts[k] = Point(10.0f + k, 1.0f + k, 50.0f + k);
+  t.push(pts);
+  t.pushEmpty();
+  t.push(pts);
+  TEST_ASSERT_EQUAL(3, t.size());
+  for (int k = 0; k < kItems; ++k) {
+    const Point a = t.at(k, 0);
+    TEST_ASSERT_FLOAT_WITHIN(0.06f, 10.0f + k, a.avg);
+    TEST_ASSERT_FLOAT_WITHIN(0.06f, 1.0f + k, a.min);
+    TEST_ASSERT_FLOAT_WITHIN(0.06f, 50.0f + k, a.max);
+    TEST_ASSERT_FALSE(t.at(k, 1).valid());
+    TEST_ASSERT_FLOAT_WITHIN(0.06f, 50.0f + k, t.at(k, 2).max);
+  }
+  TEST_ASSERT_FALSE(t.at(0, 3).valid());  // size 밖
 }
 
 // 옛 펌웨어 기록 파일(24시간 144개 남김)을 그대로 읽어 3일 링을 채우기 시작 (형식 같음, 마이그레이션 없음)
@@ -722,6 +788,9 @@ void test_restore_old_h1_file_then_hold_six_hours() {
 
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_tier_allocator_counts_four_buffers);
+  RUN_TEST(test_tier_alloc_failure_is_safe);
+  RUN_TEST(test_packed_storage_keeps_every_field);
   RUN_TEST(test_restore_old_h1_file_then_hold_six_hours);
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
   RUN_TEST(test_ten_second_points_for_10m_graph);

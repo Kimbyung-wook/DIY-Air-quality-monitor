@@ -77,6 +77,11 @@ struct InfoExtra {
   uint32_t i2c_recoveries = 0;      // 버스 9펄스 복구
   uint32_t ze07_frames = 0, ze07_bad_frames = 0;
   int tz_offset_min = 540;          // 기기 정보 "현지 시각" 계산용과 같은 값
+  // 8비트 힙 (0.3.2): malloc·Wi-Fi·lwIP·OTA가 실제로 쓰는 힙. free_heap(MALLOC_CAP_INTERNAL)은 IRAM 32비트 전용 힙까지 셈
+  uint32_t heap8_free = 0;       // 지금 여유
+  uint32_t heap8_min = 0;        // 부팅 뒤 최저
+  uint32_t heap8_max_block = 0;  // 가장 큰 빈 블록 (OTA는 4KB 한 덩어리가 필요)
+  uint32_t hist_iram_bytes = 0;  // 그래프 점 버퍼 중 IRAM에 잡힌 바이트 (나머지는 일반 RAM)
 };
 
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };
