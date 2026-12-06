@@ -258,7 +258,7 @@ app::NetHost g_net_host(g_settings);
 
 // OTA 안내 상자 (B10, 0.3.4): OTA 동안 loop가 막히므로 net의 OTA 콜백 안에서 g_lcd에 바로 그림 (screen::drawOtaBox).
 // 인증 실패(틀린 토큰)는 net이 알리지 않음 (화면 안 깜빡이게)
-void onOtaEvent(netio::OtaEvent ev, int percent, int /*error*/) {
+void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
       if (!g_panel_awake) {  // 화면이 꺼져 있으면 깨움. 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
@@ -282,7 +282,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int /*error*/) {
         g_panel_awake = true;
       }
       setBacklight(255);
-      screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0);
+      screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0, error);  // "오류 3 · 수신" (ota_error_t)
       g_ota_fail_hold = true;  // 1.5초 뒤 updateScreen이 원래 화면을 다시 그림
       g_ota_fail_ms = millis();
       break;
