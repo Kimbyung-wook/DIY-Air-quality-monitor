@@ -310,7 +310,7 @@ flowchart TB
         VOLT["전압 ADC GPIO 34·35<br/>1초 평균 · 최저/최고 · 경고"]
     end
     subgraph DATA["lib/history · lib/settings · lib/secure_store · src/storage"]
-        HIST[("그래프 기록<br/>1시간 RAM · 24시간/30일 LittleFS")]
+        HIST[("그래프 기록<br/>10분 RAM · 1시간/24시간 LittleFS")]
         SET[("설정 NVS<br/>TLV·CRC · 비밀값 AES-GCM")]
     end
     subgraph UI["lib/ui · lib/touch · src/display"]

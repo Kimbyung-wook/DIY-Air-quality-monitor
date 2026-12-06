@@ -59,6 +59,8 @@
 | 2026-12-06 | NodeMCU-32S | REQ-UI-26 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.1, 사용자: 기기 정보 여유 힙 24시간(켠 뒤) 최소·최대 줄 통과 (B9). 전압 줄은 분압기 미연결로 여전히 못 봄 |
 | 2026-12-06 | NodeMCU-32S | REQ-UI-51 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.1, 사용자: 그래프 시간 글자 "-HH:MM" 통과. 관성(0.3.0)은 기록이 짧아 아직 |
 | 2026-12-06 | NodeMCU-32S | REQ-DATA-10 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.1, Claude: `free_heap` 59,684 / `heap_total` 301,988 B, `free_heap_min_24h` 59,684·`max_24h` 62,412 (부팅 직후). 힙 하한 미정 (옛 60KB보다 1.8KB 적음), 60분·6시간 보관 끌기·재부팅 유지는 미확인 |
+| 2026-12-06 | NodeMCU-32S | REQ-NET-14 | 실물 | 통과 | 2026-12-06, NodeMCU-32S fw 0.3.2 (USB 16:47 장입 뒤), 사용자: OTA 성공 (16:50 software 재부팅). PC Windows 방화벽 인바운드 TCP 3233 규칙 + `--host_port=3233` (c404db7). 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03) |
+| 2026-12-06 | NodeMCU-32S | REQ-DATA-11 | 실물 | 부분 | 2026-12-06, NodeMCU-32S fw 0.3.2, Claude: `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200, 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0 (0.3.1은 약 2분마다 task_wdt 재부팅: 40분에 boot 45→65·watchdog 12→32). OTA 1회 성공. 24시간 최소 40KB·보관 끝까지 끌기 미확인 |
 
 ## 이력
 
@@ -70,3 +72,4 @@
 - 2026-12-06: fw 0.2.1 메뉴 '화면' 분류 이동 사용자 확인 (REQ-UI-52)
 - 2026-12-06: fw 0.3.0 실물 결과 (REQ-UI-53·54, REQ-DATA-09 힙)
 - 2026-12-06: fw 0.3.1 실물 결과 (REQ-UI-26·51, REQ-DATA-10)
+- 2026-12-06: fw 0.3.2 실물 결과 (REQ-NET-14 OTA, REQ-DATA-11 힙·워치독)
