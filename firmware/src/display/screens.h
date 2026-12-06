@@ -46,7 +46,7 @@ struct InfoView {
 struct PageContext {
   const ui::Snapshot* snapshot;
   const ui::Menu* menu;
-  const hist::Recorder* history;   // 1시간/24시간/30일 기록
+  const hist::Recorder* history;   // 10분/1시간/24시간 기록
   const ui::LevelTracker* levels;  // 항목별 경고·위험 (히스테리시스 적용)
   const char* token;               // API 토큰 (없으면 nullptr)
   const I2cView* i2c;

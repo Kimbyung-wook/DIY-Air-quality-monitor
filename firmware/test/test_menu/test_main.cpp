@@ -857,10 +857,10 @@ void test_graph_time_shift_partial_history() {
   m.onTouch(e);
   TEST_ASSERT_EQUAL(72, m.graphOffset());
   TEST_ASSERT_EQUAL(288, m.graphMaxOffset());
-  tap(m, layout::periodButton(3));  // 30일: 보관 = 한 화면 → 못 움직임
-  m.setGraphAvailable(3, 180);
-  m.onTouch(e);
-  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  m.setGraphAvailable(3, 180);  // 30일은 0.3.2에서 뺌: 범위 밖 기간은 무시
+  TEST_ASSERT_EQUAL(72, m.graphOffset());
+  // 기간 버튼 3개가 화면 안 (x 4~234)
+  TEST_ASSERT_TRUE(layout::periodButton(kPeriodCount - 1).x + layout::periodButton(kPeriodCount - 1).w <= 236);
 }
 
 namespace {
