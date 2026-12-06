@@ -1083,12 +1083,34 @@ function drawInfo() {
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
   altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes };
+// OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
+function drawOtaBox(o) {
+  const bx = 12, by = 104, bw = 216, bh = 112, barX = 24, barY = 184, barW = 156, barH = 14, d = Math.max(0, Math.min(10, Math.floor(o.pct / 10)));
+  const border = o.phase === 'fail' ? C.danger : o.phase === 'done' ? C.ok : C.accent;
+  rect(bx, by, bw, bh, C.bar); g.strokeStyle = border; g.lineWidth = 2; g.strokeRect(bx + 1, by + 1, bw - 2, bh - 2); g.lineWidth = 1;
+  const cx = bx + bw / 2;
+  if (o.phase === 'fail') {
+    txt('업데이트 실패', cx, by + 20, { s: 16, a: 'center', c: C.danger });
+    txt('지금 펌웨어 그대로 동작', cx, by + 50, { s: 14, a: 'center', c: C.dim });
+    txt('곧 원래 화면으로', cx, by + 72, { s: 14, a: 'center', c: C.dim });
+    return;
+  }
+  const done = o.phase === 'done', dd = done ? 10 : d;
+  txt(done ? '업데이트 완료' : '펌웨어 업데이트 중', cx, by + 20, { s: 16, a: 'center' });
+  txt(done ? '재부팅 중...' : 'OTA 수신 중', cx, by + 44, { s: 14, a: 'center', c: C.dim });
+  if (!done) txt('전원을 끄지 마세요', cx, by + 62, { s: 14, a: 'center', c: C.warn });
+  g.strokeStyle = C.line; g.strokeRect(barX + 0.5, barY + 0.5, barW - 1, barH - 1);
+  rect(barX + 1, barY + 1, Math.floor((barW - 2) * dd / 10), barH - 2, C.accent);
+  txt(`${dd * 10}%`, bx + bw - 12, barY + barH / 2, { s: 14, a: 'right' });
+}
+
 function draw() {
   hits = []; S.onSwipe = null; S.onDrag = null; S.scrollKey = null;
   rect(0, 0, W, H, C.bg);
   if (!S.screenOn) return;
   if (S.page !== 'token') S.pairUntil = 0;  // 토큰 화면을 떠나면 허브 연결 창 닫힘 (DEC-SEC-06)
   PAGES[S.page]();
+  if (S.ota) drawOtaBox(S.ota);
   if (S.toast) {
     if (performance.now() > S.toast.until) S.toast = null;
     else { rrect(30, 250, 180, 30, 6, '#2b2b2b', C.line); txt(S.toast.msg, W / 2, 266, { s: 12, a: 'center' }); }
@@ -1263,6 +1285,7 @@ const SHOTS = {
   info: () => go('info'),
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
+  ota_box: () => { S.ota = { phase: 'progress', pct: 60 }; },  // OTA 중 화면 위 상자 (B10, 0.3.4)
   main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)
   main_select_alert: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'hcho', 'co'];
     Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },

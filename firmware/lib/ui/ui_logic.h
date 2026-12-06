@@ -129,4 +129,7 @@ class HubLink {
   uint32_t interval_ms_ = 0;  // 마지막 두 폴링 사이
 };
 
+// OTA 안내 상자 (B10, 0.3.4): 진행 %를 10% 단위 0~10으로 (범위 밖은 자름). 단위가 바뀔 때만 다시 그림
+inline int otaDecile(int percent) { return percent <= 0 ? 0 : percent >= 100 ? 10 : percent / 10; }
+
 }  // namespace ui

@@ -72,7 +72,7 @@ pio run -e esp32
 - 끝에 `SUCCESS`가 나오면 준비 끝
 - 빌드 전에 한글 글꼴 검사 스크립트가 자동으로 돎 (`tools/pio_font_check.py`, 따로 할 일 없음)
 
-### OTA용 방화벽 열기 (PC마다 한 번, 확인 전)
+### OTA용 방화벽 열기 (PC마다 한 번)
 
 OTA는 인증 뒤 **기기가 PC 쪽 TCP 3233 포트로 거꾸로 접속**해 펌웨어를 받아 감[^espota-port]. Windows 방화벽이 이 연결을 막으면 `No response from device`로 실패함 (특히 Wi-Fi가 '공용(Public)' 네트워크일 때).
 
@@ -93,7 +93,7 @@ OTA는 인증 뒤 **기기가 PC 쪽 TCP 3233 포트로 거꾸로 접속**해 �
 
    - 기기 IP가 바뀌면 규칙도 바꿔야 함. 번거로우면 `-RemoteAddress LocalSubnet` (같은 공유기 안 모든 기기 허용, 조금 덜 좁음)
    - 받는 포트 3233은 `platformio.ini` `env:esp32_ota`의 `--host_port=3233`으로 고정해 둔 값
-- 2026-12-06 OTA 시험에서 찾은 방법이고, 이 규칙으로 OTA 성공은 아직 확인 전
+- 2026-12-06 OTA 시험에서 찾은 방법. 이 규칙으로 OTA 성공 확인 (fw 0.3.2·0.3.3, 2026-12-06)
 
 ## 1. 기기 정보 알아내기
 
@@ -227,7 +227,8 @@ http://192.168.0.25/api/info
 | `'auth': ''` 이 보이고 `Authenticating...FAIL` | **이 창에 토큰이 없음**: 다른 창에서 넣었거나 `Read-Host`에서 빈 Enter | 같은 창에서 [3-1)](#1-토큰을-환경변수로-넣기) 다시, `.Length`가 32인지 확인 |
 | `auth` 값은 있는데 `Authenticating...FAIL` | 토큰이 틀림 (오타·앞뒤 공백·두 줄 중 한 줄만) 또는 기기에서 재생성됨 | 기기 화면 API 토큰을 다시 보고 넣기 (시리얼에는 `[ota] 오류 0`) |
 | `Host aqmon-xxxx.local Not Found` 등 이름이 안 풀림 | PC에서 mDNS(.local)가 안 됨 | `--upload-port <IP>` 로 |
-| `Authenticating...OK` 뒤 `Waiting for device...` → `No response from device` | 기기가 PC 3233 포트로 거꾸로 접속하는데 Windows 방화벽이 막음 (특히 '공용' 네트워크)[^espota-port] | [방화벽 열기](#ota용-방화벽-열기-pc마다-한-번-확인-전) 규칙 추가, 기기 IP가 바뀌었으면 규칙의 `-RemoteAddress`도 바꿈 (확인 전) |
+| `Authenticating...OK` 뒤 `Waiting for device...` → `No response from device` | 기기가 PC 3233 포트로 거꾸로 접속하는데 Windows 방화벽이 막음 (특히 '공용' 네트워크)[^espota-port] | [방화벽 열기](#ota용-방화벽-열기-pc마다-한-번) 규칙 추가, 기기 IP가 바뀌었으면 규칙의 `-RemoteAddress`도 바꿈 |
+| 방화벽을 열었는데도 `No response from device`, 시리얼에 `Updater begin malloc failed` 또는 `[ota] 오류 1` | 기기 메모리 부족 (fw 0.3.1 버그, DEC-SYS-03) | [2.](#2-처음-한-번-usb) USB로 0.3.2 이상을 올림 |
 | `New-NetFirewallRule` 에서 `액세스가 거부되었습니다` (System Error 5) | 일반 PowerShell 창 | 관리자 권한 PowerShell에서 다시 |
 | 인증은 OK인데 업로드가 멈추거나 시간 초과 | Windows 방화벽이 Python을 막음[^espota-port] | 위 3233 규칙, 또는 "Windows Defender 방화벽 › 앱 허용"에서 Python 허용 |
 | 포트 `3232` 연결 안 됨 | 기기가 OTA를 안 엶 (토큰 없음·Wi-Fi 끊김·OTA 없는 옛 펌웨어) | 화면에서 Wi-Fi 연결·토큰 확인, 옛 펌웨어면 [2.](#2-처음-한-번-usb) USB로 |

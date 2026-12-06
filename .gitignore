@@ -27,3 +27,6 @@ edge-driver/.venv/
 
 # 제조사 데이터시트 PDF (재배포 금지, 목록은 docs/datasheets/README.md)
 docs/datasheets/*.pdf
+
+# graphify 지식 그래프 (로컬 도구 결과)
+graphify-out/

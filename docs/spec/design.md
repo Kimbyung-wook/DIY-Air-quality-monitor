@@ -64,7 +64,7 @@
 | [DES-ST-04](#des-st-04-push-서버구독--구현) | push 서버·구독 | cosock 서버 + 1시간마다 구독 | 구현 |
 | [DES-ST-06](#des-st-06-허브-연결페어링토큰-선택다시-구독--구현-허브-확인-예전-펌웨어-404) | 허브 연결·토큰 선택·다시 구독 | 토큰 자동 받기, 구독 유실 감지 | 구현 (허브 확인) |
 | [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability | 구현 |
-| [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간·30일 4단 | 구현 (실물 미확인) |
+| [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간 3단 (30일은 0.3.2에서 삭제) | 구현 (실물 미확인) |
 | [DES-DATA-02](#des-data-02-설정-저장--구현) | 설정 저장 | TLV + CRC, 쓰기 지연 | 구현 |
 
 ## 1. 시스템 (SYS)
@@ -116,12 +116,12 @@
 | `lib/i2c_check` | 풀업·버스 붙잡힘 점검, 9펄스 복구 도우미 | `test_i2c_check` |
 | `lib/ui` | 등급·경고 판정, 메뉴 상태 머신, 터치 영역, 화면 로직, 패널 판별 | `test_ui`, `test_menu` |
 | `lib/touch` | 터치 제스처 | `test_touch` |
-| `lib/history` | 그래프 기록 4단 (10분·1시간·24시간·30일, DES-DATA-01) | `test_history` |
+| `lib/history` | 그래프 기록 3단 (10분·1시간·24시간, DES-DATA-01), 단마다 점 버퍼 할당 (`setTierAllocator`) | `test_history` |
 | `lib/sysstat` | 여유 힙 최근 24시간 최소·최대 (`MinMaxWindow`, 1시간 칸 24개, millis 넘침 안전, 2026-12-06) | `test_sysstat` |
 | `lib/settings` | 설정 직렬화·쓰기 지연 (DES-DATA-02) | `test_settings` |
 | `lib/secure_store` | 비밀값 암호화 층 (DES-SEC-02) | `test_secure_store` |
 | `lib/api` | HTTP API 처리 (DES-NET-03) | `test_api` |
-| `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙 | `test_net` |
+| `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙, 제한 시간 송신 `BoundedSend`·`SendStats`·`LogThrottle` (DEC-NET-08, fw 0.3.2) | `test_net` |
 | `lib/power_monitor` | 전압 평균·최저/최고·경고 (DES-PWR-03) | `test_power` |
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
 | `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`, 옛 S3 `env:esp32s3`) |
@@ -884,6 +884,12 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 
 만족: REQ-NET-08~12, REQ-SEC-01·08 · 코드 `lib/api` (ArduinoJson 7.4.3), 시험 `test_api`
 
+**응답 송신 제한 시간** (fw 0.3.2, DEC-NET-08)
+
+- API 응답·404·429는 소켓에 직접 씀 (MSG_DONTWAIT, 쓸 수 없으면 select 최대 50ms씩), 머리+본문 0.8초 안. 넘으면 그 연결만 닫음
+- 설정 모드 포털·"/" 안내문은 WebServer 그대로
+- `reasonPhrase`에 202 Accepted·204 No Content 추가
+
 **요청 본문 제한** (2026-12-04, 스키마 변경 아님)
 
 - 본문이 2048 B(`Service::kMaxBody`)를 넘으면 413 `{"error": "본문이 너무 김"}`
@@ -894,7 +900,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1), `free_psram` |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `POST /api/settings` | 🔒 | `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
@@ -933,10 +939,11 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 
 센서 상태 변화 콜백 → 등록된 주소로 `POST /push`.
 
-만족: REQ-NET-13 · 결정: DEC-NET-03
+만족: REQ-NET-13 · 결정: DEC-NET-03, DEC-NET-08
 
 - 본문: `{"event": "sensor_error"|"sensor_ok", "value": "scd41", "ts": 12345}`
-- 실패 시 1회 재시도, 이후 다음 폴링이 보정
+- 제한 시간 (fw 0.3.2): 연결 250 + 송신 250 + 응답 450 ms = 1초 안, HTTPClient 대신 WiFiClient (`buildPushHead`·`parseHttpStatus`)
+- 실패 시 5초 뒤 1회 재시도, 이후 다음 폴링이 보정
 
 ### DES-NET-05 허브 시각 — 구현 (허브·실물 미확인)
 
@@ -1129,29 +1136,33 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 ### DES-DATA-01 그래프 기록 — 구현 (실물 미확인)
 
-`lib/history`가 4단(10분·1시간·24시간·30일)으로 평균·최소·최대를 기록함.
+`lib/history`가 3단(10분·1시간·24시간)으로 평균·최소·최대를 기록함. 30일 단은 fw 0.3.2에서 삭제 (DEC-DATA-06).
 
-만족: REQ-DATA-01~05·07·10, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01)·04 (옛 DEC-DATA-03)·05, DEC-UI-06
+만족: REQ-DATA-01~05·07·12, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01)·05·06·07, DEC-SYS-03, DEC-UI-06
 
 | 단 | 간격 × 점 | 저장 |
 |---|---|---|
 | 10분 | 10초 × 60점 (DEC-UI-31) | RAM |
 | 1시간 | 1분 × 60점 | RAM + LittleFS `/h1.bin` (10개씩 10분마다, DEC-DATA-02) |
 | 24시간 | 10분 × 144점 | LittleFS `/h24.bin` |
-| 30일 | 4시간 × 180점 | LittleFS `/h30.bin` |
 
-- 보관 (DEC-DATA-05, fw 0.3.1): 10분 10초 점 360 (60분, RAM만), 1시간 1분 점 360 (6시간, `/h1.bin`, 정리 때 360줄 남김), 24시간 432 (3일), 30일 180. 합 1,332점 × 60B[^keep-old]
-- 플래시 기록 최대 약 306KB / LittleFS 384KB (정리 직전 2 × 보관 + 정리 임시 57KB, 블록 반올림 전, 실측 필요)
+- 보관 (DEC-DATA-05, fw 0.3.1): 10분 10초 점 360 (60분, RAM만), 1시간 1분 점 360 (6시간, `/h1.bin`, 정리 때 360줄 남김), 24시간 144 (24시간 = 한 화면, fw 0.3.3, DEC-DATA-07). 합 864점 × 60B = 51,840 B[^keep-old]
+- 플래시 기록 최대 180,576 B ≈ 176KB / LittleFS 384KB (정리 직전 2 × 보관 + 정리 임시 47,520 B, 블록 반올림 전, 실측 필요)
+- 옛 3일 `/h24.bin` (최대 864줄): 부팅 때 정리로 최근 144줄, 읽을 때도 최근 144점만 (fw 0.3.3)
+- 옛 `/h30.bin`·`/h30.tmp`는 부팅 때 지움 (fw 0.3.2)
 - 각 점: 평균·최소·최대
 - 꺼진 시간은 빈 구간, 시각을 모르면 부팅 경계만
 - 쓰기는 하루 약 150번 수준 (UI_DESIGN §6)
 
-**4시간 점 모으기** (DEC-DATA-04, fw 0.3.0)
+**점 버퍼 메모리** (fw 0.3.2, DEC-SYS-03)
 
-- 10분 점을 한국 시각 4시간 고정 칸 (`(epoch + 9h) / 14400`, 00·04·08·12·16·20시)에 모음. 24개 차면 바로, 아니면 다음 칸 점이 올 때 닫음
-- 10분 점 6개 이상이면 4시간 점 (시각 = 칸 끝), 모자라면 버림. 복원·실시간이 같은 칸 상태
-- 허브 시각이 없으면 이번 부팅 연속 24개 → 시각 0 점. 이미 점이 있는 칸은 건너뜀
-- 시험: `test_history` 고정 칸 7개 (다음 칸에서 닫힘, 여러 부팅 조각, 6개 미만 버림, 24개 즉시 닫힘·초과 무시, 옛 형식 점, 시각 없음 24개, 시각 모름 조각 버림)[^four-old]
+- 단마다 점 버퍼를 따로 할당 (`setTierAllocator`). `main.cpp` `tierAllocIramFirst`: `heap_caps_malloc(MALLOC_CAP_32BIT)` = IRAM 먼저, 없으면 8비트 힙
+- uint16 두 개를 uint32 하나에 묶어 32비트 읽기·쓰기만 (IRAM은 8·16비트 접근 예외)
+- 할당 실패하면 그 단만 빈 채로 동작
+- 부팅 로그 `[hist] 기록 OK: 점 버퍼 IRAM … B + DRAM … B`, `/api/info` `hist_iram_bytes`. 0.3.2 실물 43,200 B (10분·1시간 단)
+- 시험: `test_history` 할당기 3번 (0.3.3 기준 51,840 B), 할당 실패 안전, 32비트 묶음 저장, 옛 3일 파일 → 24시간 (`test_restore_old_three_day_file_keeps_last_24h`·`test_compact_old_three_day_file_to_24h`)
+
+**4시간 점 모으기** — 폐기 (fw 0.3.2, DEC-DATA-06): 30일 단과 함께 삭제. 0.3.0~0.3.1 방식은 DEC-DATA-04 (한국 시각 4시간 고정 칸, 10분 점 6개 이상)[^four-old]
 
 **RAM 저장** (2026-12-04 리팩토링 D4)
 
@@ -1174,7 +1185,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 **파일 정리** (리팩토링 D3)
 
-- 기록이 2·N개를 넘으면 마지막 N개만 `/h24.tmp`·`/h30.tmp`에 512 B 스택 버퍼로 나눠 복사한 뒤 원래 이름으로 바꿈[^compact-old]
+- 기록이 2·N개를 넘으면 마지막 N개만 `/h24.tmp` 같은 임시 파일에 512 B 스택 버퍼로 나눠 복사한 뒤 원래 이름으로 바꿈[^compact-old]
 - 실패: 시리얼 로그 `[hist] … 정리 실패`
 - 원래 파일을 지운 뒤 이름 바꾸기가 끊기면 다음 정리 때 임시 파일을 되살림
 - 로직 `lib/history/history_compact` (가짜 파일로 native 시험), LittleFS 어댑터는 `src/storage`
@@ -1235,4 +1246,4 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^ams-size]: 옛 값 ≈17×11mm (실측 전 추정) → 12.5 × 8.3 × 4 (사용자 실측, 2026-12-05).
 [^pwr-bo-old]: 옛 블록 (2026-12-05까지): "나중에 USB-C 전원 브레이크아웃을 쓰면: 브레이크아웃(CC1/CC2 5.1kΩ) → 5V 레인 → 보드 5V 핀 (입력, 다이오드 없음). ESP32 USB 포트와 브레이크아웃을 동시에 꽂지 않음 (업로드 전 브레이크아웃 전원 뽑기)".
 [^four-old]: 2026-12-06 0.2.x까지 (DEC-DATA-03): RAM에서 10분 점 24개가 이어져야 4시간 점, 재부팅 땐 24시간 기록에서 이어 모음.
-[^keep-old]: 0.3.0까지 (DEC-UI-40): 10분 180점 (30분)·1시간 240점 (4시간), 합 1,032점, 플래시 최대 약 251KB.
+[^keep-old]: 0.3.0까지 (DEC-UI-40): 10분 180점 (30분)·1시간 240점 (4시간), 합 1,032점, 플래시 최대 약 251KB. 0.3.1: 30일 180점 포함 합 1,332점, 플래시 최대 313,632 B ≈ 306KB. 0.3.2: 24시간 432점 (3일), 합 1,152점 69,120 B, 플래시 최대 266,112 B.
