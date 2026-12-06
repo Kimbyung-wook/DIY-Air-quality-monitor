@@ -1125,7 +1125,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 `lib/history`가 4단(10분·1시간·24시간·30일)으로 평균·최소·최대를 기록함.
 
-만족: REQ-DATA-01~05·07·09, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01), DEC-UI-06
+만족: REQ-DATA-01~05·07·09, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01)·03, DEC-UI-06
 
 | 단 | 간격 × 점 | 저장 |
 |---|---|---|

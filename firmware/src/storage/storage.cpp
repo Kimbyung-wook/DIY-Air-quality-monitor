@@ -7,6 +7,7 @@
 #include <esp_random.h>
 #include <mbedtls/gcm.h>
 #include <mbedtls/sha256.h>
+#include <sys/stat.h>
 
 #include "history_compact.h"
 #include "secure_store.h"
@@ -20,6 +21,15 @@ const char* kFile[3] = {"/h1.bin", "/h24.bin", "/h30.bin"};
 const char* kTmp[3] = {"/h1.tmp", "/h24.tmp", "/h30.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
 bool g_fs_ok = false;
 
+// 파일이 있는지: LittleFS.exists()는 안에서 "r"로 열어 보다가 없으면 vfs_api 오류 로그
+// "open(): … does not exist, no permits for creation"을 남김 (arduino-esp32 VFSImpl::exists). stat은 로그 없음
+bool fsExists(const char* path) {
+  char full[48];
+  snprintf(full, sizeof full, "/littlefs%s", path);
+  struct stat st;
+  return stat(full, &st) == 0;
+}
+
 int fileIndex(int period) { return period == hist::k1h ? 0 : period == hist::k30d ? 2 : 1; }
 
 // LittleFS를 hist::FileIo로 (정리 로직은 lib/history/history_compact, native 시험)
@@ -27,7 +37,7 @@ class LittleFsIo : public hist::FileIo {
  public:
   bool openRead(const char* path, size_t* size) override {
     // 없는 파일을 "r"로 열면 Arduino vfs_api가 "[E][vfs_api.cpp] open(): ... does not exist" 오류 로그를 남김 → 먼저 확인
-    if (!LittleFS.exists(path)) return false;
+    if (!fsExists(path)) return false;
     r_ = LittleFS.open(path, "r");
     if (!r_) return false;
     *size = r_.size();
@@ -42,7 +52,7 @@ class LittleFsIo : public hist::FileIo {
   }
   size_t write(const uint8_t* buf, size_t n) override { return w_.write(buf, n); }
   void closeWrite() override { w_.close(); }
-  bool exists(const char* path) override { return LittleFS.exists(path); }
+  bool exists(const char* path) override { return fsExists(path); }
   bool remove(const char* path) override { return LittleFS.remove(path); }
   bool rename(const char* from, const char* to) override { return LittleFS.rename(from, to); }
 
@@ -225,28 +235,34 @@ bool historyBegin() {
 
 int historyRestore(hist::Recorder& r) {
   if (!g_fs_ok) return 0;
-  int total = 0;
-  const int periods[3] = {hist::k1h, hist::k24h, hist::k30d};
+  int total = 0, made30 = 0;
+  // 30일 → 24시간 → 1시간 순: 24시간 기록을 읽으며 마지막 4시간 점 뒤의 10분 점을 4시간 점으로 다시 모음 (DEC-DATA-03)
+  const int periods[3] = {hist::k30d, hist::k24h, hist::k1h};
   for (int k = 0; k < 3; ++k) {
     compactIfNeeded(periods[k]);
-    if (!LittleFS.exists(kFile[k])) continue;  // 첫 부팅·초기화 뒤: 오류 로그 없이 건너뜀
-    File f = LittleFS.open(kFile[k], "r");
+    const char* path = kFile[fileIndex(periods[k])];
+    if (!fsExists(path)) continue;  // 첫 부팅·초기화 뒤: 오류 로그 없이 건너뜀
+    File f = LittleFS.open(path, "r");
     if (!f) continue;
     uint8_t buf[hist::kRecordSize];
     int good = 0, bad = 0;
     while (f.read(buf, sizeof buf) == sizeof buf) {
       hist::Record rec;
       if (hist::decodeRecord(buf, &rec)) {
-        r.restore(periods[k], rec);
+        if (r.restore(periods[k], rec) & (1u << hist::k30d)) {
+          historyAppend(hist::k30d, r.lastRecord(hist::k30d));
+          ++made30;
+        }
         ++good;
       } else {
         ++bad;
       }
     }
     f.close();
-    Serial.printf("[hist] %s: %d개 읽음, 깨진 것 %d\n", kFile[k], good, bad);
+    Serial.printf("[hist] %s: %d개 읽음, 깨진 것 %d\n", path, good, bad);
     total += good;
   }
+  if (made30 > 0) Serial.printf("[hist] 10분 기록으로 4시간 점 %d개 만듦 (/h30.bin)\n", made30);
   r.finishRestore();
   return total;
 }
@@ -271,10 +287,10 @@ bool historyAppendMany(int period, const hist::Record* recs, int n) {
 void historyErase() {
   if (!g_fs_ok) return;
   for (int k = 0; k < 3; ++k) {
-    if (LittleFS.exists(kFile[k])) LittleFS.remove(kFile[k]);
-    if (LittleFS.exists(kTmp[k])) LittleFS.remove(kTmp[k]);
+    if (fsExists(kFile[k])) LittleFS.remove(kFile[k]);
+    if (fsExists(kTmp[k])) LittleFS.remove(kTmp[k]);
   }
-  if (LittleFS.exists("/tmp.bin")) LittleFS.remove("/tmp.bin");  // 예전 펌웨어의 임시 파일
+  if (fsExists("/tmp.bin")) LittleFS.remove("/tmp.bin");  // 예전 펌웨어의 임시 파일
 }
 
 bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever) {

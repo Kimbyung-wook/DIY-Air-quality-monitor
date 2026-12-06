@@ -135,8 +135,10 @@ class Recorder {
     return min_recs_;
   }
 
-  // 플래시에서 읽은 기록을 순서대로 넣는다 (부팅 직후, add 전에). period = k1h, k24h 또는 k30d
-  void restore(int period, const Record& r);
+  // 플래시에서 읽은 기록을 순서대로 넣는다 (부팅 직후, add 전에). period = k1h, k24h 또는 k30d.
+  // 순서: k30d → k24h → k1h. 마지막 4시간 점 뒤의 10분 점은 4시간 구간으로 다시 모음 (DEC-DATA-03):
+  // 24개가 차면 4시간 점을 만들고 bit k30d를 돌려줌 → lastRecord(k30d)를 저장. 남은 것은 부팅 뒤 첫 10분 점에 이어 붙임
+  uint8_t restore(int period, const Record& r);
   // 복원이 끝나면 한 번: 다음 새 점 앞에 부팅 경계를 둔다
   void finishRestore();
 
@@ -173,6 +175,10 @@ class Recorder {
   bool first_after_boot_[2] = {true, true};
   Record last_rec_[2];
   bool first_minute_after_boot_ = true;
+  // 재부팅 전 4시간 구간에 모인 10분 점 (DEC-DATA-03). 첫 10분 점 때 시각이 맞으면 four_acc_로
+  Acc seed_four_[kItems];
+  uint16_t seed_four_n_ = 0;
+  uint32_t seed_four_epoch_ = 0;  // 첫 점 시각
   Record min_recs_[10];  // 이번 10분의 1분 점 (kMinPerTen, 플래시에 묶어 씀)
   uint8_t min_rec_n_ = 0;
 };

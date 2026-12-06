@@ -173,6 +173,61 @@ void test_restore_minute_points_after_reboot() {
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 9.0f, r.at(k1h, 0, 25).avg);
 }
 
+// 4시간 넘게 켜 있던 적이 없어도 30일 점이 생김 (DEC-DATA-03, 2026-12-06 기기: /h24.bin 25개, /h30.bin 없음)
+// 마지막 4시간 점 뒤 10분 점 24개 → 복원 때 4시간 점, 남은 6개는 부팅 뒤 첫 10분 점에 이어 붙음 → 18개 더 모이면 닫힘
+void test_restore_regroups_ten_minute_points_into_30d() {
+  Recorder r;
+  Record a;
+  for (int i = 0; i < kItems; ++i) a.p[i] = Point{2, 2, 2};
+  uint8_t bits = 0;
+  int made = 0;
+  for (int j = 0; j < 30; ++j) {
+    a.epoch = kEpoch0 + 600 * (j + 1);
+    a.boot_first = j % 5 == 0;  // 재부팅이 잦았음
+    const uint8_t b = r.restore(k24h, a);
+    if (b & (1u << k30d)) {
+      ++made;
+      TEST_ASSERT_EQUAL_UINT32(kEpoch0 + 600 * 24, r.lastRecord(k30d).epoch);
+    }
+    bits |= b;
+  }
+  r.finishRestore();
+  TEST_ASSERT_EQUAL(1, made);
+  TEST_ASSERT_EQUAL(1, r.size(k30d));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2.0f, r.at(k30d, 0, 0).avg);
+  // 부팅 뒤 바로 이어서 (마지막 기록 10분 뒤 시각): 10분 점 17개로는 아직, 18개째에 닫힘
+  uint32_t t = 0;
+  const uint32_t boot_epoch = kEpoch0 + 600 * 30;
+  bits = feed(r, &t, 17 * 600 + 1, 8, boot_epoch);
+  TEST_ASSERT_FALSE(bits & (1u << k30d));
+  bits = feed(r, &t, 600, 8, boot_epoch);
+  TEST_ASSERT_TRUE(bits & (1u << k30d));
+  TEST_ASSERT_EQUAL(2, r.size(k30d));
+  // 평균 = (2 × 6 + 8 × 18) / 24 = 6.5
+  TEST_ASSERT_FLOAT_WITHIN(1e-3f, 6.5f, r.lastRecord(k30d).p[0].avg);
+}
+
+// 이어 붙일 조각이 4시간보다 오래됐거나 시각을 모르면 버리고 새로 24개
+void test_stale_30d_seed_is_dropped() {
+  for (int unknown = 0; unknown < 2; ++unknown) {
+    Recorder r;
+    Record a;
+    for (int i = 0; i < kItems; ++i) a.p[i] = Point{2, 2, 2};
+    for (int j = 0; j < 6; ++j) {
+      a.epoch = kEpoch0 + 600 * (j + 1);
+      TEST_ASSERT_EQUAL(0, r.restore(k24h, a));
+    }
+    r.finishRestore();
+    uint32_t t = 0;
+    const uint32_t boot_epoch = unknown ? 0 : kEpoch0 + 6 * 3600;  // 5시간 꺼져 있었음 / 허브 시각 없음
+    uint8_t bits = feed(r, &t, 23 * 600 + 1, 8, boot_epoch);
+    TEST_ASSERT_FALSE(bits & (1u << k30d));
+    bits = feed(r, &t, 600, 8, boot_epoch);
+    TEST_ASSERT_TRUE(bits & (1u << k30d));
+    TEST_ASSERT_FLOAT_WITHIN(1e-3f, 8.0f, r.lastRecord(k30d).p[0].avg);
+  }
+}
+
 void test_record_encode_decode_and_crc() {
   Record a;
   a.epoch = kEpoch0;
@@ -566,6 +621,8 @@ int main(int, char**) {
   RUN_TEST(test_stalled_loop_fills_empty_minutes);
   RUN_TEST(test_minute_batch_of_ten_with_epochs);
   RUN_TEST(test_restore_minute_points_after_reboot);
+  RUN_TEST(test_restore_regroups_ten_minute_points_into_30d);
+  RUN_TEST(test_stale_30d_seed_is_dropped);
   RUN_TEST(test_record_encode_decode_and_crc);
   RUN_TEST(test_restore_with_epochs_leaves_off_time_empty);
   RUN_TEST(test_restore_without_time_marks_boot_boundary_once);

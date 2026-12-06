@@ -202,8 +202,22 @@ void handleAll() {
     g_server.send(200, "text/plain; charset=utf-8", String(g_host_name) + ": GET /api/status, /api/info, /api/settings");
     return;
   }
+  // 모르는 경로: 누가 부르는지 볼 수 있게 시리얼에 (예: favicon, 옛 경로)
+  Serial.printf("[http] 404 %s %s (%s)\n", methodName(g_server.method()), uri.c_str(),
+                g_server.client().remoteIP().toString().c_str());
   g_server.send(404, "application/json", "{\"error\":\"not found\"}");
 }
+
+// 모든 경로·메서드를 handleAll로 보내는 핸들러 (본문 "plain"은 WebServer가 그대로 읽음)
+class AllHandler : public RequestHandler {
+ public:
+  bool canHandle(HTTPMethod, String) override { return true; }
+  bool handle(WebServer&, HTTPMethod, String) override {
+    handleAll();
+    return true;
+  }
+};
+AllHandler g_all_handler;
 
 // OTA (REQ-NET-14·SEC-04, DEC-SEC-04·NET-07): 비밀번호 = API 토큰, 토큰이 없으면 열지 않음.
 // 업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤 (SEN68·SCD41은 센서 쪽에서 계속 측정), loop 워치독은 끔
@@ -314,6 +328,9 @@ void begin(Host* host, api::Backend* backend, const char* fw_version) {
 
   static const char* kHeaders[] = {"X-Auth-Token"};
   g_server.collectHeaders(kHeaders, 1);
+  // 모든 요청을 handleAll로. onNotFound만 쓰면 WebServer가 요청마다 "request handler not found" 오류 로그를 남김
+  // (WebServer::_handleRequest는 등록된 핸들러가 없으면 log_e 뒤 notFound를 부름)
+  g_server.addHandler(&g_all_handler);
   g_server.onNotFound(handleAll);
   g_server.begin();
 

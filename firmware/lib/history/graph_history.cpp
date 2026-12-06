@@ -198,6 +198,16 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
     ten_n_ = 0;
     closed |= 1u << k1h;
 
+    // 재부팅 전 4시간 구간에 이어 붙이기 (DEC-DATA-03): 부팅 뒤 첫 10분 점이고, 시각을 알고, 그 구간 첫 점에서 4시간 안이면
+    if (seed_four_n_ > 0) {
+      if (four_n_ == 0 && util::epochValid(epoch) && epoch > seed_four_epoch_ &&
+          epoch - seed_four_epoch_ < periodInfo(k30d).seconds) {
+        for (int i = 0; i < kItems; ++i) four_acc_[i] = seed_four_[i];
+        four_n_ = seed_four_n_;
+      }
+      for (Acc& a : seed_four_) a.reset();
+      seed_four_n_ = 0;
+    }
     Record& r = last_rec_[0];
     r.epoch = epoch;
     r.boot_first = first_after_boot_[0];
@@ -230,10 +240,37 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
   return closed;
 }
 
-void Recorder::restore(int period, const Record& r) {
+uint8_t Recorder::restore(int period, const Record& r) {
   if (period == k1h) pushTier(h1_, st1_, periodInfo(k1h).seconds, r.p, r.epoch, r.boot_first);
-  if (period == k24h) pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
   else if (period == k30d) pushTier(d30_, st30_, periodInfo(k30d).seconds, r.p, r.epoch, r.boot_first);
+  if (period != k24h) return 0;
+  pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
+  // 마지막 4시간 점 뒤의 10분 점을 4시간 구간으로 (DEC-DATA-03). 4시간 넘게 켜 있던 적이 없어도 30일 점이 생김.
+  // 시각을 모르는 기록·4시간 점 시각을 모르면 순서를 알 수 없어 모으지 않음
+  const uint32_t span = periodInfo(k30d).seconds;
+  const bool after_last = !st30_.any || (util::epochValid(st30_.last_epoch) && r.epoch > st30_.last_epoch);
+  if (!util::epochValid(r.epoch) || !after_last) {
+    for (Acc& a : seed_four_) a.reset();
+    seed_four_n_ = 0;
+    return 0;
+  }
+  if (seed_four_n_ > 0 && (r.epoch <= seed_four_epoch_ || r.epoch - seed_four_epoch_ >= span)) {
+    for (Acc& a : seed_four_) a.reset();  // 첫 점에서 4시간 넘게 떨어짐: 앞 조각은 버림 (10분 점은 24시간 기록에 남음)
+    seed_four_n_ = 0;
+  }
+  if (seed_four_n_ == 0) seed_four_epoch_ = r.epoch;
+  for (int i = 0; i < kItems; ++i) seed_four_[i].add(r.p[i], 1);
+  if (++seed_four_n_ < kTenPerFour) return 0;
+  Record& q = last_rec_[1];
+  q.epoch = r.epoch;
+  q.boot_first = false;
+  for (int i = 0; i < kItems; ++i) {
+    q.p[i] = seed_four_[i].result();
+    seed_four_[i].reset();
+  }
+  seed_four_n_ = 0;
+  pushTier(d30_, st30_, span, q.p, q.epoch, q.boot_first);
+  return 1u << k30d;
 }
 
 void Recorder::finishRestore() {
