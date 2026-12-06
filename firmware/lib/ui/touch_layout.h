@@ -38,8 +38,8 @@ constexpr Rect kWifiIconButton{0, 0, 30, 22};
 constexpr Rect kHubIconButton{30, 0, 30, 22};
 constexpr int kWifiIconX = 3, kHubIconX = 38;
 
-// 그래프 기간 버튼 10분 / 1시간 / 24시간 / 30일 (REQ-UI-16, DEC-UI-31)
-inline Rect periodButton(int i) { return Rect{4 + i * 59, 24, 55, 22}; }
+// 그래프 기간 버튼 10분 / 1시간 / 24시간 (REQ-UI-16, DEC-UI-31). 3개라 폭 74, 간격 4 (0.3.2)
+inline Rect periodButton(int i) { return Rect{4 + i * 78, 24, 74, 22}; }
 // 그래프 그리는 칸 (screen_graph.cpp): x 36~236, y 62~296. 점이 놓이는 폭 = 236 − 36 − 2
 constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
 constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198

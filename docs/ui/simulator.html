@@ -459,12 +459,12 @@ const BASE = { temp: [24, 4], rh: [48, 18], pm1: [8, 10], pm25: [14, 22], pm10: 
 const histCache = {};
 function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 1013904223) >>> 0) / 4294967296); }
 // 그래프 한 화면·보관 점 수 (펌웨어 hist::periodInfo points·capacity, DEC-UI-40)
-const GVIEW = [60, 60, 144, 180], GCAP = [360, 360, 432, 180];  // B8 (0.3.1): 10분 60분·1시간 6시간 보관
-const GPOINT_S = [10, 60, 600, 14400], GUNIT_S = [60, 60, 3600, 86400];
+const GVIEW = [60, 60, 144], GCAP = [360, 360, 432];  // B8 (0.3.1): 10분 60분·1시간 6시간 보관. 30일은 0.3.2에서 뺌
+const GPOINT_S = [10, 60, 600], GUNIT_S = [60, 60, 3600];
 // 모인 점 수: 보통 보관분 전체, 스크린샷 graph_short는 짧은 기록 (S.gShort[p])
 function gAvail(p) { return S.gShort && S.gShort[p] != null ? S.gShort[p] : GCAP[p]; }
 function gMaxOff(p) { return Math.max(0, gAvail(p) - GVIEW[p]); }  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
-const GTICK = [12, 15, 36, 60], GUNIT = ['', '', '시간', '일'];  // 10분·1시간은 HH:MM이라 단위 글자 없음  // 눈금 간격(점)·단위 (펌웨어 graphTickPoints·graphTimeUnit)
+const GTICK = [12, 15, 36], GUNIT = ['', '', '시간'];  // 10분·1시간은 HH:MM이라 단위 글자 없음  // 눈금 간격(점)·단위 (펌웨어 graphTickPoints·graphTimeUnit)
 // 지금에서 d점 전 글자 (펌웨어 graphAgoLabel): 0 → 지금, 정수 "-6", 아니면 "-1.2"
 function gAgo(p, d) {
   if (d <= 0) return '지금';
@@ -475,7 +475,7 @@ function gAgo(p, d) {
 function hist(k, p) {
   const key = k + p;
   if (histCache[key]) return histCache[key];
-  const n = GCAP[p], cyc = [1.5, 4, 6, 9][p], r = rng(k.length * 97 + p * 13 + k.charCodeAt(0));  // 보관분 전체 (DEC-UI-40)
+  const n = GCAP[p], cyc = [1.5, 4, 6][p], r = rng(k.length * 97 + p * 13 + k.charCodeAt(0));  // 보관분 전체 (DEC-UI-40)
   const [b, a] = BASE[k], ph = r() * 6, out = [];
   for (let i = 0; i < n; i++) {
     const t = i / n;
@@ -489,9 +489,9 @@ function hist(k, p) {
 function drawGraph() {
   const k = GRID[S.gItem], m = ITEMS[k], t = thr[k];
   header(`${m.label} · ${m.unit}`, '뒤로', 'main');
-  ['10분', '1시간', '24시간', '30일'].forEach((l, i) => {  // DEC-UI-31
+  ['10분', '1시간', '24시간'].forEach((l, i) => {  // DEC-UI-31 (30일은 0.3.2에서 뺌)
     const sel = S.period === i;
-    button('per' + i, 4 + i * 59, 24, 55, 22, l, { fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
+    button('per' + i, 4 + i * 78, 24, 74, 22, l, { fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line,
       tap: () => { S.period = i; S.gOff = 0; } });  // 기간 버튼 = 지금으로 (REQ-UI-51)
   });
   const px0 = 36, px1 = 236, py0 = 62, py1 = 296;
@@ -516,7 +516,7 @@ function drawGraph() {
   const ticks = [];
   for (let v = lo; v <= hi + step / 2; v += step) ticks.push(+v.toFixed(6));
   ticks.forEach(v => { if (v > lo && v < hi) hline(px0 + 1, px1 - 1, ym(v), '#262626'); });  // 옅은 눈금선
-  // 시간 눈금: 10분 2분·1시간 15분·24시간 6시간·30일 10일 간격. 시각에 붙어 끌면 데이터와 같이 움직임 (DEC-UI-43)
+  // 시간 눈금: 10분 2분·1시간 15분·24시간 6시간 간격. 시각에 붙어 끌면 데이터와 같이 움직임 (DEC-UI-43)
   const tk = GTICK[S.period], dFirst = Math.ceil(off / tk) * tk, dLast = off + view - 1;
   const xd = dd => px1 - 1 - Math.floor((dd - off) * (px1 - px0 - 2) / (view - 1));
   for (let dd = dFirst; dd <= dLast; dd += tk) if (dd > off) rect(xd(dd), py0 + 1, 1, py1 - py0 - 2, '#262626');
@@ -1067,7 +1067,7 @@ function drawInfo() {
   // 펌웨어 drawInfo와 같은 10줄 (이름 x 10, 값 x 82, 14px, 17px 간격). 팬 세정 최악 "49710일 전 · 30일 주기" 154px
   const up = Math.floor((performance.now() - bootMs) / 1000);
   [['펌웨어', '0.1.0'], ['가동', `${Math.floor(up / 86400)}일 ${String(Math.floor(up / 3600) % 24).padStart(2, '0')}:${String(Math.floor(up / 60) % 60).padStart(2, '0')}`],
-    ['화면', 'ILI9341'], ['여유 RAM', '70KB (전체 290KB)'], ['24시간', '최소 48 · 최대 70KB'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
+    ['화면', 'ILI9341'], ['여유 RAM', '70KB (전체 290KB)']  /* 8비트 힙 기준 (0.3.2) */, ['24시간', '최소 48 · 최대 70KB'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
     ['시각', '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b], i) => {
     txt(a, 10, 98 + i * 17, { s: 14, c: C.dim }); txt(b, 82, 98 + i * 17, { s: 14 });  // 10줄 17px (B9 여유 힙 24시간 줄)
   });

@@ -1,4 +1,4 @@
-// 그래프 화면 (UI_DESIGN.md §3.2, REQ-UI-17~20·40·51): 10분 / 1시간 / 24시간 / 30일, 평균선 + 최소~최대 띠,
+// 그래프 화면 (UI_DESIGN.md §3.2, REQ-UI-17~20·40·51): 10분 / 1시간 / 24시간, 평균선 + 최소~최대 띠,
 // 가로로 끌면 손가락을 따라 시간 이동 (DEC-UI-43)
 #include "screen_pages.h"
 
@@ -41,7 +41,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   char title[32];
   snprintf(title, sizeof title, "%s · %s", info.label, info.unit);
   drawHeader(c, title, "뒤로", ctx.touch);
-  static const char* const kPeriod[ui::kPeriodCount] = {"10분", "1시간", "24시간", "30일"};
+  static const char* const kPeriod[ui::kPeriodCount] = {"10분", "1시간", "24시간"};
   for (int i = 0; i < ui::kPeriodCount; ++i) {
     drawButton(c, L::periodButton(i), kPeriod[i], ctx.touch, selectedStyle(i == period));  // 버튼 16
   }
@@ -88,7 +88,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   auto xm = [&](int i) { return px1 - 1 - (i1 - i) * w / (view - 1); };
 
   for (float v = lo + step; v < hi - step / 2; v += step) hline(c, px0 + 1, px1 - 1, ym(v), kGrid, false);
-  // 시간 눈금 (DEC-UI-31·43): 10분은 2분, 1시간은 15분, 24시간은 6시간, 30일은 10일 간격.
+  // 시간 눈금 (DEC-UI-31·43): 10분은 2분, 1시간은 15분, 24시간은 6시간 간격.
   // 지금에서 d점 전의 d가 간격의 배수인 곳 → 시각에 붙어 끄는 동안 데이터와 같이 움직임. 세로 격자 + 아래 눈금
   const int tick = ui::graphTickPoints(period);
   const int d_first = (off + tick - 1) / tick * tick;            // 보이는 가장 최근 눈금

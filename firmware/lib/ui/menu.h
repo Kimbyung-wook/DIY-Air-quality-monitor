@@ -3,7 +3,7 @@
 //
 // 메인: 타일을 누르면 그 항목의 그래프, [메뉴]를 누르면 메뉴
 // 그래프: 가로로 끌면 손가락을 따라 시간 이동, 오른쪽 = 과거 (REQ-UI-51, DEC-UI-43), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
-//        위 버튼으로 10분/1시간/24시간/30일 (누르면 '지금'으로), [< 뒤로] = 메인
+//        위 버튼으로 10분/1시간/24시간 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
 // 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드)은 버튼을 2초 누름(LongPress)으로만
@@ -85,9 +85,9 @@ Page parentOf(Page p);
 int mainItemAt(const Settings& s, int x, int y, int page = 0);
 
 constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
-constexpr int kPeriodCount = 4;      // 그래프 10분 / 1시간 / 24시간 / 30일 (hist::Period 순서, DEC-UI-31)
+constexpr int kPeriodCount = 3;      // 그래프 10분 / 1시간 / 24시간 (hist::Period 순서, DEC-UI-31). 30일은 0.3.2에서 뺌
 // 그래프 한 화면 점 수 (hist::periodInfo().points와 같음, test_menu가 확인)
-constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144, 180};
+constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144};
 // 그래프 가로 끌기 (DEC-UI-43): 방향을 바꿀 때 이만큼(px) 넘게 움직여야 따라감 (저항막 좌표 떨림이 그래프 흔들림이 되지 않게)
 constexpr int kGraphJitterPx = 4;
 // 그래프 끌기 관성 (B3): 떼기 직전 kGlideWindowMs 동안의 속도가 kGlideMinV(px/ms) 넘으면 더 미끄러지다

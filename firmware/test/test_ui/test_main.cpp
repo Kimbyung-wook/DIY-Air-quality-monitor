@@ -466,29 +466,30 @@ void test_graph_time_axis_labels() {
   TEST_ASSERT_EQUAL(12, graphTickPoints(0));  // 10초 점 × 12 = 2분
   TEST_ASSERT_EQUAL(15, graphTickPoints(1));  // 15분
   TEST_ASSERT_EQUAL(36, graphTickPoints(2));  // 10분 점 × 36 = 6시간
-  TEST_ASSERT_EQUAL(60, graphTickPoints(3));  // 4시간 점 × 60 = 10일
+  TEST_ASSERT_EQUAL(12, graphTickPoints(3));  // 30일은 0.3.2에서 뺌 → 범위 밖
   TEST_ASSERT_EQUAL(12, graphTickPoints(9));  // 범위 밖은 10분
   TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(0));  // HH:MM (사용자 2026-12-06)
   TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(1));
   TEST_ASSERT_EQUAL(2, graphTickLabelEvery(0));  // 10분: 글자 4분마다
   TEST_ASSERT_EQUAL(1, graphTickLabelEvery(1));
   TEST_ASSERT_EQUAL_STRING("시간", graphTimeUnit(2));
-  TEST_ASSERT_EQUAL_STRING("일", graphTimeUnit(3));
+  TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(3));  // 범위 밖 = 10분
   char b[16];
   const struct { int p, d; const char* s; } cases[] = {
       // 10분·1시간 그래프는 "-HH:MM" 두 자리, 분은 반올림 (사용자 2026-12-06). 0은 "지금"
       {0, 0, "지금"}, {0, 12, "-00:02"}, {0, 48, "-00:08"}, {0, 30, "-00:05"}, {0, 7, "-00:01"}, {1, 15, "-00:15"},
       {1, 7, "-00:07"}, {1, 180, "-03:00"}, {1, 45, "-00:45"}, {1, 60, "-01:00"}, {1, 345, "-05:45"},
       {1, 359, "-05:59"}, {0, 354, "-00:59"}, {0, 359, "-01:00"}, {0, 360, "-01:00"}, {0, 370, "-01:02"},
-      // 24시간("시간")·30일("일")은 그대로
-      {2, 36, "-6"}, {2, 7, "-1.2"}, {2, 288, "-48"}, {3, 60, "-10"}, {3, 1, "-0.2"}, {3, -3, "지금"},
+      // 24시간("시간")은 그대로. 범위 밖(3)은 10분 그래프로
+      {2, 36, "-6"}, {2, 7, "-1.2"}, {2, 288, "-48"}, {2, -3, "지금"}, {3, 12, "-00:02"},
   };
   for (const auto& c : cases) {
     graphAgoLabel(b, sizeof b, c.p, c.d);
     TEST_ASSERT_EQUAL_STRING(c.s, b);
   }
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(0));
-  TEST_ASSERT_EQUAL_STRING("모으는 중 (4시간에 한 점)", graphWaitText(3));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (10분에 한 점)", graphWaitText(2));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(3));
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(-1));
 }
 

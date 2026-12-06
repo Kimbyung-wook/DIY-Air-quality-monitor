@@ -44,7 +44,8 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     snprintf(mem, sizeof mem, "%luK · PSRAM %luK", static_cast<unsigned long>(s.free_heap / 1024),
              static_cast<unsigned long>(s.free_psram / 1024));
   } else {
-    // 여유 / 전체 = 힙 기준 (ESP.getFreeHeap / getHeapSize). 칩 SRAM 520KB 중 힙으로 잡힌 몫이라 전체가 그보다 작음 (사용자 2026-12-06)
+    // 여유 / 전체 = 8비트 힙 기준 (malloc·Wi-Fi가 실제로 쓰는 일반 메모리, IRAM 전용 칸 뺌. 사용자 2026-12-06 0.3.2).
+    // 값은 드라이버 쪽이 snapshot free_heap·heap_total·min/max_24h에 같은 기준으로 채움. 라벨 "여유 RAM (전체 …)"은 그대로
     snprintf(mem, sizeof mem, "%luKB (전체 %luKB)", static_cast<unsigned long>(s.free_heap / 1024),
              static_cast<unsigned long>(s.heap_total / 1024));
   }

@@ -6,7 +6,7 @@
 namespace ui {
 
 namespace {
-constexpr int kPeriods = 4;  // 10분 / 1시간 / 24시간 / 30일 (menu.h kPeriodCount, hist::Period)
+constexpr int kPeriods = 3;  // 10분 / 1시간 / 24시간 (menu.h kPeriodCount, hist::Period). 30일은 0.3.2에서 뺌
 int periodIndex(int p) { return (p >= 0 && p < kPeriods) ? p : 0; }
 }  // namespace
 
@@ -48,20 +48,20 @@ GraphScale graphScale(float data_lo, float data_hi, const float* marks, int n_ma
 }
 
 int graphTickPoints(int period) {
-  static const int kTick[kPeriods] = {12, 15, 36, 60};  // 2분 · 15분 · 6시간 · 10일 (DEC-UI-31)
+  static const int kTick[kPeriods] = {12, 15, 36};  // 2분 · 15분 · 6시간 (DEC-UI-31)
   return kTick[periodIndex(period)];
 }
 
 int graphTickLabelEvery(int period) { return periodIndex(period) == 0 ? 2 : 1; }
 
 const char* graphTimeUnit(int period) {
-  static const char* const kXUnit[kPeriods] = {"", "", "시간", "일"};  // 10분·1시간은 HH:MM이라 단위 글자 없음
+  static const char* const kXUnit[kPeriods] = {"", "", "시간"};  // 10분·1시간은 HH:MM이라 단위 글자 없음
   return kXUnit[periodIndex(period)];
 }
 
 void graphAgoLabel(char* buf, size_t n, int period, int d_points) {
-  static const long kPointS[kPeriods] = {10, 60, 600, 14400};  // 한 점 길이 (hist::periodInfo와 같음)
-  static const long kUnitS[kPeriods] = {60, 60, 3600, 86400};  // 글자 단위 길이
+  static const long kPointS[kPeriods] = {10, 60, 600};  // 한 점 길이 (hist::periodInfo와 같음)
+  static const long kUnitS[kPeriods] = {60, 60, 3600};  // 글자 단위 길이
   const int p = periodIndex(period);
   if (d_points <= 0) {
     snprintf(buf, n, "지금");
@@ -81,7 +81,7 @@ void graphAgoLabel(char* buf, size_t n, int period, int d_points) {
 
 const char* graphWaitText(int period) {
   static const char* const kWait[kPeriods] = {"모으는 중 (10초에 한 점)", "모으는 중 (1분에 한 점)",
-                                              "모으는 중 (10분에 한 점)", "모으는 중 (4시간에 한 점)"};
+                                              "모으는 중 (10분에 한 점)"};
   return kWait[periodIndex(period)];
 }
 
