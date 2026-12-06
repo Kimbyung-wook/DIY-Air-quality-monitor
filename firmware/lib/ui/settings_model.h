@@ -39,6 +39,7 @@ struct Settings {
   bool always_on = false;
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
   int screen_timeout_s = 30;   // 10 ~ 300, 10 단위
+  int menu_timeout_s = 30;     // 메인 복귀: 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로 (B1, kMenuTimeoutRange)
   int altitude_m = 0;          // 0 ~ 3000, 10 단위
   // 취침 모드 (REQ-UI-38·39, DES-UI-06): 현지 시각 시작~끝(분, 10분 단위, 자정 넘김), 취침 밝기
   bool sleep_enabled = false;
@@ -73,6 +74,7 @@ struct NumberRange {
 };
 constexpr NumberRange kBrightnessRange{10, 100, 10};
 constexpr NumberRange kTimeoutRange{10, 300, 10};
+constexpr NumberRange kMenuTimeoutRange{10, 300, 10};  // 메인 복귀 (초), 기본 30 (B1)
 constexpr NumberRange kAltitudeRange{0, 3000, 10};
 constexpr NumberRange kSleepTimeRange{0, 1430, 10};       // 분
 constexpr NumberRange kSleepBrightnessRange{5, 100, 5};
