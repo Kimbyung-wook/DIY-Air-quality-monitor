@@ -69,8 +69,8 @@ void test_ten_second_points_for_10m_graph() {
   TEST_ASSERT_EQUAL(2, r.size(k10m));
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 4.0f, r.at(k10m, 0, 0).avg);
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 8.0f, r.at(k10m, 0, 1).avg);
-  feed(r, &t, 35 * 60, 1);
-  TEST_ASSERT_EQUAL(180, r.size(k10m));  // 30분(180점) 보관에서 멈춤 (한 화면 60점 × 3, DEC-UI-40)
+  feed(r, &t, 65 * 60, 1);
+  TEST_ASSERT_EQUAL(360, r.size(k10m));  // 60분(360점) 보관에서 멈춤 (한 화면 60점 × 6, B8)
   TEST_ASSERT_EQUAL(10, periodInfo(k10m).seconds);
   TEST_ASSERT_EQUAL(60, periodInfo(k10m).points);
 }
@@ -102,7 +102,7 @@ void test_four_hours_make_one_30d_point() {
   TEST_ASSERT_TRUE(bits & (1u << k30d));
   TEST_ASSERT_EQUAL(1, r.size(k30d));
   TEST_ASSERT_EQUAL(24, r.size(k24h));
-  TEST_ASSERT_EQUAL(240, r.size(k1h));  // 1분 점 링은 4시간(240점)에서 멈춤
+  TEST_ASSERT_EQUAL(240, r.size(k1h));  // 4시간 = 1분 점 240개 (보관 360 = 6시간 안)
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, r.at(k30d, 0, 0).avg);
   TEST_ASSERT_FALSE(r.lastRecord(k24h).boot_first);  // 두 번째부터는 부팅 첫 기록 아님
 }
@@ -678,7 +678,7 @@ void test_compact_rename_fallback_and_recovery() {
 
 // 보관 분량 (그래프 시간 이동, DEC-UI-40): 한 화면의 배수, 보관 − 한 화면은 반 화면의 배수 (이동 끝이 딱 맞게)
 void test_capacity_is_multiple_of_view() {
-  const int cap[kPeriodCount] = {180, 240, 432, 180};
+  const int cap[kPeriodCount] = {360, 360, 432, 180};  // B8: 10분 60분·1시간 6시간
   for (int p = 0; p < kPeriodCount; ++p) {
     const PeriodInfo& pi = periodInfo(p);
     TEST_ASSERT_EQUAL(cap[p], pi.capacity);
@@ -686,8 +686,8 @@ void test_capacity_is_multiple_of_view() {
     TEST_ASSERT_EQUAL(0, pi.capacity % pi.points);
     TEST_ASSERT_EQUAL(0, (pi.capacity - pi.points) % (pi.points / 2));
   }
-  // 예산: 점 하나 60B × 1032점 + 누적기 (RAM 여유 60KB 이상 목표, 기기 free_heap 약 103KB에서 +35KB)
-  TEST_ASSERT_TRUE(sizeof(Recorder) < 64u * 1024u);
+  // 예산: 점 하나 60B × 1332점 + 누적기 (B8. 0.3.0 기기 free_heap 약 67KB에서 −18KB)
+  TEST_ASSERT_TRUE(sizeof(Recorder) < 84u * 1024u);  // B8: 1332점 약 78KB + 누적기 (0.3.0 기기 free_heap 약 67KB → 약 49KB 예상)
 }
 
 // 옛 펌웨어 기록 파일(24시간 144개 남김)을 그대로 읽어 3일 링을 채우기 시작 (형식 같음, 마이그레이션 없음)
@@ -705,8 +705,24 @@ void test_restore_old_short_file_then_grow() {
   TEST_ASSERT_EQUAL_FLOAT(287.0f, r.at(k24h, 0, 287).avg);
 }
 
+// 0.3.0 이하 /h1.bin (최대 2 × 240, 형식 같음)을 그대로 읽고, 6시간(360) 링에서 멈춤 (B8)
+void test_restore_old_h1_file_then_hold_six_hours() {
+  Recorder r;
+  for (int i = 0; i < 480; ++i) {
+    Record a;
+    a.epoch = kEpoch0 + i * 60u;
+    for (int k = 0; k < kItems; ++k) a.p[k] = Point(static_cast<float>(i), 0, 1000);
+    r.restore(k1h, a);
+  }
+  r.finishRestore();
+  TEST_ASSERT_EQUAL(360, r.size(k1h));
+  TEST_ASSERT_EQUAL_FLOAT(120.0f, r.at(k1h, 0, 0).avg);  // 가장 오래된 120개는 밀려남
+  TEST_ASSERT_EQUAL_FLOAT(479.0f, r.at(k1h, 0, 359).avg);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_restore_old_h1_file_then_hold_six_hours);
   RUN_TEST(test_minute_point_has_avg_min_max_and_skips_nan);
   RUN_TEST(test_ten_second_points_for_10m_graph);
   RUN_TEST(test_ten_minutes_make_one_24h_point_and_record);

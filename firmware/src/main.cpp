@@ -603,7 +603,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (sizeof(hist::Recorder) 약 63KB = uint16 양자화 1032점, DEC-UI-40. 예전 한 화면분 27,912B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
+  // 그래프 기록 (sizeof(hist::Recorder) 약 80KB = uint16 양자화 1332점 (B8 0.3.1), DEC-UI-40. 예전 한 화면분 27,912B. PSRAM 있으면 PSRAM, 없으면 내부 RAM) + LittleFS에서 24시간·30일 복원
   const uint32_t max_block = ESP.getMaxAllocHeap();
   void* mem = ps_malloc(sizeof(hist::Recorder));
   if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
