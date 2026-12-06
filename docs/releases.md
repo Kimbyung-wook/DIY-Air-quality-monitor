@@ -42,6 +42,7 @@
 
 | REQ | 무엇이 | DEC |
 |---|---|---|
+| REQ-NET-17 | 네트워크 송신이 기기 동작을 막지 않음: API 응답 0.8초·허브 푸시 1초, 넘으면 그 요청만 포기 (구현은 0.3.2, 사용자 결정으로 이번에 REQ) | DEC-NET-08 |
 | REQ-UI-55 | OTA 받는 동안 화면 안내 상자 (진행 %, 전원 끄지 말 것, 완료·실패와 오류 번호, 꺼진 화면 켬, 인증 실패는 상자 없음) | DEC-UI-48 |
 
 **그 밖의 변경**
@@ -113,7 +114,7 @@
 - 새: DEC-SYS-03 (8비트 힙 기준·점 버퍼 IRAM 먼저), DEC-NET-08 (송신 제한 시간 API 0.8초·푸시 1초), DEC-DATA-06 (30일 그래프 삭제)
 - 폐기: DEC-DATA-04 (30일 4시간 고정 칸) → DEC-DATA-06. 백로그 B5 폐기
 - 이력: DEC-NET-07 (espota `--host_port=3233`)
-- 요구사항 제안 (ID 없음, 사용자 확인 전): "네트워크 송신은 한 요청에 1초 안, 넘으면 그 요청만 포기"
+- 요구사항: 0.3.4 문서 때 REQ-NET-17로 올림 (사용자 2026-12-06)
 
 **그 밖의 변경**
 - `/api/info`: `free_heap`·`heap_total`·24시간 최소·최대는 8비트 힙 기준, 새 키 `free_heap_min_boot`·`heap_max_block`·`hist_iram_bytes`·`net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`}. Edge 드라이버는 안 씀 → MAJOR 아님

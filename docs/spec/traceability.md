@@ -7,12 +7,12 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-06 표에서 셈, 전체 167 = 유효 144 + 폐기 23).
+상태별 개수 (2026-12-06 표에서 셈, 전체 168 = 유효 145 + 폐기 23).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 18 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 16 | 구현 · 실물 부분 확인 13, 구현 · 시험 통과 · 실물 부분 확인 3 |
+| 실물 부분 확인 | 16 | 구현 · 실물 부분 확인 12, 구현 · 시험 통과 · 실물 부분 확인 4 |
 | 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
@@ -28,7 +28,7 @@
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 36 | 0 | 0 | 0 | 14 |
-| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
+| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 1 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
@@ -212,7 +212,7 @@
 
 ## 6. 네트워크·API (NET)
 
-유효 16: 확인 2 · 미확인 14.
+유효 17: 확인 2 · 부분 1 · 미확인 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -232,6 +232,7 @@
 | REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` (`--host_port=3233`, c404db7) | H | VER-NET-14 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^net-14] |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (NodeMCU-32S)[^net-15] |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
+| REQ-NET-17 | DES-NET-03, DES-NET-04 | DEC-NET-08, DEC-SYS-03 | lib/net_logic (`BoundedSend`·`SendStats`·`LogThrottle`·`buildPushHead`·`parseHttpStatus`, 5be8eab), src/net/net.cpp (`writeBounded`, API 응답 0.8초·푸시 1초), lib/api (`/api/info` `net`) | test_net (`test_bounded_send_done_in_pieces`·`test_bounded_send_waits_then_gives_up_at_budget`·`test_bounded_send_error_and_millis_wrap`·`test_send_stats_and_log_throttle`·`test_push_head_and_status_line`), test_api | VER-NET-17 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^net-17] |
 
 ## 7. 보안 (SEC)
 
@@ -341,6 +342,7 @@
 [^sen-01-dev]: 2026-12-06 NodeMCU-32S fw 0.2.1: SHT45 2초 읽기 nack 0 (측정 대기 15ms, 8e6aef5). 2026-12-05 사용자: SEN68·SHT45 1초 화면 갱신, SCD41 값 바뀜. 주기를 로그로 잰 것은 아님.
 [^ui-51]: 2026-12-06 fw 0.2.0 사용자: 끌기 통과 (VERIFY_LOG). fw 0.3.0에서 관성(DEC-UI-45)을 더해 관성 부분은 실물 미확인.
 [^ui-53]: 2026-12-06 NodeMCU-32S fw 0.3.0 사용자: 기본 30초 메인 복귀 확인. 예외 화면·편집 값 버림·복귀 시간 변경은 미확인.
+[^net-17]: 2026-12-06 NodeMCU-32S: 0.3.1은 약 2분마다 task_wdt 재부팅 (40분에 `watchdog_count` 12 → 32). 0.3.2 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, 0.3.3·0.3.4에서도 36 그대로. 메모리 부족을 일부러 만든 시험·24시간 관찰은 아직.
 [^ui-55]: 2026-12-06 NodeMCU-32S: 0.3.3 → 0.3.4 OTA에는 상자 없음 (받는 쪽이 0.3.3, 정상), 0.3.4가 받는 두 번째 OTA에서 상자 표시 (사용자 통과). 화면 꺼진 상태 OTA·틀린 토큰 때 화면 그대로·실패 상자는 미확인.
 [^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
