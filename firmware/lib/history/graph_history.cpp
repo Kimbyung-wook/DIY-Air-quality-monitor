@@ -141,6 +141,7 @@ bool decodeRecord(const uint8_t* in, Record* out) {
 constexpr uint32_t Recorder::kFourSpan;
 constexpr uint16_t Recorder::kTenPerFour;
 constexpr uint16_t Recorder::kMinTenPerFour;
+constexpr uint32_t Recorder::kFourTzOffset;
 
 Recorder::Recorder() {}
 
@@ -238,7 +239,7 @@ uint8_t Recorder::closeFour(bool live) {
     return 0;
   }
   Record& q = last_rec_[1];
-  q.epoch = slot ? slot * kFourSpan : 0;
+  q.epoch = slot ? slot * kFourSpan - kFourTzOffset : 0;  // 칸 끝 (UTC epoch)
   q.boot_first = live && first_after_boot_[1];
   if (live) first_after_boot_[1] = false;
   for (int i = 0; i < kItems; ++i) {
@@ -270,7 +271,7 @@ uint8_t Recorder::addToFour(const Point* p, uint32_t epoch, bool live) {
   }
   // 복원: 마지막 4시간 점의 시각을 모르면 순서를 알 수 없어 모으지 않음
   if (!live && st30_.any && !util::epochValid(st30_.last_epoch)) return 0;
-  const uint32_t slot = (epoch - 1) / kFourSpan + 1;  // 10분 점 시각 = 구간 끝 → 칸 경계에 끝난 점은 앞 칸
+  const uint32_t slot = (epoch + kFourTzOffset - 1) / kFourSpan + 1;  // 10분 점 시각 = 구간 끝 → 칸 경계에 끝난 점은 앞 칸
   uint8_t closed = 0;
   if (four_n_ > 0 && four_slot_ != slot) {
     if (four_slot_ == 0) {  // 시각 모름 모드 조각: 시각을 알게 됐으니 버림 (10분 점은 24시간 기록에 남음)
@@ -281,7 +282,7 @@ uint8_t Recorder::addToFour(const Point* p, uint32_t epoch, bool live) {
     }
   }
   // 이미 4시간 점이 있는 칸 (꽉 차서 닫힌 칸, 옛 형식의 점이 걸친 칸, 시계가 뒤로 감): 건너뜀
-  const uint32_t slot_start = (slot - 1) * kFourSpan;
+  const uint32_t slot_start = (slot - 1) * kFourSpan - kFourTzOffset;
   if (st30_.any && util::epochValid(st30_.last_epoch) && slot_start < st30_.last_epoch) return closed;
   four_slot_ = slot;
   for (int i = 0; i < kItems; ++i) four_acc_[i].add(p[i], 1);
