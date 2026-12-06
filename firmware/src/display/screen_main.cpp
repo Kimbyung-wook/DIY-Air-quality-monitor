@@ -117,7 +117,8 @@ constexpr int kPillX = 6, kPillW = 86, kPillH = 32;  // 줄 안 x 6~92, 세로 �
 constexpr int kRowValueBaseY = 50;                   // 24pt 높이 33 → y+17 ~ y+50, 단위(y+3~15)와 안 겹침
 void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
   const ui::Rect r = L::selectRowRect(k);
-  const int id = ctx.menu->settings().main_rows[k];
+  const int id = ui::mainRowItem(ctx.menu->settings(), ctx.menu->mainPage(), k);  // 2쪽부터 나머지 항목 (B2)
+  if (id < 0) return;  // 마지막 쪽의 빈 줄
   const ui::ItemInfo& info = ui::itemInfo(id);
   const float v = ui::itemValue(*ctx.snapshot, id);
   c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
@@ -154,6 +155,10 @@ void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     drawTile(c, ctx, ui::kTemp);
     drawTile(c, ctx, ui::kRh);
     for (int k = 0; k < ui::kMainRows; ++k) drawSelectRow(c, ctx, k);
+    // 쪽 점 (B2): 상태바 허브 아이콘과 시계 사이, 지금 쪽만 밝게. 쪽이 하나면 없음
+    const int n = ui::mainPageCount(ctx.menu->settings()), p = ctx.menu->mainPage();
+    if (n > 1)
+      for (int i = 0; i < n; ++i) c.fillCircle(L::kPageDotX + i * L::kPageDotPitch, 10, 3, i == p ? kText : kFaint);
     return;
   }
   for (int i = 0; i < ui::kItemCount; ++i) drawTile(c, ctx, i);  // 전체 (기본)

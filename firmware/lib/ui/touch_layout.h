@@ -82,8 +82,13 @@ constexpr Rect kBrightMinus{100, 77, 36, 26};
 constexpr Rect kBrightPlus{192, 77, 36, 26};
 constexpr Rect kTimeoutMinus{100, 123, 36, 26};
 constexpr Rect kTimeoutPlus{192, 123, 36, 26};
+// 메인 쪽 점 (B2): 상태바 y 10, 허브 아이콘(x 38~52)과 시계(약 x 92~) 사이
+constexpr int kPageDotX = 64, kPageDotPitch = 9;
+// 메인 복귀 (B1): 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로
+constexpr Rect kMenuTimeoutMinus{100, 169, 36, 26};
+constexpr Rect kMenuTimeoutPlus{192, 169, 36, 26};
 // 화면 › [취침 모드] 줄 → 취침 화면 (DES-UI-06)
-constexpr Rect kSleepEntry{0, 160, 240, 36};
+constexpr Rect kSleepEntry{0, 206, 240, 36};
 
 // 메인 화면 구성: [전체]/[선택] 두 버튼, 1줄~4줄 항목 </> (−/+와 같은 36×26)
 constexpr Rect kLayoutAllBtn{100, 31, 62, 26};

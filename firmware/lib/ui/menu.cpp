@@ -30,6 +30,7 @@ struct Stepper {
 constexpr Stepper kDisplaySteppers[] = {
     {&layout::kBrightMinus, &layout::kBrightPlus, &Settings::brightness_pct, &kBrightnessRange, true, false, 10},
     {&layout::kTimeoutMinus, &layout::kTimeoutPlus, &Settings::screen_timeout_s, &kTimeoutRange, false, false, 10},
+    {&layout::kMenuTimeoutMinus, &layout::kMenuTimeoutPlus, &Settings::menu_timeout_s, &kMenuTimeoutRange, false, false, 10},
 };
 
 constexpr Stepper kSleepSteppers[] = {
@@ -105,7 +106,7 @@ const char* menuGroupLabel(int group) {
   return (group >= 0 && group < layout::kMenuGroupCount) ? kNames[group] : "?";
 }
 
-int mainItemAt(const Settings& s, int x, int y) {
+int mainItemAt(const Settings& s, int x, int y, int page) {
   if (s.main_layout != kLayoutSelect) {
     for (int i = 0; i < kItemCount; ++i)
       if (layout::tileRect(i).contains(x, y)) return i;
@@ -115,7 +116,7 @@ int mainItemAt(const Settings& s, int x, int y) {
   if (layout::tileRect(kTemp).contains(x, y)) return kTemp;
   if (layout::tileRect(kRh).contains(x, y)) return kRh;
   for (int k = 0; k < kMainRows; ++k)
-    if (layout::selectRowRect(k).contains(x, y)) return rowItemValid(s.main_rows[k]) ? s.main_rows[k] : -1;
+    if (layout::selectRowRect(k).contains(x, y)) return mainRowItem(s, page, k);  // 2쪽부터 나머지 항목 (B2)
   return -1;
 }
 
@@ -125,6 +126,7 @@ void Menu::go(Page p) {
   graph_offset_ = 0;
   drag_axis_ = kDragNone;
   back_to_main_ = false;
+  glide_v_ = 0.0f;
 }
 
 void Menu::clampScroll() {
@@ -150,6 +152,13 @@ Action Menu::onTouch(const touch::Event& ev) {
   // 그래프 끌기는 Drag 사이에서만 이어짐. 다른 이벤트(뗌·탭 …)가 오면 끝 (방향은 아래 스와이프 판정에 씀)
   const int drag_axis = drag_axis_;
   if (ev.type != EventType::Drag) drag_axis_ = kDragNone;
+  last_input_ms_ = now_ms_;  // 메인 복귀 시간은 마지막 입력부터 (B1)
+  // 끌던 그래프를 떼면 (스와이프든 DragEnd든) 빠르기에 따라 관성 (B3)
+  if (page_ == Page::Graph && drag_axis == kDragTime &&
+      (ev.type == EventType::SwipeLeft || ev.type == EventType::SwipeRight || ev.type == EventType::DragEnd)) {
+    startGlide();
+    return Action();
+  }
   switch (ev.type) {
     case EventType::Tap: return onTap(ev.x, ev.y);
     case EventType::Repeat: return onAdjust(ev.x, ev.y, ev.repeat_count > kRepeatFastAfter ? 10 : 1);
@@ -160,6 +169,9 @@ Action Menu::onTouch(const touch::Event& ev) {
       if (page_ == Page::Graph && drag_axis == kDragNone) {  // 오른쪽으로 밀면 과거, 왼쪽은 최근 쪽
         const int step = kGraphViewPoints[graph_period_] / 2;
         graph_offset_ = clampi(graph_offset_ + (ev.type == EventType::SwipeRight ? step : -step), 0, graphMaxOffset());
+      } else if (page_ == Page::Main) {  // 메인 쪽 넘기기 (B2): 왼쪽으로 밀면 다음 쪽, 끝에서 멈춤 (돌지 않음)
+        const int n = mainPageCount(settings_), p = mainPage();
+        main_page_ = clampi(p + (ev.type == EventType::SwipeLeft ? 1 : -1), 0, n - 1);
       }
       return Action();
     case EventType::SwipeUp:
@@ -195,7 +207,7 @@ Action Menu::onTap(int x, int y) {
   }
   switch (page_) {
     case Page::Main: {
-      const int item = mainItemAt(settings_, x, y);  // 지금 구성(전체/선택)의 타일·줄 (REQ-UI-41)
+      const int item = mainItemAt(settings_, x, y, mainPage());  // 지금 구성(전체/선택)·쪽의 타일·줄 (REQ-UI-41, B2)
       if (item >= 0) {
         graph_item_ = item;
         go(Page::Graph);
@@ -469,6 +481,7 @@ void Menu::onGraphDrag(const touch::Event& ev) {
     drag_axis_ = ax >= ay ? kDragTime : kDragItem;
     drag_start_off_ = graph_offset_;
     drag_raw_px_ = drag_pos_px_ = drag_dir_ = 0;
+    vel_n_ = 0;
     return;
   }
   if (drag_axis_ != kDragTime) return;  // 세로: 뗄 때 SwipeUp/Down으로 항목
@@ -482,11 +495,83 @@ void Menu::onGraphDrag(const touch::Event& ev) {
     drag_pos_px_ = drag_raw_px_;
     drag_dir_ = -1;
   }
-  // px → 점: 점 간격 = 그래프 폭 / (한 화면 점 − 1). 반올림
+  graph_offset_ = clampi(drag_start_off_ + dragPoints(drag_pos_px_), 0, graphMaxOffset());
+  // 관성 속도용 기록 (B3)
+  vel_t_[vel_n_ % kVelSamples] = now_ms_;
+  vel_px_[vel_n_ % kVelSamples] = drag_pos_px_;
+  ++vel_n_;
+}
+
+// px → 점: 점 간격 = 그래프 폭 / (한 화면 점 − 1). 반올림
+int Menu::dragPoints(int px) const {
   const int span = kGraphViewPoints[graph_period_] - 1, w = layout::kGraphPlotW;
-  const int num = drag_pos_px_ * span;
-  const int pts = num >= 0 ? (num + w / 2) / w : -((-num + w / 2) / w);
-  graph_offset_ = clampi(drag_start_off_ + pts, 0, graphMaxOffset());
+  const int num = px * span;
+  return num >= 0 ? (num + w / 2) / w : -((-num + w / 2) / w);
+}
+
+// 떼기 직전 kGlideWindowMs 동안의 평균 속도로 관성 시작 (B3). 멈췄다 뗐거나 느리면 없음
+void Menu::startGlide() {
+  glide_v_ = 0.0f;
+  const int n = vel_n_ < kVelSamples ? vel_n_ : kVelSamples;
+  if (n < 2) return;
+  const int last = (vel_n_ - 1) % kVelSamples;
+  if (now_ms_ - vel_t_[last] > kGlideStillMs) return;
+  int first = last;
+  for (int i = 1; i < n; ++i) {
+    const int j = (vel_n_ - 1 - i) % kVelSamples;
+    if (vel_t_[last] - vel_t_[j] > kGlideWindowMs) break;
+    first = j;
+  }
+  const uint32_t dt = vel_t_[last] - vel_t_[first];
+  if (dt == 0) return;
+  float v = static_cast<float>(vel_px_[last] - vel_px_[first]) / static_cast<float>(dt);
+  if (fabsf(v) < kGlideMinV) return;
+  if (v > kGlideMaxV) v = kGlideMaxV;
+  if (v < -kGlideMaxV) v = -kGlideMaxV;
+  glide_v_ = v;
+  glide_px_ = static_cast<float>(drag_pos_px_);
+  glide_ms_ = now_ms_;
+}
+
+// 관성 한 걸음: 위치를 옮기고 속도를 줄임. 화면이 바뀌면 true. 기록 끝(0·최대)에 닿거나 속도가 0이면 멈춤
+bool Menu::stepGlide(uint32_t now) {
+  uint32_t dt = now - glide_ms_;
+  glide_ms_ = now;
+  if (dt > 100) dt = 100;  // 오래 못 불렸어도 한 번에 멀리 가지 않게
+  const float dv = kGlideDecel * static_cast<float>(dt);
+  const float v0 = glide_v_;
+  float v1 = v0 > 0 ? v0 - dv : v0 + dv;
+  if ((v0 > 0) != (v1 > 0)) v1 = 0.0f;
+  glide_px_ += (v0 + v1) * 0.5f * static_cast<float>(dt);
+  glide_v_ = v1;
+  const int before = graph_offset_, max = graphMaxOffset();
+  const int target = drag_start_off_ + dragPoints(static_cast<int>(lroundf(glide_px_)));
+  graph_offset_ = clampi(target, 0, max);
+  if (target <= 0 || target >= max) glide_v_ = 0.0f;
+  return graph_offset_ != before;
+}
+
+bool Menu::menuTimeoutExempt() const {
+  return (page_ == Page::Wifi && wifi_setup_active_) || (page_ == Page::Token && pairing_active_);
+}
+
+bool Menu::tick(uint32_t now_ms, bool pressed) {
+  now_ms_ = now_ms;
+  bool redraw = false;
+  if (pressed) {
+    last_input_ms_ = now_ms;
+    glide_v_ = 0.0f;  // 다시 누르면 관성 멈춤
+  } else if (glide_v_ != 0.0f) {
+    if (page_ != Page::Graph) glide_v_ = 0.0f;
+    else redraw = stepGlide(now_ms) || glide_v_ == 0.0f;
+  }
+  const int secs = settings_.menu_timeout_s < kMenuTimeoutRange.min ? kMenuTimeoutRange.min : settings_.menu_timeout_s;
+  if (!pressed && (page_ != Page::Main || mainPage() != 0) && !menuTimeoutExempt() &&
+      now_ms - last_input_ms_ >= static_cast<uint32_t>(secs) * 1000u) {
+    onScreenOff();  // 편집 중 값 버림, 메인 1쪽
+    redraw = true;
+  }
+  return redraw;
 }
 
 void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
@@ -494,7 +579,7 @@ void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
   graph_avail_[period] = n < 0 ? 0 : n;
   // 끄는 중(과거를 보는 중) 새 점이 들어오면 그만큼 더 옛날로: 보던 점이 손가락 밑에 그대로 (DEC-UI-43)
   if (pushed != 0 && graph_pushed_[period] != 0 && pushed > graph_pushed_[period] && period == graph_period_ &&
-      drag_axis_ == kDragTime && graph_offset_ > 0) {
+      (drag_axis_ == kDragTime || glide_v_ != 0.0f) && graph_offset_ > 0) {
     const int d = static_cast<int>(pushed - graph_pushed_[period]);
     graph_offset_ += d;
     drag_start_off_ += d;
@@ -505,6 +590,7 @@ void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
 
 void Menu::onScreenOff() {
   go(Page::Main);
+  main_page_ = 0;
   menu_scroll_ = 0;
   frc_ppm_ = kFrcDefaultPpm;
   altitude_edit_ = settings_.altitude_m;

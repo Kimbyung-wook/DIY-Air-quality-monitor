@@ -58,6 +58,31 @@ struct Settings {
   }
 };
 
+// 메인 쪽 넘기기 (B2): 선택 구성의 2쪽부터 고르지 않은 나머지 항목 (온도·습도 제외, 메인 순서)을 쪽마다 kMainRows줄.
+// 1쪽은 고른 4줄. 전체 구성은 1쪽뿐 (모든 값이 이미 보임)
+inline int mainExtraItems(const Settings& s, uint8_t* out) {
+  int n = 0;
+  for (int id = kRowItemFirst; id < kItemCount; ++id) {
+    bool chosen = false;
+    for (int k = 0; k < kMainRows; ++k) chosen = chosen || s.main_rows[k] == id;
+    if (!chosen) out[n++] = static_cast<uint8_t>(id);
+  }
+  return n;
+}
+inline int mainPageCount(const Settings& s) {
+  if (s.main_layout != kLayoutSelect) return 1;
+  uint8_t extra[kRowItemCount];
+  return 1 + (mainExtraItems(s, extra) + kMainRows - 1) / kMainRows;
+}
+// page쪽 k번째 줄의 항목, 빈 줄이면 -1
+inline int mainRowItem(const Settings& s, int page, int k) {
+  if (k < 0 || k >= kMainRows) return -1;
+  if (page <= 0) return rowItemValid(s.main_rows[k]) ? s.main_rows[k] : -1;
+  uint8_t extra[kRowItemCount];
+  const int n = mainExtraItems(s, extra), i = (page - 1) * kMainRows + k;
+  return i < n ? extra[i] : -1;
+}
+
 // 설정의 취침 모드 칸 → 판정용 일정 (REQ-UI-38·39, DES-UI-06). 범위는 sanitize가 보장
 inline SleepSchedule sleepScheduleOf(const Settings& s) {
   SleepSchedule d;
