@@ -3,8 +3,12 @@
 // - 1초마다 항목 10개 값을 넣으면 1분 구간의 평균·최소·최대를 만든다 (NaN은 빼고, 구간이 모두 NaN이면 점도 NaN)
 // - 한 화면 = 10초 점 60개 (10분), 1분 점 60개 (1시간), 10분 점 144개 (24시간), 4시간 점 180개 (30일)
 // - 보관 (그래프 시간 이동, REQ-UI-51, DEC-UI-40): 10초 점 180개 = 30분 (RAM만), 1분 점 240개 = 4시간,
-//   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (1분·10분·4시간은 플래시에도. 1분 점은 10개씩 묶어 10분마다, DEC-DATA-02). 1분 점 10개 → 10분 점, 10분 점 24개 → 4시간 점
-// - 구간은 가동시간(millis) 기준으로 끊는다. 10분·4시간 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
+//   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (1분·10분·4시간은 플래시에도. 1분 점은 10개씩 묶어 10분마다, DEC-DATA-02). 1분 점 10개 → 10분 점
+// - 1분·10분 구간은 가동시간(millis) 기준으로 끊는다. 10분·4시간 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
+// - 4시간 점 (B5, 0.3.0): 시각 기준 고정 칸 (UTC epoch / 14400, 00·04·08·12·16·20시 UTC). 10분 점(끝난 시각)이 속한 칸에 모으고,
+//   칸이 24개로 차거나 다음 칸의 10분 점이 오면 닫는다. 10분 점이 kMinTenPerFour개(1시간) 이상이면 4시간 점, 모자라면 버림
+//   (10분 점은 24시간 기록에 남음). 4시간 점 시각 = 칸 끝. 재부팅이 잦아도 같은 칸의 조각이 모임 (복원 경로·실시간 경로 같은 상태)
+//   시각을 모르면 (허브 시각 없음): 이번 부팅의 연속 10분 점 24개 → 시각 0인 4시간 점 (예전 방식). 시각을 알게 되면 그 조각은 버림
 // - 시각(epoch, 허브가 준 시각 DEC-NET-02)은 Record에 같이 적는다. 다시 읽을 때 두 점의 시각 차이만큼 빈 점(NaN)을 넣어
 //   꺼져 있던 시간을 그래프에 비워 둔다. 시각을 모르면 (0) 부팅 경계에 빈 점 하나만 넣고 이어 붙인다
 #pragma once
@@ -136,8 +140,8 @@ class Recorder {
   }
 
   // 플래시에서 읽은 기록을 순서대로 넣는다 (부팅 직후, add 전에). period = k1h, k24h 또는 k30d.
-  // 순서: k30d → k24h → k1h. 마지막 4시간 점 뒤의 10분 점은 4시간 구간으로 다시 모음 (DEC-DATA-03):
-  // 24개가 차면 4시간 점을 만들고 bit k30d를 돌려줌 → lastRecord(k30d)를 저장. 남은 것은 부팅 뒤 첫 10분 점에 이어 붙임
+  // 순서: k30d → k24h → k1h. 마지막 4시간 점 뒤의 10분 점은 고정 칸으로 다시 모음 (B5):
+  // 칸이 닫히면 bit k30d를 돌려줌 → lastRecord(k30d)를 저장. 열린 마지막 칸은 부팅 뒤 10분 점이 이어서 채움
   uint8_t restore(int period, const Record& r);
   // 복원이 끝나면 한 번: 다음 새 점 앞에 부팅 경계를 둔다
   void finishRestore();
@@ -148,6 +152,10 @@ class Recorder {
   Point at(int period, int item, size_t i) const;
   static size_t capacity(int period) { return periodInfo(period).capacity; }  // 보관 점 수 (플래시 정리도 이만큼 남김)
 
+  static constexpr uint32_t kFourSpan = 14400;    // 4시간 칸 (초)
+  static constexpr uint16_t kTenPerFour = 24;     // 10분 점 24개 = 꽉 찬 칸
+  static constexpr uint16_t kMinTenPerFour = 6;   // 칸에 10분 점이 이만큼(1시간) 있어야 4시간 점 (B5 제안)
+
  private:
   struct TierState {
     uint32_t last_epoch = 0;
@@ -156,6 +164,9 @@ class Recorder {
   };
   template <size_t N>
   void pushTier(Tier<N>& tier, TierState& st, uint32_t period_s, const Point* pts, uint32_t epoch, bool boot_first);
+  // 10분 점 하나를 4시간 칸에 (live = 실시간 add, false = 복원). 4시간 점이 닫히면 bit k30d
+  uint8_t addToFour(const Point* p, uint32_t epoch, bool live);
+  uint8_t closeFour(bool live);
 
   // uint16 양자화 (점 하나 60B): 1032점 × 60B ≈ 61.9KB (예전 한 화면분 444점 26.6KB, 예산 DEC-UI-40)
   Tier<180> m10_;  // 10초 점 (10분 그래프, 30분 보관)
@@ -170,15 +181,12 @@ class Recorder {
   Acc s10_acc_[kItems];     // 지금 10초 구간 (1초 값)
   Acc min_acc_[kItems];     // 지금 1분 구간 (1초 값)
   Acc ten_acc_[kItems];     // 지금 10분 구간 (1분 점)
-  Acc four_acc_[kItems];    // 지금 4시간 구간 (10분 점)
+  Acc four_acc_[kItems];    // 지금 4시간 칸 (10분 점)
   uint16_t ten_n_ = 0, four_n_ = 0;  // 들어간 자식 점 개수 (빈 점 포함)
+  uint32_t four_slot_ = 0;           // 지금 칸 번호 + 1 (epoch/14400 + 1), 0 = 시각 모름 모드
   bool first_after_boot_[2] = {true, true};
   Record last_rec_[2];
   bool first_minute_after_boot_ = true;
-  // 재부팅 전 4시간 구간에 모인 10분 점 (DEC-DATA-03). 첫 10분 점 때 시각이 맞으면 four_acc_로
-  Acc seed_four_[kItems];
-  uint16_t seed_four_n_ = 0;
-  uint32_t seed_four_epoch_ = 0;  // 첫 점 시각
   Record min_recs_[10];  // 이번 10분의 1분 점 (kMinPerTen, 플래시에 묶어 씀)
   uint8_t min_rec_n_ = 0;
 };
