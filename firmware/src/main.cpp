@@ -49,7 +49,7 @@
 #define AQ_BRINGUP_ALWAYS_ON 0
 #endif
 #ifndef AQ_FW_VERSION
-#define AQ_FW_VERSION "0.2.0"
+#define AQ_FW_VERSION "0.2.1"
 #endif
 #if !AQ_USE_TOUCH
 #error "메인 펌웨어는 터치 입력이 필요: build_flags에 -DAQ_USE_TOUCH=1"
