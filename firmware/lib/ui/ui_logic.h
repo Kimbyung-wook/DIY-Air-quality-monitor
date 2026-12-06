@@ -131,5 +131,10 @@ class HubLink {
 
 // OTA 안내 상자 (B10, 0.3.4): 진행 %를 10% 단위 0~10으로 (범위 밖은 자름). 단위가 바뀔 때만 다시 그림
 inline int otaDecile(int percent) { return percent <= 0 ? 0 : percent >= 100 ? 10 : percent / 10; }
+// OTA 실패 이유 (ArduinoOTA ota_error_t 순서 0~4). 그 밖 번호는 "알 수 없음"
+inline const char* otaErrorName(int err) {
+  static const char* const kNames[] = {"인증", "시작", "연결", "수신", "마무리"};
+  return (err >= 0 && err < 5) ? kNames[err] : "알 수 없음";
+}
 
 }  // namespace ui
