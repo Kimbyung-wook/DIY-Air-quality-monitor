@@ -236,7 +236,7 @@ bool historyBegin() {
 int historyRestore(hist::Recorder& r) {
   if (!g_fs_ok) return 0;
   int total = 0, made30 = 0;
-  // 30일 → 24시간 → 1시간 순: 24시간 기록을 읽으며 마지막 4시간 점 뒤의 10분 점을 4시간 점으로 다시 모음 (DEC-DATA-03)
+  // 30일 → 24시간 → 1시간 순: 24시간 기록을 읽으며 마지막 4시간 점 뒤의 10분 점을 시각 고정 칸(epoch/14400)으로 다시 모음 (B5)
   const int periods[3] = {hist::k30d, hist::k24h, hist::k1h};
   for (int k = 0; k < 3; ++k) {
     compactIfNeeded(periods[k]);
