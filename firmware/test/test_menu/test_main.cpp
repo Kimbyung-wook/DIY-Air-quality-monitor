@@ -879,6 +879,28 @@ Event dragEv(int dx, int dy, bool first = false) {
 }  // namespace
 
 // 가로로 끌면 손가락을 따라 점 단위로 이동 (DEC-UI-43): 1시간 = 60점 / 198px → 점 하나 약 3.36px
+// 기록이 한 화면(60점)보다 짧으면 끌어도 안 움직이고, 끄는 동안 안내 (DEC-UI-44). 한 화면을 넘으면 넘는 만큼
+void test_graph_drag_blocked_when_record_shorter_than_screen() {
+  Menu m;
+  tap(m, layout::tileRect(kCo2));
+  tap(m, layout::periodButton(1));
+  m.setGraphAvailable(1, 25);
+  TEST_ASSERT_FALSE(m.graphDragBlocked());
+  m.onTouch(dragEv(22, 0, true));
+  TEST_ASSERT_TRUE(m.graphDragBlocked());
+  m.onTouch(dragEv(100, 0));
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  Event e;
+  e.type = EventType::DragEnd;
+  m.onTouch(e);
+  TEST_ASSERT_FALSE(m.graphDragBlocked());
+  m.setGraphAvailable(1, 70);  // 10점 넘침 → 10점까지
+  m.onTouch(dragEv(22, 0, true));
+  TEST_ASSERT_FALSE(m.graphDragBlocked());
+  m.onTouch(dragEv(1000, 0));
+  TEST_ASSERT_EQUAL(10, m.graphOffset());
+}
+
 void test_graph_drag_follows_finger() {
   Menu m;
   tap(m, layout::tileRect(kCo2));
@@ -1004,6 +1026,7 @@ int main(int, char**) {
   RUN_TEST(test_graph_time_shift_partial_history);
   RUN_TEST(test_graph_drag_follows_finger);
   RUN_TEST(test_graph_drag_axis_lock);
+  RUN_TEST(test_graph_drag_blocked_when_record_shorter_than_screen);
   RUN_TEST(test_graph_drag_keeps_points_when_new_point_arrives);
   return UNITY_END();
 }

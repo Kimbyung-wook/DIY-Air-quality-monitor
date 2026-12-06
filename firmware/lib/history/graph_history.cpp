@@ -186,9 +186,17 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
       min_acc_[i].reset();
       ten_acc_[i].add(m[i], 1);
     }
-    h1_.push(m);
+    // 1분 점: 시각과 함께 (재부팅 뒤 꺼져 있던 시간을 비우려고, DEC-DATA-02). 10개 모이면 묶어서 플래시로
+    if (min_rec_n_ >= kMinPerTen) min_rec_n_ = 0;  // 지난 묶음은 이미 내보냄
+    Record& mr = min_recs_[min_rec_n_++];
+    mr.epoch = epoch;
+    mr.boot_first = first_minute_after_boot_;
+    first_minute_after_boot_ = false;
+    for (int i = 0; i < kItems; ++i) mr.p[i] = m[i];
+    pushTier(h1_, st1_, periodInfo(k1h).seconds, m, epoch, mr.boot_first);
     if (++ten_n_ < kMinPerTen) continue;
     ten_n_ = 0;
+    closed |= 1u << k1h;
 
     Record& r = last_rec_[0];
     r.epoch = epoch;
@@ -223,11 +231,13 @@ uint8_t Recorder::add(const float* v, uint32_t now_ms, uint32_t epoch) {
 }
 
 void Recorder::restore(int period, const Record& r) {
+  if (period == k1h) pushTier(h1_, st1_, periodInfo(k1h).seconds, r.p, r.epoch, r.boot_first);
   if (period == k24h) pushTier(h24_, st24_, periodInfo(k24h).seconds, r.p, r.epoch, r.boot_first);
   else if (period == k30d) pushTier(d30_, st30_, periodInfo(k30d).seconds, r.p, r.epoch, r.boot_first);
 }
 
 void Recorder::finishRestore() {
+  st1_.boundary_pending = st1_.any;
   st24_.boundary_pending = st24_.any;
   st30_.boundary_pending = st30_.any;
 }

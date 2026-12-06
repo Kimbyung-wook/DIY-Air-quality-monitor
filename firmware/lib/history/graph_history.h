@@ -2,8 +2,8 @@
 //
 // - 1초마다 항목 10개 값을 넣으면 1분 구간의 평균·최소·최대를 만든다 (NaN은 빼고, 구간이 모두 NaN이면 점도 NaN)
 // - 한 화면 = 10초 점 60개 (10분), 1분 점 60개 (1시간), 10분 점 144개 (24시간), 4시간 점 180개 (30일)
-// - 보관 (그래프 시간 이동, REQ-UI-51, DEC-UI-40): 10초 점 180개 = 30분, 1분 점 240개 = 4시간 (둘 다 RAM만),
-//   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (플래시에도). 1분 점 10개 → 10분 점, 10분 점 24개 → 4시간 점
+// - 보관 (그래프 시간 이동, REQ-UI-51, DEC-UI-40): 10초 점 180개 = 30분 (RAM만), 1분 점 240개 = 4시간,
+//   10분 점 432개 = 3일, 4시간 점 180개 = 30일 (1분·10분·4시간은 플래시에도. 1분 점은 10개씩 묶어 10분마다, DEC-DATA-02). 1분 점 10개 → 10분 점, 10분 점 24개 → 4시간 점
 // - 구간은 가동시간(millis) 기준으로 끊는다. 10분·4시간 점이 닫히면 그 점을 Record로 내보내 플래시에 덧붙인다
 // - 시각(epoch, 허브가 준 시각 DEC-NET-02)은 Record에 같이 적는다. 다시 읽을 때 두 점의 시각 차이만큼 빈 점(NaN)을 넣어
 //   꺼져 있던 시간을 그래프에 비워 둔다. 시각을 모르면 (0) 부팅 경계에 빈 점 하나만 넣고 이어 붙인다
@@ -124,12 +124,18 @@ class Recorder {
   Recorder();
 
   // 1초마다 (더 자주 불러도 됨). v = 항목 10개 (NaN 가능), epoch = 지금 시각 (모르면 0).
-  // 닫힌 점이 있으면 비트로 알림: bit k24h = 10분 점, bit k30d = 4시간 점 → record(p)를 저장
+  // 닫힌 점이 있으면 비트로 알림: bit k24h = 10분 점, bit k30d = 4시간 점 → lastRecord(p)를 저장.
+  // bit k1h = 1분 점 10개 묶음 (10분 점과 같은 때) → minuteBatch()를 저장 (DEC-DATA-02)
   uint8_t add(const float* v, uint32_t now_ms, uint32_t epoch);
 
   const Record& lastRecord(int period) const { return last_rec_[period == k30d ? 1 : 0]; }
+  // 지난 10분의 1분 점 Record (n = 10, 시각 = 그 1분이 끝난 시각). add가 bit k1h를 돌려준 직후에만 유효
+  const Record* minuteBatch(int* n) const {
+    *n = min_rec_n_;
+    return min_recs_;
+  }
 
-  // 플래시에서 읽은 기록을 순서대로 넣는다 (부팅 직후, add 전에). period = k24h 또는 k30d
+  // 플래시에서 읽은 기록을 순서대로 넣는다 (부팅 직후, add 전에). period = k1h, k24h 또는 k30d
   void restore(int period, const Record& r);
   // 복원이 끝나면 한 번: 다음 새 점 앞에 부팅 경계를 둔다
   void finishRestore();
@@ -154,7 +160,7 @@ class Recorder {
   Tier<240> h1_;   // 1분 점 (4시간)
   Tier<432> h24_;  // 10분 점 (3일)
   Tier<180> d30_;  // 4시간 점 (30일)
-  TierState st24_, st30_;
+  TierState st1_, st24_, st30_;
 
   bool started_ = false;
   uint32_t bucket_start_ms_ = 0;
@@ -166,6 +172,9 @@ class Recorder {
   uint16_t ten_n_ = 0, four_n_ = 0;  // 들어간 자식 점 개수 (빈 점 포함)
   bool first_after_boot_[2] = {true, true};
   Record last_rec_[2];
+  bool first_minute_after_boot_ = true;
+  Record min_recs_[10];  // 이번 10분의 1분 점 (kMinPerTen, 플래시에 묶어 씀)
+  uint8_t min_rec_n_ = 0;
 };
 
 }  // namespace hist

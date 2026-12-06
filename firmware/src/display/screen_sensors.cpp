@@ -20,9 +20,11 @@ using lgfx::middle_right;
 namespace {
 
 // 글자 (DEC-UI-41): 모두 14 (머리줄·이름·값·raw·열 머리, 굵게 없음).
-// 열: 이름 x 8~ (최대 "3.3V (GPIO 35)" 98px → 106), raw 오른쪽 끝 x 140 ("0x00000000" 70px → 70~), 값 오른쪽 끝 x 234 ("1000.0 ug/m³" 84px → 150~)
+// 열 (사용자 2026-12-05: 값과 단위를 나눠 숫자 끝을 맞춤): 이름 x 8~ (최대 "센서 3.3V" 약 62px),
+// raw 오른쪽 끝 x 124 ("0x00000000" 70px → 54~), 값 숫자 오른쪽 끝 x 186 ("1000.0" 약 45px → 141~),
+// 단위 왼쪽 x 192 회색 ("ug/m³" 약 40px → 232). 글자 값(변종·상태)은 오른쪽 끝 x 234
 constexpr int kSecH = 22, kRowH = 21;
-constexpr int kRawRight = 140, kValRight = 234;
+constexpr int kRawRight = 124, kNumRight = 186, kUnitLeft = 192, kStrRight = 234;
 
 struct SensorRow {
   const char* name;
@@ -132,7 +134,8 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   c.fillRect(0, 21, kWidth, 16, kTableHead);
   text(c, fontLabel(), kDim, middle_left, 8, 29, "항목");
   text(c, fontLabel(), kDim, middle_right, kRawRight, 29, "raw");
-  text(c, fontLabel(), kDim, middle_right, kValRight, 29, "값");
+  text(c, fontLabel(), kDim, middle_right, kNumRight, 29, "값");
+  text(c, fontLabel(), kDim, middle_left, kUnitLeft, 29, "단위");
   c.setClipRect(0, top, kWidth, view);
   int starts[kSections];
   int y = 0;
@@ -148,21 +151,20 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
       const SensorRow& row = sec.rows[r];
-      char num[16], buf[32], raw[12];
-      uint16_t col = isnan(row.v) ? kFaint : kText;
-      if (row.str != nullptr) {
-        snprintf(buf, sizeof buf, "%s", row.str);
-        col = strcmp(row.str, "--") == 0 ? kFaint : (row.warn ? kWarn : kText);
-      } else {
-        ui::formatFixed(num, sizeof num, row.v, row.dec);
-        snprintf(buf, sizeof buf, row.unit[0] ? "%s %s" : "%s%s", num, row.unit);
-      }
+      char num[16], raw[12];
       if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
       else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
       else snprintf(raw, sizeof raw, "%ld", row.raw);
       text(c, fontLabel(), kText, middle_left, 8, yy + kRowH / 2, row.name);
       text(c, fontLabel(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
-      text(c, fontLabel(), col, middle_right, kValRight, yy + kRowH / 2, buf);
+      if (row.str != nullptr) {
+        const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint : (row.warn ? kWarn : kText);
+        text(c, fontLabel(), col, middle_right, kStrRight, yy + kRowH / 2, row.str);
+      } else {
+        ui::formatFixed(num, sizeof num, row.v, row.dec);
+        text(c, fontLabel(), isnan(row.v) ? kFaint : kText, middle_right, kNumRight, yy + kRowH / 2, num);
+        if (row.unit[0]) text(c, fontLabel(), kDim, middle_left, kUnitLeft, yy + kRowH / 2, row.unit);
+      }
       c.drawFastHLine(4, yy + kRowH - 1, kWidth - 8, kGrid);
     }
   }
@@ -232,7 +234,22 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       fitLine(c, kWarn, 8, 242, ex, kWidth - 16);
     }
   }
-  drawButton(c, L::kRescan, "다시 스캔", ctx.touch);
+  // [다시 스캔]: 눌린 동안 파랑, 아래에 몇 번째·언제 (사용자 2026-12-05: 눌렀는지 모르겠음)
+  ButtonStyle rescan;
+  rescan.press_fill = kAccent;
+  drawButton(c, L::kRescan, "다시 스캔", ctx.touch, rescan);
+  if (v != nullptr && v->driver && v->scans > 0) {
+    const uint32_t ago_s = (millis() - v->scan_ms) / 1000;
+    char when[40];
+    if (ago_s < 3) snprintf(when, sizeof when, "%lu번째 스캔 · 방금", static_cast<unsigned long>(v->scans));
+    else if (ago_s < 60)
+      snprintf(when, sizeof when, "%lu번째 스캔 · %lu초 전", static_cast<unsigned long>(v->scans),
+               static_cast<unsigned long>(ago_s));
+    else
+      snprintf(when, sizeof when, "%lu번째 스캔 · %lu분 전", static_cast<unsigned long>(v->scans),
+               static_cast<unsigned long>(ago_s / 60));
+    text(c, fontLabel(), ago_s < 3 ? kAccent : kDim, middle_center, kWidth / 2, 309, when);
+  }
 }
 
 int sensorsContentHeight() {

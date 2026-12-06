@@ -312,7 +312,7 @@ function holdProgress(id) { return pressed(id) && !P.fired ? Math.min(1, (perfor
 
 function button(id, x, y, w, h, label, o = {}) {
   const on = pressed(id);
-  rrect(x, y, w, h, 5, on ? C.tilePress : (o.fill || null), o.stroke || C.line);
+  rrect(x, y, w, h, 5, on ? (o.pressFill || C.tilePress) : (o.fill || null), o.stroke || C.line);  // pressFill: 눌린 색 (I2C 다시 스캔 파랑)
   const p = o.hold ? holdProgress(id) : 0;
   if (p > 0) { g.save(); g.beginPath(); g.roundRect(x + 1, y + 1, w - 2, h - 2, 4); g.clip(); rect(x, y, w * p, h, o.holdColor || C.danger); g.restore(); }
   txt(label, x + w / 2, y + h / 2 + 1, { a: 'center', s: o.s || 16, c: o.c || C.text });  // 버튼 16 (2026-12-05)
@@ -396,11 +396,12 @@ function drawTile(i) {
   const m = ITEMS[k], x = 3 + (i % 2) * (tw + 4), y = 23 + (i >> 1) * (th + 2);
   const id = 'tile_' + k, v = value(k);
   rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-  const lw = pill(m.label, x + 4, y + 3, { s: 14, v: 'top' });  // 이름 알약 (DEC-UI-42)
+  txt(m.label, x + 5, y + 10, { s: 14, c: C.dim });  // 이름 보통 글씨 (2026-12-05 알약에서 되돌림)
+  const lw = textWidth(m.label, { s: 14 });
   txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03)
   const src = (k === 'temp' || k === 'rh') ? tempSource() : null;
-  if (src && src !== 'sht45') txt(src.toUpperCase(), x + 4 + lw + 4, y + 12, { s: 12, c: C.accent });
+  if (src && src !== 'sht45') txt(src.toUpperCase(), x + 5 + lw + 4, y + 11, { s: 12, c: C.accent });
   const sv = fmt(v, m.dec), col = v == null ? C.faint : levelColor(level(k, v));
   const big = textWidth(sv, { f: NUM, s: 34, b: true }) <= tw - 10;  // 칸을 넘으면 18pt로
   txt(sv, x + tw - 5, y + 54, { f: NUM, s: big ? 34 : 28, b: true, a: 'right', v: 'base', c: col });  // 기준선 정렬 (펌웨어 baseline_right)
@@ -439,7 +440,9 @@ function rng(seed) { let s = seed >>> 0; return () => ((s = (s * 1664525 + 10139
 // 그래프 한 화면·보관 점 수 (펌웨어 hist::periodInfo points·capacity, DEC-UI-40)
 const GVIEW = [60, 60, 144, 180], GCAP = [180, 240, 432, 180];
 const GPOINT_S = [10, 60, 600, 14400], GUNIT_S = [60, 60, 3600, 86400];
-function gMaxOff(p) { return Math.max(0, GCAP[p] - GVIEW[p]); }  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
+// 모인 점 수: 보통 보관분 전체, 스크린샷 graph_short는 짧은 기록 (S.gShort[p])
+function gAvail(p) { return S.gShort && S.gShort[p] != null ? S.gShort[p] : GCAP[p]; }
+function gMaxOff(p) { return Math.max(0, gAvail(p) - GVIEW[p]); }  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
 const GTICK = [12, 15, 36, 60], GUNIT = ['분', '분', '시간', '일'];  // 눈금 간격(점)·단위 (펌웨어 graphTickPoints·graphTimeUnit)
 // 지금에서 d점 전 글자 (펌웨어 graphAgoLabel): 0 → 지금, 정수 "-6", 아니면 "-1.2"
 function gAgo(p, d) {
@@ -472,7 +475,7 @@ function drawGraph() {
   const px0 = 36, px1 = 236, py0 = 62, py1 = 296;
   txt(m.unit, 2, 54, { s: 12, c: C.dim });  // 세로축 단위 (DEC-UI-31)
   // 보이는 구간 (REQ-UI-51): 오른쪽 끝 = 최근에서 gOff점 전, 폭 = 한 화면
-  const all = hist(k, S.period), view = GVIEW[S.period], off = S.gOff || 0;
+  const all = hist(k, S.period).slice(GCAP[S.period] - gAvail(S.period)), view = GVIEW[S.period], off = S.gOff || 0;
   const d = all.slice(Math.max(0, all.length - off - view), all.length - off);
   const atEnd = off > 0 && off === gMaxOff(S.period);
   let dmin = Infinity, dmax = -Infinity;
@@ -534,6 +537,8 @@ function drawGraph() {
     txt(lab, x, 309, { s: 12, a: 'center', c: C.dim });
   }
   if (atEnd) txt('기록 처음', px0 + 4, py0 + 9, { s: 12, c: C.dim });  // 더 옛날 기록 없음
+  // 기록이 한 화면보다 짧아 끌어도 안 움직임: 끄는 동안 안내 (DEC-UI-44, 펌웨어 graphDragBlocked)
+  if (P.down && P.gAxis === 'time' && gMaxOff(S.period) === 0) txt('기록이 짧아 이동 없음', px0 + 4, py0 + 9, { s: 14, c: C.accent });
   // 가로로 끌면 손가락을 따라 점 단위로 시간 이동 (오른쪽으로 끌면 과거, DEC-UI-43, 펌웨어 Menu::onGraphDrag).
   // 첫 움직임에서 방향을 정함: 세로면 뗄 때 항목 (위로 밀면 다음, REQ-UI-46). 거꾸로 4px 이하는 떨림으로 무시
   S.onDrag = (first, x, dx, dy) => {
@@ -627,44 +632,46 @@ function drawTempSource() {
 function sensorSections() {
   const T = vals.temp, RH = vals.rh, r = Math.round;
   const st = s => (sensOk[s] ? ['정상', C.ok] : ['응답 없음', C.danger]);
-  const row = (s, name, raw, val) => (sensOk[s] ? [name, raw, val] : [name, '--', '--']);
+  // [이름, raw, 값, 단위]. 단위 null = 글자 값 (오른쪽 끝 234)
+  const row = (s, name, raw, val, unit = '') => (sensOk[s] ? [name, raw, val, unit] : [name, '--', '--', unit]);
   return [
     { h: 'SEN68 · I2C 0x6B', st: st('sen68'), rows: [
-      row('sen68', 'PM1', r(vals.pm1 * 10), fmt(vals.pm1, 1) + ' ug/m³'),
-      row('sen68', 'PM2.5', r(vals.pm25 * 10), fmt(vals.pm25, 1) + ' ug/m³'),
-      row('sen68', 'PM4', r(vals.pm4 * 10), fmt(vals.pm4, 1) + ' ug/m³'),
-      row('sen68', 'PM10', r(vals.pm10 * 10), fmt(vals.pm10, 1) + ' ug/m³'),
+      row('sen68', 'PM1', r(vals.pm1 * 10), fmt(vals.pm1, 1), 'ug/m³'),
+      row('sen68', 'PM2.5', r(vals.pm25 * 10), fmt(vals.pm25, 1), 'ug/m³'),
+      row('sen68', 'PM4', r(vals.pm4 * 10), fmt(vals.pm4, 1), 'ug/m³'),
+      row('sen68', 'PM10', r(vals.pm10 * 10), fmt(vals.pm10, 1), 'ug/m³'),
       row('sen68', 'VOC', r(vals.voc * 10), fmt(vals.voc, 0)),
       row('sen68', 'NOx', r(vals.nox * 10), fmt(vals.nox, 0)),
-      row('sen68', 'HCHO', r(vals.hcho * 10), fmt(vals.hcho, 1) + ' ppb'),
-      row('sen68', '온도', r((T + 0.8) * 200), fmt(T + 0.8, 2) + ' °C'),
-      row('sen68', '습도', r((RH - 2) * 100), fmt(RH - 2, 1) + ' %RH'),
-      row('sen68', '상태', '0x00000000', '오류 없음'),  // raw 열 = 상태 레지스터 16진
+      row('sen68', 'HCHO', r(vals.hcho * 10), fmt(vals.hcho, 1), 'ppb'),
+      row('sen68', '온도', r((T + 0.8) * 200), fmt(T + 0.8, 2), '°C'),
+      row('sen68', '습도', r((RH - 2) * 100), fmt(RH - 2, 1), '%RH'),
+      row('sen68', '상태', '0x00000000', '오류 없음', null),  // raw 열 = 상태 레지스터 16진
     ] },
     { h: 'SCD41 · I2C 0x62', st: st('scd41'), rows: [
-      row('scd41', 'CO2', r(vals.co2), fmt(vals.co2, 0) + ' ppm'),
-      row('scd41', '온도', r((T + 0.5 + 45) / 175 * 65535), fmt(T + 0.5, 2) + ' °C'),
-      row('scd41', '습도', r((RH - 1) / 100 * 65535), fmt(RH - 1, 1) + ' %RH'),
-      row('scd41', '변종', '--', 'SCD41'),
+      row('scd41', 'CO2', r(vals.co2), fmt(vals.co2, 0), 'ppm'),
+      row('scd41', '온도', r((T + 0.5 + 45) / 175 * 65535), fmt(T + 0.5, 2), '°C'),
+      row('scd41', '습도', r((RH - 1) / 100 * 65535), fmt(RH - 1, 1), '%RH'),
+      row('scd41', '변종', '--', 'SCD41', null),
     ] },
     { h: 'SHT45 · I2C 0x44', st: st('sht45'), rows: [
-      row('sht45', '온도', r((T + 45) / 175 * 65535), fmt(T, 2) + ' °C'),
-      row('sht45', '습도', r((RH + 6) / 125 * 65535), fmt(RH, 1) + ' %RH'),
+      row('sht45', '온도', r((T + 45) / 175 * 65535), fmt(T, 2), '°C'),
+      row('sht45', '습도', r((RH + 6) / 125 * 65535), fmt(RH, 1), '%RH'),
     ] },
     { h: 'ZE07-CO · UART1 9600', st: st('ze07'), rows: [
       row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
-        fmt(vals.co, 1) + ' ppm'),
+        fmt(vals.co, 1), 'ppm'),
     ] },
-    { h: '전압 · ADC1 (raw = 핀 mV)', rows: [  // 펌웨어처럼 상태 없음, 핀은 pins_nodemcu32s.h
-      ['5V (GPIO 34)', r(sys.v5 / 2 * 1000), sys.v5.toFixed(2) + ' V'],
-      ['3.3V (GPIO 35)', r(sys.v33 / 2 * 1000), sys.v33.toFixed(2) + ' V'],
+    { h: '전압 (raw = 핀 mV)', rows: [  // 펌웨어처럼 상태 없음, 핀 표시 뺌 (2026-12-05)
+      ['전체 5V', r(sys.v5 / 2 * 1000), sys.v5.toFixed(2), 'V'],
+      ['센서 3.3V', r(sys.v33 / 2 * 1000), sys.v33.toFixed(2), 'V'],
     ] },
   ];
 }
 function drawSensors() {
   header('센서 값', '메뉴', 'menu');
   rect(0, 21, W, 16, '#101010');
-  txt('항목', 8, 29, { s: 14, c: C.dim }); txt('raw', 140, 29, { s: 14, a: 'right', c: C.dim }); txt('값', 234, 29, { s: 14, a: 'right', c: C.dim });
+  // 열 (2026-12-05): raw 오른쪽 124, 값 숫자 오른쪽 186, 단위 왼쪽 192 회색, 글자 값 오른쪽 234
+  txt('항목', 8, 29, { s: 14, c: C.dim }); txt('raw', 124, 29, { s: 14, a: 'right', c: C.dim }); txt('값', 186, 29, { s: 14, a: 'right', c: C.dim }); txt('단위', 192, 29, { s: 14, c: C.dim });
   const top = 38, HH = 22, RH = 21, secs = sensorSections();  // 머리줄 14 굵게, 이름·값 14, raw 12 (2026-12-05)
   let y = 0; const starts = [];
   secs.forEach(s => { starts.push(y); y += HH + s.rows.length * RH; });
@@ -683,8 +690,13 @@ function drawSensors() {
     s.rows.forEach(rw => {
       if (yy > top - RH && yy < H) {
         txt(rw[0], 8, yy + RH / 2, { s: 14 });
-        txt(String(rw[1]), 140, yy + RH / 2, { s: 14, a: 'right', c: C.dim });
-        txt(rw[2], 234, yy + RH / 2, { s: 14, a: 'right' });
+        txt(String(rw[1]), 124, yy + RH / 2, { s: 14, a: 'right', c: C.dim });
+        const none = rw[2] === '--';
+        if (rw[3] === null) txt(rw[2], 234, yy + RH / 2, { s: 14, a: 'right', c: none ? C.faint : C.text });
+        else {
+          txt(rw[2], 186, yy + RH / 2, { s: 14, a: 'right', c: none ? C.faint : C.text });
+          if (rw[3]) txt(rw[3], 192, yy + RH / 2, { s: 14, c: C.dim });
+        }
         hline(4, W - 4, yy + RH - 1, '#202020');
       }
       yy += RH;
@@ -758,7 +770,13 @@ function drawI2c() {
     const n = list.filter(l => sensOk[l[2]]).length;
     txt(`장치 ${n}개 / 예상 3개`, 8, 222, { s: 14, c: n === 3 ? C.ok : C.warn });
   }
-  button('rescan', 70, 262, 100, 36, '다시 스캔', { tap: () => { S.i2cStart = performance.now(); } });
+  // [다시 스캔] 눌린 동안 파랑, 아래 "n번째 스캔 · 방금/m초 전" (2026-12-05)
+  button('rescan', 70, 262, 100, 36, '다시 스캔', { pressFill: C.accent, tap: () => { S.i2cStart = performance.now(); S.i2cScans = (S.i2cScans || 1) + 1; } });
+  if (!busy) {
+    const ago = Math.floor((performance.now() - S.i2cStart - 700) / 1000), n = S.i2cScans || 1;
+    const when = ago < 3 ? '방금' : ago < 60 ? `${ago}초 전` : `${Math.floor(ago / 60)}분 전`;
+    txt(`${n}번째 스캔 · ${when}`, W / 2, 309, { s: 14, a: 'center', c: ago < 3 ? C.accent : C.dim });
+  }
 }
 
 // ---------------------------------------------------------------- 화면: Wi-Fi
@@ -896,28 +914,28 @@ function drawThrEdit() {
 function stepper(id, x, y, val, set, step, lo, hi) {
   const f = dir => () => set(Math.min(hi, Math.max(lo, val() + dir * step)));
   button(id + '-', x, y, 36, 26, '-', { s: 16, tap: f(-1), repeat: f(-1) });
-  pill(String(val()), x + 64, y + 13, { s: 14, a: 'center' });
+  txt(String(val()), x + 64, y + 14, { s: 20, a: 'center', b: true, f: NUM });  // 알약 없이 숫자 굵은 12pt (2026-12-05)
   button(id + '+', x + 92, y, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
 }
 function drawDisplay() {
   header('화면', '메뉴', 'menu');
-  txt('화면 상시 켜기', 12, 44, { s: 13 });
+  txt('화면 상시 켜기', 12, 44, { s: 16 });  // 글자 16 (2026-12-05)
   button('always', 160, 31, 68, 26, settings.alwaysOn ? '켬' : '끔', { s: 13, fill: settings.alwaysOn ? C.accent : null,
     tap: () => { settings.alwaysOn = !settings.alwaysOn; } });
-  txt('밝기 (%)', 12, 90, { s: 13 });
+  txt('밝기 (%)', 12, 90, { s: 16 });
   stepper('bri', 100, 77, () => settings.brightness, v => { settings.brightness = v; }, 10, 10, 100);
-  txt('유지 (초)', 12, 136, { s: 13 });  // [-](x 100)와 겹치지 않게
+  txt('유지 (초)', 12, 136, { s: 16 });  // [-](x 100)와 겹치지 않게
   stepper('tmo', 100, 123, () => settings.timeout, v => { settings.timeout = v; }, 10, 10, 300);
   entryRow('sleepE', 160, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
   const sel = settings.mainLayout === 'select';
   entryRow('layoutE', 198, '메인 화면 구성', sel ? '선택  >' : '전체  >', sel ? C.accent : C.dim, () => go('mainLayout'));
-  txt('밝기는 고정값 (조도 센서 없음)', 12, 254, { s: 14, c: C.dim });
-  txt('바로 적용, 몇 초 뒤 저장', 12, 272, { s: 14, c: C.dim });
+  txt('조도 센서 없음: 밝기 고정', 12, 256, { s: 16, c: C.dim });
+  txt('바로 적용, 몇 초 뒤 저장', 12, 278, { s: 16, c: C.dim });
 }
 function entryRow(id, y, label, right, rc, tap) {
   rrect(4, y + 2, 232, 32, 4, pressed(id) ? C.tilePress : C.tile);
-  txt(label, 12, y + 18, { s: 13 });
-  txt(right, W - 10, y + 18, { s: 14, a: 'right', c: rc });
+  txt(label, 12, y + 18, { s: 16 });
+  txt(right, W - 10, y + 18, { s: 16, a: 'right', c: rc });
   hit(id, 0, y, 240, 36, { tap });
 }
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 1줄~4줄 </> (전체면 흐리게, 누름 무시)
@@ -1007,9 +1025,9 @@ function drawInfo() {
   header('기기 정보', '메뉴', 'menu');
   v5Hist.min = Math.min(v5Hist.min, sys.v5); v5Hist.max = Math.max(v5Hist.max, sys.v5);
   v33Hist.min = Math.min(v33Hist.min, sys.v33); v33Hist.max = Math.max(v33Hist.max, sys.v33);
-  pill('전압', 6, 34, { s: 14 });
+  txt('전압', 10, 34, { s: 14 });  // 보통 글씨 (2026-12-05)
   txt('현재', 120, 34, { s: 14, a: 'right', c: C.dim }); txt('최저', 175, 34, { s: 14, a: 'right', c: C.dim }); txt('최고', 230, 34, { s: 14, a: 'right', c: C.dim });
-  [['5V', sys.v5, v5Hist, sys.v5 < 4.75], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4]].forEach(([n, v, h, bad], i) => {
+  [['전체 5V', sys.v5, v5Hist, sys.v5 < 4.75], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4]].forEach(([n, v, h, bad], i) => {
     const y = 54 + i * 19;
     txt(n, 10, y, { s: 14 });
     txt(v.toFixed(2), 120, y, { s: 14, a: 'right', c: bad ? C.warn : C.text });
@@ -1171,13 +1189,14 @@ const SHOTS = {
   graph_past: () => { S.gItem = 3; S.period = 1; go('graph'); S.gOff = 60; },  // 1시간 그래프를 끌어 -60분 (REQ-UI-51)
   graph_drag: () => { S.gItem = 3; S.period = 0; go('graph'); S.gOff = 37; },  // 10분 그래프를 끌다 점 단위로 멈춤 (-6.2분, DEC-UI-43)
   graph_oldest: () => { S.gItem = 4; S.period = 2; go('graph'); S.gOff = gMaxOff(2); },  // 24시간 맨 끝 (3일 전, 기록 처음)
+  graph_short: () => { S.gItem = 3; S.period = 1; go('graph'); S.gShort = { 1: 25 }; Object.assign(P, { down: true, gAxis: 'time' }); },  // 재부팅 뒤 25분만 모임, 끄는 중 (DEC-UI-44)
   menu: () => go('menu'),
   thresholds: () => go('thresholds'),
   threshold_edit: () => { S.edit = Object.assign({ k: 'temp', sel: 'w1', err: '' }, clone({ cond: 'out', warn: [18, 28], danger: [16, 32] })); go('thrEdit'); },
   sensors: () => go('sensors'),
   sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
   font_sizes: () => go('fontSizes'),
-  i2c: () => { S.i2cStart = -1e9; go('i2c'); },
+  i2c: () => { S.i2cStart = performance.now() - 1500; go('i2c'); },  // 방금 끝난 첫 스캔
   wifi: () => go('wifi'),
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },
   co2_confirm: () => { S.frc = 420; go('co2confirm'); },

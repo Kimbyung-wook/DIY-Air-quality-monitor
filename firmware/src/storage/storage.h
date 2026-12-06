@@ -26,10 +26,11 @@ BootInfo recordBoot(int reason);
 bool loadTouchCal(uint16_t cal[8]);
 bool saveTouchCal(const uint16_t cal[8]);
 
-// --- 그래프 기록 (LittleFS /h24.bin, /h30.bin, REQ-DATA-03) ---
+// --- 그래프 기록 (LittleFS /h1.bin, /h24.bin, /h30.bin, REQ-DATA-03, DEC-DATA-02) ---
 bool historyBegin();                      // 마운트 (처음이면 포맷)
 int historyRestore(hist::Recorder& r);    // 읽은 기록 수
 bool historyAppend(int period, const hist::Record& rec);
+bool historyAppendMany(int period, const hist::Record* recs, int n);  // 한 번 열어 n개 (1분 점 10개 묶음)
 void historyErase();                      // 기록 지우기 (공장 초기화, 시리얼 명령 hist-erase)
 
 // --- SEN68 팬 세정 기록 (NVS "aqfan", REQ-SEN-15, DES-SEN-05) ---

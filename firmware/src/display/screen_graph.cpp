@@ -28,6 +28,8 @@ void hline(lgfx::LGFX_Sprite& c, int x0, int x1, int y, uint16_t col, bool dash)
 
 }  // namespace
 
+constexpr const char* kShortText = "기록이 짧아 이동 없음";
+
 void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const int k = ctx.menu->graphItem();
   const int period = ctx.menu->graphPeriod();
@@ -66,6 +68,7 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.drawRect(px0, py0, px1 - px0, py1 - py0, kLine);
     text(c, fontSmall(), kDim, middle_center, (px0 + px1) / 2, (py0 + py1) / 2,
          off > 0 ? "이 구간은 기록 없음" : ui::graphWaitText(period));
+    if (ctx.menu->graphDragBlocked()) text(c, fontLabel(), kAccent, middle_left, px0 + 4, py0 + 10, kShortText);
     if (off > 0) {
       char lab[16];
       ui::graphAgoLabel(lab, sizeof lab, period, off);
@@ -124,6 +127,8 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   // 더 옛날 기록이 없으면 그래프 안 왼쪽 위에 표시 (REQ-UI-51)
   if (at_end) text(c, fontSmall(), kDim, middle_left, px0 + 4, py0 + 9, "기록 처음");
+  // 기록이 한 화면보다 짧아 끌어도 안 움직임: 끄는 동안 알림 (DEC-UI-44)
+  if (ctx.menu->graphDragBlocked()) text(c, fontLabel(), kAccent, middle_left, px0 + 4, py0 + 10, kShortText);
 
   // 기준선: 축 왼쪽에 값만 (글자 '경고'·'위험' 없음, REQ-UI-19). 위험선이 범위 밖이면 "2000↑"
   struct Label { int y; char s[16]; uint16_t col; } labels[4];

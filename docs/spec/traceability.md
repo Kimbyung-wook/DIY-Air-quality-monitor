@@ -7,17 +7,17 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-05 표에서 셈, 전체 158 = 유효 140 + 폐기 18).
+상태별 개수 (2026-12-06 표에서 셈, 전체 159 = 유효 140 + 폐기 19).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 13 | 구현 · 실물 확인 7, 구현 · 시험 통과 · 실물 확인 6 |
-| 실물 부분 확인 | 8 | 구현 · 실물 부분 확인 6, 구현 · 시험 통과 · 실물 부분 확인 2 |
-| 실물 미확인 | 107 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 부분 확인 | 7 | 구현 · 실물 부분 확인 6, 구현 · 시험 통과 · 실물 부분 확인 1 |
+| 실물 미확인 | 108 | 구현 · 실물 미확인 104, 구현 · 시험 통과 · 실물 미확인 4 |
 | 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 18 | 대체 ID는 상태 칸에 |
+| 폐기 | 19 | 대체 ID는 상태 칸에 |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -31,7 +31,7 @@
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 0 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 0 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 0 | 8 | 0 | 0 | 0 | 1 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -195,7 +195,7 @@
 | REQ-UI-48 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29, DEC-UI-41 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-48 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-03] (굵게 → 보통 14는 실물 미확인) |
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 미확인 |
-| REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43 | lib/ui/menu (`onGraphDrag`·`graphMaxOffset`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 미확인 |
+| REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44 | lib/ui/menu (`onGraphDrag`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels`, 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 미확인 |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -275,15 +275,16 @@
 
 ## 9. 데이터 (DATA)
 
-유효 8: 부분 1 · 미확인 7.
+유효 8: 미확인 8. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-DATA-08 | DES-DATA-01 | DEC-UI-40 | lib/history (`PeriodInfo::capacity`, Tier 180·240·432·180), src/storage (정리 때 보관분 남김), src/main.cpp (부팅 로그 힙) | test_history `test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-08 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-08] |
+| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 (2026-12-06) |
+| REQ-DATA-09 | DES-DATA-01 | DEC-UI-40, DEC-DATA-02 | lib/history (`PeriodInfo::capacity`, Tier 180·240·432·180, `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김), src/main.cpp (`sampleHistory`, 부팅 로그 힙) | test_history `test_minute_batch_of_ten_with_epochs`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-09 (T·H) | 구현 · 시험 통과 · 실물 미확인[^data-08] |
 | REQ-DATA-02 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
-| REQ-DATA-03 | DES-DATA-01 | DEC-DATA-01 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
+| REQ-DATA-03 | DES-DATA-01 | DEC-DATA-02 | lib/history (graph_history, history_compact), src/storage | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
 | REQ-DATA-06 | DES-DATA-02 | — | lib/settings (설정 필드 표 `cfg::kFields`: 태그·형식·범위 한 곳, serialize·deserialize·sanitize 공용), lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트, test_v1_golden_bytes_load_with_auto_temp_source: 태그 22 없는 옛 설정) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
@@ -315,7 +316,7 @@
 [^net-14]: 2026-12-04, NodeMCU-32S, OTA 두 번 성공(app 칸 번갈아), boot_count 18→19→20, 설정·허브 연결 유지. 첫 업로드는 USB로 4개 이미지, docs/firmware-upload.md
 [^net-15]: 2026-12-03, NodeMCU-32S, `/api/info` hub_online true
 [^sec-01]: 2026-12-04 리팩토링 D6: 입력 크기·중첩 제한. 2026-12-05 NodeMCU-32S: `POST /api/settings` 토큰 없이 401 (토큰 없이 6번 401 뒤 429 잠김도 확인), 413 확인. 틀린 토큰 401·맞는 토큰 실행은 미확인 (토큰 안 씀)
-[^data-08]: 2026-12-05 NodeMCU-32S: f0b0182 부팅 뒤 `free_heap` 69,180 B (60KB 이상, 전 약 103KB). 30분·4시간·3일·30일 보관 범위를 기기에서 끝까지 본 것은 아님
+[^data-08]: 옛 REQ-DATA-08 때 2026-12-05 NodeMCU-32S: f0b0182 부팅 뒤 `free_heap` 69,180 B (60KB 이상, 전 약 103KB). 1분 점 묶음 1.3KB가 더해짐 (기기 확인 전). 보관 범위·재부팅 뒤 1시간 그래프는 기기에서 본 것 아님
 [^sec-03]: 코드 확인: 설정 모드 저장 `handleSave` → `Host::ensureToken()`은 토큰이 있으면 유지, `setWifiCredentials`는 Wi-Fi만 바꿔 바로 저장. 2026-12-04 C9: 포털이 설정을 직접 고치던 경로 없앰
 [^sec-04]: 2026-12-04, NodeMCU-32S, 틀린 토큰으로 OTA 업로드 → 인증 오류, 기기 계속 동작. 빈 토큰·재생성 뒤 옛 토큰은 미확인
 [^sec-11]: 2026-12-03, NodeMCU-32S, 사용자 페어링 성공

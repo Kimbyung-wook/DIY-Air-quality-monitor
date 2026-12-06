@@ -73,6 +73,7 @@ struct ButtonStyle {
   const lgfx::IFont* font = nullptr;  // nullptr = fontMid (버튼 글자 16, 2026-12-05)
   bool hold = false;                  // 2초 버튼: 진행 막대
   uint16_t hold_color = kDanger;
+  uint16_t press_fill = 0;  // 눌린 동안 채움 색. 0 = kTilePress (I2C [다시 스캔]은 파랑, 사용자 2026-12-05)
 };
 
 // 알약 반전 글자 (DEC-UI-42): 양 끝 반원 상자를 box 색으로 채우고 글자는 검정. 옛 굵은 글자 자리
@@ -107,9 +108,9 @@ void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, cons
 // 위 20px 제목줄: 왼쪽 "< 뒤로" (back_label nullptr면 없음), 가운데 제목
 void drawHeader(lgfx::LGFX_Sprite& c, const char* title, const char* back_label, const TouchView& t);
 
-// [-] 값 [+]: 두 버튼 사이 가운데에 값 글자
+// [-] 값 [+]: 두 버튼 사이 가운데에 값 글자 (font nullptr = fontMid 16, "23:00"처럼 글자가 길 때). 숫자는 stepper가 굵은 12pt
 void stepperText(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, const char* value,
-                 const TouchView& t);
+                 const TouchView& t, const lgfx::IFont* font = nullptr);
 void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, int value, const TouchView& t);
 
 // 누르면 하위 화면으로 가는 줄: 왼쪽 이름, 오른쪽 값 (예: "취침 모드 … 23:00~07:00  >")

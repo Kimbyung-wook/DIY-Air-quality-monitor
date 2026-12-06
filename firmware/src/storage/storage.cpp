@@ -15,11 +15,12 @@ namespace storage {
 
 namespace {
 
-const char* kFile[2] = {"/h24.bin", "/h30.bin"};
-const char* kTmp[2] = {"/h24.tmp", "/h30.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
+// 1분 점(1시간 그래프, DEC-DATA-02)·10분 점(24시간)·4시간 점(30일)
+const char* kFile[3] = {"/h1.bin", "/h24.bin", "/h30.bin"};
+const char* kTmp[3] = {"/h1.tmp", "/h24.tmp", "/h30.tmp"};  // 정리 중 임시 파일 (파일마다 따로: 끊긴 정리 복구 때 섞이지 않게)
 bool g_fs_ok = false;
 
-int fileIndex(int period) { return period == hist::k30d ? 1 : 0; }
+int fileIndex(int period) { return period == hist::k1h ? 0 : period == hist::k30d ? 2 : 1; }
 
 // LittleFS를 hist::FileIo로 (정리 로직은 lib/history/history_compact, native 시험)
 class LittleFsIo : public hist::FileIo {
@@ -213,7 +214,8 @@ bool saveTouchCal(const uint16_t cal[8]) {
 bool historyBegin() {
   // 파티션 표의 "spiffs" 칸: 본 보드 partitions_aq_4mb.csv 384KB (옛 S3 default_8MB.csv 약 1.5MB).
   // 마운트 실패(처음, 또는 huge_app에서 파티션을 바꿔 위치가 달라진 첫 부팅)면 포맷 → 기록은 지워지고 NVS 설정은 남음.
-  // 기록 파일 최대: /h24.bin 2×432×132 = 114,048 B, /h30.bin 2×180×132 = 47,520 B, 정리 중 임시 파일 최대 57,024 B → 약 219KB (384KB 안, DEC-UI-40)
+  // 기록 파일 최대: /h1.bin 2×240×132 = 63,360 B, /h24.bin 2×432×132 = 114,048 B, /h30.bin 2×180×132 = 47,520 B,
+  // 정리 중 임시 파일 최대 57,024 B → 약 282KB (384KB 안, DEC-UI-40·DEC-DATA-02)
   g_fs_ok = LittleFS.begin(true, "/littlefs", 4, "spiffs");
   Serial.printf("[hist] LittleFS %s (%u / %u bytes)\n", g_fs_ok ? "OK" : "실패",
                 g_fs_ok ? static_cast<unsigned>(LittleFS.usedBytes()) : 0u,
@@ -224,8 +226,8 @@ bool historyBegin() {
 int historyRestore(hist::Recorder& r) {
   if (!g_fs_ok) return 0;
   int total = 0;
-  const int periods[2] = {hist::k24h, hist::k30d};
-  for (int k = 0; k < 2; ++k) {
+  const int periods[3] = {hist::k1h, hist::k24h, hist::k30d};
+  for (int k = 0; k < 3; ++k) {
     compactIfNeeded(periods[k]);
     if (!LittleFS.exists(kFile[k])) continue;  // 첫 부팅·초기화 뒤: 오류 로그 없이 건너뜀
     File f = LittleFS.open(kFile[k], "r");
@@ -249,13 +251,18 @@ int historyRestore(hist::Recorder& r) {
   return total;
 }
 
-bool historyAppend(int period, const hist::Record& rec) {
-  if (!g_fs_ok) return false;
-  uint8_t buf[hist::kRecordSize];
-  hist::encodeRecord(rec, buf);
+bool historyAppend(int period, const hist::Record& rec) { return historyAppendMany(period, &rec, 1); }
+
+bool historyAppendMany(int period, const hist::Record* recs, int n) {
+  if (!g_fs_ok || n <= 0) return false;
   File f = LittleFS.open(kFile[fileIndex(period)], "a");
   if (!f) return false;
-  const bool ok = f.write(buf, sizeof buf) == sizeof buf;
+  bool ok = true;
+  uint8_t buf[hist::kRecordSize];
+  for (int i = 0; i < n && ok; ++i) {
+    hist::encodeRecord(recs[i], buf);
+    ok = f.write(buf, sizeof buf) == sizeof buf;
+  }
   f.close();
   compactIfNeeded(period);
   return ok;
@@ -263,8 +270,8 @@ bool historyAppend(int period, const hist::Record& rec) {
 
 void historyErase() {
   if (!g_fs_ok) return;
-  for (int k = 0; k < 2; ++k) {
-    LittleFS.remove(kFile[k]);
+  for (int k = 0; k < 3; ++k) {
+    if (LittleFS.exists(kFile[k])) LittleFS.remove(kFile[k]);
     if (LittleFS.exists(kTmp[k])) LittleFS.remove(kTmp[k]);
   }
   if (LittleFS.exists("/tmp.bin")) LittleFS.remove("/tmp.bin");  // 예전 펌웨어의 임시 파일

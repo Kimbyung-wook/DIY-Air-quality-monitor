@@ -145,6 +145,8 @@ class Menu {
   int graphMaxOffset() const;
   // 그래프를 가로로 끄는 중 (손가락을 따라 점 단위로 움직임, DEC-UI-43)
   bool graphDragging() const { return drag_axis_ == kDragTime; }
+  // 가로로 끄는데 기록이 한 화면보다 짧아 움직일 곳이 없음 → 화면에 "기록이 짧아 이동 없음" (DEC-UI-44)
+  bool graphDragBlocked() const { return graphDragging() && graphMaxOffset() == 0; }
   // 기간마다 지금 모인 점 수 (hist::Recorder::size)와 지금까지 넣은 점 수 (Recorder::pushed, 0 = 모름).
   // main이 터치를 읽을 때마다 알려 줌. 끄는 중 새 점이 들어오면 그만큼 offset을 늘려 그래프가 손가락 밑에서 안 튐
   void setGraphAvailable(int period, int n, uint32_t pushed = 0);

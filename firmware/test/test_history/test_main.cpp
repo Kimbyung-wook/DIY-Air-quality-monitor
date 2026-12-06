@@ -79,7 +79,7 @@ void test_ten_minutes_make_one_24h_point_and_record() {
   bits |= feed(r, &t, 300, 20);         // 5분 20
   TEST_ASSERT_EQUAL(0, bits);           // 10분째 점은 다음 샘플에서 닫힘
   bits = feed(r, &t, 1, 0);
-  TEST_ASSERT_EQUAL(1u << k24h, bits);
+  TEST_ASSERT_EQUAL((1u << k24h) | (1u << k1h), bits);  // 10분 점 + 1분 점 10개 묶음 (DEC-DATA-02)
   TEST_ASSERT_EQUAL(10, r.size(k1h));
   TEST_ASSERT_EQUAL(1, r.size(k24h));
   const Point p = r.at(k24h, 3, 0);
@@ -114,6 +114,63 @@ void test_stalled_loop_fills_empty_minutes() {
   TEST_ASSERT_TRUE(r.at(k1h, 0, 0).valid());
   TEST_ASSERT_FALSE(r.at(k1h, 0, 1).valid());
   TEST_ASSERT_FALSE(r.at(k1h, 0, 2).valid());
+}
+
+// 1분 점은 10개씩 묶어 플래시로 (DEC-DATA-02): 시각은 그 1분이 끝난 때, 첫 점만 부팅 첫 기록
+void test_minute_batch_of_ten_with_epochs() {
+  Recorder r;
+  uint32_t t = 0;
+  uint8_t bits = feed(r, &t, 600, 3, kEpoch0);
+  TEST_ASSERT_FALSE(bits & (1u << k1h));
+  bits = feed(r, &t, 1, 3, kEpoch0);
+  TEST_ASSERT_TRUE(bits & (1u << k1h));
+  int n = 0;
+  const Record* m = r.minuteBatch(&n);
+  TEST_ASSERT_EQUAL(10, n);
+  TEST_ASSERT_TRUE(m[0].boot_first);
+  TEST_ASSERT_FALSE(m[1].boot_first);
+  TEST_ASSERT_EQUAL_UINT32(kEpoch0 + 60, m[0].epoch);
+  TEST_ASSERT_EQUAL_UINT32(kEpoch0 + 600, m[9].epoch);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 3.0f, m[9].p[2].avg);
+  // 다음 10분: 새 묶음 (부팅 첫 기록 아님)
+  bits = feed(r, &t, 600, 4, kEpoch0);
+  TEST_ASSERT_TRUE(bits & (1u << k1h));
+  m = r.minuteBatch(&n);
+  TEST_ASSERT_EQUAL(10, n);
+  TEST_ASSERT_FALSE(m[0].boot_first);
+  TEST_ASSERT_EQUAL_UINT32(kEpoch0 + 1200, m[9].epoch);
+}
+
+// 재부팅 뒤 1분 점 복원: 꺼져 있던 분은 빈 점, 새 점은 그 뒤에 이어 붙음
+void test_restore_minute_points_after_reboot() {
+  std::vector<Record> file;  // 20분 → 묶음 2개를 "파일"에 덧붙임
+  {
+    Recorder a;
+    uint32_t ta = 0;
+    float v[kItems];
+    for (float& x : v) x = 2;
+    for (uint32_t s = 0; s <= 1200; ++s) {
+      if (a.add(v, ta, kEpoch0 + ta / 1000) & (1u << k1h)) {
+        int n = 0;
+        const Record* m = a.minuteBatch(&n);
+        file.insert(file.end(), m, m + n);
+      }
+      ta += 1000;
+    }
+  }
+  TEST_ASSERT_EQUAL(20, static_cast<int>(file.size()));
+  Recorder r;
+  for (const Record& rec : file) r.restore(k1h, rec);
+  r.finishRestore();
+  TEST_ASSERT_EQUAL(20, r.size(k1h));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2.0f, r.at(k1h, 0, 19).avg);
+  // 5분 꺼졌다 켜짐: 첫 새 1분 점은 마지막 점 6분 뒤 → 빈 점 5개
+  uint32_t t2 = 0;
+  feed(r, &t2, 61, 9, kEpoch0 + 1200 + 300);
+  TEST_ASSERT_EQUAL(20 + 5 + 1, r.size(k1h));
+  TEST_ASSERT_FALSE(r.at(k1h, 0, 20).valid());
+  TEST_ASSERT_FALSE(r.at(k1h, 0, 24).valid());
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 9.0f, r.at(k1h, 0, 25).avg);
 }
 
 void test_record_encode_decode_and_crc() {
@@ -507,6 +564,8 @@ int main(int, char**) {
   RUN_TEST(test_ten_minutes_make_one_24h_point_and_record);
   RUN_TEST(test_four_hours_make_one_30d_point);
   RUN_TEST(test_stalled_loop_fills_empty_minutes);
+  RUN_TEST(test_minute_batch_of_ten_with_epochs);
+  RUN_TEST(test_restore_minute_points_after_reboot);
   RUN_TEST(test_record_encode_decode_and_crc);
   RUN_TEST(test_restore_with_epochs_leaves_off_time_empty);
   RUN_TEST(test_restore_without_time_marks_boot_boundary_once);

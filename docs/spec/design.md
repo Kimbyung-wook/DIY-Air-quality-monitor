@@ -1125,12 +1125,12 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 `lib/history`가 4단(10분·1시간·24시간·30일)으로 평균·최소·최대를 기록함.
 
-만족: REQ-DATA-01~05·07, REQ-UI-16·17 · 결정: DEC-DATA-01, DEC-UI-06
+만족: REQ-DATA-01~05·07·09, REQ-UI-16·17 · 결정: DEC-DATA-02 (옛 DEC-DATA-01), DEC-UI-06
 
 | 단 | 간격 × 점 | 저장 |
 |---|---|---|
 | 10분 | 10초 × 60점 (DEC-UI-31) | RAM |
-| 1시간 | 1분 × 60점 | RAM |
+| 1시간 | 1분 × 60점 | RAM + LittleFS `/h1.bin` (10개씩 10분마다, DEC-DATA-02) |
 | 24시간 | 10분 × 144점 | LittleFS `/h24.bin` |
 | 30일 | 4시간 × 180점 | LittleFS `/h30.bin` |
 

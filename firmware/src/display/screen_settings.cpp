@@ -134,15 +134,16 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Settings& st = ctx.menu->settings();
   drawHeader(c, "화면", "메뉴", ctx.touch);
-  text(c, fontLabel(), kText, middle_left, 12, 44, "화면 상시 켜기");
+  // 글자 16 (사용자 2026-12-05: 값·이름을 크게)
+  text(c, fontMid(), kText, middle_left, 12, 44, "화면 상시 켜기");
   drawButton(c, L::kAlwaysOnToggle, st.always_on ? "켬" : "끔", ctx.touch, selectedStyle(st.always_on));
   if (ctx.menu->brightnessAdjustable()) {
-    text(c, fontLabel(), kText, middle_left, 12, 90, "밝기 (%)");
+    text(c, fontMid(), kText, middle_left, 12, 90, "밝기 (%)");
     stepper(c, L::kBrightMinus, L::kBrightPlus, st.brightness_pct, ctx.touch);
   } else {
-    text(c, fontLabel(), kFaint, middle_left, 12, 90, "밝기: 고정 배선 (조절 불가)");
+    text(c, fontMid(), kFaint, middle_left, 12, 90, "밝기: 고정 배선 (조절 불가)");
   }
-  text(c, fontLabel(), kText, middle_left, 12, 136, "유지 (초)");  // [-](x 100)와 겹치지 않게 짧게
+  text(c, fontMid(), kText, middle_left, 12, 136, "유지 (초)");  // [-](x 100)와 겹치지 않게 짧게
   stepper(c, L::kTimeoutMinus, L::kTimeoutPlus, st.screen_timeout_s, ctx.touch);
   // 취침 모드 줄 (REQ-UI-38·39) → 누르면 취침 모드 화면
   char buf[24];
@@ -158,8 +159,8 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   // 메인 화면 구성 줄 (REQ-UI-41, DEC-UI-32) → 누르면 구성 화면
   const bool sel = st.main_layout == ui::kLayoutSelect;
   drawEntryRow(c, L::kMainLayoutEntry, "메인 화면 구성", sel ? "선택  >" : "전체  >", sel ? kAccent : kDim, ctx.touch);
-  text(c, fontLabel(), kDim, middle_left, 12, 254, "밝기는 고정값 (조도 센서 없음)");
-  text(c, fontLabel(), kDim, middle_left, 12, 272, "바로 적용, 몇 초 뒤 저장");
+  text(c, fontMid(), kDim, middle_left, 12, 256, "조도 센서 없음: 밝기 고정");
+  text(c, fontMid(), kDim, middle_left, 12, 278, "바로 적용, 몇 초 뒤 저장");
 }
 
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)
@@ -196,22 +197,22 @@ void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Settings& st = ctx.menu->settings();
   drawHeader(c, "취침 모드", "화면", ctx.touch);
-  text(c, fontLabel(), kText, middle_left, 12, 44, "취침 모드");
+  text(c, fontMid(), kText, middle_left, 12, 44, "취침 모드");
   drawButton(c, L::kSleepToggle, st.sleep_enabled ? "켬" : "끔", ctx.touch, selectedStyle(st.sleep_enabled));
   char a[6], b[6];
   ui::formatHhmm(a, sizeof a, st.sleep_start_min);
   ui::formatHhmm(b, sizeof b, st.sleep_end_min);
-  text(c, fontLabel(), kText, middle_left, 12, 90, "시작");
+  text(c, fontMid(), kText, middle_left, 12, 90, "시작");
   stepperText(c, L::kSleepStartMinus, L::kSleepStartPlus, a, ctx.touch);
-  text(c, fontLabel(), kText, middle_left, 12, 136, "끝");
+  text(c, fontMid(), kText, middle_left, 12, 136, "끝");
   stepperText(c, L::kSleepEndMinus, L::kSleepEndPlus, b, ctx.touch);
   if (ctx.menu->brightnessAdjustable()) {
-    text(c, fontLabel(), kText, middle_left, 12, 182, "취침 밝기 (%)");
+    text(c, fontMid(), kText, middle_left, 12, 182, "밝기 (%)");  // "취침 밝기"는 [-]에 닿아 줄임
     stepper(c, L::kSleepBrMinus, L::kSleepBrPlus, st.sleep_brightness_pct, ctx.touch);
   }
-  text(c, fontLabel(), kDim, middle_left, 12, 216, "허브 시각을 받은 뒤 적용");
-  text(c, fontLabel(), kDim, middle_left, 12, 234, "취침 중에는 상시 켜기 무시");
-  text(c, fontLabel(), kDim, middle_left, 12, 252, "오래 누르면 1시간씩");
+  text(c, fontMid(), kDim, middle_left, 12, 220, "허브 시각을 받은 뒤 적용");
+  text(c, fontMid(), kDim, middle_left, 12, 242, "취침 중엔 상시 켜기 무시");
+  text(c, fontMid(), kDim, middle_left, 12, 264, "오래 누르면 1시간씩");
 }
 
 // --- CO2 보정 · 설치 고도 ------------------------------------------------------------

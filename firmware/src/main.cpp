@@ -275,6 +275,8 @@ void runI2cScan() {
   const sensors::I2cScanResult r = hub().scanI2c();
   g_i2c.done = true;
   g_i2c.recoveries = r.recoveries;
+  ++g_i2c.scans;  // 화면 "n번째 스캔 · 방금" (눌렀는데 결과가 같아도 다시 했는지 보이게)
+  g_i2c.scan_ms = millis();
   static_assert(static_cast<int>(sizeof g_i2c.dev / sizeof g_i2c.dev[0]) == sensors::kExpectedI2cCount, "I2C 화면 칸 = 예상 장치 수");
   for (int i = 0; i < sensors::kExpectedI2cCount; ++i) {
     g_i2c.dev[i].addr = r.expected[i].addr;
@@ -361,8 +363,9 @@ void pollTouch(uint32_t now) {
     for (int p = 0; p < ui::kPeriodCount; ++p)
       g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)), g_rec->pushed(p));
   if (ev.type != touch::EventType::None) {
-    // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게)
-    const bool graph_drag = ev.type == touch::EventType::Drag && g_menu.page() == ui::Page::Graph;
+    // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게).
+    // 첫 Drag는 다시 그림: 기록이 짧아 못 움직이면 안내를 띄움 (DEC-UI-44)
+    const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.page() == ui::Page::Graph;
     const int off_before = g_menu.graphOffset();
     handleAction(g_menu.onTouch(ev));
     if (!graph_drag || g_menu.graphOffset() != off_before) g_dirty = true;
@@ -428,6 +431,11 @@ void sampleHistory(uint32_t now) {
   for (int i = 0; i < ui::kItemCount; ++i) vals[i] = ui::itemValue(real, i);
   if (g_rec != nullptr) {
     const uint8_t closed = g_rec->add(vals, now, netio::epochNow());
+    if (closed & (1u << hist::k1h)) {  // 1분 점 10개를 10분마다 한 번에 (DEC-DATA-02)
+      int n = 0;
+      const hist::Record* recs = g_rec->minuteBatch(&n);
+      storage::historyAppendMany(hist::k1h, recs, n);
+    }
     if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord(hist::k24h));
     if (closed & (1u << hist::k30d)) storage::historyAppend(hist::k30d, g_rec->lastRecord(hist::k30d));
   }
