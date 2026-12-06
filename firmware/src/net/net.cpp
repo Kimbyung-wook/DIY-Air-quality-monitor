@@ -38,6 +38,7 @@ ArduinoOTAClass* g_ota = nullptr;
 // OTA 중 loop 워치독을 우리가 껐는지 (0.3.2). ArduinoOTA는 Update.begin 실패(메모리 부족 등) 때 onStart 없이
 // onError를 부름 → 끄지 않은 워치독을 다시 켜면 esp_task_wdt_add 실패 ("Failed to add loop task to WDT")
 bool g_ota_wdt_off = false;
+OtaListener g_ota_listener = nullptr;  // B10 (0.3.4): 화면 안내 상자 (main.cpp가 이어 줌)
 // 8비트 힙 = malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM (IRAM 32비트 전용 힙 제외, 0.3.2)
 constexpr uint32_t kHeap8 = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
 // 송신 통계·로그 줄이기 (0.3.2, /api/info "net")
@@ -299,19 +300,30 @@ void startOta() {
     disableLoopWDT();  // 업로드 동안 loop가 막힘
     g_ota_wdt_off = true;
     Serial.println("[ota] 시작");
+    if (g_ota_listener != nullptr) g_ota_listener(OtaEvent::Start, 0, 0);
   });
   g_ota->onProgress([](unsigned int done, unsigned int total) {
     static unsigned last = 101;
     const unsigned pct = total ? static_cast<unsigned>(static_cast<uint64_t>(done) * 100 / total) : 0;
     if (pct / 10 != last / 10 || done == 0) Serial.printf("[ota] %u%%\n", pct);
     last = pct;
+    if (g_ota_listener != nullptr) g_ota_listener(OtaEvent::Progress, static_cast<int>(pct), 0);
   });
   g_ota->onEnd([]() {
     otaRestoreWdt();
     Serial.println("[ota] 끝, 재부팅");
+    if (g_ota_listener != nullptr) g_ota_listener(OtaEvent::Done, 100, 0);
   });
   g_ota->onError([](ota_error_t e) {
     otaRestoreWdt();
+    if (e == OTA_AUTH_ERROR) {
+      // 인증 실패 (틀린 토큰): 화면 상자 안 띄움 — 같은 LAN 다른 기기가 두드리기만 해도 화면이 깜빡이지 않게. 로그·횟수만
+      static uint32_t auth_fails = 0;
+      ++auth_fails;
+      Serial.printf("[ota] 인증 실패 (부팅 뒤 %lu번)\n", static_cast<unsigned long>(auth_fails));
+      return;
+    }
+    if (g_ota_listener != nullptr) g_ota_listener(OtaEvent::Failed, 0, static_cast<int>(e));
     // 1 시작 = Update.begin 실패: 대개 4KB 버퍼 malloc 실패 (일반 RAM 부족). 그때 8비트 힙을 같이 남김
     Serial.printf("[ota] 오류 %d (0 인증, 1 시작, 2 연결, 3 수신, 4 끝), 8비트 힙 %u B, 가장 큰 블록 %u B\n",
                   static_cast<int>(e), static_cast<unsigned>(heap_caps_get_free_size(kHeap8)),
@@ -490,6 +502,8 @@ void tokenChanged() {
   // 토큰 재생성·첫 생성: 새 비밀번호로 OTA를 다시 연다 (ArduinoOTA는 한 번 정한 비밀번호를 setPassword로 못 바꿈)
   if (AQ_HAS_OTA && g_services_up) startOta();
 }
+
+void setOtaListener(OtaListener fn) { g_ota_listener = fn; }
 
 void openPairing(uint32_t now_ms) {
   g_api->pairing().open(now_ms);

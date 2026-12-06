@@ -49,6 +49,15 @@ void showSecret(uint32_t now_ms);  // 설정 모드 화면 탭 → 비밀번호�
 void reconnect(uint32_t now_ms);
 void tokenChanged();  // OTA 비밀번호 갱신
 
+// OTA 진행 알림 (B10, 0.3.4): OTA 동안 loop가 ArduinoOTA.handle() 안에서 막히므로 화면은 이 콜백 안에서 바로 그려야 함.
+// net은 화면을 모름 → main.cpp가 screen::drawOtaBox에 이어 줌.
+// Progress는 ArduinoOTA가 부를 때마다 (수 KB마다) 그대로 넘김, 10% 거르기는 받는 쪽.
+// Failed는 Update.begin 실패(시작 전, Start 없이)·연결·수신·끝 오류. error = ota_error_t 값.
+// 인증 실패(틀린 토큰)는 알리지 않음 (LAN의 다른 기기가 두드려도 화면이 깜빡이지 않게, 로그·횟수만)
+enum class OtaEvent : uint8_t { Start, Progress, Done, Failed };
+using OtaListener = void (*)(OtaEvent ev, int percent, int error);
+void setOtaListener(OtaListener fn);  // nullptr = 알림 없음
+
 // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06, DES-SEC-05): [허브 연결] 2초 → 2분 열기.
 // 토큰 화면을 떠나거나 토큰을 재생성하면 닫음 (main.cpp)
 void openPairing(uint32_t now_ms);
