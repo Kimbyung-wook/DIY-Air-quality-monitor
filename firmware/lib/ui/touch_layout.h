@@ -119,6 +119,8 @@ constexpr Rect kConfirmRun{128, 190, 96, 44};
 // API 토큰: 아래 줄 [허브 연결] 2초 (왼쪽, 넓게) + [재생성] 2초 (오른쪽). 높이 44 (REQ-SEC-11, DEC-SEC-06)
 constexpr Rect kTokenPair{12, 262, 120, 44};
 constexpr Rect kTokenRegen{140, 262, 88, 44};
+// 허브 [켬/끔] (B11, 0.4.0): 토큰 화면 맨 위 줄 오른쪽 (취침 모드 켬/끔과 같은 모양). 탭으로 바뀜 (되돌릴 수 있음)
+constexpr Rect kHubToggle{168, 26, 60, 24};
 
 // 기기 정보 [공장 초기화] 2초 (REQ-UI-37, DEC-UI-24)
 constexpr Rect kFactoryReset{40, 266, 160, 34};
@@ -127,6 +129,8 @@ constexpr Rect kFactoryReset{40, 266, 160, 34};
 constexpr Rect kWifiReconnect{12, 262, 100, 36};
 constexpr Rect kWifiSetupMode{120, 262, 108, 36};
 constexpr Rect kApStop{50, 262, 140, 36};
+// Wi-Fi [켬/끔] (B11, 0.4.0): Wi-Fi 화면 "상태" 줄 오른쪽. 설정 모드 화면엔 없음
+constexpr Rect kWifiToggle{168, 26, 60, 24};
 
 // I2C ID 스캔 [다시 스캔]
 constexpr Rect kRescan{70, 262, 100, 36};

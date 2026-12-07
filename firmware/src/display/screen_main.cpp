@@ -9,34 +9,45 @@ namespace screen {
 
 namespace L = ui::layout;
 
-// Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개. bars 개수만큼 밝게, 끊김(-1)이면 회색 + 굵은 빨간 사선
-void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, int bars) {
-  const int cx = x + 8, cy = y + 15;  // 16×16 상자 안 아래 가운데
-  const uint16_t on = bars >= 0 ? kOk : kFaint;  // 연결되면 허브 아이콘처럼 초록, 세기는 켜진 호 개수로
-  c.fillCircle(cx, cy - 1, 2, bars >= 0 ? on : kFaint);
-  for (int k = 1; k <= 3; ++k) {
-    const int r1 = 3 + k * 4;
-    c.fillArc(cx, cy, r1 - 2, r1, 225, 315, bars >= k ? on : kFaint);
-  }
-  if (bars < 0) c.drawWideLine(x + 2, y + 16, x + 18, y + 1, 1.5f, kDanger);  // 끊김: 굵은 빨간 사선 하나
+// 연결 불능 빗금 (B11): 아이콘 위 왼쪽 아래 → 오른쪽 위 굵은 빨간 사선. 바탕색 테두리를 먼저 그려 회색 아이콘과 갈라 보이게
+void drawDownSlash(lgfx::LGFX_Sprite& c, int x0, int y0, int x1, int y1) {
+  c.drawWideLine(x0, y0, x1, y1, 2.5f, kBar);
+  c.drawWideLine(x0, y0, x1, y1, 1.5f, kDanger);
 }
 
-// 허브 아이콘: 작은 집 모양 (지붕 + 몸통). 마지막 폴링이 최근이면 초록, 아니면 회색 (REQ-UI-01, DEC-NET-05)
-void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, bool online) {
-  const uint16_t col = online ? kOk : kFaint;
+// Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개 (B11 세 상태, 사용자 2026-12-07):
+//   Off(끔·설정 모드) 회색 · Down(켬인데 공유기 연결 안 됨) 회색 + 빨간 빗금 · Up 초록, 세기는 켜진 호 개수 (bars 0~3)
+void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st, int bars) {
+  const int cx = x + 8, cy = y + 15;  // 16×16 상자 안 아래 가운데
+  const bool up = st == ui::LinkIcon::Up;
+  c.fillCircle(cx, cy - 1, 2, up ? kOk : kFaint);
+  for (int k = 1; k <= 3; ++k) {
+    const int r1 = 3 + k * 4;
+    c.fillArc(cx, cy, r1 - 2, r1, 225, 315, up && bars >= k ? kOk : kFaint);
+  }
+  if (st == ui::LinkIcon::Down) drawDownSlash(c, x + 2, y + 16, x + 18, y + 1);
+}
+
+// 허브 아이콘: 작은 집 모양 (지붕 + 몸통) (REQ-UI-01, DEC-NET-05, B11):
+//   Off(허브 끔·Wi-Fi 끔) 회색 · Down(켬인데 허브가 안 가져감) 회색 + 빨간 빗금 · Up(최근 폴링) 초록
+void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
+  const uint16_t col = st == ui::LinkIcon::Up ? kOk : kFaint;
   c.fillTriangle(x, y + 8, x + 7, y + 2, x + 14, y + 8, col);
   c.fillRect(x + 2, y + 8, 11, 8, col);
   c.fillRect(x + 6, y + 11, 3, 5, kBar);  // 문
+  if (st == ui::LinkIcon::Down) drawDownSlash(c, x, y + 17, x + 15, y + 1);
 }
 
 // 상태바 (REQ-UI-01, DEC-UI-28·30): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
-void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_min, const TouchView& t) {
+void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& m, int tz_offset_min, const TouchView& t) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
   // 아이콘 누름 = Wi-Fi 화면 / API 토큰 화면 (REQ-UI-42, DEC-UI-33), 누르는 동안 시계처럼 배경 표시
   for (const ui::Rect& r : {L::kWifiIconButton, L::kHubIconButton})
     if (t.on(r)) c.fillRoundRect(r.x + 1, 1, r.w - 2, L::kBarH - 2, 4, kTilePress);
-  drawWifiIcon(c, L::kWifiIconX, 2, ui::wifiBars(s.wifi_connected, s.wifi_rssi));
-  drawHubIcon(c, L::kHubIconX, 2, s.hub_online);
+  const ui::Settings& st = m.settings();
+  drawWifiIcon(c, L::kWifiIconX, 2, ui::wifiIconState(st.wifi_enabled, s.wifi_connected, m.wifiSetupActive()),
+               ui::wifiBars(s.wifi_connected, s.wifi_rssi));
+  drawHubIcon(c, L::kHubIconX, 2, ui::hubIconState(st.hub_enabled, st.wifi_enabled, s.hub_online));
   if (s.demo) text(c, fontSmall(), kWarn, lgfx::middle_left, 56, 10, "데모");
 
   char clock[12];
@@ -149,7 +160,7 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
 
 void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   c.fillScreen(kBg);
-  drawStatusBar(c, *ctx.snapshot, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin, ctx.touch);
+  drawStatusBar(c, *ctx.snapshot, *ctx.menu, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin, ctx.touch);
   if (ctx.menu->settings().main_layout == ui::kLayoutSelect) {
     // 선택: 1행 온도·습도 타일 + 고른 항목 4줄 (REQ-UI-41, DEC-UI-32)
     drawTile(c, ctx, ui::kTemp);

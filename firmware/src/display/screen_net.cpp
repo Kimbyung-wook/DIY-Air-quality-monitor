@@ -58,8 +58,11 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   char safe[sizeof s.ssid], ssid[sizeof s.ssid + 4];
   ui::fontSafeText(safe, sizeof safe, s.ssid);
   ui::fitText(ssid, sizeof ssid, safe, 14, kWidth - 8 - 60);
+  // 상태 값은 [켬/끔] 버튼(x 168~) 앞 104px 안 (B11)
+  const bool on = ctx.menu->settings().wifi_enabled;
+  const char* state = !on ? "꺼짐" : s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 · 재시도 중" : "설정 없음");
   const struct { const char* k; const char* v; uint16_t col; } rows[] = {
-      {"상태", s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 (다시 시도 중)" : "설정 없음"), s.wifi_connected ? kOk : kDanger},
+      {"상태", state, !on ? kDim : s.wifi_connected ? kOk : kDanger},
       {"SSID", ssid[0] ? ssid : "--", kText},
       {"IP", s.ip, kText},
   };
@@ -80,7 +83,11 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   text(c, fontLabel(), kText, middle_left, 20, 177, buf);
   text(c, fontLabel(), kText, middle_left, 20, 196, "공유기를 고르고 비밀번호 입력");
   text(c, fontLabel(), kDim, middle_center, kWidth / 2, 232, "설정 모드는 2초 누르기");
-  drawButton(c, L::kWifiReconnect, "다시 연결", ctx.touch);
+  // Wi-Fi 켬/끔 (B11, 취침 모드 켬/끔과 같은 모양). 끔이어도 [설정 모드]는 씀 (그동안만 무선 켬)
+  drawButton(c, L::kWifiToggle, on ? "켬" : "끔", ctx.touch, selectedStyle(on));
+  ButtonStyle rec;
+  if (!on) rec.color = kFaint;  // 끔: [다시 연결] 흐리게 (눌러도 아무 일 없음)
+  drawButton(c, L::kWifiReconnect, "다시 연결", on ? ctx.touch : TouchView{}, rec);
   drawButton(c, L::kWifiSetupMode, "설정 모드", ctx.touch, holdStyle(kWarn, kHoldWarn));
 }
 
@@ -88,6 +95,10 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "API 토큰", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  // 허브 켬/끔 (B11): 맨 위 줄. 끔이면 허브 push·구독·API 요청 거부 → 앱에서 오프라인
+  const bool hub_on = ctx.menu->settings().hub_enabled;
+  text(c, fontLabel(), kDim, middle_left, 12, 38, "허브 연결");
+  drawButton(c, L::kHubToggle, hub_on ? "켬" : "끔", ctx.touch, selectedStyle(hub_on));
   const char* token = ctx.token;
   const bool has = token != nullptr && token[0] != '\0';
   if (!has) {
@@ -104,7 +115,10 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   // 허브 연결 상태 (REQ-SEC-11·12, DEC-SEC-06): 대기 중 남은 시간 또는 "허브에 연결됨" (30초)
   const ui::Rect box{8, 106, kWidth - 16, 32};
-  if (ctx.pair_seconds > 0) {
+  if (!hub_on) {  // 허브 끔 (B11): 대기·연결 표시 대신
+    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kLine);
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, box.y + box.h / 2, "허브 끔 · 앱에서 오프라인");
+  } else if (ctx.pair_seconds > 0) {
     char t[8], buf[40];
     net::formatMinSec(t, sizeof t, ctx.pair_seconds);
     snprintf(buf, sizeof buf, "허브 연결 대기 중 %s", t);
@@ -123,8 +137,9 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   // [허브 연결] 2초 (왼쪽, 파랑) · [재생성] 2초 (오른쪽, 주황). 대기 중이면 [허브 연결]을 채움
   ButtonStyle pair;
   pair.stroke = kAccent;
-  pair.color = has ? kText : kFaint;
-  pair.hold = has;
+  pair.color = has && hub_on ? kText : kFaint;  // 허브 끔이면 흐리게, 누름 안 됨 (Menu::isHoldButton)
+  pair.hold = has && hub_on;
+  if (!hub_on) pair.stroke = kLine;
   pair.hold_color = kHoldAccent;
   if (ctx.pair_seconds > 0) pair.fill = kHoldAccent;
   pair.font = fontLabel();  // 토큰 화면은 그대로 (120px 칸에 16이면 꽉 참)

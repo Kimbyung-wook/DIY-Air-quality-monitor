@@ -11,7 +11,7 @@ import subprocess
 import sys
 
 HERE = pathlib.Path(__file__).resolve().parent
-SHOTS = ["main", "main_alert", "main_offline", "main_fallback", "graph", "graph_10m", "graph_24h", "graph_past", "graph_past_hours", "graph_drag", "graph_oldest", "graph_short", "main_warmup", "sensors_warmup", "menu", "thresholds", "threshold_edit",
+SHOTS = ["main", "main_alert", "main_offline", "status_off", "status_down", "status_hub_down", "wifi_off", "token_hub_off", "main_fallback", "graph", "graph_10m", "graph_24h", "graph_past", "graph_past_hours", "graph_drag", "graph_oldest", "graph_short", "main_warmup", "sensors_warmup", "menu", "thresholds", "threshold_edit",
          "sensors", "i2c", "wifi", "wifi_ap", "co2_confirm", "info", "display",
          "main_select", "main_select_page2", "ota_box", "ota_box_fail", "main_select_alert", "main_layout", "main_layout_all",
          "token", "token_pairing", "token_paired", "menu_scrolled", "temp_source", "sensors_scrolled", "font_sizes"]
