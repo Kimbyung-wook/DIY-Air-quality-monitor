@@ -265,7 +265,7 @@
 |---|---|---|
 | **허브 연결 [켬/끔]** | 맨 위 (x 168, y 26, 60×24) | REQ-NET-19, DEC-UI-50 (0.4.0-dev). 탭하면 바뀌고 저장 |
 | 토큰 | 두 줄 (y 62·86) | |
-| 허브 연결 상태 상자 | y 106~138 | 대기 중이면 파랑 "허브 연결 대기 중 1:58", 건넨 뒤 30초 초록 "허브에 연결됨" |
+| 허브 연결 상태 상자 | y 106~138 | 늘 허브 상태 (`ui::hubStatusText`, 5d3938e): "허브 꺼짐 · 앱에서 오프라인" / "허브 켜짐 / Wi-Fi 꺼짐" / "허브 켜짐 / 연결 안 됨"(빨강) / "허브 켜짐 / 연결됨"(초록). 대기 중 파랑 "허브 연결 대기 중 1:58"·건넨 뒤 30초 초록 "허브에 연결됨"이 먼저 |
 | 안내 | 4줄 (y 152·170·188·206) | 앱 기기 추가 → [허브 연결] 2초 → 2분 안 연결, 안 되면 드라이버에 토큰 입력 |
 | 경고 | y 234 | 주황, "재생성하면 허브 연결 다시" |
 | **[허브 연결] 2초** | x 12, y 262, 120×44 | 파랑, 대기 중이면 채움 |
@@ -274,7 +274,7 @@
 - [허브 연결] 2초 → 2분 창: 그동안 허브(Edge 드라이버)가 `POST /api/pair`로 토큰을 한 번 받아 감. 다시 2초 누르면 다시 2분
 - 창이 닫히는 때: 2분 지남, 토큰 건넴, 이 화면을 떠남[^leave], [재생성]
 - 앱에 토큰을 직접 넣는 방식도 그대로 됨 (허브 연결이 안 될 때)
-- 허브 연결 끔이면: 상자 "허브 끔 · 앱에서 오프라인", [허브 연결] 흐리고 2초 누름 막힘 (열린 창도 닫힘), [재생성]은 됨. 기기는 허브 요청에 503 (DEC-NET-09)
+- 허브 연결 끔이면: 상자 "허브 꺼짐 · 앱에서 오프라인", [허브 연결] 흐리고 2초 누름 막힘 (열린 창도 닫힘), [재생성]은 됨. 기기는 허브 요청에 503 (DEC-NET-09)
 
 <table><tr><td align="center"><img src="docs/ui/token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td><td align="center"><img src="docs/ui/token_pairing.png" width="240" alt="허브 연결 대기 중 (상태바 허브 아이콘으로 열면 [< 메인])"><br><sub>허브 연결 대기 중 (아이콘으로 열면 [&lt; 메인])</sub></td><td align="center"><img src="docs/ui/token_paired.png" width="240" alt="허브에 연결됨"><br><sub>허브에 연결됨</sub></td><td align="center"><img src="docs/ui/token_hub_off.png" width="240" alt="허브 연결 끔"><br><sub>허브 연결 끔</sub></td></tr></table>
 
@@ -361,7 +361,7 @@
 
 연결 상태 화면과 설정 모드(AP)로 공유기를 고르는 순서.
 
-<table><tr><td align="center"><img src="docs/ui/wifi.png" width="240" alt="연결 상태"><br><sub>연결 상태</sub></td><td align="center"><img src="docs/ui/wifi_ap.png" width="240" alt="설정 모드 (AP)"><br><sub>설정 모드 (AP)</sub></td><td align="center"><img src="docs/ui/wifi_off.png" width="240" alt="Wi-Fi 끔"><br><sub>Wi-Fi 끔</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/wifi.png" width="240" alt="연결 상태"><br><sub>연결 상태</sub></td><td align="center"><img src="docs/ui/wifi_ap.png" width="240" alt="설정 모드 (AP)"><br><sub>설정 모드 (AP)</sub></td><td align="center"><img src="docs/ui/wifi_off.png" width="240" alt="Wi-Fi 끔"><br><sub>Wi-Fi 끔</sub></td><td align="center"><img src="docs/ui/wifi_down.png" width="240" alt="켜짐 / 연결 안 됨"><br><sub>켜짐 / 연결 안 됨</sub></td></tr></table>
 
 1. 저장된 Wi-Fi가 없거나 [설정 모드]를 2초 누르면 AP `AQMON-xxxx`(MAC 끝 4자리)를 엶
    - AP는 WPA2, 비밀번호는 설정 모드를 열 때마다 새로 만든 무작위 숫자 8자리 (DEC-SEC-01)
@@ -371,11 +371,20 @@
 4. 새 설정을 저장하기 전까지 기존 설정 유지. 10분 동안 접속이 없으면 설정 모드를 닫음
 5. API 토큰은 최초 설정 때 생성, Wi-Fi만 바꿀 때는 유지 (DEC-SEC-03)[^token-keep]
 6. 연결 상태 화면
-   - 상태·SSID·IP·신호·**MAC** (y 38~126, REQ-UI-43)[^mac]
-   - "상태" 줄 오른쪽 **[켬/끔]** (x 168, y 26, 60×24, REQ-NET-18, DEC-UI-50, 0.4.0-dev): 탭하면 바뀌고 저장. 끔이면 상태 "꺼짐"(흐림)·IP "--", [다시 연결] 흐리고 안 됨, [설정 모드]는 그대로 (그동안만 AP). 메뉴 Wi-Fi 줄은 흐린 "꺼짐 >"
-   - 끊겼을 때 상태 문구 "끊김 · 재시도 중"
+   - 맨 위 줄 "Wi-Fi" + **[켬/끔]** (x 168, y 26, 60×24, REQ-NET-18, DEC-UI-50, 0.4.0-dev): 탭하면 바뀌고 저장. 끔이면 IP "--", [다시 연결] 흐리고 안 됨, [설정 모드]는 그대로 (그동안만 AP)
+   - 상태·SSID·IP·신호·**MAC** (y 62부터 20px 간격, REQ-UI-43)[^mac]. 상태 줄이 버튼과 다른 줄이라 겹치지 않음 (5d3938e)[^wifi-row-old]
+   - 상태 문구 (`ui::wifiStatusText`, 사용자 2026-12-07, "끊김"은 안 씀)
+
+     | 경우 | 문구 |
+     |---|---|
+     | 끔 | 꺼짐 (흐림) |
+     | 켬, 연결 안 됨 | 켜짐 / 연결 안 됨 |
+     | 켬, 연결됨 | 켜짐 / 연결됨 |
+     | 켬, 공유기 설정 없음 | 켜짐 / 설정 없음 |
+
+   - 메뉴 Wi-Fi 줄 오른쪽 짧은 문구 (`ui::wifiStatusShort`): 꺼짐 (흐림) · 연결 안 됨 · 연결됨 · 설정 없음
    - 긴 SSID는 값 칸(172px, 약 24자)에 맞게 잘라 끝에 "…"
-   - 설정 모드 안내 상자 (y 144~210)
+   - 설정 모드 안내 상자 (y 154~214), "2초 누르기" (y 234). 설정 모드(AP) 화면에는 [켬/끔] 없음
    - [다시 연결]·[설정 모드] 2초 (y 262)
 
 ### 3.7 OTA 안내 상자 (REQ-UI-55)
@@ -616,6 +625,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 [^factory]: 설정·기준·토큰·Wi-Fi·구독·기록 삭제. 터치·전압 보정은 남김.
 [^token-keep]: [재생성] 2초와 공장 초기화 때만 바뀜.
 [^mac]: STA MAC `48:AF:F3:6F:F9:D0`.
+[^wifi-row-old]: f73f3a6 (2026-12-07 첫 구현): [켬/끔]이 "상태" 줄 오른쪽, 상태·SSID·IP·신호·MAC y 38~126, 안내 상자 y 144~210, 끊김 문구 "끊김 · 재시도 중". 실물에서 상태 글자와 버튼이 겹쳐 5d3938e에서 줄을 나눔.
 [^moe]: 국내 대기·실내공기질 최상위 기관. 10개 항목 중 5개 항목 9개 값을 덮음.
 [^moe-edu]: 환경부·WHO에 온습도 범위 기준이 없음. WHO는 겨울 하한 18°C만.
 [^hold2s]: CO2 보정 실행, Wi-Fi 설정 모드, API 토큰 재생성·허브 연결, 공장 초기화.
