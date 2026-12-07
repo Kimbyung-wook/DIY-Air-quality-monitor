@@ -456,16 +456,26 @@ T.case("검색: 이미 있는 기기는 다시 만들지 않음", function()
   T.eq(#driver.created, 0)
 end)
 
-T.case("검색: 못 찾으면 수동 기기 하나만", function()
+T.case("검색: 못 찾으면 아무 기기도 만들지 않음 (DEC-ST-06)", function()
   reset()
   mdns_found = {}
   driver.discovery(driver, {}, function() return true end)
-  T.eq(#driver.created, 1)
-  T.eq(driver.created[1].device_network_id, "aqmon-manual")
+  T.eq(#driver.created, 0, "빈 수동 기기를 만들면 안 됨")
+  driver.discovery(driver, {}, function() return true end)
+  T.eq(#driver.created, 0, "검색을 반복해도 그대로")
+end)
+
+T.case("검색: 예전 수동 기기가 있어도 못 찾으면 그대로, 찾으면 장비 기기 추가", function()
+  reset()
   new_device("aqmon-manual", {})
-  driver.created = {}
+  mdns_found = {}
   driver.discovery(driver, {}, function() return true end)
   T.eq(#driver.created, 0)
+  mdns_found = { { service_info = { name = "aqmon-a1b2", service_type = "_aqmon._tcp" },
+                   host_info = { address = "192.168.0.20", port = 80 } } }
+  driver.discovery(driver, {}, function() return true end)
+  T.eq(#driver.created, 1)
+  T.eq(driver.created[1].device_network_id, "aqmon-a1b2")
 end)
 
 

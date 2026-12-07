@@ -1107,12 +1107,12 @@ README·`docs/edge/install.md`에 평문 HTTP 위험 문구를 둠.
 
 mDNS `_aqmon._tcp`로 찾고 DNI `aqmon-<id>`로 기기를 구분함.
 
-만족: REQ-ST-01·02·03 · 결정: DEC-NET-04
+만족: REQ-ST-01·03·19 · 결정: DEC-NET-04, DEC-ST-06
 
 - DNI = `aqmon-<id>` (TXT `id` → 인스턴스 이름 순)
 - 주소가 바뀌면 `/api/info` `device_id`로 확인
-- 수동 IP 기기 중복 방지
-- 못 찾으면 'IP 입력 필요' 수동 기기
+- 수동 IP 기기 중복 방지 (예전 판이 만든 `aqmon-manual`)
+- 못 찾으면 기기를 만들지 않고 로그만 (DEC-ST-06, 2026-12-08까지는 'IP 입력 필요' 수동 기기)
 
 ### DES-ST-03 폴링·오프라인·재검색 — 구현
 

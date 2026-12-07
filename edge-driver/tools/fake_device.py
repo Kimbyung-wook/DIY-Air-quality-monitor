@@ -31,7 +31,7 @@
   reboot            재시작 흉내: 가동시간·허브 시각을 0으로 (구독은 유지)
   unsub             구독을 잃은 것처럼 지움 (드라이버가 다시 구독하는지 시험)
   quit
-mDNS 광고는 하지 않음 → 허브 드라이버에서는 '기기 IP' preference에 'PC IP:포트'를 넣어 시험.
+mDNS 광고는 하지 않음 → 앱 검색으로는 기기가 안 생김 (DEC-ST-06). 예전에 만든 수동 기기의 '기기 IP' preference에 'PC IP:포트'를 넣어 시험.
 """
 import argparse
 import json
