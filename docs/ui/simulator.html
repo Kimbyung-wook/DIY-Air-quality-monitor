@@ -131,7 +131,8 @@ const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
 const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true };
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
 const settings = { alwaysOn: false, brightness: 70, timeout: 30, menuTimeout: 30, altitude: 0,  // menuTimeout: 메인 복귀 (B1)
-  mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'], tempMode: 'auto' };  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+  mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'], tempMode: 'auto',
+  wifiOn: true, hubOn: true };  // B11 (0.4.0): Wi-Fi·허브 연결 켬/끔 (ui::Settings wifi_enabled·hub_enabled)  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 const ROW_ITEMS = GRID.slice(2);  // 선택 줄에 고를 수 있는 8개 (온도·습도 제외, 중복 허용)
 let token = 'a3f9c2e17b4d8e60f1a2b3c4d5e6f708';
 const bootMs = performance.now() - (3 * 3600 + 12 * 60) * 1000;
@@ -355,23 +356,31 @@ function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
 // ---------------------------------------------------------------- 화면: 메인
 // 상태바 (DEC-UI-28·30): Wi-Fi 아이콘(끊기면 빨간 사선)·허브 집 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
 function wifiBars() { if (!sys.wifi) return -1; return sys.rssi >= -60 ? 3 : sys.rssi >= -70 ? 2 : sys.rssi >= -80 ? 1 : 0; }
-function wifiIcon(x, y, bars) {
-  const cx = x + 8, cy = y + 15, on = bars >= 0 ? C.ok : C.faint;  // 연결되면 초록
-  g.fillStyle = bars >= 0 ? on : C.faint; g.beginPath(); g.arc(cx, cy - 1, 2, 0, 2 * Math.PI); g.fill();
+// 아이콘 세 상태 (B11, 사용자 2026-12-07): 'off' 끔 = 회색 · 'down' 켬인데 연결 안 됨 = 회색 + 빨간 빗금 · 'up' = 초록
+// (펌웨어 ui::wifiIconState·hubIconState). 설정 모드(AP) 중 Wi-Fi는 'off'
+function wifiState() { return !settings.wifiOn || S.wifiState === 'ap' ? 'off' : sys.wifi ? 'up' : 'down'; }
+function hubState() { return !settings.hubOn || !settings.wifiOn ? 'off' : sys.hub ? 'up' : 'down'; }
+function downSlash(x0, y0, x1, y1) {  // 바탕색 테두리 + 빨간 사선 (작은 아이콘에서도 보이게)
+  g.lineCap = 'round';
+  g.strokeStyle = C.bar; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.strokeStyle = C.danger; g.lineWidth = 3; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+  g.lineCap = 'butt';
+}
+function wifiIcon(x, y, st, bars) {
+  const cx = x + 8, cy = y + 15, up = st === 'up';
+  g.fillStyle = up ? C.ok : C.faint; g.beginPath(); g.arc(cx, cy - 1, 2, 0, 2 * Math.PI); g.fill();
   for (let k = 1; k <= 3; k++) {
     const r1 = 3 + k * 4;
-    g.strokeStyle = bars >= k ? on : C.faint; g.lineWidth = 2;
+    g.strokeStyle = up && bars >= k ? C.ok : C.faint; g.lineWidth = 2;
     g.beginPath(); g.arc(cx, cy, r1 - 1, 1.25 * Math.PI, 1.75 * Math.PI); g.stroke();
   }
-  if (bars < 0) {
-    g.strokeStyle = C.danger; g.lineWidth = 3; g.lineCap = 'round';
-    g.beginPath(); g.moveTo(x + 2, y + 16); g.lineTo(x + 18, y + 1); g.stroke(); g.lineCap = 'butt';
-  }
+  if (st === 'down') downSlash(x + 2, y + 16, x + 18, y + 1);
 }
-function hubIcon(x, y, ok) {
-  const c = ok ? C.ok : C.faint;
+function hubIcon(x, y, st) {
+  const c = st === 'up' ? C.ok : C.faint;
   g.fillStyle = c; g.beginPath(); g.moveTo(x, y + 8); g.lineTo(x + 7, y + 2); g.lineTo(x + 14, y + 8); g.closePath(); g.fill();
   rect(x + 2, y + 8, 11, 8, c); rect(x + 6, y + 11, 3, 5, C.bar);
+  if (st === 'down') downSlash(x, y + 17, x + 15, y + 1);
 }
 function clockText() {
   if (!sys.wifi) return '--:--:--';  // 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로
@@ -383,8 +392,8 @@ function statusBar() {
   // 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 0~29 → Wi-Fi 화면, 허브 30~59 → API 토큰 화면
   if (pressed('wifiIcon')) rrect(1, 1, 28, 18, 4, C.tilePress);
   if (pressed('hubIcon')) rrect(31, 1, 28, 18, 4, C.tilePress);
-  wifiIcon(3, 2, wifiBars());
-  hubIcon(38, 2, sys.hub);
+  wifiIcon(3, 2, wifiState(), wifiBars());
+  hubIcon(38, 2, hubState());
   hit('wifiIcon', 0, 0, 30, 22, { tap: () => { go('wifi'); S.backMain = true; } });
   hit('hubIcon', 30, 0, 30, 22, { tap: () => { go('token'); S.backMain = true; } });
   if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
@@ -609,7 +618,7 @@ function drawMenu() {
       rrect(4, y, W - 8, ROW, 4, pressed(id) ? C.tilePress : C.tile);
       txt(label, 12, y + ROW / 2, { s: 14 });
       let right = '>', rc = C.dim;
-      if (page === 'wifi') { right = (sys.wifi ? '연결됨' : '끊김') + ' >'; rc = sys.wifi ? C.ok : C.danger; }
+      if (page === 'wifi') { right = (!settings.wifiOn ? '꺼짐' : sys.wifi ? '연결됨' : '끊김') + ' >'; rc = !settings.wifiOn ? C.dim : sys.wifi ? C.ok : C.danger; }
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
@@ -840,16 +849,19 @@ function drawWifi() {
     return;
   }
   header('Wi-Fi', backLabel(), backPage());
-  const conn = sys.wifi && S.wifiState === 'connected';
-  const rows = [['상태', S.wifiState === 'reconnecting' ? '연결 중…' : conn ? '연결됨' : '끊김',
-    S.wifiState === 'reconnecting' ? C.warn : conn ? C.ok : C.danger],
+  const on = settings.wifiOn, conn = on && sys.wifi && S.wifiState === 'connected';
+  const rows = [['상태', !on ? '꺼짐' : S.wifiState === 'reconnecting' ? '연결 중…' : conn ? '연결됨' : '끊김 · 재시도 중',
+    !on ? C.dim : S.wifiState === 'reconnecting' ? C.warn : conn ? C.ok : C.danger],
     ['SSID', 'home-2.4G', C.text], ['IP', conn ? '192.168.0.45' : '--', C.text], ['신호', conn ? `${sys.rssi} dBm` : '--', C.text], ['MAC', '48:AF:F3:6F:F9:D0', C.text]];
   rows.forEach(([a, b, c], i) => { txt(a, 12, 38 + i * 22, { s: 14, c: C.dim }); txt(b, 60, 38 + i * 22, { s: 14, c }); });
   rrect(12, 144, W - 24, 66, 5, null, C.line);
   ['설정 모드를 켜면 폰으로', 'AQMON-1A2B 에 접속해', '공유기를 고르고 비밀번호 입력'].forEach((s, i) =>
     txt(s, 20, 158 + i * 19, { s: 14 }));
   txt('설정 모드는 2초 누르기', W / 2, 232, { s: 14, a: 'center', c: C.dim });  // 안내 4줄 모두 14 (2026-12-05)
-  button('reconn', 12, 262, 100, 36, '다시 연결', { tap: () => { S.wifiState = 'reconnecting'; S.wifiT = performance.now(); } });
+  // Wi-Fi 켬/끔 (B11): 상태 줄 오른쪽, 탭. 끔이면 [다시 연결] 흐림, [설정 모드]는 그대로
+  button('wifiToggle', 168, 26, 60, 24, on ? '켬' : '끔', { s: 13, fill: on ? C.accent : null, stroke: on ? C.accent : C.line,
+    tap: () => { settings.wifiOn = !settings.wifiOn; } });
+  button('reconn', 12, 262, 100, 36, '다시 연결', on ? { tap: () => { S.wifiState = 'reconnecting'; S.wifiT = performance.now(); } } : { c: C.faint });
   button('apmode', 120, 262, 108, 36, '설정 모드', { stroke: C.warn, c: C.warn, hold: () => { S.wifiState = 'ap'; S.apStart = S.apReveal = performance.now(); S.apPass = newApPass(); }, holdColor: '#6b4310' });
 }
 
@@ -1028,10 +1040,18 @@ function drawAltitude() {
 // API 토큰 (UI_DESIGN §3.3): 토큰 두 줄, 허브 연결 상태, [허브 연결] 2초 · [재생성] 2초 (REQ-SEC-11·12, DEC-SEC-06)
 function drawToken() {
   header('API 토큰', backLabel(), backPage());
+  // 허브 켬/끔 (B11): 맨 위 줄. 끔이면 허브 요청 거부 → 앱에서 오프라인, [허브 연결] 흐림
+  const hubOn = settings.hubOn;
+  txt('허브 연결', 12, 38, { s: 14, c: C.dim });
+  button('hubToggle', 168, 26, 60, 24, hubOn ? '켬' : '끔', { s: 13, fill: hubOn ? C.accent : null, stroke: hubOn ? C.accent : C.line,
+    tap: () => { settings.hubOn = !settings.hubOn; if (!settings.hubOn) S.pairUntil = 0; } });
   txt(token.slice(0, 16), W / 2, 62, { s: 17, a: 'center', f: 'Consolas,monospace' });
   txt(token.slice(16), W / 2, 86, { s: 17, a: 'center', f: 'Consolas,monospace' });
   const now = performance.now(), left = Math.ceil((S.pairUntil - now) / 1000);
-  if (left > 0) {
+  if (!hubOn) {
+    rrect(8, 106, W - 16, 32, 5, null, C.line);
+    txt('허브 끔 · 앱에서 오프라인', W / 2, 122, { s: 14, a: 'center', c: C.dim });
+  } else if (left > 0) {
     rrect(8, 106, W - 16, 32, 5, null, C.accent);
     txt(`허브 연결 대기 중 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 122, { s: 13, a: 'center', c: C.accent });
   } else if (now - S.pairedAt < 30000) {
@@ -1043,8 +1063,8 @@ function drawToken() {
   txt('   2분 안에 허브가 연결함', 12, 188, { s: 14, c: C.dim });
   txt('안 되면 드라이버에 토큰 입력', 12, 206, { s: 14, c: C.dim });
   txt('재생성하면 허브 연결 다시', 12, 234, { s: 14, c: C.warn });
-  button('pair', 12, 262, 120, 44, '허브 연결 (2초)', { s: 14, stroke: C.accent, fill: left > 0 ? '#1a4d7a' : null, holdColor: '#1a4d7a',
-    hold: () => { S.pairUntil = performance.now() + 120000; S.pairedAt = -1e9; } });
+  button('pair', 12, 262, 120, 44, '허브 연결 (2초)', hubOn ? { s: 14, stroke: C.accent, fill: left > 0 ? '#1a4d7a' : null, holdColor: '#1a4d7a',
+    hold: () => { S.pairUntil = performance.now() + 120000; S.pairedAt = -1e9; } } : { s: 14, c: C.faint });
   button('regen', 140, 262, 88, 44, '재생성 2초', { s: 14, stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
     token = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join('');
     S.pairUntil = 0; toast('새 토큰 생성됨');
@@ -1260,6 +1280,12 @@ const SHOTS = {
   main: () => {},
   main_alert: () => { Object.assign(vals, { temp: 27.1, rh: 74.0, pm1: 31, pm25: 58.5, pm10: 72, nox: 1, co2: 1240, co: 0.4, voc: 102, hcho: 185 }); },
   main_offline: () => { sys.wifi = false; sys.hub = false; },
+  // B11 (0.4.0) 상태바 세 상태: Wi-Fi·허브 끔 = 회색 / 켬인데 연결 불능 = 빨간 빗금 / 허브만 안 가져감
+  status_off: () => { settings.wifiOn = false; settings.hubOn = false; },
+  status_down: () => { sys.wifi = false; sys.hub = false; },
+  status_hub_down: () => { sys.hub = false; },
+  wifi_off: () => { settings.wifiOn = false; sys.wifi = false; sys.hub = false; go('wifi'); },
+  token_hub_off: () => { settings.hubOn = false; go('token'); },
   main_fallback: () => { sensOk.sht45 = false; },  // SHT45 없음 → 대표 온습도 SEN68 (REQ-SEN-03)
   menu_scrolled: () => { go('menu'); S.menuScroll = 1000; },
   temp_source: () => go('tempSource'),

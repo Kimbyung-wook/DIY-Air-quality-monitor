@@ -431,6 +431,38 @@ void test_wifi_buttons() {
   TEST_ASSERT_EQUAL(ActionType::WifiSetupMode, hold(m, layout::kWifiSetupMode).type);
 }
 
+// Wi-Fi·허브 켬/끔 (B11): 탭으로 바뀌고 저장, 끔이면 [다시 연결]·[허브 연결] 막힘, [설정 모드]는 그대로
+void test_wifi_hub_toggles() {
+  Menu m = at(MenuItem::Wifi);
+  TEST_ASSERT_TRUE(m.settings().wifi_enabled);
+  Action a = tap(m, layout::kWifiToggle);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, a.type);
+  TEST_ASSERT_FALSE(m.settings().wifi_enabled);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kWifiReconnect).type);
+  TEST_ASSERT_EQUAL(ActionType::WifiSetupMode, hold(m, layout::kWifiSetupMode).type);
+  m.setWifiSetupActive(true);  // 설정 모드 화면엔 켬/끔 없음
+  TEST_ASSERT_NOT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kWifiToggle).type);
+  TEST_ASSERT_FALSE(m.settings().wifi_enabled);
+  m.setWifiSetupActive(false);
+  tap(m, layout::kWifiToggle);
+  TEST_ASSERT_TRUE(m.settings().wifi_enabled);
+  TEST_ASSERT_EQUAL(ActionType::WifiReconnect, tap(m, layout::kWifiReconnect).type);
+
+  Menu t = at(MenuItem::Token);
+  TEST_ASSERT_TRUE(t.settings().hub_enabled);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(t, layout::kHubToggle).type);
+  TEST_ASSERT_FALSE(t.settings().hub_enabled);
+  TEST_ASSERT_FALSE(t.isHoldButton(layout::kTokenPair.x + 5, layout::kTokenPair.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::None, hold(t, layout::kTokenPair).type);       // 허브 끔: 연결 막힘
+  TEST_ASSERT_EQUAL(ActionType::RegenerateToken, hold(t, layout::kTokenRegen).type);  // 재생성은 됨
+  tap(t, layout::kHubToggle);
+  TEST_ASSERT_TRUE(t.settings().hub_enabled);
+  TEST_ASSERT_EQUAL(ActionType::OpenPairing, hold(t, layout::kTokenPair).type);
+  // 켬/끔 버튼은 뒤로 버튼·제목줄과 안 겹침
+  TEST_ASSERT_TRUE(layout::kWifiToggle.y >= layout::kBarH && layout::kHubToggle.y >= layout::kBarH);
+  TEST_ASSERT_TRUE(layout::kWifiToggle.x + layout::kWifiToggle.w <= layout::kWidth);
+}
+
 void test_hold_buttons_only_on_their_pages() {
   Menu m;
   TEST_ASSERT_FALSE(m.isHoldButton(layout::kConfirmRun.x + 5, layout::kConfirmRun.y + 5));
@@ -1159,6 +1191,7 @@ int main(int, char**) {
   RUN_TEST(test_token_pairing_needs_long_press);
   RUN_TEST(test_status_bar_icon_shortcuts);
   RUN_TEST(test_wifi_buttons);
+  RUN_TEST(test_wifi_hub_toggles);
   RUN_TEST(test_hold_buttons_only_on_their_pages);
   RUN_TEST(test_sensor_list_scroll_follows_finger_and_clamps);
   RUN_TEST(test_drag_elsewhere_does_not_scroll);

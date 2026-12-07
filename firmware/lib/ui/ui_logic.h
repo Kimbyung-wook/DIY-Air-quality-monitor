@@ -109,6 +109,14 @@ void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, ui
 // 상태바 Wi-Fi 아이콘 막대 수: 끊김 -1, 0~3 (−60·−70·−80 dBm 경계, DEC-UI-28)
 int wifiBars(bool connected, int rssi_dbm);
 
+// 상태바 Wi-Fi·허브 아이콘 상태 (B11, 0.4.0, 사용자 2026-12-07): 끔 = 회색, 켬인데 연결 안 됨 = 빨간 빗금, 연결 = 색
+enum class LinkIcon : uint8_t { Off, Down, Up };
+// Wi-Fi: 끔이면 Off (설정 모드 중에도 STA는 꺼져 있음), 설정 모드(AP) 중이면 Off (공유기 연결을 일부러 안 함),
+//        켬인데 공유기 연결 안 됨 Down, 연결 Up (세기는 wifiBars)
+LinkIcon wifiIconState(bool wifi_enabled, bool connected, bool setup_active);
+// 허브: 허브 끔 또는 Wi-Fi 끔이면 Off, 켬인데 허브가 안 가져감(hub_online false) Down, 가져감 Up
+LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online);
+
 // 허브가 window_ms 안에 /api/status를 폴링했으면 연결 OK
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms = 120000);
 

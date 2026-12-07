@@ -141,7 +141,8 @@ void Menu::clampScroll() {
 bool Menu::isHoldButton(int x, int y) const {
   switch (page_) {
     case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
-    case Page::Token: return layout::kTokenRegen.contains(x, y) || layout::kTokenPair.contains(x, y);
+    case Page::Token:  // 허브 끔이면 [허브 연결]은 막음 (B11)
+      return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
@@ -360,8 +361,18 @@ Action Menu::onTap(int x, int y) {
     case Page::Wifi:
       if (wifi_setup_active_) {
         a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
-      } else if (layout::kWifiReconnect.contains(x, y)) {
+      } else if (layout::kWifiToggle.contains(x, y)) {  // Wi-Fi 켬/끔 (B11): 탭, 바로 저장
+        settings_.wifi_enabled = !settings_.wifi_enabled;
+        a.type = ActionType::SettingsChanged;
+      } else if (settings_.wifi_enabled && layout::kWifiReconnect.contains(x, y)) {  // 끔이면 [다시 연결] 없음
         a.type = ActionType::WifiReconnect;
+      }
+      break;
+
+    case Page::Token:
+      if (layout::kHubToggle.contains(x, y)) {  // 허브 켬/끔 (B11): 탭, 바로 저장
+        settings_.hub_enabled = !settings_.hub_enabled;
+        a.type = ActionType::SettingsChanged;
       }
       break;
 

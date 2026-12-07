@@ -60,7 +60,7 @@ struct PageContext {
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)
 int sensorsContentHeight();
 
-void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, int tz_offset_min, const TouchView& t);
+void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& m, int tz_offset_min, const TouchView& t);
 void drawMain(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 

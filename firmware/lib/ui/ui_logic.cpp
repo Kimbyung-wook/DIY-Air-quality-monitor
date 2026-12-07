@@ -150,6 +150,16 @@ int wifiBars(bool connected, int rssi_dbm) {
   return 0;
 }
 
+LinkIcon wifiIconState(bool wifi_enabled, bool connected, bool setup_active) {
+  if (!wifi_enabled || setup_active) return LinkIcon::Off;
+  return connected ? LinkIcon::Up : LinkIcon::Down;
+}
+
+LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online) {
+  if (!hub_enabled || !wifi_enabled) return LinkIcon::Off;
+  return hub_online ? LinkIcon::Up : LinkIcon::Down;
+}
+
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {
   return ever_polled && now_ms - last_poll_ms <= window_ms;
 }

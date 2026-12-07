@@ -277,6 +277,20 @@ void test_wifi_bars() {
   TEST_ASSERT_EQUAL(0, wifiBars(true, -90));
 }
 
+// 상태바 아이콘 세 상태 (B11): 끔 = 회색, 켬인데 연결 안 됨 = 빨간 빗금, 연결 = 색
+void test_link_icon_states() {
+  TEST_ASSERT_EQUAL(LinkIcon::Off, wifiIconState(false, false, false));  // Wi-Fi 끔
+  TEST_ASSERT_EQUAL(LinkIcon::Off, wifiIconState(false, true, false));
+  TEST_ASSERT_EQUAL(LinkIcon::Off, wifiIconState(false, false, true));   // 끔인데 설정 모드 중
+  TEST_ASSERT_EQUAL(LinkIcon::Off, wifiIconState(true, false, true));    // 설정 모드(AP): 공유기 연결 일부러 안 함
+  TEST_ASSERT_EQUAL(LinkIcon::Down, wifiIconState(true, false, false));  // 켬인데 끊김
+  TEST_ASSERT_EQUAL(LinkIcon::Up, wifiIconState(true, true, false));
+  TEST_ASSERT_EQUAL(LinkIcon::Off, hubIconState(false, true, true));     // 허브 끔
+  TEST_ASSERT_EQUAL(LinkIcon::Off, hubIconState(true, false, false));    // Wi-Fi 끔이면 허브도 회색
+  TEST_ASSERT_EQUAL(LinkIcon::Down, hubIconState(true, true, false));    // 허브가 안 가져감
+  TEST_ASSERT_EQUAL(LinkIcon::Up, hubIconState(true, true, true));
+}
+
 void test_hub_online() {
   TEST_ASSERT_FALSE(hubOnline(5000, false, 0));
   TEST_ASSERT_TRUE(hubOnline(100000, true, 0));
@@ -648,6 +662,7 @@ int main(int, char**) {
   RUN_TEST(test_format_uptime);
   RUN_TEST(test_format_warm_left);
   RUN_TEST(test_ota_decile);
+  RUN_TEST(test_link_icon_states);
   RUN_TEST(test_format_clock);
   RUN_TEST(test_wifi_bars);
   RUN_TEST(test_hub_online);
