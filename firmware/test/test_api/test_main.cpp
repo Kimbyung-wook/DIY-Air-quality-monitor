@@ -226,6 +226,26 @@ void test_protected_routes_need_token() {
   TEST_ASSERT_EQUAL(405, s.handle(req("PUT", "/api/settings")).status);
 }
 
+// B11 (0.4.0): Wi-Fi·허브 연결 켬/끔은 설정 키 (GET에 나오고 토큰 POST로 바꿈)
+void test_settings_wifi_hub_enabled() {
+  FakeBackend b;
+  Service s(&b);
+  Response r = s.handle(req("GET", "/api/settings"));
+  JsonDocument d;
+  deserializeJson(d, r.body);
+  TEST_ASSERT_TRUE(d["wifi_enabled"].as<bool>());
+  TEST_ASSERT_TRUE(d["hub_enabled"].as<bool>());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"hub_enabled\":false}")).status);
+  TEST_ASSERT_TRUE(b.cfg_.ui.hub_enabled);
+  r = s.handle(req("POST", "/api/settings", "{\"hub_enabled\":false,\"wifi_enabled\":false}", kTok));
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_FALSE(b.cfg_.ui.hub_enabled);
+  TEST_ASSERT_FALSE(b.cfg_.ui.wifi_enabled);
+  deserializeJson(d, r.body);
+  TEST_ASSERT_FALSE(d["hub_enabled"].as<bool>());
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"hub_enabled\":1}", kTok)).status);
+}
+
 void test_settings_partial_update() {
   FakeBackend b;
   Service s(&b);
@@ -284,6 +304,37 @@ void test_subscribe_and_unsubscribe_flush_immediately() {
   TEST_ASSERT_EQUAL(200, s.handle(req("DELETE", "/api/subscribe", "", kTok)).status);
   TEST_ASSERT_EQUAL_STRING("", b.cfg_.hub_host);
   TEST_ASSERT_EQUAL(0, b.cfg_.hub_port);
+}
+
+// B11: 허브 연결 끔 → 허브(구독 주소)의 요청·구독·허브 연결은 503 hub_disabled, 다른 주소는 그대로
+void test_hub_disabled_blocks_hub_requests() {
+  FakeBackend b;
+  Service s(&b);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39500}", kTok)).status);
+  b.cfg_.ui.hub_enabled = false;
+  Response r = s.handle(req("GET", "/api/status"));  // req()의 주소 = 192.168.0.10 = 구독 주소
+  TEST_ASSERT_EQUAL(503, r.status);
+  JsonDocument d;
+  deserializeJson(d, r.body);
+  TEST_ASSERT_EQUAL_STRING("hub_disabled", d["error"]);
+  TEST_ASSERT_EQUAL(503, s.handle(req("POST", "/api/settings", "{\"hub_enabled\":true}", kTok)).status);
+  TEST_ASSERT_FALSE(b.cfg_.ui.hub_enabled);  // 허브가 스스로 다시 켜지 못함
+  Request q = req("GET", "/api/status");
+  q.remote_ip = "192.168.0.20";  // 대시보드
+  TEST_ASSERT_EQUAL(200, s.handle(q).status);
+  q = req("POST", "/api/subscribe", "{\"host\":\"192.168.0.20\",\"port\":39500}", kTok);
+  q.remote_ip = "192.168.0.20";
+  TEST_ASSERT_EQUAL(503, s.handle(q).status);  // 구독은 누가 보내든 거부
+  q = req("DELETE", "/api/subscribe", "", kTok);
+  q.remote_ip = "192.168.0.20";
+  TEST_ASSERT_EQUAL(503, s.handle(q).status);
+  TEST_ASSERT_EQUAL_STRING("192.168.0.10", b.cfg_.hub_host);  // 구독 주소는 남김
+  // 틀린 토큰으로 두드려도 잠금 카운트에 안 들어감 (토큰 검사 전에 거부)
+  for (int i = 0; i < 20; ++i) TEST_ASSERT_EQUAL(503, s.handle(req("POST", "/api/settings", "{}", "wrong")).status);
+  q = req("POST", "/api/settings", "{\"hub_enabled\":true}", kTok);
+  q.remote_ip = "192.168.0.20";
+  TEST_ASSERT_EQUAL(200, s.handle(q).status);  // 다른 주소에서 토큰으로 다시 켬
+  TEST_ASSERT_EQUAL(200, s.handle(req("GET", "/api/status")).status);
 }
 
 // 허브 시각 (DEC-NET-02): subscribe 본문 "time"(epoch 초, 선택)
@@ -837,6 +888,7 @@ void test_info_worst_case_fits_buffer() {
 void test_settings_worst_case_fits_buffer() {
   cfg::Config c;
   c.ui.always_on = false;        // false가 true보다 김
+  c.ui.wifi_enabled = c.ui.hub_enabled = false;  // B11
   c.ui.sleep_enabled = false;
   c.ui.brightness_pct = 100;
   c.ui.screen_timeout_s = 300;
@@ -893,8 +945,10 @@ int main(int, char**) {
   RUN_TEST(test_info_has_supply_and_reset_reason);
   RUN_TEST(test_protected_routes_need_token);
   RUN_TEST(test_settings_partial_update);
+  RUN_TEST(test_settings_wifi_hub_enabled);
   RUN_TEST(test_settings_reject_is_atomic);
   RUN_TEST(test_subscribe_and_unsubscribe_flush_immediately);
+  RUN_TEST(test_hub_disabled_blocks_hub_requests);
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_menu_timeout);

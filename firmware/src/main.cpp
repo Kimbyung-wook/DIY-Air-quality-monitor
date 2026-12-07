@@ -176,7 +176,8 @@ ui::Snapshot collect(uint32_t now) {
   s.ap_seconds_left = ns.ap_seconds_left;
   s.time_synced = ns.time_synced;
   s.epoch = ns.epoch;
-  s.hub_online = g_hub_link.online(now);
+  // 허브 연결 끔(B11)이면 오프라인 (허브 요청은 API가 거부하지만 마지막 폴링 뒤 120초 동안 online으로 남지 않게)
+  s.hub_online = g_settings.config().ui.hub_enabled && g_hub_link.online(now);
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;

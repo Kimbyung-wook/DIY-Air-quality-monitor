@@ -4,6 +4,7 @@
 //   - SensorErrorWatcher: 센서 상태가 오류로 바뀌는 순간 찾기 (dev-split §5: 감지는 드라이버, 전송은 통합)
 //   - PairWindow: 허브 연결(페어링) 2분 창, 한 번만 (REQ-SEC-11·12, DES-SEC-05)
 //   - makeToken, resetReasonKey, buildPortalPage, apName
+//   - hubRequestBlocked: 허브 연결 끔 때 거부할 요청 (B11)
 #pragma once
 
 #include <stddef.h>
@@ -20,6 +21,8 @@ enum WifiCmd : uint8_t {
   kCmdConnect = 1,   // WiFi.begin(저장된 SSID)
   kCmdStartAp = 2,   // 설정 모드 AP + 포털 열기 (STA는 그대로)
   kCmdStopAp = 4,    // 설정 모드 닫기
+  kCmdStaOff = 8,    // Wi-Fi 끔 (B11): STA 연결 끊기, 다시 연결 안 함 (설정 모드 AP는 그대로)
+  kCmdRadioOff = 16, // Wi-Fi 끔 (B11): 무선 끔 (WIFI_OFF). 설정 모드가 열려 있으면 닫힐 때 같이 나옴
 };
 
 class WifiLogic {
@@ -28,23 +31,30 @@ class WifiLogic {
   static constexpr uint32_t kRetryMinMs = 10000;
   static constexpr uint32_t kRetryMaxMs = 120000;
 
-  // 부팅: 저장된 설정이 없으면 설정 모드
-  uint8_t begin(bool has_creds, uint32_t now_ms);
+  // 부팅: 저장된 설정이 없으면 설정 모드. enabled = 설정의 Wi-Fi 켬 (B11): 끔이면 무선 끔 (설정이 없어도 AP 안 엶)
+  uint8_t begin(bool has_creds, uint32_t now_ms, bool enabled = true);
   // 주기적으로. link_up = STA 연결됨
   uint8_t poll(bool has_creds, bool link_up, uint32_t now_ms);
 
   uint8_t requestSetup(uint32_t now_ms);      // 메뉴 [설정 모드] 2초
   uint8_t requestStopSetup();                 // [설정 모드 끝내기]
-  uint8_t requestReconnect(uint32_t now_ms);  // [다시 연결]
+  uint8_t requestReconnect(uint32_t now_ms);  // [다시 연결] (Wi-Fi 끔이면 아무것도 안 함)
+  // Wi-Fi 켬·끔 (B11, 설정이 바뀌면 부름. 같은 값이면 kCmdNone).
+  // 끔: 설정 모드가 열려 있으면 STA만 끊고 AP는 닫힐 때까지 (닫힐 때 kCmdRadioOff), 아니면 무선 끔. 재연결 시도 없음
+  // 켬: 바로 연결 시도 (재시도 간격 처음부터). 설정 모드(AP)는 Wi-Fi 끔이어도 메뉴로 열 수 있음
+  uint8_t setEnabled(bool enabled, uint32_t now_ms);
+  bool enabled() const { return enabled_; }
   void onPortalActivity(uint32_t now_ms) { ap_activity_ms_ = now_ms; }  // 폰이 포털 페이지를 열 때
 
   bool setupActive() const { return ap_; }
-  // 설정 모드가 닫히기까지 남은 초 (설정이 없으면 닫히지 않음: -1)
+  // 설정 모드가 닫히기까지 남은 초 (설정이 없으면 닫히지 않음: -1. Wi-Fi 끔이면 설정이 없어도 10분 뒤 닫힘)
   int32_t apSecondsLeft(bool has_creds, uint32_t now_ms) const;
   uint32_t retryDelayMs() const { return retry_ms_; }
 
  private:
+  bool closesIdleAp(bool has_creds) const { return has_creds || !enabled_; }
   bool ap_ = false;
+  bool enabled_ = true;
   bool was_up_ = false;
   uint32_t ap_activity_ms_ = 0;
   uint32_t next_try_ms_ = 0;
@@ -110,6 +120,11 @@ void formatMinSec(char* out, size_t cap, int32_t seconds);
 constexpr uint32_t kClockToleranceS = 5;
 // 장치 시각을 허브 시각으로 맞출지: 장치 시각이 없거나(0) 5초 넘게 어긋날 때만
 bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
+
+// --- 허브 연결 끔 (B11) -----------------------------------------------------------------
+// 허브 연결 끔이면 거부할 요청: 구독(/api/subscribe)·허브 연결(/api/pair)은 누가 보내든, 그 밖의 API는 구독 주소(hub_host)에서
+// 온 것만 (허브 앱에서 오프라인으로 보이게). 다른 주소(대시보드 등)는 그대로. 켬이면 항상 false
+bool hubRequestBlocked(bool hub_enabled, const char* hub_host, const char* remote_ip, const char* path);
 
 // --- 이벤트 푸시 ----------------------------------------------------------------------
 

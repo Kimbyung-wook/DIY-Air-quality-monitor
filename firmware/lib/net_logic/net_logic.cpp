@@ -8,9 +8,11 @@ namespace net {
 
 // --- WifiLogic ---------------------------------------------------------------------
 
-uint8_t WifiLogic::begin(bool has_creds, uint32_t now_ms) {
+uint8_t WifiLogic::begin(bool has_creds, uint32_t now_ms, bool enabled) {
   retry_ms_ = kRetryMinMs;
   next_try_ms_ = now_ms + retry_ms_;
+  enabled_ = enabled;
+  if (!enabled) return kCmdRadioOff;  // B11: Wi-Fi 끔 (설정 모드는 메뉴로만)
   if (!has_creds) {
     ap_ = true;
     ap_activity_ms_ = now_ms;
@@ -21,6 +23,14 @@ uint8_t WifiLogic::begin(bool has_creds, uint32_t now_ms) {
 
 uint8_t WifiLogic::poll(bool has_creds, bool link_up, uint32_t now_ms) {
   uint8_t cmd = kCmdNone;
+  if (!enabled_) {  // B11: Wi-Fi 끔 → 재연결 없음. 메뉴로 연 설정 모드만 10분 뒤 닫고 무선 끔
+    was_up_ = false;
+    if (ap_ && now_ms - ap_activity_ms_ >= kApIdleMs) {
+      ap_ = false;
+      cmd |= kCmdStopAp | kCmdRadioOff;
+    }
+    return cmd;
+  }
   if (link_up) {
     was_up_ = true;
     retry_ms_ = kRetryMinMs;
@@ -34,7 +44,7 @@ uint8_t WifiLogic::poll(bool has_creds, bool link_up, uint32_t now_ms) {
     next_try_ms_ = now_ms + retry_ms_;
     retry_ms_ = retry_ms_ * 2 > kRetryMaxMs ? kRetryMaxMs : retry_ms_ * 2;
   }
-  if (ap_ && has_creds && now_ms - ap_activity_ms_ >= kApIdleMs) {
+  if (ap_ && closesIdleAp(has_creds) && now_ms - ap_activity_ms_ >= kApIdleMs) {
     ap_ = false;
     cmd |= kCmdStopAp;
   }
@@ -56,19 +66,38 @@ uint8_t WifiLogic::requestSetup(uint32_t now_ms) {
 uint8_t WifiLogic::requestStopSetup() {
   if (!ap_) return kCmdNone;
   ap_ = false;
-  return kCmdStopAp;
+  return enabled_ ? kCmdStopAp : (kCmdStopAp | kCmdRadioOff);
 }
 
 uint8_t WifiLogic::requestReconnect(uint32_t now_ms) {
+  if (!enabled_) return kCmdNone;
   retry_ms_ = kRetryMinMs;
   next_try_ms_ = now_ms + retry_ms_;
   return kCmdConnect;
 }
 
+uint8_t WifiLogic::setEnabled(bool enabled, uint32_t now_ms) {
+  if (enabled == enabled_) return kCmdNone;
+  enabled_ = enabled;
+  was_up_ = false;
+  retry_ms_ = kRetryMinMs;
+  next_try_ms_ = now_ms + retry_ms_;
+  if (!enabled) return ap_ ? kCmdStaOff : kCmdRadioOff;
+  return kCmdConnect;  // 설정이 없으면 다음 poll이 설정 모드를 엶
+}
+
 int32_t WifiLogic::apSecondsLeft(bool has_creds, uint32_t now_ms) const {
-  if (!ap_ || !has_creds) return -1;
+  if (!ap_ || !closesIdleAp(has_creds)) return -1;
   const uint32_t used = now_ms - ap_activity_ms_;
   return used >= kApIdleMs ? 0 : static_cast<int32_t>((kApIdleMs - used + 999) / 1000);
+}
+
+// --- 허브 연결 끔 (B11) -----------------------------------------------------------------
+
+bool hubRequestBlocked(bool hub_enabled, const char* hub_host, const char* remote_ip, const char* path) {
+  if (hub_enabled) return false;
+  if (path != nullptr && (strcmp(path, "/api/subscribe") == 0 || strcmp(path, "/api/pair") == 0)) return true;
+  return hub_host != nullptr && hub_host[0] != '\0' && remote_ip != nullptr && strcmp(hub_host, remote_ip) == 0;
 }
 
 // --- PushQueue ---------------------------------------------------------------------

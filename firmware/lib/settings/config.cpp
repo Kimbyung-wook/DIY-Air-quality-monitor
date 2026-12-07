@@ -34,6 +34,8 @@ enum Tag : uint8_t {
   kMainRows = 21,    // u8 × 4 선택 줄 항목
   kTempSourceMode = 22,  // u8 온습도 출처 0 자동 / 1 SHT45 / 2 SEN68 / 3 SCD41 (REQ-SEN-03, 2026-12-05 추가: 옛 저장값엔 없음 → 자동)
   kMenuTimeout = 23,     // i16 메인 복귀 초 (B1, 0.3.0 추가: 옛 저장값엔 없음 → 기본 30)
+  kWifiEnabled = 24,     // u8 Wi-Fi 켬 (B11, 0.4.0 추가: 옛 저장값엔 없음 → 켬)
+  kHubEnabled = 25,      // u8 허브 연결 켬 (B11, 0.4.0 추가: 옛 저장값엔 없음 → 켬)
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -140,6 +142,8 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kMainLayout, ui.main_layout, "main_layout", Special, nullptr, nullptr, 0),  // "all"/"select"
     AQ_FIELD(kMainRows, ui.main_rows, "main_rows", Special, nullptr, nullptr, 0),        // 항목 키 4개
     AQ_FIELD(kTempSourceMode, ui.temp_source_mode, "temp_source_mode", Special, nullptr, nullptr, 0),  // "auto"…
+    AQ_FIELD(kWifiEnabled, ui.wifi_enabled, "wifi_enabled", Bool, nullptr, nullptr, 0),  // B11
+    AQ_FIELD(kHubEnabled, ui.hub_enabled, "hub_enabled", Bool, nullptr, nullptr, 0),     // B11
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
