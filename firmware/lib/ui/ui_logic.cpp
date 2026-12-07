@@ -160,6 +160,24 @@ LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online) {
   return hub_online ? LinkIcon::Up : LinkIcon::Down;
 }
 
+const char* wifiStatusText(bool wifi_enabled, bool connected, bool has_ssid) {
+  if (!wifi_enabled) return "꺼짐";
+  if (connected) return "켜짐 / 연결됨";
+  return has_ssid ? "켜짐 / 연결 안 됨" : "켜짐 / 설정 없음";
+}
+
+const char* wifiStatusShort(bool wifi_enabled, bool connected, bool has_ssid) {
+  if (!wifi_enabled) return "꺼짐";
+  if (connected) return "연결됨";
+  return has_ssid ? "연결 안 됨" : "설정 없음";
+}
+
+const char* hubStatusText(bool hub_enabled, bool wifi_enabled, bool hub_online) {
+  if (!hub_enabled) return "꺼짐 · 앱에서 오프라인";
+  if (!wifi_enabled) return "켜짐 / Wi-Fi 꺼짐";
+  return hub_online ? "켜짐 / 연결됨" : "켜짐 / 연결 안 됨";
+}
+
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {
   return ever_polled && now_ms - last_poll_ms <= window_ms;
 }

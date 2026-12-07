@@ -289,6 +289,18 @@ void test_link_icon_states() {
   TEST_ASSERT_EQUAL(LinkIcon::Off, hubIconState(true, false, false));    // Wi-Fi 끔이면 허브도 회색
   TEST_ASSERT_EQUAL(LinkIcon::Down, hubIconState(true, true, false));    // 허브가 안 가져감
   TEST_ASSERT_EQUAL(LinkIcon::Up, hubIconState(true, true, true));
+  // 문구 (사용자 2026-12-07): "끊김" 안 씀
+  TEST_ASSERT_EQUAL_STRING("꺼짐", wifiStatusText(false, true, true));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / 연결 안 됨", wifiStatusText(true, false, true));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / 설정 없음", wifiStatusText(true, false, false));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / 연결됨", wifiStatusText(true, true, true));
+  TEST_ASSERT_EQUAL_STRING("꺼짐", wifiStatusShort(false, false, true));
+  TEST_ASSERT_EQUAL_STRING("연결 안 됨", wifiStatusShort(true, false, true));
+  TEST_ASSERT_EQUAL_STRING("연결됨", wifiStatusShort(true, true, true));
+  TEST_ASSERT_EQUAL_STRING("꺼짐 · 앱에서 오프라인", hubStatusText(false, true, true));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / Wi-Fi 꺼짐", hubStatusText(true, false, false));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / 연결 안 됨", hubStatusText(true, true, false));
+  TEST_ASSERT_EQUAL_STRING("켜짐 / 연결됨", hubStatusText(true, true, true));
 }
 
 void test_hub_online() {

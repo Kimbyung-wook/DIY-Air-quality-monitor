@@ -618,7 +618,7 @@ function drawMenu() {
       rrect(4, y, W - 8, ROW, 4, pressed(id) ? C.tilePress : C.tile);
       txt(label, 12, y + ROW / 2, { s: 14 });
       let right = '>', rc = C.dim;
-      if (page === 'wifi') { right = (!settings.wifiOn ? '꺼짐' : sys.wifi ? '연결됨' : '끊김') + ' >'; rc = !settings.wifiOn ? C.dim : sys.wifi ? C.ok : C.danger; }
+      if (page === 'wifi') { right = (!settings.wifiOn ? '꺼짐' : sys.wifi ? '연결됨' : '연결 안 됨') + ' >'; rc = !settings.wifiOn ? C.dim : sys.wifi ? C.ok : C.danger; }
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
@@ -850,15 +850,17 @@ function drawWifi() {
   }
   header('Wi-Fi', backLabel(), backPage());
   const on = settings.wifiOn, conn = on && sys.wifi && S.wifiState === 'connected';
-  const rows = [['상태', !on ? '꺼짐' : S.wifiState === 'reconnecting' ? '연결 중…' : conn ? '연결됨' : '끊김 · 재시도 중',
+  // 맨 위 줄 "Wi-Fi" + [켬/끔], 그 아래 상태·SSID·IP·신호·MAC 20px (B11: 상태 문구 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨, 사용자 2026-12-07)
+  txt('Wi-Fi', 12, 38, { s: 14, c: C.dim });
+  const rows = [['상태', !on ? '꺼짐' : S.wifiState === 'reconnecting' ? '켜짐 / 연결 중…' : conn ? '켜짐 / 연결됨' : '켜짐 / 연결 안 됨',
     !on ? C.dim : S.wifiState === 'reconnecting' ? C.warn : conn ? C.ok : C.danger],
     ['SSID', 'home-2.4G', C.text], ['IP', conn ? '192.168.0.45' : '--', C.text], ['신호', conn ? `${sys.rssi} dBm` : '--', C.text], ['MAC', '48:AF:F3:6F:F9:D0', C.text]];
-  rows.forEach(([a, b, c], i) => { txt(a, 12, 38 + i * 22, { s: 14, c: C.dim }); txt(b, 60, 38 + i * 22, { s: 14, c }); });
-  rrect(12, 144, W - 24, 66, 5, null, C.line);
+  rows.forEach(([a, b, c], i) => { txt(a, 12, 62 + i * 20, { s: 14, c: C.dim }); txt(b, 60, 62 + i * 20, { s: 14, c }); });
+  rrect(12, 154, W - 24, 60, 5, null, C.line);
   ['설정 모드를 켜면 폰으로', 'AQMON-1A2B 에 접속해', '공유기를 고르고 비밀번호 입력'].forEach((s, i) =>
-    txt(s, 20, 158 + i * 19, { s: 14 }));
-  txt('설정 모드는 2초 누르기', W / 2, 232, { s: 14, a: 'center', c: C.dim });  // 안내 4줄 모두 14 (2026-12-05)
-  // Wi-Fi 켬/끔 (B11): 상태 줄 오른쪽, 탭. 끔이면 [다시 연결] 흐림, [설정 모드]는 그대로
+    txt(s, 20, 166 + i * 18, { s: 14 }));
+  txt('설정 모드는 2초 누르기', W / 2, 234, { s: 14, a: 'center', c: C.dim });  // 안내 4줄 모두 14 (2026-12-05)
+  // Wi-Fi 켬/끔 (B11): 맨 위 줄 오른쪽, 탭. 끔이면 [다시 연결] 흐림, [설정 모드]는 그대로
   button('wifiToggle', 168, 26, 60, 24, on ? '켬' : '끔', { s: 13, fill: on ? C.accent : null, stroke: on ? C.accent : C.line,
     tap: () => { settings.wifiOn = !settings.wifiOn; } });
   button('reconn', 12, 262, 100, 36, '다시 연결', on ? { tap: () => { S.wifiState = 'reconnecting'; S.wifiT = performance.now(); } } : { c: C.faint });
@@ -1048,9 +1050,12 @@ function drawToken() {
   txt(token.slice(0, 16), W / 2, 62, { s: 17, a: 'center', f: 'Consolas,monospace' });
   txt(token.slice(16), W / 2, 86, { s: 17, a: 'center', f: 'Consolas,monospace' });
   const now = performance.now(), left = Math.ceil((S.pairUntil - now) / 1000);
-  if (!hubOn) {
-    rrect(8, 106, W - 16, 32, 5, null, C.line);
-    txt('허브 끔 · 앱에서 오프라인', W / 2, 122, { s: 14, a: 'center', c: C.dim });
+  const paired = now - S.pairedAt < 30000;
+  if (!hubOn || (left <= 0 && !paired)) {  // 허브 상태 (B11, ui::hubStatusText): 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨
+    const off = !hubOn || !settings.wifiOn, col = off ? C.dim : sys.hub ? C.ok : C.danger;
+    const st = !hubOn ? '꺼짐 · 앱에서 오프라인' : !settings.wifiOn ? '켜짐 / Wi-Fi 꺼짐' : sys.hub ? '켜짐 / 연결됨' : '켜짐 / 연결 안 됨';
+    rrect(8, 106, W - 16, 32, 5, null, off ? C.line : col);
+    txt(`허브 ${st}`, W / 2, 122, { s: 14, a: 'center', c: col });
   } else if (left > 0) {
     rrect(8, 106, W - 16, 32, 5, null, C.accent);
     txt(`허브 연결 대기 중 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 122, { s: 13, a: 'center', c: C.accent });
@@ -1286,6 +1291,7 @@ const SHOTS = {
   status_hub_down: () => { sys.hub = false; },
   wifi_off: () => { settings.wifiOn = false; sys.wifi = false; sys.hub = false; go('wifi'); },
   token_hub_off: () => { settings.hubOn = false; go('token'); },
+  wifi_down: () => { sys.wifi = false; sys.hub = false; go('wifi'); },  // 켜짐 / 연결 안 됨
   main_fallback: () => { sensOk.sht45 = false; },  // SHT45 없음 → 대표 온습도 SEN68 (REQ-SEN-03)
   menu_scrolled: () => { go('menu'); S.menuScroll = 1000; },
   temp_source: () => go('tempSource'),

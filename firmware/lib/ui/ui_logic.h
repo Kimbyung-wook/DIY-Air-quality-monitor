@@ -117,6 +117,15 @@ LinkIcon wifiIconState(bool wifi_enabled, bool connected, bool setup_active);
 // 허브: 허브 끔 또는 Wi-Fi 끔이면 Off, 켬인데 허브가 안 가져감(hub_online false) Down, 가져감 Up
 LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online);
 
+// 연결 상태 문구 (B11, 사용자 2026-12-07: "끊김" 대신 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨)
+//   Wi-Fi 화면 "상태": 끔 "꺼짐", 공유기 설정 없음 "켜짐 / 설정 없음", 끊김 "켜짐 / 연결 안 됨", 연결 "켜짐 / 연결됨"
+const char* wifiStatusText(bool wifi_enabled, bool connected, bool has_ssid);
+//   메뉴 Wi-Fi 줄 오른쪽 (짧게): "꺼짐" · "설정 없음" · "연결 안 됨" · "연결됨"
+const char* wifiStatusShort(bool wifi_enabled, bool connected, bool has_ssid);
+//   API 토큰 화면 허브 상태: 끔 "꺼짐 · 앱에서 오프라인", Wi-Fi 끔 "켜짐 / Wi-Fi 꺼짐",
+//   허브가 안 가져감 "켜짐 / 연결 안 됨", 가져감 "켜짐 / 연결됨"
+const char* hubStatusText(bool hub_enabled, bool wifi_enabled, bool hub_online);
+
 // 허브가 window_ms 안에 /api/status를 폴링했으면 연결 OK
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms = 120000);
 

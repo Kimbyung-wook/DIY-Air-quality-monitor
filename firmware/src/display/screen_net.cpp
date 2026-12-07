@@ -6,6 +6,7 @@
 
 #include "font_text.h"
 #include "net_logic.h"
+#include "ui_logic.h"
 
 namespace screen {
 
@@ -58,31 +59,31 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   char safe[sizeof s.ssid], ssid[sizeof s.ssid + 4];
   ui::fontSafeText(safe, sizeof safe, s.ssid);
   ui::fitText(ssid, sizeof ssid, safe, 14, kWidth - 8 - 60);
-  // 상태 값은 [켬/끔] 버튼(x 168~) 앞 104px 안 (B11)
+  // 맨 위 줄 "Wi-Fi" + [켬/끔] 버튼 (y 26~50), 그 아래 상태·SSID·IP·신호·MAC 20px 간격 (B11 0.4.0: 상태 문구가 길어져
+  // 버튼과 겹치지 않게 버튼 줄을 따로 둠, 사용자 2026-12-07). 상태 "켜짐 / 연결 안 됨" 119px가 x 60~ 한 줄에 들어감
   const bool on = ctx.menu->settings().wifi_enabled;
-  const char* state = !on ? "꺼짐" : s.wifi_connected ? "연결됨" : (s.ssid[0] ? "끊김 · 재시도 중" : "설정 없음");
-  const struct { const char* k; const char* v; uint16_t col; } rows[] = {
-      {"상태", state, !on ? kDim : s.wifi_connected ? kOk : kDanger},
-      {"SSID", ssid[0] ? ssid : "--", kText},
-      {"IP", s.ip, kText},
-  };
-  for (int i = 0; i < 3; ++i) {
-    text(c, fontLabel(), kDim, middle_left, 12, 38 + i * 22, rows[i].k);
-    text(c, fontLabel(), rows[i].col, middle_left, 60, 38 + i * 22, rows[i].v);
-  }
+  text(c, fontLabel(), kDim, middle_left, 12, 38, "Wi-Fi");
   if (s.wifi_connected) snprintf(buf, sizeof buf, "%d dBm", s.wifi_rssi);
   else snprintf(buf, sizeof buf, "--");
-  text(c, fontLabel(), kDim, middle_left, 12, 104, "신호");
-  text(c, fontLabel(), kText, middle_left, 60, 104, buf);
-  text(c, fontLabel(), kDim, middle_left, 12, 126, "MAC");  // STA MAC (REQ-UI-43)
-  text(c, fontLabel(), kText, middle_left, 60, 126, s.mac);
-  c.drawRoundRect(12, 144, kWidth - 24, 66, 5, kLine);
-  snprintf(buf, sizeof buf, "%s 에 접속해", s.ap_name);
+  const struct { const char* k; const char* v; uint16_t col; } rows[] = {
+      {"상태", ui::wifiStatusText(on, s.wifi_connected, s.ssid[0] != '\0'), !on ? kDim : s.wifi_connected ? kOk : kDanger},
+      {"SSID", ssid[0] ? ssid : "--", kText},
+      {"IP", s.ip, kText},
+      {"신호", buf, kText},
+      {"MAC", s.mac, kText},  // STA MAC (REQ-UI-43)
+  };
+  for (int i = 0; i < 5; ++i) {
+    text(c, fontLabel(), kDim, middle_left, 12, 62 + i * 20, rows[i].k);
+    text(c, fontLabel(), rows[i].col, middle_left, 60, 62 + i * 20, rows[i].v);
+  }
+  c.drawRoundRect(12, 154, kWidth - 24, 60, 5, kLine);
+  char ap[48];
+  snprintf(ap, sizeof ap, "%s 에 접속해", s.ap_name);
   // 안내 4줄 모두 14 (2026-12-05: 아래 "2초 누르기"가 다른 글자보다 작다는 지적)
-  text(c, fontLabel(), kText, middle_left, 20, 158, "설정 모드를 켜면 폰으로");
-  text(c, fontLabel(), kText, middle_left, 20, 177, buf);
-  text(c, fontLabel(), kText, middle_left, 20, 196, "공유기를 고르고 비밀번호 입력");
-  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 232, "설정 모드는 2초 누르기");
+  text(c, fontLabel(), kText, middle_left, 20, 166, "설정 모드를 켜면 폰으로");
+  text(c, fontLabel(), kText, middle_left, 20, 184, ap);
+  text(c, fontLabel(), kText, middle_left, 20, 202, "공유기를 고르고 비밀번호 입력");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 234, "설정 모드는 2초 누르기");
   // Wi-Fi 켬/끔 (B11, 취침 모드 켬/끔과 같은 모양). 끔이어도 [설정 모드]는 씀 (그동안만 무선 켬)
   drawButton(c, L::kWifiToggle, on ? "켬" : "끔", ctx.touch, selectedStyle(on));
   ButtonStyle rec;
@@ -113,11 +114,16 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       text(c, fontMid(), kText, middle_center, kWidth / 2, 62 + static_cast<int>(r) * 24, line);
     }
   }
-  // 허브 연결 상태 (REQ-SEC-11·12, DEC-SEC-06): 대기 중 남은 시간 또는 "허브에 연결됨" (30초)
+  // 허브 연결 상태 (REQ-SEC-11·12, DEC-SEC-06): 대기 중 남은 시간 또는 "허브에 연결됨" (30초),
+  // 그 밖엔 허브 상태 (B11, 사용자 2026-12-07): 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨
   const ui::Rect box{8, 106, kWidth - 16, 32};
-  if (!hub_on) {  // 허브 끔 (B11): 대기·연결 표시 대신
-    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kLine);
-    text(c, fontLabel(), kDim, middle_center, kWidth / 2, box.y + box.h / 2, "허브 끔 · 앱에서 오프라인");
+  const bool wifi_on = ctx.menu->settings().wifi_enabled;
+  if (!hub_on || (ctx.pair_seconds <= 0 && !ctx.pair_done)) {
+    char hs[48];
+    snprintf(hs, sizeof hs, "허브 %s", ui::hubStatusText(hub_on, wifi_on, ctx.snapshot->hub_online));
+    const uint16_t col = !hub_on || !wifi_on ? kDim : ctx.snapshot->hub_online ? kOk : kDanger;
+    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, !hub_on || !wifi_on ? kLine : col);
+    text(c, fontLabel(), col, middle_center, kWidth / 2, box.y + box.h / 2, hs);
   } else if (ctx.pair_seconds > 0) {
     char t[8], buf[40];
     net::formatMinSec(t, sizeof t, ctx.pair_seconds);

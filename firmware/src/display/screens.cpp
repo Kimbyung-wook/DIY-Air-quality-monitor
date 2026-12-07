@@ -46,7 +46,7 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     uint16_t rc = kDim;
     if (item == ui::MenuItem::Wifi) {
       const bool on = ctx.menu->settings().wifi_enabled;  // 끔 (B11)이면 흐린 "꺼짐"
-      snprintf(right, sizeof right, "%s >", !on ? "꺼짐" : s.wifi_connected ? "연결됨" : "끊김");
+      snprintf(right, sizeof right, "%s >", ui::wifiStatusShort(on, s.wifi_connected, s.ssid[0] != '\0'));
       rc = !on ? kDim : s.wifi_connected ? kOk : kDanger;
     } else if (item == ui::MenuItem::Altitude) {
       snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
