@@ -51,6 +51,11 @@ struct Settings {
   uint8_t main_layout = kLayoutAll;
   uint8_t main_rows[kMainRows];  // 선택 모드 2~5행 항목 (rowItemValid)
   uint8_t temp_source_mode = kTempAuto;  // 온습도 출처 (TempSourceMode)
+  // 연결 끄기 (B11, 0.4.0). 끔 = 상태바 아이콘 회색, 켬인데 연결 불능 = 빨간 빗금
+  // wifi_enabled false: 무선 끔 (API·OTA·허브 시각 없음, 다시 켜기는 화면에서만)
+  // hub_enabled false: 허브로 push 안 함, 구독 안 받음, 허브(구독 주소)의 API 요청 거부 → 앱에서 오프라인
+  bool wifi_enabled = true;
+  bool hub_enabled = true;
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
