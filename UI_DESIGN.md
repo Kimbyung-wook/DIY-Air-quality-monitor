@@ -100,17 +100,19 @@
 
 <table><tr><td align="center"><img src="docs/ui/main.png" width="240" alt="정상"><br><sub>정상</sub></td><td align="center"><img src="docs/ui/main_alert.png" width="240" alt="경고(주황)·위험(빨강) 섞임"><br><sub>경고(주황)·위험(빨강) 섞임</sub></td><td align="center"><img src="docs/ui/main_offline.png" width="240" alt="Wi-Fi·허브 끊김"><br><sub>Wi-Fi·허브 끊김</sub></td></tr></table>
 
-**상태바** (DEC-UI-28)
+**상태바** (DEC-UI-28, 연결 아이콘 DEC-UI-49)
 
 | 자리 | 표시 | 누르면 |
 |---|---|---|
-| 왼쪽 | **Wi-Fi 아이콘**: 호 3단계 (−60·−70·−80 dBm 경계)[^wifi-icon]. 0.4.0부터 끔 = 회색 (REQ-NET-18) | Wi-Fi 화면 (누름 칸 x 0~29) |
-| 왼쪽 | **허브 아이콘** (집 모양, x 38): 초록 = 연결, 빨간 빗금 = 켬인데 허브가 안 가져감 (REQ-NET-15, DEC-NET-05)[^hub-icon], 회색 = 끔 (REQ-NET-19)[^hub-gray-old] | API 토큰 화면 (누름 칸 x 30~59) |
+| 왼쪽 | **Wi-Fi 아이콘**: 연결 = 초록 호 3단계 (−60·−70·−80 dBm 경계)[^wifi-icon], 켬인데 끊김 = 회색 + 빨간 빗금, 끔 (REQ-NET-18)·설정 모드 중 = 회색 | Wi-Fi 화면 (누름 칸 x 0~29) |
+| 왼쪽 | **허브 아이콘** (집 모양, x 38): 초록 = 연결, 회색 + 빨간 빗금 = 켬인데 허브가 안 가져감 (REQ-NET-15, DEC-NET-05)[^hub-icon], 회색 = 허브 끔 (REQ-NET-19) 또는 Wi-Fi 끔[^hub-gray-old] | API 토큰 화면 (누름 칸 x 30~59) |
 | 가운데 | **시계 HH:MM:SS** (허브가 준 시각 + 시간대, 받기 전 "--:--:--") | 메뉴 (누름 영역 x 60~180, y 0~22) |
 | 오른쪽 | 5V 레일 전압 `4.96V(5V)` (efontKR 14, 기준 벗어나면 주황) | — |
 
 - 아이콘 누름 칸은 y 0~22 (REQ-UI-42, DEC-UI-33)
-- 연결 아이콘 세 상태 (REQ-UI-56, DEC-UI-49, 0.4.0 개발 중): 연결 초록 · 끔 회색 · 켬인데 연결 불능 빨간 빗금
+- 연결 아이콘 세 상태 (REQ-UI-56, DEC-UI-49, 0.4.0-dev f73f3a6): 연결 초록 · 끔 회색 · 켬인데 연결 불능 회색 + 빨간 빗금
+  - 빗금은 왼쪽 아래 → 오른쪽 위, 바탕색 테두리 2.5px 위 빨강 1.5px
+<table><tr><td align="center"><img src="docs/ui/status_off.png" width="240" alt="Wi-Fi·허브 끔 (회색)"><br><sub>Wi-Fi·허브 끔 (회색)</sub></td><td align="center"><img src="docs/ui/status_down.png" width="240" alt="켬인데 연결 불능 (빨간 빗금)"><br><sub>켬인데 연결 불능 (빨간 빗금)</sub></td><td align="center"><img src="docs/ui/status_hub_down.png" width="240" alt="Wi-Fi 연결·허브 안 가져감"><br><sub>Wi-Fi 연결·허브 안 가져감</sub></td></tr></table>
 - 누르는 동안 시계처럼 눌림 배경
 - 아이콘으로 연 화면은 [< 메인]으로 메인에 돌아감
 - 아래 [메뉴]·가동시간 줄 없음 (가동시간은 기기 정보에)
@@ -261,6 +263,7 @@
 
 | 요소 | 위치 | 내용 |
 |---|---|---|
+| **허브 연결 [켬/끔]** | 맨 위 (x 168, y 26, 60×24) | REQ-NET-19, DEC-UI-50 (0.4.0-dev). 탭하면 바뀌고 저장 |
 | 토큰 | 두 줄 (y 62·86) | |
 | 허브 연결 상태 상자 | y 106~138 | 대기 중이면 파랑 "허브 연결 대기 중 1:58", 건넨 뒤 30초 초록 "허브에 연결됨" |
 | 안내 | 4줄 (y 152·170·188·206) | 앱 기기 추가 → [허브 연결] 2초 → 2분 안 연결, 안 되면 드라이버에 토큰 입력 |
@@ -271,8 +274,9 @@
 - [허브 연결] 2초 → 2분 창: 그동안 허브(Edge 드라이버)가 `POST /api/pair`로 토큰을 한 번 받아 감. 다시 2초 누르면 다시 2분
 - 창이 닫히는 때: 2분 지남, 토큰 건넴, 이 화면을 떠남[^leave], [재생성]
 - 앱에 토큰을 직접 넣는 방식도 그대로 됨 (허브 연결이 안 될 때)
+- 허브 연결 끔이면: 상자 "허브 끔 · 앱에서 오프라인", [허브 연결] 흐리고 2초 누름 막힘 (열린 창도 닫힘), [재생성]은 됨. 기기는 허브 요청에 503 (DEC-NET-09)
 
-<table><tr><td align="center"><img src="docs/ui/token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td><td align="center"><img src="docs/ui/token_pairing.png" width="240" alt="허브 연결 대기 중 (상태바 허브 아이콘으로 열면 [< 메인])"><br><sub>허브 연결 대기 중 (아이콘으로 열면 [&lt; 메인])</sub></td><td align="center"><img src="docs/ui/token_paired.png" width="240" alt="허브에 연결됨"><br><sub>허브에 연결됨</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td><td align="center"><img src="docs/ui/token_pairing.png" width="240" alt="허브 연결 대기 중 (상태바 허브 아이콘으로 열면 [< 메인])"><br><sub>허브 연결 대기 중 (아이콘으로 열면 [&lt; 메인])</sub></td><td align="center"><img src="docs/ui/token_paired.png" width="240" alt="허브에 연결됨"><br><sub>허브에 연결됨</sub></td><td align="center"><img src="docs/ui/token_hub_off.png" width="240" alt="허브 연결 끔"><br><sub>허브 연결 끔</sub></td></tr></table>
 
 **기기 정보**
 - 5V·센서 3.3V 현재/최저/최고
@@ -357,7 +361,7 @@
 
 연결 상태 화면과 설정 모드(AP)로 공유기를 고르는 순서.
 
-<table><tr><td align="center"><img src="docs/ui/wifi.png" width="240" alt="연결 상태"><br><sub>연결 상태</sub></td><td align="center"><img src="docs/ui/wifi_ap.png" width="240" alt="설정 모드 (AP)"><br><sub>설정 모드 (AP)</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/wifi.png" width="240" alt="연결 상태"><br><sub>연결 상태</sub></td><td align="center"><img src="docs/ui/wifi_ap.png" width="240" alt="설정 모드 (AP)"><br><sub>설정 모드 (AP)</sub></td><td align="center"><img src="docs/ui/wifi_off.png" width="240" alt="Wi-Fi 끔"><br><sub>Wi-Fi 끔</sub></td></tr></table>
 
 1. 저장된 Wi-Fi가 없거나 [설정 모드]를 2초 누르면 AP `AQMON-xxxx`(MAC 끝 4자리)를 엶
    - AP는 WPA2, 비밀번호는 설정 모드를 열 때마다 새로 만든 무작위 숫자 8자리 (DEC-SEC-01)
@@ -368,6 +372,8 @@
 5. API 토큰은 최초 설정 때 생성, Wi-Fi만 바꿀 때는 유지 (DEC-SEC-03)[^token-keep]
 6. 연결 상태 화면
    - 상태·SSID·IP·신호·**MAC** (y 38~126, REQ-UI-43)[^mac]
+   - "상태" 줄 오른쪽 **[켬/끔]** (x 168, y 26, 60×24, REQ-NET-18, DEC-UI-50, 0.4.0-dev): 탭하면 바뀌고 저장. 끔이면 상태 "꺼짐"(흐림)·IP "--", [다시 연결] 흐리고 안 됨, [설정 모드]는 그대로 (그동안만 AP). 메뉴 Wi-Fi 줄은 흐린 "꺼짐 >"
+   - 끊겼을 때 상태 문구 "끊김 · 재시도 중"
    - 긴 SSID는 값 칸(172px, 약 24자)에 맞게 잘라 끝에 "…"
    - 설정 모드 안내 상자 (y 144~210)
    - [다시 연결]·[설정 모드] 2초 (y 262)
@@ -566,12 +572,12 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 | 센서 값 | raw / 값 두 열, 머리줄 고정, 스크롤 | raw 순서 실물 확인 (SEN68 9워드) |
 | I2C ID 스캔 | 0x44·0x62·0x6B 응답·식별, 예상 밖 주소, 복구 횟수 | |
 | 경고 기준 | 표 (항목·단위·경고·위험 4열 14px, 기본값과 다르면 `*`), 편집(조건 4종, −/+, 기본값으로, 저장 검사, 근거 기관) | |
-| Wi-Fi | 연결 상태·SSID·IP·신호·MAC, [다시 연결], [설정 모드] 2초 → AP 이름·비밀번호·QR(1분 표시, 탭하면 다시 1분)·주소·남은 시간, [설정 모드 끝내기] | 폰 캡티브 포털 실제 동작 |
+| Wi-Fi | 연결 상태·SSID·IP·신호·MAC, [켬/끔] (0.4.0-dev), [다시 연결], [설정 모드] 2초 → AP 이름·비밀번호·QR(1분 표시, 탭하면 다시 1분)·주소·남은 시간, [설정 모드 끝내기] | 폰 캡티브 포털 실제 동작 |
 | 화면 | 상시 켜기, 밝기(백라이트 고정이면 숨김), 유지 시간, 취침 모드(켜기·시작·끝·취침 밝기), 메인 화면 구성(전체/선택, 4줄 항목), NVS 저장 | 백라이트 전류 실측 후 `AQ_BACKLIGHT_PWM` 결정 |
 | CO2 보정 | 확인 화면 [실행] 2초 → 드라이버 FRC (결과는 시리얼·`/api/info`) | 실외 420ppm으로 실제 FRC |
 | 설치 고도 | 저장 → NVS + SCD41 적용 | |
 | 온습도 출처 | 자동/SHT45/SEN68/SCD41, 정확도, NVS 저장 | SHT45 뺐다 꽂기 |
-| API 토큰 | 표시, [허브 연결] 2초 → 2분 창·남은 시간·"허브에 연결됨" (`/api/pair`), [재생성] 2초 → 생성·NVS 저장·OTA 비밀번호 갱신·창 닫음 | 허브 연결 실물 확인 |
+| API 토큰 | 허브 연결 [켬/끔] (0.4.0-dev), 표시, [허브 연결] 2초 → 2분 창·남은 시간·"허브에 연결됨" (`/api/pair`), [재생성] 2초 → 생성·NVS 저장·OTA 비밀번호 갱신·창 닫음 | 허브 연결 실물 확인 |
 | 터치 보정 | [시작] → 4점 보정 → NVS | |
 | 기기 정보 | 전압(분압기 없으면 "--"), 리셋 이유, 시각(현지), 팬 세정, [공장 초기화] 2초 | 분압기 달고 멀티미터 보정 (`v5 4.98`) |
 | 글자 크기 보기 | 크기별 쓰임새·예시, 끌어 스크롤 | 실물 글자 모양·숫자 24pt 줄 넘침 |

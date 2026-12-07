@@ -53,7 +53,7 @@
 | [DES-NET-05](#des-net-05-허브-시각--구현-허브실물-미확인) | 허브 시각 | `/api/subscribe`의 `time`으로 시각 맞춤 | 구현 (허브·실물 미확인) |
 | [DES-NET-06](#des-net-06-ota--구현-본-보드-envesp32는-2026-12-04부터-기기-확인-필요) | OTA | ArduinoOTA, 비밀번호 = API 토큰 | 구현 (기기 확인 필요) |
 | [DES-NET-07](#des-net-07-허브-연결-판정--구현) | 허브 연결 판정 | 창 = max(폴링 간격 × 2, 120초) | 구현 |
-| [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--설계-040-dev) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 IP 요청 거부 | 설계 (0.4.0-dev) |
+| [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
@@ -863,6 +863,7 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
   - 화면에 비밀번호·Wi-Fi QR 1분 (탭하면 다시 1분)
 - 새 설정 저장 전까지 기존 유지. 자격 증명이 있으면 10분 뒤 닫힘
 - STA 재연결 10→120초 간격, 모뎀 절전
+- Wi-Fi 끔 (0.4.0-dev, REQ-NET-18): 무선·mDNS·OTA 멈춤, 설정 모드는 그동안만 AP (DES-NET-08)
 - 코드: `lib/net_logic`, `src/net/`
 
 ### DES-NET-02 장비 ID·mDNS — 구현
@@ -891,6 +892,11 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 - 설정 모드 포털·"/" 안내문은 WebServer 그대로
 - `reasonPhrase`에 202 Accepted·204 No Content 추가
 
+**허브 연결 끔** (0.4.0-dev fc8e69c, REQ-NET-19, DES-NET-08)
+
+- 503 `{"error": "hub_disabled"}`: 구독 등록·해제·`/api/pair`는 누구든, 그 밖은 구독 주소에서 온 요청
+- 경로 확인 뒤·토큰 확인 전에 판정, 토큰 오답으로 세지 않음
+
 **요청 본문 제한** (2026-12-04, 스키마 변경 아님)
 
 - 본문이 2048 B(`Service::kMaxBody`)를 넘으면 413 `{"error": "본문이 너무 김"}`
@@ -903,7 +909,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -988,19 +994,36 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 
 - 0.4.0부터: 판정이 연결 안 됨이면 허브 아이콘 빨간 빗금, 허브 끔이면 판정과 상관없이 회색 (DEC-UI-49)
 
-### DES-NET-08 Wi-Fi·허브 연결 끄기 — 설계 (0.4.0-dev)
+### DES-NET-08 Wi-Fi·허브 연결 끄기 — 구현 (0.4.0-dev, 실물 미확인)
 
 설정 두 칸으로 Wi-Fi와 허브 연결을 따로 끔.
 
-만족: REQ-NET-18, REQ-NET-19, REQ-UI-56 · 결정: DEC-NET-09, DEC-UI-49 · 코드 `lib/ui/settings_model.h` (3e69895)
+만족: REQ-NET-18, REQ-NET-19, REQ-UI-56 · 결정: DEC-NET-09, DEC-UI-49·50 · 코드 아래 표 (3e69895·f73f3a6·fc8e69c·eb3ef4e)
 
 | 설정 | 기본 | 끄면 |
 |---|---|---|
-| `wifi_enabled` | 켬 | 무선 끔 (API·OTA·허브 시각·푸시 없음), 재부팅 뒤 유지, 다시 켜기는 화면에서만 |
-| `hub_enabled` | 켬 | push 안 함, 구독 안 받음, 허브(마지막 구독 주소 IP)의 API 요청 거부 → 앱 오프라인. 다른 LAN 기기는 그대로 |
+| `wifi_enabled` (태그 24) | 켬 | 무선 끔 (`WIFI_OFF`), 재연결·[다시 연결] 없음, mDNS·OTA 멈춤 → API·허브 시각·푸시 없음. 재부팅 뒤 유지, 다시 켜기는 화면에서만 |
+| `hub_enabled` (태그 25) | 켬 | push 안 함 (대기 중인 것도 버림), 허브 요청 503, 허브 연결 창 닫음 → 앱 오프라인. 다른 LAN 기기는 그대로 |
 
 - 상태바: 끔 = 회색, 켬인데 연결 불능 = 빨간 빗금 (DES-NET-07, UI_DESIGN §3.1)
-- 개발 때 정함: 저장 태그(DES-DATA-02), 거부 응답 코드, Edge 표시, 메뉴 위치·Wi-Fi 끄기 확인 상자
+- 0.3.x 저장값(태그 없음)은 둘 다 켬. `GET·POST /api/settings`에도 있음 (DES-NET-03)
+- **Wi-Fi 끔과 설정 모드**: 끔이어도 설정 모드는 열림 (AP만, `WIFI_AP`). 닫히면 (직접·10분, 설정 없어도) 무선 끔. 설정 모드 중 끄면 STA만 끊음. 부팅 때 끔이면 설정이 없어도 AP 안 엶
+- **허브 요청 거부** `net::hubRequestBlocked(hub_enabled, hub_host, remote_ip, path)`
+  - `/api/subscribe` (POST·DELETE)·`/api/pair`: 보낸 주소와 상관없이 거부
+  - 그 밖: 구독 주소(`hub_host`)에서 온 요청만 거부. `hub_host`는 지우지 않음
+  - `api::Service`가 경로 확인 뒤·토큰 검사 전에 503 → 오답 잠금(DES-SEC-03)에 안 걸림
+- 스냅샷: `hub_online` = `hub_enabled` && 최근 폴링 (새 칸 없음). Wi-Fi 끔이면 `wifi_connected` false·`ip` "--"·`rssi` 0
+- Edge 드라이버는 바꾸지 않음 (503을 응답 실패로 보아 앱에서 오프라인)
+
+| 위치 | 내용 |
+|---|---|
+| `lib/ui/settings_model.h` | `wifi_enabled`·`hub_enabled` (3e69895) |
+| `lib/settings/config.cpp` | 태그 24·25 Bool, 골든 바이트 V3 유지 + 새 골든 |
+| `lib/net_logic` | `WifiLogic::setEnabled`·`enabled`, 명령 `kCmdStaOff`·`kCmdRadioOff`, `hubRequestBlocked` |
+| `lib/api/api.cpp` | 503 `hub_disabled` |
+| `lib/ui/ui_logic` | `LinkIcon` Off·Down·Up, `wifiIconState`·`hubIconState` |
+| `lib/ui/menu`, `src/display/screen_main.cpp`·`screen_net.cpp` | 상태바 아이콘, Wi-Fi·API 토큰 화면 [켬/끔] (DEC-UI-50) |
+| `src/net/net.cpp`, `src/main.cpp` | net loop가 `wifi_enabled`를 따라감, `stopServices`, 허브 끔이면 페어링 창 닫기 |
 
 ## 7. 보안 (SEC)
 
@@ -1042,7 +1065,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 | `lib/net_logic` `PairWindow` | 2분 `kOpenMs`, `take()` 한 번만, "허브에 연결됨" 30초 `recentlyPaired`, `formatMinSec` "1:58" |
 | `lib/api` `Service::pair` | `Route::Pair`, 창 밖 403 → `AuthLimiter::onFail`, 잠김 429 |
 | `lib/ui/menu` `ActionType::OpenPairing` | [허브 연결] `kTokenPair` 2초 |
-| `src/net` | `openPairing`·`closePairing` |
+| `src/net` | `openPairing`·`closePairing`. 허브 연결 끔이면 열린 창을 닫고 열지 않음, `/api/pair` 503 (0.4.0-dev eb3ef4e, DES-NET-08) |
 | `src/main.cpp` | 토큰 화면이 아니면 닫음, 재생성 때 닫음 |
 | `src/display/screens.cpp` | `drawToken` |
 
@@ -1217,7 +1240,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 만족: REQ-DATA-05·06, REQ-SEN-04
 
 - 비밀값은 DES-SEC-02
-- 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기·메인 복귀 시간 (태그 23 `menu_timeout_s`, 2026-12-06 fw 0.3.0. 태그가 없는 옛 저장값·범위 밖은 30초, 형식 버전 1 그대로)
+- 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기·메인 복귀 시간 (태그 23 `menu_timeout_s`, 2026-12-06 fw 0.3.0. 태그가 없는 옛 저장값·범위 밖은 30초, 형식 버전 1 그대로)·연결 끄기 (태그 24 `wifi_enabled`·25 `hub_enabled`, 0.4.0-dev, 태그 없으면 켬)
 - 마지막 세정 기록은 NVS `aqfan`에 따로 (DES-SEN-05)
 
 ---

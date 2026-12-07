@@ -13,8 +13,8 @@
 |---|---|---|
 | 실물 확인 | 18 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 6 |
 | 실물 부분 확인 | 16 | 구현 · 실물 부분 확인 12, 구현 · 시험 통과 · 실물 부분 확인 4 |
-| 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
-| 설계 | 9 | 설계 초안 5: 4, 설계 5 (0.4.0-dev 개발 중 3 포함) |
+| 실물 미확인 | 102 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 6 |
+| 설계 | 6 | 설계 초안 5: 4, 설계 2 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 폐기 | 23 | 대체 ID는 상태 칸에 |
@@ -27,8 +27,8 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 36 | 1 | 0 | 0 | 14 |
-| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 1 | 14 | 2 | 0 | 0 | 0 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
+| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 1 | 16 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 7 | 2 | 9 | 0 | 0 | 0 | 1 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
@@ -201,7 +201,7 @@
 | REQ-UI-53 | DES-UI-02, DES-NET-03, DES-DATA-02 | DEC-UI-46 | lib/ui/menu (`Menu::tick` 메인 복귀, `setPairingActive`·`setWifiSetupActive` 예외), lib/ui/settings_model.h (`menu_timeout_s`, `kMenuTimeoutRange`), lib/ui/touch_layout.h·src/display/screen_settings.cpp ("복귀 (초)" −/+), lib/settings/config.cpp (태그 23), lib/api (`menu_timeout_s`), src/main.cpp (`pollTouch` → `g_menu.tick`, `updateScreen` → `setPairingActive`) | test_menu (복귀·예외·스텝퍼, b9941f2), test_settings (태그 23 왕복·0.2.x 골든 바이트 → 30·범위 밖), test_api (menu_timeout_s 400), 시뮬레이터 display.png | VER-UI-53 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-53] |
 | REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-55 | DES-NET-06, DES-UI-01 | DEC-UI-48 | src/display/ota_box.cpp (`drawOtaBox`, e23a92f·0f67f6a), lib/ui/ui_logic.h (`otaDecile`), src/net/net.cpp (`setOtaListener`, 인증 실패는 안 알림, c64e12b·12a693a), src/main.cpp (`onOtaEvent`, 화면 깨우기·실패 뒤 1.5초 복귀, 62197ab·ef134f2) | test_ui `test_ota_decile`, 시뮬레이터 ota_box.png·ota_box_fail.png | VER-UI-55 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^ui-55] |
-| REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49 | lib/ui/settings_model.h (`wifi_enabled`·`hub_enabled`, 3e69895), 상태바 그리기는 개발 중 | — | VER-UI-56 (T·H) | 설계 (0.4.0-dev 개발 중)[^ui-56] |
+| REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·API 토큰 [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6) | test_ui (`test_link_icon_states`), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.0-dev)[^ui-56] |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
@@ -234,8 +234,8 @@
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (NodeMCU-32S)[^net-15] |
 | REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 | REQ-NET-17 | DES-NET-03, DES-NET-04 | DEC-NET-08, DEC-SYS-03 | lib/net_logic (`BoundedSend`·`SendStats`·`LogThrottle`·`buildPushHead`·`parseHttpStatus`, 5be8eab), src/net/net.cpp (`writeBounded`, API 응답 0.8초·푸시 1초), lib/api (`/api/info` `net`), Edge edge-driver/src/aq/httpwire.lua (`read_request`, push 요청을 Content-Length만큼만 읽음, ecb1058) | test_net (`test_bounded_send_done_in_pieces`·`test_bounded_send_waits_then_gives_up_at_budget`·`test_bounded_send_error_and_millis_wrap`·`test_send_stats_and_log_throttle`·`test_push_head_and_status_line`), test_api, Edge tests/lua/test_httpwire.lua (`read_request` 9개)·run_tests.py "짧은 push 요청이 기다림 없이 바로 처리됨" | VER-NET-17 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^net-17] |
-| REQ-NET-18 | DES-NET-08, DES-DATA-02 | DEC-NET-09 | lib/ui/settings_model.h (`wifi_enabled`, 3e69895), 무선 끄기·저장은 개발 중 | — | VER-NET-18 (T·H) | 설계 (0.4.0-dev 개발 중)[^ui-56] |
-| REQ-NET-19 | DES-NET-08, DES-NET-03, DES-NET-04 | DEC-NET-09 | lib/ui/settings_model.h (`hub_enabled`, 3e69895), 허브 요청 거부·push·구독 막기는 개발 중 | — | VER-NET-19 (T·H) | 설계 (0.4.0-dev 개발 중)[^ui-56] |
+| REQ-NET-18 | DES-NET-08, DES-NET-01, DES-DATA-02 | DEC-NET-09, DEC-UI-50 | lib/settings/config.cpp (태그 24), lib/net_logic (`WifiLogic::setEnabled`·`kCmdStaOff`·`kCmdRadioOff`), src/net/net.cpp (`stopServices`), src/main.cpp, lib/ui/menu (fc8e69c·eb3ef4e·f73f3a6) | test_settings (`test_settings_wifi_hub_enabled`, `test_v3_golden_bytes_load_with_wifi_hub_enabled`), test_net (`test_wifi_disable_enable`·`test_wifi_disabled_at_boot`·`test_wifi_disabled_setup_mode`·`test_wifi_disable_during_setup_mode`) | VER-NET-18 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.0-dev)[^ui-56] |
+| REQ-NET-19 | DES-NET-08, DES-NET-03, DES-NET-04, DES-SEC-05 | DEC-NET-09 | lib/settings/config.cpp (태그 25), lib/net_logic (`hubRequestBlocked`), lib/api/api.cpp (503 `hub_disabled`, 토큰 검사 전), src/net/net.cpp (push 막기·페어링 창 닫기) (fc8e69c·eb3ef4e) | test_net (`test_hub_request_blocked`), test_api (`test_hub_disabled_blocks_hub_requests`), test_settings | VER-NET-19 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.0-dev)[^ui-56] |
 
 ## 7. 보안 (SEC)
 
@@ -348,7 +348,7 @@
 [^net-17]: 2026-12-06 NodeMCU-32S: 0.3.1은 약 2분마다 task_wdt 재부팅 (40분에 `watchdog_count` 12 → 32). 0.3.2 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, 0.3.3·0.3.4에서도 36 그대로. 허브 푸시 (fw 0.3.4, Edge ecb1058): 고치기 전 허브 push 포트 curl 첫 응답 약 3.04초 (4회), 기기 `net` push_ok 0·push_fail 16 (Edge push_server가 `receive(512)`로 읽어 짧은 요청도 3초 시간 제한까지 기다림, 기기는 응답을 450 ms만 기다려 0.3.2 이전 800 ms 때부터 늘 실패로 셌을 것) → 드라이버 재설치 (포트 35417 → 47297, 기기가 약 1분 안에 새 포트 받음) 뒤 curl 첫 응답 0.028~0.158초 (4회), SHT45 뽑았다 꽂음 → push_ok 0 → 2 (오류·복구 이벤트), push_fail 16 그대로. 메모리 부족을 일부러 만든 시험·24시간 관찰은 아직.
 [^st-09]: 2026-12-06 Edge ecb1058 뒤 허브가 기기 push(SHT45 오류·복구 2건)에 200으로 응답함 (기기 push_ok 0 → 2). 받은 뒤 바로 다시 읽어 앱 상태가 바뀌는지는 아직 따로 확인 안 함 → 실물 미확인 유지.
 [^ui-55]: 2026-12-06 NodeMCU-32S: 0.3.3 → 0.3.4 OTA에는 상자 없음 (받는 쪽이 0.3.3, 정상), 0.3.4가 받는 두 번째 OTA에서 상자 표시 (사용자 통과). 화면 꺼진 상태 OTA·틀린 토큰 때 화면 그대로·실패 상자는 미확인.
-[^ui-56]: 2026-12-07 백로그 B11 (0.4.0-dev): 설정 칸만 들어감 (3e69895, 버전 표기 8d9ef9c). UI·드라이버 커밋이 합쳐지면 코드·시험 열을 채움.
+[^ui-56]: 2026-12-07 백로그 B11 (0.4.0-dev): 설정 칸 3e69895, 화면 f73f3a6, 드라이버 fc8e69c·eb3ef4e, 합침 d606f03. native 328 통과, esp32 플래시 65.7%·RAM 18.1%. 실물 확인 전 (Wi-Fi 끔/켬, 끔 상태 설정 모드, 허브 끔 때 앱 오프라인·다른 IP 정상).
 [^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
 [^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한 40KB (사용자 2026-12-06): 24시간 최소 40KB 이상은 미확인, 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].
