@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-08 mDNS 없는 장치를 앱에 더하는 길(/24 스캔·가짜 장치 mDNS 광고)은 지금은 두기(사용자) — 문서 영향: docs/spec/decisions.md#dec-st-06 — 반영: ☑
 - [확인] 2026-12-08 Hub v3, BwAQM10in1 2026-12-07T15:18:28 채널 배포 뒤 앱 주변 기기 검색 → 빈 기기 안 생김, logcat `기기 추가 안 함`(사용자·PM 세션) — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md — 반영: ☑
 - [ST] 기기 검색이 mDNS로 못 찾을 때 빈 수동 기기 '공기질 측정기 (IP 입력 필요)'를 더는 만들지 않음, 로그만 (REQ-ST-02 폐기 → REQ-ST-19, DEC-ST-06). 예전 `aqmon-manual` 기기는 그대로 동작 — 문서 영향: docs/spec/requirements.md, docs/spec/design.md#des-st-02, docs/spec/decisions.md#dec-st-06, docs/spec/traceability.md, docs/edge/install.md, docs/build-manual.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-05 TFT 모듈 J1 점퍼 열림(사용자) → TFT VCC를 레인 5V 칸에 꽂음, 모듈 레귤레이터로 3.3V — 문서 영향: docs/spec/design.md#des-pwr, docs/spec/decisions.md — 반영: ☑ (6bc30eb DEC-PWR-07)
