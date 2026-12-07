@@ -671,7 +671,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 | **S8 기기 추가·페어링** | 앱 › 기기 추가 › 주변 기기 검색 → "공기질 측정기 xxxx" → 측정기 메뉴 › API 토큰 › **[허브 연결] 2초**, 그 화면에서 2분 안에 대기 | 화면 "허브에 연결됨", 앱에 값 갱신, `/api/info` `hub_registered`·`time_synced` true, 시계 표시 | REQ-SEC-11·12, REQ-ST-14~16 |
 | **S9 전압 분압** | 분압기 장착 후 `AQ_HAS_VSENSE=1`로 빌드 → 멀티미터 값으로 `v5_scale`·`v33_scale` 보정 | 센서 값 화면 "5V (GPIO 34)"·"3.3V (GPIO 35)" 표시, 멀티미터 대비 ±2% | REQ-PWR-04·07 |
 
-- 못 찾으면 "공기질 측정기 (IP 입력 필요)" → 기기 설정 **기기 IP** 입력. 공유기 DHCP 고정 IP 권장
+- 못 찾으면 기기가 생기지 않음 → 측정기 Wi-Fi 연결, 허브와 같은 LAN인지 확인 후 다시 검색. 공유기 DHCP 고정 IP 권장
 - 판을 접고 케이스에 넣은 뒤 S4·S6·S8을 다시 짧게 확인 (선이 눌려 끊기지 않았는지)
 
 [^s7]: 근거: [design.md](spec/design.md) DES-HW-06·07 ("확인 순서 `esp32_i2cscan` → `esp32_tfttest` → `esp32`"), [sensors.md](sensors.md), [project-log.md](project-log.md) §3 (2026-12-03 실물 기록), [edge/install.md](edge/install.md), [measurements/2026-12-04-device-checklist.md](measurements/2026-12-04-device-checklist.md).
@@ -780,7 +780,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 | Edge: capability 만든 직후 403 | 잠시 뒤 같은 명령 다시 |
 | Edge 업로드 422 `Capability does not exist` | capability 등록(1단계) 안 했거나 다른 네임스페이스 |
 | Edge 업로드 400 `Invalid device profile` | presentation(3단계) 빠짐 |
-| 앱에서 기기를 못 찾음 | "IP 입력 필요" 기기 → 기기 설정 기기 IP. 폴링 2번 실패 시 드라이버가 mDNS로 재검색 |
+| 앱에서 기기를 못 찾음 | 측정기 Wi-Fi·같은 LAN 확인 후 다시 검색 (빈 기기는 안 생김, DEC-ST-06). 폴링 2번 실패 시 드라이버가 mDNS로 재검색 |
 | 허브 연결이 안 됨 | [허브 연결] 2초 후 **토큰 화면에서** 2분 대기 (화면 떠나거나 꺼지면 닫힘). 예전 펌웨어(404)는 수동 토큰 입력 |
 | 푸시가 `→ -1` 자주 | 모뎀 절전. `net.cpp` `kPushConnectTimeoutMs` 늘림 |
 | 5V 경고·브라운아웃 | 어댑터 2A·짧고 굵은 케이블. `brownout_count` 확인 |

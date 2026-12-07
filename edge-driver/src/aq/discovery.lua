@@ -1,4 +1,5 @@
--- 기기 검색: mDNS _aqmon._tcp. 찾지 못하면 '수동' 기기 하나를 만들어 preference에 IP를 넣게 함.
+-- 기기 검색: mDNS _aqmon._tcp. 찾은 장비만 추가하고, 못 찾으면 로그만 남김 (DEC-ST-06).
+-- 예전 판이 만든 수동 기기 (DNI aqmon-manual)는 그대로 폴링·중복 방지 대상 (기기 IP preference).
 -- 기기 구분은 IP가 아닌 장비 ID (TXT id → 인스턴스 이름 aqmon-xxxx 순, DEC-NET-04·REQ-ST-03). DNI = "aqmon-<id>"
 
 local log = require "log"
@@ -68,9 +69,8 @@ end
 
 -- driver.discovery 콜백: should_continue()가 false가 될 때까지 몇 번 시도
 function M.handler(driver, _, should_continue)
-  local known_dni, known_id = {}, {}
+  local known_id = {}
   for _, dev in ipairs(driver:get_devices()) do
-    known_dni[dev.device_network_id] = true
     local id = M.id_of(dev)
     if id then known_id[id] = true end -- 수동 IP로 추가해 둔 같은 장비도 포함
   end
@@ -93,9 +93,9 @@ function M.handler(driver, _, should_continue)
     if found_any then break end
   end
 
-  if not found_any and not known_dni[M.MANUAL_DNI] then
-    log.warn("[aq] mDNS로 못 찾음 → 수동 기기 생성. 설정에서 기기 IP를 입력하세요")
-    create(driver, M.MANUAL_DNI, "공기질 측정기 (IP 입력 필요)")
+  -- 빈 '수동' 기기는 만들지 않음: 주변 기기 검색마다 정체 모를 기기가 생겼음 (DEC-ST-06)
+  if not found_any then
+    log.info("[aq] mDNS(_aqmon._tcp)로 측정기를 못 찾음: 기기 추가 안 함. 측정기 전원·Wi-Fi, 허브와 같은 LAN인지 확인")
   end
 end
 

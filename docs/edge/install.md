@@ -148,7 +148,7 @@ smartthings edge:drivers:install
 
 - mDNS `_aqmon._tcp`로 찾으면 장비마다 "공기질 측정기 xxxx"가 생김[^xxxx]
 - 기기 구분은 IP가 아닌 장비 ID (DNI `aqmon-xxxx`)
-- 못 찾으면 "공기질 측정기 (IP 입력 필요)"가 하나 생김 → 기기 설정에서 **기기 IP** 입력
+- 못 찾으면 기기를 만들지 않음 (logcat `[aq] mDNS(_aqmon._tcp)로 측정기를 못 찾음`) → 측정기 전원·Wi-Fi, 허브와 같은 LAN인지 확인 후 다시 검색 (DEC-ST-06)
 
 **3. 허브 연결** (토큰 자동 전달, REQ-SEC-11·12, REQ-ST-15~17)
 
@@ -177,8 +177,9 @@ smartthings edge:drivers:install
 - 드라이버는 폴링이 2번 연속 실패하면 mDNS로 같은 장비 ID의 IP를 다시 찾음 (기기 IP preference가 비었을 때만)
 - 주소가 바뀌면 `/api/info`의 `device_id`로 그 주소의 장비가 맞는지 확인, 다른 장비면 실패로 셈
 
-**6. 수동 IP 기기**
+**6. 수동 IP 기기** (2026-12-08 전 드라이버가 만든 "공기질 측정기 (IP 입력 필요)")
 
+- 새로 만들지 않음 (DEC-ST-06). 이미 있는 것은 기기 IP preference로 그대로 동작
 - 수동 IP로 추가한 기기는 `/api/info`의 `device_id`를 기억함 → 나중에 mDNS로 같은 장비가 보여도 새로 만들지 않음
 - 이미 등록된 장비의 IP를 수동 기기에 넣으면 '센서 상태'에 "중복: xxxx 장비는 이미 등록됨"이 뜨고 오프라인 → 그 수동 기기를 삭제
 
@@ -217,7 +218,7 @@ python edge-driver/tools/fake_device.py --port 8080 --token test-token --id a1b2
 python edge-driver/tools/fake_device.py --port 8081 --token test-token --id c3d4 --sub-file edge-driver/tools/fake_device_sub_c3d4.json
 ```
 
-- mDNS 광고를 안 함 → 앱에서 검색하면 "IP 입력 필요" 기기가 생김 → 기기 IP에 `PC의 IP:8080`, API 토큰 `test-token`
+- mDNS 광고를 안 함 → 앱 검색으로는 안 생김. 예전에 만든 수동 기기가 있으면 기기 IP에 `PC의 IP:8080`, API 토큰 `test-token`. 새로 더하는 길은 미정 (DEC-ST-06 남은 것)
 - Windows 방화벽이 8080 수신을 막으면 허브가 못 붙음 (처음 실행 때 뜨는 방화벽 창에서 '개인 네트워크' 허용)
 
 콘솔 명령
