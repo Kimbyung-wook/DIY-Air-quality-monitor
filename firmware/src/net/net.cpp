@@ -484,6 +484,7 @@ void loop(uint32_t now_ms) {
   // Wi-Fi 켬·끔 (B11): 설정(메뉴·API)이 바뀌면 따라감
   const cfg::Config& conf = g_host->config();
   if (conf.ui.wifi_enabled != g_logic.enabled()) apply(g_logic.setEnabled(conf.ui.wifi_enabled, now_ms));
+  // Wi-Fi 끔이면 연결 안 됨 → Status connected false·ip "--"·rssi 0 (화면 Wi-Fi 줄, B11)
   const bool up = g_logic.enabled() && WiFi.status() == WL_CONNECTED;
   apply(g_logic.poll(hasCreds(), up, now_ms));
   if (g_st.ap_active) g_dns.processNextRequest();
@@ -517,8 +518,9 @@ void loop(uint32_t now_ms) {
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
-  if (!conf.ui.hub_enabled) {  // 허브 연결 끔 (B11): 대기 중인 이벤트도 버림
+  if (!conf.ui.hub_enabled) {  // 허브 연결 끔 (B11): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
     if (g_push.size() > 0) g_push.clear();
+    closePairing();
   } else if (const net::PushEvent* e = g_push.due(now_ms)) {
     g_push.result(sendPush(*e), now_ms);
   }
@@ -542,6 +544,7 @@ void tokenChanged() {
 void setOtaListener(OtaListener fn) { g_ota_listener = fn; }
 
 void openPairing(uint32_t now_ms) {
+  if (!g_host->config().ui.hub_enabled) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
   g_api->pairing().open(now_ms);
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = false;
