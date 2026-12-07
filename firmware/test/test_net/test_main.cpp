@@ -398,8 +398,79 @@ void test_push_head_and_status_line() {
   TEST_ASSERT_EQUAL(-1, net::parseHttpStatus(nullptr));
 }
 
+// B11: Wi-Fi 끔 → 무선 끔, 재연결 없음. 다시 켜면 바로 연결
+void test_wifi_disable_enable() {
+  WifiLogic w;
+  TEST_ASSERT_EQUAL(kCmdConnect, w.begin(true, 0));
+  TEST_ASSERT_EQUAL(kCmdNone, w.setEnabled(true, 100));  // 같은 값
+  TEST_ASSERT_EQUAL(kCmdRadioOff, w.setEnabled(false, 1000));
+  TEST_ASSERT_FALSE(w.enabled());
+  for (uint32_t t = 2000; t < 600000; t += 5000) TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, t));
+  TEST_ASSERT_EQUAL(kCmdNone, w.requestReconnect(600000));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.setEnabled(true, 700000));
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(true, false, 709999));
+  TEST_ASSERT_EQUAL(kCmdConnect, w.poll(true, false, 710000));  // 재시도 간격은 처음부터 (10초)
+}
+
+// B11: 부팅 때 Wi-Fi 끔이면 설정이 없어도 설정 모드를 열지 않고 무선 끔
+void test_wifi_disabled_at_boot() {
+  WifiLogic w;
+  TEST_ASSERT_EQUAL(kCmdRadioOff, w.begin(false, 0, false));
+  TEST_ASSERT_FALSE(w.setupActive());
+  TEST_ASSERT_EQUAL(kCmdNone, w.poll(false, false, 60000));
+  TEST_ASSERT_EQUAL(kCmdRadioOff, w.begin(true, 0, false));
+}
+
+// B11: Wi-Fi 끔이어도 메뉴로 설정 모드는 열림. 닫힐 때(직접·10분) 무선도 끔
+void test_wifi_disabled_setup_mode() {
+  WifiLogic w;
+  w.begin(true, 0, false);
+  TEST_ASSERT_EQUAL(kCmdStartAp, w.requestSetup(1000));
+  TEST_ASSERT_EQUAL(kCmdStopAp | kCmdRadioOff, w.requestStopSetup());
+  // 설정이 없어도 Wi-Fi 끔이면 10분 뒤 닫힘
+  WifiLogic v;
+  v.begin(false, 0, false);
+  TEST_ASSERT_EQUAL(kCmdStartAp, v.requestSetup(1000));
+  TEST_ASSERT_EQUAL(600, v.apSecondsLeft(false, 1000));
+  TEST_ASSERT_EQUAL(kCmdNone, v.poll(false, false, 600999));
+  TEST_ASSERT_EQUAL(kCmdStopAp | kCmdRadioOff, v.poll(false, false, 601000));
+  TEST_ASSERT_FALSE(v.setupActive());
+}
+
+// B11: 설정 모드 중 Wi-Fi 끔 → STA만 끊고 AP 유지, 켜면 연결
+void test_wifi_disable_during_setup_mode() {
+  WifiLogic w;
+  w.begin(true, 0);
+  w.requestSetup(1000);
+  TEST_ASSERT_EQUAL(kCmdStaOff, w.setEnabled(false, 2000));
+  TEST_ASSERT_TRUE(w.setupActive());
+  TEST_ASSERT_EQUAL(kCmdConnect, w.setEnabled(true, 3000));
+  TEST_ASSERT_EQUAL(kCmdStopAp, w.requestStopSetup());  // 켬이면 무선은 그대로
+}
+
+// B11: 허브 연결 끔 → 구독·허브 연결은 누구든, 나머지는 구독 주소에서 온 것만 거부
+void test_hub_request_blocked() {
+  const char* hub = "192.168.0.10";
+  TEST_ASSERT_FALSE(hubRequestBlocked(true, hub, hub, "/api/status"));
+  TEST_ASSERT_FALSE(hubRequestBlocked(true, hub, "192.168.0.20", "/api/subscribe"));
+  TEST_ASSERT_TRUE(hubRequestBlocked(false, hub, hub, "/api/status"));
+  TEST_ASSERT_TRUE(hubRequestBlocked(false, hub, hub, "/api/settings"));
+  TEST_ASSERT_FALSE(hubRequestBlocked(false, hub, "192.168.0.20", "/api/status"));  // 대시보드 등
+  TEST_ASSERT_FALSE(hubRequestBlocked(false, hub, "192.168.0.100", "/api/status"));  // 앞부분만 같은 주소
+  TEST_ASSERT_TRUE(hubRequestBlocked(false, hub, "192.168.0.20", "/api/subscribe"));
+  TEST_ASSERT_TRUE(hubRequestBlocked(false, "", "192.168.0.20", "/api/subscribe"));
+  TEST_ASSERT_TRUE(hubRequestBlocked(false, "", "192.168.0.20", "/api/pair"));
+  TEST_ASSERT_FALSE(hubRequestBlocked(false, "", "192.168.0.20", "/api/status"));  // 구독 주소 없음
+  TEST_ASSERT_FALSE(hubRequestBlocked(false, nullptr, nullptr, "/api/info"));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_wifi_disable_enable);
+  RUN_TEST(test_wifi_disabled_at_boot);
+  RUN_TEST(test_wifi_disabled_setup_mode);
+  RUN_TEST(test_wifi_disable_during_setup_mode);
+  RUN_TEST(test_hub_request_blocked);
   RUN_TEST(test_bounded_send_done_in_pieces);
   RUN_TEST(test_bounded_send_waits_then_gives_up_at_budget);
   RUN_TEST(test_bounded_send_error_and_millis_wrap);

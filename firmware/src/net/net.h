@@ -46,7 +46,10 @@ void loop(uint32_t now_ms);
 void requestSetup(uint32_t now_ms);
 void stopSetup();
 void showSecret(uint32_t now_ms);  // 설정 모드 화면 탭 → 비밀번호·QR 다시 1분
-void reconnect(uint32_t now_ms);
+void reconnect(uint32_t now_ms);  // Wi-Fi 끔(B11)이면 아무것도 안 함
+// Wi-Fi 켬·끔·허브 연결 켬·끔 (B11)은 config().ui.wifi_enabled·hub_enabled를 loop가 보고 따라감 (따로 부를 것 없음).
+// Wi-Fi 끔: 무선 끔, 재연결 없음, mDNS·OTA 멈춤. 설정 모드는 열 수 있음 (그동안만 AP).
+// 허브 연결 끔: push 안 함 (대기 중인 것도 버림), 허브 요청은 API가 503 hub_disabled (net::hubRequestBlocked)
 void tokenChanged();  // OTA 비밀번호 갱신
 
 // OTA 진행 알림 (B10, 0.3.4): OTA 동안 loop가 ArduinoOTA.handle() 안에서 막히므로 화면은 이 콜백 안에서 바로 그려야 함.

@@ -32,7 +32,8 @@ net::WifiLogic g_logic;
 net::PushQueue g_push;
 net::SecretReveal g_reveal;  // AP 비밀번호·QR 1분 표시
 Status g_st;
-bool g_services_up = false;  // mDNS·OTA (처음 연결 때 한 번)
+bool g_services_up = false;  // mDNS·OTA (연결되면 시작, Wi-Fi 끔이면 멈춤 B11)
+bool g_ota_advertised = false;  // mDNS _arduino._tcp 광고 (mDNS를 다시 시작하면 다시)
 // ArduinoOTA는 begin 뒤나 비밀번호를 한 번 정한 뒤에는 setPassword가 무시됨 → 토큰이 바뀌면 객체를 새로 만든다
 ArduinoOTAClass* g_ota = nullptr;
 // OTA 중 loop 워치독을 우리가 껐는지 (0.3.2). ArduinoOTA는 Update.begin 실패(메모리 부족 등) 때 onStart 없이
@@ -73,7 +74,8 @@ void connectSta() {
   if (c.wifi_ssid[0] == '\0') return;
   Serial.printf("[wifi] %s 연결 시도\n", c.wifi_ssid);
   WiFi.disconnect(false, false);
-  WiFi.begin(c.wifi_ssid, c.wifi_pass[0] ? c.wifi_pass : nullptr);
+  WiFi.begin(c.wifi_ssid, c.wifi_pass[0] ? c.wifi_pass : nullptr);  // 무선이 꺼져 있었으면 STA를 다시 켬 (B11)
+  WiFi.setSleep(true);  // 모뎀 절전 (WIFI_OFF 뒤에도 같게)
 }
 
 uint32_t hwRandom() { return esp_random(); }
@@ -82,7 +84,8 @@ void startAp() {
   // WPA2 + 열 때마다 새 무작위 숫자 8자리 (DEC-SEC-01). NVS에 저장하지 않음
   net::makeApPassword(hwRandom, g_st.ap_pass);
   g_reveal.show(millis());
-  WiFi.mode(WIFI_AP_STA);  // 기존 STA 연결은 유지
+  // 기존 STA 연결은 유지. Wi-Fi 끔(B11)이면 AP만 (설정 모드 동안만 무선 켬)
+  WiFi.mode(g_logic.enabled() ? WIFI_AP_STA : WIFI_AP);
   WiFi.softAP(g_st.ap_name, g_st.ap_pass);  // 접속이 없으면 10분 뒤 닫힘 (설정이 있을 때)
   g_dns.start(53, "*", WiFi.softAPIP());
   WiFi.scanNetworks(true);
@@ -105,10 +108,22 @@ void stopAp() {
   Serial.println("[wifi] 설정 모드 닫음");
 }
 
+void stopServices();
+
 void apply(uint8_t cmd) {
   if (cmd & net::kCmdStartAp) startAp();
   if (cmd & net::kCmdStopAp) stopAp();
   if (cmd & net::kCmdConnect) connectSta();
+  if (cmd & (net::kCmdStaOff | net::kCmdRadioOff)) {  // Wi-Fi 끔 (B11): 서비스 멈추고 STA 끊기
+    stopServices();
+    WiFi.disconnect(false, false);
+  }
+  if (cmd & net::kCmdRadioOff) {
+    WiFi.mode(WIFI_OFF);
+    Serial.println("[wifi] 끔 (설정)");
+  } else if (cmd & net::kCmdStaOff) {
+    Serial.println("[wifi] 끔 (설정), 설정 모드 끝나면 무선도 끔");
+  }
 }
 
 void servePortal() {
@@ -330,10 +345,9 @@ void startOta() {
                   static_cast<unsigned>(heap_caps_get_largest_free_block(kHeap8)));
   });
   g_ota->begin();
-  static bool advertised = false;  // _arduino._tcp 광고 (비밀번호 있음), 한 번만
-  if (!advertised) {
+  if (!g_ota_advertised) {  // _arduino._tcp 광고 (비밀번호 있음), mDNS를 시작할 때마다 한 번
     MDNS.enableArduino(3232, true);
-    advertised = true;
+    g_ota_advertised = true;
   }
   Serial.println("[ota] 준비 (포트 3232, 비밀번호 = API 토큰)");
 }
@@ -354,6 +368,21 @@ void startServices() {
   } else {
     startOta();
   }
+}
+
+// Wi-Fi 끔 (B11): OTA·mDNS 멈춤 (HTTP 서버는 그대로: 무선이 꺼지면 요청이 안 오고, 설정 모드 AP에서는 포털).
+// 다시 연결되면 loop가 startServices로 다시 시작. OTA 중에는 loop가 막혀 여기에 오지 않음
+void stopServices() {
+  if (!g_services_up) return;
+  g_services_up = false;
+  if (g_ota != nullptr) {
+    g_ota->end();
+    delete g_ota;
+    g_ota = nullptr;
+  }
+  MDNS.end();
+  g_ota_advertised = false;
+  Serial.println("[net] mDNS·OTA 끔");
 }
 
 // 허브 푸시 타임아웃 (D1): 허브와 측정기는 같은 LAN(같은 공유기)이라 TCP 연결은 보통 수 ms, 허브 Edge 드라이버의
@@ -446,13 +475,17 @@ void begin(Host* host, api::Backend* backend, const char* fw_version) {
   g_server.onNotFound(handleAll);
   g_server.begin();
 
-  apply(g_logic.begin(hasCreds(), millis()));
+  apply(g_logic.begin(hasCreds(), millis(), host->config().ui.wifi_enabled));
 }
 
 void loop(uint32_t now_ms) {
   if (g_restart_pending && static_cast<int32_t>(now_ms - g_restart_at) >= 0) ESP.restart();
 
-  const bool up = WiFi.status() == WL_CONNECTED;
+  // Wi-Fi 켬·끔 (B11): 설정(메뉴·API)이 바뀌면 따라감
+  const cfg::Config& conf = g_host->config();
+  if (conf.ui.wifi_enabled != g_logic.enabled()) apply(g_logic.setEnabled(conf.ui.wifi_enabled, now_ms));
+  // Wi-Fi 끔이면 연결 안 됨 → Status connected false·ip "--"·rssi 0 (화면 Wi-Fi 줄, B11)
+  const bool up = g_logic.enabled() && WiFi.status() == WL_CONNECTED;
   apply(g_logic.poll(hasCreds(), up, now_ms));
   if (g_st.ap_active) g_dns.processNextRequest();
   g_server.handleClient();
@@ -485,7 +518,12 @@ void loop(uint32_t now_ms) {
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
-  if (const net::PushEvent* e = g_push.due(now_ms)) g_push.result(sendPush(*e), now_ms);
+  if (!conf.ui.hub_enabled) {  // 허브 연결 끔 (B11): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
+    if (g_push.size() > 0) g_push.clear();
+    closePairing();
+  } else if (const net::PushEvent* e = g_push.due(now_ms)) {
+    g_push.result(sendPush(*e), now_ms);
+  }
 }
 
 void requestSetup(uint32_t now_ms) {
@@ -506,6 +544,7 @@ void tokenChanged() {
 void setOtaListener(OtaListener fn) { g_ota_listener = fn; }
 
 void openPairing(uint32_t now_ms) {
+  if (!g_host->config().ui.hub_enabled) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
   g_api->pairing().open(now_ms);
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = false;
@@ -520,7 +559,8 @@ void closePairing() {
 }
 
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {
-  if (g_host->config().hub_host[0] == '\0') return;
+  const cfg::Config& c = g_host->config();
+  if (c.hub_host[0] == '\0' || !c.ui.hub_enabled) return;  // 허브 연결 끔이면 보내지 않음 (B11)
   g_push.push(event, value, ts_s, now_ms);
 }
 

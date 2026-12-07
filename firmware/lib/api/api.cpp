@@ -586,6 +586,12 @@ Response Service::handle(const Request& q) {
   const Route route = match(q.method, q.path);
   if (route == Route::NotFound) return error(404, "not found");
   if (route == Route::MethodNotAllowed) return error(405, "method not allowed");
+  // 허브 연결 끔 (B11): 구독·허브 연결은 누구든, 그 밖은 구독 주소(허브)에서 온 요청만 거부 → 허브 앱에서 오프라인.
+  // 토큰 검사 전 (허브가 계속 두드려도 토큰 오답 잠금에 안 걸리게). 구독 주소는 지우지 않음 (허브 구분용)
+  {
+    const cfg::Config& c = b_->config();
+    if (net::hubRequestBlocked(c.ui.hub_enabled, c.hub_host, q.remote_ip, q.path)) return error(503, "hub_disabled");
+  }
   // 본문 크기 제한 (D6): kMaxBody보다 길면 JSON을 읽지 않고 413 (긴 본문은 kMaxBody+1 바이트까지만 셈)
   if (q.body != nullptr) {
     size_t n = 0;
