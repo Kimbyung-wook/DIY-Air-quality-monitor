@@ -5,7 +5,7 @@
 <text x="12.00" y="9.00" font-size="4.6" font-weight="700" fill="#222" text-anchor="start" >포맥스 2T 한 장 200 × 300 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5</text>
 <text x="12.00" y="15.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 9장 (SCD41 받침은 남는 조각으로 손으로 자름, 배치도에 없음)을 눕혀 200 방향에 두 장씩 + TFT 받침판 덧판 4장 (남는 칸). 간격 2 = 공구 지름 TOOL_D 2 3) (업체 답 오면 TOOL_D만 바꿈)</text>
 <text x="12.00" y="21.00" font-size="3" font-weight="700" fill="#2e7d32" text-anchor="start" >사용률 61%. 남는 곳 (초록 빗금) 가장 큰 칸 70 × 114. 겹침·간격 검사 통과</text>
-<text x="12.00" y="26.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >외곽선 = 자를 선 (끼움 안쪽 모서리 도그본 R 1). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).</text>
+<text x="12.00" y="26.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >외곽선 = 자를 선 (끼움 안쪽 모서리 도그본 R 1). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).</text>
 <rect x="12.00" y="34.00" width="200.00" height="300.00" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>
 <rect x="139.50" y="218.50" width="70.50" height="113.50" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
 <text x="174.75" y="276.25" font-size="2.6" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(0 174.75 275.25)">남음 70 × 114</text>

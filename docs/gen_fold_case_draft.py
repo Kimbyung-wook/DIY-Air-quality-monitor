@@ -2,10 +2,10 @@
 """Z접기 판 전개 평면도 + 케이스 끼움 초안 (DEC-HW-13, DES-HW-01).
 
 실행: python docs/gen_fold_case_draft.py
-  → docs/fold-panel-top.svg     (1) Z접기 판을 펼친 평면도, 부품면(위)에서 봄
-  → docs/case-fold-assembly.svg (2) 케이스 + 접은 판의 끼움 (평면·정면·측면 단면, 귀 상세, 바닥·뚜껑, 옆벽·앞벽,
+  → docs/draft/fold-panel-top.svg     (1) Z접기 판을 펼친 평면도, 부품면(위)에서 봄
+  → docs/draft/case-fold-assembly.svg (2) 케이스 + 접은 판의 끼움 (평면·정면·측면 단면, 귀 상세, 바닥·뚜껑, 옆벽·앞벽,
                                     TFT 받침판, 판 목록, 깊이 쌓기 표, 겹침 검사)
-  → docs/case-sheet-layout.svg (3) 포맥스 200 × 300 한 장 배치 (자를 선, 도그본) + docs/case-sheet-layout.dxf (같은 배치, 업체 도면)
+  → docs/draft/case-sheet-layout.svg (3) 포맥스 200 × 300 한 장 배치 (자를 선, 도그본) + docs/draft/case-sheet-layout.dxf (같은 배치, 업체 도면)
   표준 출력: 판 1 부품별 필요 깊이, 깊이 쌓기 표, 겹침 검사 (겹치면 "경고")
 
 좌표 (mm): X = 앞에서 봤을 때 왼쪽→오른쪽 (케이스 안쪽 0~IW), Y = 안쪽 바닥 0 → 뚜껑 아래면 IH,
@@ -31,7 +31,7 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
 - 제작성 검토 반영 (2026-12-05, 사용자 결정): 공구 지름 TOOL_D 하나에서 판 간격·도그본·최소 절단 폭 (업체 답 오면 이 값만),
   자를 선에 도그본, 고정 = 앞벽·옆벽·바닥 접착 / 뚜껑·Z판 묶음·TFT 받침판 끼움, TFT 받침판 뒤 덧판 2T + M3 × 8 인서트(에폭시),
   받침판 핀헤더 창 장원형, 앞벽 ↔ 터치 틈, 앞 칸 통기구, 경첩 1 테이프 폭, 살 검사, 슬롯 폭 = 실두께 TW_REAL,
-  DXF 내보내기 → docs/case-sheet-layout.dxf (R12, mm, 한글 글자는 ANSI_949). 바깥 깊이 59.5 → 60.6
+  DXF 내보내기 → docs/draft/case-sheet-layout.dxf (R12, mm, 한글 글자는 ANSI_949). 바깥 깊이 59.5 → 60.6
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -41,6 +41,32 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
 """
 import math
 import os
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: 출력 파일은 docs/draft/), 생성기는 docs/에
+DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
+
+
+def out_path(name):
+    os.makedirs(OUT_DIR, exist_ok=True)
+    return os.path.join(OUT_DIR, name)
+
+
+def dxf_to_dwg(dxf_path):
+    """DXF → 같은 이름 .dwg (docs/draft/). ezdxf.addons.odafc + ODA File Converter가 있을 때만 (설치 안 함).
+    (만들었나, 알림 글). 없으면 건너뜀 — 도면 기하 경고가 아니라 알림으로만 보고."""
+    try:
+        from ezdxf.addons import odafc
+    except ImportError:
+        return False, "DWG 건너뜀: ezdxf 없음 (pip install ezdxf + ODA File Converter 필요)"
+    if not odafc.is_installed():
+        return False, "DWG 건너뜀: ODA File Converter 없음 (설치 후 다시 실행하면 .dwg도 만듦)"
+    dwg = os.path.splitext(dxf_path)[0] + ".dwg"
+    try:
+        odafc.convert(dxf_path, dwg, version=DWG_VERSION, replace=True)
+    except Exception as e:   # 변환기 오류는 알림으로 (DXF는 그대로 씀)
+        return False, f"DWG 변환 실패: {e}"
+    return True, f"DWG {os.path.basename(dwg)} ({DWG_VERSION}, ODA File Converter)"
 
 # ================================================================ 제작성 (2026-12-05 제작성 검토 반영, 사용자 결정)
 # 엔드밀 지름은 업체에 문의 중 → 이 값 하나에서 판 간격·도그본·최소 절단 폭을 모두 계산 (업체 답 오면 이 값만) 3)
@@ -1427,7 +1453,7 @@ class Svg:
         self.o[0] = f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
         self.o[3] = f'<rect x="0" y="0" width="{self.w}" height="{self.h}" fill="#ffffff"/>'
         self.e("</svg>")
-        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+        path = out_path(name)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(self.o))
         print("wrote", path)
@@ -2710,7 +2736,7 @@ def draw_assembly():
 # 2026-12-04 사용자 승인: 케이스 판 + Z판 3 + TFT 받침판을 포맥스 2T 한 장(200 × 300)에서 자름. 판 결 없음 → 방향 자유.
 # 외곽선은 E·G·H·Z판·받침판 그림과 같은 실제 윤곽(톱니·귀·혀·노치·구멍·창·통기구).
 # 2026-12-05 제작성: 자를 선(이 배치도·DXF)에만 끼움 안쪽 모서리 도그본 (반지름 DOGBONE_R = TOOL_D / 2), 받침판 핀헤더 창은 장원형,
-# TFT 받침판 덧판 4장도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/case-sheet-layout.dxf (R12, mm)
+# TFT 받침판 덧판 4장도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/case-sheet-layout.dxf (R12, mm)
 SHEET_W, SHEET_H = 200.0, 300.0
 SHEET_GAP = TOOL_D  # 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공"). ~~따로 2.0~~ → 2026-12-05 TOOL_D에서
 
@@ -3115,7 +3141,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
     dxf_text(g, 0.0, -11.0, 3.0, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g} (엔드밀 지름 {TOOL_D:g} 가정)")
     g(0, "ENDSEC")
     g(0, "EOF")
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), name)
+    path = out_path(name)
     with open(path, "w", encoding=DXF_ENC, newline="\r\n") as fh:
         fh.write("\n".join(L) + "\n")
     print("wrote", path)
@@ -3227,7 +3253,7 @@ def draw_sheet():
     T(M, 15.5, f"판 {len(SHEET) - _nr - _nd}장 {_rs}을 눕혀 200 방향에 두 장씩 + TFT 받침판 덧판 {_nd}장 (남는 칸). 간격 {SHEET_GAP:g} = 공구 지름 TOOL_D {TOOL_D:g} 3) (업체 답 오면 TOOL_D만 바꿈)", 3, "#555")
     T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
-    T(M, 26.5, f"외곽선 = 자를 선 (끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
+    T(M, 26.5, f"외곽선 = 자를 선 (끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
     o.append(f'<rect x="{f(M)}" y="{f(TOPM)}" width="{f(SHEET_W)}" height="{f(SHEET_H)}" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>')
     for x0, y0, x1, y1 in SHEET_FREE:
         o.append(f'<rect x="{f(M + x0)}" y="{f(TOPM + y0)}" width="{f(x1 - x0)}" height="{f(y1 - y0)}" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
@@ -3254,7 +3280,7 @@ def draw_sheet():
         T(DBL_BLOCK[0] + M, DBL_BLOCK[3] + TOPM + 3.2, f"덧판 ×4 ({DBL_T:g}T {DBL_W:g} × {DBL_W:g}, 받침판 뒤 인서트 둘레)", 1.9, "#0d47a1", 700)
     T(M, TOPM + SHEET_H + 18, f"고정: 앞벽·옆벽·바닥 = 포맥스 접착제, 뚜껑·Z판 묶음·TFT 받침판 = 끼움 (뺄 수 있음, 2026-12-05 사용자). 생성기 docs/gen_fold_case_draft.py (TOOL_D·TW_REAL·SHEET_ORDER). 3) = 가정", 3, "#555")
     o.append("</svg>")
-    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case-sheet-layout.svg")
+    path = out_path("case-sheet-layout.svg")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(o))
     print("wrote", path)
@@ -3285,7 +3311,9 @@ if __name__ == "__main__":
     _dxf = write_dxf()
     _good, _msg = dxf_readback(_dxf)
     (OKS if _good else WARN).append(f"DXF {os.path.basename(_dxf)} (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: {_msg}")
+    _dwg_ok, _dwg_msg = dxf_to_dwg(_dxf)
     report()
+    print(("  ok: " if _dwg_ok else "  알림: ") + _dwg_msg)
     draw_top()
     draw_wiring()
     draw_assembly()

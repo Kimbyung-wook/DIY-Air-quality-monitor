@@ -604,7 +604,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 포맥스 2T를 CNC로 깎아 만들고, 테이프 경첩으로 이은 Z접기 판 3장을 위에서 아래로 밀어 넣음.
 
 - 관련 REQ: REQ-HW-02 · 출처: 2026-12-04 사용자 결정 · 2026-12-04 
-- 그림: `docs/fold-panel-top.svg`, `docs/case-fold-assembly.svg`, `docs/case-sheet-layout.svg`, `docs/fold-panel-wiring.svg` (생성기 `docs/gen_fold_case_draft.py`)
+- 그림: `docs/draft/fold-panel-top.svg`, `docs/draft/case-fold-assembly.svg`, `docs/draft/case-sheet-layout.svg`, `docs/draft/fold-panel-wiring.svg` (생성기 `docs/gen_fold_case_draft.py`)
 - 부품 치수 기준: `docs/parts/<부품>/README.md`
 - 마지막 생성기 결과: 겹침 검사 경고 0 
 
@@ -628,7 +628,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 | 통기 | 뚜껑·바닥에 같은 자리 두 줄, 줄마다 9개 (폭 2, 살 3 = TOOL_D + 1): 뒤 칸 2 × 15 Z 34.05~49.05, 앞 칸 2 × 8.1 Z 14.4~22.5, X 4.5~46.5[^hw13-vent-fab] | SCD41 판 2로, 제작성 |
 | 발 | 앞벽 발만 사다리꼴 따냄, 옆벽 발은 평평, 높이 7 | 발, 발 높이 |
 | 모서리 | 핑거 조인트 (ㄹ자), 끼움 안쪽 모서리에 도그본 R 1 (배치도·DXF만, DEC-HW-17). 앞벽·옆벽·바닥 접착, 뚜껑·판 묶음·TFT 받침판은 끼움 (DEC-HW-15) | 핑거 조인트, 고정 |
-| 시트 | 포맥스 한 장 200 × 300, 판 간격 2 (= TOOL_D), 판 9장 + 덧판 4, 사용률 61%[^hw13-sheet-fab]. DXF `docs/case-sheet-layout.dxf`. SCD41 받침은 배치도에서 뺌 (손으로 자름, 조립도엔 표시) | 배치도, 34번, DXF |
+| 시트 | 포맥스 한 장 200 × 300, 판 간격 2 (= TOOL_D), 판 9장 + 덧판 4, 사용률 61%[^hw13-sheet-fab]. DXF `docs/draft/case-sheet-layout.dxf`. SCD41 받침은 배치도에서 뺌 (손으로 자름, 조립도엔 표시) | 배치도, 34번, DXF |
 
 #### 이유
 
@@ -694,7 +694,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 - 바닥 구멍은 USB-C 앵글 플러그용 약 13×8 
 - 선 홈은 판 가장자리에서 3 띄워 ZE07 옆 한 곳 (3×26)으로 모음
 - 다음 할 일이던 "보드를 가로로 눕히고 안쪽 폭 = 보드 길이 + 1"은 초안 5에서 반영
-- 그림 `docs/fold-panel-top.svg`, `docs/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)
+- 그림 `docs/draft/fold-panel-top.svg`, `docs/draft/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)
 
 **5. 초안 5 보충 (2026-12-04)**
 
@@ -1024,7 +1024,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 
 **30. 포맥스 한 장 200 × 300 배치도 (2026-12-04 사용자 승인)**
 
-- `docs/case-sheet-layout.svg` (같은 생성기, 1:1 mm)
+- `docs/draft/case-sheet-layout.svg` (같은 생성기, 1:1 mm)
 - 판 외곽은 E·G·H·Z판·받침판과 같은 실제 윤곽
 - 판 사이·가장자리 간격 `SHEET_GAP` 6 (공구 지름 몰라 가정) (→ 32번에서 2)
 - 옆벽 높이가 톱니·발 포함 97이라 처음 안은 넘침
@@ -1141,7 +1141,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 
 **36. 배선 그림 (2026-12-05 사용자)**[^hw13-fritz]
 
-- `docs/fold-panel-wiring.svg`: 같은 생성기·같은 좌표로 펼친 판 3장 위 부품을 실물 비슷하게
+- `docs/draft/fold-panel-wiring.svg`: 같은 생성기·같은 좌표로 펼친 판 3장 위 부품을 실물 비슷하게
 - 선을 색별 실제 경로로: 5V 빨강·센서 3.3V 주황·GND 검정·SDA 파랑·SCL 노랑·ZE07 TXD 초록·분압 탭 회색
 - 판 사이 선은 경첩 1 따냄·경첩 2 테이프 구간 안만 (생성기 검사)
 - TFT는 앞벽이라 핀 이름표
@@ -1245,7 +1245,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
   - 업로드는 BOOT 누른 채 EN → esptool `--before no_reset` (COM8)
 - 이유
   - 이미 실물에서 bring-up을 마치고 동작함 (2026-12-03): ILI9341·XPT2046 터치, SHT45·SCD41·SEN68, 메인 화면·선택 구성, Hub v3 검색·폴링·구독·허브 시각·[허브 연결] 페어링
-  - 케이스 도면 (`docs/fold-panel-top.svg`, `docs/case-fold-assembly.svg`)이 이미 이 보드 기준
+  - 케이스 도면 (`docs/draft/fold-panel-top.svg`, `docs/draft/case-fold-assembly.svg`)이 이미 이 보드 기준
   - S3 보드는 보유 여부 미확인
 - 버린 선택지: ESP32-S3-DevKitC-1-N8R8[^hw14-s3]
 - 관련 REQ: REQ-HW-02, REQ-NET-14 (영향: OTA 없음), REQ-SEC-04 (영향), REQ-UI-33, REQ-PWR-01·04 
@@ -1310,7 +1310,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
   - 살 기준: 케이스 판 가장자리·구멍 둘레 ≥ 3 (MIN_EDGE), 모든 판 ≥ 1.5 (MIN_RIB). 판 귀 돌출 EXT 3 → **3.4** (가장자리 살 3 + 끼움 틈 + 도그본)
   - **도그본**: 끼움 안쪽 모서리 168곳 (노치·슬롯·혀 뿌리·톱니)에 공구 원이 모서리 점을 지나게 따냄. **배치도·DXF에만** 그림 (조립도 A~I·펼친 판 그림은 생략). 도그본 없으면 뚜껑이 약 1 뜸 (톱니·혀 뿌리 필렛 1, 귀 노치 0.56) → 0. 핑거 조인트 끝 여유 FJ_MARGIN 1 → 2 (뚜껑↔옆벽 톱니 4 → 3)
   - 판 두 장 슬롯·노치 (판1+판2) 폭 = 2 × **TW_REAL** + 0.2 (지금 4.2). 포맥스 실두께 실측 뒤 `TW_REAL`만 바꿈 (2.1이면 4.4). 판1·판2는 등을 맞대 틈 0이라 갈비로 나누지 않음 (나누면 사이 ≥ 공구 2 → 깊이 +2)
-  - **DXF** `docs/case-sheet-layout.dxf`: R12 ASCII, mm, 레이어 CUT (자를 선, 호는 bulge) · LABEL · SHEET (안 자름). 생성기가 다시 읽어 닫힌 POLYLINE 66 + CIRCLE 11, 넓이가 배치도와 같음 (차 0.00 %) 확인. 2026-12-05 ezdxf 1.4.5로 따로 검사 통과 (audit 오류 0, 닫힘·자기 교차 없음), 글자는 한글: R12 유지 + 코드 페이지 ANSI_949 + 글꼴 malgun.ttf (2026-12-05 사용자, 한때 영문 약칭)
+  - **DXF** `docs/draft/case-sheet-layout.dxf`: R12 ASCII, mm, 레이어 CUT (자를 선, 호는 bulge) · LABEL · SHEET (안 자름). 생성기가 다시 읽어 닫힌 POLYLINE 66 + CIRCLE 11, 넓이가 배치도와 같음 (차 0.00 %) 확인. 2026-12-05 ezdxf 1.4.5로 따로 검사 통과 (audit 오류 0, 닫힘·자기 교차 없음), 글자는 한글: R12 유지 + 코드 페이지 ANSI_949 + 글꼴 malgun.ttf (2026-12-05 사용자, 한때 영문 약칭)
   - 같이 고친 것 (제작성 검토)
     - 앞 칸 통기구 한 줄 추가 (2 × 8.1 × 9, Z 14.4~22.5), 통기구 11 → 9개/줄 (살 2 → 3)
     - 앞벽 ↔ 터치 면 틈 0.5, 앞벽 창 + 0.5/쪽 (~~+0.1/쪽~~): 앞벽이 터치 필름을 안 누름
@@ -1351,7 +1351,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 유효 (시험 조각 가공 대기).
 
 - 결정
-  - 시험 조각 ([fit-coupon.dxf](../fit-coupon.dxf), 한쪽 틈 c = 0.05·0.10·0.15·0.20)에서 **손으로 밀어 들어가고 흔들리지 않는 가장 작은 c**를 고름
+  - 시험 조각 ([fit-coupon.dxf](../draft/fit-coupon.dxf), 한쪽 틈 c = 0.05·0.10·0.15·0.20)에서 **손으로 밀어 들어가고 흔들리지 않는 가장 작은 c**를 고름
   - 고른 값 → 생성기 `SLOT_CLR`·`FJ_CLR`·`CLR_SIDE` (지금 0.1), 인서트 구멍은 Ø4.2·4.4·4.6 중 골라 `INS_HOLE`
   - 포맥스 실두께가 2와 다르면 **`TW_REAL`을 먼저 바꾸고 시험 조각을 다시** 만든 뒤 고름
 - 이유: 가장 작은 c가 상자 흔들림이 적고, 손으로 밀어 들어가야 뚜껑·판 묶음·받침판을 다시 뺄 수 있음 (DEC-HW-15)

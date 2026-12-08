@@ -385,10 +385,10 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **그림·생성기**
 
-- `docs/fold-panel-top.svg`: Z접기 판 펼친 평면도
-- `docs/fold-panel-wiring.svg`: 배선
-- `docs/case-fold-assembly.svg`: 평면·정면·측면 단면, 바닥·뚜껑, 옆벽, 앞벽, TFT 받침판, 핑거 조인트, 깊이 쌓기 표, 겹침 검사
-- `docs/case-sheet-layout.svg`: 포맥스 200 × 300 한 장 배치
+- `docs/draft/fold-panel-top.svg`: Z접기 판 펼친 평면도
+- `docs/draft/fold-panel-wiring.svg`: 배선
+- `docs/draft/case-fold-assembly.svg`: 평면·정면·측면 단면, 바닥·뚜껑, 옆벽, 앞벽, TFT 받침판, 핑거 조인트, 깊이 쌓기 표, 겹침 검사
+- `docs/draft/case-sheet-layout.svg`: 포맥스 200 × 300 한 장 배치
 - 생성 `docs/gen_fold_case_draft.py`: 치수는 맨 위 상수, 실행하면 깊이 쌓기·겹침 검사도 출력
 - 부품 치수 기준: `docs/parts/<부품>/README.md`
   - 공식 값 우선, 자리·창·구멍은 + 여유 0.2, 가정 값 부품은 한쪽 0.2
@@ -501,7 +501,8 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 줄: 앞벽 + 판 3 / 옆벽 오른 + 판 2 / 판 1 + 옆벽 왼 / TFT 받침판 / 바닥 + 뚜껑, 덧판 4장은 남는 칸
 - 간격 = 공구 지름 `TOOL_D` (2 가정), 사용률 61%, 가장 큰 남는 칸 70.5 × 113.5[^sheet-old]
 - SCD41 받침은 남는 조각으로 손으로 자름
-- **업체 도면 DXF** `docs/case-sheet-layout.dxf` (2026-12-05): 배치도와 같은 배치, AutoCAD R12, mm (한글 글자는 코드 페이지 ANSI_949)
+- 도면 출력은 `docs/draft/` (2026-12-08 사용자, 생성기는 `docs/`). DWG는 ODA File Converter가 있으면 생성기가 DXF 옆에 `.dwg` (R2018)도 만듦 — 지금은 변환기 없어 DXF만
+- **업체 도면 DXF** `docs/draft/case-sheet-layout.dxf` (2026-12-05): 배치도와 같은 배치, AutoCAD R12, mm (한글 글자는 코드 페이지 ANSI_949)
   - 레이어 CUT = 자를 선 (닫힌 POLYLINE, 호는 bulge, 원은 CIRCLE), LABEL = 이름, SHEET = 원판 테두리 (자르지 않음)
   - 생성기가 다시 읽어 확인 (닫힘·시트 안·넓이 = 배치도)
   - 2026-12-05 ezdxf 1.4.5로 따로 검사 통과: audit 오류 0, 경로 77개 닫힘·자기 교차 없음, 판 사이 2.0, 지름 2 공구가 모든 구멍에 들어감 (build-manual §4.2)
@@ -532,8 +533,8 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **남은 일**
 
-- 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → 시험 조각으로 틈 확정 → `docs/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13)
-  - 시험 조각 도면 `docs/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·귀 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 틈 0.05·0.10·0.15·0.20 (build-manual §4.2.1)
+- 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → 시험 조각으로 틈 확정 → `docs/draft/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13)
+  - 시험 조각 도면 `docs/draft/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·귀 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 틈 0.05·0.10·0.15·0.20 (build-manual §4.2.1)
 - 부품별 3면도 + 등각도는 `docs/parts/` (완료)
 - 옛 초안 5의 `PARTS` 표·패널 CAD 계획은 폴드 판 초안으로 대체
 
@@ -754,7 +755,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
    - 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
 6. **옛 S3 그림**
    - `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 이전 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠
-   - NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, 폴드 판 초안 5 `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (DES-HW-01)
+   - NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, 폴드 판 초안 5 `docs/draft/fold-panel-top.svg`·`docs/draft/case-fold-assembly.svg` (DES-HW-01)
 7. **펌웨어 주석** — 정리됨[^fw-comments]
 
 ## 5. 화면·터치 (UI)

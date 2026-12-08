@@ -31,4 +31,4 @@
 ## 메모
 
 - SCD41 덮개 윗면을 판3 □10 창에 가깝게 (틈 약 1.45, 케이스 생성기 검사) 올리려는 받침.
-- 같은 포맥스 시트의 남는 칸에서 자름 (docs/case-sheet-layout.svg).
+- 같은 포맥스 시트의 남는 칸에서 자름 (docs/draft/case-sheet-layout.svg).

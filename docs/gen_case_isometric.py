@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """케이스 아이소메트릭 그림 (DES-HW-01): 총조립 + 끼움 부품(Z접기 판 묶음·TFT 받침판·뚜껑)을 위로 빼낸 그림을 나란히.
 
-실행: python docs/gen_case_isometric.py → docs/case-isometric.svg
+실행: python docs/gen_case_isometric.py → docs/draft/case-isometric.svg
 - 판 모양·구멍·치수는 gen_fold_case_draft.py의 자를 선 (sheet_pieces·doubler_pieces, 도그본 포함)과 부품 자리 (PARTS)를
   그대로 가져와 3D로 놓음 → 생성기 상수를 바꾸면 이 그림도 같이 바뀜
 - 좌표 (생성기와 같음): X 왼→오른 (안쪽 0~IW), Y 바닥 안쪽 0 → 위, Z 앞벽 안쪽 0 → 뒤
@@ -335,7 +335,7 @@ def main():
            '<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>',
            f'<rect width="{W}" height="{H}" fill="#ffffff"/>',
            f'<line x1="850" y1="30" x2="850" y2="{H - 60}" stroke="#cfd8dc" stroke-width="1.5"/>'] + doc.o + ["</svg>"]
-    path = os.path.join(HERE, "case-isometric.svg")
+    path = G.out_path("case-isometric.svg")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(svg))
     print("wrote", path)

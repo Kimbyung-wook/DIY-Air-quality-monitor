@@ -3,7 +3,7 @@
 
 실행: python docs/gen_fit_coupon.py   (gen_fold_case_draft.py의 상수·도그본 코드를 그대로 가져옴 → TOOL_D·TW_REAL·틈을
       거기서 바꾸면 이 조각도 같이 바뀜)
-  → docs/fit-coupon.svg (1:1 그림 + 설명), docs/fit-coupon.dxf (업체 도면, R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT·LABEL·SHEET)
+  → docs/draft/fit-coupon.svg (1:1 그림 + 설명), docs/draft/fit-coupon.dxf (업체 도면, R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT·LABEL·SHEET)
 
 무엇을 시험하나 (본 케이스의 끼움을 그대로 옮김, 왼쪽 → 오른쪽 한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20):
   A 슬롯판 (뚜껑·바닥 슬롯): 닫힌 슬롯 한 장 폭 TW_REAL + 2c, 두 장(판1+판2) 폭 2·TW_REAL + 2c, 길이 = 혀 20 + 2 × SLOT_END.
@@ -257,8 +257,9 @@ def write_svg(path, warn, ok):
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
     w, k = check()
-    write_dxf(os.path.join(HERE, "fit-coupon.dxf"))
-    write_svg(os.path.join(HERE, "fit-coupon.svg"), w, k)
+    write_dxf(G.out_path("fit-coupon.dxf"))
+    write_svg(G.out_path("fit-coupon.svg"), w, k)
+    _dwg_ok, _dwg_msg = G.dxf_to_dwg(G.out_path("fit-coupon.dxf"))
     print(f"시트 {SHEET_W} × {SHEET_H}, 경고 {len(w)}건")
     for s in w:
         print("  경고:", s)
@@ -266,4 +267,5 @@ if __name__ == "__main__":
         print("  ok:", s)
     for n, _o, _h, d in PIECES:
         print(f"  {n}: {d}")
-    print("wrote fit-coupon.dxf, fit-coupon.svg")
+    print("wrote docs/draft/fit-coupon.dxf, docs/draft/fit-coupon.svg")
+    print(("ok: " if _dwg_ok else "알림: ") + _dwg_msg)

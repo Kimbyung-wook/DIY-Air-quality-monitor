@@ -92,7 +92,7 @@ USB 5V 유선 전원 (2026-12-02 변경) → 레인 기판 5V → AMS1117-3.3 �
 - Adafruit SEN6x 브레이크아웃 (SEN68 1.25mm 6핀 변환)
 - I2C 풀업 4.7kΩ ×2: 브레이크아웃에 있으면 생략[^pullup]
 - 전압 측정 분압: 100kΩ 1% ×4, 100nF ×2 → 5V·센서 3.3V를 GPIO 34·35로 ([design.md DES-PWR-03](spec/design.md), 2026-12-02)[^vdiv-s3]
-- 케이스: **폴드 판 초안 5** (DES-HW-01) → `docs/fold-panel-top.svg`·`docs/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)[^case-v4]
+- 케이스: **폴드 판 초안 5** (DES-HW-01) → `docs/draft/fold-panel-top.svg`·`docs/draft/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)[^case-v4]
 - 제외 (2026-12-02)
   - PGOOD·CHG 풀업 10kΩ ×2 (배터리 회로 없음)
   - 로터리 엔코더 EC11[^ec11]
@@ -420,8 +420,8 @@ USB 5V 유선 전원 (2026-12-02 변경) → 레인 기판 5V → AMS1117-3.3 �
     - 순서: 부품 실측 → 부품별 3면도 + 등각도 → Z접기 포맥스 판 도면 → 케이스 판 도면[^prog-fold]
     - 가공 최소화, 끼워맞춤·판 사이 배선 구멍만
     - [x] 초안 1~4 (2026-12-04, 실측 전)[^prog-draft]
-      - `docs/fold-panel-top.svg`: Z접기 판 펼친 평면도 (부품면 위)
-      - `docs/case-fold-assembly.svg`: 부품 뺀 케이스 끼움 (평면·정면·측면 단면, 귀·노치 상세)
+      - `docs/draft/fold-panel-top.svg`: Z접기 판 펼친 평면도 (부품면 위)
+      - `docs/draft/case-fold-assembly.svg`: 부품 뺀 케이스 끼움 (평면·정면·측면 단면, 귀·노치 상세)
       - 생성기 `docs/gen_fold_case_draft.py`
       - design.md DES-HW-01이 초안 4를 현재 기준으로 가리킴 (옛 `case-layout*.svg`는 이전 초안)
     - [x] 폴드 판 초안 5 (2026-12-04, DEC-HW-13 초안 5 보충)

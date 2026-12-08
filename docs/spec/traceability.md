@@ -132,11 +132,11 @@
 |---|---|---|---|---|---|---|
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest | VER-HW-01 (H) | 구현 · 실물 미확인 |
 | REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/board.h (보드 기능 플래그, 보드 매크로 없으면 #error), include/pins_esp32s3.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
-| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
-| REQ-HW-04 | DES-HW-01 | DEC-HW-10 | docs/fold-panel-top.svg (SHT45는 판 3, 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
-| REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/fold-panel-top.svg·docs/case-fold-assembly.svg (뒷벽 없이 판 3 창) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
+| REQ-HW-03 | DES-HW-01 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14 | docs/draft/fold-panel-top.svg·docs/draft/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
+| REQ-HW-04 | DES-HW-01 | DEC-HW-10 | docs/draft/fold-panel-top.svg (SHT45는 판 3, 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
+| REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/fold-panel-top.svg·docs/draft/case-fold-assembly.svg (뒷벽 없이 판 3 창) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
-| REQ-HW-07 | DES-HW-01 | DEC-HW-14 | docs/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
+| REQ-HW-07 | DES-HW-01 | DEC-HW-14 | docs/draft/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 

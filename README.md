@@ -87,7 +87,7 @@ flowchart LR
 
 - 눕힌 6핀 암 핀헤더 5단 + 세운 PCB 띠 한 덩어리
 - 단 순서 (아래부터): GND·3.3V·5V·SCL·SDA
-- 배선도: [docs/fold-panel-wiring.svg](docs/fold-panel-wiring.svg)
+- 배선도: [docs/draft/fold-panel-wiring.svg](docs/draft/fold-panel-wiring.svg)
 - TFT 모듈: 레인 5V에서 받아 모듈의 3.3V 레귤레이터 사용 (DEC-PWR-07)
 - 전해 캡: 1000µF 2개 (5V 단·3.3V 단), 레인 띠 뒤에만 (DEC-PWR-05)
 - 100nF 세라믹: ADC 2곳(IO34·IO35)만, 레인·ZE07·센서는 생략 (2026-12-05)
@@ -162,13 +162,13 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 포맥스 2T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01, 실측 전).
 
-![Z접기 판 펼친 평면도](docs/fold-panel-top.svg)
+![Z접기 판 펼친 평면도](docs/draft/fold-panel-top.svg)
 
-![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](docs/fold-panel-wiring.svg)
+![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](docs/draft/fold-panel-wiring.svg)
 
-![케이스 끼움 (부품 뺌)](docs/case-fold-assembly.svg)
+![케이스 끼움 (부품 뺌)](docs/draft/case-fold-assembly.svg)
 
-![포맥스 한 장 200 × 300 배치](docs/case-sheet-layout.svg)
+![포맥스 한 장 200 × 300 배치](docs/draft/case-sheet-layout.svg)
 
 크기[^case-old] (폭 × 높이 × 깊이, 2026-12-05 생성기 값):
 
@@ -488,7 +488,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    ├── fold-panel-top.svg, fold-panel-wiring.svg, case-fold-assembly.svg, case-sheet-layout.svg  # 케이스 폴드 판 초안 5 (포맥스, NodeMCU-32S, Fritzing 스타일 배선 그림, 한 장 배치도) ← gen_fold_case_draft.py
+    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스, NodeMCU-32S): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric.py. DWG는 ODA File Converter가 있을 때만
     └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 

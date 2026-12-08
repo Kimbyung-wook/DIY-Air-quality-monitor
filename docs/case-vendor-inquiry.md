@@ -1,7 +1,7 @@
 # 포맥스 CNC 가공 문의 (업체에 보낼 초안)
 
 - 아래 "보낼 글" 부분을 그대로 복사해 보내면 됨. `[ ]` 자리만 채움
-- 첨부: [fit-coupon.dxf](fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](case-sheet-layout.dxf) (본 가공). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
+- 첨부: [fit-coupon.dxf](draft/fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](draft/case-sheet-layout.dxf) (본 가공). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
 - 답을 받으면 `TOOL_D`(엔드밀 지름)·`TW_REAL`(실두께)·공차를 생성기에 넣고 다시 검사함 (build-manual §4.2)
 
 [^files]: 2026-12-05 기준. 시험 조각 시트 146 × 71 (조각 4개), 본 가공 시트 200 × 300 (판 9장 + 덧판 4장). 둘 다 ezdxf 검사 통과.
