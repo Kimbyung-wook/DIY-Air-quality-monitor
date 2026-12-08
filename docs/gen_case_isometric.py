@@ -180,6 +180,8 @@ def layer(so, exploded):
         return 9 if so.group == "lid" or not exploded else -1   # 빼낸 그림: 상자는 흐리게 맨 먼저, 뚜껑은 맨 나중
     if so.name.startswith("덧판"):
         return INNER_RANK["덧판"]
+    if exploded and so.group in ("P1", "P2", "P3", "tape"):     # 펼친 판 묶음: 판 → 경첩 테이프 → 부품 (모두 앞면 쪽)
+        return 0 if so.name in ("판1", "판2", "판3") else (0.5 if so.group == "tape" else 1)
     return INNER_RANK.get(so.name, INNER_RANK.get(so.group, 1))
 
 
@@ -256,40 +258,74 @@ def main():
     doc.text(40, 88, f"바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:.1f} (폭 × 높이 × 깊이, 발 {FH:g} 포함) · 안 {IW:g} × {IH:g} × {ID:.1f} · 포맥스 2T", 15, "#444")
     doc.text(40, 110, "뒷벽 없음: 판3이 장치 뒷면 (옆벽·바닥·뚜껑은 판3보다 조금 더 뒤로)", 15, "#444")
 
-    # ---------------- 오른쪽: 끼움 부품을 위로 빼냄 (Z 방향으로도 벌림)
-    sol2 = scene()
-    LY = IH + 18
-    lift = {"lid": (0, LY + 112, 70), "tft": (0, LY, -40), "P1": (0, LY, 0), "P2": (0, LY, 30), "P3": (0, LY, 68)}
-    for so in sol2:
+    # ---------------- 오른쪽 ②: 위 = Z접기 판 묶음을 펼친 모양, 아래 = 상자 + 받침판·뚜껑을 위로 빼냄
+    # 2026-12-08 사용자 "부품들을 다 판에 붙여줘": 판을 Z로만 벌리면 판2 뒷면 부품 (ZE07·SCD41)이 보이지 않는 면에 붙어
+    # 공중에 뜬 것처럼 보임 → 경첩대로 펼쳐 세 판의 부품 면이 모두 앞을 보게 그림 (부품은 판과 같은 변환으로 움직임)
+    GAP = 10.0                                      # 펼친 판 사이 (귀 2 + 2 보다 넓게)
+    C = G.CLR_SIDE
+    xh, zh = (IW - C) + GAP / 2, (G.Z_P1 + G.Z_P2B) / 2   # 경첩 1 축: 판1 오른 가장자리, 판1 앞면 ↔ 판2 뒷면 가운데
+    dx3, dz3 = 2 * xh - 2 * C + GAP, G.Z_P1 - G.Z_P3      # 판3: 판2 (뒤집힘) 오른쪽으로, 판1 앞면과 같은 면
+
+    def unfold_pt(g, q):
+        x, y, z = q
+        if g == "P2":                               # 경첩 1 축 둘레로 180° (뒷면이 앞으로)
+            return (2 * xh - x, y, 2 * zh - z)
+        if g == "P3":
+            return (x + dx3, y, z + dz3)
+        return q
+
+    strip, lower = [], []
+    for so in scene():
+        if so.group in ("P1", "P2", "P3"):
+            if so.group == "P2":
+                so.O = unfold_pt("P2", so.O)
+                so.A, so.B, so.N = [(-v[0], v[1], -v[2]) for v in (so.A, so.B, so.N)]
+            elif so.group == "P3":
+                so.O = unfold_pt("P3", so.O)
+            strip.append(so)
+        else:
+            lower.append(so)
+    # 경첩 테이프 (펼친 틈을 덮는 띠, 판 앞면에 그림)
+    T1, T2 = G.TAPE1_Y, G.TAPE2_Y
+    x2r = 2 * xh - C                                # 판2 (뒤집힘) 오른 가장자리 = 경첩 2 자리
+    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, T1[0], T1[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape"),
+             box("경첩 2", x2r - 3, x2r + GAP + 3, T2[0], T2[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape")]
+    strip += tapes
+    LY = 16.0
+    lift = {"lid": (0, LY + 52, 22), "tft": (0, LY, -48)}
+    for so in lower:
         if so.group in lift:
             so.off = lift[so.group]
-    ox2, oy2 = fit(sol2, (1180, TOP + 30, 1560, H - 90))
-    draw(doc, sol2, ox2, oy2, faded=("box",), exploded=True)
-    # 끼우는 방향
-    a, b = proj((IW + 18, IH + 70, G.Z_P2)), proj((IW + 18, IH + 8, G.Z_P2))
-    doc.line(ox2 + a[0], oy2 + a[1], ox2 + b[0], oy2 + b[1], "#2e7d32", 2.4, 'marker-end="url(#ag)"')
-    # 경첩 (판1-판2 오른쪽, 판2-판3 왼쪽)
-    hinges = [((IW - G.CLR_SIDE, sum(G.TAPE1_Y) / 2, G.Z_P2), "P1", "P2", "경첩 1"),
-              ((G.CLR_SIDE, sum(G.TAPE2_Y) / 2, G.Z_P2B), "P2", "P3", "경첩 2")]
-    for (x, y, z), ga, gb, nm in hinges:
-        pa = proj(add((x, y, z), lift[ga]))
-        pb = proj(add((x, y, z if gb == "P2" else G.Z_P3), lift[gb]))
-        doc.line(ox2 + pa[0], oy2 + pa[1], ox2 + pb[0], oy2 + pb[1], "#6a1b9a", 3.2, 'stroke-dasharray="7 4"')
-    L = lambda g, p: add(p, lift.get(g, (0, 0, 0)))
-    labels(doc, ox2, oy2, [
-        (L("lid", (IW * 0.3, IH + TW, ID * 0.5)), "뚜껑 (끼움)\n귀를 눌러 판 높이를 고정", "L"),
-        (L("P3", (G.CLR_SIDE + 2, 45, G.Z_P3)), "판3 = 장치 뒷면\nSEN68 · SHT45, 센서 창", "L"),
-        (L("P2", (G.CLR_SIDE, sum(G.TAPE2_Y) / 2, (G.Z_P2B + G.Z_P3 + 38) / 2)), "경첩 2 (천 테이프)\n판2 ↔ 판3, 선이 이 구간으로 건넘", "L"),
-        (L("P2", (G.ZE_X0 + 6, G.ZE_Y0 + G.ZE_W, G.Z_P2B + 6)), "판2 뒷면: ZE07-CO · SCD41\n(SCD41은 받침 2T × 6 위)", "L"),
-        (L("P1", (G.MCU_X0 + 8, G.MCU_Y0 + G.MCU_W, G.Z_P1 - 3)), "판1 앞면: NodeMCU-32S\n레인 5단 · 1000µF ×2 · AMS1117", "L"),
-        (L("tft", (G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L * 0.8, G.Z_LCD_F)), "TFT + 받침판\n덧판 2T ×4 + M3 × 8 인서트", "R"),
-        (L("P1", (IW - G.CLR_SIDE, sum(G.TAPE1_Y) / 2, G.Z_P2 + 15)), "경첩 1 (천 테이프)\n판1 ↔ 판2, 등을 맞댐", "R"),
-        ((IW + TW, IH * 0.3, ID * 0.2), "접착한 상자\n앞벽 · 옆벽 2 · 바닥", "R"),
-    ], 1150, 1590, TOP + 30, H - 110, 60)
-    doc.text(870, 60, "② 끼움 부품을 위로 빼낸 그림", 24, "#111", "start", 700)
-    doc.text(870, 88, "판1·판2·판3 = 경첩 테이프로 이은 Z접기 묶음. 이해하기 쉽게 판 사이를 벌려 그림 (실제로는 판1·판2 등을 맞대고 판3과 틈)", 15, "#444")
-    doc.text(870, 110, "끼우는 순서: TFT 받침판 → Z접기 판 묶음 → 뚜껑 (모두 위에서 아래로, 초록 화살표)", 15, "#444")
-    doc.text(40, H - 30, "gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 경첩 테이프·배선은 생략", 13, "#777")
+    # 위·아래 그림은 각자 배율 (같은 배율이면 긴 판 묶음이 너무 작아짐)
+    R1, R2 = (1090, TOP + 15, 1620, 520), (1170, 580, 1530, H - 90)
+    o1 = fit(strip, R1)
+    draw(doc, strip, *o1, exploded=True)
+    U = unfold_pt
+    labels(doc, *o1, [
+        ((G.MCU_X0 + 10, G.MCU_Y0 + G.MCU_W * 0.5, G.Z_P1 - 6), "판1 앞면: NodeMCU-32S\n레인 5단 · 1000µF ×2 · AMS1117", "L"),
+        ((IW - C + GAP / 2, sum(T1) / 2, G.Z_P1 - 0.4), "경첩 1 (천 테이프)\n조립: 판1·판2 등을 맞댐", "L"),
+        (U("P2", (17.3, 70.7, G.Z_P2B + 18.3)), "판2 뒷면: ZE07-CO · SCD41\n(SCD41은 받침 2T × 6 위)", "L"),
+        (U("P3", (36, 30, G.Z_P3 - 22)), "판3 앞면: SEN68\n(판3 = 장치 뒷면, 센서 창)", "R"),
+        (U("P3", (12, 52, G.Z_P3 - 13.5)), "판3 앞면: SHT45\n(SEN6x 브레이크아웃 위)", "R"),
+        ((x2r + GAP / 2, sum(T2) / 2, G.Z_P1 - 0.4), "경첩 2 (천 테이프)\n조립: 판2 ↔ 판3, 선이 건넘", "R"),
+    ], 1070, 1650, TOP + 30, 520, 50)
+    o2 = fit(lower, R2)
+    draw(doc, lower, *o2, faded=("box",), exploded=True)
+    for q0, q1 in (((IW / 2, IH + LY + 52 + 30, ID / 2 + 22), (IW / 2, IH + 8, ID / 2 + 22)),
+                   ((IW + 10, LY + 40, -48), (IW + 10, 10, -48))):
+        a, b = proj(q0), proj(q1)
+        doc.line(o2[0] + a[0], o2[1] + a[1], o2[0] + b[0], o2[1] + b[1], "#2e7d32", 2.4, 'marker-end="url(#ag)"')
+    labels(doc, *o2, [
+        (add((IW * 0.3, IH + TW, ID * 0.5), lift["lid"]), "뚜껑 (끼움)\n귀를 눌러 판 높이를 고정", "L"),
+        ((-TW, IH * 0.35, ID * 0.5), "접착한 상자\n앞벽 · 옆벽 2 · 바닥", "L"),
+        (add((G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L * 0.8, G.Z_LCD_F), lift["tft"]), "TFT + 받침판\n덧판 2T ×4 + M3 × 8 인서트", "R"),
+        ((IW, IH * 0.75, ID * 0.5), "판 묶음 자리\n(위 그림을 접어 넣음)", "R"),
+    ], 1150, 1560, 580, H - 100, 60)
+    doc.text(870, 60, "② 끼움 부품", 24, "#111", "start", 700)
+    doc.text(870, 88, "위: Z접기 판 묶음 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로", 15, "#444")
+    doc.text(870, 110, "아래: 끼우는 순서 TFT 받침판 → 판 묶음 (지그재그로 접어서) → 뚜껑, 모두 위에서 아래로 (초록 화살표)", 15, "#444")
+    doc.line(900, 550, W - 40, 550, "#eceff1", 1.2)
+    doc.text(40, H - 30, "gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략", 13, "#777")
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',
            '<defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">'
