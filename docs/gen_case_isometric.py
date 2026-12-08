@@ -166,8 +166,25 @@ def fit(solids, region, extra=()):
     return ox, oy
 
 
-def draw(doc, solids, ox, oy, faded=()):
-    for so in sorted(solids, key=lambda s: -dot(s.centroid(), D)):      # 먼 조각부터
+# 그리는 층 (먼 것 → 가까운 것). 중심점 깊이만으로 정렬하면 큰 판과 작은 조각 사이에서 틀림
+# (2026-12-08 사용자 지적: 받침판 뒤 덧판 왼위가 앞벽·받침판 위에 그려짐). 판들이 Z로 쌓였으므로 층을 먼저 정하고,
+# 같은 층 안에서만 중심점 깊이로 정렬. 보는 쪽 = 앞(−Z)·왼(−X)·위(+Y) → 옆벽 오른·바닥은 가장 먼저, 앞벽·옆벽 왼·뚜껑은 가장 나중.
+FAR_WALLS, NEAR_WALLS = ("옆벽 오른", "바닥"), ("앞벽", "옆벽 왼 (USB)", "뚜껑")
+INNER_RANK = {"판3": 0, "P3": 1, "P2": 1, "판2": 2, "판1": 3, "P1": 4, "덧판": 5, "TFT 받침판": 6, "TFT": 7}
+
+
+def layer(so, exploded):
+    if so.name in FAR_WALLS:
+        return -1
+    if so.name in NEAR_WALLS:
+        return 9 if so.group == "lid" or not exploded else -1   # 빼낸 그림: 상자는 흐리게 맨 먼저, 뚜껑은 맨 나중
+    if so.name.startswith("덧판"):
+        return INNER_RANK["덧판"]
+    return INNER_RANK.get(so.name, INNER_RANK.get(so.group, 1))
+
+
+def draw(doc, solids, ox, oy, faded=(), exploded=False):
+    for so in sorted(solids, key=lambda s: (layer(s, exploded), -dot(s.centroid(), D))):   # 먼 층부터, 층 안에서는 먼 조각부터
         fs = sorted(so.faces(), key=lambda f: (f[3], -f[0]))             # 옆면 → 앞면
         op = 0.3 if so.group in faded else 1.0
         for _d, loops, col, _main in fs:
@@ -247,7 +264,7 @@ def main():
         if so.group in lift:
             so.off = lift[so.group]
     ox2, oy2 = fit(sol2, (1180, TOP + 30, 1560, H - 90))
-    draw(doc, sol2, ox2, oy2, faded=("box",))
+    draw(doc, sol2, ox2, oy2, faded=("box",), exploded=True)
     # 끼우는 방향
     a, b = proj((IW + 18, IH + 70, G.Z_P2)), proj((IW + 18, IH + 8, G.Z_P2))
     doc.line(ox2 + a[0], oy2 + a[1], ox2 + b[0], oy2 + b[1], "#2e7d32", 2.4, 'marker-end="url(#ag)"')
