@@ -6,6 +6,7 @@
   → docs/draft/case-fold-assembly.svg (2) 케이스 + 접은 판의 끼움 (평면·정면·측면 단면, 귀 상세, 바닥·뚜껑, 옆벽·앞벽,
                                     TFT 받침판, 판 목록, 깊이 쌓기 표, 겹침 검사)
   → docs/draft/case-sheet-layout.svg (3) 포맥스 200 × 300 한 장 배치 (자를 선, 도그본) + docs/draft/case-sheet-layout.dxf (같은 배치, 업체 도면)
+    + case-sheet-layout-preview.png (DXF를 다시 읽은 레이어 색 미리보기, ezdxf·matplotlib·pillow 있을 때) + .dwg (ODA File Converter 있을 때)
   표준 출력: 판 1 부품별 필요 깊이, 깊이 쌓기 표, 겹침 검사 (겹치면 "경고")
 
 좌표 (mm): X = 앞에서 봤을 때 왼쪽→오른쪽 (케이스 안쪽 0~IW), Y = 안쪽 바닥 0 → 뚜껑 아래면 IH,
@@ -67,6 +68,55 @@ def dxf_to_dwg(dxf_path):
     except Exception as e:   # 변환기 오류는 알림으로 (DXF는 그대로 씀)
         return False, f"DWG 변환 실패: {e}"
     return True, f"DWG {os.path.basename(dwg)} ({DWG_VERSION}, ODA File Converter)"
+
+
+PREVIEW_PX = 2400                          # 미리보기 PNG 긴 변 (px)
+PREVIEW_COLORS = {"CUT": 7, "LABEL": 1, "SHEET": 1}   # ACI: 7 = 검정 (흰 배경), 1 = 빨강
+PREVIEW_FONT = r"C:\Windows\Fonts\malgun.ttf"
+
+
+def dxf_preview(dxf_path):
+    """DXF 파일 자체를 읽어 레이어별 색 미리보기 PNG (같은 이름 + -preview.png, docs/draft/).
+    CUT = 검정 (자르는 선), LABEL·SHEET = 빨강 (안 자름), 흰 배경, 긴 변 PREVIEW_PX, 위에 범례 두 줄 (2026-12-08 사용자 승인 방식).
+    ezdxf·matplotlib·pillow가 없으면 건너뜀 — 알림으로만 보고 (설치 안 함). (만들었나, 알림 글)"""
+    try:
+        import ezdxf
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        from PIL import Image, ImageDraw, ImageFont
+        from ezdxf.addons.drawing import Frontend, RenderContext
+        from ezdxf.addons.drawing.config import BackgroundPolicy, Configuration
+        from ezdxf.addons.drawing.matplotlib import MatplotlibBackend
+    except ImportError as e:
+        return False, f"미리보기 PNG 건너뜀: {e.name} 없음 (ezdxf·matplotlib·pillow 필요)"
+    out = os.path.splitext(dxf_path)[0] + "-preview.png"
+    doc = ezdxf.readfile(dxf_path)
+    for e in doc.modelspace():
+        e.dxf.color = PREVIEW_COLORS.get(e.dxf.layer.upper(), 3)   # 모르는 레이어 = 초록 (눈에 띄게)
+    fig = plt.figure(dpi=200)
+    ax = fig.add_axes([0, 0, 1, 1])
+    Frontend(RenderContext(doc), MatplotlibBackend(ax),
+             config=Configuration(background_policy=BackgroundPolicy.WHITE)).draw_layout(doc.modelspace(), finalize=True)
+    fig.savefig(out, facecolor="white", dpi=PREVIEW_PX / max(fig.get_size_inches()))
+    plt.close(fig)
+    im = Image.open(out).convert("RGB")
+    w, h = im.size
+    fs = max(14, w // 45)
+    band = int(fs * 3.6)
+    try:
+        font = ImageFont.truetype(PREVIEW_FONT, fs)
+    except OSError:
+        font = ImageFont.load_default()
+    new = Image.new("RGB", (w, h + band), "white")
+    new.paste(im, (0, band))
+    d = ImageDraw.Draw(new)
+    for y, col, txt in ((int(fs * 0.9), "black", "CUT: 자르는 선"),
+                        (int(fs * 2.3), "red", "LABEL · SHEET: 안 자름 (글씨 · 원판 테두리)")):
+        d.line((fs, y, fs * 3, y), fill=col, width=max(2, fs // 6))
+        d.text((fs * 3.5, y - fs * 0.65), txt, fill=col, font=font)
+    new.save(out)
+    return True, f"미리보기 {os.path.basename(out)} ({new.size[0]} × {new.size[1]} px, CUT 검정 · LABEL·SHEET 빨강)"
 
 # ================================================================ 제작성 (2026-12-05 제작성 검토 반영, 사용자 결정)
 # 엔드밀 지름은 업체에 문의 중 → 이 값 하나에서 판 간격·도그본·최소 절단 폭을 모두 계산 (업체 답 오면 이 값만) 3)
@@ -3314,6 +3364,8 @@ if __name__ == "__main__":
     _dwg_ok, _dwg_msg = dxf_to_dwg(_dxf)
     report()
     print(("  ok: " if _dwg_ok else "  알림: ") + _dwg_msg)
+    _pv_ok, _pv_msg = dxf_preview(_dxf)
+    print(("  ok: " if _pv_ok else "  알림: ") + _pv_msg)
     draw_top()
     draw_wiring()
     draw_assembly()

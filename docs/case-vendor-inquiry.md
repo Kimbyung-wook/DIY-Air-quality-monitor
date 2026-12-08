@@ -1,7 +1,7 @@
 # 포맥스 CNC 가공 문의 (업체에 보낼 초안)
 
 - 아래 "보낼 글" 부분을 그대로 복사해 보내면 됨. `[ ]` 자리만 채움
-- 첨부: [fit-coupon.dxf](draft/fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](draft/case-sheet-layout.dxf) (본 가공). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
+- 첨부: [fit-coupon.dxf](draft/fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](draft/case-sheet-layout.dxf) (본 가공) + 미리보기 [fit-coupon-preview.png](draft/fit-coupon-preview.png) · [case-sheet-layout-preview.png](draft/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
 - 답을 받으면 `TOOL_D`(엔드밀 지름)·`TW_REAL`(실두께)·공차를 생성기에 넣고 다시 검사함 (build-manual §4.2)
 
 [^files]: 2026-12-05 기준. 시험 조각 시트 146 × 71 (조각 4개), 본 가공 시트 200 × 300 (판 9장 + 덧판 4장). 둘 다 ezdxf 검사 통과.
@@ -21,6 +21,8 @@
 **첨부 도면** (DXF, AutoCAD R12 형식, 단위 mm, 1:1, 글자는 한글 — 코드 페이지 ANSI_949, 글꼴 맑은 고딕)
 1. `fit-coupon.dxf` — 시험 조각 (146 × 71mm 안에 조각 4개). **먼저 가공**
 2. `case-sheet-layout.dxf` — 본 가공 (200 × 300mm 한 장, 판 13개). 시험 조각을 확인한 뒤 도면을 고쳐 다시 보내 드리겠습니다
+
+- DXF마다 미리보기 PNG(`-preview.png`)를 함께 보냅니다. **검정 선만 자르고**, 빨강(글자·원판 테두리)은 자르지 않습니다
 
 - 자를 선은 `CUT` 레이어뿐입니다. `LABEL`(판 이름·안내 글자)·`SHEET`(원판 테두리)는 자르지 않습니다
 - 글자가 네모로 보이면 한글 글꼴 문제이고, 자를 선에는 영향이 없습니다

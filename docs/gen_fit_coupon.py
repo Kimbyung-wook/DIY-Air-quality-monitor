@@ -269,3 +269,5 @@ if __name__ == "__main__":
         print(f"  {n}: {d}")
     print("wrote docs/draft/fit-coupon.dxf, docs/draft/fit-coupon.svg")
     print(("ok: " if _dwg_ok else "알림: ") + _dwg_msg)
+    _pv_ok, _pv_msg = G.dxf_preview(G.out_path("fit-coupon.dxf"))
+    print(("ok: " if _pv_ok else "알림: ") + _pv_msg)

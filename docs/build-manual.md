@@ -266,6 +266,8 @@
 | 도면 형식 | **DXF [case-sheet-layout.dxf](draft/case-sheet-layout.dxf)** (R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) + 같은 배치 SVG[^dxf] | ezdxf 검사 통과 (2026-12-05), 업체 CAM에서 열리는지 확인 전 |
 | DWG | 같은 이름 `.dwg` (R2018)를 `docs/draft/`에 만드는 단계만 준비 (생성기 `dxf_to_dwg`, ezdxf `odafc`) | **아직 없음**: 이 PC에 ODA File Converter 없음 → 설치 후 생성기를 다시 돌리면 만들어짐 (2026-12-08) |
 | 출력 폴더 | 도면 출력은 모두 `docs/draft/` (생성기는 `docs/`) | 2026-12-08 사용자 |
+| 미리보기 PNG | DXF 파일 자체를 다시 읽어 그린 레이어 색 그림: [case-sheet-layout-preview.png](draft/case-sheet-layout-preview.png) · [fit-coupon-preview.png](draft/fit-coupon-preview.png). CUT = 검정 (자름), LABEL·SHEET = 빨강 (안 자름), 긴 변 2400px, 위에 범례 (생성기 `dxf_preview`) | 업체에 DXF와 함께 보냄 (2026-12-08 사용자) |
+| 생성기 실행 | `python docs/gen_fold_case_draft.py` · `python docs/gen_fit_coupon.py` · `python docs/gen_case_isometric.py`. 미리보기 PNG는 ezdxf·matplotlib·pillow가 있어야 만듦: 없으면 "알림"만 내고 건너뜀 → `uv run --with ezdxf --with matplotlib --with pillow python docs/gen_fold_case_draft.py`처럼 돌림. DWG는 ODA File Converter도 있어야 함 | 도면 경고·DXF 검사는 이것들 없어도 됨 |
 | 선 = 완성 치수 | 바깥선은 공구를 **바깥**으로, 구멍은 **안**으로 보정해 깎아야 함 (DXF 시트 아래 한글 안내) | 업체에 알림 |
 | DXF 글자 (한글) | 판 이름 (앞벽·옆벽 왼 (USB)·판1 …, 덧판은 "왼위"처럼 위치만), 시트 아래 안내 2줄. 글꼴 스타일 HANGUL = 맑은 고딕 `malgun.ttf`[^dxfname] | 한글 글꼴이 없는 프로그램은 □로 보임 (선은 그대로) |
 | 공차 | 끼움 틈 0.1 (판 ↔ 옆벽, 슬롯·노치 한쪽), 일반 공차 ±0.2 | 0.1은 시험 조각 뒤 확정 |
