@@ -94,6 +94,9 @@ def dxf_preview(dxf_path):
     doc = ezdxf.readfile(dxf_path)
     for e in doc.modelspace():
         e.dxf.color = PREVIEW_COLORS.get(e.dxf.layer.upper(), 3)   # 모르는 레이어 = 초록 (눈에 띄게)
+        if e.dxftype() == "TEXT":   # %%c·Ø 모두 ezdxf 그림에서 다음 글자와 겹침 → 미리보기에서만 "지름 2.7" (DXF 파일은 %%c 그대로)
+            t = e.dxf.text.replace("%%C", "%%c").replace("지름 %%c", "지름 ")
+            e.dxf.text = t.replace("%%c", "지름 ")
     fig = plt.figure(dpi=200)
     ax = fig.add_axes([0, 0, 1, 1])
     Frontend(RenderContext(doc), MatplotlibBackend(ax),
