@@ -533,12 +533,13 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - USB-C 플러그 몸통, USB-C 리셉터클 높이
 - TFT 두께 나눔(액정 3.5)·보이는 영역·뒷면 칩 위치
 - SEN68 커넥터 위치·플러그 높이
-- 테이프 두께, 공구 지름 (`TOOL_D`, 업체 답 대기), 포맥스 실두께 (`TW_REAL`), M3 인서트 길이 8, 앞벽 ↔ 터치 틈 0.5
+- 테이프 두께, 포맥스 3T 실두께 (`TW_REAL`) (공구 지름 `TOOL_D` 2.7은 2026-12-09 업체 확인), M3 인서트 길이 8, 앞벽 ↔ 터치 틈 0.5
 
 **남은 일**
 
 - 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → 시험 조각으로 틈 확정 → `docs/draft/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13)
-  - 시험 조각 도면 `docs/draft/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·귀 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 틈 0.05·0.10·0.15·0.20 (build-manual §4.2.1)
+  - 시험 조각 도면 `docs/draft/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·귀 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 틈 0.05~0.30 여섯 칸 (2026-12-09 0d49b2a, 공차 시험 겸함, 시트 187 × 74) (build-manual §4.2.1)
+  - **2026-12-09 시험 조각 가공 주문** (사용자, 포맥스 3T·Ø2.7, 0d49b2a 도면): 받은 뒤 실두께·홈 실제 폭·끼움 → 틈 확정 → 본 가공 요청. 측정 양식 `docs/measurements/2026-12-09-fit-coupon.md`
 - 부품별 3면도 + 등각도는 `docs/parts/` (완료)
 - 옛 초안 5의 `PARTS` 표·패널 CAD 계획은 폴드 판 초안으로 대체
 
