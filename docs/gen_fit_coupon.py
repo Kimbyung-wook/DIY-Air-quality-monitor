@@ -5,10 +5,10 @@
       거기서 바꾸면 이 조각도 같이 바뀜)
   → docs/draft/fit-coupon.svg (1:1 그림 + 설명), docs/draft/fit-coupon.dxf (업체 도면, R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT·LABEL·SHEET)
 
-무엇을 시험하나 (본 케이스의 끼움을 그대로 옮김, 왼쪽 → 오른쪽 한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20):
+무엇을 시험하나 (본 케이스의 끼움을 그대로 옮김, 왼쪽 → 오른쪽 한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20 · 0.25 · 0.30, C·D는 앞 4개):
   A 슬롯판 (뚜껑·바닥 슬롯): 닫힌 슬롯 한 장 폭 TW_REAL + 2c, 두 장(판1+판2) 폭 2·TW_REAL + 2c, 길이 = 혀 20 + 2 × SLOT_END.
      인서트 구멍 Ø INS_HOLE − 0.2 · INS_HOLE · + 0.2 (M3 × 8 인서트 + 에폭시)
-  B 노치판 (옆벽 위 귀 노치): 가장자리로 열린 노치 깊이 EAR_H, 한 장·두 장 폭 같은 c 4가지. USB-C 구멍(본 치수), 통기구 2 × 15
+  B 노치판 (옆벽 위 귀 노치): 가장자리로 열린 노치 깊이 EAR_H, 한 장·두 장 폭 같은 c 6가지. USB-C 구멍(본 치수), 통기구 2 × 15
   C 핑거 받는 판 (앞벽·뚜껑 쪽 노치): 네 변에 노치 2개씩 (폭 8 + 2c, 깊이 TW), 모따기 모서리에서 반시계로 c 0.05 → 0.20
   D 핑거 혀 판 (옆벽 혀): 위 톱니 8 × TW 2개 (C 네 변에 차례로 끼움), 아래 혀 20 × TONGUE (A 슬롯 길이 방향 시험)
   모든 끼움 안쪽 모서리에 도그본 R = TOOL_D / 2 (본 배치도와 같은 dogbone_path), USB·통기구는 본 배치도처럼 도그본 없음.
@@ -22,7 +22,15 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import gen_fold_case_draft as G   # noqa: E402  (__main__ 아래만 파일을 씀 → import는 계산만)
 
-CS = (0.05, 0.10, 0.15, 0.20)          # 한쪽 틈 후보 (지금 설계 0.1 = SLOT_CLR = FJ_CLR = CLR_SIDE)
+# 한쪽 틈 후보 (지금 설계 0.1 = SLOT_CLR = FJ_CLR = CLR_SIDE). 2026-12-09 사용자: 업체가 가공 공차를 몰라 공차 시험을 겸함 →
+# 0.25·0.30 추가 (~~0.05~0.20 네 칸~~). C 핑거 받는 판은 변이 4개라 앞 4개 (CS_FJ)
+CS = (0.05, 0.10, 0.15, 0.20, 0.25, 0.30)
+CS_FJ = CS[:4]
+P1_X0, P1_DX = 8.0, 8.0                # 한 장 홈: 첫 중심 (조각 왼쪽 끝에서), 간격
+P2_X0, P2_DX = P1_X0 + len(CS) * P1_DX + 2.0, 11.0   # 두 장 홈
+X_SINGLE = [P1_X0 + P1_DX * i for i in range(len(CS))]
+X_DOUBLE = [P2_X0 + P2_DX * i for i in range(len(CS))]
+X_RIGHT = X_DOUBLE[-1] + 6.0           # 두 장 홈 오른쪽 끝 다음 (구멍·통기구 자리 시작)
 T1 = G.TW_REAL                          # 한 장
 T2 = 2 * G.TW_REAL                      # 두 장 (판1+판2)
 SLOT_L = G.TONGUE_L + 2 * G.SLOT_END    # 슬롯 길이 (혀 20 + 0.2)
@@ -37,40 +45,41 @@ PLAIN = lambda pts: [(x, y, None) for x, y in pts]
 # 좌표: DXF와 같이 위로 +Y, mm. 조각마다 (이름, 바깥 path, [("p", path) | ("c", x, y, r)], 설명)
 PIECES = []
 
-# ---------------------------------------------------------------- A 슬롯판 100 × 40
-AX, AY, AW, AH = GAP, GAP, 100.0, 40.0
+# ---------------------------------------------------------------- A 슬롯판 (홈 12개 + 인서트 구멍 3)
+uw, uh = G.USB_HOLE                    # Y × Z → 판에서는 가로 × 세로
+PW = X_RIGHT + max(uw, G.VENT_L, 14.0) + 4.0   # A·B 같은 폭 (오른쪽: A 인서트 구멍, B USB·통기구)
+AX, AY, AW, AH = GAP, GAP, PW, 40.0
 a_out = [(AX + CH, AY), (AX + AW, AY), (AX + AW, AY + AH), (AX, AY + AH), (AX, AY + CH)]
 a_holes, a_desc = [], []
 sy0 = AY + (AH - SLOT_L) / 2
 for i, c in enumerate(CS):
-    cx = AX + 8 + 8 * i
+    cx = AX + X_SINGLE[i]
     w = T1 + 2 * c
     a_holes.append(("p", DB(RECT(cx - w / 2, sy0, cx + w / 2, sy0 + SLOT_L), True, "A")))
     a_desc.append(f"한 장 {w:.2f}")
 for i, c in enumerate(CS):
-    cx = AX + 44 + 10 * i
+    cx = AX + X_DOUBLE[i]
     w = T2 + 2 * c
     a_holes.append(("p", DB(RECT(cx - w / 2, sy0, cx + w / 2, sy0 + SLOT_L), True, "A")))
     a_desc.append(f"두 장 {w:.2f}")
 INS_TRY = (G.INS_HOLE - 0.2, G.INS_HOLE, G.INS_HOLE + 0.2)
 for i, d in enumerate(INS_TRY):
-    a_holes.append(("c", AX + 90, AY + 9 + 11 * i, d / 2))
+    a_holes.append(("c", AX + X_RIGHT + 2.0 + 7.0, AY + 9 + 11 * i, d / 2))
 PIECES.append(("A", DB(a_out, False, "A"), a_holes,
                f"슬롯판 {AW:g} × {AH:g}: 슬롯 길이 {SLOT_L:.1f}, 한 장 폭 " + " · ".join(f"{T1 + 2 * c:.2f}" for c in CS) +
                ", 두 장 폭 " + " · ".join(f"{T2 + 2 * c:.2f}" for c in CS) +
                f", 인서트 구멍 Ø" + " · ".join(f"{d:.1f}" for d in INS_TRY) + " (아래 → 위)"))
 
-# ---------------------------------------------------------------- B 노치판 100 × 25 (위 변에서 노치)
-BX, BY, BW_, BH = GAP, AY + AH + GAP, 100.0, 25.0
+# ---------------------------------------------------------------- B 노치판 (위 변에서 노치 12개 + USB·통기구)
+BX, BY, BW_, BH = GAP, AY + AH + GAP, PW, 25.0
 top = BY + BH
 b_pts = [(BX + CH, BY), (BX + BW_, BY), (BX + BW_, top)]
-notches = [(BX + 8 + 8 * i, T1 + 2 * c) for i, c in enumerate(CS)] + [(BX + 44 + 10 * i, T2 + 2 * c) for i, c in enumerate(CS)]
+notches = [(BX + X_SINGLE[i], T1 + 2 * c) for i, c in enumerate(CS)] + [(BX + X_DOUBLE[i], T2 + 2 * c) for i, c in enumerate(CS)]
 for cx, w in sorted(notches, reverse=True):          # 오른쪽 → 왼쪽 (위 변을 반시계로)
     b_pts += [(cx + w / 2, top), (cx + w / 2, top - NOTCH_D), (cx - w / 2, top - NOTCH_D), (cx - w / 2, top)]
 b_pts += [(BX, top), (BX, BY + CH)]
-uw, uh = G.USB_HOLE                    # Y × Z → 판에서는 가로 × 세로
-ucx, ucy = BX + 89, BY + 7
-vent = RECT(BX + 82, BY + 18, BX + 82 + G.VENT_L, BY + 18 + G.VENT_W)
+ucx, ucy = BX + X_RIGHT + 2.0 + uw / 2, BY + 7
+vent = RECT(BX + X_RIGHT + 2.0, BY + 18, BX + X_RIGHT + 2.0 + G.VENT_L, BY + 18 + G.VENT_W)
 b_holes = [("p", PLAIN(RECT(ucx - uw / 2, ucy - uh / 2, ucx + uw / 2, ucy + uh / 2))), ("p", PLAIN(vent))]
 PIECES.append(("B", DB(b_pts, False, "B"), b_holes,
                f"노치판 {BW_:g} × {BH:g}: 노치 깊이 {NOTCH_D:g}, 한 장 폭 " + " · ".join(f"{T1 + 2 * c:.2f}" for c in CS) +
@@ -94,12 +103,12 @@ def edge_pts(p0, p1, inward, c):
 
 
 x0, y0, x1, y1 = CX0, CY0, CX0 + CW, CY0 + CW
-c_pts = [(x0 + CH, y0)] + edge_pts((x0, y0), (x1, y0), (0, 1), CS[0])[1:]
-c_pts += edge_pts((x1, y0), (x1, y1), (-1, 0), CS[1])
-c_pts += edge_pts((x1, y1), (x0, y1), (0, -1), CS[2])
-c_pts += edge_pts((x0, y1), (x0, y0), (1, 0), CS[3]) + [(x0, y0 + CH)]
+c_pts = [(x0 + CH, y0)] + edge_pts((x0, y0), (x1, y0), (0, 1), CS_FJ[0])[1:]
+c_pts += edge_pts((x1, y0), (x1, y1), (-1, 0), CS_FJ[1])
+c_pts += edge_pts((x1, y1), (x0, y1), (0, -1), CS_FJ[2])
+c_pts += edge_pts((x0, y1), (x0, y0), (1, 0), CS_FJ[3]) + [(x0, y0 + CH)]
 PIECES.append(("C", DB(c_pts, False, "C"), [],
-               f"핑거 받는 판 {CW:g} × {CW:g}: 노치 깊이 {G.TW:g}, 폭 8 + 2c = " + " · ".join(f"{FJ_W + 2 * c:.2f}" for c in CS) +
+               f"핑거 받는 판 {CW:g} × {CW:g}: 노치 깊이 {G.TW:g}, 폭 8 + 2c = " + " · ".join(f"{FJ_W + 2 * c:.2f}" for c in CS_FJ) +
                " (모따기 모서리부터 반시계: 아래 · 오른 · 위 · 왼)"))
 
 # ---------------------------------------------------------------- D 핑거 혀 판 40 × 20 + 톱니·혀
@@ -114,6 +123,8 @@ PIECES.append(("D", DB(d_pts, False, "D"), [],
                f"핑거 혀 판 {CW:g} × 20: 위 톱니 {FJ_W:g} × {G.TW:g} 2개 (C 네 변에 차례로), 아래 혀 {G.TONGUE_L:g} × {G.TONGUE:g} (A 슬롯 길이 {SLOT_L:.1f})"))
 
 SHEET_W = math.ceil(CX0 + CW + GAP)
+# 홈마다 글자 (조각 기준 x는 A·B 같음): (x, 도면 폭, 한쪽 틈)
+LABELS = [(AX + X_SINGLE[i], T1 + 2 * c, c) for i, c in enumerate(CS)] + [(AX + X_DOUBLE[i], T2 + 2 * c, c) for i, c in enumerate(CS)]
 SHEET_H = math.ceil(max(BY + BH, d1 + G.TW) + GAP)
 
 
@@ -169,7 +180,7 @@ def write_dxf(path):
     g(9, "$ACADVER"); g(1, "AC1009")
     g(9, "$DWGCODEPAGE"); g(3, G.DXF_CODEPAGE)
     g(9, "$INSBASE"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
-    g(9, "$EXTMIN"); g(10, 0.0); g(20, -19.0); g(30, 0.0)
+    g(9, "$EXTMIN"); g(10, 0.0); g(20, -24.0); g(30, 0.0)
     g(9, "$EXTMAX"); g(10, float(SHEET_W)); g(20, float(SHEET_H)); g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"); g(2, "TABLES")
@@ -196,13 +207,14 @@ def write_dxf(path):
     text(BX + 4, BY + 3, 2.5, "B 노치판")
     text(CX0 + 10, CY0 + 18, 2.5, "C 핑거 받는 판")
     text(DX0 + 11, DY0 + 8, 2.5, "D 핑거 혀 판")
-    for i, c in enumerate(CS):     # 한쪽 틈 (A 슬롯 아래, B 노치 아래)
-        for x in (AX + 8 + 8 * i, AX + 44 + 10 * i):
-            text(x - 2.2, AY + 2.5, 1.5, f"{c:.2f}")
-            text(x - 2.2, BY + BH - NOTCH_D - 3.5, 1.5, f"{c:.2f}")
+    for x, wd, c in LABELS:        # 홈마다: 위 = 도면 폭, 아래 = 한쪽 틈 (A 슬롯 아래, B 노치 아래)
+        for yb in (AY + 2.0, BY + BH - NOTCH_D - 6.0):
+            G.dxf_text(g, x, yb + 2.6, 1.4, f"{wd:.2f}", center=True)
+            G.dxf_text(g, x, yb + 0.6, 1.4, f"{c:.2f}", center=True)
     text(0.0, -5.0, 2.5, f"끼움 시험 조각 · 단위 mm, 1:1 · 포맥스(발포 PVC) {G.TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
     text(0.0, -10.0, 2.5, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 ({G.TOOL_NOTE}) · "
-                          f"숫자 = 한쪽 틈, 왼쪽 → 오른쪽 0.05 · 0.10 · 0.15 · 0.20")
+                          f"홈 아래 숫자: 위 = 도면 폭 mm, 아래 = 한쪽 틈 (" + " · ".join(f"{c:.2f}" for c in CS) + ")")
+    text(0.0, -21.5, 2.5, "가공 뒤 홈 실제 폭을 재어 위 숫자 (도면 폭)와 비교하면 가공 공차를 알 수 있음")
     G.dxf_tool_mark(g, 0.0, -15.5)   # 엔드밀 지름 실제 크기 원 (LABEL, 안 자름)
     g(0, "ENDSEC")
     g(0, "EOF")
@@ -215,7 +227,8 @@ def write_svg(path, warn, ok):
     S, M, TOP = 6.0, 30.0, 70.0        # 1 mm = 6 px
     W = SHEET_W * S + 2 * M
     lines = [f"끼움 시험 조각 (포맥스 {G.TW:g}T, 시트 {SHEET_W} × {SHEET_H}, 공구 TOOL_D {G.TOOL_D:g} = {G.TOOL_NOTE}, 실두께 TW_REAL {G.TW_REAL:g})",
-             "한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20 (왼쪽 → 오른쪽, 모따기 쪽이 0.05). 지금 설계 값 0.1"] + \
+             "한쪽 틈 c = " + " · ".join(f"{c:.2f}" for c in CS) + " (왼쪽 → 오른쪽, 모따기 쪽이 0.05). 지금 설계 값 0.1. 홈 아래 숫자: 위 = 도면 폭 mm, 아래 = 한쪽 틈",
+             "공차 시험: 가공 뒤 홈 실제 폭을 재어 도면 폭과 비교 (C 핑거 받는 판은 변 4개라 c " + " · ".join(f"{c:.2f}" for c in CS_FJ) + ")"] + \
             [f"{n}: {d}" for n, _o, _h, d in PIECES] + \
             [f"끼워 볼 것: 포맥스 {G.TW:g}T 아무 조각·D를 A 슬롯·B 노치에 (한 장), 두 장 겹쳐 (판1+판2), D 톱니를 C 네 변에, D 아래 혀를 A 슬롯 길이 방향으로,",
              "M3 × 8 인서트를 A 구멍 3개에, USB-C 플러그를 B 구멍에. 손으로 밀어 들어가고 흔들리지 않는 c를 고름 → 생성기 SLOT_CLR·FJ_CLR·CLR_SIDE",
@@ -241,10 +254,10 @@ def write_svg(path, warn, ok):
                 o.append(f'<circle cx="{fx(h[1]):.2f}" cy="{fy(h[2]):.2f}" r="{h[3] * S:.2f}" fill="#fff" stroke="#d32f2f" stroke-width="1.2"/>')
     for t, x, y in (("A", AX + 4, AY + AH - 6), ("B", BX + 4, BY + 3), ("C", CX0 + 18, CY0 + 18), ("D", DX0 + 18, DY0 + 8)):
         o.append(f'<text x="{fx(x):.1f}" y="{fy(y):.1f}" font-size="22" font-weight="700" fill="#1565c0">{t}</text>')
-    for i, c in enumerate(CS):
-        for x in (AX + 8 + 8 * i, AX + 44 + 10 * i):
-            o.append(f'<text x="{fx(x):.1f}" y="{fy(AY + 3):.1f}" font-size="11" fill="#1565c0" text-anchor="middle">{c:.2f}</text>')
-            o.append(f'<text x="{fx(x):.1f}" y="{fy(BY + BH - NOTCH_D - 3):.1f}" font-size="11" fill="#1565c0" text-anchor="middle">{c:.2f}</text>')
+    for x, wd, c in LABELS:
+        for yb in (AY + 2.0, BY + BH - NOTCH_D - 6.0):
+            o.append(f'<text x="{fx(x):.1f}" y="{fy(yb + 2.6) + 4:.1f}" font-size="10" font-weight="700" fill="#333" text-anchor="middle">{wd:.2f}</text>')
+            o.append(f'<text x="{fx(x):.1f}" y="{fy(yb + 0.6) + 4:.1f}" font-size="10" fill="#1565c0" text-anchor="middle">{c:.2f}</text>')
     r = G.TOOL_D / 2 * S   # 엔드밀 지름 실제 크기 원 (이 그림 배율 그대로)
     o.append(f'<circle cx="{M + r:.1f}" cy="52" r="{r:.2f}" fill="none" stroke="#d32f2f" stroke-width="1.2"/>'
              f'<text x="{M + 2 * r + 8:.1f}" y="57" font-size="14" font-weight="700" fill="#d32f2f">← {G.TOOL_NOTE} (그림과 같은 배율)</text>')
