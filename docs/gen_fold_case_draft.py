@@ -3232,15 +3232,28 @@ def write_dxf(name="case-sheet-layout.dxf"):
 
 
 def dxf_readback(path):
-    """DXF를 다시 읽어 확인: ezdxf가 있으면 그것으로, 없으면 코드/값 쌍을 직접 읽어 구조·좌표·넓이를 확인."""
+    """DXF를 다시 읽어 확인. 항상 코드/값 쌍을 직접 읽어 구조·좌표·넓이를 확인 (그림에 넣는 글은 이것만 → 실행 환경과 무관하게 같은 출력).
+    ezdxf가 있으면 덧붙여 ezdxf로 열고 CUT 개체 수가 같은지 봄: 다를 때만 경고 (2026-12-09 PM: ezdxf 유무로 조립도 글이 바뀌던 것 고침)."""
+    ok, msg = _dxf_readback_direct(path)
     try:
         import ezdxf   # 있으면 씀 (설치 안 함)
-        doc = ezdxf.readfile(path)
-        msp = doc.modelspace()
-        n_cut = sum(1 for e in msp if e.dxf.layer == "CUT")
-        return True, f"ezdxf {ezdxf.__version__}로 읽음: CUT 개체 {n_cut}개"
     except ImportError:
-        pass
+        return ok, msg
+    try:
+        doc = ezdxf.readfile(path)
+    except Exception as e:   # noqa: BLE001 — 어떤 읽기 오류든 경고로
+        return False, f"ezdxf로 못 읽음: {e}"
+    n_cut = sum(1 for e in doc.modelspace() if e.dxf.layer == "CUT" and e.dxftype() in ("POLYLINE", "CIRCLE"))
+    if n_cut != _DXF_DIRECT_CUT[0]:
+        return False, f"CUT 개체 수가 다름: ezdxf {n_cut} ↔ 직접 읽기 {_DXF_DIRECT_CUT[0]}"
+    return ok, msg
+
+
+_DXF_DIRECT_CUT = [0]   # 직접 읽기가 센 CUT POLYLINE + CIRCLE 수 (ezdxf 대조용)
+
+
+def _dxf_readback_direct(path):
+    """코드/값 쌍을 직접 읽어 확인 (ezdxf 없이도 돎)."""
     with open(path, encoding=DXF_ENC) as fh:
         raw = fh.read().splitlines()
     if len(raw) % 2:
@@ -3285,7 +3298,8 @@ def dxf_readback(path):
         elif code in (10, 20, 40) and cur["type"] == "CIRCLE":
             cur[code] = float(val)
     polys = [e for e in ents if e["type"] == "POLYLINE" and e.get("layer") == "CUT"]
-    circs = [e for e in ents if e["type"] == "CIRCLE"]
+    circs = [e for e in ents if e["type"] == "CIRCLE" and e.get("layer") == "CUT"]   # LABEL 원 (엔드밀 지름 표시)은 시트 밖이 정상
+    _DXF_DIRECT_CUT[0] = len(polys) + len(circs)
     if any(not e.get("closed_seq") or not (e["flags"] & 1) or len(e["v"]) < 3 for e in polys):
         return False, "열린 POLYLINE 또는 SEQEND 없음"
     allx = [v[0] for e in polys for v in e["v"]] + [c[10] for c in circs]
@@ -3312,7 +3326,7 @@ def dxf_readback(path):
     tot -= sum(math.pi * c[40] ** 2 for c in circs)
     rel = abs(tot - SHEET_USED) / SHEET_USED
     n_arc = sum(1 for e in polys for v in e["v"] if v[2])
-    return rel < 0.005, (f"ezdxf 없음 → 직접 읽음: 닫힌 POLYLINE {len(polys)} (호 꼭짓점 {n_arc}) + CIRCLE {len(circs)}, 모두 CUT·시트 안, "
+    return rel < 0.005, (f"직접 읽음: 닫힌 POLYLINE {len(polys)} (호 꼭짓점 {n_arc}) + CIRCLE {len(circs)}, 모두 CUT·시트 안, "
                          f"넓이 {tot:.0f} ↔ 배치도 {SHEET_USED:.0f} (차 {rel * 100:.2f} %)")
 
 
