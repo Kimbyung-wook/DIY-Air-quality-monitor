@@ -24,10 +24,10 @@ import os
 PCB_T = 1.6          # 일반 PCB 두께 (부품마다 출처 따로 표시)
 TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 
-# SCD41 받침 (2026-12-05 사용자 "SCD41을 판3 방향으로 높이기 위한 받침 모듈"): 포맥스 2T 조각을 겹쳐 붙인 블록.
+# SCD41 받침 (2026-12-05 사용자 "SCD41을 판3 방향으로 높이기 위한 받침 모듈"): 포맥스 조각 (3T, ~~2T~~)을 겹쳐 붙인 블록.
 # 판2 ─ 테이프 1 ─ 받침 ─ 테이프 1 ─ SCD41 PCB. 케이스 생성기 docs/gen_fold_case_draft.py의 RISER_* 와 같은 값 (바꾸면 둘 다).
 RISER_L, RISER_W = 16.0, 12.0     # SCD41 PCB 22.2 × 13.2 안쪽 (4핀 쪽 끝 5.6 비움 → 납땜 자리), 설계
-RISER_TP, RISER_N = 2.0, 6        # 포맥스 2T × 6장 → 12, 조각끼리 포맥스 접착제 (두께 0 가정 3))
+RISER_TP, RISER_N = 3.0, 4        # 포맥스 3T × 4장 → 12 (2026-12-09 케이스 3T, ~~2T × 6~~), 조각끼리 포맥스 접착제 (두께 0 가정 3))
 RISER_H = RISER_TP * RISER_N
 TAPE_T = 1.0                      # 위·아래 양면 폼 테이프 (케이스 생성기와 같음, 가정 3))
 
@@ -559,7 +559,7 @@ def part_riser():
 
     return dict(
         file="scd41_riser.svg", S=10, iso_k=0.7, cap_pad=dict(front=10),
-        title="SCD41 받침 (포맥스 2T 겹침) 부품 도면",
+        title=f"SCD41 받침 (포맥스 {RISER_TP:g}T 겹침) 부품 도면",
         sub=f"원점(○) = 센서 쪽 짧은 변·위 긴 변 모서리, 아랫면 (판2 쪽). 포맥스 {RISER_TP:g}T 조각 {RISER_N}장을 겹쳐 붙인 블록 (케이스와 같은 시트에서 자름). "
             "케이스 생성기 docs/gen_fold_case_draft.py 의 RISER_* 와 같은 값.",
         tape=f"아랫면 ↔ 판2, 윗면 ↔ SCD41 PCB 아랫면 모두 양면 폼 테이프 {TAPE_T:g} (가정). 조각끼리는 포맥스 접착제",

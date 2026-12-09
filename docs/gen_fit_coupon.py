@@ -169,7 +169,7 @@ def write_dxf(path):
     g(9, "$ACADVER"); g(1, "AC1009")
     g(9, "$DWGCODEPAGE"); g(3, G.DXF_CODEPAGE)
     g(9, "$INSBASE"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
-    g(9, "$EXTMIN"); g(10, 0.0); g(20, -12.0); g(30, 0.0)
+    g(9, "$EXTMIN"); g(10, 0.0); g(20, -19.0); g(30, 0.0)
     g(9, "$EXTMAX"); g(10, float(SHEET_W)); g(20, float(SHEET_H)); g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"); g(2, "TABLES")
@@ -200,9 +200,10 @@ def write_dxf(path):
         for x in (AX + 8 + 8 * i, AX + 44 + 10 * i):
             text(x - 2.2, AY + 2.5, 1.5, f"{c:.2f}")
             text(x - 2.2, BY + BH - NOTCH_D - 3.5, 1.5, f"{c:.2f}")
-    text(0.0, -5.0, 2.5, f"끼움 시험 조각 · 단위 mm, 1:1 · 포맥스(발포 PVC) 2T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
-    text(0.0, -10.0, 2.5, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 (엔드밀 지름 {G.TOOL_D:g} 가정) · "
+    text(0.0, -5.0, 2.5, f"끼움 시험 조각 · 단위 mm, 1:1 · 포맥스(발포 PVC) {G.TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
+    text(0.0, -10.0, 2.5, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 ({G.TOOL_NOTE}) · "
                           f"숫자 = 한쪽 틈, 왼쪽 → 오른쪽 0.05 · 0.10 · 0.15 · 0.20")
+    G.dxf_tool_mark(g, 0.0, -15.5)   # 엔드밀 지름 실제 크기 원 (LABEL, 안 자름)
     g(0, "ENDSEC")
     g(0, "EOF")
     with open(path, "w", encoding=G.DXF_ENC, newline="\r\n") as fh:
@@ -213,10 +214,10 @@ def write_dxf(path):
 def write_svg(path, warn, ok):
     S, M, TOP = 6.0, 30.0, 70.0        # 1 mm = 6 px
     W = SHEET_W * S + 2 * M
-    lines = [f"끼움 시험 조각 (포맥스 2T, 시트 {SHEET_W} × {SHEET_H}, 공구 TOOL_D {G.TOOL_D:g} 가정, 실두께 TW_REAL {G.TW_REAL:g})",
+    lines = [f"끼움 시험 조각 (포맥스 {G.TW:g}T, 시트 {SHEET_W} × {SHEET_H}, 공구 TOOL_D {G.TOOL_D:g} = {G.TOOL_NOTE}, 실두께 TW_REAL {G.TW_REAL:g})",
              "한쪽 틈 c = 0.05 · 0.10 · 0.15 · 0.20 (왼쪽 → 오른쪽, 모따기 쪽이 0.05). 지금 설계 값 0.1"] + \
             [f"{n}: {d}" for n, _o, _h, d in PIECES] + \
-            ["끼워 볼 것: 포맥스 2T 아무 조각·D를 A 슬롯·B 노치에 (한 장), 두 장 겹쳐 (판1+판2), D 톱니를 C 네 변에, D 아래 혀를 A 슬롯 길이 방향으로,",
+            [f"끼워 볼 것: 포맥스 {G.TW:g}T 아무 조각·D를 A 슬롯·B 노치에 (한 장), 두 장 겹쳐 (판1+판2), D 톱니를 C 네 변에, D 아래 혀를 A 슬롯 길이 방향으로,",
              "M3 × 8 인서트를 A 구멍 3개에, USB-C 플러그를 B 구멍에. 손으로 밀어 들어가고 흔들리지 않는 c를 고름 → 생성기 SLOT_CLR·FJ_CLR·CLR_SIDE",
              "검사: " + ("경고 " + "; ".join(warn) if warn else "경고 0") + " · " + " · ".join(ok)]
     H = TOP + SHEET_H * S + 2 * M + 22 * len(lines)
@@ -244,6 +245,9 @@ def write_svg(path, warn, ok):
         for x in (AX + 8 + 8 * i, AX + 44 + 10 * i):
             o.append(f'<text x="{fx(x):.1f}" y="{fy(AY + 3):.1f}" font-size="11" fill="#1565c0" text-anchor="middle">{c:.2f}</text>')
             o.append(f'<text x="{fx(x):.1f}" y="{fy(BY + BH - NOTCH_D - 3):.1f}" font-size="11" fill="#1565c0" text-anchor="middle">{c:.2f}</text>')
+    r = G.TOOL_D / 2 * S   # 엔드밀 지름 실제 크기 원 (이 그림 배율 그대로)
+    o.append(f'<circle cx="{M + r:.1f}" cy="52" r="{r:.2f}" fill="none" stroke="#d32f2f" stroke-width="1.2"/>'
+             f'<text x="{M + 2 * r + 8:.1f}" y="57" font-size="14" font-weight="700" fill="#d32f2f">← {G.TOOL_NOTE} (그림과 같은 배율)</text>')
     y = TOP + SHEET_H * S + 2 * M + 10
     for s in lines:
         s = s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")

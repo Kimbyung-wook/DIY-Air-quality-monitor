@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1048" viewBox="0 0 1300 1048">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1048" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1024" fill="none" stroke="#111" stroke-width="1.2"/>
-<text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >SCD41 받침 (포맥스 2T 겹침) 부품 도면</text>
-<text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원점(○) = 센서 쪽 짧은 변·위 긴 변 모서리, 아랫면 (판2 쪽). 포맥스 2T 조각 6장을 겹쳐 붙인 블록 (케이스와 같은 시트에서 자름). 케이스 생성기 docs/gen_fold_case_draft.py 의 RISER_* 와 같은 값.</text>
+<text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >SCD41 받침 (포맥스 3T 겹침) 부품 도면</text>
+<text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >원점(○) = 센서 쪽 짧은 변·위 긴 변 모서리, 아랫면 (판2 쪽). 포맥스 3T 조각 4장을 겹쳐 붙인 블록 (케이스와 같은 시트에서 자름). 케이스 생성기 docs/gen_fold_case_draft.py 의 RISER_* 와 같은 값.</text>
 <text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.</text>
 <text x="40.0" y="110.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
 <path d="M160.00,220.00 L320.00,220.00 L320.00,340.00 L160.00,340.00 L160.00,220.00 Z" fill="#ffffff" stroke="#111111" stroke-width="1.6" stroke-linejoin="round" />
@@ -64,18 +64,14 @@
 <line x1="601.00" y1="605.50" x2="605.00" y2="601.50" stroke="#111111" stroke-width="0.5" />
 <line x1="607.00" y1="605.50" x2="611.00" y2="601.50" stroke="#111111" stroke-width="0.5" />
 <text x="160.0" y="706.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >빗금 띠 = 양면 접착테이프 (판에 닿는 면). 아랫면 ↔ 판2, 윗면 ↔ SCD41 PCB 아랫면 모두 양면 폼 테이프 1 (가정). 조각끼리는 포맥스 접착제</text>
-<line x1="160.00" y1="580.00" x2="320.00" y2="580.00" stroke="#111111" stroke-width="0.55" />
-<line x1="610.00" y1="580.00" x2="490.00" y2="580.00" stroke="#111111" stroke-width="0.55" />
-<line x1="160.00" y1="560.00" x2="320.00" y2="560.00" stroke="#111111" stroke-width="0.55" />
-<line x1="610.00" y1="560.00" x2="490.00" y2="560.00" stroke="#111111" stroke-width="0.55" />
+<line x1="160.00" y1="570.00" x2="320.00" y2="570.00" stroke="#111111" stroke-width="0.55" />
+<line x1="610.00" y1="570.00" x2="490.00" y2="570.00" stroke="#111111" stroke-width="0.55" />
 <line x1="160.00" y1="540.00" x2="320.00" y2="540.00" stroke="#111111" stroke-width="0.55" />
 <line x1="610.00" y1="540.00" x2="490.00" y2="540.00" stroke="#111111" stroke-width="0.55" />
-<line x1="160.00" y1="520.00" x2="320.00" y2="520.00" stroke="#111111" stroke-width="0.55" />
-<line x1="610.00" y1="520.00" x2="490.00" y2="520.00" stroke="#111111" stroke-width="0.55" />
-<line x1="160.00" y1="500.00" x2="320.00" y2="500.00" stroke="#111111" stroke-width="0.55" />
-<line x1="610.00" y1="500.00" x2="490.00" y2="500.00" stroke="#111111" stroke-width="0.55" />
+<line x1="160.00" y1="510.00" x2="320.00" y2="510.00" stroke="#111111" stroke-width="0.55" />
+<line x1="610.00" y1="510.00" x2="490.00" y2="510.00" stroke="#111111" stroke-width="0.55" />
 <text x="240.0" y="273.1" font-size="9" font-weight="400" fill="#111111" text-anchor="middle" >SCD41 받침</text>
-<text x="240.0" y="302.8" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >포맥스 2T × 6</text>
+<text x="240.0" y="302.8" font-size="8" font-weight="400" fill="#111111" text-anchor="middle" >포맥스 3T × 4</text>
 <text x="330.0" y="282.8" font-size="8" font-weight="400" fill="#111111" text-anchor="start" >→ 4핀 쪽</text>
 <line x1="160.00" y1="217.00" x2="160.00" y2="186.00" stroke="#111111" stroke-width="0.5" />
 <line x1="320.00" y1="217.00" x2="320.00" y2="186.00" stroke="#111111" stroke-width="0.5" />
@@ -88,11 +84,11 @@
 <line x1="323.00" y1="600.00" x2="348.00" y2="600.00" stroke="#111111" stroke-width="0.5" />
 <line x1="323.00" y1="480.00" x2="348.00" y2="480.00" stroke="#111111" stroke-width="0.5" />
 <line x1="344.00" y1="600.00" x2="344.00" y2="480.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="349.0" y="544.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >12 = 2 × 6 5)</text>
+<text x="349.0" y="544.0" font-size="11" font-weight="400" fill="#111111" text-anchor="start" >12 = 3 × 4 5)</text>
 <line x1="157.00" y1="600.00" x2="134.00" y2="600.00" stroke="#111111" stroke-width="0.5" />
-<line x1="157.00" y1="580.00" x2="134.00" y2="580.00" stroke="#111111" stroke-width="0.5" />
-<line x1="138.00" y1="600.00" x2="138.00" y2="580.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="133.0" y="594.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >2</text>
+<line x1="157.00" y1="570.00" x2="134.00" y2="570.00" stroke="#111111" stroke-width="0.5" />
+<line x1="138.00" y1="600.00" x2="138.00" y2="570.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="133.0" y="589.0" font-size="11" font-weight="400" fill="#111111" text-anchor="end" >3</text>
 <line x1="613.00" y1="600.00" x2="638.00" y2="600.00" stroke="#111111" stroke-width="0.5" />
 <line x1="613.00" y1="480.00" x2="638.00" y2="480.00" stroke="#111111" stroke-width="0.5" />
 <line x1="634.00" y1="600.00" x2="634.00" y2="480.00" stroke="#111111" stroke-width="0.6" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -127,13 +123,13 @@
 <line x1="290.00" y1="796.00" x2="290.00" y2="818.00" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="796.00" x2="690.00" y2="818.00" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="811.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >조각 (포맥스)</text>
-<text x="296.0" y="811.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >16 × 12 × 2T, 6장</text>
+<text x="296.0" y="811.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >16 × 12 × 3T, 4장</text>
 <text x="696.0" y="811.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >설계</text>
 <rect x="40.00" y="818.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="818.00" x2="290.00" y2="840.00" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="818.00" x2="690.00" y2="840.00" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="833.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >블록 높이</text>
-<text x="296.0" y="833.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >12 (= 2 × 6, 접착제 두께 0)</text>
+<text x="296.0" y="833.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >12 (= 3 × 4, 접착제 두께 0)</text>
 <text x="696.0" y="833.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >계산</text>
 <rect x="40.00" y="840.00" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="840.00" x2="290.00" y2="862.00" stroke="#111111" stroke-width="0.5" />
