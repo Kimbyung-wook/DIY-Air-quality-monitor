@@ -840,13 +840,7 @@ LID_SLOTS = ([] if TFT_HEADER_UP else [PLATE_SLOT]) + PANEL_SLOTS
 # USB-C: 리셉터클이 PCB 윗면(앞) 위 3)
 USB_Y = MCU_Y0 + MCU_W / 2
 USB_Z = Z_P1 - TAPE_T - PCB_T - USB_H / 2
-# 구멍 ↔ 플러그 몸통 한쪽 여유 (2026-12-09 사용자 "USB-C보다 약 1mm 주변에 여유", ~~FIT_A 0.2~~).
-# Z(두께) 방향은 판1 쪽 한계: 구멍 위 끝 ≤ 판1 슬롯 구간 시작 (Z_P1 - SLOT_CLR) → 몸통 ↔ 판1 앞면 거리에서 SLOT_CLR을 뺀 값까지만.
-# (몸통은 리셉터클 중심에 고정이라 판1 쪽 여유를 키우려면 보드를 옮겨야 함 → 치수만으로는 이 값이 최대)
-USB_CLR = 1.0
-USB_CLR_Y = USB_CLR
-USB_CLR_Z = round(min(USB_CLR, Z_P1 - SLOT_CLR - (USB_Z + PLUG_T / 2)), 2)
-USB_HOLE = (PLUG_W + 2 * USB_CLR_Y, PLUG_T + 2 * USB_CLR_Z)   # Y × Z
+USB_HOLE = (PLUG_W + 2 * FIT_A, PLUG_T + 2 * FIT_A)   # Y × Z
 # 뚜껑·바닥 통기구 (2026-12-04 사용자 제안): 판2–판3 사이 위·아래로 굴뚝 대류. 슬롯 폭 2 × 길이 15, 살 2 3)
 # ~~폭 2 × 길이 15, 피치 4 (살 2)~~ → 2026-12-05 제작성: 폭 ≥ TOOL_D, 살 ≥ VENT_RIB (공구 + 1) → 피치 5, 9개
 VENT_W, VENT_L, VENT_EDGE = max(2.0, TOOL_D), 15.0, 3.0
