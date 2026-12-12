@@ -3312,6 +3312,7 @@ SHEET_COLS = [("앞벽", "옆벽 오른", "옆벽 왼 (USB)"), ("판3", "판2", 
 SHEET_BAND = ("TFT 받침판", "바닥", "뚜껑")                                      # 세움 (정면 그대로)
 SHEET_ROWS = SHEET_COLS + [SHEET_BAND]   # 안내 글용
 SHEET_ORDER = [n for r in SHEET_ROWS for n in r]
+SHEET_FLIP = {"판2"}   # 180° 돌려 놓는 판 (2026-12-12 사용자 "판 2 반전 배치")
 
 
 def _flat_holes(holes):
@@ -3350,12 +3351,16 @@ def sheet_label_xy(n, holes, bb, scale=1.0, margin=3.0, strict=False, outline=No
     return None if strict else (cx, cy)
 
 
-def _place(n, o, h, x, y, rot):
-    """판 자체 좌표 → 시트 (x, y = 왼쪽 위). rot = True: 시계 방향 90° 돌림 (판 높이 b → 시트 x), False: 그대로 (정면 그림 → 시트, 위아래만 화면식)."""
+def _place(n, o, h, x, y, rot, flip=False):
+    """판 자체 좌표 → 시트 (x, y = 왼쪽 위). rot = True: 시계 방향 90° 돌림 (판 높이 b → 시트 x), False: 그대로 (정면 그림 → 시트, 위아래만 화면식).
+    flip = True (rot와 함께): 180° 더 돌림 (판2, 2026-12-12 사용자: 귀가 판3·판1 귀와 엇갈려 열이 짧아짐)."""
     fo = path_flat(o)
     a0, a1 = min(p[0] for p in fo), max(p[0] for p in fo)
     b0, b1 = min(p[1] for p in fo), max(p[1] for p in fo)
-    if rot:
+    if rot and flip:
+        tf = lambda a, b: (x + b1 - b, y + a1 - a)
+        bb = (x, y, x + b1 - b0, y + a1 - a0)
+    elif rot:
         tf = lambda a, b: (x + b - b0, y + a - a0)
         bb = (x, y, x + b1 - b0, y + a1 - a0)
     else:
@@ -3367,34 +3372,50 @@ def _place(n, o, h, x, y, rot):
 
 def sheet_layout():
     pcs = {n: (o, h) for n, o, h, _w in sheet_pieces()}
-    placed, x, ybot = [], SHEET_GAP, SHEET_GAP
-    for col in SHEET_COLS:   # 열: 위에서 아래로, 눕힘
-        y, cw = SHEET_GAP, 0.0
+    placed, x = [], SHEET_GAP
+    for col in SHEET_COLS:   # 열: 위에서 아래로, 눕힘. 위 판 바깥선에 닿을 때까지 끌어올림 (귀·혀가 엇갈리는 만큼)
+        cw = 0.0
         for n in col:
-            p = _place(n, *pcs[n], x, y, True)
+            y = _drop_y(placed, n, pcs[n], x, True, n in SHEET_FLIP)
+            p = _place(n, *pcs[n], x, y, True, n in SHEET_FLIP)
             placed.append(p)
-            y = p[3][3] + SHEET_GAP
             cw = max(cw, p[3][2] - p[3][0])
         x += cw + SHEET_GAP
-        ybot = max(ybot, y)
     x = SHEET_GAP
-    for n in SHEET_BAND:     # 아래 띠: 왼쪽에서 오른쪽으로, 세움
-        p = _place(n, *pcs[n], x, ybot, False)
+    for n in SHEET_BAND:     # 아래 띠: 왼쪽에서 오른쪽으로, 세움. 조각마다 위 판들에 닿을 때까지 (2026-12-12: 열 높이가 다르면 따로)
+        y = _drop_y(placed, n, pcs[n], x, False, False)
+        p = _place(n, *pcs[n], x, y, False)
         placed.append(p)
         x = p[3][2] + SHEET_GAP
     return placed
+
+
+def _drop_y(placed, n, oh, x, rot, flip):
+    """조각을 x에 두고 위에서 내리며 이미 놓인 판 바깥선과 SHEET_GAP 떨어지는 가장 위 y (외곽선 점 거리로 검사, 0.1 단위)."""
+    from shapely.geometry import Polygon
+    w = _place(n, *oh, 0.0, 0.0, rot, flip)[3][2]
+    near = [q for q in placed if q[3][0] < x + w + SHEET_GAP and x - SHEET_GAP < q[3][2]]
+    others = [Polygon(path_flat(q[1], 1.0)).buffer(SHEET_GAP - 1e-6, join_style=2) for q in near]
+    y = max([SHEET_GAP] + [q[3][3] - 20.0 for q in near])
+    while y < SHEET_H:
+        poly = Polygon(path_flat(_place(n, *oh, x, y, rot, flip)[1], 1.0))
+        if not any(poly.intersects(o) for o in others):
+            return round(y, 1)
+        y += 0.1
+    return y
 
 
 def sheet_free_rects(step=0.5):
     """남는 곳 (간격 뺀 실제): 판 외곽 사각을 SHEET_GAP만큼 키운 것을 뺀 빈칸에서 가장 큰 사각부터 차례로 (겹치지 않게)."""
     nx, ny = int(SHEET_W / step), int(SHEET_H / step)
     occ = [[False] * nx for _ in range(ny)]
+    lim = min(SHEET_H - SHEET_GAP, USE_LIMIT)   # 2026-12-12 사용자: 작은 조각은 큰 판들이 쓰는 길이 안에만 (원판 사용 길이 줄이기)
     for i in range(ny):
         yc = (i + 0.5) * step
         for k in range(nx):
             xc = (k + 0.5) * step
             if (xc - step / 2 < SHEET_GAP - 1e-9 or yc - step / 2 < SHEET_GAP - 1e-9
-                    or xc + step / 2 > SHEET_W - SHEET_GAP + 1e-9 or yc + step / 2 > SHEET_H - SHEET_GAP + 1e-9):   # 칸 전체가 간격 안 (2026-12-12)
+                    or xc + step / 2 > SHEET_W - SHEET_GAP + 1e-9 or yc + step / 2 > lim + 1e-9):   # 칸 전체가 간격 안 (2026-12-12)
                 occ[i][k] = True
     for *_r, (x0, y0, x1, y1) in SHEET:
         for i in range(max(0, int((y0 - SHEET_GAP) / step)), min(ny, int((y1 + SHEET_GAP) / step) + 1)):
@@ -3430,16 +3451,20 @@ def sheet_check(placed):
     warn, ok = [], []
     out = [n for n, _o, _h, (x0, y0, x1, y1) in placed
            if x0 < SHEET_GAP - 1e-9 or y0 < SHEET_GAP - 1e-9 or x1 > SHEET_W - SHEET_GAP + 1e-9 or y1 > SHEET_H - SHEET_GAP + 1e-9]
-    gmin = min(max(max(b[0] - a[2], a[0] - b[2]), max(b[1] - a[3], a[1] - b[3]))
-               for i, (_n, _o, _h, a) in enumerate(placed) for (_m, _p, _g, b) in placed[i + 1:])
+    from shapely.geometry import Polygon   # 2026-12-12: 판2 반전·끌어올림으로 외곽 사각이 겹침 → 바깥선끼리 거리
+    polys = [Polygon(path_flat(q[1], 3.0)) for q in placed]
+    gmin = min(polys[i].distance(polys[j]) for i in range(len(polys)) for j in range(i + 1, len(polys))
+               if placed[i][3][0] < placed[j][3][2] + 5 and placed[j][3][0] < placed[i][3][2] + 5
+               and placed[i][3][1] < placed[j][3][3] + 5 and placed[j][3][1] < placed[i][3][3] + 5)
     used = sum(_area(path_flat(o, 3.0)) - sum(_area(path_flat(h[1], 3.0)) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
     (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 덧판 {sum(1 for p in placed if p[0].startswith('덧판'))} + 받침 {sum(1 for p in placed if p[0].startswith('받침'))}, 위 두 열 + 아래 띠): " +
                                  (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 왼쪽 열 {' + '.join(SHEET_COLS[0])} / 오른쪽 열 {' + '.join(SHEET_COLS[1])} (눕힘) / 아래 띠 {' + '.join(SHEET_BAND)} (세움) + 덧판·받침 조각은 남는 칸"))
-    (warn if gmin < SHEET_GAP - 1e-9 else ok).append(f"판끼리 최소 간격 {gmin:.1f} (외곽 사각 기준) ≥ SHEET_GAP {SHEET_GAP:g} = 공구 지름 TOOL_D 3)")
+    (warn if gmin < SHEET_GAP - 0.01 else ok).append(f"판끼리 최소 간격 {gmin:.2f} (바깥선끼리, 판2 반전·끌어올림 2026-12-12) ≥ SHEET_GAP {SHEET_GAP:g} = 공구 지름 TOOL_D 3)")
     return warn, ok, used
 
 
 SHEET = sheet_layout()
+USE_LIMIT = max(r[3][3] for r in SHEET)   # 큰 판 9장이 쓰는 원판 길이 (아래 끝). 덧판·받침 조각은 이 안에만 (2026-12-12 사용자 "맨 아랫쪽 받침들을 모두 올릴 수")
 # SCD41 받침 조각 (2026-12-05): 큰 남는 칸을 덜 깎게 → 세로로 3장 들어가는 작은 칸에 먼저, 나머지는 가장 큰 칸의 아래 변을 따라 한 줄
 def _riser_slots():
     fr = sheet_free_rects()
