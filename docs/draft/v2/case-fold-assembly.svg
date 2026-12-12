@@ -132,7 +132,7 @@
 <rect x="880.0" y="523.0" width="15.0" height="64.0" rx="0" fill="#ffffff" stroke="#e65100" stroke-width="1.4" stroke-dasharray="4 2"/>
 <line x1="850.0" y1="725.0" x2="1195.0" y2="725.0" stroke="#6d4c41" stroke-width="2" />
 <text x="1225.0" y="741.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="start" >책상 (발 7, 점선 = 앞벽 발 사다리꼴 따냄)</text>
-<polygon points="895.0,245.0 972.5,245.0 972.5,231.0 1072.5,231.0 1072.5,245.0 1150.0,245.0 1165.0,245.0 1165.0,295.0 1150.0,295.0 1150.0,675.0 1072.5,675.0 1072.5,689.0 972.5,689.0 972.5,675.0 895.0,675.0 895.0,295.0 880.0,295.0 880.0,245.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
+<polygon points="895.0,245.0 972.5,245.0 972.5,230.0 1072.5,230.0 1072.5,245.0 1150.0,245.0 1165.0,245.0 1165.0,295.0 1150.0,295.0 1150.0,675.0 1072.5,675.0 1072.5,690.0 972.5,690.0 972.5,675.0 895.0,675.0 895.0,295.0 880.0,295.0 880.0,245.0" fill="#eceff1dd" stroke="#37474f" stroke-width="2" />
 <rect x="897.5" y="490.0" width="250.0" height="130.0" rx="2" fill="#3949ab22" stroke="#3949ab" stroke-width="1.2" />
 <text x="1022.5" y="559.0" font-size="10" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
 <rect x="898.8" y="401.0" width="51.5" height="87.5" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
@@ -212,16 +212,16 @@
 <text x="1484.0" y="472.8" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="end" >TFT 창</text>
 <rect x="1490.0" y="317.5" width="20.0" height="302.5" rx="0" fill="#6a1b9a33" stroke="#6a1b9a" stroke-width="1" />
 <rect x="1510.0" y="267.5" width="8.0" height="385.0" rx="0" fill="#43a04755" stroke="#2e7d32" stroke-width="1" />
-<rect x="1532.0" y="337.4" width="15.0" height="351.6" rx="0" fill="#b39ddb" stroke="#6a1b9a" stroke-width="1" />
+<rect x="1532.0" y="337.4" width="15.0" height="352.6" rx="0" fill="#b39ddb" stroke="#6a1b9a" stroke-width="1" />
 <rect x="1518.0" y="271.5" width="22.5" height="14.0" rx="0" fill="#ffcc80" stroke="#e65100" stroke-width="1" />
 <rect x="1518.0" y="433.5" width="14.0" height="140.0" rx="0" fill="#b0bec5" stroke="#546e7a" stroke-width="1" />
 <text x="1535.0" y="506.5" font-size="9" font-weight="700" fill="#546e7a" text-anchor="start" >SD</text>
 <text x="1537.0" y="222.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >받침판</text>
-<rect x="1624.0" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1624.0" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1621.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판1</text>
-<rect x="1639.0" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1639.0" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1657.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판2</text>
-<rect x="1770.5" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="1770.5" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="1788.5" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판3</text>
 <rect x="1594.0" y="490.0" width="30.0" height="130.0" rx="2" fill="#3949ab33" stroke="#3949ab" stroke-width="1.2" />
 <text x="1613.0" y="555.0" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" transform="rotate(-90 1613.0 555.0)">NodeMCU-32S</text>
@@ -325,11 +325,11 @@
 <rect x="2596.0" y="245.0" width="15.0" height="430.0" rx="0" fill="#b39ddb" stroke="#6a1b9a" stroke-width="1" />
 <rect x="2602.5" y="271.5" width="22.5" height="14.0" rx="0" fill="#ffcc80" stroke="#e65100" stroke-width="1" />
 <text x="2606.0" y="222.0" font-size="10" font-weight="700" fill="#6a1b9a" text-anchor="middle" >받침판</text>
-<rect x="2504.0" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="2504.0" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="2522.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >판1</text>
-<rect x="2489.0" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="2489.0" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="2486.0" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판2</text>
-<rect x="2357.5" y="231.0" width="15.0" height="458.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
+<rect x="2357.5" y="230.0" width="15.0" height="460.0" rx="0" fill="#78909c" stroke="#37474f" stroke-width="1.2" />
 <text x="2354.5" y="222.0" font-size="11" font-weight="700" fill="#263238" text-anchor="end" >판3</text>
 <rect x="2519.0" y="490.0" width="30.0" height="130.0" rx="2" fill="#3949ab33" stroke="#3949ab" stroke-width="1.2" />
 <text x="2530.0" y="555.0" font-size="9" font-weight="700" fill="#3949ab" text-anchor="middle" transform="rotate(-90 2530.0 555.0)">NodeMCU-32S</text>
@@ -547,39 +547,39 @@
 <text x="40.0" y="1929.6" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >위 혀 3 → 뚜껑, 양옆 노치 5 ← 옆벽 혀 (11등분 8.1, 양 끝·발은 앞벽), 아래 노치 ← 바닥 혀</text>
 <text x="40.0" y="1913.6" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT 핀헤더 위 (180° 장착, 2026-12-04 유지), 점선 = TFT 기판</text>
 <text x="580.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >I. TFT 받침판 (포맥스 3T, 앞에서 봄)</text>
-<polygon points="610.8,1799.7 666.6,1799.7 666.6,1809.8 738.6,1809.8 738.6,1799.7 794.4,1799.7 794.4,1526.1 805.2,1526.1 805.2,1490.1 765.3,1490.1 765.3,1551.5 765.2,1552.5 764.9,1553.5 764.4,1554.3 763.8,1555.1 763.0,1555.7 762.2,1556.2 761.2,1556.5 760.2,1556.6 645.0,1556.6 644.0,1556.5 643.0,1556.2 642.2,1555.7 641.4,1555.1 640.8,1554.3 640.3,1553.5 640.0,1552.5 639.9,1551.5 639.9,1490.1 600.0,1490.1 600.0,1526.1 610.8,1526.1" fill="#ede7f6" stroke="#6a1b9a" stroke-width="1.6" />
-<rect x="625.2" y="1506.3" width="154.8" height="277.2" rx="0" fill="none" stroke="#9575cd" stroke-width="0.8" stroke-dasharray="4 3"/>
-<polygon points="752.1,1791.6 788.1,1791.6 788.1,1755.6 752.1,1755.6" fill="#d1c4e9" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
-<polygon points="617.1,1791.6 653.1,1791.6 653.1,1755.6 617.1,1755.6" fill="#d1c4e9" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
-<text x="702.6" y="1526.3" font-size="9" font-weight="700" fill="#6a1b9a" text-anchor="middle" >핀헤더 홈 (위로 열림) 2)</text>
-<circle cx="770.1" cy="1773.6" r="7.6" fill="#ffffff" stroke="#263238" stroke-width="1.2" />
-<circle cx="635.1" cy="1773.6" r="7.6" fill="#ffffff" stroke="#263238" stroke-width="1.2" />
-<text x="665.9" y="1647.2" font-size="10" font-weight="700" fill="#7e57c2" text-anchor="middle" >액정 뒤</text>
-<text x="665.9" y="1661.2" font-size="10" font-weight="700" fill="#7e57c2" text-anchor="middle" >(넓게 받침)</text>
+<polygon points="610.8,1800.4 666.6,1800.4 666.6,1811.2 738.6,1811.2 738.6,1800.4 794.4,1800.4 794.4,1526.8 805.2,1526.8 805.2,1490.8 765.3,1490.8 765.3,1552.3 765.2,1553.2 764.9,1554.2 764.4,1555.1 763.8,1555.8 763.0,1556.4 762.2,1556.9 761.2,1557.2 760.2,1557.3 645.0,1557.3 644.0,1557.2 643.0,1556.9 642.2,1556.4 641.4,1555.8 640.8,1555.1 640.3,1554.2 640.0,1553.2 639.9,1552.3 639.9,1490.8 600.0,1490.8 600.0,1526.8 610.8,1526.8" fill="#ede7f6" stroke="#6a1b9a" stroke-width="1.6" />
+<rect x="625.2" y="1507.0" width="154.8" height="277.2" rx="0" fill="none" stroke="#9575cd" stroke-width="0.8" stroke-dasharray="4 3"/>
+<polygon points="752.1,1792.3 788.1,1792.3 788.1,1756.3 752.1,1756.3" fill="#d1c4e9" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
+<polygon points="617.1,1792.3 653.1,1792.3 653.1,1756.3 617.1,1756.3" fill="#d1c4e9" stroke="#6a1b9a" stroke-width="1" stroke-dasharray="4 3"/>
+<text x="702.6" y="1527.0" font-size="9" font-weight="700" fill="#6a1b9a" text-anchor="middle" >핀헤더 홈 (위로 열림) 2)</text>
+<circle cx="770.1" cy="1774.3" r="7.6" fill="#ffffff" stroke="#263238" stroke-width="1.2" />
+<circle cx="635.1" cy="1774.3" r="7.6" fill="#ffffff" stroke="#263238" stroke-width="1.2" />
+<text x="665.9" y="1647.9" font-size="10" font-weight="700" fill="#7e57c2" text-anchor="middle" >액정 뒤</text>
+<text x="665.9" y="1661.9" font-size="10" font-weight="700" fill="#7e57c2" text-anchor="middle" >(넓게 받침)</text>
 <line x1="600.0" y1="1466.0" x2="805.2" y2="1466.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="702.6" y="1462.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >귀 끝 57</text>
-<line x1="805.2" y1="1490.1" x2="817.2" y2="1490.1" stroke="#78909c" stroke-width="0.8" />
-<line x1="805.2" y1="1799.7" x2="817.2" y2="1799.7" stroke="#78909c" stroke-width="0.8" />
-<line x1="821.2" y1="1490.1" x2="821.2" y2="1799.7" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="827.2" y="1648.9" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="start" >86</text>
-<line x1="639.9" y1="1556.6" x2="590.0" y2="1556.6" stroke="#78909c" stroke-width="0.8" />
-<line x1="639.9" y1="1490.1" x2="590.0" y2="1490.1" stroke="#78909c" stroke-width="0.8" />
-<line x1="586.0" y1="1556.6" x2="586.0" y2="1490.1" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="580.0" y="1527.3" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >홈 18.47 5)</text>
-<line x1="639.9" y1="1509.2" x2="639.9" y2="1840.5" stroke="#78909c" stroke-width="0.8" />
-<line x1="765.3" y1="1509.2" x2="765.3" y2="1840.5" stroke="#78909c" stroke-width="0.8" />
-<line x1="639.9" y1="1836.5" x2="765.3" y2="1836.5" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="702.6" y="1832.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >34.82 2)</text>
-<text x="580.0" y="1864.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 51 × 86 + 귀 3 × 10</text>
-<text x="580.0" y="1880.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(옆벽 노치 Z 5.4~8.4) + 아래 혀 → 바닥 슬롯, 위 혀 없음.</text>
-<text x="580.0" y="1896.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >평판이 SD 슬롯 뒷면을 받침 (PCB 뒷면 소자 때문, 틈 0).</text>
-<text x="580.0" y="1912.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SD 따냄 없음, 핀헤더 홈 위로 열림 (폭 34.8, 깊이 18.47, 바닥 모서리 R 1.4).</text>
-<text x="580.0" y="1928.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >홈 깊이 = 핀 줄 ↔ 위 끝 + 내려가는 거리 10 + 여유 0.5 (귀를 옆벽 위 끝에 걸쳐 당긴 뒤 내림).</text>
-<text x="580.0" y="1944.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >인서트 구멍 Ø4.2 × 2 (아래만, 위 2곳은 홈과 겹쳐 뺌), 인서트는 지금 안 박음.</text>
-<text x="580.0" y="1960.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >볼트로 바꾸면 M3 × 8 인서트 (앞 돌출 2.8, 포맥스 6를 묾) — 머리 자리 1뿐 → 접시머리.</text>
-<text x="580.0" y="1976.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >점선 = 덧판 3T 10 × 10 ×2 (뒤에 접착, 아래만, ~~4장~~).</text>
-<text x="580.0" y="1992.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >~~TFT는 M3 × 6 볼트 → 인서트 (에폭시)~~ (2026-12-12 전).</text>
-<text x="580.0" y="2008.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 앞벽 안쪽에 양면 테이프 → 받침판: 귀를 옆벽 위 끝에 걸침 → 앞으로 당김 → 10 내림.</text>
+<line x1="805.2" y1="1490.8" x2="817.2" y2="1490.8" stroke="#78909c" stroke-width="0.8" />
+<line x1="805.2" y1="1800.4" x2="817.2" y2="1800.4" stroke="#78909c" stroke-width="0.8" />
+<line x1="821.2" y1="1490.8" x2="821.2" y2="1800.4" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="827.2" y="1649.6" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="start" >86</text>
+<line x1="639.9" y1="1557.3" x2="590.0" y2="1557.3" stroke="#78909c" stroke-width="0.8" />
+<line x1="639.9" y1="1490.8" x2="590.0" y2="1490.8" stroke="#78909c" stroke-width="0.8" />
+<line x1="586.0" y1="1557.3" x2="586.0" y2="1490.8" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="580.0" y="1528.0" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="end" >홈 18.47 5)</text>
+<line x1="639.9" y1="1509.9" x2="639.9" y2="1841.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="765.3" y1="1509.9" x2="765.3" y2="1841.2" stroke="#78909c" stroke-width="0.8" />
+<line x1="639.9" y1="1837.2" x2="765.3" y2="1837.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="702.6" y="1833.2" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >34.82 2)</text>
+<text x="580.0" y="1865.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 51 × 86 + 귀 3 × 10</text>
+<text x="580.0" y="1881.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(옆벽 노치 Z 5.4~8.4) + 아래 혀 → 바닥 슬롯, 위 혀 없음.</text>
+<text x="580.0" y="1897.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >평판이 SD 슬롯 뒷면을 받침 (PCB 뒷면 소자 때문, 틈 0).</text>
+<text x="580.0" y="1913.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SD 따냄 없음, 핀헤더 홈 위로 열림 (폭 34.8, 깊이 18.47, 바닥 모서리 R 1.4).</text>
+<text x="580.0" y="1929.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >홈 깊이 = 핀 줄 ↔ 위 끝 + 내려가는 거리 10 + 여유 0.5 (귀를 옆벽 위 끝에 걸쳐 당긴 뒤 내림).</text>
+<text x="580.0" y="1945.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >인서트 구멍 Ø4.2 × 2 (아래만, 위 2곳은 홈과 겹쳐 뺌), 인서트는 지금 안 박음.</text>
+<text x="580.0" y="1961.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >볼트로 바꾸면 M3 × 8 인서트 (앞 돌출 2.8, 포맥스 6를 묾) — 머리 자리 1뿐 → 접시머리.</text>
+<text x="580.0" y="1977.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >점선 = 덧판 3T 10 × 10 ×2 (뒤에 접착, 아래만, ~~4장~~).</text>
+<text x="580.0" y="1993.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >~~TFT는 M3 × 6 볼트 → 인서트 (에폭시)~~ (2026-12-12 전).</text>
+<text x="580.0" y="2009.2" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 앞벽 안쪽에 양면 테이프 → 받침판: 귀를 옆벽 위 끝에 걸침 → 앞으로 당김 → 10 내림.</text>
 <text x="1000.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >J. 깊이 쌓기 (Z, 앞벽 안쪽 = 0)</text>
 <rect x="992.0" y="1436.0" width="860.0" height="24.0" rx="0" fill="#eceff1" stroke="none" stroke-width="1" />
 <text x="1000.0" y="1452.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start" >구간</text>
@@ -679,11 +679,11 @@
 <text x="360.0" y="2168.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >판 3이 뒷면</text>
 <text x="40.0" y="2194.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >TFT 받침판</text>
 <text x="150.0" y="2194.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >51 × 86</text>
-<text x="250.0" y="2194.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 88.8</text>
+<text x="250.0" y="2194.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 89.0</text>
 <text x="360.0" y="2194.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >감압식 터치 받침 (SD 슬롯 뒷면). 귀 + 아래 혀, 핀헤더 홈 위로 열림 (깊이 18.5: 귀를 옆벽 위 끝에 걸쳐 앞으로 당긴 뒤 10 내림), 인서트 구멍 Ø4.2 × 2 아래 (인서트는 지금 안 박음, 볼트로 바꿀 여지), 뒤에 덧판 3T 10 × 10 × 2</text>
 <text x="40.0" y="2220.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
 <text x="150.0" y="2220.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >51 × 86</text>
-<text x="250.0" y="2220.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 91.6</text>
+<text x="250.0" y="2220.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 92.0</text>
 <text x="360.0" y="2220.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >본체 + 귀 + 혀. 판1 따냄 없음, 판3 창 6종 (보드 고정 구멍 없음, 테이프)</text>
 <text x="900.0" y="2000.0" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="start" >K. 겹침 검사 (생성기가 계산) — 경고 0건</text>
 <text x="900.0" y="2030.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 테이프 위·아래 두 곳 (2026-12-12 사용자 A안): 경첩 1 위 Y 57~75.5 · 아래 Y 2.5~10.2 (아래도 따냄 2 × 8.7 안에서 감김, Y 2~10.7, 판 아래 끝 살 2 ≥ 1.5, NodeMCU 아래 변까지 0.3), 경첩 2 위 Y 58~72 · 아래 Y 30~56. 옆면 들임 (사용자 정정: 판 옆면을 안쪽으로, 관통 절단만): 경첩 2 판2·판3 옆면 0.5 들임 Y 28.8~73.2 (위·아래 테이프 사이 2라 하나로, 테이프 끝 밖 1.2 ≥ 턱 다 생기는 길이 1.12) → 테이프 바깥 ↔ 옆벽 0.2 (판 ↔ 옆벽 틈 0, ~~테이프 0.3가 틈보다 두꺼워 비빔~~). 경첩 1은 따냄 2 안에서 감겨 이미 들어감 (테이프 바깥 ↔ 옆벽 1.7, 위·아래 모두). 부품·따냄과 겹침 없음, 판3 창까지 최소 8.0 (SHT45 □7), 들임 위 끝 ↔ 귀 아래 변 2.8. ~~부품면 깊이 0.5 포켓 8곳~~</text>
@@ -699,9 +699,9 @@
 <text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 덧판 3T 10 × 10 ×2 (받침판 뒤 접착, Z 8.4~11.4, 아래 인서트 둘레만, ~~위 2장 홈 모서리 따냄~~): 인서트 M3 × 8 3)가 포맥스 6 (받침판 3 + 덧판 3)를 묾, 앞 돌출 2.8 (SD 높이), 뒤 -0.8 → 인서트 뒤 끝 Z 10.6 (인서트는 지금 안 박음, 볼트로 바꿀 때 값). 받침판 몸통 안 예. 덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 6.40 (NodeMCU-32S) ≥ TFT 핀 선 Ø1.1 (선이 위 덧판 위로 지나도 됨)</text>
 <text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 화면 유리 ↔ 앞벽: 유리 앞면 Z -3 = 앞벽 바깥면 (평평), 유리 4 중 3가 창 안 → PCB 앞면 ↔ 앞벽 안쪽 1 = 양면 테이프 1 (유리 밖 PCB 띠 핀 쪽 10 · 반대쪽 6.5). 앞벽은 유리 옆면만 둘러쌈 (창 = 유리 + 0.2/쪽, 자를 선 0/쪽 규칙 4, 네 모서리 도그본 없음 → 칼로 직각) → 터치 면을 안 누름. ~~앞벽 안쪽 ↔ 터치 면 틈 0.5~~</text>
 <text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 볼트 없음 (2026-12-12 사용자: 양면 테이프). 인서트 구멍 Ø4.2 × 2 (아래)·덧판 2장은 남겨 둠 (나중에 볼트로 바꿀 여지), 인서트는 지금 박지 않음 (박으면 앞 돌출 2.8이 받침판을 내릴 때 PCB 뒷면을 긁음). 볼트로 바꾸면: 머리 자리 PCB 앞 ↔ 앞벽 1 → 둥근 머리 1.65~2.1 3) 안 들어감 (접시머리 + PCB 접시 가공, 또는 앞벽에 머리 구멍)</text>
-<text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 끼우기 ① 시작: 받침판 앞면 Z 7.6 (핀 끝 7.1 + 0.5) ~ 뒷면 10.6, 귀 아래 변 = 옆벽 위 끝 Y 86 (최종보다 10 위, 혀 아래 끝 Y 7.2 &gt; 바닥 0). 귀 뒤 끝 ↔ 옆벽 뚜껑 혀 앞 끝 Z 10.75: 0.15 (더 뒤에서 시작하면 귀가 뚜껑 혀에 걸림 → 핀 끝 바로 뒤에서 시작)</text>
+<text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 끼우기 ① 시작: 받침판 앞면 Z 7.6 (핀 끝 7.1 + 0.5) ~ 뒷면 10.6, 귀 아래 변 = 옆벽 위 끝 Y 86 (최종보다 10 위, 혀 아래 끝 Y 7.0 &gt; 바닥 0). 귀 뒤 끝 ↔ 옆벽 뚜껑 혀 앞 끝 Z 10.75: 0.15 (더 뒤에서 시작하면 귀가 뚜껑 혀에 걸림 → 핀 끝 바로 뒤에서 시작)</text>
 <text x="900.0" y="2282.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 끼우기 ② 앞으로 당김 (7.6 → 5.4, 높이 +10): 핀·납땜 선 (Y 78.03~80.57, 끝 Z 7.1) ↔ 홈 바닥 (올린 높이 Y 77.53) 0.50 ≥ 0.5, 홈 옆 ↔ 끝 핀 + 선 0.35. 핀헤더 플라스틱 뒤 끝 Z 5.1 &lt; 받침판 앞면 5.4 (닿지 않음). SD 슬롯 뒷면 Z 5.4 = 받침판 앞면 → 당김이 SD 슬롯에서 멈춤 (겹침 0, 올린 높이에서 받침판이 SD 슬롯 Y 20.3~48.3를 덮고 면끼리 닿음). PCB 뒷면 소자 &lt; SD 높이 → 닿지 않음</text>
-<text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 끼우기 ③ 10 내림: 핀 줄은 홈 안에서 위 끝 쪽으로 (홈 위로 열림), 최종 홈 바닥 Y 67.53 ↔ 핀헤더 아래 끝 78.03 = 10.50 (= 내림 10 + 여유 0.50). 귀 → 옆벽 노치 (깊이 10.75), 혀 → 바닥 슬롯 (혀는 ② 높이에서 바닥보다 7.2 위), 받침판 앞면은 SD 슬롯 뒷면을 따라 미끄러짐. 핀 끝 납땜 선은 ②~③ 동안 홈 안 (뒤로 곧게 둠)</text>
+<text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 끼우기 ③ 10 내림: 핀 줄은 홈 안에서 위 끝 쪽으로 (홈 위로 열림), 최종 홈 바닥 Y 67.53 ↔ 핀헤더 아래 끝 78.03 = 10.50 (= 내림 10 + 여유 0.50). 귀 → 옆벽 노치 (깊이 10.75), 혀 → 바닥 슬롯 (혀는 ② 높이에서 바닥보다 7.0 위), 받침판 앞면은 SD 슬롯 뒷면을 따라 미끄러짐. 핀 끝 납땜 선은 ②~③ 동안 홈 안 (뒤로 곧게 둠)</text>
 <text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 홈 깊이 18.47 (~~8.10 수직으로 내림~~), 바닥 Y 67.53, 폭 34.82: 옆 띠 8.09 × 18.5 (귀 3 × 10가 띠 위 끝), 홈 아래 몸통 67.5. 위 인서트 구멍 2곳 (TFT 고정 홀 Y 74.75, 홈 안) · 위 덧판 2장 뺌</text>
 <text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 듀폰 하우징 14 3) 뒤 끝 Z 19.1 ≤ 판1 앞면 23.8</text>
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 Vin·GND 선 판1 앞 (경첩·선 따냄 → 전원 레인 하우징 끝, 묶음 폭 2.5 3)): 판1 부품과 겹침 없음</text>
@@ -745,17 +745,17 @@
 <text x="900.0" y="3038.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (35장 = 판 9 + 덧판 4 + 받침 22, 위 두 열 + 아래 띠): 모두 들어감, 왼쪽 열 앞벽 + 옆벽 오른 + 옆벽 왼 (USB) / 오른쪽 열 판3 + 판2 + 판1 (눕힘) / 아래 띠 TFT 받침판 + 바닥 + 뚜껑 (세움) + 덧판·받침 조각은 남는 칸</text>
 <text x="900.0" y="3056.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.7 (외곽 사각 기준) ≥ SHEET_GAP 2.7 = 공구 지름 TOOL_D 3)</text>
 <text x="900.0" y="3074.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 받침판 덧판 4장 (2벌, 한 벌 2, 2026-12-12 위 2장 뺌), SCD41 받침 조각 22장 (12 × 16, 필요 4 + 여분 18)</text>
-<text x="900.0" y="3092.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 67% (구멍 뺀 판 넓이 40246 / 60000, 덧판·받침 조각 포함), 남는 곳 (간격 뺀): 74.5 × 8.0</text>
+<text x="900.0" y="3092.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 67% (구멍 뺀 판 넓이 40274 / 60000, 덧판·받침 조각 포함), 남는 곳 (간격 뺀): 74.5 × 8.0</text>
 <text x="900.0" y="3110.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 최소 절단 폭 ≥ 명목 공구 TOOL_D 2.7 (엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)): 가장 좁은 곳 2.70 (옆벽 노치 바닥) → 실제 공구 Ø3로 약 3.00. 판 사이 간격 2.7 = TOOL_D, 통기구 폭 2.7</text>
 <text x="900.0" y="3128.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 살 (자를 선 사이 재료, 실제 공구 Ø3로 구멍 한쪽 +0.2·바깥선 한쪽 −0.15 뺀 값. 통기구 사이는 자를 선 기준, 인서트 구멍 커짐은 아래 인서트 항목): 모든 판 ≥ MIN_RIB 1.5, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE 3, 케이스 판 구멍끼리 ≥ VENT_RIB 3.7. 가장 좁은 곳 판3 구멍↔가장자리 1.85, 덧판 오른아래 구멍↔가장자리 2.75, 덧판 왼아래 구멍↔가장자리 2.75, 앞벽 구멍↔가장자리 3.25, 바닥 구멍↔가장자리 3.30, 뚜껑 구멍↔가장자리 3.30</text>
 <text x="900.0" y="3146.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 도그본 112곳 (앞벽 28, 옆벽 왼 16, 옆벽 오른 16, 판1 5, 판2 5, 판3 6, TFT 받침판 4, 바닥 14, 뚜껑 18), 도면 반지름 1.35 = TOOL_D/2: 모든 끼움 안쪽 모서리에서 공구 원이 모서리 점을 지남 (오차 4.9e-15). 실제 공구 반지름 1.5는 모서리보다 0.15 더 나가 그대로 모서리까지 깎임 (2026-12-12 확인). 판 끝이 앉는 귀 노치 바닥·바닥 혀 구멍 끝·바닥·뚜껑 슬롯 끝은 도그본 대신 0.75 더 깎음 (규칙 3): 판(두께 3) 모서리가 공구 둥근 끝(R 1.5)에 0.20씩 눌리며 들어가 판 끝이 설계 자리에 앉음. 조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF</text>
 <text x="900.0" y="3164.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 2.7 (공구 한 번 → 실제 3 = TW_REAL 3, 틈 0), 두 장 (판1+판2) 5.6 (+0.4 → 6), 귀 노치 깊이 10.75 (귀 10 + 0.75), 받는 노치 길이·TFT 창 = 원하는 실제 − 0.4. USB-C 6.9 × 12.8·통기구·바깥선 보정 없음. 긴 변 138이 A·B 모두 −0.42 ~ −0.43 → 가로 축 배율 약 −0.3% 가능성 (메모만, 보정 안 함)</text>
 <text x="900.0" y="3182.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 인서트 구멍 Ø4.2 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, 실제 약 Ø4.5~4.6 &lt; 인서트 4.6. 받침판 인서트 ↔ 핀헤더 창 실제 살 약 57.89 (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~</text>
-<text x="900.0" y="3200.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· DXF case-sheet-layout.dxf (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: 직접 읽음: 닫힌 POLYLINE 79 (호 꼭짓점 112) + CIRCLE 9, 모두 CUT·시트 안, 넓이 40246 ↔ 배치도 40246 (차 0.00 %)</text>
+<text x="900.0" y="3200.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· DXF case-sheet-layout.dxf (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: 직접 읽음: 닫힌 POLYLINE 79 (호 꼭짓점 112) + CIRCLE 9, 모두 CUT·시트 안, 넓이 40274 ↔ 배치도 40274 (차 0.00 %)</text>
 <text x="900.0" y="3218.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 배선 교차 (다른 색 선끼리 닿는 곳, 그림 기준): 판1 12 (~~옛 20 × 20 레인 13~~), 판2 0. 띠 뒤 납땜 선 (1000µF·분압)은 단(높이)마다 따로라 셈에서 뺌</text>
 <rect x="28.0" y="3254.0" width="1840.0" height="256.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="40.0" y="3276.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>
-<text x="40.0" y="3300.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 0.2 들어감. 틈: 옆벽 0, 슬롯·노치 두께 방향 0 (2026-12-12 보정 규칙, ~~0.1/쪽~~). 인서트 구멍은 시험 조각 A 인서트 구멍 실측 후</text>
+<text x="40.0" y="3300.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· 높이는 귀(노치 바닥) 한 곳만. 혀 끝 = 바깥면 (들임 0). 틈: 옆벽 0, 슬롯·노치 두께 방향 0 (2026-12-12 보정 규칙, ~~0.1/쪽~~). 인서트 구멍은 시험 조각 A 인서트 구멍 실측 후</text>
 <text x="40.0" y="3324.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· USB-C 구멍: 일반 플러그 몸통 12.4 × 6.5 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z</text>
 <text x="40.0" y="3348.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT: 핀헤더 위 (180° 장착, 2026-12-04 유지) = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), 받침판은 SD 슬롯 윗면을 받침 (PCB 뒷면 소자 &lt; SD 높이 3)). TFT는 볼트 대신 양면 테이프로 앞벽에 (2026-12-12). 인서트 구멍·덧판은 남겨 둠 (볼트로 바꿀 여지, 머리 자리 1.0뿐), ~~M3 볼트 + 인서트~~</text>
 <text x="40.0" y="3372.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >· TFT 선: 핀헤더(위) → 받침판 핀헤더 창으로 뒤로 → 판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 받침판·판 묶음을 따로 뺄 수 있게). 핀 끝 Z 7.1 ↔ 판1 앞면 23.8, 판1 부품 윗면과 최소 틈 1 (선은 핀 옆으로 눕혀 납땜)</text>
