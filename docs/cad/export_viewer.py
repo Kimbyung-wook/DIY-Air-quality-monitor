@@ -7,7 +7,7 @@
   판 메시가 GLB의 약 80 % 라 이렇게 해야 HTML이 1 MB 안팎 (앱 안 브라우저 파일 열기 한도 약 2 MB 인코딩)
 - 단계: check_assembly.assembly_steps (간섭 검사와 같은 경로 정의, 한 곳)
 - 배선: 생성기 WIRES·BACK_WIRES·QT1_ROUTE·QT2_ROUTE (정면 2D 경로, fold-panel-wiring.svg와 같음)를 판마다 정한 높이(Z)에 올림
-  + TFT 점퍼 T01~T14 (TFT_NETS): 핀헤더 → 판1+판2 위 컷아웃 → 지지판 ↔ 판1 사이 → NodeMCU 패드·레인 칸 4. **경로 근사**
+  + TFT 점퍼 T01~T14 (TFT_NETS): 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발) → NodeMCU 패드·레인 칸 4. **경로 근사**
 - 선 길이 (근사) → wire-lengths.md (하네스 docs/wiring-harness.md 길이 칸 확인용)
 """
 import argparse
@@ -145,23 +145,48 @@ def wires3d(g):
                            ("W19 QT②", "QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE)):
         W.append(dict(id=wid, name=nm, net="QT", signal="STEMMA QT 4가닥 (3.3V·GND·SCL·SDA)", color="#37474f", r=QT_R, group="bundle",
                       pts=lift(route, first_z=zq)))
-    # TFT 점퍼 (DEC-HW-23): 하우징 뒤 끝 → 위 컷아웃 안에서 아래로 → 지지판 ↔ 판1 사이 (Z) → 패드
+    # TFT 점퍼 (DEC-HW-23, 사용자 2026-12-12 "TFT 선들은 옆의 격벽 안쪽으로 정리"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 안에서
+    # 왼쪽으로 → 격벽 왼쪽 선 통로 (X 0 ~ 격벽, 다발 4열 × 4층) → 통로 아래 끝 (격벽 아래 ↔ NodeMCU 위) → 패드·레인 칸 4
     hx = g.TFT_X0 + g.TFT_W / 2
     pr = g._pin_row
     zje = g.Z_TFT_BACK + g.JUMPER_Z
-    zch = g.Z_PLATE_B + 0.8                       # 지지판 뒤 ↔ 판1 부품 앞 사이 통로 (근사)
-    ycut = g.P12_NOTCH[2] + 1.0 if g.P12_NOTCH else g.IH - 1.0
+    wx0 = g.WALL_R[0]                              # 격벽 왼쪽 면 (통로 오른쪽 끝)
+    ynot = g.P12_NOTCH[2]                          # 위 컷아웃 아래 끝
+    ymcu = g.MCU_Y0 + g.MCU_W                      # NodeMCU 위 끝
+    zmcu = g.Z_P1 - g.TAPE_T - 6.0                 # NodeMCU 앞 끝 (부품 높이 6, 근사)
+    yfan = (g.WALL_R[2] + ymcu) / 2                # 통로 아래 끝에서 갈라지는 높이 (격벽 아래 ↔ NodeMCU 위)
+    P = 1.2                                        # 다발 피치 (선 지름 1.1)
+    zfront = zmcu - 1.0                            # NodeMCU 앞을 지나는 높이
+    j1 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J1"]
+    j3 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J3"]
+    ln = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "LANE"]
     for k, (pn, net, row, mp) in enumerate(g.TFT_NETS):
         x = hx - 6.5 * 2.54 + k * 2.54            # ▲ 핀 1 = 왼쪽 가정 (모듈 인쇄 확인)
-        pts = [[x, pr, zje], [x, pr, zje + 1.5], [x, ycut, zje + 1.5], [x, ycut, zch]]
-        if row == "LANE":
-            col = 3
-            ex, ey = g.slot_end("레인", col, mp)
+        c, l = k % 4, k // 4
+        gx = wx0 - 0.9 - (3 - c) * P               # 통로 안 X (격벽 쪽으로 붙임)
+        gz = g.Z_P1 - g.TAPE_T - 1.2 - l * P       # 통로 안 Z (판1 위에 쌓음)
+        yh = ynot + 1.0
+        zh = zje + 1.5 + l * P                     # 컷아웃 안 가로 구간 (층마다 Z 다름)
+        pts = [[x, pr, zje], [x, pr, zh], [x, yh, zh], [gx, yh, zh], [gx, yh, gz], [gx, yfan, gz]]
+        if row == "LANE":                           # 격벽 아래 → 5V 캡 앞을 지나 오른쪽 선 컷아웃 → 레인 칸 4 (오른쪽에서 꽂음)
+            ex, ey = g.slot_end("레인", 3, mp)
             ez = g.Z_P1 - g.TAPE_T - rows.index(mp) * g.LANE_P - g.LANE_P / 2
-            pts += [[x, ey, zch], [ex + 1.0, ey, zch], [ex + 1.0, ey, ez], [ex, ey, ez]]
-        else:
+            i = ln.index(k)
+            zc = g.Z_PLATE_B + 1.0 + i * P          # 지지판 뒤 ↔ 5V 캡 앞
+            xr = ex + 1.2 + i * P
+            yr = yfan - 0.6 + i * P
+            pts += [[gx, yr, gz], [gx, yr, zc], [xr, yr, zc], [xr, ey, zc], [xr, ey, ez], [ex, ey, ez]]
+        elif row == "J1":                           # NodeMCU 위 끝 줄: 보드 앞으로 나와 패드까지
             px, py = g.mcu_pin(row, mp)
-            pts += [[x, py, zch], [px, py, zch], [px, py, pad1]]
+            i = sorted(j1, key=lambda q: g.mcu_pin("J1", g.TFT_NETS[q][3])[0]).index(k)
+            zj = zfront - i * P
+            pts += [[gx, yfan, zj], [gx, py + 0.6, zj], [px, py + 0.6, zj], [px, py, pad1]]
+        else:                                       # 아래 끝 줄: 통로 왼쪽으로 내려와 보드 앞을 지나 패드까지
+            px, py = g.mcu_pin(row, mp)
+            i = sorted(j3, key=lambda q: -g.mcu_pin("J3", g.TFT_NETS[q][3])[0]).index(k)
+            xv = 0.9 + i * 1.15
+            yv = py + 1.8 + i * 1.3
+            pts += [[gx, yfan, zfront], [xv, yfan, zfront], [xv, yv, zfront], [px, yv, zfront], [px, py, zfront], [px, py, pad1]]
         W.append(dict(id=f"T{k + 1:02d}", name=f"TFT {pn} → " + ("레인 칸 4 " + mp if row == "LANE" else f"NodeMCU IO{mp}"),
                       net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="jumper", pts=pts))
     for w in W:
@@ -236,7 +261,7 @@ def write_lengths(g, W, path):
     L = ["# 선 길이 (3D 뷰어 경로 근사)", "",
          f"- 생성기 {g.CAD_SOURCE}, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)",
          "- 경로 = 판 정면 2D 경로(fold-panel-wiring.svg와 같음)를 판 높이에 올린 꺾은선 + 판 사이 건너기. 휘는 반지름·여유 고리·납땜 꼬리 없음 → 실제 자를 길이는 + 여유",
-         "- TFT 점퍼 T01~T14: 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 지지판 ↔ 판1 사이 → 패드. 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영", "",
+         "- TFT 점퍼 T01~T14 (사용자 2026-12-12 \"격벽 안쪽으로 정리\"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층) → 통로 아래 끝에서 갈라져 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영", "",
          "| 번호 | 연결 | 신호 | 길이 (mm, 근사) |", "|---|---|---|---|"]
     for w in W:
         L.append(f"| {w['id']} | {w['name']} | {w['signal']} | {w['len']:.0f} |")

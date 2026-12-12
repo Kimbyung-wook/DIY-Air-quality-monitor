@@ -39,10 +39,10 @@ uv run python export_viewer.py          # → assembly-viewer.html, wire-lengths
 ```
 
 - 조립 순서 애니메이션: 단계는 `check_assembly.assembly_steps` (간섭 검사와 같은 경로 정의, 한 곳). 재생·멈춤, 이전·다음, 단계 글, 움직이는 부품 주황 강조, 상자·뚜껑 반투명, 다크 모드, 보기 (아이소·앞·위·오른쪽·뒤)
-- 배선 40가닥: 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) W01~W19·T01~T14. 생성기 `WIRES`·`BACK_WIRES`·`QT1_ROUTE`·`QT2_ROUTE` (fold-panel-wiring.svg와 같은 2D 경로)를 판 높이에 올림. TFT 점퍼는 핀헤더 → 판1+판2 위 컷아웃 → 지지판 ↔ 판1 사이 → 패드. **경로 근사**, 선 외경 1.1 (QT 케이블 2). 마우스를 올리면 번호·신호·길이
+- 배선 40가닥: 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) W01~W19·T01~T14. 생성기 `WIRES`·`BACK_WIRES`·`QT1_ROUTE`·`QT2_ROUTE` (fold-panel-wiring.svg와 같은 2D 경로)를 판 높이에 올림. TFT 점퍼는 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층, 사용자 2026-12-12) → 통로 아래 끝에서 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. **경로 근사**, 선 외경 1.1 (QT 케이블 2). 마우스를 올리면 번호·신호·길이
 - 선 길이 (근사) → [wire-lengths.md](wire-lengths.md) (하네스 길이 칸 확인용)
 - 파일 크기 약 1.3 MB: 부품은 GLB (base64, 0.3 MB), 케이스 판은 2D 모양만 넣고 브라우저가 밀어 올림, three.js r160 사본을 파일 안에 넣음 (`.cache/`에 받아 둠, git 안 올림). `--cdn` 이면 jsDelivr에서 (0.5 MB, 인터넷 필요)
-- 화면: [render/viewer-step4-hold.jpg](render/viewer-step4-hold.jpg) (단계 4, 걸림 탭이 옆벽 위 끝에 얹혀 멈춘 자리), [render/viewer-back.jpg](render/viewer-back.jpg) (끝, 뒤에서)
+- 화면: [render/viewer-step4-hold.jpg](render/viewer-step4-hold.jpg) (단계 4, 걸림 탭이 옆벽 위 끝에 얹혀 멈춘 자리), [render/viewer-back.jpg](render/viewer-back.jpg) (끝, 뒤에서), [render/viewer-tft-wires.jpg](render/viewer-tft-wires.jpg) (TFT 점퍼 선 다발이 격벽 왼쪽 통로로 내려감)
 - 단계 4는 걸림 탭이 옆벽 위 끝에 얹힌 자리에서 0.9 s 멈춤 (`check_assembly.HOLDS`)
 
 ## 파일
