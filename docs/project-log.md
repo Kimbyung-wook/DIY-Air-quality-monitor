@@ -93,7 +93,7 @@ USB 5V 유선 전원 (2026-12-02 변경) → 레인 기판 5V → AMS1117-3.3 �
 - Adafruit SEN6x 브레이크아웃 (SEN68 1.25mm 6핀 변환)
 - I2C 풀업 4.7kΩ ×2: 브레이크아웃에 있으면 생략[^pullup]
 - 전압 측정 분압: 100kΩ 1% ×4, 100nF ×2 → 5V·센서 3.3V를 GPIO 34·35로 ([design.md DES-PWR-03](spec/design.md), 2026-12-02)[^vdiv-s3]
-- 케이스: **폴드 판 초안 5** (DES-HW-01) → `docs/draft/fold-panel-top.svg`·`docs/draft/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)[^case-v4]
+- 케이스: **폴드 판 초안 5** (DES-HW-01) → `docs/draft/v2/fold-panel-top.svg`·`docs/draft/v2/case-fold-assembly.svg` (생성기 `docs/gen_fold_case_draft.py`)[^case-v4]
 - 제외 (2026-12-02)
   - PGOOD·CHG 풀업 10kΩ ×2 (배터리 회로 없음)
   - 로터리 엔코더 EC11[^ec11]
@@ -423,8 +423,8 @@ USB 5V 유선 전원 (2026-12-02 변경) → 레인 기판 5V → AMS1117-3.3 �
     - 순서: 부품 실측 → 부품별 3면도 + 등각도 → Z접기 포맥스 판 도면 → 케이스 판 도면[^prog-fold]
     - 가공 최소화, 끼워맞춤·판 사이 배선 구멍만
     - [x] 초안 1~4 (2026-12-04, 실측 전)[^prog-draft]
-      - `docs/draft/fold-panel-top.svg`: Z접기 판 펼친 평면도 (부품면 위)
-      - `docs/draft/case-fold-assembly.svg`: 부품 뺀 케이스 끼움 (평면·정면·측면 단면, 귀·노치 상세)
+      - `docs/draft/v2/fold-panel-top.svg`: Z접기 판 펼친 평면도 (부품면 위)
+      - `docs/draft/v2/case-fold-assembly.svg`: 부품 뺀 케이스 끼움 (평면·정면·측면 단면, 귀·노치 상세)
       - 생성기 `docs/gen_fold_case_draft.py`
       - design.md DES-HW-01이 초안 4를 현재 기준으로 가리킴 (옛 `case-layout*.svg`는 이전 초안)
     - [x] 폴드 판 초안 5 (2026-12-04, DEC-HW-13 초안 5 보충)
@@ -444,7 +444,10 @@ USB 5V 유선 전원 (2026-12-02 변경) → 레인 기판 5V → AMS1117-3.3 �
     - 업체가 가공 공차를 모름 → 조각으로 공차 시험도 겸함 (DEC-HW-19)
   - [x] 시험 조각 수령 (2026-12-12까지), 1차 실측 (2026-12-12 사용자, 버니어캘리퍼스): 원판 3.00, A 슬롯 홈 도면 +0.40, B 통기구 2.7 → 3.00 (+0.30), c 0.10도 너무 헐거움, 실제 3.00 홈에 판이 딱 맞음 ([기록](measurements/2026-12-09-fit-coupon.md)). 바깥 윤곽은 아직
   - [ ] 남은 측정 (바깥 윤곽 치수 등) → 본 가공 규칙 확정. 항목 ([양식](measurements/2026-12-09-fit-coupon.md)): 원판 두께 3~4곳, A·B 홈 실제 폭 (도면 폭과 차), 밀어 들어가고 안 흔들리는 가장 작은 틈, USB-C 플러그 (B 구멍)·M3 × 8 인서트 (A 구멍), 핑거 C·D 맞물림
-  - [ ] 틈 확정 → 생성기 상수 → 본 가공 요청 (`docs/draft/case-sheet-layout.dxf`)
+  - [x] 시험 조각 실측 → 가공 보정 규칙 (DEC-HW-21, DEC-HW-19 폐기) → 생성기 반영, 도면 v2 (2026-12-12, cc7238e·16952de)
+    - 인서트 열 압입 Ø4.2, 덧판 8장, SCD41 받침 조각 16장 배치 (업체가 자투리를 안 돌려줌), 사용률 70%
+    - 보정 전 도면은 `docs/draft/v1/` (커밋 4a98b63 출력)
+  - [ ] 본 가공 요청 (`docs/draft/v2/case-sheet-layout.dxf`)
 - [ ] 24시간 이상 안정성 테스트, 5V 전류 측정
 
 ## 각주
