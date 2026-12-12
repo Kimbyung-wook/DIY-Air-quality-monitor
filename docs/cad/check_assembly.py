@@ -26,6 +26,8 @@ DEPTH_TOL = 0.02    # 겹친 덩어리 가장 얇은 치수 이하 = 맞닿음
 CORNER = 0.8        # 모서리 눌림 판정: 조각 두 치수 ≤ 이 값
 FACE = 0.3          # 면 끼임 판정: 가장 얇은 치수 ≤ 이 값
 STEP = 0.5          # 경로 나눔 (mm)
+HOLDS = {"bundle": [1]}   # 뷰어 애니메이션이 잠깐 멈추는 경로 점 (패널 어셈블리: 걸림 탭이 옆벽 위 끝에 얹힌 자리 = 손으로 멈추는 곳, PM 2026-12-12)
+BUNDLE_BACK = 0.5   # 패널 어셈블리를 뒤로 띄워 내리는 최소 거리 (실제 = 막는 부품이 핀 끝을 0.5 넘게 피하는 계산값, 사용자 2026-12-12)
 
 
 def bbox(s):
@@ -162,21 +164,39 @@ def assembly_steps(g, groups, jumper):
          [(0, 60, dz_plate), (0, g.PLATE_DROP, dz_plate), (0, g.PLATE_DROP, 0), (0, 0, 0)],
          f"시작 Z +{dz_plate:.1f} (핀 끝 + 0.5), 걸림 탭 아래 변 = 옆벽 위 끝 (Y +{g.PLATE_DROP:g}) → 앞으로 → {g.PLATE_DROP:g} 내림"),
     ]
-    # 패널 어셈블리: 핀 X 범위 안 판1 부품 앞 끝이 핀 끝 + 0.5보다 앞이면 그만큼 뒤로 물려 내리다가 걸림 탭이 옆벽 위 끝 (EAR_H 위)에서 앞으로 밀고 내림
+    # 패널 어셈블리 (사용자 2026-12-12): "핀 끝에 닿지 않게 살짝 뒤로 띄워 내리고, 핀이 위 전해 캡 앞에 오면 앞으로 붙여 끝까지 내림"
+    # - 막는 부품 = 핀 X 범위 안, 앞 끝 Z < 핀 끝 + 0.5 (레인·꽂힌 듀폰 등) → 뒤로 띄우는 거리 = 그 앞 끝이 핀 끝 + 0.5를 넘게 (계산값)
+    # - 앞으로 붙이는 높이 창 = [걸림 탭이 옆벽 위 끝을 넘음 (EAR_H), 막는 부품 위 끝이 핀 아래 − 0.5를 지남]
+    # - 붙인 뒤 끝까지 내리는 동안 핀 앞을 지나는 부품 (위 전해 캡 등) ↔ 핀 끝 여유 = 결과에 적음
     tip = g.Z_PIN_B
     hx = g.TFT_X0 + g.TFT_W / 2
     px0, px1 = hx - 6.5 * 2.54 - 0.32, hx + 6.5 * 2.54 + 0.32
-    fronts = [bbox(i.shape)[2] for i in groups["bundle"] if i.kind != "panel" and bbox(i.shape)[2] < g.Z_P1
-              and bbox(i.shape)[0] < px1 and px0 < bbox(i.shape)[3]]
-    s_back = max([0.0] + [tip + 0.5 - f for f in fronts])
-    s_back = math.ceil(s_back * 10) / 10
-    if s_back > 0:
-        steps.append(("4 패널 어셈블리: 뒤로 물려 내림 → 걸림 탭이 옆벽 위 끝에서 앞으로 → 내림", "bundle",
-                      [(0, 110, s_back), (0, g.EAR_H, s_back), (0, g.EAR_H, 0), (0, 0, 0)],
-                      f"판1 부품 앞 끝 Z {min(fronts):.2f} < TFT 핀 끝 {tip:.1f} + 0.5 → {s_back:g} 뒤로 물려 내림, 걸림 탭 아래 변이 옆벽 위 끝 (Y +{g.EAR_H:g})에서 앞으로 {s_back:g} → 내림"))
-        steps.append(("4' (참고) 패널 어셈블리를 곧게 내리면", "bundle*", [(0, 110, 0), (0, 0, 0)], "물리지 않고 곧게 내린 경우 (참고, 조립 순서 아님)"))
+    pin_lo = g._pin_row - 0.32
+    inx = [i for i in groups["bundle"] if i.kind not in ("panel", "tape") and bbox(i.shape)[2] < g.Z_P1
+           and bbox(i.shape)[0] < px1 and px0 < bbox(i.shape)[3]]
+    block = [i for i in inx if bbox(i.shape)[2] < tip + 0.5 - 1e-6]   # 앞 끝 = 핀 끝 + 0.5 딱 (격벽)은 막지 않음
+    plan = {"block": [(i.name, bbox(i.shape)[2], bbox(i.shape)[4]) for i in block]}
+    if block:
+        s_back = max(BUNDLE_BACK, math.ceil((tip + 0.5 - min(bbox(i.shape)[2] for i in block)) * 10) / 10)
+        hi = min(pin_lo - 0.5 - bbox(i.shape)[4] for i in block)   # 이 높이 아래면 막는 부품이 다 핀 아래
+        lo = max(g.EAR_H, getattr(g, "EAR_H_P12", g.EAR_H))          # 가장 긴 걸림 탭 아래 변이 옆벽 위 끝 위 (판1+판2 13.5)
+        dy = lo                                                       # 걸림 탭이 옆벽 위 끝에 얹힌 높이 = 손으로 멈추는 자리 (PM 2026-12-12)
+        # 붙인 뒤 (dy → 0) 핀 높이를 지나는 부품 ↔ 핀 끝 여유
+        passers = [i for i in inx if i not in block and bbox(i.shape)[1] - 0.0 <= pin_lo + 0.64 and bbox(i.shape)[4] + dy >= pin_lo]
+        pc = sorted((round(bbox(i.shape)[2] - tip, 2), i.name) for i in passers)
+        clr = pc[0] if pc else None
+        plan.update(back=s_back, window=(lo, hi), dy=dy, clear=clr, passers=pc)
+        memo = (f"{s_back:g} 뒤로 띄워 내림 (막는 부품 앞 끝 Z {min(bbox(i.shape)[2] for i in block):.2f}, 핀 끝 Z {tip:.1f}) → "
+                f"높이 +{dy:.1f}에서 앞으로 {s_back:g} → 끝까지 내림. 앞으로 붙이는 높이 창 +{lo:.1f} ~ +{hi:.1f} "
+                f"({'폭 ' + format(hi - lo, '.1f') if hi >= lo else '없음: 막는 부품이 핀 아래로 다 지나기 전에 걸림 탭이 옆벽 노치에 들어감'})"
+                + (", 붙인 뒤 핀 앞을 지나는 부품 ↔ 핀 끝 여유: " + ", ".join(f"{n} {c:.2f}" for c, n in pc) if pc else ""))
+        steps.append(("4 패널 어셈블리: 핀 끝에 닿지 않게 살짝 뒤로 띄워 내리고, 핀이 위 전해 캡 앞에 오면 앞으로 붙여 끝까지 내림", "bundle",
+                      [(0, 110, s_back), (0, dy, s_back), (0, dy, 0), (0, 0, 0)], memo))
+        steps.append(("4' (참고) 패널 어셈블리를 곧게 내리면", "bundle*", [(0, 110, 0), (0, 0, 0)], "띄우지 않고 곧게 내린 경우 (참고, 조립 순서 아님)"))
     else:
+        s_back = 0.0
         steps.append(("4 패널 어셈블리 (접은 판1·2·3 + 부품): 위에서 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "걸림 탭 → 옆벽 노치, 탭 → 바닥 슬롯"))
+    groups.setdefault("_plan", plan)
     if jumper:
         dzj = g.PIN_FULL + 0.5
         steps.append(("5 TFT 점퍼: 위에서 지지판 홈으로 내려 앞으로 꽂음", "jumper", [(0, 40, dzj), (0, 0, dzj), (0, 0, 0)],

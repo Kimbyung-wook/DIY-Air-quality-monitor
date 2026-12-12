@@ -37,7 +37,8 @@ class CaseParams:
     IH: float = 86.0           # 안쪽 높이 (바닥 윗면 → 뚜껑 아랫면)
     ID: float = 59.6           # 안쪽 깊이 (앞벽 안쪽 → 뒤 끝)
     CLR_SIDE: float = 0.0      # 판 몸통 ↔ 옆벽 클리어런스
-    EAR_H: float = 10.0        # 걸림 탭 높이 = 옆벽 위 노치 깊이
+    EAR_H: float = 10.0        # 걸림 탭 높이 = 옆벽 위 노치 깊이 (지지판·판3)
+    EAR_H_P12: float = 10.0    # 판1·판2 걸림 탭 높이 (생성기 7291ee0부터 13.5, 없으면 EAR_H)
     TONGUE: float = 3.0        # 위·아래 탭 길이 (탭 끝 = 바깥면)
     TONGUE_L: float = 20.0     # 탭 폭 (가운데)
     FOOT_H: float = 8.0        # 스탠드 높이
@@ -86,6 +87,7 @@ class CaseParams:
         for f in fields(cls):
             if hasattr(g, f.name):
                 kw[f.name] = getattr(g, f.name)
+        kw.setdefault("EAR_H_P12", g.EAR_H)
         kw["GLASS_C"] = (g.TFT_X0 + g.TFT_W / 2, g.LCD_C[1])
         kw["INS_HOLE_FIN"] = g.INS_HOLE + g.POCKET_GROW
         kw["NOFIT_GROW"] = g.POCKET_GROW
@@ -200,6 +202,11 @@ def _u(*geoms):
     return unary_union([g for g in geoms if g is not None and not g.is_empty])
 
 
+def ear_h(P, slot):
+    """옆벽 노치 이름 (SLOTS) 또는 판 이름 → 걸림 탭 높이."""
+    return P.EAR_H_P12 if slot in ("판1+판2", "판1", "판2") else P.EAR_H
+
+
 def front_wall(P):
     """앞벽 (X, Y): 몸통 + 위 탭 → 뚜껑, 옆 노치 ← 옆벽 탭, 아래 사다리꼴 스탠드 컷아웃 + 바닥 앞 탭 노치, TFT 개구부."""
     TW, IW, IH = P.TW, P.IW, P.IH
@@ -222,7 +229,7 @@ def side_wall(P, usb=True):
     body = _u(sbox(0, -TW - P.FOOT_H, P.ID, IH),
               *[sbox(-TW, y0, 0, y1) for y0, y1 in fj_side_front(P)],
               *[sbox(z0, IH, z1, IH + TW) for z0, z1 in fj_side_lid(P)])
-    cut = [sbox(z0, IH - P.EAR_H, z1, IH) for _, z0, z1 in P.SLOTS]
+    cut = [sbox(z0, IH - ear_h(P, n), z1, IH) for n, z0, z1 in P.SLOTS]
     cut += [sbox(z0, -P.TW_REAL, z1, 0) for z0, z1 in fj_floor_side(P)]
     if usb:
         uw, ut = P.USB_HOLE
@@ -266,7 +273,8 @@ def panel_front(P, name):
     """판1·판2·판3 정면 (X, Y): 몸통 + 양 걸림 탭 + 아래 탭 + 위 탭 (판1·판2는 위 컷아웃) + 테이프 힌지 컷아웃·릴리프 + 판3 센서 개구부."""
     L, R, IH = P.CLR_SIDE, P.IW - P.CLR_SIDE, P.IH
     t0, t1 = P.TOP_TX
-    parts = [sbox(L, 0, R, IH), sbox(L - P.EAR_W, IH - P.EAR_H, L, IH), sbox(R, IH - P.EAR_H, R + P.EAR_W, IH),
+    eh = ear_h(P, name)
+    parts = [sbox(L, 0, R, IH), sbox(L - P.EAR_W, IH - eh, L, IH), sbox(R, IH - eh, R + P.EAR_W, IH),
              sbox(t0, -P.TONGUE, t1, 0)]
     top = P.P12_NOTCH if name in ("판1", "판2") else None
     if not top:

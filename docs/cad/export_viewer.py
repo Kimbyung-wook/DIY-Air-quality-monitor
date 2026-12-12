@@ -33,19 +33,47 @@ VENDOR_FILES = {"three": "build/three.module.min.js", "orbit": "examples/jsm/con
 LIFT = 0.8          # 선이 판·PCB 면에서 뜨는 높이
 QT_R = 1.0          # STEMMA QT 케이블 반지름 (4가닥 띠, 근사)
 
-# 하네스 번호 (docs/wiring-harness.md) ↔ 생성기 build_wires() 순서
-WIRE_IDS = [("W02", "NodeMCU GND → 레인 칸 1 GND"), ("W01", "NodeMCU 5V → 레인 칸 1 5V"),
-            ("W03", "NodeMCU IO22 → 레인 칸 1 SCL"), ("W04", "NodeMCU IO21 → 레인 칸 1 SDA"),
-            ("W09", "분압 ① 탭 → IO34"), ("W11", "분압 ② 탭 → IO35"),
-            ("W13", "ZE07 Vin → 레인 칸 2 5V"), ("W14", "ZE07 GND → 레인 칸 2 GND"), ("W15", "ZE07 TXD → IO16"),
-            ("W19 3.3V", "QT② 끝 3.3V → 레인 칸 3"), ("W19 GND", "QT② 끝 GND → 레인 칸 3"),
-            ("W19 SCL", "QT② 끝 SCL → 레인 칸 3"), ("W19 SDA", "QT② 끝 SDA → 레인 칸 3"),
-            ("W18 VCC", "QT① 끝 → SCD41 VCC"), ("W18 GND", "QT① 끝 → SCD41 GND"),
-            ("W18 SCL", "QT① 끝 → SCD41 SCL"), ("W18 SDA", "QT① 끝 → SCD41 SDA")]
-BACK_IDS = [("W06 +", "1000µF (5V) + → 레인 5V (띠 뒤)"), ("W06 −", "1000µF (5V) − → 레인 GND (띠 뒤)"),
-            ("W07 +", "1000µF (3.3V) + → 레인 3.3V (띠 뒤)"), ("W07 −", "1000µF (3.3V) − → 레인 GND (띠 뒤)"),
-            ("W08", "레인 5V → 분압 ① 입력 (띠 뒤)"), ("W10", "레인 3.3V → 분압 ② 입력 (띠 뒤)"),
-            ("W08·W10 GND", "분압 GND → 레인 GND (띠 뒤)")]
+# 하네스 번호 (docs/wiring-harness.md): 생성기 선 순서가 아니라 끝점으로 붙임 (판1 배치가 바뀌어도 맞게)
+MCU_W = {"5V": ("W01", "NodeMCU 5V → 레인 칸 1 5V"), "GND": ("W02", "NodeMCU GND → 레인 칸 1 GND"),
+         "22": ("W03", "NodeMCU IO22 → 레인 칸 1 SCL"), "21": ("W04", "NodeMCU IO21 → 레인 칸 1 SDA")}
+ADC_W = {"34": ("W09", "분압 ① 탭 → IO34"), "35": ("W11", "분압 ② 탭 → IO35")}
+ZE_W = {15: ("W13", "ZE07 Vin → 레인 칸 2 5V"), 14: ("W14", "ZE07 GND → 레인 칸 2 GND"), 8: ("W15", "ZE07 TXD → IO16")}
+QT_KEY = {"3V3S": "3.3V", "GND": "GND", "SCL": "SCL", "SDA": "SDA"}
+
+
+def wire_id(g, net, segs):
+    """생성기 WIRES 한 가닥 → (번호, 이름). 끝점으로 판별."""
+    p0, p1 = segs[0][1][0], segs[-1][1][-1]
+    near = lambda a, b: math.dist(a, b) < 1e-6
+    for row, names in (("J1", g.MCU_J1), ("J3", g.MCU_J3)):
+        for nm in names:
+            q = g.mcu_pin(row, nm)
+            if near(p0, q) and nm in MCU_W and segs[0][0] == "P1":
+                return MCU_W[nm]
+            if near(p1, q) and net == "ADC" and nm in ADC_W:
+                return ADC_W[nm]
+    if segs[0][0] == "P2":
+        for n, x, y in g.ZE_PINS:
+            if near(p0, (x, y)) and n in ZE_W:
+                return ZE_W[n]
+        for nm, x, y in g.SCD_HDR_PINS:
+            if near(p1, (x, y)):
+                return f"W18 {nm}", f"QT① 끝 → SCD41 {nm}"
+    if near(p0, g.QT2_FAN) or abs(p0[0] - g.QT2_FAN[0]) < 1e-6:
+        k = QT_KEY.get(net, net)
+        return f"W19 {k}", f"QT② 끝 {k} → 레인 칸 3"
+    raise RuntimeError(f"하네스 번호를 못 붙인 선: {net} {p0} → {p1} (export_viewer.wire_id 고치기)")
+
+
+def back_id(g, k, net, segs):
+    """생성기 BACK_WIRES (띠 뒤·분압 입력) → (번호, 이름). 앞 4가닥 = 1000µF 2개 × (+, −), 나머지 = 분압 입력·GND."""
+    if k < 4:
+        cap = g.CAPS_P1[k // 2][4]
+        wid = "W06" if cap == "5V" else "W07"
+        return f"{wid} {'−' if net == 'GND' else '+'}", f"1000µF ({cap}) {'−' if net == 'GND' else '+'} → 레인 {'GND' if net == 'GND' else cap} (띠 뒤)"
+    return {"5V": ("W08", "분압 ① 입력 ← 5V"), "3V3S": ("W10", "분압 ② 입력 ← 센서 3.3V"), "GND": ("W08·W10 GND", "분압 GND")}[net]
+
+
 NET_NAME = {"5V": "5V", "3V3": "3.3V", "3V3S": "센서 3.3V", "GND": "GND", "SDA": "I2C SDA", "SCL": "I2C SCL",
             "TXD": "UART ZE07 TXD → RX", "ADC": "ADC 분압", "SCK": "SPI SCK", "MOSI": "SPI MOSI", "MISO": "SPI MISO",
             "CS": "TFT CS", "DC": "TFT DC", "RST": "TFT RST", "LED": "백라이트 PWM", "TCS": "터치 CS", "TIRQ": "터치 IRQ"}
@@ -102,14 +130,14 @@ def wires3d(g):
         return out
 
     W = []
-    if len(g.WIRES) != len(WIRE_IDS) or len(g.BACK_WIRES) != len(BACK_IDS):
-        raise RuntimeError(f"생성기 선 수가 바뀜: WIRES {len(g.WIRES)}, BACK_WIRES {len(g.BACK_WIRES)} → WIRE_IDS·BACK_IDS 고치기")
-    for (net, segs), (wid, nm) in zip(g.WIRES, WIRE_IDS):
+    for net, segs in g.WIRES:
+        wid, nm = wire_id(g, net, segs)
         last = None
         if wid.startswith("W18"):
             last = g.part_body_z([p for p in g.PARTS if p[7] == "SCD41"][0])[1]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=lift(segs, last_z=last)))
-    for (net, segs), (wid, nm) in zip(g.BACK_WIRES, BACK_IDS):
+    for k, (net, segs) in enumerate(g.BACK_WIRES):
+        wid, nm = back_id(g, k, net, segs)
         p1 = [[x, y, g.Z_P1 - LIFT] for x, y in segs[0][1]]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=p1))
     zq = g.Z_P3 - g.Z_BRK_TOP - g.QT_PLUG_H / 2
@@ -249,7 +277,7 @@ def main():
         "outer": [g.OW, g.OD, g.OH_T], "center": [g.IW / 2, g.IH / 2, g.ID / 2],
         "parts": [dict(id=f"p{k:02d}", name=it.name, group=it.group, kind=it.kind, color=it.color,
                        **({"shape": panel_json(it)} if it.poly is not None else {})) for k, it in enumerate(vitems)],
-        "steps": [dict(title=t, group=gr, path=p, memo=m) for t, gr, p, m in steps],
+        "steps": [dict(title=t, group=gr, path=p, memo=m, hold=ca.HOLDS.get(gr, []) if gr else []) for t, gr, p, m in steps],
         "wires": W,
     }
     html = open(TEMPLATE, encoding="utf-8").read()
