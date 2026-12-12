@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """케이스 내부 배치 초안 5: 앞뚜껑 TFT + 3면 Z접기 (트라이폴드), 핀헤더 없음, 6×6 레인 기판.
 
-실행: python docs/gen_case_layout_v5.py  →  docs/case-layout-v5.svg
+실행: python docs/old/case-layout/gen_case_layout_v5.py (이전 초안 백업, 2026-12-12)  →  docs/case-layout-v5.svg
 (초안 4 세로 배치는 gen_case_layout_v4.py → case-layout-v4.svg 그대로 둠)
 
 구성 (2026-12-03 사용자 결정):
@@ -17,6 +17,7 @@
 접었을 때 깊이 z = 앞(화면)→뒤. 치수는 데이터시트·판매 페이지 값, '≈'는 추정 → 실물을 재서 표를 고친 뒤 다시 실행.
 """
 import os
+import re
 
 S = 5.0                          # px / mm (전개도)
 PW, PH = 48.0, 82.0              # 패널 크기 (안쪽 50×86에 좌우 1mm·위아래 2mm 여유)
@@ -285,7 +286,19 @@ for i, s in enumerate(notes):
 
 e("</svg>")
 
+
+def old_banner(svg):
+    """이전 초안 표시 (2026-12-12 사용자 "이전 버전이면 백업을 하고 새로 만들어줘"): 위에 띠 34 px를 더하고 내용을 아래로 내림."""
+    m = re.search(r'<svg [^>]*>', svg)
+    tag = m.group(0)
+    w, h = int(float(re.search(r'width="([\d.]+)"', tag).group(1))), int(float(re.search(r'height="([\d.]+)"', tag).group(1)))
+    new = tag.replace(f'height="{h}"', f'height="{h + 34}"').replace(f'viewBox="0 0 {w} {h}"', f'viewBox="0 0 {w} {h + 34}"')
+    band = (f'<rect x="0" y="0" width="{w}" height="34" fill="#c62828"/><text x="16" y="23" font-size="17" font-weight="700" fill="#fff" '
+            f'font-family="Malgun Gothic, sans-serif">이전 초안 — 현재 기준 아님 (기준 docs/draft/v2, DES-HW-01 · 한눈에 보기 docs/case-layout.svg)</text>'
+            f'<g transform="translate(0,34)">')
+    return svg.replace(tag, new + band, 1).replace("</svg>", "</g></svg>")
+
 path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case-layout-v5.svg")
 with open(path, "w", encoding="utf-8", newline="\n") as f:
-    f.write("\n".join(out))
+    f.write(old_banner("\n".join(out)))
 print("wrote", path)

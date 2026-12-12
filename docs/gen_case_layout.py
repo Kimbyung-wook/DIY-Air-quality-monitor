@@ -1,336 +1,215 @@
 # -*- coding: utf-8 -*-
-"""3D 프린트 케이스 내부 배치도 (초안 3: 유선 USB 전원, 화면 뒤에 모두 넣는 작은 조약돌형).
+"""케이스 배치 한눈에 보기 (DES-HW-01, 폴드 v2): 바깥 크기·부품 배치·깊이 쌓기·통기·USB·화면을 한 장에.
 
-실행: python docs/gen_case_layout.py  →  docs/case-layout.svg
-
-좌표 (mm, 케이스 안쪽 기준): x = 왼쪽→오른쪽 (앞에서 볼 때), y = 위→아래, z = 앞면(화면)→뒷면.
-치수는 데이터시트·판매 페이지 값이고 '≈'는 추정 → 실물을 재서 PARTS 표를 고친 뒤 다시 실행.
-2026-12-02: PIR·조도·엔코더 제외 (입력은 터치), 배터리·충전·승압 회로 제외 (USB 5V 유선 전원).
+실행: python docs/gen_case_layout.py → docs/case-layout.svg
+- 치수는 모두 gen_fold_case_draft.py 상수 (실제 크기, 가공 보정 전. 2026-12-12 사용자 "문서용 그림 제작 시에는 3D 도면 치수를 그대로 쓰고")
+- 케이스 판은 반투명 (case-views와 같은 FILL_OP), 안 부품이 비쳐 보임
+- 이전 초안 3·4·5 (docs/old/case-layout/)가 보여 주던 것 중 v2 그림에 따로 없던 것을 담음:
+  한 장 요약 (바깥 크기 + 정면·옆 단면·평면), 깊이 쌓기 표 (Z), 부품 위치 표 (판·X·Y·Z), 공기 흐름.
+  레인 기판·전선 목록은 docs/draft/v2/fold-panel-wiring.svg·docs/wiring-harness.md, 판 모양은 fold-panel-top.svg
+- 2026-12-12 PM (사용자 "이전 버전이면 백업을 하고 새로 만들어줘")
 """
 import os
+import sys
 
-S = 4.0                          # px / mm
-IW, IH, ID = 80.0, 90.0, 44.0    # 안쪽 폭·높이·깊이
-T = 2.4                          # 벽 두께
-R = 14.0                         # 앞에서 본 모서리 반경
-FEET = 3.0                       # 고무발 (바닥 흡기 틈)
-OW, OH, OD = IW + 2 * T, IH + 2 * T, ID + 2 * T
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen_fold_case_draft as G   # noqa: E402
 
-W, H = 1900, 1700
-out = []
-
-
-def e(s):
-    out.append(s)
-
-
-def esc(s):
-    return s.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+S = 5.0                 # 1 mm = 5 px
+FILL_OP = 0.35          # 케이스 판 채움 불투명도 (gen_case_views.FILL_OP와 같게)
+WALL, WALL_EDGE = "#90a4ae", "#263238"
+PANEL_COL = {"P1": "#5c6bc0", "P2": "#43a047", "P3": "#8e24aa"}
+PANEL_NAME = {"P1": "판1", "P2": "판2", "P3": "판3"}
+AIR = "#0288d1"
+W, H = 1900, 1230
 
 
-def text(x, y, s, size=12, fill="#222", weight=400, anchor="start", extra=""):
-    e(f'<text x="{x:.1f}" y="{y:.1f}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
-      f'text-anchor="{anchor}" {extra}>{esc(s)}</text>')
+def part_label(p):
+    return p[7].replace("µF", "µF")
 
 
-def rect(x, y, w, h, fill, stroke="none", sw=1, rx=0, extra=""):
-    e(f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}" '
-      f'stroke="{stroke}" stroke-width="{sw}" {extra}/>')
+def main():
+    sv = G.Svg(W, H)
+    sv.text(40, 44, f"케이스 배치 한눈에 보기 — 폴드 v2 (DES-HW-01) · 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:g} (폭 × 높이 × 깊이, 스탠드 {G.FOOT_H:g} 포함)", 22, weight=700)
+    sv.text(40, 70, f"NodeMCU-32S · 포맥스 {G.TW:g}T · 안 {G.IW:g} × {G.IH:g} × {G.ID:.1f} · 치수 = 실제 크기 (가공 보정 전, 자를 선은 docs/draft/v2 DXF) · "
+            f"케이스 판 반투명, 판1 남 · 판2 초록 · 판3 보라", 13, "#455a64")
+
+    front_view(sv, 90, 150)
+    side_view(sv, 640, 150)
+    top_view(sv, 1290, 150)
+    tables(sv, 40, 820)
+
+    sv.o[0] = f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+    sv.o[3] = f'<rect x="0" y="0" width="{W}" height="{H}" fill="#ffffff"/>'
+    sv.text(W - 24, 18, G.VERSION_NOTE, 12, "#c62828", 700, "end")
+    sv.e("</svg>")
+    path = os.path.join(HERE, "case-layout.svg")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(sv.o))
+    print("wrote", path)
 
 
-def line(x1, y1, x2, y2, color="#222", sw=1, extra=""):
-    e(f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{color}" stroke-width="{sw}" {extra}/>')
+def wall(sv, pts):
+    sv.poly(pts, WALL, WALL_EDGE, 1.6, f'fill-opacity="{FILL_OP}"')
 
 
-# ---------------------------------------------------------------- 부품 (mm)
-UI = "#6a1b9a"
-MCU = "#3949ab"
-SEN = "#2e7d32"
-PWR = "#c62828"
-BRD = "#8d6e63"
-# (키, 색, x0, x1, y0, y1, z0, z1, 라벨, 비고)
-PARTS = [
-    ("TFT", UI, 18.64, 61.36, 6.4, 83.6, 0.0, 6.5, "2.4\" TFT", "77.2×42.7, 핀헤더 위쪽. 터치 포함 두께 ≈6.5"),
-    ("M", BRD, 5.0, 75.0, 12.0, 62.0, 12.0, 13.6, "레인 기판", "만능기판 5×7cm (가로로)"),
-    ("ESP32", MCU, 8.0, 71.0, 13.0, 38.4, 13.6, 27.0, "ESP32-S3", "≈63×25.4, 암 소켓. USB 쪽이 왼쪽 벽"),
-    ("USBC", PWR, 64.0, 79.0, 44.0, 56.0, 13.6, 17.0, "USB-C", "(나중, 선택) USB-C 전원 브레이크아웃 ≈15×12. 시험 단계는 ESP32 USB로 급전"),
-    ("AMS", PWR, 8.0, 25.0, 42.0, 53.0, 13.6, 19.0, "AMS1117", "AMS1117-3.3 모듈 ≈17×11 → 센서 3.3V"),
-    ("C1000", PWR, 28.0, 48.0, 42.0, 52.0, 13.6, 24.0, "1000µF", "Ø10×20 눕힘, 5V 입력 (USB-C 옆)"),
-    ("C470", PWR, 8.0, 60.0, 54.0, 61.0, 13.6, 22.0, "470µF×3 · 커넥터", "470µF Ø8 눕힘: AMS 출력, SEN68, SCD41"),
-    ("SEN68", SEN, 2.0, 57.2, 64.0, 85.3, 18.0, 43.6, "SEN68", "55.2×21.3×25.6, 흡·배기면을 뒷벽에 (방향 확인)"),
-    ("BRK", SEN, 60.0, 77.8, 14.0, 39.4, 41.0, 43.0, "SEN6x 브레이크아웃", "≈17.8×25.4, 뒷벽에 세워 붙임"),
-    ("ZE07", SEN, 2.0, 27.4, 40.0, 62.4, 25.0, 43.3, "ZE07-CO", "25.4×22.4×18.3, 가스 입구를 뒷벽으로"),
-    ("SCD41", SEN, 30.0, 55.0, 40.0, 60.0, 34.0, 43.0, "SCD41", "알리 모듈 ≈25×20 (실측), 받침 위"),
-    ("SHT45", SEN, 61.0, 78.8, 63.5, 89.1, 40.0, 42.0, "SHT45", "17.8×25.6, 막힌 구석 칸 (오른쪽 아래)"),
-]
-P = {p[0]: p for p in PARTS}
-POCKET = (59.0, 80.0, 63.0, 90.0, 15.0, 44.0)   # SHT45 칸 (x0, x1, y0, y1, z0, z1)
+def part_rect(sv, x0, y0, x1, y1, col, lab=None, size=10, op=0.45):
+    sv.rect(min(x0, x1), min(y0, y1), abs(x1 - x0), abs(y1 - y0), col, col, 1.2, 0, f'fill-opacity="{op}"')
+    if lab:
+        sv.text((x0 + x1) / 2, (y0 + y1) / 2 + 4, lab, size, "#111", 700, "middle")
 
 
-# ---------------------------------------------------------------- 공통
-def outline(ox, oy, w_mm, h_mm, r_mm, title, sub):
-    rect(ox - T * S, oy - T * S, (w_mm + 2 * T) * S, (h_mm + 2 * T) * S, "#eceff1", "#455a64", 2, r_mm * S)
-    rect(ox, oy, w_mm * S, h_mm * S, "#ffffff", rx=max(r_mm - T, 1) * S)
-    text(ox + w_mm * S / 2, oy - T * S - 28, title, 15, weight=700, anchor="middle")
-    text(ox + w_mm * S / 2, oy - T * S - 12, sub, 11, "#555", anchor="middle")
+def front_view(sv, ox, oy):
+    """A. 정면 (앞에서 봄): 앞벽 + 화면 유리 개구부, 판1·판2·판3 부품이 비쳐 보임."""
+    sv.text(ox - 40, oy - 30, "A. 정면 (앞에서 봄)", 16, weight=700)
+    X = lambda x: ox + (x + G.TW) * S
+    Y = lambda y: oy + (G.IH + G.TW - y) * S
+    for p in sorted(G.PARTS, key=lambda p: {"P3": 0, "P2": 1, "P1": 2}[p[0]]):
+        k, _c, x0, x1, y0, y1 = p[:6]
+        part_rect(sv, X(x0), Y(y0), X(x1), Y(y1), PANEL_COL[k], None, op=0.22)
+    wall(sv, [(X(x), Y(y)) for x, y in G.front_wall_outline()])
+    aw, ah = G.TFT_GLASS
+    acx, acy = G.TFT_X0 + G.TFT_W / 2, G.LCD_C[1]
+    gx0, gx1 = acx - ah / 2 - G.TFT_WIN_M, acx + ah / 2 + G.TFT_WIN_M
+    gy0, gy1 = acy - aw / 2 - G.TFT_WIN_M, acy + aw / 2 + G.TFT_WIN_M
+    sv.rect(X(gx0), Y(gy1), (gx1 - gx0) * S, (gy1 - gy0) * S, "#263238", G.UI, 1.6, 0, 'fill-opacity="0.85"')
+    sv.text(X(acx), Y(acy) - 8, "화면 유리", 14, "#fff", 700, "middle")
+    sv.text(X(acx), Y(acy) + 12, f"개구부 {ah + 2 * G.TFT_WIN_M:.1f} × {aw + 2 * G.TFT_WIN_M:.1f}", 12, "#fff", 400, "middle")
+    sv.text(X(acx), Y(acy) + 30, "(앞면과 평평)", 11, "#cfd8dc", 400, "middle")
+    sv.dim_h(X(-G.TW), X(G.IW + G.TW), Y(-G.TW - G.FOOT_H) + 30, f"{G.OW:g}", Y(-G.TW - G.FOOT_H))
+    sv.dim_v(X(-G.TW) - 30, Y(G.IH + G.TW), Y(-G.TW - G.FOOT_H), f"{G.OH_T:g}", X(-G.TW))
+    sv.dim_v(X(G.IW + G.TW) + 30, Y(-G.TW), Y(-G.TW - G.FOOT_H), f"스탠드 {G.FOOT_H:g}", X(G.IW + G.TW), side=1, size=10)
+    top_w = G.OW - 2 * G.FOOT_END - 2 * G.FOOT_RUN
+    sv.text(X(G.IW / 2), Y(-G.TW - G.FOOT_H) + 52, f"스탠드 {G.FOOT_NAME} 컷아웃: 위 {top_w:g} · 바닥 {top_w + 2 * G.FOOT_RUN:g} · 끝 {G.FOOT_END:g} (흡기 입구)", 11, "#37474f", 400, "middle")
+    sv.text(X(-G.TW) - 4, Y(G.USB_Y) + 4, "◀ USB-C", 11, G.PWR, 700, "end")
 
 
-def part_box(x0, y0, w, h, color, label, size=11):
-    rect(x0, y0, w, h, color, color, 1.4, 2, 'fill-opacity="0.22"')
-    if label and w > 30 and h > 13:
-        text(x0 + w / 2, y0 + h / 2 + 4, label, size, color, 700, "middle")
+def side_view(sv, ox, oy):
+    """B. 옆 단면 (왼쪽에서 봄, 오른쪽 = 앞): 깊이 쌓기 + 공기 흐름."""
+    sv.text(ox - 40, oy - 30, "B. 옆 단면 (왼쪽에서 봄, 오른쪽 = 앞)", 16, weight=700)
+    Z = lambda z: ox + (G.ID - z) * S
+    Y = lambda y: oy + (G.IH + G.TW - y) * S
+    # 옆벽 (먼 쪽, 오른쪽 옆벽 윤곽) + 바닥·뚜껑·앞벽 단면
+    wall(sv, [(Z(G.ID), Y(G.IH + G.TW)), (Z(-G.TW), Y(G.IH + G.TW)), (Z(-G.TW), Y(-G.TW - G.FOOT_H)),
+              (Z(G.ID), Y(-G.TW - G.FOOT_H))])
+    for y0, y1 in ((G.IH, G.IH + G.TW), (-G.TW, 0)):
+        sv.rect(Z(G.ID), Y(y1), G.ID * S, G.TW * S, WALL, WALL_EDGE, 1.2, 0, 'fill-opacity="0.8"')
+    sv.rect(Z(0), Y(G.IH + G.TW), G.TW * S, (G.IH + 2 * G.TW + G.FOOT_H) * S, WALL, WALL_EDGE, 1.2, 0, 'fill-opacity="0.8"')
+    # 통기구 (뚜껑·바닥 같은 자리): 흰 틈
+    for za, zb in G.VENT_ZS:
+        za, zb = za - G.PASS_GROW / 2, zb + G.PASS_GROW / 2
+        for y0 in (G.IH, -G.TW):
+            sv.rect(Z(zb), Y(y0 + G.TW), (zb - za) * S, G.TW * S, "#ffffff", AIR, 1.2)
+    # TFT·지지판·판
+    tft = (G.Z_LCD_F, G.Z_TFT_BACK)
+    sv.rect(Z(tft[1]), Y(G.TFT_Y0 + G.TFT_L), (tft[1] - tft[0]) * S, G.TFT_L * S, G.UI, G.UI, 1.2, 0, 'fill-opacity="0.55"')
+    sv.text(Z(tft[0]) + 6, Y(G.IH) + 14, "TFT", 11, G.UI, 700)
+    sv.rect(Z(G.Z_PLATE_B), Y(G.IH), G.TP * S, G.IH * S, "#bcaaa4", "#6d4c41", 1.2)
+    sv.text(Z(G.Z_PLATE_F + G.TP / 2), Y(G.IH + G.TW) - 22, "지지판", 11, "#6d4c41", 700, "middle")
+    for k, za in (("P1", G.Z_P1), ("P2", G.Z_P2), ("P3", G.Z_P3)):
+        top = G.IH if G.PANEL_TOP.get(k) is None else G.PANEL_TOP[k][2]
+        sv.rect(Z(za + G.TP), Y(top), G.TP * S, top * S, PANEL_COL[k], PANEL_COL[k], 1.2, 0, 'fill-opacity="0.7"')
+        sv.text(Z(za + G.TP / 2), Y(G.IH + G.TW) - (22 if k == "P2" else 8), PANEL_NAME[k], 11, PANEL_COL[k], 700, "middle")
+    for p in G.PARTS:
+        za, zb = G.part_body_z(p)
+        part_rect(sv, Z(za), Y(p[4]), Z(zb), Y(p[5]), PANEL_COL[p[0]], None, op=0.35)
+    # USB-C (가까운 왼쪽 옆벽): 구멍 윤곽
+    uw, ut = G.USB_HOLE
+    sv.rect(Z(G.USB_Z + ut / 2), Y(G.USB_Y + uw / 2), ut * S, uw * S, "none", G.PWR, 2, 0, 'stroke-dasharray="5 3"')
+    sv.line(Z(G.USB_Z - ut / 2), Y(G.USB_Y), Z(-G.TW) + 8, Y(G.USB_Y), G.PWR, 1)
+    sv.text(Z(-G.TW) + 12, Y(G.USB_Y) - 4, "USB-C 구멍", 11, G.PWR, 700, "start")
+    sv.text(Z(-G.TW) + 12, Y(G.USB_Y) + 11, f"(왼쪽 옆벽) {uw:.1f} × {ut:.1f}", 11, G.PWR, 400, "start")
+    # 공기 흐름: 바닥 통기구 → 위 → 뚜껑 통기구
+    for za, zb in G.VENT_ZS:
+        zc = (za + zb) / 2
+        sv.line(Z(zc), Y(-G.TW - G.FOOT_H + 1), Z(zc), Y(G.IH + G.TW) - 22, AIR, 2.4, 'marker-end="url(#arr)" stroke-dasharray="7 4"')
+    sv.text(Z(G.ID) - 12, Y(G.IH) + 4, "↑ 더운 공기 →", 11, AIR, 700, "end")
+    sv.text(Z(G.ID) - 12, Y(G.IH) + 19, "뚜껑 통기구", 11, AIR, 700, "end")
+    sv.text(Z(G.ID) - 12, Y(-G.TW) + 4, "↑ 바닥 통기구", 11, AIR, 700, "end")
+    sv.text(Z(G.ID) - 12, Y(-G.TW) + 19, "(스탠드 사이 흡기)", 11, AIR, 400, "end")
+    # 깊이 치수
+    yb = Y(-G.TW - G.FOOT_H) + 40
+    sv.dim_h(Z(G.ID), Z(-G.TW), yb, f"깊이 {G.OD:g}", Y(-G.TW - G.FOOT_H))
+    marks = [(-G.TW, "앞벽"), (G.Z_PLATE_F, "지지판"), (G.Z_P1, "판1"), (G.Z_P2B, "판2 뒤"), (G.Z_P3, "판3"), (G.Z_P3B, "판3 뒤"), (G.ID, "뚜껑 끝")]
+    for i, (z, lab) in enumerate(marks):
+        dy = 30 + 14 * (i % 3)
+        sv.line(Z(z), yb + 6, Z(z), yb + dy - 10, "#90a4ae", 0.8)
+        sv.text(Z(z), yb + dy, f"{lab} {z:g}", 10, "#37474f", 400, "middle")
 
 
-def slots(x0, y0, w, h, horizontal=True, pitch=3.5):
-    if horizontal:
-        for i in range(int(h / (pitch * S))):
-            rect(x0, y0 + i * pitch * S + 2, w, 1.6 * S, "#546e7a", rx=2)
-    else:
-        for i in range(int(w / (pitch * S))):
-            rect(x0 + i * pitch * S + 2, y0, 1.6 * S, h, "#546e7a", rx=2)
+def top_view(sv, ox, oy):
+    """C. 평면 (위에서 봄, 아래 = 앞): 뚜껑 통기구 두 줄, 판 위치, USB-C 쪽."""
+    sv.text(ox - 40, oy - 30, "C. 평면 (위에서 봄, 아래 = 앞)", 16, weight=700)
+    X = lambda x: ox + (x + G.TW) * S
+    Z = lambda z: oy + (G.ID - z) * S
+    for k, za in (("P1", G.Z_P1), ("P2", G.Z_P2), ("P3", G.Z_P3)):
+        part_rect(sv, X(0), Z(za), X(G.IW), Z(za + G.TP), PANEL_COL[k], None, op=0.5)
+        sv.text(X(G.IW) + 10, Z(za + G.TP / 2) + 4 + {"P1": 8, "P2": -6}.get(k, 0), PANEL_NAME[k], 11, PANEL_COL[k], 700)
+    part_rect(sv, X(0), Z(G.Z_PLATE_F), X(G.IW), Z(G.Z_PLATE_B), "#a1887f", None, op=0.5)
+    sv.text(X(G.IW) + 10, Z(G.Z_PLATE_B) + 10, "지지판", 11, "#6d4c41", 700)
+    wall(sv, [(X(-G.TW), Z(G.ID)), (X(G.IW + G.TW), Z(G.ID)), (X(G.IW + G.TW), Z(-G.TW)), (X(-G.TW), Z(-G.TW))])
+    for za, zb in G.VENT_ZS:
+        za, zb = za - G.PASS_GROW / 2, zb + G.PASS_GROW / 2
+        for xc in G.VENT_X:
+            w = G.VENT_W + G.PASS_GROW
+            sv.rect(X(xc - w / 2), Z(zb), w * S, (zb - za) * S, "#ffffff", AIR, 1.2, 1)
+    sv.dim_h(X(-G.TW), X(G.IW + G.TW), Z(-G.TW) + 30, f"{G.OW:g}", Z(-G.TW))
+    sv.dim_v(X(-G.TW) - 30, Z(G.ID), Z(-G.TW), f"{G.OD:g}", X(-G.TW))
+    sv.text(X(-G.TW) - 4, Z(G.USB_Z) - 10, "USB-C ▶", 11, G.PWR, 700, "end")
+    sv.line(X(-G.TW) - 2, Z(G.USB_Z), X(-G.TW), Z(G.USB_Z), G.PWR, 3)
+    sv.text(X(G.IW / 2), Z(-G.TW) + 56, "앞 (화면)", 12, "#37474f", 700, "middle")
+    n = len(G.VENT_X)
+    sv.text(X(G.IW / 2), Z(-G.TW) + 76, f"통기구 {n}개 × 2줄 (뚜껑·바닥 같은 자리), 실제 폭 약 {G.VENT_W + G.PASS_GROW:g}", 11, AIR, 700, "middle")
+    sv.text(X(G.IW / 2), Z(-G.TW) + 92, f"뒤 칸 길이 {G.VENT_L + G.PASS_GROW:g} (판2–판3 사이) · 앞 칸 {G.VENT_FZ[1] - G.VENT_FZ[0] + G.PASS_GROW:.1f} (지지판–판1)", 11, AIR, 400, "middle")
 
 
-def arrow(x1, y1, x2, y2):
-    line(x1, y1, x2, y2, "#0288d1", 2.5, 'marker-end="url(#af)"')
+def tables(sv, ox, oy):
+    """D. 깊이 쌓기 표, E. 부품 위치 표."""
+    sv.text(ox, oy, "D. 깊이 쌓기 (Z, 앞벽 안쪽 = 0, 뒤로 +)", 16, weight=700)
+    rows = [("앞벽 (화면 유리가 개구부 안)", -G.TW, 0),
+            ("TFT (유리 앞면 ~ PCB 뒷면)", G.Z_LCD_F, G.Z_TFT_BACK),
+            ("TFT 핀 끝 (안 자름, 듀폰 점퍼)", G.Z_TFT_BACK, G.Z_PIN_B),
+            ("TFT 지지판", G.Z_PLATE_F, G.Z_PLATE_B),
+            ("판1 부품 (앞면을 봄)", min(G.part_body_z(p)[0] for p in G.PARTS if p[0] == "P1"), G.Z_P1),
+            ("판1 + 판2 (테이프 힌지로 붙음)", G.Z_P1, G.Z_P2B),
+            ("판2 부품 · 판3 부품 (뒤 칸)", G.Z_P2B, G.Z_P3),
+            ("판3 (센서 개구부, 뒷면)", G.Z_P3, G.Z_P3B),
+            ("뚜껑·바닥·옆벽 뒤 연장", G.Z_P3B, G.ID)]
+    for i, (lab, a, b) in enumerate(rows):
+        y = oy + 30 + i * 22
+        sv.text(ox, y, lab, 12)
+        sv.text(ox + 330, y, f"{a:.1f} ~ {b:.1f}", 12, "#0d47a1", 700, "end")
+        sv.text(ox + 345, y, f"({b - a:.1f})", 11, "#607d8b")
+    y = oy + 30 + len(rows) * 22 + 10
+    sv.text(ox, y, f"바깥 깊이 {G.OD:g} = 앞벽 {G.TW:g} + 안 {G.ID:.1f}", 12, "#37474f", 700)
+    sv.text(ox, y + 20, f"바깥 높이 {G.OH_T:g} = 몸통 {G.OH:g} + 스탠드 {G.FOOT_H:g}", 12, "#37474f", 700)
+    sv.text(ox, y + 40, f"바깥 폭 {G.OW:g} = 안 {G.IW:g} (NodeMCU 길이 + 1) + 옆벽 {G.TW:g} × 2", 12, "#37474f", 700)
+
+    tx = ox + 470
+    sv.text(tx, oy, "E. 부품 위치 (X 왼→오 앞에서 봄, Y 바닥 윗면에서 위로, Z 앞→뒤, 몸통 실제 크기)", 16, weight=700)
+    cols = [(0, "부품"), (200, "판"), (250, "X"), (370, "Y"), (490, "Z (몸통)"), (620, "크기 X × Y × Z")]
+    for dx, h in cols:
+        sv.text(tx + dx, oy + 28, h, 12, "#37474f", 700)
+    sv.line(tx, oy + 34, tx + 860, oy + 34, "#90a4ae", 1)
+    for i, p in enumerate(G.PARTS):
+        k, _c, x0, x1, y0, y1 = p[:6]
+        za, zb = G.part_body_z(p)
+        y = oy + 54 + i * 21
+        vals = [part_label(p), PANEL_NAME[k], f"{x0:.1f} ~ {x1:.1f}", f"{y0:.1f} ~ {y1:.1f}", f"{za:.1f} ~ {zb:.1f}",
+                f"{x1 - x0:.1f} × {y1 - y0:.1f} × {zb - za:.1f}"]
+        for (dx, _h), v in zip(cols, vals):
+            sv.text(tx + dx, y, v, 12, PANEL_COL[k] if dx == 200 else "#222", 700 if dx == 200 else 400)
+    y = oy + 54 + len(G.PARTS) * 21 + 14
+    notes = [
+        "판1 = MCU·전원 (부품면이 앞 = 지지판 쪽), 판2 = ZE07·SCD41 (뒤 칸), 판3 = SEN68·SHT45 (센서가 판3 개구부로 바깥을 봄)",
+        "레인 기판 줄 배정·전선 길이: docs/draft/v2/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg",
+        "바깥 6면·아이소: docs/draft/v2/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg",
+        "이전 초안 3·4·5 (옛 S3, 3D 프린트·만능기판): docs/old/case-layout/ — 현재 기준 아님",
+    ]
+    for j, s in enumerate(notes):
+        sv.text(tx, y + j * 20, s, 11, "#455a64")
 
 
-def dim(x1, y1, x2, y2, label, vertical=False):
-    c = "#00796b"
-    line(x1, y1, x2, y2, c, 1, 'marker-start="url(#ar)" marker-end="url(#ar)"')
-    if vertical:
-        text(x1 - 6, (y1 + y2) / 2 + 4, label, 12, c, 700, "end")
-    else:
-        text((x1 + x2) / 2, y1 + 16, label, 12, c, 700, "middle")
-
-
-def port(x, y, w, h, label="", lx=0, ly=0, anchor="middle"):
-    rect(x, y, w, h, "#ffcc80", "#e65100", 1.5, 2)
-    if label:
-        text(lx, ly, label, 10, "#e65100", 700, anchor)
-
-
-# ---------------------------------------------------------------- 머리말
-e(f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">')
-e('<defs>'
-  '<marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">'
-  '<path d="M0,0 L10,5 L0,10 z" fill="#00796b"/></marker>'
-  '<marker id="af" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="5" markerHeight="5" orient="auto">'
-  '<path d="M0,0 L10,5 L0,10 z" fill="#0288d1"/></marker></defs>')
-e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>')
-rect(0, 0, W, H, "#ffffff")
-text(40, 36, "케이스 내부 배치도 (초안 3) — 유선 USB 전원, 화면 뒤에 모두 넣는 조약돌형", 22, weight=700)
-text(40, 60, f"바깥 약 {OW:.0f} × {OH:.0f} × {OD:.0f} mm (폭 × 높이 × 깊이, 고무발 제외), 벽 {T}mm, 앞에서 본 모서리 R{R:.0f}. "
-     "앞층 = 화면 + 레인 기판(ESP32·USB-C·AMS1117·캡), 뒤층 = 센서", 13, "#555")
-text(40, 80, "배터리·충전·승압 회로, PIR·조도·엔코더 없음. 1mm = 4px 같은 비율. '≈'는 추정값 → 실물을 재서 CAD로",
-     12, "#c62828", 700)
-
-ROW1 = 170
-
-# ---------------------------------------------------------------- 1. 앞면도
-FX = 70
-outline(FX, ROW1, IW, IH, R, "앞면도", "화면만 보이는 앞판")
-n, c, x0, x1, y0, y1, *_ = P["TFT"]
-rect(FX + x0 * S, ROW1 + y0 * S, (x1 - x0) * S, (y1 - y0) * S, "#fce4ec", c, 1.4, 2, 'stroke-dasharray="5 3"')
-vx0, vy0 = 40 - 36.72 / 2, 19.0
-rect(FX + vx0 * S, ROW1 + vy0 * S, 36.72 * S, 48.96 * S, "#263238", "#000", 1.5, 3)
-text(FX + 40 * S, ROW1 + (vy0 + 22) * S, "화면 창", 14, "#eceff1", 700, "middle")
-text(FX + 40 * S, ROW1 + (vy0 + 27) * S, "36.7 × 49.0", 11, "#b0bec5", 400, "middle")
-text(FX + 40 * S, ROW1 + (vy0 + 31) * S, "(위치 실측)", 10, "#b0bec5", 400, "middle")
-text(FX + 40 * S, ROW1 + 81 * S, "TFT 기판 77.2 × 42.7", 10, c, 700, "middle")
-text(FX + 40 * S, ROW1 + 10.5 * S, "핀헤더", 10, c, 700, "middle")
-port(FX - T * S - 6, ROW1 + 22 * S, 6, 8 * S, "업로드 USB", FX + 2 * S, ROW1 + 20 * S, "start")
-port(FX + (IW + T) * S, ROW1 + 47 * S, 6, 7 * S, "전원 USB-C", FX + (IW - 2) * S, ROW1 + 45 * S, "end")
-for fx in (10, IW - 22):
-    rect(FX + fx * S, ROW1 + (IH + T) * S, 12 * S, FEET * S, "#78909c", rx=3)
-dim(FX - T * S, ROW1 + (IH + T + FEET) * S + 14, FX + (IW + T) * S, ROW1 + (IH + T + FEET) * S + 14, f"{OW:.0f}")
-dim(FX - T * S - 26, ROW1 - T * S, FX - T * S - 26, ROW1 + (IH + T) * S, f"{OH:.0f}", True)
-
-# ---------------------------------------------------------------- 2. 앞층 (레인 기판)
-AX = 470
-outline(AX, ROW1, IW, IH, R, "앞층 (z 12~27): 레인 기판", "TFT를 떼고 앞에서 본 모습")
-for k in ("M", "ESP32", "USBC", "AMS", "C1000", "C470"):
-    n, c, x0, x1, y0, y1, z0, z1, lab, _ = P[k]
-    part_box(AX + x0 * S, ROW1 + y0 * S, (x1 - x0) * S, (y1 - y0) * S, c, "" if k == "M" else lab,
-             10 if k == "C470" else 11)
-text(AX + 40 * S, ROW1 + 64 * S + 10, "레인 기판 5×7cm (가로)", 10, BRD, 700, "middle")
-n, c, x0, x1, y0, y1, *_ = P["TFT"]
-rect(AX + x0 * S, ROW1 + y0 * S, (x1 - x0) * S, 5 * S, "none", UI, 1.4, 2, 'stroke-dasharray="4 3"')
-text(AX + 40 * S, ROW1 + 4.8 * S, "TFT 핀헤더 → 선이 기판 위 가장자리로", 10, UI, 700, "middle")
-text(AX + 40 * S, ROW1 + 76 * S, "아래 공간 = SEN68 (뒤층)", 10, "#777", 700, "middle")
-port(AX - T * S - 6, ROW1 + 22 * S, 6, 8 * S)
-port(AX + (IW + T) * S, ROW1 + 47 * S, 6, 7 * S)
-slots(AX + 12 * S, ROW1 - T * S, 56 * S, T * S, horizontal=False, pitch=4)
-for xx in (9, 71):
-    arrow(AX + xx * S, ROW1 + 8 * S, AX + xx * S, ROW1 + 1 * S)
-
-# ---------------------------------------------------------------- 3. 뒤층 (센서)
-BX = 870
-outline(BX, ROW1, IW, IH, R, "뒤층 (z 18~44): 센서", "앞에서 본 투영 (뒷판을 열면 좌우 반대)")
-for k in ("SEN68", "BRK", "ZE07", "SCD41", "SHT45"):
-    n, c, x0, x1, y0, y1, z0, z1, lab, _ = P[k]
-    part_box(BX + x0 * S, ROW1 + y0 * S, (x1 - x0) * S, (y1 - y0) * S, c, "브레이크아웃" if k == "BRK" else lab)
-px0, px1, py0, py1, *_ = POCKET
-line(BX + px0 * S, ROW1 + py0 * S, BX + px0 * S, ROW1 + IH * S, "#455a64", 3)
-line(BX + px0 * S, ROW1 + py0 * S, BX + IW * S, ROW1 + py0 * S, "#455a64", 3)
-text(BX + 69.5 * S, ROW1 + 62 * S - 4, "SHT45 칸", 10, "#37474f", 700, "middle")
-rect(BX + 4 * S, ROW1 + 4 * S, 52 * S, 30 * S, "#e3f2fd", "#90caf9", 1, 4, 'stroke-dasharray="4 3"')
-text(BX + 30 * S, ROW1 + 18 * S, "빈 공간 = 배기 통로", 11, "#1565c0", 700, "middle")
-text(BX + 30 * S, ROW1 + 23 * S, "(앞층 ESP32 열이 윗면으로)", 10, "#1565c0", 400, "middle")
-slots(BX + 4 * S, ROW1 + IH * S, 72 * S, T * S, horizontal=False)
-slots(BX + IW * S, ROW1 + 66 * S, T * S, 20 * S)
-for xx in (15, 42, 70):
-    arrow(BX + xx * S, ROW1 + (IH + 12) * S, BX + xx * S, ROW1 + (IH + 3) * S)
-text(BX + 40 * S, ROW1 + (IH + 16) * S, "바닥 흡기 (고무발 3mm 틈)", 10, "#0288d1", 700, "middle")
-
-# ---------------------------------------------------------------- 4. 옆 단면
-SX = 1290
-outline(SX, ROW1, ID, IH, 8, "옆 단면", "왼쪽 = 앞(화면), 오른쪽 = 뒤")
-for k in ("TFT", "M", "ESP32", "AMS", "C1000", "C470", "SEN68", "ZE07", "SCD41", "SHT45", "BRK"):
-    n, c, x0, x1, y0, y1, z0, z1, lab, _ = P[k]
-    lab = {"C1000": "캡", "ZE07": "ZE07·SCD41", "SCD41": "", "SHT45": "", "C470": "", "AMS": "",
-           "M": "", "TFT": "", "BRK": ""}.get(k, lab)
-    part_box(SX + z0 * S, ROW1 + y0 * S, (z1 - z0) * S, (y1 - y0) * S, c, lab, 10)
-text(SX + 3.2 * S, ROW1 + 45 * S, "TFT", 10, UI, 700, "middle", f'transform="rotate(-90 {SX + 3.2 * S} {ROW1 + 45 * S})"')
-text(SX + 10.5 * S, ROW1 + 37 * S, "레인 기판", 10, BRD, 700, "middle",
-     f'transform="rotate(-90 {SX + 10.5 * S} {ROW1 + 37 * S})"')
-pz0 = POCKET[4]
-line(SX + pz0 * S, ROW1 + POCKET[2] * S, SX + pz0 * S, ROW1 + IH * S, "#455a64", 2, 'stroke-dasharray="6 3"')
-slots(SX + ID * S, ROW1 + 40 * S, T * S, 22 * S)
-slots(SX + ID * S, ROW1 + 65 * S, T * S, 20 * S)
-slots(SX + 6 * S, ROW1 - T * S, 30 * S, T * S, horizontal=False, pitch=4)
-arrow(SX + (ID + 12) * S, ROW1 + 50 * S, SX + (ID + 3) * S, ROW1 + 50 * S)
-arrow(SX + (ID + 12) * S, ROW1 + 70 * S, SX + (ID + 3) * S, ROW1 + 70 * S)
-arrow(SX + (ID + 3) * S, ROW1 + 80 * S, SX + (ID + 12) * S, ROW1 + 80 * S)
-text(SX + (ID + 4) * S, ROW1 + 38 * S, "센서 흡기", 10, "#0288d1", 700)
-text(SX + (ID + 4) * S, ROW1 + 66 * S - 6, "SEN68 흡·배기", 10, "#0288d1", 700)
-text(SX + (ID + 4) * S, ROW1 + 3 * S, "↑ 윗면 배기", 10, "#0288d1", 700)
-dim(SX - T * S, ROW1 + (IH + T) * S + 14, SX + (ID + T) * S, ROW1 + (IH + T) * S + 14, f"{OD:.0f}")
-
-# ---------------------------------------------------------------- 레인 기판
-LANE_C = {"5V": "#ff9800", "3V3_MCU": "#e53935", "3V3_SEN": "#ad1457", "GND": "#263238",
-          "SDA": "#1e88e5", "SCL": "#f9a825"}
-
-
-def tw(s, size=11):
-    return sum(size * (1.0 if ord(ch) > 0x2E80 else 0.58) for ch in s)
-
-
-def wrap(s, maxw, size=11):
-    lines_, cur = [], ""
-    for wd in s.split(" "):
-        cand = (cur + " " + wd) if cur else wd
-        if cur and tw(cand, size) > maxw:
-            lines_.append(cur)
-            cur = "   " + wd
-        else:
-            cur = cand
-    lines_.append(cur)
-    return lines_
-
-
-ROW2 = 640
-LX, LW = 40, 860
-text(LX, ROW2, "레인 기판 (만능기판 5×7cm 1장, 뒷면에 주석 도금선으로 긴 공통선)", 15, weight=700)
-text(LX, ROW2 + 18, "시험 단계는 ESP32 USB 포트 하나로 전부 급전 (SS34·AO3400 없음). 3V3_MCU(ESP32 보드 LDO)와 3V3_SEN(AMS1117)은 절대 잇지 않음, GND만 공통", 11, "#555")
-lanes = ["5V", "3V3_MCU", "3V3_SEN", "GND", "SDA", "SCL"]
-by = ROW2 + 34
-bh = 26 + len(lanes) * 16
-rect(LX, by, LW, bh, "#c8a96a", "#8d6e63", 1.5, 4)
-desc = {
-    "5V": "ESP32 5V 핀(출력, 시험 단계) + 1000µF·100nF → AMS1117 VIN, ZE07 Vin",
-    "3V3_MCU": "ESP32 3V3 핀 출력 → TFT VCC (보드 LDO 800mA, 센서는 물리지 않음)",
-    "3V3_SEN": "AMS1117 VOUT + 470µF·100nF → SEN68(470µF), SCD41(470µF), SHT45",
-    "GND": "한 점 접지: USB-C GND 근처에서 모음",
-    "SDA": "GPIO1 → SEN68, SCD41, SHT45",
-    "SCL": "GPIO2 → 〃",
-}
-for i, ln in enumerate(lanes):
-    ly = by + 18 + i * 16
-    rect(LX + 10, ly - 4, LW - 20, 9, LANE_C[ln], rx=2)
-    dark = ln in ("SCL", "5V")
-    text(LX + 14, ly + 4, ln, 10, "#222" if dark else "#fff", 700)
-    text(LX + 110, ly + 4, desc[ln], 10, "#222" if dark else "#fff")
-conns = [
-    ("USB-C", "(나중, 선택) 전원 전용 브레이크아웃 (VBUS·GND·CC1/CC2 5.1kΩ), 오른쪽 벽. 지금은 ESP32 USB로 급전 (5V 2A 충전기)"),
-    ("ESP32 소켓", "USB 포트로 전체 급전, 5V 핀 → 5V 레인, 3V3 핀 → 3V3_MCU, GPIO1/2 → SDA/SCL, "
-                  "GPIO16 ← ZE07 TXD (RXD 미연결, DEC-HW-09)"),
-    ("J_TFT 14", "1:1 선: VCC=3V3_MCU, GND, CS 10, RST 14, DC 9, MOSI 11, SCK 12, LED 13 (LED 핀 전류 10mA 이하일 때, 크면 3V3 고정), "
-                 "MISO 8, T_CLK 12, T_CS 21, T_DIN 11, T_DO 8, T_IRQ 39"),
-    ("J_SEN68 4", "브레이크아웃 VDD=3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF (5V 금지)"),
-    ("J_SCD41 4", "3V3_SEN, GND, SDA, SCL + 레인 쪽 470µF"),
-    ("J_SHT45 4", "3V3_SEN, GND, SDA, SCL (STEMMA QT 케이블 써도 됨)"),
-    ("J_ZE07 3", "Vin=5V, GND, TXD → GPIO16 + 100nF (RXD 미연결)"),
-    ("센서 쪽", "100nF 세라믹은 센서 보드에 있는지 확인 (알리 SCD41, SEN6x 브레이크아웃). 없으면 VDD–GND에 납땜"),
-]
-cy = by + bh + 22
-k = 0
-for name, pins in conns:
-    text(LX, cy + k * 17, name, 11, "#222", 700)
-    for seg in wrap(pins, LW - 100):
-        text(LX + 92, cy + k * 17, seg, 11, "#444")
-        k += 1
-end_conn = cy + k * 17
-
-# ---------------------------------------------------------------- 부품표
-TX, TY = 960, ROW2
-text(TX, TY, "부품 위치 (mm, x 왼→오, y 위→아래, z 앞→뒤)", 15, weight=700)
-cols = [0, 175, 255, 335, 410]
-for kk, h in enumerate(["부품", "x", "y", "z", "비고"]):
-    text(TX + cols[kk], TY + 26, h, 11, "#555", 700)
-line(TX, TY + 32, TX + 900, TY + 32, "#ccc")
-for i, (n, c, x0, x1, y0, y1, z0, z1, lab, note) in enumerate(PARTS):
-    y = TY + 50 + i * 18
-    rect(TX - 10, y - 9, 6, 10, c)
-    text(TX + cols[0], y, lab, 11, c, 700)
-    text(TX + cols[1], y, f"{x0:g}–{x1:g}", 11, "#333")
-    text(TX + cols[2], y, f"{y0:g}–{y1:g}", 11, "#333")
-    text(TX + cols[3], y, f"{z0:g}–{z1:g}", 11, "#333")
-    text(TX + cols[4], y, note, 11, "#555")
-end_tab = TY + 50 + len(PARTS) * 18
-
-# ---------------------------------------------------------------- 전선 표
-HY = max(end_conn, end_tab) + 40
-text(40, HY, "전선 (길이는 배치 기준 추정, 서비스 여유 2~3cm 포함)", 15, weight=700)
-harness = [
-    ("W1", "TFT ↔ 기판", "14", "≈6cm", "TFT 핀헤더에 직접 납땜 (커넥터를 쓰면 화면과 기판 사이를 더 띄워야 함)"),
-    ("W2", "기판 ↔ SEN68", "4+6", "≈6cm", "기판 → 브레이크아웃 4가닥, 브레이크아웃 → SEN68 JST-GH 6핀 (1번 핀 방향 확인)"),
-    ("W3", "기판 ↔ SCD41", "4", "≈5cm", "3.3V·GND는 꼬아서"),
-    ("W4", "기판 ↔ ZE07-CO", "3", "≈5cm", "ZE07 핀 간격이 좁음 → 핀에 선을 직접 납땜하거나 소켓"),
-    ("W5", "기판 ↔ SHT45", "4", "≈7cm", "SHT45 칸 벽의 작은 구멍(Ø4)으로 통과 → 글루로 막기"),
-]
-for i, (a, b, c_, d, f) in enumerate(harness):
-    y = HY + 26 + i * 19
-    text(40, y, a, 11, "#222", 700)
-    text(80, y, b, 11, "#0d47a1", 700)
-    text(220, y, c_ + "가닥", 11)
-    text(290, y, d, 11)
-    text(350, y, f, 11, "#555")
-text(40, HY + 26 + len(harness) * 19 + 6,
-     "전력: 5V 평균 약 0.15~0.27A, 순간 약 0.72A (ESP32 Wi-Fi 송신 + SCD41 측정 겹칠 때) → 5V 1A 이상, 2A 어댑터 권장", 11, "#555")
-
-# ---------------------------------------------------------------- 메모
-NX, NY = 960, HY
-notes = [
-    "1. 초안: 치수는 판매 표기값. 실물(SCD41 알리 모듈, USB-C 브레이크아웃, AMS1117 모듈, ESP32 핀 줄 간격,",
-    "   TFT 보이는 영역 위치, SEN68 흡·배기 방향)을 재서 PARTS 표를 고친 뒤 CAD로",
-    "2. 열: ESP32·AMS1117은 앞층, 센서는 뒤층 아래. 바닥·뒤 아래로 흡기 → 윗면 배기 (뒤층 위쪽 빈 공간이 통로)",
-    "3. SHT45는 오른쪽 아래 구석의 막힌 칸 (오른쪽 벽·바닥·뒷벽 슬롯). 조립 후 다른 온습도계와 비교해",
-    "   오프셋 정하기 (실측 필요)",
-    "4. SEN68 흡기와 배기 사이에 뒷판 안쪽 리브 → 배기가 다시 흡기로 돌지 않게",
-    "5. 분할: 앞판(화면 창) + 몸통 + 뒷판. 뒷판을 열면 센서 손볼 수 있게, M2.5 열압입 인서트",
-    "6. 출력: PETG 또는 ASA. 둥근 모서리는 앞판 R14, 옆·뒤 가장자리는 R5 이상 필렛",
-    "7. 시험 단계는 ESP32 USB(왼쪽) 하나로 급전·업로드. 나중에 오른쪽 USB-C를 달면 둘을 동시에 꽂지 않음 (SS34 없음)",
-    "8. 세워서 볼 때 화면이 위를 보게 하려면 뒤쪽 아래를 비스듬히 깎아 10~15° 기울이기 (선택)",
-    "9. 전해 캡 극성(흰 띠 = −) 주의. 16V 내압이라 5V·3.3V에 여유 충분",
-]
-rect(NX - 12, NY - 22, 920, 32 + len(notes) * 19, "#fff8e1", "#ffb300", 1.5, 8, 'stroke-dasharray="8 5"')
-for i, s in enumerate(notes):
-    text(NX, NY + i * 19 + 2, s, 11, "#222" if not s.startswith(" ") else "#444")
-
-H_used = int(max(HY + 26 + len(harness) * 19 + 30, NY + len(notes) * 19 + 20))
-svg = "\n".join(out).replace(f'height="{H}" viewBox="0 0 {W} {H}"', f'height="{H_used}" viewBox="0 0 {W} {H_used}"', 1)
-svg += "\n</svg>"
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "case-layout.svg")
-with open(path, "w", encoding="utf-8", newline="\n") as f:
-    f.write(svg)
-print("wrote", path)
+if __name__ == "__main__":
+    main()

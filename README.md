@@ -167,6 +167,8 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 ![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](docs/draft/v2/fold-panel-wiring.svg)
 
+![케이스 배치 한눈에 보기 (바깥 크기·정면·옆 단면·평면·깊이 쌓기·부품 위치·공기 흐름, gen_case_layout.py)](docs/case-layout.svg)
+
 ![케이스 끼움 (부품 뺌)](docs/draft/v2/case-fold-assembly.svg)
 
 ![포맥스 한 장 200 × 300 배치](docs/draft/v2/case-sheet-layout.svg)
@@ -229,13 +231,13 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 3. v2 본 가공 주문 ([업체 문의 초안](docs/case-vendor-inquiry.md))
 4. 남은 가정 실측 (레인 기판·USB-C 플러그·SEN68 커넥터 등) → `docs/gen_fold_case_draft.py` 상수 고쳐 다시 그림
 
-이전 초안 (옛 ESP32-S3, 3D 프린트 기준, 기록용):
+이전 초안 (옛 ESP32-S3, 3D 프린트 기준, 기록용, 2026-12-12 `docs/old/case-layout/`로 옮김, 그림 위 "이전 초안" 띠):
 
 | 초안 | 그림 | 특징 |
 |---|---|---|
-| 5 | [docs/case-layout-v5.svg](docs/case-layout-v5.svg) | TFT 앞뚜껑 + 3면 Z접기 (판 구성은 지금도 같음) |
-| 4 | [docs/case-layout-v4.svg](docs/case-layout-v4.svg) | 세로, L자 레인 기판 |
-| 3 | [docs/case-layout.svg](docs/case-layout.svg) | 가로 |
+| 5 | [docs/old/case-layout/case-layout-v5.svg](docs/old/case-layout/case-layout-v5.svg) | TFT 앞뚜껑 + 3면 Z접기 (판 구성은 지금도 같음) |
+| 4 | [docs/old/case-layout/case-layout-v4.svg](docs/old/case-layout/case-layout-v4.svg) | 세로, L자 레인 기판 |
+| 3 | [docs/old/case-layout/case-layout.svg](docs/old/case-layout/case-layout.svg) | 가로 |
 
 ### 지난 배선도 (기록용)
 
@@ -497,7 +499,8 @@ airqualitymonitor/
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
     ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric, case-views.svg ← gen_case_views.py. DWG는 ODA File Converter가 있을 때만
-    └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
+    ├── case-layout.svg  # 케이스 배치 한눈에 보기 (폴드 v2, gen_case_layout.py)
+    └── old/case-layout/  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py, 현재 기준 아님)
 ```
 
 ---

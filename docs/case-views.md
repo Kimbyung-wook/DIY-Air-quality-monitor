@@ -3,7 +3,7 @@
 - 그림: [draft/v2/case-views.svg](draft/v2/case-views.svg) · 미리보기 [case-views-preview.png](draft/v2/case-views-preview.png)
 - 생성기: [`gen_case_views.py`](gen_case_views.py) (`python docs/gen_case_views.py`) ← `gen_case_isometric.scene()` ← [`gen_fold_case_draft.py`](gen_fold_case_draft.py) 값 그대로[^src]
 - 기준: 도면 **v2** (가공 보정 반영 2026-12-12), 포맥스 3T, DES-HW-01
-- 같이 볼 그림: 끼움 순서 [case-isometric.svg](draft/v2/case-isometric.svg), 단면·판 목록 [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg), 배선 [fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg), 가공 배치 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg), 만드는 순서 [build-manual.md](build-manual.md)
+- 같이 볼 그림: 배치 한눈에 보기 [case-layout.svg](case-layout.svg) (깊이 쌓기·부품 위치 표·공기 흐름), 끼움 순서 [case-isometric.svg](draft/v2/case-isometric.svg), 단면·판 목록 [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg), 배선 [fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg), 가공 배치 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg), 만드는 순서 [build-manual.md](build-manual.md)
 
 [^src]: 판 모양·구멍·도그본·핑거·스탠드 (옛 발)·통기구·USB-C 구멍·개구부 (옛 창)는 DXF 자를 선 그대로. 실제 가공 모양과의 차는 한쪽 0.2 이하 (가공 보정 규칙, 그림 배율에서 1 px 미만). 치수 글은 **실제 크기**.
 

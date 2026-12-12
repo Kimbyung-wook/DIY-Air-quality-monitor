@@ -254,7 +254,7 @@
 
 ![포맥스 판 배치](draft/v2/case-sheet-layout.svg)
 
-[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 그림 [case-views.svg](draft/v2/case-views.svg) (바깥 6면·아이소메트릭·뚜껑 뗀 조립 상태, 설명 [case-views.md](case-views.md)) · [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) · [fold-panel-top.svg](draft/v2/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
+[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 한눈에 보기 [case-layout.svg](case-layout.svg), 그림 [case-views.svg](draft/v2/case-views.svg) (바깥 6면·아이소메트릭·뚜껑 뗀 조립 상태, 설명 [case-views.md](case-views.md)) · [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) · [fold-panel-top.svg](draft/v2/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
 [^case-depth]: 2026-12-05 레인 5단으로 판1 앞 공간 9.2 → 13.7 (깊이 +4.5). 근거 DES-HW-01 현재 기준, 생성기 출력.
 [^fit]: 2026-12-12 가공 보정 규칙 (시험 조각 실측, 사용자 승인, DEC-HW-21 예정): 자를 선은 실제 공구 약 Ø3.0을 고려해 그림 → §4.2 "가공 보정". ~~2026-12-04 사용자 공차 0.1/쪽~~.
 [^vent-comp]: 2026-12-12 보정 규칙 뒤 슬롯 실제 끝 기준으로 살 3.7을 다시 계산해 앞 칸 통기구 Z 16.2~23.2 → 15.9~23.5 (길이 7 → 7.6). 2026-12-12 유리 개구부 안 뒤: 앞 칸 Z 12.3~19.9, 뒤 칸 Z 34.0~49.0. 통기구 자체는 보정 안 함.
