@@ -12,6 +12,7 @@
 | 왜 그렇게 골랐는가 | [decisions.md](decisions.md) (`DEC-`) |
 | 가공 공차·제작 규칙과 그 때문에 생긴 설계 | [fabrication.md](fabrication.md) (`DES-FAB-`) |
 | 구현·검증이 어디까지 됐는가 | [traceability.md](traceability.md) |
+| 요구사항·설계·결정·검증이 어떻게 이어지는가 (그림) | [trace-graph.html](trace-graph.html) (브라우저로 열기) |
 | 옛 ID의 새 ID | [id-map.md](id-map.md) |
 | 화면 배치·터치·경고 기준 | [../../UI_DESIGN.md](../../UI_DESIGN.md) |
 
@@ -28,6 +29,7 @@
 | [decisions.md](decisions.md) | 결정 `DEC-<영역>-nn`: 배경·버린 선택지·결정·날짜 |
 | [fabrication.md](fabrication.md) | 제작 규칙 `DES-FAB-nn`: 포맥스 CNC 가공 공차·업체 조건 (시험 조각 실측)과 그 규칙에서 생긴 케이스 설계 (2026-12-12) |
 | [traceability.md](traceability.md) | 추적표: REQ ↔ DES ↔ DEC ↔ 코드·시험 ↔ `VER-<영역>-nn`, 구현·검증 상태 |
+| [trace-graph.html](trace-graph.html) | 추적 그림: REQ · DES (FAB 포함) · DEC · VER 4열, 마우스 올리면 연결 강조, 클릭하면 상세·관련만. 생성 `python docs/spec/gen_trace_graph.py` (표준 라이브러리만, 외부 라이브러리·인터넷 없이 열림). spec 문서를 고친 뒤 다시 생성 (2026-12-12) |
 | [id-map.md](id-map.md) | 옛 ID(SYS-01, UI-13, D-25, DEC-47 …) → 새 ID |
 | [requirements-review.md](requirements-review.md) | 정제 과정 기록 (모순·중복·질문 Q-01~21과 답). 기록용, 고치지 않음 |
 | [handoff-phase2.md](handoff-phase2.md) | 2단계 인계 기록[^handoff]. 기록용, 지금 상태는 traceability.md |
