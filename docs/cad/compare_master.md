@@ -1,6 +1,6 @@
 # 3D master ↔ 2D 생성기 같은 형상 확인 (가공 보정 후 실제)
 
-- 생성기 a1944fa, master = `case_master.py` (완성 크기, 생성기 상수만 받음), 비교 `compare_master.py`
+- 생성기 a663856, master = `case_master.py` (완성 크기, 생성기 상수만 받음), 비교 `compare_master.py`
 - 차이 덩어리 두께 = 가장 큰 내접원 지름. 0.03 미만은 수치 오차로 뺌. 보정 수준 ≤ 0.45
 
 ## 판별 요약

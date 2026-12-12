@@ -149,6 +149,73 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     return hits
 
 
+def jumper_park(g):
+    """TFT 점퍼 하우징 T01~T14가 패널 어셈블리와 함께 내려올 때 (선 다른 끝은 NodeMCU·레인에 납땜) 늘어진 자리 → 최종 자리에서 떨어진 거리.
+    격벽 왼쪽 통로 위, 상자 위 끝 위에 4개씩 모아 듦 (사용자 2026-12-12 "폴드판 어셈블리가 내려올 때 달린 채로"). → [(dx, dy, dz)] 14개"""
+    hx = g.TFT_X0 + g.TFT_W / 2
+    pr = g._pin_row
+    dzp = g.PIN_FULL + 0.5                      # 핀 끝 + 0.5 뒤 (단계 5에서 곧게 내려 앞으로 꽂음)
+    out = []
+    for k in range(14):
+        x = hx - 6.5 * 2.54 + k * 2.54
+        px = 2.0 + (k % 4) * (g.DUPONT_W + 0.4) + g.DUPONT_W / 2
+        py = g.IH + 3.0 + (k // 4) * (g.DUPONT_W + 0.6) + g.DUPONT_W / 2
+        out.append((round(px - x, 3), round(py - pr, 3), dzp))
+    return out
+
+
+def jumper_paths(g):
+    """단계 5 하우징마다 경로: 늘어진 자리 → 지지판 홈 위 (같은 높이) → 내림 → 앞으로 꽂음."""
+    return [[p, (0.0, p[1], p[2]), (0.0, 0.0, p[2]), (0.0, 0.0, 0.0)] for p in jumper_park(g)]
+
+
+class Moved:
+    """검사용: 부품을 고정 거리 옮긴 사본 (이름에 표시)."""
+    def __init__(self, it, d, tag):
+        self.name, self.group, self.kind, self.color = f"{it.name} ({tag})", it.group, it.kind, it.color
+        self.shape = bd.Pos(*d) * it.shape
+        self.poly = self.plane = self.thick = None
+
+
+def _resample(pts, step=0.5):
+    out = [pts[0]]
+    for p, q in zip(pts, pts[1:]):
+        n = max(1, math.ceil(math.dist(p, q) / step))
+        out += [[p[k] + (q[k] - p[k]) * i / n for k in range(3)] for i in range(1, n + 1)]
+    return out
+
+
+def wire_path_check(g, static, path, jumper):
+    """패널 어셈블리에 납땜된 선 (생성기 배선, QT 케이블) + 늘어진 TFT 점퍼 선 (선 중심 꺾은선, 반지름 r)을
+    path 따라 옮기며 이미 있는 것 (상자·TFT·지지판)과 닿는지. → {(선, 부품): (반지름 안 깊이, 처음 위치)}"""
+    import numpy as np
+    import export_viewer as ev
+    W = ev.wires3d(g)
+    D = np.array(samples(path))                                   # (M, 3)
+    sb = [(s, np.array(bbox(s.shape)[:3]), np.array(bbox(s.shape)[3:])) for s in static]
+    hits = {}
+    for w in W:
+        if w.get("hid") and not jumper:
+            continue
+        P = np.array(_resample(w.get("park") or w["pts"]))     # (N, 3)
+        r = w["r"]
+        for s, lo, hi in sb:
+            A = P[None, :, :] + D[:, None, :]                      # (M, N, 3)
+            inb = np.all((A > lo - r) & (A < hi + r), axis=2)
+            idx = np.argwhere(inb)
+            if not len(idx):
+                continue
+            step = max(1, len(idx) // 150)
+            for mi, ni in idx[::step]:
+                q = bd.Vector(*A[mi, ni])
+                dist = s.shape.distance_to(q)
+                if dist < r - 0.05:
+                    k = (w["id"], s.name)
+                    if k not in hits or r - dist > hits[k][0]:
+                        hits[k] = (r - dist, tuple(D[mi]))
+    return hits
+
+
 def assembly_steps(g, groups, jumper):
     """조립 순서 단계 → ([(제목, 그룹, 경로 [(dx, dy, dz) …] | None, 메모)], 패널 어셈블리 뒤로 물리는 거리).
     경로 = 움직이는 그룹의 최종 자리에서 떨어진 거리, 마지막은 (0, 0, 0). 그룹 끝 '*' = 참고 경로 (조립 순서 아님)."""
@@ -199,8 +266,11 @@ def assembly_steps(g, groups, jumper):
     groups.setdefault("_plan", plan)
     if jumper:
         dzj = g.PIN_FULL + 0.5
-        steps.append(("5 TFT 점퍼: 위에서 지지판 홈으로 내려 앞으로 꽂음", "jumper", [(0, 40, dzj), (0, 0, dzj), (0, 0, 0)],
-                      f"하우징 앞 끝을 긴 핀 끝 + 0.5 뒤에서 내림 → 앞으로 {dzj:g} (핀에 꽂힘)"))
+        hs = sorted(groups.get("jumper", []), key=lambda i: i.name)
+        paths = dict(zip([i.name for i in hs], jumper_paths(g)))
+        steps.append(("5 TFT 점퍼: 늘어진 하우징을 하나씩 지지판 홈 위로 → 내려서 → 앞으로 밀어 TFT 핀에 꽂음", "jumper", paths,
+                      f"T01부터 차례로: 상자 위 (격벽 통로 위)에 모아 든 하우징 → 지지판 홈 위 → 곧게 내림 (앞 끝 = 긴 핀 끝 + 0.5 뒤) → 앞으로 {dzj:g} 밀어 꽂음. "
+                      "꽂히면서 선이 격벽 안쪽 통로로 정리됨. 꽂힌 하우징은 초록"))
     else:
         steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
     steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
@@ -242,13 +312,31 @@ def run(args):
             print(f"(b) {title}: {memo}")
             continue
         mov = groups.get(grp.rstrip("*"), [])
-        hits = path_check(mov, [i for i in placed if i.group != grp.rstrip("*")], path)
+        stat = [i for i in placed if i.group != grp.rstrip("*")]
+        if isinstance(path, dict):          # 부품마다 경로 (단계 5 점퍼 하우징)
+            hits = {}
+            for m in mov:
+                hits.update(path_check([m], stat, path[m.name]))
+        else:
+            extra = []
+            if grp == "bundle" and jumper:  # 패널 어셈블리에 달려 내려오는 점퍼 하우징 (늘어진 자리)
+                hs = sorted(groups.get("jumper", []), key=lambda i: i.name)
+                extra = [Moved(h, d, "늘어진 자리") for h, d in zip(hs, jumper_park(g))]
+            hits = path_check(mov + extra, stat, path)
+            wh = wire_path_check(g, stat, path, jumper) if grp.rstrip("*") == "bundle" else None
+        if isinstance(path, dict):
+            wh = None
         report["steps"].append((title, path, memo, hits, grp))
         bad = [k for k, h in hits.items() if path_verdict(h, finmap.get(k)) == "간섭"]
         print(f"(b) {title}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(hits)}쌍, {time.time() - t0:.1f} s)")
         for (m, s_), h in sorted(hits.items(), key=lambda kv: -kv[1][0]):
             v, d, first, worst, at, kind = h
             print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {v:.2f} mm³ 두께 {d:.2f} ({kind}), 처음 {fmt(first)}, 최악 {fmt(worst)}, 자리 {at}")
+        if wh is not None:
+            report.setdefault("wire_hits", {})[title] = wh
+            print(f"     선 (패널 어셈블리에 납땜된 선 + 늘어진 TFT 점퍼 선, 중심 꺾은선 근사): {'ok' if not wh else f'반지름 안 닿음 {len(wh)}쌍'}")
+            for (w, s_), (dep, d) in sorted(wh.items()):
+                print(f"     [선] {w} ↔ {s_}: 반지름 안으로 {dep:.2f}, 처음 {fmt(d)}")
         if not grp.endswith("*"):
             placed += mov
     # 접기 (근사)

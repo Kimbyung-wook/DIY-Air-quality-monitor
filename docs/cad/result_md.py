@@ -48,7 +48,11 @@ def results_md(report, render_prefix="render/", tag=""):
             bad += pv == "간섭"
             rows.append(f"{pv} · {m} ↔ {s} · {h[0]:.2f} · {fmt(h[2])}")
         res = "**간섭 %d쌍**" % bad if bad else "ok"
-        a(f"| {title} | {' → '.join(fmt(p) for p in path)} | {res} | {'<br>'.join(rows) if rows else '없음'} |")
+        pth = (f"하우징 {len(path)}개 각각, 예 {next(iter(path))}: " + " → ".join(fmt(p) for p in next(iter(path.values())))) if isinstance(path, dict) else " → ".join(fmt(p) for p in path)
+        wh = report.get("wire_hits", {}).get(title)
+        if wh is not None:
+            rows += [f"선 (중심 꺾은선 근사) · {w} ↔ {s_} · 반지름 안으로 {dep:.2f} · {fmt(d)}" for (w, s_), (dep, d) in sorted(wh.items())] or ["선: 없음"]
+        a(f"| {title} | {pth} | {res} | {'<br>'.join(rows) if rows else '없음'} |")
     a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")

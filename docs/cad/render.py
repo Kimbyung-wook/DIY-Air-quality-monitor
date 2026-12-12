@@ -57,7 +57,8 @@ def draw(items, out, lines, *, d=(1.0, 0.85, -1.5), moving=(), offset=(0, 0, 0),
             continue
         m = mesh(it)
         if it.group in moving:
-            m = m.translate(offset, inplace=False)
+            off = offset.get(it.name, (0, 0, 0)) if isinstance(offset, dict) else offset
+            m = m.translate(off, inplace=False)
         if clip_x is not None:
             m = m.clip(normal=(1, 0, 0), origin=(clip_x, 0, 0), invert=False)
             if m.n_points == 0:
@@ -100,7 +101,11 @@ def render_all(report, groups, out_dir, tag=""):
             continue
         g0 = grp.rstrip("*")
         shown = [i for i in items if i.group in order or i.group == g0]
-        mid = path[len(path) // 2] if len(path) > 2 else tuple(0.5 * (a + b) for a, b in zip(path[0], path[1]))
+        if isinstance(path, dict):   # 부품마다 경로 (점퍼 하우징): 앞 절반은 꽂힘, 가운데 하나는 홈 위로 내림, 나머지는 늘어진 자리
+            ks = sorted(path)
+            mid = {n: (0, 0, 0) if j < len(ks) // 2 else (path[n][2] if j == len(ks) // 2 else path[n][0]) for j, n in enumerate(ks)}
+        else:
+            mid = path[len(path) // 2] if len(path) > 2 else tuple(0.5 * (a + b) for a, b in zip(path[0], path[1]))
         bad = [(kk, h) for kk, h in hits.items() if h[5] == "부피"]
         red = []
         if bad:   # 최악 위치에 겹친 덩어리 빨강
@@ -116,7 +121,7 @@ def render_all(report, groups, out_dir, tag=""):
                 pass
             mid = off
         nm = f"1{k}-step-{title.split()[0].replace(chr(39), 'p')}"
-        draw(shown, o(nm), [f"단계 {title}", f"움직이는 것 = 주황 판 · 위치 {tuple(round(v, 1) for v in mid)} (경로 중간{' · 빨강 = 최악 간섭 자리' if red else ''})", memo],
+        draw(shown, o(nm), [f"단계 {title}", f"움직이는 것 = 주황 판 · 위치 {'하우징마다 (앞 절반 꽂힘)' if isinstance(mid, dict) else tuple(round(v, 1) for v in mid)} (경로 중간{' · 빨강 = 최악 간섭 자리' if red else ''})", memo],
              moving=(g0,), offset=mid, ghost=("box",), hide=("lid",) if g0 != "lid" else (), red=red, dist=260)
         if not grp.endswith("*"):
             order.append(g0)

@@ -157,6 +157,8 @@ def wires3d(g):
     yfan = (g.WALL_R[2] + ymcu) / 2                # 통로 아래 끝에서 갈라지는 높이 (격벽 아래 ↔ NodeMCU 위)
     P = 1.2                                        # 다발 피치 (선 지름 1.1)
     zfront = zmcu - 1.0                            # NodeMCU 앞을 지나는 높이
+    park = ca.jumper_park(g)
+    zcap = g.Z_P1 - g.TAPE_T - max(c[3] - c[2] for c in g.CAPS_P1)   # 1000µF 앞 끝 (가로로 누운 캡 지름)
     j1 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J1"]
     j3 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J3"]
     ln = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "LANE"]
@@ -168,11 +170,14 @@ def wires3d(g):
         yh = ynot + 1.0
         zh = zje + 1.5 + l * P                     # 컷아웃 안 가로 구간 (층마다 Z 다름)
         pts = [[x, pr, zje], [x, pr, zh], [x, yh, zh], [gx, yh, zh], [gx, yh, gz], [gx, yfan, gz]]
+        pk = park[k]
+        p0 = [x + pk[0], pr + pk[1], zje + pk[2]]    # 늘어진 하우징 뒤 끝 (단계 4, 단계 5 꽂기 전)
+        head_park = [p0, [gx, g.IH + 1.0, zh], [gx, yh + 0.5, zh]]   # 앞 3점만 다름 (뷰어가 꽂는 동안 바꿈)
         if row == "LANE":                           # 격벽 아래 → 5V 캡 앞을 지나 오른쪽 선 컷아웃 → 레인 칸 4 (오른쪽에서 꽂음)
             ex, ey = g.slot_end("레인", 3, mp)
             ez = g.Z_P1 - g.TAPE_T - rows.index(mp) * g.LANE_P - g.LANE_P / 2
             i = ln.index(k)
-            zc = g.Z_PLATE_B + 1.0 + i * P          # 지지판 뒤 ↔ 5V 캡 앞
+            zc = zcap - g.WIRE_D / 2 - 0.3           # 5V 캡 앞 바로 앞 (핀 끝보다 뒤라 패널 어셈블리를 곧게 내려도 핀에 안 닿음), 두 가닥은 Y로 나란히
             xr = ex + 1.2 + i * P
             yr = yfan - 0.6 + i * P
             pts += [[gx, yr, gz], [gx, yr, zc], [xr, yr, zc], [xr, ey, zc], [xr, ey, ez], [ex, ey, ez]]
@@ -188,7 +193,8 @@ def wires3d(g):
             yv = py + 1.8 + i * 1.3
             pts += [[gx, yfan, zfront], [xv, yfan, zfront], [xv, yv, zfront], [px, yv, zfront], [px, py, zfront], [px, py, pad1]]
         W.append(dict(id=f"T{k + 1:02d}", name=f"TFT {pn} → " + ("레인 칸 4 " + mp if row == "LANE" else f"NodeMCU IO{mp}"),
-                      net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="jumper", pts=pts))
+                      net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=pts,
+                      park=head_park + pts[3:], hid=f"TFT 점퍼 하우징 T{k + 1:02d}"))
     for w in W:
         w["len"] = round(plen(w["pts"]), 1)
     return W
@@ -302,7 +308,9 @@ def main():
         "outer": [g.OW, g.OD, g.OH_T], "center": [g.IW / 2, g.IH / 2, g.ID / 2],
         "parts": [dict(id=f"p{k:02d}", name=it.name, group=it.group, kind=it.kind, color=it.color,
                        **({"shape": panel_json(it)} if it.poly is not None else {})) for k, it in enumerate(vitems)],
-        "steps": [dict(title=t, group=gr, path=p, memo=m, hold=ca.HOLDS.get(gr, []) if gr else []) for t, gr, p, m in steps],
+        "steps": [dict(title=t, group=gr, path=p if not isinstance(p, dict) else None, paths=p if isinstance(p, dict) else None,
+                       memo=m, hold=ca.HOLDS.get(gr, []) if gr else []) for t, gr, p, m in steps],
+        "park": dict(zip([f"TFT 점퍼 하우징 T{k + 1:02d}" for k in range(14)], ca.jumper_park(g))),
         "wires": W,
     }
     html = open(TEMPLATE, encoding="utf-8").read()

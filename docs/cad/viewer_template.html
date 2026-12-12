@@ -53,6 +53,7 @@
     <label><input type="checkbox" id="walls"> 상자·뚜껑 반투명</label>
     <label><input type="checkbox" id="wires" checked> 배선 보기</label>
     <label><input type="checkbox" id="hl" checked> 움직이는 부품 강조</label>
+    <label><input type="checkbox" id="slow" checked> 점퍼 하나씩 꽂기 (자세히, 끄면 빠르게)</label>
     <label><input type="checkbox" id="dark"> 다크 모드</label>
     <div class="row"><button id="vIso">아이소</button><button id="vFront">앞</button><button id="vTop">위</button><button id="vRight">오른쪽</button><button id="vBack">뒤 (배선)</button></div>
     <div class="note">배선은 <b>경로 근사</b>: 판 정면 배선도(fold-panel-wiring)의 꺾은선을 판 높이에 올린 것. 굵기 = 선 외경 1.1 (QT 케이블은 2). TFT 점퍼 핀 순서는 핀 1 = 왼쪽 가정 (▲ 모듈 인쇄 확인). 선에 마우스를 올리면 번호·신호.</div>
@@ -103,6 +104,7 @@ const target = new THREE.Vector3(C.x, C.y, -C.z);
 controls.target.copy(target);
 
 const groups = {};
+const housings = {};            // 이름 → { mover, k, u }
 const grp = (name) => groups[name] || (groups[name] = Object.assign(new THREE.Group(), { name }), world.add(groups[name]), groups[name]);
 const partMeshes = [];
 
@@ -129,7 +131,11 @@ new GLTFLoader().parse(b64ToBuf(GLB), "", (gltf) => {
     o.parent.remove(o);
     o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1);
     holder.add(o);
-    const g = grp(p.group);
+    let g = grp(p.group);
+    if (DATA.park && DATA.park[p.name]) {          // TFT 점퍼 하우징: 패널 어셈블리에 달려 다님 (늘어진 자리 → 단계 5에서 하나씩 꽂음)
+      const mover = new THREE.Group(); grp("bundle").add(mover); g = mover;
+      housings[p.name] = { mover, k: Object.keys(housings).length, u: -1 };
+    }
     g.add(holder);
     const base = new THREE.Color(p.color);
     o.traverse(m => { if (m.isMesh) styleMesh(m, p, base); });
@@ -170,14 +176,17 @@ function buildPanels() {
 
 // ---------------- 배선 (튜브)
 const wireMeshes = [];
+function tubeGeo(ptsIn, r) {
+  const pts = ptsIn.map(p => new THREE.Vector3(...p));
+  const path = new THREE.CurvePath();
+  for (let i = 0; i + 1 < pts.length; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-6) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+  if (!path.curves.length) return null;
+  return new THREE.TubeGeometry(path, Math.max(8, path.curves.length * 6), r, 8, false);
+}
 function buildWires() {
   for (const w of DATA.wires) {
-    const pts = w.pts.map(p => new THREE.Vector3(...p));
-    const path = new THREE.CurvePath();
-    for (let i = 0; i + 1 < pts.length; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-6) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
-    if (!path.curves.length) continue;
-    const segs = Math.max(8, path.curves.length * 6);
-    const geo = new THREE.TubeGeometry(path, segs, w.r, 8, false);
+    const geo = tubeGeo(w.park || w.pts, w.r);
+    if (!geo) continue;
     const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color), roughness: 0.5, emissive: 0x000000 });
     const m = new THREE.Mesh(geo, mat);
     m.userData = { wire: w, base: new THREE.Color(w.color) };
@@ -196,7 +205,10 @@ let cur = steps.length - 1, t = 1, playing = false, last = 0;
 const DUR = 3.2;                // 단계 하나 재생 시간 (s)
 
 const HOLD = 0.9;               // 멈춤 자리에서 쉬는 시간 (s)
-function stepDur(st) { return DUR + HOLD * ((st.hold || []).length); }
+function stepDur(st) {
+  if (st.paths) return document.getElementById("slow").checked ? 10 : DUR;   // 단계 5 점퍼: 자세히 = 하나씩
+  return DUR + HOLD * ((st.hold || []).length);
+}
 function lerpPath(path, u, hold = []) {   // path [[dx,dy,dz] …] 구간 길이 비례, hold = 잠깐 멈추는 점 번호
   if (!path) return [0, 0, 0];
   const L = []; let tot = 0;
@@ -238,6 +250,44 @@ function frame(dt) {
     m.material.emissiveIntensity = on ? 0.55 : 0;
   }
   for (const m of wireMeshes) m.visible = document.getElementById("wires").checked;
+  jumperFrame(hl);
+}
+
+// ---------------- TFT 점퍼: 늘어진 자리 (패널 어셈블리와 함께) → 단계 5에서 하나씩 지지판 홈 위 → 내림 → 앞으로 꽂음
+const PLUGGED = new THREE.Color(0x43a047);
+function jumperU(k, n) {        // 단계 5 진행 t → 하우징 k 진행 (자세히: 핀 번호 순서로 겹쳐 차례로)
+  if (!document.getElementById("slow").checked) return t;
+  const w = 2.2 / n, s = k * (1 - w) / (n - 1);
+  return Math.min(1, Math.max(0, (t - s) / w));
+}
+function jumperFrame(hl) {
+  const J = placeStep.jumper;
+  if (J === undefined) return;
+  const n = Object.keys(housings).length;
+  const st = steps[cur];
+  for (const [name, h] of Object.entries(housings)) {
+    let u = cur < J ? 0 : cur > J ? 1 : jumperU(h.k, n);
+    const off = u <= 0 ? DATA.park[name] : u >= 1 ? [0, 0, 0] : lerpPath(st.paths[name], u);
+    h.mover.position.set(...off);
+    h.mover.visible = true;
+    h.mover.traverse(m => {
+      if (!m.isMesh || !m.userData.part) return;
+      m.material.color.copy(u >= 1 ? PLUGGED : m.userData.base);
+      const on = hl && cur === J && u > 0 && u < 1;
+      m.material.emissive.set(on ? 0xff6d00 : 0x000000); m.material.emissiveIntensity = on ? 0.55 : 0;
+    });
+    if (h.u === u && h.offKey === off.join()) continue;
+    h.u = u; h.offKey = off.join();
+    for (const m of wireMeshes) {           // 그 하우징 선: 앞 3점 (하우징 쪽)만 늘어진 모양 → 최종 모양
+      const w = m.userData.wire;
+      if (w.hid !== name) continue;
+      const f = Math.max(0, Math.min(1, u));
+      const p0 = w.pts[0].map((v, i) => v + off[i]);
+      const head = [p0, ...[1, 2].map(i => w.park[i].map((v, a) => v + (w.pts[i][a] - v) * f))];
+      const g = tubeGeo([...head, ...w.pts.slice(3)], w.r);
+      if (g) { m.geometry.dispose(); m.geometry = g; }
+    }
+  }
 }
 
 // ---------------- UI

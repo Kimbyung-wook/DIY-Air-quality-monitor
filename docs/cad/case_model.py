@@ -218,7 +218,9 @@ def build(g, mode="real", jumper=False):
     z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
     if jumper:   # 핀 자르지 않음 (PIN_FULL), 점퍼 하우징이 덮음
         add("TFT 핀 (긴 핀)", box(hx - half + 0.95, hx + half - 0.95, pr - 0.32, pr + 0.32, z_hdr, z_hdr + g.PIN_FULL), "tft", "#ffd54f")
-        add("TFT 점퍼 하우징·선", box(hx - 7 * g.DUPONT_W, hx + 7 * g.DUPONT_W, pr - g.DUPONT_W / 2, pr + g.DUPONT_W / 2, z_hdr, g.Z_TFT_BACK + g.JUMPER_Z), "jumper", "#6d4c41")
+        for k in range(14):   # 하우징 하나씩 (T01~T14, ▲ 핀 1 = 왼쪽 가정): 뷰어가 차례로 꽂음 (사용자 2026-12-12)
+            x0 = hx - 7 * g.DUPONT_W + k * g.DUPONT_W
+            add(f"TFT 점퍼 하우징 T{k + 1:02d}", box(x0 + 0.01, x0 + g.DUPONT_W - 0.01, pr - g.DUPONT_W / 2, pr + g.DUPONT_W / 2, z_hdr, g.Z_TFT_BACK + g.JUMPER_Z), "jumper", "#6d4c41")
     else:        # 핀 2만 남기고 선 납땜 (DEC-HW-11): 핀 + 납땜 선 Ø1.1 곧은 부분 (핀 끝까지)
         add("TFT 핀·납땜 선", box(hx - (13 * 2.54 / 2 + g.WIRE_D / 2), hx + (13 * 2.54 / 2 + g.WIRE_D / 2), pr - g.WIRE_D / 2, pr + g.WIRE_D / 2, z_hdr, g.Z_PIN_B), "tft", "#ffd54f")
 
