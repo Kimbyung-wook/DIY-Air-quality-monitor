@@ -10,6 +10,7 @@
 | 장치가 무엇을 해야 하는가 | [requirements.md](requirements.md) (`REQ-`) |
 | 어떻게 만드는가, 핀·I2C 주소·API 스키마 | [design.md](design.md) (`DES-`) |
 | 왜 그렇게 골랐는가 | [decisions.md](decisions.md) (`DEC-`) |
+| 가공 공차·제작 규칙과 그 때문에 생긴 설계 | [fabrication.md](fabrication.md) (`DES-FAB-`) |
 | 구현·검증이 어디까지 됐는가 | [traceability.md](traceability.md) |
 | 옛 ID의 새 ID | [id-map.md](id-map.md) |
 | 화면 배치·터치·경고 기준 | [../../UI_DESIGN.md](../../UI_DESIGN.md) |
@@ -18,13 +19,14 @@
 
 ## 문서 목록
 
-기준 문서 5개 + 기록용 2개 + 화면 설계 본문.
+기준 문서 6개 + 기록용 2개 + 화면 설계 본문.
 
 | 문서 | 내용 |
 |---|---|
 | [requirements.md](requirements.md) | 요구사항 `REQ-<영역>-nn`: 무엇을 해야 하는가 + 수용 기준 (확정, 사용자 승인) |
 | [design.md](design.md) | 설계 `DES-<영역>-nn`: 어떻게 만족하는가. **핀 배정·I2C 주소·HTTP API 스키마의 단일 기준** |
 | [decisions.md](decisions.md) | 결정 `DEC-<영역>-nn`: 배경·버린 선택지·결정·날짜 |
+| [fabrication.md](fabrication.md) | 제작 규칙 `DES-FAB-nn`: 포맥스 CNC 가공 공차·업체 조건 (시험 조각 실측)과 그 규칙에서 생긴 케이스 설계 (2026-12-12) |
 | [traceability.md](traceability.md) | 추적표: REQ ↔ DES ↔ DEC ↔ 코드·시험 ↔ `VER-<영역>-nn`, 구현·검증 상태 |
 | [id-map.md](id-map.md) | 옛 ID(SYS-01, UI-13, D-25, DEC-47 …) → 새 ID |
 | [requirements-review.md](requirements-review.md) | 정제 과정 기록 (모순·중복·질문 Q-01~21과 답). 기록용, 고치지 않음 |
@@ -51,6 +53,7 @@ ID는 `<종류>-<영역>-nn` 형식.
 | **SEN** | 센서 측정 |
 | **PWR** | 전원·전압 감시 |
 | **HW** | 화면·입력 장치·케이스·핀 |
+| **FAB** | 제작 규칙 (가공 공차·업체 조건). 설계 `DES-FAB-nn`만, [fabrication.md](fabrication.md) |
 | **UI** | 화면·터치 |
 | **NET** | Wi-Fi·mDNS·API·푸시·OTA |
 | **SEC** | 인증·비밀값 |
