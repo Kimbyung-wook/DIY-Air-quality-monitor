@@ -213,7 +213,7 @@ def main():
     I.dim(doc, ox, oy, (X1, Y1, vz[1][0]), (X1, Y1, vz[1][1]), (34, 0), f"{vz[1][1] - vz[1][0]:.1f}", 0.5)
     I.dim(doc, ox, oy, (X1, Y1, vz[0][0]), (X1, Y1, vz[0][1]), (34, 0), f"{vz[0][1] - vz[0][0]:.1f}", 0.5)
     doc.text(fx + 190, bt[1] + 108, f"통기구 두 줄 × {len(G.VENT_X)}", 13, "#0d47a1", "start", 700)
-    doc.text(fx + 190, bt[1] + 126, f"폭 {G.VENT_W:g} · 피치 {G.VENT_PITCH:.1f} (통기구는 보정 안 함)", 12, "#555", "start")
+    doc.text(fx + 190, bt[1] + 126, f"실제 폭 약 {G.VENT_W + G.PASS_GROW:g} · 피치 {G.VENT_PITCH:.1f} (자를 선 {G.VENT_W:g}, 공구 한 번)", 12, "#555", "start")
     doc.text(fx + 190, bt[1] + 142, "바닥도 같은 통기구 (아래 흡기 → 위 배기)", 12, "#555", "start")
     set_view(ISO)
     sol2 = scene()

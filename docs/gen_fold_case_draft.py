@@ -1075,7 +1075,7 @@ VENT_X = [_v0 + i * VENT_PITCH for i in range(_vn)]
 # 뒷벽이 없어 뒤는 통째로 열림. 앞벽만 가운데를 따내 양 끝(FOOT_END)만 책상에 닿음,
 # 옆벽 발은 따냄 없이 평평 (2026-12-04 사용자 "앞면만 사다리꼴, 옆면은 평면") → 길이 전체가 책상에 닿음.
 # 앞 두 모서리는 앞벽 발 + 옆벽 발이 L자로 붙어 옆으로 안 휨, 따냄 옆면 45° (사다리꼴)라 발 끝이 위로 갈수록 넓어짐.
-FOOT_H = 7.0          # 높이 (2026-12-04 사용자 "발은 높이도록"): 발 사이 입구(앞 따냄 + 열린 뒤)가 바닥 통기구 넓이 11 × 2 × 15 = 330의 약 1.76배
+FOOT_H = 8.0          # ~~7~~ → 8 (2026-12-12 사용자 "높이를 99가 아닌 100으로 맞추기 위해서 발 길이를 7->8"). 높이 (2026-12-04 사용자 "발은 높이도록"): 발 사이 입구(앞 따냄 + 열린 뒤)가 바닥 통기구 넓이 11 × 2 × 15 = 330의 약 1.76배
 FOOT_SHAPE = "trap"   # 앞벽 발 따냄: "trap" = 사다리꼴 (기본, 사용자 선택), "arch" = 아치 (반타원). 옆벽은 평평
 FOOT_END = 4 * TW     # 발 끝 책상 닿는 폭 (포맥스가 옆으로 안 휘게 4 × 두께) 3). 3T → 12 (~~8~~ 2026-12-09)
 FOOT_RUN = FOOT_H     # 사다리꼴 옆면 가로 길이 (45°)
@@ -3144,7 +3144,7 @@ def draw_assembly():
     sv.text(fx - 20, fy + ID * F + 62, f"슬롯 실제 {TONGUE_L + 2 * SEAT_OVER:g} × {2 * TW_REAL:g} (판1+2, 자를 선 {l1:.1f} × {w1:g}), {TONGUE_L + 2 * SEAT_OVER:g} × {TW_REAL:g} (판3·받침판, 자를 선 {l3:.1f} × {w3:g} 공구 한 번), 관통.", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 80, "TFT 받침판 슬롯은 " + ("바닥" if TFT_HEADER_UP else "뚜껑") + "에만 (반대쪽은 핀헤더 자리)", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 98, f"바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 발은 앞벽·옆벽에 (G·H). 슬롯 폭 = 실두께 TW_REAL {TW_REAL:g} 기준. 도그본은 배치도·DXF에만 (이 그림은 생략)", 11, "#555")
-    sv.text(fx - 20, fy + ID * F + 114, f"초록 = 통기구 {len(VENT_X)}개 × 2줄: 판2–판3 사이 {VENT_W:g} × {VENT_L:g} + 앞 칸(받침판–판1) {VENT_W:g} × {VENT_FZ[1] - VENT_FZ[0]:.1f}, 살 {VENT_PITCH - VENT_W:g} (뚜껑·바닥 같은 자리)", 11, "#2e7d32", 700)
+    sv.text(fx - 20, fy + ID * F + 114, f"초록 = 통기구 {len(VENT_X)}개 × 2줄 (실제, 공구 한 번 +{PASS_GROW:.1f}): 판2–판3 사이 {VENT_W + PASS_GROW:g} × {VENT_L + PASS_GROW:g} + 앞 칸(받침판–판1) {VENT_W + PASS_GROW:g} × {VENT_FZ[1] - VENT_FZ[0] + PASS_GROW:.1f}, 살 {VENT_PITCH - VENT_W - PASS_GROW:g} (자를 선 폭 {VENT_W:g}, 뚜껑·바닥 같은 자리)", 11, "#2e7d32", 700)
     sv.text(fx - 20, fy + ID * F + 130, f"발 {FOOT_H:g} (앞벽 {FOOT_NAME} 따냄, 옆벽 평평): 앞 따냄 + 열린 뒤로 공기가 바닥 통기구로", 11, "#2e7d32", 700)
     for j, t in enumerate([f"핑거 조인트 (톱니 깊이 {TW:g} = 상대 판 두께, 받는 노치 자를 선 한쪽 −{FIT_LEN:g}): 바닥 혀 옆 {len(FJ_FLOOR_SIDE)} × 2 ({FJ_FS_N}등분, 옆벽 닫힌 구멍)·앞 {len(FJ_FLOOR_FRONT)} (따냄 윗변)",
                            f"뚜껑 노치: 앞 {len(FJ_FRONT_LID)} ← 앞벽 혀 ({FJ_FL_N}등분), 옆 {len(FJ_SIDE_LID)} × 2 ← 옆벽 혀 (귀 노치 사이, 노치 위는 뚜껑이 누름)",
@@ -3170,7 +3170,7 @@ def draw_assembly():
     sv.dim_v(Zg(0) - 16, Yg(0), Yg(USB_Y), f"{USB_Y:g}", ext_from=Zg(USB_Z), size=10)
     sv.text(Zg(0), Yg(IH + TW) - 8, f"노치 {len(SLOTS)}곳 (받침판·판1+2·판3) 깊이 {EAR_H:g} (자를 선 {EAR_CUT:g})", 10, "#c62828", 700)
     sv.text(Zg(0), gb + 84, f"오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 발 {FOOT_H:g}은 평평 (길이 전체가 책상에 닿음)", 11, "#555")
-    sv.text(Zg(0), gb + 100, f"앞 끝 혀 {len(FJ_SIDE_FRONT)} → 앞벽 노치, 위 혀 {len(FJ_SIDE_LID)} → 뚜껑 노치, 흰 구멍 {len(SIDE_MORTISES)} = 바닥 혀 (자를 선 {SIDE_MORTISES[0][1] - SIDE_MORTISES[0][0]:.2f} × {SIDE_MORTISES[0][3] - SIDE_MORTISES[0][2]:.1f})", 11, "#6a1b9a", 700)
+    sv.text(Zg(0), gb + 100, f"앞 끝 혀 {len(FJ_SIDE_FRONT)} → 앞벽 노치, 위 혀 {len(FJ_SIDE_LID)} → 뚜껑 노치, 흰 구멍 {len(SIDE_MORTISES)} = 바닥 혀 (실제 약 {SIDE_MORTISES[0][1] - SIDE_MORTISES[0][0] + PASS_GROW:.1f} × {TW_REAL:g}, 자를 선 {SIDE_MORTISES[0][1] - SIDE_MORTISES[0][0]:.2f} × {SIDE_MORTISES[0][3] - SIDE_MORTISES[0][2]:.1f})", 11, "#6a1b9a", 700)
 
     # ---------- H. 앞벽 (앞에서)
     hx0, hy0 = 160, 1480
@@ -3424,7 +3424,7 @@ SHEET_COLS = [("앞벽", "옆벽 오른", "옆벽 왼 (USB)"), ("판3", "판2", 
 SHEET_BAND = ("TFT 받침판", "바닥", "뚜껑")                                      # 세움 (정면 그대로)
 SHEET_ROWS = SHEET_COLS + [SHEET_BAND]   # 안내 글용
 SHEET_ORDER = [n for r in SHEET_ROWS for n in r]
-SHEET_FLIP = {"판2"}   # 180° 돌려 놓는 판 (2026-12-12 사용자 "판 2 반전 배치")
+SHEET_FLIP = {"판2", "앞벽"}   # 180° 돌려 놓는 판 (2026-12-12 사용자 "판 2 반전 배치"; 앞벽은 발 8로 오른쪽 끝을 넘어 발 따냄이 판3 혀를 받게 돌림)
 
 
 def _flat_holes(holes):
@@ -3485,14 +3485,23 @@ def _place(n, o, h, x, y, rot, flip=False):
 def sheet_layout():
     pcs = {n: (o, h) for n, o, h, _w in sheet_pieces()}
     placed, x = [], SHEET_GAP
-    for col in SHEET_COLS:   # 열: 위에서 아래로, 눕힘. 위 판 바깥선에 닿을 때까지 끌어올림 (귀·혀가 엇갈리는 만큼)
-        cw = 0.0
+
+    for ci, col in enumerate(SHEET_COLS):   # 열: 위에서 아래로, 눕힘. 위 판 바깥선에 닿을 때까지 끌어올림 (귀·혀가 엇갈리는 만큼)
+        out = []
         for n in col:
-            y = _drop_y(placed, n, pcs[n], x, True, n in SHEET_FLIP)
+            y = _drop_y(placed + out, n, pcs[n], x, True, n in SHEET_FLIP)
             p = _place(n, *pcs[n], x, y, True, n in SHEET_FLIP)
-            placed.append(p)
-            cw = max(cw, p[3][2] - p[3][0])
-        x += cw + SHEET_GAP
+            if ci:   # 2026-12-12 발 8 (벽 +1, 오른쪽 끝 0.1 넘음): 둘째 열 조각마다 앞 열 쪽으로 붙임 (판3 혀 → 앞벽 발 따냄), 같은 y에서 간격 지키는 데까지
+                from shapely.geometry import Polygon
+                others = [Polygon(path_flat(q[1], 1.0)).buffer(SHEET_GAP - 1e-6, join_style=2) for q in placed + out]
+                for k in range(1, 31):
+                    t = _place(n, *pcs[n], round(x - 0.1 * k, 2), y, True, n in SHEET_FLIP)
+                    if any(Polygon(path_flat(t[1], 1.0)).intersects(o_) for o_ in others):
+                        break
+                    p = t
+            out.append(p)
+        placed += out
+        x = max(q[3][2] for q in out) + SHEET_GAP
     x = SHEET_GAP
     for n in SHEET_BAND:     # 아래 띠: 왼쪽에서 오른쪽으로, 세움. 조각마다 위 판들에 닿을 때까지 (2026-12-12: 열 높이가 다르면 따로)
         y = _drop_y(placed, n, pcs[n], x, False, False)
