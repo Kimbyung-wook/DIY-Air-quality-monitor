@@ -1422,7 +1422,9 @@ def bundle_pin_check():
     tab_b = min(z0 for z0, _z1 in FJ_SIDE_LID if z0 > zb)
     s_max = tab_b - zb - 0.5
     need, bad = [], []
-    for p in PARTS:
+    # 레인에 꽂힌 듀폰 하우징 (2026-12-12 3D 검사): 맨 앞 단 하우징 앞 끝 = 레인 앞 끝 (하우징 단면 = 피치 {LANE_P}), X 하우징 입구~끝
+    plugs = [("P1", "", x0, x1, y0, y1, LANE_TAPE_T + LANE_STACK_H, f"꽂힌 듀폰 (칸 {c + 1})", "") for blk, c, x0, x1, y0, y1 in LANE_PLUGS]
+    for p in PARTS + plugs:
         if p[0] != "P1" or not (p[2] < px1 and px0 < p[3]):
             continue
         front = Z_P1 - p[6]
@@ -1437,7 +1439,7 @@ def bundle_pin_check():
     # "위의 전해 캡이 높이가 낮으니, 그 부분으로 TFT 핀헤더가 닿도록 접근하면": 앞으로 붙일 때 핀이 위 3.3V 캡 앞에 옴)
     py1 = _pin_row + 0.32
     front_of = []
-    for p in PARTS:
+    for p in PARTS + plugs:
         if p[0] != "P1" or not (p[2] < px1 and px0 < p[3]):
             continue
         if p[4] + EAR_H_P12 < py1 and py0 < p[5] + EAR_H_P12 or (p[5] > py0 - EAR_H_P12 and p[4] < py1):   # 앞으로 붙일 때 핀 높이 또는 내리며 지남
@@ -2404,6 +2406,9 @@ def slot_end(blk, col, row):
     return (LANE_X_END, LANE_COLS[blk][col] + SLOT_OFF[(blk, col)][row])
 
 
+RX_MAX = round(51.0 - (WIRE_D / 2 + 0.5), 2)   # 49.95: 옆벽 안쪽 ↔ 선 중심 ≥ 선 반지름 + 0.5 (2026-12-12 3D 검사)
+
+
 def build_wires():
     """선: (색 키, [(판, [(X, Y), ...]), ...]) — 정면 좌표, 판이 바뀌면 테이프 힌지 (판2–판3은 TAPE2_Y 안, 판1–판2는 컷아웃 HOLE_Y 안).
     판1: 꽂는 선 (NodeMCU 점퍼 · ZE07·QT② 듀폰)은 레인 하우징 끝 (오른쪽)에서 나옴. 띠 뒤 납땜 선은 BACK_WIRES (따로)."""
@@ -2422,20 +2427,22 @@ def build_wires():
     for n in ("5V", "GND", "SCL", "SDA"):
         t = e("레인", 0, n)
         W.append((n, [("P1", src[n] + [(cx_[n], by_[n]), (ux_[n], by_[n]), (ux_[n], t[1]), t])]))
-    # 위에서 내려오는 선 (TXD·분압 탭 2): 컷아웃 오른쪽 X 50.3~50.8로 내려와 띠 아래 Y 47.2~47.6으로 통로 → 보드
+    # 위에서 내려오는 선 (TXD·분압 탭 2): 컷아웃 오른쪽으로 내려와 띠 아래 Y 47.2~47.6으로 통로 → 보드
+    # 2026-12-12 3D 검사 (case-cad c9fbc32): 옆벽 안쪽 X 51 ↔ 선 중심 ≥ 선 반지름 + 0.5 → 오른쪽 무리 X ≤ RX_MAX (~~ZE 49.5·49.9, TXD 50.3, 분압 50.55·50.8~~)
+    rx_ = dict(zip(("ZE_VIN", "ZE_GND", "TXD", "ADC3", "ADC5"), (49.2, 49.4, 49.6, 49.75, RX_MAX)))
     adc5 = (DIV_T_X, DIV_PADS["5V"])
     adc3 = (DIV_T_X, DIV_PADS["3V3S"])
     W += [
         # 분압 탭 (분압 오른쪽 X 43) → 컷아웃 → 통로 → IO35 (X 35.66)·IO34 (X 38.2) 납땜 (2026-12-12 분압을 AMS 위로)
-        ("ADC", [("P1", [adc3, (50.55, adc3[1]), (50.55, 47.4), (_j("35")[0], 47.4), _j("35")])]),
-        ("ADC", [("P1", [adc5, (50.8, adc5[1]), (50.8, 47.2), (37.3, 47.2), (37.3, 36.3), (_j("34")[0], 36.3), _j("34")])]),
+        ("ADC", [("P1", [adc3, (rx_["ADC3"], adc3[1]), (rx_["ADC3"], 47.4), (_j("35")[0], 47.4), _j("35")])]),
+        ("ADC", [("P1", [adc5, (rx_["ADC5"], adc5[1]), (rx_["ADC5"], 47.2), (37.3, 47.2), (37.3, 36.3), (_j("34")[0], 36.3), _j("34")])]),
         # ZE07 (판2 캔 쪽 핀 땜 자리) → 선 컷아웃 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜 (레인 안 거침)
         ("5V", [("P2", [_ZP[15], (_ZP[15][0] + 3.0, _ZP[15][1]), (_ZP[15][0] + 3.0, RELIEF_Y["ZE_VIN"]), (HOLE_XC, RELIEF_Y["ZE_VIN"])]),
-                ("P1", [(HOLE_XC, RELIEF_Y["ZE_VIN"]), (49.5, RELIEF_Y["ZE_VIN"]), (49.5, e("레인", 1, "5V")[1]), e("레인", 1, "5V")])]),
+                ("P1", [(HOLE_XC, RELIEF_Y["ZE_VIN"]), (rx_["ZE_VIN"], RELIEF_Y["ZE_VIN"]), (rx_["ZE_VIN"], e("레인", 1, "5V")[1]), e("레인", 1, "5V")])]),
         ("GND", [("P2", [_ZP[14], (_ZP[14][0] + 2.2, _ZP[14][1]), (_ZP[14][0] + 2.2, RELIEF_Y["ZE_GND"]), (HOLE_XC, RELIEF_Y["ZE_GND"])]),
-                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_GND"]), (49.9, RELIEF_Y["ZE_GND"]), (49.9, e("레인", 1, "GND")[1]), e("레인", 1, "GND")])]),
+                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_GND"]), (rx_["ZE_GND"], RELIEF_Y["ZE_GND"]), (rx_["ZE_GND"], e("레인", 1, "GND")[1]), e("레인", 1, "GND")])]),
         ("TXD", [("P2", [_ZP[8], (_ZP[8][0] + 3.8, _ZP[8][1]), (_ZP[8][0] + 3.8, RELIEF_Y["ZE_TXD"]), (HOLE_XC, RELIEF_Y["ZE_TXD"])]),
-                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_TXD"]), (50.3, RELIEF_Y["ZE_TXD"]), (50.3, 47.6), (36.3, 47.6), (36.3, 19.5),
+                 ("P1", [(HOLE_XC, RELIEF_Y["ZE_TXD"]), (rx_["TXD"], RELIEF_Y["ZE_TXD"]), (rx_["TXD"], 47.6), (36.3, 47.6), (36.3, 19.5),
                          (_j("16", "J3")[0], 19.5), _j("16", "J3")])]),
     ]
     # QT② 케이블 끝 (판1, 듀폰 4가닥) → 3.3V는 전원 레인, GND·SCL·SDA는 신호 레인 (높은 칸일수록 오른쪽 X에서 오름)
@@ -2526,6 +2533,10 @@ def wiring_check():
             span = HOLE_Y if {pa, pb} == {"P1", "P2"} else TAPE2_Y
             if not span[0] <= y <= span[1]:
                 bad.append(f"{net} {pa}→{pb} Y {y:g} 테이프 힌지 구간 {span} 밖")
+        for _pa, pts in (segs if (net, segs) in WIRES else []):   # 선 (QT 케이블 제외): 옆벽 안쪽 (X 0 · 51) ↔ 선 중심 ≥ 선 반지름 + 0.5 (2026-12-12 3D 검사)
+            for x, _y in pts:
+                if not 51.0 - RX_MAX - 1e-9 <= x <= RX_MAX + 1e-9:
+                    bad.append(f"{net} {_pa} X {x:g}: 옆벽까지 {min(x, 51.0 - x):.2f} < 선 반지름 + 0.5 {51.0 - RX_MAX:.2f}")
     return bad
 
 

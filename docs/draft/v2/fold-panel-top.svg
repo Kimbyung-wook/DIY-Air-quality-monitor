@@ -112,7 +112,7 @@
 <text x="815.7" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="822.3" y="587.4" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SCD41 □10</text>
 <polyline points="511.3,314.5 511.3,378.9 511.3,384.0 457.5,384.0" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="409.2,362.4 411.5,362.4 411.5,408.9 400.0,408.9" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="409.2,362.4 410.1,362.4 410.1,408.9 400.0,408.9" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
 <circle cx="511.3" cy="314.5" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="511.3" cy="369.7" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="511.3" cy="378.9" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
