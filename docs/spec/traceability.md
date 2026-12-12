@@ -7,14 +7,14 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 전체 172 = 유효 148 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함, 전체 184 = 유효 160 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
 | 실물 부분 확인 | 18 | 구현 · 실물 부분 확인 11, 구현 · 시험 통과 · 실물 부분 확인 7 |
 | 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
-| 설계 | 6 | 설계 초안 5: 4, 설계 2 |
+| 설계 | 18 | 설계 초안 5: 4, 설계 14 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 폐기 | 24 | 대체 ID는 상태 칸에 |
@@ -26,7 +26,7 @@
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
-| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 4 | 0 | 0 | 2 |
+| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 16 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 7 | 36 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
@@ -126,7 +126,7 @@
 
 ## 4. 하드웨어·케이스 (HW)
 
-유효 7: 미확인 3 · 설계 4. 폐기 2. 확인 대기 12 (REQ-HW-08~19, 2026-12-12 제안, 한눈에 보기 개수에 안 셈)
+유효 19: 미확인 3 · 설계 16. 폐기 2. REQ-HW-08~19는 2026-12-12 사용자 승인
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -137,18 +137,18 @@
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14 | docs/draft/v2/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
-| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check, docs/cad/check_assembly.py (계획) | A | VER-HW-08 (A, H) | 확인 대기 · 설계 (계획 포함) |
-| REQ-HW-09 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md, docs/review/assembly/ | R | VER-HW-09 (R, H) | 확인 대기 · 설계 |
-| REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v2/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 확인 대기 · 설계 |
-| REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v2/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 확인 대기 · 설계 |
-| REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23 | tft_jumper_check·bundle_pin_check, docs/wiring-harness.md, docs/review/assembly/04~12 | A | VER-HW-12 (A, H) | 확인 대기 · 설계 |
-| REQ-HW-13 | DES-HW-11, DES-HW-12 | DEC-HW-13 | 생성기 EXT 3.5, docs/review/clearances/12 | R | VER-HW-13 (R, H) | 확인 대기 · 설계 |
-| REQ-HW-14 | DES-HW-13, DES-HW-16, DES-FAB-11 | DEC-HW-21 | fab_check·dxf_readback, docs/cad/case_model.py real_2d (계획) | R | VER-HW-14 (R) | 확인 대기 · 설계 (계획 포함) |
-| REQ-HW-15 | DES-HW-10, DES-HW-17 | DEC-HW-13 | wiring_check, docs/review/assembly/08·12 | R | VER-HW-15 (R, H) | 확인 대기 · 설계 |
-| REQ-HW-16 | DES-HW-14, DES-FAB-10 | DEC-HW-21 | sheet_check, docs/draft/v2/case-sheet-layout.dxf | R | VER-HW-16 (R) | 확인 대기 · 설계 |
-| REQ-HW-17 | DES-HW-12, DES-HW-13, DES-FAB-01~07 | DEC-HW-21 | docs/measurements/2026-12-09-fit-coupon.md | H | VER-HW-17 (H) | 확인 대기 · 시험 조각 확인 (본 가공 전) |
-| REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 확인 대기 · 설계 |
-| REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 확인 대기 · 설계 |
+| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check, docs/cad/check_assembly.py (계획) | A | VER-HW-08 (A, H) | 설계 (계획 포함) |
+| REQ-HW-09 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md, docs/review/assembly/ | R | VER-HW-09 (R, H) | 설계 |
+| REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v2/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
+| REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v2/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
+| REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23 | tft_jumper_check·bundle_pin_check, docs/wiring-harness.md, docs/review/assembly/04~12 | A | VER-HW-12 (A, H) | 설계 |
+| REQ-HW-13 | DES-HW-11, DES-HW-12 | DEC-HW-13 | 생성기 EXT 3.5, docs/review/clearances/12 | R | VER-HW-13 (R, H) | 설계 |
+| REQ-HW-14 | DES-HW-13, DES-HW-16, DES-FAB-11 | DEC-HW-21 | fab_check·dxf_readback, docs/cad/case_model.py real_2d (계획) | R | VER-HW-14 (R) | 설계 (계획 포함) |
+| REQ-HW-15 | DES-HW-10, DES-HW-17 | DEC-HW-13 | wiring_check, docs/review/assembly/08·12 | R | VER-HW-15 (R, H) | 설계 |
+| REQ-HW-16 | DES-HW-14, DES-FAB-10 | DEC-HW-21 | sheet_check, docs/draft/v2/case-sheet-layout.dxf | R | VER-HW-16 (R) | 설계 |
+| REQ-HW-17 | DES-HW-12, DES-HW-13, DES-FAB-01~07 | DEC-HW-21 | docs/measurements/2026-12-09-fit-coupon.md | H | VER-HW-17 (H) | 설계 · 시험 조각 확인 (본 가공 전) |
+| REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
+| REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
