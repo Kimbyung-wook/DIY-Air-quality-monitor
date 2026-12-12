@@ -3,7 +3,7 @@
 
 실행: python docs/gen_case_views.py → docs/draft/v2/case-views.svg + case-views-preview.png (pillow 있으면). 설명 docs/case-views.md
 - 3D 모델은 gen_case_isometric.scene() (= gen_fold_case_draft.py 판 모양·구멍·도그본·부품 자리) + 이 파일에서 더하는 것:
-  경첩 tesa 테이프 (경첩마다 위·아래), TFT ↔ 앞벽 양면 테이프 (PCB 양 끝 띠), SCD41 받침 (3T × 4)
+  경첩 tesa 천 테이프 0.3 (경첩마다 위·아래). 양면 폼 테이프 1T·SCD41 받침은 scene() (G.foam_tapes)
 - 케이스 판 (앞벽·옆벽·바닥·뚜껑)은 반투명 (채움 FILL_OP, 윤곽 진하게) → 안 판 묶음·부품·TFT·받침판이 비쳐 보임 (2026-12-12 사용자)
 - 판 선은 DXF 자를 선 그대로. 실제 가공 모양과의 차는 한쪽 0.2 이하 (가공 보정 규칙, 이 배율에서 1 px 미만) → 치수 글은 실제 크기
 - 정투영은 모든 면이 축에 평행 → 깊이 순으로 칠하면 정확 (화가 알고리즘)
@@ -45,15 +45,11 @@ def scene(lid=True):
     for so in I.scene():
         if so.name == "뚜껑" and not lid:
             continue
-        if so.name.startswith("TFT") and so.group == "box":   # TFT는 케이스 판과 따로 (진하게)
+        if (so.name.startswith("TFT") or so.name.startswith("양면 테이프 TFT")) and so.group == "box":   # TFT는 케이스 판과 따로 (진하게)
             so.group = "tftfix"
-        if so.name == "SCD41":   # 판2 + 테이프 + 받침 + 테이프 위에 (받침과 겹치지 않게)
-            z0 = G.Z_P2B + 2 * G.TAPE_T + G.RISER_H
-            so.t -= z0 - G.Z_P2B
-            so.O = (so.O[0], so.O[1], z0)
         out.append(so)
     box = I.box
-    tape, tt = "#8e24aa", G.HINGE_TAPE_T
+    tape, tt = G.TAPE, G.HINGE_TAPE_T
     # 경첩 1: 판1 오른 가장자리, 판1 앞면 → 옆면 → 판2 뒷면 (부품면, 판1·판2는 등을 맞댐)
     x1 = IW - C
     for y0, y1 in G.TAPES1:
@@ -66,13 +62,6 @@ def scene(lid=True):
         out += [box("경첩 2 테이프", x2, x2 + 3, y0, y1, G.Z_P2B, G.Z_P2B + tt, tape, "tape"),
                 box("경첩 2 테이프", x2 - tt, x2, y0, y1, G.Z_P2B, G.Z_P3, tape, "tape"),
                 box("경첩 2 테이프", x2, x2 + 3, y0, y1, G.Z_P3 - tt, G.Z_P3, tape, "tape")]
-    # TFT ↔ 앞벽 양면 테이프: 유리 밖 PCB 양 끝 띠 (Z 0 ~ PCB 앞면)
-    xa, xb = G.TFT_X0 + 1, G.TFT_X0 + G.TFT_W - 1
-    for y0, y1 in ((G.TFT_Y0 + 0.5, G.LCD_R[2] - 0.5), (G.LCD_R[3] + 0.5, G.LCD_R[3] + 5.5)):
-        out.append(box("TFT 테이프", xa, xb, y0, y1, 0.0, G.Z_TFT_PCB, "#fbc02d", "tftfix"))
-    # SCD41 받침 (판2 뒷면 + 테이프)
-    rx0, rx1, ry0, ry1 = G.RISER_R
-    out.append(box("SCD41 받침", rx0, rx1, ry0, ry1, G.Z_P2B + G.TAPE_T, G.Z_P2B + G.TAPE_T + G.RISER_H, "#e0e0e0", "P2"))
     return out
 
 
@@ -215,7 +204,7 @@ def main():
             cx, cy, nm = w[1], w[2] + w[3] / 2 + 1.5, w[4]
         else:
             cx, cy, nm = (w[1] + w[2]) / 2, w[4] + 1.5, w[5]
-        px, py = I.proj((C + cx, G.V_TOP + G.IH - G.PH + cy, Z1))
+        px, py = I.proj((cx, cy, Z1))   # WINDOWS = 정면 X, Y
         doc.text(ox + px, oy + py - 3, nm.replace("SEN68 ", ""), 10, "#b71c1c", "middle", 700)
     notes(bx, bb, [("판3 센서 창", True), (f"SEN68 {G.SEN_WIN_TXT}", False), ("ZE07 · SHT45 · SCD41", False),
                    (f"옆벽·바닥·뚜껑이 판3보다 {G.EXT:g} 뒤로", False)])
@@ -295,6 +284,10 @@ def main():
     doc.text(40, 46, f"케이스 제작 그림 — 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:.1f} mm (폭 × 높이 × 깊이, 발 {FH:g} 포함)", 26, "#111", "start", 700)
     doc.text(40, 72, f"포맥스 {TW:g}T · 앞벽·옆벽·바닥 접착, 뚜껑·판 묶음·받침판 끼움 · 안 {IW:g} × {IH:g} × {ID:.1f} · 선 = DXF 자를 선 (실제 모양과 한쪽 0.2 이하 차), 치수 글 = 실제 크기", 14, "#444")
     doc.text(W - 40, 30, G.VERSION_NOTE, 14, "#c62828", "end", 700)
+    doc.poly([[(W - 640, 62), (W - 618, 62), (W - 618, 72), (W - 640, 72)]], 0, 0, G.FOAM_COL, 0.8, G.FOAM_EDGE)
+    doc.text(W - 612, 72, f"양면 폼 테이프 {G.TAPE_T:g}T", 13, "#5d4037", "start", 700)
+    doc.poly([[(W - 470, 62), (W - 448, 62), (W - 448, 72), (W - 470, 72)]], 0, 0, G.TAPE, 0.8, "#8d6e63")
+    doc.text(W - 442, 72, f"경첩 천 테이프 {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
     doc.text(40, H - 24, "gen_case_views.py ← gen_case_isometric.scene() ← gen_fold_case_draft.py 값 그대로. 케이스 판 반투명, 안 부품은 단순 상자, 배선 생략. 설명: docs/case-views.md", 12, "#777")
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',

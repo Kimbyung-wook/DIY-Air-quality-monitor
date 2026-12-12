@@ -1218,6 +1218,80 @@ def fj_desc(tabs):
     return ", ".join(f"{a:.1f}~{b:.1f}" for a, b in tabs)
 
 
+FOAM_COL, FOAM_EDGE = "#fdd835", "#f57f17"   # 양면 폼 테이프 1T (그림 색 하나로 통일, 2026-12-12 사용자)
+
+
+def _minus_windows(r, m=0.5):
+    """사각 (X0, X1, Y0, Y1)에서 판3 창 (둘레 m)을 뺀 사각 목록 (가로 띠로 나눔)."""
+    wins = []   # WINDOWS는 정면 X, Y (케이스 좌표)
+    for w in WINDOWS:
+        if w[0] == "c":
+            cx, cy, rr = w[1], w[2], w[3] / 2
+            wins.append((cx - rr - m, cx + rr + m, cy - rr - m, cy + rr + m))
+        else:
+            wins.append((w[1] - m, w[2] + m, w[3] - m, w[4] + m))
+    x0, x1, y0, y1 = r
+    ys = sorted({y0, y1} | {v for w in wins for v in (w[2], w[3]) if y0 < v < y1})
+    out = []
+    for ya, yb in zip(ys, ys[1:]):
+        cuts = sorted((max(w[0], x0), min(w[1], x1)) for w in wins if w[2] < yb and ya < w[3] and w[0] < x1 and x0 < w[1])
+        xa = x0
+        for c0, c1 in cuts + [(x1, x1)]:
+            if c0 - xa > 0.5:
+                out.append((xa, c0, ya, yb))
+            xa = max(xa, c1)
+    return out
+
+
+def foam_tapes():
+    """양면 폼 테이프 1T 자리 (이름, X0, X1, Y0, Y1, Z0, Z1). 2026-12-12 사용자 "양면 테이프가 표현되어있지 않은데, 반드시 표현해줘".
+    판1 부품 (AMS1117은 레인에 꽂음 → 없음), 판3 SEN68 (면 A)·SHT45, 판2 SCD41 (판2 ↔ 받침, 받침 ↔ SCD41), TFT PCB 양 끝 띠 ↔ 앞벽.
+    ZE07은 핀을 판2에 눌러 박음, SEN6x 브레이크아웃은 SHT45 위 핀헤더 → 테이프 없음."""
+    out = []
+    for k, _c, x0, x1, y0, y1, _h, lab, _f in PARTS:
+        if k == "P1" and not lab.startswith("AMS"):
+            out.append((lab, x0, x1, y0, y1, Z_P1 - TAPE_T, Z_P1))
+        elif lab in ("SEN68", "SHT45"):   # 판3 창·구멍을 피해 붙임 → 창 둘레 + 0.5를 뺀 사각들
+            out += [(lab, *r, Z_P3 - TAPE_T, Z_P3) for r in _minus_windows((x0, x1, y0, y1))]
+        elif lab == "SCD41":
+            rx0, rx1, ry0, ry1 = RISER_R
+            out.append(("SCD41 받침 ↔ 판2", rx0, rx1, ry0, ry1, Z_P2B, Z_P2B + TAPE_T))
+            za = Z_P2B + TAPE_T + RISER_H
+            out.append(("SCD41 ↔ 받침", max(rx0, x0), min(rx1, x1), max(ry0, y0), min(ry1, y1), za, za + TAPE_T))
+    for y0, y1 in ((TFT_Y0 + 0.5, LCD_R[2] - 0.5), (LCD_R[3] + 0.5, TFT_Y0 + TFT_L - 0.5)):
+        out.append(("TFT ↔ 앞벽", TFT_X0 + 1, TFT_X0 + TFT_W - 1, y0, y1, 0.0, Z_TFT_PCB))
+    return out
+
+
+def part_body_z(part):
+    """부품 몸통 Z (테이프·받침 뺌) → 그림에서 테이프를 따로 그릴 때."""
+    k, _c, _x0, _x1, _y0, _y1, h, lab, _f = part
+    if lab == "SCD41":
+        za = Z_P2B + 2 * TAPE_T + RISER_H
+        return za, Z_P2B + h
+    if lab == "SEN6x 브레이크아웃":
+        return Z_P3 - STACK_H, Z_P3 - STACK_H + BRK_T
+    tape = TAPE_T if (k == "P1" and not lab.startswith("AMS")) or lab in ("SEN68", "SHT45") else 0.0
+    if k == "P1":
+        return Z_P1 - h, Z_P1 - tape
+    if k == "P2":
+        return Z_P2B, Z_P2B + h
+    return Z_P3 - h, Z_P3 - tape
+
+
+def gap2_chain():
+    """판2 뒷면 → 판3 앞면 치수 사슬 (SEN68 기준) + 판2 부품 ↔ SEN68 겹침."""
+    sen = [p for p in PARTS if p[7] == "SEN68"][0]
+    clr = GAP2 - sen[6]
+    hits = []
+    for p in PARTS:
+        if p[0] == "P2":
+            xo = min(p[3], sen[3]) - max(p[2], sen[2])
+            yo = min(p[5], sen[5]) - max(p[4], sen[4])
+            hits.append((p[7], xo, yo, GAP2 - p[6] - sen[6]))
+    return clr, hits
+
+
 DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("앞벽 (화면 유리가 창 안, 앞면 평평)", TW, 0.0, f"TFT 창 = 유리 {TFT_GLASS[0]:g} × {TFT_GLASS[1]:g} + {TFT_WIN_M:g}/쪽 (2026-12-12 사용자)"),
     ("양면 테이프 (유리 밖 PCB 양 끝 ↔ 앞벽 안쪽)", TFT_TAPE_T, Z_TFT_PCB, f"유리 {TFT_LCD_T:g} 실측 중 {GLASS_IN:g}는 앞벽 창 안, 나머지 = 테이프 (볼트 대신, 2026-12-12)"),
@@ -1227,10 +1301,10 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("덧판 (인서트 아래 2곳 둘레만)", DBL_T, Z_DBL_B, f"포맥스 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} 접착 (2026-12-05 사용자)"),
     ("인서트 뒤 끝", INS_BACK, Z_NUT_B, f"지금 안 박음 (양면 테이프). 볼트로 바꾸면 M3 인서트 {INS_L:g} 3), 포맥스 {INS_GRIP:g}를 묾"),
     ("선 여유", WIRE_CLR, None, ""),
-    (f"판1 부품 (최대: {max(P1_ROWS, key=lambda r: r[4])[0]})", max(r[3] for r in P1_ROWS), Z_P1, f"레인 5단 {LANE_STACK_H:.1f} + 테이프 {TAPE_T:g}, {CAP_UF}µF Ø{CAP_D:g} + 1, NodeMCU 5 + 1 = 6"),
+    (f"판1 부품 (최대: {max(P1_ROWS, key=lambda r: r[4])[0]}, 양면 테이프 {TAPE_T:g} 포함)", max(r[3] for r in P1_ROWS), Z_P1, f"레인 5단 {LANE_STACK_H:.1f} + 테이프 {TAPE_T:g}, {CAP_UF}µF Ø{CAP_D:g} + 1, NodeMCU 5 + 1 = 6"),
     ("판1", TP, Z_P2, ""),
     ("판2", TP, Z_P2B, "판1과 등을 맞댐"),
-    ("판2–판3 사이 (SEN68은 판3에)", GAP2, Z_P3, f"면 B ↔ 판2 여유 {WIRE_CLR:g} + SEN68 {SEN_H:g} + 테이프 {TAPE_T:g} (ZE07 {ZE_H:.2f} 5) + 0.5)"),
+    ("판2–판3 사이 (SEN68은 판3에 양면 테이프)", GAP2, Z_P3, f"면 B ↔ 판2 여유 {WIRE_CLR:g} + SEN68 {SEN_H:g} + 테이프 {TAPE_T:g} (ZE07 {ZE_H:.2f} 5) + 0.5)"),
     ("판3 (= 뒷면)", TP, Z_P3B, "창"),
     ("옆벽·바닥·뚜껑 연장", EXT, ID, "슬라이드 홈 살"),
 ]
@@ -2586,6 +2660,14 @@ def draw_wiring():
         for j, t in enumerate((mp, tag) if row == "J1" else (tag, mp)):
             sv.text(x, ty_ + j * 10, t, 8 if j == (1 if row == "J1" else 0) else 9, WC[net] if net not in ("SCL", "TIRQ") else "#9ccc65", 700, "middle",
                     'stroke="#1c1c1e" stroke-width="3" paint-order="stroke"')
+    # 양면 폼 테이프 1T 자리 (2026-12-12 사용자): 부품 아래 (판 쪽), 노랑 점선
+    tape_pnl = {"SEN68": "P3", "SHT45": "P3", "SCD41 받침 ↔ 판2": "P2"}
+    for nm_, x0_, x1_, y0_, y1_, _za, _zb in foam_tapes():
+        k_ = "P1" if _zb == Z_P1 else tape_pnl.get(nm_)
+        if k_ is None:
+            continue
+        rx_, ry_, rw_, rh_ = R(k_, x0_ + 0.6, x1_ - 0.6, y0_ + 0.6, y1_ - 0.6)
+        sv.rect(rx_, ry_, rw_, rh_, FOAM_COL + "55", FOAM_EDGE, 1.6, 0, 'stroke-dasharray="7 4"')
     # 범례
     lx, ly = ox0, oy0 + PH * S + 70
     sv.text(lx, ly, "선 색", 14, weight=700)
@@ -2613,6 +2695,7 @@ def draw_wiring():
         f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 경첩 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
         "SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
         "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 경첩 1 따냄 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND → 칸 4. RXD 미연결 (DEC-HW-09)",
+        f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45. ZE07은 핀을 판2에 박음, 브레이크아웃은 핀헤더 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). 보드 GND는 TFT GND에도",
         "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3)",
     ]
@@ -2658,7 +2741,7 @@ def draw_assembly():
     for x0_, x1_ in sorted(set((r_[0], r_[1]) for r_ in DBL_RECTS)):   # 덧판 (받침판 뒤, 인서트 둘레)
         sv.rect(X(x0_), Zp(Z_DBL_B), (x1_ - x0_) * S, DBL_T * S, "#d1c4e9", UI, 1, 0, 'stroke-dasharray="3 2"')
     for hx in sorted(set(h[0] for h in PLATE_HOLES)):
-        sv.rect(X(hx - INS_D / 2), Zp(Z_NUT_B), INS_D * S, INS_L * S, "#ffca28", "#8d6e63", 1)
+        sv.rect(X(hx - INS_D / 2), Zp(Z_NUT_B), INS_D * S, INS_L * S, "none", "#8d6e63", 1, 0, 'stroke-dasharray="3 2"')
     sv.text(X(IW / 2), Zp(Z_TFT_BACK / 2) + 4, "TFT", 10, UI, 700, "middle")
     for z0, lab in ((Z_P1, "판1"), (Z_P2, "판2"), (Z_P3, "판3 (뒷면)")):
         sv.rect(X(-TW), Zp(z0 + TP), OW * S, TP * S, "#b0bec5", "#37474f", 1)
@@ -2667,6 +2750,19 @@ def draw_assembly():
             sv.text(X(IW * 0.88), Zp(z0) + 13, lab, 12, "#263238", 700, "middle")
         else:
             sv.text(X(IW * 0.88), Zp(z0 + TP) - 4, lab, 12, "#263238", 700, "middle")
+    # 부품 (위에서 본 X·Z 자리, 몸통) + 양면 테이프 1T (2026-12-12 사용자: 조립 도면에 테이프를 꼭)
+    for prt in PARTS:
+        z0_, z1_ = part_body_z(prt)
+        sv.rect(X(prt[2]), Zp(z1_), (prt[3] - prt[2]) * S, (z1_ - z0_) * S, prt[1] + "22", prt[1], 0.8, 1)
+    rx0_, rx1_ = RISER_R[0], RISER_R[1]
+    sv.rect(X(rx0_), Zp(Z_P2B + TAPE_T + RISER_H), (rx1_ - rx0_) * S, RISER_H * S, FOREX, "#455a64", 0.8)
+    for _nm, x0_, x1_, _y0, _y1, za_, zb_ in foam_tapes():
+        sv.rect(X(x0_), Zp(zb_), (x1_ - x0_) * S, (zb_ - za_) * S, FOAM_COL, FOAM_EDGE, 0.6)
+    lgx, lgy = ax - 70, ay - 40
+    sv.rect(lgx, lgy - 9, 22, 10, FOAM_COL, FOAM_EDGE, 0.8)
+    sv.text(lgx + 28, lgy, f"양면 폼 테이프 {TAPE_T:g}T (판1 부품·SEN68·SHT45·SCD41 받침 위아래·TFT PCB 띠 ↔ 앞벽)", 11, "#5d4037", 700)
+    sv.rect(lgx + 470, lgy - 9, 22, 10, TAPE, "#8d6e63", 0.8)
+    sv.text(lgx + 498, lgy, f"경첩 천 테이프 {HINGE_TAPE_T:g} (tesa)", 11, "#5d4037", 700)
     xl = X(CLR_SIDE)
     sv.e(f'<path d="M{xl + 3 * S:.1f},{Zp(Z_P2B):.1f} L{xl + 0.6 * S:.1f},{Zp(Z_P2B):.1f} L{xl + 0.6 * S:.1f},{Zp(Z_P3):.1f} '
          f'L{xl + 3 * S:.1f},{Zp(Z_P3):.1f}" fill="none" stroke="{TAPE}" stroke-width="4"/>')
@@ -2681,7 +2777,7 @@ def draw_assembly():
     sv.dim_v(X(IW + TW) + 50, Zp(Z_P2B), Zp(Z_P3), f"{GAP2:.1f}", ext_from=X(IW + TW), size=10, side=1)
     sv.dim_v(X(IW + TW) + 50, Zp(Z_P3B), Zp(ID), f"{EXT:g}", ext_from=X(IW + TW), size=10, side=1)
     sv.text(ax - 70, Zp(-TW) + 100, "빨강 = 옆벽 위 노치, 점선 = 바닥 슬롯 (판 아래), 주황 = 왼쪽 옆벽 USB 구멍", 11, "#546e7a")
-    sv.text(ax - 70, Zp(-TW) + 116, f"초록 = TFT PCB, 검정 = 화면 유리 (앞벽 창 안, 앞면 평평), 보라 = 받침판 (점선 = 덧판 {DBL_T:g}T), 하늘 = SD 슬롯 (받침판이 받침), 노랑 = 인서트 자리 (지금 안 박음, 볼트로 바꿀 때 M3 × {INS_L:g})", 11, "#546e7a")
+    sv.text(ax - 70, Zp(-TW) + 116, f"초록 = TFT PCB, 검정 = 화면 유리 (앞벽 창 안, 앞면 평평), 보라 = 받침판 (점선 = 덧판 {DBL_T:g}T), 하늘 = SD 슬롯 (받침판이 받침), 갈색 점선 = 인서트 자리 (지금 안 박음, 볼트로 바꿀 때 M3 × {INS_L:g})", 11, "#546e7a")
 
     # ---------- B. 정면 단면 (판1 부품면 앞에서 자름)
     bx, by = 880, 230
@@ -2818,6 +2914,22 @@ def draw_assembly():
             else:
                 nm = "브레이크아웃" if lab == "SEN6x 브레이크아웃" else SHORT.get(lab, lab).split(NL)[0]
                 sv.text(tx, ty, nm, 9, col, 700, "middle", f'transform="rotate(-90 {tx:.1f} {ty:.1f})"')
+        for _nm, x0, x1, y0, y1, za, zb in foam_tapes():   # 양면 폼 테이프 1T (부품 위에 겹쳐 그림)
+            if x0 <= XC <= x1:
+                RZ(za, zb, Yc(y1), (y1 - y0) * S, FOAM_COL, FOAM_EDGE, 0.8)
+        if not mirror:   # 판2 → 판3 치수 사슬 (SEN68 기준, 2026-12-12 사용자)
+            clr, hits = gap2_chain()
+            yd = Yc(-TW - FOOT_H) + 112
+            sv.text(Zc(Z_P2B) - 4, yd - 14, "판2 → 판3 (SEN68 자리):", 10, "#0d47a1", 700, "end")
+            zs_ = [Z_P2B, Z_P3 - TAPE_T - SEN_H, Z_P3 - TAPE_T, Z_P3]
+            for (za, zb), t in zip(zip(zs_, zs_[1:]), (f"여유 {clr:g}", f"SEN68 {SEN_H:g}", f"테이프 {TAPE_T:g}")):
+                sv.dim_h(Zc(za), Zc(zb), yd + (14 if t.startswith("테이프") or t.startswith("여유") else 0), t, ext_from=Yc(SEN_Y0), size=9)
+            sv.dim_h(Zc(Z_P2B), Zc(Z_P3), yd + 40, f"판2 뒤 → 판3 앞 {GAP2:.1f}", ext_from=yd + 14, size=10)
+            ok_ = all(xo <= 0 or yo <= 0 or g >= 0 for _n, xo, yo, g in hits)
+            for i, (n_, xo, yo, g) in enumerate(hits):
+                msg = (f"{n_} ↔ SEN68: 정면 겹침 없음 ({'X' if xo <= 0 else 'Y'} 떨어짐 {-(xo if xo <= 0 else yo):.1f})" if xo <= 0 or yo <= 0
+                       else f"{n_} ↔ SEN68: 정면 겹침, Z 틈 {g:.2f}")
+                sv.text(Zc(Z_P3 + TP) + 30, yd + 2 + i * 14, msg, 10, "#2e7d32" if ok_ else "#c62828", 700)
         for x0, x1, y0, y1, lab in P1_CUTS:   # 판1 따냄 (단면에서 빈칸)
             if x0 <= XC <= x1:
                 RZ(Z_P1, Z_P1 + TP, Yc(y1), (y1 - y0) * S, "#ffffff", "#e65100", 1)

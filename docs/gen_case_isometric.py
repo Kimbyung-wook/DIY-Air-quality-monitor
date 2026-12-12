@@ -124,13 +124,14 @@ def scene():
     # 판 위 부품 (PARTS: 판1·판3은 앞면에서 앞으로, 판2는 뒷면에서 뒤로)
     for pnl, col, x0, x1, y0, y1, h, nm, _note in G.PARTS:
         c = col if isinstance(col, str) and col.startswith("#") else "#78909c"   # 생성기 부품 색 (MCU·전원·센서·기판)
-        if pnl == "P1":
-            z0, z1 = G.Z_P1 - h, G.Z_P1
-        elif pnl == "P2":
-            z0, z1 = G.Z_P2B, G.Z_P2B + h
-        else:
-            z0, z1 = G.Z_P3 - h, G.Z_P3
+        z0, z1 = G.part_body_z((pnl, col, x0, x1, y0, y1, h, nm, _note))   # 몸통 (양면 테이프·받침 뺌)
         out.append(box(nm, x0, x1, y0, y1, z0, z1, c, pnl))
+    # SCD41 받침 (포맥스 3T × 4) + 양면 폼 테이프 1T (2026-12-12 사용자: 조립 순서도에 테이프를 꼭)
+    rx0, rx1, ry0, ry1 = G.RISER_R
+    out.append(box("SCD41 받침", rx0, rx1, ry0, ry1, G.Z_P2B + G.TAPE_T, G.Z_P2B + G.TAPE_T + G.RISER_H, "#e0e0e0", "P2"))
+    for nm, x0, x1, y0, y1, za, zb in G.foam_tapes():
+        grp = "box" if nm.startswith("TFT") else ("P1" if zb == G.Z_P1 else ("P3" if zb == G.Z_P3 else "P2"))
+        out.append(box("양면 테이프 " + nm, x0, x1, y0, y1, za, zb, G.FOAM_COL, grp))
     return out
 
 
@@ -295,8 +296,8 @@ def main():
     T1, T2 = G.TAPE1_Y, G.TAPE2_Y
     x2r = 2 * xh - C                                # 판2 (뒤집힘) 오른 가장자리 = 경첩 2 자리
     # 2026-12-12 사용자: 경첩마다 위·아래 두 곳 (G.TAPES1·TAPES2)
-    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape") for t in G.TAPES1]
-    tapes += [box("경첩 2", x2r - 3, x2r + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape") for t in G.TAPES2]
+    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES1]
+    tapes += [box("경첩 2", x2r - 3, x2r + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES2]
     strip += tapes
     LY = 16.0
     lift = {"lid": (0, LY + 52, 22), "tft": (0, LY, -48)}
@@ -333,6 +334,10 @@ def main():
     doc.text(870, 88, "위: Z접기 판 묶음 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로", 15, "#444")
     doc.text(870, 110, "아래: 끼우는 순서 (바꿀 수 없음) TFT (유리를 앞벽 창에, 양면 테이프) → TFT 받침판 (걸침 → 당김 → 내림) → 판 묶음 (접어서, 받침판 뒤에만) → 뚜껑 (초록 화살표)", 15, "#444")
     doc.line(900, 550, W - 40, 550, "#eceff1", 1.2)
+    doc.poly([[(870, 122), (892, 122), (892, 132), (870, 132)]], 0, 0, G.FOAM_COL, 0.8, G.FOAM_EDGE)
+    doc.text(898, 132, f"양면 폼 테이프 {G.TAPE_T:g}T (부품 ↔ 판, SCD41 받침 위아래, TFT PCB 띠 ↔ 앞벽)", 13, "#5d4037", "start", 700)
+    doc.poly([[(1420, 122), (1442, 122), (1442, 132), (1420, 132)]], 0, 0, G.TAPE, 0.8, "#8d6e63")
+    doc.text(1448, 132, f"경첩 천 테이프 {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
     doc.text(W - 40, 30, G.VERSION_NOTE, 15, "#c62828", "end", 700)
     doc.text(40, H - 30, "gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략", 13, "#777")
 
