@@ -67,12 +67,16 @@ class CaseParams:
     GLASS_C: tuple = (25.5, 40.0)    # 유리 가운데 (X, Y)
     USB_Y: float = 0.0
     USB_Z: float = 0.0
-    USB_HOLE: tuple = (9.4, 3.6)     # USB 구멍 (Y, Z), 완성 = 플러그 + 0.2/쪽 (생성기 값 그대로)
+    USB_HOLE: tuple = (9.4, 3.6)     # USB 구멍 설계값 (Y, Z) = 플러그 + 0.2/쪽. 완성 = + NOFIT_GROW
     VENT_X: list = field(default_factory=list)       # 통기구 가운데 X
     VENT_ZS_FIN: list = field(default_factory=list)  # 통기구 Z 구간 (완성, 자를 선 + PASS_GROW/2 양 끝)
     VENT_W_FIN: float = 3.0    # 통기구 완성 폭 (공구 한 번 = 실제 공구 지름)
     WINDOWS: list = field(default_factory=list)      # 판3 센서 개구부 (생성기 형식: ("c", x, y, Ø, …) | ("r", x0, x1, y0, y1, …))
     TFT_HEADER_UP: bool = True
+    # ---------------- 끼우지 않는 구멍·컷아웃 (사용자 2026-12-12 "끼우지 않는 구멍은 보정 없이 두자. 크게 상관 없는 부위이겠어.")
+    # DXF는 설계값 그대로 자르고, master(완성)에는 실제 = 설계값 + 가공으로 커지는 양을 기록 (master-plan 메모 3 (나))
+    NOFIT_GROW: float = 0.4    # 닫힌 구멍 (판3 센서 개구부·USB 구멍): 폭·지름 +POCKET_GROW
+    NOFIT_OPEN: float = 0.15   # 열린 컷아웃 (테이프 힌지 컷아웃·릴리프·지지판 핀헤더 홈): 한쪽 +OUT_SHRINK (보정 모델)
 
     # ---------------- 생성기에서 받기
     @classmethod
@@ -84,6 +88,8 @@ class CaseParams:
                 kw[f.name] = getattr(g, f.name)
         kw["GLASS_C"] = (g.TFT_X0 + g.TFT_W / 2, g.LCD_C[1])
         kw["INS_HOLE_FIN"] = g.INS_HOLE + g.POCKET_GROW
+        kw["NOFIT_GROW"] = g.POCKET_GROW
+        kw["NOFIT_OPEN"] = g.OUT_SHRINK
         pg = g.PASS_GROW
         kw["VENT_W_FIN"] = g.VENT_W + pg
         kw["VENT_ZS_FIN"] = [(a - pg / 2, b + pg / 2) for a, b in g.VENT_ZS]
@@ -185,6 +191,11 @@ def fj_side_lid(P):
 
 
 # ---------------------------------------------------------------- 판 모양 (판 좌표, 완성 크기)
+def _grow(geom, d, join="mitre"):
+    """끼우지 않는 구멍·컷아웃의 완성 크기: 설계 모양을 한쪽 d 넓힘 (직각 모서리 유지)."""
+    return geom.buffer(d, quad_segs=QS, join_style=join) if d else geom
+
+
 def _u(*geoms):
     return unary_union([g for g in geoms if g is not None and not g.is_empty])
 
@@ -215,7 +226,7 @@ def side_wall(P, usb=True):
     cut += [sbox(z0, -P.TW_REAL, z1, 0) for z0, z1 in fj_floor_side(P)]
     if usb:
         uw, ut = P.USB_HOLE
-        cut.append(sbox(P.USB_Z - ut / 2, P.USB_Y - uw / 2, P.USB_Z + ut / 2, P.USB_Y + uw / 2))
+        cut.append(_grow(sbox(P.USB_Z - ut / 2, P.USB_Y - uw / 2, P.USB_Z + ut / 2, P.USB_Y + uw / 2), P.NOFIT_GROW / 2))
     return body.difference(_u(*cut))
 
 
@@ -265,15 +276,15 @@ def panel_front(P, name):
     if top:
         cut.append(sbox(top[0], top[2], top[1], IH))
     if RELIEF[name] == "right":
-        cut += [sbox(R - P.HOLE_W, y0, R, y1) for y0, y1 in (P.HOLE_Y, P.HOLE_B_Y)]
+        cut += [_grow(sbox(R - P.HOLE_W, y0, R + 1, y1), P.NOFIT_OPEN) for y0, y1 in (P.HOLE_Y, P.HOLE_B_Y)]
     if REC2[name] == "left":
-        cut.append(sbox(L, P.REC2_Y[0], L + P.EDGE_REC, P.REC2_Y[1]))
+        cut.append(_grow(sbox(L - 1, P.REC2_Y[0], L + P.EDGE_REC, P.REC2_Y[1]), P.NOFIT_OPEN))
     if name == "판3":
         for w in P.WINDOWS:
             if w[0] == "c":
-                cut.append(Point(w[1], w[2]).buffer(w[3] / 2, quad_segs=QS))
+                cut.append(Point(w[1], w[2]).buffer(w[3] / 2 + P.NOFIT_GROW / 2, quad_segs=QS))
             else:
-                cut.append(sbox(w[1], w[3], w[2], w[4]))
+                cut.append(_grow(sbox(w[1], w[3], w[2], w[4]), P.NOFIT_GROW / 2))
     return body.difference(_u(*cut))
 
 
@@ -295,6 +306,7 @@ def plate(P):
     r = P.PIN_WIN_H / 2
     slot = _u(sbox(u0, ub + r, u1, IH + 1), sbox(u0 + r, ub, u1 - r, IH + 1),
               Point(u0 + r, ub + r).buffer(r, quad_segs=QS), Point(u1 - r, ub + r).buffer(r, quad_segs=QS))
+    slot = _grow(slot, P.NOFIT_OPEN, "round")
     holes = [Point(hx, hy).buffer(P.INS_HOLE_FIN / 2, quad_segs=QS) for hx, hy in P.PLATE_HOLES]
     return body.difference(_u(slot, *holes))
 

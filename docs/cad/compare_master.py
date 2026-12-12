@@ -68,7 +68,7 @@ def compare(g, P, mode="real"):
                     x0, y0, x1, y1 = p.bounds
                     if fixed:
                         cls = fixed
-                    elif w <= TOOL_R_W and max(x1 - x0, y1 - y0) <= cm.R_REAL + 0.1:
+                    elif w <= TOOL_R_W and min(x1 - x0, y1 - y0) <= cm.R_REAL + 0.1:   # 모서리 하나, 또는 한 변 양 끝 모서리 둘이 가는 띠로 이어진 것
                         cls = "공구 R 모서리"
                     elif w <= CORR_W:
                         cls = "보정 수준"

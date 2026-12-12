@@ -110,6 +110,6 @@ uv run python check_assembly.py
 
 - 판 9장 모두 **형상 차이 0**. 차이는 도그본, 공구 R 1.5 모서리, 바깥선 −0.15, 구멍 +0.2/쪽, `SEAT_OVER` 0.75로 다 설명됨 → [compare_master.md](compare_master.md)
 - 완성 크기(master) 판으로 조립 검사: 최종 겹침 0 (의도 1만), 경로 1~7 ok, 4'는 같은 간섭 → [result-master.md](result-master.md)
-- 판단할 메모 4개 (옆벽 ↔ 뚜껑 핑거 자리 0.2 이내, 판1+판2 노치 열린 노치 보정, 끼우지 않는 구멍 +0.2/쪽, 통기구·인서트 완성값) → [master-plan.md](master-plan.md) §2
+- 메모 4개와 결정 (핑거 자리 master 기준, 판1+판2 노치 실측 대기, 끼우지 않는 구멍 보정 없음 → master에 +0.4 기록, 통기구·인서트 그대로) → [master-plan.md](master-plan.md) §2
 
 STEP·STL은 보기용으로 호 나눔을 줄여 다시 만듦 (모양 오차 약 0.05 이하, STEP 약 4 MB). 검사는 정밀 모양 (호 7.5°마다)으로 함.
