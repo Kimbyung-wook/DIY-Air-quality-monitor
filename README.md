@@ -170,7 +170,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 ![포맥스 한 장 200 × 300 배치](docs/draft/v2/case-sheet-layout.svg)
 
-![케이스 바깥 그림 (앞·뒤·양 옆·위 + 아이소메트릭, 치수)](docs/draft/v2/case-views.svg)
+![케이스 제작 그림 (바깥 6면·아이소메트릭·뚜껑 뗀 조립 상태, 설명 docs/case-views.md)](docs/draft/v2/case-views.svg)
 
 ![케이스 등각도 (총조립 · 끼움 부품)](docs/draft/v2/case-isometric.svg)
 
