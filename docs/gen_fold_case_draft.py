@@ -483,7 +483,8 @@ HOLE_XC = IW - CLR_SIDE - HOLE_EDGE - HOLE_W / 2   # 경첩·선 따냄 중심 X
 # 경첩마다 위·아래 두 곳에 테이프 (같은 접는 선 위), 한 면(부품면)만. ~~테이프 자리 깊이 0.5 포켓~~ → 2026-12-12 사용자 정정
 # "홈을 판다는게, 판의 위아랫면이 아니라 옆면을 0.5mm 안쪽으로 더 들어오게" → 판 바깥선(옆면)을 들임 (관통 절단만, 깊이 가공 없음).
 # 경첩 1은 테이프가 따냄 RELIEF(2) 안에서 감겨 이미 옆면이 들어가 있음. ~~B안 양면 번갈아~~: 같은 자리 양면이면 180° 안 접힘
-HOLE_B_Y = (2.0, 10.7)          # 경첩 1 아래 따냄 (판1·판2, 오른쪽 가장자리로 열림): 판 아래 끝 살 2 ~ NodeMCU 아래 변 11 − 0.3
+HOLE_B_Y = (0.0, 10.7)          # 경첩 1 아래 따냄 (판1·판2, 오른쪽 가장자리로 열림): 판 아래 변 0 (모서리 계단, 열림) ~ NodeMCU 아래 변 11 − 0.3
+# 2026-12-13 사용자 "2번 테이프 힌지 좌측으로 조그마한 판이 나와있는 모습 … 테이프 힌지를 좌측으로 확장해서 튀어나오는 부분이 없도록": ~~아래 살 2 (Y 0~2)~~ 없앰
 TAPE1B_Y = (HOLE_B_Y[0] + 0.5, HOLE_B_Y[1] - 0.5)   # 경첩 1 아래 테이프 (따냄 안, 양 끝 0.5)
 TAPE2B_Y = (58.0, 68.5)         # ~~72.0~~ → 68.5 (2026-12-12 판2 걸림 탭 13.5: 들임 위 끝 ↔ 탭 아래 변 72.5가 전처럼 2.8). 경첩 2 위 테이프 (판2 ZE07 X 4.6 바깥). ~~74~~ → 옆면 들임 위 끝 ↔ 귀 아래 변 76이 귀 도그본 자리만큼 (2026-12-12)
 TAPES1 = (TAPE1_Y, TAPE1B_Y)    # 경첩 1 위 · 아래
@@ -1545,14 +1546,14 @@ def check():
         if wr[3] > rec2[2] and wr[2] < rec2[3]:
             rib_w.append((wr[0] - rec2[1] - POCKET_GROW / 2 - PASS_GROW / 2, [e for e in w[1:] if isinstance(e, str)][0]))
     rib_w = min(rib_w) if rib_w else (99.0, "")
-    rib_b = HOLE_B_Y[0]
+    rib_b = HOLE_B_Y[0] if HOLE_B_Y[0] > 0 else 99.0   # 0 = 아래 변까지 열림 (살 없음, 2026-12-13)
     wg1 = CLR_SIDE + RELIEF - HINGE_TAPE_T
     wg2 = CLR_SIDE + EDGE_REC - HINGE_TAPE_T
     ear_gap = IH - EAR_H_P12 - REC2_Y[1]   # 판2 걸림 탭 13.5 (2026-12-12)
     full = math.sqrt(TOOL_REAL ** 2 / 4 - (TOOL_REAL / 2 - EDGE_REC) ** 2)   # 공구 원이 0.5 턱을 다 만드는 길이
     (warn if hit or rib_b < MIN_RIB or rib_w[0] < MIN_RIB or wg2 < 0.1 or ear_gap < 0.5 or REC_CLR < full else ok).append(
         f"테이프 힌지 위·아래 두 곳 (2026-12-12 사용자 A안): 테이프 힌지 1 위 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} · 아래 Y {TAPE1B_Y[0]:g}~{TAPE1B_Y[1]:g} "
-        f"(아래도 컷아웃 {HOLE_W:g} × {HOLE_B_Y[1] - HOLE_B_Y[0]:.1f} 안에서 감김, Y {HOLE_B_Y[0]:g}~{HOLE_B_Y[1]:g}, 판 아래 끝 살 {rib_b:g} ≥ {MIN_RIB:g}, NodeMCU 아래 변까지 {11.0 - HOLE_B_Y[1]:.1f}), "
+        f"(아래도 컷아웃 {HOLE_W:g} × {HOLE_B_Y[1] - HOLE_B_Y[0]:.1f} 안에서 감김, Y {HOLE_B_Y[0]:g}~{HOLE_B_Y[1]:g}, {('판 아래 변까지 열림 (모서리 계단 ' + format(HOLE_W, 'g') + ' × ' + format(HOLE_B_Y[1], 'g') + ', 2026-12-13)') if HOLE_B_Y[0] <= 0 else ('판 아래 끝 살 ' + format(rib_b, 'g'))}, NodeMCU 아래 변까지 {11.0 - HOLE_B_Y[1]:.1f}), "
         f"테이프 힌지 2 위 Y {TAPE2B_Y[0]:g}~{TAPE2B_Y[1]:g} · 아래 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
         f"릴리프 (사용자 정정: 판 옆면을 안쪽으로, 관통 절단만): 테이프 힌지 2 판2·판3 옆면 {EDGE_REC:g} 들임 Y {REC2_Y[0]:g}~{REC2_Y[1]:g} (위·아래 테이프 사이 {TAPE2B_Y[0] - TAPE2_Y[1]:g}라 하나로, 테이프 끝 밖 {REC_CLR:g} ≥ 턱 다 생기는 길이 {full:.2f}) "
         f"→ 테이프 바깥 ↔ 옆벽 {wg2:.1f} (판 ↔ 옆벽 클리어런스 {CLR_SIDE:g}, ~~테이프 {HINGE_TAPE_T:g}가 클리어런스보다 두꺼워 비빔~~). 테이프 힌지 1은 컷아웃 {RELIEF:g} 안에서 감겨 이미 들어감 (테이프 바깥 ↔ 옆벽 {wg1:.1f}, 위·아래 모두). "
@@ -2064,10 +2065,12 @@ def panel_outline(ox, oy, s, relief=(False, False), notch=None, rec=(False, Fals
         pts += [p(BW, e0), p(BW - EDGE_REC, e0), p(BW - EDGE_REC, e1), p(BW, e1)]
     if notch[1]:
         pts += [p(BW, h0), p(BW - HOLE_W, h0), p(BW - HOLE_W, h1), p(BW, h1)]
-        pts += [p(BW, b0), p(BW - HOLE_W, b0), p(BW - HOLE_W, b1), p(BW, b1)]
-    pts += [p(BW, V_BOT), p(t1, V_BOT), p(t1, PH), p(t0, PH), p(t0, V_BOT), p(0, V_BOT)]
+        pts += [p(BW, b0), p(BW - HOLE_W, b0)] + ([p(BW - HOLE_W, b1), p(BW, b1)] if HOLE_B_Y[0] > 0 else [])
+    op = HOLE_B_Y[0] <= 0   # 아래 컷아웃이 판 아래 변까지 열림 → 모서리 계단 (2026-12-13)
+    pts += [p(BW - HOLE_W, V_BOT) if notch[1] and op else p(BW, V_BOT), p(t1, V_BOT), p(t1, PH), p(t0, PH), p(t0, V_BOT),
+            p(HOLE_W, V_BOT) if notch[0] and op else p(0, V_BOT)]
     if notch[0]:
-        pts += [p(0, b1), p(HOLE_W, b1), p(HOLE_W, b0), p(0, b0)]
+        pts += ([] if op else [p(0, b1), p(HOLE_W, b1)]) + [p(HOLE_W, b0), p(0, b0)]
         pts += [p(0, h1), p(HOLE_W, h1), p(HOLE_W, h0), p(0, h0)]
     if rec[0]:
         pts += [p(0, e1), p(EDGE_REC, e1), p(EDGE_REC, e0), p(0, e0)]
