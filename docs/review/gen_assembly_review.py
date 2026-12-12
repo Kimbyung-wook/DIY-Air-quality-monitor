@@ -195,12 +195,62 @@ def tft_jumper():
     ], view=(-4, 40, 30, IH + G.TW + 1))
 
 
+def jumper_option(slug, title, z_p1, notch, lines):
+    """점퍼 안: z_p1 = 판1 앞면 Z, notch = 판1+판2 위 따냄 (Y 아래 끝) 또는 None. 점퍼를 꽂는 순간 (하우징이 핀 끝에서 시작)."""
+    IH, TP = G.IH, G.TP
+    tip = G.Z_TFT_BACK + G.TFT_HDR_H + G.PIN_FULL
+    hy0, hy1 = G._pin_row - G.DUPONT_W / 2, G._pin_row + G.DUPONT_W / 2
+    plastic_b = G.Z_TFT_BACK + G.TFT_HDR_H
+    rail = [p for p in G.PARTS if p[7] == "레인 5단"][0]
+    ams = [p for p in G.PARTS if p[7].startswith("AMS")][0]
+    ze = [p for p in G.PARTS if p[7] == "ZE07-CO"][0]
+    ztop = 75.5 if notch else ze[5]
+    shapes = [
+        ("r", -G.TW, 40, 0, IH + G.TW, "#b0bec5", "앞벽"),
+        ("r", G.Z_TFT_PCB, 40, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+        ("r", G.Z_TFT_BACK, G._pin_row - G.HDR_HALF_W, plastic_b, G._pin_row + G.HDR_HALF_W, "#424242", ""),
+        ("r", plastic_b, G._pin_row - 0.32, tip, G._pin_row + 0.32, "#ffb300", ""),
+        ("r", G.Z_PLATE_F, 40, G.Z_PLATE_B, G.PIN_SLOT[2], PLATE, "받침판"),
+        ("r", tip, hy0, tip + G.DUPONT_L, hy1, "#263238", "듀폰 (꽂기 시작)"),
+        ("l", tip + G.DUPONT_L, G._pin_row, tip + G.DUPONT_L + 2, G._pin_row, WIREC, False),
+        ("l", tip + G.DUPONT_L + 2, G._pin_row, tip + G.DUPONT_L + 3, IH - 1, WIREC, False),
+        ("r", z_p1 - rail[6], rail[4], z_p1, rail[5], "#bcaaa4", "레인"),
+        ("r", z_p1 - ams[6], ams[4], z_p1, ams[5], "#ef9a9a", "AMS"),
+        ("r", z_p1, 40, z_p1 + TP, notch or IH, PANEL, "판1"),
+        ("r", z_p1 + TP, 40, z_p1 + 2 * TP, notch or IH, "#90a4ae", "판2"),
+        ("r", z_p1 + 2 * TP, max(40, ztop - (ze[5] - ze[4])), z_p1 + 2 * TP + ze[6], ztop, "#a5d6a7", "ZE07" + (" (내림)" if notch else "")),
+        ("r", -G.TW, IH, z_p1 + 2 * TP + 6, IH + G.TW, "#eceff1", "뚜껑"),
+    ]
+    if notch:
+        shapes += [("l", z_p1, notch, z_p1, IH, PANEL, True), ("l", z_p1 + 2 * TP, notch, z_p1 + 2 * TP, IH, PANEL, True)]
+    room = (z_p1 + (2 * TP if notch else 0)) - tip
+    gaps = [(tip, hy1 + 0.3, tip + room, hy1 + 0.8, f"꽂을 자리 {room:.1f} (하우징 {G.DUPONT_L:g} + 선 꺾임)", (30, -70))]
+    return R.render(slug, title, "옆에서 (Z 가로 = 앞 → 뒤, X 약 20)", shapes, gaps, lines,
+                    view=(-4, 40, z_p1 + 2 * TP + ze[6] + 1, IH + G.TW + 1))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
     lid0 = min(z0 for z0, _z1 in G.FJ_SIDE_LID if z0 > G.Z_PLATE_F)
     out = [join("01-plate-start-window", [plate_start("지금", lid0), plate_start("옆벽 혀 12.0으로", 12.0)]),
            tft_wires(), doublers(), tft_jumper()]
+    tip = G.Z_TFT_BACK + G.TFT_HDR_H + G.PIN_FULL
+    zp_a = tip + G.DUPONT_L + 3.0
+    out.append(jumper_option("05-jumper-deeper", f"점퍼 안 A: 판 묶음을 뒤로 (판1 앞면 {G.Z_P1:g} → {zp_a:.1f}, 바깥 깊이 +{zp_a - G.Z_P1:.1f})", zp_a, None, [
+        f"!깊이 {G.ID + G.TW:g} → {G.ID + G.TW + zp_a - G.Z_P1:.1f} (선을 하우징 뒤에서 바로 위로 꺾으면 +{tip + G.DUPONT_L + 1 - G.Z_P1:.1f}까지). 부품 배치·판 그대로",
+        "순서: 상자 → TFT → 받침판 (긴 핀 뒤에서 걸침: 옆벽 첫 뚜껑 혀 앞 끝 10.75 → 14.7) → 판 묶음 → 점퍼를 위에서 홈으로 꽂음 → 뚜껑",
+        "판 묶음은 점퍼 없이 내려와 판1 부품 걸림 없음. 꽂는 손: 위 (Y 86)에서 핀 줄 6.7 아래, 받침판 뒤 ↔ 판1 사이 약 20 → 핀셋으로 하나씩",
+        "점퍼 다른 끝: 판 묶음 넣기 전에 NodeMCU 핀·레인에 꽂아 둠, 선은 X 43~49 (판1 오른쪽 위)로 내려감. 하우징 위 Y 80.6 < 뚜껑 86",
+        "공통: 받침판 홈 34.8 → 36.5 이상 (1핀 하우징 14개 = 35.6), 핀은 자르지 않음. 장점: 배치 그대로 · 단점: 케이스가 길어짐",
+    ]))
+    out.append(jumper_option("06-jumper-notch", "점퍼 안 B: 판1+판2 위를 따내 하우징이 판 뒤로 들어감 (깊이 그대로)", G.Z_P1, 76.0, [
+        f"!판1+판2 위 X 7.2~43.8 × Y 76~86 따냄 → 꽂을 자리 {G.Z_P1 + 2 * G.TP - tip:.1f} (판2 뒷면까지). 바깥 크기 그대로",
+        "대신: 판1+판2 위 혀 (뚜껑에 끼움) 없어짐 → 판 묶음은 귀·아래 혀로만 잡힘. ZE07 (판2 뒤, 핀 Y 62~80)을 6.4 이상 내림 + 판3 Ø12 창도",
+        "순서: A와 같음 (받침판 → 판 묶음 → 점퍼 위에서). 따낸 곳 아래 판1 캡 위 끝 74.5 · AMS 70.7 → 1.5 이상 남음",
+        "선: 하우징 뒤에서 위·앞으로 돌려 따낸 곳 턱을 넘어 판1 앞 X 43~49로 내려감. 경첩 1 (오른쪽 X 49~51)·안테나 자리 (Y 37~47)와 안 겹침",
+        "장점: 크기 그대로 · 단점: 판 묶음 고정 약해짐, ZE07·판3 창 다시 배치, 판1+판2 위 살이 얇아짐 (귀 사이)",
+    ]))
     for p in out:
         print("wrote", p)
 
