@@ -33,6 +33,7 @@
 - [확인] 2026-12-12 레인용 양면 테이프 0.2(사용자가 구할 예정) — 문서 영향: docs/build-manual.md, docs/spec/design.md#des-hw-01 — 반영: ☑
 - [확인] 2026-12-12 3D 조립 애니메이션 확인, 패널 어셈블리는 TFT 선 단 채 뒤로 약 0.5 띄워 내림 (3D c893f4f, 생성기와 같음) → 걸림 탭 +13.5에서 앞으로, 점퍼는 넣은 뒤 하나씩(사용자) — 문서 영향: docs/spec/design.md#des-hw-15, docs/build-manual.md, docs/wiring-harness.md — 반영: ☑
 - [확인] 2026-12-12 레인 GND 단 듀폰 하우징 4개 끝이 테이프 힌지 1 천 테이프를 약 0.1 누름 → 그대로 둠, 천 테이프가 흡수(사용자 "그대로 둠") — 문서 영향: docs/spec/decisions.md#dec-hw-25, docs/spec/design.md#des-hw-01 — 반영: ☑
+- [확인] 2026-12-12 시험 조각 B 노치 실측: 한 장 3.10 → 3.50, 두 장 6.10 → 6.52 → 열린 노치도 포켓과 같이 +0.40(사용자) — 문서 영향: docs/measurements/2026-12-09-fit-coupon.md, docs/spec/fabrication.md#des-fab-04 — 반영: ☑
 - [확인] 2026-12-08 mDNS 없는 장치를 앱에 더하는 길(/24 스캔·가짜 장치 mDNS 광고)은 지금은 두기(사용자) — 문서 영향: docs/spec/decisions.md#dec-st-06 — 반영: ☑
 - [확인] 2026-12-08 Hub v3, BwAQM10in1 2026-12-07T15:18:28 채널 배포 뒤 앱 주변 기기 검색 → 빈 기기 안 생김, logcat `기기 추가 안 함`(사용자·PM 세션) — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md — 반영: ☑
 - [ST] 기기 검색이 mDNS로 못 찾을 때 빈 수동 기기 '공기질 측정기 (IP 입력 필요)'를 더는 만들지 않음, 로그만 (REQ-ST-02 폐기 → REQ-ST-19, DEC-ST-06). 예전 `aqmon-manual` 기기는 그대로 동작 — 문서 영향: docs/spec/requirements.md, docs/spec/design.md#des-st-02, docs/spec/decisions.md#dec-st-06, docs/spec/traceability.md, docs/edge/install.md, docs/build-manual.md, docs/project-log.md — 반영: ☑
