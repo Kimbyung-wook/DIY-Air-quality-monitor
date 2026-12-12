@@ -289,8 +289,9 @@ def main():
     # 경첩 테이프 (펼친 틈을 덮는 띠, 판 앞면에 그림)
     T1, T2 = G.TAPE1_Y, G.TAPE2_Y
     x2r = 2 * xh - C                                # 판2 (뒤집힘) 오른 가장자리 = 경첩 2 자리
-    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, T1[0], T1[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape"),
-             box("경첩 2", x2r - 3, x2r + GAP + 3, T2[0], T2[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape")]
+    # 2026-12-12 사용자: 경첩마다 위·아래 두 곳 (G.TAPES1·TAPES2)
+    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape") for t in G.TAPES1]
+    tapes += [box("경첩 2", x2r - 3, x2r + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, "#8e24aa", "tape") for t in G.TAPES2]
     strip += tapes
     LY = 16.0
     lift = {"lid": (0, LY + 52, 22), "tft": (0, LY, -48)}
