@@ -29,13 +29,15 @@ GEN_REL = "docs/gen_fold_case_draft.py"
 # 실제 공구 Ø3.0 (R 1.5), 업체 경로는 명목 Ø2.7 보정. 자를 선 → 실제 = "빈 곳"을 공구 중심 영역(침식 E)으로 줄였다가 실제 공구 R로 넓힘.
 #  - 공구 한 번 홈 (도면 폭 ≤ 2.7): E 1.349 → 폭 3.0, 길이 +0.3 (생성기 PASS_GROW)
 #  - 그보다 넓은 구멍·홈: E 1.30 → +0.40 (생성기 POCKET_GROW, 시험 조각 실측)
-#  - 바깥선 (노치·톱니 포함): E 1.349 → 한쪽 0.15 깎임 (생성기 OUT_SHRINK 모델값, 실측 평균 약 0.1)
+#  - 바깥선 (곧은 변): E 1.349 → 한쪽 0.15 깎임 (생성기 OUT_SHRINK 모델값, 실측 평균 약 0.1)
+#  - 바깥선에서 열린 노치·톱니 사이 (폭 8 미만): E 1.30 → +0.40 (시험 조각 B 실측 2026-12-12, master-plan 메모 2 해결)
 #  - 안쪽 모서리는 공구 R 1.5로 둥글어짐 (도그본은 그 자리를 비움), 재료 쪽 볼록 모서리는 날카롭게 남음
 #  - TFT 개구부: 사용자가 칼로 모서리를 직각으로 → 도면 사각 + 한쪽 0.2 (직각)
 R_REAL = 1.5
 E_PASS = 1.349
 E_POCKET = 1.30
 TOOL_D = 2.7
+OPEN_R = 4.0   # 바깥선 오목한 곳 (노치·톱니 사이·컷아웃) 가려내는 반지름: 폭 8 미만
 QS = 12   # 원·호 나눔 (shapely quad_segs)
 SIMPLIFY = 0.01   # 3D로 올리기 전 꼭짓점 줄임 (10 µm 이내 한 줄 위 점) → STEP 크기
 
@@ -102,7 +104,15 @@ def real_2d(g, outline_path, holes, mode="real", square_holes=()):
     # 바깥선: 재료 바깥 빈 곳을 열기 (E_PASS)
     minx, miny, maxx, maxy = out.bounds
     frame = sbox(minx - 10, miny - 10, maxx + 10, maxy + 10)
-    void_out = _open_void(frame.difference(out), E_PASS)
+    fv = frame.difference(out)
+    void_out = _open_void(fv, E_PASS)
+    # 바깥선에서 열린 노치·톱니 사이 (폭 < 2 × OPEN_R): 포켓처럼 +0.40 (시험 조각 B 실측 2026-12-12: 6.10 → 6.52, 3.10 → 3.50)
+    recess = fv.difference(fv.buffer(-OPEN_R, quad_segs=QS).buffer(OPEN_R, quad_segs=QS))
+    # 공구 한 번 폭 (도면 ≤ 2.7, 판 한 장 노치 등)은 그대로 3.0 (E_PASS): 그보다 넓은 것만
+    rw = TOOL_D / 2 + 0.01
+    recess = recess.buffer(-rw, quad_segs=QS).buffer(rw, quad_segs=QS)   # 폭 2.7 이하 부분은 사라짐
+    if not recess.is_empty:   # 노치 입구는 지름 8 원이 못 들어가 recess가 약 1.1 덜 옴 → 전체 빈 곳을 E_POCKET으로 연 것을 recess + 1.6 안에서만 씀
+        void_out = void_out.union(_open_void(fv, E_POCKET).intersection(recess.buffer(1.6, quad_segs=QS)))
     mat = out.difference(void_out)
     for i, p in enumerate(hp):
         if i in square_holes:
@@ -292,4 +302,6 @@ def intended(a, b):
         return "점퍼 ↔ 핀 (꽂힘)"
     if any(n.startswith("레인 듀폰") for n in s) and "레인 5단" in s:
         return "듀폰 ↔ 레인 소켓 (꽂힘)"
+    if any(n.startswith("레인 듀폰") for n in s) and any(n.startswith("테이프 힌지 1") for n in s):
+        return "허용 (사용자 2026-12-12 \"그대로 둠\"): 레인 맨 아래 단 듀폰이 테이프 힌지 1 (천 테이프 0.3)을 약 0.1 누름 (레인 테이프 0.2)"
     return None

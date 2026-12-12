@@ -72,7 +72,7 @@ def compare(g, P, mode="real"):
                         cls = "공구 R 모서리"
                     elif w <= CORR_W:
                         cls = "보정 수준"
-                    elif abs(w - (g.SEAT_OVER + g.OUT_SHRINK)) <= 0.03 or abs(w - g.SEAT_OVER) <= 0.03:
+                    elif any(abs(w - (g.SEAT_OVER + d)) <= 0.03 for d in (0.0, g.OUT_SHRINK, g.POCKET_GROW / 2)):
                         cls = "SEAT_OVER (규칙 3)"
                     else:
                         cls = "형상 차이"

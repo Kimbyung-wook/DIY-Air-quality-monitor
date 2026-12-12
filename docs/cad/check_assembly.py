@@ -349,13 +349,13 @@ def run(args):
     return report, groups
 
 
-VERDICTS = ("간섭", "끼임", "모서리 눌림", "의도")
+VERDICTS = ("간섭", "끼임", "모서리 눌림", "허용", "의도")
 
 
 def verdict(o, why=None):
     """최종 상태 겹침 판정: 의도 (꽂힘) / 모서리 눌림 (보정 규칙 3 "판 끝 모서리 살짝 눌림"·부품 모서리) / 끼임 (면, 얇음) / 간섭 (부피)."""
     if why:
-        return "의도"
+        return "허용" if why.startswith("허용") else "의도"
     return {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
 
 
