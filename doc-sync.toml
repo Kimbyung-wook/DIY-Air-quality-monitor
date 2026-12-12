@@ -33,7 +33,7 @@ path = "docs/spec/traceability.md"
 id_pattern = 'REQ-[A-Z]+-\d+'
 status_column = -1                # 상태 칸 위치(-1 = 마지막 칸)
 segment_separator = "§§"          # traceability 상태 칸은 "구현 · 실물 확인 (...)" 형식 → 나누지 않고 칸 전체를 봄
-confirm_prefixes = ["구현 · 실물 확인", "구현 · 실물 부분 확인", "구현 · 시험 통과 · 실물 확인", "구현 · 시험 통과 · 실물 부분 확인"]  # "실물 미확인"은 해당 없음
+confirm_prefixes = ["구현 · 실물 확인", "구현 · 실물 부분 확인", "구현 · 시험 통과 · 실물 확인", "구현 · 시험 통과 · 실물 부분 확인", "폐기 (실물"]  # "실물 미확인"은 해당 없음. "폐기 (실물 … 확인 NodeMCU-32S, 폐기 전)" = 폐기 전 확인 기록이 VERIFY_LOG에 있는 폐기 행 (2026-12-12)
 
 # 확인 기록(실기·환경 확인의 근거). 표 칸 순서를 columns로 지정
 [verify_log]

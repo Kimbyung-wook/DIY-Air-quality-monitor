@@ -12,6 +12,21 @@
 
 ## 미출시
 
+- [확인] 2026-12-09 시험 조각(fit-coupon) 가공 먼저 → 실측 후 본 가공(사용자, 업체에 전달) — 문서 영향: docs/project-log.md, docs/measurements/2026-12-09-fit-coupon.md — 반영: ☑
+- [확인] 2026-12-12 시험 조각 실측: 실제 절삭 약 Ø3.0, 구멍 +0.40, 깊이 정확, 판 3.00, 인서트 Ø4.2 확정(사용자) → 보정 규칙 v2 — 문서 영향: docs/spec/decisions.md#dec-hw-21, docs/spec/fabrication.md — 반영: ☑
+- [확인] 2026-12-12 화면 유리(4.0) 앞면을 앞벽과 평평, 개구부 모서리는 칼로 직각(사용자) — 문서 영향: docs/spec/decisions.md#dec-hw-22 — 반영: ☑
+- [확인] 2026-12-12 TFT 고정은 볼트 대신 1T 양면 테이프(PCB 앞면 ↔ 앞벽), 인서트 구멍·보강판은 남김(사용자) — 문서 영향: docs/spec/decisions.md#dec-hw-15, docs/build-manual.md — 반영: ☑
+- [확인] 2026-12-12 TFT는 듀폰 점퍼, NodeMCU는 핀헤더 빼고 납땜, 점퍼 안 B(판1+판2 위 컷아웃), 패널 어셈블리 넣은 뒤 점퍼 꽂기(사용자) — 문서 영향: docs/spec/decisions.md#dec-hw-23, docs/wiring-harness.md — 반영: ☑
+- [확인] 2026-12-12 조립 경로 전 구간 간섭 검사, 조립 순서 고정(사용자) — 문서 영향: docs/spec/decisions.md#dec-hw-24 — 반영: ☑
+- [확인] 2026-12-12 판1 재배치(레인 위, 캡 양옆, 격벽 3T), 지지판 홈 36.5·걸림 탭 내림, ZE07 내림, 옆벽은 USB 외 구멍 없음(사용자) — 문서 영향: docs/gen_fold_case_draft.py, docs/spec/design.md#des-hw-10 — 반영: ☐
+- [확인] 2026-12-12 클리어런스: 판 ↔ 옆벽 0, 탭 끝 0, 뒤 연장 3.5·TFT 개구부 0.2·USB 0.2·안쪽 높이 86 유지(사용자) — 문서 영향: docs/spec/design.md#des-hw-12 — 반영: ☑
+- [확인] 2026-12-12 스탠드 7 → 8, 바깥 57 × 100 × 62.6, 높이 100은 보기 좋게 정한 설계 값(요구사항 상한 아님)(사용자) — 문서 영향: docs/spec/design.md#des-hw-11, docs/spec/requirements.md — 반영: ☑
+- [확인] 2026-12-12 원판: 판2 반전 배치, 받침 15(사용자) — 문서 영향: docs/spec/design.md#des-hw-14 — 반영: ☑
+- [확인] 2026-12-12 REQ-HW-08~19 수용(사용자) — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
+- [확인] 2026-12-12 용어집 승인(혀 → 탭 등), 생성기 변수 이름은 코드 안정화 뒤(사용자) — 문서 영향: docs/spec/glossary.md, docs/gen_fold_case_draft.py — 반영: ☑
+- [확인] 2026-12-12 3D 모델(build123d) 도입, 3D 실제 크기 ↔ 2D DXF 가공 보정 분리, 문서 그림은 실제 크기(사용자) — 문서 영향: docs/spec/design.md#des-hw-16, docs/cad/README.md — 반영: ☑
+- [확인] 2026-12-12 기압 센서는 지금 안 달고 나중 검토(사용자) — 문서 영향: docs/project-log.md, docs/sensors.md — 반영: ☑
+- [확인] 2026-12-12 옛 버전 그림·문서는 백업 후 현재 기준으로 새로 만들기(사용자) — 문서 영향: docs/old/, docs/case-layout.svg, README.md — 반영: ☑
 - [확인] 2026-12-08 mDNS 없는 장치를 앱에 더하는 길(/24 스캔·가짜 장치 mDNS 광고)은 지금은 두기(사용자) — 문서 영향: docs/spec/decisions.md#dec-st-06 — 반영: ☑
 - [확인] 2026-12-08 Hub v3, BwAQM10in1 2026-12-07T15:18:28 채널 배포 뒤 앱 주변 기기 검색 → 빈 기기 안 생김, logcat `기기 추가 안 함`(사용자·PM 세션) — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md — 반영: ☑
 - [ST] 기기 검색이 mDNS로 못 찾을 때 빈 수동 기기 '공기질 측정기 (IP 입력 필요)'를 더는 만들지 않음, 로그만 (REQ-ST-02 폐기 → REQ-ST-19, DEC-ST-06). 예전 `aqmon-manual` 기기는 그대로 동작 — 문서 영향: docs/spec/requirements.md, docs/spec/design.md#des-st-02, docs/spec/decisions.md#dec-st-06, docs/spec/traceability.md, docs/edge/install.md, docs/build-manual.md, docs/project-log.md — 반영: ☑

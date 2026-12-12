@@ -7,17 +7,17 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함, 전체 184 = 유효 160 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 전체 184 = 유효 160 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
-| 실물 부분 확인 | 18 | 구현 · 실물 부분 확인 11, 구현 · 시험 통과 · 실물 부분 확인 7 |
-| 실물 미확인 | 99 | 구현 · 실물 미확인 96, 구현 · 시험 통과 · 실물 미확인 3 |
+| 실물 부분 확인 | 17 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 7 |
+| 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
 | 설계 | 18 | 설계 초안 5: 4, 설계 14 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 폐기 | 24 | 대체 ID는 상태 칸에 |
+| 폐기 | 24 | 대체 ID는 상태 칸에. 폐기 전 실물 확인 기록이 있으면 "폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전)" (VERIFY_LOG 대조용) |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -27,7 +27,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 16 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 7 | 36 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 9 | 0 | 0 | 0 | 2 |
@@ -154,13 +154,13 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 49: 확인 7 · 부분 6 · 미확인 36. 폐기 14.
+유효 50: 확인 7 · 부분 6 · 미확인 37. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-UI-01 | DES-UI-01, DES-UI-05, DES-NET-07 | DEC-PWR-01, DEC-UI-28, DEC-UI-30, DEC-UI-49 | src/display/screen_main.cpp, lib/ui/ui_logic (`formatClock`·`wifiBars`), lib/ui/touch_layout.h (`kMenuButton`) | test_ui, test_menu, H | VER-UI-01 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-01] |
 | REQ-UI-02 | DES-UI-01 | DEC-UI-01 | src/display/screen_main.cpp | H (시뮬레이터) | VER-UI-02 (H) | 구현 · 실물 미확인 |
-| REQ-UI-03 | — | DEC-UI-41 | — | — | — | 폐기 → REQ-UI-48 (2026-12-05) |
+| REQ-UI-03 | — | DEC-UI-41 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-UI-48 (2026-12-05) |
 | REQ-UI-04 | DES-UI-01 | DEC-UI-03 | lib/ui/items.h | H | VER-UI-04 (H) | 구현 · 실물 미확인 |
 | REQ-UI-05 | DES-UI-04 | DEC-UI-04 | lib/ui/alert | test_ui | VER-UI-05 (T) | 구현 · 실물 미확인 |
 | REQ-UI-06 | DES-UI-05 | — | src/display | H | VER-UI-06 (H) | 구현 · 실물 미확인 |
@@ -205,7 +205,7 @@
 | REQ-UI-45 | — | DEC-UI-43 | — | — | — | 폐기 → REQ-UI-51 (2026-12-05) |
 | REQ-UI-46 | DES-UI-03 | DEC-UI-40 | lib/touch (`SwipeUp`·`SwipeDown`), lib/ui/menu | test_touch `test_swipe_up_and_down`, test_menu `test_graph_swipe_cycles_items_both_ways` | VER-UI-46 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-47 | DES-UI-01 | DEC-UI-41 | lib/ui/menu (`Page::FontSizes`), lib/ui/touch_layout.h (`kFontRowH`), src/display/screen_fonts.cpp (`drawFontSizes`) | test_menu `test_font_sizes_page_scrolls`, 시뮬레이터 font_sizes.png | VER-UI-47 (T·H) | 구현 · 실물 미확인 |
-| REQ-UI-48 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29, DEC-UI-41 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-48 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-03] (굵게 → 보통 14는 실물 미확인) |
+| REQ-UI-48 | DES-UI-01, DES-UI-05 | DEC-UI-02, DEC-UI-16, DEC-UI-28, DEC-UI-29, DEC-UI-41 | src/display/screen_main.cpp, src/display/draw_util.h | H | VER-UI-48 (H) | 구현 · 실물 미확인[^ui-48-dev] |
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44, DEC-UI-45 | lib/ui/menu (`onGraphDrag`·관성 `tick`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel` "-HH:MM"·`graphTickLabelEvery`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·관성 시험 (b9941f2)·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels` (HH:MM·반올림·0 = 지금·4분 글자, 2787fd8), 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-51] |
@@ -292,7 +292,7 @@
 | REQ-ST-17 | DES-ST-06 | DEC-SEC-06 | edge-driver/src/init.lua (`subscribe` 401, `refresh`) | Edge test_driver_flow (받은 토큰 401 → 지우고 다시 페어링) | VER-ST-17 (T) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-ST-18 | DES-ST-06, DES-NET-03 | DEC-ST-05 | edge-driver/src/init.lua (`resubscribe_reason`), lib/api (`buildStatus` `hub_registered`·`time_synced`) | Edge test_driver_flow (hub_registered·time_synced false, uptime 감소), test_api (test_status_json) | VER-ST-18 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S·Hub v3)[^st-18] |
 | REQ-ST-19 | DES-ST-02 | DEC-ST-06 | edge-driver/src/aq/discovery.lua (`handler`) | Edge test_driver_flow (못 찾으면 아무 기기도 만들지 않음, 예전 수동 기기가 있어도 그대로) | VER-ST-19 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-19] |
-| REQ-ST-02 | DES-ST-02 | DEC-ST-06 | — | — | — | 폐기 → REQ-ST-19 (2026-12-08)[^st-02] |
+| REQ-ST-02 | DES-ST-02 | DEC-ST-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-ST-19 (2026-12-08)[^st-02] |
 | REQ-ST-90 | — | DEC-ST-04 | — | — | — | 폐기 (앱 자동화) |
 
 ## 9. 데이터 (DATA)
@@ -303,10 +303,10 @@
 |---|---|---|---|---|---|---|
 | REQ-DATA-01 | DES-DATA-01 | — | lib/history | test_history | VER-DATA-01 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-07 | DES-DATA-01 | DEC-UI-31 | lib/history (`k10m`) | test_history (`test_ten_second_points_for_10m_graph`) | VER-DATA-07 (T) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 → REQ-DATA-09 → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
-| REQ-DATA-09 | — | — | — | — | — | 폐기 → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
-| REQ-DATA-10 | — | DEC-DATA-05 | — | — | — | 폐기 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
-| REQ-DATA-11 | — | DEC-DATA-06 | — | — | — | 폐기 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-08 | — | DEC-UI-40, DEC-DATA-02 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-09 → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-09 | — | — | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-10 → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-10 | — | DEC-DATA-05 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
+| REQ-DATA-11 | — | DEC-DATA-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-12 (2026-12-06) |
 | REQ-DATA-12 | DES-DATA-01 | DEC-DATA-07, DEC-DATA-06, DEC-DATA-05, DEC-SYS-03, DEC-DATA-02, DEC-UI-40 | lib/history (`PeriodInfo::capacity` 3단, Tier 360·360·144 (c4acc09), `setTierAllocator`·32비트 묶음 (35ce6b8), 30일 단 삭제 (5b50649), `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김 360줄, `/h30.bin` 부팅 때 지움), src/main.cpp (`tierAllocIramFirst`, `sampleHistory`, 부팅 로그 IRAM·DRAM) | test_history `test_restore_old_three_day_file_keeps_last_24h`·`test_compact_old_three_day_file_to_24h` (c4acc09)·할당기·할당 실패 안전·32비트 묶음 (35ce6b8)·`test_restore_old_h1_file_then_hold_six_hours`·`test_minute_batch_of_ten_with_epochs`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-12 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-12] |
 | REQ-DATA-02 | DES-DATA-01 | DEC-DATA-06 | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-02, DEC-DATA-06 | lib/history (graph_history, history_compact), src/storage (`/h30.bin` 부팅 때 지움, 0.3.2) | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
@@ -366,3 +366,4 @@
 [^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
 [^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한 40KB (사용자 2026-12-06): 24시간 최소 40KB 이상은 미확인, 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].
+[^ui-48-dev]: 2026-12-12 doc-sync 대조로 고침: 전에는 "실물 부분 확인 (NodeMCU-32S)"였으나 근거가 옛 REQ-UI-03 때 2026-12-03 확인뿐 ([^ui-03], 배치·글자 크기가 바뀌기 전). REQ-UI-48 배치 (2026-12-05)·굵게 → 보통 14는 기기에서 본 기록이 없음 (VERIFY_LOG).
