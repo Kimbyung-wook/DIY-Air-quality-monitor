@@ -257,6 +257,7 @@ POCKET_GROW = 0.40                   # 폭 > TOOL_D 구멍·홈: 실제 = 도면
 OUT_SHRINK = PASS_GROW / 2           # 바깥선 한쪽 줄어듦 (모델 0.15, 실측 평균 약 0.1) → 살 검사에만 (바깥선은 보정 안 함, 규칙 6)
 SEAT_OVER = 0.75                     # 판 끝이 앉는 닫힌 홈 끝·노치 바닥을 더 깎는 길이 (규칙 3, 도그본 대신)
 FIT_LEN = POCKET_GROW / 2            # 길이가 중요한 받는 노치·창: 원하는 실제 크기보다 한쪽 0.2 작게 그림 (규칙 4)
+# 열린 노치도 +0.40 실측 확인 (2026-12-12 사용자, 시험 조각 B 노치 6.10 → 6.52 (+0.42), 3.10 → 3.50 (+0.40)) → 규칙 4 그대로
 LONG_SCALE_NOTE = "긴 변 138이 A·B 모두 −0.42 ~ −0.43 → 가로 축 배율 약 −0.3% 가능성 (메모만, 보정 안 함)"
 
 
@@ -3877,7 +3878,7 @@ def fab_check():
     # 4) 보정 규칙 (2026-12-12)
     ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 클리어런스 0), "
               f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 걸림 탭 노치 깊이 {EAR_CUT:g} (걸림 탭 {EAR_H:g} + {SEAT_OVER:g}, 판1+2 {EAR_CUT_P12:g}), "
-              f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g}. USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
+              f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g} (열린 노치 +0.4 실측 확인 2026-12-12, 시험 조각 B 6.10 → 6.52 · 3.10 → 3.50). USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
     ok.append(f"인서트 구멍 Ø{INS_HOLE:g} 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, "
               f"실제 약 Ø{INS_HOLE + PASS_GROW:.1f}~{INS_HOLE + POCKET_GROW:.1f} < 인서트 {INS_D:g}. 지지판 인서트 ↔ 핀헤더 개구부 실제 살 약 "
               f"{min(slot_dist(hx, hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2 - POCKET_GROW / 2 - OUT_SHRINK:.2f} (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~")
