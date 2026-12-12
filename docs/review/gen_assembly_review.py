@@ -154,12 +154,53 @@ def doublers():
     return p
 
 
+def tft_jumper():
+    """04: TFT 핀헤더에 듀폰 점퍼 (사용자 실측 PCB 뒤 약 20)."""
+    IH, TP = G.IH, G.TP
+    zj = G.Z_TFT_BACK + G.JUMPER_Z
+    tip = G.Z_TFT_BACK + G.TFT_HDR_H + G.PIN_FULL
+    hy0, hy1 = G._pin_row - G.DUPONT_W / 2, G._pin_row + G.DUPONT_W / 2
+    plastic_b = G.Z_TFT_BACK + G.TFT_HDR_H
+    rail = [p for p in G.PARTS if p[7] == "레인 5단"][0]
+    ams = [p for p in G.PARTS if p[7].startswith("AMS")][0]
+    cap = [p for p in G.PARTS if p[7] == "1000µF 3.3V"][0]
+    up = 14.0   # 판 묶음이 내려오는 중 (최종보다 위)
+    shapes = [
+        ("r", -G.TW, 40, 0, IH + G.TW, "#b0bec5", "앞벽"),
+        ("r", G.Z_TFT_PCB, 40, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+        ("r", G.Z_TFT_BACK, G._pin_row - G.HDR_HALF_W, plastic_b, G._pin_row + G.HDR_HALF_W, "#424242", ""),
+        ("r", G.Z_PLATE_F, 40, G.Z_PLATE_B, G.PIN_SLOT[2], PLATE, "받침판"),
+        ("l", G.Z_PLATE_F, G.PIN_SLOT[2], G.Z_PLATE_F, IH, "#6a1b9a", True),
+        ("l", G.Z_PLATE_B, G.PIN_SLOT[2], G.Z_PLATE_B, IH, "#6a1b9a", True),
+        ("r", plastic_b, hy0, plastic_b + G.DUPONT_L, hy1, "#263238", "듀폰 14"),
+        ("r", plastic_b + G.DUPONT_L, hy0 + 0.6, zj, hy1 - 0.6, WIREC, ""),
+        ("l", G.Z_P1 - rail[6], rail[5] + up, G.Z_P1, rail[5] + up, "#8d6e63", True),
+        ("l", G.Z_P1 - rail[6], rail[4] + up, G.Z_P1 - rail[6], rail[5] + up, "#8d6e63", True),
+        ("l", G.Z_P1 - cap[6], cap[5] + up, G.Z_P1, cap[5] + up, "#c62828", True),
+        ("l", G.Z_P1 - cap[6], cap[4] + up, G.Z_P1 - cap[6], cap[5] + up, "#c62828", True),
+        ("r", G.Z_P1 - rail[6], rail[4], G.Z_P1, rail[5], "#bcaaa4", "레인"),
+        ("r", G.Z_P1 - ams[6], ams[4], G.Z_P1, ams[5], "#ef9a9a", "AMS"),
+        ("r", G.Z_P1, 40, G.Z_P1 + TP, IH, PANEL, "판1"),
+        ("r", -G.TW, IH, 30, IH + G.TW, "#eceff1", "뚜껑"),
+    ]
+    gaps = [(zj, hy0, G.Z_P1, hy1, f"판1 앞면까지 {G.Z_P1 - zj:.1f}", (40, -50)),
+            (G.Z_P1 - rail[6], hy1 + 0.2, G.Z_PLATE_B + 12.7, hy1 + 0.6, "판 묶음 내릴 때 레인·캡이 점퍼 띠를 지남", (-30, -90)),
+            (tip, hy0 - 1.2, G.Z_P1, hy0 - 0.8, f"묶음 뒤에 꽂을 자리 {G.Z_P1 - tip:.1f} < 하우징 14", (20, 60))]
+    return R.render("04-tft-jumper", f"TFT 핀헤더에 듀폰 점퍼 (사용자 실측: PCB 뒤 약 {G.JUMPER_Z:g} → Z {zj:.1f})", "옆에서 (Z 가로 = 앞 → 뒤, X 약 20)", shapes, gaps, [
+        f"!지금 설계는 점퍼 안 씀: 핀을 헤더 위 2만 남기고 선 납땜 (DEC-HW-11) → 핀 끝 Z {G.Z_PIN_B:g}, 아래 문제 없음",
+        f"점퍼를 쓰면 (긴 핀 {G.PIN_FULL:g} 3), 핀 끝 Z {tip:.1f}): 최종 자리는 들어감 (판1 앞면까지 1.2, 하우징 위 Y {hy1:.1f} < 뚜껑 86, 판1 부품은 Y 74.5 아래)",
+        "그러나 조립이 안 됨: ① 받침판을 긴 핀 뒤에서 걸치면 귀가 옆벽 뚜껑 혀 (10.75)에 걸림 ② 점퍼를 먼저 꽂으면 판 묶음의",
+        f"   레인·캡·AMS·NodeMCU가 내려오며 점퍼 띠를 지남 (점선) ③ 묶음 뒤에 꽂으면 자리 {G.Z_P1 - tip:.1f} < 하우징 14 ④ 14핀 하우징 35.6 > 받침판 홈 34.8",
+        "해결안: 납땜 유지 (추천) / 직각 듀폰 (약 9, 실측): 혀 14.7 뒤로 + 홈 넓힘 + 묶음 뒤에 꽂기 / 일자 점퍼: 깊이 +2.3 이상",
+    ], view=(-4, 40, 30, IH + G.TW + 1))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
     lid0 = min(z0 for z0, _z1 in G.FJ_SIDE_LID if z0 > G.Z_PLATE_F)
     out = [join("01-plate-start-window", [plate_start("지금", lid0), plate_start("옆벽 혀 12.0으로", 12.0)]),
-           tft_wires(), doublers()]
+           tft_wires(), doublers(), tft_jumper()]
     for p in out:
         print("wrote", p)
 

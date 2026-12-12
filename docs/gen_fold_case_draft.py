@@ -353,6 +353,7 @@ TFT_GLASS = (TFT_LCD_L, TFT_W)               # 창 기준 = 화면 유리 (길�
 TFT_WIN_M = 0.2                              # 앞벽 창 = 유리 + 0.2/쪽 (~~보이는 영역 + 0.5/쪽~~) → 자를 선 = 유리 크기 (규칙 4). 네 모서리 도그본 없음 (사용자가 칼로 직각)
 TFT_TAPE_T = 1.0                             # TFT PCB 앞면 ↔ 앞벽 안쪽 양면 테이프 (사용자 "1mm 정도") = 유리 4.0 − 앞벽 3
 FRONT_RIB_MIN = 3.0                          # 앞벽 테두리 살 (창 ↔ 톱니·가장자리) 최소 (PM 2026-12-12)
+DUPONT_W = 2.54                              # 듀폰 하우징 한 핀 폭 (1핀 하우징 = 피치) 3)
 DUPONT_L = 14.0                              # 듀폰 하우징 길이 (핀헤더에 꽂을 때) 3)
 # sen68 (SEN6x 데이터시트 v1.0 p56): 55.2 × 25.6 × 21.3, 면 A 팬 Ø20.5 (42.4, 12.8), Ø6 (6.7, 18.2),
 #        □7 x 3.2~10.2 y 2.8~9.8, 커넥터 x 17~32 y 3.7~8.3 1) — 커넥터는 면 B (환풍구 반대면, 실물 확인 2026-12-04)
@@ -1312,6 +1313,39 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
 
 
 # ================================================================ 겹침 검사
+# TFT 핀헤더에 듀폰 점퍼를 꽂는 경우 (2026-12-12 사용자 실측: "점퍼핀을 연결하면 TFT PCB 판으로부터 약 20mm 공간이 필요").
+# 지금은 안 씀 (TFT_JUMPER False: 핀 2만 남기고 선 납땜, DEC-HW-11). 켜면 아래 검사가 경고로 바뀜
+TFT_JUMPER = False
+JUMPER_Z = 20.0          # PCB 뒷면 → 점퍼 하우징·선 곧은 부분 끝 (사용자 실측 약 20)
+PIN_FULL = 6.0           # 자르지 않은 핀헤더 핀 (플라스틱 위) 3)
+
+
+def tft_jumper_check():
+    """점퍼 부피 (PCB 뒷면 ~ +JUMPER_Z, 핀 줄 Y ± 하우징 반폭)와 받침판 시작·판 묶음 내림·꽂는 손 자리·뚜껑. [(통과, 글)]"""
+    zj = Z_TFT_BACK + JUMPER_Z
+    ytop = _pin_row + DUPONT_W / 2
+    tip = Z_TFT_BACK + TFT_HDR_H + PIN_FULL
+    lid_tab = min(z0 for z0, _z1 in FJ_SIDE_LID if z0 > Z_PLATE_F)
+    hx0, hx1 = TFT_X0 + TFT_W / 2 - 7 * DUPONT_W, TFT_X0 + TFT_W / 2 + 7 * DUPONT_W
+    sweep = [p[7] for p in PARTS if p[0] == "P1" and Z_P1 - p[6] < zj and p[2] < hx1 and hx0 < p[3]]
+    free_z = Z_P1 - tip
+    probs = []
+    if tip + 0.5 + TP > lid_tab:
+        probs.append(f"받침판 시작: 긴 핀 끝 Z {tip:.1f} 뒤에서 걸치면 귀 뒤 {tip + 0.5 + TP:.1f} > 옆벽 뚜껑 혀 {lid_tab:g} (혀를 {tip + 0.6 + TP:.1f} 뒤로 옮겨야)")
+    if sweep:
+        probs.append(f"점퍼를 먼저 꽂으면 판 묶음이 내려올 때 {'·'.join(sweep)} (앞 끝 Z < {zj:.1f})가 점퍼 띠 (Y 약 {_pin_row - DUPONT_W / 2:.1f}~{ytop:.1f})를 지나며 부딪힘")
+    if free_z < DUPONT_L:
+        probs.append(f"판 묶음 뒤에 꽂으면: 핀 끝 {tip:.1f} ↔ 판1 앞면 {Z_P1:g} = {free_z:.1f} < 하우징 {DUPONT_L:g} → 곧게 밀어 꽂을 수 없음")
+    if 14 * DUPONT_W > PIN_SLOT[1] - PIN_SLOT[0]:
+        probs.append(f"14핀 하우징 폭 {14 * DUPONT_W:.1f} > 받침판 홈 폭 {PIN_SLOT[1] - PIN_SLOT[0]:.1f}")
+    lid = ytop <= IH
+    msg = (f"TFT 점퍼 (사용자 실측 PCB 뒤 {JUMPER_Z:g} → Z {zj:.1f}, 판1 앞면 {Z_P1:g}까지 {Z_P1 - zj:.1f}; 최종 자리 판1 부품은 Y {max(p[5] for p in PARTS if p[0] == 'P1'):.1f} 아래라 안 닿음, "
+           f"하우징 위 끝 Y {ytop:.1f} ≤ 뚜껑 {IH:g}{'' if lid else ' 아님'}): "
+           + ("; ".join(probs) if probs else "조립 경로 문제 없음")
+           + (" → 지금은 점퍼 안 씀 (핀 2만 남기고 선 납땜, DEC-HW-11)" if not TFT_JUMPER else ""))
+    return [(not TFT_JUMPER or not probs, msg)]
+
+
 def plate_path_check():
     """받침판 끼우는 길 (TFT가 앞벽에 먼저 붙은 뒤): 단계마다 (ok?, 글).
     상자 = 받침판 몸통 (홈 빼고). 장애물 = TFT 뒤에서 받침판 Z 범위로 나오는 것 (핀·납땜 선, 핀헤더 플라스틱, SD 슬롯, PCB 뒷면 소자)."""
@@ -1504,11 +1538,8 @@ def check():
         pv = plate_path_check()
         for good, msg in pv:
             (ok if good else warn).append(msg)
-    zd = Z_TFT_BACK + TFT_HDR_H + DUPONT_L
-    ok.append(
-        f"참고: 듀폰 하우징 {DUPONT_L:g} 3) 꽂으면 뒤 끝 Z {zd:.1f} > 판1 앞면 {Z_P1:g} → 안 됨, "
-        f"핀 헤더 위 {TFT_PIN_LEFT:g}만 남기고 선 납땜 (DEC-HW-11) 유지" if zd + WIRE_CLR > Z_P1 else
-        f"듀폰 하우징 {DUPONT_L:g} 3) 뒤 끝 Z {zd:.1f} ≤ 판1 앞면 {Z_P1:g}")
+    for good, msg in tft_jumper_check():
+        (ok if good else warn).append(msg)
     # 판1 ZE07 핀 끝 따냄
     for x0, x1, y0, y1, lab in P1_CUTS:
         r = (x0, x1, y0, y1)
