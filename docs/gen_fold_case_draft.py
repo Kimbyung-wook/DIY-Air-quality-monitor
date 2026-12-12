@@ -3132,9 +3132,11 @@ def _flat_holes(holes):
     return [path_flat(h[1]) if h[0] == "p" else (h[1], h[2], h[3]) for h in holes]
 
 
-def sheet_label_xy(n, holes, bb, scale=1.0, margin=3.0, strict=False):
+def sheet_label_xy(n, holes, bb, scale=1.0, margin=3.0, strict=False, outline=None):
     """판 이름(2줄, 약 15 × 7.5) 자리: 가운데에서 가까운 순으로 구멍·창 사각과 안 겹치는 곳.
-    scale = 글자 크기 비율, strict = 자리 없으면 None (DXF가 더 작은 글자로 다시 찾음)."""
+    scale = 글자 크기 비율, strict = 자리 없으면 None (DXF가 더 작은 글자로 다시 찾음).
+    outline = 바깥선 경로: 주면 글자 사각이 바깥선 안에 있고 바깥선에서 margin 떨어진 곳만 (2026-12-12 PM: 앞벽 이름이 발 사다리꼴 따냄에 겹침)."""
+    ol = path_flat(outline) if outline else None
     x0, y0, x1, y1 = bb
     hw, hh = max(len(n) * 1.9, 7.5) * scale, 4.2 * scale
     boxes = []
@@ -3152,6 +3154,11 @@ def sheet_label_xy(n, holes, bb, scale=1.0, margin=3.0, strict=False):
         r = (lx - hw, ly - hh - 1.0, lx + hw, ly + hh)
         if r[0] < x0 + margin or r[2] > x1 - margin or r[1] < y0 + margin or r[3] > y1 - margin:
             continue
+        if ol:
+            m = margin
+            samp = [(r[0] - m + (r[2] - r[0] + 2 * m) * i / 6, r[1] - m + (r[3] - r[1] + 2 * m) * j / 4) for i in range(7) for j in range(5)]
+            if not all(_inside(q, ol) for q in samp) or any(r[0] - m < q[0] < r[2] + m and r[1] - m < q[1] < r[3] + m for q in ol):
+                continue
         if not any(r[0] < b[2] + 0.5 and b[0] - 0.5 < r[2] and r[1] < b[3] + 0.5 and b[1] - 0.5 < r[3] for b in boxes):
             return lx, ly - 1.0
     return None if strict else (cx, cy)
@@ -3520,7 +3527,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
             continue
         # 가운데 글자 (높이 3)가 구멍·통기구와 겹치면 작게 (바닥·뚜껑은 통기구 사이 여백에 높이 1.2~1.8)
         for sc, mg in ((1.0, 3.0), (0.6, 1.5), (0.4, 1.0)):
-            at = sheet_label_xy(n, holes, bb, sc, mg, strict=True)
+            at = sheet_label_xy(n, holes, bb, sc, mg, strict=True, outline=out)
             if at:
                 break
         else:
@@ -3680,9 +3687,16 @@ def draw_sheet():
         if n.startswith("받침"):   # SCD41 받침 조각: 이름만
             T((x0 + x1) / 2, (y0 + y1) / 2 + 0.6, n, 1.8, "#0d47a1", 700, "middle")
             continue
-        lx, ly = sheet_label_xy(n, holes, (x0, y0, x1, y1))   # 이름: 구멍·창을 피한 자리 (자동)
+        for _sc, _mg in ((1.0, 3.0), (0.6, 1.5), (0.4, 1.0)):   # DXF와 같은 순서로 자리 찾기 (바깥선·창을 피함)
+            _at = sheet_label_xy(n, holes, (x0, y0, x1, y1), _sc, _mg, strict=True, outline=out)
+            if _at:
+                break
+        lx, ly = _at or ((x0 + x1) / 2, (y0 + y1) / 2)   # 이름: 구멍·창을 피한 자리 (자동)
         cx, cy = M + lx, TOPM + ly
         small = x1 - x0 < 30
+        if _at and _sc < 1.0:   # 좁은 자리 (앞벽 발 따냄 옆, 바닥·뚜껑 통기구 사이): DXF처럼 작은 글자, 크기 숫자는 뺌
+            T(cx, cy + 3.0 * _sc / 2, n, 3.0 * _sc * 1.15, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.5" paint-order="stroke"')
+            continue
         T(cx, cy, n, 2.4 if small else 3.4, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.8" paint-order="stroke"')
         T(cx, cy + (2.8 if small else 3.6), f"{x1 - x0:.0f} × {y1 - y0:.0f}" if small else f"{x1 - x0:.1f} × {y1 - y0:.1f}", 1.8 if small else 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
     T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 (혀·귀까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(혀·귀 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
