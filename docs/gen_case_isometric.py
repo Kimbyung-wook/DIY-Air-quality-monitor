@@ -116,8 +116,10 @@ def scene():
             continue
         O, A, B, N, t, grp = place[n]
         out.append(Solid(n, o, hs, O, A, B, N, t, FORMEX, grp))
-    # TFT 모듈 (액정+PCB+SD 한 상자) — 앞면은 검정
-    out.append(box("TFT", G.TFT_X0, G.TFT_X0 + G.TFT_W, G.TFT_Y0, G.TFT_Y0 + G.TFT_L, G.Z_LCD_F, G.Z_SD_B, "#263238", "tft"))
+    # TFT 모듈 두 겹 (2026-12-12 사용자: 화면 유리가 앞벽 창 안으로, TFT는 앞벽 안쪽에 양면 테이프 → 상자에 남음):
+    # PCB 77 × 43 + SD 슬롯 (초록), 화면 유리 60.5 × 43 두께 4 (검정, 핀 쪽 10 띄움, 앞면 = 앞벽 바깥면)
+    out.append(box("TFT", G.TFT_X0, G.TFT_X0 + G.TFT_W, G.TFT_Y0, G.TFT_Y0 + G.TFT_L, G.Z_TFT_PCB, G.Z_SD_B, "#66bb6a", "box"))   # 상자와 같이 (앞벽에 붙음)
+    out.append(box("TFT", G.LCD_R[0], G.LCD_R[1], G.LCD_R[2], G.LCD_R[3], G.Z_LCD_F, G.Z_TFT_PCB, "#263238", "box"))
     # 판 위 부품 (PARTS: 판1·판3은 앞면에서 앞으로, 판2는 뒷면에서 뒤로)
     for pnl, col, x0, x1, y0, y1, h, nm, _note in G.PARTS:
         c = col if isinstance(col, str) and col.startswith("#") else "#78909c"   # 생성기 부품 색 (MCU·전원·센서·기판)
@@ -250,7 +252,7 @@ def main():
         ((-TW, IH - G.EAR_H / 2, G.Z_P1 + 1), "옆벽 귀 노치\n판 귀를 걸어 높이를 맞춤", "L"),
         ((-TW, G.USB_Y, G.USB_Z), "USB-C 구멍 (왼쪽 옆벽)\n12.8 × 6.9, 앵글 플러그", "L"),
         ((-TW, 20, ID * 0.45), "옆벽 바닥 혀 구멍\n바닥 혀가 끼움 (접착)", "L"),
-        ((acx, G.LCD_C[1] + 20, -TW), "앞벽 TFT 창 (터치)\n앞벽 ↔ 터치 틈 0.5", "R"),
+        ((acx, G.LCD_C[1] + 20, -TW), "앞벽 TFT 창 = 화면 유리 크기\n유리 앞면 = 앞벽 바깥면 (평평)", "R"),
         ((IW + TW, IH * 0.55, -TW), "핑거 이음 (ㄹ자)\n앞벽·옆벽·바닥 접착", "R"),
         ((IW / 2, -TW - FH * 0.4, -TW), f"발 {FH:g} (앞벽·옆벽 연장)\n앞 사다리꼴 따냄 = 바닥 흡기", "R"),
     ], 225, 690, TOP + 30, H - 120, 52)
@@ -320,12 +322,12 @@ def main():
     labels(doc, *o2, [
         (add((IW * 0.3, IH + TW, ID * 0.5), lift["lid"]), "뚜껑 (끼움)\n귀를 눌러 판 높이를 고정", "L"),
         ((-TW, IH * 0.35, ID * 0.5), "접착한 상자\n앞벽 · 옆벽 2 · 바닥", "L"),
-        (add((G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L * 0.8, G.Z_LCD_F), lift["tft"]), f"TFT + 받침판\n덧판 {G.DBL_T:g}T ×4 + M3 × 8 인서트", "R"),
+        (add((G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L * 0.8, G.Z_PLATE_F), lift["tft"]), f"TFT 받침판 (수직으로)\n덧판 {G.DBL_T:g}T ×4, 인서트 구멍만", "R"),
         ((IW, IH * 0.75, ID * 0.5), "판 묶음 자리\n(위 그림을 접어 넣음)", "R"),
     ], 1150, 1560, 580, H - 100, 60)
     doc.text(870, 60, "② 끼움 부품", 24, "#111", "start", 700)
     doc.text(870, 88, "위: Z접기 판 묶음 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로", 15, "#444")
-    doc.text(870, 110, "아래: 끼우는 순서 TFT 받침판 → 판 묶음 (지그재그로 접어서) → 뚜껑, 모두 위에서 아래로 (초록 화살표)", 15, "#444")
+    doc.text(870, 110, "아래: 끼우는 순서 TFT (유리를 앞벽 창에, 양면 테이프) → TFT 받침판 → 판 묶음 (지그재그로 접어서) → 뚜껑, 위에서 아래로 (초록 화살표)", 15, "#444")
     doc.line(900, 550, W - 40, 550, "#eceff1", 1.2)
     doc.text(W - 40, 30, G.VERSION_NOTE, 15, "#c62828", "end", 700)
     doc.text(40, H - 30, "gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략", 13, "#777")
