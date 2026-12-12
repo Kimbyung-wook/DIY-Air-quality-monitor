@@ -975,9 +975,10 @@ FJ_SIDE_FRONT = _div(-TW, IH, FJ_V_N)[1::2]
 # 바닥 ↔ 옆벽 (Z 0..ID): 홀수 등분, 홀수 칸 = 바닥 혀 → 옆벽 관통 구멍 (양 끝은 옆벽)
 FJ_FS_N = _odd_n(ID)
 FJ_FLOOR_SIDE = _div(0.0, ID, FJ_FS_N)[1::2]
-# 바닥 ↔ 앞벽: 앞벽 아래 따냄 윗변(평평, X FT0..FT1)만 3등분, 가운데 칸 = 바닥 혀 (따냄 비탈과 살 겹침 없게)
+# 바닥 ↔ 앞벽: ~~앞벽 아래 따냄 윗변(평평, X FT0..FT1)만 3등분, 가운데 칸 = 바닥 혀~~ → 2026-12-12 사용자 "사다리꼴 윗 부분 폭만큼 키우는 건":
+# 앞벽 받는 노치 자를 선 = 따냄 윗변 그대로 (FT0..FT1, 비탈 꼭대기에서 바로 위로), 바닥 혀 = 그보다 한쪽 FIT_LEN 넓게 (규칙 4: 노치 실제 ≈ 혀)
 FT0, FT1 = -TW + FOOT_END + FOOT_RUN, IW + TW - FOOT_END - FOOT_RUN
-FJ_FLOOR_FRONT = [] if FOOT_SHAPE == "arch" else _div(FT0, FT1, 3)[1::2]
+FJ_FLOOR_FRONT = [] if FOOT_SHAPE == "arch" else [(FT0 - FIT_LEN, FT1 + FIT_LEN)]
 # 뚜껑 ↔ 앞벽 (X 0..IW): 홀수 등분, 홀수 칸 = 앞벽 혀 (위로 Y IH..IH+TW), 짝수 칸(양 끝·꼭짓점) = 뚜껑
 FJ_FL_N = _odd_n(IW)
 FJ_FRONT_LID = _div(0.0, IW, FJ_FL_N)[1::2]
@@ -1481,7 +1482,7 @@ def check():
     wmin = min(b - a for a, b in allt)
     (warn if wmin < FJ_MIN else ok).append(
         f"핑거 조인트 (톱니 깊이 {TW:g}, 받는 노치 자를 선 한쪽 −{FIT_LEN:g} → 실제 ≈ 톱니, 규칙 4): 앞벽↔옆벽 {FJ_V_N}등분 {(IH + TW) / FJ_V_N:.1f} (옆벽 혀 Y {fj_desc(FJ_SIDE_FRONT)}), "
-        f"바닥↔옆벽 {FJ_FS_N}등분 (바닥 혀 Z {fj_desc(FJ_FLOOR_SIDE)} → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 3등분 (X {fj_desc(FJ_FLOOR_FRONT)}), "
+        f"바닥↔옆벽 {FJ_FS_N}등분 (바닥 혀 Z {fj_desc(FJ_FLOOR_SIDE)} → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 폭 혀 (X {fj_desc(FJ_FLOOR_FRONT)}), "
         f"뚜껑↔앞벽 {FJ_FL_N}등분 (앞벽 혀 X {fj_desc(FJ_FRONT_LID)}), 뚜껑↔옆벽 (옆벽 혀 Z {fj_desc(FJ_SIDE_LID)}). 가장 좁은 톱니 {wmin:.1f}")
     nsp = [cut_span(z0, z1) for _, z0, z1 in SLOTS]
     gaps = [1 for t0, t1 in FJ_SIDE_LID for n0, n1 in nsp if not (t1 <= n0 or t0 >= n1)]
@@ -1496,9 +1497,11 @@ def check():
         f"옆벽 바닥 혀 구멍 자를 선 {m0[1] - m0[0]:.2f} × {m0[3] - m0[2]:.2f} × {len(SIDE_MORTISES)} (혀 {FJ_FLOOR_SIDE[0][1] - FJ_FLOOR_SIDE[0][0]:.2f} × {TW_REAL:g}, "
         f"공구 한 번 → 실제 약 {m0[1] - m0[0] + PASS_GROW:.2f} × {TOOL_REAL:g}, 혀 양 끝 {SEAT_OVER:g} 더): 아래 발 살 {FOOT_H + TW + m0[2]:.2f}, 앞 끝 살 {m0[0]:.2f}, 뒤 끝 살 {ID - SIDE_MORTISES[-1][1]:.2f} (닫힌 구멍)")
     if FJ_FLOOR_FRONT:
-        m = min(FJ_FLOOR_FRONT[0][0] + FIT_LEN - FT0, FT1 - FJ_FLOOR_FRONT[-1][1] + FIT_LEN)
-        (warn if m < FJ_MARGIN else ok).append(
-            f"바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X {FT0:g}~{FT1:g}): 살 {m:.1f}, 노치 윗면 Y 0 (바닥 윗면)")
+        x0f, x1f = FJ_FLOOR_FRONT[0]
+        n0, n1 = x0f + FIT_LEN, x1f - FIT_LEN
+        (warn if abs(n0 - FT0) > 1e-9 or abs(n1 - FT1) > 1e-9 or x1f - x0f < FJ_MIN else ok).append(
+            f"바닥↔앞벽 혀 (2026-12-12 사용자: 발 따냄 윗변 폭만큼): 앞벽 노치 자를 선 X {n0:g}~{n1:g} ({n1 - n0:g}) = 따냄 윗변 그대로 (비탈 꼭대기에서 바로 위로, 비탈과 살 없음), "
+            f"바닥 혀 X {x0f:g}~{x1f:g} ({x1f - x0f:g}, 노치보다 한쪽 {FIT_LEN:g} 넓게 → 실제 ≈ 노치), 노치 윗면 Y 0 (바닥 윗면). ~~가운데 1/3 칸 {(FT1 - FT0) / 3:.1f}~~")
     aw_, ah_ = TFT_ACTIVE
     acx_, acy_ = TFT_X0 + TFT_W / 2, LCD_C[1]
     dtop = IH - (acy_ + aw_ / 2 + TFT_WIN_M)
