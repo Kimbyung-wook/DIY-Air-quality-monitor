@@ -46,7 +46,6 @@
 <rect x="325.0" y="414.0" width="87.5" height="51.5" rx="1" fill="#c6282822" stroke="#c62828" stroke-width="0.8" />
 <rect x="352.0" y="410.0" width="58.0" height="63.5" rx="1" fill="#8d6e6322" stroke="#8d6e63" stroke-width="0.8" />
 <rect x="415.0" y="414.0" width="50.0" height="12.5" rx="1" fill="#c6282822" stroke="#c62828" stroke-width="0.8" />
-<rect x="307.5" y="409.0" width="15.0" height="71.0" rx="1" fill="#ffb30022" stroke="#ffb300" stroke-width="0.8" />
 <rect x="307.5" y="409.0" width="15.0" height="62.0" rx="1" fill="#ffb30022" stroke="#ffb300" stroke-width="0.8" />
 <rect x="415.0" y="409.0" width="62.5" height="41.5" rx="1" fill="#c6282822" stroke="#c62828" stroke-width="0.8" />
 <rect x="366.0" y="267.5" width="128.0" height="106.5" rx="1" fill="#2e7d3222" stroke="#2e7d32" stroke-width="0.8" />
@@ -145,10 +144,8 @@
 <text x="1031.0" y="396.5" font-size="8" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 5단 (12.7 실측)</text>
 <rect x="1065.0" y="298.2" width="50.0" height="25.0" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
 <text x="1090.0" y="314.8" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<rect x="957.5" y="350.5" width="15.0" height="108.9" rx="2" fill="#ffb30022" stroke="#ffb300" stroke-width="1.2" />
-<text x="965.0" y="408.9" font-size="8" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽</text>
-<rect x="957.5" y="297.5" width="15.0" height="53.0" rx="2" fill="#ffb30022" stroke="#ffb300" stroke-width="1.2" />
-<text x="965.0" y="328.0" font-size="8" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽 위 (계단)</text>
+<rect x="957.5" y="297.5" width="15.0" height="161.9" rx="2" fill="#ffb30022" stroke="#ffb300" stroke-width="1.2" />
+<text x="965.0" y="382.4" font-size="8" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽</text>
 <rect x="1065.0" y="325.8" width="62.5" height="38.9" rx="2" fill="#c6282822" stroke="#c62828" stroke-width="1.2" />
 <text x="1096.2" y="349.2" font-size="8" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117 (세움)</text>
 <rect x="1060.0" y="417.9" width="70.0" height="12.7" rx="0" fill="none" stroke="#c62828" stroke-width="1" stroke-dasharray="10 3 2 3 2 3"/>
@@ -340,10 +337,10 @@
 <line x1="1624.0" y1="433.6" x2="1624.0" y2="900.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1559.5" y1="896.0" x2="1624.0" y2="896.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1591.8" y="892.0" font-size="9" font-weight="700" fill="#0d47a1" text-anchor="middle" >레인 12.7 + 테이프 0.2 = 12.9</text>
-<line x1="1553.0" y1="690.0" x2="1553.0" y2="922.0" stroke="#78909c" stroke-width="0.8" />
+<line x1="1562.0" y1="690.0" x2="1562.0" y2="922.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1624.0" y1="690.0" x2="1624.0" y2="922.0" stroke="#78909c" stroke-width="0.8" />
-<line x1="1553.0" y1="918.0" x2="1624.0" y2="918.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="1588.5" y="914.0" font-size="9" font-weight="700" fill="#0d47a1" text-anchor="middle" >격벽 14.2 (X 12.5~15.5, 지지판 뒤 1 여유)</text>
+<line x1="1562.0" y1="918.0" x2="1624.0" y2="918.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="1593.0" y="914.0" font-size="9" font-weight="700" fill="#0d47a1" text-anchor="middle" >격벽 12.4 (X 12.5~15.5, 앞 끝 = 핀 끝 + 0.5, 지지판 뒤 2.8)</text>
 <line x1="1490.0" y1="690.0" x2="1490.0" y2="974.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1803.0" y1="690.0" x2="1803.0" y2="974.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="1490.0" y1="970.0" x2="1803.0" y2="970.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -659,8 +656,8 @@
 <text x="1280.0" y="1904.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >1</text>
 <text x="1350.0" y="1904.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" ></text>
 <text x="1420.0" y="1904.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
-<text x="1000.0" y="1926.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >판1 부품 (최대: 격벽, 양면 테이프 1 포함)</text>
-<text x="1280.0" y="1926.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >14.2</text>
+<text x="1000.0" y="1926.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >판1 부품 (최대: 레인 5단, 양면 테이프 1 포함)</text>
+<text x="1280.0" y="1926.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >12.9</text>
 <text x="1350.0" y="1926.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >23.8</text>
 <text x="1420.0" y="1926.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >레인 5단 12.7 (실측) + 테이프 0.2, 1000µF Ø10.3 + 1, NodeMCU 5 + 1 = 6</text>
 <text x="1000.0" y="1948.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >판1</text>
@@ -690,9 +687,8 @@
 <text x="1012.0" y="2120.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 1000µF 3.3V: 뒤 지지판 8.6 + 1 + 11.3 = 20.9</text>
 <text x="1012.0" y="2138.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 5단: 뒤 지지판 8.6 + 1 + 12.9 = 22.5</text>
 <text x="1012.0" y="2156.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 분압: 뒤 지지판 8.6 + 1 + 3.5 = 13.1</text>
-<text x="1012.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 격벽: 뒤 지지판 8.6 + 1 + 14.2 = 23.8</text>
-<text x="1012.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 격벽 위 (계단): 뒤 지지판 8.6 + 1 + 12.4 = 22.0</text>
-<text x="1012.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· AMS1117 (세움): 뒤 지지판 8.6 + 1 + 8.3 = 17.9</text>
+<text x="1012.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 격벽: 뒤 지지판 8.6 + 1 + 12.4 = 22.0</text>
+<text x="1012.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· AMS1117 (세움): 뒤 지지판 8.6 + 1 + 8.3 = 17.9</text>
 <text x="40.0" y="2270.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >F. 케이스 판 목록 (포맥스 3T) — 본체 = 탭·걸림 탭 뺀 판 (벽은 스탠드 포함), 외곽 = 탭·걸림 탭까지 둘러싼 자를 크기 (배치도 숫자). 2026-12-05 사용자: 두 크기를 이름으로 나눔</text>
 <text x="150.0" y="2292.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="start" >본체</text>
 <text x="250.0" y="2292.0" font-size="11" font-weight="700" fill="#455a64" text-anchor="start" >외곽</text>
@@ -731,7 +727,7 @@
 <text x="900.0" y="2270.0" font-size="16" font-weight="700" fill="#2e7d32" text-anchor="start" >K. 겹침 검사 (생성기가 계산) — 경고 0건</text>
 <text x="900.0" y="2300.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지 위·아래 두 곳 (2026-12-12 사용자 A안): 테이프 힌지 1 위 Y 48.78~61.58 · 아래 Y 2.5~10.2 (아래도 컷아웃 4 × 8.7 안에서 감김, Y 2~10.7, 판 아래 끝 살 2 ≥ 1.5, NodeMCU 아래 변까지 0.3), 테이프 힌지 2 위 Y 58~68.5 · 아래 Y 30~56. 릴리프 (사용자 정정: 판 옆면을 안쪽으로, 관통 절단만): 테이프 힌지 2 판2·판3 옆면 0.5 들임 Y 28.8~69.7 (위·아래 테이프 사이 2라 하나로, 테이프 끝 밖 1.2 ≥ 턱 다 생기는 길이 1.12) → 테이프 바깥 ↔ 옆벽 0.2 (판 ↔ 옆벽 클리어런스 0, ~~테이프 0.3가 클리어런스보다 두꺼워 비빔~~). 테이프 힌지 1은 컷아웃 4 안에서 감겨 이미 들어감 (테이프 바깥 ↔ 옆벽 3.7, 위·아래 모두). 부품·컷아웃과 겹침 없음, 판3 개구부까지 최소 8.0 (SHT45 □7), 들임 위 끝 ↔ 걸림 탭 아래 변 2.8. ~~부품면 깊이 0.5 포켓 8곳~~</text>
 <text x="900.0" y="2318.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지 접힘 검토 (2026-12-12): 테이프는 한 면(부품면)만 → 테이프 힌지 1 산접기는 테이프가 바깥에서 판 두 장 끝을 감고 (컷아웃 4 안, 위·아래 같은 X), 테이프 힌지 2 골접기는 테이프가 안쪽에서 판2·판3 사이 23.3를 건넘. 위·아래 테이프가 같은 접는 선 위라 테이프 힌지 하나처럼 접었다 펴짐, 판 끝 모따기 필요 없음 (천 테이프가 90° 모서리를 감음). ~~양면 (B안)~~: 같은 자리 양면이면 바깥 테이프가 더 길어야 해 180° 안 접힘 (테이프 힌지 1 펼친 클리어런스 약 16.5, 테이프 힌지 2 바깥 약 29 필요)</text>
-<text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (클리어런스 0.3), 판 몸통 안, 테이프 힌지·선 컷아웃·테이프 힌지 1(판1·판2), 테이프 힌지 2(판2·판3): 겹침 없음 (부품 13개)</text>
+<text x="900.0" y="2336.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (클리어런스 0.3), 판 몸통 안, 테이프 힌지·선 컷아웃·테이프 힌지 1(판1·판2), 테이프 힌지 2(판2·판3): 겹침 없음 (부품 12개)</text>
 <text x="900.0" y="2354.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 ↔ 판3 부품: 정면에서 겹치는 짝 없음 (클리어런스 23.3)</text>
 <text x="900.0" y="2372.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 뒤 최대 Z 10.9 (인서트를 박을 때 뒤 끝·핀 끝) ↔ 판1 앞면 23.8: 판1 부품이 없는 곳 클리어런스 12.9</text>
 <text x="900.0" y="2390.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 Y 17.6~30.4, Z 16.15~23.05: 바닥 윗면 위 17.6, 노치 아래 42.1</text>
@@ -747,7 +743,7 @@
 <text x="900.0" y="2570.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 지지판 끼우기 ③ 10 내림: 핀 줄은 홈 안에서 위 끝 쪽으로 (홈 위로 열림), 최종 홈 바닥 Y 67.53 ↔ 핀헤더 아래 끝 78.03 = 10.50 (= 내림 10 + 여유 0.50). 걸림 탭 → 옆벽 노치 (깊이 10.75), 탭 → 바닥 슬롯 (탭은 ② 높이에서 바닥보다 7.0 위), 지지판 앞면은 SD 슬롯 뒷면을 따라 미끄러짐. 핀 끝 납땜 선은 ②~③ 동안 홈 안 (뒤로 곧게 둠)</text>
 <text x="900.0" y="2588.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 지지판 핀헤더 홈 깊이 18.47 (~~8.10 수직으로 내림~~), 바닥 Y 67.53, 폭 36.50: 옆 띠 7.25 × 18.5 (걸림 탭 3 × 10가 띠 위 끝), 홈 아래 몸통 67.5. 위 인서트 구멍 2곳 (TFT 고정 홀 Y 74.75, 홈 안) · 위 보강판 2장 뺌</text>
 <text x="900.0" y="2606.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 점퍼 (사용자 실측 PCB 뒤 20 → Z 22.6, 판1 앞면 23.8까지 1.2, 하우징 Y 78.0~80.6 ≤ 뚜껑 86, 핀 자르지 않음, 플라스틱 위 5.8 = PCB 뒷면에서 8.3 실측): 지지판 시작 걸림 탭 뒤 14.4 ↔ 옆벽 첫 뚜껑 탭 14.50 (~~10.75~~); 패널 어셈블리 뒤에 위 컷아웃 (X 7.2~43.8, Y 76~)으로 꽂음: 핀 끝 10.9 ↔ 판2 뒷면 29.8 = 18.9 ≥ 하우징 14 + 선 꺾임 2.2; 지지판 홈 36.5 (~~34.8~~) ≥ 하우징 14개 35.56 + 0.6</text>
-<text x="900.0" y="2624.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 패널 어셈블리 내림 ↔ TFT 핀 끝 Z 10.9 (핀 X 8.7~42.3, Y 78.98~): 레인 5단 앞 끝 Z 10.9, 격벽 앞 끝 Z 9.6 &lt; 11.4 → 패널 어셈블리를 1.8 이상 뒤로 물려 내림 (걸림 탭 뒤 ↔ 옆벽 다음 뚜껑 탭 32.10: 최대 1.8), 걸림 탭이 옆벽 위 끝에 닿으면 (13.5 위) 부품 위 끝 ↔ 핀 0.58 (핀 아래, 레인이 핀 아래로 지나감) → 핀이 위 3.3V 캡 앞에 오면 앞으로 붙여 끝까지 내림 ("핀 끝에 닿지 않게 살짝 뒤로 띄워 내리고 … 앞으로 붙여 끝까지 내림", 사용자 2026-12-12). 앞으로 붙인 뒤 핀 줄을 지나는 부품: 1000µF 3.3V 앞 끝 Z 12.5, 분압 앞 끝 Z 20.3, 격벽 위 (계단) 앞 끝 Z 11.4, AMS1117 (세움) 앞 끝 Z 15.5 ≥ 핀 끝 + 0.5 11.4. 참고 곧게 내리기: 레인 5단 앞 끝 ↔ 핀 끝 +0.0, 격벽 앞 끝 ↔ 핀 끝 -1.3 (0 = 스침, − = 겹침 → 곧게는 안 됨)</text>
+<text x="900.0" y="2624.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 패널 어셈블리 내림 ↔ TFT 핀 끝 Z 10.9 (핀 X 8.7~42.3, Y 78.98~): 레인 5단 앞 끝 Z 10.9 &lt; 11.4 → 패널 어셈블리를 0.5 이상 뒤로 물려 내림 (걸림 탭 뒤 ↔ 옆벽 다음 뚜껑 탭 32.10: 최대 1.8), 걸림 탭이 옆벽 위 끝에 닿으면 (13.5 위) 부품 위 끝 ↔ 핀 0.76 (핀 아래, 레인이 핀 아래로 지나감) → 핀이 위 3.3V 캡 앞에 오면 앞으로 붙여 끝까지 내림 ("핀 끝에 닿지 않게 살짝 뒤로 띄워 내리고 … 앞으로 붙여 끝까지 내림", 사용자 2026-12-12). 앞으로 붙인 뒤 핀 줄을 지나는 부품: 1000µF 3.3V 앞 끝 Z 12.5, 분압 앞 끝 Z 20.3, 격벽 앞 끝 Z 11.4, AMS1117 (세움) 앞 끝 Z 15.5 ≥ 핀 끝 + 0.5 11.4. 참고 곧게 내리기: 레인 5단 앞 끝 ↔ 핀 끝 +0.0 (0 = 스침, − = 겹침 → 곧게는 안 됨)</text>
 <text x="900.0" y="2642.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판1+판2 위 컷아웃 X 7.2~43.8 × Y 76~86 (점퍼 안 B): 위 탭·뚜껑 슬롯 없음, 남는 띠 왼 7.2 · 오른 7.2 × 10 (걸림 탭 13.5가 붙은 곳, 노치가 잡음). 오른 띠는 아래가 테이프 힌지 1 컷아웃 (Y 48.28~64.72)이라 몸통과 3.2 폭으로만 이어짐. 판1 부품 모두 컷아웃 아래</text>
 <text x="900.0" y="2660.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 ZE07-CO 위 끝 Y 78.6 &gt; 컷아웃 76 → PCB 2.6가 컷아웃 위로 나옴, 판 없는 핀 1개 (Y 76.8) (2026-12-12 사용자 "SEN68에 닿을 만큼만 내리자", 핀·선은 굽혀 정리, 검토 그림 10)</text>
 <text x="900.0" y="2678.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· ZE07 Vin·GND 선 판1 앞 (테이프 힌지·선 컷아웃 → 전원 레인 하우징 끝, 묶음 폭 2.5 3)): 판1 부품과 겹침 없음</text>
@@ -769,7 +765,7 @@
 <text x="900.0" y="2966.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 공기 (스택): 보드 사이 약 5 띄움 (사용자가 띄워 공기 길 확보) + 판3 7 × 7 구멍</text>
 <text x="900.0" y="2984.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 GH 케이블 → 브레이크아웃 GH (둘 다 판3): SEN68 왼쪽 긴 변 X 24.2, Y ≈31.7에서 나와 바로 옆 브레이크아웃 GH (21.3, 42.7, 긴 변 가운데 4))에 꽂음, 정면 거리 약 11. (SEN68 ↔ 스택 클리어런스 2.92, 케이블은 판2 쪽으로 꺾어 꽂음)</text>
 <text x="900.0" y="3002.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SHT45 뒤집지 않음: 판3 쪽 = PCB 뒷면 + 테이프 1 (뒷면 납땜 끝 ≤ 0.8로 자름 3)), 칩(중심 12.39, 42.70)은 판2 쪽을 봄 (§5.1 습도 구멍은 칩 윗면). 판3 사각 구멍 X 8.89~15.89, Y 39.20~46.20 (ㄷ자 홈 4.6 × 4.4 덮음, 핀 줄까지 2.01), 다른 판3 개구부와 겹침 없음. 칩 위는 스택 브레이크아웃 (아래 항목)</text>
-<text x="900.0" y="3020.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 (2026-12-05 정정·승인, ~~20 × 20 레인 기판~~): 눕힌 6핀 암 핀헤더 5단 + 세운 PCB 띠 1.6 3), X 21.4~33.0 (입구 오른쪽), Y 48.3~64.7 (단 아래부터 GND·3.3V·5V·SCL·SDA). 칸 15/30 사용 (6칸 × 5단, AMS 칸 SCL 단은 몸통에 막힘). 깊이 5단 12.90 · AMS1117 세움 Z 0.00~8.30 3) (레인 테이프 0.2에서 판 면에 얹힘, 앵글 핀 0.14 휨) ≤ 판1 앞 14.2. 꽂힌 하우징 14 3) 끝 X 47.0 = 선 컷아웃 가장자리 → 옆벽까지 4.0 (선 6은 컷아웃 안에서 판1 뒤로 꺾임, 2026-12-12 C안), 판1 부품·안테나 비움과 겹침 없음. 1000µF 10.3 × 17.5 ×2 가로로 눕힘 (X 16~33.5, 레인 아래 5V Y 37.5~47.8 · 위 3.3V Y 65.20~75.50, 다리 왼쪽 끝 → 캡 ↔ 레인 틈 → 띠 뒤 납땜, ~~띠 왼쪽 세로~~), 격벽 3T X 12.5~15.5 Y 43.13~75.50 높이 14.2 (왼쪽 선 통로 X 0~12.5), 분압 AMS 위 X 34~44 Y 70.35~75.35</text>
+<text x="900.0" y="3020.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 레인 (2026-12-05 정정·승인, ~~20 × 20 레인 기판~~): 눕힌 6핀 암 핀헤더 5단 + 세운 PCB 띠 1.6 3), X 21.4~33.0 (입구 오른쪽), Y 48.3~64.7 (단 아래부터 GND·3.3V·5V·SCL·SDA). 칸 15/30 사용 (6칸 × 5단, AMS 칸 SCL 단은 몸통에 막힘). 깊이 5단 12.90 · AMS1117 세움 Z 0.00~8.30 3) (레인 테이프 0.2에서 판 면에 얹힘, 앵글 핀 0.14 휨) ≤ 판1 앞 14.2. 꽂힌 하우징 14 3) 끝 X 47.0 = 선 컷아웃 가장자리 → 옆벽까지 4.0 (선 6은 컷아웃 안에서 판1 뒤로 꺾임, 2026-12-12 C안), 판1 부품·안테나 비움과 겹침 없음. 1000µF 10.3 × 17.5 ×2 가로로 눕힘 (X 16~33.5, 레인 아래 5V Y 37.5~47.8 · 위 3.3V Y 65.20~75.50, 다리 왼쪽 끝 → 캡 ↔ 레인 틈 → 띠 뒤 납땜, ~~띠 왼쪽 세로~~), 격벽 3T X 12.5~15.5 Y 43.13~75.50 높이 12.4 (왼쪽 선 통로 X 0~12.5), 분압 AMS 위 X 34~44 Y 70.35~75.35</text>
 <text x="900.0" y="3038.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지 1 tesa 천 테이프 0.3 3): 판1+2 걸림 탭 아래 컷아웃 4 안에서 감김 → 테이프 바깥 ↔ 옆벽 3.70 (판 ↔ 옆벽 클리어런스 0). 판 면에 붙는 폭 2.5 (~~0.5~~, 2026-12-05: 테이프를 가장자리에서 6.5까지, X 44.5~51) ≥ 2.5, 그 자리 판1·판2 부품 없음 (선은 테이프 위로 지나감)</text>
 <text x="900.0" y="3056.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· USB-C 플러그 끝까지 들어감: 몸통 12.4 × 6.5 × 길이 20 3)이 구멍 6.9 × 12.8를 지나 벽 바깥면에서 3.5 (벽 3 + 리셉터클 입구 X 0.5) 들어가 입구에 닿음 → 밖에 16.5 남음 (≥ 손잡이 6 3)), 금속 탭 6.65 3) ≤ 리셉터클 깊이 7.3 3). 몸통 앞 끝 X 0.5 ↔ PCB 끝 X 2, 몸통 Z 16.35~22.85 ↔ 지지판·보강판·인서트 뒤 끝 10.6·판1 앞면 23.8: 안 막힘. 앵글 케이블은 몸통 실측 후 PLUG_* 고침</text>
 <text x="900.0" y="3074.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· SEN68 개구부 +1 (팬 Ø21.5·Ø7·□8, 중심 그대로; SHT45 □7·SCD41 □10 그대로): SEN68 개구부끼리 살 최소 4.40, SEN68 외곽(면 A 테이프 자리)까지 최소 2.05; SHT45 □ ↔ 핀 줄 2.01, PCB 뒷면 테이프 자리 □ 양옆 5.39 (핀 줄 쪽) · 5.39; 판3 개구부 전체 서로 최소 4.40</text>
@@ -790,14 +786,14 @@
 <text x="900.0" y="3344.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 뚜껑 빼기: 뚜껑 노치는 모두 위(+Y)로 열리고 Z접기 판 위 탭도 세로 → 뒤 열린 쪽에서 손으로 밀어 올리면 세로로 빠짐 (걸림 없음)</text>
 <text x="900.0" y="3362.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 포맥스 한 장 200 × 300 배치 (24장 = 판 9 + 보강판 4 + 받침 9 + 격벽 2, 위 두 열 + 아래 띠): 모두 들어감, 왼쪽 열 앞벽 + 옆벽 오른 + 옆벽 왼 (USB) / 오른쪽 열 판3 + 판2 + 판1 (눕힘) / 아래 띠 TFT 지지판 + 바닥 + 뚜껑 (세움) + 보강판·격벽·받침 조각은 남는 칸</text>
 <text x="900.0" y="3380.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판끼리 최소 간격 2.70 (바깥선끼리, 판2 반전·끌어올림 2026-12-12) ≥ SHEET_GAP 2.7 = 공구 지름 TOOL_D 3)</text>
-<text x="900.0" y="3398.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 지지판 보강판 4장 (2벌, 한 벌 2, 2026-12-12 위 2장 뺌), SCD41 받침 조각 9장 (12 × 16, 필요 4 + 여분 5), 판1 격벽 2장 (32.37 × 14.2, 필요 1 + 여분 1, 2026-12-12)</text>
-<text x="900.0" y="3416.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 63% (구멍 뺀 판 넓이 37940 / 60000, 보강판·받침 조각 포함), 남는 곳 (간격 뺀): 134.5 × 4.5</text>
+<text x="900.0" y="3398.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 지지판 보강판 4장 (2벌, 한 벌 2, 2026-12-12 위 2장 뺌), SCD41 받침 조각 9장 (12 × 16, 필요 4 + 여분 5), 판1 격벽 2장 (32.37 × 12.4, 필요 1 + 여분 1, 2026-12-12)</text>
+<text x="900.0" y="3416.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 사용률 63% (구멍 뺀 판 넓이 37901 / 60000, 보강판·받침 조각 포함), 남는 곳 (간격 뺀): 134.5 × 4.5</text>
 <text x="900.0" y="3434.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 최소 절단 폭 ≥ 명목 공구 TOOL_D 2.7 (엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)): 가장 좁은 곳 2.70 (옆벽 노치 바닥) → 실제 공구 Ø3로 약 3.00. 판 사이 간격 2.7 = TOOL_D, 통기구 폭 2.7</text>
 <text x="900.0" y="3452.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 살 (자를 선 사이 재료, 실제 공구 Ø3로 구멍 한쪽 +0.2·바깥선 한쪽 −0.15 뺀 값. 통기구 사이는 자를 선 기준, 인서트 구멍 커짐은 아래 인서트 항목): 모든 판 ≥ MIN_RIB 1.5, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE 3, 케이스 판 구멍끼리 ≥ VENT_RIB 3.7. 가장 좁은 곳 판1 가장자리 1.70, 판2 가장자리 1.70, 판3 구멍↔가장자리 1.85, 보강판 오른아래 구멍↔가장자리 2.75, 보강판 왼아래 구멍↔가장자리 2.75, 앞벽 구멍↔가장자리 3.25</text>
 <text x="900.0" y="3470.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 도그본 110곳 (앞벽 28, 옆벽 왼 16, 옆벽 오른 16, 판1 4, 판2 4, 판3 6, TFT 지지판 4, 바닥 14, 뚜껑 18), 도면 반지름 1.35 = TOOL_D/2: 모든 끼움 안쪽 모서리에서 공구 원이 모서리 점을 지남 (오차 4.9e-15). 실제 공구 반지름 1.5는 모서리보다 0.15 더 나가 그대로 모서리까지 깎임 (2026-12-12 확인). 판 끝이 앉는 걸림 탭 노치 바닥·바닥 탭 구멍 끝·바닥·뚜껑 슬롯 끝은 도그본 대신 0.75 더 깎음 (규칙 3): 판(두께 3) 모서리가 공구 둥근 끝(R 1.5)에 0.20씩 눌리며 들어가 판 끝이 설계 자리에 앉음. 조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF</text>
 <text x="900.0" y="3488.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 2.7 (공구 한 번 → 실제 3 = TW_REAL 3, 클리어런스 0), 두 장 (판1+판2) 5.6 (+0.4 → 6), 걸림 탭 노치 깊이 10.75 (걸림 탭 10 + 0.75, 판1+2 14.25), 받는 노치 길이·TFT 개구부 = 원하는 실제 − 0.4. USB-C 6.9 × 12.8·통기구·바깥선 보정 없음. 긴 변 138이 A·B 모두 −0.42 ~ −0.43 → 가로 축 배율 약 −0.3% 가능성 (메모만, 보정 안 함)</text>
 <text x="900.0" y="3506.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 인서트 구멍 Ø4.2 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, 실제 약 Ø4.5~4.6 &lt; 인서트 4.6. 지지판 인서트 ↔ 핀헤더 개구부 실제 살 약 57.86 (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~</text>
-<text x="900.0" y="3524.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· DXF case-sheet-layout.dxf (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: 직접 읽음: 닫힌 POLYLINE 67 (호 꼭짓점 110) + CIRCLE 9, 모두 CUT·시트 안, 넓이 37939 ↔ 배치도 37940 (차 0.00 %)</text>
+<text x="900.0" y="3524.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· DXF case-sheet-layout.dxf (R12, 코드 페이지 ANSI_949 한글, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) 다시 읽기: 직접 읽음: 닫힌 POLYLINE 67 (호 꼭짓점 110) + CIRCLE 9, 모두 CUT·시트 안, 넓이 37901 ↔ 배치도 37901 (차 0.00 %)</text>
 <text x="900.0" y="3542.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 배선 교차 (다른 색 선끼리 닿는 곳, 그림 기준): 판1 4 (~~옛 20 × 20 레인 13~~), 판2 0. 띠 뒤 납땜 선 (1000µF·분압)은 단(높이)마다 따로라 셈에서 뺌</text>
 <rect x="28.0" y="3578.0" width="1840.0" height="256.0" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="40.0" y="3600.0" font-size="13" font-weight="700" fill="#c62828" text-anchor="start" >확인할 것</text>

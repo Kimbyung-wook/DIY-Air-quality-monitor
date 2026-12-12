@@ -52,12 +52,9 @@
 <rect x="340.2" y="302.8" width="46.0" height="23.0" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
 <text x="363.2" y="311.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
 <text x="363.2" y="324.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.5</text>
-<rect x="241.3" y="350.9" width="13.8" height="100.1" rx="3" fill="#ffb30033" stroke="#ffb300" stroke-width="1.5" />
-<text x="248.2" y="398.4" font-size="9" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽</text>
-<text x="248.2" y="411.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 14.2</text>
-<rect x="241.3" y="302.1" width="13.8" height="48.8" rx="3" fill="#ffb30033" stroke="#ffb300" stroke-width="1.5" />
-<text x="248.2" y="324.0" font-size="9" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽 위 (계단)</text>
-<text x="248.2" y="337.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 12.4</text>
+<rect x="241.3" y="302.1" width="13.8" height="148.9" rx="3" fill="#ffb30033" stroke="#ffb300" stroke-width="1.5" />
+<text x="248.2" y="374.1" font-size="9" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽</text>
+<text x="248.2" y="387.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 12.4</text>
 <rect x="340.2" y="328.1" width="57.5" height="35.7" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
 <text x="368.9" y="343.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117 (세움)</text>
 <text x="368.9" y="356.5" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.3</text>

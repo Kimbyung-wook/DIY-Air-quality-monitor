@@ -619,13 +619,12 @@ CAPS_P1 = [(CAP_X0, CAP_X0 + CAP_LEN, MCU_Y0 + MCU_W + 0.5, MCU_Y0 + MCU_W + 0.5
 # → 지지판 뒤까지 남는 틈 3.2. 왼쪽 선 통로 X 0~12.5 (~~8.5~~, 사용자 C안). 조각 2장 (여분 1)을 원판에
 # 2026-12-12 사용자 "위 아래로 좀 더 길게 해줘 는 격벽의 길이를 늘려달라는 이야기이고, 아래는 하지 않고 위로만": 아래 끝은 (레인 + 캡 지름) 규칙 자리
 # 그대로, 위 끝 = 위 컷아웃 76 − 0.5 (3.3V 캡 위 끝과 같음). 높이 (앞으로) = 지지판 뒤까지 1 여유 (사용자 "원래의 1mm 여유", ~~13.4~~ ~~12.2~~).
-# 넣는 길: 걸림 탭 길이만큼 들린 채 핀 아래를 지나야 하므로 그 높이 (핀 아래 − 0.5 − 탭) 위쪽은 앞 끝 = 핀 끝 + 0.5로 낮춤 (계단)
+# ~~넣는 길: 걸림 탭 길이만큼 들린 채 핀 아래를 지나야 하므로 그 높이 위쪽은 앞 끝 = 핀 끝 + 0.5로 낮춤 (계단, 14.2/12.4)~~
+# 2026-12-12 사용자 "우측처럼 해줘. 선은 내가 정리할게.": 높이 전체 = 핀 끝 + 0.5까지 12.4 (계단 없음, 지지판 뒤 2.8). 지지판 1 여유 규칙 폐기
 _wl = (LANE_YR["레인"][1] - LANE_YR["레인"][0]) + CAP_D
 WALL_R = (CAP_X0 - 0.5 - TP, CAP_X0 - 0.5, (LANE_YR["레인"][0] + LANE_YR["레인"][1]) / 2 - _wl / 2, P12_NOTCH[2] - 0.5)
 WALL_LEN = WALL_R[3] - WALL_R[2]
-WALL_STEP_Y = math.floor((_pin_row - 0.32 - 0.5 - EAR_H_P12) * 10) / 10   # 계단 높이 64.9
-WALL_H = round(23.8 - Z_PLATE_B - 1.0, 3)       # 14.2 (판1 앞면 23.8 = Z_P1_HOLD, 아래에서 확인)
-WALL_H_TOP = round(23.8 - (Z_PIN_B + 0.5), 3)   # 12.4 (계단 위)
+WALL_H = round(23.8 - (Z_PIN_B + 0.5), 3)   # 12.4 = 판1 앞면 23.8 (Z_P1_HOLD) − (핀 끝 + 0.5). ~~14.2 (지지판 뒤 1 여유) + 위 계단 12.4~~
 WALL_N = 2
 DIV_R = (AMS_ST[0], AMS_ST[0] + DIV[1], AMS_ST[3] + 0.5, AMS_ST[3] + 0.5 + DIV[0])   # 2026-12-12 사용자 "분압 모듈은 DIP 저항 2개 ... AMS 윗 쪽으로 붙여줘": AMS 위 (5V·3.3V·GND는 AMS 핀에서). ~~(16.6, 30.1, 39.0, 46.0)~~ 전원 레인 아래 (-Y), NodeMCU 위 (2026-12-05 사용자). 왼쪽 X 15.3·15.9는 NodeMCU GND·5V 선 자리
 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 덮개가 판3 쪽. 2026-12-05 사용자 "SCD41을 세로로 세워줄래? 선이 최대한 가깝게":
@@ -661,8 +660,7 @@ PARTS = [
 ] + [("P1", PWR, x0, x1, y0, y1, TAPE_T + CAP_D, f"{CAP_UF}µF {nm}", "") for (x0, x1, y0, y1, nm) in CAPS_P1] + [
     ("P1", BRD, LANE_STRIP_X, LANE_ENT_X, *LANE_YR["레인"], LANE_TAPE_T + LANE_STACK_H, "레인 5단", " (12.7 실측)"),
     ("P1", PWR, *DIV_R, TAPE_T + DIV[2], "분압", " 3)"),
-    ("P1", "#ffb300", WALL_R[0], WALL_R[1], WALL_R[2], WALL_STEP_Y, WALL_H, "격벽", ""),
-    ("P1", "#ffb300", WALL_R[0], WALL_R[1], WALL_STEP_Y, WALL_R[3], WALL_H_TOP, "격벽 위 (계단)", ""),
+    ("P1", "#ffb300", WALL_R[0], WALL_R[1], WALL_R[2], WALL_R[3], WALL_H, "격벽", ""),
     ("P1", PWR, *AMS_ST, AMS_ST_Z[1], "AMS1117 (세움)", ""),
     ("P3", SEN, SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L, TAPE_T + SEN_H, "SEN68", ""),   # 면 A(팬·Ø6·□7)를 판3에 양면 테이프 (2026-12-04 사용자)
     ("P2", SEN, ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W, ZE_H, "ZE07-CO", " 4)"),
@@ -1521,7 +1519,7 @@ def check():
                     warn.append(f"{k} {p[7]}: 판 몸통 밖으로 나감 {r}")
         for i in range(len(lst)):
             for j in range(i + 1, len(lst)):
-                if overlap(lst[i][2:6], lst[j][2:6], 0.3) and {lst[i][7], lst[j][7]} not in ({"SHT45", "SEN6x 브레이크아웃"}, {"격벽", "격벽 위 (계단)"}):   # 스택은 일부러 겹침
+                if overlap(lst[i][2:6], lst[j][2:6], 0.3) and {lst[i][7], lst[j][7]} not in ({"SHT45", "SEN6x 브레이크아웃"},):   # 스택은 일부러 겹침
                     warn.append(f"{k} {lst[i][7]} ↔ {lst[j][7]}: 같은 판에서 겹침 (클리어런스 0.3 미만)")
         if k in ("P1", "P2"):
             for p in lst:
@@ -3158,7 +3156,7 @@ def draw_assembly():
             dz += 18 * (max(kf, kb) + 1) + 10
             for za, zb, t, ef in ((Z_TFT_BACK, Z_PIN_B, f"핀 {Z_PIN_B - Z_TFT_BACK:g} (실측)", Yc(_pin_row)),
                                   (Z_P1 - LANE_TAPE_T - LANE_STACK_H, Z_P1, f"레인 {LANE_STACK_H:g} + 테이프 {LANE_TAPE_T:g} = {LANE_TAPE_T + LANE_STACK_H:g}", Yc(LANE_YR['레인'][0])),
-                                  (Z_P1 - WALL_H, Z_P1, f"격벽 {WALL_H:g} (X {WALL_R[0]:g}~{WALL_R[1]:g}, 지지판 뒤 {Z_P1 - WALL_H - Z_PLATE_B:g} 여유)", Yc(-TW))):
+                                  (Z_P1 - WALL_H, Z_P1, f"격벽 {WALL_H:g} (X {WALL_R[0]:g}~{WALL_R[1]:g}, 앞 끝 = 핀 끝 + 0.5, 지지판 뒤 {Z_P1 - WALL_H - Z_PLATE_B:.1f})", Yc(-TW))):
                 sv.dim_h(Zc(za), Zc(zb), dz, t, ext_from=ef, size=9)
                 dz += 22
             dz -= 26
@@ -3768,7 +3766,7 @@ def _fill_risers():
 
 
 def _place_walls():
-    """격벽 조각 WALL_N장 (WALL_LEN × WALL_H, 위 끝 계단, 여분 1 포함, REQ-HW-16): 들어가는 가장 작은 남는 칸 (두 방향)."""
+    """격벽 조각 WALL_N장 (WALL_LEN × WALL_H 직사각형, ~~위 끝 계단~~, 여분 1 포함, REQ-HW-16): 들어가는 가장 작은 남는 칸 (두 방향)."""
     k = 0
     while k < WALL_N:
         fit = []
@@ -3781,11 +3779,7 @@ def _place_walls():
             return k
         _a, r, w, h = min(fit, key=lambda t: t[0])
         k += 1
-        l1, d = WALL_STEP_Y - WALL_R[2], WALL_H - WALL_H_TOP   # 계단: 길이 방향 l1부터 높이가 d 낮음 (안쪽 모서리는 끼우는 것 없음 → 도그본 없음)
-        if w == WALL_LEN:
-            pts = [(0, 0), (w, 0), (w, h - d), (l1, h - d), (l1, h), (0, h)]
-        else:
-            pts = [(0, 0), (w - d, 0), (w - d, l1), (w, l1), (w, h), (0, h)]
+        pts = [(0, 0), (w, 0), (w, h), (0, h)]
         SHEET.append((f"격벽{k}", _P([(r[0] + a, r[1] + b) for a, b in pts]), [], (r[0], r[1], r[0] + w, r[1] + h)))
     return k
 

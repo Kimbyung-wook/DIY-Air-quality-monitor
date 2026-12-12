@@ -600,15 +600,12 @@
 <path d="M458.7,464.5 L405.3,495.3 L402.2,493.5 L455.6,462.7 Z" fill="#e9c730" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M405.3,495.3 L405.3,531.6 L402.2,529.8 L402.2,493.5 Z" fill="#c8aa29" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M405.3,531.6 L458.7,500.8 L458.7,464.5 L405.3,495.3 Z" fill="#c3a628" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M434.9,562.1 L434.9,638.8 L391.6,613.8 L391.6,537.1 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M444.1,556.8 L434.9,562.1 L391.6,537.1 L400.7,531.8 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M434.9,638.8 L444.1,633.5 L444.1,556.8 L434.9,562.1 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M429.4,521.6 L429.4,635.6 L391.6,613.8 L391.6,499.7 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M438.6,516.3 L429.4,521.6 L391.6,499.7 L400.7,494.4 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M429.4,635.6 L438.6,630.3 L438.6,516.3 L429.4,521.6 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M490.1,482.6 L436.7,513.5 L405.3,495.3 L458.7,464.5 Z" fill="#b62424" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M436.7,513.5 L436.7,549.8 L405.3,531.6 L405.3,495.3 Z" fill="#9c1f1f" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M436.7,549.8 L490.1,518.9 L490.1,482.6 L436.7,513.5 Z" fill="#981e1e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M429.4,521.6 L429.4,558.9 L391.6,537.1 L391.6,499.7 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M438.6,516.3 L429.4,521.6 L391.6,499.7 L400.7,494.4 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M429.4,558.9 L438.6,553.6 L438.6,516.3 L429.4,521.6 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M538.0,715.6 L539.4,713.7 L530.2,708.4 L528.9,710.3 Z" fill="#eae9e5" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M539.4,713.7 L540.4,711.6 L531.2,706.3 L530.2,708.4 Z" fill="#e4e3df" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M536.5,717.3 L538.0,715.6 L528.9,710.3 L527.3,712.0 Z" fill="#eae9e5" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
@@ -1622,15 +1619,12 @@
 <path d="M1246.3,326.6 L1214.3,345.0 L1212.5,344.0 L1244.4,325.5 Z" fill="#e9c730" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1214.3,345.0 L1214.3,366.7 L1212.5,365.7 L1212.5,344.0 Z" fill="#c8aa29" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1214.3,366.7 L1246.3,348.3 L1246.3,326.6 L1214.3,345.0 Z" fill="#c3a628" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1232.0,385.0 L1232.0,430.9 L1206.1,415.9 L1206.1,370.0 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1237.5,381.8 L1232.0,385.0 L1206.1,370.0 L1211.6,366.8 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1232.0,430.9 L1237.5,427.7 L1237.5,381.8 L1232.0,385.0 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1228.7,360.7 L1228.7,429.0 L1206.1,415.9 L1206.1,347.6 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1234.2,357.6 L1228.7,360.7 L1206.1,347.6 L1211.6,344.5 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1228.7,429.0 L1234.2,425.8 L1234.2,357.6 L1228.7,360.7 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1265.1,337.4 L1233.1,355.9 L1214.3,345.0 L1246.3,326.6 Z" fill="#b62424" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1233.1,355.9 L1233.1,377.6 L1214.3,366.7 L1214.3,345.0 Z" fill="#9c1f1f" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1233.1,377.6 L1265.1,359.1 L1265.1,337.4 L1233.1,355.9 Z" fill="#981e1e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1228.7,360.7 L1228.7,383.1 L1206.1,370.0 L1206.1,347.6 Z" fill="#c98d00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1234.2,357.6 L1228.7,360.7 L1206.1,347.6 L1211.6,344.5 Z" fill="#eba500" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1228.7,383.1 L1234.2,379.9 L1234.2,357.6 L1228.7,360.7 Z" fill="#c48a00" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <circle cx="1389.6" cy="290.4" r="3" fill="#d84315"/>
 <line x1="1389.6" y1="290.4" x2="1082.0" y2="285.4" stroke="#d84315" stroke-width="1.1" />
 <line x1="1082.0" y1="285.4" x2="1070.0" y2="285.4" stroke="#d84315" stroke-width="1.1" />
