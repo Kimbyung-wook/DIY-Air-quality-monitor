@@ -1435,13 +1435,26 @@ def bundle_pin_check():
         need.append((p[7], front, s_need, low))
         if s_need > s_max or low < 0.5:
             bad.append(p[7])
+    # 앞으로 붙인 뒤 끝까지 내릴 때 (탭 {EAR_H_P12} 내림): 핀 줄을 지나가는 판1 부품은 앞 끝 ≥ 핀 끝 + 0.5 (2026-12-12 사용자
+    # "위의 전해 캡이 높이가 낮으니, 그 부분으로 TFT 핀헤더가 닿도록 접근하면": 앞으로 붙일 때 핀이 위 3.3V 캡 앞에 옴)
+    py1 = _pin_row + 0.32
+    front_of = []
+    for p in PARTS:
+        if p[0] != "P1" or not (p[2] < px1 and px0 < p[3]):
+            continue
+        if p[4] + EAR_H_P12 < py1 and py0 < p[5] + EAR_H_P12 or (p[5] > py0 - EAR_H_P12 and p[4] < py1):   # 앞으로 붙일 때 핀 높이 또는 내리며 지남
+            front_of.append((p[7], Z_P1 - p[6]))
+            if Z_P1 - p[6] < Z_PIN_B + 0.5 - 1e-9:
+                bad.append(p[7] + " (핀 앞을 지남)")
+    fo_txt = ", ".join(f"{n} 앞 끝 Z {f:.1f}" for n, f in front_of)
     if not need:
         return [(True, f"패널 어셈블리 내림 ↔ TFT 핀 끝 Z {Z_PIN_B:.1f}: 핀 X {px0:.1f}~{px1:.1f} 안 판1 부품 앞 끝 모두 ≥ {Z_PIN_B + 0.5:.1f} → 곧게 내림")]
     s_use = max(n[2] for n in need)
     txt = ", ".join(f"{n} 앞 끝 Z {f:.1f}" for n, f, _s, _l in need)
     return [(not bad, f"패널 어셈블리 내림 ↔ TFT 핀 끝 Z {Z_PIN_B:.1f} (핀 X {px0:.1f}~{px1:.1f}, Y {py0:.2f}~): {txt} < {Z_PIN_B + 0.5:.1f} → "
              f"패널 어셈블리를 {s_use:.1f} 이상 뒤로 물려 내림 (걸림 탭 뒤 ↔ 옆벽 다음 뚜껑 탭 {tab_b:.2f}: 최대 {s_max:.1f}), 걸림 탭이 옆벽 위 끝에 닿으면 ({EAR_H_P12:g} 위) "
-             f"부품 위 끝 ↔ 핀 {min(n[3] for n in need):.2f} (핀 아래) → 앞으로 밀고 내림 (\"핀 끝에 닿지 않게 살짝 뒤로 띄워 내림\", 사용자 2026-12-12). "
+             f"부품 위 끝 ↔ 핀 {min(n[3] for n in need):.2f} (핀 아래, 레인이 핀 아래로 지나감) → 핀이 위 3.3V 캡 앞에 오면 앞으로 붙여 끝까지 내림 "
+             f"(\"핀 끝에 닿지 않게 살짝 뒤로 띄워 내리고 … 앞으로 붙여 끝까지 내림\", 사용자 2026-12-12). 앞으로 붙인 뒤 핀 줄을 지나는 부품: {fo_txt} ≥ 핀 끝 + 0.5 {Z_PIN_B + 0.5:.1f}. "
              f"참고 곧게 내리기: " + ", ".join(f"{n} 앞 끝 ↔ 핀 끝 {f - Z_PIN_B:+.1f}" for n, f, _s, _l in need) + " (0 = 스침, − = 겹침 → 곧게는 안 됨)"
              + (f" ✗ {', '.join(bad)}" if bad else ""))]
 
