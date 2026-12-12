@@ -1,5 +1,6 @@
 # -*- coding: utf-8 -*-
-"""NodeMCU-32S(ESP-32S, 클래식 ESP32) 임시 시험 배선도 SVG 생성 (DEC-HW-12).
+"""NodeMCU-32S(ESP-32S, 클래식 ESP32) 본 보드 bring-up 배선도 SVG 생성 (DEC-HW-14, 처음엔 임시 DEC-HW-12).
+케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2)은 docs/draft/v2/fold-panel-wiring.svg·docs/wiring-harness.md.
 
 실행: python docs/gen_wiring_nodemcu32s.py  →  docs/wiring-nodemcu32s.svg
 핀은 firmware/include/pins_nodemcu32s.h (env:esp32·esp32_i2cscan·esp32_tfttest). 그리는 모양은 gen_wiring_bringup.py와 같음.
@@ -65,9 +66,9 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
-text(40, 34, "NodeMCU-32S 임시 시험 배선도 — ESP-32S + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
+text(40, 34, "NodeMCU-32S bring-up 배선도 (본 보드, DEC-HW-14) — ESP-32S + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
 text(40, 58, "펌웨어: pio run -e esp32 (본 펌웨어) · esp32_tfttest · esp32_i2cscan. 핀 firmware/include/pins_nodemcu32s.h. "
-     "USB 하나로 동작, 센서도 보드 3V3에서 받는 임시 구성 (DEC-HW-12)", 13, "#555")
+     "USB 하나로 동작, 센서도 보드 3V3에서 받는 bring-up 구성. 케이스 본 배선 (AMS1117 센서 레일·TFT 5V) = draft/v2/fold-panel-wiring.svg", 13, "#555")
 
 # ---------------------------------------------------------------- NodeMCU-32S (38핀, 위 = 안테나, 아래 = USB)
 BX, BY, BW, BH = 650, 100, 180, 760
@@ -102,7 +103,7 @@ for i, name in enumerate(J3, 1):
 text(BX + BW / 2, BY + 76, "NodeMCU-32S", 11, "#333", 700, "middle")
 rect(BX + BW / 2 - 22, BY + BH - 34, 44, 26, "#b0b4b8", "#666", 1, 6)
 rect(BX + BW / 2 - 14, BY + BH - 26, 28, 10, "#3a3a3a", rx=4)
-text(BX + BW / 2, BY + BH + 18, "micro USB (전원·업로드·로그)", 11, "#4fc3f7", 700, "middle")
+text(BX + BW / 2, BY + BH + 18, "USB-C (전원·업로드·로그)", 11, "#4fc3f7", 700, "middle")
 
 # ---------------------------------------------------------------- 2.4" TFT 모듈 (핀헤더를 오른쪽으로 돌려 그림)
 TX0, TY0, TW, TH = 60, 170, 360, 520
@@ -317,13 +318,13 @@ rect(NX - 10, NY - 30, 750, 505, "#fff8e1", "#ffb300", 1.5, 8, 'stroke-dasharray
 text(NX, NY - 8, "확인할 것", 15, weight=700)
 notes = [
     "1. 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준. 꽂기 전에 보드 인쇄(IO 번호)로 확인",
-    "2. 전원은 micro USB 하나: 3.3V는 보드 레귤레이터(보통 AMS1117, 800mA)에서 TFT·센서 모두.",
+    "2. 전원은 USB-C 하나: 3.3V는 보드 레귤레이터(보통 AMS1117, 800mA)에서 TFT·센서 모두.",
     "   Wi-Fi까지 켜면 3.3V 최대 약 700mA → 5V 2A 충전기나 USB 3.0 포트 권장",
     "3. 5V 핀은 ZE07 전원 출력으로만 (다른 전원을 5V 핀에 넣지 않음)",
     "4. 쓰지 않는 핀: IO6~11(플래시), IO0·2·5·12·15(부팅 모드). IO34·35는 전압 분압(달았을 때만)",
     "5. I2C 풀업: 센서 보드마다 있음 → 외부 저항 없이 시작. 화면 I2C 탭이 X면 4.7kΩ를 3.3V로",
     "6. 배선은 USB를 뽑은 상태에서. 다 꽂고 나서 USB 연결",
-    "7. 이 보드는 OTA 없음(4MB, 앱 칸 하나), 화면 버퍼는 8비트 색 (PSRAM 없음)",
+    "7. OTA 켬 (4MB, app 1.75MB × 2 + LittleFS 384KB, DEC-NET-07), 화면 버퍼는 8비트 색 (PSRAM 없음)",
     "8. ZE07: esp32_tfttest는 읽지 않음 → 본 펌웨어(env:esp32)에서 예열 3분 뒤 CO 값 확인",
     "",
     "순서",

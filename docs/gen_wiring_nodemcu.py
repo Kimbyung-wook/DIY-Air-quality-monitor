@@ -2,7 +2,7 @@
 """NodeMCU v3 (ESP8266, Lolin) 임시 시험 배선도: USB 전원만, 2.4" 터치 TFT + SCD41 + SEN68 + ZE07-CO.
 
 실행: python docs/gen_wiring_nodemcu.py  →  docs/wiring-nodemcu.svg
-본 설계(ESP32-S3)와 핀이 다르다. CLAUDE.md '핀 배정'은 ESP32-S3 기준 그대로.
+기록용 (2026-12 초 시험). 본 보드 NodeMCU-32S (DEC-HW-14, 핀 design.md DES-HW-03)와 핀이 다르다.
 """
 import os
 
@@ -61,8 +61,8 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
-text(40, 30, "임시 시험 배선도 — NodeMCU v3 (ESP8266) + 2.4\" 터치 TFT + SCD41 + SEN68 + ZE07-CO, USB 전원만", 20, weight=700)
-text(40, 52, "본 설계(ESP32-S3)와 핀이 다름. 보드 핀 이름은 Lolin NodeMCU v3 인쇄 기준 (VU = USB 5V)", 13, "#555")
+text(40, 30, "(옛, 기록용) 임시 시험 배선도 — NodeMCU v3 (ESP8266) + 2.4\" 터치 TFT + SCD41 + SEN68 + ZE07-CO, USB 전원만", 20, weight=700)
+text(40, 52, "본 보드 NodeMCU-32S (DEC-HW-14)와 핀이 다름. 보드 핀 이름은 Lolin NodeMCU v3 인쇄 기준 (VU = USB 5V)", 13, "#555")
 
 # ---------------------------------------------------------------- NodeMCU v3 (Lolin)
 BX, BY, BW, BH = 640, 150, 170, 690
@@ -302,7 +302,7 @@ notes = [
     "7. 업로드할 때 FLASH 버튼이 필요 없는 보드가 대부분. 업로드 실패 시 ZE07 TXD선 빼고 재시도",
     "8. 펌웨어: pio run -e nodemcu -t upload → pio device monitor -e nodemcu",
     "9. 배선은 USB를 뺀 상태에서. 다 꽂고 나서 USB 연결",
-    "10. 이 배선은 임시 시험용. ESP32-S3 보드로 옮길 때는 docs/wiring-bringup.svg",
+    "10. 이 배선은 임시 시험용 (기록). 지금 본 보드 배선은 docs/wiring-nodemcu32s.svg",
 ]
 for i, s in enumerate(notes):
     text(NX, NY + 20 + i * 27, s, 12, "#222" if not s.startswith(" ") else "#444")

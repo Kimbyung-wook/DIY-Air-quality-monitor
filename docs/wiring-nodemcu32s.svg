@@ -2,8 +2,8 @@
 <defs><pattern id="holes" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="5" height="5" rx="1" fill="#c4c4c4"/></pattern><filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.3" flood-opacity=".35"/></filter><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a42"/><stop offset="1" stop-color="#05080a"/></linearGradient><linearGradient id="can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceff1"/><stop offset="1" stop-color="#a7adb2"/></linearGradient><linearGradient id="sen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6a72"/><stop offset="1" stop-color="#2f363b"/></linearGradient></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
 <rect x="0" y="0" width="1600" height="1770" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
-<text x="40" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="start" >NodeMCU-32S 임시 시험 배선도 — ESP-32S + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO</text>
-<text x="40" y="58" font-size="13" font-weight="400" fill="#555" text-anchor="start" >펌웨어: pio run -e esp32 (본 펌웨어) · esp32_tfttest · esp32_i2cscan. 핀 firmware/include/pins_nodemcu32s.h. USB 하나로 동작, 센서도 보드 3V3에서 받는 임시 구성 (DEC-HW-12)</text>
+<text x="40" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="start" >NodeMCU-32S bring-up 배선도 (본 보드, DEC-HW-14) — ESP-32S + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#555" text-anchor="start" >펌웨어: pio run -e esp32 (본 펌웨어) · esp32_tfttest · esp32_i2cscan. 핀 firmware/include/pins_nodemcu32s.h. USB 하나로 동작, 센서도 보드 3V3에서 받는 bring-up 구성. 케이스 본 배선 (AMS1117 센서 레일·TFT 5V) = draft/v2/fold-panel-wiring.svg</text>
 <rect x="650" y="100" width="180" height="760" rx="8" fill="#1d1d1f" stroke="#000" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="680" y="108" width="120" height="78" rx="3" fill="url(#can)" stroke="#777" stroke-width="1" />
 <text x="740.0" y="140" font-size="13" font-weight="700" fill="#333" text-anchor="middle" >ESP-32S</text>
@@ -125,7 +125,7 @@
 <text x="740.0" y="176" font-size="11" font-weight="700" fill="#333" text-anchor="middle" >NodeMCU-32S</text>
 <rect x="718.0" y="826" width="44" height="26" rx="6" fill="#b0b4b8" stroke="#666" stroke-width="1" />
 <rect x="726.0" y="834" width="28" height="10" rx="4" fill="#3a3a3a" stroke="none" stroke-width="1" />
-<text x="740.0" y="878" font-size="11" font-weight="700" fill="#4fc3f7" text-anchor="middle" >micro USB (전원·업로드·로그)</text>
+<text x="740.0" y="878" font-size="11" font-weight="700" fill="#4fc3f7" text-anchor="middle" >USB-C (전원·업로드·로그)</text>
 <rect x="60" y="170" width="360" height="520" rx="8" fill="#c62828" stroke="#7f0000" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="84" y="210" width="230" height="440" rx="2" fill="#e0e0e0" stroke="#999" stroke-width="1" />
 <rect x="92" y="220" width="214" height="420" rx="0" fill="url(#scr)" stroke="none" stroke-width="1" />
@@ -435,13 +435,13 @@
 <rect x="820" y="1240" width="750" height="505" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
 <text x="830" y="1262" font-size="15" font-weight="700" fill="#222" text-anchor="start" >확인할 것</text>
 <text x="830" y="1290" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1. 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준. 꽂기 전에 보드 인쇄(IO 번호)로 확인</text>
-<text x="830" y="1315" font-size="12" font-weight="400" fill="#222" text-anchor="start" >2. 전원은 micro USB 하나: 3.3V는 보드 레귤레이터(보통 AMS1117, 800mA)에서 TFT·센서 모두.</text>
+<text x="830" y="1315" font-size="12" font-weight="400" fill="#222" text-anchor="start" >2. 전원은 USB-C 하나: 3.3V는 보드 레귤레이터(보통 AMS1117, 800mA)에서 TFT·센서 모두.</text>
 <text x="830" y="1340" font-size="12" font-weight="400" fill="#444" text-anchor="start" >   Wi-Fi까지 켜면 3.3V 최대 약 700mA → 5V 2A 충전기나 USB 3.0 포트 권장</text>
 <text x="830" y="1365" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. 5V 핀은 ZE07 전원 출력으로만 (다른 전원을 5V 핀에 넣지 않음)</text>
 <text x="830" y="1390" font-size="12" font-weight="400" fill="#222" text-anchor="start" >4. 쓰지 않는 핀: IO6~11(플래시), IO0·2·5·12·15(부팅 모드). IO34·35는 전압 분압(달았을 때만)</text>
 <text x="830" y="1415" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5. I2C 풀업: 센서 보드마다 있음 → 외부 저항 없이 시작. 화면 I2C 탭이 X면 4.7kΩ를 3.3V로</text>
 <text x="830" y="1440" font-size="12" font-weight="400" fill="#222" text-anchor="start" >6. 배선은 USB를 뽑은 상태에서. 다 꽂고 나서 USB 연결</text>
-<text x="830" y="1465" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. 이 보드는 OTA 없음(4MB, 앱 칸 하나), 화면 버퍼는 8비트 색 (PSRAM 없음)</text>
+<text x="830" y="1465" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. OTA 켬 (4MB, app 1.75MB × 2 + LittleFS 384KB, DEC-NET-07), 화면 버퍼는 8비트 색 (PSRAM 없음)</text>
 <text x="830" y="1490" font-size="12" font-weight="400" fill="#222" text-anchor="start" >8. ZE07: esp32_tfttest는 읽지 않음 → 본 펌웨어(env:esp32)에서 예열 3분 뒤 CO 값 확인</text>
 <text x="830" y="1515" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
 <text x="830" y="1540" font-size="13" font-weight="700" fill="#222" text-anchor="start" >순서</text>

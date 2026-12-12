@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""bring-up 배선도 (USB 전원만, ESP32-S3 + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO) Fritzing 스타일 SVG 생성.
+"""(옛 ESP32-S3 기준, 기록용) bring-up 배선도 (USB 전원만, ESP32-S3 + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO) Fritzing 스타일 SVG 생성.
 
 실행: python docs/gen_wiring_bringup.py  →  docs/wiring-bringup.svg
 핀 배정은 docs/spec/design.md DES-HW-03. AMS1117 모듈 없이 센서도 보드 3V3에서 받는 임시 구성, 펌웨어는 firmware/src/bringup/tft_touch_test.cpp (env:tfttest).
@@ -64,9 +64,9 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
-text(40, 34, "bring-up 배선도 — USB 전원만: ESP32-S3 + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
+text(40, 34, "(옛 ESP32-S3 기준, 기록용) bring-up 배선도 — USB 전원만: ESP32-S3 + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
 text(40, 58, "펌웨어: firmware/src/bringup/tft_touch_test.cpp (pio run -e tfttest -t upload). "
-     "보드 USB 하나로 동작. AMS1117 모듈 없이 센서도 보드 3V3에서 받는 임시 구성", 13, "#555")
+     "보드 USB 하나로 동작. AMS1117 모듈 없이 센서도 보드 3V3에서 받는 임시 구성. 본 보드는 NodeMCU-32S (DEC-HW-14) → wiring-nodemcu32s.svg", 13, "#c62828")
 
 # ---------------------------------------------------------------- ESP32-S3-DevKitC-1
 BX, BY, BW, BH = 650, 100, 180, 870

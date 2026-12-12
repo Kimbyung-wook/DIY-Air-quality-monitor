@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""전체 배선도 (현재 설계: USB 5V 유선, ESP32-S3 + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO) Fritzing 스타일 SVG.
+"""전체 배선도 (옛 ESP32-S3 기준, 기록용. 2026-12-04 본 보드 NodeMCU-32S로 바뀜 (DEC-HW-14): USB 5V 유선, ESP32-S3 + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO) Fritzing 스타일 SVG.
 
 실행: python docs/gen_wiring_full.py  →  docs/wiring-fritzing.svg
 기준: docs/spec/design.md DES-PWR-01~03 (전원 트리·레일 분리·전압 측정), DES-HW-03 (핀 배정), DEC-HW-09 (ZE07 RXD 미연결).
@@ -67,10 +67,10 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
-text(40, 34, "전체 배선도 — USB 5V 유선: ESP32-S3 + 2.4\" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO (Fritzing 스타일)",
+text(40, 34, "(옛 ESP32-S3 기준, 기록용) 전체 배선도 — USB 5V 유선: ESP32-S3 + 2.4\" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO (Fritzing 스타일)",
      21, weight=700)
-text(40, 58, "기준: docs/spec/design.md DES-PWR-01~03 · DES-HW-03 (핀) · DEC-HW-09 (ZE07 RXD 미연결). "
-     "생성: python docs/gen_wiring_full.py", 13, "#555")
+text(40, 58, "GPIO 번호는 옛 S3. 지금 핀 = design.md DES-HW-03·wiring-nodemcu32s.svg, 케이스 본 배선 = draft/v2/fold-panel-wiring.svg·wiring-harness.md. "
+     "생성: python docs/gen_wiring_full.py", 13, "#c62828")
 
 # ---------------------------------------------------------------- ESP32-S3-DevKitC-1
 BX, BY, BW, BH = 680, 100, 180, 870
@@ -353,7 +353,7 @@ text(NX, NY - 8, "확인할 것", 15, weight=700)
 notes = [
     "1. 전원은 보드 USB 포트 하나 (5V 2A 어댑터). 배터리·충전·승압 회로 없음 (DEC-PWR-02)",
     "   PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음",
-    "2. 나중에 USB-C 전원 브레이크아웃을 5V 레인에 달면 보드 USB와 동시에 꽂지 않기",
+    "2. USB-C 전원 브레이크아웃은 안 씀 (2026-12-05 DEC-PWR-08): 보드 USB-C 포트로만 급전",
     "3. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06, Wi-Fi·백라이트 잡음 차단)",
     "4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인",
     "5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)",
