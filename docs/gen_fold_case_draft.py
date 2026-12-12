@@ -502,7 +502,7 @@ Z_TFT_BACK = Z_TFT_PCB + PCB_T            # TFT PCB 뒷면 5.6 (~~5.1~~)
 Z_SD_B = Z_LCD_F + TFT_T                  # SD 슬롯 뒤 끝 9.0 (실측 전체 두께 8.5 + 틈) = 받침판 앞면
 Z_PLATE_F = Z_SD_B
 Z_PLATE_B = Z_PLATE_F + TP                # 받침판 뒷면 11.0
-Z_DBL_B = Z_PLATE_B + DBL_T               # 덧판 뒷면 13.0 (인서트 4곳 둘레만)
+Z_DBL_B = Z_PLATE_B + DBL_T               # 덧판 뒷면 (인서트 아래 2곳 둘레만, ~~4곳~~)
 # 인서트를 뒤에서 박아 앞(PCB 쪽)으로 SD 슬롯 높이만큼 튀어나오게 → 스페이서 역할. 받침판 + 덧판 4를 물고 뒤로는 나머지만 나옴
 TFT_SPACER = TFT_SD_H                     # 인서트 앞 돌출 = SD 슬롯 높이 3.4 5) (실측 후 박는 깊이로 맞춤)
 INS_GRIP = TP + DBL_T                     # 인서트가 무는 포맥스 4 (사용자 2026-12-05, ~~받침판 2만~~)
@@ -526,6 +526,24 @@ _pin_row = tft_xy(TFT_PIN_X, TFT_W / 2)[1]
 PIN_WIN_HALF = (14 - 1) * 2.54 / 2 + WIRE_D - FIT_LEN
 _pz = tft_rect(PIN_X0, PIN_CUT, TFT_W / 2 - PIN_WIN_HALF, TFT_W / 2 + PIN_WIN_HALF)
 PIN_ZONE = (_pz[0], _pz[1], _pin_row - PIN_WIN_H / 2, _pin_row + PIN_WIN_H / 2)   # 창 바깥 사각 (위 테두리 살 남김)
+# 받침판 끼우는 길 (2026-12-12 사용자): TFT가 앞벽에 먼저 붙은 뒤 받침판을 핀 끝 뒤에서 귀를 옆벽 위 끝(노치 입구 Y IH)에 걸친 높이로 둠
+# → 그 높이에서 앞으로 당김 (핀·선이 홈 안으로) → 아래로 PLATE_DROP 내려 귀가 옆벽 노치, 혀가 바닥 슬롯에.
+# 홈 바닥 = 최종 핀헤더 아래 끝 (플라스틱 반폭, 핀·납땜 선 포함) − 내려가는 거리 − 여유. ~~홈 바닥 = PIN_ZONE 바닥 (수직으로 내림)~~:
+# 받침판이 내려오는 동안 홈 아래 몸통이 핀 높이를 지나가 핀(끝 Z 7.1 > 받침판 앞면)과 부딪힘
+PLATE_DROP = EAR_H                        # 귀 아래 변 (IH − EAR_H) → 옆벽 위 끝 (IH)
+HDR_HALF_W = 1.27                         # 핀헤더 플라스틱 반폭 (2.54 / 2) ≥ 핀 0.32 · 납땜 선 반지름 WIRE_D / 2
+PIN_SLOT_CLR = 0.5                        # 여유 (PM 2026-12-12: 0.5 이상)
+PIN_SLOT = (PIN_ZONE[0], PIN_ZONE[1], _pin_row - max(HDR_HALF_W, WIRE_D / 2) - PIN_SLOT_CLR - PLATE_DROP, IH)   # 받침판 핀헤더 홈 (위로 열림)
+# 받침판 인서트 구멍·덧판: 깊어진 홈과 겹치는 위 2곳 (TFT 고정 홀 Y 74.75) 뺌 → 아래 2곳만 (2026-12-12, 인서트는 지금 안 박음)
+PLATE_HOLES = [(hx, hy) for hx, hy in TFT_HOLES if hy < PIN_SLOT[2]]
+
+
+def slot_dist(px, py, r4=None):
+    """점 ↔ 위로 열린 핀헤더 홈 (바닥 두 모서리 반지름 PIN_WIN_H / 2) 바깥 거리."""
+    x0, x1, yb, _ = r4 or PIN_SLOT
+    r = PIN_WIN_H / 2
+    qx = min(max(px, x0 + r), x1 - r)
+    return math.hypot(px - qx, max(0.0, yb + r - py)) - r
 SD_ZONE = tft_rect(TFT_SD[0], TFT_SD[2], TFT_SD[1], TFT_SD[3])   # SD 슬롯 (받침판이 누르는 곳, 그림용 2))
 LCD_C = tft_xy(TFT_LCD_X0 + TFT_LCD_L / 2, TFT_W / 2)    # 액정 가운데 = 보이는 영역 가운데 3)
 LCD_R = tft_rect(TFT_LCD_X0, TFT_LCD_X0 + TFT_LCD_L, 0.0, TFT_W)
@@ -536,10 +554,10 @@ PLATE_SLOT = ("TFT 받침판", Z_PLATE_F, Z_PLATE_F + TW_REAL)   # 슬롯·노�
 TFT_ZONES = [(CLR_SIDE, IW - CLR_SIDE, 0.0, IH, Z_PLATE_B, "받침판")]
 TFT_ZONES.append((PIN_ZONE[0], PIN_ZONE[1], PIN_ZONE[2], PIN_ZONE[3], Z_PIN_B, "TFT 핀 끝"))
 # 덧판 (2026-12-05 사용자): 인서트마다 DBL_W 사각, 받침판 뒤에 접착. 핀헤더 창과 겹치는 곳은 창 모양 그대로 따냄 (plate_doublers)
-DBL_RECTS = [(hx - DBL_W / 2, hx + DBL_W / 2, hy - DBL_W / 2, hy + DBL_W / 2) for hx, hy in TFT_HOLES]
+DBL_RECTS = [(hx - DBL_W / 2, hx + DBL_W / 2, hy - DBL_W / 2, hy + DBL_W / 2) for hx, hy in PLATE_HOLES]
 for r_ in DBL_RECTS:   # 덧판 위로 선(Ø WIRE_D)이 지나갈 수 있게: 판1 부품까지 WIRE_CLR 대신 WIRE_D (2026-12-09 3T에서 덧판이 인서트보다 뒤로 나옴)
     TFT_ZONES.append((*r_, Z_DBL_B + max(0.0, WIRE_D - WIRE_CLR), "덧판"))
-for hx, hy in TFT_HOLES:
+for hx, hy in PLATE_HOLES:
     r = INS_D / 2 + 0.6
     TFT_ZONES.append((hx - r, hx + r, hy - r, hy + r, Z_NUT_B, "TFT 인서트"))
 
@@ -957,9 +975,9 @@ def rib_scan(outline, holes, limit=6.0):
 def plate_doublers():
     """덧판 (정면 X, Y, 앞에서 봄): [(path, 인서트 구멍 (cx, cy, r))]. 핀헤더 창(장원형)과 겹치는 모서리는 창 끝 반원을 따라 따냄."""
     out = []
-    x0w, x1w, y0w, y1w = PIN_ZONE
+    x0w, x1w, y0w, y1w = PIN_SLOT
     r, yc = (y1w - y0w) / 2, (y0w + y1w) / 2
-    for (x0, x1, y0, y1), (hx, hy) in zip(DBL_RECTS, TFT_HOLES):
+    for (x0, x1, y0, y1), (hx, hy) in zip(DBL_RECTS, PLATE_HOLES):
         hit = x0 < x1w and x0w < x1 and y0 < y1w and y0w < y1
         if not hit:
             path = [(x0, y0, None), (x1, y0, None), (x1, y1, None), (x0, y1, None)]
@@ -992,7 +1010,11 @@ def p1_need():
 
 
 P1_ROWS = p1_need()
-Z_P1 = round(max(r[4] for r in P1_ROWS) + 0.049, 1)   # 판1 앞면
+Z_P1_NEED = round(max(r[4] for r in P1_ROWS) + 0.049, 1)
+# 2026-12-12 받침판 홈 깊게 → 위 덧판 2장이 빠져 판1 1000µF 3.3V 앞이 받침판까지 비어 판1을 0.7 앞으로 당길 수 있음.
+# 바깥 깊이를 바꾸는 것은 사용자 결정 → 그때까지 v2 깊이 (판1 Z 23.8, 바깥 62.6) 그대로 둠 (PM에게 보고)
+Z_P1_HOLD = 23.8
+Z_P1 = max(Z_P1_NEED, Z_P1_HOLD)   # 판1 앞면
 Z_P2 = Z_P1 + TP
 Z_P2B = Z_P2 + TP
 # 판2·판3 사이: 판2 부품은 높이 + 0.5, 판3 부품(SEN68 = 테이프 1 + 21.3)은 높이 + 선 여유 1 (면 B 커넥터 쪽 ↔ 판2)
@@ -1201,8 +1223,8 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
     ("양면 테이프 (유리 밖 PCB 양 끝 ↔ 앞벽 안쪽)", TFT_TAPE_T, Z_TFT_PCB, f"유리 {TFT_LCD_T:g} 실측 중 {GLASS_IN:g}는 앞벽 창 안, 나머지 = 테이프 (볼트 대신, 2026-12-12)"),
     ("TFT PCB", PCB_T, Z_TFT_BACK, "3)"),
     ("SD 슬롯 (PCB 뒷면 소자는 이보다 낮음 3))", TFT_SD_H, Z_SD_B, f"2.8 실측 (2026-12-12). 핀 끝 Z {Z_PIN_B:g}은 받침판 핀헤더 홈 안"),
-    ("TFT 받침판 (포맥스)", TP, Z_PLATE_B, "SD 슬롯 뒷면을 받침 (핀헤더 홈 위로 열림, 위에서 수직으로 내림). 귀·혀로 케이스에 끼움"),
-    ("덧판 (인서트 4곳 둘레만)", DBL_T, Z_DBL_B, f"포맥스 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} 접착 (2026-12-05 사용자)"),
+    ("TFT 받침판 (포맥스)", TP, Z_PLATE_B, f"SD 슬롯 뒷면을 받침 (핀헤더 홈 위로 열림, 깊이 {IH - PIN_SLOT[2]:.1f}: 귀를 옆벽 위 끝에 걸쳐 앞으로 당긴 뒤 {PLATE_DROP:g} 내림). 귀·혀로 케이스에 끼움"),
+    ("덧판 (인서트 아래 2곳 둘레만)", DBL_T, Z_DBL_B, f"포맥스 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} 접착 (2026-12-05 사용자)"),
     ("인서트 뒤 끝", INS_BACK, Z_NUT_B, f"지금 안 박음 (양면 테이프). 볼트로 바꾸면 M3 인서트 {INS_L:g} 3), 포맥스 {INS_GRIP:g}를 묾"),
     ("선 여유", WIRE_CLR, None, ""),
     (f"판1 부품 (최대: {max(P1_ROWS, key=lambda r: r[4])[0]})", max(r[3] for r in P1_ROWS), Z_P1, f"레인 5단 {LANE_STACK_H:.1f} + 테이프 {TAPE_T:g}, {CAP_UF}µF Ø{CAP_D:g} + 1, NodeMCU 5 + 1 = 6"),
@@ -1215,6 +1237,51 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
 
 
 # ================================================================ 겹침 검사
+def plate_path_check():
+    """받침판 끼우는 길 (TFT가 앞벽에 먼저 붙은 뒤): 단계마다 (ok?, 글).
+    상자 = 받침판 몸통 (홈 빼고). 장애물 = TFT 뒤에서 받침판 Z 범위로 나오는 것 (핀·납땜 선, 핀헤더 플라스틱, SD 슬롯, PCB 뒷면 소자)."""
+    out = []
+    dz = PLATE_DROP
+    x0s, x1s, ybs, _ = PIN_SLOT
+    pin_lo, pin_hi = _pin_row - max(HDR_HALF_W, WIRE_D / 2), _pin_row + max(HDR_HALF_W, WIRE_D / 2)
+    pin_x0 = TFT_X0 + TFT_W / 2 - ((14 - 1) * 2.54 / 2 + WIRE_D / 2)
+    pin_x1 = TFT_X0 + TFT_W / 2 + ((14 - 1) * 2.54 / 2 + WIRE_D / 2)
+    hdr_x0 = TFT_X0 + TFT_W / 2 - 14 * 2.54 / 2
+    hdr_x1 = TFT_X0 + TFT_W / 2 + 14 * 2.54 / 2
+    z_hdr_b = Z_TFT_BACK + TFT_HDR_H
+    # 시작: 받침판 앞면이 핀 끝 뒤 (여유 0.5), 귀 아래 변 = 옆벽 위 끝 → 귀 뒤 끝 ↔ 옆벽 뚜껑 혀 (IH ~ IH + TW) 앞 끝
+    z_start = Z_PIN_B + 0.5
+    lid_tab = min(z0 for z0, _z1 in FJ_SIDE_LID if z0 > Z_PLATE_F)
+    ear_back = z_start + TP
+    out.append((ear_back <= lid_tab - 0.1,
+                f"받침판 끼우기 ① 시작: 받침판 앞면 Z {z_start:.1f} (핀 끝 {Z_PIN_B:.1f} + 0.5) ~ 뒷면 {ear_back:.1f}, 귀 아래 변 = 옆벽 위 끝 Y {IH:g} "
+                f"(최종보다 {dz:g} 위, 혀 아래 끝 Y {dz - TONGUE:.1f} > 바닥 0). 귀 뒤 끝 ↔ 옆벽 뚜껑 혀 앞 끝 Z {lid_tab:.2f}: {lid_tab - ear_back:.2f} "
+                f"(더 뒤에서 시작하면 귀가 뚜껑 혀에 걸림 → 핀 끝 바로 뒤에서 시작)"))
+    # ② 당김: 받침판 Z가 z_start → Z_PLATE_F, 높이 +dz. 받침판 앞면이 지나는 Z 범위의 장애물은 홈 안에 있어야
+    clr_y = pin_lo - (ybs + dz)
+    clr_x = min(pin_x0 - x0s, x1s - pin_x1)
+    sd_ok = Z_SD_B <= Z_PLATE_F + 1e-9
+    out.append((clr_y >= PIN_SLOT_CLR - 1e-9 and clr_x >= 0.3 and sd_ok and z_hdr_b <= Z_PLATE_F,
+                f"받침판 끼우기 ② 앞으로 당김 ({z_start:.1f} → {Z_PLATE_F:.1f}, 높이 +{dz:g}): 핀·납땜 선 (Y {pin_lo:.2f}~{pin_hi:.2f}, 끝 Z {Z_PIN_B:.1f}) ↔ 홈 바닥 "
+                f"(올린 높이 Y {ybs + dz:.2f}) {clr_y:.2f} ≥ {PIN_SLOT_CLR:g}, 홈 옆 ↔ 끝 핀 + 선 {clr_x:.2f}. "
+                f"핀헤더 플라스틱 뒤 끝 Z {z_hdr_b:.1f} < 받침판 앞면 {Z_PLATE_F:.1f} (닿지 않음). SD 슬롯 뒷면 Z {Z_SD_B:.1f} = 받침판 앞면 → 당김이 SD 슬롯에서 멈춤 (겹침 0, "
+                f"올린 높이에서 받침판이 SD 슬롯 Y {SD_ZONE[2]:.1f}~{SD_ZONE[3]:.1f}를 덮고 면끼리 닿음). PCB 뒷면 소자 < SD 높이 → 닿지 않음"))
+    # ③ 내림: 높이 +dz → 0, Z 그대로. 핀은 홈 안에서 위로 (상대) 움직임 → 홈 위로 열림, 바닥은 ② 높이에서 이미 핀 아래
+    fin = pin_lo - ybs
+    out.append((fin >= dz + PIN_SLOT_CLR - 1e-9 and hdr_x0 >= CLR_SIDE,
+                f"받침판 끼우기 ③ {dz:g} 내림: 핀 줄은 홈 안에서 위 끝 쪽으로 (홈 위로 열림), 최종 홈 바닥 Y {ybs:.2f} ↔ 핀헤더 아래 끝 {pin_lo:.2f} = {fin:.2f} "
+                f"(= 내림 {dz:g} + 여유 {fin - dz:.2f}). 귀 → 옆벽 노치 (깊이 {EAR_CUT:g}), 혀 → 바닥 슬롯 (혀는 ② 높이에서 바닥보다 {dz - TONGUE:.1f} 위), "
+                f"받침판 앞면은 SD 슬롯 뒷면을 따라 미끄러짐. 핀 끝 납땜 선은 ②~③ 동안 홈 안 (뒤로 곧게 둠)"))
+    # 홈 깊어짐: 옆 띠·인서트·덧판
+    side = min(x0s - CLR_SIDE, IW - CLR_SIDE - x1s)
+    removed = [h for h in TFT_HOLES if h not in PLATE_HOLES]
+    out.append((side >= 3.0,
+                f"받침판 핀헤더 홈 깊이 {IH - ybs:.2f} (~~{IH - PIN_ZONE[2]:.2f} 수직으로 내림~~), 바닥 Y {ybs:.2f}, 폭 {x1s - x0s:.2f}: 옆 띠 {side:.2f} × {IH - ybs:.1f} "
+                f"(귀 {EAR_W:g} × {EAR_H:g}가 띠 위 끝), 홈 아래 몸통 {ybs:.1f}. 위 인서트 구멍 {len(removed)}곳 (TFT 고정 홀 Y {removed[0][1]:g}, 홈 안) · 위 덧판 {len(removed)}장 뺌"
+                if removed else f"받침판 핀헤더 홈 깊이 {IH - ybs:.2f}, 옆 띠 {side:.2f}"))
+    return out
+
+
 def check():
     warn, ok = [], []
     body = (CLR_SIDE, IW - CLR_SIDE, 0.0, IH)
@@ -1322,17 +1389,17 @@ def check():
     ok.append(f"앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 {zs[0][0]:.2f}")
     # 받침판: 핀 쪽 구멍 ↔ 핀헤더 따냄 살, TFT 볼트 머리(Ø6 가정) ↔ 액정
     # 2026-12-05 사용자: 인서트 구멍 Ø{INS_HOLE} ↔ 핀헤더 창(장원형)·판 가장자리 살 ≥ MIN_RIB (받침판·덧판 같은 창 모양)
-    lig = min(stadium_dist(hx, hy, PIN_ZONE) for hx, hy in TFT_HOLES) - INS_HOLE / 2
-    edge_l = min(min(hx - CLR_SIDE, IW - CLR_SIDE - hx, hy, IH - hy) for hx, hy in TFT_HOLES) - INS_HOLE / 2
+    lig = min(slot_dist(hx, hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2
+    edge_l = min(min(hx - CLR_SIDE, IW - CLR_SIDE - hx, hy, IH - hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2
     (warn if lig < MIN_RIB - 1e-9 or edge_l < MIN_RIB else ok).append(
-        f"받침판·덧판 인서트 구멍 Ø{INS_HOLE:g} ↔ 핀헤더 홈 (위로 열림, X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f}, 바닥 Y {PIN_ZONE[2]:.2f}, 바닥 모서리 R {PIN_WIN_H / 2:g} ≥ 공구 반지름, ~~닫힌 장원형 창~~): "
+        f"받침판·덧판 인서트 구멍 Ø{INS_HOLE:g} ×{len(PLATE_HOLES)} (아래, 위 2곳은 깊어진 홈과 겹쳐 뺌) ↔ 핀헤더 홈 (위로 열림, X {PIN_SLOT[0]:.2f}~{PIN_SLOT[1]:.2f}, 바닥 Y {PIN_SLOT[2]:.2f}, 바닥 모서리 R {PIN_WIN_H / 2:g} ≥ 공구 반지름, ~~닫힌 장원형 창~~): "
         f"살 {lig:.2f} ≥ {MIN_RIB:g} (~~사각 창 0.97~~), 판 가장자리까지 {edge_l:.2f}. 핀 0.64 ↔ 창 가장자리 {PIN_WIN_H / 2 - 0.32:.2f} (홈 바닥 쪽) ≥ 핀 끝 납땜 선 반지름 {WIRE_D / 2:.2f} (선은 판 뒤로 곧게)")
     # 덧판 (2026-12-05 사용자): 인서트가 포맥스 4를 묾, 받침판 안, 뒤 장애물(판1 부품·TFT 핀 선)과 안 부딪힘
     dsh = plate_doublers()
     in_body = all(CLR_SIDE - 1e-9 <= min(p[0] for p in pts) and max(p[0] for p in pts) <= IW - CLR_SIDE + 1e-9
                   and 0.0 <= min(p[1] for p in pts) and max(p[1] for p in pts) <= IH for pts, _h in dsh)
     under, stub = [], []
-    for (x0, x1, y0, y1), (hx, hy) in zip(DBL_RECTS, TFT_HOLES):
+    for (x0, x1, y0, y1), (hx, hy) in zip(DBL_RECTS, PLATE_HOLES):
         for p in pp["P1"]:
             if overlap(p[2:6], (x0, x1, y0, y1)):
                 under.append((Z_P1 - p[6] - Z_DBL_B, p[7]))
@@ -1341,7 +1408,7 @@ def check():
     gmin, smin = (min(under) if under else None), (min(stub) if stub else None)
     bad = not in_body or (gmin and gmin[0] < WIRE_D - 1e-9) or (smin and smin[0] < WIRE_CLR - 1e-9) or INS_GRIP < 4.0 - 1e-9
     (warn if bad else ok).append(
-        f"덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×{len(dsh)} (받침판 뒤 접착, Z {Z_PLATE_B:g}~{Z_DBL_B:g}, 위 2장은 핀헤더 홈 바닥 모서리 반원을 따라 따냄): "
+        f"덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×{len(dsh)} (받침판 뒤 접착, Z {Z_PLATE_B:g}~{Z_DBL_B:g}, 아래 인서트 둘레만, ~~위 2장 홈 모서리 따냄~~): "
         f"인서트 M3 × {INS_L:g} 3)가 포맥스 {INS_GRIP:g} (받침판 {TP:g} + 덧판 {DBL_T:g})를 묾, 앞 돌출 {TFT_SPACER:.1f} (SD 높이), 뒤 {INS_BACK:.1f} → 인서트 뒤 끝 Z {Z_NUT_B:.1f} (인서트는 지금 안 박음, 볼트로 바꿀 때 값). "
         f"받침판 몸통 안 {'예' if in_body else '아니오'}. "
         + (f"덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 {gmin[0]:.2f} ({gmin[1]}) ≥ TFT 핀 선 Ø{WIRE_D:g} (선이 위 덧판 위로 지나도 됨)" if gmin else "덧판 뒤에 판1 부품 없음")
@@ -1353,16 +1420,15 @@ def check():
         f"(유리 밖 PCB 띠 핀 쪽 {TFT_LCD_X0:g} · 반대쪽 {TFT_L - TFT_LCD_X0 - TFT_LCD_L:g}). 앞벽은 유리 옆면만 둘러쌈 (창 = 유리 + {TFT_WIN_M:g}/쪽, 자를 선 {TFT_WIN_M - FIT_LEN:g}/쪽 규칙 4, 네 모서리 도그본 없음 → 칼로 직각) "
         f"→ 터치 면을 안 누름. ~~앞벽 안쪽 ↔ 터치 면 틈 0.5~~")
     hh = tape_d
-    ok.append(f"볼트 없음 (2026-12-12 사용자: 양면 테이프). 인서트 구멍 Ø{INS_HOLE:g} × 4·덧판은 남겨 둠 (나중에 볼트로 바꿀 여지), 인서트는 지금 박지 않음 "
+    ok.append(f"볼트 없음 (2026-12-12 사용자: 양면 테이프). 인서트 구멍 Ø{INS_HOLE:g} × {len(PLATE_HOLES)} (아래)·덧판 {len(PLATE_HOLES)}장은 남겨 둠 (나중에 볼트로 바꿀 여지), 인서트는 지금 박지 않음 "
               f"(박으면 앞 돌출 {TFT_SPACER:.1f}이 받침판을 내릴 때 PCB 뒷면을 긁음). 볼트로 바꾸면: 머리 자리 PCB 앞 ↔ 앞벽 {hh:g} → 둥근 머리 1.65~2.1 3) 안 들어감 "
               f"(접시머리 + PCB 접시 가공, 또는 앞벽에 머리 구멍)")
-    # 받침판 핀헤더 홈 (2026-12-12): TFT가 앞벽에 먼저 붙고 받침판을 뒤에서 수직으로 내림 → 핀이 받침판 앞면을 지나므로 홈을 위로 엶
+    # 받침판 끼우는 길 전 구간 (2026-12-12 사용자: 최종 자리만 보던 검사가 내려오는 동안 핀과 부딪히는 것을 놓침)
+    # ① 핀 끝 뒤에서 귀를 옆벽 위 끝(노치 입구 Y IH)에 걸침 ② 그 높이에서 앞으로 당김 ③ PLATE_DROP 내림
     if TFT_HEADER_UP:
-        side = min(PIN_ZONE[0] - CLR_SIDE, IW - CLR_SIDE - PIN_ZONE[1])
-        (warn if side < 3.0 or Z_PIN_B <= Z_PLATE_F else ok).append(
-            f"받침판 핀헤더 홈: 핀 끝 Z {Z_PIN_B:.1f} > 받침판 앞면 {Z_PLATE_F:.1f} (핀이 받침판을 {Z_PIN_B - Z_PLATE_F:.1f} 지남) → 받침판을 수직으로 내리려면 "
-            f"~~닫힌 장원형 창~~ → 위로 열린 홈 X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f}, 바닥 Y {PIN_ZONE[2]:.2f} ~ 위 끝 {IH:g} (홈 깊이 {IH - PIN_ZONE[2]:.2f}), "
-            f"옆 띠 {side:.2f} (귀 {EAR_H:g}가 띠 위 끝에 붙음). 받침판 앞면 = SD 슬롯 뒷면 (틈 0) → 터치 누르는 힘을 받침. L자 끼움·쐐기 필요 없음 (받침판에 앞으로 나온 것 없음)")
+        pv = plate_path_check()
+        for good, msg in pv:
+            (ok if good else warn).append(msg)
     zd = Z_TFT_BACK + TFT_HDR_H + DUPONT_L
     ok.append(
         f"참고: 듀폰 하우징 {DUPONT_L:g} 3) 꽂으면 뒤 끝 Z {zd:.1f} > 판1 앞면 {Z_P1:g} → 안 됨, "
@@ -1773,8 +1839,8 @@ def plate_outline(round_u=True):
     t0, t1 = TOP_TX
     earL = [(L - EAR_W, IH), (L - EAR_W, IH - EAR_H), (L, IH - EAR_H)]
     earR = [(R, IH - EAR_H), (R + EAR_W, IH - EAR_H), (R + EAR_W, IH)]
-    if TFT_HEADER_UP:   # 핀헤더 홈 위로 열림 (2026-12-12: TFT를 앞벽에 먼저 붙이고 받침판을 수직으로 내림)
-        u0, u1, ub = PIN_ZONE[0], PIN_ZONE[1], PIN_ZONE[2]
+    if TFT_HEADER_UP:   # 핀헤더 홈 위로 열림 (2026-12-12: TFT를 앞벽에 먼저 붙임 → 받침판은 귀를 옆벽 위 끝에 걸쳐 앞으로 당긴 뒤 내림, 홈 바닥 PIN_SLOT)
+        u0, u1, ub = PIN_SLOT[0], PIN_SLOT[1], PIN_SLOT[2]
         r = PIN_WIN_H / 2   # 홈 바닥 두 모서리 = 옛 장원형 창 끝 반원 (반지름 1.4 ≥ 공구 반지름) → 인서트 구멍 살 그대로
         arc = lambda cx, a0, a1: [(cx + r * math.cos(math.radians(a0 + (a1 - a0) * k / 8)), ub + r + r * math.sin(math.radians(a0 + (a1 - a0) * k / 8))) for k in range(9)]
         u_notch = ([(u1, IH)] + arc(u1 - r, 0, -90) + arc(u0 + r, -90, -180) + [(u0, IH)]) if round_u else [(u1, IH), (u1, ub), (u0, ub), (u0, IH)]   # 절단 폭 검사는 사각 (노치 바닥 = 홈 폭)
@@ -1784,7 +1850,7 @@ def plate_outline(round_u=True):
 
 def plate_cuts():
     """받침판 따냄: 핀헤더 홈 (2026-12-12 위로 열림, ~~닫힌 장원형 창~~, 외곽선에 포함 → 그림·단면용 사각). SD 슬롯은 따내지 않고 누름."""
-    return [((PIN_ZONE[0], PIN_ZONE[1], PIN_ZONE[2], IH if TFT_HEADER_UP else PIN_ZONE[3]), "핀헤더 홈 (위로 열림) 2)")]
+    return [((PIN_SLOT[0], PIN_SLOT[1], PIN_SLOT[2], IH) if TFT_HEADER_UP else PIN_ZONE, "핀헤더 홈 (위로 열림) 2)")]
 
 
 def plate_spans_at(x):
@@ -2561,7 +2627,7 @@ def draw_assembly():
     S = 5.0
     sv = Svg(2720, 2500)
     sv.text(40, 40, "케이스 + 접은 Z접기 판 끼움 — 폴드 판 초안 5 (뒷벽 없음: 판 3이 뒷면, 바닥 평평, USB-C는 왼쪽 옆벽)", 22, weight=700)
-    sv.text(40, 66, f"앞벽·옆벽·바닥은 포맥스 접착제로 붙인 통. 뚜껑을 떼고 TFT 유리를 앞벽 창에 넣어 PCB 양 끝을 양면 테이프 {TFT_TAPE_T:g}로 붙임 (유리 앞면 = 앞벽 바깥면) → 받침판을 위에서 수직으로 (귀 → 옆벽 노치, SD 슬롯 뒷면 받침) → 접은 판 묶음을 같은 방법으로 → "
+    sv.text(40, 66, f"앞벽·옆벽·바닥은 포맥스 접착제로 붙인 통. 뚜껑을 떼고 TFT 유리를 앞벽 창에 넣어 PCB 양 끝을 양면 테이프 {TFT_TAPE_T:g}로 붙임 (유리 앞면 = 앞벽 바깥면) → 받침판: 핀 끝 뒤에서 귀를 옆벽 위 끝에 걸침 → 앞으로 당김 (핀이 깊은 홈 안으로) → {PLATE_DROP:g} 내림 (귀 → 옆벽 노치, SD 슬롯 뒷면 받침) → 접은 판 묶음을 위에서 (받침판 뒤에만) → "
                     f"혀가 바닥·뚜껑 슬롯에 → 뚜껑 덮음 (뚜껑·판 묶음·받침판은 끼움, 뺄 수 있음) → USB-C 플러그를 왼쪽 옆벽 구멍으로. 포맥스 {TW:g}T", 13, "#555")
     sv.text(40, 88, NOTE, 12, "#333")
     uw, ut = USB_HOLE
@@ -2591,7 +2657,7 @@ def draw_assembly():
     sv.rect(X(CLR_SIDE), Zp(Z_PLATE_B), BW * S, TP * S, "#b39ddb", UI, 1)
     for x0_, x1_ in sorted(set((r_[0], r_[1]) for r_ in DBL_RECTS)):   # 덧판 (받침판 뒤, 인서트 둘레)
         sv.rect(X(x0_), Zp(Z_DBL_B), (x1_ - x0_) * S, DBL_T * S, "#d1c4e9", UI, 1, 0, 'stroke-dasharray="3 2"')
-    for hx in sorted(set(h[0] for h in TFT_HOLES)):
+    for hx in sorted(set(h[0] for h in PLATE_HOLES)):
         sv.rect(X(hx - INS_D / 2), Zp(Z_NUT_B), INS_D * S, INS_L * S, "#ffca28", "#8d6e63", 1)
     sv.text(X(IW / 2), Zp(Z_TFT_BACK / 2) + 4, "TFT", 10, UI, 700, "middle")
     for z0, lab in ((Z_P1, "판1"), (Z_P2, "판2"), (Z_P3, "판3 (뒷면)")):
@@ -2912,26 +2978,27 @@ def draw_assembly():
         sv.poly([(Xi(x), Yi(y)) for x, y in path_flat(path)], "#d1c4e9", UI, 1, 'stroke-dasharray="4 3"')
     for (x0, x1, y0, y1), lab in plate_cuts():   # 홈은 외곽선에 있음 → 이름만
         sv.text(Xi((x0 + x1) / 2), Yi((y0 + y1) / 2) + 3, lab, 9, UI, 700, "middle")
-    for hx, hy in TFT_HOLES:
+    for hx, hy in PLATE_HOLES:
         sv.circle(Xi(hx), Yi(hy), INS_HOLE / 2 * H, "#ffffff", "#263238", 1.2)
     py = PIN_ZONE[2] if not TFT_HEADER_UP else PIN_ZONE[3]
     sv.text(Xi(IW * (0.3 if TFT_HEADER_UP else 0.7)), Yi(LCD_C[1]) - 4, "액정 뒤", 10, "#7e57c2", 700, "middle")
     sv.text(Xi(IW * (0.3 if TFT_HEADER_UP else 0.7)), Yi(LCD_C[1]) + 10, "(넓게 받침)", 10, "#7e57c2", 700, "middle")
     sv.dim_h(Xi(-TW), Xi(IW + TW), Yi(IH + TONGUE) - 14, f"귀 끝 {OW:g}", size=10)
     sv.dim_v(Xi(IW + TW) + 16, Yi(IH), Yi(0), f"{IH:g}", ext_from=Xi(IW + TW), side=1, size=10)
-    sv.dim_v(Xi(-TW) - 14, Yi(PIN_ZONE[2]), Yi(IH), f"홈 {IH - PIN_ZONE[2]:.2f} 5)", ext_from=Xi(PIN_ZONE[0]), size=10)
+    sv.dim_v(Xi(-TW) - 14, Yi(PIN_SLOT[2]), Yi(IH), f"홈 {IH - PIN_SLOT[2]:.2f} 5)", ext_from=Xi(PIN_SLOT[0]), size=10)
     sv.dim_h(Xi(PIN_ZONE[0]), Xi(PIN_ZONE[1]), Yi(-TW) + 26, f"{PIN_ZONE[1] - PIN_ZONE[0]:.2f} 2)", ext_from=Yi(py), size=10)
     tl = "위 혀 → 뚜껑 슬롯, 아래 혀 없음" if not TFT_HEADER_UP else "아래 혀 → 바닥 슬롯, 위 혀 없음"
     yy = Yi(-TW) + 54
     for j, line in enumerate([f"몸통 {BW:g} × {IH:g} + 귀 {EAR_W:g} × {EAR_H:g}",
                               f"(옆벽 노치 Z {Z_PLATE_F:g}~{Z_PLATE_B:g}) + {tl}.",
                               "평판이 SD 슬롯 뒷면을 받침 (PCB 뒷면 소자 때문, 틈 0).",
-                              f"SD 따냄 없음, 핀헤더 홈은 위로 열림 (폭 {PIN_ZONE[1] - PIN_ZONE[0]:.1f}, 바닥 모서리 R {PIN_WIN_H / 2:g}): 수직으로 내림.",
-                              f"인서트 구멍 Ø{INS_HOLE:g} × 4는 남김, 인서트는 지금 안 박음 (2026-12-12 양면 테이프).",
+                              f"SD 따냄 없음, 핀헤더 홈 위로 열림 (폭 {PIN_SLOT[1] - PIN_SLOT[0]:.1f}, 깊이 {IH - PIN_SLOT[2]:.2f}, 바닥 모서리 R {PIN_WIN_H / 2:g}).",
+                              f"홈 깊이 = 핀 줄 ↔ 위 끝 + 내려가는 거리 {PLATE_DROP:g} + 여유 {PIN_SLOT_CLR:g} (귀를 옆벽 위 끝에 걸쳐 당긴 뒤 내림).",
+                              f"인서트 구멍 Ø{INS_HOLE:g} × {len(PLATE_HOLES)} (아래만, 위 2곳은 홈과 겹쳐 뺌), 인서트는 지금 안 박음.",
                               f"볼트로 바꾸면 M3 × {INS_L:g} 인서트 (앞 돌출 {TFT_SPACER:.1f}, 포맥스 {INS_GRIP:g}를 묾) — 머리 자리 1뿐 → 접시머리.",
-                              f"점선 = 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×4 (뒤에 접착, 위 2장은 홈 바닥 모서리 따냄).",
+                              f"점선 = 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×{len(PLATE_HOLES)} (뒤에 접착, 아래만, ~~4장~~).",
                               "~~TFT는 M3 × 6 볼트 → 인서트 (에폭시)~~ (2026-12-12 전).",
-                              f"TFT는 앞벽 안쪽에 양면 테이프, 받침판은 위에서 수직으로 (끼움, SD 슬롯 뒷면 받침)."]):
+                              f"TFT는 앞벽 안쪽에 양면 테이프 → 받침판: 귀를 옆벽 위 끝에 걸침 → 앞으로 당김 → {PLATE_DROP:g} 내림."]):
         sv.text(ix0 - 20, yy + j * 16, line, 11, "#555")
 
     # ---------- J. 깊이 쌓기 표
@@ -2971,7 +3038,7 @@ def draw_assembly():
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"앞 혀 {len(FJ_SIDE_FRONT)}, 위 혀 {len(FJ_SIDE_LID)}, 바닥 혀 구멍 {len(SIDE_MORTISES)}. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"왼쪽과 같은 톱니·구멍. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
-        ("TFT 받침판", f"{BW:g} × {IH:g}", f"감압식 터치 받침 (SD 슬롯 뒷면). 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 홈 위로 열림 (수직으로 내림), 인서트 구멍 Ø{INS_HOLE:g} × 4 (인서트는 지금 안 박음, 볼트로 바꿀 여지), 뒤에 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} × 4"),
+        ("TFT 받침판", f"{BW:g} × {IH:g}", f"감압식 터치 받침 (SD 슬롯 뒷면). 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 홈 위로 열림 (깊이 {IH - PIN_SLOT[2]:.1f}: 귀를 옆벽 위 끝에 걸쳐 앞으로 당긴 뒤 {PLATE_DROP:g} 내림), 인서트 구멍 Ø{INS_HOLE:g} × {len(PLATE_HOLES)} 아래 (인서트는 지금 안 박음, 볼트로 바꿀 여지), 뒤에 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} × {len(PLATE_HOLES)}"),
         ("Z판 ×3", f"{BW:g} × {IH:g}", f"본체 + 귀 + 혀. 판1 따냄 없음, 판3 창 {len(WINDOWS)}종 (보드 고정 구멍 없음, 테이프)"),
     ]
     sv.text(ex + 110, ey - 8, "본체", 11, "#0d47a1", 700)
@@ -3022,7 +3089,7 @@ def draw_assembly():
 # 2026-12-04 사용자 승인: 케이스 판 + Z판 3 + TFT 받침판을 포맥스 한 장(200 × 300)에서 자름 (2026-12-09 3T, ~~2T~~). 판 결 없음 → 방향 자유.
 # 외곽선은 E·G·H·Z판·받침판 그림과 같은 실제 윤곽(톱니·귀·혀·노치·구멍·창·통기구).
 # 2026-12-05 제작성: 자를 선(이 배치도·DXF)에만 끼움 안쪽 모서리 도그본 (반지름 DOGBONE_R = TOOL_D / 2), 받침판 핀헤더 창은 장원형,
-# TFT 받침판 덧판 4장도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/v2/case-sheet-layout.dxf (R12, mm)
+# TFT 받침판 덧판 (아래 2곳, ~~4장~~)도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/v2/case-sheet-layout.dxf (R12, mm)
 SHEET_W, SHEET_H = 200.0, 300.0
 SHEET_GAP = TOOL_D  # 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공"). ~~따로 2.0~~ → 2026-12-05 TOOL_D에서
 
@@ -3099,8 +3166,8 @@ def sheet_pieces():
                     holes.append(("p", _P(_rect_pts(u0, PH - to_v(w[3]), u1, PH - to_v(w[4])))))
                     wl.append((w[5], min(w[2] - w[1], w[4] - w[3])))
         pcs.append((nm, dogbone_path(out, skip=relief_skip, tag=nm), holes, wl))
-    pcs.append(("TFT 받침판", dogbone_path(plate_outline(), skip=lambda x, y: abs(y - PIN_ZONE[2]) < 1e-6, tag="TFT 받침판"),   # 핀헤더 홈 바닥 모서리: 끼우는 것 없음
-                [("c", hx, hy, INS_HOLE / 2) for hx, hy in TFT_HOLES],
+    pcs.append(("TFT 받침판", dogbone_path(plate_outline(), skip=lambda x, y: abs(y - PIN_SLOT[2]) < 1e-6, tag="TFT 받침판"),   # 핀헤더 홈 바닥 모서리: 끼우는 것 없음
+                [("c", hx, hy, INS_HOLE / 2) for hx, hy in PLATE_HOLES],
                 [("핀헤더 창", PIN_WIN_H), ("인서트 구멍", INS_HOLE)]))
     pcs += [("바닥", dogbone_path(floor_outline(), tag="바닥"), vents + slots(FLOOR_SLOTS, "바닥"), vent_w + slot_w(FLOOR_SLOTS)),
             ("뚜껑", dogbone_path(lid_outline(), tag="뚜껑"), vents + slots(LID_SLOTS, "뚜껑"), vent_w + slot_w(LID_SLOTS))]
@@ -3108,7 +3175,7 @@ def sheet_pieces():
 
 
 def doubler_pieces():
-    """덧판 4장 (정면 X, Y 그대로, 앞에서 봄 = 받침판 뒤에 붙일 때 뒤에서 보면 거울)."""
+    """덧판 (인서트 아래 2곳, ~~4장~~) (정면 X, Y 그대로, 앞에서 봄 = 받침판 뒤에 붙일 때 뒤에서 보면 거울)."""
     names = {(False, False): "덧판 왼아래", (True, False): "덧판 오른아래", (False, True): "덧판 왼위", (True, True): "덧판 오른위"}
     out = []
     for path, (hx, hy, r) in plate_doublers():
@@ -3344,11 +3411,11 @@ def _fill_risers():
 
 RISER_PLACED = _fill_risers() if RISER_ON_SHEET else 0
 _sw, _so, SHEET_USED = sheet_check(SHEET)
-if DBL_ON_SHEET and DBL_PLACED < DBL_SETS * 4:
-    _sw.append(f"덧판 {DBL_SETS * 4}장 중 {DBL_PLACED}장만 남는 칸에 들어감 (DBL_SETS)")
+if DBL_ON_SHEET and DBL_PLACED < len(_dbl_named()):
+    _sw.append(f"덧판 {len(_dbl_named())}장 중 {DBL_PLACED}장만 남는 칸에 들어감 (DBL_SETS)")
 if RISER_ON_SHEET and RISER_PLACED < 2 * RISER_N:
     _sw.append(f"SCD41 받침 조각 {RISER_PLACED}장 < 목표 {2 * RISER_N}장 (필요 {RISER_N} + 여분)")
-_so.append(f"작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 받침판 덧판 {DBL_PLACED}장 ({DBL_SETS}벌, 한 벌 4), "
+_so.append(f"작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 받침판 덧판 {DBL_PLACED}장 ({DBL_SETS}벌, 한 벌 {len(PLATE_HOLES)}, 2026-12-12 위 2장 뺌), "
            f"SCD41 받침 조각 {RISER_PLACED}장 ({RISER_W:g} × {RISER_L:g}, 필요 {RISER_N} + 여분 {RISER_PLACED - RISER_N})")
 SHEET_FREE = sheet_free_rects()   # 큰 것부터
 _so.append(f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}, 덧판·받침 조각 포함), 남는 곳 (간격 뺀): " +
@@ -3423,7 +3490,7 @@ def fab_check():
               f"받는 노치 길이·TFT 창 = 원하는 실제 − {POCKET_GROW:g}. USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
     ok.append(f"인서트 구멍 Ø{INS_HOLE:g} 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, "
               f"실제 약 Ø{INS_HOLE + PASS_GROW:.1f}~{INS_HOLE + POCKET_GROW:.1f} < 인서트 {INS_D:g}. 받침판 인서트 ↔ 핀헤더 창 실제 살 약 "
-              f"{min(stadium_dist(hx, hy, PIN_ZONE) for hx, hy in TFT_HOLES) - INS_HOLE / 2 - POCKET_GROW / 2 - OUT_SHRINK:.2f} (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~")
+              f"{min(slot_dist(hx, hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2 - POCKET_GROW / 2 - OUT_SHRINK:.2f} (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~")
     return warn, ok
 
 
