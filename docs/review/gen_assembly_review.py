@@ -229,12 +229,52 @@ def jumper_option(slug, title, z_p1, notch, lines):
                     view=(-4, 40, z_p1 + 2 * TP + ze[6] + 1, IH + G.TW + 1))
 
 
+def jumper_sweep():
+    """07: 점퍼를 먼저 꽂고 판 묶음을 내릴 때 판1 부품이 점퍼 띠를 지나는지 (옆에서 본 투영, 최종 + 내려오는 중)."""
+    IH, TP = G.IH, G.TP
+    zj = G.Z_TFT_BACK + G.JUMPER_Z
+    hy0, hy1 = G._pin_row - G.DUPONT_W / 2, G._pin_row + G.DUPONT_W / 2
+    plastic_b = G.Z_TFT_BACK + G.TFT_HDR_H
+    hx0, hx1 = G.TFT_X0 + G.TFT_W / 2 - 7 * G.DUPONT_W, G.TFT_X0 + G.TFT_W / 2 + 7 * G.DUPONT_W
+    parts = [p for p in G.PARTS if p[0] == "P1" and p[2] < hx1 and hx0 < p[3]]
+    cols = {"NodeMCU-32S": "#9fa8da", "레인 5단": "#bcaaa4", "분압": "#ffab91", "1000µF 5V": "#ffcdd2", "1000µF 3.3V": "#ffcdd2"}
+    shapes = [
+        ("r", -G.TW, 0, 0, IH + G.TW, "#b0bec5", "앞벽"),
+        ("r", G.Z_TFT_PCB, G.TFT_Y0, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+        ("r", G.Z_PLATE_F, 0, G.Z_PLATE_B, G.PIN_SLOT[2], PLATE, "받침판"),
+        ("r", G.Z_TFT_BACK, G._pin_row - G.HDR_HALF_W, plastic_b, G._pin_row + G.HDR_HALF_W, "#424242", ""),
+        ("r", plastic_b, hy0, plastic_b + G.DUPONT_L, hy1, "#263238", ""),
+        ("r", plastic_b + G.DUPONT_L, hy0 + 0.6, zj, hy1 - 0.6, WIREC, ""),
+        ("r", G.Z_P1, 0, G.Z_P1 + TP, IH, PANEL, "판1"),
+    ]
+    up = 12.0   # 내려오는 중 (최종보다 위)
+    gaps, rows = [], []
+    for p in sorted(parts, key=lambda q: -q[5]):
+        z0, nm = G.Z_P1 - p[6], p[7]
+        shapes.append(("r", z0, p[4], G.Z_P1, p[5], cols.get(nm, "#ef9a9a"), nm.replace(" (세움)", "")))
+        lo, hi = hy0 - p[5], hy1 - p[4]     # 이 만큼 위에 있을 때 띠와 겹침
+        if z0 < zj and lo <= up <= hi:
+            for a, b, c, d in ((z0, p[4] + up, G.Z_P1, p[4] + up), (z0, p[5] + up, G.Z_P1, p[5] + up), (z0, p[4] + up, z0, p[5] + up)):
+                shapes.append(("l", a, b, c, d, "#c62828", True))
+        hit = z0 < zj
+        rows.append(f"{nm.replace(' (세움)', '')}: 앞 끝 Z {z0:.1f}" + (f" < {zj:.1f} → 최종보다 {max(0, lo):.0f}~{hi:.0f} 위일 때 부딪힘" if hit else " → 안 닿음"))
+        if hit and lo <= up <= hi:
+            gaps.append((max(z0, plastic_b), max(hy0, p[4] + up), min(zj, G.Z_P1), min(hy1, p[5] + up), f"{nm.replace(' (세움)', '')} ({up:g} 위) ↔ 점퍼", (60, 40 + 40 * len(gaps))))
+    return R.render("07-jumper-bundle-sweep", f"점퍼를 먼저 꽂으면: 판 묶음을 내릴 때 판1 부품 ↔ TFT 점퍼 (Y {hy0:.1f}~{hy1:.1f}, Z {plastic_b:.1f}~{zj:.1f})",
+                    f"옆에서 본 투영 (점퍼 X {hx0:.1f}~{hx1:.1f} 안 부품), 칠 = 최종 자리", shapes, gaps, [
+        f"!PCB 뒷면 Z {G.Z_TFT_BACK:g} ↔ 판1 앞면 {G.Z_P1:g} = {G.Z_P1 - G.Z_TFT_BACK:.1f} ≥ 점퍼 {G.JUMPER_Z:g} → 다 끼운 뒤에는 들어감 (판1까지 {G.Z_P1 - zj:.1f})",
+        "그러나 판 묶음은 위에서 내려옴 → 판1 부품은 모두 점퍼 높이를 지나감 (빨강 점선 = 12 위에서 부딪히는 것):",
+        *("   " + r for r in rows),
+        "→ 점퍼는 판 묶음을 넣은 뒤에 꽂아야 함. 그때 꽂을 자리 = 핀 끝 ↔ 판1 앞면 12.7 < 하우징 14 + 선 꺾임 → 점퍼 안 A (깊이)·B (따냄) 참고",
+    ], view=(-4, 34, G.Z_P1 + TP + 1, IH + G.TW + 1))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
     lid0 = min(z0 for z0, _z1 in G.FJ_SIDE_LID if z0 > G.Z_PLATE_F)
     out = [join("01-plate-start-window", [plate_start("지금", lid0), plate_start("옆벽 혀 12.0으로", 12.0)]),
-           tft_wires(), doublers(), tft_jumper()]
+           tft_wires(), doublers(), tft_jumper(), jumper_sweep()]
     tip = G.Z_TFT_BACK + G.TFT_HDR_H + G.PIN_FULL
     zp_a = tip + G.DUPONT_L + 3.0
     out.append(jumper_option("05-jumper-deeper", f"점퍼 안 A: 판 묶음을 뒤로 (판1 앞면 {G.Z_P1:g} → {zp_a:.1f}, 바깥 깊이 +{zp_a - G.Z_P1:.1f})", zp_a, None, [
