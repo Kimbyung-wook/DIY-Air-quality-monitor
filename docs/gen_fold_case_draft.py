@@ -87,8 +87,7 @@ def dxf_to_dwg(dxf_path):
 
 
 PREVIEW_PX = 2400                          # 미리보기 PNG 긴 변 (px)
-POCKET_LAYER = "POCKET_0.5"                 # 깊이 0.5 포켓 (경첩 테이프 자리, 2026-12-12), 관통 아님
-PREVIEW_COLORS = {"CUT": 7, "LABEL": 1, "SHEET": 1, POCKET_LAYER: 5}   # ACI: 7 = 검정 (흰 배경), 1 = 빨강, 5 = 파랑
+PREVIEW_COLORS = {"CUT": 7, "LABEL": 1, "SHEET": 1}   # ACI: 7 = 검정 (흰 배경), 1 = 빨강
 PREVIEW_FONT = r"C:\Windows\Fonts\malgun.ttf"
 
 
@@ -123,7 +122,7 @@ def dxf_preview(dxf_path):
     im = Image.open(out).convert("RGB")
     w, h = im.size
     fs = max(14, w // 45)
-    band = int(fs * 5.0)
+    band = int(fs * 3.6)
     try:
         font = ImageFont.truetype(PREVIEW_FONT, fs)
     except OSError:
@@ -132,8 +131,7 @@ def dxf_preview(dxf_path):
     new.paste(im, (0, band))
     d = ImageDraw.Draw(new)
     for y, col, txt in ((int(fs * 0.9), "black", "CUT: 자르는 선"),
-                        (int(fs * 2.3), "red", "LABEL · SHEET: 안 자름 (글씨 · 원판 테두리)"),
-                        (int(fs * 3.7), "blue", f"{POCKET_LAYER}: 깊이 0.5 포켓 (관통 아님, 윗면에서)")):
+                        (int(fs * 2.3), "red", "LABEL · SHEET: 안 자름 (글씨 · 원판 테두리)")):
         d.line((fs, y, fs * 3, y), fill=col, width=max(2, fs // 6))
         d.text((fs * 3.5, y - fs * 0.65), txt, fill=col, font=font)
     new.save(out)
@@ -358,30 +356,21 @@ TAPE_WD = 2.5                   # 테이프가 판에 붙는 폭
 TAPE1_WD = HOLE_W + TAPE_WD
 HOLE_XC = IW - CLR_SIDE - HOLE_EDGE - HOLE_W / 2   # 경첩·선 따냄 중심 X (오른쪽 가장자리로 열림)
 HOLE_Y = (IH - EAR_H - HOLE_L, IH - EAR_H)   # 경첩·선 따냄 Y 구간 (귀 바로 아래 ~ SEN68 위)
-# 경첩 테이프 위·아래 두 곳 + 포켓 (2026-12-12 사용자 "경첩이 하나만이 아닌, 정말 접었다 펼 수 있게", A안 PM 전달):
-# 경첩마다 위·아래 두 곳에 테이프 (같은 접는 선 위), 테이프 자리는 부품면에 깊이 POCKET_D 포켓 (tesa 천 0.3이 판 면 아래로).
-# 한 면만 (원판 뒤집기 없음: 배치는 돌리기만 → 부품면 = 원판 윗면). ~~B안 양면 번갈아~~: 같은 자리 양면이면 180° 안 접힘
+# 경첩 테이프 위·아래 두 곳 + 옆면 들임 (2026-12-12 사용자 "경첩이 하나만이 아닌, 정말 접었다 펼 수 있게", A안 PM 전달):
+# 경첩마다 위·아래 두 곳에 테이프 (같은 접는 선 위), 한 면(부품면)만. ~~테이프 자리 깊이 0.5 포켓~~ → 2026-12-12 사용자 정정
+# "홈을 판다는게, 판의 위아랫면이 아니라 옆면을 0.5mm 안쪽으로 더 들어오게" → 판 바깥선(옆면)을 들임 (관통 절단만, 깊이 가공 없음).
+# 경첩 1은 테이프가 따냄 RELIEF(2) 안에서 감겨 이미 옆면이 들어가 있음. ~~B안 양면 번갈아~~: 같은 자리 양면이면 180° 안 접힘
 HOLE_B_Y = (2.0, 10.7)          # 경첩 1 아래 따냄 (판1·판2, 오른쪽 가장자리로 열림): 판 아래 끝 살 2 ~ NodeMCU 아래 변 11 − 0.3
 TAPE1B_Y = (HOLE_B_Y[0] + 0.5, HOLE_B_Y[1] - 0.5)   # 경첩 1 아래 테이프 (따냄 안, 양 끝 0.5)
-TAPE2B_Y = (58.0, 74.0)         # 경첩 2 위 테이프 (귀 아래 변 76에서 2 띄움, 판2 ZE07 X 4.6 바깥)
+TAPE2B_Y = (58.0, 72.0)         # 경첩 2 위 테이프 (판2 ZE07 X 4.6 바깥). ~~74~~ → 옆면 들임 위 끝 ↔ 귀 아래 변 76이 귀 도그본 자리만큼 (2026-12-12)
 TAPES1 = (TAPE1_Y, TAPE1B_Y)    # 경첩 1 위 · 아래
 TAPES2 = (TAPE2B_Y, TAPE2_Y)    # 경첩 2 위 · 아래 (아래 = 처음 자리 30~56, 선이 건너는 곳)
-POCKET_D = 0.5                  # 포켓 깊이 (3T → 남는 두께 2.5)
-POCKET_CLR = 0.2                # 테이프 둘레 여유 (손으로 자르고 붙임)
-POCKET_OVER = 0.5               # 열린 쪽 (판 가장자리·따냄)으로 판 밖까지 더 → 끝에 턱 안 남음 (판 사이 간격 SHEET_GAP 안)
-
-
-def pocket_rects(k):
-    """판 k의 경첩 테이프 포켓 (정면 X0, X1, Y0, Y1, 이름). 테이프 자리 + 둘레 POCKET_CLR, 열린 쪽은 POCKET_OVER만큼 판(따냄) 밖."""
-    r = []
-    if k in ("P1", "P2"):
-        xe = IW - CLR_SIDE - HOLE_W    # 따냄 안쪽 끝 (테이프가 판 면에 붙기 시작)
-        r += [(xe - TAPE_WD - POCKET_CLR, xe + POCKET_OVER, y0 - POCKET_CLR, y1 + POCKET_CLR, f"경첩 1 {nm}")
-              for (y0, y1), nm in zip(TAPES1, ("위", "아래"))]
-    if k in ("P2", "P3"):
-        r += [(CLR_SIDE - POCKET_OVER, CLR_SIDE + TAPE_WD + POCKET_CLR, y0 - POCKET_CLR, y1 + POCKET_CLR, f"경첩 2 {nm}")
-              for (y0, y1), nm in zip(TAPES2, ("위", "아래"))]
-    return r
+EDGE_REC = 0.5                  # 경첩 2 테이프 자리 판2·판3 옆면 들임 (테이프 0.3이 판 바깥선 밖으로 안 나와 옆벽과 안 비빔)
+REC_CLR = 1.2                   # 테이프 끝 밖으로 더 (실제 공구 R 1.5가 0.5 턱을 다 만드는 길이 1.12 포함)
+# 경첩 2 위·아래 테이프 사이가 2라 (선이 건너는 아래 테이프 자리는 A안 그대로) 들임은 하나로 이어짐
+REC2_Y = (min(t[0] for t in TAPES2) - REC_CLR, max(t[1] for t in TAPES2) + REC_CLR)
+RECS = {"P1": (False, False), "P2": (False, True), "P3": (True, False)}   # 펼친 판 u 왼쪽·오른쪽 (판2는 거울 → 경첩 2가 u 오른쪽)
+RECS.update({"판1": RECS["P1"], "판2": RECS["P2"], "판3": RECS["P3"]})
 
 # TFT: 세로, 가운데. 핀헤더 방향은 이 상수 하나로 바꿈 → 핀 위치·받침판 혀 방향·TFT 창·볼트 위치가 같이 바뀜
 #   True  = 핀헤더 위 (기본, 180° 장착, AQ_TFT_ROTATION=2, DEC-HW-03): 받침판은 아래 혀 + 바닥 슬롯, 위는 핀 자리로 열림
@@ -1155,34 +1144,29 @@ def check():
             for p in lst:
                 if overlap(p[2:6], tape2, 0.2):
                     warn.append(f"{k} {p[7]} ↔ 경첩 2 테이프: 겹침")
-    # 경첩 테이프 포켓·아래 따냄 (2026-12-12 사용자 A안)
+    # 경첩 테이프 위·아래·옆면 들임 (2026-12-12 사용자 A안 + 정정)
     hole_b = (IW - CLR_SIDE - HOLE_W, IW - CLR_SIDE, HOLE_B_Y[0], HOLE_B_Y[1])
-    pk_hit, pk_rib = [], []
-    for k in ("P1", "P2", "P3"):
-        if k in ("P1", "P2"):
-            pk_hit += [f"{k} {p[7]} ↔ 경첩 1 아래 따냄" for p in pp[k] if overlap(p[2:6], hole_b, 0.3)]
-        for r in pocket_rects(k):
-            pk_hit += [f"{k} {r[4]} 포켓 ↔ {p[7]}" for p in pp[k] if overlap(p[2:6], r[:4], 0.2)]
-            pk_hit += [f"{k} {r[4]} 포켓 ↔ {kp[5]}" for kp in KEEP if kp[0] == k and overlap(kp[1:5], r[:4])]
-            if k == "P3":
-                for w in WINDOWS:
-                    wr = (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5]
-                    gx = max(wr[0] - r[1], r[0] - wr[1], 0.0)
-                    gy = max(wr[2] - r[3], r[2] - wr[3], 0.0)
-                    pk_rib.append((math.hypot(gx, gy) - (POCKET_GROW + PASS_GROW) / 2, f"{r[4]} ↔ {[e for e in w[1:] if isinstance(e, str)][0]}"))
-    rib_b = HOLE_B_Y[0]                       # 아래 따냄 ↔ 판 아래 끝 (자를 선끼리)
-    rib_p = min(pk_rib) if pk_rib else (99.0, "")
-    ear_gap = IH - EAR_H - (TAPE2B_Y[1] + POCKET_CLR)
-    over_ok = POCKET_OVER + (TOOL_REAL - TOOL_D) / 2 < TOOL_D   # 판 사이 간격 SHEET_GAP = TOOL_D (아래에서 정의)
-    pw = TAPE_WD + POCKET_CLR + POCKET_OVER
-    (warn if pk_hit or rib_b < MIN_RIB or rib_p[0] < MIN_RIB or ear_gap < 1.0 or not over_ok or pw <= TOOL_D else ok).append(
+    rec2 = (CLR_SIDE, CLR_SIDE + EDGE_REC, REC2_Y[0], REC2_Y[1])
+    hit = [f"{k} {p[7]} ↔ 경첩 1 아래 따냄" for k in ("P1", "P2") for p in pp[k] if overlap(p[2:6], hole_b, 0.3)]
+    hit += [f"{k} {p[7]} ↔ 경첩 2 옆면 들임" for k in ("P2", "P3") for p in pp[k] if overlap(p[2:6], rec2, 0.3)]
+    rib_w = []
+    for w in WINDOWS:   # 판3 창 ↔ 들인 옆면 (자를 선끼리, 실제 공구로 창 +0.2·바깥선 −0.15)
+        wr = (w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else w[1:5]
+        if wr[3] > rec2[2] and wr[2] < rec2[3]:
+            rib_w.append((wr[0] - rec2[1] - POCKET_GROW / 2 - PASS_GROW / 2, [e for e in w[1:] if isinstance(e, str)][0]))
+    rib_w = min(rib_w) if rib_w else (99.0, "")
+    rib_b = HOLE_B_Y[0]
+    wg1 = CLR_SIDE + RELIEF - HINGE_TAPE_T
+    wg2 = CLR_SIDE + EDGE_REC - HINGE_TAPE_T
+    ear_gap = IH - EAR_H - REC2_Y[1]
+    full = math.sqrt(TOOL_REAL ** 2 / 4 - (TOOL_REAL / 2 - EDGE_REC) ** 2)   # 공구 원이 0.5 턱을 다 만드는 길이
+    (warn if hit or rib_b < MIN_RIB or rib_w[0] < MIN_RIB or wg2 < 0.1 or ear_gap < 0.5 or REC_CLR < full else ok).append(
         f"경첩 테이프 위·아래 두 곳 (2026-12-12 사용자 A안): 경첩 1 위 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} · 아래 Y {TAPE1B_Y[0]:g}~{TAPE1B_Y[1]:g} "
         f"(아래도 따냄 {HOLE_W:g} × {HOLE_B_Y[1] - HOLE_B_Y[0]:.1f} 안에서 감김, Y {HOLE_B_Y[0]:g}~{HOLE_B_Y[1]:g}, 판 아래 끝 살 {rib_b:g} ≥ {MIN_RIB:g}, NodeMCU 아래 변까지 {11.0 - HOLE_B_Y[1]:.1f}), "
         f"경첩 2 위 Y {TAPE2B_Y[0]:g}~{TAPE2B_Y[1]:g} · 아래 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g}. "
-        f"포켓 {sum(len(pocket_rects(k)) for k in ('P1', 'P2', 'P3'))}곳 (판1 2·판2 4·판3 2) 부품면 깊이 {POCKET_D:g} (테이프 {HINGE_TAPE_T:g} → 판 면 아래 {POCKET_D - HINGE_TAPE_T:.1f}, 남는 두께 {TW_REAL - POCKET_D:g}), "
-        f"테이프 둘레 +{POCKET_CLR:g}, 열린 쪽 +{POCKET_OVER:g} (공구 커짐 포함 {POCKET_OVER + (TOOL_REAL - TOOL_D) / 2:.2f} < 판 사이 {TOOL_D:g}), 포켓 폭 {pw:g} > 공구 {TOOL_D:g}. "
-        f"부품·안테나 비움·따냄과 겹침 " + (", ".join(pk_hit) if pk_hit else "없음") +
-        f", 판3 창까지 최소 {rib_p[0]:.1f} ({rib_p[1]}), 경첩 2 위 포켓 ↔ 귀 아래 변 {ear_gap:.1f}")
+        f"옆면 들임 (사용자 정정: 판 옆면을 안쪽으로, 관통 절단만): 경첩 2 판2·판3 옆면 {EDGE_REC:g} 들임 Y {REC2_Y[0]:g}~{REC2_Y[1]:g} (위·아래 테이프 사이 {TAPE2B_Y[0] - TAPE2_Y[1]:g}라 하나로, 테이프 끝 밖 {REC_CLR:g} ≥ 턱 다 생기는 길이 {full:.2f}) "
+        f"→ 테이프 바깥 ↔ 옆벽 {wg2:.1f} (판 ↔ 옆벽 틈 {CLR_SIDE:g}, ~~테이프 {HINGE_TAPE_T:g}가 틈보다 두꺼워 비빔~~). 경첩 1은 따냄 {RELIEF:g} 안에서 감겨 이미 들어감 (테이프 바깥 ↔ 옆벽 {wg1:.1f}, 위·아래 모두). "
+        f"부품·따냄과 겹침 " + (", ".join(hit) if hit else "없음") + f", 판3 창까지 최소 {rib_w[0]:.1f} ({rib_w[1]}), 들임 위 끝 ↔ 귀 아래 변 {ear_gap:.1f}. ~~부품면 깊이 0.5 포켓 8곳~~")
     ok.append(f"경첩 접힘 검토 (2026-12-12): 테이프는 한 면(부품면)만 → 경첩 1 산접기는 테이프가 바깥에서 판 두 장 끝을 감고 (따냄 {RELIEF:g} 안, 위·아래 같은 X), "
               f"경첩 2 골접기는 테이프가 안쪽에서 판2·판3 사이 {GAP2:.1f}를 건넘. 위·아래 테이프가 같은 접는 선 위라 경첩 하나처럼 접었다 펴짐, 판 끝 모따기 필요 없음 (천 테이프가 90° 모서리를 감음). "
               f"~~양면 (B안)~~: 같은 자리 양면이면 바깥 테이프가 더 길어야 해 180° 안 접힘 (경첩 1 펼친 틈 약 16.5, 경첩 2 바깥 약 29 필요)")
@@ -1648,7 +1632,7 @@ def to_u(panel, x0, x1):
     return x0 - CLR_SIDE, x1 - CLR_SIDE
 
 
-def panel_outline(ox, oy, s, relief=(False, False), notch=None):
+def panel_outline(ox, oy, s, relief=(False, False), notch=None, rec=(False, False)):
     """펼친 판 외곽: 몸통 + 귀 + 위·아래 혀 (가운데) (+ 경첩 1 테이프 자리 파냄). ox,oy = (u=0, v=0) 화면 좌표."""
     p = lambda u, v: (ox + u * s, oy + v * s)
     t0, t1 = TOP_TX[0] - CLR_SIDE, TOP_TX[1] - CLR_SIDE
@@ -1659,6 +1643,9 @@ def panel_outline(ox, oy, s, relief=(False, False), notch=None):
         notch = relief   # 경첩·선 따냄은 경첩 1 쪽 (판1 오른쪽, 판2 왼쪽)
     h0, h1 = to_v(HOLE_Y[1]), to_v(HOLE_Y[0])
     b0, b1 = to_v(HOLE_B_Y[1]), to_v(HOLE_B_Y[0])   # 경첩 1 아래 따냄 (2026-12-12)
+    e0, e1 = to_v(REC2_Y[1]), to_v(REC2_Y[0])       # 경첩 2 옆면 들임 (2026-12-12, rec = (u 왼쪽, u 오른쪽))
+    if rec[1]:
+        pts += [p(BW, e0), p(BW - EDGE_REC, e0), p(BW - EDGE_REC, e1), p(BW, e1)]
     if notch[1]:
         pts += [p(BW, h0), p(BW - HOLE_W, h0), p(BW - HOLE_W, h1), p(BW, h1)]
         pts += [p(BW, b0), p(BW - HOLE_W, b0), p(BW - HOLE_W, b1), p(BW, b1)]
@@ -1666,6 +1653,8 @@ def panel_outline(ox, oy, s, relief=(False, False), notch=None):
     if notch[0]:
         pts += [p(0, b1), p(HOLE_W, b1), p(HOLE_W, b0), p(0, b0)]
         pts += [p(0, h1), p(HOLE_W, h1), p(HOLE_W, h0), p(0, h0)]
+    if rec[0]:
+        pts += [p(0, e1), p(EDGE_REC, e1), p(EDGE_REC, e0), p(0, e0)]
     pts += [p(0, V_TOP + EAR_H), p(-EAR_W, V_TOP + EAR_H), p(-EAR_W, V_TOP)]
     return pts
 
@@ -1734,15 +1723,12 @@ def draw_top():
 
     reliefs = {"P1": (False, True), "P2": (True, False), "P3": (False, False)}
     for k in ("P1", "P2", "P3"):
-        sv.poly(panel_outline(px(k), oy0, S, reliefs[k]), FOREX, "#455a64", 2)
+        sv.poly(panel_outline(px(k), oy0, S, reliefs[k], rec=RECS[k]), FOREX, "#455a64", 2)
         sv.text(px(k) + BW * S / 2, oy0 + PH * S + 26, titles[k][0], 13, "#263238", 700, "middle")
         sv.text(px(k) + BW * S / 2, oy0 + PH * S + 44, titles[k][1], 12, "#455a64", 400, "middle")
         for v0 in (0.0, V_BOT):
             a = TOP_TX[0] - CLR_SIDE
             sv.rect(px(k) + a * S, oy0 + v0 * S, TONGUE_L * S, TONGUE * S, "url(#hatch)", "none")
-        for x0, x1, y0, y1, _lab in pocket_rects(k):   # 테이프 포켓 깊이 0.5 (파란 점선, 관통 아님)
-            u0, u1 = to_u(k, x0, x1)
-            sv.rect(px(k) + u0 * S, oy0 + to_v(y1) * S, (u1 - u0) * S, (y1 - y0) * S, "none", "#0d47a1", 1.2, 0, 'stroke-dasharray="4 2"')
 
     # 마주 보는 판 (판2 ↔ 판3)의 부품 자리 "그림자" (2026-12-05 사용자): 테두리 없이 연한 채우기, 판 자기 부품·창보다 뒤.
     # 부품은 정면 좌표라 to_u가 판2 거울을 처리 → 접었을 때 겹치는 자리. 판1 ↔ 판2(등 맞댐)는 안 그림
@@ -1946,7 +1932,7 @@ def draw_top():
         f"AMS1117-3.3 모듈 (실측 {AMSM_L:g} × {AMSM_W:g} × {AMSM_T:g}): ~~핀헤더 떼고 패드 납땜·테이프~~ → 앵글 핀헤더(콘덴서 면) 그대로 세워 (PCB ⟂ 판1, 높이 Z {AMS_ST_Z[0]:.2f}~{AMS_ST_Z[1]:.2f} 3)) 전원 레인 맨 위 칸에 오른쪽에서 꽂음 (DEC-PWR-06). "
         f"점선 = 꽂힌 듀폰·점퍼 하우징 {DUPONT_L:g} 3). TO-220은 예비 (판1에 자리 없음)",
         f"경첩·선 따냄 {HOLE_W:g} × {HOLE_L:g} (판1·판2 같은 자리, 귀 바로 아래, 경첩 1 가장자리로 열림): 경첩 1 테이프가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 틈으로 판 옆면을 따라 지나감. 판3 센서 선은 경첩 2 쪽(왼쪽)으로 건너감",
-        f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에: 경첩 1 위 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} · 아래 Y {TAPE1B_Y[0]:g}~{TAPE1B_Y[1]:g} 판 가장자리에서 {TAPE1_WD:g}씩 (귀 아래 경첩·선 따냄 {RELIEF:g} 안에서 감기고 판 면에 {TAPE1_WD - HOLE_W:g} 붙음, 2026-12-05 ~~0.5~~), 경첩 2 위 Y {TAPE2B_Y[0]:g}~{TAPE2B_Y[1]:g} · 아래 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g} 폭 {TAPE_WD:g}씩 (2026-12-12 사용자: 경첩마다 위·아래 두 곳, 같은 접는 선). 테이프 자리 = 부품면 깊이 {POCKET_D:g} 포켓 (파란 점선, 테이프 둘레 +{POCKET_CLR:g}, 관통 아님), 경첩 1 아래도 따냄 {HOLE_W:g} × {HOLE_B_Y[1] - HOLE_B_Y[0]:.1f} 안에서 감김. "
+        f"경첩 테이프(살구색, tesa 천 테이프 두께 {HINGE_TAPE_T:g} 3))는 부품면에: 경첩 1 위 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} · 아래 Y {TAPE1B_Y[0]:g}~{TAPE1B_Y[1]:g} 판 가장자리에서 {TAPE1_WD:g}씩 (귀 아래 경첩·선 따냄 {RELIEF:g} 안에서 감기고 판 면에 {TAPE1_WD - HOLE_W:g} 붙음, 2026-12-05 ~~0.5~~), 경첩 2 위 Y {TAPE2B_Y[0]:g}~{TAPE2B_Y[1]:g} · 아래 Y {TAPE2_Y[0]:g}~{TAPE2_Y[1]:g} 폭 {TAPE_WD:g}씩 (2026-12-12 사용자: 경첩마다 위·아래 두 곳, 같은 접는 선). 경첩 2 테이프 자리는 판2·판3 옆면을 {EDGE_REC:g} 들임 (Y {REC2_Y[0]:g}~{REC2_Y[1]:g}, 테이프가 판 바깥선 밖으로 안 나와 옆벽과 안 비빔, 관통 절단만), 경첩 1 아래도 따냄 {HOLE_W:g} × {HOLE_B_Y[1] - HOLE_B_Y[0]:.1f} 안에서 감김. "
         f"경첩 2 펼친 틈 {GAP2:.1f} = 판2·판3 사이 5)",
         "연한 초록 (테두리 없음) = 마주 보는 판의 부품 자리 (판2 위 = 판3 부품, 판3 위 = 판2 부품, 접으면 겹치는 곳)",
         "선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 창), 굵은 긴 점선 = 접는 선 (경첩), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)",
@@ -2161,7 +2147,7 @@ def draw_wiring():
     reliefs = {"P1": (False, True), "P2": (True, False), "P3": (False, False)}
     titles = {"P1": "판 1 (부품 → 앞, TFT 쪽)", "P2": "판 2 (부품 → 뒤, 판3 쪽)", "P3": "판 3 = 뒷면 (부품 → 앞, 판2 쪽)"}
     for k in ("P1", "P2", "P3"):
-        sv.poly(panel_outline(px(k), oy0, S, reliefs[k]), "#f4f4f2", "#9e9e9e", 2, 'filter="url(#sh)"')
+        sv.poly(panel_outline(px(k), oy0, S, reliefs[k], rec=RECS[k]), "#f4f4f2", "#9e9e9e", 2, 'filter="url(#sh)"')
         sv.text(px(k) + BW * S / 2, oy0 + PH * S + 30, titles[k], 15, "#263238", 700, "middle")
     # 판3 창 (구멍 = 흰 바탕 + 회색 테)
     for w in WINDOWS + SHT_SLOT:
@@ -2984,9 +2970,10 @@ def sheet_pieces():
          [("p", _P([(-z, y) for z, y in m])) for m in mort], notch_w + mort_w),
     ]
     reliefs = {"판1": (False, True), "판2": (True, False), "판3": (False, False)}
-    relief_skip = lambda x, y: abs(x - (BW - HOLE_W)) < 1e-6 or abs(x - HOLE_W) < 1e-6   # 경첩·선 따냄 모서리 (끼우는 판 없음)
+    relief_skip = lambda x, y: (abs(x - (BW - HOLE_W)) < 1e-6 or abs(x - HOLE_W) < 1e-6      # 경첩·선 따냄 모서리 (끼우는 판 없음)
+                                 or abs(x - (BW - EDGE_REC)) < 1e-6 or abs(x - EDGE_REC) < 1e-6)   # 경첩 2 옆면 들임 모서리 (2026-12-12)
     for k, nm in (("P1", "판1"), ("P2", "판2"), ("P3", "판3")):
-        out = [(u, PH - v) for u, v in panel_outline(0.0, 0.0, 1.0, reliefs[nm])]
+        out = [(u, PH - v) for u, v in panel_outline(0.0, 0.0, 1.0, reliefs[nm], rec=RECS[nm])]
         holes, wl = [], [("혀·귀", min(TONGUE_L, EAR_H))]
         if any(reliefs[nm]):
             wl.append(("경첩·선 따냄 입구", HOLE_L))
@@ -3074,12 +3061,6 @@ def _place(n, o, h, x, y, rot):
     return (n, path_xf(o, tf, True), hh, bb)
 
 
-PANEL_POCKETS = {nm: [(r[4], _P(_rect_pts(to_u(k, r[0], r[1])[0], PH - to_v(r[2]), to_u(k, r[0], r[1])[1], PH - to_v(r[3]))))
-                      for r in pocket_rects(k)]
-                 for k, nm in (("P1", "판1"), ("P2", "판2"), ("P3", "판3"))}
-POCKETS_PLACED = []   # (판 이름, 포켓 이름, 시트 경로)
-
-
 def sheet_layout():
     pcs = {n: (o, h) for n, o, h, _w in sheet_pieces()}
     placed, x, ybot = [], SHEET_GAP, SHEET_GAP
@@ -3088,9 +3069,6 @@ def sheet_layout():
         for n in col:
             p = _place(n, *pcs[n], x, y, True)
             placed.append(p)
-            if n in PANEL_POCKETS:   # 포켓도 같은 자리 옮김 (돌리기만, 뒤집지 않음 → 부품면 = 원판 윗면)
-                POCKETS_PLACED.extend((n, lab, q[1]) for (lab, _), q in
-                                      zip(PANEL_POCKETS[n], _place(n, pcs[n][0], [("p", pp) for _, pp in PANEL_POCKETS[n]], x, y, True)[2]))
             y = p[3][3] + SHEET_GAP
             cw = max(cw, p[3][2] - p[3][0])
         x += cw + SHEET_GAP
@@ -3270,7 +3248,7 @@ def fab_check():
             if w < TOOL_D - 1e-9:
                 narrow.append(f"{n} {lab} {w:.2f}")
     for n, raw in (("앞벽", front_wall_outline()), ("옆벽", side_wall_outline()), ("바닥", floor_outline()), ("뚜껑", lid_outline()),
-                   ("TFT 받침판", plate_outline())) + tuple((f"판{i + 1}", [(u, -v) for u, v in panel_outline(0, 0, 1, r)])
+                   ("TFT 받침판", plate_outline())) + tuple((f"판{i + 1}", [(u, -v) for u, v in panel_outline(0, 0, 1, r, rec=RECS[f"P{i + 1}"])])
                                                          for i, r in enumerate(((False, True), (True, False), (False, False)))):
         q = _clean(raw)
         if _signed_area(q) < 0:
@@ -3396,7 +3374,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
     g(9, "$ACADVER"); g(1, "AC1009")
     g(9, "$DWGCODEPAGE"); g(3, DXF_CODEPAGE)
     g(9, "$INSBASE"); g(10, 0.0); g(20, 0.0); g(30, 0.0)
-    g(9, "$EXTMIN"); g(10, 0.0); g(20, -28.0); g(30, 0.0)
+    g(9, "$EXTMIN"); g(10, 0.0); g(20, -20.0); g(30, 0.0)
     g(9, "$EXTMAX"); g(10, SHEET_W); g(20, SHEET_H); g(30, 0.0)
     g(0, "ENDSEC")
     g(0, "SECTION"); g(2, "TABLES")
@@ -3404,7 +3382,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
     g(0, "LTYPE"); g(2, "CONTINUOUS"); g(70, 0); g(3, "Solid line"); g(72, 65); g(73, 0); g(40, 0.0)
     g(0, "ENDTAB")
     dxf_text_tables(g)
-    layers = (("0", 7), ("CUT", 1), ("LABEL", 5), ("SHEET", 8), (POCKET_LAYER, 3))
+    layers = (("0", 7), ("CUT", 1), ("LABEL", 5), ("SHEET", 8))
     g(0, "TABLE"); g(2, "LAYER"); g(70, len(layers))
     for nm, col in layers:
         g(0, "LAYER"); g(2, nm); g(70, 0); g(62, col); g(6, "CONTINUOUS")
@@ -3437,12 +3415,9 @@ def write_dxf(name="case-sheet-layout.dxf"):
             sc, at = 0.4, ((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
         x, y = fy(*at)
         dxf_text(g, x, y, 3.0 * sc, n, center=True)
-    for n, lab, pth in POCKETS_PLACED:   # 깊이 가공 (관통 아님): 별도 레이어
-        poly(pth, POCKET_LAYER)
     # 시트 아래 (시트 밖, 안 자름): 단위·재료·레이어 안내 (R12는 $INSUNITS 없음 → 글로 적음)
     dxf_text(g, 0.0, -6.0, 3.0, f"본 가공 {VERSION} (v1 = 커밋 {V1_COMMIT}) · 단위 mm, 1:1 · 원판 {SHEET_W:g} × {SHEET_H:g} · 포맥스(발포 PVC) {TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
     dxf_text(g, 0.0, -11.0, 3.0, f"선 = 자를 선 (가공 보정 반영 2026-12-12): 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 폭 {TOOL_D:g} 홈은 공구 한 번 · 도그본 R {DOGBONE_R:g} ({TOOL_NOTE})")
-    dxf_text(g, 0.0, -25.0, 3.0, f"{POCKET_LAYER} 레이어 = 깊이 {POCKET_D:g} 포켓 {len(POCKETS_PLACED)}곳 (관통 아님, 원판 윗면 = 부품면에서, 뒤집기 없음) · 경첩 테이프 자리 · 열린 쪽 {POCKET_OVER:g}은 판 밖")
     dxf_tool_mark(g, 0.0, -17.0)
     g(0, "ENDSEC")
     g(0, "EOF")
@@ -3598,10 +3573,8 @@ def draw_sheet():
         small = x1 - x0 < 30
         T(cx, cy, n, 2.4 if small else 3.4, "#0d47a1", 700, "middle", 'stroke="#fff" stroke-width="0.8" paint-order="stroke"')
         T(cx, cy + (2.8 if small else 3.6), f"{x1 - x0:.0f} × {y1 - y0:.0f}" if small else f"{x1 - x0:.1f} × {y1 - y0:.1f}", 1.8 if small else 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
-    for n, lab, pth in POCKETS_PLACED:   # 깊이 0.5 포켓 (관통 아님)
-        o.append(f'<polygon points="{P(path_flat(pth, 5.0))}" fill="#1565c0" fill-opacity="0.35" stroke="#0d47a1" stroke-width="0.25" stroke-dasharray="1 0.6"/>')
     T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 (혀·귀까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(혀·귀 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
-    T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 + 아래 경첩 따냄 (판1 오른쪽, 판2 왼쪽), 파란 칸 = 경첩 테이프 포켓 깊이 0.5 (관통 아님, 레이어 POCKET_0.5), 판3 창 (" + SEN_WIN_TXT + "·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
+    T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 + 아래 경첩 따냄 (판1 오른쪽, 판2 왼쪽), 판2·판3 경첩 2 쪽 옆면 0.5 들임 (테이프 자리), 판3 창 (" + SEN_WIN_TXT + "·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
     for _b in DBL_BLOCKS[:1]:
         T(_b[0] + M, _b[3] + TOPM + 3.2, f"덧판 ×{DBL_PLACED} ({DBL_T:g}T {DBL_W:g} × {DBL_W:g}, {DBL_SETS}벌, 받침판 뒤 인서트 둘레)", 1.9, "#0d47a1", 700)
     T(M, TOPM + SHEET_H + 18, f"고정: 앞벽·옆벽·바닥 = 포맥스 접착제, 뚜껑·Z판 묶음·TFT 받침판 = 끼움 (뺄 수 있음, 2026-12-05 사용자). 생성기 docs/gen_fold_case_draft.py (TOOL_D·TW_REAL·SHEET_ORDER). 3) = 가정", 3, "#555")
