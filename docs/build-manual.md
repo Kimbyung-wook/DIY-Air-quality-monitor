@@ -315,6 +315,7 @@
   - M3 × 8 인서트를 A 구멍 3개에, USB-C 플러그를 B 구멍에
 - 고르는 기준 (**확정**, DEC-HW-19)[^pick-old]: 손으로 밀어 들어가고 흔들리지 않는 가장 작은 c → 생성기 `SLOT_CLR`·`FJ_CLR`·`CLR_SIDE`, 인서트는 `INS_HOLE`
 - 공차 읽기: 홈 실제 폭 − 도면 폭 = 가공 공차 (홈마다, 한 장·두 장 모두). 공차가 고르면 c를 고를 때 그만큼 빼서 봄
+- 실측 비교: 값을 [measurements/fit-coupon-measured.csv](measurements/fit-coupon-measured.csv)에 넣고 `python docs/gen_fit_coupon_measured.py` → [fit-coupon-measured.svg](draft/fit-coupon-measured.svg) (설계·실측·차이, 안 잰 곳 = 다음 측정 목록, 가공용 아님)
 - 실두께가 3과 다르면 한 장 슬롯 결과가 그만큼 밀림 → 먼저 `TW_REAL`을 실측값으로 바꾸고 조각을 다시 만듦
 
 [^cs6]: 2026-12-09 사용자: 업체가 가공 공차를 모른다고 해 틈 후보 0.25·0.30 추가 (~~0.05~0.20 네 칸, 시트 149 × 74, A·B 100 폭~~). 검사 경고 0, ezdxf audit 0, 조각 사이 2.7, 살 최소 A 3.66 · B 2.00, 도그본 A 48 · B 24 · C 16 · D 6.

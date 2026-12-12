@@ -2,6 +2,8 @@
 
 포맥스 3T 시험 조각 측정 기록. 빈칸(`—`)은 아직 안 잰 값. 1차 실측: 사용자, 버니어캘리퍼스 (2026-12-12 대화, PM 전달).
 
+- 설계 ↔ 실측 비교 그림: [fit-coupon-measured.svg](../draft/fit-coupon-measured.svg) (+ `-preview.png`). 값은 [fit-coupon-measured.csv](fit-coupon-measured.csv)에 넣고 `python docs/gen_fit_coupon_measured.py`로 다시 그림 (이 문서와 같은 값으로 맞춤)
+
 ## 한눈에 보기
 
 | 항목 | 값 |
