@@ -253,11 +253,13 @@ TW_REAL = 3.0
 # 사용자 "모서리가 살짝 눌리도록 해서 끼워지면 좋을 것 같긴 해"
 TOOL_REAL = 3.0                      # 실제 공구 지름 (가장 좁은 절단·살 검사). 업체에 주는 값·DXF 공구 표시는 명목 TOOL_D
 PASS_GROW = TOOL_REAL - TOOL_D       # 공구가 한 번 지나간 홈 (도면 폭 = TOOL_D): 폭 → TOOL_REAL, 길이 +0.3
-POCKET_GROW = 0.40                   # 폭 > TOOL_D 구멍·홈: 실제 = 도면 + 0.40 (규칙 2·4)
+POCKET_GROW = 0.30                   # 폭 > TOOL_D 구멍·홈: 실제 = 도면 + 0.30, 폭·길이·열린 노치 모두 (규칙 2·4)
+# 2026-12-13 사용자 "기존의 폭 방향은 내가 꽉 눌렀을 때 0.4 인데, 6.6mm 를 헐겁게 측정하니, 6.9mm 가 나왔어 … 0.3mm 으로 통일"
+# (시험 조각 A 슬롯 길이 20.2 → 20.50도 +0.30). ~~0.40 (꽉 눌러 잰 값)~~ → PASS_GROW와 같은 값
 OUT_SHRINK = PASS_GROW / 2           # 바깥선 한쪽 줄어듦 (모델 0.15, 실측 평균 약 0.1) → 살 검사에만 (바깥선은 보정 안 함, 규칙 6)
 SEAT_OVER = 0.75                     # 판 끝이 앉는 닫힌 홈 끝·노치 바닥을 더 깎는 길이 (규칙 3, 도그본 대신)
-FIT_LEN = POCKET_GROW / 2            # 길이가 중요한 받는 노치·창: 원하는 실제 크기보다 한쪽 0.2 작게 그림 (규칙 4)
-# 열린 노치도 +0.40 실측 확인 (2026-12-12 사용자, 시험 조각 B 노치 6.10 → 6.52 (+0.42), 3.10 → 3.50 (+0.40)) → 규칙 4 그대로
+FIT_LEN = POCKET_GROW / 2            # 길이가 중요한 받는 노치·창: 원하는 실제 크기보다 한쪽 0.15 작게 그림 (규칙 4, ~~0.2~~)
+# 열린 노치 (2026-12-12 사용자, 시험 조각 B 노치 6.10 → 6.52, 3.10 → 3.50 = 꽉 눌러 잰 +0.4) → 2026-12-13 +0.3으로 통일
 LONG_SCALE_NOTE = "긴 변 138이 A·B 모두 −0.42 ~ −0.43 → 가로 축 배율 약 −0.3% 가능성 (메모만, 보정 안 함)"
 
 
@@ -626,7 +628,7 @@ CAPS_P1 = [(CAP_X0, CAP_X0 + CAP_LEN, MCU_Y0 + MCU_W + 0.5, MCU_Y0 + MCU_W + 0.5
 _wl = (LANE_YR["레인"][1] - LANE_YR["레인"][0]) + CAP_D
 # 2026-12-13 사용자 "B 안으로 하고 대칭형은 유지": 위 끝을 내려 위 탭 슬롯 ↔ 위 컷아웃 (Y 76) 실제 살 ≥ MIN_RIB
 # (슬롯 끝 SEAT_OVER − 공구 한 번 커짐/2, 살 검사 손실 = 구멍 POCKET_GROW/2 + 바깥선 OUT_SHRINK). ~~위 끝 76 − 0.5 = 75.5 (3.3V 캡 위 끝과 같음)~~
-_wall_top = math.floor((P12_NOTCH[2] - MIN_RIB - POCKET_GROW / 2 - OUT_SHRINK - (SEAT_OVER - PASS_GROW / 2)) * 10 + 1e-6) / 10   # 73.5
+_wall_top = math.floor((P12_NOTCH[2] - MIN_RIB - POCKET_GROW / 2 - OUT_SHRINK - (SEAT_OVER - PASS_GROW / 2)) * 10 + 1e-6) / 10   # 73.6 (~~73.5~~ POCKET_GROW 0.4)
 WALL_R = (CAP_X0 - 0.5 - TP, CAP_X0 - 0.5, (LANE_YR["레인"][0] + LANE_YR["레인"][1]) / 2 - _wl / 2, _wall_top)
 WALL_LEN = WALL_R[3] - WALL_R[2]
 WALL_H = round(23.8 - (Z_PIN_B + 0.5), 3)   # 12.4 = 판1 앞면 23.8 (Z_P1_HOLD) − (핀 끝 + 0.5). ~~14.2 (지지판 뒤 1 여유) + 위 계단 12.4~~
@@ -1106,6 +1108,7 @@ LID_SLOTS = ([] if TFT_HEADER_UP else [PLATE_SLOT]) + [s_ for s_ in PANEL_SLOTS 
 USB_Y = MCU_Y0 + MCU_W / 2
 USB_Z = Z_P1 - TAPE_T - PCB_T - USB_H / 2
 USB_HOLE = (PLUG_W + 2 * FIT_A, PLUG_T + 2 * FIT_A)   # Y × Z
+USB_CUT_ADD = round(0.40 - POCKET_GROW, 3)   # 자를 선만 +0.1: 사용자 "지금 크기 유지" = 실제 크기 (보정 +0.4 때 USB_HOLE + 0.4) 유지 (2026-12-13)
 # 뚜껑·바닥 통기구 (2026-12-04 사용자 제안): 판2–판3 사이 위·아래로 굴뚝 대류. 슬롯 폭 2 × 길이 15, 살 2 3)
 # ~~폭 2 × 길이 15, 피치 4 (살 2)~~ → 2026-12-05 제작성: 폭 ≥ TOOL_D, 살 ≥ VENT_RIB (공구 + 1) → 피치 5, 9개
 VENT_W, VENT_L, VENT_EDGE = max(2.0, TOOL_D), 15.0, 3.0
@@ -3489,7 +3492,8 @@ def sheet_pieces():
     mort = [_rect_pts(z0, y0, z1, y1) for z0, z1, y0, y1 in SIDE_MORTISES]
     wm = TFT_WIN_M - FIT_LEN   # 창 자를 선: 원하는 실제(+TFT_WIN_M/쪽)보다 한쪽 0.2 작게 (규칙 4)
     win = _rect_pts(acx - ah / 2 - wm, acy - aw / 2 - wm, acx + ah / 2 + wm, acy + aw / 2 + wm)
-    usb = _rect_pts(USB_Z - ut / 2, USB_Y - uw / 2, USB_Z + ut / 2, USB_Y + uw / 2)
+    ua = USB_CUT_ADD / 2   # 실제 크기 유지 (2026-12-13)
+    usb = _rect_pts(USB_Z - ut / 2 - ua, USB_Y - uw / 2 - ua, USB_Z + ut / 2 + ua, USB_Y + uw / 2 + ua)
     notch_w = [(f"옆벽 걸림 탭 노치 {n}", cut_w(z1 - z0)) for n, z0, z1 in SLOTS]
     ear_skip = lambda z, y: abs(y - (IH - EAR_CUT)) < 1e-6 or abs(y - (IH - EAR_CUT_P12)) < 1e-6   # 귀 노치 바닥: 도그본 대신 SEAT_OVER (규칙 3)
     mort_w = [("옆벽 바닥 탭 구멍", min(z1 - z0, y1 - y0)) for z0, z1, y0, y1 in SIDE_MORTISES]
@@ -3930,7 +3934,7 @@ def fab_check():
     # 4) 보정 규칙 (2026-12-12)
     ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 클리어런스 0), "
               f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 걸림 탭 노치 깊이 {EAR_CUT:g} (걸림 탭 {EAR_H:g} + {SEAT_OVER:g}, 판1+2 {EAR_CUT_P12:g}), "
-              f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g} (열린 노치 +0.4 실측 확인 2026-12-12, 시험 조각 B 6.10 → 6.52 · 3.10 → 3.50). USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
+              f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g} (+0.3 통일 2026-12-13, ~~+0.4~~ 꽉 눌러 잰 값). USB-C 자를 선 {USB_HOLE[1] + USB_CUT_ADD:g} × {USB_HOLE[0] + USB_CUT_ADD:g} (실제 {USB_HOLE[1] + 0.4:g} × {USB_HOLE[0] + 0.4:g} 유지, 2026-12-13), 통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
     ok.append(f"인서트 구멍 Ø{INS_HOLE:g} 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, "
               f"실제 약 Ø{INS_HOLE + PASS_GROW:.1f}~{INS_HOLE + POCKET_GROW:.1f} < 인서트 {INS_D:g}. 지지판 인서트 ↔ 핀헤더 개구부 실제 살 약 "
               f"{min(slot_dist(hx, hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2 - POCKET_GROW / 2 - OUT_SHRINK:.2f} (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~")

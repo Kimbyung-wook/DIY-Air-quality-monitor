@@ -15,9 +15,9 @@
 <rect x="185.0" y="217.5" width="87.5" height="51.5" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="212.0" y="271.4" width="58.0" height="82.2" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="275.0" y="218.3" width="50.0" height="25.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
-<rect x="167.5" y="227.5" width="15.0" height="151.9" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
+<rect x="167.5" y="227.0" width="15.0" height="152.3" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="275.0" y="245.8" width="62.5" height="38.8" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
-<polygon points="90.0,165.0 141.4,165.0 141.4,150.0 177.9,150.0 177.9,165.0 214.3,165.0 214.3,150.0 250.7,150.0 250.7,165.0 287.1,165.0 287.1,150.0 323.6,150.0 323.6,165.0 375.0,165.0 375.0,206.5 360.0,206.5 360.0,244.9 375.0,244.9 375.0,287.4 360.0,287.4 360.0,325.8 375.0,325.8 375.0,368.3 360.0,368.3 360.0,406.7 375.0,406.7 375.0,449.2 360.0,449.2 360.0,487.6 375.0,487.6 375.0,530.1 360.0,530.1 360.0,568.5 375.0,568.5 375.0,650.0 315.0,650.0 275.0,610.0 275.0,610.0 275.0,595.0 190.0,595.0 190.0,610.0 190.0,610.0 150.0,650.0 90.0,650.0 90.0,568.5 105.0,568.5 105.0,530.1 90.0,530.1 90.0,487.6 105.0,487.6 105.0,449.2 90.0,449.2 90.0,406.7 105.0,406.7 105.0,368.3 90.0,368.3 90.0,325.8 105.0,325.8 105.0,287.4 90.0,287.4 90.0,244.9 105.0,244.9 105.0,206.5 90.0,206.5" fill="#90a4ae" stroke="#263238" stroke-width="1.6" fill-opacity="0.35"/>
+<polygon points="90.0,165.0 141.4,165.0 141.4,150.0 177.9,150.0 177.9,165.0 214.3,165.0 214.3,150.0 250.7,150.0 250.7,165.0 287.1,165.0 287.1,150.0 323.6,150.0 323.6,165.0 375.0,165.0 375.0,206.2 360.0,206.2 360.0,245.2 375.0,245.2 375.0,287.1 360.0,287.1 360.0,326.1 375.0,326.1 375.0,368.0 360.0,368.0 360.0,407.0 375.0,407.0 375.0,448.9 360.0,448.9 360.0,487.9 375.0,487.9 375.0,529.8 360.0,529.8 360.0,568.8 375.0,568.8 375.0,650.0 315.0,650.0 275.0,610.0 275.0,610.0 275.0,595.0 190.0,595.0 190.0,610.0 190.0,610.0 150.0,650.0 90.0,650.0 90.0,568.8 105.0,568.8 105.0,529.8 90.0,529.8 90.0,487.9 105.0,487.9 105.0,448.9 90.0,448.9 90.0,407.0 105.0,407.0 105.0,368.0 90.0,368.0 90.0,326.1 105.0,326.1 105.0,287.1 90.0,287.1 90.0,245.2 105.0,245.2 105.0,206.2 90.0,206.2" fill="#90a4ae" stroke="#263238" stroke-width="1.6" fill-opacity="0.35"/>
 <rect x="124.0" y="236.5" width="217.0" height="304.5" rx="0" fill="#263238" stroke="#6a1b9a" stroke-width="1.6" fill-opacity="0.85"/>
 <text x="232.5" y="380.8" font-size="14" font-weight="700" fill="#fff" text-anchor="middle" >화면 유리</text>
 <text x="232.5" y="400.8" font-size="12" font-weight="400" fill="#fff" text-anchor="middle" >개구부 43.4 × 60.9</text>
@@ -60,7 +60,7 @@
 <rect x="824.0" y="217.5" width="51.5" height="51.5" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="820.0" y="271.4" width="63.5" height="82.2" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="824.0" y="218.3" width="12.5" height="25.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
-<rect x="819.0" y="227.5" width="62.0" height="151.9" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
+<rect x="819.0" y="227.0" width="62.0" height="152.3" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="819.0" y="245.8" width="41.5" height="38.8" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="677.5" y="314.0" width="106.5" height="276.0" rx="0" fill="#8e24aa" stroke="#8e24aa" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="697.5" y="202.0" width="91.5" height="112.0" rx="0" fill="#43a047" stroke="#43a047" stroke-width="1.2" fill-opacity="0.35"/>
@@ -204,9 +204,9 @@
 <text x="510.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >격벽</text>
 <text x="710.0" y="979.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
 <text x="760.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >12.5 ~ 15.5</text>
-<text x="880.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.1 ~ 73.5</text>
+<text x="880.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.1 ~ 73.6</text>
 <text x="1000.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >11.4 ~ 23.8</text>
-<text x="1130.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.0 × 30.4 × 12.4</text>
+<text x="1130.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.0 × 30.5 × 12.4</text>
 <text x="510.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >AMS1117 (세움)</text>
 <text x="710.0" y="1000.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
 <text x="760.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >34.0 ~ 46.5</text>
