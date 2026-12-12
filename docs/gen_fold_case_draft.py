@@ -2999,8 +2999,14 @@ def draw_assembly():
     sv.text(Xd(IW + TW) + 16, Yd(IH - EAR_H) + 4, "← 귀가 노치 바닥에 얹혀 높이 결정", 12, "#c62828", 700)
     sv.text(Xd(IW + TW) + 16, Yd(IH) + 20, "뚜껑이 귀 위를 눌러 들뜸 방지", 12, "#333")
     sv.text(Xd(IW + TW) + 16, Yd(IH) + 40, "귀 끝 = 옆벽 바깥면", 12, "#333")
-    sv.dim_h(Xd(IW - CLR_SIDE), Xd(IW), Yd(ybot) + 30, "", ext_from=Yd(ybot), size=10)
-    sv.text(Xd(IW - CLR_SIDE) - 6, Yd(ybot) + 34, f"틈 {CLR_SIDE:g}", 10, "#0d47a1", 700, "end")
+    if CLR_SIDE > 0:
+        sv.dim_h(Xd(IW - CLR_SIDE), Xd(IW), Yd(ybot) + 30, "", ext_from=Yd(ybot), size=10)
+        sv.text(Xd(IW - CLR_SIDE) - 6, Yd(ybot) + 34, f"틈 {CLR_SIDE:g}", 10, "#0d47a1", 700, "end")
+    else:   # 2026-12-12 사용자: 틈 0 (~~0.1~~)
+        sv.text(Xd(IW) - 6, Yd(ybot) + 34, "판 ↔ 옆벽 틈 0 (이전 0.1)", 10, "#0d47a1", 700, "end")
+    # 노치 바닥: 공구 한 번 → 옆에서 보면 반원 (Z 방향, 이 그림에는 안 보임). 귀 아랫변보다 SEAT_OVER 더 깎아 귀 모서리가 0.2씩 눌리며 앉음
+    sv.text(Xd(IW + TW) + 16, Yd(IH - EAR_H) + 22, f"노치 바닥은 옆에서 보면 공구 반원 (실제 Ø{TOOL_REAL:g}), {SEAT_OVER:g} 더 깎음", 11, "#c62828")
+    sv.text(Xd(IW + TW) + 16, Yd(IH - EAR_H) + 38, "→ 귀 모서리가 0.2씩 눌리며 앉음 (뚜껑 ↔ 귀 틈 0)", 11, "#c62828")
     sv.dim_h(Xd(IW), Xd(IW + TW), Yd(ybot) + 30, "", ext_from=Yd(ybot))
     sv.text(Xd(IW + TW) + 6, Yd(ybot) + 34, f"벽 {TW:g}", 10, "#0d47a1", 700)
     sv.dim_h(Xd(IW - CLR_SIDE), Xd(IW + TW), Yd(ybot) + 60, f"귀 {EAR_W:g}", ext_from=Yd(ybot))
