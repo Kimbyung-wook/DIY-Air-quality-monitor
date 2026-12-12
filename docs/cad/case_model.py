@@ -260,7 +260,7 @@ def build(g, mode="real", jumper=False):
         yc = g.LANE_COLS[blk][col]
         for r, nm in use.items():
             i = rows.index(r)
-            z1 = zp1 - g.TAPE_T - i * g.LANE_P
+            z1 = zp1 - g.LANE_TAPE_T - i * g.LANE_P
             add(f"레인 듀폰 {nm}", box(g.LANE_ENT_X, g.LANE_X_END, yc - g.LANE_P / 2 + 0.05, yc + g.LANE_P / 2 - 0.05, z1 - g.LANE_P + 0.05, z1 - 0.05), "bundle", "#6d4c41")
     # STEMMA QT 플러그 (브레이크아웃 부품면, 판3 쪽에서 −Z)
     zq = g.Z_P3 - g.Z_BRK_TOP

@@ -93,7 +93,7 @@ def wires3d(g):
         for r in use:
             if r in g.SLOT_OFF.get((blk, col), {}):
                 i = rows.index(r)
-                ends[tuple(round(v, 6) for v in g.slot_end(blk, col, r))] = g.Z_P1 - g.TAPE_T - i * g.LANE_P - g.LANE_P / 2
+                ends[tuple(round(v, 6) for v in g.slot_end(blk, col, r))] = g.Z_P1 - g.LANE_TAPE_T - i * g.LANE_P - g.LANE_P / 2
     mcu = {}
     for row, names in (("J1", g.MCU_J1), ("J3", g.MCU_J3)):
         for nm in names:
@@ -144,7 +144,9 @@ def wires3d(g):
     for wid, nm, route in (("W18 QT①", "QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE),
                            ("W19 QT②", "QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE)):
         W.append(dict(id=wid, name=nm, net="QT", signal="STEMMA QT 4가닥 (3.3V·GND·SCL·SDA)", color="#37474f", r=QT_R, group="bundle",
-                      pts=lift(route, first_z=zq)))
+                      pts=[[max(p[0], QT_R + 0.1), p[1], p[2]] for p in lift(route, first_z=zq)]))
+    # ↑ 생성기 2D 경로는 테이프 힌지 2를 판 가장자리 X 0 (= 옆벽 면, CLR_SIDE 0)에서 건너게 그림 → 3D에서는 케이블이 접힌 판2·판3 사이
+    #   (힌지 안쪽)로 건넌다고 보고 X ≥ 반지름 + 0.1로 (근사 경로 탓 옆벽 면 닿음 없앰, QT② 판2 세로 구간 X 1.0도 같이 1.1)
     # TFT 점퍼 (DEC-HW-23, 사용자 2026-12-12 "TFT 선들은 옆의 격벽 안쪽으로 정리"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 안에서
     # 왼쪽으로 → 격벽 왼쪽 선 통로 (X 0 ~ 격벽, 다발 4열 × 4층) → 통로 아래 끝 (격벽 아래 ↔ NodeMCU 위) → 패드·레인 칸 4
     hx = g.TFT_X0 + g.TFT_W / 2
@@ -175,7 +177,7 @@ def wires3d(g):
         head_park = [p0, [gx, g.IH + 1.0, zh], [gx, yh + 0.5, zh]]   # 앞 3점만 다름 (뷰어가 꽂는 동안 바꿈)
         if row == "LANE":                           # 격벽 아래 → 5V 캡 앞을 지나 오른쪽 선 컷아웃 → 레인 칸 4 (오른쪽에서 꽂음)
             ex, ey = g.slot_end("레인", 3, mp)
-            ez = g.Z_P1 - g.TAPE_T - rows.index(mp) * g.LANE_P - g.LANE_P / 2
+            ez = g.Z_P1 - g.LANE_TAPE_T - rows.index(mp) * g.LANE_P - g.LANE_P / 2
             i = ln.index(k)
             zc = zcap - g.WIRE_D / 2 - 0.3           # 5V 캡 앞 바로 앞 (핀 끝보다 뒤라 패널 어셈블리를 곧게 내려도 핀에 안 닿음), 두 가닥은 Y로 나란히
             xr = ex + 1.2 + i * P
