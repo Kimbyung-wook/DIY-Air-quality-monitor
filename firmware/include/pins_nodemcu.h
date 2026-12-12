@@ -1,4 +1,4 @@
-// NodeMCU v3 (ESP8266) 임시 시험 핀 (docs/wiring-nodemcu.svg). 본 보드 핀 배정(pins_nodemcu32s.h)과 별개.
+// NodeMCU v3 (ESP8266) 임시 시험 핀 (docs/old/wiring/wiring-nodemcu-esp8266.svg). 본 보드 핀 배정(pins_nodemcu32s.h)과 별개.
 // 괄호 안은 보드 실크 이름. pins.h가 AQ_BOARD_ESP8266일 때 이 파일을 포함한다.
 #pragma once
 

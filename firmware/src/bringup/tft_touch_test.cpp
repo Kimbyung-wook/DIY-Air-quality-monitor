@@ -3,7 +3,7 @@
 //   pio run -e tfttest -t upload
 //   pio device monitor -e tfttest
 //
-// 배선: docs/wiring-bringup.svg (USB 5V만으로 동작)
+// 배선: docs/old/wiring/wiring-bringup-esp32s3.svg (USB 5V만으로 동작)
 //
 // 화면 (아래 탭을 누르거나, 보드의 BOOT 버튼을 짧게 눌러 넘김):
 //   I2C  : 5초마다 스캔. 기대 장치 O/X, SCD41 시리얼·변종, SEN68 제품명·시리얼

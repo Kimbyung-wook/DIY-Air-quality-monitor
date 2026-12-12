@@ -1,5 +1,5 @@
 // NodeMCU v3 (ESP8266) 임시 시험 펌웨어: 2.4" 터치 TFT + SCD41 + SEN68 + ZE07-CO, USB 전원만.
-// 배선: docs/wiring-nodemcu.svg (TFT VCC는 VU 5V, LED·RESET은 3V).
+// 배선: docs/old/wiring/wiring-nodemcu-esp8266.svg (TFT VCC는 VU 5V, LED·RESET은 3V).
 //
 // 화면 (아래 탭을 눌러 이동)
 //   측정 : CO2·PM2.5 큰 글씨 + 등급, PM1/4/10, HCHO, VOC/NOx 지수, CO, 온습도 (SEN68·SCD41), 센서 상태

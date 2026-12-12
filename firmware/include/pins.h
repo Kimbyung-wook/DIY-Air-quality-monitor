@@ -11,6 +11,6 @@
 // 옛 ESP32-S3-DevKitC-1-N8R8 (env:esp32s3, DEC-HW-14로 대체). 빌드 확인용
 #include "pins_esp32s3.h"
 #elif AQ_BOARD_ESP8266
-// NodeMCU v3 임시 시험 (env:nodemcu, docs/wiring-nodemcu.svg)
+// NodeMCU v3 임시 시험 (env:nodemcu, docs/old/wiring/wiring-nodemcu-esp8266.svg)
 #include "pins_nodemcu.h"
 #endif
