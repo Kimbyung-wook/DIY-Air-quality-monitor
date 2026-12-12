@@ -269,12 +269,94 @@ def jumper_sweep():
     ], view=(-4, 34, G.Z_P1 + TP + 1, IH + G.TW + 1))
 
 
+# 판1 다시 배치 후보 (2026-12-12 사용자 제안 검토, 반영 전): (이름, X0, X1, Y0, Y1, 높이 Z, 색)
+LIFT = G.IH + G.TW + 0.5 - (G.IH - G.EAR_H)        # 귀가 옆벽 뚜껑 혀 (위로 TW) 위를 지나는 높이 = 13.5
+JY0 = G._pin_row - G.DUPONT_W / 2                      # 점퍼 띠 아래 78.0
+TOP_MAX = JY0 - LIFT - 0.5                              # 점퍼 X 안 부품 위 끝 한계 64.0
+JX0, JX1 = G.TFT_X0 + G.TFT_W / 2 - 7 * G.DUPONT_W, G.TFT_X0 + G.TFT_W / 2 + 7 * G.DUPONT_W
+_d = 7.2   # 레인 묶음 (레인·AMS·듀폰) 내림
+RELAYOUT = [("NodeMCU-32S", 0.5, 50.5, 11.0, 37.0, 6.0, "#9fa8da"),
+            ("1000µF 5V", 0.5, 10.8, 38.0, 55.5, 11.3, "#ffcdd2"),
+            ("레인 5단", 14.0, 24.1, 49.13 - _d, 65.57 - _d, 13.7, "#bcaaa4"),
+            ("듀폰 (레인)", 24.1, 38.1, 49.73 - _d, 62.4 - _d, 13.7, "#455a64"),
+            ("AMS1117", 25.1, 37.6, 62.93 - _d, 70.7 - _d, 8.96, "#ef9a9a"),
+            ("1000µF 3.3V", 38.5, 48.8, 46.5, 64.0, 11.3, "#ffcdd2"),
+            ("분압 (세로)", 0.3, 7.3, 58.0, 71.5, 4.0, "#ffab91")]
+
+
+def relayout_front():
+    IH, IW = G.IH, G.IW
+    shapes = [("r", 0, 0, IW, IH, "#eceff1", ""),
+              ("r", G.HOLE_XC - 1, G.HOLE_Y[0], G.HOLE_XC + 1, G.HOLE_Y[1], "white", ""),
+              ("r", G.HOLE_XC - 1, G.HOLE_B_Y[0], G.HOLE_XC + 1, G.HOLE_B_Y[1], "white", "")]
+    for kp in G.KEEP:
+        x0, x1, y0, y1 = kp[1:5]
+        for a, b, c, d in ((x0, y0, x1, y0), (x1, y0, x1, y1), (x1, y1, x0, y1), (x0, y1, x0, y0)):
+            shapes.append(("l", a, b, c, d, "#1565c0", True))
+    bad = []
+    for nm, x0, x1, y0, y1, h, col in RELAYOUT:
+        shapes.append(("r", x0, y0, x1, y1, col, nm))
+        if x0 < JX1 and JX0 < x1 and G.Z_P1 - h < G.Z_TFT_BACK + G.JUMPER_Z and y1 > TOP_MAX + 1e-6:
+            bad.append(nm)
+    shapes += [("l", JX0, 0, JX0, IH, "#c62828", True), ("l", JX1, 0, JX1, IH, "#c62828", True),
+               ("l", 0, TOP_MAX, IW, TOP_MAX, "#c62828", True),
+               ("r", JX0, JY0, JX1, G._pin_row + G.DUPONT_W / 2, "#263238", "TFT 점퍼 띠 (받침판 앞)")]
+    return R.render("08-p1-relayout", f"판1 다시 배치 후보: 점퍼 X {JX0:.1f}~{JX1:.1f} 안 부품은 위 끝 Y {TOP_MAX:.1f} 이하",
+                    "앞에서 (판1 앞면), 빨강 점선 = 점퍼 X 범위·높이 한계, 파랑 점선 = 안테나 위 비움", shapes, [], [
+        f"!조건 (09의 뒤에서 내려 앞으로 미는 길): 점퍼 X 범위 안 부품 위 끝 ≤ 점퍼 아래 {JY0:.1f} - 들어 올림 {LIFT:.1f} - 0.5 = {TOP_MAX:.1f}" + (f" → 넘는 것: {', '.join(bad)}" if bad else " → 모두 지킴"),
+        f"레인·AMS1117·레인 듀폰을 한 덩어리로 {_d:g} 내림 (AMS 위 {70.7 - _d:.1f}), 1000µF 5V는 왼쪽 아래, 3.3V는 오른쪽",
+        "   3.3V 캡은 안테나 위 비움과 0.5, 경첩 1 테이프 자리 (X 46~49, Y 57~)와 겹침 → 빠듯",
+        "분압은 세워 왼쪽 띠 X 0.3~7.3 (점퍼 X 밖 → 높이 제한 없음). 남는 곳: 왼쪽 X 7.8~13.5 × Y 56~76 (위 64까지만 씀)",
+        "사용자 안 (1000µF를 레인 위·아래로): 위쪽 캡이 64를 넘어 부딪힘 → 레인 옆·아래로",
+        "배선: 레인 7.2 내림 → ZE07·QT② 선 (경첩 1 따냄 Y 56.5~76 → 레인) 약 7 길어짐, NodeMCU ↔ 레인은 짧아짐",
+    ], view=(-1, 0, IW + 1, IH + 1))
+
+
+def back_forward_path():
+    IH, TP = G.IH, G.TP
+    zj = G.Z_TFT_BACK + G.JUMPER_Z
+    plastic_b = G.Z_TFT_BACK + G.TFT_HDR_H
+    mins = min(G.Z_P1 - h for _n, *_r, h, _c in RELAYOUT)
+    back = round(zj + 0.5 - mins, 1)
+    shapes = [("r", -G.TW, 0, 0, IH + G.TW, "#b0bec5", "앞벽"),
+              ("r", G.Z_TFT_PCB, G.TFT_Y0, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+              ("r", G.Z_PLATE_F, 0, G.Z_PLATE_B, G.PIN_SLOT[2], PLATE, "받침판"),
+              ("r", plastic_b, JY0, zj, G._pin_row + G.DUPONT_W / 2, "#263238", ""),
+              ("r", 0, IH - 1, G.ID, IH, CASE, ""),]
+    for z0, z1 in G.FJ_SIDE_LID:
+        shapes.append(("r", z0, IH, z1, IH + G.TW, CASE, ""))
+    for k, (dz, dy, col) in enumerate(((back, LIFT, "#1565c0"), (0, LIFT, "#ef6c00"))):
+        zp = G.Z_P1 + dz
+        for a, b, c, d in ((zp, dy, zp, IH + dy), (zp + 2 * TP, dy, zp + 2 * TP, IH + dy)):
+            shapes.append(("l", a, b, c, d, col, True))
+        shapes.append(("l", zp, IH - G.EAR_H + dy, zp + 2 * TP, IH - G.EAR_H + dy, col, False))
+        for nm, x0, x1, y0, y1, h, _c in RELAYOUT:
+            if x0 < JX1 and JX0 < x1:
+                for a, b, c, d in ((zp - h, y0 + dy, zp, y0 + dy), (zp - h, y1 + dy, zp, y1 + dy), (zp - h, y0 + dy, zp - h, y1 + dy)):
+                    shapes.append(("l", a, b, c, d, col, True))
+    for nm, x0, x1, y0, y1, h, col in RELAYOUT:
+        if x0 < JX1 and JX0 < x1:
+            shapes.append(("r", G.Z_P1 - h, y0, G.Z_P1, y1, col, ""))
+    shapes.append(("r", G.Z_P1, 0, G.Z_P1 + 2 * TP, IH, PANEL, "판1+2"))
+    gaps = [(zj, JY0 - 1.0, mins + back, JY0 - 0.5, f"① 뒤로 {back:g} 물려 내림: 부품 앞 ↔ 점퍼 끝 0.5", (-60, 150)),
+            (G.Z_P1, IH + G.TW, G.Z_P1 + 2 * TP, IH - G.EAR_H + LIFT, f"② {LIFT:g} 위에서 앞으로: 귀 ↔ 옆벽 뚜껑 혀 0.5", (120, 10)),
+            (mins, TOP_MAX + LIFT, G.Z_P1, JY0, f"부품 위 끝 + {LIFT:g} ↔ 점퍼 아래 0.5", (150, 60))]
+    return R.render("09-back-forward-path", f"점퍼를 먼저 꽂고 판 묶음 넣기: 뒤에서 내림 → {LIFT:g} 위에서 앞으로 → 내림",
+                    "옆에서 투영 (Z 가로), 파랑 = ① 뒤로 물린 자리, 주황 = ② 앞으로 민 자리, 칠 = ③ 최종", shapes, gaps, [
+        f"!① 판 묶음을 {back:g} 뒤로 물려 내림 (판3은 상자 뒤로 {back:g} 나옴, 뒷벽 없음) → 귀 아래 변이 옆벽 뚜껑 혀 위 0.5 ({IH + G.TW + 0.5:g})에서 멈춤",
+        f"② 그 높이로 앞으로 {back:g} 밂: 귀는 혀 위를, 부품은 점퍼 아래를 지남 (부품 위 끝 ≤ {TOP_MAX:.1f}일 때)  ③ {LIFT:g} 내려 귀 → 노치, 혀 → 바닥 슬롯",
+        "점퍼 X 밖 부품 (왼쪽 띠 X < 7.7, 오른쪽 X > 43.3)은 높이 제한 없음. 앞 끝 Z ≥ 22.6 (판1에서 1.2 이하)인 부품도 없음",
+        f"여유는 모두 0.5 → 손으로는 빠듯 (시험 필요). 점퍼 선은 판 묶음과 같이 움직이므로 선 여유 {back + LIFT:.0f} 정도 더",
+        "점퍼 하우징을 젖히기: 하우징은 핀에 꽂혀 단단해 안 젖혀짐. 기울여 넣기: 귀가 옆벽 노치·혀에 걸려 같은 높이 제한이 생김",
+    ], view=(-4, 44, G.Z_P1 + back + 2 * TP + 2, IH + LIFT + 4))
+
+
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     os.makedirs(OUT, exist_ok=True)
     lid0 = min(z0 for z0, _z1 in G.FJ_SIDE_LID if z0 > G.Z_PLATE_F)
     out = [join("01-plate-start-window", [plate_start("지금", lid0), plate_start("옆벽 혀 12.0으로", 12.0)]),
-           tft_wires(), doublers(), tft_jumper(), jumper_sweep()]
+           tft_wires(), doublers(), tft_jumper(), jumper_sweep(), relayout_front(), back_forward_path()]
     tip = G.Z_TFT_BACK + G.TFT_HDR_H + G.PIN_FULL
     zp_a = tip + G.DUPONT_L + 3.0
     out.append(jumper_option("05-jumper-deeper", f"점퍼 안 A: 판 묶음을 뒤로 (판1 앞면 {G.Z_P1:g} → {zp_a:.1f}, 바깥 깊이 +{zp_a - G.Z_P1:.1f})", zp_a, None, [
