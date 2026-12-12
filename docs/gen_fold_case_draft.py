@@ -1305,7 +1305,7 @@ def check():
     for lab, zl, zb, h, need in P1_ROWS:
         ok.append(f"판1 {lab}: 뒤 장애물 {zl} Z {zb:.1f} + 틈 {WIRE_CLR:g} + 높이 {h:.1f} = {need:.1f} ≤ 판1 앞면 {Z_P1:.1f}")
     # 받침판 ↔ 판1 앞면 (선 여유)
-    ok.append(f"TFT 뒤 최대 Z {max(Z_NUT_B, Z_PIN_B):.1f} (인서트·핀 끝) ↔ 판1 앞면 {Z_P1:.1f}: 판1 부품이 없는 곳 틈 {Z_P1 - max(Z_NUT_B, Z_PIN_B):.1f}")
+    ok.append(f"TFT 뒤 최대 Z {max(Z_NUT_B, Z_PIN_B):.1f} (인서트를 박을 때 뒤 끝·핀 끝) ↔ 판1 앞면 {Z_P1:.1f}: 판1 부품이 없는 곳 틈 {Z_P1 - max(Z_NUT_B, Z_PIN_B):.1f}")
     # USB 구멍 ↔ 노치·바닥
     uy0, uy1 = USB_Y - USB_HOLE[0] / 2, USB_Y + USB_HOLE[0] / 2
     uz0, uz1 = USB_Z - USB_HOLE[1] / 2, USB_Z + USB_HOLE[1] / 2
@@ -1325,8 +1325,8 @@ def check():
     lig = min(stadium_dist(hx, hy, PIN_ZONE) for hx, hy in TFT_HOLES) - INS_HOLE / 2
     edge_l = min(min(hx - CLR_SIDE, IW - CLR_SIDE - hx, hy, IH - hy) for hx, hy in TFT_HOLES) - INS_HOLE / 2
     (warn if lig < MIN_RIB - 1e-9 or edge_l < MIN_RIB else ok).append(
-        f"받침판·덧판 인서트 구멍 Ø{INS_HOLE:g} ↔ 핀헤더 창 (장원형 X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f}, Y {PIN_ZONE[2]:.2f}~{PIN_ZONE[3]:.2f}, 높이 {PIN_WIN_H:g} ≥ 공구 {TOOL_D:g}): "
-        f"살 {lig:.2f} ≥ {MIN_RIB:g} (~~사각 창 0.97~~), 판 가장자리까지 {edge_l:.2f}. 핀 0.64 ↔ 창 가장자리 {PIN_WIN_H / 2 - 0.32:.2f} ≥ 핀 끝 납땜 선 반지름 {WIRE_D / 2:.2f} (선은 판 뒤로 곧게)")
+        f"받침판·덧판 인서트 구멍 Ø{INS_HOLE:g} ↔ 핀헤더 홈 (위로 열림, X {PIN_ZONE[0]:.2f}~{PIN_ZONE[1]:.2f}, 바닥 Y {PIN_ZONE[2]:.2f}, 바닥 모서리 R {PIN_WIN_H / 2:g} ≥ 공구 반지름, ~~닫힌 장원형 창~~): "
+        f"살 {lig:.2f} ≥ {MIN_RIB:g} (~~사각 창 0.97~~), 판 가장자리까지 {edge_l:.2f}. 핀 0.64 ↔ 창 가장자리 {PIN_WIN_H / 2 - 0.32:.2f} (홈 바닥 쪽) ≥ 핀 끝 납땜 선 반지름 {WIRE_D / 2:.2f} (선은 판 뒤로 곧게)")
     # 덧판 (2026-12-05 사용자): 인서트가 포맥스 4를 묾, 받침판 안, 뒤 장애물(판1 부품·TFT 핀 선)과 안 부딪힘
     dsh = plate_doublers()
     in_body = all(CLR_SIDE - 1e-9 <= min(p[0] for p in pts) and max(p[0] for p in pts) <= IW - CLR_SIDE + 1e-9
@@ -1341,8 +1341,8 @@ def check():
     gmin, smin = (min(under) if under else None), (min(stub) if stub else None)
     bad = not in_body or (gmin and gmin[0] < WIRE_D - 1e-9) or (smin and smin[0] < WIRE_CLR - 1e-9) or INS_GRIP < 4.0 - 1e-9
     (warn if bad else ok).append(
-        f"덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×{len(dsh)} (받침판 뒤 접착, Z {Z_PLATE_B:g}~{Z_DBL_B:g}, 위 2장은 핀헤더 창 끝 반원을 따라 따냄): "
-        f"인서트 M3 × {INS_L:g} 3)가 포맥스 {INS_GRIP:g} (받침판 {TP:g} + 덧판 {DBL_T:g})를 묾, 앞 돌출 {TFT_SPACER:.1f} (SD 높이), 뒤 {INS_BACK:.1f} → 인서트 뒤 끝 Z {Z_NUT_B:.1f}, 에폭시 고정. "
+        f"덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×{len(dsh)} (받침판 뒤 접착, Z {Z_PLATE_B:g}~{Z_DBL_B:g}, 위 2장은 핀헤더 홈 바닥 모서리 반원을 따라 따냄): "
+        f"인서트 M3 × {INS_L:g} 3)가 포맥스 {INS_GRIP:g} (받침판 {TP:g} + 덧판 {DBL_T:g})를 묾, 앞 돌출 {TFT_SPACER:.1f} (SD 높이), 뒤 {INS_BACK:.1f} → 인서트 뒤 끝 Z {Z_NUT_B:.1f} (인서트는 지금 안 박음, 볼트로 바꿀 때 값). "
         f"받침판 몸통 안 {'예' if in_body else '아니오'}. "
         + (f"덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 {gmin[0]:.2f} ({gmin[1]}) ≥ TFT 핀 선 Ø{WIRE_D:g} (선이 위 덧판 위로 지나도 됨)" if gmin else "덧판 뒤에 판1 부품 없음")
         + (f", 인서트 뒤 끝 ↔ {smin[1]} {smin[0]:.2f} ≥ 틈 {WIRE_CLR:g} (선은 인서트 끝 Ø{INS_D:g}을 비켜 감)" if smin else ""))
@@ -2925,12 +2925,12 @@ def draw_assembly():
     yy = Yi(-TW) + 54
     for j, line in enumerate([f"몸통 {BW:g} × {IH:g} + 귀 {EAR_W:g} × {EAR_H:g}",
                               f"(옆벽 노치 Z {Z_PLATE_F:g}~{Z_PLATE_B:g}) + {tl}.",
-                              "평판이 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 때문).",
-                              f"SD 따냄 없음, 핀헤더만 창 (장원형 높이 {PIN_WIN_H:g}, 위 테두리 남김).",
-                              f"TFT는 M3 × {TFT_BOLT_L:g} 볼트 4 → 황동 인서트 M3 × {INS_L:g} 3)",
-                              f"(구멍 Ø{INS_HOLE:g}, 앞 돌출 {TFT_SPACER:.1f} = SD 높이, 포맥스 {INS_GRIP:g}를 묾, 뒤 {INS_BACK:.1f}).",
-                              f"점선 = 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×4 (뒤에 접착, 위 2장은 창 끝 따냄).",
-                              "인서트는 에폭시로 고정 (사용자 2026-12-05, ~~열압입~~).",
+                              "평판이 SD 슬롯 뒷면을 받침 (PCB 뒷면 소자 때문, 틈 0).",
+                              f"SD 따냄 없음, 핀헤더 홈은 위로 열림 (폭 {PIN_ZONE[1] - PIN_ZONE[0]:.1f}, 바닥 모서리 R {PIN_WIN_H / 2:g}): 수직으로 내림.",
+                              f"인서트 구멍 Ø{INS_HOLE:g} × 4는 남김, 인서트는 지금 안 박음 (2026-12-12 양면 테이프).",
+                              f"볼트로 바꾸면 M3 × {INS_L:g} 인서트 (앞 돌출 {TFT_SPACER:.1f}, 포맥스 {INS_GRIP:g}를 묾) — 머리 자리 1뿐 → 접시머리.",
+                              f"점선 = 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} ×4 (뒤에 접착, 위 2장은 홈 바닥 모서리 따냄).",
+                              "~~TFT는 M3 × 6 볼트 → 인서트 (에폭시)~~ (2026-12-12 전).",
                               f"TFT는 앞벽 안쪽에 양면 테이프, 받침판은 위에서 수직으로 (끼움, SD 슬롯 뒷면 받침)."]):
         sv.text(ix0 - 20, yy + j * 16, line, 11, "#555")
 
@@ -2971,7 +2971,7 @@ def draw_assembly():
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"앞 혀 {len(FJ_SIDE_FRONT)}, 위 혀 {len(FJ_SIDE_LID)}, 바닥 혀 구멍 {len(SIDE_MORTISES)}. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"왼쪽과 같은 톱니·구멍. 발 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g})"),
         ("뒷벽", "없음", "판 3이 뒷면"),
-        ("TFT 받침판", f"{BW:g} × {IH:g}", f"감압식 터치 받침. 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 창 장원형 {PIN_WIN_H:g} (SD 슬롯은 누름), M3 × {INS_L:g} 인서트 구멍 Ø{INS_HOLE:g} × 4 (앞 돌출 {TFT_SPACER:.1f}), 뒤에 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} × 4 (에폭시 인서트가 포맥스 {INS_GRIP:g}를 묾)"),
+        ("TFT 받침판", f"{BW:g} × {IH:g}", f"감압식 터치 받침 (SD 슬롯 뒷면). 귀 + " + ("아래" if TFT_HEADER_UP else "위") + f" 혀, 핀헤더 홈 위로 열림 (수직으로 내림), 인서트 구멍 Ø{INS_HOLE:g} × 4 (인서트는 지금 안 박음, 볼트로 바꿀 여지), 뒤에 덧판 {DBL_T:g}T {DBL_W:g} × {DBL_W:g} × 4"),
         ("Z판 ×3", f"{BW:g} × {IH:g}", f"본체 + 귀 + 혀. 판1 따냄 없음, 판3 창 {len(WINDOWS)}종 (보드 고정 구멍 없음, 테이프)"),
     ]
     sv.text(ex + 110, ey - 8, "본체", 11, "#0d47a1", 700)

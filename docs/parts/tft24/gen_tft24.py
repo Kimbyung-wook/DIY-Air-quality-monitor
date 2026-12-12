@@ -26,7 +26,7 @@ TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 
 # 2.4" SPI TFT (ILI9341 + XPT2046) — 공식 도면 없음 → 실측 + 사진
 TFT_L, TFT_W = 77.0, 43.0
-TFT_T, TFT_T_PIN = 8.5, 13.5              # 두께 핀 제외 / 포함
+TFT_T, TFT_T_PIN = 8.4, 13.4              # 두께 핀 제외 / 포함 (2026-12-12 실측 8.4, ~~8.5 / 13.5~~, 핀 길이는 그대로 5)
 TFT_LCD_X0, TFT_LCD_L = 10.0, 60.5        # 핀헤더 쪽 변 → 액정 시작, 액정 길이 (액정 폭 = 기판 폭)
 TFT_HOLE_D = 3.1
 TFT_HOLE_EDGE_LONG, TFT_HOLE_EDGE_PIN, TFT_HOLE_EDGE_FAR = 2.75, 6.75, 2.75
@@ -35,8 +35,8 @@ TFT_PIN_NAMES = ("VCC", "GND", "CS", "RESET", "DC", "SDI(MOSI)", "SCK", "LED", "
 TFT_PIN_X = 2.2                           # 핀 줄 중심 x 2)
 TFT_HDR_H = 2.5                           # 핀헤더 플라스틱 높이 3)
 TFT_SD = (33.2, 0.5, 61.2, 18.1)          # 뒷면 SD 슬롯 x0, y0, x1, y1 2)
-TFT_LCD_T = 3.5                           # 액정+터치 두께 (실측 2026-12-04: 전체 8.5 = 액정 3.5 + PCB·SD 슬롯 5)
-TFT_SD_H = TFT_T - TFT_LCD_T - PCB_T      # SD 슬롯 높이 3.4 (계산, PCB 1.6 가정)
+TFT_LCD_T = 4.0                           # 화면 유리 (액정+터치) 두께 (실측 2026-12-12, ~~3.5~~)
+TFT_SD_H = TFT_T - TFT_LCD_T - PCB_T      # SD 슬롯 높이 2.8 (실측 2026-12-12와 같음, PCB 1.6 가정, ~~3.4 계산~~)
 TFT_SDPIN_X, TFT_SDPIN_Y0 = 74.8, 17.7    # SD 핀 구멍 4개 2)
 TFT_ACTIVE = (48.96, 36.72)               # 2.4" 표시 영역 (일반 ILI9341 값, 가정, 액정 가운데)
 
@@ -628,22 +628,22 @@ def part_tft():
         feats=feats, dims=dims, extra=extra, pad=dict(left=350, top=150, mid=190, gap=260),
         table=[
             ("기판 길이 × 폭", f"{TFT_L:g} × {TFT_W:g}", "실측"),
-            ("두께 핀 제외 / 포함", f"{TFT_T:g} / {TFT_T_PIN:g}", "실측"),
+            ("두께 핀 제외 / 포함", f"{TFT_T:g} / {TFT_T_PIN:g}", "실측 2026-12-12 (~~8.5 / 13.5~~)"),
             ("액정 길이 × 폭", f"{TFT_LCD_L:g} × {TFT_W:g}", "실측"),
             ("핀헤더 쪽 변 → 액정", f"{TFT_LCD_X0:g} (반대 변까지 {TFT_L - TFT_LCD_X0 - TFT_LCD_L:g})", "실측"),
             ("고정 구멍", f"Ø{TFT_HOLE_D:g} × 4, 긴 변 {TFT_HOLE_EDGE_LONG:g}, 핀 쪽 {TFT_HOLE_EDGE_PIN:g}, 반대 {TFT_HOLE_EDGE_FAR:g}", "실측"),
             ("구멍 간격", f"{hx[1] - hx[0]:g} × {hy[1] - hy[0]:g}", "계산"),
             ("핀헤더", f"{n}핀 2.54, 핀 이름 순서, 줄 x {TFT_PIN_X:g}", "사진 추정"),
             ("SD 슬롯 (뒷면)·SD 핀 4개", f"x {sx0:g}~{sx1:g}, y {sy0:g}~{sy1:g} / x {TFT_SDPIN_X:g}, 2.54", "사진 추정"),
-            ("두께 나눔 (액정+터치 / PCB+SD 슬롯)", f"{TFT_LCD_T:g} / {TFT_T - TFT_LCD_T:g}", "실측"),
-            ("PCB / SD 슬롯 / 핀헤더 플라스틱", f"{PCB_T:g} / {TFT_SD_H:.1f} / {TFT_HDR_H:g}", "가정 (SD = 5 − PCB 계산)"),
-            ("보이는 화면 영역", f"{TFT_ACTIVE[0]:g} × {TFT_ACTIVE[1]:g}, 액정 가운데", "가정"),
+            ("두께 나눔 (화면 유리 / PCB+SD 슬롯)", f"{TFT_LCD_T:g} / {TFT_T - TFT_LCD_T:g}", "실측 2026-12-12 (~~3.5 / 5~~)"),
+            ("PCB / SD 슬롯 / 핀헤더 플라스틱", f"{PCB_T:g} / {TFT_SD_H:.1f} / {TFT_HDR_H:g}", "가정 / 실측 2026-12-12 / 가정"),
+            ("보이는 화면 영역", f"{TFT_ACTIVE[0]:g} × {TFT_ACTIVE[1]:g}, 액정 가운데 (케이스 창은 이제 유리 크기라 안 씀)", "가정"),
         ],
-        checks=["보이는 화면 영역 (액정 안쪽 검은 테두리 폭) → 앞뚜껑 창 크기",
+        checks=["~~보이는 화면 영역 → 앞뚜껑 창 크기~~ → 케이스 앞벽 창 = 유리 60.5 × 43 + 0.2/쪽 (2026-12-12)",
                 "핀 이름 순서 (VCC가 위 긴 변 쪽인지), 핀 줄 위치",
-                "PCB 두께 1.6 (→ SD 슬롯 3.4), 핀헤더 플라스틱 높이",
-                "FPC(띠 케이블) 위치와 접힌 두께"],
-        notes=["구멍 간격은 실측 위치에서 계산. 액정이 기판 폭 전체를 덮으므로 고정은 구멍 4개 또는 액정 테두리 누름.",
+                "PCB 두께 1.6, 핀헤더 플라스틱 높이",
+                "~~FPC(띠 케이블) 위치~~ → 유리 사각 안쪽이라 케이스 창 여유 필요 없음 (사용자 2026-12-12)"],
+        notes=["구멍 간격은 실측 위치에서 계산. 케이스에서는 유리를 앞벽 창에 넣고 유리 밖 PCB 양 끝 띠 (핀 쪽 10 · 반대 6.5)를 양면 테이프 1로 앞벽 안쪽에 붙임 (2026-12-12, 구멍·볼트 안 씀)",
                f"참고 사진: {PHOTO['tft']}"],
     )
 

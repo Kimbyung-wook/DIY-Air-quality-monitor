@@ -13,7 +13,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 SmartThings �
 | 연동 | 자체 **SmartThings Edge 드라이버**로 허브 v3에 연결, 클라우드 없이 집 안 LAN만 | [허브 연동 시퀀스](#허브-연동-시퀀스) |
 | 전원 | USB 5V 유선 전원만[^power] | [전원 트리](#전원-트리) |
 | 화면·입력 | 2.4" 240×320 SPI TFT (기본 ILI9341 + XPT2046), 256색, 입력은 터치만[^input] | [화면·터치 상태 머신](#화면터치-상태-머신) |
-| 케이스 | 포맥스 2T Z접기 판 3장 + 포맥스 케이스, 바깥 55 × 97 × 59.5 mm (실측 전) | [케이스](#케이스-포맥스-cnc-폴드-판-초안-5) |
+| 케이스 | 포맥스 3T Z접기 판 3장 + 포맥스 케이스, 바깥 57 × 99 × 62.6 mm (도면 v2, 시험 조각 실측 반영) | [케이스](#케이스-포맥스-cnc-폴드-판-초안-5) |
 | 진행 | 센서 3종·화면·허브 연동 실물 확인, ZE07-CO·전원 실측·케이스 남음 | [진행 상황](#진행-상황) |
 
 관련 문서:
@@ -87,7 +87,7 @@ flowchart LR
 
 - 눕힌 6핀 암 핀헤더 5단 + 세운 PCB 띠 한 덩어리
 - 단 순서 (아래부터): GND·3.3V·5V·SCL·SDA
-- 배선도: [docs/draft/fold-panel-wiring.svg](docs/draft/v2/fold-panel-wiring.svg)
+- 배선도: [docs/draft/v2/fold-panel-wiring.svg](docs/draft/v2/fold-panel-wiring.svg)
 - TFT 모듈: 레인 5V에서 받아 모듈의 3.3V 레귤레이터 사용 (DEC-PWR-07)
 - 전해 캡: 1000µF 2개 (5V 단·3.3V 단), 레인 띠 뒤에만 (DEC-PWR-05)
 - 100nF 세라믹: ADC 2곳(IO34·IO35)만, 레인·ZE07·센서는 생략 (2026-12-05)
@@ -160,7 +160,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 ### 케이스 (포맥스 CNC, 폴드 판 초안 5)
 
-포맥스 2T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01, 실측 전).
+포맥스 3T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01). 도면 v2 = 시험 조각 실측으로 가공 보정 (2026-12-12), 제작 순서는 [build-manual](docs/build-manual.md).
 
 ![Z접기 판 펼친 평면도](docs/draft/v2/fold-panel-top.svg)
 
@@ -170,23 +170,25 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 ![포맥스 한 장 200 × 300 배치](docs/draft/v2/case-sheet-layout.svg)
 
-크기[^case-old] (폭 × 높이 × 깊이, 2026-12-05 생성기 값):
+![케이스 등각도 (총조립 · 끼움 부품)](docs/draft/v2/case-isometric.svg)
+
+크기[^case-old] (폭 × 높이 × 깊이, 2026-12-12 생성기 값):
 
 | 항목 | 값 |
 |---|---|
-| 안쪽 | 51 × 86 × 57.5 mm |
-| 바깥 | 55 × 97 × 59.5 mm |
-| 높이 나눔 | 몸통 90 + 발 7 |
+| 안쪽 | 51 × 86 × 59.6 mm (~~57.5~~) |
+| 바깥 | 57 × 99 × 62.6 mm (~~55 × 97 × 59.5~~) |
+| 높이 나눔 | 몸통 92 + 발 7 (~~90~~) |
 
 구조:
 
-- Z접기 판 3장을 테이프 경첩으로 이어 접음
+- Z접기 판 3장을 tesa 테이프 경첩 (경첩마다 위·아래, 판 옆면 0.5 들인 자리)으로 이어 접음
 - 판 귀(길이 10)를 옆벽 위 노치에 걸고 뚜껑이 귀를 누름
-- 바닥·뚜껑 슬롯에 혀(폭 20)를 끼워 좌우만 잡음
+- 바닥·뚜껑 슬롯에 혀(폭 20)를 끼워 좌우만 잡음. 앞벽 ↔ 바닥은 앞 사다리꼴 윗변 폭 혀
 - 뒷벽 없음: 판 3이 장치 뒷면이라 센서 창이 바로 바깥을 봄
 - 발: 앞벽·옆벽을 바닥 아래로 7 연장, 앞벽 가운데 사다리꼴 따냄 (바닥 통기구 공기 입구)
 - 케이스 판끼리는 핑거 조인트
-- 뚜껑·바닥 통기구 11개 × 2 (2 × 15)
+- 뚜껑·바닥 통기구 두 줄 × 7개 (2.7 × 15 · 2.7 × 7.6) (~~11개 × 2, 2 × 15~~)
 
 판별 부품:
 
@@ -195,31 +197,29 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 | 판 1 (부품 → 앞) | NodeMCU-32S 가로 (USB-C는 왼쪽 옆벽, 안테나는 오른쪽 끝), 1000µF ×2, 레인 5단, AMS1117 (세움), 분압 2조 |
 | 판 2 (부품 → 뒤) | ZE07-CO, SCD41 세로 (포맥스 받침 위) |
 | 판 3 (= 뒷면, 부품 → 앞) | SEN68, SHT45 + SEN6x 브레이크아웃 스택 |
-| TFT 받침판 | 감압식 터치를 누를 때 휘지 않게 TFT를 받침[^tft-plate] |
+| TFT 받침판 | 감압식 터치를 누를 때 휘지 않게 TFT 뒤 SD 슬롯을 받침, 위에서 수직으로 끼움[^tft-plate] |
 
 - 전원·업로드 플러그: 왼쪽 옆벽 USB-C 구멍 12.8 × 6.9 (플러그 몸통 가정)
 - BOOT/EN 구멍 없음: 판을 빼서 누름
-- 앞벽은 TFT 창만, 볼트 구멍 없음
+- 앞벽은 TFT 창만 (= 화면 유리 60.5 × 43 + 0.2/쪽, 유리 앞면이 앞벽과 평평, 네 모서리는 칼로 직각). TFT는 유리 밖 PCB 양 끝 띠를 앞벽 안쪽에 양면 테이프 1T (볼트 없음)
 - 세부 치수·미결 값: [design.md DES-HW-01](docs/spec/design.md)
 
 한 장 배치도 (1:1 mm):
 
 | 항목 | 값 |
 |---|---|
-| 재료 | 포맥스 2T 한 장 (200 × 300) |
-| 판 | 9장[^panels] |
-| 배치 | 판을 눕혀 200 방향에 두 장씩 |
-| 간격 | 2 (공구 지름 가정) |
-| 사용률 | 약 60%[^sheet-old] |
-| 가장 큰 남는 칸 | 약 72.5 × 115.5 |
-| DXF | 업체 도면 때 만듦 |
+| 재료 | 포맥스 3T 한 장 (200 × 300) |
+| 판 | 9장[^panels] + TFT 받침판 덧판 8 + SCD41 받침 조각 19 (업체가 자투리를 안 줘서 모두 배치) |
+| 배치 | 왼쪽 열 앞벽·옆벽 2, 오른쪽 열 판3·판2·판1, 아래 띠 받침판·바닥·뚜껑 + 작은 조각 |
+| 간격 | 2.7 (엔드밀 Ø2.7, 업체 확인) |
+| 사용률 | 67%[^sheet-old] |
+| DXF | [case-sheet-layout.dxf](docs/draft/v2/case-sheet-layout.dxf) (R12, 한글 ANSI_949) + [미리보기](docs/draft/v2/case-sheet-layout-preview.png) |
 
 다음 단계:
 
-1. 미결 값 실측 (레인 기판·USB-C 플러그·TFT 두께 나눔·SEN68 커넥터 등)
-2. `docs/gen_fold_case_draft.py`의 상수를 실측값으로 고쳐 다시 그림
-3. 시험 조각으로 틈 확정
-4. 업체 도면 (포맥스 CNC)
+1. ~~시험 조각으로 틈 확정~~ (2026-12-12 끝, 가공 보정 규칙)
+2. v2 본 가공 주문 ([업체 문의 초안](docs/case-vendor-inquiry.md))
+3. 남은 가정 실측 (레인 기판·USB-C 플러그·SEN68 커넥터 등) → `docs/gen_fold_case_draft.py` 상수 고쳐 다시 그림
 
 이전 초안 (옛 ESP32-S3, 3D 프린트 기준, 기록용):
 
@@ -488,7 +488,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스, NodeMCU-32S): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric.py. DWG는 ODA File Converter가 있을 때만
+    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric.py. DWG는 ODA File Converter가 있을 때만
     └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 
@@ -514,13 +514,13 @@ airqualitymonitor/
 
 진행 중:
 
-- 제작 매뉴얼 [docs/build-manual.md](docs/build-manual.md), 케이스 제작성 검토 (엔드밀 지름·판 실두께 대기)
+- 제작 매뉴얼 [docs/build-manual.md](docs/build-manual.md), 케이스 v2 본 가공 주문 준비
 
 남은 것:
 
 - ZE07-CO 연결
 - 전원 실측 (보드 USB-C → 5V 핀 경로 포함)
-- 케이스: 포맥스 CNC 폴드 판 초안 5 → 미결 값 실측 → 시험 조각 → 업체 도면 (DEC-HW-13)
+- 케이스: 포맥스 CNC 폴드 판 초안 5 → ~~시험 조각~~ (끝) → v2 본 가공 → 조립 (DEC-HW-13)
 - 보정·24시간 시험
 
 ---
@@ -539,9 +539,9 @@ airqualitymonitor/
 [^nodemcu-history]: 처음엔 S3를 구하기 전 임시 시험 보드였음 (DEC-HW-12).
 [^first-upload]: 설정은 유지, 그래프 기록은 지워짐.
 [^case-old]: 옛 값 → 새 값 (2026-12-05, DES-HW-01). 폴드 판 초안 4 (2026-12-04): 판 1 왼쪽 아래에 보드를 세로로 붙이고 USB-C는 바닥 쪽, 그림의 보드 크기 약 26 × 52, USB-C 앵글 플러그를 바닥 구멍(약 13 × 8)으로 꽂고 케이블은 바닥 아래 양 다리 사이로 뺌, TFT는 판을 넣은 뒤 케이스 앞면에 볼트로 닮, 바깥 약 54 × 90 × 48.1 mm, 다리 포함 높이 약 105 mm. 당시 예정(보드 실측 후 판 1에 가로로 눕힘, 케이스 안쪽 폭 = 보드 길이 + 1 mm, USB-C는 옆벽 쪽 구멍, 다리 다시 검토)은 초안 5에서 반영. 2026-12-05 레인 5단으로 판 1 앞 공간이 늘어 깊이가 커짐.
-[^tft-plate]: 포맥스 2T. 양 옆벽 노치에 귀로 위, 바닥 슬롯 혀로 아래를 잡음. TFT는 M3 볼트 4로 달고 받침판 뒤에서 박은 M3 황동 열압입 인서트가 스페이서 역할. 받침판째 위에서 밀어 넣어 액정이 앞벽 안쪽에 닿음. 핀헤더 방향은 생성기 상수 `TFT_HEADER_UP`.
+[^tft-plate]: 포맥스 3T. 양 옆벽 노치에 귀로 위, 바닥 슬롯 혀로 아래를 잡음. 핀헤더 홈이 위로 열려 TFT를 앞벽에 붙인 뒤 위에서 수직으로 내림 (2026-12-12). ~~TFT는 M3 볼트 4 + 받침판 황동 인서트 (스페이서), 받침판째 밀어 넣음~~. 핀헤더 방향은 생성기 상수 `TFT_HEADER_UP`.
 [^panels]: 앞벽·옆벽 ×2·바닥·뚜껑, Z판 ×3, TFT 받침판.
-[^sheet-old]: 옛 값 → 새 값 (2026-12-05, DES-HW-01): 사용률 약 58% → 60%, 남는 큰 칸 약 82 × 124 → 72.5 × 115.5.
+[^sheet-old]: 옛 값 → 새 값: 2T 약 58% → 60% (2026-12-05), 3T 64% (2026-12-09, 덧판 4), v2 70% (2026-12-12, 덧판 8·받침 16) → 67% (깊이 줄고 받침 19).
 [^adc-old]: 옛 값 GPIO 4·5 (옛 ESP32-S3) → GPIO 34·35 (NodeMCU-32S, DEC-HW-14).
 [^tests-old]: 옛 값 native 237개 → 254개 (2026-12-04 리팩토링 후).
 [^hold]: CO2 보정 실행, Wi-Fi 설정 모드, API 토큰 재생성·허브 연결.

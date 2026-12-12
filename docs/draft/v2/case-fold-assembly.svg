@@ -490,12 +490,12 @@
 <text x="702.6" y="1832.5" font-size="10" font-weight="700" fill="#0d47a1" text-anchor="middle" >34.82 2)</text>
 <text x="580.0" y="1864.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >몸통 50.8 × 86 + 귀 3.1 × 10</text>
 <text x="580.0" y="1880.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(옆벽 노치 Z 5.4~8.4) + 아래 혀 → 바닥 슬롯, 위 혀 없음.</text>
-<text x="580.0" y="1896.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >평판이 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 때문).</text>
-<text x="580.0" y="1912.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SD 따냄 없음, 핀헤더만 창 (장원형 높이 2.8, 위 테두리 남김).</text>
-<text x="580.0" y="1928.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 M3 × 6 볼트 4 → 황동 인서트 M3 × 8 3)</text>
-<text x="580.0" y="1944.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(구멍 Ø4.2, 앞 돌출 2.8 = SD 높이, 포맥스 6를 묾, 뒤 -0.8).</text>
-<text x="580.0" y="1960.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >점선 = 덧판 3T 10 × 10 ×4 (뒤에 접착, 위 2장은 창 끝 따냄).</text>
-<text x="580.0" y="1976.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >인서트는 에폭시로 고정 (사용자 2026-12-05, ~~열압입~~).</text>
+<text x="580.0" y="1896.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >평판이 SD 슬롯 뒷면을 받침 (PCB 뒷면 소자 때문, 틈 0).</text>
+<text x="580.0" y="1912.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >SD 따냄 없음, 핀헤더 홈은 위로 열림 (폭 34.8, 바닥 모서리 R 1.4): 수직으로 내림.</text>
+<text x="580.0" y="1928.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >인서트 구멍 Ø4.2 × 4는 남김, 인서트는 지금 안 박음 (2026-12-12 양면 테이프).</text>
+<text x="580.0" y="1944.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >볼트로 바꾸면 M3 × 8 인서트 (앞 돌출 2.8, 포맥스 6를 묾) — 머리 자리 1뿐 → 접시머리.</text>
+<text x="580.0" y="1960.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >점선 = 덧판 3T 10 × 10 ×4 (뒤에 접착, 위 2장은 홈 바닥 모서리 따냄).</text>
+<text x="580.0" y="1976.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >~~TFT는 M3 × 6 볼트 → 인서트 (에폭시)~~ (2026-12-12 전).</text>
 <text x="580.0" y="1992.5" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 앞벽 안쪽에 양면 테이프, 받침판은 위에서 수직으로 (끼움, SD 슬롯 뒷면 받침).</text>
 <text x="1000.0" y="1420.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >J. 깊이 쌓기 (Z, 앞벽 안쪽 = 0)</text>
 <rect x="992.0" y="1436.0" width="860.0" height="24.0" rx="0" fill="#eceff1" stroke="none" stroke-width="1" />
@@ -597,7 +597,7 @@
 <text x="40.0" y="2194.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >TFT 받침판</text>
 <text x="150.0" y="2194.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >50.8 × 86</text>
 <text x="250.0" y="2194.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 88.8</text>
-<text x="360.0" y="2194.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >감압식 터치 받침. 귀 + 아래 혀, 핀헤더 창 장원형 2.8 (SD 슬롯은 누름), M3 × 8 인서트 구멍 Ø4.2 × 4 (앞 돌출 2.8), 뒤에 덧판 3T 10 × 10 × 4 (에폭시 인서트가 포맥스 6를 묾)</text>
+<text x="360.0" y="2194.0" font-size="11" font-weight="400" fill="#555" text-anchor="start" >감압식 터치 받침 (SD 슬롯 뒷면). 귀 + 아래 혀, 핀헤더 홈 위로 열림 (수직으로 내림), 인서트 구멍 Ø4.2 × 4 (인서트는 지금 안 박음, 볼트로 바꿀 여지), 뒤에 덧판 3T 10 × 10 × 4</text>
 <text x="40.0" y="2220.0" font-size="13" font-weight="700" fill="#222" text-anchor="start" >Z판 ×3</text>
 <text x="150.0" y="2220.0" font-size="13" font-weight="700" fill="#0d47a1" text-anchor="start" >50.8 × 86</text>
 <text x="250.0" y="2220.0" font-size="13" font-weight="400" fill="#455a64" text-anchor="start" >57.0 × 91.6</text>
@@ -607,13 +607,13 @@
 <text x="900.0" y="2048.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 경첩 접힘 검토 (2026-12-12): 테이프는 한 면(부품면)만 → 경첩 1 산접기는 테이프가 바깥에서 판 두 장 끝을 감고 (따냄 2 안, 위·아래 같은 X), 경첩 2 골접기는 테이프가 안쪽에서 판2·판3 사이 23.3를 건넘. 위·아래 테이프가 같은 접는 선 위라 경첩 하나처럼 접었다 펴짐, 판 끝 모따기 필요 없음 (천 테이프가 90° 모서리를 감음). ~~양면 (B안)~~: 같은 자리 양면이면 바깥 테이프가 더 길어야 해 180° 안 접힘 (경첩 1 펼친 틈 약 16.5, 경첩 2 바깥 약 29 필요)</text>
 <text x="900.0" y="2066.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 같은 판 부품끼리 (틈 0.3), 판 몸통 안, 경첩·선 따냄·경첩 1 테이프(판1·판2), 경첩 2 테이프(판2·판3): 겹침 없음 (부품 11개)</text>
 <text x="900.0" y="2084.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 판2 ↔ 판3 부품: 정면에서 겹치는 짝 없음 (틈 23.3)</text>
-<text x="900.0" y="2102.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 뒤 최대 Z 10.6 (인서트·핀 끝) ↔ 판1 앞면 23.8: 판1 부품이 없는 곳 틈 13.2</text>
+<text x="900.0" y="2102.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· TFT 뒤 최대 Z 10.6 (인서트를 박을 때 뒤 끝·핀 끝) ↔ 판1 앞면 23.8: 판1 부품이 없는 곳 틈 13.2</text>
 <text x="900.0" y="2120.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 USB 구멍 Y 17.6~30.4, Z 16.15~23.05: 바닥 윗면 위 17.6, 노치 아래 45.6</text>
 <text x="900.0" y="2138.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 TFT 받침판 Z 5.55~8.25 ↔ 판1+판2 Z 24.00~29.60: 사이 벽 살 15.75</text>
 <text x="900.0" y="2156.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 옆벽 노치 판1+판2 Z 24.00~29.60 ↔ 판3 Z 53.25~55.95: 사이 벽 살 23.65</text>
 <text x="900.0" y="2174.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 5.55</text>
-<text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판·덧판 인서트 구멍 Ø4.2 ↔ 핀헤더 창 (장원형 X 8.09~42.91, Y 77.90~80.70, 높이 2.8 ≥ 공구 2.7): 살 1.81 ≥ 1.5 (~~사각 창 0.97~~), 판 가장자리까지 4.55. 핀 0.64 ↔ 창 가장자리 1.08 ≥ 핀 끝 납땜 선 반지름 0.55 (선은 판 뒤로 곧게)</text>
-<text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 덧판 3T 10 × 10 ×4 (받침판 뒤 접착, Z 8.4~11.4, 위 2장은 핀헤더 창 끝 반원을 따라 따냄): 인서트 M3 × 8 3)가 포맥스 6 (받침판 3 + 덧판 3)를 묾, 앞 돌출 2.8 (SD 높이), 뒤 -0.8 → 인서트 뒤 끝 Z 10.6, 에폭시 고정. 받침판 몸통 안 예. 덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 1.10 (1000µF 3.3V) ≥ TFT 핀 선 Ø1.1 (선이 위 덧판 위로 지나도 됨), 인서트 뒤 끝 ↔ 1000µF 3.3V 1.90 ≥ 틈 1 (선은 인서트 끝 Ø4.6을 비켜 감)</text>
+<text x="900.0" y="2192.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판·덧판 인서트 구멍 Ø4.2 ↔ 핀헤더 홈 (위로 열림, X 8.09~42.91, 바닥 Y 77.90, 바닥 모서리 R 1.4 ≥ 공구 반지름, ~~닫힌 장원형 창~~): 살 1.81 ≥ 1.5 (~~사각 창 0.97~~), 판 가장자리까지 4.55. 핀 0.64 ↔ 창 가장자리 1.08 (홈 바닥 쪽) ≥ 핀 끝 납땜 선 반지름 0.55 (선은 판 뒤로 곧게)</text>
+<text x="900.0" y="2210.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 덧판 3T 10 × 10 ×4 (받침판 뒤 접착, Z 8.4~11.4, 위 2장은 핀헤더 홈 바닥 모서리 반원을 따라 따냄): 인서트 M3 × 8 3)가 포맥스 6 (받침판 3 + 덧판 3)를 묾, 앞 돌출 2.8 (SD 높이), 뒤 -0.8 → 인서트 뒤 끝 Z 10.6 (인서트는 지금 안 박음, 볼트로 바꿀 때 값). 받침판 몸통 안 예. 덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 1.10 (1000µF 3.3V) ≥ TFT 핀 선 Ø1.1 (선이 위 덧판 위로 지나도 됨), 인서트 뒤 끝 ↔ 1000µF 3.3V 1.90 ≥ 틈 1 (선은 인서트 끝 Ø4.6을 비켜 감)</text>
 <text x="900.0" y="2228.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 화면 유리 ↔ 앞벽: 유리 앞면 Z -3 = 앞벽 바깥면 (평평), 유리 4 중 3가 창 안 → PCB 앞면 ↔ 앞벽 안쪽 1 = 양면 테이프 1 (유리 밖 PCB 띠 핀 쪽 10 · 반대쪽 6.5). 앞벽은 유리 옆면만 둘러쌈 (창 = 유리 + 0.2/쪽, 자를 선 0/쪽 규칙 4, 네 모서리 도그본 없음 → 칼로 직각) → 터치 면을 안 누름. ~~앞벽 안쪽 ↔ 터치 면 틈 0.5~~</text>
 <text x="900.0" y="2246.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 볼트 없음 (2026-12-12 사용자: 양면 테이프). 인서트 구멍 Ø4.2 × 4·덧판은 남겨 둠 (나중에 볼트로 바꿀 여지), 인서트는 지금 박지 않음 (박으면 앞 돌출 2.8이 받침판을 내릴 때 PCB 뒷면을 긁음). 볼트로 바꾸면: 머리 자리 PCB 앞 ↔ 앞벽 1 → 둥근 머리 1.65~2.1 3) 안 들어감 (접시머리 + PCB 접시 가공, 또는 앞벽에 머리 구멍)</text>
 <text x="900.0" y="2264.0" font-size="11" font-weight="400" fill="#333" text-anchor="start" >· 받침판 핀헤더 홈: 핀 끝 Z 7.1 &gt; 받침판 앞면 5.4 (핀이 받침판을 1.7 지남) → 받침판을 수직으로 내리려면 ~~닫힌 장원형 창~~ → 위로 열린 홈 X 8.09~42.91, 바닥 Y 77.90 ~ 위 끝 86 (홈 깊이 8.10), 옆 띠 7.99 (귀 10가 띠 위 끝에 붙음). 받침판 앞면 = SD 슬롯 뒷면 (틈 0) → 터치 누르는 힘을 받침. L자 끼움·쐐기 필요 없음 (받침판에 앞으로 나온 것 없음)</text>

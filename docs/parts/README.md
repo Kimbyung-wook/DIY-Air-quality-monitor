@@ -16,12 +16,12 @@ SVG와 README는 생성기가 다시 씀. 값을 바꿀 때는 생성기 맨 위
 | 부품 | 폴더 | 치수 기준 | 고정 |
 |---|---|---|---|
 | NodeMCU-32S (ESP-32S, USB-C 변형) | [nodemcu32s](nodemcu32s/README.md) | 실측 (공식 도면 없음) + 사진 추정 | 구멍 없음 → 양면 접착테이프 |
-| 2.4" SPI TFT (ILI9341 + XPT2046) | [tft24](tft24/README.md) | 실측 (공식 도면 없음) + 사진 추정 | Ø3.1 × 4 |
+| 2.4" SPI TFT (ILI9341 + XPT2046) | [tft24](tft24/README.md) | 실측 (공식 도면 없음) + 사진 추정 | Ø3.1 × 4 (케이스에서는 안 씀: 유리 밖 PCB 띠를 앞벽에 양면 테이프, 2026-12-12) |
 | Sensirion SEN68 | [sen68](sen68/README.md) | SEN6x 데이터시트 v1.0 p56 | 구멍 없음 → 양면 접착테이프 |
 | SEN6x 브레이크아웃 (Adafruit #6331) | [sen6x_breakout](sen6x_breakout/README.md) | Adafruit EAGLE + 사진 | Ø2.5 × 4 |
 | SHT45 모듈 (Adafruit #5665) | [sht45](sht45/README.md) | Adafruit EAGLE + SHT4x 데이터시트 v7.3 | Ø2.5 × 4 |
 | SCD41 모듈 (알리익스프레스) | [scd41_module](scd41_module/README.md) | PCB 실측 + SCD4x 데이터시트 v1.7 (센서 몸체) | 구멍 없음 → 양면 접착테이프 |
-| SCD41 받침 (포맥스 2T × 6 겹침, 케이스에서 자름) | [scd41_riser](scd41_riser/README.md) | 설계값 (케이스 생성기 RISER_* 와 같게) | 위·아래 양면 접착테이프 |
+| SCD41 받침 (포맥스 3T × 4 겹침 (~~2T × 6~~), 케이스 시트에서 자름) | [scd41_riser](scd41_riser/README.md) | 설계값 (케이스 생성기 RISER_* 와 같게) | 위·아래 양면 접착테이프 |
 | Winsen ZE07-CO | [ze07co](ze07co/README.md) | ZE07-CO 매뉴얼 v1.7 Fig1·Fig2 | 핀 납땜 (간격 2.0, 2.54 아님) |
 | AMS1117-3.3 모듈 (HW-764, 도착 2026-12-04) | [ams1117_module](ams1117_module/README.md) | 외곽 실측, 부품 위치는 판매 사진 추정 | 앵글 핀헤더로 레인 칸 6에 세워 꽂음 (DEC-PWR-06) |
 | AMS1117 TO-220 (예비) | [ams1117_to220](ams1117_to220/README.md) | JEDEC TO-220 표준값 | 탭 구멍 Ø3.6 (탭 = 출력 전압) |

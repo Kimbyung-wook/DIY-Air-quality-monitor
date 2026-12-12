@@ -120,6 +120,7 @@ def scene():
     # PCB 77 × 43 + SD 슬롯 (초록), 화면 유리 60.5 × 43 두께 4 (검정, 핀 쪽 10 띄움, 앞면 = 앞벽 바깥면)
     out.append(box("TFT", G.TFT_X0, G.TFT_X0 + G.TFT_W, G.TFT_Y0, G.TFT_Y0 + G.TFT_L, G.Z_TFT_PCB, G.Z_SD_B, "#66bb6a", "box"))   # 상자와 같이 (앞벽에 붙음)
     out.append(box("TFT", G.LCD_R[0], G.LCD_R[1], G.LCD_R[2], G.LCD_R[3], G.Z_LCD_F, G.Z_TFT_PCB, "#263238", "box"))
+    out.append(box("TFT 유리", G.LCD_R[0], G.LCD_R[1], G.LCD_R[2], G.LCD_R[3], G.Z_LCD_F, G.Z_LCD_F + 0.01, "#263238", "box"))   # 유리 앞면만 (앞벽 뒤에 그려 창 안쪽 옆면을 가림)
     # 판 위 부품 (PARTS: 판1·판3은 앞면에서 앞으로, 판2는 뒷면에서 뒤로)
     for pnl, col, x0, x1, y0, y1, h, nm, _note in G.PARTS:
         c = col if isinstance(col, str) and col.startswith("#") else "#78909c"   # 생성기 부품 색 (MCU·전원·센서·기판)
@@ -176,6 +177,8 @@ INNER_RANK = {"판3": 0, "P3": 1, "P2": 1, "판2": 2, "판1": 3, "P1": 4, "덧�
 
 
 def layer(so, exploded):
+    if so.name == "TFT 유리":   # 유리가 앞벽 창을 채움 (앞면 평평) → 앞벽 창 안쪽 옆면을 가림
+        return 9.5 if not exploded else INNER_RANK["TFT"]
     if so.name in FAR_WALLS:
         return -1
     if so.name in NEAR_WALLS:
@@ -322,6 +325,7 @@ def main():
     labels(doc, *o2, [
         (add((IW * 0.3, IH + TW, ID * 0.5), lift["lid"]), "뚜껑 (끼움)\n귀를 눌러 판 높이를 고정", "L"),
         ((-TW, IH * 0.35, ID * 0.5), "접착한 상자\n앞벽 · 옆벽 2 · 바닥", "L"),
+        ((G.TFT_X0, G.TFT_Y0 + G.TFT_L * 0.2, G.Z_SD_B), f"TFT (상자에 남음)\n유리 → 앞벽 창, PCB 끝 띠 양면 테이프 {G.TFT_TAPE_T:g}", "L"),
         (add((G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L * 0.8, G.Z_PLATE_F), lift["tft"]), f"TFT 받침판 (수직으로)\n덧판 {G.DBL_T:g}T ×4, 인서트 구멍만", "R"),
         ((IW, IH * 0.75, ID * 0.5), "판 묶음 자리\n(위 그림을 접어 넣음)", "R"),
     ], 1150, 1560, 580, H - 100, 60)
