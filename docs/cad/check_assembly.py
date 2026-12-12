@@ -1,0 +1,315 @@
+# -*- coding: utf-8 -*-
+"""케이스 3D 조립 + 조립 경로 간섭 검사.
+
+실행 (docs/cad 에서):  uv run python check_assembly.py [--rev HEAD | --gen 경로] [--drawn] [--no-render] [--jumper]
+  --rev   생성기를 꺼낼 git 커밋 (기본 HEAD). --gen 경로 = 그 파일을 그대로 (작업 트리 판 확인용)
+  --drawn 가공 보정 없이 자를 선 그대로 (기본은 보정 후 실제 모양)
+  --jumper TFT 핀헤더에 듀폰 점퍼 (긴 핀 + 하우징·선 PCB 뒤 JUMPER_Z) 를 꽂는 조립으로 검사 (기본 = 생성기 TFT_JUMPER 값)
+출력: case_v2.step (조립, 부품 이름·색), stl/*.stl (부품별, git 안 올림), render/*.png, 결과 → result.md, 표준 출력
+"""
+import argparse
+import itertools
+import math
+import os
+import sys
+import time
+
+import build123d as bd
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import case_model as cm   # noqa: E402
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+VOL_TOL = 0.01      # mm³ 이하 = 맞닿음 (겹침 아님)
+DEPTH_TOL = 0.02    # 겹친 덩어리 가장 얇은 치수 이하 = 맞닿음
+CORNER = 0.8        # 모서리 눌림 판정: 조각 두 치수 ≤ 이 값
+FACE = 0.3          # 면 끼임 판정: 가장 얇은 치수 ≤ 이 값
+STEP = 0.5          # 경로 나눔 (mm)
+
+
+def bbox(s):
+    b = s.bounding_box()
+    return (b.min.X, b.min.Y, b.min.Z, b.max.X, b.max.Y, b.max.Z)
+
+
+def bb_hit(a, b, d=(0, 0, 0), tol=0.01):
+    return all(a[i] + d[i] < b[i + 3] + tol and b[i] < a[i + 3] + d[i] + tol for i in range(3))
+
+
+def _obb(s):
+    b = s.bounding_box(optimal=True)
+    return b
+
+
+def overlap(sa, sb):
+    """두 모양 교차 → (부피, 가장 얇은 치수, 가운데 점, 자리 글, 종류) 또는 None.
+    종류: "모서리" = 덩어리마다 두 치수 ≤ CORNER (모서리 선을 따라 가는 가는 조각: 끼우는 판 모서리가 둥근 홈 끝·구멍 모서리를 누름),
+          "면" = 한 치수만 얇음 (≤ FACE, 면끼리 끼임), "부피" = 그보다 두꺼움 (실제 간섭)."""
+    try:
+        x = sa.intersect(sb)
+    except Exception as e:   # OCC 불리언 실패
+        return (-1.0, 0.0, None, f"불리언 실패 {e}", "오류")
+    if x is None:
+        return None
+    sols = [s for s in (x.solids() if hasattr(x, "solids") else []) if s.volume > 1e-6]
+    if not sols:
+        return None
+    v = sum(s.volume for s in sols)
+    if v <= VOL_TOL:
+        return None
+    dims = []
+    for s in sols:
+        b = _obb(s)
+        dims.append(sorted((b.size.X, b.size.Y, b.size.Z)))
+    depth = max(d[0] for d in dims)
+    if depth <= DEPTH_TOL:
+        return None
+    kind = "모서리" if all(d[1] <= CORNER for d in dims) else ("면" if depth <= FACE else "부피")
+    b = bd.Compound(sols).bounding_box(optimal=True)
+    return (v, depth, (b.center().X, b.center().Y, b.center().Z),
+            f"X {b.min.X:.2f}~{b.max.X:.2f} Y {b.min.Y:.2f}~{b.max.Y:.2f} Z {b.min.Z:.2f}~{b.max.Z:.2f}", kind)
+
+
+def final_check(items):
+    res = []
+    bbs = [bbox(i.shape) for i in items]
+    for (i, a), (j, b) in itertools.combinations(enumerate(items), 2):
+        if not bb_hit(bbs[i], bbs[j]):
+            continue
+        o = overlap(a.shape, b.shape)
+        if o:
+            res.append((a, b, o, cm.intended(a, b)))
+    return res
+
+
+def samples(path):
+    """path = [벡터, ...] (꺾은선) → STEP 간격 점."""
+    pts = [path[0]]
+    for p, q in zip(path, path[1:]):
+        L = math.dist(p, q)
+        n = max(1, math.ceil(L / STEP))
+        pts += [tuple(p[k] + (q[k] - p[k]) * i / n for k in range(3)) for i in range(1, n + 1)]
+    return pts
+
+
+def path_check(moving, static, path):
+    """움직이는 덩어리를 path 따라 STEP 간격으로 옮기며 이미 있는 것과 교차. → {(움직, 고정): (최대 부피, 깊이, 첫 위치, 최악 위치, 자리)}"""
+    sb = [bbox(s.shape) for s in static]
+    mb = [bbox(m.shape) for m in moving]
+    hits = {}
+    for d in samples(path):
+        for mi, m in enumerate(moving):
+            moved = None
+            for si, s in enumerate(static):
+                if not bb_hit(mb[mi], sb[si], d):
+                    continue
+                if moved is None:
+                    moved = bd.Pos(*d) * m.shape
+                o = overlap(moved, s.shape)
+                if not o:
+                    continue
+                if cm.intended(m, s):
+                    continue
+                k = (m.name, s.name)
+                if k not in hits:
+                    hits[k] = [o[0], o[1], d, d, o[3], o[4]]
+                elif o[0] > hits[k][0]:
+                    hits[k][0], hits[k][1], hits[k][3], hits[k][4], hits[k][5] = o[0], max(o[1], hits[k][1]), d, o[3], o[4]
+    return hits
+
+
+def fold_check(items, g, angles=range(5, 176, 5)):
+    """경첩 2 (판2–판3) 접기 근사: 판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면~판3 앞면 가운데) Y축으로 돌림.
+    0° = 접힌 상태, 180° = 펼침. 판2 + 판2 부품과 교차. 천 테이프 경첩이라 실제 회전축은 움직임 → 근사."""
+    p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그"}
+    p3 = [i for i in items if i.name in p3_names or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
+    p2_names = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
+    p2 = [i for i in items if i.name in p2_names or (i.kind == "tape" and "SCD41" in i.name)]
+    zc = (g.Z_P2B + g.Z_P3) / 2
+    hits = {}
+    for a in angles:
+        # Y축 기준 회전: 판3 이 −X 쪽으로 펼쳐지게 (오른손 법칙 +Y 축, +a 는 Z → X 방향) → −a
+        loc = bd.Pos(0, 0, zc) * bd.Rot(0, -a, 0) * bd.Pos(0, 0, -zc)
+        for m in p3:
+            ms = loc * m.shape
+            mbb = bbox(ms)
+            for s in p2:
+                if m.kind == "panel" and s.kind == "panel":   # 판3 ↔ 판2 는 천 테이프 경첩 틈이라 근사 회전축에서 뺌
+                    continue
+                if not bb_hit(mbb, bbox(s.shape)):
+                    continue
+                o = overlap(ms, s.shape)
+                if o:
+                    k = (m.name, s.name)
+                    if k not in hits or o[0] > hits[k][0]:
+                        hits[k] = (o[0], o[1], a, o[3], o[4])
+    return hits
+
+
+def run(args):
+    t0 = time.time()
+    g = cm.load_gen(args.rev, args.gen)
+    jumper = g.TFT_JUMPER if args.jumper is None else args.jumper
+    mode = "drawn" if args.drawn else "real"
+    items = cm.build(g, mode=mode, jumper=jumper)
+    print(f"생성기 {g.CAD_SOURCE}, 모양 {mode}, 점퍼 {jumper}, 부품 {len(items)}개, {time.time() - t0:.1f} s")
+    groups = {}
+    for i in items:
+        groups.setdefault(i.group, []).append(i)
+
+    report = {"source": g.CAD_SOURCE, "mode": mode, "jumper": jumper, "g": g, "items": items}
+    # (a) 최종 상태
+    fin = final_check(items)
+    report["final"] = fin
+    finmap = {}
+    for a, b, o, why in fin:
+        finmap[(a.name, b.name)] = finmap[(b.name, a.name)] = o
+    report["finmap"] = finmap
+    print(f"(a) 최종 상태 겹침 {len(fin)}건: " + ", ".join(f"{k} {sum(1 for f in fin if verdict(f[2], f[3]) == k)}" for k in VERDICTS), f"({time.time() - t0:.1f} s)")
+    for a, b, o, why in fin:
+        print(f"   [{verdict(o, why)}] {a.name} ↔ {b.name}  {o[0]:.2f} mm³, 두께 {o[1]:.2f}, {o[3]}" + (f" ({why})" if why else ""))
+
+    # (b) 조립 경로
+    dz_plate = g.Z_PIN_B + 0.5 - g.Z_PLATE_F
+    z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
+    if jumper:
+        dz_plate = z_hdr + g.PIN_FULL + 0.5 - g.Z_PLATE_F
+    steps = [
+        ("1 상자 (앞벽·옆벽·바닥 접착)", "box", None, "핑거 조인트 끼워 접착. 경로 검사 없음 (최종 겹침만)"),
+        ("2 TFT: 위에서 내려 유리를 개구부에 (앞으로 3.5)", "tft",
+         [(0, 100, g.GLASS_IN + 0.5), (0, 0, g.GLASS_IN + 0.5), (0, 0, 0)], f"유리 앞면을 앞벽 안쪽 0.5 뒤에서 내림 → 앞으로 {g.GLASS_IN + 0.5:g} (테이프 1T 눌림)"),
+        ("3 지지판: 걸림 탭을 옆벽 위 끝에 → 앞으로 → 내림", "plate",
+         [(0, 60, dz_plate), (0, g.PLATE_DROP, dz_plate), (0, g.PLATE_DROP, 0), (0, 0, 0)],
+         f"시작 Z +{dz_plate:.1f} (핀 끝 + 0.5), 걸림 탭 아래 변 = 옆벽 위 끝 (Y +{g.PLATE_DROP:g}) → 앞으로 → {g.PLATE_DROP:g} 내림"),
+    ]
+    # 패널 어셈블리: 핀 X 범위 안 판1 부품 앞 끝이 핀 끝 + 0.5보다 앞이면 그만큼 뒤로 물려 내리다가 걸림 탭이 옆벽 위 끝 (EAR_H 위)에서 앞으로 밀고 내림
+    tip = g.Z_PIN_B
+    hx = g.TFT_X0 + g.TFT_W / 2
+    px0, px1 = hx - 6.5 * 2.54 - 0.32, hx + 6.5 * 2.54 + 0.32
+    fronts = [bbox(i.shape)[2] for i in groups["bundle"] if i.kind != "panel" and bbox(i.shape)[2] < g.Z_P1
+              and bbox(i.shape)[0] < px1 and px0 < bbox(i.shape)[3]]
+    s_back = max([0.0] + [tip + 0.5 - f for f in fronts])
+    s_back = math.ceil(s_back * 10) / 10
+    report["bundle_back"] = s_back
+    if s_back > 0:
+        steps.append(("4 패널 어셈블리: 뒤로 물려 내림 → 걸림 탭이 옆벽 위 끝에서 앞으로 → 내림", "bundle",
+                      [(0, 110, s_back), (0, g.EAR_H, s_back), (0, g.EAR_H, 0), (0, 0, 0)],
+                      f"판1 부품 앞 끝 Z {min(fronts):.2f} < TFT 핀 끝 {tip:.1f} + 0.5 → {s_back:g} 뒤로 물려 내림, 걸림 탭 아래 변이 옆벽 위 끝 (Y +{g.EAR_H:g})에서 앞으로 {s_back:g} → 내림"))
+        steps.append(("4' (참고) 패널 어셈블리를 곧게 내리면", "bundle*", [(0, 110, 0), (0, 0, 0)], "물리지 않고 곧게 내린 경우 (참고, 조립 순서 아님)"))
+    else:
+        steps.append(("4 패널 어셈블리 (접은 판1·2·3 + 부품): 위에서 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "걸림 탭 → 옆벽 노치, 탭 → 바닥 슬롯"))
+    if jumper:
+        dzj = g.PIN_FULL + 0.5
+        steps.append(("5 TFT 점퍼: 위에서 지지판 홈으로 내려 앞으로 꽂음", "jumper", [(0, 40, dzj), (0, 0, dzj), (0, 0, 0)],
+                      f"하우징 앞 끝을 긴 핀 끝 + 0.5 뒤에서 내림 → 앞으로 {dzj:g} (핀에 꽂힘)"))
+    else:
+        steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
+    steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
+              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (금속 혀는 리셉터클 안, 검사 뺌)")]
+    placed = list(groups["box"])
+    report["steps"] = []
+    for title, grp, path, memo in steps:
+        if grp is None or path is None:
+            report["steps"].append((title, None, memo, {}, grp))
+            print(f"(b) {title}: {memo}")
+            continue
+        mov = groups.get(grp.rstrip("*"), [])
+        hits = path_check(mov, [i for i in placed if i.group != grp.rstrip("*")], path)
+        report["steps"].append((title, path, memo, hits, grp))
+        bad = [k for k, h in hits.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+        print(f"(b) {title}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(hits)}쌍, {time.time() - t0:.1f} s)")
+        for (m, s_), h in sorted(hits.items(), key=lambda kv: -kv[1][0]):
+            v, d, first, worst, at, kind = h
+            print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {v:.2f} mm³ 두께 {d:.2f} ({kind}), 처음 {fmt(first)}, 최악 {fmt(worst)}, 자리 {at}")
+        if not grp.endswith("*"):
+            placed += mov
+    # 접기 (근사)
+    fh = fold_check(items, g)
+    report["fold"] = fh
+    print(f"(b') 경첩 2 접기 (근사): {'ok' if not fh else f'간섭 {len(fh)}쌍'} ({time.time() - t0:.1f} s)")
+    for (m, s_), (v, d, a, at, kind) in fh.items():
+        print(f"     {m} ↔ {s_}: {v:.1f} mm³ 두께 {d:.2f} ({kind}), 펼친 각 {a}°, {at}")
+    report["time"] = time.time() - t0
+    return report, groups
+
+
+VERDICTS = ("간섭", "끼임", "모서리 눌림", "의도")
+
+
+def verdict(o, why=None):
+    """최종 상태 겹침 판정: 의도 (꽂힘) / 모서리 눌림 (보정 규칙 3 "판 끝 모서리 살짝 눌림"·부품 모서리) / 끼임 (면, 얇음) / 간섭 (부피)."""
+    if why:
+        return "의도"
+    return {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
+
+
+def path_verdict(h, fin):
+    """경로 중 닿음: 최종 상태에도 같은 쌍이 같은 종류로 있고 부피가 그 이하면 그 판정 그대로 (경로가 새로 만든 간섭 아님)."""
+    v, _d, _f, _w, _at, kind = h
+    if fin is not None and v <= fin[0] * 1.05 + 1e-6:
+        return verdict(fin) + " (최종과 같음)"
+    return {"모서리": "모서리 눌림", "면": "끼임"}.get(kind, "간섭") if kind != "부피" else "간섭"
+
+
+def fmt(d):
+    return "(" + ", ".join(f"{v:+.1f}" for v in d) + ")"
+
+
+# ---------------------------------------------------------------- 내보내기
+def export(report, out_step, stl_dir, qs=4):
+    """STEP·STL 은 보기용: 호 나눔을 줄여 (quad_segs qs, 단순화 0.03 → 모양 오차 ≤ 약 0.05) 다시 만듦 → 파일 크기 약 1/3. 검사는 QS 12 모양으로 함."""
+    kids = []
+    if "g" in report and qs:
+        old, cm.QS, olds, cm.SIMPLIFY = cm.QS, qs, cm.SIMPLIFY, 0.03
+        try:
+            items = cm.build(report["g"], mode=report["mode"], jumper=report["jumper"])
+        finally:
+            cm.QS, cm.SIMPLIFY = old, olds
+    else:
+        items = report["items"]
+    for it in items:
+        s = it.shape
+        s = s if isinstance(s, (bd.Solid, bd.Compound)) else bd.Compound([s])
+        s = bd.Compound(children=[s]) if isinstance(s, bd.Solid) else s
+        s.label = it.name
+        s.color = bd.Color(it.color)
+        kids.append(s)
+    asm = bd.Compound(children=kids, label="AQ case v2 assembly")
+    bd.export_step(asm, out_step, write_pcurves=False)
+    if stl_dir:
+        os.makedirs(stl_dir, exist_ok=True)
+        names = []
+        for k, it in enumerate(items):
+            safe = "".join(ch if ch.isascii() and ch.isalnum() else "_" for ch in it.name).strip("_") or it.group   # OCC 는 한글 경로를 못 씀
+            bd.export_stl(it.shape, os.path.join(stl_dir, f"{k:02d}_{safe}.stl"), tolerance=0.02)
+            names.append(f"{k:02d}_{safe}.stl\t{it.group}\t{it.name}")
+        with open(os.path.join(stl_dir, "index.tsv"), "w", encoding="utf-8") as fh:
+            fh.write("\n".join(names) + "\n")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--rev", default="HEAD")
+    ap.add_argument("--gen", default=None)
+    ap.add_argument("--drawn", action="store_true")
+    ap.add_argument("--jumper", dest="jumper", action="store_true", default=None)
+    ap.add_argument("--no-jumper", dest="jumper", action="store_false")
+    ap.add_argument("--no-render", action="store_true")
+    ap.add_argument("--no-export", action="store_true")
+    ap.add_argument("--tag", default="", help="결과 파일 이름 꼬리 (예: -jumper)")
+    args = ap.parse_args()
+    sys.stdout.reconfigure(encoding="utf-8")
+    report, groups = run(args)
+    tag = args.tag
+    if not args.no_export:
+        export(report, os.path.join(HERE, f"case_v2{tag}.step"), os.path.join(HERE, "stl" + tag))
+        print("STEP", f"case_v2{tag}.step")
+    if not args.no_render:
+        import render
+        render.render_all(report, groups, os.path.join(HERE, "render"), tag)
+    import result_md
+    result_md.write(report, os.path.join(HERE, f"result{tag}.md"))
+
+
+if __name__ == "__main__":
+    main()

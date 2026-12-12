@@ -1,0 +1,70 @@
+# -*- coding: utf-8 -*-
+"""검사 결과 → Markdown (README.md 의 결과 절 또는 result-<tag>.md). check_assembly.py 가 부름."""
+import datetime
+import os
+
+from check_assembly import fmt, path_verdict, verdict, VERDICTS
+
+
+def results_md(report, render_prefix="render/", tag=""):
+    g = report["g"]
+    L = []
+    a = L.append
+    a(f"- 생성기: `docs/gen_fold_case_draft.py` 커밋 **{report['source']}** (git 에서 꺼내 읽기만), "
+      f"모양 **{'가공 보정 후 실제' if report['mode'] == 'real' else '자를 선 그대로'}**, TFT 점퍼 **{'있음' if report['jumper'] else '없음'}**, "
+      f"부품 {len(report['items'])}개, 검사 {report['time']:.0f} s ({datetime.date.today().isoformat()})")
+    a(f"- 바깥 (생성기): {g.OW:g} × {g.OD:g} × {g.OH_T:g} (폭 × 깊이 × 높이, 발 포함), 판1 앞면 Z {g.Z_P1:g}, 판3 앞면 Z {g.Z_P3:g}")
+    fin = report["final"]
+    a("")
+    a("### (a) 최종 조립 상태 (모든 쌍 교차 부피)")
+    a("")
+    a("판정: **간섭** = 두꺼운 겹침 · **끼임** = 면끼리 얇게 (≤ 0.3) 겹침 · **모서리 눌림** = 끼우는 판 모서리가 둥근 홈 끝·구멍 모서리를 누름 "
+      "(보정 규칙 3 \"판 끝 모서리 살짝 눌림\", 두 치수 ≤ 0.8 가는 조각) · **의도** = 꽂힘. 0.01 mm³ 이하·두께 0.02 이하 = 맞닿음 (안 셈)")
+    a("")
+    a("| 판정 | 건수 |")
+    a("|---|---|")
+    for k in VERDICTS:
+        a(f"| {k} | {sum(1 for f in fin if verdict(f[2], f[3]) == k)} |")
+    a("")
+    if fin:
+        a("| 판정 | 쌍 | 부피 mm³ | 두께 | 자리 |")
+        a("|---|---|---|---|---|")
+        for x, y, o, why in sorted(fin, key=lambda f: (VERDICTS.index(verdict(f[2], f[3])), -f[2][0])):
+            a(f"| {verdict(o, why)} | {x.name} ↔ {y.name} | {o[0]:.2f} | {o[1]:.2f} | {o[3]} |")
+    a("")
+    a("### (b) 조립 순서 단계별 경로 (0.5 간격으로 옮기며 움직이는 덩어리 ↔ 이미 있는 것)")
+    a("")
+    a("| 단계 | 경로 (옮김 X, Y, Z) | 결과 | 닿음 (판정 · 쌍 · 최대 부피 · 처음 위치) |")
+    a("|---|---|---|---|")
+    fm = report["finmap"]
+    for title, path, memo, hits, grp in report["steps"]:
+        if path is None:
+            a(f"| {title} | — | — | {memo} |")
+            continue
+        rows = []
+        bad = 0
+        for (m, s), h in sorted(hits.items(), key=lambda kv: -kv[1][0]):
+            pv = path_verdict(h, fm.get((m, s)))
+            bad += pv == "간섭"
+            rows.append(f"{pv} · {m} ↔ {s} · {h[0]:.2f} · {fmt(h[2])}")
+        res = "**간섭 %d쌍**" % bad if bad else "ok"
+        a(f"| {title} | {' → '.join(fmt(p) for p in path)} | {res} | {'<br>'.join(rows) if rows else '없음'} |")
+    a("")
+    fh = report["fold"]
+    a("### (b') 경첩 2 (판2–판3) 접기, 근사")
+    a("")
+    a("판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면–판3 앞면 가운데) Y축으로 5°~175° 돌리며 판2 + 판2 부품과 교차. "
+      "천 테이프 경첩이라 실제 회전축은 움직임 → 근사. 판3 ↔ 판2 판끼리는 뺌.")
+    a("")
+    if not fh:
+        a("- 결과: **ok** (겹침 없음)")
+    for (m, s), (v, d, ang, at, kind) in fh.items():
+        a(f"- {m} ↔ {s}: {v:.1f} mm³ 두께 {d:.2f} ({kind}), 각 {ang}°, {at}")
+    a("")
+    return "\n".join(L)
+
+
+def write(report, path):
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write("# 케이스 3D 조립 검사 결과\n\n" + results_md(report) + "\n")
+    print("결과", os.path.basename(path))

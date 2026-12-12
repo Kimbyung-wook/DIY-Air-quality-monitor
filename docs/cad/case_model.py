@@ -1,0 +1,284 @@
+# -*- coding: utf-8 -*-
+"""케이스 3D 조립 모델 (build123d). 2D 생성기 docs/gen_fold_case_draft.py 를 **읽기만** 함.
+
+- 생성기는 git 커밋(기본 HEAD)에서 꺼내 임시 파일로 import (작업 트리에서 다른 세션이 고치는 중이어도 커밋된 판 기준).
+  생성기 main 은 `if __name__ == "__main__"` 안이라 import 해도 파일을 쓰지 않음.
+- 케이스 판 9장 + 보강판: 생성기 sheet_pieces()/doubler_pieces() 의 자를 선(도그본 포함)을 그대로 쓰고,
+  가공 보정 후 실제 모양으로 바꿔 (real_2d) 판 두께로 밀어 올림.
+- 부품: 생성기 상수 (docs/parts 값을 옮겨 적은 것)로 외곽 상자·원통 (부품 외곽 = 보수적 상자).
+
+좌표 = 생성기와 같음 (mm): X 왼→오른 (안쪽 0~IW), Y 안쪽 바닥 0 → 뚜껑 아래면 IH, Z 앞벽 안쪽 0 → 뒤.
+"""
+import importlib.util
+import os
+import subprocess
+import sys
+import tempfile
+
+import shapely
+from shapely.geometry import Point, Polygon, box as sbox
+from shapely.ops import unary_union
+
+import build123d as bd
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+GEN_REL = "docs/gen_fold_case_draft.py"
+
+# ---------------------------------------------------------------- 가공 보정 모델 (생성기 2026-12-12 규칙을 3D 모양으로)
+# 실제 공구 Ø3.0 (R 1.5), 업체 경로는 명목 Ø2.7 보정. 자를 선 → 실제 = "빈 곳"을 공구 중심 영역(침식 E)으로 줄였다가 실제 공구 R로 넓힘.
+#  - 공구 한 번 홈 (도면 폭 ≤ 2.7): E 1.349 → 폭 3.0, 길이 +0.3 (생성기 PASS_GROW)
+#  - 그보다 넓은 구멍·홈: E 1.30 → +0.40 (생성기 POCKET_GROW, 시험 조각 실측)
+#  - 바깥선 (노치·톱니 포함): E 1.349 → 한쪽 0.15 깎임 (생성기 OUT_SHRINK 모델값, 실측 평균 약 0.1)
+#  - 안쪽 모서리는 공구 R 1.5로 둥글어짐 (도그본은 그 자리를 비움), 재료 쪽 볼록 모서리는 날카롭게 남음
+#  - TFT 개구부: 사용자가 칼로 모서리를 직각으로 → 도면 사각 + 한쪽 0.2 (직각)
+R_REAL = 1.5
+E_PASS = 1.349
+E_POCKET = 1.30
+TOOL_D = 2.7
+QS = 12   # 원·호 나눔 (shapely quad_segs)
+SIMPLIFY = 0.01   # 3D로 올리기 전 꼭짓점 줄임 (10 µm 이내 한 줄 위 점) → STEP 크기
+
+
+def load_gen(rev="HEAD", path=None):
+    """생성기 모듈 읽기. rev = git 커밋 (기본 HEAD), path = 파일 경로 (작업 트리 판을 보려면)."""
+    if path is None:
+        src = subprocess.run(["git", "-C", REPO, "show", f"{rev}:{GEN_REL}"], capture_output=True, check=True).stdout
+        d = tempfile.mkdtemp(prefix="aqcad_")
+        path = os.path.join(d, "gen_fold_case_draft.py")
+        with open(path, "wb") as fh:
+            fh.write(src)
+        sha = subprocess.run(["git", "-C", REPO, "rev-parse", "--short", rev], capture_output=True, text=True, check=True).stdout.strip()
+        gsha = subprocess.run(["git", "-C", REPO, "log", "-1", "--format=%h", rev, "--", GEN_REL], capture_output=True, text=True, check=True).stdout.strip()
+        if gsha != sha:
+            sha = f"{gsha} (검사 때 HEAD {sha})"   # 생성기를 마지막으로 바꾼 커밋
+    else:
+        sha = "작업 트리"
+    spec = importlib.util.spec_from_file_location("gen_fold_case_draft_ro", path)
+    g = importlib.util.module_from_spec(spec)
+    stdout = sys.stdout
+    try:
+        spec.loader.exec_module(g)
+    finally:
+        sys.stdout = stdout
+    g.CAD_SOURCE = sha
+    return g
+
+
+# ---------------------------------------------------------------- 2D: 자를 선 → 실제 모양
+def _poly(pts):
+    p = Polygon(pts)
+    return p if p.is_valid else p.buffer(0)
+
+
+def _hole_poly(g, h):
+    if h[0] == "c":
+        return Point(h[1], h[2]).buffer(h[3], quad_segs=QS)
+    return _poly(g.path_flat(h[1], step_deg=5.0))
+
+
+def _min_width(p):
+    """구멍 최소 폭 (최소 회전 사각형 짧은 변)."""
+    r = p.minimum_rotated_rectangle
+    xs = list(r.exterior.coords)
+    a = Point(xs[0]).distance(Point(xs[1]))
+    b = Point(xs[1]).distance(Point(xs[2]))
+    return min(a, b)
+
+
+def _open_void(void, e):
+    core = void.buffer(-e, quad_segs=QS, join_style="round")
+    if core.is_empty:
+        return core
+    return core.buffer(R_REAL, quad_segs=QS, join_style="round")
+
+
+def real_2d(g, outline_path, holes, mode="real", square_holes=()):
+    """판 한 장의 2D 모양. mode = "real" (가공 보정 후 실제) | "drawn" (자를 선 그대로). square_holes = 직각으로 다듬는 구멍 index."""
+    out = _poly(g.path_flat(outline_path, step_deg=5.0))
+    hp = [_hole_poly(g, h) for h in holes]
+    if mode == "drawn":
+        return out.difference(unary_union(hp)) if hp else out
+    # 바깥선: 재료 바깥 빈 곳을 열기 (E_PASS)
+    minx, miny, maxx, maxy = out.bounds
+    frame = sbox(minx - 10, miny - 10, maxx + 10, maxy + 10)
+    void_out = _open_void(frame.difference(out), E_PASS)
+    mat = out.difference(void_out)
+    for i, p in enumerate(hp):
+        if i in square_holes:
+            minx, miny, maxx, maxy = p.bounds
+            v = sbox(minx - 0.2, miny - 0.2, maxx + 0.2, maxy + 0.2)
+        else:
+            e = E_PASS if _min_width(p) <= TOOL_D + 1e-6 else E_POCKET
+            v = _open_void(p, e)
+            if v.is_empty:   # 공구보다 좁은 구멍 (없어야 함)
+                v = p
+        mat = mat.difference(v)
+    return mat
+
+
+# ---------------------------------------------------------------- 2D → 3D
+def _wire(coords):
+    pts = list(coords)
+    if pts[0] == pts[-1]:
+        pts = pts[:-1]
+    return bd.Wire.make_polygon([(x, y, 0) for x, y in pts], close=True)
+
+
+def extrude_poly(poly, thickness, plane):
+    """shapely (Multi)Polygon (로컬 XY) → plane 위에 두께만큼 (plane z 방향)."""
+    geoms = list(poly.geoms) if hasattr(poly, "geoms") else [poly]
+    solids = []
+    for p in geoms:
+        p = shapely.geometry.polygon.orient(p.simplify(SIMPLIFY), 1.0)
+        f = bd.Face(_wire(p.exterior.coords), [_wire(r.coords) for r in p.interiors])
+        solids.append(bd.extrude(f, thickness))
+    part = solids[0] if len(solids) == 1 else bd.Compound(solids)
+    return bd.Location(plane) * part
+
+
+def box(x0, x1, y0, y1, z0, z1):
+    return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
+
+
+def cyl(cx, cy, cz, r, h, axis):
+    """축 axis ('x' | 'y' | 'z') 방향 원통, 가운데 (cx, cy, cz), 길이 h."""
+    c = bd.Cylinder(r, h)
+    if axis == "x":
+        c = bd.Rot(0, 90, 0) * c
+    elif axis == "y":
+        c = bd.Rot(90, 0, 0) * c
+    return bd.Pos(cx, cy, cz) * c
+
+
+# ---------------------------------------------------------------- 모델
+class Item:
+    def __init__(self, name, shape, group, color, kind="part"):
+        self.name, self.shape, self.group, self.color, self.kind = name, shape, group, color, kind
+
+
+FOREX, TAPE_C, FOAM_C = "#e8eaed", "#d7a86e", "#fdd835"
+
+
+def build(g, mode="real", jumper=False):
+    """→ [Item]. group: box (상자: 앞벽·옆벽·바닥, 접착) | tft | plate | bundle (Z접기 패널 어셈블리 + 부품) | jumper | lid | usb."""
+    items = []
+    add = lambda *a, **k: items.append(Item(*a, **k))
+    # sheet_pieces() 순서: 앞벽, 옆벽 왼 (USB), 옆벽 오른, 판1, 판2, 판3, TFT 지지판 (옛 지지판), 바닥, 뚜껑. 이름은 생성기 용어 그대로 씀
+    sp = g.sheet_pieces()
+    ROLE = ["앞벽", "옆벽 왼", "옆벽 오른", "판1", "판2", "판3", "TFT", "바닥", "뚜껑"]
+    if len(sp) != len(ROLE) or not all(r in n for r, (n, *_x) in zip(ROLE, sp)):
+        raise RuntimeError("sheet_pieces() 순서·이름이 바뀜: " + ", ".join(n for n, *_x in sp))
+    pcs = {r: (n, o, h) for r, (n, o, h, _w) in zip(ROLE, sp)}
+    TW, TP, IW, IH = g.TW, g.TP, g.IW, g.IH
+
+    def piece(role, plane, thick, group, label=None, square=()):
+        n, o, h = pcs[role]
+        add(label or n, extrude_poly(real_2d(g, o, h, mode, square), thick, plane), group, FOREX, kind="panel")
+
+    # 앞벽: 정면 (X, Y), Z −TW..0. TFT 개구부 = 구멍 0 (직각)
+    piece("앞벽", bd.Plane((0, 0, -TW), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TW, "box", square=(0,))
+    # 옆벽 왼: (Z, Y), X 0..−TW
+    piece("옆벽 왼", bd.Plane((0, 0, 0), x_dir=(0, 0, 1), z_dir=(-1, 0, 0)), TW, "box", label="옆벽 왼")
+    # 옆벽 오른: 생성기 판 좌표 (−Z, Y) → x_dir = −Z, y = +Y, 두께 방향 +X (X IW..IW+TW)
+    piece("옆벽 오른", bd.Plane((IW, 0, 0), x_dir=(0, 0, -1), z_dir=(1, 0, 0)), TW, "box")
+    # 바닥 (X, Z), Y 0..−TW / 뚜껑 Y IH+TW..IH
+    piece("바닥", bd.Plane((0, 0, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)), TW, "box")
+    piece("뚜껑", bd.Plane((0, IH + TW, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)), TW, "lid")
+    # 지지판 (X, Y), Z Z_PLATE_F..+TP. 보강판 (X, Y), Z Z_PLATE_B..Z_DBL_B
+    piece("TFT", bd.Plane((0, 0, g.Z_PLATE_F), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "plate")
+    for n, o, h, _w in g.doubler_pieces():
+        add(n, extrude_poly(real_2d(g, o, h, mode), g.DBL_T, bd.Plane((0, 0, g.Z_PLATE_B), x_dir=(1, 0, 0), z_dir=(0, 0, 1))), "plate", FOREX, kind="panel")
+    # Z접기 판: 판 좌표 (u, b), b = y + TONGUE. 판1·판3 X = u + 틈, 판2 X = 틈 + BW − u (거울)
+    c, T = g.CLR_SIDE, g.TONGUE
+    piece("판1", bd.Plane((c, -T, g.Z_P1), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "bundle")
+    piece("판2", bd.Plane((c + g.BW, -T, g.Z_P2B), x_dir=(-1, 0, 0), z_dir=(0, 0, -1)), TP, "bundle")
+    piece("판3", bd.Plane((c, -T, g.Z_P3), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "bundle")
+
+    # ---------------- TFT (앞벽에 먼저 붙음)
+    lx0, lx1, ly0, ly1 = g.LCD_R
+    tx0, tx1, ty0, ty1 = g.TFT_R
+    add("TFT 화면 유리", box(lx0, lx1, ly0, ly1, g.Z_LCD_F, g.Z_TFT_PCB), "tft", "#263238")
+    add("TFT PCB", box(tx0, tx1, ty0, ty1, g.Z_TFT_PCB, g.Z_TFT_BACK), "tft", "#1565c0")
+    sx0, sx1, sy0, sy1 = g.SD_ZONE
+    add("TFT SD 슬롯", box(sx0, sx1, sy0, sy1, g.Z_TFT_BACK, g.Z_SD_B), "tft", "#90a4ae")
+    hx = g.TFT_X0 + g.TFT_W / 2
+    half = 14 * 2.54 / 2
+    pr = g._pin_row
+    add("TFT 핀헤더", box(hx - half, hx + half, pr - 1.27, pr + 1.27, g.Z_TFT_BACK, g.Z_TFT_BACK + g.TFT_HDR_H), "tft", "#212121")
+    z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
+    if jumper:   # 핀 자르지 않음 (PIN_FULL), 점퍼 하우징이 덮음
+        add("TFT 핀 (긴 핀)", box(hx - half + 0.95, hx + half - 0.95, pr - 0.32, pr + 0.32, z_hdr, z_hdr + g.PIN_FULL), "tft", "#ffd54f")
+        add("TFT 점퍼 하우징·선", box(hx - 7 * g.DUPONT_W, hx + 7 * g.DUPONT_W, pr - g.DUPONT_W / 2, pr + g.DUPONT_W / 2, z_hdr, g.Z_TFT_BACK + g.JUMPER_Z), "jumper", "#6d4c41")
+    else:        # 핀 2만 남기고 선 납땜 (DEC-HW-11): 핀 + 납땜 선 Ø1.1 곧은 부분 (핀 끝까지)
+        add("TFT 핀·납땜 선", box(hx - (13 * 2.54 / 2 + g.WIRE_D / 2), hx + (13 * 2.54 / 2 + g.WIRE_D / 2), pr - g.WIRE_D / 2, pr + g.WIRE_D / 2, z_hdr, g.Z_PIN_B), "tft", "#ffd54f")
+
+    # ---------------- 양면 테이프 1T (생성기 foam_tapes)
+    for k, (nm, x0, x1, y0, y1, z0, z1) in enumerate(g.foam_tapes()):
+        grp = "tft" if nm.startswith("TFT") else "bundle"
+        add(f"테이프 {nm} #{k}", box(x0, x1, y0, y1, z0, z1), grp, FOAM_C, kind="tape")
+
+    # ---------------- 판1 부품 (앞 = −Z)
+    zp1 = g.Z_P1
+    for p in g.PARTS:
+        k, _c, x0, x1, y0, y1, h, lab, _f = p
+        za, zb = g.part_body_z(p)
+        if lab == "NodeMCU-32S":
+            pcb = box(x0 + (g.MCU_L - g.MCU_PCB_L), x1, y0, y1, zb - g.PCB_T, zb)
+            comp = box(x0 + (g.MCU_L - g.MCU_PCB_L), x1, y0, y1, za, zb - g.PCB_T)   # 부품 외곽 (보수적: 판 전체 덮음)
+            usb = box(x0, x0 + g.USB_D, g.USB_Y - g.USB_W / 2, g.USB_Y + g.USB_W / 2, g.USB_Z - g.USB_H / 2, g.USB_Z + g.USB_H / 2)
+            add(lab, pcb.fuse(comp).fuse(usb), "bundle", "#3949ab")
+        elif lab.startswith(f"{g.CAP_UF}µF"):
+            add(lab, cyl((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, g.CAP_D / 2, y1 - y0, "y"), "bundle", "#c62828")
+        elif lab == "ZE07-CO":
+            pcb = box(x0, x1, y0, y1, g.Z_P2B, g.Z_P2B + g.ZE_PCB)
+            can = cyl(g.ZE_C[0], g.ZE_C[1], g.Z_P2B + g.ZE_PCB + g.ZE_CAN_H / 2, g.ZE_CAN_D / 2, g.ZE_CAN_H, "z")
+            add(lab, pcb.fuse(can), "bundle", "#2e7d32")
+        elif lab == "SCD41":
+            rx0, rx1, ry0, ry1 = g.RISER_R
+            add("SCD41 받침 (3T × 4)", box(rx0, rx1, ry0, ry1, g.Z_P2B + g.TAPE_T, g.Z_P2B + g.TAPE_T + g.RISER_H), "bundle", FOREX, kind="panel")
+            add(lab, box(x0, x1, y0, y1, za, zb), "bundle", "#2e7d32")
+        else:
+            add(lab, box(x0, x1, y0, y1, za, zb), "bundle", {"P1": "#8d6e63", "P2": "#2e7d32", "P3": "#2e7d32"}[k])
+    # 레인에 꽂힌 듀폰 (칸 × 단), AMS 칸(마지막)은 모듈 자체
+    rows = g.LANE_ROWS["레인"]
+    ncol = g.LANE_NCOL["레인"]
+    for (blk, col), use in g.LANE_SLOTS.items():
+        if col == ncol - 1:
+            continue
+        yc = g.LANE_COLS[blk][col]
+        for r, nm in use.items():
+            i = rows.index(r)
+            z1 = zp1 - g.TAPE_T - i * g.LANE_P
+            add(f"레인 듀폰 {nm}", box(g.LANE_ENT_X, g.LANE_X_END, yc - g.LANE_P / 2 + 0.05, yc + g.LANE_P / 2 - 0.05, z1 - g.LANE_P + 0.05, z1 - 0.05), "bundle", "#6d4c41")
+    # STEMMA QT 플러그 (브레이크아웃 부품면, 판3 쪽에서 −Z)
+    zq = g.Z_P3 - g.Z_BRK_TOP
+    for nm, (x0, x1, y0, y1) in (("QT① 플러그", g.QT1_PLUG), ("QT② 플러그", g.QT2_PLUG)):
+        add(nm, box(x0, x1, y0, y1, zq - g.QT_PLUG_H, zq), "bundle", "#6d4c41")
+    # 경첩 천 테이프 0.3 (U자: 부품면 띠 + 판 끝 감김)
+    t = g.HINGE_TAPE_T
+    xa, xb = IW - c - g.TAPE1_WD, IW - c - g.HOLE_W
+    for k, (y0, y1) in enumerate(g.TAPES1):
+        add(f"경첩1 테이프 #{k}", box(xa, xb, y0, y1, zp1 - t, zp1).fuse(box(xb, xb + t, y0, y1, zp1 - t, g.Z_P2B + t)).fuse(box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t)),
+            "bundle", TAPE_C, kind="tape")
+    xa, xb = c + g.EDGE_REC, c + g.EDGE_REC + g.TAPE_WD
+    for k, (y0, y1) in enumerate(g.TAPES2):
+        add(f"경첩2 테이프 #{k}", box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t).fuse(box(xa - t, xa, y0, y1, g.Z_P2B, g.Z_P3)).fuse(box(xa, xb, y0, y1, g.Z_P3 - t, g.Z_P3)),
+            "bundle", TAPE_C, kind="tape")
+
+    # ---------------- USB-C 플러그 몸통 (왼쪽 옆벽 구멍으로, 리셉터클 입구 = 보드 왼쪽 끝)
+    xm = g.MCU_X0
+    add("USB-C 플러그 몸통", box(xm - g.PLUG_L, xm, g.USB_Y - g.PLUG_W / 2, g.USB_Y + g.PLUG_W / 2, g.USB_Z - g.PLUG_T / 2, g.USB_Z + g.PLUG_T / 2), "usb", "#424242")
+    return items
+
+
+# 의도한 맞닿음·겹침 (검사에서 뺄 쌍): 꽂는 것끼리 등
+def intended(a, b):
+    s = {a.name, b.name}
+    if "USB-C 플러그 몸통" in s and "NodeMCU-32S" in s:
+        return "플러그 ↔ 리셉터클 (꽂힘)"
+    if any(n.startswith("TFT 점퍼") for n in s) and any(n.startswith("TFT 핀") for n in s):
+        return "점퍼 ↔ 핀 (꽂힘)"
+    if any(n.startswith("레인 듀폰") for n in s) and "레인 5단" in s:
+        return "듀폰 ↔ 레인 소켓 (꽂힘)"
+    return None
