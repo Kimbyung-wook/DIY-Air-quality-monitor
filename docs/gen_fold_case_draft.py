@@ -33,6 +33,9 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
   자를 선에 도그본, 고정 = 앞벽·옆벽·바닥 접착 / 뚜껑·Z판 묶음·TFT 받침판 끼움, TFT 받침판 뒤 덧판 3T (~~2T~~) + M3 × 8 인서트(에폭시),
   받침판 핀헤더 창 장원형, 앞벽 ↔ 터치 틈, 앞 칸 통기구, 경첩 1 테이프 폭, 살 검사, 슬롯 폭 = 실두께 TW_REAL,
   DXF 내보내기 → docs/draft/case-sheet-layout.dxf (R12, mm, 한글 글자는 ANSI_949). 바깥 깊이 59.5 → 60.6
+- 가공 보정 규칙 (2026-12-12, 사용자 승인, 끼움 시험 조각 실측): 실제 공구 약 Ø3.0 (업체 경로는 명목 2.7) →
+  판 한 장 홈·노치 자를 선 2.7 (공구 한 번 → 실제 3.0, 틈 0), 두 장 5.6 (→ 6.0), 판 끝이 앉는 닫힌 홈 끝·귀 노치 바닥은 0.75 더 깎음
+  (도그본 대신, 모서리 살짝 눌림), 받는 노치 길이·혀 구멍 길이·TFT 창 = 원하는 실제 − 0.4. USB-C·통기구·바깥선·인서트 구멍은 그대로
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -134,21 +137,57 @@ VENT_RIB = TOOL_D + 1.0  # 통기구 사이 살 최소 (공구 지름 + 1)
 # 2026-12-09 사용자: 포맥스 3T로 (Ø2.7 공구가 2T 판 하나 슬롯 폭 2.2에 못 들어감, DEC-HW-20). ~~2.0~~
 TW_REAL = 3.0
 
+# ---------------------------------------------------------------- 가공 보정 규칙 (2026-12-12 사용자 승인, 끼움 시험 조각 실측 → DEC-HW-21)
+# 실측 (docs/measurements/fit-coupon-measured.csv): 실제 공구 약 Ø3.0 (업체 경로는 명목 TOOL_D 2.7) → 공구가 한 번 지나간 통기구 2.7 → 3.00,
+# 길이 +0.30. 폭이 공구보다 큰 구멍·슬롯은 +0.40으로 일정, 바깥선은 −0.08 ~ −0.43 (평균 약 −0.2), 원판 두께 3.00.
+# 3T 판은 실측 3.00 홈에 "딱 맞는 마찰" (사용자: 벽 틈 0). 통기구 둥근 끝에 판을 넣으면 0.75 남음 →
+# 사용자 "모서리가 살짝 눌리도록 해서 끼워지면 좋을 것 같긴 해"
+TOOL_REAL = 3.0                      # 실제 공구 지름 (가장 좁은 절단·살 검사). 업체에 주는 값·DXF 공구 표시는 명목 TOOL_D
+PASS_GROW = TOOL_REAL - TOOL_D       # 공구가 한 번 지나간 홈 (도면 폭 = TOOL_D): 폭 → TOOL_REAL, 길이 +0.3
+POCKET_GROW = 0.40                   # 폭 > TOOL_D 구멍·홈: 실제 = 도면 + 0.40 (규칙 2·4)
+OUT_SHRINK = PASS_GROW / 2           # 바깥선 한쪽 줄어듦 (모델 0.15, 실측 평균 약 0.1) → 살 검사에만 (바깥선은 보정 안 함, 규칙 6)
+SEAT_OVER = 0.75                     # 판 끝이 앉는 닫힌 홈 끝·노치 바닥을 더 깎는 길이 (규칙 3, 도그본 대신)
+FIT_LEN = POCKET_GROW / 2            # 길이가 중요한 받는 노치·창: 원하는 실제 크기보다 한쪽 0.2 작게 그림 (규칙 4)
+LONG_SCALE_NOTE = "긴 변 138이 A·B 모두 −0.42 ~ −0.43 → 가로 축 배율 약 −0.3% 가능성 (메모만, 보정 안 함)"
+
+
+def cut_grow(w):
+    """도면 폭 w인 홈·구멍이 실제로 커지는 양 (폭·길이 모두): 공구 한 번(w ≤ TOOL_D) = PASS_GROW, 그보다 넓으면 POCKET_GROW."""
+    return PASS_GROW if w <= TOOL_D + 1e-9 else POCKET_GROW
+
+
+def cut_w(target):
+    """판 두께 방향 홈 폭: 원하는 실제 폭(틈 0) → 도면 폭. 판 한 장(≤ TOOL_REAL) = TOOL_D (공구 한 번), 두 장 = target − POCKET_GROW (규칙 1·2)."""
+    return TOOL_D if target <= TOOL_REAL + 1e-9 else target - POCKET_GROW
+
+
+def cut_span(a, b):
+    """판이 두께 방향 a~b를 차지 → 홈 자를 선 구간 (가운데 맞춤, 폭 cut_w)."""
+    m, w = (a + b) / 2, cut_w(b - a)
+    return m - w / 2, m + w / 2
+
+
+def seat_span(a, b, w):
+    """판 끝(길이 방향)이 a~b, 홈 도면 폭 w → 닫힌 홈 양 끝 자를 선: 실제 끝이 판 끝보다 SEAT_OVER 더 나가게 (규칙 3)."""
+    d = SEAT_OVER - cut_grow(w) / 2
+    return a - d, b + d
+
 # ================================================================ 케이스 구조 (초안 2~4에서 이어짐)
 TP = 3.0            # Z접기 판 포맥스 두께 (명목, 2026-12-09 3T, ~~2~~)
 TW = 3.0            # 케이스 판(앞벽·옆벽·바닥·뚜껑) 포맥스 두께 (명목, 2026-12-09 3T, ~~2~~)
-# 판 간 공차 0.1 (2026-12-04 사용자, 0.25 → 0.1). 끼움 시험 조각은 나중에, 그때 값 조정
+# 판 몸통 ↔ 옆벽 틈 0.1 (2026-12-04 사용자, 0.25 → 0.1). 바깥선끼리라 2026-12-12 보정 규칙에서도 그대로 (규칙 6)
 CLR_SIDE = 0.1      # 판 몸통 ↔ 옆벽 틈
 EAR_W = CLR_SIDE + TW           # 귀 돌출 = 틈 + 벽 두께 → 귀 끝 = 옆벽 바깥면
-EAR_H = 10.0        # 귀 길이 (= 옆벽 위 노치 깊이)
+EAR_H = 10.0        # 귀 길이 (= 귀가 앉는 옆벽 위 노치 깊이)
+EAR_CUT = EAR_H + SEAT_OVER   # 귀 노치 자를 선 깊이 (2026-12-12 규칙 3: 0.75 더 → 귀 모서리가 노치 둥근 바닥에 살짝 눌리며 깊이 EAR_H에 앉음. 노치 깊이 실측 +0.02)
 TONGUE_RECESS = 0.2  # 혀 끝을 케이스 바깥면보다 들어가게
 TONGUE = TW - TONGUE_RECESS     # 혀 길이 1.8
 TONGUE_L = 20.0     # 혀 폭 (판 폭의 절반 이하)
-SLOT_CLR = 0.1      # 슬롯·노치 한쪽 틈 (두께 방향)
-SLOT_END = 0.1      # 바닥·뚜껑 슬롯 길이 방향 한쪽 틈
-# 옆벽·바닥·뚜껑이 판 3 뒷면보다 뒤로 더 나온 길이. ~~3.0~~ → 2026-12-05 제작성: 옆벽 판3 노치 뒤 살 2.9 → MIN_EDGE 이상
-# (노치 틈 0.1 + 도그본이 벽 쪽으로 파고드는 0.29 포함) → 3.4
-EXT = math.ceil((MIN_EDGE + SLOT_CLR + DOGBONE_R * (1 - 1 / math.sqrt(2))) * 10 - 1e-9) / 10
+# ~~SLOT_CLR 0.1 (슬롯·노치 한쪽 틈)·SLOT_END 0.1 (슬롯 길이 방향 한쪽 틈)·FJ_CLR~~ → 2026-12-12 보정 규칙 (위 cut_span·seat_span·FIT_LEN)
+# 옆벽·바닥·뚜껑이 판 3 뒷면보다 뒤로 더 나온 길이. ~~3.0~~ → 2026-12-05 제작성 3.4 (노치 틈 0.1 + 도그본 0.29 + 살 3) →
+# 2026-12-09 Ø2.7 도그본 0.40으로 3.5. 2026-12-12 보정 규칙 뒤에도 바깥 크기를 지키려 3.5 그대로:
+# 판3 노치 뒤 살 자를 선 3.65, 실제 약 3.35 ≥ MIN_EDGE (fab_check)
+EXT = 3.5
 RELIEF = 2.0        # 경첩 1 쪽 가장자리 따냄 깊이 (2026-12-04 사용자: 경첩 파냄 + 선 홈을 하나로, 귀 바로 아래 폭 2 × 길이 약 20)
 HINGE_TAPE_T = 0.3  # 경첩 = tesa 천 테이프 (2026-12-04 사용자), 두께 3)
 # 경첩·선 따냄 (2026-12-04 사용자 "경첩 홈은 위로 올려서 귀에 붙여주고, 선 홈이랑 기능을 합쳐서 2mm 정도 폭, 20mm 정도 아래로"):
@@ -350,7 +389,8 @@ HDR_HALF = (14 - 1) * 2.54 / 2 + 1.27 + FIT_A   # 핀헤더 14핀 길이 반 + 0
 PIN_WIN_H = max(2.4, TOOL_D + 0.1)   # 공구가 지나가게 (Ø2.7 → 2.8, 2026-12-09, ~~2.4~~)
 _pin_row = tft_xy(TFT_PIN_X, TFT_W / 2)[1]
 # 창 길이: 끝 핀 중심 + 핀 끝 납땜 선 Ø + 여유 (2026-12-09: 창 높이 2.8에서 인서트 구멍 ↔ 창 살 1.5를 지키려 ~~헤더 플라스틱 길이 + 0.2~~ → 줄임)
-PIN_WIN_HALF = (14 - 1) * 2.54 / 2 + WIRE_D
+# 2026-12-12 보정 규칙 4: 자를 선 = 원하는 실제 − 0.4 (한쪽 FIT_LEN) → 인서트 구멍 ↔ 창 살 +0.2
+PIN_WIN_HALF = (14 - 1) * 2.54 / 2 + WIRE_D - FIT_LEN
 _pz = tft_rect(PIN_X0, PIN_CUT, TFT_W / 2 - PIN_WIN_HALF, TFT_W / 2 + PIN_WIN_HALF)
 PIN_ZONE = (_pz[0], _pz[1], _pin_row - PIN_WIN_H / 2, _pin_row + PIN_WIN_H / 2)   # 창 바깥 사각 (위 테두리 살 남김)
 SD_ZONE = tft_rect(TFT_SD[0], TFT_SD[2], TFT_SD[1], TFT_SD[3])   # SD 슬롯 (받침판이 누르는 곳, 그림용 2))
@@ -848,9 +888,9 @@ VENT_PITCH = VENT_W + VENT_RIB
 VENT_ZC = (Z_P2B + Z_P3) / 2
 VENT_Z = (VENT_ZC - VENT_L / 2, VENT_ZC + VENT_L / 2)
 # 앞 칸 통기구 (2026-12-05 제작성): 받침판 ↔ 판1 사이 (NodeMCU·AMS1117 열이 있는 칸)에 통기구가 없었음 → 같은 X 자리,
-# Z는 받침판 슬롯 뒤 ~ 판1+판2 슬롯 앞 사이에서 슬롯과 살 VENT_RIB (+ 도그본이 파고드는 0.29) 띄움. 뚜껑·바닥 둘 다
-_db_over = DOGBONE_R * (1 - 1 / math.sqrt(2))
-VENT_FZ = (Z_PLATE_F + TW_REAL + SLOT_CLR + VENT_RIB + _db_over, Z_P1 - SLOT_CLR - VENT_RIB - _db_over)
+# Z는 받침판 슬롯 뒤 ~ 판1+판2 슬롯 앞 사이에서 슬롯과 살 VENT_RIB 띄움. 뚜껑·바닥 둘 다.
+# 2026-12-12 보정 규칙: 슬롯 실제 = 판 자리 그대로 (틈 0, 도그본 없음), 통기구는 공구 한 번이라 끝이 PASS_GROW/2씩 커짐 → 실제 살 VENT_RIB
+VENT_FZ = (Z_PLATE_F + TW_REAL + VENT_RIB + PASS_GROW / 2, Z_P1 - VENT_RIB - PASS_GROW / 2)
 VENT_FZ = (math.ceil(VENT_FZ[0] * 10) / 10, math.floor(VENT_FZ[1] * 10) / 10)
 VENT_ZS = [VENT_FZ, VENT_Z]   # 통기구 Z 구간 (앞 칸, 판2–판3 칸)
 _vn = int((IW - 2 * VENT_EDGE - VENT_W) // VENT_PITCH) + 1          # 옆벽에서 3 이상
@@ -891,12 +931,12 @@ FOOT_NAME = "아치" if FOOT_SHAPE == "arch" else "사다리꼴"
 
 # ================================================================ 케이스 판 핑거 조인트 (2026-12-04 사용자 "ㄹ자로 서로 끼우기")
 # 모서리 단면의 TW × TW 칸을 구간마다 번갈아 한 판이 가짐 (톱니 깊이 = 상대 판 두께 TW, 톱니 끝 = 바깥면).
-# 톱니(혀)는 칸 폭 그대로, 받는 쪽 노치·구멍은 길이 방향 한쪽 FJ_CLR 더 넓게 (판 간 공차와 같은 0.1).
+# 톱니(혀)는 칸 폭 그대로, 받는 쪽 노치는 길이 방향 원하는 실제(= 톱니, 틈 0)보다 한쪽 FIT_LEN 0.2 작게 그림 (2026-12-12 보정 규칙 4,
+# ~~한쪽 FJ_CLR 0.1 넓게~~). 바닥 혀 구멍(옆벽)은 공구 한 번 홈 + 양 끝 SEAT_OVER (규칙 1·3).
 # 세 판 꼭짓점 칸: 아래 앞 모서리 = 앞벽, 위 모서리 = 뚜껑 (각 모서리의 양 끝 칸을 앞벽·뚜껑이 가짐).
 # 뚜껑도 핑거 (2026-12-04 사용자: 뒷면이 판3까지 EXT 안쪽으로 열려 뒤에서 손을 넣어 뚜껑을 밀어 올리기 쉬움).
 # 모든 뚜껑 노치는 위(+Y)로 열려 있어 뚜껑은 세로로 빠짐. 바닥은 옆벽·앞벽이 발로 아래까지 이어져
 # 옆벽 쪽은 닫힌 구멍(혀 → 관통 구멍), 앞벽 쪽은 사다리꼴 따냄 윗변이 바닥 아랫면과 같아 열린 노치.
-FJ_CLR = SLOT_CLR
 # 톱니 ↔ 귀 노치·발 따냄 비탈 최소 살 3). ~~1.0~~ → 2026-12-05 제작성: 톱니 뿌리 도그본이 √2R = 1.41 변을 씀 → √2R + 0.5 이상
 FJ_MARGIN = max(1.0, math.ceil((math.sqrt(2) * DOGBONE_R + 0.5) * 10) / 10)
 FJ_MIN = 6.0        # 톱니 최소 폭 3)
@@ -929,7 +969,7 @@ FJ_FRONT_LID = _div(0.0, IW, FJ_FL_N)[1::2]
 # 뚜껑 ↔ 옆벽 (Z 0..ID): 옆벽 위 귀 노치(SLOTS) 자리는 뚜껑이 가져 귀를 누름 → 노치 사이 빈 구간마다
 # (노치에서 FJ_MARGIN 띄움) 홀수 등분, 구간 양 끝 칸 = 옆벽 혀 (위로), 사이 = 뚜껑. FJ_MIN보다 좁은 구간은 뚜껑.
 def _side_lid_tabs():
-    cuts = sorted((z0 - SLOT_CLR, z1 + SLOT_CLR) for _, z0, z1 in SLOTS)
+    cuts = sorted(cut_span(z0, z1) for _, z0, z1 in SLOTS)
     free, a = [], FJ_MARGIN        # 앞 끝도 띄움: 뚜껑 꼭짓점 칸이 앞 줄과 이어지게
     for c0, c1 in cuts:
         free.append((a, c0 - FJ_MARGIN))
@@ -952,7 +992,7 @@ FJ_SIDE_LID = _side_lid_tabs()
 
 def front_wall_outline():
     """앞벽 바깥선 (앞에서 봄, 정면 X·Y). 위 = 앞벽 혀 → 뚜껑, 옆 = 옆벽 혀 노치, 아래 = 발 따냄 + 바닥 혀 노치."""
-    c = FJ_CLR
+    c = -FIT_LEN   # 받는 노치 길이: 톱니보다 한쪽 0.2 작게 그림 → 실제 ≈ 톱니 (규칙 4)
     pts = [(-TW, IH)]
     for x0, x1 in FJ_FRONT_LID:
         pts += [(x0, IH), (x0, IH + TW), (x1, IH + TW), (x1, IH)]
@@ -963,7 +1003,7 @@ def front_wall_outline():
         if v == 0.0 and abs(u - FT1) < 1e-9:
             pts.append((u, -TW))
             for x0, x1 in reversed(FJ_FLOOR_FRONT):
-                pts += [(x1 + c, -TW), (x1 + c, c), (x0 - c, c), (x0 - c, -TW)]
+                pts += [(x1 + c, -TW), (x1 + c, 0.0), (x0 - c, 0.0), (x0 - c, -TW)]
             continue
         pts.append((u, -TW + v))
     for y0, y1 in FJ_SIDE_FRONT:
@@ -973,11 +1013,10 @@ def front_wall_outline():
 
 def side_wall_outline():
     """왼쪽 옆벽 바깥선 (Z, Y). 위 = 귀 노치 + 옆벽 혀 → 뚜껑, 앞 = 옆벽 혀 → 앞벽, 아래 = 평평한 발."""
-    c = FJ_CLR
-    ev = sorted([(z0 - c, z1 + c, "n") for _, z0, z1 in SLOTS] + [(z0, z1, "t") for z0, z1 in FJ_SIDE_LID])
+    ev = sorted([(*cut_span(z0, z1), "n") for _, z0, z1 in SLOTS] + [(z0, z1, "t") for z0, z1 in FJ_SIDE_LID])
     pts = [(0.0, IH)]
     for z0, z1, k in ev:
-        y = IH - EAR_H if k == "n" else IH + TW
+        y = IH - EAR_CUT if k == "n" else IH + TW
         pts += [(z0, IH), (z0, y), (z1, y), (z1, IH)]
     pts.append((ID, IH))
     pts += [(u, -TW + v) for u, v in reversed(side_foot_edge(0.0, ID))]
@@ -986,7 +1025,8 @@ def side_wall_outline():
     return pts
 
 
-SIDE_MORTISES = [(z0 - FJ_CLR, z1 + FJ_CLR, -TW_REAL - FJ_CLR, FJ_CLR) for z0, z1 in FJ_FLOOR_SIDE]   # 옆벽 바닥 혀 구멍 (Z, Y)
+# 옆벽 바닥 혀 구멍 (Z0, Z1, Y0, Y1) 자를 선: 높이 = 공구 한 번 (실제 TW_REAL, 틈 0), 길이 = 혀 + 양 끝 SEAT_OVER (2026-12-12 규칙 1·3)
+SIDE_MORTISES = [(*seat_span(z0, z1, cut_w(TW_REAL)), *cut_span(-TW_REAL, 0.0)) for z0, z1 in FJ_FLOOR_SIDE]
 
 
 def floor_outline():
@@ -1005,7 +1045,7 @@ def floor_outline():
 
 def lid_outline():
     """뚜껑 바깥선 (위에서, X·Z). 앞 노치 ← 앞벽 혀, 양옆 노치 ← 옆벽 혀 (모두 위로 열림 → 세로로 빠짐)."""
-    c = FJ_CLR
+    c = -FIT_LEN   # 받는 노치 길이 (규칙 4)
     pts = [(-TW, -TW)]
     for x0, x1 in FJ_FRONT_LID:
         pts += [(x0 - c, -TW), (x0 - c, 0.0), (x1 + c, 0.0), (x1 + c, -TW)]
@@ -1114,10 +1154,10 @@ def check():
         warn.append("옆벽 USB 구멍: 노치 또는 바닥에 너무 가까움")
     else:
         ok.append(f"옆벽 USB 구멍 Y {uy0:.1f}~{uy1:.1f}, Z {uz0:.2f}~{uz1:.2f}: 바닥 윗면 위 {uy0:.1f}, 노치 아래 {IH - EAR_H - uy1:.1f}")
-    if uz1 > Z_P1 - SLOT_CLR or uz0 < Z_PLATE_B + SLOT_CLR:
+    if uz1 > cut_span(Z_P1, Z_P1 + 2 * TW_REAL)[0] or uz0 < cut_span(Z_PLATE_F, Z_PLATE_F + TW_REAL)[1]:
         warn.append("옆벽 USB 구멍이 판 슬롯 Z 구간에 닿음")
     # 옆벽 노치끼리 (받침판 ↔ 판1+판2 ↔ 판3) 사이 벽 살
-    zs = sorted((z0 - SLOT_CLR, z1 + SLOT_CLR, n) for n, z0, z1 in SLOTS)
+    zs = sorted((*cut_span(z0, z1), n) for n, z0, z1 in SLOTS)   # 자를 선 (실제는 한쪽 0.15~0.2 커짐)
     for (a0, a1, an), (b0, b1, bn) in zip(zs, zs[1:]):
         (warn if b0 - a1 < 3.0 else ok).append(f"옆벽 노치 {an} Z {a0:.2f}~{a1:.2f} ↔ {bn} Z {b0:.2f}~{b1:.2f}: 사이 벽 살 {b0 - a1:.2f}")
     ok.append(f"앞벽 안쪽 ↔ 받침판 노치 앞 끝: 벽 살 {zs[0][0]:.2f}")
@@ -1148,10 +1188,10 @@ def check():
         + (f"덧판 뒤 ↔ 판1 부품 앞 끝 가장 좁은 틈 {gmin[0]:.2f} ({gmin[1]}) ≥ TFT 핀 선 Ø{WIRE_D:g} (선이 위 덧판 위로 지나도 됨)" if gmin else "덧판 뒤에 판1 부품 없음")
         + (f", 인서트 뒤 끝 ↔ {smin[1]} {smin[0]:.2f} ≥ 틈 {WIRE_CLR:g} (선은 인서트 끝 Ø{INS_D:g}을 비켜 감)" if smin else ""))
     # 앞벽 ↔ 터치 (2026-12-05 제작성): 앞벽 안쪽이 저항막 터치 필름을 누르지 않게
-    tg = TOUCH_GAP - SLOT_CLR
+    tg = TOUCH_GAP   # 2026-12-12 보정 규칙: 받침판 ↔ 홈 틈 0 (~~노치 놀음 0.1을 빼 0.4~~)
     (warn if tg <= 0 else ok).append(
-        f"앞벽 ↔ 터치 면: 틈 {TOUCH_GAP:g} 3) − 받침판 노치 놀음 {SLOT_CLR:g} = 최소 {tg:.1f} > 0 → 앞벽 창 가장자리가 터치 필름을 안 누름 (헛터치 방지). "
-        f"TFT는 받침판 인서트에만 매달리고 누르는 힘은 받침판이 SD 슬롯으로 받음. 앞벽 창 = 보이는 영역 + {TFT_WIN_M:g}/쪽 (~~+0.1/쪽~~)")
+        f"앞벽 ↔ 터치 면: 틈 {TOUCH_GAP:g} 3) (받침판 ↔ 홈 틈 0, 2026-12-12 보정 규칙) > 0 → 앞벽 창 가장자리가 터치 필름을 안 누름 (헛터치 방지). "
+        f"TFT는 받침판 인서트에만 매달리고 누르는 힘은 받침판이 SD 슬롯으로 받음. 앞벽 창 = 보이는 영역 + {TFT_WIN_M:g}/쪽 (~~+0.1/쪽~~, 자를 선은 {TFT_WIN_M - FIT_LEN:g}/쪽, 규칙 4)")
     head_gap = min(TFT_LCD_X0 - TFT_HOLE_PIN, (TFT_L - TFT_LCD_X0 - TFT_LCD_L) - TFT_HOLE_FAR) - 3.0
     (warn if head_gap < 0 else ok).append(f"TFT 볼트 머리 Ø6 3) ↔ 액정 끝: 여유 {head_gap:.2f} (머리는 PCB 앞, 액정 두께 {TFT_LCD_T:g} 안)")
     # 받침판 위 테두리 (핀헤더 창 위·옆 살)
@@ -1204,11 +1244,13 @@ def check():
         f"판2 부품과 정면 겹침 없음. 판2 X {sen[2]:g}~{sen[3]:g} · Y {sen[4]:g}~{sen[5]:g}는 비어 있음 (판2 재배치 2026-12-05: SCD41 세로, ZE07 벽 쪽 — 아래 항목)")
     # 통기구 ↔ 바닥·뚜껑 슬롯, 옆벽
     for (vz0, vz1), where in ((VENT_Z, f"판2 뒤 {Z_P2B:g} ~ 판3 {Z_P3:g} 사이"), (VENT_FZ, f"앞 칸: 받침판 {Z_PLATE_B:g} ~ 판1 {Z_P1:g} 사이, 2026-12-05 추가")):
-        near = min(min(abs(vz0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - vz1)) for _n, z0, z1 in FLOOR_SLOTS + LID_SLOTS)
-        vbad = [n for n, z0, z1 in FLOOR_SLOTS + LID_SLOTS if vz0 < z1 + SLOT_CLR + VENT_RIB and z0 - SLOT_CLR - VENT_RIB < vz1]
+        # 실제 모양: 슬롯 = 판 자리 z0~z1 (틈 0), 통기구 끝은 PASS_GROW/2씩 커짐
+        a0, a1 = vz0 - PASS_GROW / 2, vz1 + PASS_GROW / 2
+        near = min(min(abs(a0 - z1), abs(z0 - a1)) for _n, z0, z1 in FLOOR_SLOTS + LID_SLOTS)
+        vbad = [n for n, z0, z1 in FLOOR_SLOTS + LID_SLOTS if a0 < z1 + VENT_RIB - 1e-9 and z0 - VENT_RIB + 1e-9 < a1]
         (warn if vbad or vz1 - vz0 < 2 * VENT_W or VENT_W < TOOL_D - 1e-9 or VENT_PITCH - VENT_W < VENT_RIB - 1e-9 else ok).append(
             f"통기구 {len(VENT_X)}개 × 2 (뚜껑·바닥), {VENT_W:g} × {vz1 - vz0:.1f}, X {VENT_X[0] - VENT_W / 2:g}~{VENT_X[-1] + VENT_W / 2:g}, "
-            f"Z {vz0:.2f}~{vz1:.2f} ({where}): 폭 {VENT_W:g} ≥ 공구 {TOOL_D:g}, 사이 살 {VENT_PITCH - VENT_W:g} ≥ {VENT_RIB:g} (~~2~~), 슬롯과 살 {near:.2f}, 옆벽과 {VENT_X[0] - VENT_W / 2:g}"
+            f"Z {vz0:.2f}~{vz1:.2f} ({where}): 폭 {VENT_W:g} ≥ 공구 {TOOL_D:g}, 사이 살 {VENT_PITCH - VENT_W:g} ≥ {VENT_RIB:g} (~~2~~), 슬롯과 실제 살 {near:.2f}, 옆벽과 {VENT_X[0] - VENT_W / 2:g}"
             + (f" — 겹침 {vbad}" if vbad else ""))
     # STEMMA QT 케이블 2개: 길이·규격, 플러그 (입구 앞 여유) ↔ 판3 창·SEN68·SCD41+받침·GH·ZE07 캔
     for nm, route, to in (("QT①", QT1_ROUTE, "SCD41 4핀 (점퍼 끝 잘라 납땜)"), ("QT②", QT2_ROUTE, "레인 (판1, 점퍼 핀 꽂음)")):
@@ -1418,34 +1460,35 @@ def check():
         f"테이프 Y {TAPE1_Y[0]:g}~{TAPE1_Y[1]:g} 따냄 안, 테이프 바깥 ↔ 옆벽 {wire_room:.1f} ≥ 선 Ø{WIRE_D:g} 3) (선은 한 줄로 Y 방향에 늘어놓음), "
         f"귀 아래 판 폭 {BW - HOLE_W:g} (몸통 {BW:g} − {HOLE_W:g}), 귀 자리(옆벽 노치 바닥 X {IW:g}~{IW + TW:g})는 그대로")
     # 케이스 판 핑거 조인트
-    c = FJ_CLR
     allt = FJ_SIDE_FRONT + FJ_FLOOR_SIDE + FJ_FLOOR_FRONT + FJ_FRONT_LID + FJ_SIDE_LID
     wmin = min(b - a for a, b in allt)
     (warn if wmin < FJ_MIN else ok).append(
-        f"핑거 조인트 (톱니 깊이 {TW:g}, 끼움 {c:g}/쪽): 앞벽↔옆벽 {FJ_V_N}등분 {(IH + TW) / FJ_V_N:.1f} (옆벽 혀 Y {fj_desc(FJ_SIDE_FRONT)}), "
+        f"핑거 조인트 (톱니 깊이 {TW:g}, 받는 노치 자를 선 한쪽 −{FIT_LEN:g} → 실제 ≈ 톱니, 규칙 4): 앞벽↔옆벽 {FJ_V_N}등분 {(IH + TW) / FJ_V_N:.1f} (옆벽 혀 Y {fj_desc(FJ_SIDE_FRONT)}), "
         f"바닥↔옆벽 {FJ_FS_N}등분 (바닥 혀 Z {fj_desc(FJ_FLOOR_SIDE)} → 옆벽 구멍), 바닥↔앞벽 따냄 윗변 3등분 (X {fj_desc(FJ_FLOOR_FRONT)}), "
         f"뚜껑↔앞벽 {FJ_FL_N}등분 (앞벽 혀 X {fj_desc(FJ_FRONT_LID)}), 뚜껑↔옆벽 (옆벽 혀 Z {fj_desc(FJ_SIDE_LID)}). 가장 좁은 톱니 {wmin:.1f}")
-    gaps = [min(abs(t0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - t1)) for t0, t1 in FJ_SIDE_LID for _, z0, z1 in SLOTS
-            if not (t1 <= z0 - SLOT_CLR or t0 >= z1 + SLOT_CLR)] 
-    near = min(min(abs(t0 - (z1 + SLOT_CLR)), abs((z0 - SLOT_CLR) - t1)) for t0, t1 in FJ_SIDE_LID for _, z0, z1 in SLOTS)
+    nsp = [cut_span(z0, z1) for _, z0, z1 in SLOTS]
+    gaps = [1 for t0, t1 in FJ_SIDE_LID for n0, n1 in nsp if not (t1 <= n0 or t0 >= n1)]
+    near = min(min(abs(t0 - n1), abs(n0 - t1)) for t0, t1 in FJ_SIDE_LID for n0, n1 in nsp)
     (warn if gaps or near < FJ_MARGIN - 1e-9 else ok).append(
         f"뚜껑↔옆벽 톱니 ↔ 옆벽 귀 노치 {len(SLOTS)}곳: 겹침 없음, 최소 살 {near:.1f} → 노치 위는 모두 뚜껑 (뚜껑이 귀를 누름)")
     uw_, ut_ = USB_HOLE
-    (warn if USB_Z - ut_ / 2 < FJ_MARGIN or USB_Y - uw_ / 2 < FJ_CLR + FJ_MARGIN else ok).append(
-        f"옆벽 USB 구멍 ↔ 톱니: 앞 끝(Z 0)까지 {USB_Z - ut_ / 2:.1f}, 바닥 혀 구멍 위 끝까지 {USB_Y - uw_ / 2 - FJ_CLR:.1f}")
-    (warn if FOOT_H - FJ_CLR < TW or FJ_FLOOR_SIDE[0][0] - c < 2 * TW else ok).append(
-        f"옆벽 바닥 혀 구멍 {FJ_FLOOR_SIDE[0][1] - FJ_FLOOR_SIDE[0][0] + 2 * c:.2f} × {TW + 2 * c:.1f} × {len(FJ_FLOOR_SIDE)}: 아래 발 살 {FOOT_H - c:.1f}, 앞 끝 살 {FJ_FLOOR_SIDE[0][0] - c:.1f}, 뒤 끝 살 {ID - FJ_FLOOR_SIDE[-1][1] - c:.1f} (닫힌 구멍)")
+    m0 = SIDE_MORTISES[0]
+    (warn if USB_Z - ut_ / 2 < FJ_MARGIN or USB_Y - uw_ / 2 < m0[3] + FJ_MARGIN else ok).append(
+        f"옆벽 USB 구멍 ↔ 톱니: 앞 끝(Z 0)까지 {USB_Z - ut_ / 2:.1f}, 바닥 혀 구멍 위 끝까지 {USB_Y - uw_ / 2 - m0[3]:.1f}")
+    (warn if FOOT_H + TW + m0[2] < TW or m0[0] < 2 * TW else ok).append(
+        f"옆벽 바닥 혀 구멍 자를 선 {m0[1] - m0[0]:.2f} × {m0[3] - m0[2]:.2f} × {len(SIDE_MORTISES)} (혀 {FJ_FLOOR_SIDE[0][1] - FJ_FLOOR_SIDE[0][0]:.2f} × {TW_REAL:g}, "
+        f"공구 한 번 → 실제 약 {m0[1] - m0[0] + PASS_GROW:.2f} × {TOOL_REAL:g}, 혀 양 끝 {SEAT_OVER:g} 더): 아래 발 살 {FOOT_H + TW + m0[2]:.2f}, 앞 끝 살 {m0[0]:.2f}, 뒤 끝 살 {ID - SIDE_MORTISES[-1][1]:.2f} (닫힌 구멍)")
     if FJ_FLOOR_FRONT:
-        m = min(FJ_FLOOR_FRONT[0][0] - c - FT0, FT1 - FJ_FLOOR_FRONT[-1][1] - c)
+        m = min(FJ_FLOOR_FRONT[0][0] + FIT_LEN - FT0, FT1 - FJ_FLOOR_FRONT[-1][1] + FIT_LEN)
         (warn if m < FJ_MARGIN else ok).append(
-            f"바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X {FT0:g}~{FT1:g}): 살 {m:.1f}, 노치 윗면 Y {c:g} (바닥 윗면)")
+            f"바닥↔앞벽 혀 노치 ↔ 발 따냄 비탈 (윗변 X {FT0:g}~{FT1:g}): 살 {m:.1f}, 노치 윗면 Y 0 (바닥 윗면)")
     aw_, ah_ = TFT_ACTIVE
     acx_, acy_ = TFT_X0 + TFT_W / 2, LCD_C[1]
     dtop = IH - (acy_ + aw_ / 2 + TFT_WIN_M)
     dside = min(acx_ - ah_ / 2 - TFT_WIN_M, IW - (acx_ + ah_ / 2 + TFT_WIN_M))
     (warn if dtop < FJ_MARGIN or dside < FJ_MARGIN else ok).append(
         f"앞벽 TFT 창 ↔ 톱니: 위(뚜껑 혀 뿌리 Y {IH:g})까지 {dtop:.2f}, 옆 노치(X 0·{IW:g})까지 {dside:.2f}")
-    sl_z = min(z0 - SLOT_CLR for _, z0, _z in LID_SLOTS + FLOOR_SLOTS)
+    sl_z = min(cut_span(z0, z1)[0] for _, z0, z1 in LID_SLOTS + FLOOR_SLOTS)
     vx = VENT_X[0] - VENT_W / 2
     (warn if sl_z <= 0 or vx <= 0 or VENT_Z[0] <= 0 else ok).append(
         f"뚜껑·바닥 슬롯(Z ≥ {sl_z:g})·통기구(X {vx:g}~{IW - vx:g}) ↔ 톱니(앞 Z < 0, 옆 X < 0·> {IW:g}): 겹침 없음")
@@ -2350,10 +2393,10 @@ def draw_assembly():
     for xw in (-TW, IW):
         sv.rect(X(xw), Zp(ID), TW * S, ID * S, CASE, "#455a64", 1.6)
         for _, z0, z1 in SLOTS:
-            sv.rect(X(xw), Zp(z1 + SLOT_CLR), TW * S, (z1 - z0 + 2 * SLOT_CLR) * S, "#ffffff", "#c62828", 1.2)
+            sv.rect(X(xw), Zp(z1), TW * S, (z1 - z0) * S, "#ffffff", "#c62828", 1.2)
     for _, z0, z1 in FLOOR_SLOTS:
-        sv.rect(X(BOT_TX[0] - SLOT_END), Zp(z1 + SLOT_CLR), (TONGUE_L + 2 * SLOT_END) * S,
-                (z1 - z0 + 2 * SLOT_CLR) * S, "none", "#37474f", 1, 0, 'stroke-dasharray="3 2"')
+        sv.rect(X(BOT_TX[0] - SEAT_OVER), Zp(z1), (TONGUE_L + 2 * SEAT_OVER) * S,
+                (z1 - z0) * S, "none", "#37474f", 1, 0, 'stroke-dasharray="3 2"')
     sv.rect(X(-TW), Zp(USB_Z + ut / 2), TW * S, ut * S, "#fff3e0", "#e65100", 1.4)
     sv.rect(X(-TW) - 9 * S, Zp(USB_Z + PLUG_T / 2), 9 * S, PLUG_T * S, "none", "#e65100", 1.2, 2, 'stroke-dasharray="4 2"')
     sv.text(X(-TW) - 9 * S - 6, Zp(USB_Z) + 4, "USB-C 플러그 3)", 10, "#e65100", 700, "end")
@@ -2395,7 +2438,7 @@ def draw_assembly():
     sv.text(bx - 60, by - 60, "B. 정면 단면 (앞벽·TFT 뗌, 판1을 앞에서 봄)", 16, weight=700)
     Xb = lambda x: bx + (x + TW) * S
     Yb = lambda y: by + (IH + TW - y) * S
-    t0, t1 = TOP_TX[0] - SLOT_END, TOP_TX[1] + SLOT_END
+    t0, t1 = TOP_TX[0] - SEAT_OVER, TOP_TX[1] + SEAT_OVER
     for xa, xb_ in ((-TW, t0), (t1, IW + TW)):
         sv.rect(Xb(xa), Yb(IH + TW), (xb_ - xa) * S, TW * S, CASE, "#455a64", 1.5, 0, 'stroke-dasharray="6 3"')
     for xa, xb_ in ((0, t0), (t1, IW)):
@@ -2467,7 +2510,7 @@ def draw_assembly():
         RZ(0, ID, Yc(0), TW * S, CASE, "#455a64", 1.5)
         for yy, sl in ((-TW, FLOOR_SLOTS), (IH, LID_SLOTS)):
             for _, z0, z1 in sl:
-                RZ(z0 - SLOT_CLR, z1 + SLOT_CLR, Yc(yy + TW), TW * S, "#ffffff", "#78909c", 1)
+                RZ(z0, z1, Yc(yy + TW), TW * S, "#ffffff", "#78909c", 1)
         RZ(-TW, 0, Yc(IH), (IH + TW) * S, CASE, "#455a64", 1.5)
         aw, ah = TFT_ACTIVE
         acy = LCD_C[1]
@@ -2604,7 +2647,8 @@ def draw_assembly():
     fx, fy = 720, 960
     F = 3.6
     sv.text(fx - 20, fy - 60, "E. 바닥판 · 뚜껑 (위에서 봄, 아래 = 앞) — 핑거 조인트", 16, weight=700)
-    w1, w3 = 2 * TW_REAL + 2 * SLOT_CLR, TW_REAL + 2 * SLOT_CLR
+    w1, w3 = cut_w(2 * TW_REAL), cut_w(TW_REAL)   # 슬롯 자를 선 폭 (2026-12-12 보정 규칙)
+    l1, l3 = (lambda a: a[1] - a[0])(seat_span(0.0, TONGUE_L, w1)), (lambda a: a[1] - a[0])(seat_span(0.0, TONGUE_L, w3))
     for i, (lab, x0, x1, zf) in enumerate((("바닥 (혀 → 옆벽 구멍·앞벽)", 0, IW, 0), ("뚜껑 (노치 ← 벽 혀, 위로 빠짐)", -TW, IW + TW, -TW))):
         ox = fx + i * 250
         Xf = lambda x, ox=ox: ox + (x + TW) * F
@@ -2614,16 +2658,16 @@ def draw_assembly():
             for vz0_, vz1_ in VENT_ZS:
                 sv.rect(Xf(vx - VENT_W / 2), Zf(vz1_), VENT_W * F, (vz1_ - vz0_) * F, "#ffffff", "#2e7d32", 1, 1)
         for _, za, zb in (FLOOR_SLOTS if i == 0 else LID_SLOTS):
-            sv.rect(Xf(TOP_TX[0] - SLOT_END), Zf(zb + SLOT_CLR), (TONGUE_L + 2 * SLOT_END) * F, (zb - za + 2 * SLOT_CLR) * F,
+            sv.rect(Xf(TOP_TX[0] - SEAT_OVER), Zf(zb), (TONGUE_L + 2 * SEAT_OVER) * F, (zb - za) * F,
                     "#ffffff", "#37474f", 1.2)
         sv.text(Xf(IW / 2), Zf(-TW) + 20, lab, 11, "#263238", 700, "middle")
         sv.text(Xf(IW / 2), Zf(-TW) + 36, f"{x1 - x0:g} × {ID - zf:.1f} 5)" + (f" (혀 포함 {OW:g} × {ID + TW:.1f})" if i == 0 else ""), 11, "#0d47a1", 700, "middle")
-    sv.text(fx - 20, fy + ID * F + 62, f"슬롯 {TONGUE_L + 2 * SLOT_END:g} × {w1:.1f} (판1+2), {TONGUE_L + 2 * SLOT_END:g} × {w3:.1f} (판3·TFT 받침판), 관통, 가운데.", 11, "#0d47a1", 700)
+    sv.text(fx - 20, fy + ID * F + 62, f"슬롯 실제 {TONGUE_L + 2 * SEAT_OVER:g} × {2 * TW_REAL:g} (판1+2, 자를 선 {l1:.1f} × {w1:g}), {TONGUE_L + 2 * SEAT_OVER:g} × {TW_REAL:g} (판3·받침판, 자를 선 {l3:.1f} × {w3:g} 공구 한 번), 관통.", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 80, "TFT 받침판 슬롯은 " + ("바닥" if TFT_HEADER_UP else "뚜껑") + "에만 (반대쪽은 핀헤더 자리)", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 98, f"바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 발은 앞벽·옆벽에 (G·H). 슬롯 폭 = 실두께 TW_REAL {TW_REAL:g} 기준. 도그본은 배치도·DXF에만 (이 그림은 생략)", 11, "#555")
     sv.text(fx - 20, fy + ID * F + 114, f"초록 = 통기구 {len(VENT_X)}개 × 2줄: 판2–판3 사이 {VENT_W:g} × {VENT_L:g} + 앞 칸(받침판–판1) {VENT_W:g} × {VENT_FZ[1] - VENT_FZ[0]:.1f}, 살 {VENT_PITCH - VENT_W:g} (뚜껑·바닥 같은 자리)", 11, "#2e7d32", 700)
     sv.text(fx - 20, fy + ID * F + 130, f"발 {FOOT_H:g} (앞벽 {FOOT_NAME} 따냄, 옆벽 평평): 앞 따냄 + 열린 뒤로 공기가 바닥 통기구로", 11, "#2e7d32", 700)
-    for j, t in enumerate([f"핑거 조인트 (톱니 깊이 {TW:g} = 상대 판 두께, 끼움 {FJ_CLR:g}/쪽): 바닥 혀 옆 {len(FJ_FLOOR_SIDE)} × 2 ({FJ_FS_N}등분, 옆벽 닫힌 구멍)·앞 {len(FJ_FLOOR_FRONT)} (따냄 윗변)",
+    for j, t in enumerate([f"핑거 조인트 (톱니 깊이 {TW:g} = 상대 판 두께, 받는 노치 자를 선 한쪽 −{FIT_LEN:g}): 바닥 혀 옆 {len(FJ_FLOOR_SIDE)} × 2 ({FJ_FS_N}등분, 옆벽 닫힌 구멍)·앞 {len(FJ_FLOOR_FRONT)} (따냄 윗변)",
                            f"뚜껑 노치: 앞 {len(FJ_FRONT_LID)} ← 앞벽 혀 ({FJ_FL_N}등분), 옆 {len(FJ_SIDE_LID)} × 2 ← 옆벽 혀 (귀 노치 사이, 노치 위는 뚜껑이 누름)",
                            "꼭짓점 칸: 위 4곳 = 뚜껑, 아래 앞 2곳 = 앞벽. 뚜껑 노치는 모두 위로 열림 → 뒤에서 밀어 올려 세로로 뺌"]):
         sv.text(fx - 20, fy + ID * F + 148 + j * 16, t, 11, "#6a1b9a", 700)
@@ -2645,9 +2689,9 @@ def draw_assembly():
     sv.dim_v(Zg(ID) + 30, gb, Yg(IH), f"{IH + TW + FOOT_H:g}", ext_from=Zg(ID), side=1)
     sv.dim_v(Zg(ID) + 12, gb, Yg(-TW), f"발 {FOOT_H:g}", ext_from=Zg(ID), side=1, size=9)
     sv.dim_v(Zg(0) - 16, Yg(0), Yg(USB_Y), f"{USB_Y:g}", ext_from=Zg(USB_Z), size=10)
-    sv.text(Zg(0), Yg(IH + TW) - 8, f"노치 {len(SLOTS)}곳 (받침판·판1+2·판3) 깊이 {EAR_H:g}", 10, "#c62828", 700)
+    sv.text(Zg(0), Yg(IH + TW) - 8, f"노치 {len(SLOTS)}곳 (받침판·판1+2·판3) 깊이 {EAR_H:g} (자를 선 {EAR_CUT:g})", 10, "#c62828", 700)
     sv.text(Zg(0), gb + 84, f"오른쪽 옆벽 = 같은 모양, USB 구멍 없음. 아래 발 {FOOT_H:g}은 평평 (길이 전체가 책상에 닿음)", 11, "#555")
-    sv.text(Zg(0), gb + 100, f"앞 끝 혀 {len(FJ_SIDE_FRONT)} → 앞벽 노치, 위 혀 {len(FJ_SIDE_LID)} → 뚜껑 노치, 흰 구멍 {len(SIDE_MORTISES)} = 바닥 혀 ({SIDE_MORTISES[0][1] - SIDE_MORTISES[0][0]:.2f} × {TW + 2 * FJ_CLR:.1f})", 11, "#6a1b9a", 700)
+    sv.text(Zg(0), gb + 100, f"앞 끝 혀 {len(FJ_SIDE_FRONT)} → 앞벽 노치, 위 혀 {len(FJ_SIDE_LID)} → 뚜껑 노치, 흰 구멍 {len(SIDE_MORTISES)} = 바닥 혀 (자를 선 {SIDE_MORTISES[0][1] - SIDE_MORTISES[0][0]:.2f} × {SIDE_MORTISES[0][3] - SIDE_MORTISES[0][2]:.1f})", 11, "#6a1b9a", 700)
 
     # ---------- H. 앞벽 (앞에서)
     hx0, hy0 = 160, 1480
@@ -2769,7 +2813,7 @@ def draw_assembly():
     ny = max(ey + 8 + len(rows) * 26, yk) + 30
     notes = [
         ("확인할 것", True),
-        (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 {SLOT_CLR:g}/쪽 (사용자 공차 0.1, 2026-12-04) → 끼움 시험 조각은 나중에, 그때 조정", False),
+        (f"· 높이는 귀(노치 바닥) 한 곳만. 혀 끝은 바깥면보다 {TONGUE_RECESS:g} 들어감. 틈: 옆벽 {CLR_SIDE:g}, 슬롯·노치 두께 방향 0 (2026-12-12 보정 규칙, ~~0.1/쪽~~). 인서트 구멍은 시험 조각 A 인서트 구멍 실측 후", False),
         (f"· USB-C 구멍: 일반 플러그 몸통 {PLUG_W:g} × {PLUG_T:g} 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z", False),
         ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), "
          "받침판은 SD 슬롯 윗면을 누름 (PCB 뒷면 소자 < SD 높이 3)), 볼트는 받침판 M3 황동 인서트(앞 돌출 = SD 높이, 스페이서·너트 없음). 볼트 머리 Ø6 3) ↔ 액정 끝 여유 0.25 → 머리 작은 볼트(Ø5.5 이하)", False),
@@ -2778,9 +2822,11 @@ def draw_assembly():
          f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 틈 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
         (f"· 레인: 눕힌 6핀 암 핀헤더 5단 + PCB 띠 3) (~~20 × 20 레인 기판~~, ~~전원·신호 두 덩어리 3단~~), AMS1117 세움 (폭 8.3 실측, 핀 가운데 3)), 470µF {CAP_D:g} × {CAP_LEN:g} 실측. ZE07 핀 길이 {ZE_PIN_L:g} 4) → {ZE_PIN_IN:g}로 잘라 판2에 박음 (사용자 결정, 판2 안에서 끝나는지), 선은 캔 쪽 핀 땜 자리 납땜", False),
         ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 틈만 확인. 방향은 SEN_FLIP 하나로", False),
-        (f"· 고정 (2026-12-05 사용자): 앞벽·옆벽·바닥 = 핑거 조인트 + 포맥스 접착제 (~~접착 여부 미정~~), 뚜껑·Z판 묶음·TFT 받침판 = 끼움 (뺄 수 있음, 뚜껑은 뒤가 열려 밀어 올림). 끼움 {FJ_CLR:g}/쪽 → 시험 조각으로 맞춤. A·B·C 단면은 톱니 생략", False),
-        (f"· 제작성 (2026-12-05): 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE}) 하나에서 판 간격·도그본 R {DOGBONE_R:g}·최소 절단 폭 계산. 도그본은 자를 선(case-sheet-layout.svg·.dxf)에만, 이 조립도는 생략. "
-         f"슬롯 폭은 포맥스 실두께 TW_REAL {TW_REAL:g} 3) (실측 후 바꿈). 살 최소 {MIN_RIB:g} (케이스 판 가장자리 {MIN_EDGE:g})", False),
+        (f"· 고정 (2026-12-05 사용자): 앞벽·옆벽·바닥 = 핑거 조인트 + 포맥스 접착제 (~~접착 여부 미정~~), 뚜껑·Z판 묶음·TFT 받침판 = 끼움 (뺄 수 있음, 뚜껑은 뒤가 열려 밀어 올림). 끼움은 시험 조각 실측으로 정한 보정 규칙 (2026-12-12). A·B·C 단면은 톱니 생략", False),
+        (f"· 제작성 (2026-12-05): 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE}) 하나에서 판 간격·도그본 R {DOGBONE_R:g}. 도그본은 자를 선(case-sheet-layout.svg·.dxf)에만, 이 조립도는 생략. "
+         f"살 최소 {MIN_RIB:g} (케이스 판 가장자리 {MIN_EDGE:g}), 실제 공구 Ø{TOOL_REAL:g}로 검사", False),
+        (f"· 보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g}, 틈 0), 두 장 {cut_w(2 * TW_REAL):g} (→ {2 * TW_REAL:g}), "
+         f"판 끝이 앉는 닫힌 홈 끝·귀 노치 바닥 {SEAT_OVER:g} 더 깎음 (도그본 대신), 받는 노치 길이·TFT 창 = 원하는 실제 − {POCKET_GROW:g}. 이 그림의 슬롯·노치는 실제 모양. {LONG_SCALE_NOTE}", False),
     ]
     sv.rect(28, ny - 22, 1840, len(notes) * 24 + 16, "#fff8e1", "#ffb300", 1.5, 8, 'stroke-dasharray="8 5"')
     for i, (s, b) in enumerate(notes):
@@ -2815,7 +2861,8 @@ CASE_PIECES = ("앞벽", "옆벽 왼 (USB)", "옆벽 오른", "바닥", "뚜껑"
 
 def sheet_pieces():
     """(이름, 바깥 path, 구멍 [("p", path) | ("c", cx, cy, r)], 자르는 폭 검사용 [(이름, 폭)]) — 판 자체 좌표 (b 위 방향).
-    도그본 = 끼움 안쪽 모서리 (톱니 뿌리·벽 노치·귀 노치·바닥 혀 구멍·바닥·뚜껑 슬롯·Z판·받침판 혀 뿌리·귀 아래).
+    도그본 = 끼움 안쪽 모서리 (톱니 뿌리·벽 노치·Z판·받침판 혀 뿌리·귀 아래). 판 끝이 앉는 귀 노치 바닥·바닥 혀 구멍·바닥·뚜껑 슬롯은
+    도그본 대신 SEAT_OVER 더 깎음 (2026-12-12 보정 규칙 3).
     통기구·창·USB 구멍·경첩·선 따냄은 끼우는 판이 없어 그대로 (공구 반지름만큼 둥근 모서리)."""
     DOGBONES.clear()
     aw, ah = TFT_ACTIVE
@@ -2824,24 +2871,31 @@ def sheet_pieces():
     vents = [("p", _P(_rect_pts(vx - VENT_W / 2, za, vx + VENT_W / 2, zb))) for za, zb in VENT_ZS for vx in VENT_X]
     vent_w = [("통기구", VENT_W)]
 
+    def slot_rect(za, zb):   # 2026-12-12 보정 규칙: 폭 cut_span, 양 끝 seat_span (판 끝 모서리 살짝 눌림), 도그본 없음
+        z0, z1 = cut_span(za, zb)
+        x0, x1 = seat_span(TOP_TX[0], TOP_TX[1], z1 - z0)
+        return _rect_pts(x0, z0, x1, z1)
+
     def slots(sl, tag):
-        return [("p", dogbone_path(_rect_pts(TOP_TX[0] - SLOT_END, za - SLOT_CLR, TOP_TX[1] + SLOT_END, zb + SLOT_CLR), hole=True, tag=tag)) for _, za, zb in sl]
+        return [("p", _P(slot_rect(za, zb))) for _, za, zb in sl]
 
     def slot_w(sl):
-        return [(f"슬롯 {n}", zb - za + 2 * SLOT_CLR) for n, za, zb in sl]
+        return [(f"슬롯 {n}", cut_w(zb - za)) for n, za, zb in sl]
 
     side = side_wall_outline()
     mort = [_rect_pts(z0, y0, z1, y1) for z0, z1, y0, y1 in SIDE_MORTISES]
-    win = _rect_pts(acx - ah / 2 - TFT_WIN_M, acy - aw / 2 - TFT_WIN_M, acx + ah / 2 + TFT_WIN_M, acy + aw / 2 + TFT_WIN_M)
+    wm = TFT_WIN_M - FIT_LEN   # 창 자를 선: 원하는 실제(+TFT_WIN_M/쪽)보다 한쪽 0.2 작게 (규칙 4)
+    win = _rect_pts(acx - ah / 2 - wm, acy - aw / 2 - wm, acx + ah / 2 + wm, acy + aw / 2 + wm)
     usb = _rect_pts(USB_Z - ut / 2, USB_Y - uw / 2, USB_Z + ut / 2, USB_Y + uw / 2)
-    notch_w = [(f"옆벽 귀 노치 {n}", z1 - z0 + 2 * SLOT_CLR) for n, z0, z1 in SLOTS]
+    notch_w = [(f"옆벽 귀 노치 {n}", cut_w(z1 - z0)) for n, z0, z1 in SLOTS]
+    ear_skip = lambda z, y: abs(y - (IH - EAR_CUT)) < 1e-6   # 귀 노치 바닥: 도그본 대신 SEAT_OVER (규칙 3)
     mort_w = [("옆벽 바닥 혀 구멍", min(z1 - z0, y1 - y0)) for z0, z1, y0, y1 in SIDE_MORTISES]
     pcs = [
-        ("앞벽", dogbone_path(front_wall_outline(), tag="앞벽"), [("p", _P(win))], [("TFT 창", min(ah, aw) + 2 * TFT_WIN_M)]),
-        ("옆벽 왼 (USB)", dogbone_path(side, tag="옆벽 왼"),
-         [("p", dogbone_path(m, hole=True, tag="옆벽 왼")) for m in mort] + [("p", _P(usb))], notch_w + mort_w + [("USB 구멍", min(uw, ut))]),
-        ("옆벽 오른", dogbone_path([(-z, y) for z, y in side], tag="옆벽 오른"),
-         [("p", dogbone_path([(-z, y) for z, y in m], hole=True, tag="옆벽 오른")) for m in mort], notch_w + mort_w),
+        ("앞벽", dogbone_path(front_wall_outline(), tag="앞벽"), [("p", _P(win))], [("TFT 창", min(ah, aw) + 2 * wm)]),
+        ("옆벽 왼 (USB)", dogbone_path(side, skip=ear_skip, tag="옆벽 왼"),
+         [("p", _P(m)) for m in mort] + [("p", _P(usb))], notch_w + mort_w + [("USB 구멍", min(uw, ut))]),
+        ("옆벽 오른", dogbone_path([(-z, y) for z, y in side], skip=ear_skip, tag="옆벽 오른"),
+         [("p", _P([(-z, y) for z, y in m])) for m in mort], notch_w + mort_w),
     ]
     reliefs = {"판1": (False, True), "판2": (True, False), "판3": (False, False)}
     relief_skip = lambda x, y: abs(x - (BW - HOLE_W)) < 1e-6 or abs(x - HOLE_W) < 1e-6   # 경첩·선 따냄 모서리 (끼우는 판 없음)
@@ -3073,13 +3127,20 @@ def fab_check():
                 wmin = min(wmin, (L, f"{n} 노치 바닥"))
                 if L < TOOL_D - 1e-9:
                     narrow.append(f"{n} 노치 바닥 {L:.2f}")
-    (warn if narrow else ok).append(f"최소 절단 폭 ≥ 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE}): 가장 좁은 곳 {wmin[0]:.2f} ({wmin[1]})" + (f" — 좁음: {', '.join(narrow)}" if narrow else "")
+    (warn if narrow else ok).append(f"최소 절단 폭 ≥ 명목 공구 TOOL_D {TOOL_D:g} ({TOOL_NOTE}): 가장 좁은 곳 {wmin[0]:.2f} ({wmin[1]}) → 실제 공구 Ø{TOOL_REAL:g}로 약 {wmin[0] + cut_grow(wmin[0]):.2f}" + (f" — 좁음: {', '.join(narrow)}" if narrow else "")
                                     + f". 판 사이 간격 {SHEET_GAP:g} = TOOL_D, 통기구 폭 {VENT_W:g}")
-    # 2) 살 (도그본 포함 실제 모양): 모든 판 ≥ MIN_RIB, 케이스 판(앞벽·옆벽·바닥·뚜껑) 가장자리 ≥ MIN_EDGE, 통기구·슬롯 사이 ≥ VENT_RIB
+    # 2) 살 (도그본 포함 모양): 모든 판 ≥ MIN_RIB, 케이스 판(앞벽·옆벽·바닥·뚜껑) 가장자리 ≥ MIN_EDGE, 통기구·슬롯 사이 ≥ VENT_RIB.
+    # 2026-12-12: 실제 공구 Ø3.0 기준 → 자를 선 살에서 구멍 한쪽 POCKET_GROW/2, 바깥선 한쪽 OUT_SHRINK를 뺀 값으로 검사
+    # 케이스 판 구멍끼리 (통기구·슬롯)는 통기구를 보정하지 않으므로 (규칙 5) 자를 선 기준 VENT_RIB 그대로.
+    # 인서트 구멍 (원, 받침판·덧판)은 실측 전이라 (규칙 7) 커짐을 빼지 않고 메모로 (아래 "확인 필요")
+    LOSS = {"가장자리": 2 * OUT_SHRINK, "구멍↔가장자리": POCKET_GROW / 2 + OUT_SHRINK, "구멍끼리": POCKET_GROW}
+    LOSS_CASE = dict(LOSS, 구멍끼리=0.0)
+    LOSS_INS = {"가장자리": 2 * OUT_SHRINK, "구멍↔가장자리": OUT_SHRINK, "구멍끼리": POCKET_GROW / 2}
     worst = {}
     for n, o, h, _w in pcs:
         case = n in CASE_PIECES
         for dist, kind, at in rib_scan(path_flat(o, 15.0), [path_flat(g[1], 15.0) if g[0] == "p" else (g[1], g[2], g[3]) for g in h]):
+            dist -= (LOSS_CASE if case else LOSS_INS if any(g[0] == "c" for g in h) else LOSS)[kind]
             need = (VENT_RIB if kind == "구멍끼리" else MIN_EDGE) if case else MIN_RIB
             key = (n, kind)
             if key not in worst or dist - need < worst[key][0] - worst[key][1]:
@@ -3087,31 +3148,28 @@ def fab_check():
     bad = [f"{n} {kind} {d:.2f} < {need:g} (근처 {at[0]:.1f}, {at[1]:.1f})" for (n, kind), (d, need, at) in worst.items() if d < need - 0.02]
     lst = sorted(worst.items(), key=lambda kv: kv[1][0])
     (warn if bad else ok).append(
-        f"살 (자를 선 사이 재료, 도그본 포함 실제 모양): 모든 판 ≥ MIN_RIB {MIN_RIB:g}, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE {MIN_EDGE:g}, 케이스 판 구멍끼리 ≥ VENT_RIB {VENT_RIB:g}. "
+        f"살 (자를 선 사이 재료, 실제 공구 Ø{TOOL_REAL:g}로 구멍 한쪽 +{POCKET_GROW / 2:g}·바깥선 한쪽 −{OUT_SHRINK:g} 뺀 값. 통기구 사이는 자를 선 기준, 인서트 구멍 커짐은 실측 후): 모든 판 ≥ MIN_RIB {MIN_RIB:g}, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE {MIN_EDGE:g}, 케이스 판 구멍끼리 ≥ VENT_RIB {VENT_RIB:g}. "
         + ("좁음: " + "; ".join(bad) if bad else "가장 좁은 곳 " + ", ".join(f"{n} {kind} {d:.2f}" for (n, kind), (d, _nd, _a) in lst[:6])))
-    # 3) 도그본: 원이 모서리 점을 지남 (끼우는 판 모서리가 끝까지 들어감), 개수, 귀·혀가 뜨는 양
+    # 3) 도그본: 원이 모서리 점을 지남 (끼우는 판 모서리가 끝까지 들어감), 개수. 판 끝 자리 SEAT_OVER 눌림 양
     R = DOGBONE_R
     off = max(abs(math.hypot(cx - vx, cy - vy) - R) for _t, vx, vy, cx, cy in DOGBONES)
     cnt = {}
     for t, *_r in DOGBONES:
         cnt[t] = cnt.get(t, 0) + 1
-    c0 = SLOT_CLR   # 귀(두께 TP)가 노치(TP + 2 × 틈) 가운데 → 귀 모서리 ↔ 노치 벽
-    lift_ear = R - math.sqrt(max(0.0, R * R - (R - c0) ** 2))   # 도그본 없을 때 공구 필렛에 귀 모서리가 앉는 높이
-    # 폭 TP + 0.2 노치는 양 끝 도그본이 겹침 → 바닥이 명목보다 낮음: 귀 모서리 자리의 바닥 높이
-    wn = TW_REAL + 2 * SLOT_CLR
-    cxs = (R / math.sqrt(2), wn - R / math.sqrt(2))
-    def floor_at(x):
-        ys = [R / math.sqrt(2) - math.sqrt(R * R - (x - c) ** 2) for c in cxs if abs(x - c) < R]
-        return min([0.0] + ys)
-    seat = max(floor_at(c0 + t * (wn - 2 * c0) / 40) for t in range(41))
-    (warn if off > 1e-6 else ok).append(
-        f"도그본 {len(DOGBONES)}곳 (" + ", ".join(f"{t} {c}" for t, c in cnt.items()) + f"), 반지름 {R:g} = TOOL_D/2: 모든 끼움 안쪽 모서리에서 공구 원이 모서리 점을 지남 (오차 {off:.1e}). "
-        f"도그본 없으면 귀 노치 바닥 필렛에 귀가 {lift_ear:.2f}, 톱니·혀 뿌리는 {R:g} 떠서 뚜껑이 약 {R:g} 뜸 (검토 지적) → 이제 0. "
-        f"폭 {wn:.1f} 노치·슬롯은 양 끝 도그본이 겹쳐 바닥이 {-seat:.2f} 낮음 → 귀는 그만큼 떠 있고 판은 바닥판(혀 뿌리)에 앉음, 뚜껑이 귀를 누름. "
-        f"조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF")
-    # 4) 판 두 장 슬롯 (실두께)
-    ok.append(f"판 두 장 슬롯·노치 (판1+판2) 폭 = 2 × TW_REAL {TW_REAL:g} + 틈 {2 * SLOT_CLR:g} = {2 * TW_REAL + 2 * SLOT_CLR:g}, 한 장 {TW_REAL + 2 * SLOT_CLR:g}, 바닥 혀 구멍 높이 {TW_REAL + 2 * FJ_CLR:g}: "
-              f"포맥스 실두께 실측 후 TW_REAL만 바꿈 (2.1이면 4.4). 판1·판2는 등을 맞대 틈 0이라 갈비로 나누지 않음 (나누면 사이 ≥ 공구 {TOOL_D:g} → 깊이 +{TOOL_D:g})")
+    rr = TOOL_REAL / 2
+    crush = rr - math.sqrt(max(0.0, rr * rr - (rr - SEAT_OVER) ** 2))   # 판 모서리가 공구 둥근 끝에 눌리는 양
+    (warn if off > 1e-6 or R > rr + 1e-9 else ok).append(
+        f"도그본 {len(DOGBONES)}곳 (" + ", ".join(f"{t} {c}" for t, c in cnt.items()) + f"), 도면 반지름 {R:g} = TOOL_D/2: 모든 끼움 안쪽 모서리에서 공구 원이 모서리 점을 지남 (오차 {off:.1e}). "
+        f"실제 공구 반지름 {rr:g}는 모서리보다 {rr - R:.2f} 더 나가 그대로 모서리까지 깎임 (2026-12-12 확인). "
+        f"판 끝이 앉는 귀 노치 바닥·바닥 혀 구멍 끝·바닥·뚜껑 슬롯 끝은 도그본 대신 {SEAT_OVER:g} 더 깎음 (규칙 3): 판(두께 {TW_REAL:g}) 모서리가 "
+        f"공구 둥근 끝(R {rr:g})에 {crush:.2f}씩 눌리며 들어가 판 끝이 설계 자리에 앉음. 조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF")
+    # 4) 보정 규칙 (2026-12-12)
+    ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 틈 0), "
+              f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 귀 노치 깊이 {EAR_CUT:g} (귀 {EAR_H:g} + {SEAT_OVER:g}), "
+              f"받는 노치 길이·TFT 창 = 원하는 실제 − {POCKET_GROW:g}. USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
+    ok.append(f"확인 필요: 인서트 구멍 Ø{INS_HOLE:g} (M3 × 8 인서트 바깥지름 {INS_D:g} − 0.2) 그대로 — 시험 조각 A 인서트 구멍 실측 후 정함 "
+              f"(다른 구멍처럼 +0.3~0.4 커지면 약 Ø{INS_HOLE + POCKET_GROW:g} > 인서트 {INS_D:g} → 에폭시로 고정, DEC-HW-16. "
+              f"그때 받침판 인서트 ↔ 핀헤더 창 살 약 {worst[('TFT 받침판', '구멍끼리')][0] - POCKET_GROW / 2:.2f} < {MIN_RIB:g})")
     return warn, ok
 
 
@@ -3220,7 +3278,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
         dxf_text(g, x, y, 3.0 * sc, n, center=True)
     # 시트 아래 (시트 밖, 안 자름): 단위·재료·레이어 안내 (R12는 $INSUNITS 없음 → 글로 적음)
     dxf_text(g, 0.0, -6.0, 3.0, f"본 가공 · 단위 mm, 1:1 · 원판 {SHEET_W:g} × {SHEET_H:g} · 포맥스(발포 PVC) {TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
-    dxf_text(g, 0.0, -11.0, 3.0, f"선 = 완성 치수: 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g} ({TOOL_NOTE})")
+    dxf_text(g, 0.0, -11.0, 3.0, f"선 = 자를 선 (가공 보정 반영 2026-12-12): 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 폭 {TOOL_D:g} 홈은 공구 한 번 · 도그본 R {DOGBONE_R:g} ({TOOL_NOTE})")
     dxf_tool_mark(g, 0.0, -17.0)
     g(0, "ENDSEC")
     g(0, "EOF")
@@ -3350,7 +3408,7 @@ def draw_sheet():
     T(M, 15.5, f"판 {len(SHEET) - _nr - _nd}장 {_rs}: 위 두 열은 눕힘, 아래 띠 (받침판·바닥·뚜껑)는 세움 + TFT 받침판 덧판 {_nd}장 (남는 칸). 간격 {SHEET_GAP:g} = 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE})", 3, "#555")
     T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
-    T(M, 26.5, f"외곽선 = 자를 선 (끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
+    T(M, 26.5, f"외곽선 = 자를 선 (가공 보정 반영 2026-12-12, 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}, 판 끝 자리는 {SEAT_OVER:g} 더 깎음). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
     o.append(f'<rect x="{f(M)}" y="{f(TOPM)}" width="{f(SHEET_W)}" height="{f(SHEET_H)}" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>')
     for x0, y0, x1, y1 in SHEET_FREE:
         o.append(f'<rect x="{f(M + x0)}" y="{f(TOPM + y0)}" width="{f(x1 - x0)}" height="{f(y1 - y0)}" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
