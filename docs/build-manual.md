@@ -254,7 +254,7 @@
 
 ![포맥스 판 배치](draft/v2/case-sheet-layout.svg)
 
-[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 그림 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) · [fold-panel-top.svg](draft/v2/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
+[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 그림 [case-views.svg](draft/v2/case-views.svg) (바깥 앞·뒤·옆·위 + 아이소메트릭, 치수) · [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) · [fold-panel-top.svg](draft/v2/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
 [^case-depth]: 2026-12-05 레인 5단으로 판1 앞 공간 9.2 → 13.7 (깊이 +4.5). 근거 DES-HW-01 현재 기준, 생성기 출력.
 [^fit]: 2026-12-12 가공 보정 규칙 (시험 조각 실측, 사용자 승인, DEC-HW-21 예정): 자를 선은 실제 공구 약 Ø3.0을 고려해 그림 → §4.2 "가공 보정". ~~2026-12-04 사용자 공차 0.1/쪽~~.
 [^vent-comp]: 2026-12-12 보정 규칙 뒤 슬롯 실제 끝 기준으로 살 3.7을 다시 계산해 앞 칸 통기구 Z 16.2~23.2 → 15.9~23.5 (길이 7 → 7.6). 2026-12-12 유리 창 안 뒤: 앞 칸 Z 12.3~19.9, 뒤 칸 Z 34.0~49.0. 통기구 자체는 보정 안 함.
@@ -276,7 +276,7 @@
 | DWG | 같은 이름 `.dwg` (R2018)를 `docs/draft/`에 만드는 단계만 준비 (생성기 `dxf_to_dwg`, ezdxf `odafc`) | **아직 없음**: 이 PC에 ODA File Converter 없음 → 설치 후 생성기를 다시 돌리면 만들어짐 (2026-12-08) |
 | 출력 폴더 | 도면 출력은 모두 `docs/draft/` (생성기는 `docs/`) | 2026-12-08 사용자 |
 | 미리보기 PNG | DXF 파일 자체를 다시 읽어 그린 레이어 색 그림: [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) · [fit-coupon-preview.png](draft/fit-coupon-preview.png). CUT = 검정 (자름), LABEL·SHEET = 빨강 (안 자름), 긴 변 2400px, 위에 범례 (생성기 `dxf_preview`) | 업체에 DXF와 함께 보냄 (2026-12-08 사용자) |
-| 생성기 실행 | `python docs/gen_fold_case_draft.py` · `python docs/gen_fit_coupon.py` · `python docs/gen_case_isometric.py`. 미리보기 PNG는 ezdxf·matplotlib·pillow로 그림. ezdxf·matplotlib가 없으면 pillow만으로 DXF를 직접 읽어 그림 (2026-12-12, 선·호·원·글만), pillow도 없으면 "알림"만 내고 건너뜀 → 원래 그림은 `uv run --with ezdxf --with matplotlib --with pillow python docs/gen_fold_case_draft.py`처럼 돌림. DWG는 ODA File Converter도 있어야 함 | 도면 경고·DXF 검사는 이것들 없어도 됨 |
+| 생성기 실행 | `python docs/gen_fold_case_draft.py` · `python docs/gen_fit_coupon.py` · `python docs/gen_case_isometric.py` · `python docs/gen_case_views.py` (바깥 그림 + 미리보기 PNG, pillow). 미리보기 PNG는 ezdxf·matplotlib·pillow로 그림. ezdxf·matplotlib가 없으면 pillow만으로 DXF를 직접 읽어 그림 (2026-12-12, 선·호·원·글만), pillow도 없으면 "알림"만 내고 건너뜀 → 원래 그림은 `uv run --with ezdxf --with matplotlib --with pillow python docs/gen_fold_case_draft.py`처럼 돌림. DWG는 ODA File Converter도 있어야 함 | 도면 경고·DXF 검사는 이것들 없어도 됨 |
 | 선 = 자를 선 | 바깥선은 공구를 **바깥**으로, 구멍은 **안**으로 보정해 깎아야 함 (DXF 시트 아래 한글 안내). 2026-12-12부터 선은 가공 보정이 들어간 값 (아래 "가공 보정") | 업체에 알림 |
 | DXF 글자 (한글) | 판 이름 (앞벽·옆벽 왼 (USB)·판1 …, 덧판은 "왼위"처럼 위치만), 시트 아래 안내 2줄. 글꼴 스타일 HANGUL = 맑은 고딕 `malgun.ttf`[^dxfname] | 한글 글꼴이 없는 프로그램은 □로 보임 (선은 그대로) |
 | 가공 보정 (2026-12-12) | 시험 조각 실측: 실제 공구 약 Ø3.0 (경로는 명목 2.7) → 공구 한 번 홈 2.7 → 3.00 (길이 +0.30), 넓은 구멍·슬롯 +0.40, 바깥선 −0.08 ~ −0.43, 원판 3.00[^comp]. 규칙:<br>① 판 한 장 홈·노치 (뚜껑·바닥 슬롯, 옆벽 귀 노치, 옆벽 바닥 혀 구멍 높이) 자를 선 **2.7** → 실제 3.0 (틈 0)<br>② 판 두 장 (판1+판2) **5.6** → 6.0<br>③ 판 끝이 앉는 닫힌 홈 끝·귀 노치 바닥은 **0.75 더** 깎음 (도그본 대신, 판 모서리 약 0.2 눌림): 슬롯 21.2 × 2.7 · 21.1 × 5.6, 귀 노치 깊이 10.75, 바닥 혀 구멍 8.21 × 2.7<br>④ 받는 노치 길이·TFT 창·핀헤더 창 길이 = 원하는 실제 − 0.4<br>⑤ USB-C 12.8 × 6.9·통기구·바깥선은 보정 안 함, 인서트 구멍 Ø4.4는 실측 후 | 일반 공차 ±0.2 |

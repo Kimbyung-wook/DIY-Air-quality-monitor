@@ -170,6 +170,8 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 ![포맥스 한 장 200 × 300 배치](docs/draft/v2/case-sheet-layout.svg)
 
+![케이스 바깥 그림 (앞·뒤·양 옆·위 + 아이소메트릭, 치수)](docs/draft/v2/case-views.svg)
+
 ![케이스 등각도 (총조립 · 끼움 부품)](docs/draft/v2/case-isometric.svg)
 
 크기[^case-old] (폭 × 높이 × 깊이, 2026-12-12 생성기 값):
@@ -488,7 +490,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
-    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric.py. DWG는 ODA File Converter가 있을 때만
+    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric, case-views.svg ← gen_case_views.py. DWG는 ODA File Converter가 있을 때만
     └── case-layout*.svg  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py)
 ```
 
