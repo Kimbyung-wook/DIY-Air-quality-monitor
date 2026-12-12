@@ -13,7 +13,7 @@ def results_md(report, render_prefix="render/", tag=""):
     a(f"- 생성기: `docs/gen_fold_case_draft.py` 커밋 **{report['source']}** (git 에서 꺼내 읽기만), "
       f"모양 **{'가공 보정 후 실제' if report['mode'] == 'real' else '자를 선 그대로'}**, TFT 점퍼 **{'있음' if report['jumper'] else '없음'}**, "
       f"부품 {len(report['items'])}개, 검사 {report['time']:.0f} s ({datetime.date.today().isoformat()})")
-    a(f"- 바깥 (생성기): {g.OW:g} × {g.OD:g} × {g.OH_T:g} (폭 × 깊이 × 높이, 발 포함), 판1 앞면 Z {g.Z_P1:g}, 판3 앞면 Z {g.Z_P3:g}")
+    a(f"- 바깥 (생성기): {g.OW:g} × {g.OD:g} × {g.OH_T:g} (폭 × 깊이 × 높이, 스탠드 포함), 판1 앞면 Z {g.Z_P1:g}, 판3 앞면 Z {g.Z_P3:g}")
     fin = report["final"]
     a("")
     a("### (a) 최종 조립 상태 (모든 쌍 교차 부피)")
@@ -51,10 +51,10 @@ def results_md(report, render_prefix="render/", tag=""):
         a(f"| {title} | {' → '.join(fmt(p) for p in path)} | {res} | {'<br>'.join(rows) if rows else '없음'} |")
     a("")
     fh = report["fold"]
-    a("### (b') 경첩 2 (판2–판3) 접기, 근사")
+    a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")
     a("")
     a("판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면–판3 앞면 가운데) Y축으로 5°~175° 돌리며 판2 + 판2 부품과 교차. "
-      "천 테이프 경첩이라 실제 회전축은 움직임 → 근사. 판3 ↔ 판2 판끼리는 뺌.")
+      "천 테이프 힌지이라 실제 회전축은 움직임 → 근사. 판3 ↔ 판2 판끼리는 뺌.")
     a("")
     if not fh:
         a("- 결과: **ok** (겹침 없음)")

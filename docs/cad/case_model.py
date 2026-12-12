@@ -171,10 +171,15 @@ def build(g, mode="real", jumper=False):
         raise RuntimeError("sheet_pieces() 순서·이름이 바뀜: " + ", ".join(n for n, *_x in sp))
     pcs = {r: (n, o, h) for r, (n, o, h, _w) in zip(ROLE, sp)}
     TW, TP, IW, IH = g.TW, g.TP, g.IW, g.IH
+    if mode == "master":   # 완성 크기 판 모양 (case_master, 가공 보정 없음). 보강판은 생성기 실제 모양 그대로
+        import case_master
+        mp = case_master.panels(case_master.CaseParams.from_gen(g))
+        mp["TFT"] = mp["TFT 지지판"]
 
     def piece(role, plane, thick, group, label=None, square=()):
         n, o, h = pcs[role]
-        add(label or n, extrude_poly(real_2d(g, o, h, mode, square), thick, plane), group, FOREX, kind="panel")
+        shape = mp[role] if mode == "master" else real_2d(g, o, h, mode, square)
+        add(label or n, extrude_poly(shape, thick, plane), group, FOREX, kind="panel")
 
     # 앞벽: 정면 (X, Y), Z −TW..0. TFT 개구부 = 구멍 0 (직각)
     piece("앞벽", bd.Plane((0, 0, -TW), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TW, "box", square=(0,))
@@ -188,8 +193,8 @@ def build(g, mode="real", jumper=False):
     # 지지판 (X, Y), Z Z_PLATE_F..+TP. 보강판 (X, Y), Z Z_PLATE_B..Z_DBL_B
     piece("TFT", bd.Plane((0, 0, g.Z_PLATE_F), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "plate")
     for n, o, h, _w in g.doubler_pieces():
-        add(n, extrude_poly(real_2d(g, o, h, mode), g.DBL_T, bd.Plane((0, 0, g.Z_PLATE_B), x_dir=(1, 0, 0), z_dir=(0, 0, 1))), "plate", FOREX, kind="panel")
-    # Z접기 판: 판 좌표 (u, b), b = y + TONGUE. 판1·판3 X = u + 틈, 판2 X = 틈 + BW − u (거울)
+        add(n, extrude_poly(real_2d(g, o, h, "real" if mode == "master" else mode), g.DBL_T, bd.Plane((0, 0, g.Z_PLATE_B), x_dir=(1, 0, 0), z_dir=(0, 0, 1))), "plate", FOREX, kind="panel")
+    # Z접기 판: 판 좌표 (u, b), b = y + TONGUE. 판1·판3 X = u + CLR_SIDE, 판2 X = CLR_SIDE + BW − u (거울)
     c, T = g.CLR_SIDE, g.TONGUE
     piece("판1", bd.Plane((c, -T, g.Z_P1), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "bundle")
     piece("판2", bd.Plane((c + g.BW, -T, g.Z_P2B), x_dir=(-1, 0, 0), z_dir=(0, 0, -1)), TP, "bundle")
@@ -255,15 +260,15 @@ def build(g, mode="real", jumper=False):
     zq = g.Z_P3 - g.Z_BRK_TOP
     for nm, (x0, x1, y0, y1) in (("QT① 플러그", g.QT1_PLUG), ("QT② 플러그", g.QT2_PLUG)):
         add(nm, box(x0, x1, y0, y1, zq - g.QT_PLUG_H, zq), "bundle", "#6d4c41")
-    # 경첩 천 테이프 0.3 (U자: 부품면 띠 + 판 끝 감김)
+    # 테이프 힌지 천 테이프 0.3 (U자: 부품면 띠 + 판 끝 감김)
     t = g.HINGE_TAPE_T
     xa, xb = IW - c - g.TAPE1_WD, IW - c - g.HOLE_W
     for k, (y0, y1) in enumerate(g.TAPES1):
-        add(f"경첩1 테이프 #{k}", box(xa, xb, y0, y1, zp1 - t, zp1).fuse(box(xb, xb + t, y0, y1, zp1 - t, g.Z_P2B + t)).fuse(box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t)),
+        add(f"테이프 힌지 1 #{k}", box(xa, xb, y0, y1, zp1 - t, zp1).fuse(box(xb, xb + t, y0, y1, zp1 - t, g.Z_P2B + t)).fuse(box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t)),
             "bundle", TAPE_C, kind="tape")
     xa, xb = c + g.EDGE_REC, c + g.EDGE_REC + g.TAPE_WD
     for k, (y0, y1) in enumerate(g.TAPES2):
-        add(f"경첩2 테이프 #{k}", box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t).fuse(box(xa - t, xa, y0, y1, g.Z_P2B, g.Z_P3)).fuse(box(xa, xb, y0, y1, g.Z_P3 - t, g.Z_P3)),
+        add(f"테이프 힌지 2 #{k}", box(xa, xb, y0, y1, g.Z_P2B, g.Z_P2B + t).fuse(box(xa - t, xa, y0, y1, g.Z_P2B, g.Z_P3)).fuse(box(xa, xb, y0, y1, g.Z_P3 - t, g.Z_P3)),
             "bundle", TAPE_C, kind="tape")
 
     # ---------------- USB-C 플러그 몸통 (왼쪽 옆벽 구멍으로, 리셉터클 입구 = 보드 왼쪽 끝)

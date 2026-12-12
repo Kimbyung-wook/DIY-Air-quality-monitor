@@ -4,6 +4,7 @@
 실행 (docs/cad 에서):  uv run python check_assembly.py [--rev HEAD | --gen 경로] [--drawn] [--no-render] [--jumper]
   --rev   생성기를 꺼낼 git 커밋 (기본 HEAD). --gen 경로 = 그 파일을 그대로 (작업 트리 판 확인용)
   --drawn 가공 보정 없이 자를 선 그대로 (기본은 보정 후 실제 모양)
+  --master 판 = case_master.py 완성 크기 (설계 의도, 가공 보정 없음; master 전환 확인용)
   --jumper TFT 핀헤더에 듀폰 점퍼 (긴 핀 + 하우징·선 PCB 뒤 JUMPER_Z) 를 꽂는 조립으로 검사 (기본 = 생성기 TFT_JUMPER 값)
 출력: case_v2.step (조립, 부품 이름·색), stl/*.stl (부품별, git 안 올림), render/*.png, 결과 → result.md, 표준 출력
 """
@@ -119,8 +120,8 @@ def path_check(moving, static, path):
 
 
 def fold_check(items, g, angles=range(5, 176, 5)):
-    """경첩 2 (판2–판3) 접기 근사: 판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면~판3 앞면 가운데) Y축으로 돌림.
-    0° = 접힌 상태, 180° = 펼침. 판2 + 판2 부품과 교차. 천 테이프 경첩이라 실제 회전축은 움직임 → 근사."""
+    """테이프 힌지 2 (판2–판3) 접기 근사: 판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면~판3 앞면 가운데) Y축으로 돌림.
+    0° = 접힌 상태, 180° = 펼침. 판2 + 판2 부품과 교차. 천 테이프 힌지이라 실제 회전축은 움직임 → 근사."""
     p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그"}
     p3 = [i for i in items if i.name in p3_names or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
     p2_names = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
@@ -134,7 +135,7 @@ def fold_check(items, g, angles=range(5, 176, 5)):
             ms = loc * m.shape
             mbb = bbox(ms)
             for s in p2:
-                if m.kind == "panel" and s.kind == "panel":   # 판3 ↔ 판2 는 천 테이프 경첩 틈이라 근사 회전축에서 뺌
+                if m.kind == "panel" and s.kind == "panel":   # 판3 ↔ 판2 는 테이프 힌지 클리어런스라 근사 회전축에서 뺌
                     continue
                 if not bb_hit(mbb, bbox(s.shape)):
                     continue
@@ -150,7 +151,7 @@ def run(args):
     t0 = time.time()
     g = cm.load_gen(args.rev, args.gen)
     jumper = g.TFT_JUMPER if args.jumper is None else args.jumper
-    mode = "drawn" if args.drawn else "real"
+    mode = "master" if args.master else ("drawn" if args.drawn else "real")
     items = cm.build(g, mode=mode, jumper=jumper)
     print(f"생성기 {g.CAD_SOURCE}, 모양 {mode}, 점퍼 {jumper}, 부품 {len(items)}개, {time.time() - t0:.1f} s")
     groups = {}
@@ -205,7 +206,7 @@ def run(args):
     else:
         steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
     steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
-              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (금속 혀는 리셉터클 안, 검사 뺌)")]
+              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
     placed = list(groups["box"])
     report["steps"] = []
     for title, grp, path, memo in steps:
@@ -226,7 +227,7 @@ def run(args):
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh
-    print(f"(b') 경첩 2 접기 (근사): {'ok' if not fh else f'간섭 {len(fh)}쌍'} ({time.time() - t0:.1f} s)")
+    print(f"(b') 테이프 힌지 2 접기 (근사): {'ok' if not fh else f'간섭 {len(fh)}쌍'} ({time.time() - t0:.1f} s)")
     for (m, s_), (v, d, a, at, kind) in fh.items():
         print(f"     {m} ↔ {s_}: {v:.1f} mm³ 두께 {d:.2f} ({kind}), 펼친 각 {a}°, {at}")
     report["time"] = time.time() - t0
@@ -292,6 +293,7 @@ def main():
     ap.add_argument("--rev", default="HEAD")
     ap.add_argument("--gen", default=None)
     ap.add_argument("--drawn", action="store_true")
+    ap.add_argument("--master", action="store_true", help="판 = case_master 완성 크기 (가공 보정 없음)")
     ap.add_argument("--jumper", dest="jumper", action="store_true", default=None)
     ap.add_argument("--no-jumper", dest="jumper", action="store_false")
     ap.add_argument("--no-render", action="store_true")
