@@ -3,7 +3,7 @@
 
 실행: python docs/gen_case_views.py → docs/draft/v2/case-views.svg + case-views-preview.png (pillow 있으면). 설명 docs/case-views.md
 - 3D 모델은 gen_case_isometric.scene() (= gen_fold_case_draft.py 판 모양·구멍·도그본·부품 자리) + 이 파일에서 더하는 것:
-  경첩 tesa 천 테이프 0.3 (경첩마다 위·아래). 양면 폼 테이프 1T·SCD41 받침은 scene() (G.foam_tapes)
+  테이프 힌지 tesa 천 테이프 0.3 (테이프 힌지마다 위·아래). 양면 폼 테이프 1T·SCD41 받침은 scene() (G.foam_tapes)
 - 케이스 판 (앞벽·옆벽·바닥·뚜껑)은 반투명 (채움 FILL_OP, 윤곽 진하게) → 안 패널 어셈블리·부품·TFT·지지판이 비쳐 보임 (2026-12-12 사용자)
 - 판 선은 DXF 자를 선 그대로. 실제 가공 모양과의 차는 한쪽 0.2 이하 (가공 보정 규칙, 이 배율에서 1 px 미만) → 치수 글은 실제 크기
 - 정투영은 모든 면이 축에 평행 → 깊이 순으로 칠하면 정확 (화가 알고리즘)
@@ -53,15 +53,15 @@ def scene(lid=True):
     # 경첩 1: 판1 오른 가장자리, 판1 앞면 → 옆면 → 판2 뒷면 (부품면, 판1·판2는 등을 맞댐)
     x1 = IW - C
     for y0, y1 in G.TAPES1:
-        out += [box("경첩 1 테이프", x1 - 3, x1, y0, y1, G.Z_P1 - tt, G.Z_P1, tape, "tape"),
-                box("경첩 1 테이프", x1, x1 + tt, y0, y1, G.Z_P1 - tt, G.Z_P2B + tt, tape, "tape"),
-                box("경첩 1 테이프", x1 - 3, x1, y0, y1, G.Z_P2B, G.Z_P2B + tt, tape, "tape")]
+        out += [box("테이프 힌지 1", x1 - 3, x1, y0, y1, G.Z_P1 - tt, G.Z_P1, tape, "tape"),
+                box("테이프 힌지 1", x1, x1 + tt, y0, y1, G.Z_P1 - tt, G.Z_P2B + tt, tape, "tape"),
+                box("테이프 힌지 1", x1 - 3, x1, y0, y1, G.Z_P2B, G.Z_P2B + tt, tape, "tape")]
     # 경첩 2: 판2·판3 왼 가장자리 (옆면 0.5 들인 자리), 판2 뒷면 → 판3 앞면 (사이 칸을 건넘)
     x2 = C + G.EDGE_REC
     for y0, y1 in G.TAPES2:
-        out += [box("경첩 2 테이프", x2, x2 + 3, y0, y1, G.Z_P2B, G.Z_P2B + tt, tape, "tape"),
-                box("경첩 2 테이프", x2 - tt, x2, y0, y1, G.Z_P2B, G.Z_P3, tape, "tape"),
-                box("경첩 2 테이프", x2, x2 + 3, y0, y1, G.Z_P3 - tt, G.Z_P3, tape, "tape")]
+        out += [box("테이프 힌지 2", x2, x2 + 3, y0, y1, G.Z_P2B, G.Z_P2B + tt, tape, "tape"),
+                box("테이프 힌지 2", x2 - tt, x2, y0, y1, G.Z_P2B, G.Z_P3, tape, "tape"),
+                box("테이프 힌지 2", x2, x2 + 3, y0, y1, G.Z_P3 - tt, G.Z_P3, tape, "tape")]
     return out
 
 
@@ -247,9 +247,9 @@ def main():
         ((5, IH, G.Z_P1 - 5), "판1 앞: 1000µF ×2 (눕힘)"),
         ((30, IH, G.Z_P1 - 6), "판1 앞: 레인 5단 · AMS1117"),
         ((IW / 2, IH, (G.Z_P1 + G.Z_P2B) / 2), "판1 + 판2 (등을 맞댐)"),
-        ((IW - C + 0.2, IH, G.Z_P1 + 2), "경첩 1 tesa (판1 ↔ 판2)"),
+        ((IW - C + 0.2, IH, G.Z_P1 + 2), "테이프 힌지 1 tesa (판1 ↔ 판2)"),
         ((17, IH, G.Z_P2B + 9), "판2 뒤: ZE07-CO"),
-        ((C + G.EDGE_REC - 0.1, IH, (G.Z_P2B + G.Z_P3) / 2), "경첩 2 tesa (옆면 0.5 들임 자리)"),
+        ((C + G.EDGE_REC - 0.1, IH, (G.Z_P2B + G.Z_P3) / 2), "테이프 힌지 2 tesa (옆면 0.5 들임 자리)"),
         ((12, IH, G.Z_P3 - 8), "판3 앞: SHT45 + SEN6x 브레이크아웃"),
         ((37, IH, G.Z_P3 - 11), "판3 앞: SEN68"),
         ((IW / 2, IH, G.Z_P3 + 1.5), "판3 (= 뒷면, 센서 개구부)"),
@@ -270,9 +270,9 @@ def main():
         ((19, 57.4, G.Z_P1 - 13.7), "레인 5단"),
         ((31, 70.7, G.Z_P1 - 9), "AMS1117"),
         ((5, 74.5, G.Z_P1 - 11.3), "1000µF ×2"),
-        ((IW - C + 0.3, 66, (G.Z_P1 + G.Z_P2B) / 2), "경첩 1 테이프 (위·아래)"),
+        ((IW - C + 0.3, 66, (G.Z_P1 + G.Z_P2B) / 2), "테이프 힌지 1 (위·아래)"),
         ((17, 81.9, G.Z_P2B + 18.3), "ZE07-CO (판2 뒤)"),
-        ((C, 65, (G.Z_P2B + G.Z_P3) / 2), "경첩 2 테이프 (위·아래)"),
+        ((C, 65, (G.Z_P2B + G.Z_P3) / 2), "테이프 힌지 2 (위·아래)"),
         ((37, 56.2, G.Z_P3 - 22.3), "SEN68 (판3 앞)"),
         ((12, 55.4, G.Z_P3 - 13.5), "SHT45 + 브레이크아웃"),
     ]
@@ -287,7 +287,7 @@ def main():
     doc.poly([[(W - 640, 62), (W - 618, 62), (W - 618, 72), (W - 640, 72)]], 0, 0, G.FOAM_COL, 0.8, G.FOAM_EDGE)
     doc.text(W - 612, 72, f"양면 폼 테이프 {G.TAPE_T:g}T", 13, "#5d4037", "start", 700)
     doc.poly([[(W - 470, 62), (W - 448, 62), (W - 448, 72), (W - 470, 72)]], 0, 0, G.TAPE, 0.8, "#8d6e63")
-    doc.text(W - 442, 72, f"경첩 천 테이프 {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
+    doc.text(W - 442, 72, f"테이프 힌지 (천 테이프) {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
     doc.text(40, H - 24, "gen_case_views.py ← gen_case_isometric.scene() ← gen_fold_case_draft.py 값 그대로. 케이스 판 반투명, 안 부품은 단순 상자, 배선 생략. 설명: docs/case-views.md", 12, "#777")
 
     svg = [f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">',

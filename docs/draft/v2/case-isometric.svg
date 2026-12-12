@@ -1620,7 +1620,7 @@
 <circle cx="1286.3" cy="321.7" r="3" fill="#d84315"/>
 <line x1="1286.3" y1="321.7" x2="1082.0" y2="335.4" stroke="#d84315" stroke-width="1.1" />
 <line x1="1082.0" y1="335.4" x2="1070.0" y2="335.4" stroke="#d84315" stroke-width="1.1" />
-<text x="1064.0" y="340.4" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">경첩 1 (천 테이프)</text>
+<text x="1064.0" y="340.4" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">테이프 힌지 1 (천 테이프)</text>
 <text x="1064.0" y="359.4" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">조립: 판1·판2 등을 맞댐</text>
 <circle cx="1213.4" cy="464.7" r="3" fill="#d84315"/>
 <line x1="1213.4" y1="464.7" x2="1082.0" y2="459.7" stroke="#d84315" stroke-width="1.1" />
@@ -1635,7 +1635,7 @@
 <circle cx="1397.6" cy="306.4" r="3" fill="#d84315"/>
 <line x1="1397.6" y1="306.4" x2="1638.0" y2="328.3" stroke="#d84315" stroke-width="1.1" />
 <line x1="1638.0" y1="328.3" x2="1650.0" y2="328.3" stroke="#d84315" stroke-width="1.1" />
-<text x="1656.0" y="333.3" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">경첩 2 (천 테이프)</text>
+<text x="1656.0" y="333.3" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">테이프 힌지 2 (천 테이프)</text>
 <text x="1656.0" y="352.3" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">조립: 판2 ↔ 판3, 선이 건넘</text>
 <circle cx="1511.9" cy="313.4" r="3" fill="#d84315"/>
 <line x1="1511.9" y1="313.4" x2="1638.0" y2="378.3" stroke="#d84315" stroke-width="1.1" />
@@ -2702,13 +2702,13 @@
 <text x="1566.0" y="900.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">→ 앞으로 당김 → 10 내림</text>
 <text x="1566.0" y="919.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">보강판 3T ×2, 인서트 구멍만</text>
 <text x="870.0" y="60.0" font-size="24" fill="#111" text-anchor="start" font-weight="700">② 끼움 부품</text>
-<text x="870.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">위: Z접기 패널 어셈블리 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로</text>
+<text x="870.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">위: Z접기 패널 어셈블리 (판1·판2·판3)를 테이프 힌지대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로</text>
 <text x="870.0" y="110.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">아래: 끼우는 순서 (바꿀 수 없음) TFT (유리를 앞벽 개구부에, 양면 테이프) → TFT 지지판 (걸침 → 당김 → 내림) → 패널 어셈블리 (접어서, 지지판 뒤에만, 1.5 뒤로 물려 내림 → 걸림 탭이 옆벽 위에서 앞으로) → TFT 점퍼 (판1+판2 위 컷아웃으로) → 뚜껑 (초록 화살표)</text>
 <line x1="900.0" y1="550.0" x2="1860.0" y2="550.0" stroke="#eceff1" stroke-width="1.2" />
 <path d="M870.0,122.0 L892.0,122.0 L892.0,132.0 L870.0,132.0 Z" fill="#fdd835" fill-rule="evenodd" stroke="#f57f17" stroke-width="0.8" stroke-linejoin="round" opacity="1.0"/>
 <text x="898.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">양면 폼 테이프 1T (부품 ↔ 판, SCD41 받침 위아래, TFT PCB 띠 ↔ 앞벽)</text>
 <path d="M1420.0,122.0 L1442.0,122.0 L1442.0,132.0 L1420.0,132.0 Z" fill="#d7a86e" fill-rule="evenodd" stroke="#8d6e63" stroke-width="0.8" stroke-linejoin="round" opacity="1.0"/>
-<text x="1448.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">경첩 천 테이프 0.3 (tesa)</text>
+<text x="1448.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">테이프 힌지 (천 테이프) 0.3 (tesa)</text>
 <text x="1860.0" y="30.0" font-size="15" fill="#c62828" text-anchor="end" font-weight="700">v2 (가공 보정 반영 2026-12-12) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 <text x="40.0" y="1120.0" font-size="13" fill="#777" text-anchor="start" font-weight="400">gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략</text>
 </svg>

@@ -5451,7 +5451,7 @@
 <circle cx="149.4" cy="1468.9" r="2.5" fill="#d84315"/>
 <line x1="149.4" y1="1468.9" x2="531.0" y2="1459.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="531.0" y1="1459.0" x2="541.0" y2="1459.0" stroke="#d84315" stroke-width="0.9" />
-<text x="545.0" y="1463.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">경첩 2 tesa (옆면 0.5 들임 자리)</text>
+<text x="545.0" y="1463.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">테이프 힌지 2 tesa (옆면 0.5 들임 자리)</text>
 <circle cx="249.0" cy="1484.8" r="2.5" fill="#d84315"/>
 <line x1="249.0" y1="1484.8" x2="531.0" y2="1490.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="531.0" y1="1490.0" x2="541.0" y2="1490.0" stroke="#d84315" stroke-width="0.9" />
@@ -5463,7 +5463,7 @@
 <circle cx="454.2" cy="1562.8" r="2.5" fill="#d84315"/>
 <line x1="454.2" y1="1562.8" x2="531.0" y2="1552.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="531.0" y1="1552.0" x2="541.0" y2="1552.0" stroke="#d84315" stroke-width="0.9" />
-<text x="545.0" y="1556.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">경첩 1 tesa (판1 ↔ 판2)</text>
+<text x="545.0" y="1556.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">테이프 힌지 1 tesa (판1 ↔ 판2)</text>
 <circle cx="177.0" cy="1604.8" r="2.5" fill="#d84315"/>
 <line x1="177.0" y1="1604.8" x2="531.0" y2="1583.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="531.0" y1="1583.0" x2="541.0" y2="1583.0" stroke="#d84315" stroke-width="0.9" />
@@ -6652,7 +6652,7 @@
 <circle cx="1311.9" cy="1582.9" r="2.5" fill="#d84315"/>
 <line x1="1311.9" y1="1582.9" x2="1190.0" y2="1476.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="1190.0" y1="1476.0" x2="1180.0" y2="1476.0" stroke="#d84315" stroke-width="0.9" />
-<text x="1176.0" y="1480.0" font-size="12" fill="#bf360c" text-anchor="end" font-weight="700">경첩 2 테이프 (위·아래)</text>
+<text x="1176.0" y="1480.0" font-size="12" fill="#bf360c" text-anchor="end" font-weight="700">테이프 힌지 2 (위·아래)</text>
 <circle cx="1411.2" cy="1591.3" r="2.5" fill="#d84315"/>
 <line x1="1411.2" y1="1591.3" x2="1190.0" y2="1516.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="1190.0" y1="1516.0" x2="1180.0" y2="1516.0" stroke="#d84315" stroke-width="0.9" />
@@ -6672,7 +6672,7 @@
 <circle cx="1504.9" cy="1517.6" r="2.5" fill="#d84315"/>
 <line x1="1504.9" y1="1517.6" x2="1680.0" y2="1436.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="1680.0" y1="1436.0" x2="1690.0" y2="1436.0" stroke="#d84315" stroke-width="0.9" />
-<text x="1694.0" y="1440.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">경첩 1 테이프 (위·아래)</text>
+<text x="1694.0" y="1440.0" font-size="12" fill="#bf360c" text-anchor="start" font-weight="700">테이프 힌지 1 (위·아래)</text>
 <circle cx="1567.9" cy="1522.8" r="2.5" fill="#d84315"/>
 <line x1="1567.9" y1="1522.8" x2="1680.0" y2="1476.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="1680.0" y1="1476.0" x2="1690.0" y2="1476.0" stroke="#d84315" stroke-width="0.9" />
@@ -6696,6 +6696,6 @@
 <path d="M1360.0,62.0 L1382.0,62.0 L1382.0,72.0 L1360.0,72.0 Z" fill="#fdd835" fill-opacity="1" fill-rule="evenodd" stroke="#f57f17" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="1388.0" y="72.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">양면 폼 테이프 1T</text>
 <path d="M1530.0,62.0 L1552.0,62.0 L1552.0,72.0 L1530.0,72.0 Z" fill="#d7a86e" fill-opacity="1" fill-rule="evenodd" stroke="#8d6e63" stroke-width="0.8" stroke-linejoin="round"/>
-<text x="1558.0" y="72.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">경첩 천 테이프 0.3 (tesa)</text>
+<text x="1558.0" y="72.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">테이프 힌지 (천 테이프) 0.3 (tesa)</text>
 <text x="40.0" y="2026.0" font-size="12" fill="#777" text-anchor="start" font-weight="400">gen_case_views.py ← gen_case_isometric.scene() ← gen_fold_case_draft.py 값 그대로. 케이스 판 반투명, 안 부품은 단순 상자, 배선 생략. 설명: docs/case-views.md</text>
 </svg>

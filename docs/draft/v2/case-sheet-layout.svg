@@ -126,7 +126,7 @@
 <polygon points="194.00,247.40 206.00,247.40 206.00,263.40 194.00,263.40" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>
 <text x="188.00" y="222.00" font-size="1.8" font-weight="700" fill="#0d47a1" text-anchor="middle" >받침15</text>
 <text x="12.00" y="341.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 이름 아래 숫자 = 외곽 (탭·걸림 탭까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(탭·걸림 탭 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).</text>
-<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 걸림 탭 아래 경첩·선 컷아웃 + 아래 경첩 컷아웃 (판1 오른쪽, 판2 왼쪽), 판2·판3 경첩 2 쪽 옆면 0.5 들임 (테이프 자리), 판3 개구부 (팬 Ø21.5·Ø7·□8·ZE07·SHT45·SCD41). 앞벽 아래 = 스탠드 사다리꼴 컷아웃.</text>
+<text x="12.00" y="346.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >Z판: 판1·판2 걸림 탭 아래 테이프 힌지·선 컷아웃 + 아래 테이프 힌지 컷아웃 (판1 오른쪽, 판2 왼쪽), 판2·판3 테이프 힌지 2 쪽 옆면 0.5 들임 (테이프 자리), 판3 개구부 (팬 Ø21.5·Ø7·□8·ZE07·SHT45·SCD41). 앞벽 아래 = 스탠드 사다리꼴 컷아웃.</text>
 <text x="74.50" y="305.70" font-size="1.9" font-weight="700" fill="#0d47a1" text-anchor="start" >보강판 ×4 (3T 10 × 10, 2벌, 지지판 뒤 인서트 둘레)</text>
 <text x="12.00" y="352.00" font-size="3" font-weight="400" fill="#555" text-anchor="start" >고정: 앞벽·옆벽·바닥 = 포맥스 접착제, 뚜껑·Z패널 어셈블리·TFT 지지판 = 끼움 (뺄 수 있음, 2026-12-05 사용자). 생성기 docs/gen_fold_case_draft.py (TOOL_D·TW_REAL·SHEET_ORDER). 3) = 가정</text>
 <circle cx="13.35" cy="359.00" r="1.350" fill="none" stroke="#d32f2f" stroke-width="0.25"/><text x="16.20" y="360.05" font-size="3.0" font-weight="700" fill="#d32f2f">← 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09), 실제 크기</text>

@@ -296,8 +296,8 @@ def main():
     T1, T2 = G.TAPE1_Y, G.TAPE2_Y
     x2r = 2 * xh - C                                # 판2 (뒤집힘) 오른 가장자리 = 경첩 2 자리
     # 2026-12-12 사용자: 경첩마다 위·아래 두 곳 (G.TAPES1·TAPES2)
-    tapes = [box("경첩 1", IW - C - 3, IW - C + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES1]
-    tapes += [box("경첩 2", x2r - 3, x2r + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES2]
+    tapes = [box("테이프 힌지 1", IW - C - 3, IW - C + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES1]
+    tapes += [box("테이프 힌지 2", x2r - 3, x2r + GAP + 3, t[0], t[1], G.Z_P1 - 0.4, G.Z_P1, G.TAPE, "tape") for t in G.TAPES2]
     strip += tapes
     LY = 16.0
     lift = {"lid": (0, LY + 52, 22), "tft": (0, LY, -48)}
@@ -311,11 +311,11 @@ def main():
     U = unfold_pt
     labels(doc, *o1, [
         ((G.MCU_X0 + 10, G.MCU_Y0 + G.MCU_W * 0.5, G.Z_P1 - 6), "판1 앞면: NodeMCU-32S\n레인 5단 · 1000µF ×2 · AMS1117", "L"),
-        ((IW - C + GAP / 2, sum(T1) / 2, G.Z_P1 - 0.4), "경첩 1 (천 테이프)\n조립: 판1·판2 등을 맞댐", "L"),
+        ((IW - C + GAP / 2, sum(T1) / 2, G.Z_P1 - 0.4), "테이프 힌지 1 (천 테이프)\n조립: 판1·판2 등을 맞댐", "L"),
         (U("P2", (17.3, 70.7, G.Z_P2B + 18.3)), f"판2 뒷면: ZE07-CO · SCD41\n(SCD41은 받침 {G.TP:g}T × {G.RISER_N} 위)", "L"),
         (U("P3", (36, 30, G.Z_P3 - 22)), "판3 앞면: SEN68\n(판3 = 장치 뒷면, 센서 개구부)", "R"),
         (U("P3", (12, 52, G.Z_P3 - 13.5)), "판3 앞면: SHT45\n(SEN6x 브레이크아웃 위)", "R"),
-        ((x2r + GAP / 2, sum(T2) / 2, G.Z_P1 - 0.4), "경첩 2 (천 테이프)\n조립: 판2 ↔ 판3, 선이 건넘", "R"),
+        ((x2r + GAP / 2, sum(T2) / 2, G.Z_P1 - 0.4), "테이프 힌지 2 (천 테이프)\n조립: 판2 ↔ 판3, 선이 건넘", "R"),
     ], 1070, 1650, TOP + 30, 520, 50)
     o2 = fit(lower, R2)
     draw(doc, lower, *o2, faded=("box",), exploded=True)
@@ -331,13 +331,13 @@ def main():
         ((IW, IH * 0.75, ID * 0.5), "패널 어셈블리 자리\n(위 그림을 접어 넣음)", "R"),
     ], 1150, 1560, 580, H - 100, 60)
     doc.text(870, 60, "② 끼움 부품", 24, "#111", "start", 700)
-    doc.text(870, 88, "위: Z접기 패널 어셈블리 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로", 15, "#444")
+    doc.text(870, 88, "위: Z접기 패널 어셈블리 (판1·판2·판3)를 테이프 힌지대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로", 15, "#444")
     doc.text(870, 110, "아래: 끼우는 순서 (바꿀 수 없음) TFT (유리를 앞벽 개구부에, 양면 테이프) → TFT 지지판 (걸침 → 당김 → 내림) → 패널 어셈블리 (접어서, 지지판 뒤에만, 1.5 뒤로 물려 내림 → 걸림 탭이 옆벽 위에서 앞으로) → TFT 점퍼 (판1+판2 위 컷아웃으로) → 뚜껑 (초록 화살표)", 15, "#444")
     doc.line(900, 550, W - 40, 550, "#eceff1", 1.2)
     doc.poly([[(870, 122), (892, 122), (892, 132), (870, 132)]], 0, 0, G.FOAM_COL, 0.8, G.FOAM_EDGE)
     doc.text(898, 132, f"양면 폼 테이프 {G.TAPE_T:g}T (부품 ↔ 판, SCD41 받침 위아래, TFT PCB 띠 ↔ 앞벽)", 13, "#5d4037", "start", 700)
     doc.poly([[(1420, 122), (1442, 122), (1442, 132), (1420, 132)]], 0, 0, G.TAPE, 0.8, "#8d6e63")
-    doc.text(1448, 132, f"경첩 천 테이프 {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
+    doc.text(1448, 132, f"테이프 힌지 (천 테이프) {G.HINGE_TAPE_T:g} (tesa)", 13, "#5d4037", "start", 700)
     doc.text(W - 40, 30, G.VERSION_NOTE, 15, "#c62828", "end", 700)
     doc.text(40, H - 30, "gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략", 13, "#777")
 
