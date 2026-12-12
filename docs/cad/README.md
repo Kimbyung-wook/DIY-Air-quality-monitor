@@ -3,6 +3,7 @@
 2D 생성기 [`docs/gen_fold_case_draft.py`](../gen_fold_case_draft.py)를 **읽기만** 해서 케이스 v2를 3D로 조립하고, 최종 상태와 **조립하는 동안의 움직임**에서 부품끼리 부딪히는지 따로 검사한다 (DEC-HW-24 "조립 경로 전 구간 검사"의 독립 확인). 2D 생성기는 고치지 않음.
 
 - 결과 표: [result.md](result.md) (실행할 때마다 다시 씀), 완성 크기 판으로: [result-master.md](result-master.md)
+- **조립 순서 3D 뷰어**: [assembly-viewer.html](assembly-viewer.html) (파일 하나, 인터넷 없이 브라우저로 열림) — 아래 "뷰어"
 - 3D master (완성 크기 판 모양): [`case_master.py`](case_master.py), 2D와 같은 형상 확인 [compare_master.md](compare_master.md), 전환 설계안 [master-plan.md](master-plan.md)
 - 조립 모델: `case_v2.step` (부품 이름·색 포함, FreeCAD·Fusion 등에서 열림)
 - 렌더: [`render/`](render/) (아래 목록)
@@ -31,6 +32,18 @@ uv run python check_assembly.py
 
 같은 형상 확인 (약 25 s): `uv run python compare_master.py` → `compare_master.md`
 
+## 뷰어 (assembly-viewer.html)
+
+```powershell
+uv run python export_viewer.py          # → assembly-viewer.html, wire-lengths.md (약 1분)
+```
+
+- 조립 순서 애니메이션: 단계는 `check_assembly.assembly_steps` (간섭 검사와 같은 경로 정의, 한 곳). 재생·멈춤, 이전·다음, 단계 글, 움직이는 부품 주황 강조, 상자·뚜껑 반투명, 다크 모드, 보기 (아이소·앞·위·오른쪽·뒤)
+- 배선 40가닥: 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) W01~W19·T01~T14. 생성기 `WIRES`·`BACK_WIRES`·`QT1_ROUTE`·`QT2_ROUTE` (fold-panel-wiring.svg와 같은 2D 경로)를 판 높이에 올림. TFT 점퍼는 핀헤더 → 판1+판2 위 컷아웃 → 지지판 ↔ 판1 사이 → 패드. **경로 근사**, 선 외경 1.1 (QT 케이블 2). 마우스를 올리면 번호·신호·길이
+- 선 길이 (근사) → [wire-lengths.md](wire-lengths.md) (하네스 길이 칸 확인용)
+- 파일 크기 약 1.3 MB: 부품은 GLB (base64, 0.3 MB), 케이스 판은 2D 모양만 넣고 브라우저가 밀어 올림, three.js r160 사본을 파일 안에 넣음 (`.cache/`에 받아 둠, git 안 올림). `--cdn` 이면 jsDelivr에서 (0.5 MB, 인터넷 필요)
+- 화면: [render/viewer-iso.jpg](render/viewer-iso.jpg), [render/viewer-back.jpg](render/viewer-back.jpg)
+
 ## 파일
 
 | 파일 | 하는 일 |
@@ -39,6 +52,7 @@ uv run python check_assembly.py
 | `check_assembly.py` | (a) 최종 상태 모든 쌍 교차 (b) 조립 순서 각 단계 이동 경로를 0.5 간격으로 쪼개 교차 (b') 테이프 힌지 2 접기 근사, STEP·STL 내보내기 |
 | `render.py` | pyvista 화면 밖 렌더 + 한글 제목 |
 | `result_md.py` | 결과 → `result.md` |
+| `export_viewer.py`, `viewer_template.html` | 뷰어 HTML 만들기 (GLB + 판 2D 모양 + 단계 + 배선 JSON → 템플릿) |
 | `case_master.py` | 판 9장 완성 크기 모양 (설계 의도, 가공 보정·도그본 없음). 파라미터 `CaseParams` = 생성기 상수와 같은 이름, `from_gen`으로 채움 |
 | `compare_master.py` | master ↔ 생성기 실제 모양 대칭차 → 덩어리마다 두께·위치·분류 (도그본 / 공구 R / 보정 수준 / SEAT_OVER / 형상 차이) |
 

@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>공기질 측정기 케이스 v2 — 조립 순서 3D</title>
+<style>
+  :root { --bg:#f4f5f7; --panel:#ffffff; --fg:#1d2025; --muted:#5d6570; --line:#d9dde3; --accent:#ef6c00; }
+  body.dark { --bg:#16181c; --panel:#20242a; --fg:#e8eaed; --muted:#9aa3ad; --line:#343a42; --accent:#ffa040; }
+  * { box-sizing:border-box; }
+  html, body { margin:0; height:100%; background:var(--bg); color:var(--fg); font:14px/1.45 "Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif; }
+  #app { display:grid; grid-template-columns: 1fr 340px; height:100vh; }
+  #view { position:relative; overflow:hidden; }
+  #view canvas { display:block; }
+  aside { background:var(--panel); border-left:1px solid var(--line); padding:14px 16px; overflow:auto; }
+  h1 { font-size:16px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:12px; margin-bottom:12px; }
+  .row { display:flex; gap:6px; flex-wrap:wrap; margin:8px 0; }
+  button { font:inherit; padding:6px 10px; border:1px solid var(--line); background:var(--bg); color:var(--fg); border-radius:6px; cursor:pointer; }
+  button:hover { border-color:var(--accent); }
+  button.on { background:var(--accent); border-color:var(--accent); color:#fff; }
+  ol { padding-left:0; list-style:none; margin:6px 0; }
+  ol li { padding:6px 8px; border-radius:6px; cursor:pointer; border:1px solid transparent; }
+  ol li.cur { border-color:var(--accent); background:color-mix(in srgb, var(--accent) 12%, transparent); }
+  ol li.ref { color:var(--muted); font-style:italic; }
+  #memo { font-size:13px; color:var(--muted); min-height:3em; }
+  label { display:flex; gap:6px; align-items:center; margin:4px 0; cursor:pointer; }
+  input[type=range] { width:100%; }
+  .note { font-size:12px; color:var(--muted); border-left:3px solid var(--accent); padding-left:8px; margin:10px 0; }
+  table { border-collapse:collapse; width:100%; font-size:12px; }
+  td, th { border-bottom:1px solid var(--line); padding:2px 4px; text-align:left; }
+  td.n { text-align:right; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+  #tip { position:absolute; pointer-events:none; background:var(--panel); color:var(--fg); border:1px solid var(--line); border-radius:6px; padding:6px 8px; font-size:12px; display:none; box-shadow:0 2px 8px rgba(0,0,0,.2); max-width:280px; }
+  #status { position:absolute; left:12px; bottom:10px; font-size:12px; color:var(--muted); }
+  details summary { cursor:pointer; margin:8px 0 4px; font-weight:600; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="view"><div id="tip"></div><div id="status">불러오는 중…</div></div>
+  <aside>
+    <h1>케이스 v2 조립 순서 (3D)</h1>
+    <div class="sub" id="src"></div>
+    <div class="row">
+      <button id="prev" title="이전 단계">◀ 이전</button>
+      <button id="play" title="재생 / 멈춤">▶ 재생</button>
+      <button id="next" title="다음 단계">다음 ▶</button>
+    </div>
+    <input id="prog" type="range" min="0" max="1000" value="1000" aria-label="단계 진행">
+    <ol id="steps"></ol>
+    <div id="memo"></div>
+    <label><input type="checkbox" id="walls"> 상자·뚜껑 반투명</label>
+    <label><input type="checkbox" id="wires" checked> 배선 보기</label>
+    <label><input type="checkbox" id="hl" checked> 움직이는 부품 강조</label>
+    <label><input type="checkbox" id="dark"> 다크 모드</label>
+    <div class="row"><button id="vIso">아이소</button><button id="vFront">앞</button><button id="vTop">위</button><button id="vRight">오른쪽</button><button id="vBack">뒤 (배선)</button></div>
+    <div class="note">배선은 <b>경로 근사</b>: 판 정면 배선도(fold-panel-wiring)의 꺾은선을 판 높이에 올린 것. 굵기 = 선 외경 1.1 (QT 케이블은 2). TFT 점퍼 핀 순서는 핀 1 = 왼쪽 가정 (▲ 모듈 인쇄 확인). 선에 마우스를 올리면 번호·신호.</div>
+    <details><summary>선 길이 (근사)</summary><table id="wl"></table></details>
+    <details><summary>부품 목록</summary><table id="pl"></table></details>
+  </aside>
+</div>
+<script type="module">
+// three.js r160: 파일 안에 넣은 사본 (VENDOR, 인터넷 없이 열림) 또는 jsDelivr (버전 고정)
+const VENDOR = /*__VENDOR__*/null;
+const CDN = "https://cdn.jsdelivr.net/npm/three@0.160.0/";
+let THREE, OrbitControls, GLTFLoader;
+if (VENDOR) {
+  const url = (src) => URL.createObjectURL(new Blob([src], { type: "text/javascript" }));
+  const tU = url(VENDOR.three);
+  const fix = (s) => s.replace(/from\s*['"]three['"]/g, `from "${tU}"`);
+  const bU = url(fix(VENDOR.bgu));
+  const oU = url(fix(VENDOR.orbit));
+  const gU = url(fix(VENDOR.gltf).split("'../utils/BufferGeometryUtils.js'").join(`"${bU}"`));
+  THREE = await import(tU);
+  ({ OrbitControls } = await import(oU));
+  ({ GLTFLoader } = await import(gU));
+} else {
+  THREE = await import(CDN + "build/three.module.js");
+  ({ OrbitControls } = await import(CDN + "examples/jsm/controls/OrbitControls.js"));
+  ({ GLTFLoader } = await import(CDN + "examples/jsm/loaders/GLTFLoader.js"));
+}
+
+const DATA = /*__DATA__*/null;
+const GLB = "__GLB_B64__";
+
+const view = document.getElementById("view");
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+view.appendChild(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(30, 1, 1, 5000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8899aa, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(-150, 260, 200); scene.add(sun);
+const fill = new THREE.DirectionalLight(0xffffff, 0.6); fill.position.set(200, 80, -150); scene.add(fill);
+
+// 모델 좌표 = 생성기 (X 왼→오른, Y 위, Z 앞벽 → 뒤, 앞에서 본 왼손 좌표) → Z 거울로 three.js 오른손 좌표
+const world = new THREE.Group(); world.scale.set(1, 1, -1); scene.add(world);
+const C = new THREE.Vector3(...DATA.center);
+const target = new THREE.Vector3(C.x, C.y, -C.z);
+controls.target.copy(target);
+
+const groups = {};
+const grp = (name) => groups[name] || (groups[name] = Object.assign(new THREE.Group(), { name }), world.add(groups[name]), groups[name]);
+const partMeshes = [];
+
+function b64ToBuf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
+
+function setStatus(t) { document.getElementById("status").textContent = t; }
+
+new GLTFLoader().parse(b64ToBuf(GLB), "", (gltf) => {
+  const root = gltf.scene;
+  root.updateMatrixWorld(true);
+  const byId = Object.fromEntries(DATA.parts.map(p => [p.id, p]));
+  const nodes = [];
+  root.traverse(o => { if (byId[o.name]) nodes.push(o); });
+  const toMM = new THREE.Matrix4();
+  for (const o of nodes) {
+    const p = byId[o.name];
+    // OCC glTF: 루트가 Z-up→Y-up 회전 + m 단위 → 회전 빼고 mm
+    o.updateMatrixWorld(true);
+    const local = new THREE.Matrix4().copy(o.matrixWorld);
+    const rootInv = new THREE.Matrix4().copy(root.children[0].matrixWorld).invert();
+    local.premultiply(rootInv).premultiply(toMM.makeScale(1000, 1000, 1000));
+    const holder = new THREE.Group();
+    holder.matrixAutoUpdate = false; holder.matrix.copy(local);
+    o.parent.remove(o);
+    o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1);
+    holder.add(o);
+    const g = grp(p.group);
+    g.add(holder);
+    const base = new THREE.Color(p.color);
+    o.traverse(m => { if (m.isMesh) styleMesh(m, p, base); });
+  }
+  buildPanels();
+  buildWires();
+  buildUI();
+  frame(0);
+  setStatus(`부품 ${DATA.parts.length} · 선 ${DATA.wires.length} · 드래그 = 돌리기, 휠 = 확대, 오른쪽 드래그 = 옮기기`);
+}, (err) => { setStatus("GLB 불러오기 실패: " + err); console.error(err); });
+
+// ---------------- 케이스 판: 2D 모양 → 밀어 올림 (판 좌표 x, y, 두께 방향 z → 놓는 면 행렬)
+function styleMesh(m, p, base) {
+  m.material = new THREE.MeshStandardMaterial({ color: base, roughness: 0.75, metalness: 0.05, side: THREE.DoubleSide,
+    transparent: false, opacity: 1, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1 });
+  m.userData = { part: p, base };
+  partMeshes.push(m);
+  const e = new THREE.LineSegments(new THREE.EdgesGeometry(m.geometry, 30), new THREE.LineBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.25 }));
+  e.userData.edge = true; m.add(e);
+}
+function buildPanels() {
+  for (const p of DATA.parts) {
+    if (!p.shape) continue;
+    const shapes = p.shape.polys.map(q => {
+      const s = new THREE.Shape(q.o.map(([x, y]) => new THREE.Vector2(x, y)));
+      s.holes = q.h.map(h => new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+      return s;
+    });
+    const geo = new THREE.ExtrudeGeometry(shapes, { depth: p.shape.t, bevelEnabled: false, curveSegments: 1 });
+    const [xd, yd, zd, o] = p.shape.m;
+    const mat4 = new THREE.Matrix4().set(xd[0], yd[0], zd[0], o[0], xd[1], yd[1], zd[1], o[1], xd[2], yd[2], zd[2], o[2], 0, 0, 0, 1);
+    const m = new THREE.Mesh(geo);
+    m.matrixAutoUpdate = false; m.matrix.copy(mat4);
+    styleMesh(m, p, new THREE.Color(p.color));
+    grp(p.group).add(m);
+  }
+}
+
+// ---------------- 배선 (튜브)
+const wireMeshes = [];
+function buildWires() {
+  for (const w of DATA.wires) {
+    const pts = w.pts.map(p => new THREE.Vector3(...p));
+    const path = new THREE.CurvePath();
+    for (let i = 0; i + 1 < pts.length; i++) if (pts[i].distanceTo(pts[i + 1]) > 1e-6) path.add(new THREE.LineCurve3(pts[i], pts[i + 1]));
+    if (!path.curves.length) continue;
+    const segs = Math.max(8, path.curves.length * 6);
+    const geo = new THREE.TubeGeometry(path, segs, w.r, 8, false);
+    const mat = new THREE.MeshStandardMaterial({ color: new THREE.Color(w.color), roughness: 0.5, emissive: 0x000000 });
+    const m = new THREE.Mesh(geo, mat);
+    m.userData = { wire: w, base: new THREE.Color(w.color) };
+    grp(w.group).add(m);
+    wireMeshes.push(m);
+  }
+}
+
+// ---------------- 단계·애니메이션
+const steps = DATA.steps;
+const order = [];               // 그룹이 처음 놓이는 단계 (참고 단계 '*' 뺌)
+steps.forEach((s, i) => { if (s.group && !s.group.endsWith("*") && !order.find(o => o.g === s.group)) order.push({ g: s.group, i }); });
+const placeStep = Object.fromEntries(order.map(o => [o.g, o.i]));
+placeStep.box = placeStep.box ?? 0;
+let cur = steps.length - 1, t = 1, playing = false, last = 0;
+const DUR = 3.2;                // 단계 하나 재생 시간 (s)
+
+function lerpPath(path, u) {     // path [[dx,dy,dz] …] 구간 길이 비례
+  if (!path) return [0, 0, 0];
+  const L = []; let tot = 0;
+  for (let i = 0; i + 1 < path.length; i++) { const d = Math.hypot(...path[i + 1].map((v, k) => v - path[i][k])); L.push(d); tot += d; }
+  if (tot === 0) return path[path.length - 1];
+  let s = u * tot;
+  for (let i = 0; i < L.length; i++) {
+    if (s <= L[i] || i === L.length - 1) { const f = L[i] ? Math.min(1, s / L[i]) : 1; return path[i].map((v, k) => v + (path[i + 1][k] - v) * f); }
+    s -= L[i];
+  }
+}
+const ease = (u) => u < 0.5 ? 2 * u * u : 1 - Math.pow(-2 * u + 2, 2) / 2;
+
+function frame(dt) {
+  const st = steps[cur];
+  const moving = st.group ? st.group.replace("*", "") : null;
+  for (const [name, g] of Object.entries(groups)) {
+    const ps = placeStep[name] ?? 0;
+    let vis = ps <= cur || (moving === name);
+    let off = [0, 0, 0];
+    if (moving === name) off = lerpPath(st.path, ease(t));
+    else if (st.group && st.group.endsWith("*") && name === moving) off = lerpPath(st.path, ease(t));
+    if (ps > cur && moving !== name) vis = false;
+    g.visible = vis;
+    g.position.set(...off);
+  }
+  const hl = document.getElementById("hl").checked;
+  for (const m of partMeshes) {
+    const on = hl && moving === m.userData.part.group && t < 1;
+    m.material.emissive.set(on ? 0xff6d00 : 0x000000);
+    m.material.emissiveIntensity = on ? 0.55 : 0;
+  }
+  for (const m of wireMeshes) m.visible = document.getElementById("wires").checked;
+}
+
+// ---------------- UI
+function buildUI() {
+  document.getElementById("src").textContent = `생성기 ${DATA.source} · ${DATA.mode} · 바깥 ${DATA.outer.map(v => +v.toFixed(1)).join(" × ")} mm (폭 × 깊이 × 높이)`;
+  const ol = document.getElementById("steps");
+  steps.forEach((s, i) => {
+    const li = document.createElement("li");
+    li.textContent = s.title;
+    if (s.group && s.group.endsWith("*")) li.className = "ref";
+    li.onclick = () => { go(i); t = 0; playing = true; syncPlay(); };
+    ol.appendChild(li);
+  });
+  const wl = document.getElementById("wl");
+  wl.innerHTML = "<tr><th>번호</th><th>신호</th><th>길이</th></tr>" + DATA.wires.map(w =>
+    `<tr><td><span class="sw" style="background:${w.color}"></span>${w.id}</td><td>${w.signal}</td><td class="n">${w.len.toFixed(0)}</td></tr>`).join("");
+  const counts = {};
+  DATA.parts.forEach(p => counts[p.group] = (counts[p.group] || 0) + 1);
+  document.getElementById("pl").innerHTML = DATA.parts.map(p => `<tr><td><span class="sw" style="background:${p.color}"></span>${p.name}</td><td>${p.group}</td></tr>`).join("");
+  go(cur);
+}
+function go(i) {
+  cur = Math.max(0, Math.min(steps.length - 1, i));
+  [...document.querySelectorAll("#steps li")].forEach((li, k) => li.classList.toggle("cur", k === cur));
+  document.getElementById("memo").textContent = steps[cur].memo || "";
+}
+function syncPlay() { const b = document.getElementById("play"); b.textContent = playing ? "❚❚ 멈춤" : "▶ 재생"; b.classList.toggle("on", playing); }
+document.getElementById("prev").onclick = () => { go(cur - 1); t = 1; playing = false; syncPlay(); };
+document.getElementById("next").onclick = () => { go(cur + 1); t = 0; playing = true; syncPlay(); };
+document.getElementById("play").onclick = () => {
+  if (!playing && cur === steps.length - 1 && t >= 1) { go(0); t = 0; }
+  else if (!playing && t >= 1) { t = 0; }
+  playing = !playing; syncPlay();
+};
+document.getElementById("prog").oninput = (e) => { t = e.target.value / 1000; playing = false; syncPlay(); };
+document.getElementById("walls").onchange = (e) => {
+  for (const m of partMeshes) {
+    const g = m.userData.part.group;
+    if (g === "box" || g === "lid") { m.material.transparent = e.target.checked; m.material.opacity = e.target.checked ? 0.22 : 1; m.material.depthWrite = !e.target.checked; }
+  }
+};
+function theme(d) { document.body.classList.toggle("dark", d); scene.background = new THREE.Color(d ? 0x16181c : 0xf4f5f7); }
+document.getElementById("dark").onchange = (e) => theme(e.target.checked);
+theme(matchMedia("(prefers-color-scheme: dark)").matches); document.getElementById("dark").checked = document.body.classList.contains("dark");
+
+const R = 340;
+function viewDir(dx, dy, dz) { camera.position.set(target.x + dx * R, target.y + dy * R, target.z + dz * R); controls.update(); }
+// 화면 좌표: +X 오른쪽, +Y 위, 앞면 = +Z (거울 뒤)
+document.getElementById("vIso").onclick = () => viewDir(-0.55, 0.5, 0.67);
+document.getElementById("vFront").onclick = () => viewDir(0, 0, 1);
+document.getElementById("vTop").onclick = () => viewDir(0, 1, 0.001);
+document.getElementById("vRight").onclick = () => viewDir(1, 0, 0);
+document.getElementById("vBack").onclick = () => viewDir(0.5, 0.45, -0.74);
+viewDir(-0.55, 0.5, 0.67);
+
+// ---------------- 마우스 올림 → 선·부품 이름
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById("tip");
+let hover = null;
+renderer.domElement.addEventListener("pointermove", (e) => {
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const cands = [...wireMeshes.filter(m => m.visible && m.parent.visible), ...partMeshes.filter(m => m.parent && isShown(m))];
+  const hit = ray.intersectObjects(cands, false)[0];
+  if (hover && hover.userData.wire) hover.material.emissive.set(0x000000);
+  hover = hit ? hit.object : null;
+  if (!hover) { tip.style.display = "none"; return; }
+  let html;
+  if (hover.userData.wire) {
+    const w = hover.userData.wire;
+    hover.material.emissive.set(0x555555);
+    html = `<b>${w.id}</b> ${w.name}<br>신호: ${w.signal}<br>길이 약 ${w.len.toFixed(0)} mm (경로 근사)`;
+  } else {
+    const p = hover.userData.part;
+    html = `<b>${p.name}</b><br>그룹: ${p.group}`;
+  }
+  tip.innerHTML = html; tip.style.display = "block";
+  tip.style.left = (e.clientX - r.left + 14) + "px"; tip.style.top = (e.clientY - r.top + 10) + "px";
+});
+function isShown(o) { for (let p = o; p; p = p.parent) if (!p.visible) return false; return true; }
+
+function resize() { const w = view.clientWidth, h = view.clientHeight; renderer.setSize(w, h); camera.aspect = w / h; camera.updateProjectionMatrix(); }
+addEventListener("resize", resize); resize();
+
+renderer.setAnimationLoop((ms) => {
+  const dt = Math.min(0.05, (ms - last) / 1000 || 0); last = ms;
+  if (playing && Object.keys(groups).length) {
+    t += dt / DUR;
+    if (t >= 1) {
+      t = 1;
+      let n = cur + 1;
+      while (n < steps.length && steps[n].group && steps[n].group.endsWith("*")) n++;   // 연속 재생은 참고 단계 건너뜀
+      if (n < steps.length) { go(n); t = 0; } else playing = false;
+      syncPlay();
+    }
+    document.getElementById("prog").value = Math.round(t * 1000);
+  }
+  if (Object.keys(groups).length) frame(dt);
+  controls.update();
+  renderer.render(scene, camera);
+});
+</script>
+</body>
+</html>

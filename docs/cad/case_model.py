@@ -155,6 +155,7 @@ def cyl(cx, cy, cz, r, h, axis):
 class Item:
     def __init__(self, name, shape, group, color, kind="part"):
         self.name, self.shape, self.group, self.color, self.kind = name, shape, group, color, kind
+        self.poly = self.plane = self.thick = None   # 판: 2D 모양 (판 좌표) + 놓는 면 + 두께 (뷰어가 브라우저에서 밀어 올림)
 
 
 FOREX, TAPE_C, FOAM_C = "#e8eaed", "#d7a86e", "#fdd835"
@@ -180,6 +181,7 @@ def build(g, mode="real", jumper=False):
         n, o, h = pcs[role]
         shape = mp[role] if mode == "master" else real_2d(g, o, h, mode, square)
         add(label or n, extrude_poly(shape, thick, plane), group, FOREX, kind="panel")
+        items[-1].poly, items[-1].plane, items[-1].thick = shape, plane, thick
 
     # 앞벽: 정면 (X, Y), Z −TW..0. TFT 개구부 = 구멍 0 (직각)
     piece("앞벽", bd.Plane((0, 0, -TW), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TW, "box", square=(0,))
@@ -193,7 +195,9 @@ def build(g, mode="real", jumper=False):
     # 지지판 (X, Y), Z Z_PLATE_F..+TP. 보강판 (X, Y), Z Z_PLATE_B..Z_DBL_B
     piece("TFT", bd.Plane((0, 0, g.Z_PLATE_F), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "plate")
     for n, o, h, _w in g.doubler_pieces():
-        add(n, extrude_poly(real_2d(g, o, h, "real" if mode == "master" else mode), g.DBL_T, bd.Plane((0, 0, g.Z_PLATE_B), x_dir=(1, 0, 0), z_dir=(0, 0, 1))), "plate", FOREX, kind="panel")
+        dpl, dsh = bd.Plane((0, 0, g.Z_PLATE_B), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), real_2d(g, o, h, "real" if mode == "master" else mode)
+        add(n, extrude_poly(dsh, g.DBL_T, dpl), "plate", FOREX, kind="panel")
+        items[-1].poly, items[-1].plane, items[-1].thick = dsh, dpl, g.DBL_T
     # Z접기 판: 판 좌표 (u, b), b = y + TONGUE. 판1·판3 X = u + CLR_SIDE, 판2 X = CLR_SIDE + BW − u (거울)
     c, T = g.CLR_SIDE, g.TONGUE
     piece("판1", bd.Plane((c, -T, g.Z_P1), x_dir=(1, 0, 0), z_dir=(0, 0, 1)), TP, "bundle")

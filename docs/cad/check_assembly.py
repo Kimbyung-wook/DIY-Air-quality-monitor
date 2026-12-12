@@ -147,6 +147,47 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     return hits
 
 
+def assembly_steps(g, groups, jumper):
+    """조립 순서 단계 → ([(제목, 그룹, 경로 [(dx, dy, dz) …] | None, 메모)], 패널 어셈블리 뒤로 물리는 거리).
+    경로 = 움직이는 그룹의 최종 자리에서 떨어진 거리, 마지막은 (0, 0, 0). 그룹 끝 '*' = 참고 경로 (조립 순서 아님)."""
+    dz_plate = g.Z_PIN_B + 0.5 - g.Z_PLATE_F
+    z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
+    if jumper:
+        dz_plate = z_hdr + g.PIN_FULL + 0.5 - g.Z_PLATE_F
+    steps = [
+        ("1 상자 (앞벽·옆벽·바닥 접착)", "box", None, "핑거 조인트 끼워 접착. 경로 검사 없음 (최종 겹침만)"),
+        ("2 TFT: 위에서 내려 유리를 개구부에 (앞으로 3.5)", "tft",
+         [(0, 100, g.GLASS_IN + 0.5), (0, 0, g.GLASS_IN + 0.5), (0, 0, 0)], f"유리 앞면을 앞벽 안쪽 0.5 뒤에서 내림 → 앞으로 {g.GLASS_IN + 0.5:g} (테이프 1T 눌림)"),
+        ("3 지지판: 걸림 탭을 옆벽 위 끝에 → 앞으로 → 내림", "plate",
+         [(0, 60, dz_plate), (0, g.PLATE_DROP, dz_plate), (0, g.PLATE_DROP, 0), (0, 0, 0)],
+         f"시작 Z +{dz_plate:.1f} (핀 끝 + 0.5), 걸림 탭 아래 변 = 옆벽 위 끝 (Y +{g.PLATE_DROP:g}) → 앞으로 → {g.PLATE_DROP:g} 내림"),
+    ]
+    # 패널 어셈블리: 핀 X 범위 안 판1 부품 앞 끝이 핀 끝 + 0.5보다 앞이면 그만큼 뒤로 물려 내리다가 걸림 탭이 옆벽 위 끝 (EAR_H 위)에서 앞으로 밀고 내림
+    tip = g.Z_PIN_B
+    hx = g.TFT_X0 + g.TFT_W / 2
+    px0, px1 = hx - 6.5 * 2.54 - 0.32, hx + 6.5 * 2.54 + 0.32
+    fronts = [bbox(i.shape)[2] for i in groups["bundle"] if i.kind != "panel" and bbox(i.shape)[2] < g.Z_P1
+              and bbox(i.shape)[0] < px1 and px0 < bbox(i.shape)[3]]
+    s_back = max([0.0] + [tip + 0.5 - f for f in fronts])
+    s_back = math.ceil(s_back * 10) / 10
+    if s_back > 0:
+        steps.append(("4 패널 어셈블리: 뒤로 물려 내림 → 걸림 탭이 옆벽 위 끝에서 앞으로 → 내림", "bundle",
+                      [(0, 110, s_back), (0, g.EAR_H, s_back), (0, g.EAR_H, 0), (0, 0, 0)],
+                      f"판1 부품 앞 끝 Z {min(fronts):.2f} < TFT 핀 끝 {tip:.1f} + 0.5 → {s_back:g} 뒤로 물려 내림, 걸림 탭 아래 변이 옆벽 위 끝 (Y +{g.EAR_H:g})에서 앞으로 {s_back:g} → 내림"))
+        steps.append(("4' (참고) 패널 어셈블리를 곧게 내리면", "bundle*", [(0, 110, 0), (0, 0, 0)], "물리지 않고 곧게 내린 경우 (참고, 조립 순서 아님)"))
+    else:
+        steps.append(("4 패널 어셈블리 (접은 판1·2·3 + 부품): 위에서 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "걸림 탭 → 옆벽 노치, 탭 → 바닥 슬롯"))
+    if jumper:
+        dzj = g.PIN_FULL + 0.5
+        steps.append(("5 TFT 점퍼: 위에서 지지판 홈으로 내려 앞으로 꽂음", "jumper", [(0, 40, dzj), (0, 0, dzj), (0, 0, 0)],
+                      f"하우징 앞 끝을 긴 핀 끝 + 0.5 뒤에서 내림 → 앞으로 {dzj:g} (핀에 꽂힘)"))
+    else:
+        steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
+    steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
+              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
+    return steps, s_back
+
+
 def run(args):
     t0 = time.time()
     g = cm.load_gen(args.rev, args.gen)
@@ -170,43 +211,9 @@ def run(args):
     for a, b, o, why in fin:
         print(f"   [{verdict(o, why)}] {a.name} ↔ {b.name}  {o[0]:.2f} mm³, 두께 {o[1]:.2f}, {o[3]}" + (f" ({why})" if why else ""))
 
-    # (b) 조립 경로
-    dz_plate = g.Z_PIN_B + 0.5 - g.Z_PLATE_F
-    z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
-    if jumper:
-        dz_plate = z_hdr + g.PIN_FULL + 0.5 - g.Z_PLATE_F
-    steps = [
-        ("1 상자 (앞벽·옆벽·바닥 접착)", "box", None, "핑거 조인트 끼워 접착. 경로 검사 없음 (최종 겹침만)"),
-        ("2 TFT: 위에서 내려 유리를 개구부에 (앞으로 3.5)", "tft",
-         [(0, 100, g.GLASS_IN + 0.5), (0, 0, g.GLASS_IN + 0.5), (0, 0, 0)], f"유리 앞면을 앞벽 안쪽 0.5 뒤에서 내림 → 앞으로 {g.GLASS_IN + 0.5:g} (테이프 1T 눌림)"),
-        ("3 지지판: 걸림 탭을 옆벽 위 끝에 → 앞으로 → 내림", "plate",
-         [(0, 60, dz_plate), (0, g.PLATE_DROP, dz_plate), (0, g.PLATE_DROP, 0), (0, 0, 0)],
-         f"시작 Z +{dz_plate:.1f} (핀 끝 + 0.5), 걸림 탭 아래 변 = 옆벽 위 끝 (Y +{g.PLATE_DROP:g}) → 앞으로 → {g.PLATE_DROP:g} 내림"),
-    ]
-    # 패널 어셈블리: 핀 X 범위 안 판1 부품 앞 끝이 핀 끝 + 0.5보다 앞이면 그만큼 뒤로 물려 내리다가 걸림 탭이 옆벽 위 끝 (EAR_H 위)에서 앞으로 밀고 내림
-    tip = g.Z_PIN_B
-    hx = g.TFT_X0 + g.TFT_W / 2
-    px0, px1 = hx - 6.5 * 2.54 - 0.32, hx + 6.5 * 2.54 + 0.32
-    fronts = [bbox(i.shape)[2] for i in groups["bundle"] if i.kind != "panel" and bbox(i.shape)[2] < g.Z_P1
-              and bbox(i.shape)[0] < px1 and px0 < bbox(i.shape)[3]]
-    s_back = max([0.0] + [tip + 0.5 - f for f in fronts])
-    s_back = math.ceil(s_back * 10) / 10
+    # (b) 조립 경로 (단계 정의는 assembly_steps 한 곳, 뷰어 export_viewer.py도 같이 씀)
+    steps, s_back = assembly_steps(g, groups, jumper)
     report["bundle_back"] = s_back
-    if s_back > 0:
-        steps.append(("4 패널 어셈블리: 뒤로 물려 내림 → 걸림 탭이 옆벽 위 끝에서 앞으로 → 내림", "bundle",
-                      [(0, 110, s_back), (0, g.EAR_H, s_back), (0, g.EAR_H, 0), (0, 0, 0)],
-                      f"판1 부품 앞 끝 Z {min(fronts):.2f} < TFT 핀 끝 {tip:.1f} + 0.5 → {s_back:g} 뒤로 물려 내림, 걸림 탭 아래 변이 옆벽 위 끝 (Y +{g.EAR_H:g})에서 앞으로 {s_back:g} → 내림"))
-        steps.append(("4' (참고) 패널 어셈블리를 곧게 내리면", "bundle*", [(0, 110, 0), (0, 0, 0)], "물리지 않고 곧게 내린 경우 (참고, 조립 순서 아님)"))
-    else:
-        steps.append(("4 패널 어셈블리 (접은 판1·2·3 + 부품): 위에서 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "걸림 탭 → 옆벽 노치, 탭 → 바닥 슬롯"))
-    if jumper:
-        dzj = g.PIN_FULL + 0.5
-        steps.append(("5 TFT 점퍼: 위에서 지지판 홈으로 내려 앞으로 꽂음", "jumper", [(0, 40, dzj), (0, 0, dzj), (0, 0, 0)],
-                      f"하우징 앞 끝을 긴 핀 끝 + 0.5 뒤에서 내림 → 앞으로 {dzj:g} (핀에 꽂힘)"))
-    else:
-        steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
-    steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
-              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
     placed = list(groups["box"])
     report["steps"] = []
     for title, grp, path, memo in steps:
