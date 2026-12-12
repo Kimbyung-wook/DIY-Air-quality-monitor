@@ -15,7 +15,8 @@
 <rect x="185.0" y="217.5" width="87.5" height="51.5" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="212.0" y="271.4" width="58.0" height="82.2" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="275.0" y="218.3" width="50.0" height="25.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
-<rect x="167.5" y="245.7" width="15.0" height="133.7" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
+<rect x="167.5" y="270.5" width="15.0" height="108.9" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
+<rect x="167.5" y="217.5" width="15.0" height="53.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <rect x="275.0" y="245.8" width="62.5" height="38.8" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.22"/>
 <polygon points="90.0,165.0 141.4,165.0 141.4,150.0 177.9,150.0 177.9,165.0 214.3,165.0 214.3,150.0 250.7,150.0 250.7,165.0 287.1,165.0 287.1,150.0 323.6,150.0 323.6,165.0 375.0,165.0 375.0,206.5 360.0,206.5 360.0,244.9 375.0,244.9 375.0,287.4 360.0,287.4 360.0,325.8 375.0,325.8 375.0,368.3 360.0,368.3 360.0,406.7 375.0,406.7 375.0,449.2 360.0,449.2 360.0,487.6 375.0,487.6 375.0,530.1 360.0,530.1 360.0,568.5 375.0,568.5 375.0,650.0 315.0,650.0 275.0,610.0 275.0,610.0 275.0,595.0 190.0,595.0 190.0,610.0 190.0,610.0 150.0,650.0 90.0,650.0 90.0,568.5 105.0,568.5 105.0,530.1 90.0,530.1 90.0,487.6 105.0,487.6 105.0,449.2 90.0,449.2 90.0,406.7 105.0,406.7 105.0,368.3 90.0,368.3 90.0,325.8 105.0,325.8 105.0,287.4 90.0,287.4 90.0,244.9 105.0,244.9 105.0,206.5 90.0,206.5" fill="#90a4ae" stroke="#263238" stroke-width="1.6" fill-opacity="0.35"/>
 <rect x="124.0" y="236.5" width="217.0" height="304.5" rx="0" fill="#263238" stroke="#6a1b9a" stroke-width="1.6" fill-opacity="0.85"/>
@@ -41,14 +42,14 @@
 <rect x="640.0" y="150.0" width="298.0" height="15.0" rx="0" fill="#90a4ae" stroke="#263238" stroke-width="1.2" fill-opacity="0.8"/>
 <rect x="640.0" y="595.0" width="298.0" height="15.0" rx="0" fill="#90a4ae" stroke="#263238" stroke-width="1.2" fill-opacity="0.8"/>
 <rect x="938.0" y="150.0" width="15.0" height="500.0" rx="0" fill="#90a4ae" stroke="#263238" stroke-width="1.2" fill-opacity="0.8"/>
-<rect x="837.8" y="150.0" width="39.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="837.8" y="595.0" width="39.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="837.8" y="150.0" width="38.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="837.8" y="595.0" width="38.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="692.5" y="150.0" width="76.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="692.5" y="595.0" width="76.5" height="15.0" rx="0" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="925.0" y="187.5" width="28.0" height="385.0" rx="0" fill="#6a1b9a" stroke="#6a1b9a" stroke-width="1.2" fill-opacity="0.55"/>
 <text x="959.0" y="179.0" font-size="11" font-weight="700" fill="#6a1b9a" text-anchor="start" >TFT</text>
-<rect x="896.0" y="165.0" width="15.0" height="430.0" rx="0" fill="#bcaaa4" stroke="#6d4c41" stroke-width="1.2" />
-<text x="903.5" y="128.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="middle" >지지판</text>
+<rect x="895.0" y="165.0" width="15.0" height="430.0" rx="0" fill="#bcaaa4" stroke="#6d4c41" stroke-width="1.2" />
+<text x="902.5" y="128.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="middle" >지지판</text>
 <rect x="804.0" y="215.0" width="15.0" height="380.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.7"/>
 <text x="811.5" y="142.0" font-size="11" font-weight="700" fill="#5c6bc0" text-anchor="middle" >판1</text>
 <rect x="789.0" y="215.0" width="15.0" height="380.0" rx="0" fill="#43a047" stroke="#43a047" stroke-width="1.2" fill-opacity="0.7"/>
@@ -58,10 +59,11 @@
 <rect x="824.0" y="410.0" width="25.0" height="130.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="824.0" y="356.0" width="51.5" height="51.5" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="824.0" y="217.5" width="51.5" height="51.5" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
-<rect x="824.0" y="271.4" width="63.5" height="82.2" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
+<rect x="820.0" y="271.4" width="63.5" height="82.2" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="824.0" y="218.3" width="12.5" height="25.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
-<rect x="819.0" y="245.7" width="61.0" height="133.7" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
-<rect x="819.0" y="245.8" width="44.8" height="38.8" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
+<rect x="819.0" y="270.5" width="71.0" height="108.9" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
+<rect x="819.0" y="217.5" width="62.0" height="53.0" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
+<rect x="819.0" y="245.8" width="41.5" height="38.8" rx="0" fill="#5c6bc0" stroke="#5c6bc0" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="677.5" y="314.0" width="106.5" height="276.0" rx="0" fill="#8e24aa" stroke="#8e24aa" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="697.5" y="202.0" width="91.5" height="112.0" rx="0" fill="#43a047" stroke="#43a047" stroke-width="1.2" fill-opacity="0.35"/>
 <rect x="679.8" y="479.0" width="39.2" height="111.0" rx="0" fill="#43a047" stroke="#43a047" stroke-width="1.2" fill-opacity="0.35"/>
@@ -71,7 +73,7 @@
 <line x1="857.2" y1="475.0" x2="961.0" y2="475.0" stroke="#c62828" stroke-width="1" />
 <text x="965.0" y="471.0" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >USB-C 구멍</text>
 <text x="965.0" y="486.0" font-size="11" font-weight="400" fill="#c62828" text-anchor="start" >(왼쪽 옆벽) 12.8 × 6.9</text>
-<line x1="857.5" y1="645.0" x2="857.5" y2="128.0" stroke="#0288d1" stroke-width="2.4" marker-end="url(#arr)" stroke-dasharray="7 4"/>
+<line x1="857.0" y1="645.0" x2="857.0" y2="128.0" stroke="#0288d1" stroke-width="2.4" marker-end="url(#arr)" stroke-dasharray="7 4"/>
 <line x1="730.8" y1="645.0" x2="730.8" y2="128.0" stroke="#0288d1" stroke-width="2.4" marker-end="url(#arr)" stroke-dasharray="7 4"/>
 <text x="628.0" y="169.0" font-size="11" font-weight="700" fill="#0288d1" text-anchor="end" >↑ 더운 공기 →</text>
 <text x="628.0" y="184.0" font-size="11" font-weight="700" fill="#0288d1" text-anchor="end" >뚜껑 통기구</text>
@@ -83,8 +85,8 @@
 <text x="796.5" y="686.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >깊이 62.6</text>
 <line x1="953.0" y1="696.0" x2="953.0" y2="710.0" stroke="#90a4ae" stroke-width="0.8" />
 <text x="953.0" y="720.0" font-size="10" font-weight="400" fill="#37474f" text-anchor="middle" >앞벽 -3</text>
-<line x1="911.0" y1="696.0" x2="911.0" y2="724.0" stroke="#90a4ae" stroke-width="0.8" />
-<text x="911.0" y="734.0" font-size="10" font-weight="400" fill="#37474f" text-anchor="middle" >지지판 5.4</text>
+<line x1="910.0" y1="696.0" x2="910.0" y2="724.0" stroke="#90a4ae" stroke-width="0.8" />
+<text x="910.0" y="734.0" font-size="10" font-weight="400" fill="#37474f" text-anchor="middle" >지지판 5.6</text>
 <line x1="819.0" y1="696.0" x2="819.0" y2="738.0" stroke="#90a4ae" stroke-width="0.8" />
 <text x="819.0" y="748.0" font-size="10" font-weight="400" fill="#37474f" text-anchor="middle" >판1 23.8</text>
 <line x1="789.0" y1="696.0" x2="789.0" y2="710.0" stroke="#90a4ae" stroke-width="0.8" />
@@ -102,16 +104,16 @@
 <text x="1570.0" y="304.5" font-size="11" font-weight="700" fill="#43a047" text-anchor="start" >판2</text>
 <rect x="1305.0" y="167.5" width="255.0" height="15.0" rx="0" fill="#8e24aa" stroke="#8e24aa" stroke-width="1.2" fill-opacity="0.5"/>
 <text x="1570.0" y="179.0" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
-<rect x="1305.0" y="406.0" width="255.0" height="15.0" rx="0" fill="#a1887f" stroke="#a1887f" stroke-width="1.2" fill-opacity="0.5"/>
-<text x="1570.0" y="416.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="start" >지지판</text>
+<rect x="1305.0" y="405.0" width="255.0" height="15.0" rx="0" fill="#a1887f" stroke="#a1887f" stroke-width="1.2" fill-opacity="0.5"/>
+<text x="1570.0" y="415.0" font-size="11" font-weight="700" fill="#6d4c41" text-anchor="start" >지지판</text>
 <polygon points="1290.0,150.0 1575.0,150.0 1575.0,463.0 1290.0,463.0" fill="#90a4ae" stroke="#263238" stroke-width="1.6" fill-opacity="0.35"/>
-<rect x="1329.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1361.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1393.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1425.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1457.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1489.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
-<rect x="1521.0" y="347.8" width="15.0" height="39.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1329.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1361.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1393.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1425.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1457.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1489.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
+<rect x="1521.0" y="347.8" width="15.0" height="38.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="1329.0" y="202.5" width="15.0" height="76.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="1361.0" y="202.5" width="15.0" height="76.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
 <rect x="1393.0" y="202.5" width="15.0" height="76.5" rx="1" fill="#ffffff" stroke="#0288d1" stroke-width="1.2" />
@@ -131,7 +133,7 @@
 <line x1="1288.0" y1="350.0" x2="1290.0" y2="350.0" stroke="#c62828" stroke-width="3" />
 <text x="1432.5" y="519.0" font-size="12" font-weight="700" fill="#37474f" text-anchor="middle" >앞 (화면)</text>
 <text x="1432.5" y="539.0" font-size="11" font-weight="700" fill="#0288d1" text-anchor="middle" >통기구 7개 × 2줄 (뚜껑·바닥 같은 자리), 실제 폭 약 3</text>
-<text x="1432.5" y="555.0" font-size="11" font-weight="400" fill="#0288d1" text-anchor="middle" >뒤 칸 길이 15.3 (판2–판3 사이) · 앞 칸 7.9 (지지판–판1)</text>
+<text x="1432.5" y="555.0" font-size="11" font-weight="400" fill="#0288d1" text-anchor="middle" >뒤 칸 길이 15.3 (판2–판3 사이) · 앞 칸 7.7 (지지판–판1)</text>
 <text x="40.0" y="820.0" font-size="16" font-weight="700" fill="#222" text-anchor="start" >D. 깊이 쌓기 (Z, 앞벽 안쪽 = 0, 뒤로 +)</text>
 <text x="40.0" y="850.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >앞벽 (화면 유리가 개구부 안)</text>
 <text x="370.0" y="850.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >-3.0 ~ 0.0</text>
@@ -140,14 +142,14 @@
 <text x="370.0" y="872.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >-3.0 ~ 2.6</text>
 <text x="385.0" y="872.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(5.6)</text>
 <text x="40.0" y="894.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >TFT 핀 끝 (안 자름, 듀폰 점퍼)</text>
-<text x="370.0" y="894.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >2.6 ~ 11.1</text>
-<text x="385.0" y="894.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(8.5)</text>
+<text x="370.0" y="894.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >2.6 ~ 10.9</text>
+<text x="385.0" y="894.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(8.3)</text>
 <text x="40.0" y="916.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >TFT 지지판</text>
-<text x="370.0" y="916.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >5.4 ~ 8.4</text>
+<text x="370.0" y="916.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >5.6 ~ 8.6</text>
 <text x="385.0" y="916.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(3.0)</text>
 <text x="40.0" y="938.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >판1 부품 (앞면을 봄)</text>
-<text x="370.0" y="938.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >10.1 ~ 23.8</text>
-<text x="385.0" y="938.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(13.7)</text>
+<text x="370.0" y="938.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >9.6 ~ 23.8</text>
+<text x="385.0" y="938.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(14.2)</text>
 <text x="40.0" y="960.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >판1 + 판2 (테이프 힌지로 붙음)</text>
 <text x="370.0" y="960.0" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="end" >23.8 ~ 29.8</text>
 <text x="385.0" y="960.0" font-size="11" font-weight="400" fill="#607d8b" text-anchor="start" >(6.0)</text>
@@ -193,7 +195,7 @@
 <text x="710.0" y="937.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
 <text x="760.0" y="937.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >21.4 ~ 33.0</text>
 <text x="880.0" y="937.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >48.3 ~ 64.7</text>
-<text x="1000.0" y="937.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >10.1 ~ 22.8</text>
+<text x="1000.0" y="937.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >10.9 ~ 23.6</text>
 <text x="1130.0" y="937.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >11.6 × 16.4 × 12.7</text>
 <text x="510.0" y="958.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >분압</text>
 <text x="710.0" y="958.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
@@ -204,48 +206,54 @@
 <text x="510.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >격벽</text>
 <text x="710.0" y="979.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
 <text x="760.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >12.5 ~ 15.5</text>
-<text x="880.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.1 ~ 69.9</text>
-<text x="1000.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >11.6 ~ 23.8</text>
-<text x="1130.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.0 × 26.7 × 12.2</text>
-<text x="510.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >AMS1117 (세움)</text>
+<text x="880.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.1 ~ 64.9</text>
+<text x="1000.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >9.6 ~ 23.8</text>
+<text x="1130.0" y="979.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.0 × 21.8 × 14.2</text>
+<text x="510.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >격벽 위 (계단)</text>
 <text x="710.0" y="1000.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
-<text x="760.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >34.0 ~ 46.5</text>
-<text x="880.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >62.1 ~ 69.8</text>
-<text x="1000.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >14.8 ~ 23.8</text>
-<text x="1130.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >12.5 × 7.8 × 9.0</text>
-<text x="510.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SEN68</text>
-<text x="710.0" y="1021.0" font-size="12" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
-<text x="760.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >24.2 ~ 49.8</text>
-<text x="880.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1.0 ~ 56.2</text>
-<text x="1000.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >30.8 ~ 52.1</text>
-<text x="1130.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >25.6 × 55.2 × 21.3</text>
-<text x="510.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >ZE07-CO</text>
-<text x="710.0" y="1042.0" font-size="12" font-weight="700" fill="#43a047" text-anchor="start" >판2</text>
-<text x="760.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >13.2 ~ 38.6</text>
-<text x="880.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >56.2 ~ 78.6</text>
-<text x="1000.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >29.8 ~ 48.1</text>
-<text x="1130.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >25.4 × 22.4 × 18.3</text>
-<text x="510.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SCD41</text>
+<text x="760.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >12.5 ~ 15.5</text>
+<text x="880.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >64.9 ~ 75.5</text>
+<text x="1000.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >11.4 ~ 23.8</text>
+<text x="1130.0" y="1000.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.0 × 10.6 × 12.4</text>
+<text x="510.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >AMS1117 (세움)</text>
+<text x="710.0" y="1021.0" font-size="12" font-weight="700" fill="#5c6bc0" text-anchor="start" >판1</text>
+<text x="760.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >34.0 ~ 46.5</text>
+<text x="880.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >62.1 ~ 69.8</text>
+<text x="1000.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >15.5 ~ 23.8</text>
+<text x="1130.0" y="1021.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >12.5 × 7.8 × 8.3</text>
+<text x="510.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SEN68</text>
+<text x="710.0" y="1042.0" font-size="12" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
+<text x="760.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >24.2 ~ 49.8</text>
+<text x="880.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1.0 ~ 56.2</text>
+<text x="1000.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >30.8 ~ 52.1</text>
+<text x="1130.0" y="1042.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >25.6 × 55.2 × 21.3</text>
+<text x="510.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >ZE07-CO</text>
 <text x="710.0" y="1063.0" font-size="12" font-weight="700" fill="#43a047" text-anchor="start" >판2</text>
-<text x="760.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >0.4 ~ 13.6</text>
-<text x="880.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1.0 ~ 23.2</text>
-<text x="1000.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.8 ~ 51.7</text>
-<text x="1130.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >13.2 × 22.2 × 7.9</text>
-<text x="510.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SHT45</text>
-<text x="710.0" y="1084.0" font-size="12" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
-<text x="760.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.5 ~ 21.3</text>
-<text x="880.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >30.0 ~ 55.4</text>
-<text x="1000.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >47.3 ~ 52.1</text>
-<text x="1130.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >17.8 × 25.4 × 4.8</text>
-<text x="510.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SEN6x 브레이크아웃</text>
+<text x="760.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >13.2 ~ 38.6</text>
+<text x="880.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >56.2 ~ 78.6</text>
+<text x="1000.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >29.8 ~ 48.1</text>
+<text x="1130.0" y="1063.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >25.4 × 22.4 × 18.3</text>
+<text x="510.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SCD41</text>
+<text x="710.0" y="1084.0" font-size="12" font-weight="700" fill="#43a047" text-anchor="start" >판2</text>
+<text x="760.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >0.4 ~ 13.6</text>
+<text x="880.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1.0 ~ 23.2</text>
+<text x="1000.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >43.8 ~ 51.7</text>
+<text x="1130.0" y="1084.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >13.2 × 22.2 × 7.9</text>
+<text x="510.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SHT45</text>
 <text x="710.0" y="1105.0" font-size="12" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
 <text x="760.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.5 ~ 21.3</text>
 <text x="880.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >30.0 ~ 55.4</text>
-<text x="1000.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >39.6 ~ 45.5</text>
-<text x="1130.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >17.8 × 25.4 × 5.9</text>
-<text x="510.0" y="1140.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >판1 = MCU·전원 (부품면이 앞 = 지지판 쪽), 판2 = ZE07·SCD41 (뒤 칸), 판3 = SEN68·SHT45 (센서가 판3 개구부로 바깥을 봄)</text>
-<text x="510.0" y="1160.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >레인 기판 줄 배정·전선 길이: docs/draft/v2/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg</text>
-<text x="510.0" y="1180.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >바깥 6면·아이소: docs/draft/v2/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg</text>
-<text x="510.0" y="1200.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >이전 초안 3·4·5 (옛 S3, 3D 프린트·만능기판): docs/old/case-layout/ — 현재 기준 아님</text>
+<text x="1000.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >47.3 ~ 52.1</text>
+<text x="1130.0" y="1105.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >17.8 × 25.4 × 4.8</text>
+<text x="510.0" y="1126.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SEN6x 브레이크아웃</text>
+<text x="710.0" y="1126.0" font-size="12" font-weight="700" fill="#8e24aa" text-anchor="start" >판3</text>
+<text x="760.0" y="1126.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3.5 ~ 21.3</text>
+<text x="880.0" y="1126.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >30.0 ~ 55.4</text>
+<text x="1000.0" y="1126.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >39.6 ~ 45.5</text>
+<text x="1130.0" y="1126.0" font-size="12" font-weight="400" fill="#222" text-anchor="start" >17.8 × 25.4 × 5.9</text>
+<text x="510.0" y="1161.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >판1 = MCU·전원 (부품면이 앞 = 지지판 쪽), 판2 = ZE07·SCD41 (뒤 칸), 판3 = SEN68·SHT45 (센서가 판3 개구부로 바깥을 봄)</text>
+<text x="510.0" y="1181.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >레인 기판 줄 배정·전선 길이: docs/draft/v2/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg</text>
+<text x="510.0" y="1201.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >바깥 6면·아이소: docs/draft/v2/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg</text>
+<text x="510.0" y="1221.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >이전 초안 3·4·5 (옛 S3, 3D 프린트·만능기판): docs/old/case-layout/ — 현재 기준 아님</text>
 <text x="1876.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v2 (가공 보정 반영 2026-12-12) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 </svg>

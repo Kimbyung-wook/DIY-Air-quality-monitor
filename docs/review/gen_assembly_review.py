@@ -419,8 +419,8 @@ def ear_options():
         f"!걸림 탭 Y {IH - eh:g}~{IH:g}: 위 컷아웃 옆 띠 (7.2 × {IH - n[2]:g})를 옆벽 노치가 아래까지 잡음",
         f"옆벽 노치는 판1+판2 자리만 깊이 {G.EAR_CUT_P12:g} (자를 선, 지지판·판3 {G.EAR_CUT:g}), 걸림 탭이 채움 (구멍 아님)",
         f"상한: 패널 어셈블리를 넣을 때 걸림 탭이 노치에 들어가는 순간 (탭 길이만큼 위) 레인 위 끝 {lane_top:.2f} + 탭 ≤ TFT 핀 아래 {pin_lo:.2f} - 0.5 → {lim:.2f}",
-        f"   → {eh:g}: 그 순간 레인 위 끝 ↔ 핀 {low:.2f} (레인 앞 끝 Z 10.1 < 핀 끝 11.1 + 0.5라 1.5 뒤로 물려 내림, 걸림 탭 뒤 ↔ 뚜껑 탭 여유 1.8)",
-        f"선 컷아웃·테이프 힌지 1 위는 탭 아래 끝까지 (Y {G.HOLE_Y[0]:g}~{G.HOLE_Y[1]:g}), 테이프 힌지 2 위 테이프 Y {G.TAPES2[0][0]:g}~{G.TAPES2[0][1]:g} (~~72~~, 판2 탭 아래 2.8)",
+        f"   → {eh:g}: 그 순간 레인 위 끝 ↔ 핀 {low:.2f} (레인 앞 끝 Z {G.Z_P1 - G.LANE_TAPE_T - G.LANE_STACK_H:.1f}·격벽 {G.Z_P1 - G.WALL_H:.1f} < 핀 끝 {G.Z_PIN_B:g} + 0.5 → 1.8 뒤로 물려 내림 = 최대)",
+        f"선 컷아웃 = 레인 높이 Y {G.HOLE_Y[0]:.2f}~{G.HOLE_Y[1]:.2f} (탭 아래 끝 {IH - eh:g}까지 판), 테이프 힌지 2 위 테이프 Y {G.TAPES2[0][0]:g}~{G.TAPES2[0][1]:g} (~~72~~, 판2 탭 아래 2.8)",
     ], view=(-EW - 1, 40, o + IW + EW + 1, IH + 1))
 
 
@@ -434,7 +434,8 @@ def p1_layouts():
            ("r", G.LANE_ENT_X, LY0 + 0.6, G.LANE_X_END, LY1 - 0.6, "#455a64", ""),
            ("r", G.AMS_ST[0], G.AMS_ST[2], G.AMS_ST[1], G.AMS_ST[3], "#ef9a9a", "AMS"),
            ("r", G.DIV_R[0], G.DIV_R[2], G.DIV_R[1], G.DIV_R[3], "#ffab91", "분압"),
-           ("r", *[G.WALL_R[i] for i in (0, 2, 1, 3)], "#ffb300", ""),
+           ("r", G.WALL_R[0], G.WALL_R[2], G.WALL_R[1], G.WALL_STEP_Y, "#ffb300", ""),
+           ("r", G.WALL_R[0], G.WALL_STEP_Y, G.WALL_R[1], G.WALL_R[3], "#ffe082", ""),
            ("r", 0.3, LY0, G.WALL_R[0] - 0.3, LY1, "#fff59d", f"통로\n{G.WALL_R[0]:g}"),
            ("r", IW - G.TAPE1_WD, G.TAPE1_Y[0], IW - G.HOLE_W, G.TAPE1_Y[1], "#d7ccc8", "")]
     for x0, x1, y0, y1, nm in G.CAPS_P1:
@@ -442,13 +443,13 @@ def p1_layouts():
     sh.append(("l", G.LANE_ENT_X + 2, (LY0 + LY1) / 2, G.LANE_X_END - 2, (LY0 + LY1) / 2, "#ffffff", False))
     gaps = [(G.WALL_R[1], G.CAPS_P1[1][2], G.CAPS_P1[1][0], G.CAPS_P1[1][3], f"격벽 ↔ 캡 {G.CAPS_P1[1][0] - G.WALL_R[1]:g}", (-150, 60)),
             (G.CAPS_P1[0][1], 37.5, G.KEEP[0][1], 47.0, f"캡 ↔ 안테나 비움 {G.KEEP[0][1] - G.CAPS_P1[0][1]:.2f}\n(선 7가닥 통로)", (60, -120))]
-    return R.render("12-p1-layouts", "반영 뒤: 판1 C안 (캡 레인 위·아래 가로, 레인 묶음 오른쪽, 격벽, 분압 AMS 위)",
+    return R.render("12-p1-layouts", "반영 뒤: 판1 C안 (캡 레인 위·아래 가로, 레인 묶음 오른쪽, 격벽 위로 늘림, 분압 AMS 위)",
                     "정면 (판1 앞면), 검정 = 꽂힌 듀폰 하우징 14, 흰 = 선 컷아웃 · 위 컷아웃 · 아래 테이프 자리, 갈색 = 테이프 힌지 1 붙는 자리, 회색 = 걸림 탭 13.5", sh, gaps, [
         f"!레인 X {G.LANE_STRIP_X:g}~{G.LANE_ENT_X:g} (띠 {G.LANE_STRIP_T:g} + 핀헤더 {G.LANE_HDR_L:g} = 11.6) × Y {LY0:.2f}~{LY1:.2f}, 하우징 끝 {G.LANE_X_END:g} = 선 컷아웃 가장자리 (선 6은 컷아웃 안에서 뒤로 꺾음)",
         f"1000µF 가로 X {G.CAPS_P1[0][0]:g}~{G.CAPS_P1[0][1]:g}: 5V Y {G.CAPS_P1[0][2]:g}~{G.CAPS_P1[0][3]:g} · 3.3V Y {G.CAPS_P1[1][2]:.2f}~{G.CAPS_P1[1][3]:.2f} (위 컷아웃 {G.P12_NOTCH[2]:g}까지 {G.P12_NOTCH[2] - G.CAPS_P1[1][3]:.2f})",
-        f"격벽 3T X {G.WALL_R[0]:g}~{G.WALL_R[1]:g} × Y {G.WALL_R[2]:.2f}~{G.WALL_R[3]:.2f} (레인 + 캡 지름), 왼쪽 통로 0~{G.WALL_R[0]:g} (~~8.5~~)",
+        f"격벽 3T X {G.WALL_R[0]:g}~{G.WALL_R[1]:g} × Y {G.WALL_R[2]:.2f}~{G.WALL_R[3]:g} (아래 끝 그대로, 위로만 늘림 ~~69.87~~), 높이 {G.WALL_H:g} · 연한 주황 = 계단 {G.WALL_H_TOP:g} (Y {G.WALL_STEP_Y:g}~), 왼쪽 통로 0~{G.WALL_R[0]:g}",
         f"AMS X {G.AMS_ST[0]:g}~{G.AMS_ST[1]:g} × Y {G.AMS_ST[2]:.2f}~{G.AMS_ST[3]:.2f}, 분압 (저항 2조) X {G.DIV_R[0]:g}~{G.DIV_R[1]:g} × Y {G.DIV_R[2]:.2f}~{G.DIV_R[3]:.2f}",
-        f"선 컷아웃 X {IW - G.HOLE_W:g}~{IW:g} × Y {G.HOLE_Y[0]:g}~{G.HOLE_Y[1]:g} (~~49~51 × 56.5~76~~), 아래 테이프 자리 4 × {G.HOLE_B_Y[1] - G.HOLE_B_Y[0]:.1f} (접는 축 곧게), 판1·판2 같은 자리",
+        f"선 컷아웃 X {IW - G.HOLE_W:g}~{IW:g} × Y {G.HOLE_Y[0]:.2f}~{G.HOLE_Y[1]:.2f} = 레인 높이 (~~49~51 × 56.5~76~~), 아래 테이프 자리 4 × {G.HOLE_B_Y[1] - G.HOLE_B_Y[0]:.1f}, 판1·판2 같은 자리",
     ], view=(-G.TW - 1, 8, IW + G.TW + 1, IH + 1))
 
 
@@ -476,26 +477,26 @@ def b_proposal():
     lift = G.EAR_H_P12
     sh += [("r", Z(-G.TW), 0, Z(0), IH, "#b0bec5", "앞벽"), ("r", Z(G.Z_PLATE_F), 0, Z(G.Z_PLATE_B), G.PIN_SLOT[2], PLATE, ""),
            ("r", Z(G.Z_P1), 0, Z(G.Z_P1 + 2 * G.TP), IH, PANEL, ""),
-           ("r", Z(G.Z_P1 - G.TAPE_T - G.LANE_STACK_H), LY0, Z(G.Z_P1), LY1, "#bcaaa4", "레인"),
+           ("r", Z(G.Z_P1 - G.LANE_TAPE_T - G.LANE_STACK_H), LY0, Z(G.Z_P1), LY1, "#bcaaa4", "레인"),
            ("l", Z(G.Z_TFT_BACK), pin_y, Z(G.Z_PIN_B), pin_y, "#c62828", False)]
-    wz0 = G.Z_P1 - G.WALL_H
-    for a, b, c, d in ((wz0, G.WALL_R[2], wz0, G.WALL_R[3]), (wz0, G.WALL_R[2], G.Z_P1, G.WALL_R[2]), (wz0, G.WALL_R[3], G.Z_P1, G.WALL_R[3])):
+    wz0, wz1, sy = G.Z_P1 - G.WALL_H, G.Z_P1 - G.WALL_H_TOP, G.WALL_STEP_Y
+    for a, b, c, d in ((wz0, G.WALL_R[2], wz0, sy), (wz0, sy, wz1, sy), (wz1, sy, wz1, G.WALL_R[3]), (wz0, G.WALL_R[2], G.Z_P1, G.WALL_R[2]), (wz1, G.WALL_R[3], G.Z_P1, G.WALL_R[3])):
         sh.append(("l", Z(a), b, Z(c), d, "#ff6f00", False))
-    lz0 = G.Z_P1 - G.TAPE_T - G.LANE_STACK_H + 1.5
+    lz0 = G.Z_P1 - G.LANE_TAPE_T - G.LANE_STACK_H + 1.8
     for a, b, c, d in ((lz0, LY0 + lift, lz0, LY1 + lift), (lz0, LY1 + lift, G.Z_P1 + 1.5, LY1 + lift)):
         sh.append(("l", Z(a), b, Z(c), d, "#6d4c41", True))
     pin_lo = pin_y - 0.32
     gaps = [(Z(G.Z_PLATE_B), G.WALL_R[2], Z(wz0), G.WALL_R[2] + 4, f"격벽 앞 ↔ 지지판 {wz0 - G.Z_PLATE_B:.1f}", (-40, -150)),
             (Z(lz0), LY1 + lift, Z(G.Z_PIN_B), pin_lo, f"넣을 때 레인 ↔ 핀 {pin_lo - LY1 - lift:.2f}", (60, 50))]
     nl = sum(1 for _n, sg in G.WIRES for k, q in sg if k == "P1")
-    return R.render("13-b-proposal", "반영 뒤: 판1 선 통로 (C안, 컷아웃 4 × 25) + 옆 단면 (격벽 앞으로 12.2)",
-                    "왼쪽 = 판1 정면 (선 = 생성기 경로, 대략), 오른쪽 = 옆 단면 Z → 오른쪽 (빨강 선 = TFT 핀, 주황 = 격벽, 갈색 점선 = 넣을 때 탭 13.5만큼 들린 레인)", sh, gaps, [
+    return R.render("13-b-proposal", f"반영 뒤: 판1 선 통로 (C안, 컷아웃 4 × {G.HOLE_L:.1f}) + 옆 단면 (격벽 {G.WALL_H:g}, 위 계단 {G.WALL_H_TOP:g})",
+                    "왼쪽 = 판1 정면 (선 = 생성기 경로, 대략), 오른쪽 = 옆 단면 Z → 오른쪽 (빨강 선 = TFT 핀 8.3, 주황 = 격벽, 갈색 점선 = 넣을 때 1.8 뒤 · 탭 13.5 위로 들린 레인)", sh, gaps, [
         f"!왼쪽 통로 X 0~{G.WALL_R[0]:g} = TFT 신호 12가닥 (분압 탭 2는 분압이 AMS 위로 가서 컷아웃 쪽으로)",
         f"판1 앞 선 {nl}가닥: 선 컷아웃 (X 47~51)에서 오르내림, NodeMCU 쪽은 캡 ↔ 안테나 비움 통로 X 34~37.75",
         f"   + 비움 위 띠 Y 47.2~48.6 (7가닥, 깊이로 쌓음). 안테나 비움 (Y 37~47) 위로는 선 없음",
-        f"!격벽 앞으로 {G.WALL_H:.1f} (~~14.4~~): 넣을 때 탭 길이만큼 들린 채 핀 아래를 지나야",
-        f"   → 앞 끝 Z {wz0:.1f} = 핀 끝 {G.Z_PIN_B:.1f} + 0.5, 지지판 뒤까지 {wz0 - G.Z_PLATE_B:.1f} 남음 (대안: 지지판 뒤에 붙임 → 지지판 넣는 길 다시 검사)",
-        f"격벽 조각 {G.WALL_N}장 (여분 1)을 원판 배치에 ({G.WALL_LEN:.2f} × {G.WALL_H:.1f})",
+        f"!격벽 높이 {G.WALL_H:g} (지지판 뒤 1 여유, 사용자): 앞 끝 Z {wz0:.1f} < 핀 끝 {G.Z_PIN_B:g} → 넣을 때 1.8 뒤로 물려 내림 (최대 1.8, 레인만이면 0.5)",
+        f"   위로 늘린 부분 Y {sy:g}~{G.WALL_R[3]:g}은 탭 {G.EAR_H_P12:g}만큼 들린 채 핀 아래를 못 지남 → 앞 끝 = 핀 끝 + 0.5 (높이 {G.WALL_H_TOP:g}, 계단 {G.WALL_H - G.WALL_H_TOP:g})",
+        f"격벽 조각 {G.WALL_N}장 (여분 1)을 원판 배치에 ({G.WALL_LEN:.2f} × {G.WALL_H:g}, 위 끝 {G.WALL_R[3] - G.WALL_STEP_Y:.1f}는 {G.WALL_H_TOP:g})",
     ], view=(-G.TW - 1, 8, Z(G.Z_P1 + 2 * G.TP) + 2, IH + 1))
 
 
