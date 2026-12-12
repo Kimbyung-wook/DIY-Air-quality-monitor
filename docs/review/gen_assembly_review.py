@@ -1,0 +1,168 @@
+# -*- coding: utf-8 -*-
+"""조립 검토 그림 3장 (2026-12-12 PM·사용자 질문).
+
+실행: python docs/review/gen_assembly_review.py → docs/review/assembly/NN-이름.png
+- 01 받침판 시작 자리 (지금 0.65 / 옆벽 뚜껑 혀 12.0으로 옮기면)
+- 02 TFT 선 꽂는 길 (판 묶음과 받침판 사이, 레인 듀폰)
+- 03 받침판 덧판 자리 (남은 아래 2장, 뺀 위 2장)
+값은 gen_fold_case_draft.py 그대로, 그리기는 gen_clearance_review.render.
+"""
+import os
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import gen_clearance_review as R   # noqa: E402
+from PIL import Image   # noqa: E402
+
+G = R.G
+OUT = os.path.join(HERE, "assembly")
+R.OUT = OUT
+CASE, PANEL, PLATE, TFTC, WIREC = R.CASE, R.PANEL, "#b39ddb", "#66bb6a", "#ef6c00"
+
+
+def join(slug, parts):
+    ims = [Image.open(p) for p in parts]
+    w, h = sum(i.width for i in ims), max(i.height for i in ims)
+    out = Image.new("RGB", (w, h), "white")
+    x = 0
+    for i in ims:
+        out.paste(i, (x, 0))
+        x += i.width
+    path = os.path.join(OUT, slug + ".png")
+    out.save(path)
+    for p in parts:
+        os.remove(p)
+    return path
+
+
+def plate_start(tag, lid_z0):
+    IH, TP = G.IH, G.TP
+    zp = G.Z_PIN_B
+    zs = zp + 0.5                 # 받침판 앞면 (핀 끝 + 0.5)
+    win = lid_z0 - TP - zp        # 받침판 앞면이 있을 수 있는 폭
+    notch_bot = IH - G.EAR_CUT
+    wall = [(0, 66), (0, IH), (G.Z_PLATE_F, IH), (G.Z_PLATE_F, notch_bot), (G.Z_PLATE_B, notch_bot), (G.Z_PLATE_B, IH),
+            (lid_z0, IH), (lid_z0, IH + G.TW), (21.5, IH + G.TW), (21.5, IH), (24, IH), (24, 66)]
+    pin_lo = G._pin_row - G.HDR_HALF_W
+    shapes = [
+        ("p", wall, CASE, "옆벽 (안쪽에서 봄)"),
+        ("r", -G.TW, 66, 0, IH + G.TW, "#b0bec5", "앞벽"),
+        ("r", G.Z_TFT_PCB, 66, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+        ("r", G.Z_TFT_BACK, pin_lo, G.Z_TFT_BACK + G.TFT_HDR_H, G._pin_row + G.HDR_HALF_W, "#424242", ""),
+        ("r", G.Z_TFT_BACK + G.TFT_HDR_H, G._pin_row - 0.35, zp, G._pin_row + 0.35, "#ffb300", ""),
+        ("r", zs, 70, zs + TP, IH + G.EAR_H, PLATE, "받침판\n(10 올림)"),
+        ("r", zs, IH, zs + TP, IH + G.EAR_H, "#9575cd", "귀"),
+        ("l", zp, 64, zp, IH + G.EAR_H + 1, "#c62828", True),
+        ("l", lid_z0, 64, lid_z0, IH + G.EAR_H + 1, "#c62828", True),
+    ]
+    gaps = [(zp, IH + G.EAR_H - 1.2, zs, IH + G.EAR_H - 0.4, f"핀 끝 뒤 {zs - zp:.1f}", (-30, -40)),
+            (zs + TP, IH + 0.6, lid_z0, IH + 1.4, f"귀 뒤 ↔ 혀 {lid_z0 - zs - TP:.2f}", (40, -60)),
+            (zp, 65.0, lid_z0, 65.6, f"받침판 3 + 남는 폭 {win:.2f} = {lid_z0 - zp:.2f}", (30, 30))]
+    lines = [f"!{tag}: 핀 끝 Z {zp:g} ~ 옆벽 뚜껑 혀 앞 끝 Z {lid_z0:g} = {lid_z0 - zp:.2f} 안에 받침판 3을 넣음 → 남는 폭 {win:.2f}",
+             "왼쪽 = 앞 (Z →), 귀 아래 변을 옆벽 위 끝 (Y 86)에 얹은 시작 자리. 받침판이 핀 끝보다 앞이면 위에서 내릴 때 홈 아래 몸통이 핀에 걸림",
+             f"귀 뒤가 혀 앞 끝을 넘으면 귀가 혀 위에 얹혀 (혀는 옆벽 위로 {G.TW:g} 나옴) 받침판이 기움",
+             ("손으로 맞출 여유가 0.65뿐 (핀 쪽 0.5를 지키면 뒤 0.15) → 핀을 긁거나 귀가 혀에 걸리기 쉬움" if win < 1
+              else "남는 폭 1.9: 핀 쪽 0.5 + 뒤 1.4 → 손으로 맞추기 쉬움. 혀 길이 21.5 - 12.0 = 9.5 (뚜껑 노치도 같이 줄임)")]
+    return R.render(f"_ps_{tag}", f"받침판 시작 자리 ({tag})", "옆에서 (Z 가로 = 앞 → 뒤)", shapes, gaps, lines,
+                    view=(-3.5, 64, 23, IH + G.EAR_H + 2))
+
+
+def tft_wires():
+    IH, TP = G.IH, G.TP
+    pin_lo = G._pin_row - G.HDR_HALF_W
+    lane_z0 = G.Z_P1 - G.LANE_STACK_H - 1.0   # 레인 띠 1.0 포함 (부품 높이 13.7)
+    rail = [p for p in G.PARTS if p[7] == "레인 5단"][0]
+    lane_z0 = G.Z_P1 - rail[6]
+    mcu = [p for p in G.PARTS if p[7] == "NodeMCU-32S"][0]
+    ams = [p for p in G.PARTS if p[7].startswith("AMS")][0]
+    cap = [p for p in G.PARTS if p[7] == "1000µF 3.3V"][0]
+    ly0, ly1 = G.LANE_YR["레인"]
+    row = G.LANE_COLS["레인"][3]
+    side = [
+        ("r", -G.TW, 0, 0, IH, "#b0bec5", "앞벽"),
+        ("r", G.Z_TFT_PCB, G.TFT_Y0, G.Z_TFT_BACK, G.TFT_Y0 + G.TFT_L, TFTC, "TFT"),
+        ("r", G.Z_TFT_BACK, pin_lo, G.Z_TFT_BACK + G.TFT_HDR_H, G._pin_row + G.HDR_HALF_W, "#424242", ""),
+        ("r", G.Z_PLATE_F, 0, G.Z_PLATE_B, G.PIN_SLOT[2], PLATE, "받침판"),
+        ("l", G.Z_PLATE_F, G.PIN_SLOT[2], G.Z_PLATE_F, IH, "#6a1b9a", True),
+        ("l", G.Z_PLATE_B, G.PIN_SLOT[2], G.Z_PLATE_B, IH, "#6a1b9a", True),
+        ("r", G.Z_P1, 0, G.Z_P1 + TP, IH, PANEL, "판1"),
+        ("r", G.Z_P1 + TP, 0, G.Z_P1 + 2 * TP, IH, "#90a4ae", "판2"),
+        ("r", lane_z0, ly0, G.Z_P1, ly1, "#bcaaa4", "레인\n5단"),
+        ("r", G.Z_P1 - mcu[6], mcu[4], G.Z_P1, mcu[5], "#9fa8da", "NodeMCU"),
+        ("r", G.Z_P1 - ams[6], ams[4], G.Z_P1, ams[5], "#ef9a9a", "AMS"),
+        ("p", [(G.Z_PIN_B, G._pin_row + 0.4), (13, 84), (15.5, 82), (16.5, 72), (16.5, 40), (17.2, mcu[5])], None, ""),
+        ("l", G.Z_PIN_B, G._pin_row, 13, 84, WIREC, False), ("l", 13, 84, 16.5, 78, WIREC, False),
+        ("l", 16.5, 78, 16.5, mcu[5] + 0.5, WIREC, False),
+        ("l", 16.5, row, lane_z0, row, WIREC, False),
+    ]
+    side = [s for s in side if not (s[0] == "p" and s[2] is None)]
+    gaps = [(G.Z_PLATE_B, 52, lane_z0, 56, f"받침판 ↔ 레인 {lane_z0 - G.Z_PLATE_B:.1f}", (-20, 150)),
+            (G.Z_PLATE_B, ams[5], G.Z_P1, ams[5] + 0.8, f"위쪽 빈 곳 Y {ams[5]:.1f}~{IH:g} (깊이 Z {G.Z_P1 - G.Z_PLATE_B:.1f})", (40, -40))]
+    p1 = R.render("_tw_side", "TFT 선 길 (옆에서 자름, X 약 20 = 레인)", "Z 가로 = 앞 → 뒤", side, gaps, [
+        "!TFT 14가닥: 12가닥은 양 끝 납땜 (TFT 핀 · NodeMCU 핀), VCC·GND 2가닥만 듀폰 → 레인 칸 4 (X 방향으로 꽂음)",
+        f"주황 = 선 묶음 (핀 끝 Z {G.Z_PIN_B:g} → 받침판 홈 위로 열린 곳 → 위쪽 빈 곳 → 판1 앞). 받침판 ↔ 판1 부품 앞 1.7 ~ 4",
+        "듀폰 하우징 14는 판1 면을 따라 X로 누워 꽂힘 (Z로 세우지 않음) → 판1 앞 깊이 문제 없음",
+        "판 묶음을 넣은 뒤 위에서 꽂으려면: 레인 오른쪽 X 38~49 × Z 8.4~23.8 주머니를 28 내려가 X 방향으로 밀어야 함 → 핀셋으로도 어려움",
+    ], view=(-4, 0, 31, IH + 1))
+    front = [
+        ("r", 0, 0, G.IW, G.IH, "#eceff1", ""),
+        ("r", mcu[2], mcu[4], mcu[3], mcu[5], "#9fa8da", "NodeMCU-32S"),
+        ("r", cap[2], 37.3, cap[3], 54.8, "#ffcdd2", "캡"), ("r", cap[2], cap[4], cap[3], cap[5], "#ffcdd2", "캡"),
+        ("r", rail[2], ly0, rail[3], ly1, "#bcaaa4", "레인"),
+        ("r", ams[2], ams[4], ams[3], ams[5], "#ef9a9a", "AMS1117"),
+        ("r", G.LANE_ENT_X, row - 1.27, G.LANE_X_END, row + 1.27, "#263238", ""),
+        ("r", G.HOLE_XC - 1, G.HOLE_Y[0], G.HOLE_XC + 1, G.HOLE_Y[1], "white", ""),
+        ("l", G.PIN_SLOT[0], G.PIN_SLOT[2], G.PIN_SLOT[1], G.PIN_SLOT[2], "#6a1b9a", True),
+        ("l", G.PIN_SLOT[0], G.PIN_SLOT[2], G.PIN_SLOT[0], IH, "#6a1b9a", True),
+        ("l", G.PIN_SLOT[1], G.PIN_SLOT[2], G.PIN_SLOT[1], IH, "#6a1b9a", True),
+        ("l", 9, G._pin_row, 42, G._pin_row, "#ffb300", False),
+        ("l", 30, G._pin_row, 44, 72, WIREC, False), ("l", 44, 72, 44, row, WIREC, False), ("l", 44, row, G.LANE_X_END, row, WIREC, False),
+        ("l", 20, G._pin_row, 20, 76, WIREC, False), ("l", 20, 76, 45.5, 72, WIREC, False), ("l", 45.5, 72, 45.5, mcu[5], WIREC, False),
+    ]
+    p2 = R.render("_tw_front", "판1 앞면 (앞에서, 받침판·TFT 뺀 상태)", "X 가로, Y 세로", front,
+                  [(G.LANE_X_END, row - 4, 49, row - 3.4, "듀폰 꽂는 손 자리 X 38~49", (10, -120))], [
+        "!추천: 판 묶음을 넣기 전에 (상자 밖에서) 듀폰 2가닥을 레인 칸 4에 꽂고 → 판 묶음을 내림. 선 여유는 위쪽 빈 곳에",
+        "검은 막대 = 꽂힌 TFT VCC·GND 듀폰 (X 24.1 → 38.1), 보라 점선 = 받침판 핀헤더 홈, 노랑 = TFT 핀 줄 (Y 79.3)",
+        "다른 안: ① 뚜껑 열고 위에서 꽂기 = 어려움 (위 줄) ② TFT용 핀헤더를 판1 위 끝으로 옮겨 위에서 꽂기 = 레인·AMS 다시 배치",
+        "선 길이: 판 묶음을 상자 밖으로 꺼내 BOOT/EN을 누를 만큼 여유 (DEC-HW-13, 실측 필요)",
+    ], view=(-1, 0, G.IW + 1, G.IH + 1))
+    return join("02-tft-wire-path", [p1, p2])
+
+
+def doublers():
+    IH, IW = G.IH, G.IW
+    outline = [(p[0], p[1]) for p in G.plate_outline()]
+    shapes = [("p", outline, "#d1c4e9", "")]
+    for (x0, x1, y0, y1) in G.DBL_RECTS:
+        shapes.append(("r", x0, y0, x1, y1, "#ffe082", "덧판"))
+    for hx, hy in G.TFT_HOLES:
+        keep = (hx, hy) in G.PLATE_HOLES
+        if not keep:
+            d = G.DBL_W / 2
+            for a, b, c, e in ((hx - d, hy - d, hx + d, hy - d), (hx + d, hy - d, hx + d, hy + d), (hx + d, hy + d, hx - d, hy + d), (hx - d, hy + d, hx - d, hy - d)):
+                shapes.append(("l", a, b, c, e, "#c62828", True))
+        shapes.append(("c", hx, hy, G.INS_HOLE / 2, "white" if keep else "#ffcdd2", ""))
+    gaps = [(hx - 0.3, hy - 0.3, hx + 0.3, hy + 0.3, "뺀 위 덧판·구멍 (홈 18.5와 겹침)", (40 if hx > IW / 2 else -40, -40))
+            for hx, hy in G.TFT_HOLES if (hx, hy) not in G.PLATE_HOLES]
+    p = R.render("03-plate-doublers", "받침판 덧판: 남은 아래 2장 · 뺀 위 2장", "앞에서 봄 (덧판은 뒷면에 붙음, 좌우 대칭)", shapes, gaps, [
+        f"!덧판 = 인서트 (M3 열 압입) 자리를 두껍게 하는 {G.DBL_W:g} × {G.DBL_W:g} 포맥스 조각, 받침판 뒷면에 접착 (구멍 Ø{G.INS_HOLE:g} 같이)",
+        f"보라 = 받침판 (가운데 위 = 핀헤더 홈, 바닥 Y {G.PIN_SLOT[2]:.1f}), 노랑 = 남은 아래 2장, 빨강 점선 = 뺀 위 2장 (홈 18.5와 겹침, 2026-12-12)",
+        "지금 쓰는지: 안 씀. TFT는 양면 테이프로 앞벽에 붙고, 인서트는 \"선택\" (나중에 TFT를 볼트로 바꿀 때만)",
+        "→ 인서트를 안 쓰면 덧판·구멍 모두 필요 없음. 빼면 원판 조각 -4 (두 벌). 깊이는 레인 5단이 정해 그대로 (NodeMCU 앞만 +3)",
+    ], view=(-4, -4, IW + 4, IH + 1))
+    return p
+
+
+def main():
+    sys.stdout.reconfigure(encoding="utf-8")
+    os.makedirs(OUT, exist_ok=True)
+    lid0 = min(z0 for z0, _z1 in G.FJ_SIDE_LID if z0 > G.Z_PLATE_F)
+    out = [join("01-plate-start-window", [plate_start("지금", lid0), plate_start("옆벽 혀 12.0으로", 12.0)]),
+           tft_wires(), doublers()]
+    for p in out:
+        print("wrote", p)
+
+
+if __name__ == "__main__":
+    main()
