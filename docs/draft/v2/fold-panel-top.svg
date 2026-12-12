@@ -6,23 +6,23 @@
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >판 3장 + 테이프 힌지 2곳. 모든 부품이 위를 봄 → 접으면 앞에서 뒤로 판1·판2·판3, 판3이 장치 뒷면 (판1 부품 → 앞 = TFT 쪽, 판2 부품 → 뒤, 판3 부품 → 앞)</text>
 <text x="40.0" y="88.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >포맥스 3T, 치수 mm. 부품 치수 = docs/parts (공식·실측), 자리·개구부는 + 여유 0.2. 판 몸통 51 × 86 (안쪽 폭 51 = NodeMCU-32S 길이 50 + 1)</text>
 <text x="40.0" y="110.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면)·설계값, 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>
-<rect x="397.7" y="302.1" width="71.3" height="85.1" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
-<rect x="397.7" y="602.5" width="71.3" height="35.4" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
+<rect x="388.5" y="318.2" width="89.7" height="110.4" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
+<rect x="388.5" y="602.5" width="89.7" height="35.4" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
 <line x1="433.4" y1="226.0" x2="433.4" y2="677.2" stroke="#1565c0" stroke-width="2" stroke-dasharray="9 5"/>
 <text x="433.4" y="218.0" font-size="12" font-weight="700" fill="#1565c0" text-anchor="middle" >테이프 힌지 1 · 산접기</text>
-<rect x="671.4" y="318.2" width="130.2" height="64.4" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
+<rect x="671.4" y="334.3" width="130.2" height="48.3" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
 <rect x="671.4" y="391.8" width="130.2" height="119.6" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
 <line x1="736.5" y1="226.0" x2="736.5" y2="677.2" stroke="#d32f2f" stroke-width="2" stroke-dasharray="9 5"/>
 <text x="736.5" y="218.0" font-size="12" font-weight="700" fill="#d32f2f" text-anchor="middle" >테이프 힌지 2 · 골접기</text>
-<polygon points="183.8,253.8 216.9,253.8 216.9,299.8 385.3,299.8 385.3,253.8 418.4,253.8 432.2,253.8 432.2,299.8 418.4,299.8 418.4,299.8 409.2,299.8 409.2,389.5 418.4,389.5 418.4,600.2 409.2,600.2 409.2,640.2 418.4,640.2 418.4,649.4 347.1,649.4 347.1,663.2 255.1,663.2 255.1,649.4 183.8,649.4 183.8,299.8 170.0,299.8 170.0,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<polygon points="183.8,253.8 216.9,253.8 216.9,299.8 385.3,299.8 385.3,253.8 418.4,253.8 432.2,253.8 432.2,315.9 418.4,315.9 418.4,315.9 400.0,315.9 400.0,430.9 418.4,430.9 418.4,600.2 400.0,600.2 400.0,640.2 418.4,640.2 418.4,649.4 347.1,649.4 347.1,663.2 255.1,663.2 255.1,649.4 183.8,649.4 183.8,315.9 170.0,315.9 170.0,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
 <text x="301.1" y="689.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 1 (부품 → 앞)</text>
 <text x="301.1" y="707.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >NodeMCU-32S 가로 · 레인 · 전원</text>
 <rect x="255.1" y="649.4" width="92.0" height="13.8" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<polygon points="448.3,253.8 481.4,253.8 481.4,299.8 649.8,299.8 649.8,253.8 682.9,253.8 696.7,253.8 696.7,299.8 682.9,299.8 682.9,312.7 680.6,312.7 680.6,516.9 682.9,516.9 682.9,649.4 611.6,649.4 611.6,663.2 519.6,663.2 519.6,649.4 448.3,649.4 448.3,640.2 457.5,640.2 457.5,600.2 448.3,600.2 448.3,389.5 457.5,389.5 457.5,299.8 448.3,299.8 448.3,299.8 434.5,299.8 434.5,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<polygon points="448.3,253.8 481.4,253.8 481.4,299.8 649.8,299.8 649.8,253.8 682.9,253.8 696.7,253.8 696.7,315.9 682.9,315.9 682.9,328.8 680.6,328.8 680.6,516.9 682.9,516.9 682.9,649.4 611.6,649.4 611.6,663.2 519.6,663.2 519.6,649.4 448.3,649.4 448.3,640.2 466.7,640.2 466.7,600.2 448.3,600.2 448.3,430.9 466.7,430.9 466.7,315.9 448.3,315.9 448.3,315.9 434.5,315.9 434.5,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
 <text x="565.6" y="689.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 2 (부품 → 뒤)</text>
 <text x="565.6" y="707.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >ZE07 · SCD41</text>
 <rect x="519.6" y="649.4" width="92.0" height="13.8" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
-<polygon points="790.1,253.8 861.4,253.8 861.4,240.0 953.4,240.0 953.4,253.8 1024.7,253.8 1038.5,253.8 1038.5,299.8 1024.7,299.8 1024.7,649.4 953.4,649.4 953.4,663.2 861.4,663.2 861.4,649.4 790.1,649.4 790.1,516.9 792.4,516.9 792.4,312.7 790.1,312.7 790.1,299.8 776.3,299.8 776.3,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
+<polygon points="790.1,253.8 861.4,253.8 861.4,240.0 953.4,240.0 953.4,253.8 1024.7,253.8 1038.5,253.8 1038.5,299.8 1024.7,299.8 1024.7,649.4 953.4,649.4 953.4,663.2 861.4,663.2 861.4,649.4 790.1,649.4 790.1,516.9 792.4,516.9 792.4,328.8 790.1,328.8 790.1,299.8 776.3,299.8 776.3,253.8" fill="#eceff1" stroke="#455a64" stroke-width="2" />
 <text x="907.4" y="689.2" font-size="13" font-weight="700" fill="#263238" text-anchor="middle" >판 3 = 뒷면 (부품 → 앞)</text>
 <text x="907.4" y="707.2" font-size="12" font-weight="400" fill="#455a64" text-anchor="middle" >SEN68 · SHT45 + 브레이크아웃 · 개구부</text>
 <rect x="861.4" y="240.0" width="92.0" height="13.8" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
@@ -31,8 +31,8 @@
 <text x="456.8" y="641.8" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SEN68</text>
 <rect x="585.0" y="394.6" width="81.8" height="116.8" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="588.0" y="508.4" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SHT45 스택</text>
-<rect x="810.8" y="272.7" width="116.8" height="103.0" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
-<text x="813.8" y="372.7" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">ZE07-CO</text>
+<rect x="850.8" y="287.8" width="116.8" height="103.0" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
+<text x="853.8" y="387.9" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">ZE07-CO</text>
 <rect x="791.9" y="542.7" width="60.7" height="102.1" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="794.9" y="641.8" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SCD41</text>
 <rect x="359.8" y="433.2" width="58.6" height="46.0" rx="3" fill="url(#hatch)" stroke="#90a4ae" stroke-width="1" />
@@ -40,37 +40,40 @@
 <rect x="186.1" y="479.2" width="230.0" height="119.6" rx="3" fill="#3949ab33" stroke="#3949ab" stroke-width="1.5" />
 <text x="301.1" y="535.5" font-size="11" font-weight="700" fill="#3949ab" text-anchor="middle" >NodeMCU-32S</text>
 <text x="301.1" y="550.5" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 6</text>
-<rect x="187.2" y="397.3" width="47.4" height="80.5" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="210.9" y="435.1" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >1000µF 5V</text>
-<text x="210.9" y="448.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 11.3</text>
-<rect x="187.2" y="306.7" width="47.4" height="80.5" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="210.9" y="344.4" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >1000µF 3.3V</text>
-<text x="210.9" y="357.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 11.3</text>
-<rect x="248.2" y="347.8" width="46.5" height="75.6" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
-<text x="271.4" y="383.1" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 5단 3)</text>
-<text x="271.4" y="396.1" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 13.7</text>
-<rect x="260.2" y="437.8" width="62.1" height="32.2" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="291.2" y="451.4" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
-<text x="291.2" y="464.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 4</text>
-<rect x="299.3" y="324.2" width="57.5" height="35.7" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
-<text x="328.0" y="339.6" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117 (세움)</text>
-<text x="328.0" y="352.6" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.96</text>
-<rect x="545.4" y="272.7" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
-<text x="603.8" y="320.7" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
-<text x="603.8" y="335.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
+<rect x="257.4" y="429.5" width="80.5" height="47.4" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="297.6" y="449.7" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >1000µF 5V</text>
+<text x="297.6" y="464.7" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 11.3</text>
+<rect x="257.4" y="302.1" width="80.5" height="47.4" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="297.6" y="322.3" font-size="11" font-weight="700" fill="#c62828" text-anchor="middle" >1000µF 3.3V</text>
+<text x="297.6" y="337.3" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 11.3</text>
+<rect x="282.2" y="351.7" width="53.4" height="75.6" rx="3" fill="#8d6e6333" stroke="#8d6e63" stroke-width="1.5" />
+<text x="308.9" y="387.0" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 5단 3)</text>
+<text x="308.9" y="400.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 13.7</text>
+<rect x="340.2" y="302.8" width="46.0" height="23.0" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="363.2" y="311.8" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >분압 3)</text>
+<text x="363.2" y="324.8" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 3.5</text>
+<rect x="241.3" y="328.0" width="13.8" height="123.0" rx="3" fill="#ffb30033" stroke="#ffb300" stroke-width="1.5" />
+<text x="248.2" y="387.0" font-size="9" font-weight="700" fill="#ffb300" text-anchor="middle" >격벽</text>
+<text x="248.2" y="400.0" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 12.2</text>
+<rect x="340.2" y="328.1" width="57.5" height="35.7" rx="3" fill="#c6282833" stroke="#c62828" stroke-width="1.5" />
+<text x="368.9" y="343.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="middle" >AMS1117 (세움)</text>
+<text x="368.9" y="356.5" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 8.96</text>
+<rect x="505.3" y="287.8" width="116.8" height="103.0" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
+<text x="563.8" y="335.9" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >ZE07-CO 4)</text>
+<text x="563.8" y="350.9" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 18.3</text>
 <rect x="620.3" y="542.7" width="60.7" height="102.1" rx="3" fill="#2e7d3233" stroke="#2e7d32" stroke-width="1.5" />
 <text x="650.7" y="591.2" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41</text>
 <text x="650.7" y="604.2" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 21.85</text>
-<text x="250.2" y="344.8" font-size="7" font-weight="700" fill="#8d6e63" text-anchor="start" >레인 5단 (아래부터 GND·3.3V·5V·SCL·SDA)</text>
-<rect x="294.7" y="409.0" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
-<text x="355.1" y="416.6" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 355.1 416.6)"></text>
-<rect x="294.7" y="397.3" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
-<text x="355.1" y="405.0" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 355.1 405.0)"></text>
-<rect x="294.7" y="385.6" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
-<text x="355.1" y="393.3" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 355.1 393.3)"></text>
-<rect x="294.7" y="373.9" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
-<text x="355.1" y="381.6" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 355.1 381.6)"></text>
-<text x="297.0" y="432.4" font-size="7" font-weight="400" fill="#555" text-anchor="start" >꽂힌 듀폰·점퍼 하우징 14 3) (점선)</text>
+<text x="284.2" y="348.7" font-size="7" font-weight="700" fill="#8d6e63" text-anchor="start" >레인 5단 (아래부터 GND·3.3V·5V·SCL·SDA)</text>
+<rect x="335.6" y="412.9" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
+<text x="396.0" y="420.6" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 396.0 420.6)"></text>
+<rect x="335.6" y="401.2" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
+<text x="396.0" y="408.9" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 396.0 408.9)"></text>
+<rect x="335.6" y="389.5" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
+<text x="396.0" y="397.2" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 396.0 397.2)"></text>
+<rect x="335.6" y="377.8" width="64.4" height="11.7" rx="2" fill="none" stroke="#c62828" stroke-width="1.2" stroke-dasharray="10 3 2 3 2 3"/>
+<text x="396.0" y="385.5" font-size="9" font-weight="700" fill="#c62828" text-anchor="start" transform="rotate(-90 396.0 385.5)"></text>
+<text x="337.9" y="436.3" font-size="7" font-weight="400" fill="#555" text-anchor="start" >꽂힌 듀폰·점퍼 하우징 14 3) (점선)</text>
 <rect x="186.1" y="518.3" width="33.6" height="41.4" rx="2" fill="#ffffff" stroke="#3949ab" stroke-width="1.2" />
 <text x="193.0" y="514.3" font-size="9" font-weight="700" fill="#3949ab" text-anchor="start" >USB-C → 왼쪽 옆벽</text>
 <rect x="387.4" y="497.6" width="29.9" height="82.8" rx="0" fill="none" stroke="#3949ab" stroke-width="1" />
@@ -78,8 +81,8 @@
 <circle cx="960.3" cy="449.8" r="49.4" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <circle cx="935.4" cy="614.0" r="16.1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="971.8" y="595.6" width="36.8" height="36.8" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
-<circle cx="869.5" cy="325.5" r="27.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
-<text x="869.5" y="365.1" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >ZE07 Ø12 3)</text>
+<circle cx="909.5" cy="340.6" r="27.6" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
+<text x="909.5" y="380.2" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >ZE07 Ø12 3)</text>
 <rect x="831.0" y="436.9" width="32.2" height="32.2" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" stroke-dasharray="4 3"/>
 <rect x="799.3" y="591.4" width="46.0" height="46.0" rx="1" fill="url(#vent)" stroke="#78909c" stroke-width="1" />
 <rect x="901.4" y="390.9" width="117.8" height="253.9" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
@@ -108,40 +111,40 @@
 <text x="815.7" y="432.6" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
 <text x="815.7" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="822.3" y="587.4" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SCD41 □10</text>
-<polyline points="551.3,299.3 551.3,363.7 551.3,368.8 452.9,368.8" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="413.8,328.3 403.2,328.3 403.2,405.0 359.1,405.0" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
-<circle cx="551.3" cy="299.3" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="354.5" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="363.7" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<polyline points="511.3,314.5 511.3,378.9 511.3,384.0 457.5,384.0" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="409.2,328.3 411.5,328.3 411.5,408.9 400.0,408.9" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
+<circle cx="511.3" cy="314.5" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="369.7" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="378.9" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="918.4" y="469.1" width="21.2" height="69.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" />
 <polyline points="929.0,503.6 901.4,503.6 888.0,453.0" fill="none" stroke="#e65100" stroke-width="3"/>
 <circle cx="888.0" cy="453.0" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
 <polyline points="847.1,511.4 847.1,536.2 797.4,536.2 797.4,506.8 790.1,506.8 682.9,506.8 650.7,506.8 650.7,539.0" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
 <text x="736.5" y="520.8" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT① → SCD41</text>
-<polyline points="847.1,394.6 847.1,366.0 797.4,366.0 797.4,401.0 790.1,401.0 682.9,401.0 678.3,401.0 678.3,385.8 452.9,385.8 413.8,385.8 397.7,385.8" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="847.1,394.6 847.1,366.0 797.4,366.0 797.4,401.0 790.1,401.0 682.9,401.0 678.3,401.0 678.3,385.8 457.5,385.8 409.2,385.8 407.4,385.8" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
 <text x="736.5" y="395.0" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT② → 레인</text>
 <rect x="831.0" y="491.9" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
 <rect x="833.3" y="511.4" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
 <rect x="831.0" y="394.6" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
 <rect x="833.3" y="371.6" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
-<circle cx="656.2" cy="325.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="656.2" cy="316.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="656.2" cy="307.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="656.2" cy="297.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="656.2" cy="288.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="280.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="290.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="299.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="308.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="317.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="326.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="336.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="345.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="354.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<circle cx="551.3" cy="363.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
-<polyline points="418.4,299.8 409.2,299.8 409.2,389.5 418.4,389.5" fill="none" stroke="#e65100" stroke-width="1.6"/>
-<polyline points="448.3,299.8 457.5,299.8 457.5,389.5 448.3,389.5" fill="none" stroke="#e65100" stroke-width="1.6"/>
-<text x="405.2" y="281.4" font-size="11" font-weight="700" fill="#e65100" text-anchor="end" >테이프 힌지·선 컷아웃</text>
+<circle cx="616.2" cy="340.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="616.2" cy="331.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="616.2" cy="322.2" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="616.2" cy="313.0" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="616.2" cy="303.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="296.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="305.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="314.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="323.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="332.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="342.1" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="351.3" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="360.5" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="369.7" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<circle cx="511.3" cy="378.9" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
+<polyline points="418.4,315.9 400.0,315.9 400.0,430.9 418.4,430.9" fill="none" stroke="#e65100" stroke-width="1.6"/>
+<polyline points="448.3,315.9 466.7,315.9 466.7,430.9 448.3,430.9" fill="none" stroke="#e65100" stroke-width="1.6"/>
+<text x="396.0" y="297.5" font-size="11" font-weight="700" fill="#e65100" text-anchor="end" >테이프 힌지·선 컷아웃</text>
 <line x1="183.8" y1="667.2" x2="183.8" y2="737.2" stroke="#78909c" stroke-width="0.8" />
 <line x1="418.4" y1="667.2" x2="418.4" y2="737.2" stroke="#78909c" stroke-width="0.8" />
 <line x1="183.8" y1="733.2" x2="418.4" y2="733.2" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -175,10 +178,10 @@
 <line x1="60.0" y1="253.8" x2="60.0" y2="649.4" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="54.0" y="455.6" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >몸통 86</text>
 <line x1="170.0" y1="253.8" x2="148.0" y2="253.8" stroke="#78909c" stroke-width="0.8" />
-<line x1="170.0" y1="299.8" x2="148.0" y2="299.8" stroke="#78909c" stroke-width="0.8" />
-<line x1="144.0" y1="253.8" x2="144.0" y2="299.8" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
-<text x="138.0" y="280.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" ></text>
-<text x="136.0" y="246.8" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >걸림 탭 10</text>
+<line x1="170.0" y1="315.9" x2="148.0" y2="315.9" stroke="#78909c" stroke-width="0.8" />
+<line x1="144.0" y1="253.8" x2="144.0" y2="315.9" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
+<text x="138.0" y="288.9" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" ></text>
+<text x="136.0" y="254.9" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="end" >걸림 탭 13.5</text>
 <line x1="255.1" y1="240.0" x2="255.1" y2="204.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="347.1" y1="240.0" x2="347.1" y2="204.0" stroke="#78909c" stroke-width="0.8" />
 <line x1="255.1" y1="200.0" x2="347.1" y2="200.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -192,8 +195,8 @@
 <text x="40.0" y="975.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø20·판3 개구부 Ø12과 안 겹침</text>
 <text x="40.0" y="997.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3 5.0 5) → 판3 가스 개구부 Ø12 3) 그대로. 1000µF 지름 10.3 · 길이 17.5 (실측)</text>
 <text x="40.0" y="1019.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· AMS1117-3.3 모듈 (실측 12.5 × 8.3 × 4): ~~핀헤더 떼고 패드 납땜·테이프~~ → 앵글 핀헤더(콘덴서 면) 그대로 세워 (PCB ⟂ 판1, 높이 Z 0.66~8.96 3)) 전원 레인 맨 위 칸에 오른쪽에서 꽂음 (DEC-PWR-06). 점선 = 꽂힌 듀폰·점퍼 하우징 14 3). TO-220은 예비 (판1에 자리 없음)</text>
-<text x="40.0" y="1041.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지·선 컷아웃 2 × 19.5 (판1·판2 같은 자리, 걸림 탭 바로 아래, 테이프 힌지 1 가장자리로 열림): 테이프 힌지 1가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 클리어런스로 판 옆면을 따라 지나감. 판3 센서 선은 테이프 힌지 2 쪽(왼쪽)으로 건너감</text>
-<text x="40.0" y="1063.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지(살구색, tesa 천 테이프 두께 0.3 3))는 부품면에: 테이프 힌지 1 위 Y 57~75.5 · 아래 Y 2.5~10.2 판 가장자리에서 4.5씩 (걸림 탭 아래 테이프 힌지·선 컷아웃 2 안에서 감기고 판 면에 2.5 붙음, 2026-12-05 ~~0.5~~), 테이프 힌지 2 위 Y 58~72 · 아래 Y 30~56 폭 2.5씩 (2026-12-12 사용자: 테이프 힌지마다 위·아래 두 곳, 같은 접는 선). 테이프 힌지 2 자리는 판2·판3 옆면을 0.5 들임 (Y 28.8~73.2, 테이프가 판 바깥선 밖으로 안 나와 옆벽과 안 비빔, 관통 절단만), 테이프 힌지 1 아래도 컷아웃 2 × 8.7 안에서 감김. 테이프 힌지 2 펼친 클리어런스 23.3 = 판2·판3 사이 5)</text>
+<text x="40.0" y="1041.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지·선 컷아웃 4 × 25 (판1·판2 같은 자리, 걸림 탭 바로 아래, 테이프 힌지 1 가장자리로 열림): 테이프 힌지 1가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 클리어런스로 판 옆면을 따라 지나감. 판3 센서 선은 테이프 힌지 2 쪽(왼쪽)으로 건너감</text>
+<text x="40.0" y="1063.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지(살구색, tesa 천 테이프 두께 0.3 3))는 부품면에: 테이프 힌지 1 위 Y 48~72 · 아래 Y 2.5~10.2 판 가장자리에서 6.5씩 (걸림 탭 아래 테이프 힌지·선 컷아웃 4 안에서 감기고 판 면에 2.5 붙음, 2026-12-05 ~~0.5~~), 테이프 힌지 2 위 Y 58~68.5 · 아래 Y 30~56 폭 2.5씩 (2026-12-12 사용자: 테이프 힌지마다 위·아래 두 곳, 같은 접는 선). 테이프 힌지 2 자리는 판2·판3 옆면을 0.5 들임 (Y 28.8~69.7, 테이프가 판 바깥선 밖으로 안 나와 옆벽과 안 비빔, 관통 절단만), 테이프 힌지 1 아래도 컷아웃 4 × 8.7 안에서 감김. 테이프 힌지 2 펼친 클리어런스 23.3 = 판2·판3 사이 5)</text>
 <text x="40.0" y="1085.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 연한 초록 (테두리 없음) = 마주 보는 판의 부품 자리 (판2 위 = 판3 부품, 판3 위 = 판2 부품, 접으면 겹치는 곳)</text>
 <text x="40.0" y="1107.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 개구부), 굵은 긴 점선 = 접는 선 (테이프 힌지), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)</text>
 <text x="40.0" y="1129.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판3 점무늬 = 개구부 (팬 Ø21.5·Ø7·□8·ZE07 Ø12·SHT45 □7·SCD41 □10, SEN68 개구부는 구멍 + 1), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움</text>
