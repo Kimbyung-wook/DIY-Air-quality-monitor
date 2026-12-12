@@ -1,10 +1,12 @@
 # 포맥스 CNC 가공 문의 (업체에 보낼 초안)
 
 - 아래 "보낼 글" 부분을 그대로 복사해 보내면 됨. `[ ]` 자리만 채움
-- 첨부: [fit-coupon.dxf](draft/fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](draft/case-sheet-layout.dxf) (본 가공) + 미리보기 [fit-coupon-preview.png](draft/fit-coupon-preview.png) · [case-sheet-layout-preview.png](draft/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
+- 첨부: [fit-coupon.dxf](draft/fit-coupon.dxf) (시험 조각), [case-sheet-layout.dxf](draft/v2/case-sheet-layout.dxf) (본 가공) + 미리보기 [fit-coupon-preview.png](draft/fit-coupon-preview.png) · [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 같은 이름의 `.svg`도 함께[^files]
 - 답을 받으면 `TOOL_D`(엔드밀 지름)·`TW_REAL`(실두께)·공차를 생성기에 넣고 다시 검사함 (build-manual §4.2)
 
 [^files]: 2026-12-09 기준 (3T·Ø2.7). 시험 조각 시트 187 × 74 (조각 4개, 틈 후보 6칸, 2026-12-09 공차 시험 겸함. 그 전 149 × 74), 본 가공 시트 200 × 300 (판 9장 + 덧판 4장, 사용률 64%). 둘 다 ezdxf 검사 통과, 경고 0. 2026-12-05 판은 2T·공구 2 가정 (146 × 71).
+  2026-12-12: 본 가공 도면은 **v2** (`docs/draft/v2/`, 시험 조각 실측으로 가공 보정, 판 9 + 덧판 8 + SCD41 받침 조각 16, 사용률 70%). v1 (`docs/draft/v1/`) = 보정 전·실측 전 (커밋 4a98b63).
+  업체는 자투리를 돌려주지 않음 (시험 조각 결과) → 필요한 작은 조각은 모두 배치에 넣어 보냄.
 
 ---
 

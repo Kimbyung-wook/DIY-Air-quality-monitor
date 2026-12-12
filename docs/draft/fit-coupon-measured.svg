@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="2072" height="1864" viewBox="0 0 2072 1864">
+<svg xmlns="http://www.w3.org/2000/svg" width="2072" height="1903" viewBox="0 0 2072 1903">
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
 <defs><marker id="ar" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="context-stroke"/></marker><marker id="arp" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,1 L10,5 L0,9 z" fill="#7b1fa2"/></marker></defs>
-<rect width="2072" height="1864" fill="#fff"/>
+<rect width="2072" height="1903" fill="#fff"/>
 <text x="30.0" y="36.0" font-size="22" font-weight="700" fill="#111" text-anchor="start">끼움 시험 조각: 설계 ↔ 실측 비교 (가공용 아님)</text>
-<text x="30.0" y="62.0" font-size="13" font-weight="400" fill="#444" text-anchor="start">도면 fit-coupon.dxf 0d49b2a (포맥스 3T, 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)) · 측정 2026-12-12 사용자 버니어캘리퍼스, 업체 가공품 · 잰 곳 18</text>
+<text x="30.0" y="62.0" font-size="13" font-weight="400" fill="#444" text-anchor="start">도면 fit-coupon.dxf 0d49b2a (포맥스 3T, 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)) · 측정 2026-12-12 사용자 버니어캘리퍼스, 업체 가공품 · 잰 곳 19</text>
 <text x="30.0" y="84.0" font-size="12" font-weight="400" fill="#555" text-anchor="start">표기 "설계 / 실측 (차이)", 좁은 홈은 아래 세 줄 설 · 실 · 차. 실측한 곳만 표시 (CSV에 값을 넣으면 그 곳이 나타남). 조각 사이는 치수 자리로 벌림 (실제 배치는 fit-coupon.svg)</text>
 <rect x="30" y="96" width="14" height="10" fill="#d84315"/>
 <text x="50.0" y="106.0" font-size="12" font-weight="700" fill="#d84315" text-anchor="start">넓음 (+)</text>
@@ -43,6 +43,10 @@
 <line x1="216.9" y1="619.1" x2="184.9" y2="619.1" stroke="#999" stroke-width="0.6" />
 <line x1="188.9" y1="899.1" x2="188.9" y2="619.1" stroke="#2e7d32" stroke-width="1.0" marker-start="url(#ar)" marker-end="url(#ar)"/>
 <text x="182.9" y="763.1" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">설계 40 / 실측 40 (+0.00)</text>
+<line x1="262.4" y1="327.2" x2="224.1" y2="327.2" stroke="#999" stroke-width="0.6" />
+<line x1="262.4" y1="257.2" x2="224.1" y2="257.2" stroke="#999" stroke-width="0.6" />
+<line x1="228.1" y1="327.2" x2="228.1" y2="257.2" stroke="#2e7d32" stroke-width="1.0" marker-start="url(#ar)" marker-end="url(#ar)"/>
+<text x="224.1" y="292.2" font-size="10" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(-90 224.1 292.2)">설계 10 / 실측 10.02 (+0.02)</text>
 <line x1="1063.9" y1="287.3" x2="1063.9" y2="228.7" stroke="#999" stroke-width="0.6" />
 <line x1="1168.9" y1="287.3" x2="1168.9" y2="228.7" stroke="#999" stroke-width="0.6" />
 <line x1="1063.9" y1="232.7" x2="1168.9" y2="232.7" stroke="#d84315" stroke-width="1.0" marker-start="url(#ar)" marker-end="url(#ar)"/>
@@ -131,15 +135,19 @@
 <text x="445.8" y="1521.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">138</text>
 <text x="539.7" y="1521.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">137.57</text>
 <text x="633.5" y="1521.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.43</text>
+<text x="30.0" y="1540.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">A 바깥 세로</text>
+<text x="445.8" y="1540.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
+<text x="539.7" y="1540.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">40</text>
+<text x="633.5" y="1540.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">+0.00</text>
 <text x="700.6" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="start">위치</text>
 <text x="1116.4" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">설계</text>
 <text x="1210.3" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">실측</text>
 <text x="1304.1" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">차이</text>
 <line x1="700.6" y1="1407.0" x2="1357.2" y2="1407.0" stroke="#bbb" stroke-width="0.8" />
-<text x="700.6" y="1426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">A 바깥 세로</text>
-<text x="1116.4" y="1426.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
-<text x="1210.3" y="1426.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">40</text>
-<text x="1304.1" y="1426.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">+0.00</text>
+<text x="700.6" y="1426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">B 노치 깊이</text>
+<text x="1116.4" y="1426.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">10</text>
+<text x="1210.3" y="1426.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">10.02</text>
+<text x="1304.1" y="1426.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="end">+0.02</text>
 <text x="700.6" y="1445.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">B 바깥 가로</text>
 <text x="1116.4" y="1445.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">138</text>
 <text x="1210.3" y="1445.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">137.58</text>
@@ -160,47 +168,48 @@
 <text x="1116.4" y="1521.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">2.70</text>
 <text x="1210.3" y="1521.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">3.00</text>
 <text x="1304.1" y="1521.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">+0.30</text>
+<text x="700.6" y="1540.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">B 통기구 길이</text>
+<text x="1116.4" y="1540.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">15</text>
+<text x="1210.3" y="1540.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">15.3</text>
+<text x="1304.1" y="1540.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">+0.30</text>
 <text x="1371.2" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="start">위치</text>
 <text x="1787.0" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">설계</text>
 <text x="1880.9" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">실측</text>
 <text x="1974.7" y="1402.0" font-size="11" font-weight="700" fill="#666" text-anchor="end">차이</text>
 <line x1="1371.2" y1="1407.0" x2="2027.8" y2="1407.0" stroke="#bbb" stroke-width="0.8" />
-<text x="1371.2" y="1426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">B 통기구 길이</text>
-<text x="1787.0" y="1426.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">15</text>
-<text x="1880.9" y="1426.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">15.3</text>
-<text x="1974.7" y="1426.0" font-size="11" font-weight="700" fill="#d84315" text-anchor="end">+0.30</text>
-<text x="1371.2" y="1445.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">통기구 끝 ↔ 끼운 판 끝</text>
-<text x="1787.0" y="1445.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">—</text>
-<text x="1880.9" y="1445.0" font-size="11" font-weight="700" fill="#7b1fa2" text-anchor="end">0.75</text>
-<text x="1974.7" y="1445.0" font-size="11" font-weight="700" fill="#7b1fa2" text-anchor="end"></text>
-<text x="1371.2" y="1464.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">C 바깥 가로</text>
+<text x="1371.2" y="1426.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">통기구 끝 ↔ 끼운 판 끝</text>
+<text x="1787.0" y="1426.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">—</text>
+<text x="1880.9" y="1426.0" font-size="11" font-weight="700" fill="#7b1fa2" text-anchor="end">0.75</text>
+<text x="1974.7" y="1426.0" font-size="11" font-weight="700" fill="#7b1fa2" text-anchor="end"></text>
+<text x="1371.2" y="1445.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">C 바깥 가로</text>
+<text x="1787.0" y="1445.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
+<text x="1880.9" y="1445.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">39.83</text>
+<text x="1974.7" y="1445.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.17</text>
+<text x="1371.2" y="1464.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">C 바깥 세로</text>
 <text x="1787.0" y="1464.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
 <text x="1880.9" y="1464.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">39.83</text>
 <text x="1974.7" y="1464.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.17</text>
-<text x="1371.2" y="1483.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">C 바깥 세로</text>
+<text x="1371.2" y="1483.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">D 가로 (톱니·혀 포함)</text>
 <text x="1787.0" y="1483.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
-<text x="1880.9" y="1483.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">39.83</text>
-<text x="1974.7" y="1483.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.17</text>
-<text x="1371.2" y="1502.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">D 가로 (톱니·혀 포함)</text>
-<text x="1787.0" y="1502.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">40</text>
-<text x="1880.9" y="1502.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">39.92</text>
-<text x="1974.7" y="1502.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.08</text>
-<text x="1371.2" y="1521.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">D 전체 세로 (톱니·혀 포함)</text>
-<text x="1787.0" y="1521.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">25.8</text>
-<text x="1880.9" y="1521.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">25.56</text>
-<text x="1974.7" y="1521.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.24</text>
-<text x="30.0" y="1562.0" font-size="15" font-weight="700" fill="#222" text-anchor="start">요약 (CSV에서 자동 계산)</text>
-<text x="40.0" y="1582.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 닫힌 포켓 홈 (A 슬롯 폭): 잰 4/13곳, 차이 +0.40 (평균 +0.40)</text>
-<text x="40.0" y="1602.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 공구 한 번 지나간 홈 (B 통기구 폭·길이): 잰 2/2곳, 차이 +0.30 (평균 +0.30)</text>
-<text x="40.0" y="1622.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 구멍 (A 인서트, B USB-C): 잰 2/5곳, 차이 +0.30 ~ +0.35 (평균 +0.32)</text>
-<text x="40.0" y="1642.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 바깥 윤곽·톱니·혀 (A·B·C·D): 잰 8/12곳, 차이 −0.43 ~ +0.00 (평균 −0.22)</text>
-<text x="30.0" y="1674.0" font-size="15" font-weight="700" fill="#222" text-anchor="start">해석 메모 (2026-12-12 1차 실측 기준)</text>
-<text x="40.0" y="1694.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 실제 절삭 지름 약 3.0 (공칭 Ø2.7): 공구가 한 번 지나간 통기구 폭이 3.00, 길이도 +0.30</text>
-<text x="40.0" y="1714.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 닫힌 포켓 홈 (A 슬롯) +0.40: 한쪽 +0.20씩 넓음. 공구 한 번 통과 홈 (통기구) +0.30</text>
-<text x="40.0" y="1734.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 판 두께 3.00 = 생성기 TW_REAL 3 가정 그대로</text>
-<text x="40.0" y="1754.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 바깥은 −0.08 ~ −0.43으로 고르지 않음 (A 세로만 0, 평균 약 −0.2), 구멍·홈은 +0.30 ~ +0.40 (슬롯은 +0.40으로 일정)</text>
-<text x="40.0" y="1774.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· A 가로(긴 변)만 −0.43 (138 → 137.57), 세로 0 (40.00): 원인 미정 (모따기 모서리 포함 여부·기계 축 차이 등). C 39.83 × 39.83 (−0.17), D 39.92 × 25.56 (−0.08 · −0.24)</text>
-<text x="40.0" y="1794.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 긴 변 138은 A·B 모두 −0.42~−0.43으로 같음 → 긴 방향(가로) 축 배율 약 −0.3% 가능성</text>
-<text x="40.0" y="1814.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· USB-C 구멍은 +0.30~+0.35로 슬롯(+0.40)보다 작음</text>
-<text x="40.0" y="1834.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 본 가공 규칙 (틈·공구 보정)은 바깥 윤곽을 잰 뒤 정함 (DEC-HW-19, build-manual §4.2.1)</text>
+<text x="1880.9" y="1483.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">39.92</text>
+<text x="1974.7" y="1483.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.08</text>
+<text x="1371.2" y="1502.0" font-size="11" font-weight="400" fill="#333" text-anchor="start">D 전체 세로 (톱니·혀 포함)</text>
+<text x="1787.0" y="1502.0" font-size="11" font-weight="400" fill="#555" text-anchor="end">25.8</text>
+<text x="1880.9" y="1502.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">25.56</text>
+<text x="1974.7" y="1502.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="end">−0.24</text>
+<text x="30.0" y="1581.0" font-size="15" font-weight="700" fill="#222" text-anchor="start">요약 (CSV에서 자동 계산)</text>
+<text x="40.0" y="1601.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 닫힌 포켓 홈 (A 슬롯 폭): 잰 4/13곳, 차이 +0.40 (평균 +0.40)</text>
+<text x="40.0" y="1621.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 열린 노치 (B 노치 폭): 잰 1/13곳, 차이 +0.02 (평균 +0.02)</text>
+<text x="40.0" y="1641.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 공구 한 번 지나간 홈 (B 통기구 폭·길이): 잰 2/2곳, 차이 +0.30 (평균 +0.30)</text>
+<text x="40.0" y="1661.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 구멍 (A 인서트, B USB-C): 잰 2/5곳, 차이 +0.30 ~ +0.35 (평균 +0.32)</text>
+<text x="40.0" y="1681.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 바깥 윤곽·톱니·혀 (A·B·C·D): 잰 8/12곳, 차이 −0.43 ~ +0.00 (평균 −0.22)</text>
+<text x="30.0" y="1713.0" font-size="15" font-weight="700" fill="#222" text-anchor="start">해석 메모 (2026-12-12 1차 실측 기준)</text>
+<text x="40.0" y="1733.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 실제 절삭 지름 약 3.0 (공칭 Ø2.7): 공구가 한 번 지나간 통기구 폭이 3.00, 길이도 +0.30</text>
+<text x="40.0" y="1753.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 닫힌 포켓 홈 (A 슬롯) +0.40: 한쪽 +0.20씩 넓음. 공구 한 번 통과 홈 (통기구) +0.30</text>
+<text x="40.0" y="1773.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 판 두께 3.00 = 생성기 TW_REAL 3 가정 그대로</text>
+<text x="40.0" y="1793.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 바깥은 −0.08 ~ −0.43으로 고르지 않음 (A 세로만 0, 평균 약 −0.2), 구멍·홈은 +0.30 ~ +0.40 (슬롯은 +0.40으로 일정)</text>
+<text x="40.0" y="1813.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· A 가로(긴 변)만 −0.43 (138 → 137.57), 세로 0 (40.00): 원인 미정 (모따기 모서리 포함 여부·기계 축 차이 등). C 39.83 × 39.83 (−0.17), D 39.92 × 25.56 (−0.08 · −0.24)</text>
+<text x="40.0" y="1833.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 긴 변 138은 A·B 모두 −0.42~−0.43으로 같음 → 긴 방향(가로) 축 배율 약 −0.3% 가능성</text>
+<text x="40.0" y="1853.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· USB-C 구멍은 +0.30~+0.35로 슬롯(+0.40)보다 작음</text>
+<text x="40.0" y="1873.0" font-size="12" font-weight="400" fill="#333" text-anchor="start">· 본 가공 규칙 (틈·공구 보정)은 바깥 윤곽을 잰 뒤 정함 (DEC-HW-19, build-manual §4.2.1)</text>
 </svg>

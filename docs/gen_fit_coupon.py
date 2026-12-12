@@ -62,7 +62,7 @@ for i, c in enumerate(CS):
     w = T2 + 2 * c
     a_holes.append(("p", DB(RECT(cx - w / 2, sy0, cx + w / 2, sy0 + SLOT_L), True, "A")))
     a_desc.append(f"두 장 {w:.2f}")
-INS_TRY = (G.INS_HOLE - 0.2, G.INS_HOLE, G.INS_HOLE + 0.2)
+INS_TRY = (4.2, 4.4, 4.6)   # 주문한 조각(0d49b2a) 그대로 고정 (본 생성기 INS_HOLE은 2026-12-12 Ø4.2로 바뀜)
 for i, d in enumerate(INS_TRY):
     a_holes.append(("c", AX + X_RIGHT + 2.0 + 7.0, AY + 9 + 11 * i, d / 2))
 PIECES.append(("A", DB(a_out, False, "A"), a_holes,

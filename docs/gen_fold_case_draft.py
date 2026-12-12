@@ -2,10 +2,10 @@
 """Z접기 판 전개 평면도 + 케이스 끼움 초안 (DEC-HW-13, DES-HW-01).
 
 실행: python docs/gen_fold_case_draft.py
-  → docs/draft/fold-panel-top.svg     (1) Z접기 판을 펼친 평면도, 부품면(위)에서 봄
-  → docs/draft/case-fold-assembly.svg (2) 케이스 + 접은 판의 끼움 (평면·정면·측면 단면, 귀 상세, 바닥·뚜껑, 옆벽·앞벽,
+  → docs/draft/v2/fold-panel-top.svg     (1) Z접기 판을 펼친 평면도, 부품면(위)에서 봄
+  → docs/draft/v2/case-fold-assembly.svg (2) 케이스 + 접은 판의 끼움 (평면·정면·측면 단면, 귀 상세, 바닥·뚜껑, 옆벽·앞벽,
                                     TFT 받침판, 판 목록, 깊이 쌓기 표, 겹침 검사)
-  → docs/draft/case-sheet-layout.svg (3) 포맥스 200 × 300 한 장 배치 (자를 선, 도그본) + docs/draft/case-sheet-layout.dxf (같은 배치, 업체 도면)
+  → docs/draft/v2/case-sheet-layout.svg (3) 포맥스 200 × 300 한 장 배치 (자를 선, 도그본) + docs/draft/v2/case-sheet-layout.dxf (같은 배치, 업체 도면)
     + case-sheet-layout-preview.png (DXF를 다시 읽은 레이어 색 미리보기, ezdxf·matplotlib·pillow 있을 때) + .dwg (ODA File Converter 있을 때)
   표준 출력: 판 1 부품별 필요 깊이, 깊이 쌓기 표, 겹침 검사 (겹치면 "경고")
 
@@ -35,7 +35,8 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
   DXF 내보내기 → docs/draft/case-sheet-layout.dxf (R12, mm, 한글 글자는 ANSI_949). 바깥 깊이 59.5 → 60.6
 - 가공 보정 규칙 (2026-12-12, 사용자 승인, 끼움 시험 조각 실측): 실제 공구 약 Ø3.0 (업체 경로는 명목 2.7) →
   판 한 장 홈·노치 자를 선 2.7 (공구 한 번 → 실제 3.0, 틈 0), 두 장 5.6 (→ 6.0), 판 끝이 앉는 닫힌 홈 끝·귀 노치 바닥은 0.75 더 깎음
-  (도그본 대신, 모서리 살짝 눌림), 받는 노치 길이·혀 구멍 길이·TFT 창 = 원하는 실제 − 0.4. USB-C·통기구·바깥선·인서트 구멍은 그대로
+  (도그본 대신, 모서리 살짝 눌림), 받는 노치 길이·혀 구멍 길이·TFT 창 = 원하는 실제 − 0.4. USB-C·통기구·바깥선은 그대로.
+  v2 (2026-12-12): 출력 docs/draft/v2/ (v1 = 커밋 4a98b63, docs/draft/v1/), 인서트 구멍 Ø4.2 (열 압입), 덧판 8장, SCD41 받침 조각 배치
 
 부품 치수의 기준은 docs/parts/<부품>/README.md (각 폴더 gen_*.py 상수). 여기서는 import하지 않고 옮겨 적음.
 원칙 (docs/measurements/2026-12-04-part-dimensions.md): 공식 값 우선, 케이스 자리·창·구멍은 공식 값 + 여유 0.2
@@ -48,12 +49,24 @@ import os
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: 출력 파일은 docs/draft/), 생성기는 docs/에
+# 판 구분 (2026-12-12 사용자): 본 케이스(시제작품) 도면은 docs/draft/v2/ (가공 보정 반영). v1 = 보정 전·시험 조각 실측 전 출력,
+# docs/draft/v1/에 그대로 보존 (다시 만들지 않음, 재현은 커밋 V1_COMMIT). 시험 조각 도면은 docs/draft/ 그대로
+VERSION = "v2"
+V1_COMMIT = "4a98b63"
+CASE_DIR = os.path.join(OUT_DIR, VERSION)
+VERSION_NOTE = f"{VERSION} (가공 보정 반영 2026-12-12) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
 DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
 
 
 def out_path(name):
     os.makedirs(OUT_DIR, exist_ok=True)
     return os.path.join(OUT_DIR, name)
+
+
+def case_path(name):
+    """본 케이스 도면 출력 (docs/draft/v2/)."""
+    os.makedirs(CASE_DIR, exist_ok=True)
+    return os.path.join(CASE_DIR, name)
 
 
 def dxf_to_dwg(dxf_path):
@@ -179,7 +192,9 @@ TW = 3.0            # 케이스 판(앞벽·옆벽·바닥·뚜껑) 포맥스 �
 CLR_SIDE = 0.1      # 판 몸통 ↔ 옆벽 틈
 EAR_W = CLR_SIDE + TW           # 귀 돌출 = 틈 + 벽 두께 → 귀 끝 = 옆벽 바깥면
 EAR_H = 10.0        # 귀 길이 (= 귀가 앉는 옆벽 위 노치 깊이)
-EAR_CUT = EAR_H + SEAT_OVER   # 귀 노치 자를 선 깊이 (2026-12-12 규칙 3: 0.75 더 → 귀 모서리가 노치 둥근 바닥에 살짝 눌리며 깊이 EAR_H에 앉음. 노치 깊이 실측 +0.02)
+# 귀 노치 자를 선 깊이 (2026-12-12 규칙 3): 노치 바닥 깊이 방향은 보정 0 (시험 조각 B 노치 깊이 도면 10 → 실측 10.02, 사용자
+# "눌린 걸 고려하면 10 정확"). 판 한 장 노치는 공구 한 번(2.7)이라 바닥이 반원 → 반원 꼭대기 = 귀가 앉을 높이 + SEAT_OVER
+EAR_CUT = EAR_H + SEAT_OVER
 TONGUE_RECESS = 0.2  # 혀 끝을 케이스 바깥면보다 들어가게
 TONGUE = TW - TONGUE_RECESS     # 혀 길이 1.8
 TONGUE_L = 20.0     # 혀 폭 (판 폭의 절반 이하)
@@ -376,7 +391,9 @@ Z_DBL_B = Z_PLATE_B + DBL_T               # 덧판 뒷면 13.0 (인서트 4곳 �
 TFT_SPACER = TFT_SD_H                     # 인서트 앞 돌출 = SD 슬롯 높이 3.4 5) (실측 후 박는 깊이로 맞춤)
 INS_GRIP = TP + DBL_T                     # 인서트가 무는 포맥스 4 (사용자 2026-12-05, ~~받침판 2만~~)
 INS_BACK = INS_L - TFT_SPACER - INS_GRIP  # 덧판 뒤로 나오는 길이 0.6 (~~받침판 뒤 0.3~~)
-INS_HOLE = INS_D - 0.2                    # 받침판·덧판 구멍 (인서트 바깥지름 − 0.2) 3)
+# 받침판·덧판 인서트 구멍 (2026-12-12 사용자 확정): 열 압입 (인두로 가열해 박음) 기준. 시험 조각 A Ø4.6(도면)이 딱 맞음 →
+# 더 작게 Ø4.2 (시험 조각 A의 가장 작은 값, 실제 약 4.5~4.6 예상). ~~INS_D − 0.2 = 4.4~~
+INS_HOLE = 4.2
 TFT_BOLT_L = 6.0                          # M3 × 6: PCB 1.6 + 인서트 안 4.4 (인서트 8 안에서 끝남)
 Z_NUT_B = Z_DBL_B + INS_BACK              # 인서트 뒤 끝 13.6 (~~10.8~~)
 Z_PIN_B = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT   # 핀 끝 10.1
@@ -1552,8 +1569,9 @@ class Svg:
     def save(self, name):
         self.o[0] = f'<svg xmlns="http://www.w3.org/2000/svg" width="{self.w}" height="{self.h}" viewBox="0 0 {self.w} {self.h}">'
         self.o[3] = f'<rect x="0" y="0" width="{self.w}" height="{self.h}" fill="#ffffff"/>'
+        self.text(self.w - 24, 18, VERSION_NOTE, 12, "#c62828", 700, "end")
         self.e("</svg>")
-        path = out_path(name)
+        path = case_path(name)
         with open(path, "w", encoding="utf-8", newline="\n") as f:
             f.write("\n".join(self.o))
         print("wrote", path)
@@ -2839,7 +2857,7 @@ def draw_assembly():
 # 2026-12-04 사용자 승인: 케이스 판 + Z판 3 + TFT 받침판을 포맥스 한 장(200 × 300)에서 자름 (2026-12-09 3T, ~~2T~~). 판 결 없음 → 방향 자유.
 # 외곽선은 E·G·H·Z판·받침판 그림과 같은 실제 윤곽(톱니·귀·혀·노치·구멍·창·통기구).
 # 2026-12-05 제작성: 자를 선(이 배치도·DXF)에만 끼움 안쪽 모서리 도그본 (반지름 DOGBONE_R = TOOL_D / 2), 받침판 핀헤더 창은 장원형,
-# TFT 받침판 덧판 4장도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/case-sheet-layout.dxf (R12, mm)
+# TFT 받침판 덧판 4장도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/v2/case-sheet-layout.dxf (R12, mm)
 SHEET_W, SHEET_H = 200.0, 300.0
 SHEET_GAP = TOOL_D  # 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공"). ~~따로 2.0~~ → 2026-12-05 TOOL_D에서
 
@@ -3054,8 +3072,8 @@ def sheet_check(placed):
     gmin = min(max(max(b[0] - a[2], a[0] - b[2]), max(b[1] - a[3], a[1] - b[3]))
                for i, (_n, _o, _h, a) in enumerate(placed) for (_m, _p, _g, b) in placed[i + 1:])
     used = sum(_area(path_flat(o, 3.0)) - sum(_area(path_flat(h[1], 3.0)) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
-    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 덧판 {len(placed) - 9}, 위 두 열 + 아래 띠): " +
-                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 왼쪽 열 {' + '.join(SHEET_COLS[0])} / 오른쪽 열 {' + '.join(SHEET_COLS[1])} (눕힘) / 아래 띠 {' + '.join(SHEET_BAND)} (세움) + 덧판은 남는 칸"))
+    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 덧판 {sum(1 for p in placed if p[0].startswith('덧판'))} + 받침 {sum(1 for p in placed if p[0].startswith('받침'))}, 위 두 열 + 아래 띠): " +
+                                 (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 왼쪽 열 {' + '.join(SHEET_COLS[0])} / 오른쪽 열 {' + '.join(SHEET_COLS[1])} (눕힘) / 아래 띠 {' + '.join(SHEET_BAND)} (세움) + 덧판·받침 조각은 남는 칸"))
     (warn if gmin < SHEET_GAP - 1e-9 else ok).append(f"판끼리 최소 간격 {gmin:.1f} (외곽 사각 기준) ≥ SHEET_GAP {SHEET_GAP:g} = 공구 지름 TOOL_D 3)")
     return warn, ok, used
 
@@ -3078,26 +3096,87 @@ def _riser_slots():
     return slots[:RISER_N]
 
 
-RISER_ON_SHEET = False   # 2026-12-05 사용자: 받침은 대충 잘라 만듦 → 판 배치도에서 뺌 (조립도·부품 그림에는 그대로)
-for _i, (_x, _y) in enumerate(_riser_slots() if RISER_ON_SHEET else []):
-    SHEET.append((f"받침{_i + 1}", _P(_rect_pts(_x, _y, _x + RISER_W, _y + RISER_L)), [], (_x, _y, _x + RISER_W, _y + RISER_L)))
-# 덧판 4장 (2026-12-05 사용자 "남는 조각에서 손으로 또는 들어가면 판에"): 들어가는 가장 작은 남는 칸 왼쪽 위에 2 × 2 → CNC로 구멍까지 정확히
+# 업체는 자투리를 돌려주지 않음 (2026-12-12 시험 조각 결과) → 필요한 작은 조각은 모두 배치에 넣음.
+# ~~RISER_ON_SHEET = False (2026-12-05: 받침은 남는 조각으로 손으로 자름)~~ → 2026-12-12 사용자 "넉넉히": 덧판 뒤 남는 칸에 들어가는 만큼
+RISER_ON_SHEET = True
+# 덧판 (2026-12-05 사용자 "남는 조각에서 손으로 또는 들어가면 판에", 2026-12-12 사용자: 4 → 2벌 8장): 들어가는 가장 작은 남는 칸 왼쪽 위에
+# 4 × 2 (또는 2 × 4) 한 덩어리 → CNC로 구멍까지 정확히. 안 들어가면 2 × 2 두 덩어리
 DBL_ON_SHEET = True
+DBL_SETS = 2
 DBL_BLOCK = None
+DBL_BLOCKS = []
+
+
+def _dbl_named():
+    out = []
+    for k in range(DBL_SETS):
+        for n, o, h, w in doubler_pieces():
+            out.append((n + (f" {k + 1}" if DBL_SETS > 1 else ""), o, h, w))
+    return out
+
+
+def _place_grid(items, cols, x0, y0, w, h):
+    for j, (n, o, hh, _w) in enumerate(items):
+        SHEET.append(_place(n, o, hh, x0 + (j % cols) * (w + SHEET_GAP), y0 + (j // cols) * (h + SHEET_GAP), False))
+
+
 if DBL_ON_SHEET:
-    _need = 2 * DBL_W + SHEET_GAP
-    _fit = sorted((r for r in sheet_free_rects() if r[2] - r[0] >= _need - 1e-9 and r[3] - r[1] >= _need - 1e-9),
-                  key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
-    if _fit:
-        _fx, _fy = _fit[0][0], _fit[0][1]
-        DBL_BLOCK = (_fx, _fy, _fx + _need, _fy + _need)
-        for _j, (_n, _o, _h, _w) in enumerate(doubler_pieces()):
-            SHEET.append(_place(_n, _o, _h, _fx + (_j % 2) * (DBL_W + SHEET_GAP), _fy + (_j // 2) * (DBL_W + SHEET_GAP), False))
+    _items = _dbl_named()
+    _span = lambda k: k * DBL_W + (k - 1) * SHEET_GAP
+    _fr = sheet_free_rects()
+    _opts = []
+    for cols in (4, 2):
+        rows = math.ceil(len(_items) / cols)
+        for r in _fr:
+            if r[2] - r[0] >= _span(cols) - 1e-9 and r[3] - r[1] >= _span(rows) - 1e-9:
+                _opts.append(((r[2] - r[0]) * (r[3] - r[1]), cols, rows, r))
+    if _opts:
+        _a, cols, rows, r = min(_opts, key=lambda t: t[0])
+        _place_grid(_items, cols, r[0], r[1], DBL_W, DBL_W)
+        DBL_BLOCKS.append((r[0], r[1], r[0] + _span(cols), r[1] + _span(rows)))
+    else:   # 2 × 2 덩어리로 나눠 넣음
+        for k in range(0, len(_items), 4):
+            _fit = sorted((r for r in sheet_free_rects() if r[2] - r[0] >= _span(2) - 1e-9 and r[3] - r[1] >= _span(2) - 1e-9),
+                          key=lambda r: (r[2] - r[0]) * (r[3] - r[1]))
+            if not _fit:
+                break
+            _place_grid(_items[k:k + 4], 2, _fit[0][0], _fit[0][1], DBL_W, DBL_W)
+            DBL_BLOCKS.append((_fit[0][0], _fit[0][1], _fit[0][0] + _span(2), _fit[0][1] + _span(2)))
+    DBL_BLOCK = DBL_BLOCKS[0] if DBL_BLOCKS else None
+DBL_PLACED = sum(1 for r in SHEET if r[0].startswith("덧판"))
+
+
+def _fill_risers():
+    """SCD41 받침 조각 (RISER_W × RISER_L 사각)을 남는 칸에 들어가는 만큼: 칸마다 두 방향 중 많이 들어가는 쪽으로 격자, 넣을 때마다 남는 칸 다시 셈."""
+    k = 0
+    while True:
+        best = None
+        for r in sheet_free_rects():
+            W, H = r[2] - r[0], r[3] - r[1]
+            for w, h in ((RISER_W, RISER_L), (RISER_L, RISER_W)):
+                nc, nr = int((W + SHEET_GAP + 1e-9) // (w + SHEET_GAP)), int((H + SHEET_GAP + 1e-9) // (h + SHEET_GAP))
+                if nc * nr and (best is None or nc * nr > best[0]):
+                    best = (nc * nr, r, w, h, nc, nr)
+        if best is None:
+            return k
+        _n, r, w, h, nc, nr = best
+        for i in range(nr):
+            for j in range(nc):
+                x, y = r[0] + j * (w + SHEET_GAP), r[1] + i * (h + SHEET_GAP)
+                k += 1
+                SHEET.append((f"받침{k}", _P(_rect_pts(x, y, x + w, y + h)), [], (x, y, x + w, y + h)))
+
+
+RISER_PLACED = _fill_risers() if RISER_ON_SHEET else 0
 _sw, _so, SHEET_USED = sheet_check(SHEET)
-if DBL_ON_SHEET and DBL_BLOCK is None:
-    _sw.append("덧판 4장이 남는 칸에 안 들어감 → 손으로 자름 (DBL_ON_SHEET)")
+if DBL_ON_SHEET and DBL_PLACED < DBL_SETS * 4:
+    _sw.append(f"덧판 {DBL_SETS * 4}장 중 {DBL_PLACED}장만 남는 칸에 들어감 (DBL_SETS)")
+if RISER_ON_SHEET and RISER_PLACED < 2 * RISER_N:
+    _sw.append(f"SCD41 받침 조각 {RISER_PLACED}장 < 목표 {2 * RISER_N}장 (필요 {RISER_N} + 여분)")
+_so.append(f"작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 받침판 덧판 {DBL_PLACED}장 ({DBL_SETS}벌, 한 벌 4), "
+           f"SCD41 받침 조각 {RISER_PLACED}장 ({RISER_W:g} × {RISER_L:g}, 필요 {RISER_N} + 여분 {RISER_PLACED - RISER_N})")
 SHEET_FREE = sheet_free_rects()   # 큰 것부터
-_so.append(f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}, 덧판 포함), 남는 곳 (간격 뺀): " +
+_so.append(f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}% (구멍 뺀 판 넓이 {SHEET_USED:.0f} / {SHEET_W * SHEET_H:.0f}, 덧판·받침 조각 포함), 남는 곳 (간격 뺀): " +
            ", ".join(f"{r[2] - r[0]:.1f} × {r[3] - r[1]:.1f}" for r in SHEET_FREE))
 
 
@@ -3132,7 +3211,7 @@ def fab_check():
     # 2) 살 (도그본 포함 모양): 모든 판 ≥ MIN_RIB, 케이스 판(앞벽·옆벽·바닥·뚜껑) 가장자리 ≥ MIN_EDGE, 통기구·슬롯 사이 ≥ VENT_RIB.
     # 2026-12-12: 실제 공구 Ø3.0 기준 → 자를 선 살에서 구멍 한쪽 POCKET_GROW/2, 바깥선 한쪽 OUT_SHRINK를 뺀 값으로 검사
     # 케이스 판 구멍끼리 (통기구·슬롯)는 통기구를 보정하지 않으므로 (규칙 5) 자를 선 기준 VENT_RIB 그대로.
-    # 인서트 구멍 (원, 받침판·덧판)은 실측 전이라 (규칙 7) 커짐을 빼지 않고 메모로 (아래 "확인 필요")
+    # 인서트 구멍 (원, 받침판·덧판)은 커짐을 따로 메모에서 뺌 (아래 인서트 항목)
     LOSS = {"가장자리": 2 * OUT_SHRINK, "구멍↔가장자리": POCKET_GROW / 2 + OUT_SHRINK, "구멍끼리": POCKET_GROW}
     LOSS_CASE = dict(LOSS, 구멍끼리=0.0)
     LOSS_INS = {"가장자리": 2 * OUT_SHRINK, "구멍↔가장자리": OUT_SHRINK, "구멍끼리": POCKET_GROW / 2}
@@ -3148,7 +3227,7 @@ def fab_check():
     bad = [f"{n} {kind} {d:.2f} < {need:g} (근처 {at[0]:.1f}, {at[1]:.1f})" for (n, kind), (d, need, at) in worst.items() if d < need - 0.02]
     lst = sorted(worst.items(), key=lambda kv: kv[1][0])
     (warn if bad else ok).append(
-        f"살 (자를 선 사이 재료, 실제 공구 Ø{TOOL_REAL:g}로 구멍 한쪽 +{POCKET_GROW / 2:g}·바깥선 한쪽 −{OUT_SHRINK:g} 뺀 값. 통기구 사이는 자를 선 기준, 인서트 구멍 커짐은 실측 후): 모든 판 ≥ MIN_RIB {MIN_RIB:g}, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE {MIN_EDGE:g}, 케이스 판 구멍끼리 ≥ VENT_RIB {VENT_RIB:g}. "
+        f"살 (자를 선 사이 재료, 실제 공구 Ø{TOOL_REAL:g}로 구멍 한쪽 +{POCKET_GROW / 2:g}·바깥선 한쪽 −{OUT_SHRINK:g} 뺀 값. 통기구 사이는 자를 선 기준, 인서트 구멍 커짐은 아래 인서트 항목): 모든 판 ≥ MIN_RIB {MIN_RIB:g}, 케이스 판 가장자리·구멍 둘레 ≥ MIN_EDGE {MIN_EDGE:g}, 케이스 판 구멍끼리 ≥ VENT_RIB {VENT_RIB:g}. "
         + ("좁음: " + "; ".join(bad) if bad else "가장 좁은 곳 " + ", ".join(f"{n} {kind} {d:.2f}" for (n, kind), (d, _nd, _a) in lst[:6])))
     # 3) 도그본: 원이 모서리 점을 지남 (끼우는 판 모서리가 끝까지 들어감), 개수. 판 끝 자리 SEAT_OVER 눌림 양
     R = DOGBONE_R
@@ -3167,9 +3246,9 @@ def fab_check():
     ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 틈 0), "
               f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 귀 노치 깊이 {EAR_CUT:g} (귀 {EAR_H:g} + {SEAT_OVER:g}), "
               f"받는 노치 길이·TFT 창 = 원하는 실제 − {POCKET_GROW:g}. USB-C {USB_HOLE[1]:g} × {USB_HOLE[0]:g}·통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
-    ok.append(f"확인 필요: 인서트 구멍 Ø{INS_HOLE:g} (M3 × 8 인서트 바깥지름 {INS_D:g} − 0.2) 그대로 — 시험 조각 A 인서트 구멍 실측 후 정함 "
-              f"(다른 구멍처럼 +0.3~0.4 커지면 약 Ø{INS_HOLE + POCKET_GROW:g} > 인서트 {INS_D:g} → 에폭시로 고정, DEC-HW-16. "
-              f"그때 받침판 인서트 ↔ 핀헤더 창 살 약 {worst[('TFT 받침판', '구멍끼리')][0] - POCKET_GROW / 2:.2f} < {MIN_RIB:g})")
+    ok.append(f"인서트 구멍 Ø{INS_HOLE:g} 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, "
+              f"실제 약 Ø{INS_HOLE + PASS_GROW:.1f}~{INS_HOLE + POCKET_GROW:.1f} < 인서트 {INS_D:g}. 받침판 인서트 ↔ 핀헤더 창 실제 살 약 "
+              f"{worst[('TFT 받침판', '구멍끼리')][0] - POCKET_GROW / 2:.2f} (구멍 커짐 포함). ~~Ø4.4~~")
     return warn, ok
 
 
@@ -3263,9 +3342,13 @@ def write_dxf(name="case-sheet-layout.dxf"):
             else:
                 x, y = fy(h[1], h[2])
                 g(0, "CIRCLE"); g(8, "CUT"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, float(h[3]))
-        if n.startswith("덧판"):      # 10 × 10 조각: "왼위" 처럼 위치만 (덧판 4장은 한 덩어리라 구별됨)
+        if n.startswith("덧판"):      # 10 × 10 조각: "왼위 1" 처럼 위치·벌만 (덧판은 한 덩어리라 구별됨)
             x, y = fy(bb[0] + 0.8, bb[3] - 0.8)
             dxf_text(g, x, y, 1.2, n.replace("덧판 ", ""))
+            continue
+        if n.startswith("받침"):      # SCD41 받침 조각 12 × 16: 이름만 작게
+            x, y = fy((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
+            dxf_text(g, x, y, 1.5, n, center=True)
             continue
         # 가운데 글자 (높이 3)가 구멍·통기구와 겹치면 작게 (바닥·뚜껑은 통기구 사이 여백에 높이 1.2~1.8)
         for sc, mg in ((1.0, 3.0), (0.6, 1.5), (0.4, 1.0)):
@@ -3277,12 +3360,12 @@ def write_dxf(name="case-sheet-layout.dxf"):
         x, y = fy(*at)
         dxf_text(g, x, y, 3.0 * sc, n, center=True)
     # 시트 아래 (시트 밖, 안 자름): 단위·재료·레이어 안내 (R12는 $INSUNITS 없음 → 글로 적음)
-    dxf_text(g, 0.0, -6.0, 3.0, f"본 가공 · 단위 mm, 1:1 · 원판 {SHEET_W:g} × {SHEET_H:g} · 포맥스(발포 PVC) {TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
+    dxf_text(g, 0.0, -6.0, 3.0, f"본 가공 {VERSION} (v1 = 커밋 {V1_COMMIT}) · 단위 mm, 1:1 · 원판 {SHEET_W:g} × {SHEET_H:g} · 포맥스(발포 PVC) {TW:g}T · CUT 레이어만 자름 (LABEL·SHEET는 안 자름)")
     dxf_text(g, 0.0, -11.0, 3.0, f"선 = 자를 선 (가공 보정 반영 2026-12-12): 공구 보정은 바깥선은 바깥쪽, 구멍은 안쪽 · 폭 {TOOL_D:g} 홈은 공구 한 번 · 도그본 R {DOGBONE_R:g} ({TOOL_NOTE})")
     dxf_tool_mark(g, 0.0, -17.0)
     g(0, "ENDSEC")
     g(0, "EOF")
-    path = out_path(name)
+    path = case_path(name)
     with open(path, "w", encoding=DXF_ENC, newline="\r\n") as fh:
         fh.write("\n".join(L) + "\n")
     print("wrote", path)
@@ -3401,14 +3484,16 @@ def draw_sheet():
              '<line x1="0" y1="0" x2="0" y2="3" stroke="#a5d6a7" stroke-width="0.6"/></pattern></defs>')
     o.append('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>')
     o.append(f'<rect x="0" y="0" width="{f(W)}" height="{f(H)}" fill="#ffffff"/>')
-    T(M, 9, f"포맥스 {TW:g}T 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5", 4.6, w=700)
-    _nr = RISER_N if RISER_ON_SHEET else 0
-    _rs = f"(+ SCD41 받침 조각 {RISER_N}장 {RISER_W:g} × {RISER_L:g}, 남는 칸에)" if RISER_ON_SHEET else "(SCD41 받침은 남는 조각으로 손으로 자름, 배치도에 없음)"
+    T(M, 9, f"포맥스 {TW:g}T 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 (1:1, 단위 mm) — 폴드 케이스 초안 5 · {VERSION}", 4.6, w=700)
+    _nr = RISER_PLACED
+    _rs = (f"(+ SCD41 받침 조각 {_nr}장 {RISER_W:g} × {RISER_L:g} = 필요 {RISER_N} + 여분, 남는 칸에. 업체가 자투리를 안 돌려줌)" if RISER_ON_SHEET
+           else "(SCD41 받침은 남는 조각으로 손으로 자름, 배치도에 없음)")
     _nd = sum(1 for r in SHEET if r[0].startswith("덧판"))
     T(M, 15.5, f"판 {len(SHEET) - _nr - _nd}장 {_rs}: 위 두 열은 눕힘, 아래 띠 (받침판·바닥·뚜껑)는 세움 + TFT 받침판 덧판 {_nd}장 (남는 칸). 간격 {SHEET_GAP:g} = 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE})", 3, "#555")
     T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
-    T(M, 26.5, f"외곽선 = 자를 선 (가공 보정 반영 2026-12-12, 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}, 판 끝 자리는 {SEAT_OVER:g} 더 깎음). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
+    T(M, 26.5, f"외곽선 = 자를 선 (가공 보정 반영 2026-12-12, 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}, 판 끝 자리는 {SEAT_OVER:g} 더 깎음). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/{VERSION}/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
+    T(M, 31, VERSION_NOTE, 2.6, "#c62828", 700)
     o.append(f'<rect x="{f(M)}" y="{f(TOPM)}" width="{f(SHEET_W)}" height="{f(SHEET_H)}" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>')
     for x0, y0, x1, y1 in SHEET_FREE:
         o.append(f'<rect x="{f(M + x0)}" y="{f(TOPM + y0)}" width="{f(x1 - x0)}" height="{f(y1 - y0)}" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>')
@@ -3424,6 +3509,9 @@ def draw_sheet():
         if n.startswith("덧판"):   # 10 × 10 조각: 가운데 인서트 구멍 아래에 짧은 이름만
             T((x0 + x1) / 2, y1 - 0.7, n.replace("덧판 ", ""), 1.5, "#0d47a1", 700, "middle")
             continue
+        if n.startswith("받침"):   # SCD41 받침 조각: 이름만
+            T((x0 + x1) / 2, (y0 + y1) / 2 + 0.6, n, 1.8, "#0d47a1", 700, "middle")
+            continue
         lx, ly = sheet_label_xy(n, holes, (x0, y0, x1, y1))   # 이름: 구멍·창을 피한 자리 (자동)
         cx, cy = M + lx, TOPM + ly
         small = x1 - x0 < 30
@@ -3431,12 +3519,12 @@ def draw_sheet():
         T(cx, cy + (2.8 if small else 3.6), f"{x1 - x0:.0f} × {y1 - y0:.0f}" if small else f"{x1 - x0:.1f} × {y1 - y0:.1f}", 1.8 if small else 2.4, "#455a64", 400, "middle", 'stroke="#fff" stroke-width="0.6" paint-order="stroke"')
     T(M, TOPM + SHEET_H + 7, f"판 이름 아래 숫자 = 외곽 (혀·귀까지 둘러싼 자를 크기, 이 배치 방향 가로 × 세로). 본체(혀·귀 뺀 판)는 조립도 F. 옆벽 오른 = 왼쪽 거울 (USB 구멍 없음).", 3, "#555")
     T(M, TOPM + SHEET_H + 12.5, "Z판: 판1·판2 귀 아래 경첩·선 따냄 (판1 오른쪽, 판2 왼쪽), 판3 창 (" + SEN_WIN_TXT + "·ZE07·SHT45·SCD41). 앞벽 아래 = 발 사다리꼴 따냄.", 3, "#555")
-    if DBL_BLOCK:
-        T(DBL_BLOCK[0] + M, DBL_BLOCK[3] + TOPM + 3.2, f"덧판 ×4 ({DBL_T:g}T {DBL_W:g} × {DBL_W:g}, 받침판 뒤 인서트 둘레)", 1.9, "#0d47a1", 700)
+    for _b in DBL_BLOCKS[:1]:
+        T(_b[0] + M, _b[3] + TOPM + 3.2, f"덧판 ×{DBL_PLACED} ({DBL_T:g}T {DBL_W:g} × {DBL_W:g}, {DBL_SETS}벌, 받침판 뒤 인서트 둘레)", 1.9, "#0d47a1", 700)
     T(M, TOPM + SHEET_H + 18, f"고정: 앞벽·옆벽·바닥 = 포맥스 접착제, 뚜껑·Z판 묶음·TFT 받침판 = 끼움 (뺄 수 있음, 2026-12-05 사용자). 생성기 docs/gen_fold_case_draft.py (TOOL_D·TW_REAL·SHEET_ORDER). 3) = 가정", 3, "#555")
     o.append(svg_tool_mark(M, TOPM + SHEET_H + 25))
     o.append("</svg>")
-    path = out_path("case-sheet-layout.svg")
+    path = case_path("case-sheet-layout.svg")
     with open(path, "w", encoding="utf-8", newline="\n") as fh:
         fh.write("\n".join(o))
     print("wrote", path)

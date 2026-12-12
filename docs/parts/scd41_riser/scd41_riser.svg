@@ -167,5 +167,5 @@
 <text x="824.0" y="814.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 테이프 두께 1.0 (가정)</text>
 <text x="824.0" y="836.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >• 대안: 조각을 테이프로 겹치면 4장 + 테이프 3 = 11 → SCD41 덮개 ↔ 판3 약 2.45</text>
 <text x="40.0" y="980.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >SCD41 덮개 윗면을 판3 □10 창에 가깝게 (틈 약 1.45, 케이스 생성기 검사) 올리려는 받침.</text>
-<text x="40.0" y="999.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >같은 포맥스 시트의 남는 칸에서 자름 (docs/draft/case-sheet-layout.svg).</text>
+<text x="40.0" y="999.0" font-size="11.5" font-weight="400" fill="#111111" text-anchor="start" >같은 포맥스 시트의 남는 칸에서 자름 (docs/draft/v2/case-sheet-layout.svg).</text>
 </svg>

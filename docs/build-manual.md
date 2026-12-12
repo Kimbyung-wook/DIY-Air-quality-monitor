@@ -14,7 +14,7 @@
 |---|---|---|
 | 0 [개요·안전](#1-개요안전) | 측정 항목·연동·안전 규칙·용어 | ⚠ CO 경보기 대체 아님, 5V 2A 어댑터 |
 | 1 [준비물](#2-준비물-부품소모품) · [장비](#3-장비공구소프트웨어) | 주요 부품 15종·소모품, 공구·PC 환경 | 미구매: USB-C 앵글 케이블·5V 2A 충전기 |
-| 2 [케이스 가공](#4-케이스-가공) | 포맥스 3T CNC 판 9장 + 덧판 4 (DXF) + 손작업 (SCD41 받침·덧판·인서트 에폭시·케이스 접착) | 끼움 시험 조각으로 공차 먼저 확정 |
+| 2 [케이스 가공](#4-케이스-가공) | 포맥스 3T CNC 판 9장 + 덧판 8 + SCD41 받침 조각 16 (DXF v2) + 손작업 (받침 쌓기·덧판 접착·인서트 열 압입·케이스 접착) | 끼움 시험 조각으로 공차 먼저 확정 |
 | 3 [조립](#5-조립) | 판1·2·3 부품·배선 (펼친 채) → 경첩 → 접기 → 케이스 끼움 | ⚠ 레인에 꽂고 뺄 때 USB 뽑음, ZE07 극성 |
 | 4 [펌웨어 업로드](#6-펌웨어-업로드) | 처음 USB (BOOT/EN), 이후 OTA | ⚠ `erase_flash` 금지 |
 | 5 [장비 통합 S0~S9](#7-장비-통합-단계별-bring-up) | 전원 → I2C → 센서 → ZE07 → 화면·터치 → 본 펌웨어 → Wi-Fi → API → Edge → 분압 | 터치 보정은 판을 접기 전 (S3) |
@@ -74,7 +74,7 @@
 
 ### 용어
 
-그림: [fold-panel-top.svg](draft/fold-panel-top.svg) (펼친 판) · [case-fold-assembly.svg](draft/case-fold-assembly.svg) (케이스)
+그림: [fold-panel-top.svg](draft/v2/fold-panel-top.svg) (펼친 판) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) (케이스)
 
 | 용어 | 뜻 |
 |---|---|
@@ -162,7 +162,7 @@
 | 실리콘 전선 28AWG | 미정 | 판 사이·TFT 배선 (2026-12-05 28AWG로 통일)[^awg-old] | 미구매 |
 | 양면 폼 테이프 약 1.0T | 1롤 | 부품 고정 (TAPE_T 1.0)[^foam] | 보유 여부 미정 |
 | tesa 천 테이프 | 1롤 | Z접기 판 경첩 2곳 (DEC-HW-13), 두께 0.3 (가정) | 미정 |
-| M3 황동 인서트 | 4 | TFT 받침판 + 덧판 (스페이서 겸용), **M3 × 8**, Ø4.6 (가정), 에폭시로 고정 (DEC-HW-16)[^ins8] | 미구매 |
+| M3 황동 인서트 | 4 | TFT 받침판 + 덧판 (스페이서 겸용), **M3 × 8**, Ø4.6 (가정), 인두로 **열 압입** (2026-12-12 사용자, ~~에폭시~~, DEC-HW-16)[^ins8] | 미구매 |
 | M3 × 6 볼트 | 4 | TFT → 받침판 인서트, 머리 Ø6 (가정)[^bolt] | 미구매 |
 | 포맥스 접착제 | 소량 | SCD41 받침 6장 겹침, TFT 받침판 덧판 4장, 케이스 앞벽·옆벽·바닥 (DEC-HW-15), 접착제 두께 0 (가정) | 미정 |
 | 2액형 에폭시 (5분 경화) | 소량 | TFT 받침판 인서트 4개 고정 (DEC-HW-16) **(제안)** | 미정 |
@@ -190,7 +190,7 @@
 | 장비 | 용도 | 근거 |
 |---|---|---|
 | 납땜 인두·땜납·플럭스 | 보드 핀·레인 띠 뒤·QT 끝·ZE07 핀·TFT 핀 납땜 | DES-HW-01, DEC-HW-11 |
-| 인두 | 납땜 (인서트는 열압입하지 않고 에폭시, DEC-HW-16)[^iron-ins] | 생성기 `INS_*` |
+| 인두 | 납땜 + M3 인서트 열 압입 (2026-12-12 사용자, ~~열압입하지 않고 에폭시~~, DEC-HW-16)[^iron-ins] | 생성기 `INS_*` |
 | 니퍼 | ZE07 핀을 약 1.8로 자름, TFT 핀을 헤더 위 2만 남김 | 생성기 `ZE_PIN_IN`, `TFT_PIN_LEFT` |
 | 커터·자 | SCD41 받침 조각 16 × 12 × 6장 손으로 자름 | scd41_riser |
 | **멀티미터** | 5V·3.3V 확인, 전압 보정 배율 `v5_scale`·`v33_scale`, 통전·단락 확인 | REQ-PWR-07 |
@@ -225,7 +225,10 @@
 
 ## 4. 케이스 가공
 
-포맥스 **3T** 한 장에서 CNC로 판 9장 + TFT 받침판 덧판 4장을 깎고, SCD41 받침·덧판 접착·인서트 에폭시·케이스 접착은 손으로 함. 공차는 끼움 시험 조각으로 먼저 확정.[^s4]
+포맥스 **3T** 한 장에서 CNC로 판 9장 + TFT 받침판 덧판 8장 + SCD41 받침 조각 16장을 깎고, 받침 쌓기·덧판 접착·인서트 열 압입·케이스 접착은 손으로 함. 공차는 끼움 시험 조각 실측으로 정한 가공 보정 규칙 (§4.2).[^s4][^v2]
+
+- 도면 판: **v2** = `docs/draft/v2/` (가공 보정 반영, 2026-12-12). **v1** = `docs/draft/v1/` (보정 전, 시험 조각 실측 전, 커밋 4a98b63 출력 그대로 보존)
+- 업체는 자투리를 돌려주지 않음 (2026-12-12 시험 조각 결과) → 필요한 작은 조각 (덧판·SCD41 받침)은 모두 배치에 넣음
 
 ### 4.1 구조 요약 (생성기 최신 그림 기준)
 
@@ -248,9 +251,9 @@
 - 앞벽 아래 발 7 (사다리꼴 따냄, 끝 폭 12 = 두께 × 4), 옆벽 발은 평평
 - BOOT/EN 구멍 없음 (판을 빼서 누름)
 
-![포맥스 판 배치](draft/case-sheet-layout.svg)
+![포맥스 판 배치](draft/v2/case-sheet-layout.svg)
 
-[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 그림 [case-sheet-layout.svg](draft/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/case-fold-assembly.svg) · [fold-panel-top.svg](draft/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
+[^s4]: 근거: [decisions.md](spec/decisions.md) DEC-HW-10·13, [design.md](spec/design.md) DES-HW-01, 그림 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) · [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) · [fold-panel-top.svg](draft/v2/fold-panel-top.svg), [parts/scd41_riser](parts/scd41_riser/README.md).
 [^case-depth]: 2026-12-05 레인 5단으로 판1 앞 공간 9.2 → 13.7 (깊이 +4.5). 근거 DES-HW-01 현재 기준, 생성기 출력.
 [^fit]: 2026-12-12 가공 보정 규칙 (시험 조각 실측, 사용자 승인, DEC-HW-21 예정): 자를 선은 실제 공구 약 Ø3.0을 고려해 그림 → §4.2 "가공 보정". ~~2026-12-04 사용자 공차 0.1/쪽~~.
 [^vent-comp]: 2026-12-12 보정 규칙 뒤 슬롯 실제 끝 기준으로 살 3.7을 다시 계산해 앞 칸 통기구 Z 16.2~23.2 → 15.9~23.5 (길이 7 → 7.6). 통기구 자체는 보정 안 함.
@@ -265,12 +268,12 @@
 
 | 항목 | 내용 | 상태 |
 |---|---|---|
-| 재료 | 포맥스 3T, 200 × 300 한 장 (사용률 64%, 덧판 4 포함)[^sheet] | |
-| 판 9장 + 덧판 4장 (외곽) | 아래 표, 덧판 10 × 10 (위 2장은 반원 따냄) | 그림 [case-sheet-layout.svg](draft/case-sheet-layout.svg) (1:1) |
-| 도면 형식 | **DXF [case-sheet-layout.dxf](draft/case-sheet-layout.dxf)** (R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) + 같은 배치 SVG[^dxf] | ezdxf 검사 통과 (2026-12-05), 업체 CAM에서 열리는지 확인 전 |
+| 재료 | 포맥스 3T, 200 × 300 한 장 (사용률 70%, 덧판 8 + SCD41 받침 조각 16 포함, ~~64% 덧판 4~~)[^sheet] | |
+| 판 9장 + 덧판 8장 + 받침 조각 16장 (외곽) | 아래 표, 덧판 10 × 10 두 벌 (벌마다 위 2장은 반원 따냄), SCD41 받침 조각 12 × 16 (필요 4 + 여분 12, 남는 칸에 들어가는 만큼) | 그림 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg) (1:1) |
+| 도면 형식 | **DXF [case-sheet-layout.dxf](draft/v2/case-sheet-layout.dxf)** (R12, 한글 글자는 코드 페이지 ANSI_949, mm, 레이어 CUT = 자를 선 / LABEL·SHEET = 안 자름) + 같은 배치 SVG[^dxf] | ezdxf 검사 통과 (2026-12-05), 업체 CAM에서 열리는지 확인 전 |
 | DWG | 같은 이름 `.dwg` (R2018)를 `docs/draft/`에 만드는 단계만 준비 (생성기 `dxf_to_dwg`, ezdxf `odafc`) | **아직 없음**: 이 PC에 ODA File Converter 없음 → 설치 후 생성기를 다시 돌리면 만들어짐 (2026-12-08) |
 | 출력 폴더 | 도면 출력은 모두 `docs/draft/` (생성기는 `docs/`) | 2026-12-08 사용자 |
-| 미리보기 PNG | DXF 파일 자체를 다시 읽어 그린 레이어 색 그림: [case-sheet-layout-preview.png](draft/case-sheet-layout-preview.png) · [fit-coupon-preview.png](draft/fit-coupon-preview.png). CUT = 검정 (자름), LABEL·SHEET = 빨강 (안 자름), 긴 변 2400px, 위에 범례 (생성기 `dxf_preview`) | 업체에 DXF와 함께 보냄 (2026-12-08 사용자) |
+| 미리보기 PNG | DXF 파일 자체를 다시 읽어 그린 레이어 색 그림: [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) · [fit-coupon-preview.png](draft/fit-coupon-preview.png). CUT = 검정 (자름), LABEL·SHEET = 빨강 (안 자름), 긴 변 2400px, 위에 범례 (생성기 `dxf_preview`) | 업체에 DXF와 함께 보냄 (2026-12-08 사용자) |
 | 생성기 실행 | `python docs/gen_fold_case_draft.py` · `python docs/gen_fit_coupon.py` · `python docs/gen_case_isometric.py`. 미리보기 PNG는 ezdxf·matplotlib·pillow가 있어야 만듦: 없으면 "알림"만 내고 건너뜀 → `uv run --with ezdxf --with matplotlib --with pillow python docs/gen_fold_case_draft.py`처럼 돌림. DWG는 ODA File Converter도 있어야 함 | 도면 경고·DXF 검사는 이것들 없어도 됨 |
 | 선 = 자를 선 | 바깥선은 공구를 **바깥**으로, 구멍은 **안**으로 보정해 깎아야 함 (DXF 시트 아래 한글 안내). 2026-12-12부터 선은 가공 보정이 들어간 값 (아래 "가공 보정") | 업체에 알림 |
 | DXF 글자 (한글) | 판 이름 (앞벽·옆벽 왼 (USB)·판1 …, 덧판은 "왼위"처럼 위치만), 시트 아래 안내 2줄. 글꼴 스타일 HANGUL = 맑은 고딕 `malgun.ttf`[^dxfname] | 한글 글꼴이 없는 프로그램은 □로 보임 (선은 그대로) |
@@ -279,7 +282,7 @@
 | 도그본 | 끼움 안쪽 모서리 **116곳**, R 1.35 (실제 공구 R 1.5도 모서리까지 깎음). 판 끝이 앉는 곳은 도그본 대신 0.75 더 (위 ③). DXF·배치도에만 있음 (조립도는 생략)[^db116] | 업체가 따로 넣지 않게 알림 |
 | 두께 | 포맥스 3T 실측 3.00 (`TW_REAL` 3) → 홈 실제 폭 = 한 장 3.0, 두 장 6.0 (자를 선 2.7·5.6, ~~3.2·6.2~~) | |
 | 판3 창 | SEN68 팬 Ø21.5 · Ø7 · □8, ZE07 가스 창 Ø12 (가정), SHT45 □7, SCD41 □10 | |
-| TFT 받침판 | 인서트 구멍 Ø4.4 × 4, 핀헤더 창 장원형 높이 2.8 · 길이 34.8 (보정 −0.4, ~~35.2~~)[^pinwin] | 덧판 4장도 같은 구멍 |
+| TFT 받침판 | 인서트 구멍 **Ø4.2** × 4 (열 압입 기준, 2026-12-12 확정[^ins42]), 핀헤더 창 장원형 높이 2.8 · 길이 34.8 (보정 −0.4, ~~35.2~~)[^pinwin] | 덧판 8장도 같은 구멍 |
 | 앞벽 | TFT 창 실제 37.72 × 49.96 (자를 선 37.32 × 49.56, 보정 −0.4), 볼트 구멍 없음[^window] | 보이는 영역 실측 필요 |
 
 **판 9장 외곽** (혀·귀 포함 자를 크기, 배치도 방향. 본체 크기는 조립도 F)
@@ -290,7 +293,8 @@
 | 판3 | 91.6 × 57 | 옆벽 오른 | 99 × 66.2 |
 | 판2 | 91.6 × 57 | TFT 받침판 | 88.8 × 57 |
 | 판1 | 91.6 × 57 | 바닥 | 66.2 × 57 |
-| 덧판 ×4 | 10 × 10 | 뚜껑 | 66.2 × 57 |
+| 덧판 ×8 | 10 × 10 | 뚜껑 | 66.2 × 57 |
+| SCD41 받침 조각 ×16 | 12 × 16 | | |
 
 **업체에 물어볼 것**
 
@@ -324,6 +328,8 @@
 [^coupon]: 생성기 [gen_fit_coupon.py](gen_fit_coupon.py) (본 생성기의 상수·도그본 코드를 가져옴 → `TOOL_D`·`TW_REAL`을 바꾸면 같이 바뀜) → [fit-coupon.svg](draft/fit-coupon.svg) · [fit-coupon.dxf](draft/fit-coupon.dxf) (R12, 한글 글자, 조각 기호 A~D·틈 숫자는 영숫자). 2026-12-05 ezdxf 검사: audit 오류 0, 경로 17개 닫힘, 조각 사이 2.0, 도그본 70곳, 살 최소 3.0, 경고 0. 2026-12-09 3T·Ø2.7로 다시 만듦: 시트 149 × 74 (옛 146 × 71), 한 장 홈 3.10~3.40 ≥ 공구 2.7 (옛 2.10~2.40은 Ø2.7로 못 깎음), 조각 사이 2.7, 경고 0, audit 오류 0. 틈 후보 0.05~0.20은 그대로.
 
 [^sheet]: 2026-12-09 3T 배치: 왼쪽 열 앞벽·옆벽 오른·옆벽 왼, 오른쪽 열 판3·판2·판1 (눕힘), 아래 띠 받침판·바닥·뚜껑 (세움). 가장 큰 남는 칸 109.5 × 28. 2T 때: 다섯 줄, 남는 칸 70.5 × 113.5, 사용률 61% (그 전 72.5 × 115.5, 60%). 3T를 다섯 줄로 두면 약 317로 300을 넘음.
+[^v2]: 2026-12-12 사용자: "가공도면을 보정할 필요는 없고, 시제작품 도면을 … 규칙으로부터 보완", "이전 도면은 v1, 현재 도면은 v2". 시험 조각 도면 (docs/draft/fit-coupon.*)은 그대로. v2 배치: 남는 칸 9 × 44 · 57 × 5.5만 남음.
+[^ins42]: 시험 조각 A Ø4.6(도면)이 "딱 맞아" → 인두 열 압입이라 더 작게, 시험 조각 A의 가장 작은 값 Ø4.2 (실제 약 4.5~4.6 예상). 받침판 인서트 ↔ 핀헤더 창 살: 자를 선 1.81, 실제 약 1.4 (구멍 커짐 포함). ~~INS_D − 0.2 = 4.4~~.
 [^dxf]: 생성기가 DXF를 다시 읽어 확인: 닫힌 POLYLINE 66 + CIRCLE 11, 넓이가 배치도와 같음. 2026-12-05 ezdxf 1.4.5 (임시 가상환경, 저장소 의존성 아님)로 따로 검사: recover·audit 오류 0, CUT 경로 77개 모두 닫힘·자기 교차 없음, 바깥선 13 + 구멍 64 (구멍 속 구멍 없음), 판 사이 최소 2.0, 지름 2 공구가 모든 구멍에 들어감. 공구가 못 깎는 곳은 사각 창·통기구·USB 구멍 모서리 R 1 (모서리당 약 0.2 mm², 끼움과 무관)과 끼움 아닌 안쪽 모서리뿐. $INSUNITS는 R12에 없어 시트 아래 글로 "UNITS mm"를 적음.
 [^dxfname]: 2026-12-05 사용자 "한국어 화자가 볼 내용" → 한글. R12 유지 + 헤더 `$DWGCODEPAGE` ANSI_949 + 글자 바이트 CP949 + 글꼴 malgun.ttf (생성기 `DXF_CODEPAGE`·`DXF_FONT`). R2000 이상으로 올리지 않은 까닭: R12가 CAM 호환이 가장 넓고, 코드 페이지는 R12에도 있음. 확인: ezdxf 1.4.5가 cp949로 읽어 한글 그대로 (깨진 글자 0), audit 오류 0, 그림에서 한글 정상. 한글 글꼴을 빼고 그리면 한글만 □, 선·A~D·숫자는 그대로. 옛 방식: ① `\U+` 이스케이프 → 그림에서 □ ② 영문 약칭 `DXF_NAMES` (252a73b).
 [^pinwin]: 2026-12-05 전: 사각 창 높이 2.94 (인서트 구멍과 살 0.97). 2026-12-05~08: 높이 2.4 · 길이 = 헤더 플라스틱 + 0.2 (살 1.56). 2026-12-09: Ø2.7 공구가 지나가게 높이 2.8, 살 1.5를 지키려 길이 = 끝 핀 + 선 Ø 1.1 → 살 1.61.
@@ -338,8 +344,8 @@
 | 작업 | 방법 | 근거 |
 |---|---|---|
 | SCD41 받침 | 남는 포맥스에서 **16 × 12 조각 6장** → 포맥스 접착제로 겹침 → 블록 높이 12[^riser] | [scd41_riser](parts/scd41_riser/README.md), 생성기 `RISER_*` |
-| TFT 받침판 덧판 | 덧판 10 × 10 4장을 받침판 **뒤**, 인서트 구멍에 맞춰 포맥스 접착제로 붙임 (구멍에 M3 볼트를 끼워 맞춤). 위 2장은 반원 따냄이 핀헤더 창 쪽 | DEC-HW-16, 생성기 `DBL_*` |
-| TFT 받침판 인서트 | 덧판이 굳은 뒤 M3 × 8 인서트 4개를 **뒤에서** 넣고 **에폭시**로 고정, 앞(PCB 쪽)으로 **3.4 (계산)** 나오게 → 스페이서[^insert]. 나사산에 에폭시가 안 들어가게 볼트를 끼운 채 굳힘 (볼트는 이형제·기름) **(제안)** | DEC-HW-16, 생성기 `INS_*`·`TFT_SPACER` |
+| TFT 받침판 덧판 | 덧판 10 × 10 4장 (8장 깎음, 4장은 여분)을 받침판 **뒤**, 인서트 구멍에 맞춰 포맥스 접착제로 붙임 (구멍에 M3 볼트를 끼워 맞춤). 위 2장은 반원 따냄이 핀헤더 창 쪽 | DEC-HW-16, 생성기 `DBL_*` |
+| TFT 받침판 인서트 | 덧판이 굳은 뒤 M3 × 8 인서트 4개를 **뒤에서** 인두로 가열해 **열 압입** (구멍 Ø4.2, 2026-12-12 사용자), 앞(PCB 쪽)으로 **3.4 (계산)** 나오게 → 스페이서[^insert]. 먼저 시험 조각 A Ø4.2 구멍에 박아 봄. ~~에폭시로 고정~~ | DEC-HW-16, 생성기 `INS_*`·`TFT_SPACER` |
 | 케이스 접착 | 앞벽 + 옆벽 2 + 바닥만 포맥스 접착제. **뚜껑·TFT 받침판·판 묶음 (빈 판이라도)을 지그로 끼운 채** 붙여 직각·폭을 맞춤, 이 부품엔 접착제 안 묻힘 → 굳기 전에 빼 둠 (**순서 확정**)[^glue-old] | DEC-HW-15 |
 | 경첩 테이프 | §5.5 | DEC-HW-13 |
 
@@ -357,7 +363,7 @@
 - ⚠ **TFT VCC는 J1 열림 확인 후** 5V에 (DEC-PWR-07)
 - ⚠ **ESP-32S 안테나 위 (판1 오른쪽 위, X 38~51 · Y 37~47) 선·금속 금지** (REQ-HW-07)
 
-![Z접기 판 배선](draft/fold-panel-wiring.svg)
+![Z접기 판 배선](draft/v2/fold-panel-wiring.svg)
 
 ### 공통 규칙
 
@@ -386,7 +392,7 @@
   - GND 기준 3.3V 단 3.20~3.40V, 5V 단 ≥ 4.75V
   - **SCL·SDA 단에 5V가 없어야 함**
 
-[^s5]: 근거: [fold-panel-wiring.svg](draft/fold-panel-wiring.svg) (배선 그림, 연결의 기준), [fold-panel-top.svg](draft/fold-panel-top.svg) (부품 자리), [case-fold-assembly.svg](draft/case-fold-assembly.svg) (끼움 순서·깊이), [lane-socket-option.svg](lane-socket-option.svg) (레인 구조), [design.md](spec/design.md) DES-HW-01·03, DES-PWR-01~03, [decisions.md](spec/decisions.md) DEC-HW-09·11·13, DEC-PWR-06·07
+[^s5]: 근거: [fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg) (배선 그림, 연결의 기준), [fold-panel-top.svg](draft/v2/fold-panel-top.svg) (부품 자리), [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) (끼움 순서·깊이), [lane-socket-option.svg](lane-socket-option.svg) (레인 구조), [design.md](spec/design.md) DES-HW-01·03, DES-PWR-01~03, [decisions.md](spec/decisions.md) DEC-HW-09·11·13, DEC-PWR-06·07
 [^flux]: 대상: SHT45 칩, SCD41 흰 막, SEN68 창, ZE07 캔. 묻으면 세척하지 말고 그 자리를 피해 다시.
 [^housing]: 1 × 5 하우징은 문서에 없는 품목 (지금 부품표는 "듀폰 하우징·핀 미정").
 
@@ -407,7 +413,7 @@
 - 케이스 판: **앞벽·옆벽·바닥 접착, 뚜껑·판 묶음·TFT 받침판 끼움** (DEC-HW-15). 접착은 §4.3, 조립 전에 굳혀 둠[^fab-old1]
 
 [^calib-before]: 터치 보정은 BOOT 2초도 쓰므로 판을 접기 전에.
-[^order]: 요청 순서(TFT·앞벽 → 옆벽·바닥·뚜껑)와 다름. 근거 [case-fold-assembly.svg](draft/case-fold-assembly.svg) 머리말.
+[^order]: 요청 순서(TFT·앞벽 → 옆벽·바닥·뚜껑)와 다름. 근거 [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg) 머리말.
 
 ### 5.2 판 1 (부품 → 앞, TFT 쪽)
 
@@ -847,7 +853,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 
 - ~~엔드밀 지름~~ → Ø2.7 확인 (2026-12-09): 판 간격 2.7·도그본 R 1.35·통기구 폭 2.7·살 3.7 (DEC-HW-17)
 - ~~포맥스 실두께 → `TW_REAL`~~ → 실측 3.00 (2026-12-12)
-- ~~끼움 공차 0.1 → 시험 조각으로 확정~~ → 가공 보정 규칙 반영 (2026-12-12, §4.2). 남은 것: 시험 조각 A 인서트 구멍 실측 → 인서트 구멍 Ø4.4 정함 (+0.4 커지면 받침판 인서트 ↔ 핀헤더 창 살 약 1.3), 긴 변 −0.3% 배율은 D 조각 등으로 다시 확인
+- ~~끼움 공차 0.1 → 시험 조각으로 확정~~ → 가공 보정 규칙 반영 (2026-12-12, §4.2, 도면 v2). ~~인서트 구멍 실측 후~~ → Ø4.2 확정 (열 압입). 남은 것: 시험 조각 A Ø4.2에 인두로 박아 확인, 긴 변 −0.3% 배율은 D 조각 등으로 다시 확인
 - DXF는 ezdxf 검사 통과 (2026-12-05, §4.2 [^dxf]), 글자 한글 (ANSI_949). 업체 CAM에서 열리는지 확인 전, 업체 미정[^fab-old6]
 - 케이스 판 접착: **결정됨** (DEC-HW-15), 접착 순서도 확정 (2026-12-05)[^fab-old7]. 시험 조각 틈 고르는 기준 확정 (DEC-HW-19)
 - 앞벽 ↔ 터치 면 틈 0.5: 실물에서 헛터치·흔들림 확인
@@ -860,7 +866,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 - SEN68 흡·배기 면적 (조립 뒤 확인), SHT45와 발열원 거리
 - OTA: 빈 토큰·재생성 뒤 옛 토큰·중간 끊기, 24시간 시험 중 `free_heap`
 
-[^s10]: 근거: [design.md](spec/design.md) DES-HW-01 미결·DES-HW-07·DES-PWR-01~04, [traceability.md](spec/traceability.md) 본 보드 미결, [fold-panel-wiring.svg](draft/fold-panel-wiring.svg) ▲, [parts/*/README.md](parts/README.md) 확인 필요, [part-dimensions](measurements/2026-12-04-part-dimensions.md) "아직 모르는 것".
+[^s10]: 근거: [design.md](spec/design.md) DES-HW-01 미결·DES-HW-07·DES-PWR-01~04, [traceability.md](spec/traceability.md) 본 보드 미결, [fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg) ▲, [parts/*/README.md](parts/README.md) 확인 필요, [part-dimensions](measurements/2026-12-04-part-dimensions.md) "아직 모르는 것".
 [^adc]: 5V 분압 2.5V가 비선형 경계, `v5_scale` 필요할 수 있음.
 [^sen68conn]: 길이 방향 확인 중, 생성기는 거울 위치로 그림.
 [^accept]: DEC-SYS-02: ±0.5°C·±3%RH, ±2%, ≥4.75V, RSSI 6dB, 24시간.
