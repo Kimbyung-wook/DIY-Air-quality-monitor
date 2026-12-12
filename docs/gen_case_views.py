@@ -4,7 +4,7 @@
 실행: python docs/gen_case_views.py → docs/draft/v2/case-views.svg + case-views-preview.png (pillow 있으면). 설명 docs/case-views.md
 - 3D 모델은 gen_case_isometric.scene() (= gen_fold_case_draft.py 판 모양·구멍·도그본·부품 자리) + 이 파일에서 더하는 것:
   경첩 tesa 천 테이프 0.3 (경첩마다 위·아래). 양면 폼 테이프 1T·SCD41 받침은 scene() (G.foam_tapes)
-- 케이스 판 (앞벽·옆벽·바닥·뚜껑)은 반투명 (채움 FILL_OP, 윤곽 진하게) → 안 판 묶음·부품·TFT·받침판이 비쳐 보임 (2026-12-12 사용자)
+- 케이스 판 (앞벽·옆벽·바닥·뚜껑)은 반투명 (채움 FILL_OP, 윤곽 진하게) → 안 패널 어셈블리·부품·TFT·지지판이 비쳐 보임 (2026-12-12 사용자)
 - 판 선은 DXF 자를 선 그대로. 실제 가공 모양과의 차는 한쪽 0.2 이하 (가공 보정 규칙, 이 배율에서 1 px 미만) → 치수 글은 실제 크기
 - 정투영은 모든 면이 축에 평행 → 깊이 순으로 칠하면 정확 (화가 알고리즘)
 - 2026-12-12 PM·사용자 요청 ("3면도와 양 옆, iso view", "윗 판을 제거한 상태로 조립된 모습", "벽면은 약간 투명하게")
@@ -174,11 +174,11 @@ def main():
     title(bf, "정면", "TFT 유리 앞면 = 앞벽 바깥면 (평평)")
     I.dim(doc, ox, oy, (X0, Y0, Z0), (X1, Y0, Z0), (0, 34), f"폭 {G.OW:g}")
     I.dim(doc, ox, oy, (X1, Y0, Z0), (X1, Y1, Z0), (52, 0), f"높이 {G.OH_T:g}", 0.5)
-    I.dim(doc, ox, oy, (X1, Y0, Z0), (X1, -TW, Z0), (22, 0), f"발 {FH:g}", 0.5)
-    notes(fx, bf, [(f"TFT 창 {gx[1]:.1f} × {gx[0]:.1f} (실제)", True),
+    I.dim(doc, ox, oy, (X1, Y0, Z0), (X1, -TW, Z0), (22, 0), f"스탠드 {FH:g}", 0.5)
+    notes(fx, bf, [(f"TFT 개구부 {gx[1]:.1f} × {gx[0]:.1f} (실제)", True),
                    (f"= 화면 유리 {G.TFT_GLASS[1]:g} × {G.TFT_GLASS[0]:g} + {G.TFT_WIN_M:g}/쪽", False),
                    ("네 모서리 칼로 직각", False),
-                   (f"발 사이 {G.FOOT_NAME} 따냄 = 바닥 흡기", False)])
+                   (f"스탠드 사이 {G.FOOT_NAME} 컷아웃 = 바닥 흡기", False)])
     lx = fx - 360
     ox, oy, bl = place("left", lx, ROW2, sol)
     title(bl, "왼쪽 옆면 (USB-C)", "오른쪽 = 앞")
@@ -189,15 +189,15 @@ def main():
     notes(lx, bl, [(f"USB-C 구멍 실제 {usb_real[0]:.1f} × {usb_real[1]:.1f}", True),
                    (f"(자를 선 {usb_w:.1f} × {usb_h:.1f}, 세로 × 가로)", False),
                    (f"중심: 책상 위 {uy - Y0:.1f} · 앞면에서 {uz - Z0:.1f}", False),
-                   ("위 귀 노치 = 판 높이 (뚜껑이 누름)", False)])
+                   ("위 걸림 탭 노치 = 판 높이 (뚜껑이 누름)", False)])
     rx = fx + 360
     ox, oy, br = place("right", rx, ROW2, sol)
     title(br, "오른쪽 옆면", "왼쪽 = 앞")
     I.dim(doc, ox, oy, (X1, Y0, Z0), (X1, Y0, Z1), (0, 34), f"깊이 {G.OD:.1f}")
-    notes(rx, br, [("구멍 없음 (USB-C 쪽의 거울)", False), ("바닥 혀 구멍 3 · 귀 노치 3", False)])
+    notes(rx, br, [("구멍 없음 (USB-C 쪽의 거울)", False), ("바닥 탭 구멍 3 · 걸림 탭 노치 3", False)])
     bx = fx + 690
     ox, oy, bb = place("back", bx, ROW2, sol)
-    title(bb, "뒷면 (판3 = 장치 뒷면)", "뒷벽 없음, 센서 창")
+    title(bb, "뒷면 (판3 = 장치 뒷면)", "뒷벽 없음, 센서 개구부")
     I.dim(doc, ox, oy, (X1, Y0, Z1), (X0, Y0, Z1), (0, 34), f"폭 {G.OW:g}")
     for w in G.WINDOWS:
         if w[0] == "c":
@@ -206,7 +206,7 @@ def main():
             cx, cy, nm = (w[1] + w[2]) / 2, w[4] + 1.5, w[5]
         px, py = I.proj((cx, cy, Z1))   # WINDOWS = 정면 X, Y
         doc.text(ox + px, oy + py - 3, nm.replace("SEN68 ", ""), 10, "#b71c1c", "middle", 700)
-    notes(bx, bb, [("판3 센서 창", True), (f"SEN68 {G.SEN_WIN_TXT}", False), ("ZE07 · SHT45 · SCD41", False),
+    notes(bx, bb, [("판3 센서 개구부", True), (f"SEN68 {G.SEN_WIN_TXT}", False), ("ZE07 · SHT45 · SCD41", False),
                    (f"옆벽·바닥·뚜껑이 판3보다 {G.EXT:g} 뒤로", False)])
     ox, oy, bt = place("top", fx, 230, sol)
     title(bt, "평면 (뚜껑 위)", "아래 = 앞")
@@ -227,7 +227,7 @@ def main():
 
     # ================= ② 뚜껑 뗀 조립 상태
     Y2 = 1260
-    section(Y2, "② 뚜껑 뗀 조립 상태 (판 묶음 · TFT · 받침판 · 테이프가 실제 자리에)",
+    section(Y2, "② 뚜껑 뗀 조립 상태 (패널 어셈블리 · TFT · 지지판 · 테이프가 실제 자리에)",
             f"왼쪽: 위에서 똑바로 내려다봄 (1 mm = {SC_IN:g} px, 아래 = 앞) · 오른쪽: 위에서 비스듬히 (아이소메트릭). 안 부품은 parts/ 실측 크기 상자, 색은 배선 그림과 같음")
     sol3 = scene(lid=False)
     set_view(VIEWS["top"], SC_IN)
@@ -239,11 +239,11 @@ def main():
     I.dim(doc, ox, oy, (X0, Y1, Z0), (X0, Y1, Z1), (-40, 0), f"깊이 {G.OD:.1f}", 0.5)
     I.dim(doc, ox, oy, (X0, Y1, Z0), (X1, Y1, Z0), (0, 40), f"폭 {G.OW:g}")
     top_lab = [
-        ((IW / 2, IH, G.Z_LCD_F + 2), "TFT 화면 유리 (앞벽 창 안)"),
+        ((IW / 2, IH, G.Z_LCD_F + 2), "TFT 화면 유리 (앞벽 개구부 안)"),
         ((G.TFT_X0 + 3, IH, 0.5), f"양면 테이프 {G.TFT_TAPE_T:g}T (PCB 끝 띠 ↔ 앞벽)"),
         ((IW / 2 + 12, IH, (G.Z_TFT_PCB + G.Z_SD_B) / 2), "TFT PCB + SD 슬롯"),
-        ((IW / 2 - 12, IH, (G.Z_PLATE_F + G.Z_PLATE_B) / 2), "TFT 받침판 (귀가 옆벽 노치에)"),
-        ((10, IH, (G.Z_PLATE_B + G.Z_DBL_B) / 2), "덧판 (받침판 뒤)"),
+        ((IW / 2 - 12, IH, (G.Z_PLATE_F + G.Z_PLATE_B) / 2), "TFT 지지판 (걸림 탭이 옆벽 노치에)"),
+        ((10, IH, (G.Z_PLATE_B + G.Z_DBL_B) / 2), "보강판 (지지판 뒤)"),
         ((5, IH, G.Z_P1 - 5), "판1 앞: 1000µF ×2 (눕힘)"),
         ((30, IH, G.Z_P1 - 6), "판1 앞: 레인 5단 · AMS1117"),
         ((IW / 2, IH, (G.Z_P1 + G.Z_P2B) / 2), "판1 + 판2 (등을 맞댐)"),
@@ -252,11 +252,11 @@ def main():
         ((C + G.EDGE_REC - 0.1, IH, (G.Z_P2B + G.Z_P3) / 2), "경첩 2 tesa (옆면 0.5 들임 자리)"),
         ((12, IH, G.Z_P3 - 8), "판3 앞: SHT45 + SEN6x 브레이크아웃"),
         ((37, IH, G.Z_P3 - 11), "판3 앞: SEN68"),
-        ((IW / 2, IH, G.Z_P3 + 1.5), "판3 (= 뒷면, 센서 창)"),
+        ((IW / 2, IH, G.Z_P3 + 1.5), "판3 (= 뒷면, 센서 개구부)"),
     ]
     label_list(doc, ox, oy, top_lab, bt2[2] + 70, Y2 + 110, 31)
     doc.text(tcx + 120, bt2[3] + 80, f"판1 Z {G.Z_P1:.1f} · 판2 Z {G.Z_P2:.1f} · 판3 Z {G.Z_P3:.1f} (앞벽 안쪽 = Z 0, 뒤로 +)", 12, "#0d47a1", "middle", 700)
-    doc.text(tcx + 120, bt2[3] + 97, f"받침판 Z {G.Z_PLATE_F:g}~{G.Z_PLATE_B:g} (SD 슬롯 뒷면에 닿음), 덧판 뒤 Z {G.Z_DBL_B:g}", 12, "#555", "middle")
+    doc.text(tcx + 120, bt2[3] + 97, f"지지판 Z {G.Z_PLATE_F:g}~{G.Z_PLATE_B:g} (SD 슬롯 뒷면에 닿음), 보강판 뒤 Z {G.Z_DBL_B:g}", 12, "#555", "middle")
     doc.text(tcx + 120, bt2[3] + 114, "위에서 보면 판·부품은 위 끝만 보임 (판은 세로로 섬)", 12, "#555", "middle")
     set_view(ISO)
     sol4 = scene(lid=False)
@@ -265,7 +265,7 @@ def main():
     iso_lab = [
         ((IW / 2, G.LCD_C[1], G.Z_LCD_F), "TFT 화면 유리"),
         ((G.TFT_X0 + G.TFT_W, G.TFT_Y0 + G.TFT_L - 2, G.Z_TFT_PCB), "TFT PCB · 양면 테이프"),
-        ((IW - 2, IH - 5, G.Z_PLATE_B), "TFT 받침판"),
+        ((IW - 2, IH - 5, G.Z_PLATE_B), "TFT 지지판"),
         ((25, 24, G.Z_P1 - 6), "NodeMCU-32S (판1 앞)"),
         ((19, 57.4, G.Z_P1 - 13.7), "레인 5단"),
         ((31, 70.7, G.Z_P1 - 9), "AMS1117"),
@@ -279,10 +279,10 @@ def main():
     rows = sorted(iso_lab, key=lambda r: I.proj(r[0])[0])
     label_list(doc, oxi, oyi, rows[:6], 1180, Y2 + 140, 40, side="L")
     label_list(doc, oxi, oyi, rows[6:], 1690, Y2 + 140, 40, side="R")
-    doc.text(1420, H - 80, "SCD41 + 받침은 판2 뒤 왼쪽 아래 (판 묶음에 가려 거의 안 보임) → 위 정투영의 뒷면·왼쪽 옆면에서 보임", 12, "#555", "middle")
+    doc.text(1420, H - 80, "SCD41 + 받침은 판2 뒤 왼쪽 아래 (패널 어셈블리에 가려 거의 안 보임) → 위 정투영의 뒷면·왼쪽 옆면에서 보임", 12, "#555", "middle")
     # ================= 글
-    doc.text(40, 46, f"케이스 제작 그림 — 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:.1f} mm (폭 × 높이 × 깊이, 발 {FH:g} 포함)", 26, "#111", "start", 700)
-    doc.text(40, 72, f"포맥스 {TW:g}T · 앞벽·옆벽·바닥 접착, 뚜껑·판 묶음·받침판 끼움 · 안 {IW:g} × {IH:g} × {ID:.1f} · 선 = DXF 자를 선 (실제 모양과 한쪽 0.2 이하 차), 치수 글 = 실제 크기", 14, "#444")
+    doc.text(40, 46, f"케이스 제작 그림 — 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:.1f} mm (폭 × 높이 × 깊이, 스탠드 {FH:g} 포함)", 26, "#111", "start", 700)
+    doc.text(40, 72, f"포맥스 {TW:g}T · 앞벽·옆벽·바닥 접착, 뚜껑·패널 어셈블리·지지판 끼움 · 안 {IW:g} × {IH:g} × {ID:.1f} · 선 = DXF 자를 선 (실제 모양과 한쪽 0.2 이하 차), 치수 글 = 실제 크기", 14, "#444")
     doc.text(W - 40, 30, G.VERSION_NOTE, 14, "#c62828", "end", 700)
     doc.poly([[(W - 640, 62), (W - 618, 62), (W - 618, 72), (W - 640, 72)]], 0, 0, G.FOAM_COL, 0.8, G.FOAM_EDGE)
     doc.text(W - 612, 72, f"양면 폼 테이프 {G.TAPE_T:g}T", 13, "#5d4037", "start", 700)

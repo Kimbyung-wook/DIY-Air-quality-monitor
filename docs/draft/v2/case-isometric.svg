@@ -1314,8 +1314,8 @@
 <circle cx="341.2" cy="505.9" r="3" fill="#d84315"/>
 <line x1="341.2" y1="505.9" x2="237.0" y2="500.9" stroke="#d84315" stroke-width="1.1" />
 <line x1="237.0" y1="500.9" x2="225.0" y2="500.9" stroke="#d84315" stroke-width="1.1" />
-<text x="219.0" y="505.9" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">옆벽 귀 노치</text>
-<text x="219.0" y="524.9" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">판 귀를 걸어 높이를 맞춤</text>
+<text x="219.0" y="505.9" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">옆벽 걸림 탭 노치</text>
+<text x="219.0" y="524.9" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">판 걸림 탭을 걸어 높이를 맞춤</text>
 <circle cx="357.1" cy="715.9" r="3" fill="#d84315"/>
 <line x1="357.1" y1="715.9" x2="237.0" y2="710.9" stroke="#d84315" stroke-width="1.1" />
 <line x1="237.0" y1="710.9" x2="225.0" y2="710.9" stroke="#d84315" stroke-width="1.1" />
@@ -1324,25 +1324,25 @@
 <circle cx="335.0" cy="717.3" r="3" fill="#d84315"/>
 <line x1="335.0" y1="717.3" x2="237.0" y2="762.9" stroke="#d84315" stroke-width="1.1" />
 <line x1="237.0" y1="762.9" x2="225.0" y2="762.9" stroke="#d84315" stroke-width="1.1" />
-<text x="219.0" y="767.9" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">옆벽 바닥 혀 구멍</text>
-<text x="219.0" y="786.9" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">바닥 혀가 끼움 (접착)</text>
+<text x="219.0" y="767.9" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">옆벽 바닥 탭 구멍</text>
+<text x="219.0" y="786.9" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">바닥 탭이 끼움 (접착)</text>
 <circle cx="600.0" cy="573.2" r="3" fill="#d84315"/>
 <line x1="600.0" y1="573.2" x2="678.0" y2="568.2" stroke="#d84315" stroke-width="1.1" />
 <line x1="678.0" y1="568.2" x2="690.0" y2="568.2" stroke="#d84315" stroke-width="1.1" />
-<text x="696.0" y="573.2" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">핑거 이음 (ㄹ자)</text>
+<text x="696.0" y="573.2" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">핑거 조인트 (ㄹ자)</text>
 <text x="696.0" y="592.2" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">앞벽·옆벽·바닥 접착</text>
 <circle cx="513.0" cy="574.2" r="3" fill="#d84315"/>
 <line x1="513.0" y1="574.2" x2="678.0" y2="620.2" stroke="#d84315" stroke-width="1.1" />
 <line x1="678.0" y1="620.2" x2="690.0" y2="620.2" stroke="#d84315" stroke-width="1.1" />
-<text x="696.0" y="625.2" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">앞벽 TFT 창 = 화면 유리 크기</text>
+<text x="696.0" y="625.2" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">앞벽 TFT 개구부 = 화면 유리 크기</text>
 <text x="696.0" y="644.2" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">유리 앞면 = 앞벽 바깥면 (평평)</text>
 <circle cx="513.0" cy="811.9" r="3" fill="#d84315"/>
 <line x1="513.0" y1="811.9" x2="678.0" y2="806.9" stroke="#d84315" stroke-width="1.1" />
 <line x1="678.0" y1="806.9" x2="690.0" y2="806.9" stroke="#d84315" stroke-width="1.1" />
-<text x="696.0" y="811.9" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">발 8 (앞벽·옆벽 연장)</text>
-<text x="696.0" y="830.9" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">앞 사다리꼴 따냄 = 바닥 흡기</text>
+<text x="696.0" y="811.9" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">스탠드 8 (앞벽·옆벽 연장)</text>
+<text x="696.0" y="830.9" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">앞 사다리꼴 컷아웃 = 바닥 흡기</text>
 <text x="40.0" y="60.0" font-size="24" fill="#111" text-anchor="start" font-weight="700">① 총조립 (앞·왼쪽·위에서 봄)</text>
-<text x="40.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">바깥 57 × 100 × 62.6 (폭 × 높이 × 깊이, 발 8 포함) · 안 51 × 86 × 59.6</text>
+<text x="40.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">바깥 57 × 100 × 62.6 (폭 × 높이 × 깊이, 스탠드 8 포함) · 안 51 × 86 × 59.6</text>
 <text x="40.0" y="110.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">포맥스 3T · 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)</text>
 <text x="40.0" y="132.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">뒷벽 없음: 판3이 장치 뒷면 (옆벽·바닥·뚜껑은 판3보다 조금 더 뒤로)</text>
 <path d="M1478.2,342.0 L1492.8,333.5 L1487.3,330.4 L1472.7,338.8 Z" fill="#e0dfdb" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
@@ -1641,7 +1641,7 @@
 <line x1="1511.9" y1="313.4" x2="1638.0" y2="378.3" stroke="#d84315" stroke-width="1.1" />
 <line x1="1638.0" y1="378.3" x2="1650.0" y2="378.3" stroke="#d84315" stroke-width="1.1" />
 <text x="1656.0" y="383.3" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">판3 앞면: SEN68</text>
-<text x="1656.0" y="402.3" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">(판3 = 장치 뒷면, 센서 창)</text>
+<text x="1656.0" y="402.3" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">(판3 = 장치 뒷면, 센서 개구부)</text>
 <path d="M1357.6,941.9 L1359.4,940.8 L1359.4,934.8 L1357.6,935.9 Z" fill="#bbbab7" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="0.3"/>
 <path d="M1356.7,942.0 L1357.6,941.9 L1357.6,935.9 L1356.7,936.0 Z" fill="#cdccc8" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="0.3"/>
 <path d="M1355.9,942.2 L1356.7,942.0 L1356.7,936.0 L1355.9,936.2 Z" fill="#c8c7c4" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="0.3"/>
@@ -2679,7 +2679,7 @@
 <line x1="1276.0" y1="648.8" x2="1162.0" y2="643.8" stroke="#d84315" stroke-width="1.1" />
 <line x1="1162.0" y1="643.8" x2="1150.0" y2="643.8" stroke="#d84315" stroke-width="1.1" />
 <text x="1144.0" y="648.8" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">뚜껑 (끼움)</text>
-<text x="1144.0" y="667.8" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">귀를 눌러 판 높이를 고정</text>
+<text x="1144.0" y="667.8" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">걸림 탭을 눌러 판 높이를 고정</text>
 <circle cx="1282.5" cy="944.4" r="3" fill="#d84315"/>
 <line x1="1282.5" y1="944.4" x2="1162.0" y2="939.4" stroke="#d84315" stroke-width="1.1" />
 <line x1="1162.0" y1="939.4" x2="1150.0" y2="939.4" stroke="#d84315" stroke-width="1.1" />
@@ -2689,21 +2689,21 @@
 <line x1="1337.1" y1="982.4" x2="1162.0" y2="999.4" stroke="#d84315" stroke-width="1.1" />
 <line x1="1162.0" y1="999.4" x2="1150.0" y2="999.4" stroke="#d84315" stroke-width="1.1" />
 <text x="1144.0" y="1004.4" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">TFT (상자에 남음)</text>
-<text x="1144.0" y="1023.4" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">유리 → 앞벽 창, PCB 끝 띠 양면 테이프 1</text>
+<text x="1144.0" y="1023.4" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">유리 → 앞벽 개구부, PCB 끝 띠 양면 테이프 1</text>
 <circle cx="1376.5" cy="821.0" r="3" fill="#d84315"/>
 <line x1="1376.5" y1="821.0" x2="1548.0" y2="816.0" stroke="#d84315" stroke-width="1.1" />
 <line x1="1548.0" y1="816.0" x2="1560.0" y2="816.0" stroke="#d84315" stroke-width="1.1" />
-<text x="1566.0" y="821.0" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">판 묶음 자리</text>
+<text x="1566.0" y="821.0" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">패널 어셈블리 자리</text>
 <text x="1566.0" y="840.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">(위 그림을 접어 넣음)</text>
 <circle cx="1495.5" cy="862.4" r="3" fill="#d84315"/>
 <line x1="1495.5" y1="862.4" x2="1548.0" y2="876.0" stroke="#d84315" stroke-width="1.1" />
 <line x1="1548.0" y1="876.0" x2="1560.0" y2="876.0" stroke="#d84315" stroke-width="1.1" />
-<text x="1566.0" y="881.0" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">TFT 받침판: 귀를 옆벽 위 끝에 걸침</text>
+<text x="1566.0" y="881.0" font-size="15" fill="#bf360c" text-anchor="start" font-weight="700">TFT 지지판: 걸림 탭을 옆벽 위 끝에 걸침</text>
 <text x="1566.0" y="900.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">→ 앞으로 당김 → 10 내림</text>
-<text x="1566.0" y="919.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">덧판 3T ×2, 인서트 구멍만</text>
+<text x="1566.0" y="919.0" font-size="13" fill="#6d4c41" text-anchor="start" font-weight="400">보강판 3T ×2, 인서트 구멍만</text>
 <text x="870.0" y="60.0" font-size="24" fill="#111" text-anchor="start" font-weight="700">② 끼움 부품</text>
-<text x="870.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">위: Z접기 판 묶음 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로</text>
-<text x="870.0" y="110.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">아래: 끼우는 순서 (바꿀 수 없음) TFT (유리를 앞벽 창에, 양면 테이프) → TFT 받침판 (걸침 → 당김 → 내림) → 판 묶음 (접어서, 받침판 뒤에만, 1.5 뒤로 물려 내림 → 귀가 옆벽 위에서 앞으로) → TFT 점퍼 (판1+판2 위 따냄으로) → 뚜껑 (초록 화살표)</text>
+<text x="870.0" y="88.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">위: Z접기 패널 어셈블리 (판1·판2·판3)을 경첩대로 펼친 모양. 판2는 뒤집혀 뒷면 부품이 보임. 부품은 실제 붙는 면에 그대로</text>
+<text x="870.0" y="110.0" font-size="15" fill="#444" text-anchor="start" font-weight="400">아래: 끼우는 순서 (바꿀 수 없음) TFT (유리를 앞벽 개구부에, 양면 테이프) → TFT 지지판 (걸침 → 당김 → 내림) → 패널 어셈블리 (접어서, 지지판 뒤에만, 1.5 뒤로 물려 내림 → 걸림 탭이 옆벽 위에서 앞으로) → TFT 점퍼 (판1+판2 위 컷아웃으로) → 뚜껑 (초록 화살표)</text>
 <line x1="900.0" y1="550.0" x2="1860.0" y2="550.0" stroke="#eceff1" stroke-width="1.2" />
 <path d="M870.0,122.0 L892.0,122.0 L892.0,132.0 L870.0,132.0 Z" fill="#fdd835" fill-rule="evenodd" stroke="#f57f17" stroke-width="0.8" stroke-linejoin="round" opacity="1.0"/>
 <text x="898.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">양면 폼 테이프 1T (부품 ↔ 판, SCD41 받침 위아래, TFT PCB 띠 ↔ 앞벽)</text>
