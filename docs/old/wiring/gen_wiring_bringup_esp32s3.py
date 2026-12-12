@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""(옛 ESP32-S3 기준, 기록용) bring-up 배선도 (USB 전원만, ESP32-S3 + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO) Fritzing 스타일 SVG 생성.
+"""이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03).
+(옛 ESP32-S3 기준, 기록용) bring-up 배선도 (USB 전원만, ESP32-S3 + 2.4" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO) Fritzing 스타일 SVG 생성.
 
-실행: python docs/gen_wiring_bringup.py  →  docs/wiring-bringup.svg
+실행: python docs/old/wiring/gen_wiring_bringup_esp32s3.py  →  docs/old/wiring/wiring-bringup-esp32s3.svg
 핀 배정은 docs/spec/design.md DES-HW-03. AMS1117 모듈 없이 센서도 보드 3V3에서 받는 임시 구성, 펌웨어는 firmware/src/bringup/tft_touch_test.cpp (env:tfttest).
 """
 import os
 
-W, H = 1600, 1745
+W, H = 1600, 1785
 out = []
 
 
@@ -64,6 +65,9 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
+rect(0, 0, W, 36, "#c62828")
+text(W / 2, 24, "이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03)", 15, "#fff", 700, "middle")
+e('<g transform="translate(0,40)">')
 text(40, 34, "(옛 ESP32-S3 기준, 기록용) bring-up 배선도 — USB 전원만: ESP32-S3 + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
 text(40, 58, "펌웨어: firmware/src/bringup/tft_touch_test.cpp (pio run -e tfttest -t upload). "
      "보드 USB 하나로 동작. AMS1117 모듈 없이 센서도 보드 3V3에서 받는 임시 구성. 본 보드는 NodeMCU-32S (DEC-HW-14) → wiring-nodemcu32s.svg", 13, "#c62828")
@@ -340,9 +344,10 @@ for i, s in enumerate(notes):
     text(NX, NY + 20 + i * 25, s, 13 if bold else 12, "#222" if not s.startswith(" ") else "#444",
          700 if bold else 400)
 
+e("</g>")
 e("</svg>")
 
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-bringup.svg")
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-bringup-esp32s3.svg")
 with open(path, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(out))
 print("wrote", path)

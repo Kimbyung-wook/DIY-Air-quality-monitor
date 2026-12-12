@@ -492,7 +492,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 
 폐기 → DEC-HW-10 (2026-12-03).
 
-- 결정 (폐기됨): 케이스 세로 초안 4 (`docs/case-layout-v4.svg`)
+- 결정 (폐기됨): 케이스 세로 초안 4 (`docs/old/case-layout/case-layout-v4.svg`)
 - 이유: TFT·ESP32·SEN68이 모두 세로라 가장 작음
 - 버린 선택지: 초안 1 세로 타워, 초안 2 배터리 조약돌형, 초안 3 가로 조약돌형
 - 관련 REQ: REQ-HW-03~05·07 · 옛 ID: 초안 DEC-57 · 2026-12-02 
@@ -548,7 +548,7 @@ USB 5V 유선 전원, 센서 3.3V 레일, 캡·TFT 전원 연결.
 ### DEC-HW-10 케이스 초안 5: 3면 Z접기
 
 - 결정
-  - TFT 앞뚜껑 + 3면 Z접기 (`docs/case-layout-v5.svg`)
+  - TFT 앞뚜껑 + 3면 Z접기 (`docs/old/case-layout/case-layout-v5.svg`)
   - 패널 1: ESP32·기판·소자 한 장 (2026-12-03 ESP32 패널과 기판 패널을 합침)
   - 패널 2: 센서 부품면 뒤
   - 패널 3: 뒤집어 단 센서

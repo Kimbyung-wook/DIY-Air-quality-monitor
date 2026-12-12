@@ -1,0 +1,532 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="1960" viewBox="0 0 1780 1960">
+<defs><filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.3" flood-opacity=".35"/></filter><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a42"/><stop offset="1" stop-color="#05080a"/></linearGradient><linearGradient id="can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceff1"/><stop offset="1" stop-color="#a7adb2"/></linearGradient><linearGradient id="sen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6a72"/><stop offset="1" stop-color="#2f363b"/></linearGradient></defs>
+<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
+<rect x="0" y="0" width="1780" height="1960" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<text x="40" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="start" >전체 배선도 (본 구성) — USB 5V 유선: NodeMCU-32S + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#555" text-anchor="start" >기준: design.md DES-PWR-01~03 · DES-HW-03 (pins_nodemcu32s.h) · DEC-PWR-05~08 · DEC-HW-09. 논리 연결 그림 — 판 위 배치는 draft/v2/fold-panel-wiring.svg. 생성: python docs/gen_wiring_full.py</text>
+<rect x="680" y="100" width="180" height="760" rx="8" fill="#1d1d1f" stroke="#000" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="710" y="108" width="120" height="78" rx="3" fill="url(#can)" stroke="#777" stroke-width="1" />
+<text x="770.0" y="136" font-size="13" font-weight="700" fill="#333" text-anchor="middle" >ESP-32S</text>
+<text x="770.0" y="154" font-size="11" font-weight="400" fill="#333" text-anchor="middle" >4MB · PSRAM 없음</text>
+<text x="770.0" y="172" font-size="11" font-weight="700" fill="#333" text-anchor="middle" >NodeMCU-32S</text>
+<rect x="690" y="194" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="200" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="204" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >3V3</text>
+<rect x="690" y="225" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="231" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="235" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >EN</text>
+<rect x="690" y="256" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="262" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="266" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >IO36</text>
+<rect x="690" y="287" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="293" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="297" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >IO39</text>
+<rect x="690" y="318" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="324" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="328" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO34</text>
+<rect x="690" y="349" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="355" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="359" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO35</text>
+<rect x="690" y="380" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="386" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="390" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO32</text>
+<rect x="690" y="411" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="417" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="421" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO33</text>
+<rect x="690" y="442" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="448" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="452" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO25</text>
+<rect x="690" y="473" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="479" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="483" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO26</text>
+<rect x="690" y="504" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="510" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="514" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >IO27</text>
+<rect x="690" y="535" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="541" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="545" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >IO14</text>
+<rect x="690" y="566" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="572" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="576" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >IO12</text>
+<rect x="690" y="597" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="603" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="607" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >GND</text>
+<rect x="690" y="628" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="634" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="638" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >IO13</text>
+<rect x="690" y="659" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="665" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="669" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >SD2</text>
+<rect x="690" y="690" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="696" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="700" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >SD3</text>
+<rect x="690" y="721" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="727" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="731" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="start" >CMD</text>
+<rect x="690" y="752" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="696" cy="758" r="2.6" fill="#3b3b3b"/>
+<text x="708" y="762" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >5V</text>
+<rect x="838" y="194" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="200" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="204" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >GND</text>
+<rect x="838" y="225" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="231" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="235" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO23</text>
+<rect x="838" y="256" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="262" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="266" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO22</text>
+<rect x="838" y="287" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="293" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="297" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >TX</text>
+<rect x="838" y="318" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="324" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="328" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >RX</text>
+<rect x="838" y="349" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="355" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="359" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO21</text>
+<rect x="838" y="380" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="386" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="390" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >GND</text>
+<rect x="838" y="411" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="417" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="421" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO19</text>
+<rect x="838" y="442" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="448" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="452" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO18</text>
+<rect x="838" y="473" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="479" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="483" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >IO5</text>
+<rect x="838" y="504" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="510" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="514" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >IO17</text>
+<rect x="838" y="535" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="541" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="545" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO16</text>
+<rect x="838" y="566" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="572" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="576" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO4</text>
+<rect x="838" y="597" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="603" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="607" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >IO0</text>
+<rect x="838" y="628" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="634" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="638" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >IO2</text>
+<rect x="838" y="659" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="665" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="669" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >IO15</text>
+<rect x="838" y="690" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="696" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="700" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >SD1</text>
+<rect x="838" y="721" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="727" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="731" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >SD0</text>
+<rect x="838" y="752" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="844" cy="758" r="2.6" fill="#3b3b3b"/>
+<text x="832" y="762" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >CLK</text>
+<text x="770.0" y="638" font-size="10" font-weight="400" fill="#ef9a9a" text-anchor="middle" >금지 6~11·0·2·5·12·15</text>
+<text x="770.0" y="669" font-size="10" font-weight="400" fill="#9e9e9e" text-anchor="middle" >34~39 입력 전용</text>
+<rect x="748.0" y="826" width="44" height="26" rx="6" fill="#b0b4b8" stroke="#666" stroke-width="1" />
+<rect x="756.0" y="834" width="28" height="10" rx="4" fill="#3a3a3a" stroke="none" stroke-width="1" />
+<text x="770.0" y="878" font-size="12" font-weight="700" fill="#0277bd" text-anchor="middle" >↑ USB-C에 5V 2A 어댑터 (DEC-PWR-08)</text>
+<text x="770.0" y="894" font-size="11" font-weight="400" fill="#0277bd" text-anchor="middle" >전원·업로드·로그 모두 이 포트</text>
+<rect x="60" y="170" width="360" height="520" rx="8" fill="#c62828" stroke="#7f0000" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="84" y="210" width="230" height="440" rx="2" fill="#e0e0e0" stroke="#999" stroke-width="1" />
+<rect x="92" y="220" width="214" height="420" rx="0" fill="url(#scr)" stroke="none" stroke-width="1" />
+<text x="199" y="420.0" font-size="16" font-weight="700" fill="#cfd8dc" text-anchor="middle" >2.4" SPI TFT</text>
+<text x="199" y="442.0" font-size="12" font-weight="400" fill="#90a4ae" text-anchor="middle" >240×320 + XPT2046 터치</text>
+<text x="199" y="462.0" font-size="11" font-weight="400" fill="#90a4ae" text-anchor="middle" >ILI9341 / ST7789 자동 판별</text>
+<text x="199" y="480.0" font-size="11" font-weight="400" fill="#90a4ae" text-anchor="middle" >케이스에는 180° 돌려 장착</text>
+<text x="199" y="498.0" font-size="11" font-weight="400" fill="#90a4ae" text-anchor="middle" >VCC 5V: 모듈 레귤레이터, J1 열림</text>
+<rect x="396" y="224" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="230" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="234" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >VCC</text>
+<rect x="396" y="255" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="261" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="265" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >GND</text>
+<rect x="396" y="286" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="292" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="296" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >CS</text>
+<rect x="396" y="317" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="323" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="327" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >RESET</text>
+<rect x="396" y="348" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="354" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="358" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >DC</text>
+<rect x="396" y="379" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="385" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="389" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >SDI(MOSI)</text>
+<rect x="396" y="410" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="416" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="420" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >SCK</text>
+<rect x="396" y="441" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="447" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="451" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >LED</text>
+<rect x="396" y="472" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="478" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="482" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >SDO(MISO)</text>
+<rect x="396" y="503" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="509" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="513" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >T_CLK</text>
+<rect x="396" y="534" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="540" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="544" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >T_CS</text>
+<rect x="396" y="565" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="571" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="575" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >T_DIN</text>
+<rect x="396" y="596" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="602" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="606" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >T_DO</text>
+<rect x="396" y="627" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="402" cy="633" r="2.6" fill="#3b3b3b"/>
+<text x="390" y="637" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >T_IRQ</text>
+<text x="240.0" y="712" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >케이스에서는 TFT 쪽 듀폰 점퍼 14가닥 (DEC-HW-23, docs/wiring-harness.md)</text>
+<path d="M402,447 L470,447 L470,386 L696,386" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,447 L470,447 L470,386 L696,386" class="w" stroke="#ec407a"/>
+<path d="M402,540 L485,540 L485,417 L696,417" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,540 L485,540 L485,417 L696,417" class="w" stroke="#ad1457"/>
+<path d="M402,323 L500,323 L500,448 L696,448" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,323 L500,323 L500,448 L696,448" class="w" stroke="#9e9e9e"/>
+<path d="M402,354 L515,354 L515,479 L696,479" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,354 L515,354 L515,479 L696,479" class="w" stroke="#8d6e63"/>
+<path d="M402,292 L530,292 L530,510 L696,510" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,292 L530,292 L530,510 L696,510" class="w" stroke="#00897b"/>
+<path d="M402,385 L545,385 L545,935 L890,935 L890,231 L844,231" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,385 L545,385 L545,935 L890,935 L890,231 L844,231" class="w" stroke="#43a047"/>
+<path d="M402,416 L560,416 L560,950 L902,950 L902,448 L844,448" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,416 L560,416 L560,950 L902,950 L902,448 L844,448" class="w" stroke="#8e24aa"/>
+<path d="M402,478 L575,478 L575,965 L914,965 L914,417 L844,417" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,478 L575,478 L575,965 L914,965 L914,417 L844,417" class="w" stroke="#00acc1"/>
+<path d="M402,633 L590,633 L590,980 L926,980 L926,572 L844,572" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,633 L590,633 L590,980 L926,980 L926,572 L844,572" class="w" stroke="#9ccc65"/>
+<path d="M402,571 L545,571" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,571 L545,571" class="w" stroke="#43a047"/>
+<circle cx="545" cy="571" r="6" fill="#43a047" stroke="#222" stroke-width="1.2"/>
+<path d="M402,509 L560,509" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,509 L560,509" class="w" stroke="#8e24aa"/>
+<circle cx="560" cy="509" r="6" fill="#8e24aa" stroke="#222" stroke-width="1.2"/>
+<path d="M402,602 L575,602" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,602 L575,602" class="w" stroke="#00acc1"/>
+<circle cx="575" cy="602" r="6" fill="#00acc1" stroke="#222" stroke-width="1.2"/>
+<path d="M402,230 L605,230 L605,995 L1030,995" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,230 L605,230 L605,995 L1030,995" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="995" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M402,261 L620,261 L620,1010 L1090,1010" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,261 L620,261 L620,1010 L1090,1010" class="w" stroke="#263238"/>
+<circle cx="1090" cy="1010" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<rect x="1008" y="100" width="104" height="1260" rx="6" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="1.5" filter="url(#sh)"/>
+<line x1="1030" y1="110" x2="1030" y2="1350" stroke="#b71c1c" stroke-width="4"/>
+<line x1="1060" y1="110" x2="1060" y2="1350" stroke="#ff6d00" stroke-width="4"/>
+<line x1="1090" y1="110" x2="1090" y2="1350" stroke="#263238" stroke-width="4"/>
+<text x="1030" y="92" font-size="12" font-weight="700" fill="#b71c1c" text-anchor="middle" >5V</text>
+<text x="1060" y="78" font-size="12" font-weight="700" fill="#ff6d00" text-anchor="middle" >3.3V</text>
+<text x="1060" y="92" font-size="11" font-weight="700" fill="#ff6d00" text-anchor="middle" >센서</text>
+<text x="1090" y="92" font-size="12" font-weight="700" fill="#263238" text-anchor="middle" >GND</text>
+<text x="1060.0" y="1380" font-size="12" font-weight="700" fill="#555" text-anchor="middle" >레인 (판1, 눕힌 암 핀헤더 5단)</text>
+<text x="1060.0" y="1396" font-size="11" font-weight="400" fill="#555" text-anchor="middle" >아래부터 GND · 3.3V · 5V · SCL · SDA</text>
+<path d="M696,758 L660,758 L660,1135 L1030,1135" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M696,758 L660,758 L660,1135 L1030,1135" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="1135" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M844,200 L990,200 L990,240 L1090,240" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M844,200 L990,200 L990,240 L1090,240" class="w" stroke="#263238"/>
+<circle cx="1090" cy="240" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<text x="676" y="1128" font-size="11" font-weight="700" fill="#b71c1c" text-anchor="start" >보드 5V/VIN 핀 (USB-C에서 나오는 5V, 출력으로 씀)</text>
+<rect x="922" y="1147" width="76" height="22" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1" />
+<text x="960" y="1162" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >1000µF</text>
+<line x1="960" y1="1135" x2="960" y2="1147" stroke="#1565c0" stroke-width="2"/>
+<text x="916" y="1162" font-size="11" font-weight="400" fill="#333" text-anchor="end" >5V 레인</text>
+<rect x="1170" y="110" width="150" height="120" rx="4" fill="#1a3a6b" stroke="#0d2547" stroke-width="1.5" filter="url(#sh)"/>
+<rect x="1265" y="124" width="44" height="40" rx="2" fill="#263238" stroke="#111" stroke-width="1" />
+<text x="1287" y="148" font-size="9" font-weight="400" fill="#cfd8dc" text-anchor="middle" >1117</text>
+<text x="1240" y="208" font-size="12" font-weight="700" fill="#fff" text-anchor="middle" >AMS1117-3.3</text>
+<text x="1240" y="222" font-size="10" font-weight="400" fill="#cfd8dc" text-anchor="middle" >모듈 (세워 레인에 꽂음)</text>
+<rect x="1178" y="129" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1184" cy="135" r="2.6" fill="#3b3b3b"/>
+<text x="1196" y="139" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<rect x="1178" y="154" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1184" cy="160" r="2.6" fill="#3b3b3b"/>
+<text x="1196" y="164" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >OUT</text>
+<rect x="1178" y="179" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1184" cy="185" r="2.6" fill="#3b3b3b"/>
+<text x="1196" y="189" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VIN</text>
+<path d="M1030,185 L1184,185" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1030,185 L1184,185" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="185" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,135 L1184,135" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,135 L1184,135" class="w" stroke="#263238"/>
+<circle cx="1090" cy="135" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1184,160 L1060,160" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1184,160 L1060,160" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="160" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<text x="1330" y="134" font-size="11" font-weight="400" fill="#333" text-anchor="start" >출력: 레인 3.3V 단에 1000µF 일반 전해 (DEC-PWR-05)</text>
+<text x="1330" y="152" font-size="11" font-weight="400" fill="#555" text-anchor="start" >(모듈 캡은 세라믹뿐 → 전해 ESR로 발진 방지)</text>
+<text x="1330" y="170" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >센서 레일 전용 — MCU 3.3V와 잇지 않음</text>
+<text x="1330" y="188" font-size="11" font-weight="400" fill="#555" text-anchor="start" >핀 VIN · VOUT · GND (실물 확인)</text>
+<text x="1330" y="206" font-size="11" font-weight="400" fill="#555" text-anchor="start" >잡음 30mV p-p 넘으면 10µF 탄탈 추가</text>
+<rect x="1180" y="250" width="76" height="22" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1" />
+<text x="1218" y="265" font-size="10" font-weight="700" fill="#fff" text-anchor="middle" >1000µF</text>
+<line x1="1060" y1="261" x2="1180" y2="261" stroke="#1565c0" stroke-width="2"/>
+<circle cx="1060" cy="261" r="5" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<rect x="1340" y="280" width="170" height="150" rx="6" fill="#1b5e20" stroke="#0b3d0f" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1498" y="400" font-size="15" font-weight="700" fill="#fff" text-anchor="end" >SCD41</text>
+<text x="1498" y="418" font-size="11" font-weight="400" fill="#eceff1" text-anchor="end" >CO2 · 0x62</text>
+<rect x="1348" y="300" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="306" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="310" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VCC</text>
+<rect x="1348" y="330" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="336" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="340" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<rect x="1348" y="360" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="366" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="370" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SCL</text>
+<rect x="1348" y="390" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="396" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="400" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SDA</text>
+<rect x="1340" y="470" width="150" height="170" rx="6" fill="#283593" stroke="#1a237e" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1478" y="610" font-size="15" font-weight="700" fill="#fff" text-anchor="end" >SEN6x</text>
+<text x="1478" y="628" font-size="11" font-weight="400" fill="#eceff1" text-anchor="end" >브레이크아웃</text>
+<rect x="1348" y="490" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="496" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="500" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VDD</text>
+<rect x="1348" y="520" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="526" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="530" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<rect x="1348" y="550" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="556" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="560" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SDA</text>
+<rect x="1348" y="580" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="586" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="590" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SCL</text>
+<rect x="1340" y="735" width="170" height="150" rx="6" fill="#4a148c" stroke="#311b92" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1498" y="855" font-size="15" font-weight="700" fill="#fff" text-anchor="end" >SHT45</text>
+<text x="1498" y="873" font-size="11" font-weight="400" fill="#eceff1" text-anchor="end" >온습도 · 0x44</text>
+<rect x="1348" y="755" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="761" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="765" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VIN</text>
+<rect x="1348" y="785" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="791" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="795" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<rect x="1348" y="815" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="821" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="825" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SCL</text>
+<rect x="1348" y="845" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="851" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="855" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SDA</text>
+<rect x="1340" y="915" width="200" height="160" rx="6" fill="#455a64" stroke="#263238" stroke-width="1.5" filter="url(#sh)"/>
+<text x="1528" y="1045" font-size="15" font-weight="700" fill="#fff" text-anchor="end" >ZE07-CO</text>
+<text x="1528" y="1063" font-size="11" font-weight="400" fill="#eceff1" text-anchor="end" >UART 9600 · 5V</text>
+<rect x="1348" y="935" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="941" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="945" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >Vin</text>
+<rect x="1348" y="965" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="971" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="975" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<rect x="1348" y="995" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="1001" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="1005" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >TXD</text>
+<rect x="1348" y="1025" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="1354" cy="1031" r="2.6" fill="#3b3b3b"/>
+<text x="1366" y="1035" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >RXD</text>
+<rect x="1468" y="492" width="22" height="90" rx="2" fill="#f5f5f5" stroke="#999" stroke-width="1" />
+<path d="M1490,502 C1530,502 1540,540 1570,540" fill="none" stroke="#e53935" stroke-width="3"/>
+<path d="M1490,516 C1530,516 1540,552 1570,552" fill="none" stroke="#222" stroke-width="3"/>
+<path d="M1490,530 C1530,530 1540,564 1570,564" fill="none" stroke="#1e88e5" stroke-width="3"/>
+<path d="M1490,544 C1530,544 1540,576 1570,576" fill="none" stroke="#f9c80e" stroke-width="3"/>
+<path d="M1490,558 C1530,558 1540,588 1570,588" fill="none" stroke="#222" stroke-width="3"/>
+<path d="M1490,572 C1530,572 1540,600 1570,600" fill="none" stroke="#e53935" stroke-width="3"/>
+<rect x="1570" y="480" width="140" height="200" rx="8" fill="url(#sen)" stroke="#222" stroke-width="1.5" filter="url(#sh)"/>
+<line x1="1588" y1="580" x2="1692" y2="580" stroke="#20262a" stroke-width="5" stroke-linecap="round"/>
+<line x1="1588" y1="592" x2="1692" y2="592" stroke="#20262a" stroke-width="5" stroke-linecap="round"/>
+<line x1="1588" y1="604" x2="1692" y2="604" stroke="#20262a" stroke-width="5" stroke-linecap="round"/>
+<line x1="1588" y1="616" x2="1692" y2="616" stroke="#20262a" stroke-width="5" stroke-linecap="round"/>
+<line x1="1588" y1="628" x2="1692" y2="628" stroke="#20262a" stroke-width="5" stroke-linecap="round"/>
+<text x="1640" y="520" font-size="18" font-weight="700" fill="#fff" text-anchor="middle" >SEN68</text>
+<text x="1640" y="540" font-size="11" font-weight="400" fill="#cfd8dc" text-anchor="middle" >0x6B, 3.3V 전용</text>
+<text x="1640" y="560" font-size="10" font-weight="400" fill="#b0bec5" text-anchor="middle" >흡·배기 막지 않기</text>
+<text x="1340" y="694" font-size="11" font-weight="400" fill="#333" text-anchor="start" >GH 6핀: 1 VDD · 2 GND · 3 SDA · 4 SCL · 5 GND · 6 VDD</text>
+<text x="1340" y="710" font-size="11" font-weight="400" fill="#333" text-anchor="start" >(VDD 2개·GND 2개 모두 연결)</text>
+<path d="M1060,306 L1354,306" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1060,306 L1354,306" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="306" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,336 L1354,336" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,336 L1354,336" class="w" stroke="#263238"/>
+<circle cx="1090" cy="336" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1060,496 L1354,496" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1060,496 L1354,496" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="496" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,526 L1354,526" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,526 L1354,526" class="w" stroke="#263238"/>
+<circle cx="1090" cy="526" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1060,761 L1354,761" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1060,761 L1354,761" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="761" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,791 L1354,791" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,791 L1354,791" class="w" stroke="#263238"/>
+<circle cx="1090" cy="791" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1030,941 L1354,941" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1030,941 L1354,941" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="941" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M1090,971 L1354,971" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1090,971 L1354,971" class="w" stroke="#263238"/>
+<circle cx="1090" cy="971" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<text x="1554" y="945" font-size="11" font-weight="400" fill="#555" text-anchor="start" >5~12V, 역전압 보호 없음 · 극성 주의</text>
+<path d="M844,262 L1140,262 L1140,366 L1354,366" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M844,262 L1140,262 L1140,366 L1354,366" class="w" stroke="#f9c80e"/>
+<path d="M1140,366 L1140,586 L1354,586" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1140,366 L1140,586 L1354,586" class="w" stroke="#f9c80e"/>
+<circle cx="1140" cy="366" r="6" fill="#f9c80e" stroke="#222" stroke-width="1.2"/>
+<path d="M1140,586 L1140,821 L1354,821" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1140,586 L1140,821 L1354,821" class="w" stroke="#f9c80e"/>
+<circle cx="1140" cy="586" r="6" fill="#f9c80e" stroke="#222" stroke-width="1.2"/>
+<path d="M844,355 L1158,355 L1158,396 L1354,396" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M844,355 L1158,355 L1158,396 L1354,396" class="w" stroke="#1e88e5"/>
+<path d="M1158,396 L1158,556 L1354,556" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1158,396 L1158,556 L1354,556" class="w" stroke="#1e88e5"/>
+<circle cx="1158" cy="396" r="6" fill="#1e88e5" stroke="#222" stroke-width="1.2"/>
+<path d="M1158,556 L1158,851 L1354,851" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1158,556 L1158,851 L1354,851" class="w" stroke="#1e88e5"/>
+<circle cx="1158" cy="556" r="6" fill="#1e88e5" stroke="#222" stroke-width="1.2"/>
+<path d="M844,541 L1300,541 L1300,1001 L1354,1001" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M844,541 L1300,541 L1300,1001 L1354,1001" class="w" stroke="#3949ab"/>
+<line x1="1354" y1="1031" x2="1310" y2="1031" stroke="#c62828" stroke-width="2" stroke-dasharray="5 4"/>
+<text x="1304" y="1035" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >✕ 연결 안 함</text>
+<text x="1554" y="1035" font-size="11" font-weight="400" fill="#c62828" text-anchor="start" >RXD 입력 최대 3.0V (DEC-HW-09)</text>
+<text x="1554" y="1005" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TXD 3V TTL → IO16 (수신 전용)</text>
+<rect x="860" y="1190" width="130" height="70" rx="4" fill="#fffde7" stroke="#bdb76b" stroke-width="1.2" />
+<text x="925" y="1210" font-size="11" font-weight="700" fill="#333" text-anchor="middle" >5V 분압</text>
+<text x="925" y="1228" font-size="11" font-weight="400" fill="#333" text-anchor="middle" >100kΩ / 100kΩ</text>
+<text x="925" y="1246" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >+ 100nF (ADC–GND)</text>
+<rect x="854" y="1219" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="860" cy="1225" r="2.6" fill="#3b3b3b"/>
+<rect x="984" y="1202" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="990" cy="1208" r="2.6" fill="#3b3b3b"/>
+<rect x="984" y="1236" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="990" cy="1242" r="2.6" fill="#3b3b3b"/>
+<path d="M990,1208 L1030,1208" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M990,1208 L1030,1208" class="w" stroke="#b71c1c"/>
+<circle cx="1030" cy="1208" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M990,1242 L1090,1242" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M990,1242 L1090,1242" class="w" stroke="#263238"/>
+<circle cx="1090" cy="1242" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M696,324 L632,324 L632,1225 L860,1225" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M696,324 L632,324 L632,1225 L860,1225" class="w" stroke="#78909c"/>
+<rect x="860" y="1270" width="130" height="70" rx="4" fill="#fffde7" stroke="#bdb76b" stroke-width="1.2" />
+<text x="925" y="1290" font-size="11" font-weight="700" fill="#333" text-anchor="middle" >센서 3.3V 분압</text>
+<text x="925" y="1308" font-size="11" font-weight="400" fill="#333" text-anchor="middle" >100kΩ / 100kΩ</text>
+<text x="925" y="1326" font-size="10" font-weight="400" fill="#555" text-anchor="middle" >+ 100nF (ADC–GND)</text>
+<rect x="854" y="1299" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="860" cy="1305" r="2.6" fill="#3b3b3b"/>
+<rect x="984" y="1282" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="990" cy="1288" r="2.6" fill="#3b3b3b"/>
+<rect x="984" y="1316" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
+<circle cx="990" cy="1322" r="2.6" fill="#3b3b3b"/>
+<path d="M990,1288 L1060,1288" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M990,1288 L1060,1288" class="w" stroke="#ff6d00"/>
+<circle cx="1060" cy="1288" r="6" fill="#ff6d00" stroke="#222" stroke-width="1.2"/>
+<path d="M990,1322 L1090,1322" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M990,1322 L1090,1322" class="w" stroke="#263238"/>
+<circle cx="1090" cy="1322" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M696,355 L646,355 L646,1305 L860,1305" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M696,355 L646,355 L646,1305 L860,1305" class="w" stroke="#78909c"/>
+<text x="850" y="1214" font-size="11" font-weight="700" fill="#78909c" text-anchor="end" >IO34</text>
+<text x="850" y="1294" font-size="11" font-weight="700" fill="#78909c" text-anchor="end" >IO35</text>
+<text x="700" y="1372" font-size="11" font-weight="400" fill="#555" text-anchor="start" >분압기 없이도 동작 (화면 "--"). 달면 -DAQ_HAS_VSENSE=1</text>
+<rect x="1226" y="1124" width="530" height="290" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1" />
+<text x="1240" y="1144" font-size="14" font-weight="700" fill="#222" text-anchor="start" >선 색</text>
+<line x1="1240" y1="1168" x2="1274" y2="1168" class="w" stroke="#b71c1c"/>
+<text x="1284" y="1172" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5V (보드 5V 핀 → 레인, TFT·ZE07)</text>
+<line x1="1240" y1="1195" x2="1274" y2="1195" class="w" stroke="#ff6d00"/>
+<text x="1284" y="1199" font-size="12" font-weight="400" fill="#222" text-anchor="start" >센서 3.3V (AMS1117)</text>
+<line x1="1240" y1="1222" x2="1274" y2="1222" class="w" stroke="#263238"/>
+<text x="1284" y="1226" font-size="12" font-weight="400" fill="#222" text-anchor="start" >GND</text>
+<line x1="1240" y1="1249" x2="1274" y2="1249" class="w" stroke="#1e88e5"/>
+<text x="1284" y="1253" font-size="12" font-weight="400" fill="#222" text-anchor="start" >I2C SDA · IO21 (100kHz)</text>
+<line x1="1240" y1="1276" x2="1274" y2="1276" class="w" stroke="#f9c80e"/>
+<text x="1284" y="1280" font-size="12" font-weight="400" fill="#222" text-anchor="start" >I2C SCL · IO22</text>
+<line x1="1240" y1="1303" x2="1274" y2="1303" class="w" stroke="#3949ab"/>
+<text x="1284" y="1307" font-size="12" font-weight="400" fill="#222" text-anchor="start" >ZE07 TXD → IO16</text>
+<line x1="1240" y1="1330" x2="1274" y2="1330" class="w" stroke="#78909c"/>
+<text x="1284" y="1334" font-size="12" font-weight="400" fill="#222" text-anchor="start" >전압 측정 · IO34 / IO35</text>
+<line x1="1240" y1="1357" x2="1274" y2="1357" class="w" stroke="#8e24aa"/>
+<text x="1284" y="1361" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SPI SCK · IO18</text>
+<line x1="1500" y1="1168" x2="1534" y2="1168" class="w" stroke="#43a047"/>
+<text x="1544" y="1172" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SPI MOSI · IO23</text>
+<line x1="1500" y1="1195" x2="1534" y2="1195" class="w" stroke="#00acc1"/>
+<text x="1544" y="1199" font-size="12" font-weight="400" fill="#222" text-anchor="start" >SPI MISO · IO19</text>
+<line x1="1500" y1="1222" x2="1534" y2="1222" class="w" stroke="#00897b"/>
+<text x="1544" y="1226" font-size="12" font-weight="400" fill="#222" text-anchor="start" >TFT CS · IO27</text>
+<line x1="1500" y1="1249" x2="1534" y2="1249" class="w" stroke="#8d6e63"/>
+<text x="1544" y="1253" font-size="12" font-weight="400" fill="#222" text-anchor="start" >TFT DC · IO26</text>
+<line x1="1500" y1="1276" x2="1534" y2="1276" class="w" stroke="#9e9e9e"/>
+<text x="1544" y="1280" font-size="12" font-weight="400" fill="#222" text-anchor="start" >TFT RESET · IO25</text>
+<line x1="1500" y1="1303" x2="1534" y2="1303" class="w" stroke="#ec407a"/>
+<text x="1544" y="1307" font-size="12" font-weight="400" fill="#222" text-anchor="start" >백라이트 PWM · IO32</text>
+<line x1="1500" y1="1330" x2="1534" y2="1330" class="w" stroke="#ad1457"/>
+<text x="1544" y="1334" font-size="12" font-weight="400" fill="#222" text-anchor="start" >터치 T_CS · IO33</text>
+<line x1="1500" y1="1357" x2="1534" y2="1357" class="w" stroke="#9ccc65"/>
+<text x="1544" y="1361" font-size="12" font-weight="400" fill="#222" text-anchor="start" >터치 T_IRQ · IO4</text>
+<text x="1240" y="1388" font-size="11" font-weight="400" fill="#555" text-anchor="start" >● 점 = 레인·같은 선에서 갈라짐. MCU 3.3V (보드 LDO)는 보드 안에서만 씀</text>
+<rect x="30" y="1410" width="860" height="540" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1" />
+<text x="40" y="1432" font-size="15" font-weight="700" fill="#222" text-anchor="start" >연결표 (DES-HW-03, DES-PWR-01)</text>
+<line x1="40" y1="1444" x2="880" y2="1444" stroke="#ccc"/>
+<text x="40" y="1466" font-size="12" font-weight="700" fill="#222" text-anchor="start" >USB-C (보드 포트)</text>
+<text x="290" y="1466" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 2A 어댑터</text>
+<text x="580" y="1466" font-size="11" font-weight="400" fill="#555" text-anchor="start" >전원·업로드·로그. 보드 5V 핀은 출력으로 씀</text>
+<text x="40" y="1496" font-size="12" font-weight="700" fill="#222" text-anchor="start" >보드 5V/VIN 핀 (왼쪽 19)</text>
+<text x="290" y="1496" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인</text>
+<text x="580" y="1496" font-size="11" font-weight="400" fill="#555" text-anchor="start" >1000µF 16V</text>
+<text x="40" y="1526" font-size="12" font-weight="700" fill="#222" text-anchor="start" >5V 레인</text>
+<text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >AMS1117 VIN · ZE07 Vin · TFT VCC · 5V 분압</text>
+<text x="580" y="1526" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 모듈 레귤레이터 (DEC-PWR-07)</text>
+<text x="40" y="1556" font-size="12" font-weight="700" fill="#222" text-anchor="start" >AMS1117 OUT</text>
+<text x="290" y="1556" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >센서 3.3V 레인</text>
+<text x="580" y="1556" font-size="11" font-weight="400" fill="#555" text-anchor="start" >1000µF 16V (DEC-PWR-05)</text>
+<text x="40" y="1586" font-size="12" font-weight="700" fill="#222" text-anchor="start" >센서 3.3V 레인</text>
+<text x="290" y="1586" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >SEN68 · SCD41 · SHT45 · 3.3V 분압</text>
+<text x="580" y="1586" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
+<text x="40" y="1616" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT VCC / GND</text>
+<text x="290" y="1616" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인 / GND 레인</text>
+<text x="580" y="1616" font-size="11" font-weight="400" fill="#555" text-anchor="start" >레인 칸 4</text>
+<text x="40" y="1646" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT CS / RESET / DC</text>
+<text x="290" y="1646" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO27 / IO25 / IO26</text>
+<text x="580" y="1646" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
+<text x="40" y="1676" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT SDI / SCK / SDO</text>
+<text x="290" y="1676" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO23 / IO18 / IO19</text>
+<text x="580" y="1676" font-size="11" font-weight="400" fill="#555" text-anchor="start" >터치 T_DIN·T_CLK·T_DO도 같은 핀</text>
+<text x="40" y="1706" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT LED</text>
+<text x="290" y="1706" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO32</text>
+<text x="580" y="1706" font-size="11" font-weight="400" fill="#555" text-anchor="start" >LEDC PWM</text>
+<text x="40" y="1736" font-size="12" font-weight="700" fill="#222" text-anchor="start" >터치 T_CS / T_IRQ</text>
+<text x="290" y="1736" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO33 / IO4</text>
+<text x="580" y="1736" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
+<text x="40" y="1766" font-size="12" font-weight="700" fill="#222" text-anchor="start" >I2C SDA / SCL</text>
+<text x="290" y="1766" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO21 / IO22</text>
+<text x="580" y="1766" font-size="11" font-weight="400" fill="#555" text-anchor="start" >레인 SDA·SCL 단 → SEN68 · SCD41 · SHT45</text>
+<text x="40" y="1796" font-size="12" font-weight="700" fill="#222" text-anchor="start" >ZE07 TXD</text>
+<text x="290" y="1796" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO16 (UART1 RX)</text>
+<text x="580" y="1796" font-size="11" font-weight="400" fill="#555" text-anchor="start" >9600 8N1</text>
+<text x="40" y="1826" font-size="12" font-weight="700" fill="#222" text-anchor="start" >ZE07 RXD</text>
+<text x="290" y="1826" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >연결 안 함</text>
+<text x="580" y="1826" font-size="11" font-weight="400" fill="#555" text-anchor="start" >DEC-HW-09. IO17은 비움</text>
+<text x="40" y="1856" font-size="12" font-weight="700" fill="#222" text-anchor="start" >5V 분압 중점 / 3.3V 분압 중점</text>
+<text x="290" y="1856" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO34 / IO35</text>
+<text x="580" y="1856" font-size="11" font-weight="400" fill="#555" text-anchor="start" >ADC1, 100nF</text>
+<text x="40" y="1886" font-size="12" font-weight="700" fill="#222" text-anchor="start" >보드 GND (오른쪽 1)</text>
+<text x="290" y="1886" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >GND 레인</text>
+<text x="580" y="1886" font-size="11" font-weight="400" fill="#555" text-anchor="start" >센서 레일과 MCU 레일은 GND만 공통</text>
+<text x="40" y="1916" font-size="12" font-weight="700" fill="#222" text-anchor="start" >비움</text>
+<text x="290" y="1916" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO13 · IO14 · IO17 · IO36 · IO39</text>
+<text x="580" y="1916" font-size="11" font-weight="400" fill="#555" text-anchor="start" >남는 핀</text>
+<rect x="920" y="1470" width="840" height="450" rx="8" fill="#fff8e1" stroke="#ffb300" stroke-width="1.5" stroke-dasharray="8 5"/>
+<text x="930" y="1492" font-size="15" font-weight="700" fill="#222" text-anchor="start" >확인할 것</text>
+<text x="930" y="1520" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1. 전원은 보드 USB-C 하나 (5V 2A 어댑터). 배터리·충전·승압·전원 브레이크아웃 없음 (DEC-PWR-02·08)</text>
+<text x="948" y="1550" font-size="12" font-weight="400" fill="#222" text-anchor="start" >PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음</text>
+<text x="930" y="1580" font-size="12" font-weight="400" fill="#222" text-anchor="start" >2. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06)</text>
+<text x="930" y="1610" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. TFT VCC는 5V 레인: 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)</text>
+<text x="930" y="1640" font-size="12" font-weight="400" fill="#222" text-anchor="start" >4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인</text>
+<text x="930" y="1670" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)</text>
+<text x="930" y="1700" font-size="12" font-weight="400" fill="#222" text-anchor="start" >6. I2C는 100kHz 고정. 전해 캡은 1000µF 16V ×2 (5V·3.3V), 극성 흰 띠 = −</text>
+<text x="930" y="1730" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준 → 실물 인쇄로 확인</text>
+<text x="930" y="1760" font-size="12" font-weight="400" fill="#222" text-anchor="start" >8. 배선은 USB를 뽑은 상태에서. 브레드보드 시험은 wiring-nodemcu32s.svg (센서도 보드 3V3)</text>
+<text x="930" y="1790" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
+<text x="930" y="1820" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >실측 필요: USB-C → 5V 핀 경로 강하, AMS1117 발열·3.3V 잡음, 5V 전류, 백라이트 전류</text>
+</svg>

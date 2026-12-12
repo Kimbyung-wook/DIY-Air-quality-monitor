@@ -106,7 +106,7 @@ UI_DESIGN의 미결정 D-Q1~Q7은 D-15·16·21~25로 이미 결정됐고, D-Q8�
 | 초안 DEC-54 | DEC-PWR-04 | 시험 단계는 ESP32 보드 USB 포트로 전체 급전 (보드 5V 핀을 출력으로). SS34·AO3400 안 씀, USB-… |
 | 초안 DEC-55 | DEC-HW-02 | 2.4" SPI 터치 TFT 240×320. 컨트롤러 ILI9341/ST7789를 부팅 때 RDDID·RDDST로 자동 판… |
 | 초안 DEC-56 | DEC-HW-03 | TFT를 180° 돌려 장착 (헤더 위), 펌웨어 `AQ_TFT_ROTATION` 기본 2, 터치 좌표도 같이 회전 |
-| 초안 DEC-57 | DEC-HW-04 | 케이스 세로 초안 4 (`docs/case-layout-v4.svg`) |
+| 초안 DEC-57 | DEC-HW-04 | 케이스 세로 초안 4 (`docs/old/case-layout/case-layout-v4.svg`) |
 | 초안 DEC-58 | DEC-UI-23 | 디스플레이 라이브러리 LovyanGFX 1.3.0 + PSRAM 스프라이트 + efontKR 한글 |
 | 초안 DEC-59 | DEC-NET-03 | 허브 연동: 30초 폴링 + 센서 오류·복구만 즉시 푸시 (subscribe/push) |
 | 초안 DEC-60 | DEC-SEN-03 | SCD41 저전력 주기 30초, ASC 기간은 기본값(초기 44h·표준 156h), 고도·ASC는 부팅마다 보내고 센서에 … |

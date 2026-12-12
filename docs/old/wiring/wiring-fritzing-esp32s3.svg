@@ -1,9 +1,12 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="1990" viewBox="0 0 1780 1990">
+<svg xmlns="http://www.w3.org/2000/svg" width="1780" height="2030" viewBox="0 0 1780 2030">
 <defs><pattern id="holes" width="16" height="16" patternUnits="userSpaceOnUse"><rect x="6" y="6" width="5" height="5" rx="1" fill="#c4c4c4"/></pattern><filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.3" flood-opacity=".35"/></filter><linearGradient id="scr" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2b3a42"/><stop offset="1" stop-color="#05080a"/></linearGradient><linearGradient id="can" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eceff1"/><stop offset="1" stop-color="#a7adb2"/></linearGradient><linearGradient id="sen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5f6a72"/><stop offset="1" stop-color="#2f363b"/></linearGradient></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
-<rect x="0" y="0" width="1780" height="1990" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1780" height="2030" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
+<rect x="0" y="0" width="1780" height="36" rx="0" fill="#c62828" stroke="none" stroke-width="1" />
+<text x="890.0" y="24" font-size="15" font-weight="700" fill="#fff" text-anchor="middle" >이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03)</text>
+<g transform="translate(0,40)">
 <text x="40" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="start" >(옛 ESP32-S3 기준, 기록용) 전체 배선도 — USB 5V 유선: ESP32-S3 + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO (Fritzing 스타일)</text>
-<text x="40" y="58" font-size="13" font-weight="400" fill="#c62828" text-anchor="start" >GPIO 번호는 옛 S3. 지금 핀 = design.md DES-HW-03·wiring-nodemcu32s.svg, 케이스 본 배선 = draft/v2/fold-panel-wiring.svg·wiring-harness.md. 생성: python docs/gen_wiring_full.py</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#c62828" text-anchor="start" >GPIO 번호는 옛 S3. 지금 핀 = design.md DES-HW-03·wiring-nodemcu32s.svg, 케이스 본 배선 = draft/v2/fold-panel-wiring.svg·wiring-harness.md. 생성: python docs/old/wiring/gen_wiring_full_esp32s3.py</text>
 <rect x="680" y="100" width="180" height="870" rx="8" fill="#1d1d1f" stroke="#000" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="710" y="108" width="120" height="78" rx="3" fill="url(#can)" stroke="#777" stroke-width="1" />
 <text x="770.0" y="140" font-size="13" font-weight="700" fill="#333" text-anchor="middle" >ESP32-S3</text>
@@ -556,4 +559,5 @@
 <text x="930" y="1790" font-size="12" font-weight="400" fill="#222" text-anchor="start" >9. 배선은 USB를 뽑은 상태에서. 시험 단계는 wiring-bringup.svg(USB만) 먼저</text>
 <text x="930" y="1820" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
 <text x="930" y="1850" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >실측 필요: 5V 강하(Wi-Fi 송신·SCD41 측정 순간), AMS1117 발열·3.3V 잡음, 5V 전류, 백라이트 전류</text>
+</g>
 </svg>

@@ -1,13 +1,14 @@
 # -*- coding: utf-8 -*-
-"""전체 배선도 (옛 ESP32-S3 기준, 기록용. 2026-12-04 본 보드 NodeMCU-32S로 바뀜 (DEC-HW-14): USB 5V 유선, ESP32-S3 + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO) Fritzing 스타일 SVG.
+"""이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03).
+전체 배선도 (옛 ESP32-S3 기준, 기록용. 2026-12-04 본 보드 NodeMCU-32S로 바뀜 (DEC-HW-14): USB 5V 유선, ESP32-S3 + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO) Fritzing 스타일 SVG.
 
-실행: python docs/gen_wiring_full.py  →  docs/wiring-fritzing.svg
+실행: python docs/old/wiring/gen_wiring_full_esp32s3.py  →  docs/old/wiring/wiring-fritzing-esp32s3.svg
 기준: docs/spec/design.md DES-PWR-01~03 (전원 트리·레일 분리·전압 측정), DES-HW-03 (핀 배정), DEC-HW-09 (ZE07 RXD 미연결).
 핀을 바꾸면 design.md·firmware/include/pins_esp32s3.h(이 그림의 옛 S3 표)·이 스크립트를 같이 고친다.
 """
 import os
 
-W, H = 1780, 1990
+W, H = 1780, 2030
 out = []
 
 
@@ -67,10 +68,13 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
+rect(0, 0, W, 36, "#c62828")
+text(W / 2, 24, "이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03)", 15, "#fff", 700, "middle")
+e('<g transform="translate(0,40)">')
 text(40, 34, "(옛 ESP32-S3 기준, 기록용) 전체 배선도 — USB 5V 유선: ESP32-S3 + 2.4\" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO (Fritzing 스타일)",
      21, weight=700)
 text(40, 58, "GPIO 번호는 옛 S3. 지금 핀 = design.md DES-HW-03·wiring-nodemcu32s.svg, 케이스 본 배선 = draft/v2/fold-panel-wiring.svg·wiring-harness.md. "
-     "생성: python docs/gen_wiring_full.py", 13, "#c62828")
+     "생성: python docs/old/wiring/gen_wiring_full_esp32s3.py", 13, "#c62828")
 
 # ---------------------------------------------------------------- ESP32-S3-DevKitC-1
 BX, BY, BW, BH = 680, 100, 180, 870
@@ -368,9 +372,10 @@ for i, s in enumerate(notes):
     text(NX + (18 if s.startswith(" ") else 0), NY + 20 + i * 30, s.strip(), 12, "#c62828" if s.startswith("실측") else "#222",
          700 if s.startswith("실측") else 400)
 
+e("</g>")
 e("</svg>")
 
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-fritzing.svg")
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-fritzing-esp32s3.svg")
 with open(path, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(out))
 print("wrote", path)

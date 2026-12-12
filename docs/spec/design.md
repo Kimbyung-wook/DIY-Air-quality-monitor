@@ -279,7 +279,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - 다이오드가 있으면 5V 레인이 그만큼 낮아져 AMS1117 드롭아웃 여유(DES-PWR-02)가 줄어듦
 - 어댑터: 5V 2A 권장 (최소 1A). PC USB 2.0 포트(500mA)는 피크에서 부족할 수 있음
 - 큰 캡은 수 ms 강하만 메움 → 짧고 굵은 케이블
-- 강하 확인: NodeMCU A0 기록(`[vbus]` 최저값)과 DES-PWR-03
+- 강하 확인: 5V 분압 GPIO 34 기록 (부팅 후 최저값, DES-PWR-03)
 
 <details><summary>지난 안: ESP32-S3-DevKitC-1 (2026-12-04까지)</summary>
 
@@ -593,7 +593,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 <details><summary>지난 안: 패널 구성 (DEC-HW-10, 이전 그림 <code>case-layout-v5.svg</code> 기준 내용, 폴드 판 초안에도 이어짐)</summary>
 
-- 이전 초안 그림 `docs/case-layout-v5.svg` (생성 `docs/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표)
+- 이전 초안 그림 `docs/old/case-layout/case-layout-v5.svg` (생성 `docs/old/case-layout/gen_case_layout_v5.py`, 부품 치수는 `PARTS`·`P3_PARTS` 표)
   - 안쪽 50×86×≈41.6mm, 바깥 약 54.8×90.8×46.4mm + 받침 12mm
   - **이 그림의 MCU는 옛 ESP32-S3 보드이고 3D 프린트 케이스 기준** (그대로 둠, 폴드 판 초안 4로 대체)
   - 아래 패널 배치(어느 판에 무엇)는 폴드 판 초안에서도 같음. 단 MCU 위치·USB 방향은 위 "현재 기준"을 따름
@@ -608,7 +608,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **이전 초안 4 `case-layout-v4.svg` (DEC-HW-04, 초안 5로 대체)**
 
-- 그림 `docs/case-layout-v4.svg` (생성 `docs/gen_case_layout_v4.py`, 부품 치수는 `PARTS` 표)
+- 그림 `docs/old/case-layout/case-layout-v4.svg` (생성 `docs/old/case-layout/gen_case_layout_v4.py`, 부품 치수는 `PARTS` 표)
   - 안쪽 50×86×56mm, 바깥 약 55×91×61mm + 받침 12mm (USB 플러그 칸, 케이블 홈)
 - 앞층: TFT(180° 장착) + L자 레인 기판 46×75 (왼쪽 ESP32 세로, USB 아래, 안테나 위 비움 / 오른쪽 캡·LM1117·커넥터). 칸막이
 - 뒤층: SEN68(왼쪽 아래), SEN6x 브레이크아웃, SCD41, ZE07(캔을 뒷벽으로), SHT45 막힌 칸(오른쪽 아래 구석)
@@ -617,7 +617,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - SEN68 흡·배기 면(55.2×25.6)을 뒷벽에 대고 폼 개스킷, 흡기 구멍 ≥56mm², 배기 ≥148mm², 구멍이 위를 보면 안 됨
   - ESP32 안테나(PCB 끝 약 6.2mm) 둘레에 구리·캡·금속 없음
 
-**이전 초안 3 (가로)**: `docs/case-layout.svg`
+**이전 초안 3 (가로)**: `docs/old/case-layout/case-layout.svg`
 
 </details>
 
@@ -672,7 +672,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 - 코드 `firmware/include/pins_esp32s3.h` (`env:esp32s3`·`i2cscan`·`tfttest`, 코드는 남아 있음)
   - 2026-12-04 리팩토링 C1에서 `pins.h`에서 분리
-- 배선도 `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`와 케이스 초안 3~5 그림(`case-layout*.svg`)은 이 S3 보드를 그린 것
+- 이 S3 보드를 그린 그림은 2026-12-12 백업: 배선도 `docs/old/wiring/wiring-fritzing-esp32s3.svg`·`wiring-bringup-esp32s3.svg`, 케이스 초안 3~5 `docs/old/case-layout/`
 
 | 기능 | GPIO | 연결 |
 |---|---|---|
@@ -748,8 +748,8 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 - 그대로 남은 것: 옛 S3용 `env:i2cscan`·`env:tfttest`, ESP8266 임시 시험 `env:nodemcu` (`nodemcu_test.cpp`, A0 전압 기록)
 - 배선도
-  - `docs/wiring-nodemcu32s.svg` (본 보드), `docs/wiring-nodemcu.svg` (ESP8266)
-  - `docs/wiring-bringup.svg`·`docs/wiring-fritzing.svg`는 옛 S3 보드를 그린 그림 (다시 그리지 않음, 연결 관계 참고용)
+  - `docs/wiring-fritzing.svg` (본 구성 전체, 2026-12-12 NodeMCU-32S로 새로 그림, `docs/gen_wiring_full.py`), `docs/wiring-nodemcu32s.svg` (bring-up)
+  - 옛 그림은 `docs/old/wiring/` (ESP32-S3 `wiring-fritzing-esp32s3.svg`·`wiring-bringup-esp32s3.svg`, ESP8266 `wiring-nodemcu-esp8266.svg`), 2026-12-12 백업
 
 ### DES-HW-07 NodeMCU-32S 본 MCU 보드 — 구현 · 실물 확인 (2026-12-03)
 
@@ -807,8 +807,8 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
    - 자동 리셋으로 다운로드 모드에 안 들어감 → BOOT 누른 채 EN → esptool `--before no_reset` (위)
    - 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
 6. **옛 S3 그림**
-   - `docs/wiring-fritzing.svg`·`docs/wiring-bringup.svg`, 이전 케이스 초안 3~5 (`case-layout.svg`·`case-layout-v4.svg`·`case-layout-v5.svg`)는 S3 보드를 그린 그대로 둠
-   - NodeMCU-32S 기준 그림은 `docs/wiring-nodemcu32s.svg`, 폴드 판 초안 5 `docs/draft/v2/fold-panel-top.svg`·`docs/draft/v2/case-fold-assembly.svg` (DES-HW-01)
+   - 옛 S3 그림은 2026-12-12 백업 (`docs/old/wiring/`, 케이스 초안 3~5 `docs/old/case-layout/`, 그림 위 '이전 버전' 띠)
+   - NodeMCU-32S 기준 그림은 `docs/wiring-fritzing.svg` (본 구성)·`docs/wiring-nodemcu32s.svg` (bring-up), 케이스 `docs/case-layout.svg`, 폴드 판 초안 5 `docs/draft/v2/fold-panel-top.svg`·`docs/draft/v2/case-fold-assembly.svg` (DES-HW-01)
 7. **펌웨어 주석** — 정리됨[^fw-comments]
 
 ### DES-HW-08 TFT 지지판 홈·걸림 탭·끼우는 길 — 설계

@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
-"""NodeMCU v3 (ESP8266, Lolin) 임시 시험 배선도: USB 전원만, 2.4" 터치 TFT + SCD41 + SEN68 + ZE07-CO.
+"""이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03).
+NodeMCU v3 (ESP8266, Lolin) 임시 시험 배선도: USB 전원만, 2.4" 터치 TFT + SCD41 + SEN68 + ZE07-CO.
 
-실행: python docs/gen_wiring_nodemcu.py  →  docs/wiring-nodemcu.svg
+실행: python docs/old/wiring/gen_wiring_nodemcu_esp8266.py  →  docs/old/wiring/wiring-nodemcu-esp8266.svg
 기록용 (2026-12 초 시험). 본 보드 NodeMCU-32S (DEC-HW-14, 핀 design.md DES-HW-03)와 핀이 다르다.
 """
 import os
 
-W, H = 1600, 1640
+W, H = 1600, 1680
 out = []
 
 
@@ -61,6 +62,9 @@ e('<defs>'
 e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}'
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
+rect(0, 0, W, 36, "#c62828")
+text(W / 2, 24, "이전 버전 — 현재 기준 아님 (기준: docs/wiring-fritzing.svg = NodeMCU-32S 본 구성, design.md DES-PWR-01~03·DES-HW-03)", 15, "#fff", 700, "middle")
+e('<g transform="translate(0,40)">')
 text(40, 30, "(옛, 기록용) 임시 시험 배선도 — NodeMCU v3 (ESP8266) + 2.4\" 터치 TFT + SCD41 + SEN68 + ZE07-CO, USB 전원만", 20, weight=700)
 text(40, 52, "본 보드 NodeMCU-32S (DEC-HW-14)와 핀이 다름. 보드 핀 이름은 Lolin NodeMCU v3 인쇄 기준 (VU = USB 5V)", 13, "#555")
 
@@ -307,8 +311,9 @@ notes = [
 for i, s in enumerate(notes):
     text(NX, NY + 20 + i * 27, s, 12, "#222" if not s.startswith(" ") else "#444")
 
+e("</g>")
 e("</svg>")
-path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-nodemcu.svg")
+path = os.path.join(os.path.dirname(os.path.abspath(__file__)), "wiring-nodemcu-esp8266.svg")
 with open(path, "w", encoding="utf-8", newline="\n") as f:
     f.write("\n".join(out))
 print("wrote", path)

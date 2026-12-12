@@ -3,7 +3,7 @@
 케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2)은 docs/draft/v2/fold-panel-wiring.svg·docs/wiring-harness.md.
 
 실행: python docs/gen_wiring_nodemcu32s.py  →  docs/wiring-nodemcu32s.svg
-핀은 firmware/include/pins_nodemcu32s.h (env:esp32·esp32_i2cscan·esp32_tfttest). 그리는 모양은 gen_wiring_bringup.py와 같음.
+핀은 firmware/include/pins_nodemcu32s.h (env:esp32·esp32_i2cscan·esp32_tfttest). 그리는 모양은 옛 docs/old/wiring/gen_wiring_bringup_esp32s3.py와 같음. 본 구성 전체 배선은 gen_wiring_full.py.
 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준 → 실물 인쇄로 확인.
 """
 import os

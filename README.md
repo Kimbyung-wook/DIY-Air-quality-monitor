@@ -133,16 +133,24 @@ TFT 백라이트 (DES-HW-05, 실측 필요):
 
 ### 본 보드 배선 (NodeMCU-32S)
 
-ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO, 지금 쓰는 배선.
+ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO.
 
-![NodeMCU-32S 배선도](docs/wiring-nodemcu32s.svg)
+**본 구성 (케이스에 넣는 배선)**: USB-C → 보드 5V 핀 → 5V 레인 → AMS1117 센서 3.3V 레일, TFT VCC·ZE07은 5V 레인, 1000µF ×2, 전압 분압 GPIO 34·35 (DES-PWR-01~03).
+
+![전체 배선도 (본 구성, NodeMCU-32S)](docs/wiring-fritzing.svg)
+
+- 다시 그리기: `python docs/gen_wiring_full.py` (2026-12-12 NodeMCU-32S로 새로 그림)
+- 판 위 실제 배치·레인 칸: [Z접기 판 배선 그림](docs/draft/v2/fold-panel-wiring.svg), 선 길이·색: [배선 하네스](docs/wiring-harness.md)
+
+**브레드보드 시험 (bring-up)**: 센서도 보드 3.3V에서 받는 간단한 구성.
+
+![NodeMCU-32S bring-up 배선도](docs/wiring-nodemcu32s.svg)
 
 - 2026-12-04부터 본 MCU 보드 (DEC-HW-14)[^nodemcu-history]
 - 클래식 ESP32, 4MB, PSRAM 없음, USB-C 커넥터 변형
 - 보드 크기는 실측 필요
 - 핀: `firmware/include/pins_nodemcu32s.h` (I2C 21·22, SPI 18·23·19 등)
-- 이 그림은 bring-up 구성: AMS1117 모듈 없이 센서도 보드 3.3V에서 받음
-- 케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2, DEC-PWR-05~07): [Z접기 판 배선 그림](docs/draft/v2/fold-panel-wiring.svg)·[배선 하네스](docs/wiring-harness.md)
+- bring-up 그림은 AMS1117 모듈 없이 센서도 보드 3.3V에서 받음 (본 구성과 다름)
 - 화면 색은 256색으로 줄어듦
 
 업로드 순서:
@@ -239,46 +247,17 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 | 4 | [docs/old/case-layout/case-layout-v4.svg](docs/old/case-layout/case-layout-v4.svg) | 세로, L자 레인 기판 |
 | 3 | [docs/old/case-layout/case-layout.svg](docs/old/case-layout/case-layout.svg) | 가로 |
 
-### 지난 배선도 (기록용)
+### 지난 배선도 (이전 버전, 기록용)
 
-본 보드를 정하기 전 시험 구성 — 지금 배선은 [본 보드 배선](#본-보드-배선-nodemcu-32s)을 따름.
+본 보드를 정하기 전 그림. 2026-12-12 `docs/old/wiring/`으로 백업하고 그림 위에 "이전 버전 — 현재 기준 아님" 띠를 넣음. 지금 배선은 [본 보드 배선](#본-보드-배선-nodemcu-32s).
 
-#### 전체 배선도 (Fritzing 스타일, 옛 ESP32-S3)
+| 그림 | 보드 | 내용 |
+|---|---|---|
+| [wiring-fritzing-esp32s3.svg](docs/old/wiring/wiring-fritzing-esp32s3.svg) | 옛 ESP32-S3 | 전체 배선 (전원 구성은 지금과 같고 GPIO·캡 값이 옛것) |
+| [wiring-bringup-esp32s3.svg](docs/old/wiring/wiring-bringup-esp32s3.svg) | 옛 ESP32-S3 | USB 전원만 시험 (`env:tfttest`) |
+| [wiring-nodemcu-esp8266.svg](docs/old/wiring/wiring-nodemcu-esp8266.svg) | NodeMCU v3 (ESP8266) | ESP32 보드 오기 전 시험 (`env:nodemcu`) |
 
-![전원·전장 배선도](docs/wiring-fritzing.svg)
-
-현재 설계 (USB 5V 유선, 2026-12-03):
-
-- 전원 경로: 보드 USB → 보드 5V 핀 → 레인 5V → AMS1117-3.3 모듈 → 센서 레일
-- ZE07-CO: 5V에서 직접 받음, TXD만 연결 (RXD 미연결, DEC-HW-09)
-- 전압 측정: 5V·센서 3.3V를 100kΩ/100kΩ 분압으로 잼 (NodeMCU-32S GPIO 34·35)
-- 다시 그리기: `python docs/gen_wiring_full.py`
-
-> ⚠ 이 그림과 아래 시험 배선도(`wiring-bringup.svg`)는 **옛 ESP32-S3 보드** 기준.
-> - GPIO 번호도 옛 보드 것
-> - 핀은 [NodeMCU-32S 배선도](docs/wiring-nodemcu32s.svg)와 [핀 배정표 (design.md DES-HW-03)](docs/spec/design.md#des-hw-03-핀-배정-nodemcu-32s--구현)를 기준으로 함
-> - 전원 연결 관계(5V 레인·AMS1117·캡)는 그대로
-> - 보드 모양과 핀 순서는 단순화함
-
-#### 시험 배선 (USB 전원만: TFT + SCD41 + SHT45 + SEN68 + ZE07-CO, 옛 ESP32-S3)
-
-![bring-up 배선도](docs/wiring-bringup.svg)
-
-- 보드 네이티브 USB 포트 하나로 화면·터치·I2C 확인
-- 임시 구성: AMS1117 모듈 없이 센서 3개를 보드 3V3에서 받음
-- ZE07-CO는 보드 5V 핀에서 받음 (TXD → IO16만, RXD 미연결)
-- 업로드: `pio run -e tfttest -t upload`
-- 로그: `pio device monitor -e tfttest`
-
-#### 임시 시험 (NodeMCU v3 ESP8266: TFT + SCD41 + SEN68 + ZE07-CO)
-
-![NodeMCU 시험 배선도](docs/wiring-nodemcu.svg)
-
-ESP32 보드가 오기 전에 센서 값과 화면을 먼저 확인한 구성 (2026-12 초, 당시 본 보드 계획은 ESP32-S3).
-
-- TFT VCC는 VU(USB 5V)에 연결 (모듈 뒷면 J1 점퍼가 열려 있을 때만)
-- 업로드: `pio run -e nodemcu -t upload`
-- 로그: `pio device monitor -e nodemcu`
+- 다시 그리기: `python docs/old/wiring/gen_wiring_*.py`
 
 ---
 
@@ -497,7 +476,7 @@ airqualitymonitor/
     ├── project-log.md # 부품·구매·진행 이력
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
-    ├── wiring-*.svg   # 배선도: nodemcu32s (본 보드) · fritzing 전체 (gen_wiring_full.py, 옛 S3) · bringup (옛 S3) · nodemcu (ESP8266)
+    ├── wiring-*.svg   # 배선도: fritzing = 본 구성 전체 (gen_wiring_full.py) · nodemcu32s = bring-up. 옛 S3·ESP8266 그림은 old/wiring/
     ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric, case-views.svg ← gen_case_views.py. DWG는 ODA File Converter가 있을 때만
     ├── case-layout.svg  # 케이스 배치 한눈에 보기 (폴드 v2, gen_case_layout.py)
     └── old/case-layout/  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py, 현재 기준 아님)
