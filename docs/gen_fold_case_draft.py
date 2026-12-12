@@ -624,20 +624,23 @@ CAPS_P1 = [(CAP_X0, CAP_X0 + CAP_LEN, MCU_Y0 + MCU_W + 0.5, MCU_Y0 + MCU_W + 0.5
 # ~~넣는 길: 걸림 탭 길이만큼 들린 채 핀 아래를 지나야 하므로 그 높이 위쪽은 앞 끝 = 핀 끝 + 0.5로 낮춤 (계단, 14.2/12.4)~~
 # 2026-12-12 사용자 "우측처럼 해줘. 선은 내가 정리할게.": 높이 전체 = 핀 끝 + 0.5까지 12.4 (계단 없음, 지지판 뒤 2.8). 지지판 1 여유 규칙 폐기
 _wl = (LANE_YR["레인"][1] - LANE_YR["레인"][0]) + CAP_D
-WALL_R = (CAP_X0 - 0.5 - TP, CAP_X0 - 0.5, (LANE_YR["레인"][0] + LANE_YR["레인"][1]) / 2 - _wl / 2, P12_NOTCH[2] - 0.5)
+# 2026-12-13 사용자 "B 안으로 하고 대칭형은 유지": 위 끝을 내려 위 탭 슬롯 ↔ 위 컷아웃 (Y 76) 실제 살 ≥ MIN_RIB
+# (슬롯 끝 SEAT_OVER − 공구 한 번 커짐/2, 살 검사 손실 = 구멍 POCKET_GROW/2 + 바깥선 OUT_SHRINK). ~~위 끝 76 − 0.5 = 75.5 (3.3V 캡 위 끝과 같음)~~
+_wall_top = math.floor((P12_NOTCH[2] - MIN_RIB - POCKET_GROW / 2 - OUT_SHRINK - (SEAT_OVER - PASS_GROW / 2)) * 10 + 1e-6) / 10   # 73.5
+WALL_R = (CAP_X0 - 0.5 - TP, CAP_X0 - 0.5, (LANE_YR["레인"][0] + LANE_YR["레인"][1]) / 2 - _wl / 2, _wall_top)
 WALL_LEN = WALL_R[3] - WALL_R[2]
 WALL_H = round(23.8 - (Z_PIN_B + 0.5), 3)   # 12.4 = 판1 앞면 23.8 (Z_P1_HOLD) − (핀 끝 + 0.5). ~~14.2 (지지판 뒤 1 여유) + 위 계단 12.4~~
 WALL_N = 2
 # 격벽 고정 (2026-12-13 사용자 "격벽에 판 1 탭/슬롯을 넣어줘 … 어디에 어떻게 껴야한다는거는 정해져있어야 가져다 꽂지",
 # "차라리 ㄷ 자 모양으로 … 너무 모서리가 많아서"): 격벽 아래 변 (판1 쪽) 양 끝에 탭 (폭 WALL_TAB_W, 길이 = 판 두께 → 판1 뒷면과 평평),
 # 가운데만 깊이 TP 오목 (ㄷ자, 오목 모서리 2 = 도그본 2). 대칭이라 뒤집어 끼워도 같음.
-# 판1 슬롯: 아래 = 닫힌 슬롯 (공구 한 번 폭, 양 끝 SEAT_OVER), 위 = 위 컷아웃 아래 변 (Y {P12_NOTCH[2]})과 살 0.5뿐이라
-# 컷아웃과 이어 위로 열린 홈 (닫힌 끝은 아래 한쪽만 SEAT_OVER). ~~위 탭을 안쪽으로 (도그본 3)~~, ~~격벽 위 끝 내림 (선 통로 짧아짐)~~
+# 판1 슬롯 2개 모두 닫힌 슬롯 (공구 한 번 폭, 양 끝 SEAT_OVER, 도그본 없음). 2026-12-13 B안: 격벽 위 끝을 내려 위 슬롯 ↔ 위 컷아웃 살 확보
+# (~~위 슬롯을 컷아웃과 이어 열린 홈, 09f7601~~, ~~위 탭을 안쪽으로 (도그본 3)~~)
 WALL_TAB_W = 8.0
 WALL_TABS = ((WALL_R[2], WALL_R[2] + WALL_TAB_W), (WALL_R[3] - WALL_TAB_W, WALL_R[3]))   # 탭 Y (아래 · 위)
 WALL_SLOT_X = cut_span(WALL_R[0], WALL_R[1])                                             # 판1 슬롯 자를 선 X (폭 cut_w(3) = 공구 한 번)
 WALL_SLOT_B = seat_span(*WALL_TABS[0], WALL_SLOT_X[1] - WALL_SLOT_X[0])                  # 아래 닫힌 슬롯 Y
-WALL_SLOT_T0 = seat_span(*WALL_TABS[1], WALL_SLOT_X[1] - WALL_SLOT_X[0])[0]              # 위 열린 홈 아래 끝 Y (위는 컷아웃 P12_NOTCH)
+WALL_SLOT_T = seat_span(*WALL_TABS[1], WALL_SLOT_X[1] - WALL_SLOT_X[0])                  # 위 닫힌 슬롯 Y
 assert P12_NOTCH[0] < WALL_SLOT_X[0] and WALL_SLOT_X[1] < P12_NOTCH[1] and WALL_R[3] < P12_NOTCH[2]
 DIV_R = (AMS_ST[0], AMS_ST[0] + DIV[1], AMS_ST[3] + 0.5, AMS_ST[3] + 0.5 + DIV[0])   # 2026-12-12 사용자 "분압 모듈은 DIP 저항 2개 ... AMS 윗 쪽으로 붙여줘": AMS 위 (5V·3.3V·GND는 AMS 핀에서). ~~(16.6, 30.1, 39.0, 46.0)~~ 전원 레인 아래 (-Y), NodeMCU 위 (2026-12-05 사용자). 왼쪽 X 15.3·15.9는 NodeMCU GND·5V 선 자리
 # SCD41 판2 왼쪽 아래 (2026-12-04 사용자 제안: 판3 → 판2), 덮개가 판3 쪽. 2026-12-05 사용자 "SCD41을 세로로 세워줄래? 선이 최대한 가깝게":
@@ -2063,11 +2066,7 @@ def panel_outline(ox, oy, s, relief=(False, False), notch=None, rec=(False, Fals
     eh = EAR_H_P12 if top else EAR_H   # 판1·판2 (위 컷아웃 있는 판)만 걸림 탭 13.5 (2026-12-12)
     if top:
         n0, n1, nv = top[0] - CLR_SIDE, top[1] - CLR_SIDE, to_v(top[2])
-        ws = []
-        if (notch if notch is not None else relief)[1]:   # 판1: 격벽 위 탭이 들어가는 홈 (위 컷아웃에서 아래로 열림, 2026-12-13)
-            s0, s1, sv_ = WALL_SLOT_X[0] - CLR_SIDE, WALL_SLOT_X[1] - CLR_SIDE, to_v(WALL_SLOT_T0)
-            ws = [p(s0, nv), p(s0, sv_), p(s1, sv_), p(s1, nv)]
-        head = [p(0, V_TOP), p(n0, V_TOP), p(n0, nv)] + ws + [p(n1, nv), p(n1, V_TOP), p(BW, V_TOP)]
+        head = [p(0, V_TOP), p(n0, V_TOP), p(n0, nv), p(n1, nv), p(n1, V_TOP), p(BW, V_TOP)]
     else:
         head = [p(0, V_TOP), p(t0, V_TOP), p(t0, 0), p(t1, 0), p(t1, V_TOP), p(BW, V_TOP)]
     pts = head + [p(BW + EAR_W, V_TOP), p(BW + EAR_W, V_TOP + eh), p(BW, V_TOP + eh)]
@@ -2163,8 +2162,9 @@ def draw_top():
     for k in ("P1", "P2", "P3"):
         sv.poly(panel_outline(px(k), oy0, S, reliefs[k], rec=RECS[k], top=PANEL_TOP[k]), FOREX, "#455a64", 2)
         if k == "P1":   # 격벽 아래 탭 슬롯 (2026-12-13)
-            sv.rect(px(k) + (WALL_SLOT_X[0] - CLR_SIDE) * S, oy0 + to_v(WALL_SLOT_B[1]) * S, (WALL_SLOT_X[1] - WALL_SLOT_X[0]) * S,
-                    (WALL_SLOT_B[1] - WALL_SLOT_B[0]) * S, "#ffffff", "#455a64", 1.5)
+            for sy0, sy1 in (WALL_SLOT_B, WALL_SLOT_T):
+                sv.rect(px(k) + (WALL_SLOT_X[0] - CLR_SIDE) * S, oy0 + to_v(sy1) * S, (WALL_SLOT_X[1] - WALL_SLOT_X[0]) * S,
+                        (sy1 - sy0) * S, "#ffffff", "#455a64", 1.5)
         sv.text(px(k) + BW * S / 2, oy0 + PH * S + 26, titles[k][0], 13, "#263238", 700, "middle")
         sv.text(px(k) + BW * S / 2, oy0 + PH * S + 44, titles[k][1], 12, "#455a64", 400, "middle")
         for v0 in ((V_BOT,) if PANEL_TOP[k] else (0.0, V_BOT)):
@@ -3504,13 +3504,13 @@ def sheet_pieces():
     _nt = P12_NOTCH and (P12_NOTCH[0] - CLR_SIDE, P12_NOTCH[1] - CLR_SIDE, PH - to_v(P12_NOTCH[2]))
     relief_skip = lambda x, y: (abs(x - (BW - HOLE_W)) < 1e-6 or abs(x - HOLE_W) < 1e-6      # 경첩·선 따냄 모서리 (끼우는 판 없음)
                                  or abs(x - (BW - EDGE_REC)) < 1e-6 or abs(x - EDGE_REC) < 1e-6   # 경첩 2 옆면 들임 모서리 (2026-12-12)
-                                 or (_nt and abs(y - _nt[2]) < 1e-6 and min(abs(x - _nt[0]), abs(x - _nt[1])) < 1e-6)   # 위 따냄 바닥 (점퍼 안 B)
-                                 or (abs(y - (PH - to_v(WALL_SLOT_T0))) < 1e-6 and min(abs(x - WALL_SLOT_X[0]), abs(x - WALL_SLOT_X[1])) < 1e-6))   # 격벽 위 홈 끝 (SEAT_OVER, 규칙 3)
+                                 or (_nt and abs(y - _nt[2]) < 1e-6 and min(abs(x - _nt[0]), abs(x - _nt[1])) < 1e-6))   # 위 따냄 바닥 (점퍼 안 B)
     for k, nm in (("P1", "판1"), ("P2", "판2"), ("P3", "판3")):
         out = [(u, PH - v) for u, v in panel_outline(0.0, 0.0, 1.0, reliefs[nm], rec=RECS[nm], top=PANEL_TOP[nm])]
         holes, wl = [], [("탭·걸림 탭", min(TONGUE_L, EAR_H))]
         if nm == "판1":   # 격벽 아래 탭 슬롯 (닫힘) + 위 홈 (2026-12-13)
-            holes.append(("p", _P(_rect_pts(WALL_SLOT_X[0], PH - to_v(WALL_SLOT_B[0]), WALL_SLOT_X[1], PH - to_v(WALL_SLOT_B[1])))))
+            for sy0, sy1 in (WALL_SLOT_B, WALL_SLOT_T):
+                holes.append(("p", _P(_rect_pts(WALL_SLOT_X[0], PH - to_v(sy0), WALL_SLOT_X[1], PH - to_v(sy1)))))
             wl.append(("격벽 탭 슬롯", WALL_SLOT_X[1] - WALL_SLOT_X[0]))
         if any(reliefs[nm]):
             wl.append(("테이프 힌지·선 컷아웃 입구", HOLE_L))
@@ -3802,24 +3802,49 @@ def _fill_risers():
                 SHEET.append((f"받침{k}", _P(_rect_pts(x, y, x + w, y + h)), [], (x, y, x + w, y + h)))
 
 
+def _wall_cands():
+    """격벽 조각이 들어가는 자리 후보 (남는 칸마다 네 귀퉁이 × 두 방향): [(x, y, w, h)]."""
+    out = []
+    for r in sheet_free_rects():
+        W, H = r[2] - r[0], r[3] - r[1]
+        for w, h in ((WALL_LEN, WALL_H + TP), (WALL_H + TP, WALL_LEN)):   # 탭 TP 포함 (2026-12-13)
+            if W >= w - 1e-9 and H >= h - 1e-9:
+                out += [(x, y, w, h) for x in {r[0], r[2] - w} for y in {r[1], r[3] - h}]
+    return out
+
+
 def _place_walls():
-    """격벽 조각 WALL_N장 (WALL_LEN × WALL_H 직사각형, ~~위 끝 계단~~, 여분 1 포함, REQ-HW-16): 들어가는 가장 작은 남는 칸 (두 방향)."""
-    k = 0
-    while k < WALL_N:
-        fit = []
-        for r in sheet_free_rects():
-            W, H = r[2] - r[0], r[3] - r[1]
-            for w, h in ((WALL_LEN, WALL_H + TP), (WALL_H + TP, WALL_LEN)):   # 탭 TP 포함 (2026-12-13)
-                if W >= w - 1e-9 and H >= h - 1e-9:
-                    fit.append((W * H, r, w, h))
-        if not fit:
-            return k
-        _a, r, w, h = min(fit, key=lambda t: t[0])
-        k += 1
+    """격벽 조각 WALL_N장 (ㄷ자 WALL_LEN × (WALL_H + 탭 TP), 여분 1 포함, REQ-HW-16).
+    2026-12-13: 자리는 그다음 SCD41 받침 조각이 가장 많이 들어가는 곳 (~~가장 작은 남는 칸~~: 격벽이 짧아지자 받침 6장 < 8)."""
+    n0 = len(SHEET)
+
+    def put(c, i, final):
+        x, y, w, h = c
         L_, t_, b_ = WALL_LEN, TP, WALL_TAB_W   # ㄷ자: 아래 변 (판1 쪽) 양 끝 탭, 가운데 깊이 TP 오목 (2026-12-13)
         u_ = [(0, 0), (b_, 0), (b_, t_), (L_ - b_, t_), (L_ - b_, 0), (L_, 0), (L_, WALL_H + t_), (0, WALL_H + t_)]
-        pts = u_ if w == WALL_LEN else [(y, x) for x, y in u_]
-        SHEET.append((f"격벽{k}", dogbone_path([(r[0] + a, r[1] + b) for a, b in pts], tag=f"격벽{k}"), [], (r[0], r[1], r[0] + w, r[1] + h)))
+        pts = [(x + a, y + b) for a, b in (u_ if w == WALL_LEN else [(v, u) for u, v in u_])]
+        SHEET.append((f"격벽{i}", dogbone_path(pts, tag=f"격벽{i}") if final else _P(pts), [], (x, y, x + w, y + h)))
+
+    def score(c, i):   # 이 자리에 놓고 나머지 격벽은 같은 규칙으로 → 받침 수
+        m = len(SHEET)
+        put(c, i, False)
+        if i < WALL_N:
+            cs = _wall_cands()
+            sc = max((score(c2, i + 1) for c2 in cs), default=-1)
+        else:
+            sc = _fill_risers() if RISER_ON_SHEET else 0
+        del SHEET[m:]
+        return sc
+
+    k = 0
+    while k < WALL_N:
+        cs = _wall_cands()
+        if not cs:
+            break
+        best = max(cs, key=lambda c: (score(c, k + 1), -c[1], -c[0]))
+        k += 1
+        put(best, k, True)
+    assert len(SHEET) == n0 + k
     return k
 
 
