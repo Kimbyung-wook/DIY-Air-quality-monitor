@@ -349,6 +349,18 @@ def run(args):
         print(f"(b'') 격벽 탭을 판1 슬롯에 꽂음 (접기 전, 앞에서): {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(wh)}쌍)")
         for (m, s_), h in wh.items():
             print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+    # 테이프 힌지 지그 (펼친 상태, 생성기 jig_pieces 있을 때)
+    if hasattr(g, "jig_pieces") and mode != "master":   # 지그 기준면 = 판 실제 면 (완성 크기 판과는 안 맞춤)
+        import tape_jig
+        jr = tape_jig.check(items, g, mode, overlap)
+        report["jig"] = jr
+        hj = jr["hits"]
+        dtxt = ", ".join(f"{j.replace('지그 ', '')}↔{p} {d:.2f}" for (j, p), d in sorted(jr["dist"].items()))
+        res = "ok" if not hj else f"겹침 {len(hj)}쌍"
+        print(f"(b''') 테이프 힌지 지그 4개 (판 펼침, 부품면 위): {res}; 판까지 거리 {dtxt}")
+        for (j, n), o in hj.items():
+            vv = {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
+            print(f"     [{vv}] {j} ↔ {n}: {o[0]:.2f} mm³ 두께 {o[1]:.2f}, 자리 {o[3]}")
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh

@@ -223,15 +223,52 @@ def glb_b64(items, qs=4):
 
 def panel_json(it, tol=0.02):
     """판 → {polys: [{o: 바깥 [[x, y] …], h: [구멍 …]}], m: [x_dir, y_dir, z_dir, origin], t: 두께} (판 좌표 mm, 0.01 반올림)."""
-    geoms = list(it.poly.geoms) if hasattr(it.poly, "geoms") else [it.poly]
+    return shape_json(it.poly, it.plane, it.thick, tol)
+
+
+def shape_json(poly, pl, thick, tol=0.02):
+    geoms = list(poly.geoms) if hasattr(poly, "geoms") else [poly]
     r = lambda cs: [[round(x, 2), round(y, 2)] for x, y in list(cs)[:-1]]
     polys = []
     for p in geoms:
         p = p.simplify(tol)
         polys.append({"o": r(p.exterior.coords), "h": [r(i.coords) for i in p.interiors]})
-    pl = it.plane
     v = lambda a: [round(a.X, 6), round(a.Y, 6), round(a.Z, 6)]
-    return {"polys": polys, "m": [v(pl.x_dir), v(pl.y_dir), v(pl.z_dir), v(pl.origin)], "t": it.thick}
+    return {"polys": polys, "m": [v(pl.x_dir), v(pl.y_dir), v(pl.z_dir), v(pl.origin)], "t": thick}
+
+
+JIG_C = {"J1": "#ef6c00", "J2": "#1565c0"}   # 생성기 tape-jig.svg 색
+
+
+def tape_json(g, mode, start4):
+    """테이프 붙이기 단계 (패널 어셈블리 접기 전): 펼침 축 + 지그 4개 + 천 테이프 조각 (판에 붙은 띠 = 그 판과 같이 돎, 틈 건너는 띠 = 펼친 상태에만).
+    띠 좌표: 붙는 판의 접힌 자리 (뷰어가 그 판의 축 행렬을 곱함), 틈 띠는 펼친 자리."""
+    import shapely.geometry as sg
+    import tape_jig
+    f = tape_jig.frame(g, mode)
+    flat_pl = lambda ox, z0: bd.Plane((ox, 0, z0), x_dir=(1, 0, 0), z_dir=(0, 0, 1))
+    jigs = [dict(name=n, color=JIG_C[h], shape=shape_json(p, flat_pl(f["j1"] if h == "J1" else f["j2"], f["z0"]), f["t"]))
+            for n, p, h in tape_jig.jig_polys(g)]
+    t, zp1, c = g.HINGE_TAPE_T, g.Z_P1, g.CLR_SIDE
+    xc1, xc2 = f["xc1"], f["xc2"]
+    strips = []
+    rect = lambda x0, x1, y0, y1: sg.box(min(x0, x1), y0, max(x0, x1), y1)
+    xa, xb = g.IW - c - g.TAPE1_WD, g.IW - c - g.HOLE_W            # 테이프 힌지 1 (case_model 과 같음)
+    for k, (y0, y1) in enumerate(g.TAPES1):
+        strips += [dict(k=k, att="root", mid=False, shape=shape_json(rect(xa, xb, y0, y1), flat_pl(0, zp1 - t), t)),
+                   dict(k=k, att="p2", mid=False, shape=shape_json(rect(xa, xb, y0, y1), flat_pl(0, g.Z_P2B), t)),
+                   dict(k=k, att="root", mid=True, shape=shape_json(rect(xb, 2 * xc1 - xb, y0, y1), flat_pl(0, zp1 - t), t))]
+    xa, xb = c + g.EDGE_REC, c + g.EDGE_REC + g.TAPE_WD            # 테이프 힌지 2
+    for k, (y0, y1) in enumerate(g.TAPES2):
+        strips += [dict(k=2 + k, att="p2", mid=False, shape=shape_json(rect(xa, xb, y0, y1), flat_pl(0, g.Z_P2B), t)),
+                   dict(k=2 + k, att="p3", mid=False, shape=shape_json(rect(xa, xb, y0, y1), flat_pl(0, g.Z_P3 - t), t)),
+                   dict(k=2 + k, att="root", mid=True, shape=shape_json(rect(2 * xc1 - xa, 2 * xc1 - 2 * xc2 + xa, y0, y1), flat_pl(0, zp1 - t), t))]
+    cx = (-g.EAR_W + f["x_max"]) / 2
+    c0 = [cx, g.IH / 2, zp1 + f["t"] / 2]
+    table = -g.TW - g.FOOT_H
+    s = [cx, table + f["t"] / 2, -15.0 - (g.IH + g.TW - g.IH / 2)]   # 상자 앞 책상 위 (판 아래 면 = 스탠드 아래 면 높이)
+    return dict(xc1=xc1, zc1=f["zc1"], xc2=xc2, zc2=f["zc2"], g1=f["g1"], g2=f["g2"], c=c0, s=s, start4=list(start4),
+                jigs=jigs, strips=strips, tapeColor=cm.TAPE_C)
 
 
 def _strip_js(src):
@@ -282,6 +319,15 @@ def write_lengths(g, W, path):
         fh.write("\n".join(L) + "\n")
 
 
+def write_html(data, b64, a):
+    html = open(TEMPLATE, encoding="utf-8").read()
+    js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    html = html.replace("/*__DATA__*/null", js(data)).replace("__GLB_B64__", b64)
+    html = html.replace("/*__VENDOR__*/null", "null" if a.cdn else js(vendor()))
+    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
+        fh.write(html)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--rev", default="HEAD")
@@ -289,7 +335,14 @@ def main():
     ap.add_argument("--master", action="store_true")
     ap.add_argument("--out", default=os.path.join(HERE, "assembly-viewer.html"))
     ap.add_argument("--cdn", action="store_true", help="three.js를 파일에 넣지 않고 jsDelivr에서 (파일 작음, 인터넷 필요)")
+    ap.add_argument("--from-cache", action="store_true", help="생성기 안 읽고 지난 실행의 데이터 (.cache/viewer-data.json)로 HTML만 다시 (템플릿 고칠 때)")
     a = ap.parse_args()
+    cache = os.path.join(HERE, ".cache", "viewer-data.json")
+    if a.from_cache:
+        d = json.load(open(cache, encoding="utf-8"))
+        write_html(d["data"], d["b64"], a)
+        print(f"캐시에서 HTML {os.path.getsize(a.out) / 1e6:.2f} MB")
+        return
     g = cm.load_gen(a.rev, a.gen)
     jumper = g.TFT_JUMPER
     mode = "master" if a.master else "real"
@@ -305,22 +358,35 @@ def main():
         cm.QS, cm.SIMPLIFY = old, olds
     b64, nbytes = glb_b64(vitems)
     W = wires3d(g)
+    has_jig = hasattr(g, "jig_pieces")
+    if has_jig:
+        import tape_jig
+    sides = [tape_jig.fold_side(it, g) if has_jig else None for it in vitems]
     data = {
         "source": g.CAD_SOURCE, "mode": "완성 크기 (master)" if mode == "master" else "가공 보정 후 실제 모양",
         "outer": [g.OW, g.OD, g.OH_T], "center": [g.IW / 2, g.IH / 2, g.ID / 2],
-        "parts": [dict(id=f"p{k:02d}", name=it.name, group=it.group, kind=it.kind, color=it.color,
+        "parts": [dict(id=f"p{k:02d}", name=it.name, group=it.group, kind=it.kind, color=it.color, sub=sides[k],
                        **({"shape": panel_json(it)} if it.poly is not None else {})) for k, it in enumerate(vitems)],
         "steps": [dict(title=t, group=gr, path=p if not isinstance(p, dict) else None, paths=p if isinstance(p, dict) else None,
                        memo=m, hold=ca.HOLDS.get(gr, []) if gr else []) for t, gr, p, m in steps],
         "park": dict(zip([f"TFT 점퍼 하우징 T{k + 1:02d}" for k in range(14)], ca.jumper_park(g))),
         "wires": W,
     }
-    html = open(TEMPLATE, encoding="utf-8").read()
-    js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
-    html = html.replace("/*__DATA__*/null", js(data)).replace("__GLB_B64__", b64)
-    html = html.replace("/*__VENDOR__*/null", "null" if a.cdn else js(vendor()))
-    with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
-        fh.write(html)
+    if has_jig:   # 테이프 붙이기 단계: 패널 어셈블리 단계 바로 앞 (사용자 2026-12-13 "문서와 애니메이션도 업데이트")
+        k4 = next(i for i, s in enumerate(data["steps"]) if s["group"] == "bundle")
+        tp = tape_json(g, mode, data["steps"][k4]["path"][0])
+        data["tape"] = tp
+        data["steps"].insert(k4, dict(
+            title="4-0 테이프 힌지: 판1·판2·판3을 부품면 위로 펼쳐 지그 4개 끼움 → 천 테이프 4곳 → 지그 빼냄 → 접음", group="bundle", tape=True,
+            path=None, paths=None, hold=[],
+            memo=(f"패널 어셈블리 접기 전, 상자 앞 책상 위. 펼친 간격 (판 실제 옆면 사이) 힌지1 {tp['g1']:g} · 힌지2 {tp['g2']:g} → "
+                  "J1-위·J1-아래 (힌지1), J2-위·J2-아래 (힌지2)를 끼움 (위 지그 = 걸림 탭 아래, 아래 지그 막대 = 판 아래 끝에 닿음) → "
+                  "천 테이프 4곳 (부품면 쪽, 틈을 건넘) → 지그 빼냄 → 힌지1 산접기 (판 등이 맞닿음)·힌지2 골접기 → 상자 위로. "
+                  "지그 = 생성기 tape-jig.svg 자리, 테이프 힌지 축은 곧은 축 근사, 납땜 선·점퍼 하우징은 이 단계에서 숨김")))
+    os.makedirs(os.path.dirname(cache), exist_ok=True)
+    with open(cache, "w", encoding="utf-8") as fh:
+        json.dump({"data": data, "b64": b64}, fh, ensure_ascii=False)
+    write_html(data, b64, a)
     write_lengths(g, W, os.path.join(HERE, "wire-lengths.md"))
     print(f"생성기 {g.CAD_SOURCE}, 부품 {len(vitems)}, 단계 {len(steps)}, 선 {len(W)}, GLB {nbytes / 1e6:.2f} MB → HTML {os.path.getsize(a.out) / 1e6:.2f} MB")
 

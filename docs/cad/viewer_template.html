@@ -107,6 +107,16 @@ const groups = {};
 const housings = {};            // 이름 → { mover, k, u }
 const grp = (name) => groups[name] || (groups[name] = Object.assign(new THREE.Group(), { name }), world.add(groups[name]), groups[name]);
 const partMeshes = [];
+const TAPE = DATA.tape;         // 테이프 붙이기 단계 (펼침 축·지그·천 테이프), 생성기에 지그가 없으면 없음
+let pv1 = null, pv2 = null;     // 판2 쪽 (테이프 힌지 1 축), 판3 쪽 (테이프 힌지 2 축, 판2 쪽 안)
+function subGroup(sub, g) {
+  if (!TAPE || g !== groups.bundle) return g;
+  if (!pv1) {
+    pv1 = new THREE.Group(); pv1.matrixAutoUpdate = false; g.add(pv1);
+    pv2 = new THREE.Group(); pv2.matrixAutoUpdate = false; pv1.add(pv2);
+  }
+  return sub === "p2" ? pv1 : sub === "p3" ? pv2 : g;
+}
 
 function b64ToBuf(s) { const bin = atob(s); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u.buffer; }
 
@@ -131,7 +141,7 @@ new GLTFLoader().parse(b64ToBuf(GLB), "", (gltf) => {
     o.parent.remove(o);
     o.position.set(0, 0, 0); o.quaternion.identity(); o.scale.set(1, 1, 1);
     holder.add(o);
-    let g = grp(p.group);
+    let g = subGroup(p.sub, grp(p.group));
     if (DATA.park && DATA.park[p.name]) {          // TFT 점퍼 하우징: 패널 어셈블리에 달려 다님 (늘어진 자리 → 단계 5에서 하나씩 꽂음)
       const mover = new THREE.Group(); grp("bundle").add(mover); g = mover;
       housings[p.name] = { mover, k: Object.keys(housings).length, u: -1 };
@@ -164,13 +174,86 @@ function buildPanels() {
       s.holes = q.h.map(h => new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
       return s;
     });
-    const geo = new THREE.ExtrudeGeometry(shapes, { depth: p.shape.t, bevelEnabled: false, curveSegments: 1 });
-    const [xd, yd, zd, o] = p.shape.m;
-    const mat4 = new THREE.Matrix4().set(xd[0], yd[0], zd[0], o[0], xd[1], yd[1], zd[1], o[1], xd[2], yd[2], zd[2], o[2], 0, 0, 0, 1);
-    const m = new THREE.Mesh(geo);
-    m.matrixAutoUpdate = false; m.matrix.copy(mat4);
+    const m = shapeMesh(p.shape);
     styleMesh(m, p, new THREE.Color(p.color));
-    grp(p.group).add(m);
+    subGroup(p.sub, grp(p.group)).add(m);
+  }
+  buildTape();
+}
+function shapeMesh(sh) {
+  const shapes = sh.polys.map(q => {
+    const s = new THREE.Shape(q.o.map(([x, y]) => new THREE.Vector2(x, y)));
+    s.holes = q.h.map(h => new THREE.Path(h.map(([x, y]) => new THREE.Vector2(x, y))));
+    return s;
+  });
+  const geo = new THREE.ExtrudeGeometry(shapes, { depth: sh.t, bevelEnabled: false, curveSegments: 1 });
+  const [xd, yd, zd, o] = sh.m;
+  const m = new THREE.Mesh(geo);
+  m.matrixAutoUpdate = false;
+  m.matrix.set(xd[0], yd[0], zd[0], o[0], xd[1], yd[1], zd[1], o[1], xd[2], yd[2], zd[2], o[2], 0, 0, 0, 1);
+  return m;
+}
+
+// ---------------- 테이프 붙이기 (패널 어셈블리 접기 전): 판 펼침 → 지그 4개 → 천 테이프 4곳 → 지그 빼냄 → 접음
+const jigs = [], strips = [];
+function buildTape() {
+  if (!TAPE) return;
+  const b = grp("bundle");
+  subGroup(null, b);
+  TAPE.jigs.forEach((j, k) => {
+    const holder = new THREE.Group(); b.add(holder);
+    const m = shapeMesh(j.shape);
+    styleMesh(m, { name: j.name.replace("지그 ", "테이프 힌지 지그 "), group: "테이프 붙이기" }, new THREE.Color(j.color));
+    m.material.transparent = true; m.material.opacity = 0.8;
+    holder.add(m); jigs.push({ holder, k });
+  });
+  for (const s of TAPE.strips) {
+    const m = shapeMesh(s.shape);
+    styleMesh(m, { name: `천 테이프 (테이프 힌지 ${s.k < 2 ? 1 : 2})`, group: "테이프 붙이기" }, new THREE.Color(TAPE.tapeColor));
+    (s.att === "p2" ? pv1 : s.att === "p3" ? pv2 : b).add(m);
+    strips.push({ m, s });
+  }
+}
+const TS = DATA.steps.findIndex(s => s.tape);
+const seg = (u, a, b) => Math.min(1, Math.max(0, (u - a) / (b - a)));
+function pivotMat(xc, zc, a) {
+  return new THREE.Matrix4().makeTranslation(xc, 0, zc).multiply(new THREE.Matrix4().makeRotationY(a)).multiply(new THREE.Matrix4().makeTranslation(-xc, 0, -zc));
+}
+const QSTAGE = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), Math.PI / 2);   // 부품면 (−Z) → 위 (+Y)
+// 단계 안 시간표 (0~1)
+const TT = { unfold: [0.07, 0.27], jig: [0.28, 0.48], tape: [0.49, 0.65], out: [0.66, 0.74], fold: [0.75, 0.9], move: [0.91, 1.0] };
+function tapeFrame() {
+  if (!TAPE || !pv1) return;
+  const b = groups.bundle;
+  const on = cur === TS;
+  const u = on ? t : 1;
+  const open = on ? ease(seg(u, ...TT.unfold)) * (1 - ease(seg(u, ...TT.fold))) : 0;
+  pv1.matrix.copy(pivotMat(TAPE.xc1, TAPE.zc1, Math.PI * open));
+  pv2.matrix.copy(pivotMat(TAPE.xc2, TAPE.zc2, -Math.PI * open));
+  pv1.matrixWorldNeedsUpdate = true;
+  if (on) {
+    const c = new THREE.Vector3(...TAPE.c), s = new THREE.Vector3(...TAPE.s);
+    const pS = s.clone().sub(c.clone().applyQuaternion(QSTAGE));
+    const f = ease(seg(u, ...TT.move));
+    b.position.copy(pS.lerp(new THREE.Vector3(...TAPE.start4), f));
+    b.quaternion.copy(QSTAGE).slerp(new THREE.Quaternion(), f);
+  } else {
+    b.quaternion.identity();
+  }
+  const nj = jigs.length;
+  for (const j of jigs) {
+    const w = (TT.jig[1] - TT.jig[0]) / nj, a0 = TT.jig[0] + j.k * w;
+    const din = ease(seg(u, a0, a0 + w * 0.9)), dout = ease(seg(u, ...TT.out));
+    j.holder.visible = on && u > a0 && u < TT.out[1];
+    j.holder.position.set(0, 0, -30 * (1 - din) - 30 * dout);   // 위 (−Z = 부품면 쪽)에서 내려 끼움, 위로 빼냄
+  }
+  const w = (TT.tape[1] - TT.tape[0]) / 4;
+  for (const { m, s } of strips) {
+    const appear = TT.tape[0] + s.k * w;
+    m.visible = on && u > appear && (s.mid ? u < TT.fold[0] : u < TT.move[0]);
+  }
+  for (const m of partMeshes) {
+    if (m.userData.part.sub === "hinge") m.visible = !on || u >= TT.move[0];
   }
 }
 
@@ -207,6 +290,7 @@ const DUR = 3.2;                // 단계 하나 재생 시간 (s)
 const HOLD = 0.9;               // 멈춤 자리에서 쉬는 시간 (s)
 function stepDur(st) {
   if (st.paths) return document.getElementById("slow").checked ? 10 : DUR;   // 단계 5 점퍼: 자세히 = 하나씩
+  if (st.tape) return document.getElementById("slow").checked ? 24 : 14;
   return DUR + HOLD * ((st.hold || []).length);
 }
 function lerpPath(path, u, hold = []) {   // path [[dx,dy,dz] …] 구간 길이 비례, hold = 잠깐 멈추는 점 번호
@@ -245,12 +329,13 @@ function frame(dt) {
   }
   const hl = document.getElementById("hl").checked;
   for (const m of partMeshes) {
-    const on = hl && moving === m.userData.part.group && t < 1;
+    const on = hl && moving === m.userData.part.group && t < 1 && !st.tape;
     m.material.emissive.set(on ? 0xff6d00 : 0x000000);
     m.material.emissiveIntensity = on ? 0.55 : 0;
   }
-  for (const m of wireMeshes) m.visible = document.getElementById("wires").checked;
+  for (const m of wireMeshes) m.visible = document.getElementById("wires").checked && !(st.tape && m.userData.wire.group === "bundle");
   jumperFrame(hl);
+  tapeFrame();
 }
 
 // ---------------- TFT 점퍼: 늘어진 자리 (패널 어셈블리와 함께) → 단계 5에서 하나씩 지지판 홈 위 → 내림 → 앞으로 꽂음
@@ -269,7 +354,7 @@ function jumperFrame(hl) {
     let u = cur < J ? 0 : cur > J ? 1 : jumperU(h.k, n);
     const off = u <= 0 ? DATA.park[name] : u >= 1 ? [0, 0, 0] : lerpPath(st.paths[name], u);
     h.mover.position.set(...off);
-    h.mover.visible = true;
+    h.mover.visible = !st.tape;
     h.mover.traverse(m => {
       if (!m.isMesh || !m.userData.part) return;
       m.material.color.copy(u >= 1 ? PLUGGED : m.userData.base);
@@ -313,6 +398,7 @@ function go(i) {
   cur = Math.max(0, Math.min(steps.length - 1, i));
   [...document.querySelectorAll("#steps li")].forEach((li, k) => li.classList.toggle("cur", k === cur));
   document.getElementById("memo").textContent = steps[cur].memo || "";
+  if (typeof tapeCamera === "function" && camera) tapeCamera(!!steps[cur].tape);
 }
 function syncPlay() { const b = document.getElementById("play"); b.textContent = playing ? "❚❚ 멈춤" : "▶ 재생"; b.classList.toggle("on", playing); }
 document.getElementById("prev").onclick = () => { go(cur - 1); t = 1; playing = false; syncPlay(); };
@@ -334,7 +420,15 @@ document.getElementById("dark").onchange = (e) => theme(e.target.checked);
 theme(matchMedia("(prefers-color-scheme: dark)").matches); document.getElementById("dark").checked = document.body.classList.contains("dark");
 
 const R = 340;
-function viewDir(dx, dy, dz) { camera.position.set(target.x + dx * R, target.y + dy * R, target.z + dz * R); controls.update(); }
+function viewDir(dx, dy, dz, r = R) { camera.position.set(target.x + dx * r, target.y + dy * r, target.z + dz * r); controls.update(); }
+let camOnTape = false;          // 테이프 단계: 상자 앞 책상 위 펼친 판을 위·앞에서, 나가면 상자 쪽으로
+function tapeCamera(on) {
+  if (!TAPE || on === camOnTape) return;
+  camOnTape = on;
+  const c = on ? new THREE.Vector3(TAPE.s[0], TAPE.s[1], -TAPE.s[2]) : new THREE.Vector3(C.x, C.y, -C.z);
+  target.copy(c); controls.target.copy(c);
+  if (on) viewDir(-0.1, 0.8, 0.6, 460); else viewDir(-0.55, 0.5, 0.67);
+}
 // 화면 좌표: +X 오른쪽, +Y 위, 앞면 = +Z (거울 뒤)
 document.getElementById("vIso").onclick = () => viewDir(-0.55, 0.5, 0.67);
 document.getElementById("vFront").onclick = () => viewDir(0, 0, 1);

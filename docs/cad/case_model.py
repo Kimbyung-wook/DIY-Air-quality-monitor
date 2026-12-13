@@ -42,8 +42,19 @@ QS = 12   # 원·호 나눔 (shapely quad_segs)
 SIMPLIFY = 0.01   # 3D로 올리기 전 꼭짓점 줄임 (10 µm 이내 한 줄 위 점) → STEP 크기
 
 
+_GEN_CACHE = {}
+
+
 def load_gen(rev="HEAD", path=None):
-    """생성기 모듈 읽기. rev = git 커밋 (기본 HEAD), path = 파일 경로 (작업 트리 판을 보려면)."""
+    """생성기 모듈 읽기 (한 프로세스에서 rev·path마다 한 번만: 생성기 실행 약 6분, run_all.py가 여러 도구를 한 번에 돌림).
+    rev = git 커밋 (기본 HEAD), path = 파일 경로 (작업 트리 판을 보려면)."""
+    key = (rev, path)
+    if key not in _GEN_CACHE:
+        _GEN_CACHE[key] = _load_gen(rev, path)
+    return _GEN_CACHE[key]
+
+
+def _load_gen(rev="HEAD", path=None):
     if path is None:
         src = subprocess.run(["git", "-C", REPO, "show", f"{rev}:{GEN_REL}"], capture_output=True, check=True).stdout
         d = tempfile.mkdtemp(prefix="aqcad_")

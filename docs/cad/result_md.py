@@ -60,6 +60,14 @@ def results_md(report, render_prefix="render/", tag=""):
         a("")
         a("- 결과: " + ("**ok** (닿음 없음)" if not wi else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in wi.items())))
         a("")
+    if "jig" in report:
+        jr = report["jig"]
+        a("### (b''') 테이프 힌지 지그 4개 (패널 어셈블리 접기 전, 판1·판2·판3 부품면 위로 펼침)")
+        a("")
+        a("- 펼친 간격 = 판 실제 옆면 사이 힌지1 2 × TP, 힌지2 GAP2 (지그 기준면이 판 실제 면에 맞닿음). 테이프 힌지 축은 곧은 축 근사, 선은 뺌")
+        a("- 겹침: " + ("**없음**" if not jr["hits"] else "; ".join(f"{k[0]} ↔ {k[1]} {o[0]:.2f} mm³ 두께 {o[1]:.2f} ({o[4]})" for k, o in jr["hits"].items())))
+        a("- 판까지 거리 (0 = 기준면 맞닿음): " + ", ".join(f"{j} ↔ {p} {d:.2f}" for (j, p), d in sorted(jr["dist"].items())))
+        a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")
     a("")
