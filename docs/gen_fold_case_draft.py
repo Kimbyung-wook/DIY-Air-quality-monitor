@@ -44,6 +44,7 @@ Z = 앞벽 안쪽 0 → 뒤. 부품 자리는 모두 이 정면 좌표(X, Y)로 
 각주 (부품 도면과 같음): 값 오른쪽 번호 = 출처. 표기 없음 = 실측 또는 자료·설계값, 1) 그림 추정, 2) 사진 추정,
 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산.
 """
+import json
 import math
 import os
 
@@ -3850,7 +3851,9 @@ def _place_grid(items, cols, x0, y0, w, h):
         SHEET.append(_place(n, o, hh, x0 + (j % cols) * (w + SHEET_GAP), y0 + (j // cols) * (h + SHEET_GAP), False))
 
 
-if DBL_ON_SHEET:
+def _place_dbls():
+    if not DBL_ON_SHEET:
+        return
     _items = _dbl_named()
     _span = lambda k: k * DBL_W + (k - 1) * SHEET_GAP
     _fr = sheet_free_rects()
@@ -3872,8 +3875,6 @@ if DBL_ON_SHEET:
                 break
             _place_grid(_items[k:k + 4], 2, _fit[0][0], _fit[0][1], DBL_W, DBL_W)
             DBL_BLOCKS.append((_fit[0][0], _fit[0][1], _fit[0][0] + _span(2), _fit[0][1] + _span(2)))
-    DBL_BLOCK = DBL_BLOCKS[0] if DBL_BLOCKS else None
-DBL_PLACED = sum(1 for r in SHEET if r[0].startswith("보강판"))
 
 
 def _fill_risers():
@@ -3943,7 +3944,6 @@ def _place_walls():
     return k
 
 
-WALL_PLACED = _place_walls()
 
 
 def _place_jigs():
@@ -3966,8 +3966,63 @@ def _place_jigs():
     return k
 
 
-JIG_PLACED = _place_jigs()
-RISER_PLACED = _fill_risers() if RISER_ON_SHEET else 0
+# 작은 조각 배치 결과 캐시 (2026-12-13 PM: 격벽 자리 찾기가 sheet_free_rects를 약 1500번 → 실행 약 6분, import하는 스크립트마다 반복).
+# 키 = 큰 판 배치·작은 조각 모양·배치 상수·배치 함수 소스의 SHA-256. 같으면 docs/sheet_layout_cache.json에서 읽음 (결과 같음, 커밋해 다른 세션도 씀)
+SHEET_CACHE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "sheet_layout_cache.json")
+
+
+def _sheet_cache_key():
+    import hashlib
+    import inspect
+    src = "".join(inspect.getsource(f) for f in (sheet_free_rects, _place, _place_dbls, _dbl_named, _place_grid, _fill_risers,
+                                                  _wall_cands, _place_walls, _place_jigs, dogbone_path, doubler_pieces, jig_pieces))
+    d0 = len(DOGBONES)   # 모양만 읽음: dogbone_path가 DOGBONES에 더한 것은 되돌림 (배치 결과·도그본 개수 그대로)
+    data = [SHEET, [(n, o, h) for n, o, h, _w in _dbl_named()], [(n, o, h) for n, o, h, _w in jig_pieces()],
+            SHEET_W, SHEET_H, SHEET_GAP, USE_LIMIT, RISER_ON_SHEET, RISER_W, RISER_L, DBL_ON_SHEET, DBL_SETS, DBL_W,
+            WALL_N, WALL_LEN, WALL_H, WALL_TAB_W, TP, DOGBONE_R, src]
+    del DOGBONES[d0:]
+    return hashlib.sha256(json.dumps(data, ensure_ascii=False, default=str).encode("utf-8")).hexdigest()
+
+
+def _tup_path(p):
+    return [(x, y, None if a is None else tuple(a)) for x, y, a in p]
+
+
+def _tup_entry(e):
+    n, o, h, bb = e
+    return (n, _tup_path(o), [("p", _tup_path(g[1])) if g[0] == "p" else tuple(g) for g in h], tuple(bb))
+
+
+def _place_small():
+    """보강판 → 격벽 → 지그 → 받침 (결과를 캐시)."""
+    global WALL_PLACED, JIG_PLACED, RISER_PLACED
+    key, n0, d0 = _sheet_cache_key(), len(SHEET), len(DOGBONES)
+    try:
+        with open(SHEET_CACHE, encoding="utf-8") as fh:
+            c = json.load(fh)
+    except (OSError, ValueError):
+        c = None
+    if c and c.get("key") == key:
+        SHEET.extend(_tup_entry(e) for e in c["sheet"])
+        DOGBONES.extend(tuple(d) for d in c["dogbones"])
+        DBL_BLOCKS.extend(tuple(b) for b in c["dbl_blocks"])
+        WALL_PLACED, JIG_PLACED, RISER_PLACED = c["walls"], c["jigs"], c["risers"]
+        return True
+    _place_dbls()
+    WALL_PLACED = _place_walls()
+    JIG_PLACED = _place_jigs()
+    RISER_PLACED = _fill_risers() if RISER_ON_SHEET else 0
+    with open(SHEET_CACHE, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump({"note": "gen_fold_case_draft.py 작은 조각 배치 캐시 (자동, 키가 다르면 다시 계산)", "key": key,
+                   "sheet": SHEET[n0:], "dogbones": DOGBONES[d0:], "dbl_blocks": DBL_BLOCKS,
+                   "walls": WALL_PLACED, "jigs": JIG_PLACED, "risers": RISER_PLACED}, fh, ensure_ascii=False)
+        fh.write("\n")
+    return False
+
+
+SHEET_CACHE_HIT = _place_small()
+DBL_BLOCK = DBL_BLOCKS[0] if DBL_BLOCKS else None
+DBL_PLACED = sum(1 for r in SHEET if r[0].startswith("보강판"))
 _sw, _so, SHEET_USED = sheet_check(SHEET)
 if DBL_ON_SHEET and DBL_PLACED < len(_dbl_named()):
     _sw.append(f"보강판 {len(_dbl_named())}장 중 {DBL_PLACED}장만 남는 칸에 들어감 (DBL_SETS)")
