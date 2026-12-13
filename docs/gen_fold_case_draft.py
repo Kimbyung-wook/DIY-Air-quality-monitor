@@ -571,6 +571,10 @@ PIN_SLOT_W = 36.5 if TFT_JUMPER else PIN_ZONE[1] - PIN_ZONE[0]
 PIN_SLOT = (_hc - PIN_SLOT_W / 2, _hc + PIN_SLOT_W / 2, _pin_row - max(HDR_HALF_W, WIRE_D / 2) - PIN_SLOT_CLR - PLATE_DROP, IH)   # 받침판 핀헤더 홈 (위로 열림)
 # 받침판 인서트 구멍·덧판: 깊어진 홈과 겹치는 위 2곳 (TFT 고정 홀 Y 74.75) 뺌 → 아래 2곳만 (2026-12-12, 인서트는 지금 안 박음)
 PLATE_HOLES = [(hx, hy) for hx, hy in TFT_HOLES if hy < PIN_SLOT[2]]
+# Ø2 시험 구멍 (2026-12-13 사용자 "판 1/2 에 2mm 직경 원을 하나만 뚫자. 엔드밀 직경을 알아볼 겸" + "아니면 TFT 받침판 뒤에 뚫어도 좋고"):
+# TFT 지지판 하나에 (한 조각이라 맞출 것 없음, 뒤에 붙는 것 없음). SD 슬롯 받침 자리 (X 28.9~46.5 · Y 20.3~48.3)·핀헤더 홈 (Y 67.5~)·
+# 아래 보강판 (Y 2.3~12.3)과 멂. 보정 없이 Ø2 자를 선 → 공구보다 작아 업체가 한 번 찍어 뚫음 → 실제 구멍 = 엔드밀 실제 지름
+TEST_HOLE = (14.0, 35.0, 1.0)   # X, Y, 반지름 (정면, 지지판 좌표)
 
 
 def slot_dist(px, py, r4=None):
@@ -3530,7 +3534,7 @@ def sheet_pieces():
                     wl.append((w[5], min(w[2] - w[1], w[4] - w[3])))
         pcs.append((nm, dogbone_path(out, skip=relief_skip, tag=nm), holes, wl))
     pcs.append(("TFT 지지판", dogbone_path(plate_outline(), skip=lambda x, y: abs(y - PIN_SLOT[2]) < 1e-6, tag="TFT 지지판"),   # 핀헤더 홈 바닥 모서리: 끼우는 것 없음
-                [("c", hx, hy, INS_HOLE / 2) for hx, hy in PLATE_HOLES],
+                [("c", hx, hy, INS_HOLE / 2) for hx, hy in PLATE_HOLES] + [("c", *TEST_HOLE)],
                 [("핀헤더 개구부", PIN_WIN_H), ("인서트 구멍", INS_HOLE)]))
     pcs += [("바닥", dogbone_path(floor_outline(), tag="바닥"), vents + slots(FLOOR_SLOTS, "바닥"), vent_w + slot_w(FLOOR_SLOTS)),
             ("뚜껑", dogbone_path(lid_outline(), tag="뚜껑"), vents + slots(LID_SLOTS, "뚜껑"), vent_w + slot_w(LID_SLOTS))]
@@ -3935,6 +3939,14 @@ def fab_check():
     ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 클리어런스 0), "
               f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 걸림 탭 노치 깊이 {EAR_CUT:g} (걸림 탭 {EAR_H:g} + {SEAT_OVER:g}, 판1+2 {EAR_CUT_P12:g}), "
               f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g} (+0.3 통일 2026-12-13, ~~+0.4~~ 꽉 눌러 잰 값). USB-C 자를 선 {USB_HOLE[1] + USB_CUT_ADD:g} × {USB_HOLE[0] + USB_CUT_ADD:g} (실제 {USB_HOLE[1] + 0.4:g} × {USB_HOLE[0] + 0.4:g} 유지, 2026-12-13), 통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
+    tx_, ty_, tr_ = TEST_HOLE
+    d_ = {"SD 받침 자리": min(abs(tx_ - SD_ZONE[0]), abs(tx_ - SD_ZONE[1])) - tr_ if SD_ZONE[2] <= ty_ <= SD_ZONE[3] else 99,
+          "핀헤더 홈": PIN_SLOT[2] - ty_ - tr_, "판 가장자리": tx_ - CLR_SIDE - tr_,
+          "보강판": min(ty_ - y1 for _x0, _x1, _y0, y1 in DBL_RECTS) - tr_, "인서트 구멍": min(math.hypot(tx_ - hx, ty_ - hy) for hx, hy in PLATE_HOLES) - tr_ - INS_HOLE / 2}
+    (warn if min(d_.values()) < 3.0 else ok).append(
+        f"Ø{2 * tr_:g} 시험 구멍 (2026-12-13 사용자, 엔드밀 실제 지름 확인): TFT 지지판 X {tx_:g} · Y {ty_:g}, 보정 없이 자를 선 Ø{2 * tr_:g} "
+        f"(공구 Ø{TOOL_D:g}보다 작아 한 번 찍어 뚫음 → 실제 구멍 = 공구 지름, 최소 절단 폭 검사에서 뺌). 거리: "
+        + ", ".join(f"{k} {v:.1f}" for k, v in d_.items() if v < 90))
     ok.append(f"인서트 구멍 Ø{INS_HOLE:g} 확정 2026-12-12 (열 압입 기준, 인두로 가열해 박음): 시험 조각 A Ø4.6(도면)이 딱 맞음 → 더 작게, "
               f"실제 약 Ø{INS_HOLE + PASS_GROW:.1f}~{INS_HOLE + POCKET_GROW:.1f} < 인서트 {INS_D:g}. 지지판 인서트 ↔ 핀헤더 개구부 실제 살 약 "
               f"{min(slot_dist(hx, hy) for hx, hy in PLATE_HOLES) - INS_HOLE / 2 - POCKET_GROW / 2 - OUT_SHRINK:.2f} (구멍 커짐·홈 바깥선 커짐 포함, 핀헤더 홈 위로 열림 2026-12-12). ~~Ø4.4~~")
@@ -4031,6 +4043,8 @@ def write_dxf(name="case-sheet-layout.dxf"):
             else:
                 x, y = fy(h[1], h[2])
                 g(0, "CIRCLE"); g(8, "CUT"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, float(h[3]))
+                if h[3] < TOOL_D / 2:   # Ø2 시험 구멍 (2026-12-13): 안 자르는 글 작게
+                    dxf_text(g, x + h[3] + 0.8, y - 0.6, 1.2, "Ø2 시험 구멍 (공구 지름 확인용)")
         if n.startswith("보강판"):      # 10 × 10 조각: "왼위 1" 처럼 위치·벌만 (덧판은 한 덩어리라 구별됨)
             x, y = fy(bb[0] + 0.8, bb[3] - 0.8)
             dxf_text(g, x, y, 1.2, n.replace("보강판 ", ""))
