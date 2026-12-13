@@ -77,6 +77,10 @@ class CaseParams:
     # ---------------- 끼우지 않는 구멍·컷아웃 (사용자 2026-12-12 "끼우지 않는 구멍은 보정 없이 두자. 크게 상관 없는 부위이겠어.")
     # DXF는 설계값 그대로 자르고, master(완성)에는 실제 = 설계값 + 가공으로 커지는 양을 기록 (master-plan 메모 3 (나))
     NOFIT_GROW: float = 0.4    # 닫힌 구멍 (판3 센서 개구부·USB 구멍): 폭·지름 +POCKET_GROW
+    SEAT_OVER: float = 0.75    # 판 끝이 앉는 닫힌 홈 끝 더 깎음 (생성기 같은 이름)
+    WALL_R: tuple = None       # 판1 격벽 (X0, X1, Y0, Y1), 생성기 09f7601부터
+    WALL_TABS: tuple = ()      # 격벽 ㄷ자 탭 Y 구간 (아래 · 위) → 판1 닫힌 슬롯 (폭 = 격벽 두께, 길이 = 탭 + SEAT_OVER 양끝)
+    TEST_HOLE: tuple = None    # 지지판 Ø2 시험 구멍 (X, Y, 반지름), 생성기 e71963b: 보정 없이 자를 선 그대로 (공구 지름 확인용)
     NOFIT_OPEN: float = 0.15   # 열린 컷아웃 (테이프 힌지 컷아웃·릴리프·지지판 핀헤더 홈): 한쪽 +OUT_SHRINK (보정 모델)
 
     # ---------------- 생성기에서 받기
@@ -287,6 +291,9 @@ def panel_front(P, name):
         cut += [_grow(sbox(R - P.HOLE_W, y0, R + 1, y1), P.NOFIT_OPEN) for y0, y1 in (P.HOLE_Y, P.HOLE_B_Y)]
     if REC2[name] == "left":
         cut.append(_grow(sbox(L - 1, P.REC2_Y[0], L + P.EDGE_REC, P.REC2_Y[1]), P.NOFIT_OPEN))
+    if name == "판1" and P.WALL_R:   # 격벽 탭 슬롯 (완성 = 격벽 두께 × 탭 + SEAT_OVER 양끝, 공구 한 번 홈)
+        for y0, y1 in P.WALL_TABS:
+            cut.append(sbox(P.WALL_R[0], y0 - P.SEAT_OVER, P.WALL_R[1], y1 + P.SEAT_OVER))
     if name == "판3":
         for w in P.WINDOWS:
             if w[0] == "c":
@@ -316,6 +323,8 @@ def plate(P):
               Point(u0 + r, ub + r).buffer(r, quad_segs=QS), Point(u1 - r, ub + r).buffer(r, quad_segs=QS))
     slot = _grow(slot, P.NOFIT_OPEN, "round")
     holes = [Point(hx, hy).buffer(P.INS_HOLE_FIN / 2, quad_segs=QS) for hx, hy in P.PLATE_HOLES]
+    if P.TEST_HOLE:
+        holes.append(Point(P.TEST_HOLE[0], P.TEST_HOLE[1]).buffer(P.TEST_HOLE[2], quad_segs=QS))
     return body.difference(_u(slot, *holes))
 
 

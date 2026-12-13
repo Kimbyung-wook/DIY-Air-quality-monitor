@@ -339,6 +339,16 @@ def run(args):
                 print(f"     [선] {w} ↔ {s_}: 반지름 안으로 {dep:.2f}, 처음 {fmt(d)}")
         if not grp.endswith("*"):
             placed += mov
+    # 격벽 꽂기 (패널 어셈블리 접기 전에 판1 슬롯으로, 앞에서 −Z → +Z)
+    wall = [i for i in items if i.name.startswith("격벽")]
+    if any(i.name.startswith("격벽 탭") for i in wall):
+        others = [i for i in groups["bundle"] if i not in wall]
+        wh = path_check(wall, others, [(0, 0, -(g.TP + 2)), (0, 0, 0)])
+        report["wall_insert"] = wh
+        bad = [k for k, h in wh.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+        print(f"(b'') 격벽 탭을 판1 슬롯에 꽂음 (접기 전, 앞에서): {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(wh)}쌍)")
+        for (m, s_), h in wh.items():
+            print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh

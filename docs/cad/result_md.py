@@ -54,6 +54,12 @@ def results_md(report, render_prefix="render/", tag=""):
             rows += [f"선 (중심 꺾은선 근사) · {w} ↔ {s_} · 반지름 안으로 {dep:.2f} · {fmt(d)}" for (w, s_), (dep, d) in sorted(wh.items())] or ["선: 없음"]
         a(f"| {title} | {pth} | {res} | {'<br>'.join(rows) if rows else '없음'} |")
     a("")
+    if "wall_insert" in report:
+        wi = report["wall_insert"]
+        a("### (b'') 격벽 탭을 판1 슬롯에 꽂음 (패널 어셈블리 접기 전, 앞에서)")
+        a("")
+        a("- 결과: " + ("**ok** (닿음 없음)" if not wi else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in wi.items())))
+        a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")
     a("")

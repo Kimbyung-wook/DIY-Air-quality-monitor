@@ -28,14 +28,14 @@ GEN_REL = "docs/gen_fold_case_draft.py"
 # ---------------------------------------------------------------- 가공 보정 모델 (생성기 2026-12-12 규칙을 3D 모양으로)
 # 실제 공구 Ø3.0 (R 1.5), 업체 경로는 명목 Ø2.7 보정. 자를 선 → 실제 = "빈 곳"을 공구 중심 영역(침식 E)으로 줄였다가 실제 공구 R로 넓힘.
 #  - 공구 한 번 홈 (도면 폭 ≤ 2.7): E 1.349 → 폭 3.0, 길이 +0.3 (생성기 PASS_GROW)
-#  - 그보다 넓은 구멍·홈: E 1.30 → +0.40 (생성기 POCKET_GROW, 시험 조각 실측)
+#  - 그보다 넓은 구멍·홈: E = 1.5 − POCKET_GROW/2 (생성기 POCKET_GROW: 0.40 → 2026-12-13 사용자 "0.3mm 으로 통일" 0.30)
 #  - 바깥선 (곧은 변): E 1.349 → 한쪽 0.15 깎임 (생성기 OUT_SHRINK 모델값, 실측 평균 약 0.1)
-#  - 바깥선에서 열린 노치·톱니 사이 (폭 8 미만): E 1.30 → +0.40 (시험 조각 B 실측 2026-12-12, master-plan 메모 2 해결)
+#  - 바깥선에서 열린 노치·톱니 사이 (폭 8 미만, 2.7 초과): 포켓과 같음 (+POCKET_GROW)
 #  - 안쪽 모서리는 공구 R 1.5로 둥글어짐 (도그본은 그 자리를 비움), 재료 쪽 볼록 모서리는 날카롭게 남음
 #  - TFT 개구부: 사용자가 칼로 모서리를 직각으로 → 도면 사각 + 한쪽 0.2 (직각)
 R_REAL = 1.5
 E_PASS = 1.349
-E_POCKET = 1.30
+E_POCKET = 1.30   # 옛 기본 (+0.40). real_2d는 생성기 POCKET_GROW로 계산
 TOOL_D = 2.7
 OPEN_R = 4.0   # 바깥선 오목한 곳 (노치·톱니 사이·컷아웃) 가려내는 반지름: 폭 8 미만
 QS = 12   # 원·호 나눔 (shapely quad_segs)
@@ -99,6 +99,7 @@ def real_2d(g, outline_path, holes, mode="real", square_holes=()):
     """판 한 장의 2D 모양. mode = "real" (가공 보정 후 실제) | "drawn" (자를 선 그대로). square_holes = 직각으로 다듬는 구멍 index."""
     out = _poly(g.path_flat(outline_path, step_deg=5.0))
     hp = [_hole_poly(g, h) for h in holes]
+    e_pocket = R_REAL - getattr(g, "POCKET_GROW", 0.40) / 2   # 생성기 POCKET_GROW (0.40 → 2026-12-13 0.30 통일)
     if mode == "drawn":
         return out.difference(unary_union(hp)) if hp else out
     # 바깥선: 재료 바깥 빈 곳을 열기 (E_PASS)
@@ -112,14 +113,14 @@ def real_2d(g, outline_path, holes, mode="real", square_holes=()):
     rw = TOOL_D / 2 + 0.01
     recess = recess.buffer(-rw, quad_segs=QS).buffer(rw, quad_segs=QS)   # 폭 2.7 이하 부분은 사라짐
     if not recess.is_empty:   # 노치 입구는 지름 8 원이 못 들어가 recess가 약 1.1 덜 옴 → 전체 빈 곳을 E_POCKET으로 연 것을 recess + 1.6 안에서만 씀
-        void_out = void_out.union(_open_void(fv, E_POCKET).intersection(recess.buffer(1.6, quad_segs=QS)))
+        void_out = void_out.union(_open_void(fv, e_pocket).intersection(recess.buffer(1.6, quad_segs=QS)))
     mat = out.difference(void_out)
     for i, p in enumerate(hp):
         if i in square_holes:
             minx, miny, maxx, maxy = p.bounds
             v = sbox(minx - 0.2, miny - 0.2, maxx + 0.2, maxy + 0.2)
         else:
-            e = E_PASS if _min_width(p) <= TOOL_D + 1e-6 else E_POCKET
+            e = E_PASS if _min_width(p) <= TOOL_D + 1e-6 else e_pocket
             v = _open_void(p, e)
             if v.is_empty:   # 공구보다 좁은 구멍 (없어야 함)
                 v = p
@@ -241,6 +242,9 @@ def build(g, mode="real", jumper=False):
 
     # ---------------- 판1 부품 (앞 = −Z)
     zp1 = g.Z_P1
+    if hasattr(g, "WALL_TABS"):   # 격벽 ㄷ자 탭 → 판1 닫힌 슬롯 (판 두께만큼 들어감, 생성기 09f7601·f625da1)
+        for nm, (ty0, ty1) in zip(("아래", "위"), g.WALL_TABS):
+            add(f"격벽 탭 {nm}", box(g.WALL_R[0], g.WALL_R[1], ty0, ty1, zp1, zp1 + g.TP), "bundle", "#ffb300")
     for p in g.PARTS:
         k, _c, x0, x1, y0, y1, h, lab, _f = p
         za, zb = g.part_body_z(p)
