@@ -226,10 +226,10 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 | 항목 | 값 |
 |---|---|
 | 재료 | 포맥스 3T 한 장 (200 × 300) |
-| 판 | 9장[^panels] + 판1 격벽 2 (여분 1) + TFT 지지판 보강판 (옛 덧판) 4 + SCD41 받침 조각 9 = 24조각 (업체가 자투리를 안 줘서 모두 배치) |
+| 판 | 9장[^panels] + 판1 격벽 2 (여분 1) + TFT 지지판 보강판 (옛 덧판) 4 + SCD41 받침 조각 20 + 테이프 힌지 지그 4 = 39조각 (업체가 자투리를 안 줘서 모두 배치, 원판 끝까지 297) |
 | 배치 | 판2 180° 반전, 조각 끌어올림, 작은 조각은 큰 판 길이 안에만 (DES-HW-14) |
 | 간격 | 2.7 (엔드밀 Ø2.7, 업체 확인) |
-| 사용률 | 63% (a663856)[^sheet-old] |
+| 사용률 | 68% (3df69bc, ~~63% a663856~~)[^sheet-old] |
 | DXF | [case-sheet-layout.dxf](docs/draft/v2/case-sheet-layout.dxf) (R12, 한글 ANSI_949) + [미리보기](docs/draft/v2/case-sheet-layout-preview.png). 검토용 가공 보정 표시 (업체에 안 보냄): [case-sheet-compensation.svg](docs/draft/v2/case-sheet-compensation.svg) |
 
 다음 단계:
