@@ -3561,6 +3561,50 @@ def sheet_pieces():
     return pcs
 
 
+# ================================================================ 테이프 힌지 지그 4개 (2026-12-13 사용자, PM과 그림으로 확정)
+# 사용자 "판1/2 를 옆으로 나란히 두고, 테잎을 바른 다음에, 지그 판을 떼어낼거야" / "폈을 때에도 테입길이가 만족되도록 지그를 맞춰주면" /
+# "기준이 되는 지점이 있어야" / "테잎과 겹쳐도 되" / "J1 폭은 … 펼쳤을 때 걸림 탭이 맞닿으면 되고, 접을 때 판의 등이 딱 붙으면 되" /
+# 아래 지그 "판의 모서리에 걸쳐지기만 하면 되. 폭도 좀 줄여줘".
+# 판1·판2·판3 부품면 위로 펼침 (판1–힌지1–판2–힌지2–판3). 펼친 간격 = 접었을 때 테이프가 건너는 길이: 힌지1 = 2 × TP (산접기, 걸림 탭 3 + 3 맞닿음),
+# 힌지2 = GAP2 (골접기). 지그 좌표: x = 왼쪽 판 (실제) 옆면에서 오른쪽으로, y = 케이스 Y (위 +).
+# 크기 (지그 바깥선은 보정 없음 → 실제 한쪽 −OUT_SHRINK, 판도 같음 → 판 컷아웃 실제는 한쪽 +OUT_SHRINK):
+#   기준면 (간격 폭·걸림 탭 아래·판 아래 끝) = 실제가 판 실제 면과 맞게 자를 선 +OUT_SHRINK 바깥,
+#   컷아웃에 들어가는 면 = 판 컷아웃 실제보다 한쪽 JIG_CLR 작게 (손으로 빼냄)
+JIG_G1, JIG_G2 = 2 * TP, GAP2   # 펼친 간격 = 테이프가 건너는 길이
+JIG_CLR = 0.1
+# J1-위 (2026-12-13 사용자 "J1 의 테이프 힌지 아랫쪽으로 조금 더 나오게 해달라 한건데" → 그림 확인 "좋았어 이렇게 가자.!"):
+# 날개 = 선 컷아웃을 위아래 끝까지, 몸통 (틈 폭)은 컷아웃 아래 끝보다 JIG_BODY_DN 더 내려 컷아웃 아래 판1·판2 볼록 모서리가 몸통 양옆에 끼움.
+# 날개 바깥 네 모서리 JIG_CHAMF × 45° 따냄 (선 컷아웃 안쪽 모서리는 도그본 없이 실제 R 1.5로 둥긂: 대각선 0.62 들어옴 → 다리 ≥ 0.88),
+# 몸통 ↔ 날개 안쪽 모서리 4곳 도그본 (판 꼭지가 끝까지). 걸림 탭 아래 모서리 (판 쪽 오목)는 판에 도그본이 있어 지그 모서리 그대로
+JIG_BODY_DN = 4.0
+JIG_CHAMF = 1.5
+JIG_UP2_Y = (69.0, 80.0)        # J2-위 아래 끝·가운데 위 끝 (안 닿는 면)
+JIG_BAR_H, JIG_POST_H = 3.0, 4.0   # 아래 지그: 막대 높이 (판 아래 끝 밑), 기둥 높이 (컷아웃·틈 안)
+JIG_BAR_OVER = (3.0, 4.0)       # 아래 막대가 컷아웃·판 옆면 밖으로 판 아래 끝에 걸치는 길이 (J1, J2)
+
+
+def jig_pieces():
+    """테이프 힌지 지그 4개 [(이름, path, 구멍, 폭 검사)] — 지그 좌표 (x = 왼쪽 판 옆면, y = 케이스 Y)."""
+    o, c = OUT_SHRINK, JIG_CLR
+    g1, g2 = JIG_G1, JIG_G2
+    ear12, ear3 = IH - EAR_H_P12 + 2 * o, IH - EAR_H + 2 * o   # 걸림 탭 아래 (판 실제 +o) → 자를 선 +o
+    a0, a1 = -HOLE_W + c - o, g1 + HOLE_W - c + o              # 컷아웃 바닥 사이 (실제 한쪽 −JIG_CLR)
+    w0, w1 = HOLE_Y[0] - o + c - o, HOLE_Y[1] + o - c + o      # 선 컷아웃 위·아래 (실제 한쪽 −JIG_CLR)
+    yb, ch = HOLE_Y[0] - JIG_BODY_DN, JIG_CHAMF                # 몸통 아래 끝 (안 닿음), 날개 바깥 모서리 따냄
+    bt = 2 * o                                                 # 판 아래 끝 (실제 +o) → 막대 윗면 자를 선
+    s1, s2 = EAR_W + c - o, g2 - EAR_W - c + o                 # J2-위 계단 (걸림 탭 끝에서 JIG_CLR)
+    b1, b2 = HOLE_W + JIG_BAR_OVER[0], JIG_BAR_OVER[1]
+    y0, y1 = JIG_UP2_Y
+    shapes = {
+        "지그 J1-위": [(-o, yb), (g1 + o, yb), (g1 + o, w0), (a1 - ch, w0), (a1, w0 + ch), (a1, w1 - ch), (a1 - ch, w1), (g1 + o, w1),
+                      (g1 + o, ear12), (-o, ear12), (-o, w1), (a0 + ch, w1), (a0, w1 - ch), (a0, w0 + ch), (a0 + ch, w0), (-o, w0)],
+        "지그 J2-위": [(-o, y0), (g2 + o, y0), (g2 + o, ear3), (s2, ear3), (s2, y1), (s1, y1), (s1, ear12), (-o, ear12)],
+        "지그 J1-아래": [(-b1, bt - JIG_BAR_H), (g1 + b1, bt - JIG_BAR_H), (g1 + b1, bt), (a1, bt), (a1, bt + JIG_POST_H), (a0, bt + JIG_POST_H), (a0, bt), (-b1, bt)],
+        "지그 J2-아래": [(-b2, bt - JIG_BAR_H), (g2 + b2, bt - JIG_BAR_H), (g2 + b2, bt), (g2 + o, bt), (g2 + o, bt + JIG_POST_H), (-o, bt + JIG_POST_H), (-o, bt), (-b2, bt)],
+    }
+    return [(n, dogbone_path(pts, tag=n), [], [(n, min(g1 + 2 * o, JIG_BAR_H))]) for n, pts in shapes.items()]
+
+
 def doubler_pieces():
     """보강판 (인서트 아래 2곳, ~~4장~~) (정면 X, Y 그대로, 앞에서 봄 = 지지판 뒤에 붙일 때 뒤에서 보면 거울)."""
     names = {(False, False): "보강판 왼아래", (True, False): "보강판 오른아래", (False, True): "보강판 왼위", (True, True): "보강판 오른위"}
@@ -3682,6 +3726,9 @@ def _drop_y(placed, n, oh, x, rot, flip):
     return y
 
 
+_FREE_CACHE = {}
+
+
 def sheet_free_rects(step=0.5):
     """남는 곳 (간격 뺀 실제): 판 외곽 사각을 SHEET_GAP만큼 키운 것을 뺀 빈칸에서 가장 큰 사각부터 차례로 (겹치지 않게)."""
     nx, ny = int(SHEET_W / step), int(SHEET_H / step)
@@ -3694,10 +3741,25 @@ def sheet_free_rects(step=0.5):
             if (xc - step / 2 < SHEET_GAP - 1e-9 or yc - step / 2 < SHEET_GAP - 1e-9
                     or xc + step / 2 > SHEET_W - SHEET_GAP + 1e-9 or yc + step / 2 > lim + 1e-9):   # 칸 전체가 간격 안 (2026-12-12)
                 occ[i][k] = True
-    for *_r, (x0, y0, x1, y1) in SHEET:
-        for i in range(max(0, int((y0 - SHEET_GAP) / step)), min(ny, int((y1 + SHEET_GAP) / step) + 1)):
-            for k in range(max(0, int((x0 - SHEET_GAP) / step)), min(nx, int((x1 + SHEET_GAP) / step) + 1)):
-                occ[i][k] = True
+    # 2026-12-13 사용자 "도면 간의 빈틈이 좀 있던데, 여기에 받침을 옮겨서 더 넣으면 되지 않을까?": 외곽 사각 대신 바깥선 (구멍 안은 그대로 막음)
+    # 둘레 SHEET_GAP과 닿는 칸만 막음 → 탭·걸림 탭 사이, 계단 옆 빈틈도 씀. ~~외곽 사각 + SHEET_GAP~~
+    import numpy as np
+    import shapely
+    for _n, out_, _h, (x0, y0, x1, y1) in SHEET:
+        key = (len(out_), round(x0, 4), round(y0, 4), round(x1, 4), round(y1, 4), round(out_[0][0], 4), round(out_[0][1], 4), round(out_[len(out_) // 2][0], 4))
+        cells = _FREE_CACHE.get((key, step))
+        if cells is None:   # 조각마다 막는 칸 한 번만 셈 (배치 시험에서 여러 번 부름)
+            g = shapely.Polygon(path_flat(out_, 5.0)).buffer(SHEET_GAP - 1e-6, 8)
+            i0, i1 = max(0, int((y0 - SHEET_GAP) / step)), min(ny, int((y1 + SHEET_GAP) / step) + 1)
+            k0, k1 = max(0, int((x0 - SHEET_GAP) / step)), min(nx, int((x1 + SHEET_GAP) / step) + 1)
+            cells = []
+            if i0 < i1 and k0 < k1:
+                kk, ii = np.meshgrid(np.arange(k0, k1), np.arange(i0, i1))
+                hit = shapely.intersects(g, shapely.box(kk * step, ii * step, (kk + 1) * step, (ii + 1) * step))
+                cells = list(zip(ii[hit].tolist(), kk[hit].tolist()))
+            _FREE_CACHE[(key, step)] = cells
+        for i, k in cells:
+            occ[i][k] = True
     out = []
     while True:
         best, hgt = (0, None), [0] * nx
@@ -3714,7 +3776,7 @@ def sheet_free_rects(step=0.5):
                     if a > best[0]:
                         best = (a, (k - w, i - hgt[top] + 1, k, i + 1))
                 st.append(k)
-        if best[1] is None or best[0] * step * step < 200:
+        if best[1] is None or best[0] * step * step < 150:   # 받침 조각 12 × 16 = 192도 남김 (~~200~~)
             break
         k0, i0, k1, i1 = best[1]
         out.append((k0 * step, i0 * step, k1 * step, i1 * step))
@@ -3734,14 +3796,17 @@ def sheet_check(placed):
                if placed[i][3][0] < placed[j][3][2] + 5 and placed[j][3][0] < placed[i][3][2] + 5
                and placed[i][3][1] < placed[j][3][3] + 5 and placed[j][3][1] < placed[i][3][3] + 5)
     used = sum(_area(path_flat(o, 3.0)) - sum(_area(path_flat(h[1], 3.0)) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
-    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 보강판 {sum(1 for p in placed if p[0].startswith('보강판'))} + 받침 {sum(1 for p in placed if p[0].startswith('받침'))} + 격벽 {sum(1 for p in placed if p[0].startswith('격벽'))}, 위 두 열 + 아래 띠): " +
+    (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 보강판 {sum(1 for p in placed if p[0].startswith('보강판'))} + 받침 {sum(1 for p in placed if p[0].startswith('받침'))} + 격벽 {sum(1 for p in placed if p[0].startswith('격벽'))} + 지그 {sum(1 for p in placed if p[0].startswith('지그'))}, 위 두 열 + 아래 띠): " +
                                  (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 왼쪽 열 {' + '.join(SHEET_COLS[0])} / 오른쪽 열 {' + '.join(SHEET_COLS[1])} (눕힘) / 아래 띠 {' + '.join(SHEET_BAND)} (세움) + 보강판·격벽·받침 조각은 남는 칸"))
     (warn if gmin < SHEET_GAP - 0.01 else ok).append(f"판끼리 최소 간격 {gmin:.2f} (바깥선끼리, 판2 반전·끌어올림 2026-12-12) ≥ SHEET_GAP {SHEET_GAP:g} = 공구 지름 TOOL_D 3)")
     return warn, ok, used
 
 
 SHEET = sheet_layout()
-USE_LIMIT = max(r[3][3] for r in SHEET)   # 큰 판 9장이 쓰는 원판 길이 (아래 끝). 덧판·받침 조각은 이 안에만 (2026-12-12 사용자 "맨 아랫쪽 받침들을 모두 올릴 수")
+BIG_LIMIT = max(r[3][3] for r in SHEET)   # 큰 판 9장이 쓰는 원판 길이 (아래 끝). 덧판·받침 조각은 이 안에만 (2026-12-12 사용자 "맨 아랫쪽 받침들을 모두 올릴 수")
+# 2026-12-13 사용자 "어차피 300 까지 써도 되." (테이프 힌지 지그 4개를 넣자 282 안에서 받침 9 → 4): 작은 조각도 원판 끝까지 (테두리 SHEET_GAP은 그대로)
+USE_LIMIT = SHEET_H   # ~~BIG_LIMIT (큰 판이 쓰는 길이 안에만)~~
+RISER_TARGET = 11     # SCD41 받침 조각 목표 (필요 RISER_N 4 + 여분, 2026-12-13 C안, ~~2 × RISER_N = 8~~)
 # SCD41 받침 조각 (2026-12-05): 큰 남는 칸을 덜 깎게 → 세로로 3장 들어가는 작은 칸에 먼저, 나머지는 가장 큰 칸의 아래 변을 따라 한 줄
 def _riser_slots():
     fr = sheet_free_rects()
@@ -3877,14 +3942,39 @@ def _place_walls():
 
 
 WALL_PLACED = _place_walls()
+
+
+def _place_jigs():
+    """테이프 힌지 지그 4개 (2026-12-13): 큰 것부터, 들어가는 가장 작은 남는 칸의 왼쪽 위 (두 방향 중 작은 칸)."""
+    k = 0
+    for n, o, h, _w in sorted(jig_pieces(), key=lambda t: -_area(path_flat(t[1]))):
+        fo = path_flat(o)
+        w0_, h0_ = max(p[0] for p in fo) - min(p[0] for p in fo), max(p[1] for p in fo) - min(p[1] for p in fo)
+        best = None
+        for r in sheet_free_rects():
+            for rot, (w, hh) in ((False, (w0_, h0_)), (True, (h0_, w0_))):
+                if r[2] - r[0] >= w - 1e-9 and r[3] - r[1] >= hh - 1e-9:
+                    key = ((r[2] - r[0]) * (r[3] - r[1]), r[1], r[0])
+                    if best is None or key < best[0]:
+                        best = (key, r, rot)
+        if best is None:
+            continue
+        SHEET.append(_place(n, o, h, best[1][0], best[1][1], best[2]))
+        k += 1
+    return k
+
+
+JIG_PLACED = _place_jigs()
 RISER_PLACED = _fill_risers() if RISER_ON_SHEET else 0
 _sw, _so, SHEET_USED = sheet_check(SHEET)
 if DBL_ON_SHEET and DBL_PLACED < len(_dbl_named()):
     _sw.append(f"보강판 {len(_dbl_named())}장 중 {DBL_PLACED}장만 남는 칸에 들어감 (DBL_SETS)")
+if JIG_PLACED < 4:
+    _sw.append(f"테이프 힌지 지그 {JIG_PLACED}개 < 4 (원판 남는 칸 모자람)")
 if WALL_PLACED < WALL_N:
     _sw.append(f"격벽 조각 {WALL_PLACED}장 < {WALL_N}장 (필요 1 + 여분 1)")
-if RISER_ON_SHEET and RISER_PLACED < 2 * RISER_N:
-    _sw.append(f"SCD41 받침 조각 {RISER_PLACED}장 < 목표 {2 * RISER_N}장 (필요 {RISER_N} + 여분)")
+if RISER_ON_SHEET and RISER_PLACED < RISER_TARGET:
+    _sw.append(f"SCD41 받침 조각 {RISER_PLACED}장 < 목표 {RISER_TARGET}장 (필요 {RISER_N} + 여분)")
 _so.append(f"작은 조각 (업체가 자투리를 돌려주지 않음 → 모두 배치): TFT 지지판 보강판 {DBL_PLACED}장 ({DBL_SETS}벌, 한 벌 {len(PLATE_HOLES)}, 2026-12-12 위 2장 뺌), "
            f"SCD41 받침 조각 {RISER_PLACED}장 ({RISER_W:g} × {RISER_L:g}, 필요 {RISER_N} + 여분 {RISER_PLACED - RISER_N}), "
            f"판1 격벽 {WALL_PLACED}장 ({WALL_LEN:.2f} × {WALL_H:g} + 탭 {TP:g}, ㄷ자 탭 {WALL_TAB_W:g} ×2, 필요 1 + 여분 1, 2026-12-13)")
@@ -4069,7 +4159,7 @@ def write_dxf(name="case-sheet-layout.dxf"):
             x, y = fy(bb[0] + 0.8, bb[3] - 0.8)
             dxf_text(g, x, y, 1.2, n.replace("보강판 ", ""))
             continue
-        if n.startswith(("받침", "격벽")):      # SCD41 받침 조각 12 × 16·격벽 조각: 이름만 작게
+        if n.startswith(("받침", "격벽", "지그")):      # SCD41 받침 조각 12 × 16·격벽 조각·지그: 이름만 작게
             x, y = fy((bb[0] + bb[2]) / 2, (bb[1] + bb[3]) / 2)
             dxf_text(g, x, y, 1.5, n, center=True)
             continue
@@ -4185,7 +4275,8 @@ def _dxf_readback_direct(path):
     bbs = [(min(v[0] for v in e["v"]), min(v[1] for v in e["v"]), max(v[0] for v in e["v"]), max(v[1] for v in e["v"])) for e in polys]
     tot = 0.0
     for k, bb in enumerate(bbs):   # 다른 바깥선 안에 든 것 = 구멍
-        inner = any(j != k and areas[j] > areas[k] and b2[0] <= bb[0] and b2[1] <= bb[1] and bb[2] <= b2[2] and bb[3] <= b2[3] for j, b2 in enumerate(bbs))
+        inner = any(j != k and areas[j] > areas[k] and b2[0] <= bb[0] and b2[1] <= bb[1] and bb[2] <= b2[2] and bb[3] <= b2[3]
+                    and _inside(polys[k]["v"][0][:2], [v[:2] for v in polys[j]["v"]]) for j, b2 in enumerate(bbs))   # 2026-12-13: 바깥선 오목 자리에 든 조각은 구멍 아님
         tot += -areas[k] if inner else areas[k]
     tot -= sum(math.pi * c[40] ** 2 for c in circs)
     rel = abs(tot - SHEET_USED) / SHEET_USED
@@ -4232,7 +4323,7 @@ def draw_sheet():
         if n.startswith("보강판"):   # 10 × 10 조각: 가운데 인서트 구멍 아래에 짧은 이름만
             T((x0 + x1) / 2, y1 - 0.7, n.replace("보강판 ", ""), 1.5, "#0d47a1", 700, "middle")
             continue
-        if n.startswith(("받침", "격벽")):   # SCD41 받침 조각·격벽 조각: 이름만
+        if n.startswith(("받침", "격벽", "지그")):   # SCD41 받침 조각·격벽 조각·지그: 이름만
             T((x0 + x1) / 2, (y0 + y1) / 2 + 0.6, n, 1.8, "#0d47a1", 700, "middle")
             continue
         for _sc, _mg in ((1.0, 3.0), (0.6, 1.5), (0.4, 1.0)):   # DXF와 같은 순서로 자리 찾기 (바깥선·창을 피함)
@@ -4260,6 +4351,62 @@ def draw_sheet():
     print("wrote", path)
 
 
+def jig_check():
+    """테이프 힌지 지그 크기·자리 (2026-12-13)."""
+    out = []
+    for n, pth, _h, _w in jig_pieces():
+        fo = path_flat(pth)
+        xs, ys = [p[0] for p in fo], [p[1] for p in fo]
+        out.append(f"{n} {max(xs) - min(xs):.2f} × {max(ys) - min(ys):.2f}")
+    o_ = OUT_SHRINK
+    t1 = (BW - HOLE_W - JIG_BAR_OVER[0]) - TOP_TX[1]   # 판1 아래 막대 끝 ↔ 판 아래 탭 (판 좌표)
+    t2 = min((BW - JIG_BAR_OVER[1]) - TOP_TX[1], TOP_TX[0] - JIG_BAR_OVER[1])
+    bad = [] if min(t1, t2) > 1.0 else [f"아래 막대 ↔ 판 아래 탭 {min(t1, t2):.1f}"]
+    (WARN if bad else OKS).append(
+        f"테이프 힌지 지그 4개 (2026-12-13 사용자): 펼친 간격 힌지1 {JIG_G1:g} (= 2 × TP, 걸림 탭 3 + 3 맞닿음) · 힌지2 {JIG_G2:g} (= GAP2). "
+        + ", ".join(out) + f" (자를 선). 실제 = 기준면 (간격 폭·걸림 탭 아래·판 아래 끝)은 판 실제 면과 맞음 (자를 선 +{o_:g}), 컷아웃에 들어가는 면은 "
+        f"판 컷아웃 실제보다 한쪽 {JIG_CLR:g} 작음. 아래 막대 ↔ 판 아래 탭 {min(t1, t2):.1f}, 힌지 2 옆면 들임 (Y 28.8~69.7)은 J2-위 아래 끝 {JIG_UP2_Y[0]:g} 아래만 걸침. "
+        f"원판 {JIG_PLACED}개 배치" + ("; " + "; ".join(bad) if bad else ""))
+
+
+def draw_tape_jig():
+    """테이프 붙이는 그림 (build-manual용 검토): 판1·판2·판3 부품면 위로 펼침 + 지그 4개 자리."""
+    S, ox, oy = 5.0, 60.0, 150.0
+    x2, x3 = BW + JIG_G1, 2 * BW + JIG_G1 + JIG_G2
+    W_ = max(1500, int(ox * 2 + (x3 + BW + 3) * S))
+    sv = Svg(W_, 760)
+    X = lambda x: ox + (x + 3) * S
+    Y = lambda y: oy + (IH + 3 - y) * S
+    sv.text(24, 40, "테이프 힌지 지그 4개 — 판1·판2·판3 부품면 위로 펼쳐 놓고 천 테이프 붙인 뒤 지그를 뗌 (2026-12-13)", 20, weight=700)
+    sv.text(24, 66, f"펼친 간격 = 접었을 때 테이프가 건너는 길이: 힌지1 {JIG_G1:g} (2 × 판 두께, 걸림 탭 3 + 3 맞닿음, 접으면 판 등이 딱 붙음), "
+            f"힌지2 {JIG_G2:g} (GAP2, 골접기). 지그는 테이프와 겹쳐도 됨 (뗌)", 13, "#455a64")
+    sv.text(24, 86, "기준: J1-위 = 걸림 탭 아래 + 선 컷아웃, J2-위 = 판2·판3 걸림 탭 아래 계단, 아래 지그 = 판 아래 끝 (막대) + 컷아웃·틈 (기둥)", 13, "#455a64")
+    rel = {"판1": (False, True), "판2": (True, False), "판3": (False, False)}
+    for nm, x0 in (("판1", 0.0), ("판2", x2), ("판3", x3)):
+        pts = [(X(x0 + u), Y(PH - v - V_TOP)) for u, v in panel_outline(0.0, 0.0, 1.0, rel[nm], rec=RECS[nm], top=PANEL_TOP[nm])]
+        sv.poly(pts, "#eceff1", "#455a64", 1.4)
+        sv.text(X(x0 + BW / 2), Y(40), nm + " (부품면)", 16, "#37474f", 700, "middle")
+    cols = {"지그 J1-위": "#ef6c00", "지그 J1-아래": "#ef6c00", "지그 J2-위": "#1565c0", "지그 J2-아래": "#1565c0"}
+    for n, pth, _h, _w in jig_pieces():
+        x0 = BW if "J1" in n else x2 + BW
+        fo = path_flat(pth, 10.0)
+        sv.poly([(X(x0 + u), Y(v)) for u, v in fo], cols[n], cols[n], 1.2, 'fill-opacity="0.45"')
+        xs, ys = [p[0] for p in fo], [p[1] for p in fo]
+        top = "위" in n
+        sv.text(X(x0 + (min(xs) + max(xs)) / 2), Y(max(ys)) - 8 if top else Y(min(ys)) + 18, f"{n.replace('지그 ', '')} {max(xs) - min(xs):.1f} × {max(ys) - min(ys):.1f}",
+                12, cols[n], 700, "middle")
+    sv.dim_h(X(BW), X(x2), Y(IH + 3) - 40, f"힌지1 {JIG_G1:g}", ext_from=Y(IH))
+    sv.dim_h(X(x2 + BW), X(x3), Y(IH + 3) - 40, f"힌지2 {JIG_G2:g}", ext_from=Y(IH))
+    yb = Y(-3) + 50
+    for i, t in enumerate([
+            "순서: ① 판을 부품면 위로 나란히 → ② J1-위·J1-아래를 힌지1 틈에, J2-위·J2-아래를 힌지2 틈에 끼움 (위 지그는 걸림 탭 아래에 닿게, 아래 지그 막대는 판 아래 끝에 닿게)",
+            "③ 판 뒷면에 천 테이프를 붙임 (지그 위로 지나가도 됨) → ④ 지그를 빼냄 → ⑤ 접음 (힌지1 산접기: 판 등이 맞닿음, 힌지2 골접기: GAP2)",
+            f"크기 = 자를 선. 기준면 (간격 폭·걸림 탭 아래·판 아래 끝)은 실제가 판 실제 면과 맞게 +{OUT_SHRINK:g}, 컷아웃에 들어가는 면은 판 컷아웃 실제보다 한쪽 {JIG_CLR:g} 작게 (손으로 빼냄). "
+            "지그 오목 모서리는 도그본 (판 모서리가 끝까지 닿음)"]):
+        sv.text(24, yb + i * 22, t, 13, "#263238")
+    sv.save("tape-jig.svg")
+
+
 def report():
     print(f"안쪽 {IW:g} × {IH:g} × {ID:.2f}, 바깥 {OW:g} × {OH_T:g} × {OD:.2f} (폭 × 높이 × 깊이, 스탠드 {FOOT_H:g} {FOOT_NAME} 포함, 몸통 {OH:g})")
     print("판1 부품별 필요 판1 앞면 Z:")
@@ -4269,6 +4416,7 @@ def report():
     for name, t, zend, memo in DEPTH:
         print(f"  {name:28s} {t:6.2f}  끝 Z {'' if zend is None else f'{zend:6.2f}'}  {memo}")
     print(f"USB 구멍 Y {USB_Y:g} Z {USB_Z:.2f}, {USB_HOLE[1]:g} (Z) × {USB_HOLE[0]:g} (Y)")
+    jig_check()
     WARN.extend("배선 그림: " + b for b in wiring_check())   # 판 사이 선은 경첩 구간 안
     cur, cur2 = count_crossings(WIRES), count_crossings(WIRES, "P2")
     OKS.append(f"배선 교차 (다른 색 선끼리 닿는 곳, 그림 기준): 판1 {cur} (~~옛 20 × 20 레인 13~~), 판2 {cur2}. 띠 뒤 납땜 선 (1000µF·분압)은 단(높이)마다 따로라 셈에서 뺌")
@@ -4294,3 +4442,4 @@ if __name__ == "__main__":
     draw_wiring()
     draw_assembly()
     draw_sheet()
+    draw_tape_jig()

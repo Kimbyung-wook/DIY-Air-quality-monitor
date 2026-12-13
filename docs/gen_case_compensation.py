@@ -102,6 +102,7 @@ class Canvas:
 # ---------------------------------------------------------------- 조각 (판 자체 좌표) · 배치 변환
 LOCAL = {n: (o, h) for n, o, h, _w in G.sheet_pieces()}
 LOCAL.update({n: (o, h) for n, o, h, _w in G.doubler_pieces()})
+LOCAL.update({n: (o, h) for n, o, h, _w in G.jig_pieces()})   # 테이프 힌지 지그 (2026-12-13)
 
 
 def find_tf(entry):
@@ -304,7 +305,8 @@ for j, hd in enumerate(heads):
 cv.poly([(DX, y + 7.5), (DX + 170, y + 7.5)], "#90a4ae", 0.2, closed=False)
 groups = {}
 for n, c_ in COUNT.items():
-    g = "보강판 (4장)" if n.startswith("보강판") else "받침 (9장)" if n.startswith("받침") else "격벽 (2장)" if n.startswith("격벽") else n
+    _nn = lambda p_: sum(1 for q in COUNT if q.startswith(p_))
+    g = next((f"{p_} ({_nn(p_)}장)" for p_ in ("보강판", "받침", "격벽") if n.startswith(p_)), n)
     acc = groups.setdefault(g, {k: 0 for k in c_})
     for k in c_:
         acc[k] += c_[k]
