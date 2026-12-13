@@ -279,8 +279,25 @@ def cut_span(a, b):
     return m - w / 2, m + w / 2
 
 
+# 규칙 3 나눔 (2026-12-13 사용자 "탭 폭이 3mm 가 넘으면 도그본을 적용하는건 어때? 6mm 두께에서 0.75 mm 만큼 옆으로 더 파면 그만큼 비어보일 것 같아서"):
+# 홈 폭이 공구보다 넓은 곳 (판1+판2 두 장 6.0 자리 = 바닥 슬롯·옆벽 걸림 탭 노치) = SEAT_OVER 대신 안쪽 모서리 도그본 (대각선, R = DOGBONE_R),
+# 길이는 규칙 4 (실제 = 판 끝, 자를 선 한쪽 −FIT_LEN, 노치 깊이는 보정 0). 한 장 홈 (공구 한 번) = SEAT_OVER 그대로 (도그본 원이 겹쳐 끝 벽을 더 팜)
+# 격벽 탭 ↔ 판1 슬롯 끝 약 0.18 눌림은 그대로 (2026-12-13 사용자 "눌려도 좋아. A 안으로", 모따기 안 함)
+def seat_db(w):
+    """홈 도면 폭 w가 공구보다 넓음 → 판 끝 자리 = 도그본 (SEAT_OVER 안 씀)."""
+    return w > TOOL_D + 1e-9
+
+
+def seat_ext(w):
+    """판 끝 너머 실제로 더 깎인 길이 (그림용): 공구 한 번 홈 = SEAT_OVER, 넓은 홈 = 0 (도그본)."""
+    return 0.0 if seat_db(w) else SEAT_OVER
+
+
 def seat_span(a, b, w):
-    """판 끝(길이 방향)이 a~b, 홈 도면 폭 w → 닫힌 홈 양 끝 자를 선: 실제 끝이 판 끝보다 SEAT_OVER 더 나가게 (규칙 3)."""
+    """판 끝(길이 방향)이 a~b, 홈 도면 폭 w → 닫힌 홈 양 끝 자를 선. 공구 한 번 홈 = 실제 끝이 판 끝보다 SEAT_OVER 더 나가게 (규칙 3),
+    넓은 홈 = 실제 끝 = 판 끝 (자를 선 한쪽 −FIT_LEN, 모서리는 도그본)."""
+    if seat_db(w):
+        return a + FIT_LEN, b - FIT_LEN
     d = SEAT_OVER - cut_grow(w) / 2
     return a - d, b + d
 
@@ -298,7 +315,7 @@ EAR_CUT = EAR_H + SEAT_OVER
 # 판1+판2 걸림 탭만 아래로 늘림 (2026-12-12 사용자 "핀헤더 때문에 약해진 귀 부분을 좀 더 아래로 내려서 양 옆 판이 잡아줄 수 있도록", 그림 11 ②·13):
 # 위 컷아웃 옆 띠를 옆벽 노치가 잡음. 상한 = 걸림 탭이 노치에 들어가는 순간 (탭 길이만큼 위) 레인 위 끝이 TFT 핀 아래를 지나야 → 13.7 (bundle_pin_check)
 EAR_H_P12 = 13.5    # ~~10~~
-EAR_CUT_P12 = EAR_H_P12 + SEAT_OVER
+EAR_CUT_P12 = EAR_H_P12   # 두 장 노치 (폭 5.7 > 공구): 바닥 두 모서리 도그본, 깊이 보정 0 (2026-12-13 규칙 3 나눔, ~~+ SEAT_OVER~~)
 EAR_OF = {"TFT 지지판": EAR_H, "판1+판2": EAR_H_P12, "판3": EAR_H}   # 옆벽 노치 (SLOTS 이름) → 걸림 탭 길이
 TONGUE_RECESS = 0.0  # 혀 끝 = 케이스 바깥면 (2026-12-12 사용자 "혀 끝은 0으로 맞추자", 뚜껑 위·바닥 아래 모두). ~~0.2 (바깥면보다 들어가게)~~
 TONGUE = TW - TONGUE_RECESS     # 혀 길이 3.0 (~~2.8~~)
@@ -1248,7 +1265,7 @@ def front_wall_outline():
 
 def side_wall_outline():
     """왼쪽 옆벽 바깥선 (Z, Y). 위 = 걸림 탭 노치 + 옆벽 탭 → 뚜껑, 앞 = 옆벽 탭 → 앞벽, 아래 = 평평한 스탠드."""
-    ev = sorted([(*cut_span(z0, z1), EAR_OF[n] + SEAT_OVER) for n, z0, z1 in SLOTS] + [(z0, z1, None) for z0, z1 in FJ_SIDE_LID])
+    ev = sorted([(*cut_span(z0, z1), EAR_OF[n] + seat_ext(cut_w(z1 - z0))) for n, z0, z1 in SLOTS] + [(z0, z1, None) for z0, z1 in FJ_SIDE_LID])
     pts = [(0.0, IH)]
     for z0, z1, k in ev:
         y = IH - k if k is not None else IH + TW
@@ -2943,7 +2960,8 @@ def draw_assembly():
         for _, z0, z1 in SLOTS:
             sv.rect(X(xw), Zp(z1), TW * S, (z1 - z0) * S, "#ffffff", "#c62828", 1.2)
     for _, z0, z1 in FLOOR_SLOTS:
-        sv.rect(X(BOT_TX[0] - SEAT_OVER), Zp(z1), (TONGUE_L + 2 * SEAT_OVER) * S,
+        e_ = seat_ext(cut_w(z1 - z0))
+        sv.rect(X(BOT_TX[0] - e_), Zp(z1), (TONGUE_L + 2 * e_) * S,
                 (z1 - z0) * S, "none", "#37474f", 1, 0, 'stroke-dasharray="3 2"')
     sv.rect(X(-TW), Zp(USB_Z + ut / 2), TW * S, ut * S, "#fff3e0", "#e65100", 1.4)
     sv.rect(X(-TW) - 9 * S, Zp(USB_Z + PLUG_T / 2), 9 * S, PLUG_T * S, "none", "#e65100", 1.2, 2, 'stroke-dasharray="4 2"')
@@ -3000,7 +3018,7 @@ def draw_assembly():
     sv.text(bx - 60, by - 60, "B. 정면 단면 (앞벽·TFT 뗌, 판1을 앞에서 봄)", 16, weight=700)
     Xb = lambda x: bx + (x + TW) * S
     Yb = lambda y: by + (IH + TW - y) * S
-    t0, t1 = TOP_TX[0] - SEAT_OVER, TOP_TX[1] + SEAT_OVER
+    t0, t1 = TOP_TX[0] - seat_ext(cut_w(2 * TW_REAL)), TOP_TX[1] + seat_ext(cut_w(2 * TW_REAL))   # 판1 면 = 판1+2 슬롯 (2026-12-13 도그본, 끝 = 탭 끝)
     for xa, xb_ in ((-TW, t0), (t1, IW + TW)):
         sv.rect(Xb(xa), Yb(IH + TW), (xb_ - xa) * S, TW * S, CASE, "#455a64", 1.5, 0, 'stroke-dasharray="6 3"')
     for xa, xb_ in ((0, t0), (t1, IW)):
@@ -3268,11 +3286,12 @@ def draw_assembly():
             for vz0_, vz1_ in VENT_ZS:
                 sv.rect(Xf(vx - VENT_W / 2), Zf(vz1_), VENT_W * F, (vz1_ - vz0_) * F, "#ffffff", "#2e7d32", 1, 1)
         for _, za, zb in (FLOOR_SLOTS if i == 0 else LID_SLOTS):
-            sv.rect(Xf(TOP_TX[0] - SEAT_OVER), Zf(zb), (TONGUE_L + 2 * SEAT_OVER) * F, (zb - za) * F,
+            e_ = seat_ext(cut_w(zb - za))
+            sv.rect(Xf(TOP_TX[0] - e_), Zf(zb), (TONGUE_L + 2 * e_) * F, (zb - za) * F,
                     "#ffffff", "#37474f", 1.2)
         sv.text(Xf(IW / 2), Zf(-TW) + 20, lab, 11, "#263238", 700, "middle")
         sv.text(Xf(IW / 2), Zf(-TW) + 36, f"{x1 - x0:g} × {ID - zf:.1f} 5)" + (f" (탭 포함 {OW:g} × {ID + TW:.1f})" if i == 0 else ""), 11, "#0d47a1", 700, "middle")
-    sv.text(fx - 20, fy + ID * F + 62, f"슬롯 실제 {TONGUE_L + 2 * SEAT_OVER:g} × {2 * TW_REAL:g} (판1+2, 자를 선 {l1:.1f} × {w1:g}), {TONGUE_L + 2 * SEAT_OVER:g} × {TW_REAL:g} (판3·지지판, 자를 선 {l3:.1f} × {w3:g} 공구 한 번), 관통.", 11, "#0d47a1", 700)
+    sv.text(fx - 20, fy + ID * F + 62, f"슬롯 실제 {TONGUE_L:g} × {2 * TW_REAL:g} (판1+2, 자를 선 {l1:.1f} × {w1:g} + 네 모서리 도그본), {TONGUE_L + 2 * SEAT_OVER:g} × {TW_REAL:g} (판3·지지판, 자를 선 {l3:.1f} × {w3:g} 공구 한 번), 관통.", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 80, "TFT 지지판 슬롯은 " + ("바닥" if TFT_HEADER_UP else "뚜껑") + "에만 (반대쪽은 핀헤더 자리)", 11, "#0d47a1", 700)
     sv.text(fx - 20, fy + ID * F + 98, f"바닥 USB 구멍 없음 (초안 4에서 없앰). 바닥판은 평평, 스탠드는 앞벽·옆벽에 (G·H). 슬롯 폭 = 실두께 TW_REAL {TW_REAL:g} 기준. 도그본은 배치도·DXF에만 (이 그림은 생략)", 11, "#555")
     sv.text(fx - 20, fy + ID * F + 114, f"초록 = 통기구 {len(VENT_X)}개 × 2줄 (실제, 공구 한 번 +{PASS_GROW:.1f}): 판2–판3 사이 {VENT_W + PASS_GROW:g} × {VENT_L + PASS_GROW:g} + 앞 칸(지지판–판1) {VENT_W + PASS_GROW:g} × {VENT_FZ[1] - VENT_FZ[0] + PASS_GROW:.1f}, 살 {VENT_PITCH - VENT_W - PASS_GROW:g} (자를 선 폭 {VENT_W:g}, 뚜껑·바닥 같은 자리)", 11, "#2e7d32", 700)
@@ -3481,13 +3500,14 @@ def sheet_pieces():
     vents = [("p", _P(_rect_pts(vx - VENT_W / 2, za, vx + VENT_W / 2, zb))) for za, zb in VENT_ZS for vx in VENT_X]
     vent_w = [("통기구", VENT_W)]
 
-    def slot_rect(za, zb):   # 2026-12-12 보정 규칙: 폭 cut_span, 양 끝 seat_span (판 끝 모서리 살짝 눌림), 도그본 없음
+    def slot_rect(za, zb):   # 2026-12-12 보정 규칙: 폭 cut_span, 양 끝 seat_span (한 장 = 판 끝 모서리 살짝 눌림, 두 장 = 도그본 2026-12-13)
         z0, z1 = cut_span(za, zb)
         x0, x1 = seat_span(TOP_TX[0], TOP_TX[1], z1 - z0)
         return _rect_pts(x0, z0, x1, z1)
 
     def slots(sl, tag):
-        return [("p", _P(slot_rect(za, zb))) for _, za, zb in sl]
+        return [("p", dogbone_path(slot_rect(za, zb), hole=True, tag=f"{tag} 슬롯 {n}") if seat_db(cut_w(zb - za)) else _P(slot_rect(za, zb)))
+                for n, za, zb in sl]
 
     def slot_w(sl):
         return [(f"슬롯 {n}", cut_w(zb - za)) for n, za, zb in sl]
@@ -3499,7 +3519,7 @@ def sheet_pieces():
     ua = USB_CUT_ADD / 2   # 실제 크기 유지 (2026-12-13)
     usb = _rect_pts(USB_Z - ut / 2 - ua, USB_Y - uw / 2 - ua, USB_Z + ut / 2 + ua, USB_Y + uw / 2 + ua)
     notch_w = [(f"옆벽 걸림 탭 노치 {n}", cut_w(z1 - z0)) for n, z0, z1 in SLOTS]
-    ear_skip = lambda z, y: abs(y - (IH - EAR_CUT)) < 1e-6 or abs(y - (IH - EAR_CUT_P12)) < 1e-6   # 귀 노치 바닥: 도그본 대신 SEAT_OVER (규칙 3)
+    ear_skip = lambda z, y: abs(y - (IH - EAR_CUT)) < 1e-6   # 한 장 귀 노치 바닥: 도그본 대신 SEAT_OVER (규칙 3). 판1+2 노치 바닥은 도그본 (2026-12-13)
     mort_w = [("옆벽 바닥 탭 구멍", min(z1 - z0, y1 - y0)) for z0, z1, y0, y1 in SIDE_MORTISES]
     pcs = [
         ("앞벽", dogbone_path(front_wall_outline(), tag="앞벽"), [("p", _P(win))], [("TFT 개구부", min(ah, aw) + 2 * wm)]),
@@ -3933,11 +3953,11 @@ def fab_check():
     (warn if off > 1e-6 or R > rr + 1e-9 else ok).append(
         f"도그본 {len(DOGBONES)}곳 (" + ", ".join(f"{t} {c}" for t, c in cnt.items()) + f"), 도면 반지름 {R:g} = TOOL_D/2: 모든 끼움 안쪽 모서리에서 공구 원이 모서리 점을 지남 (오차 {off:.1e}). "
         f"실제 공구 반지름 {rr:g}는 모서리보다 {rr - R:.2f} 더 나가 그대로 모서리까지 깎임 (2026-12-12 확인). "
-        f"판 끝이 앉는 걸림 탭 노치 바닥·바닥 탭 구멍 끝·바닥·뚜껑 슬롯 끝은 도그본 대신 {SEAT_OVER:g} 더 깎음 (규칙 3): 판(두께 {TW_REAL:g}) 모서리가 "
-        f"공구 둥근 끝(R {rr:g})에 {crush:.2f}씩 눌리며 들어가 판 끝이 설계 자리에 앉음. 조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF")
+        f"공구 한 번 홈 (판 한 장)의 판 끝 자리 (걸림 탭 노치 바닥·바닥 탭 구멍 끝·바닥·뚜껑 슬롯 끝)는 도그본 대신 {SEAT_OVER:g} 더 깎음 (규칙 3): 판(두께 {TW_REAL:g}) 모서리가 "
+        f"공구 둥근 끝(R {rr:g})에 {crush:.2f}씩 눌리며 들어가 판 끝이 설계 자리에 앉음. 두 장 (판1+판2 6.0) 바닥 슬롯·옆벽 걸림 탭 노치 바닥은 도그본 (규칙 3 나눔 2026-12-13). 조립도(A~I)·펼친 판 그림은 도그본 생략, 자를 선은 이 배치도·DXF")
     # 4) 보정 규칙 (2026-12-12)
     ok.append(f"보정 규칙 (2026-12-12, 시험 조각 실측): 판 한 장 홈·노치 자를 선 {cut_w(TW_REAL):g} (공구 한 번 → 실제 {TOOL_REAL:g} = TW_REAL {TW_REAL:g}, 클리어런스 0), "
-              f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 걸림 탭 노치 깊이 {EAR_CUT:g} (걸림 탭 {EAR_H:g} + {SEAT_OVER:g}, 판1+2 {EAR_CUT_P12:g}), "
+              f"두 장 (판1+판2) {cut_w(2 * TW_REAL):g} (+{POCKET_GROW:g} → {2 * TW_REAL:g}), 걸림 탭 노치 깊이 {EAR_CUT:g} (걸림 탭 {EAR_H:g} + {SEAT_OVER:g}, 판1+2 {EAR_CUT_P12:g} = 걸림 탭, 바닥 도그본), "
               f"받는 노치 길이·TFT 개구부 = 원하는 실제 − {POCKET_GROW:g} (+0.3 통일 2026-12-13, ~~+0.4~~ 꽉 눌러 잰 값). USB-C 자를 선 {USB_HOLE[1] + USB_CUT_ADD:g} × {USB_HOLE[0] + USB_CUT_ADD:g} (실제 {USB_HOLE[1] + 0.4:g} × {USB_HOLE[0] + 0.4:g} 유지, 2026-12-13), 통기구·바깥선 보정 없음. {LONG_SCALE_NOTE}")
     tx_, ty_, tr_ = TEST_HOLE
     d_ = {"SD 받침 자리": min(abs(tx_ - SD_ZONE[0]), abs(tx_ - SD_ZONE[1])) - tr_ if SD_ZONE[2] <= ty_ <= SD_ZONE[3] else 99,
