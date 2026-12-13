@@ -230,7 +230,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 | 배치 | 판2 180° 반전, 조각 끌어올림, 작은 조각은 큰 판 길이 안에만 (DES-HW-14) |
 | 간격 | 2.7 (엔드밀 Ø2.7, 업체 확인) |
 | 사용률 | 63% (a663856)[^sheet-old] |
-| DXF | [case-sheet-layout.dxf](docs/draft/v2/case-sheet-layout.dxf) (R12, 한글 ANSI_949) + [미리보기](docs/draft/v2/case-sheet-layout-preview.png) |
+| DXF | [case-sheet-layout.dxf](docs/draft/v2/case-sheet-layout.dxf) (R12, 한글 ANSI_949) + [미리보기](docs/draft/v2/case-sheet-layout-preview.png). 검토용 가공 보정 표시 (업체에 안 보냄): [case-sheet-compensation.svg](docs/draft/v2/case-sheet-compensation.svg) |
 
 다음 단계:
 
