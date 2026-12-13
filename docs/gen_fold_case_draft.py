@@ -3470,7 +3470,9 @@ def draw_assembly():
 # 2026-12-05 제작성: 자를 선(이 배치도·DXF)에만 끼움 안쪽 모서리 도그본 (반지름 DOGBONE_R = TOOL_D / 2), 받침판 핀헤더 창은 장원형,
 # TFT 받침판 덧판 (아래 2곳, ~~4장~~)도 이 판에서 자름. 조립도(A~I)·펼친 판 그림은 도그본 생략 (간단히). DXF docs/draft/v2/case-sheet-layout.dxf (R12, mm)
 SHEET_W, SHEET_H = 200.0, 300.0
-SHEET_GAP = TOOL_D  # 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공"). ~~따로 2.0~~ → 2026-12-05 TOOL_D에서
+# 2026-12-13 사용자 "혹시 부품 간 간격은 3mm 정도가 될까? 도면 상, 엔드밀 직경을 고려하면 3mm 이상은 되어야할 것 같은데" → "3.5 (여유 0.5)":
+# 실제 공구 Ø3.0 + 0.5 → 업체가 공구 반지름을 명목 1.35든 실제 1.5든 옆 조각을 안 건드림. 원판 가장자리 간격도 같은 값
+SHEET_GAP = round(TOOL_REAL + 0.5, 3)   # 3.5. ~~TOOL_D 2.7~~ (이전: 판 사이·가장자리 간격 = 엔드밀 지름 (2026-12-04 사용자 "타이트하게 붙여서 가공"). ~~따로 2.0~~ → 2026-12-05 TOOL_D에서)
 
 
 def _rect_pts(x0, y0, x1, y1):
@@ -3798,7 +3800,7 @@ def sheet_check(placed):
     used = sum(_area(path_flat(o, 3.0)) - sum(_area(path_flat(h[1], 3.0)) if h[0] == "p" else math.pi * h[3] ** 2 for h in hs) for _n, o, hs, _b in placed)
     (warn if out else ok).append(f"포맥스 한 장 {SHEET_W:g} × {SHEET_H:g} 배치 ({len(placed)}장 = 판 9 + 보강판 {sum(1 for p in placed if p[0].startswith('보강판'))} + 받침 {sum(1 for p in placed if p[0].startswith('받침'))} + 격벽 {sum(1 for p in placed if p[0].startswith('격벽'))} + 지그 {sum(1 for p in placed if p[0].startswith('지그'))}, 위 두 열 + 아래 띠): " +
                                  (f"시트 밖 {', '.join(out)}" if out else f"모두 들어감, 왼쪽 열 {' + '.join(SHEET_COLS[0])} / 오른쪽 열 {' + '.join(SHEET_COLS[1])} (눕힘) / 아래 띠 {' + '.join(SHEET_BAND)} (세움) + 보강판·격벽·받침 조각은 남는 칸"))
-    (warn if gmin < SHEET_GAP - 0.01 else ok).append(f"판끼리 최소 간격 {gmin:.2f} (바깥선끼리, 판2 반전·끌어올림 2026-12-12) ≥ SHEET_GAP {SHEET_GAP:g} = 공구 지름 TOOL_D 3)")
+    (warn if gmin < SHEET_GAP - 0.01 else ok).append(f"판끼리 최소 간격 {gmin:.2f} (바깥선끼리, 판2 반전·끌어올림 2026-12-12) ≥ SHEET_GAP {SHEET_GAP:g} (= 실제 공구 Ø{TOOL_REAL:g} + 0.5, 2026-12-13, ~~TOOL_D 2.7~~)")
     return warn, ok, used
 
 
@@ -4010,7 +4012,7 @@ def fab_check():
                 if L < TOOL_D - 1e-9:
                     narrow.append(f"{n} 노치 바닥 {L:.2f}")
     (warn if narrow else ok).append(f"최소 절단 폭 ≥ 명목 공구 TOOL_D {TOOL_D:g} ({TOOL_NOTE}): 가장 좁은 곳 {wmin[0]:.2f} ({wmin[1]}) → 실제 공구 Ø{TOOL_REAL:g}로 약 {wmin[0] + cut_grow(wmin[0]):.2f}" + (f" — 좁음: {', '.join(narrow)}" if narrow else "")
-                                    + f". 판 사이 간격 {SHEET_GAP:g} = TOOL_D, 통기구 폭 {VENT_W:g}")
+                                    + f". 판 사이 간격 {SHEET_GAP:g} (= 실제 공구 + 0.5), 통기구 폭 {VENT_W:g}")
     # 2) 살 (도그본 포함 모양): 모든 판 ≥ MIN_RIB, 케이스 판(앞벽·옆벽·바닥·뚜껑) 가장자리 ≥ MIN_EDGE, 통기구·슬롯 사이 ≥ VENT_RIB.
     # 2026-12-12: 실제 공구 Ø3.0 기준 → 자를 선 살에서 구멍 한쪽 POCKET_GROW/2, 바깥선 한쪽 OUT_SHRINK를 뺀 값으로 검사
     # 케이스 판 구멍끼리 (통기구·슬롯)는 통기구를 보정하지 않으므로 (규칙 5) 자를 선 기준 VENT_RIB 그대로.
@@ -4303,7 +4305,7 @@ def draw_sheet():
     _rs = (f"(+ SCD41 받침 조각 {_nr}장 {RISER_W:g} × {RISER_L:g} = 필요 {RISER_N} + 여분, 남는 칸에. 업체가 자투리를 안 돌려줌)" if RISER_ON_SHEET
            else "(SCD41 받침은 남는 조각으로 손으로 자름, 배치도에 없음)")
     _nd = sum(1 for r in SHEET if r[0].startswith("보강판"))
-    T(M, 15.5, f"판 {len(SHEET) - _nr - _nd}장 {_rs}: 위 두 열은 눕힘, 아래 띠 (지지판·바닥·뚜껑)는 세움 + TFT 지지판 보강판 {_nd}장 (남는 칸). 간격 {SHEET_GAP:g} = 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE})", 3, "#555")
+    T(M, 15.5, f"판 {len(SHEET) - _nr - _nd}장 {_rs}: 위 두 열은 눕힘, 아래 띠 (지지판·바닥·뚜껑)는 세움 + TFT 지지판 보강판 {_nd}장 (남는 칸). 간격 {SHEET_GAP:g} = 실제 공구 Ø{TOOL_REAL:g} + 0.5 (원판 가장자리도, 2026-12-13, ~~TOOL_D {TOOL_D:g}~~) · {TOOL_NOTE}", 3, "#555")
     T(M, 21, f"사용률 {SHEET_USED / (SHEET_W * SHEET_H) * 100:.0f}%. 남는 곳 (초록 빗금) 가장 큰 칸 {SHEET_FREE[0][2] - SHEET_FREE[0][0]:.0f} × {SHEET_FREE[0][3] - SHEET_FREE[0][1]:.0f}. "
              f"겹침·간격 검사 {'경고 ' + str(len(_sw)) + '건' if _sw else '통과'}", 3, "#2e7d32" if not _sw else "#c62828", 700)
     T(M, 26.5, f"외곽선 = 자를 선 (가공 보정 반영 2026-12-12, 끼움 안쪽 모서리 도그본 R {DOGBONE_R:g}, 판 끝 자리는 {SEAT_OVER:g} 더 깎음). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/{VERSION}/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).", 3, "#555")
@@ -4400,7 +4402,7 @@ def draw_tape_jig():
     yb = Y(-3) + 50
     for i, t in enumerate([
             "순서: ① 판을 부품면 위로 나란히 → ② J1-위·J1-아래를 힌지1 틈에, J2-위·J2-아래를 힌지2 틈에 끼움 (위 지그는 걸림 탭 아래에 닿게, 아래 지그 막대는 판 아래 끝에 닿게)",
-            "③ 판 뒷면에 천 테이프를 붙임 (지그 위로 지나가도 됨) → ④ 지그를 빼냄 → ⑤ 접음 (힌지1 산접기: 판 등이 맞닿음, 힌지2 골접기: GAP2)",
+            "③ 부품면(위)에 천 테이프를 붙임 (위·아래 두 곳, 2026-12-12 사용자 \"A. 한 면\", 지그 위로 지나가도 됨) → ④ 지그를 빼냄 → ⑤ 접음 (힌지1 산접기: 판 등이 맞닿음, 힌지2 골접기: GAP2)",
             f"크기 = 자를 선. 기준면 (간격 폭·걸림 탭 아래·판 아래 끝)은 실제가 판 실제 면과 맞게 +{OUT_SHRINK:g}, 컷아웃에 들어가는 면은 판 컷아웃 실제보다 한쪽 {JIG_CLR:g} 작게 (손으로 빼냄). "
             "지그 오목 모서리는 도그본 (판 모서리가 끝까지 닿음)"]):
         sv.text(24, yb + i * 22, t, 13, "#263238")

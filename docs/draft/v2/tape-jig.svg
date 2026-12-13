@@ -28,7 +28,7 @@
 <line x1="615.0" y1="110.0" x2="731.5" y2="110.0" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="673.2" y="106.0" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >힌지2 23.3</text>
 <text x="24.0" y="660.0" font-size="13" font-weight="400" fill="#263238" text-anchor="start" >순서: ① 판을 부품면 위로 나란히 → ② J1-위·J1-아래를 힌지1 틈에, J2-위·J2-아래를 힌지2 틈에 끼움 (위 지그는 걸림 탭 아래에 닿게, 아래 지그 막대는 판 아래 끝에 닿게)</text>
-<text x="24.0" y="682.0" font-size="13" font-weight="400" fill="#263238" text-anchor="start" >③ 판 뒷면에 천 테이프를 붙임 (지그 위로 지나가도 됨) → ④ 지그를 빼냄 → ⑤ 접음 (힌지1 산접기: 판 등이 맞닿음, 힌지2 골접기: GAP2)</text>
+<text x="24.0" y="682.0" font-size="13" font-weight="400" fill="#263238" text-anchor="start" >③ 부품면(위)에 천 테이프를 붙임 (위·아래 두 곳, 2026-12-12 사용자 "A. 한 면", 지그 위로 지나가도 됨) → ④ 지그를 빼냄 → ⑤ 접음 (힌지1 산접기: 판 등이 맞닿음, 힌지2 골접기: GAP2)</text>
 <text x="24.0" y="704.0" font-size="13" font-weight="400" fill="#263238" text-anchor="start" >크기 = 자를 선. 기준면 (간격 폭·걸림 탭 아래·판 아래 끝)은 실제가 판 실제 면과 맞게 +0.15, 컷아웃에 들어가는 면은 판 컷아웃 실제보다 한쪽 0.1 작게 (손으로 빼냄). 지그 오목 모서리는 도그본 (판 모서리가 끝까지 닿음)</text>
 <text x="1476.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v2 (가공 보정 반영 2026-12-12) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 </svg>
