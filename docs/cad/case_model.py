@@ -308,4 +308,6 @@ def intended(a, b):
         return "듀폰 ↔ 레인 소켓 (꽂힘)"
     if any(n.startswith("레인 듀폰") for n in s) and any(n.startswith("테이프 힌지 1") for n in s):
         return "허용 (사용자 2026-12-12 \"그대로 둠\"): 레인 맨 아래 단 듀폰이 테이프 힌지 1 (천 테이프 0.3)을 약 0.1 누름 (레인 테이프 0.2)"
+    if any(n.startswith("격벽 탭") for n in s) and "판1" in s:
+        return "허용 (사용자 2026-12-13 \"눌려도 좋아. A 안으로\", 모따기 없음): 격벽 탭 직각 모서리가 판1 슬롯 끝 반원 (R 1.5)에 약 0.2 눌림"
     return None
