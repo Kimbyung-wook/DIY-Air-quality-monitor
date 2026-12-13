@@ -36,6 +36,9 @@
 - [확인] 2026-12-12 시험 조각 B 노치 실측: 한 장 3.10 → 3.50, 두 장 6.10 → 6.52 → 열린 노치도 포켓과 같이 +0.40(사용자) — 문서 영향: docs/measurements/2026-12-09-fit-coupon.md, docs/spec/fabrication.md#des-fab-04-포켓은-030-커짐--중요한-구멍은-원하는-실제--03 — 반영: ☑
 - [확인] 2026-12-13 시험 조각 A 슬롯 길이: 도면 20.2 → 도그본 아닌 곳 20.50 (+0.30), 한 장 슬롯 끝까지 21.2 (끝 도그본)(사용자) — 문서 영향: docs/measurements/2026-12-09-fit-coupon.md — 반영: ☑
 - [확인] 2026-12-13 A 두 장 6.60 슬롯 헐겁게 잼 6.90 → 포켓 보정 +0.3으로 통일 (폭·길이 모두, 이전 +0.4는 꽉 눌러 잰 값)(사용자) — 문서 영향: docs/measurements/2026-12-09-fit-coupon.md, docs/spec/decisions.md#dec-hw-21, docs/spec/fabrication.md — 반영: ☑
+- [확인] 2026-12-13 +0.3 보정 자를 선 반영: 두 장 슬롯·걸림 탭 노치 5.6 → 5.7, seat 0.55 → 0.6, FIT_LEN 0.15, TFT 개구부 60.6 × 43.1, USB-C 자를 선 12.9 × 7.0 (실제 크기 유지) (ea9e10a) — 문서 영향: docs/spec/decisions.md#dec-hw-21, docs/spec/fabrication.md, docs/spec/design.md, docs/build-manual.md, README.md — 반영: ☑
+- [결정] 2026-12-13 테이프 힌지 1 아래 컷아웃을 판 아래 변까지 (판1·판2 모서리 계단 4 × 10.7)(사용자, 8a3ca0a) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md#dec-hw-25, docs/build-manual.md — 반영: ☑
+- [결정] 2026-12-13 격벽 ㄷ자 탭 8 × 3 → 판1 닫힌 슬롯 2개 (B안 대칭, Y 43.13~73.6, 30.47 × 12.4, 원판 24조각 63%)(사용자, 09f7601·f625da1·ea9e10a) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md#dec-hw-25, docs/spec/fabrication.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-08 mDNS 없는 장치를 앱에 더하는 길(/24 스캔·가짜 장치 mDNS 광고)은 지금은 두기(사용자) — 문서 영향: docs/spec/decisions.md#dec-st-06 — 반영: ☑
 - [확인] 2026-12-08 Hub v3, BwAQM10in1 2026-12-07T15:18:28 채널 배포 뒤 앱 주변 기기 검색 → 빈 기기 안 생김, logcat `기기 추가 안 함`(사용자·PM 세션) — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md — 반영: ☑
 - [ST] 기기 검색이 mDNS로 못 찾을 때 빈 수동 기기 '공기질 측정기 (IP 입력 필요)'를 더는 만들지 않음, 로그만 (REQ-ST-02 폐기 → REQ-ST-19, DEC-ST-06). 예전 `aqmon-manual` 기기는 그대로 동작 — 문서 영향: docs/spec/requirements.md, docs/spec/design.md#des-st-02, docs/spec/decisions.md#dec-st-06, docs/spec/traceability.md, docs/edge/install.md, docs/build-manual.md, docs/project-log.md — 반영: ☑
