@@ -501,6 +501,7 @@ TFT 점퍼 연결 (DEC-HW-23)·조립 순서 (DEC-HW-15)로 필요한 것까지.
     - TFT 선은 격벽 왼쪽 통로 다발 (사용자 "TFT 선들은 옆의 격벽 안쪽으로 정리"), 선 길이 근사 `docs/cad/wire-lengths.md` → `docs/wiring-harness.md`
   - [ ] 레인용 양면 테이프 0.2 구하기 (사용자)
   - [x] v2 본 가공 주문 (2026-12-14, 사용자 "v2 가공 맡겼어. 돌아와서 조립해보고 또 말해줄게.", 도면 d9d49f7 `docs/draft/v2/case-sheet-layout.dxf`, 32조각, 업체 문의 글 `docs/case-vendor-inquiry.md`)
+  - v2 = 2026-12-14 주문본 (d9d49f7) 고정, 조립 후 수정은 `docs/draft/v3/` (사용자 "만약 문제가 있다면 다음 도면의 버전은 v3 이야.")
   - [ ] 받은 뒤 조립 (build-manual §5)·Ø2 시험 구멍 지름 실측 (`TOOL_REAL`, DES-FAB-01)
 - [ ] 24시간 이상 안정성 테스트, 5V 전류 측정
 

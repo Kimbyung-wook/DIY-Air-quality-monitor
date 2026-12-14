@@ -399,6 +399,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 **그림·생성기**
 
 - 도면 판: `docs/draft/v2/` = 현재 (가공 보정 반영), `docs/draft/v1/` = 보정 전·시험 조각 실측 전 (커밋 4a98b63 출력 보존). 생성기는 v2만 만듦
+  - **v2 = 2026-12-14 주문본 (d9d49f7) 고정**, 조립 후 수정은 `docs/draft/v3/` (2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3 이야.")
 - `docs/draft/v2/fold-panel-top.svg`: Z접기 판 펼친 평면도
 - `docs/draft/v2/fold-panel-wiring.svg`: 배선
 - `docs/draft/v2/case-fold-assembly.svg`: 평면·정면·측면 단면, 바닥·뚜껑, 옆벽, 앞벽, TFT 지지판, 핑거 조인트, 깊이 쌓기 표, 겹침 검사
