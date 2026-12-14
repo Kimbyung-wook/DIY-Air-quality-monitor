@@ -14,16 +14,20 @@
 <text x='155.0' y='290.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>LDO</text>
 <path d='M114.5,100.0 C140.0,75.0 160.0,75.0 175.0,100.0' fill='none' stroke='black' stroke-width='1.2' stroke-dasharray='3 3'/>
 <text x='142.5' y='66.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>TFT 14선</text>
-<rect x='183.0' y='390.0' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='220.5' y='420.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SCD41</text>
-<rect x='183.0' y='457.5' width='3.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='193.0' y='480.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SHT45 섬</text>
+<rect x='183.0' y='390.0' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='220.5' y='420.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>(대안) SCD41</text>
+<rect x='183.0' y='467.5' width='15.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='203.0' y='482.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>꼬리판 SH 4핀 → 판3</text>
+<rect x='183.0' y='70.5' width='100.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='233.0' y='140.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (가정)</text>
+<rect x='158.5' y='322.5' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='153.5' y='350.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저</text>
 <rect x='183.0' y='243.0' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='204.5' y='243.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='212.5' y='256.5' width='83.5' height='100.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='254.2' y='310.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07</text>
 <rect x='188.0' y='221.5' width='106.5' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='241.2' y='235.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN68 (다른 X 칸)</text>
+<text x='241.2' y='235.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (다른 X 칸)</text>
 <rect x='299.5' y='70.0' width='15.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <text x='319.5' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>판3 (포맥스, 뒷면)</text>
 <line x1='100.0' y1='530.0' x2='100.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>

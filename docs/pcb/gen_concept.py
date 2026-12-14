@@ -25,11 +25,14 @@ ZE_SOCKET = 4.3         # 2.0mm 암 헤더 높이 (부품 고르면 바꿈) ≥ 
 ZE_PCB, ZE_CAN = 1.6, 16.7
 ZE_TOP = PCB_BACK + ZE_SOCKET + ZE_PCB + ZE_CAN
 SEN68_T = 21.3
-SEN68_GAP = 1.0         # PCB 뒷면 ↔ SEN68 면 B
+SEN68_GAP = 1.0         # PCB 뒷면 ↔ SEN6x 면 B (SEN63C·SEN68 같은 외형)
 TAPE = 1.0
 P3_IN = PCB_BACK + SEN68_GAP + SEN68_T + TAPE
 P3_T = 3.0
-SCD41_H = 6.5           # LGA 몸체 높이 (데이터시트 그림 3, 어림)
+SCD41_H = 6.5           # (대안 구성) LGA 몸체 높이 (데이터시트 그림 3, 어림)
+ZE08_W, ZE08_H, ZE08_T = 24.0, 30.0, 20.0   # ZE08-CH2O 크기 **가정** (매뉴얼 사본에 치수 없음, 실측 필요)
+BUZ = 8.5               # MLT-8530 8.5 × 8.5 × 3.3 (LCSC C94599)
+BUZ_T = 3.3
 
 # ── 면 배치 (X, Y, 폭, 높이), 앞에서 본 좌표 ──────────
 FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
@@ -38,15 +41,17 @@ FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("TFT 1×14 헤더", 8.0, 78.0, 35.6, 4.0, "solid"),
     ("LDO ×2", 28.0, 39.0, 20.0, 7.0, "solid"),
     ("분압·벌크 캡", 3.0, 39.0, 20.0, 7.0, "solid"),
+    ("부저", 3.0, 27.0, BUZ, BUZ, "solid"),
+    ("구동", 13.0, 29.0, 12.0, 4.5, "solid"),
 ]
 BACK = [  # PCB 뒷면 (판3 쪽) = 센서 칸, 앞에서 비춰 본 좌표
-    ("SEN68 자리", 24.2, 0.5, 25.6, 55.2, "dash"),
+    ("SEN63C 자리", 24.2, 0.5, 25.6, 55.2, "dash"),
     ("ZE07 (2.0 소켓)", 0.8, 26.0, 22.4, 25.4, "solid"),
-    ("SCD41", 4.0, 12.0, 10.1, 10.1, "solid"),
-    ("SHT45", 1.0, 1.5, 7.0, 7.0, "solid"),
-    ("GH 6핀", 16.0, 57.0, 8.0, 5.0, "solid"),
+    ("ZE08 (크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
+    ("(대안) SCD41", 4.0, 12.0, 10.1, 10.1, "dash"),
+    ("SH 4핀", 1.0, 1.5, 9.0, 5.0, "solid"),
+    ("GH 6핀", 14.0, 57.0, 8.0, 5.0, "solid"),
 ]
-SLOT_W = 1.0            # SHT45 섬 둘레 슬롯 폭
 
 S = 5.0                 # mm → px
 FONT = "font-family='Malgun Gothic, Noto Sans KR, sans-serif'"
@@ -110,17 +115,21 @@ def section():
              "stroke-width='1.2' stroke-dasharray='3 3'/>")
     o.append(text(16.5, fy(86.8), "TFT 14선", 10, "middle", ox, oy))
     # 뒷면: SCD41, SHT45, ZE07
-    o.append(rect(PCB_BACK, fy(22), SCD41_H, 10.1, "solid", ox, oy))
-    o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "SCD41", 10, "start", ox, oy))
-    o.append(rect(PCB_BACK, fy(8.5), 0.6, 7, "solid", ox, oy))
-    o.append(text(PCB_BACK + 2, fy(4), "SHT45 섬", 10, "start", ox, oy))
+    o.append(rect(PCB_BACK, fy(22), SCD41_H, 10.1, "dash", ox, oy))
+    o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "(대안) SCD41", 10, "start", ox, oy))
+    o.append(rect(PCB_BACK, fy(6.5), 3, 5, "solid", ox, oy))
+    o.append(text(PCB_BACK + 4, fy(3.5), "꼬리판 SH 4핀 → 판3", 10, "start", ox, oy))
+    o.append(rect(PCB_BACK, fy(55.9 + ZE08_H), ZE08_T, ZE08_H, "dash", ox, oy))
+    o.append(text(PCB_BACK + ZE08_T / 2, fy(72), "ZE08 (가정)", 10, "middle", ox, oy))
+    o.append(rect(PCB_FRONT - BUZ_T, fy(27 + BUZ), BUZ_T, BUZ, "solid", ox, oy))
+    o.append(text(PCB_FRONT - BUZ_T - 1, fy(30), "부저", 10, "end", ox, oy))
     o.append(rect(PCB_BACK, fy(51.4), ZE_SOCKET, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET, fy(51.4), ZE_PCB, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET + ZE_PCB, fy(48.7), ZE_CAN, 20, "solid", ox, oy))
     o.append(text(PCB_BACK + ZE_SOCKET + ZE_PCB + ZE_CAN / 2, fy(38), "ZE07", 11, "middle", ox, oy))
     # SEN68 (판3에 붙음, 다른 X 칸이라 파선)
     o.append(rect(PCB_BACK + SEN68_GAP, fy(55.7), SEN68_T, 55.2, "dash", ox, oy))
-    o.append(text(PCB_BACK + SEN68_GAP + SEN68_T / 2, fy(53), "SEN68 (다른 X 칸)", 10, "middle", ox, oy))
+    o.append(text(PCB_BACK + SEN68_GAP + SEN68_T / 2, fy(53), "SEN63C (다른 X 칸)", 10, "middle", ox, oy))
     # 판3
     o.append(rect(P3_IN, 0, P3_T, IN_H, "hatch", ox, oy))
     o.append(text(P3_IN + P3_T + 1, fy(84), "판3 (포맥스, 뒷면)", 11, "start", ox, oy))
@@ -156,22 +165,18 @@ def faces():
     fy = lambda y, h: IN_H - y - h  # noqa: E731
     o = [head(W, H)]
     for ox, title, items in ((ox1, "PCB 앞면 (TFT 쪽, 열 칸)", FRONT),
-                             (ox2, "PCB 뒷면 (판3 쪽, 센서 칸) — 앞에서 비춰 봄", BACK)):
+                             (ox2, "PCB 뒷면 (판3 쪽, 센서 칸, 기본안) — 앞에서 비춰 봄", BACK)):
         o.append(text(0, -6, title, 13, ox=ox, oy=oy))
         o.append(rect(0, 0, IN_W, IN_H, "solid", ox, oy))
         for name, x, y, w, h, st in items:
             o.append(rect(x, fy(y, h), w, h, st, ox, oy))
             size = 10 if w > 20 else 9
             o.append(text(x + w / 2, fy(y, h) + h / 2 + 1, name, size, "middle", ox, oy))
-    # SHT45 섬 슬롯 (U자, 아래·왼쪽 변으로 열림 쪽 = 목)
-    sx, sy, sw = 0.0, 0.0, 10.5
-    o.append(rect(sx + 9.0, fy(sy, sw), SLOT_W, sw, "hatch", ox2, oy))
-    o.append(rect(sx, fy(sy + 9.5, SLOT_W), 9.0, SLOT_W, "hatch", ox2, oy))
-    o.append(text(11, fy(4, 0), "← 슬롯 (안 A)", 9, "start", ox2, oy))
+        o.append(text(11, fy(4, 0), "← SHT45·SGP40 꼬리판으로", 9, "start", ox2, oy))
     o.append(text(0, IN_H + 6, "USB-C ← 왼쪽 옆벽 (NodeMCU 위로 옮긴 안)", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 11, "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 6, "아래 = 공기 들어옴 (센서), 위 = 나감 (열원)", 10, "start", ox2, oy))
-    o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품 자리 (겹침 확인용)", 10, "start", ox2, oy))
+    o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·대안 구성", 10, "start", ox2, oy))
     o.append("</svg>")
     return "\n".join(o), W, H
 
