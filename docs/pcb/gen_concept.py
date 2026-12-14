@@ -18,11 +18,13 @@ IN_W, IN_H = 51.0, 86.0
 TFT_BACK = 5.6          # TFT SD 슬롯 뒷면 (DES-HW-08)
 TFT_PIN_TIP = 10.9      # TFT 핀 끝 (DES-HW-01)
 TFT_HDR_BOT = 8.1       # TFT 헤더 플라스틱 아래 끝 (어림)
-TFT_SOCKET = 8.5        # PCB 앞면의 1×14 암 소켓 높이 (일반품. 낮은 소켓 5.0이면 PCB가 3.5 앞으로)
-MODULE_T = 2.4          # ESP32-S3-MINI-1 두께 (데이터시트 v1.7)
-MOD_W, MOD_H = 20.5, 15.4   # 모듈을 눕혀 안테나 끝이 왼쪽 가장자리
+TFT_SOCKET = 8.5        # PCB 앞면의 1×14 암 소켓 높이 (일반품)
+# 꽂는 MCU 보드 (ESP32-S3 SuperMini 23.5 × 18, espboards). 쌓기 = 낮은 암 소켓 + 수 헤더 플라스틱 + 보드 + 위 부품(USB-C)
+LOW_SOCKET, HDR_PLASTIC, BOARD_T, BOARD_TOP = 5.0, 2.5, 1.6, 3.2   # 모두 가정, 실측 필요
+MCU_STACK = LOW_SOCKET + HDR_PLASTIC + BOARD_T + BOARD_TOP          # = 12.3 (일반 소켓 8.5면 15.8)
+MOD_W, MOD_H = 23.5, 18.0   # 보드를 눕혀 USB-C가 왼쪽 옆벽, 안테나가 오른쪽 끝
 PCB_T = 1.6
-PCB_FRONT = TFT_HDR_BOT + TFT_SOCKET   # = 16.6 (NodeMCU 소켓 안 23.0)
+PCB_FRONT = max(TFT_HDR_BOT + TFT_SOCKET, TFT_BACK + MCU_STACK)   # = 17.9 (MCU 쌓기가 정함)
 PCB_BACK = PCB_FRONT + PCB_T
 ZE_SOCKET = 4.3         # 2.0mm 암 헤더 높이 (부품 고르면 바꿈) ≥ 전극 돌출 3.45
 ZE_PCB, ZE_CAN = 1.6, 16.7
@@ -39,20 +41,18 @@ BUZ_T = 3.3
 
 # ── 면 배치 (X, Y, 폭, 높이), 앞에서 본 좌표 ──────────
 FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
-    ("", 0.0, 56.0, 7.0, 19.4, "hatch"),
-    ("S3-MINI-1", 0.5, 58.0, MOD_W, MOD_H, "solid"),
+    ("", 18.0, 58.0, 5.5, MOD_H, "hatch"),
+    ("S3 SuperMini (소켓)", 0.0, 58.0, MOD_W, MOD_H, "solid"),
     ("TFT 1×14 암 소켓", 8.0, 78.0, 35.6, 4.0, "solid"),
-    ("LDO M·A·B", 28.0, 39.0, 20.0, 7.0, "solid"),
-    ("BOOT·EN", 34.0, 14.0, 14.0, 6.0, "solid"),
+    ("LDO A·B", 28.0, 39.0, 20.0, 7.0, "solid"),
     ("분압·벌크 캡", 3.0, 39.0, 20.0, 7.0, "solid"),
     ("부저", 3.0, 27.0, BUZ, BUZ, "solid"),
-    ("USB-C", 0.0, 14.0, 7.5, 9.0, "solid"),
-    ("퓨즈·TVS·ESD", 9.0, 14.0, 22.0, 6.0, "solid"),
+    ("USB-C (B안)", 0.0, 14.0, 7.5, 9.0, "dash"),
+    ("(B안) 퓨즈·TVS·다이오드", 9.0, 14.0, 22.0, 6.0, "dash"),
     ("구동", 13.0, 29.0, 12.0, 4.5, "solid"),
 ]
 BACK = [  # PCB 뒷면 (판3 쪽) = 센서 칸, 앞에서 비춰 본 좌표
     ("SEN63C 자리", 24.2, 0.5, 25.6, 55.2, "dash"),
-    ("", 0.0, 56.0, 7.0, 19.4, "hatch"),
     ("ZE07 (2.0 소켓)", 0.8, 26.0, 22.4, 25.4, "solid"),
     ("ZE08 (기본안, 크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
     ("SCD41 (대안)", 4.0, 12.0, 10.1, 10.1, "dash"),
@@ -110,13 +110,14 @@ def section():
     o.append(rect(PCB_FRONT, 0, PCB_T, IN_H, "hatch", ox, oy))
     o.append(text(PCB_FRONT + 0.8, IN_H + 14.5, f"PCB {PCB_FRONT:.1f}~{PCB_BACK:.1f}", 11, "middle", ox, oy))
     # MCU 모듈 (앞면, 위쪽, 직접 실장)
-    o.append(rect(PCB_FRONT - MODULE_T, fy(58 + MOD_H), MODULE_T, MOD_H, "solid", ox, oy))
-    o.append(text(-4, fy(64), "S3-MINI-1 (두께 2.4) →", 10, "end", ox, oy))
+    o.append(rect(PCB_FRONT - LOW_SOCKET, fy(58 + MOD_H), LOW_SOCKET, MOD_H, "dash", ox, oy))
+    o.append(rect(PCB_FRONT - MCU_STACK, fy(58 + MOD_H), MCU_STACK - LOW_SOCKET, MOD_H, "solid", ox, oy))
+    o.append(text(-4, fy(66), "S3 SuperMini + 낮은 소켓 →", 10, "end", ox, oy))
     o.append(rect(PCB_FRONT - 1.2, fy(46), 1.2, 7, "solid", ox, oy))
     o.append(text(-4, fy(42), "LDO →", 10, "end", ox, oy))
     # TFT 연결: PCB 앞면 암 소켓에 TFT 핀을 바로 꽂음
     o.append(rect(TFT_HDR_BOT, fy(81.5), PCB_FRONT - TFT_HDR_BOT, 3, "dash", ox, oy))
-    o.append(text((TFT_HDR_BOT + PCB_FRONT) / 2, fy(86.8), "TFT 암 소켓", 10, "middle", ox, oy))
+    o.append(text((TFT_HDR_BOT + PCB_FRONT) / 2, fy(86.8), f"TFT 암 소켓 {PCB_FRONT - TFT_HDR_BOT:.1f}", 10, "middle", ox, oy))
     # 뒷면: SCD41, SHT45, ZE07
     o.append(rect(PCB_BACK, fy(22), SCD41_H, 10.1, "dash", ox, oy))
     o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "SCD41 (대안)", 10, "start", ox, oy))
@@ -126,8 +127,7 @@ def section():
     o.append(text(PCB_BACK + ZE08_T / 2, fy(72), "ZE08 (가정)", 10, "middle", ox, oy))
     o.append(rect(PCB_FRONT - BUZ_T, fy(27 + BUZ), BUZ_T, BUZ, "solid", ox, oy))
     o.append(text(-4, fy(30), "부저 →", 10, "end", ox, oy))
-    o.append(rect(PCB_FRONT - 3.2, fy(23), 3.2, 9.0, "solid", ox, oy))
-    o.append(text(-4, fy(18), "보드 USB-C (왼쪽 옆벽) →", 10, "end", ox, oy))
+    o.append(text(-4, fy(70), "(보드 USB-C → 왼쪽 옆벽)", 10, "end", ox, oy))
     o.append(rect(PCB_BACK, fy(51.4), ZE_SOCKET, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET, fy(51.4), ZE_PCB, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET + ZE_PCB, fy(48.7), ZE_CAN, 20, "solid", ox, oy))
@@ -150,7 +150,7 @@ def section():
     # 깊이 표
     rows = [
         f"TFT 뒷면 {TFT_BACK} · 핀 끝 {TFT_PIN_TIP}",
-        f"TFT 헤더 끝 {TFT_HDR_BOT} + 암 소켓 {TFT_SOCKET} → PCB 앞면 {PCB_FRONT:.1f} (NodeMCU 소켓 안 23.0, 지금 판1 약 24)",
+        f"TFT 뒷면 {TFT_BACK} + MCU 쌓기 {MCU_STACK:.1f} (낮은 소켓 {LOW_SOCKET}) → PCB 앞면 {PCB_FRONT:.1f} (NodeMCU 23.0, 일반 소켓이면 {TFT_BACK + MCU_STACK + 3.5:.1f})",
         f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET})",
         f"판3 안쪽 {P3_IN:.1f} → 뒷면 {P3_IN + P3_T:.1f} (지금 판3 53.25~55.95)",
         "Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)",
@@ -176,11 +176,12 @@ def faces():
         for name, x, y, w, h, st in items:
             o.append(rect(x, fy(y, h), w, h, st, ox, oy))
             size = 10 if w > 20 else 9
-            cx = x + w / 2 + (3.5 if name.startswith("S3") else 0)   # 안테나 빗금 피함
+            cx = x + w / 2 - (2.5 if name.startswith("S3") else 0)   # 안테나 빗금 피함
             o.append(text(cx, fy(y, h) + h / 2 + 1, name, size, "middle", ox, oy))
-        o.append(text(0.5, fy(56, 0) + 3.5, "↑ 안테나 금지 (구리·금속 없음)", 9, "start", ox, oy))
+        if ox == ox1:
+            o.append(text(12, fy(56, 0) + 3.5, "↑ 보드 안테나 아래 구리 없음", 9, "start", ox1, oy))
         o.append(text(11, fy(4, 0), "← SHT45·SGP40 꼬리판으로", 9, "start", ox2, oy))
-    o.append(text(0, IN_H + 6, "보드 USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", 10, "start", ox1, oy))
+    o.append(text(0, IN_H + 6, "A안: S3 SuperMini USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 11, "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 6, "아래 = 공기 들어옴 (센서), 위 = 나감 (열원)", 10, "start", ox2, oy))
     o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·구성 따라 실장", 10, "start", ox2, oy))
