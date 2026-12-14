@@ -1,0 +1,43 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='900' height='740' viewBox='0 0 900 740'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
+<text x='60.0' y='25.0' font-size='14' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>옆 단면 (왼쪽에서 봄, 어림) — PCB가 열 칸과 센서 칸을 나눔</text>
+<rect x='45.0' y='70.0' width='269.5' height='430.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='45.0' y='70.0' width='15.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='60.0' y='92.5' width='28.0' height='385.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='74.0' y='300.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>TFT</text>
+<rect x='88.0' y='92.5' width='26.5' height='15.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='175.0' y='70.0' width='8.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='179.0' y='572.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>PCB 23~24.6</text>
+<rect x='95.0' y='125.0' width='80.0' height='130.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='135.0' y='190.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>NodeMCU</text>
+<text x='135.0' y='210.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>+소켓</text>
+<rect x='160.0' y='270.0' width='15.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='155.0' y='290.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>LDO</text>
+<path d='M114.5,100.0 C140.0,75.0 160.0,75.0 175.0,100.0' fill='none' stroke='black' stroke-width='1.2' stroke-dasharray='3 3'/>
+<text x='142.5' y='66.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>TFT 14선</text>
+<rect x='183.0' y='390.0' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='220.5' y='420.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SCD41</text>
+<rect x='183.0' y='457.5' width='3.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='193.0' y='480.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SHT45 섬</text>
+<rect x='183.0' y='243.0' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='204.5' y='243.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='212.5' y='256.5' width='83.5' height='100.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='254.2' y='310.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07</text>
+<rect x='188.0' y='221.5' width='106.5' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='241.2' y='235.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN68 (다른 X 칸)</text>
+<rect x='299.5' y='70.0' width='15.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='319.5' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>판3 (포맥스, 뒷면)</text>
+<line x1='100.0' y1='530.0' x2='100.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='135.0' y1='530.0' x2='135.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='220.0' y1='530.0' x2='220.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='220.0' y1='90.0' x2='220.0' y2='40.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='260.0' y1='530.0' x2='260.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='260.0' y1='90.0' x2='260.0' y2='40.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='100.0' y1='90.0' x2='100.0' y2='40.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='117.5' y='550.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>열 칸 공기</text>
+<text x='240.0' y='550.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>센서 칸 공기 (아래 → 위)</text>
+<text x='60.0' y='590.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 뒷면 5.6 · 핀 끝 10.9</text>
+<text x='60.0' y='612.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>NodeMCU 쌓기 16.0 → PCB 앞면 23.0 (지금 판1 약 24)</text>
+<text x='60.0' y='635.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>ZE07 캔 끝 47.2 (소켓 4.3)</text>
+<text x='60.0' y='657.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>판3 안쪽 47.9 → 뒷면 50.9 (지금 판3 53.25~55.95)</text>
+<text x='60.0' y='680.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)</text>
+</svg>
