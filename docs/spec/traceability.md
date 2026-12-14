@@ -17,6 +17,7 @@
 | 설계 | 18 | 설계 초안 5: 4, 설계 13, 설계 · 시험 조각 확인 1 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
+| 확인 대기 | 5 | 후보 REQ-UI-57~61 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
 | 폐기 | 24 | 대체 ID는 상태 칸에. 폐기 전 실물 확인 기록이 있으면 "폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전)" (VERIFY_LOG 대조용) |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
@@ -54,6 +55,7 @@
 | 일부 구현 · 미구현 | 승인된 요구사항, 코드 없음 |
 | 설계 | 하드웨어 미조립 |
 | 미검증 | 실측·장시간 시험 필요 |
+| 확인 대기 | 후보 요구사항, 사용자 승인 전 (설계·코드 없음) |
 | 검증 | 확인 끝 |
 
 ## 본 보드 변경으로 생긴 미결 (2026-12-04, DEC-HW-14)
@@ -214,6 +216,11 @@
 | REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-55 | DES-NET-06, DES-UI-01 | DEC-UI-48 | src/display/ota_box.cpp (`drawOtaBox`, e23a92f·0f67f6a), lib/ui/ui_logic.h (`otaDecile`), src/net/net.cpp (`setOtaListener`, 인증 실패는 안 알림, c64e12b·12a693a), src/main.cpp (`onOtaEvent`, 화면 깨우기·실패 뒤 1.5초 복귀, 62197ab·ef134f2) | test_ui `test_ota_decile`, 시뮬레이터 ota_box.png·ota_box_fail.png | VER-UI-55 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^ui-55] |
 | REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·API 토큰 [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6, 줄 나눔·문구 `wifiStatusText`·`wifiStatusShort`·`hubStatusText` 5d3938e) | test_ui (`test_link_icon_states`, 상태 문구 11개 5d3938e), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
+| REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
+| REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
+| REQ-UI-59 | — | — | — | — | VER-UI-59 (—) | 확인 대기 (후보, 2026-12-14) |
+| REQ-UI-60 | — | — | — | — | VER-UI-60 (—) | 확인 대기 (후보, 2026-12-14) |
+| REQ-UI-61 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-61 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-90 | — | — | — | — | — | 폐기 → REQ-UI-03 |
 | REQ-UI-91 | — | — | — | — | — | 폐기 → REQ-UI-01 (2026-12-03) |
 | REQ-UI-92 | — | — | — | — | — | 폐기 → REQ-UI-03 (2026-12-03) |
