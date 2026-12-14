@@ -42,13 +42,15 @@ FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("LDO ×2", 28.0, 39.0, 20.0, 7.0, "solid"),
     ("분압·벌크 캡", 3.0, 39.0, 20.0, 7.0, "solid"),
     ("부저", 3.0, 27.0, BUZ, BUZ, "solid"),
+    ("USB-C", 0.0, 14.0, 7.5, 9.0, "solid"),
+    ("퓨즈·TVS·이상 다이오드", 9.0, 14.0, 22.0, 6.0, "solid"),
     ("구동", 13.0, 29.0, 12.0, 4.5, "solid"),
 ]
 BACK = [  # PCB 뒷면 (판3 쪽) = 센서 칸, 앞에서 비춰 본 좌표
     ("SEN63C 자리", 24.2, 0.5, 25.6, 55.2, "dash"),
     ("ZE07 (2.0 소켓)", 0.8, 26.0, 22.4, 25.4, "solid"),
-    ("ZE08 (크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
-    ("(대안) SCD41", 4.0, 12.0, 10.1, 10.1, "dash"),
+    ("ZE08 (기본안, 크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
+    ("SCD41 (대안)", 4.0, 12.0, 10.1, 10.1, "dash"),
     ("SH 4핀", 1.0, 1.5, 9.0, 5.0, "solid"),
     ("GH 6핀", 14.0, 57.0, 8.0, 5.0, "solid"),
 ]
@@ -116,13 +118,15 @@ def section():
     o.append(text(16.5, fy(86.8), "TFT 14선", 10, "middle", ox, oy))
     # 뒷면: SCD41, SHT45, ZE07
     o.append(rect(PCB_BACK, fy(22), SCD41_H, 10.1, "dash", ox, oy))
-    o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "(대안) SCD41", 10, "start", ox, oy))
+    o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "SCD41 (대안)", 10, "start", ox, oy))
     o.append(rect(PCB_BACK, fy(6.5), 3, 5, "solid", ox, oy))
     o.append(text(PCB_BACK + 4, fy(3.5), "꼬리판 SH 4핀 → 판3", 10, "start", ox, oy))
     o.append(rect(PCB_BACK, fy(55.9 + ZE08_H), ZE08_T, ZE08_H, "dash", ox, oy))
     o.append(text(PCB_BACK + ZE08_T / 2, fy(72), "ZE08 (가정)", 10, "middle", ox, oy))
     o.append(rect(PCB_FRONT - BUZ_T, fy(27 + BUZ), BUZ_T, BUZ, "solid", ox, oy))
     o.append(text(PCB_FRONT - BUZ_T - 1, fy(30), "부저", 10, "end", ox, oy))
+    o.append(rect(PCB_FRONT - 3.2, fy(23), 3.2, 9.0, "solid", ox, oy))
+    o.append(text(PCB_FRONT - 4.2, fy(18), "USB-C ← 왼쪽 옆벽", 10, "end", ox, oy))
     o.append(rect(PCB_BACK, fy(51.4), ZE_SOCKET, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET, fy(51.4), ZE_PCB, 25.4, "solid", ox, oy))
     o.append(rect(PCB_BACK + ZE_SOCKET + ZE_PCB, fy(48.7), ZE_CAN, 20, "solid", ox, oy))
@@ -160,12 +164,12 @@ def faces():
     gap = 30
     ox1, oy = 40, 60
     ox2 = ox1 + IN_W * S + gap * S / 2
-    W = int(ox2 + IN_W * S + 60)
+    W = int(ox2 + IN_W * S + 140)
     H = int(oy + IN_H * S + 70)
     fy = lambda y, h: IN_H - y - h  # noqa: E731
     o = [head(W, H)]
     for ox, title, items in ((ox1, "PCB 앞면 (TFT 쪽, 열 칸)", FRONT),
-                             (ox2, "PCB 뒷면 (판3 쪽, 센서 칸, 기본안) — 앞에서 비춰 봄", BACK)):
+                             (ox2, "PCB 뒷면 (판3 쪽, 센서 칸, 두 구성 겸용) — 앞에서 비춰 봄", BACK)):
         o.append(text(0, -6, title, 13, ox=ox, oy=oy))
         o.append(rect(0, 0, IN_W, IN_H, "solid", ox, oy))
         for name, x, y, w, h, st in items:
@@ -173,10 +177,10 @@ def faces():
             size = 10 if w > 20 else 9
             o.append(text(x + w / 2, fy(y, h) + h / 2 + 1, name, size, "middle", ox, oy))
         o.append(text(11, fy(4, 0), "← SHT45·SGP40 꼬리판으로", 9, "start", ox2, oy))
-    o.append(text(0, IN_H + 6, "USB-C ← 왼쪽 옆벽 (NodeMCU 위로 옮긴 안)", 10, "start", ox1, oy))
+    o.append(text(0, IN_H + 6, "보드 USB-C ← 왼쪽 옆벽 (전원 입력, 확정)", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 11, "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 6, "아래 = 공기 들어옴 (센서), 위 = 나감 (열원)", 10, "start", ox2, oy))
-    o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·대안 구성", 10, "start", ox2, oy))
+    o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·구성 따라 실장", 10, "start", ox2, oy))
     o.append("</svg>")
     return "\n".join(o), W, H
 

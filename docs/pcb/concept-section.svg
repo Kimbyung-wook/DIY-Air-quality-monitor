@@ -15,13 +15,15 @@
 <path d='M114.5,100.0 C140.0,75.0 160.0,75.0 175.0,100.0' fill='none' stroke='black' stroke-width='1.2' stroke-dasharray='3 3'/>
 <text x='142.5' y='66.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>TFT 14선</text>
 <rect x='183.0' y='390.0' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='220.5' y='420.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>(대안) SCD41</text>
+<text x='220.5' y='420.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SCD41 (대안)</text>
 <rect x='183.0' y='467.5' width='15.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='203.0' y='482.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>꼬리판 SH 4핀 → 판3</text>
 <rect x='183.0' y='70.5' width='100.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='233.0' y='140.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (가정)</text>
 <rect x='158.5' y='322.5' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='153.5' y='350.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저</text>
+<rect x='159.0' y='385.0' width='16.0' height='45.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='154.0' y='410.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>USB-C ← 왼쪽 옆벽</text>
 <rect x='183.0' y='243.0' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='204.5' y='243.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='212.5' y='256.5' width='83.5' height='100.0' fill='none' stroke='black' stroke-width='1.6'/>
