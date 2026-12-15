@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판 케이스: 앞벽은 나중에 붙임, PCB는 좌우 격벽·바닥·뚜껑이 잡고 네 변에 부품 금지 띠, 도면 이름 docs/draft/pcb-v1/(사용자 "앞벽을 나중에 붙이는걸로 하자. PCB에 격벽 자리는 만들어줘.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 케이스는 v2와 별도로 새로 설계, PCB는 옆벽 격벽 사이에 위에서 끼움 (검토 중, 치수 미정)(사용자 "PCB 용 케이스는 별도로 만들어야겠다..") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판은 TFT 지지판 없음, 화면은 양 끝 소켓이 받침. v2 지지판은 그대로(사용자 "디스플레이 양 단의 핀헤더 통해서 지지를 받으면 지지판을 뒤에 둘 필요는 없어.") — 문서 영향: docs/spec/decisions.md#dec-pcb-12, docs/spec/requirements.md — 반영: ☑
 - [확인] 2026-12-15 화면 4핀 핀헤더는 사용자가 직접 납땜, PCB판 손납땜 0의 유일한 예외(사용자 "디스플레이의 4핀 핀헤더 납땜은 직접 할게") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-pcb-12, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
