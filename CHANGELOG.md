@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판: 화면 반대쪽 4핀도 소켓으로 받침 (REQ-PCB-12·DEC-PCB-12), NodeMCU 줄 간격 22.86 (주문 전 실물 확인), 배치가 끝나면 BOM 작성(사용자 "이거를 꽂을 수 있게 하단에도 헤더소켓을 깔아줘.", "제품 선정/배치가 모두 끝나면, BOM 을 작성해서 …") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-pcb-12, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 소켓: 화면 16.13 (Samtec ESQ-114-33), NodeMCU 7.1 (아이씨뱅큐 P005652548, 삽입 깊이 실물 확인, 안 되면 8.5). PCBWay에 층수·장수·크기 문의함, 답 대기(사용자 "화면과 nodemcu 는 최대한 떨어뜨릴 수 있도록 소켓 중에 가장 큰 것과 가장 작은 것을 선택하자.") — 문서 영향: docs/spec/decisions.md#dec-pcb-11, docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판: SCL·SDA 바꾸기를 모든 외부 I2C 커넥터로 넓힘 (REQ-PCB-10), 부품은 실제 파는 품번 (REQ-PCB-11), 핀헤더는 그대로 두고 소켓으로 높이 맞춤 (DEC-PCB-11)(사용자 "이것도 스위칭할 수 있도록 패턴을 깔아줘.", "핀헤더를 바꿀 순 없고 헤더소켓을 바꿔야할 것 같아.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-pcb-11, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 보유 보드: NodeMCU v3 2개, NodeMCU ESP-32S 3개 (남은 것 중 핀헤더 달린 것 있음 → 추가 구매 없음, 한 줄 19핀, 줄 간격은 미확인)(사용자 "NodeMCU v3 2개와 NodeMCU ESP-32S 가 3개 있어", "네, 있어요", "NodeMCU 32S 는 19핀이 맞아") — 문서 영향: docs/project-log.md, docs/spec/decisions.md#dec-pcb-10, docs/spec/requirements.md — 반영: ☑
