@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 보유 SMD LDO 표기 2601L / 17 33S (1117 계열 3.3V 고정으로 추정, 실물 확인 필요)(사용자 "칩에 2601L 17 33S 이라 되어있어."), 보유 전해 1000µF·470µF(사용자 "캡은 1000uF, 470uF 이 있어.") — 문서 영향: docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 보유 LDO에 AMS1117 SMD 칩도 있음 (SOT-223로 봄, 실물 확인 필요), PCB판은 SOT-223 자리 우선으로 검토(사용자 "AMS1117 칩도 있어.") — 문서 영향: docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판에 쓰고 싶은 보유 LDO는 AMS1117 모듈 (HW-764), 모듈 구멍과 SMD 겸용은 검토 중(사용자 "AMS1117 모듈") — 문서 영향: docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 앞면 양옆 시험 자리는 2.54 핀 구멍 (REQ-PCB-13)(사용자 "양옆의 TP 는 그냥 패드로 깔지말고 2.54mm 핀이 꽂히도록 해줘."), 보유 LDO 사용 희망·종류와 방식은 확인 중(사용자 "LDO 는 내가 많이 사둬서 실장 가능하겠고") — 문서 영향: docs/spec/requirements.md, docs/project-log.md, docs/spec/glossary.md — 반영: ☑
