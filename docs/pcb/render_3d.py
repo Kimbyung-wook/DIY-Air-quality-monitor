@@ -73,9 +73,9 @@ def pcb(s):
 
 def front(s, lab=True, tft=False):
     x0, y0 = g.MOD_XY
-    zs = F - g.LOW_SOCKET                        # 소켓 앞 끝
+    zs = F - g.MCU_SOCKET                        # 소켓 앞 끝
     for y in g.MCU_ROWS:
-        s.add(box(g.MCU_PIN0 - 1.27, y - 1.25, zs, 48.26, 2.5, g.LOW_SOCKET), C["sock"])
+        s.add(box(g.MCU_PIN0 - 1.27, y - 1.25, zs, 48.26, 2.5, g.MCU_SOCKET), C["sock"])
         s.add(box(g.MCU_PIN0 - 1.27, y - 1.25, zs - 2.5, 48.26, 2.5, 2.5), C["sock"])
         for i in range(19):                      # 뒷면 납땜 끝
             s.add(cyl(g.MCU_PIN0 + i * 2.54, y, B, 1.5, 1.4), C["metal"])
@@ -93,7 +93,7 @@ def front(s, lab=True, tft=False):
     q = next(i for i in g.FRONT if i[0] == "시프터")
     for i in range(2):
         s.add(box(q[1] + 0.8 + i * 3, q[2] + 2, F - 1.1, 1.4, 2.9, 1.1), C["chip"])
-    s.add(box(8.0, 78.75, g.TFT_HDR_BOT, 35.6, 2.5, F - g.TFT_HDR_BOT), C["sock"])
+    s.add(box(7.7, 78.05, F - g.TFT_SOCKET, 35.6, 2.5, g.TFT_SOCKET), C["sock"])
     for i in range(3):
         s.add(box(29.5 + i * 6.3, 41, F - 1.2, 2.9, 1.6, 1.2), C["chip"])
         for dx in (-0.4, 2.2):
@@ -106,7 +106,7 @@ def front(s, lab=True, tft=False):
     s.add(box(14.5, 39, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
     s.add(box(18.8, 39, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
     if lab:
-        s.label("TFT 14핀 암 소켓 (화면을 바로 꽂음)", 30, 80, g.TFT_HDR_BOT, "R")
+        s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, 79.3, F - g.TFT_SOCKET, "R")
         s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
@@ -376,7 +376,7 @@ def tft(s):
     s.add(box(4, 4.5, 1.0, 43, 77, 1.6), "#8c1c1c")
     s.add(box(4.2, 12.9, -3.0, 42.6, 60.5, 4.0), "#151a22")
     s.add(box(4.5, 20.3, 2.6, 17.6, 28, 3.0), C["metal"])   # SD 슬롯 (사진 추정, 왼쪽·오른쪽은 미확인)
-    s.add(box(8, 78.75, 2.6, 35.6, 2.5, g.TFT_HDR_BOT - 2.6), C["sock"])
+    s.add(box(7.7, 78.05, 2.6, 35.6, 2.5, g.TFT_HDR_BOT - 2.6), C["sock"])
 
 
 def render(s, name, title, notes, d, center, scale, size=(W, H)):

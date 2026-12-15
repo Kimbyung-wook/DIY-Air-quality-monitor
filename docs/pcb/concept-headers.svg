@@ -1,0 +1,52 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1060' height='560' viewBox='0 0 1060 560'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
+<text x='20.0' y='25.0' font-size='14' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB에서 화면까지 높이 (옆에서 봄, PCB가 아래, 세로만 확대)</text>
+<text x='30.0' y='60.0' font-size='14' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>둘 다 일반 8.5 소켓 → 겹침</text>
+<rect x='30.0' y='490.0' width='460.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='40.0' y='525.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB</text>
+<rect x='70.0' y='311.5' width='25.0' height='178.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='70.0' y='259.0' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='260.0' y='311.5' width='25.0' height='178.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='260.0' y='259.0' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='55.0' y='225.4' width='245.0' height='33.6' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='90.0' y='154.0' width='170.0' height='71.4' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='140.0' y='204.4' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>NodeMCU-32S</text>
+<rect x='40.0' y='225.4' width='360.0' height='33.6' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='320.0' y='217.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 기판</text>
+<rect x='340.0' y='259.0' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='340.0' y='311.5' width='25.0' height='178.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='350.0' y='311.5' width='5.0' height='121.8' fill='none' stroke='black' stroke-width='1.6'/>
+<line x1='200.0' y1='322.0' x2='200.0' y2='155.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='200.0' y1='322.0' x2='200.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='205.0' y='326.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>16.0</text>
+<line x1='385.0' y1='400.8' x2='385.0' y2='313.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='385.0' y1='400.8' x2='385.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='390.0' y='404.8' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>소켓 8.5</text>
+<line x1='460.0' y1='374.5' x2='460.0' y2='260.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='460.0' y1='374.5' x2='460.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='465.0' y='378.5' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>11.0</text>
+<text x='540.0' y='60.0' font-size='14' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT만 긴 소켓 13.59 → 틈 1.5</text>
+<rect x='540.0' y='490.0' width='460.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='550.0' y='525.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB</text>
+<rect x='580.0' y='311.5' width='25.0' height='178.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='580.0' y='259.0' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='770.0' y='311.5' width='25.0' height='178.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='770.0' y='259.0' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='565.0' y='225.4' width='245.0' height='33.6' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='600.0' y='154.0' width='170.0' height='71.4' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='650.0' y='204.4' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>NodeMCU-32S</text>
+<rect x='550.0' y='88.9' width='360.0' height='33.6' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='830.0' y='80.5' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 기판</text>
+<rect x='850.0' y='122.5' width='25.0' height='52.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='850.0' y='204.6' width='25.0' height='285.4' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='860.0' y='175.0' width='5.0' height='121.8' fill='none' stroke='black' stroke-width='1.6'/>
+<line x1='710.0' y1='322.0' x2='710.0' y2='155.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='710.0' y1='322.0' x2='710.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='715.0' y='326.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>16.0</text>
+<line x1='895.0' y1='347.3' x2='895.0' y2='206.1' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='895.0' y1='347.3' x2='895.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='900.0' y='351.3' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>소켓 13.59</text>
+<line x1='970.0' y1='306.2' x2='970.0' y2='124.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<line x1='970.0' y1='306.2' x2='970.0' y2='488.5' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='975.0' y='310.2' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>17.5</text>
+<text x='550.0' y='545.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 핀 물림 4.39 (필요 3.68~6.35)</text>
+</svg>
