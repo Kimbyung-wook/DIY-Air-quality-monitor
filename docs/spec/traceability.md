@@ -155,7 +155,7 @@
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | — | — | — | VER-HW-20 (—) | 확인 대기 (후보, 2026-12-14, 부저) |
-| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-02 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-02, DEC-PCB-09 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06 | docs/build-manual.md | R | VER-HW-22 (R) | 설계 (v2가 기준, 다음 판부터) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
@@ -333,15 +333,15 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-02, DEC-PCB-06 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-01 | — | DEC-PCB-02, DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-06 | — | DEC-PCB-02 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-07 | — | DEC-PCB-03 | — | — | VER-PCB-07 (H) | 설계 (PCB판 개념) |
 | REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-09 | — | DEC-PCB-06 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
 
 ## 각주
 
