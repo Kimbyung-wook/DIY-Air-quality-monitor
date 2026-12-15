@@ -29,22 +29,22 @@
 <text x='121.5' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
 <rect x='131.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='140.5' y='433.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
-<rect x='154.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='163.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT1</text>
-<rect x='135.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='144.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT2</text>
-<rect x='125.0' y='149.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='134.0' y='160.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT4</text>
-<rect x='125.0' y='132.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='134.0' y='143.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄GH</text>
-<rect x='125.0' y='115.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='134.0' y='126.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT3</text>
-<rect x='73.0' y='344.5' width='18.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='82.0' y='352.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄07</text>
-<rect x='73.0' y='334.0' width='18.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='82.0' y='341.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄08</text>
-<rect x='175.0' y='245.0' width='90.0' height='80.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='220.0' y='288.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>시험 패드·점퍼</text>
+<rect x='155.0' y='336.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='165.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT1</text>
+<rect x='134.5' y='336.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='144.5' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT2</text>
+<rect x='124.5' y='149.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='134.5' y='160.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT4</text>
+<rect x='124.5' y='132.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='134.5' y='143.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄GH</text>
+<rect x='124.5' y='115.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='134.5' y='126.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT3</text>
+<rect x='74.0' y='344.5' width='20.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='84.0' y='352.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄07</text>
+<rect x='74.0' y='334.0' width='20.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='84.0' y='341.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄08</text>
+<rect x='175.0' y='242.5' width='90.0' height='50.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='220.0' y='270.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>그 밖의 시험 패드</text>
 <circle cx='59.2' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='59.2' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='122.7' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
@@ -80,22 +80,22 @@
 <text x='431.5' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
 <rect x='372.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='383.8' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
-<rect x='464.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='473.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT1</text>
-<rect x='445.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='454.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT2</text>
-<rect x='435.0' y='149.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='444.0' y='160.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT4</text>
-<rect x='435.0' y='132.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='444.0' y='143.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄GH</text>
-<rect x='435.0' y='115.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='444.0' y='126.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT3</text>
-<rect x='383.0' y='344.5' width='18.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='392.0' y='352.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄07</text>
-<rect x='383.0' y='334.0' width='18.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='392.0' y='341.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄08</text>
-<rect x='485.0' y='245.0' width='90.0' height='80.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='530.0' y='288.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>시험 패드·점퍼</text>
+<rect x='465.0' y='336.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='475.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT1</text>
+<rect x='444.5' y='336.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='454.5' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT2</text>
+<rect x='434.5' y='149.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='444.5' y='160.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT4</text>
+<rect x='434.5' y='132.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='444.5' y='143.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄GH</text>
+<rect x='434.5' y='115.0' width='20.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='444.5' y='126.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT3</text>
+<rect x='384.0' y='344.5' width='20.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='394.0' y='352.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄07</text>
+<rect x='384.0' y='334.0' width='20.0' height='9.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='394.0' y='341.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄08</text>
+<rect x='485.0' y='242.5' width='90.0' height='50.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='530.0' y='270.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>그 밖의 시험 패드</text>
 <circle cx='369.2' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='369.2' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='432.7' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>

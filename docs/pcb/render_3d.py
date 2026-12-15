@@ -72,21 +72,31 @@ def pcb(s):
     for _, x0, y0, *_ in g.SWS:                           # 커넥터마다 SDA↔SCL 바꿈 자리
         for j in range(2):
             for i in range(3):
-                s.add(box(x0 + 0.4 + i * 1.0, y0 + 0.2 + j * 1.6, B, 0.8, 1.2, 0.06), "#c8a84e")
+                s.add(box(x0 + 0.1 + i * 1.4, y0 + 0.1 + j * 1.7, B, 1.0, 1.3, 0.06), "#c8a84e")
     fix_pads(s)
 
 
 def fix_pads(s):
     for _, x0, y0, *_ in g.UART_SW:                       # ZE07·ZE08의 TXD↔RXD
         for i in range(3):
-            s.add(box(x0 + 0.4 + i * 1.0, y0 + 0.3, B, 0.8, 1.2, 0.06), "#c8a84e")
+            s.add(box(x0 + 0.1 + i * 1.4, y0 + 0.25, B, 1.0, 1.3, 0.06), "#c8a84e")
     _, x0, y0, w, h = g.PADS                              # 시험 패드·점퍼 (배치는 예시)
     for i in range(6):
-        for j in range(5):
+        for j in range(3):
             s.add(box(x0 + 0.8 + i * 2.9, y0 + 0.8 + j * 3.1, B, 1.5, 1.5, 0.06), "#c8a84e")
 
 
 def front(s, lab=True, tft=False):
+    for x, y, _ in g.TPS:                        # 시험 패드
+        s.add(cyl(x, y, F - 0.06, 2.0, 0.06), "#c8a84e")
+    for z in g.R_ZONES:                          # 0805 + 2.54 구멍 겸용 저항 (배치는 예시)
+        for i in range(int(z[3] // 5.4)):
+            for j in range(int(z[4] // 4.2)):
+                x, y = z[1] + 0.6 + i * 5.4, z[2] + 0.5 + j * 4.2
+                s.add(box(x + 1.1, y + 2.0, F - 0.5, 2.0, 1.25, 0.5), C["chip"])
+                for dx in (0.8, 3.34):
+                    s.add(cyl(x + dx, y + 0.8, F - 0.06, 1.6, 0.06), "#c8a84e")
+                    s.add(cyl(x + dx, y + 0.8, F - 0.08, 0.9, 0.08), "#333333")
     x0, y0 = g.MOD_XY
     zs = F - g.MCU_SOCKET                        # 소켓 앞 끝
     for y in g.MCU_ROWS:
@@ -124,6 +134,9 @@ def front(s, lab=True, tft=False):
     if lab:
         s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, g.J2_Y, F - g.TFT_SOCKET, "R")
         s.label("화면 받침 1×4 소켓 (SD 핀 자리)", g.J4_X, g.J4_Y, F - g.TFT_SOCKET, "R")
+        s.label("저항 자리: 0805 + 구멍 2개\n(배치는 예시)", 40, 20, F - 0.5, "R")
+        s.label("시험 패드 (전압)", 49, 35, F, "R")
+        s.label("시험 패드 (EN·BOOT·I2C)", 1.85, 21.5, F, "L")
         s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")

@@ -23,8 +23,14 @@
 <text x='66.2' y='275.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>부저</text>
 <rect x='95.0' y='260.0' width='50.0' height='22.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='120.0' y='275.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>구동</text>
-<rect x='145.0' y='310.0' width='120.0' height='110.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='205.0' y='369.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>빈 부품 자리</text>
+<rect x='153.0' y='335.0' width='112.0' height='90.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='209.0' y='384.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 1</text>
+<rect x='175.0' y='277.5' width='90.0' height='56.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='220.0' y='309.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 2</text>
+<rect x='267.0' y='287.5' width='16.0' height='117.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='275.0' y='350.2' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
+<rect x='32.5' y='302.5' width='13.5' height='102.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='39.2' y='357.8' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
 <circle cx='59.2' cy='452.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='59.2' cy='350.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='122.7' cy='452.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
@@ -39,9 +45,33 @@
 <circle cx='166.5' cy='148.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='166.5' cy='53.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <text x='45.0' y='107.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← USB-C</text>
+<circle cx='275.0' cy='397.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='401.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>GND</text>
+<circle cx='275.0' cy='380.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='383.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>3V3_C</text>
+<circle cx='275.0' cy='362.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='366.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>3V3_B</text>
+<circle cx='275.0' cy='345.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='348.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>3V3_A</text>
+<circle cx='275.0' cy='327.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='331.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>3V3_MCU</text>
+<circle cx='275.0' cy='295.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='288.0' y='298.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>5V</text>
+<circle cx='39.2' cy='397.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='401.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>GND</text>
+<circle cx='39.2' cy='380.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='383.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>EN</text>
+<circle cx='39.2' cy='362.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='366.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>BOOT</text>
+<circle cx='39.2' cy='345.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='348.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>SDA</text>
+<circle cx='39.2' cy='327.5' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='331.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>SCL</text>
+<circle cx='39.2' cy='310.0' r='5.0' fill='#ddd' stroke='black'/>
+<text x='26.2' y='313.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>IO14</text>
 <rect x='39.1' y='198.4' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='39.1' y='84.1' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>빗금 = 안테나 (구리 없음), 긴 파선 = NodeMCU 소켓 두 줄 (19핀)</text>
+<text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>빗금 = 안테나 (구리 없음), 긴 파선 = NodeMCU 소켓 두 줄, 회색 점 = 시험 패드</text>
 <text x='30.0' y='495.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>NodeMCU는 가로로 눕힘, USB-C는 왼쪽 옆벽으로</text>
 <text x='30.0' y='515.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB 50.6 × 86, 앞에서 본 좌표. 아래 두 꼭지점·위 두 곳 빗금 = 격벽이 무는 자리</text>
 </svg>
