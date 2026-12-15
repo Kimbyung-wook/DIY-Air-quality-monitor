@@ -19,7 +19,7 @@ CASE_H = 86.3               # 바닥 윗면 0 → 뚜껑 아랫면
 PCB_X, PCB_Y = (0.2, 50.8), (0.0, 86.0)     # 옆벽과 한쪽 0.2, 바닥에 섬, 뚜껑과 0.3
 RIB_T = 3.0                 # 격벽 두께 (포맥스 3T 조각)
 RIB_FRONT = 0.4             # 앞 격벽 ↔ PCB 앞면 (끼우는 틈). 뒤 격벽은 PCB 뒷면에 닿음
-RIBS = [("아래 왼쪽", 0.0, 3.0, 0.0, 12.0), ("아래 오른쪽", 48.0, 51.0, 0.0, 12.0),    # X0, X1, Y0, Y1 (앞뒤 한 쌍씩)
+RIBS = [("아래 왼쪽", 0.0, 3.0, 0.0, 11.0), ("아래 오른쪽", 48.0, 51.0, 0.0, 11.0),    # X0, X1, Y0, Y1 (앞뒤 한 쌍씩)
         ("위 왼쪽", 6.0, 13.0, 82.3, CASE_H), ("위 오른쪽", 38.0, 45.0, 82.3, CASE_H)]
 RIB_PLAY = 0.3              # 격벽 ↔ 부품
 KEEP = [(f"금지 {n}", max(a - RIB_PLAY, PCB_X[0]), max(y0 - RIB_PLAY, 0), min(b + RIB_PLAY, PCB_X[1]) - max(a - RIB_PLAY, PCB_X[0]),
@@ -99,17 +99,20 @@ FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("TFT 1×14 암 소켓", J2_X - 17.78, J2_Y - 1.25, 35.56, 2.5, "solid"),
     ("받침 1×4", J4_X - 5.08, J4_Y - 1.25, 10.16, 2.5, "solid"),
     ("시프터", 18.5, 58.0, 6.5, 6.0, "solid"),                              # NodeMCU 아래 (틈 7.5)
-    ("LDO A·B·C", 28.0, 39.0, 20.0, 7.0, "solid"),
+    ("3.3V 레귤레이터 A·B·C|(위 구멍 = 보유 모듈용)", 23.3, 38.0, 24.9, 13.0, "solid"),        # 아래부터 캡 (38.2~40.3), SOT-223 패드 (40.65~48.95), 보유 모듈 구멍 (Y 50)
     ("분압·벌크 캡", 3.0, 44.5, 20.0, 7.0, "solid"),
     ("부저", 3.0, 35.5, BUZ, BUZ, "solid"),
     ("구동", 13.0, 37.5, 10.0, 4.5, "solid"),
-    ("저항 자리 1", 24.6, 9.0, 22.4, 18.0, "dash"),    # 0805 + 2.54 구멍 겸용 저항, 빈 캡. 화면을 빼면 닿음
-    ("저항 자리 2", 29.0, 27.3, 18.0, 11.2, "dash"),
-    ("", 47.4, 13.0, 3.2, 23.5, "dash"), ("", 0.5, 13.0, 2.7, 20.5, "dash"),     # 시험 패드 두 줄 (TPS)
+    ("저항 자리 1", 24.6, 8.0, 22.4, 18.0, "dash"),    # 0805 + 2.54 구멍 겸용 저항, 빈 캡. 화면을 빼면 닿음
+    ("저항 자리 2", 29.0, 26.3, 18.0, 11.2, "dash"),
+    ("시험 핀 왼쪽", 0.58, 11.43, 2.54, 15.24, "dash"), ("시험 핀 오른쪽", 47.73, 11.43, 2.54, 20.32, "dash"),     # TPS
 ]
-# 시험 패드 Ø2 (앞면, 화면 기판 양옆): 앞벽만 떼면 화면을 꽂은 채 멀티미터가 닿음. 5V는 옆 패드와 6.5
-TPS = [(49.0, y, n) for y, n in ((14.5, "GND"), (18.0, "3V3_C"), (21.5, "3V3_B"), (25.0, "3V3_A"), (28.5, "3V3_MCU"), (35.0, "5V"))] + [
-    (1.85, y, n) for y, n in ((14.5, "GND"), (18.0, "EN"), (21.5, "BOOT"), (25.0, "SDA"), (28.5, "SCL"), (32.0, "IO14"))]
+# 시험 핀: 2.54 구멍 Ø1.0에 수 핀헤더 (앞면, 화면 기판 양옆). 앞벽만 떼면 닿음. None = 구멍 없는 칸 (캡을 꽂아도 5V·GND가 옆과 안 이어짐)
+TP_X, TP_Y0 = (1.85, 49.0), 12.7
+TP_PINS = (("EN", "GND", "BOOT", "IO14", "SDA", "SCL"), ("GND", None, "3V3_C", "3V3_B", "3V3_A", "3V3_MCU", None, "5V"))     # 아래 → 위
+TPS = [(x, TP_Y0 + i * 2.54, n) for x, ns in zip(TP_X, TP_PINS) for i, n in enumerate(ns) if n]
+TP_H, DUPONT = 8.5, 14.0        # 핀헤더 높이, 점퍼선 몸통 길이 (가정)
+LDO_HOLES = [(27.4 + d * 8.3 + e * 2.54, 50.0) for d in (0, 1, 2) for e in (-1, 0, 1)]    # 보유 레귤레이터 모듈 (HW-764) 3핀 ×3
 R_ZONES = [i[:5] for i in FRONT if i[0].startswith("저항 자리")]     # 구멍이 뒷면으로 관통
 R_TALL, R_TAIL = 10.0, 1.5      # 세운 리드 저항 높이 (앞면), 뒷면 리드 끝
 SHT_XY, ZE_XY = (3.3, 1.0), (0.8, 32.0)      # SHT45 보드는 왼쪽 아래 격벽 (X 0~3)을 피함
@@ -137,7 +140,7 @@ SWAP = ("바꿈 자리", 30.5, 55.0, 15.0, 4.2)     # 1×4 소켓의 SDA↔SCL �
 SWS = [(f"⇄{n}", x, y, 4.0, 3.2) for n, x, y in (("QT1", 25.0, 27.6), ("QT2", 20.9, 27.6), ("QT4", 18.9, 65.0), ("GH", 18.9, 68.4), ("QT3", 18.9, 71.8))]
 # ZE07·ZE08의 TXD ↔ RXD: 3패드 점퍼 하나씩 (가운데 = MCU RX). 추가 부품 없음
 UART_SW = [("⇄07", 8.8, 27.3, 4.0, 1.8), ("⇄08", 8.8, 29.4, 4.0, 1.8)]
-PADS = ("그 밖의 시험 패드", 29.0, 39.5, 18.0, 10.0)     # SEN6x 몸체 밑, 뒷벽을 떼면 닿음. 납작한 패드만
+PADS = ("그 밖의 시험 패드", 29.0, 39.5, 18.0, 9.3)     # SEN6x 몸체 밑, 뒷벽을 떼면 닿음. 납작한 패드만
 GH_SITE = ("GH", 6.5, 61.5, 4.5, 11.0)
 SHT_0R = ("0Ω", 16.7, 11.2, 3.2, 5.0)
 SCD_0R = ("0Ω", 29.9, 67.6, 2.9, 5.0)
@@ -182,7 +185,8 @@ HOLES = [  # 뒷벽 개구부 (X, Y 중심, 지름)
 ]
 # 반대면으로 나오는 THT 납땜 끝 (X, Y, 폭, 높이)
 TAILS_BACK = [(f"MCU 줄{i + 1}", MCU_PIN0 - 0.85, y - 0.85, 18 * 2.54 + 1.7, 1.7) for i, y in enumerate(MCU_ROWS)] + [
-    ("TFT", J2_X - 17.36, J2_Y - 0.85, 34.72, 1.7), ("화면 1×4", J4_X - 4.66, J4_Y - 0.85, 9.32, 1.7)] + [(f"{z[0]} 구멍", *z[1:]) for z in R_ZONES]
+    ("TFT", J2_X - 17.36, J2_Y - 0.85, 34.72, 1.7), ("화면 1×4", J4_X - 4.66, J4_Y - 0.85, 9.32, 1.7)] + [(f"{z[0]} 구멍", *z[1:]) for z in R_ZONES] + [
+    (f"시험 핀 {n}", x - 0.85, y - 0.85, 1.7, 1.7) for x, y, n in TPS] + [("레귤레이터 모듈 구멍", x - 0.85, y - 0.85, 1.7, 1.7) for x, y in LDO_HOLES]
 HEADS = [(x, y, 3.8 if (x, y) in (BOLTS_SCD[1], BOLTS_BO[2]) else HEAD_D) for x, y in BOLTS_BO + BOLTS_SCD + BOLTS_SEN] + [(x, y, 3.8) for x, y in BOLTS_ZE08]   # SCD41 왼쪽 위 (TFT 소켓), SHT45 오른쪽 아래 (4핀 소켓)는 M2
 TAILS_FRONT = ([("ZE07 줄1", 0.8, ZE_XY[1] + 0.8, 22.4, 1.0), ("ZE07 줄2", 0.8, ZE_XY[1] + 23.6, 22.4, 1.0)]
                + [("1×4 소켓", SCD_C[0] - 4.66, SCD_SOCK[2] + 0.4, 9.32, 1.7)]
@@ -217,7 +221,9 @@ def overlaps():
     if R_TAIL + 1 > SEN68_GAP:
         out.append("저항 리드 끝 × SEN6x")
     tft = ("화면 기판", TFT_R - TFT_PCB_W, TFT_TOP - 77, TFT_PCB_W, 77)
-    out += [f"시험 패드 {n}가 화면에 가림" for x, y, n in TPS if hit((n, x - 1, y - 1, 2, 2), tft)]
+    out += [f"시험 핀 {n} 점퍼선이 화면·옆벽에 걸림" for x, y, n in TPS if hit((n, x - 1.3, y - 1.3, 2.6, 2.6), tft) or x - 1.3 < CASE_X[0] or x + 1.3 > CASE_X[1]]
+    if PCB_FRONT - HDR_PLASTIC - DUPONT < TFT_PCB_BACK - 2.6:
+        out.append("시험 핀 점퍼선이 앞벽 밖으로")
     pin = TFT_PIN_TIP - (PCB_FRONT - TFT_SOCKET)
     if not PIN_IN[0] <= pin <= PIN_IN[1]:
         out.append(f"TFT 핀 물림 {pin:.2f}")
@@ -270,6 +276,9 @@ def descend():
                 sol[f"서포트 {k.split('|')[0]} ({q[1]:.1f}, {q[2]:.1f})"] = (q[1], q[1] + q[3], q[2], q[2] + q[4], PCB_BACK, z)
     for d in HEADS:
         sol[f"볼트 머리 ({d[0]:.1f}, {d[1]:.1f})"] = (d[0] - d[2] / 2, d[0] + d[2] / 2, d[1] - d[2] / 2, d[1] + d[2] / 2, PCB_FRONT - 2, PCB_FRONT)
+    for x, y, n in TPS:
+        sol[f"시험 핀 {n}"] = (x - 1.27, x + 1.27, y - 1.27, y + 1.27, PCB_FRONT - TP_H, PCB_FRONT)
+        sol[f"시험 핀 {n} 리드 끝"] = (x - 0.85, x + 0.85, y - 0.85, y + 0.85, PCB_BACK, PCB_BACK + R_TAIL)
     for z in R_ZONES:
         sol[f"{z[0]} 리드 끝"] = (z[1], z[1] + z[3], z[2], z[2] + z[4], PCB_BACK, PCB_BACK + R_TAIL)
     for k, cs in cables().items():      # 꽂힌 채 내려오는 케이블
@@ -501,6 +510,8 @@ def panel(o, ox, oy, title, items, empty=(), bolts=BOLTS_BO + BOLTS_SCD + BOLTS_
         o.append(rect(x, fy(y, h), w, h, "hatch", ox, oy))
     for name, x, y, w, h, st in items:
         o.append(rect(x, fy(y, h), w, h, st, ox, oy))
+        if name.startswith("시험 핀"):
+            continue
         cx, ty, size = x + w / 2, fy(y, h) + h / 2 + 0.8, 10
         if name.startswith("NodeMCU"):
             cx, ty = 33, fy(y, h) + 11    # 시프터·안테나 피함
@@ -523,16 +534,18 @@ def panel(o, ox, oy, title, items, empty=(), bolts=BOLTS_BO + BOLTS_SCD + BOLTS_
 
 
 def front():
-    o = [head(430, 540)]
+    o = [head(440, 540)]
     items = list(FRONT)
     panel(o, 30, 40, "앞면 (TFT 쪽): MCU · 전원 · 화면", items)
     o.append(text(3, IN_H - 72.5, "← USB-C", 10, "start", 30, 40))
     for x, y, n in TPS:
-        o.append(f"<circle cx='{30 + x * S:.1f}' cy='{40 + (IN_H - y) * S:.1f}' r='{S:.1f}' fill='#ddd' stroke='black'/>")
+        o.append(f"<circle cx='{30 + x * S:.1f}' cy='{40 + (IN_H - y) * S:.1f}' r='{S * 0.85:.1f}' fill='#ddd' stroke='black'/><circle cx='{30 + x * S:.1f}' cy='{40 + (IN_H - y) * S:.1f}' r='{S * 0.45:.1f}' fill='white' stroke='black'/>")
         o.append(text(x + (2.6 if x > 25 else -2.6), IN_H - y + 0.7, n, 8, "start" if x > 25 else "end", 30, 40))
+    for x, y in LDO_HOLES:
+        o.append(f"<circle cx='{30 + x * S:.1f}' cy='{40 + (IN_H - y) * S:.1f}' r='{S * 0.6:.1f}' fill='white' stroke='black'/>")
     for y in MCU_ROWS:
         o.append(rect(MCU_PIN0 - 1.27, IN_H - y - 1.25, 19 * 2.54, 2.5, "dash", 30, 40))
-    o.append(text(0, IN_H + 13, "빗금 = 안테나 (구리 없음), 긴 파선 = NodeMCU 소켓 두 줄, 회색 점 = 시험 패드", 11, "start", 30, 40))
+    o.append(text(0, IN_H + 13, "오른쪽 빗금 = 안테나, 긴 파선 = NodeMCU 소켓, 양옆 동그라미 = 시험 핀", 11, "start", 30, 40))
     for i, t in enumerate(("NodeMCU는 가로로 눕힘, USB-C는 왼쪽 옆벽으로", f"PCB {PCB_X[1] - PCB_X[0]:.1f} × {PCB_Y[1] - PCB_Y[0]:.0f}, 앞에서 본 좌표. 아래 두 꼭지점·위 두 곳 빗금 = 격벽이 무는 자리")):
         o.append(text(0, IN_H + 5 + i * 4, t, 11, "start", 30, 40))
     o.append("</svg>")
@@ -540,14 +553,15 @@ def front():
 
 
 def back(kind, title):
-    o = [head(640, 575)]
+    o = [head(640, 600)]
     for ox, suffix, sub in ((30, "_BO", "브레이크아웃형"), (340, "_SMT", "실장형")):
         items, empty = VARIANTS[kind + suffix]
         empty = empty + SWS + UART_SW + [PADS]
         panel(o, ox, 60, f"{kind}{suffix} — {sub}", items, empty)
     o.append(text(0, -8, title, 13, ox=30, oy=60))
     for i, t in enumerate(("앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리",
-                           "동그라미 = 볼트 구멍 (11개, 겹친 두 곳은 ZE08과 같이 쓰는 긴 구멍), QT1~4 = STEMMA QT (QT4만 5V), GH = SEN6x 바로 (늘 실장)",
+                           "QT1~4 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). QT4만 5V",
+                           "GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)",
                            "1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리")):
         o.append(text(0, IN_H + 5 + i * 4, t, 10, "start", 30, 60))
     o.append("</svg>")
