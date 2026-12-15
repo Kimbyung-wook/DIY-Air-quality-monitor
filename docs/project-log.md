@@ -509,6 +509,9 @@ TFT 점퍼 연결 (DEC-HW-23)·조립 순서 (DEC-HW-15)로 필요한 것까지.
   - [x] v2 본 가공 주문 (2026-12-14, 사용자 "v2 가공 맡겼어. 돌아와서 조립해보고 또 말해줄게.", 도면 d9d49f7 `docs/draft/v2/case-sheet-layout.dxf`, 32조각, 업체 문의 글 `docs/case-vendor-inquiry.md`)
   - v2 = 2026-12-14 주문본 (d9d49f7) 고정, 조립 후 수정은 `docs/draft/v3/` (사용자 "만약 문제가 있다면 다음 도면의 버전은 v3 이야.")
   - [ ] 받은 뒤 조립 (build-manual §5)·Ø2 시험 구멍 지름 실측 (`TOOL_REAL`, DES-FAB-01)
+- [ ] PCB판 (다음 판): 요구 [requirements.md 11절](spec/requirements.md#11-pcb판-전용-pcb), 설계 [PCB 개념 설계](pcb/concept.md)
+  - [ ] PCBWay에 가능한 층수·장수·크기 문의함 (2026-12-15 사용자), **답 대기** → 4층이 무료 범위인지 확인 (DEC-PCB-09)
+  - [ ] 소켓 실물 확인: NodeMCU 7.1 (아이씨뱅큐 P005652548)에 핀이 다 들어가는지, 안 되면 8.5. 화면 16.13 (Samtec ESQ-114-33) (DEC-PCB-11)
 - [ ] 24시간 이상 안정성 테스트, 5V 전류 측정
 
 ## 각주
