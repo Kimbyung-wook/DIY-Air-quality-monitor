@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 보유 보드: NodeMCU v3 2개, NodeMCU ESP-32S 3개 (v2용 1개 포함 여부·핀헤더는 확인 중)(사용자 "NodeMCU v3 2개와 NodeMCU ESP-32S 가 3개 있어") — 문서 영향: docs/project-log.md, docs/spec/decisions.md#dec-pcb-10, docs/spec/requirements.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 MCU 정정: ESP32-S3 SuperMini (DEC-PCB-02 폐기) → NodeMCU-32S를 소켓에 장착 (DEC-PCB-10)(사용자 "SuperMini 는 가능한지만 물어봤던 것이고, NodeMCU 를 장착하는 게 기본 방안이니까 이에 맞춰서 해줘.") — 문서 영향: docs/spec/decisions.md#dec-pcb-10, docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-15 PCB판: SCL·SDA 순서를 납땜으로 바꿀 수 있게 (REQ-PCB-10)(사용자 "이거를 손땜하면 스위칭할 수 있도록 회로를 구성") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - ⚠ SEN6x 브레이크아웃 VIN에 5V를 주는 대안을 금지로 바꿈: I2C 풀업이 VIN에 걸려 버스가 5V로 올라감 (Adafruit 회로 파일, PM 확인 2026-12-15). docs/build-manual.md §5.4

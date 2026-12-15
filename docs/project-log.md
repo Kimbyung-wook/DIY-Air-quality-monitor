@@ -47,6 +47,9 @@
 - **NodeMCU-32S**: 본 보드 (2026-12-04 결정, DEC-HW-14)
   - ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, **USB-C 변형**, USB-UART CP2102/CH340 (DEC-HW-14)
   - 보유 중, bring-up 완료
+  - **보유 수량 3개** (2026-12-15 사용자 "NodeMCU v3 2개와 NodeMCU ESP-32S 가 3개 있어"). 확인 중: 3개에 v2에 쓰는 1개가 들어가는지, 핀헤더가 달려 있는지
+  - PCB판도 이 보드를 소켓에 꽂아 씀 ([DEC-PCB-10](spec/decisions.md#dec-pcb-10))
+- NodeMCU v3 (보통 ESP8266): **2개 보유** (2026-12-15 사용자). 본 제품·PCB판에는 안 씀
   - 크기 실측 필요[^nodemcu-size]
   - OTA 켬 (2026-12-04, DEC-NET-07, 실물 확인 REQ-NET-14·SEC-04 → `docs/VERIFY_LOG.md`)[^mcu-ota]
   - 화면 8비트 색
