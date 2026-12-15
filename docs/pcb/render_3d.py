@@ -91,11 +91,11 @@ def fix_pads(s):
             s.add(box(x0 + 0.8 + i * 2.9, y0 + 0.8 + j * 3.1, B, 1.5, 1.5, 0.06), "#c8a84e")
 
 
-def front(s, lab=True, tft=False, module=False):
-    for x, y, _ in g.TPS:                        # 시험 핀 (2.54 수 핀헤더)
-        s.add(box(x - 1.27, y - 1.27, F - 2.54, 2.54, 2.54, 2.54), C["sock"])
-        s.add(box(x - 0.32, y - 0.32, F - g.TP_H, 0.64, 0.64, g.TP_H - 2.54), "#c8a84e")
-        s.add(cyl(x, y, B, 1.5, g.R_TAIL), C["metal"])
+def front(s, lab=True, tft=False, module=True):
+    """module: 레귤레이터 자리에 보유 모듈 (기본). False면 예비 안 (칩 TLV1117LV33 + 세라믹, 470µF 없음)"""
+    for x, y, _ in g.TPS:                        # 시험 핀 구멍 (핀헤더는 필요할 때)
+        s.add(cyl(x, y, F - 0.06, 1.8, 0.06), "#c8a84e")
+        s.add(cyl(x, y, F - 0.08, 1.0, 0.08), "#333333")
     for z in g.R_ZONES:                          # 0805 + 2.54 구멍 겸용 저항 (배치는 예시)
         for i in range(int(z[3] // 5.4)):
             for j in range(int(z[4] // 4.2)):
@@ -122,9 +122,10 @@ def front(s, lab=True, tft=False, module=False):
     s.add(box(x0 + 24, cy - 8, zb - 3.2, 17, 16, 2.4), C["metal"])
     for i in range(4):
         s.add(box(x0 + 43, cy - 8 + i * 4.4, zb - 0.95, 4.5, 1.0, 0.15), "#c8a84e")
-    q = next(i for i in g.FRONT if i[0] == "시프터")
-    for i in range(2):
-        s.add(box(q[1] + 0.8 + i * 3, q[2] + 2, F - 1.1, 1.4, 2.9, 1.1), C["chip"])
+    q = next(i for i in g.FRONT if i[0].startswith("3.3V 예비"))     # JP16~18 (시프터 자리는 평소 비움)
+    for i in range(3):
+        for dx in (0.1, 2.0):
+            s.add(box(q[1] + i * 5.4 + dx, q[2] + 0.2, F - 0.06, 1.5, 2.0, 0.06), "#c8a84e")
     for cx, y, n in ((g.J2_X, g.J2_Y, 14), (g.J4_X, g.J4_Y, 4)):      # 화면 14핀, 아래쪽 4핀 (받침)
         s.add(box(cx - n * 1.27, y - 1.25, F - g.TFT_SOCKET, n * 2.54, 2.5, g.TFT_SOCKET), C["sock"])
     for i in range(3):
@@ -143,14 +144,13 @@ def front(s, lab=True, tft=False, module=False):
             s.add(box(x + k - 0.35, 43.05, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
         s.add(box(x - 3.8, 39.4, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
         s.add(box(x + 1.4, 40.1, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
-    for x, y in g.CAPS_RAIL:
+    for x, y in g.CAPS_RAIL if module else ():
         s.add(cyl(x, y, F - g.CAP_H, g.CAP_D, g.CAP_H), "#2b3550")
     bx = cq_lying(g.BIG_X + 2.0, g.BIG_Y, F - 0.3 - g.BIG_D / 2, g.BIG_D, g.BIG_L)
     s.add(bx, "#2b3550")
     for d in (-2.5, 2.5):
         s.add(box(g.BIG_X - 0.3, g.BIG_Y + d - 0.3, F - 5.8, 0.6, 0.6, 5.8), C["metal"])
         s.add(box(g.BIG_X, g.BIG_Y + d - 0.3, F - 5.8, 2.2, 0.6, 0.6), C["metal"])
-    s.add(cyl(*g.CAP5_C, F - 7.7, 6.3, 7.7), C["metal"])
     for i in range(4):
         s.add(box(13.5 + i * 2.3, 47, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
     b = next(i for i in g.FRONT if i[0] == "부저")
@@ -161,16 +161,16 @@ def front(s, lab=True, tft=False, module=False):
         s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, g.J2_Y, F - g.TFT_SOCKET, "R")
         s.label("화면 받침 1×4 소켓 (SD 핀 자리)", g.J4_X, g.J4_Y, F - g.TFT_SOCKET, "R")
         s.label("저항 자리: 0805 + 구멍 2개\n(배치는 예시)", 40, 20, F - 0.5, "R")
-        s.label("시험 핀: 5V·3.3V·GND\n(점퍼선을 꽂음)", 49, 30.48, F - g.TP_H, "R")
-        s.label("시험 핀: EN·BOOT·SDA·SCL", 1.85, 17.8, F - g.TP_H, "L")
+        s.label("시험 핀 구멍: 5V·3.3V·GND\n(점퍼 핀을 꽂음)", 49, 30.48, F, "R")
+        s.label("시험 핀 구멍: EN·BOOT·SDA·SCL", 1.85, 17.8, F, "L")
         s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
         s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
-        s.label("5V 캡 SMD *\n(1000µF를 달면 뺌)", *g.CAP5_C, F - 7.7, "L")
         s.label("전압 측정 저항", 18, 48, F - 0.5, "R")
-        s.label("보유 모듈 HW-764 3개\n(칩 대신 세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(또는 보유 모듈)", 44.6, 47, F - (13 if module else 1.7), "R")
-        s.label("보유 470µF 3개 (세움)\n레일마다 하나", *g.CAPS_RAIL[2], F - g.CAP_H, "R")
+        s.label("보유 모듈 HW-764 3개\n(세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(예비 안)", 44.6, 47, F - (13 if module else 1.7), "R")
+        if module:
+            s.label("보유 470µF 3개 (세움)\n레일마다 하나", *g.CAPS_RAIL[2], F - g.CAP_H, "R")
         s.label("보유 1000µF (눕힘, 5V)\n케이블 타이로 고정", 10, g.BIG_Y, F - 10.8, "L")
         s.label("부저", 14, 39, F - 3.3, "L")
         s.label("부저 구동", 5, 37.5, F - 1, "L")
@@ -312,7 +312,7 @@ def ze08(s, lab=True):
         s.label("ZE08 7핀 커넥터 *", q[1] + 3, q[2] + 2, B + 5, "R")
 
 
-def back_bo(s, lab=True, module=False, scd=True, sen=True):
+def back_bo(s, lab=True, module=False, scd=True, sen=False):
     """scd=False면 기본안 (SHT45 아래에 SGP40). sen=False면 SEN6x를 PCB GH에 바로."""
     sen = sen and scd
     if scd:
@@ -508,19 +508,19 @@ STAR = "* = 크기·높이가 가정. 부품은 상자 모양, 치수는 gen_con
 
 def main():
     s = Scene()
-    pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
+    pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD)
     s.label("나일론 볼트 머리 (브레이크아웃 고정)", *g.BOLTS_BO[2], F - 1.6, "R")
-    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 50.6 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
+    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). 기본 구성. PCB 50.6 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
     s = Scene()
-    pcb(s); front(s, module=True); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
-    render(s, "front-module", "(a2) PCB 앞면 — 레귤레이터 자리에 보유 모듈을 단 경우", ["칩 대신 HW-764 모듈 3개. 칩과 같이 달지 않음. 핀 모양은 가정", STAR], (-0.35, 0.3, 1), BOARD, 52)
+    pcb(s); front(s, module=False); heads(s, g.BOLTS_BO + g.BOLTS_SCD)
+    render(s, "front-chip", "(a2) PCB 앞면 — 예비 안: 레귤레이터 자리에 칩을 단 경우", ["모듈 대신 TLV1117LV33 + 세라믹. 전해 470µF는 달지 않음", STAR], (-0.35, 0.3, 1), BOARD, 52)
     back = (0.35, 0.3, -1)
     mirror = "뒤에서 본 모습이라 좌우가 앞면 그림과 반대. 앞면과 같은 축척"
     s = Scene()
     pcb(s); front(s, False); back_smt(s); ze07(s)
     render(s, "back-smt", "(b) PCB 뒷면 — 칩을 직접 실장 (ALT_SMT)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
-    pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN); back_bo(s); ze07(s)
+    pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_SCD); back_bo(s); ze07(s)
     render(s, "back-bo", "(c) PCB 뒷면 — 센서 보드를 볼트·4핀 케이블로 장착 (ALT_BO)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True, sen=False); ze07(s)
@@ -533,12 +533,10 @@ def main():
         kind = "실장형 ALT_SMT" if smt else "브레이크아웃형 ALT_BO"
         s = Scene()
         case(s, back=False); pcb(s); front(s, False); tft(s); ze07(s)
-        (back_smt if smt else back_bo)(s, False); sen68(s); sen_cable(s, smt)
+        (back_smt if smt else back_bo)(s, False); sen68(s); sen_cable(s, True)
         s.label("SHT45", 8, 14, B + 1 if smt else g.SHT_BO_Z + 1.6, "R")
         s.label("SCD41", *(g.SCD_CHIP if smt else g.SCD_C), B + 6 if smt else g.SCD_TOP, "L")
-        if not smt:
-            s.label("SEN6x 보드", 5, 80, g.SEN_BO_Z + 1.6, "R")
-        s.label("SEN68 케이블 (6핀)", *((14.5, 65.5, B + 4) if smt else (22.3, 71, g.SEN_BO_Z + 4)), "R")
+        s.label("SEN68 케이블 (6핀)", 14.5, 65.5, B + 4, "R")
         s.label("케이스 (개념, pcb-v1에서 설계)", g.IN_W + 1.5, 85, 45, "L")
         render(s, f"case-back-{tag}", f"(d) 케이스 안 — 뒷벽을 떼고 본 모습 ({kind})", ["뒤에서 본 모습. 실제 조립에서는 SEN68이 뒷벽에 붙어 함께 떨어짐", STAR], back, (25.5, 43, 25), 58)
     s = Scene()

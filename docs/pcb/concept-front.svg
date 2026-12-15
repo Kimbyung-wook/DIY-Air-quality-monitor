@@ -13,8 +13,8 @@
 <text x='157.5' y='76.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>TFT 1×14 암 소켓</text>
 <rect x='133.7' y='431.3' width='50.8' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='159.1' y='441.6' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>받침 1×4</text>
-<rect x='122.5' y='150.0' width='32.5' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='138.8' y='169.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>시프터</text>
+<rect x='121.5' y='158.5' width='43.5' height='28.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='143.2' y='176.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>시프터 (빈자리)</text>
 <rect x='146.0' y='216.0' width='128.0' height='58.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='210.0' y='249.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>3.3V 레귤레이터 A·B·C</text>
 <text x='210.0' y='262.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(SOT-223 칩 또는 모듈)</text>
@@ -37,12 +37,16 @@
 <text x='116.2' y='275.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>부저</text>
 <rect x='45.0' y='267.5' width='45.0' height='22.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='67.5' y='282.8' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>구동</text>
+<rect x='47.5' y='309.5' width='80.0' height='27.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='87.5' y='327.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>부저 저항·빈 캡</text>
 <rect x='153.0' y='340.0' width='112.0' height='90.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='209.0' y='389.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 1</text>
 <rect x='183.0' y='317.5' width='82.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='224.0' y='332.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 2</text>
 <rect x='185.5' y='431.0' width='82.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='226.5' y='446.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 3</text>
+<rect x='166.0' y='183.0' width='72.0' height='12.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='202.0' y='193.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>3.3V 예비 A·B·C</text>
 <rect x='32.9' y='336.6' width='12.7' height='76.2' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='268.6' y='311.2' width='12.7' height='101.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <circle cx='59.2' cy='452.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
@@ -106,7 +110,7 @@
 <circle cx='120.0' cy='372.5' r='2.5' fill='white' stroke='black'/>
 <rect x='39.1' y='198.4' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='39.1' y='84.1' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>오른쪽 빗금 = 안테나, 긴 파선 = NodeMCU 소켓, 양옆 동그라미 = 시험 핀</text>
+<text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>오른쪽 빗금 = 안테나, 긴 파선 = NodeMCU 소켓, 양옆 동그라미 = 시험 핀 구멍</text>
 <text x='30.0' y='495.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>NodeMCU는 가로로 눕힘, USB-C는 왼쪽 옆벽으로</text>
 <text x='30.0' y='515.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB 50.6 × 86, 앞에서 본 좌표. 아래 두 꼭지점·위 두 곳 빗금 = 격벽이 무는 자리</text>
 </svg>

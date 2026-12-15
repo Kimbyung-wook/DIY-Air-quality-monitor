@@ -10,8 +10,6 @@
 <rect x='46.5' y='358.0' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='91.0' y='371.0' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 보드</text>
 <text x='91.0' y='384.0' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(볼트)</text>
-<rect x='32.5' y='61.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='77.0' y='104.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드</text>
 <rect x='156.5' y='61.2' width='127.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='220.0' y='98.2' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 보드 (Adafruit 5190)</text>
 <rect x='34.0' y='203.0' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -20,22 +18,24 @@
 <text x='117.0' y='348.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT2</text>
 <rect x='183.0' y='61.5' width='34.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='200.0' y='76.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT3</text>
-<rect x='126.0' y='168.0' width='22.0' height='34.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='137.0' y='189.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT4 5V</text>
+<rect x='62.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='73.8' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
 <rect x='73.5' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='91.0' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
-<rect x='113.5' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='121.5' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='109.5' y='411.5' width='18.5' height='28.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='118.8' y='428.7' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
 <rect x='194.8' y='116.8' width='50.5' height='50.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='220.0' y='145.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 칩</text>
-<rect x='179.5' y='127.0' width='14.5' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='186.8' y='142.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='175.5' y='123.5' width='18.5' height='28.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='184.8' y='140.8' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
 <rect x='194.5' y='178.8' width='51.0' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='220.0' y='188.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>1×4 소켓</text>
 <rect x='182.5' y='194.0' width='75.0' height='21.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='220.0' y='207.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>바꿈 자리</text>
-<rect x='62.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='73.8' y='158.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
+<rect x='32.5' y='61.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='77.0' y='128.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드</text>
+<rect x='126.0' y='168.0' width='22.0' height='34.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='137.0' y='188.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT4 5V</text>
 <rect x='131.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='140.5' y='433.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
 <rect x='35.0' y='333.0' width='34.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -81,14 +81,18 @@
 <text x='400.0' y='270.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
 <rect x='383.5' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='401.0' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
-<rect x='423.5' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='431.5' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='419.5' y='411.5' width='18.5' height='28.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='428.8' y='429.7' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
 <rect x='372.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='383.8' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
 <rect x='504.8' y='116.8' width='50.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='530.0' y='146.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 칩</text>
-<rect x='489.5' y='127.0' width='14.5' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='496.8' y='143.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='485.5' y='123.5' width='18.5' height='28.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='494.8' y='141.8' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='388.0' y='394.5' width='18.5' height='9.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='397.2' y='403.2' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>캡 SHT45</text>
+<rect x='514.5' y='168.0' width='37.0' height='9.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='533.0' y='176.8' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>캡 SCD41</text>
 <rect x='504.5' y='178.8' width='51.0' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='530.0' y='188.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>1×4 소켓</text>
 <rect x='492.5' y='194.0' width='75.0' height='21.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -132,7 +136,7 @@
 <circle cx='476.5' cy='73.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <text x='30.0' y='20.0' font-size='13' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷면 (뒷벽 쪽), 대안: SEN68 + SCD41 + SHT45 + ZE07</text>
 <text x='30.0' y='515.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리</text>
-<text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>QT1~4 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). QT4만 5V</text>
+<text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>QT1~4 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). QT4만 5V (평소 자리만)</text>
 <text x='30.0' y='555.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)</text>
 <text x='30.0' y='575.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리</text>
 </svg>
