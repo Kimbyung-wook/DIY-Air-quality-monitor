@@ -15,9 +15,20 @@
 <text x='159.1' y='441.6' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>받침 1×4</text>
 <rect x='122.5' y='150.0' width='32.5' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='138.8' y='169.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>시프터</text>
-<rect x='146.5' y='215.0' width='124.5' height='60.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='208.8' y='249.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>3.3V 레귤레이터 A·B·C</text>
-<text x='208.8' y='262.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(SOT-223, 보유 칩 겸용)</text>
+<rect x='146.0' y='216.0' width='128.0' height='58.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='210.0' y='249.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>3.3V 레귤레이터 A·B·C</text>
+<text x='210.0' y='262.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(SOT-223 칩 또는 모듈)</text>
+<rect x='146.5' y='274.8' width='41.0' height='41.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='167.0' y='299.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>470</text>
+<text x='167.0' y='312.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>A</text>
+<rect x='188.5' y='274.8' width='41.0' height='41.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='209.0' y='299.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>470</text>
+<text x='209.0' y='312.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>B</text>
+<rect x='230.5' y='274.8' width='41.0' height='41.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='251.0' y='299.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>470</text>
+<text x='251.0' y='312.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>C</text>
+<rect x='48.5' y='375.8' width='102.5' height='51.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='99.8' y='405.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>1000µF (눕힘)</text>
 <rect x='45.0' y='219.0' width='41.0' height='41.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='65.5' y='243.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>5V 캡</text>
 <rect x='95.0' y='217.5' width='50.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -26,10 +37,12 @@
 <text x='116.2' y='275.2' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>부저</text>
 <rect x='45.0' y='267.5' width='45.0' height='22.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='67.5' y='282.8' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>구동</text>
-<rect x='153.0' y='335.0' width='112.0' height='90.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='209.0' y='384.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 1</text>
-<rect x='175.0' y='277.5' width='90.0' height='56.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='220.0' y='309.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 2</text>
+<rect x='153.0' y='340.0' width='112.0' height='90.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='209.0' y='389.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 1</text>
+<rect x='183.0' y='317.5' width='82.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='224.0' y='332.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 2</text>
+<rect x='185.5' y='431.0' width='82.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='226.5' y='446.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>저항 자리 3</text>
 <rect x='32.9' y='336.6' width='12.7' height='76.2' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='268.6' y='311.2' width='12.7' height='101.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <circle cx='59.2' cy='452.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
@@ -70,8 +83,27 @@
 <text x='288.0' y='346.5' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>3V3_MCU</text>
 <circle cx='275.0' cy='317.6' r='4.2' fill='#ddd' stroke='black'/><circle cx='275.0' cy='317.6' r='2.2' fill='white' stroke='black'/>
 <text x='288.0' y='321.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>5V</text>
-<circle cx='56.8' cy='251.5' r='2.5' fill='white' stroke='black'/>
-<circle cx='74.2' cy='251.5' r='2.5' fill='white' stroke='black'/>
+<circle cx='56.8' cy='253.5' r='2.5' fill='white' stroke='black'/>
+<circle cx='74.2' cy='253.5' r='2.5' fill='white' stroke='black'/>
+<circle cx='158.2' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='175.8' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='200.2' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='217.8' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='242.2' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='259.8' cy='309.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='154.3' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='167.0' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='179.7' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='197.3' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='210.0' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='222.7' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='240.3' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='253.0' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='265.7' cy='237.2' r='2.5' fill='white' stroke='black'/>
+<circle cx='53.0' cy='414.0' r='2.5' fill='white' stroke='black'/>
+<circle cx='53.0' cy='389.0' r='2.5' fill='white' stroke='black'/>
+<circle cx='120.0' cy='430.5' r='2.5' fill='white' stroke='black'/>
+<circle cx='120.0' cy='372.5' r='2.5' fill='white' stroke='black'/>
 <rect x='39.1' y='198.4' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='39.1' y='84.1' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>오른쪽 빗금 = 안테나, 긴 파선 = NodeMCU 소켓, 양옆 동그라미 = 시험 핀</text>

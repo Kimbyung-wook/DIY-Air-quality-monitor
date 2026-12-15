@@ -30,6 +30,11 @@ def box(x, y, z0, w, h, d):
     return bd.Pos(x + w / 2, y + h / 2, -(z0 + d / 2)) * bd.Box(w, h, d)
 
 
+def cq_lying(x, y, z, dia, length):
+    """X 방향으로 누운 원기둥 (x = 왼쪽 끝)."""
+    return bd.Pos(x + length / 2, y, -z) * bd.Rot(0, 90, 0) * bd.Cylinder(dia / 2, length)
+
+
 def cyl(x, y, z0, dia, d):
     return bd.Pos(x, y, -(z0 + d / 2)) * bd.Cylinder(dia / 2, d)
 
@@ -82,11 +87,11 @@ def fix_pads(s):
             s.add(box(x0 + 0.1 + i * 1.4, y0 + 0.25, B, 1.0, 1.3, 0.06), "#c8a84e")
     _, x0, y0, w, h = g.PADS                              # 시험 패드·점퍼 (배치는 예시)
     for i in range(6):
-        for j in range(3):
+        for j in range(2):
             s.add(box(x0 + 0.8 + i * 2.9, y0 + 0.8 + j * 3.1, B, 1.5, 1.5, 0.06), "#c8a84e")
 
 
-def front(s, lab=True, tft=False):
+def front(s, lab=True, tft=False, module=False):
     for x, y, _ in g.TPS:                        # 시험 핀 (2.54 수 핀헤더)
         s.add(box(x - 1.27, y - 1.27, F - 2.54, 2.54, 2.54, 2.54), C["sock"])
         s.add(box(x - 0.32, y - 0.32, F - g.TP_H, 0.64, 0.64, g.TP_H - 2.54), "#c8a84e")
@@ -123,14 +128,29 @@ def front(s, lab=True, tft=False):
     for cx, y, n in ((g.J2_X, g.J2_Y, 14), (g.J4_X, g.J4_Y, 4)):      # 화면 14핀, 아래쪽 4핀 (받침)
         s.add(box(cx - n * 1.27, y - 1.25, F - g.TFT_SOCKET, n * 2.54, 2.5, g.TFT_SOCKET), C["sock"])
     for i in range(3):
-        x = 27.4 + i * 8.3                       # SOT-223 (몸체 6.5 x 3.5, 리드 포함 7) + 캡 2
-        s.add(box(x - 3.25, 44.8, F - 1.7, 6.5, 3.5, 1.7), C["chip"])
-        s.add(box(x - 1.5, 43.05, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
+        x = g.LDO_X[i]
+        if module:                               # 보유 모듈 (HW-764), 칩 면이 아래쪽
+            y = g.LDO_Y
+            for k in (-2.54, 0, 2.54):
+                s.add(box(x + k - 0.32, y - 0.32, F - 3.5, 0.64, 0.64, 3.5), "#c8a84e")
+            s.add(box(x - 3.9, y - 1.3, F - 3.2, 7.8, 2.5, 2.5), C["sock"])
+            s.add(box(x - 4.15, y - 2.9, F - g.MODL_H, 8.3, 1.6, 12.5), "#1f3f8f")
+            s.add(box(x - 3.25, y - 4.5, F - g.MODL_H + 2.5, 6.5, 1.6, 3.5), C["chip"])
+            continue
+        s.add(box(x - 3.25, 44.8, F - 1.7, 6.5, 3.5, 1.7), C["chip"])       # SOT-223 (탭이 위)
+        s.add(box(x - 1.5, 48.3, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
         for k in (-2.3, 0, 2.3):
-            s.add(box(x + k - 0.35, 48.3, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
+            s.add(box(x + k - 0.35, 43.05, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
         s.add(box(x - 3.8, 39.4, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
         s.add(box(x + 1.4, 40.1, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
-    s.add(cyl(*g.CAP5_C, F - g.CAP5_H, g.CAP5_D, g.CAP5_H), "#2b3550")
+    for x, y in g.CAPS_RAIL:
+        s.add(cyl(x, y, F - g.CAP_H, g.CAP_D, g.CAP_H), "#2b3550")
+    bx = cq_lying(g.BIG_X + 2.0, g.BIG_Y, F - 0.3 - g.BIG_D / 2, g.BIG_D, g.BIG_L)
+    s.add(bx, "#2b3550")
+    for d in (-2.5, 2.5):
+        s.add(box(g.BIG_X - 0.3, g.BIG_Y + d - 0.3, F - 5.8, 0.6, 0.6, 5.8), C["metal"])
+        s.add(box(g.BIG_X, g.BIG_Y + d - 0.3, F - 5.8, 2.2, 0.6, 0.6), C["metal"])
+    s.add(cyl(*g.CAP5_C, F - 7.7, 6.3, 7.7), C["metal"])
     for i in range(4):
         s.add(box(13.5 + i * 2.3, 47, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
     b = next(i for i in g.FRONT if i[0] == "부저")
@@ -147,9 +167,11 @@ def front(s, lab=True, tft=False):
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
         s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
-        s.label("5V 캡 470µF *\n(보유품 또는 SMD)", *g.CAP5_C, F - g.CAP5_H, "L")
+        s.label("5V 캡 SMD *\n(1000µF를 달면 뺌)", *g.CAP5_C, F - 7.7, "L")
         s.label("전압 측정 저항", 18, 48, F - 0.5, "R")
-        s.label("3.3V 레귤레이터 3개 (SOT-223)\n+ 출력·입력 캡", 43, 42, F - 1, "R")
+        s.label("보유 모듈 HW-764 3개\n(칩 대신 세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(또는 보유 모듈)", 44.6, 47, F - (13 if module else 1.7), "R")
+        s.label("보유 470µF 3개 (세움)\n레일마다 하나", *g.CAPS_RAIL[2], F - g.CAP_H, "R")
+        s.label("보유 1000µF (눕힘, 5V)\n케이블 타이로 고정", 10, g.BIG_Y, F - 10.8, "L")
         s.label("부저", 14, 39, F - 3.3, "L")
         s.label("부저 구동", 5, 37.5, F - 1, "L")
 
@@ -489,6 +511,9 @@ def main():
     pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
     s.label("나일론 볼트 머리 (브레이크아웃 고정)", *g.BOLTS_BO[2], F - 1.6, "R")
     render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 50.6 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
+    s = Scene()
+    pcb(s); front(s, module=True); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
+    render(s, "front-module", "(a2) PCB 앞면 — 레귤레이터 자리에 보유 모듈을 단 경우", ["칩 대신 HW-764 모듈 3개. 칩과 같이 달지 않음. 핀 모양은 가정", STAR], (-0.35, 0.3, 1), BOARD, 52)
     back = (0.35, 0.3, -1)
     mirror = "뒤에서 본 모습이라 좌우가 앞면 그림과 반대. 앞면과 같은 축척"
     s = Scene()
