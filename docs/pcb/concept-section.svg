@@ -14,30 +14,34 @@
 <text x='150.0' y='290.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>LDO →</text>
 <rect x='210.5' y='92.5' width='49.0' height='15.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='150.0' y='105.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>TFT 암 소켓 9.8 →</text>
-<rect x='267.5' y='396.5' width='80.0' height='70.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='347.5' y='368.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='355.5' y='427.8' width='2.5' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='307.5' y='431.5' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>소켓 + 연장 핀</text>
-<text x='404.0' y='431.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 브레이크아웃 (칩 Z 37.6)</text>
-<rect x='267.5' y='149.0' width='55.0' height='66.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='322.5' y='149.0' width='39.2' height='66.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='404.0' y='182.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 모듈 (끝 Z 38.4)</text>
+<rect x='267.5' y='469.8' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='267.5' y='368.2' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='297.5' y='368.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='345.5' y='368.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='353.5' y='427.8' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='404.0' y='431.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 보드 (칩 Z 37.2)</text>
+<text x='404.0' y='475.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 안쪽은 SEN6x 보드 (Z 25.5), 서포트 파선</text>
+<rect x='267.5' y='195.3' width='50.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='267.5' y='106.4' width='50.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='317.5' y='106.2' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='325.5' y='134.3' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='404.0' y='159.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 37.6)</text>
 <rect x='267.5' y='70.5' width='100.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='404.0' y='115.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안, 크기 가정)</text>
-<rect x='243.0' y='302.5' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='150.0' y='330.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저 →</text>
+<text x='404.0' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안, 크기 가정)</text>
+<rect x='243.0' y='280.0' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='150.0' y='310.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저 →</text>
 <text x='150.0' y='150.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>(보드 USB-C → 왼쪽 옆벽)</text>
-<rect x='267.5' y='235.5' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='289.0' y='235.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='297.0' y='249.0' width='83.5' height='100.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='338.8' y='302.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07</text>
+<rect x='267.5' y='213.0' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='289.0' y='213.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='297.0' y='226.5' width='83.5' height='100.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='338.8' y='280.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07</text>
 <rect x='272.5' y='221.5' width='106.5' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='404.0' y='232.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SEN68 / SEN63C (파선, 다른 X 칸, 뒷벽에 붙음)</text>
 <rect x='384.0' y='70.0' width='15.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <text x='404.0' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷벽 (포맥스, 옛 판3)</text>
 <rect x='384.0' y='414.0' width='15.0' height='35.0' fill='white' stroke='black' stroke-width='1'/>
-<rect x='384.0' y='157.0' width='15.0' height='50.0' fill='white' stroke='black' stroke-width='1'/>
-<rect x='384.0' y='269.0' width='15.0' height='60.0' fill='white' stroke='black' stroke-width='1'/>
+<rect x='384.0' y='134.5' width='15.0' height='50.0' fill='white' stroke='black' stroke-width='1'/>
+<rect x='384.0' y='246.5' width='15.0' height='60.0' fill='white' stroke='black' stroke-width='1'/>
 <line x1='210.0' y1='530.0' x2='210.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
 <line x1='245.0' y1='530.0' x2='245.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
 <line x1='330.0' y1='530.0' x2='330.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
@@ -49,7 +53,7 @@
 <text x='350.0' y='550.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>센서 칸 공기 (아래 → 위)</text>
 <text x='170.0' y='590.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 뒷면 5.6 · 핀 끝 10.9</text>
 <text x='170.0' y='612.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 뒷면 5.6 + MCU 쌓기 12.3 (낮은 소켓 5.0) → PCB 앞면 17.9 (NodeMCU 23.0, 일반 소켓이면 21.4)</text>
-<text x='170.0' y='635.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>ZE07 캔 끝 42.1 (소켓 4.3) · SEN6x 브레이크아웃 끝 32.9 (왼쪽 위, 안 그림)</text>
+<text x='170.0' y='635.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>ZE07 캔 끝 42.1 (소켓 4.3) · SHT45 보드 끝 39.7 · SCD41 보드 끝 37.6 (보유 모듈 38.4)</text>
 <text x='170.0' y='657.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷벽 안쪽 42.8 → 바깥면 45.8 (지금 판3 53.25~55.95)</text>
 <text x='170.0' y='680.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)</text>
 </svg>
