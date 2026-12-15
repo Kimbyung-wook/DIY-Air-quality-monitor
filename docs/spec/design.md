@@ -349,6 +349,8 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 분압기 장착 빌드 플래그: `-DAQ_HAS_VSENSE=1`
   - 본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"
   - 분압기를 달면 플래그를 켬
+- **PCB판** (2026-12-15 사용자, REQ-PWR-04): 5V와 센서 3.3V 분압을 PCB에 기본 실장. PCB판 빌드는 `AQ_HAS_VSENSE=1`이어야 값이 나옴
+  - 핀은 그대로: 5V → GPIO 34, 센서 레일 A → GPIO 35 ([개념 설계](../pcb/concept.md)). 레일 B·C까지 재는 것은 검토 중 (PM 제안)
 - 코드: `lib/power_monitor`, `src/power/voltage.*`
 
 ### DES-PWR-04 전류 예산 — 분석 (실측 필요)

@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판은 5V·센서 3.3V 분압을 기본 실장해 기기가 전압을 잼, 레일 B·C 측정은 검토 중(사용자 "5V 와 3.3V 모두 계측할 수 있으면 좋을 것 같아.") — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 앞벽은 제작·시험 동안 가조립 (접착 안 함), 최종 고정은 미정(사용자 "제작 간에는 앞면 판을 가조립 형태로 가져가려 해.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 원칙: 예상되는 문제는 재제작 없이 고칠 자리를 PCB에 미리 둠 (REQ-PCB-13)(사용자 "제작 시에 재제작 없이 조치할 수 있는 것들은 패턴으로 깔아두는게 좋겠어.") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 핀 바꾸기에 UART 센서 ZE07·ZE08의 TX·RX를 더함 (REQ-PCB-10)(사용자 "ZE07, ZE08 도 Tx/Rx 가 반대일 수 있으니, 이것도 스위칭 할 수 있게 해줘.") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
