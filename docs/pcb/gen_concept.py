@@ -47,8 +47,6 @@ FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("LDO A·B", 28.0, 39.0, 20.0, 7.0, "solid"),
     ("분압·벌크 캡", 3.0, 39.0, 20.0, 7.0, "solid"),
     ("부저", 3.0, 27.0, BUZ, BUZ, "solid"),
-    ("USB-C (B안)", 0.0, 14.0, 7.5, 9.0, "dash"),
-    ("(B안) 퓨즈·TVS·다이오드", 9.0, 14.0, 22.0, 6.0, "dash"),
     ("구동", 13.0, 29.0, 12.0, 4.5, "solid"),
 ]
 BACK = [  # PCB 뒷면 (판3 쪽) = 센서 칸, 앞에서 비춰 본 좌표
@@ -181,7 +179,7 @@ def faces():
         if ox == ox1:
             o.append(text(12, fy(56, 0) + 3.5, "↑ 보드 안테나 아래 구리 없음", 9, "start", ox1, oy))
         o.append(text(11, fy(4, 0), "← SHT45·SGP40 꼬리판으로", 9, "start", ox2, oy))
-    o.append(text(0, IN_H + 6, "A안: S3 SuperMini USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", 10, "start", ox1, oy))
+    o.append(text(0, IN_H + 6, "꽂는 보드의 USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 11, "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서", 10, "start", ox1, oy))
     o.append(text(0, IN_H + 6, "아래 = 공기 들어옴 (센서), 위 = 나감 (열원)", 10, "start", ox2, oy))
     o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·구성 따라 실장", 10, "start", ox2, oy))
