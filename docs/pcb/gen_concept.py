@@ -105,6 +105,8 @@ SHT_CHIP_SITE = ("SHT45 칩", 6.4, 10.2, 7.0, 7.0)
 SCD_CHIP = (SCD_C[0], 69.6)      # 칩 자리 중심: MCU 위 줄 납땜 끝을 피해 보드 센서보다 5.5 아래
 SCD_CHIP_SITE = ("SCD41 칩", SCD_CHIP[0] - 5.05, SCD_CHIP[1] - 5.05, 10.1, 10.1)
 SWAP = ("바꿈 자리", 30.5, 55.0, 15.0, 4.2)     # 1×4 소켓의 SDA↔SCL 점퍼, VCC↔GND 0Ω
+# 커넥터마다 SDA↔SCL 점퍼 2개: 패드 0.8 × 1.2, 간격 1.0 → 한 줄 2.8, 두 줄 2.8. 보드·볼트에 안 가리는 틈에 둠
+SWS = [(f"⇄{n}", x, y, 3.6, 3.2) for n, x, y in (("QT1", 24.6, 27.6), ("QT2", 20.4, 27.6), ("QT4", 19.0, 65.0), ("GH", 19.0, 68.4), ("QT3", 19.0, 71.8))]
 GH_SITE = ("GH", 6.5, 61.5, 4.5, 11.0)
 SHT_0R = ("0Ω", 14.4, 11.2, 3.2, 5.0)
 SCD_0R = ("0Ω", 29.9, 67.6, 2.9, 5.0)
@@ -183,7 +185,7 @@ def overlaps():
     pin = TFT_PIN_TIP - (PCB_FRONT - TFT_SOCKET)
     if not PIN_IN[0] <= pin <= PIN_IN[1]:
         out.append(f"TFT 핀 물림 {pin:.2f}")
-    back = [(*i[:5],) for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, QT4, ZE08_CN)]
+    back = [(*i[:5],) for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, QT4, ZE08_CN, *SWS)]
     back += feet(ZE07[0])
     out += pairs("뒷면", back)
     out += [f"뒷면: {p[0]} × {t[0]} 납땜 끝" for p in back for t in TAILS_BACK if hit(p, t)]
@@ -196,6 +198,8 @@ def overlaps():
         out += [f"{k}: {f[0]} × {a[0]}" for n in (i[0] for i in items if i[0] in SOCKETS) for f in feet(n) for a in flat + TAILS_BACK if hit(f, a)]
         out += [f"{k}: {i[0]} 판 밖" for i in items if i[1] < 0 or i[2] < 0 or i[1] + i[3] > IN_W or i[2] + i[4] > IN_H]
         out += pairs(k, [i for i in items])
+        # 바꿈 자리는 뒷벽만 열면 손이 닿아야 함 (뒷벽에 붙은 SEN6x는 같이 빠짐)
+        out += [f"{k}: {w[0]} 가려짐 ({i[0]})" for w in SWS for i in items if "뒷벽" not in i[0] and hit(w, i)]
     if hit(SCD_MOD, ("SEN68", *SEN_AREA)):
         out.append("SCD41 모듈 × SEN68")
     return out
@@ -443,11 +447,12 @@ def back(kind, title):
     o = [head(640, 575)]
     for ox, suffix, sub in ((30, "_BO", "브레이크아웃형"), (340, "_SMT", "실장형")):
         items, empty = VARIANTS[kind + suffix]
+        empty = empty + SWS
         panel(o, ox, 60, f"{kind}{suffix} — {sub}", items, empty)
     o.append(text(0, -8, title, 13, ox=30, oy=60))
     for i, t in enumerate(("앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리",
                            "동그라미 = 볼트 구멍 (11개, 겹친 두 곳은 ZE08과 같이 쓰는 긴 구멍), QT1~4 = STEMMA QT (QT4만 5V), GH = SEN6x 바로 (늘 실장)",
-                           "1×4 소켓 = 보유 SCD41 모듈 (2순위), 바꿈 자리 = 그 소켓의 핀 순서 바꿈, 0Ω = 칩 분리")):
+                           "1×4 소켓 = 보유 SCD41 모듈 (2순위), 바꿈 자리 = 그 소켓의 핀 순서, ⇄ = 커넥터마다 SDA↔SCL 바꿈, 0Ω = 칩 분리")):
         o.append(text(0, IN_H + 5 + i * 4, t, 10, "start", 30, 60))
     o.append("</svg>")
     return zoom("\n".join(o), 1.8)
@@ -495,12 +500,12 @@ def headers():
 
 
 def swap():
-    """1×4 소켓의 핀 순서 바꿈 자리 (기판 실크에도 같은 그림)."""
-    o = [head(760, 330)]
+    """핀 순서 바꿈 자리 (기판 실크에도 같은 그림)."""
+    o = [head(760, 365)]
     t = lambda x, y, s, z=12, a="start": o.append(text(x, y, s, z, a))  # noqa: E731
     r = lambda x, y, w, h, st="solid": o.append(rect(x, y, w, h, st))  # noqa: E731
-    t(4, 5, "1×4 소켓 (보유 SCD41 모듈)의 핀 순서 바꿈 자리", 14)
-    for x0, name, on in ((4, "VCC ↔ GND 기본 (공장 실장)", 0), (42, "바꿈: 90° 돌려 납땜", 1)):
+    t(4, 5, "VCC ↔ GND — 1×4 소켓 (보유 SCD41 모듈)에만", 14)
+    for x0, name, on in ((4, "기본 (공장 실장)", 0), (42, "바꿈: 90° 돌려 납땜", 1)):
         t(x0, 11.5, name, 11)
         for (x, y), lab in zip(((6, 17), (18, 17), (6, 29), (18, 29)), ("핀 1", "GND", "VCC", "핀 2")):
             r(x0 + x, y, 4, 4)
@@ -510,15 +515,22 @@ def swap():
     t(82, 12, "빗금 = 0Ω 0603")
     t(82, 17, "VCC와 GND는 대각선이라")
     t(82, 21, "나란한 두 개로는 단락이 안 됨")
-    t(4, 46, "SDA ↔ SCL — 납땜 점퍼 2개 (가운데 = 소켓 핀)")
-    for x0, pin in ((4, "핀 3"), (42, "핀 4")):
-        for i, lab in enumerate(("SCL", pin, "SDA") if pin == "핀 3" else ("SDA", pin, "SCL")):
-            r(x0 + 4 + i * 7, 50, 5, 5)
-            t(x0 + 6.5 + i * 7, 59, lab, 11, "middle")
-        r(x0 + 9, 52, 2, 1, "hatch")
-    t(82, 50, "빗금 = 처음부터 이어진 얇은 패턴")
-    t(82, 54, "바꿀 때: 두 곳 모두 패턴을 자르고")
-    t(82, 58, "반대쪽 두 패드를 납땜으로 이음")
+    t(4, 44, "SDA ↔ SCL — 커넥터 6개마다 납땜 점퍼 2개 (가운데 = 커넥터 핀)", 14)
+    for x0, name, on in ((4, "기본 (납땜 없음)", 0), (42, "바꿈: 둘 다 자르고 둘 다 납땜", 1)):
+        t(x0, 49.5, name, 11)
+        for y, pin, l, rr in ((52, "핀 SDA", "SDA", "SCL"), (61, "핀 SCL", "SCL", "SDA")):
+            for i, lab in enumerate((l, pin, rr)):
+                r(x0 + 4 + i * 8, y, 6, 4)
+                t(x0 + 7 + i * 8, y + 7, lab, 10, "middle")
+            if on:
+                r(x0 + 16, y + 0.6, 6, 2.8, "hatch")
+                t(x0 + 11, y + 2.8, "×", 13, "middle")
+            else:
+                r(x0 + 10, y + 1.5, 2, 1, "hatch")
+    t(82, 53, "얇은 빗금 = 처음부터 이어진 패턴")
+    t(82, 57, "× = 칼로 자름, 넓은 빗금 = 납땜")
+    t(82, 63, "⚠ 자르지 않고 납땜하면 SDA·SCL 단락")
+    t(82, 67, "   → 모든 I2C 센서가 멈춤")
     o.append("</svg>")
     return zoom("\n".join(o), 1.6)
 

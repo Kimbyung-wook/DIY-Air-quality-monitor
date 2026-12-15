@@ -69,6 +69,10 @@ def pcb(s):
     for q in ((cx - 4, cy - 4, 8, 1), (cx - 4, cy + 3, 8, 1), (cx - 4, cy - 4, 1, 8)):
         body -= box(q[0], q[1], F - 1, q[2], q[3], g.PCB_T + 2)
     s.add(body, C["pcb"])
+    for _, x0, y0, *_ in g.SWS:                           # 커넥터마다 SDA↔SCL 바꿈 자리
+        for j in range(2):
+            for i in range(3):
+                s.add(box(x0 + 0.4 + i * 1.0, y0 + 0.2 + j * 1.6, B, 0.8, 1.2, 0.06), "#c8a84e")
 
 
 def front(s, lab=True, tft=False):
@@ -162,6 +166,7 @@ def back_smt(s, lab=True):
         s.label("0Ω 3개 (칩 분리용)", g.SHT_0R[1] + 1.6, g.SHT_0R[2] + 2, B + 0.5, "L")
         s.label("SCD41 칩 (CO2)", x, y, B + 6.3, "L")
         s.label("0Ω 3개 (칩 분리용)", g.SCD_0R[1] + 1.6, g.SCD_0R[2] + 2, B + 0.5, "L")
+        s.label("SDA↔SCL 바꿈 자리\n(커넥터마다)", g.SWS[4][1] + 1.8, g.SWS[4][2] + 2, B, "R")
         s.label("GH 6핀 커넥터\n(SEN68 케이블)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
         s.label("빈 볼트 구멍 Ø2.7\n(브레이크아웃용, 11개)", *g.BOLTS_BO[1], B, "R")
 
