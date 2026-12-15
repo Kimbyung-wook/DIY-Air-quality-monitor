@@ -32,8 +32,8 @@
 <text x='220.0' y='207.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>바꿈 자리</text>
 <rect x='62.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='73.8' y='158.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
-<rect x='128.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='137.5' y='468.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
+<rect x='128.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='137.5' y='433.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
 <rect x='35.0' y='333.0' width='34.0' height='22.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='52.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT1</text>
 <rect x='153.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>

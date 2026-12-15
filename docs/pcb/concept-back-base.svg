@@ -23,8 +23,8 @@
 <text x='79.5' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
 <rect x='102.0' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='110.0' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
-<rect x='128.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='137.5' y='468.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
+<rect x='128.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='137.5' y='433.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
 <rect x='153.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='162.0' y='347.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>⇄QT1</text>
 <rect x='132.0' y='336.0' width='18.0' height='16.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -54,8 +54,8 @@
 <text x='525.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (뒷벽)</text>
 <rect x='344.0' y='203.0' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='400.0' y='270.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
-<rect x='438.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='447.5' y='469.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
+<rect x='438.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='447.5' y='434.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
 <rect x='466.5' y='63.5' width='127.5' height='115.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='530.2' y='125.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (볼트 2 + 케이블)</text>
 <rect x='368.0' y='61.5' width='58.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>

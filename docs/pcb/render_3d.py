@@ -97,7 +97,8 @@ def front(s, lab=True, tft=False):
     q = next(i for i in g.FRONT if i[0] == "시프터")
     for i in range(2):
         s.add(box(q[1] + 0.8 + i * 3, q[2] + 2, F - 1.1, 1.4, 2.9, 1.1), C["chip"])
-    s.add(box(7.7, 78.05, F - g.TFT_SOCKET, 35.6, 2.5, g.TFT_SOCKET), C["sock"])
+    for cx, y, n in ((g.J2_X, g.J2_Y, 14), (g.J4_X, g.J4_Y, 4)):      # 화면 14핀, 아래쪽 4핀 (받침)
+        s.add(box(cx - n * 1.27, y - 1.25, F - g.TFT_SOCKET, n * 2.54, 2.5, g.TFT_SOCKET), C["sock"])
     for i in range(3):
         s.add(box(29.5 + i * 6.3, 41, F - 1.2, 2.9, 1.6, 1.2), C["chip"])
         for dx in (-0.4, 2.2):
@@ -110,7 +111,8 @@ def front(s, lab=True, tft=False):
     s.add(box(14.5, 39, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
     s.add(box(18.8, 39, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
     if lab:
-        s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, 79.3, F - g.TFT_SOCKET, "R")
+        s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, g.J2_Y, F - g.TFT_SOCKET, "R")
+        s.label("화면 받침 1×4 소켓 (SD 핀 자리)", g.J4_X, g.J4_Y, F - g.TFT_SOCKET, "R")
         s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
@@ -380,8 +382,9 @@ def case(s, back=True, side_open=None, off=0.0):
 def tft(s):
     s.add(box(4, 4.5, 1.0, 43, 77, 1.6), "#8c1c1c")
     s.add(box(4.2, 12.9, -3.0, 42.6, 60.5, 4.0), "#151a22")
-    s.add(box(4.5, 20.3, 2.6, 17.6, 28, 3.0), C["metal"])   # SD 슬롯 (사진 추정, 왼쪽·오른쪽은 미확인)
-    s.add(box(7.7, 78.05, 2.6, 35.6, 2.5, g.TFT_HDR_BOT - 2.6), C["sock"])
+    s.add(box(*g.TFT_SD[1:3], 2.6, *g.TFT_SD[3:5], 3.0), C["metal"])   # SD 슬롯 (앞에서 볼 때 오른쪽)
+    for cx, y, n in ((g.J2_X, g.J2_Y, 14), (g.J4_X, g.J4_Y, 4)):
+        s.add(box(cx - n * 1.27, y - 1.25, 2.6, n * 2.54, 2.5, g.TFT_HDR_BOT - 2.6), C["sock"])
 
 
 def render(s, name, title, notes, d, center, scale, size=(W, H)):
