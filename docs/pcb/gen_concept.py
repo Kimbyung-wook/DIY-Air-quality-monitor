@@ -1,6 +1,6 @@
 """센서 일체형 PCB 개념도 생성기 (docs/pcb/concept.md 그림).
 
-실행: python docs/pcb/gen_concept.py  →  docs/pcb/concept-section.svg, docs/pcb/concept-faces.svg
+실행: python docs/pcb/gen_concept.py  →  docs/pcb/concept-{section,front,back-alt,back-base}.svg
 
 - 값은 모두 개념 단계 어림 (실측·회로도 전). 맨 위 상수에서 고침
 - 좌표: 케이스 안쪽 기준 (design.md DES-HW-01과 같음)
@@ -43,9 +43,8 @@ BUZ_T = 3.3
 BO_W, BO_H = 17.78, 25.4        # Adafruit 5665·6331을 세로로 돌려 꽂음
 BO_SOCKET, BO_SPACER = 5.0, 8.5  # 낮은 1×5 암 소켓 + 긴 핀 연장 헤더 (SHT45만 꽂을 때), 가정
 SHT_BO_T = 4.8                  # 부품 포함 두께
-BO_STACK = 1.6 + 5.0 + SHT_BO_T  # SEN6x 브레이크아웃 + 사이 5 + SHT45 (지금 스택)
 SHT_TOP = PCB_BACK + BO_SOCKET + BO_SPACER + HDR_PLASTIC + SHT_BO_T
-STACK_TOP = PCB_BACK + BO_SOCKET + HDR_PLASTIC + BO_STACK
+SEN_BO_TOP = PCB_BACK + BO_SOCKET + HDR_PLASTIC + 5.9   # SEN6x 브레이크아웃 (자기 자리)
 SHT_CHIP = SHT_TOP - SHT_BO_T + 1.6 + 0.5      # SHT45 칩 윗면
 SCD_W, SCD_H, SCD_T, SCD_SOCKET = 22.2, 13.2, 7.85, 8.5
 SCD_TOP = PCB_BACK + SCD_SOCKET + HDR_PLASTIC + SCD_T
@@ -61,26 +60,38 @@ FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("구동", 13.0, 33.0, 10.0, 4.5, "solid"),
 ]
 SHT_XY, SCD_XY, ZE_XY = (1.0, 1.0), (27.5, 57.0), (0.8, 27.5)
-COMMON = [
-    ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid"),
-    ("GH 6핀", 12.0, 64.5, 11.0, 4.5, "solid"),
-    ("QT 4핀", 1.0, 64.5, 8.0, 4.5, "solid"),
-]
-BACK_ALT = [  # 보유 브레이크아웃 구성 (대안, 추천 1차)
-    ("SEN68 (뒷벽에 붙음)", 24.2, 0.5, 25.6, 55.2, "dash"),
-    ("SHT45 브레이크아웃", *SHT_XY, BO_W, BO_H, "solid"),
-    ("SCD41 모듈", *SCD_XY, SCD_W, SCD_H, "solid"),
-] + COMMON
-BACK_BASE = [  # 기본안 + 칩 자리
-    ("SEN63C (뒷벽에 붙음)", 24.2, 0.5, 25.6, 55.2, "dash"),
-    ("SHT45 브레이크아웃", *SHT_XY, BO_W, BO_H, "solid"),
-    ("SGP40", 19.6, 2.0, 3.8, 6.0, "solid"),
-    ("ZE08 (크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
-] + COMMON
-CHIPS = [  # 칩 자리 (DNP), 브레이크아웃 바로 아래
-    ("SHT45 칩", 6.4, 10.2, 7.0, 7.0, "dash"),
-    ("SCD41 칩", 29.1, 58.5, 10.1, 10.1, "dash"),
-]
+SEN_BO_XY = (1.0, 54.3)
+SEN_AREA = (24.2, 0.5, 25.6, 55.2, "dash")
+ZE07 = ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid")
+SHT_BO = ("SHT45 브레이크아웃", *SHT_XY, BO_W, BO_H, "solid")
+SEN_BO = ("SEN6x 브레이크아웃", *SEN_BO_XY, BO_W, BO_H, "solid")
+SCD_BO = ("SCD41 모듈", *SCD_XY, SCD_W, SCD_H, "solid")
+SHT_CHIP_SITE = ("SHT45 칩", 6.4, 10.2, 7.0, 7.0)
+SCD_CHIP_SITE = ("SCD41 칩", 29.1, 58.5, 10.1, 10.1)
+GH_SITE = ("GH", 9.0, 61.5, 4.5, 11.0)
+SHT_0R = ("0Ω", 14.4, 11.2, 3.2, 5.0)
+SCD_0R = ("0Ω", 41.5, 60.0, 3.2, 5.0)
+QT = ("QT", 19.3, 10.0, 4.5, 8.0, "solid")
+SGP = ("SGP", 19.6, 2.0, 3.8, 6.0, "solid")
+ZE08 = ("ZE08 (크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash")
+SMT = [(*c, "solid") for c in (SHT_CHIP_SITE, SHT_0R, GH_SITE)]
+SMT_SCD = [(*c, "solid") for c in (SCD_CHIP_SITE, SCD_0R)]
+# 변형 이름 → (채우는 것, 그 변형에서 비우는 자리)
+VARIANTS = {
+    "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), SHT_BO, SEN_BO, SCD_BO, ZE07, QT],
+               [SHT_CHIP_SITE, SHT_0R, GH_SITE, SCD_CHIP_SITE, SCD_0R]),
+    "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD, []),
+    "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_BO, SEN_BO, ZE07, QT, SGP, ZE08],
+                [SHT_CHIP_SITE, SHT_0R, GH_SITE]),
+    "BASE_SMT": ([("SEN63C (뒷벽)", *SEN_AREA), ZE07, SGP, ZE08] + SMT, []),
+}
+# 소켓 위에 떠 있는 것은 소켓 자리만 PCB 면에 닿음 (X, Y, 폭, 높이)
+SOCKETS = {
+    "SHT45 브레이크아웃": [("1×5", SHT_XY[0] + 1.3, SHT_XY[1] + 6.2, 2.5, 13.0)],
+    "SEN6x 브레이크아웃": [("1×5", SEN_BO_XY[0] + 1.3, SEN_BO_XY[1] + 6.2, 2.5, 13.0)],
+    "SCD41 모듈": [("1×4", SCD_XY[0] + SCD_W - 2.5, SCD_XY[1] + 1.4, 2.5, 10.4)],
+    "ZE07 (2.0 소켓)": [("2.0 줄1", 0.8, 27.8, 22.4, 2.0), ("2.0 줄2", 0.8, 50.6, 22.4, 2.0)],
+}
 HOLES = [  # 뒷벽 개구부 (X, Y 중심, 지름)
     (SHT_XY[0] + BO_W / 2, SHT_XY[1] + BO_H / 2, 7),
     (SCD_XY[0] + 6.6, SCD_XY[1] + SCD_H / 2, 10),
@@ -90,22 +101,34 @@ HOLES = [  # 뒷벽 개구부 (X, Y 중심, 지름)
 TAILS_BACK = [("MCU 줄1", 0.5, 58.9, 22.5, 1.0), ("MCU 줄2", 0.5, 74.1, 22.5, 1.0),
               ("TFT", 8.0, 79.5, 35.6, 1.0)]
 TAILS_FRONT = [("ZE07 줄1", 0.8, 28.3, 22.4, 1.0), ("ZE07 줄2", 0.8, 51.1, 22.4, 1.0),
-               ("1×5", 3.0, 7.0, 1.1, 13.4), ("SCD41 1×4", 47.9, 58.4, 1.1, 10.4)]
+               ("SHT45 1×5", 3.0, 7.0, 1.1, 13.4),
+               ("SEN6x 1×5", 3.0, 60.3, 1.1, 13.4), ("SCD41 1×4", 47.9, 58.4, 1.1, 10.4)]
+
+
+def hit(a, b):
+    return (min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > 1e-6
+            and min(a[2] + a[4], b[2] + b[4]) - max(a[2], b[2]) > 1e-6)
 
 
 def overlaps():
-    """정면에서 본 겹침. SMT·몸체끼리, 그리고 반대면 납땜 끝과 낮은 부품."""
-    def hit(a, b):
-        return (min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > 1e-6
-                and min(a[2] + a[4], b[2] + b[4]) - max(a[2], b[2]) > 1e-6)
+    """정면 겹침: 같은 면 부품끼리, 반대면 납땜 끝, 그리고 비운 자리의 패드 ↔ 꽂는 소켓."""
     out = []
-    for label, items in (("앞면", [i for i in FRONT if i[0]]), ("뒷면 대안", BACK_ALT), ("뒷면 기본안", BACK_BASE)):
+    groups = [("앞면", [i for i in FRONT if i[0]], [])] + [(k, *v) for k, v in VARIANTS.items()]
+    for label, items, empty in groups:
+        feet = [(f"{a[0]}/{f[0]}", *f[1:]) for a in items for f in SOCKETS.get(a[0], [])]
+        flat = [a for a in items if a[0] not in SOCKETS and "뒷벽" not in a[0]]
         for i, a in enumerate(items):
             if a[1] < 0 or a[2] < 0 or a[1] + a[3] > IN_W or a[2] + a[4] > IN_H:
                 out.append(f"{label}: {a[0]} 판 밖")
             out += [f"{label}: {a[0]} × {b[0]}" for b in items[i + 1:] if hit(a, b)]
         tails = TAILS_FRONT if label == "앞면" else TAILS_BACK
-        out += [f"{label}: {a[0]} 자리에 {t[0]} 납땜 끝" for a in items for t in tails if hit(a, t)]
+        # 떠 있는 MCU 보드 아래로 나오는 납땜 끝은 괜찮음 (아래 틈 7.5) → MCU는 소켓 두 줄만 봄
+        low = [a for a in flat if not a[0].startswith("S3")]
+        if label == "앞면":
+            low += [("MCU " + t[0], *t[1:]) for t in TAILS_BACK[:2]]
+        out += [f"{label}: {a[0]} 자리에 {t[0]} 납땜 끝" for a in low + feet for t in tails if hit(a, t)]
+        out += [f"{label}: 빈 자리 {e[0]} × 소켓 {f[0]}" for e in empty for f in feet if hit(e, f)]
+        out += [f"{label}: 빈 자리 {e[0]}에 {t[0]} 납땜 끝" for e in empty for t in tails if hit(e, t)]
     return out
 
 
@@ -143,7 +166,7 @@ def arrow(x1, y1, x2, y2, ox=0, oy=0):
 def section():
     """옆 단면: 가로 Z (앞 → 뒤), 세로 Y (위 = 뚜껑). y는 위가 86이 되게 뒤집음."""
     ox, oy = 170, 70
-    W = 1000
+    W = 680
     H = int(oy + IN_H * S + 240)
     fy = lambda y: IN_H - y  # noqa: E731
     o = [head(W, H)]
@@ -212,7 +235,7 @@ def section():
     rows = [
         f"TFT 뒷면 {TFT_BACK} · 핀 끝 {TFT_PIN_TIP}",
         f"TFT 뒷면 {TFT_BACK} + MCU 쌓기 {MCU_STACK:.1f} (낮은 소켓 {LOW_SOCKET}) → PCB 앞면 {PCB_FRONT:.1f} (NodeMCU 23.0, 일반 소켓이면 {TFT_BACK + MCU_STACK + 3.5:.1f})",
-        f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET})",
+        f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET}) · SEN6x 브레이크아웃 끝 {SEN_BO_TOP:.1f} (왼쪽 위, 안 그림)",
         f"뒷벽 안쪽 {WALL_IN:.1f} → 바깥면 {WALL_IN + WALL_T:.1f} (지금 판3 53.25~55.95)",
         "Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)",
     ]
@@ -222,52 +245,72 @@ def section():
     return "\n".join(o), W, H
 
 
-def faces():
-    ox0, oy, step = 40, 70, IN_W * S + 60
-    W = int(ox0 + 3 * step)
-    H = int(oy + IN_H * S + 100)
+def zoom(svg, k):
+    """글자까지 같은 비율로 키움 (viewBox는 그대로)."""
+    import re
+    return re.sub(r"width='(\d+)' height='(\d+)' viewBox",
+                  lambda m: f"width='{int(int(m[1]) * k)}' height='{int(int(m[2]) * k)}' viewBox", svg, count=1)
+
+
+def label(o, ox, oy, name, x, ty, size):
+    o.append(text(x, ty, name, size, "middle", ox, oy))
+
+
+def panel(o, ox, oy, title, items, empty=()):
     fy = lambda y, h: IN_H - y - h  # noqa: E731
-    o = [head(W, H)]
-    panels = (("앞면 (TFT 쪽): MCU·전원·화면", FRONT, []),
-              ("뒷면, 대안: 보유 브레이크아웃", BACK_ALT, CHIPS),
-              ("뒷면, 기본안 (SEN63C·SGP40·ZE08)", BACK_BASE, CHIPS[:1]))
-    for n, (title, items, chips) in enumerate(panels):
-        ox = ox0 + n * step
-        o.append(text(0, -5, title, 13, ox=ox, oy=oy))
-        o.append(rect(0, 0, IN_W, IN_H, "solid", ox, oy))
-        for name, x, y, w, h, st in items:
-            o.append(rect(x, fy(y, h), w, h, st, ox, oy))
-            cx = x + w / 2 - (2.5 if name.startswith("S3") else 0)   # 안테나 빗금 피함
-            ty = fy(y, h) + h / 2 + 1
-            if name.startswith("SCD41"):
-                cx += 5.85                # 칩 자리 오른쪽
-            elif name.startswith("SHT45"):
-                ty = fy(y, h) + 2.6       # 칩 자리 글자와 안 겹치게 위로
-            elif name == "SGP40":
-                ty = fy(y, h) - 0.8
-            o.append(text(cx, ty, name, 7 if name == "SGP40" else 8 if name.startswith("SCD41") else 10 if w > 20 else 9, "middle", ox, oy))
-        for name, x, y, w, h, st in chips:
-            o.append(rect(x, fy(y, h), w, h, st, ox, oy))
-            o.append(text(x + w / 2, fy(y, h) + h / 2 + 0.5, name, 7, "middle", ox, oy))
-        if n == 0:
-            o.append(text(12, fy(56, 0) + 1, "↑ 보드 안테나 아래 구리 없음", 9, "start", ox, oy))
-    notes = [("꽂는 보드의 USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서"),
-             ("파선 = 칩 자리 (DNP)·뒷벽에 붙는 SEN68", "칩과 브레이크아웃은 같은 주소 → 둘 중 하나만"),
-             ("뒷면도 앞에서 비춰 본 좌표 (X 방향 같음)", "SGP40은 칩, ZE08은 실측 뒤 다시 배치")]
-    for n, pair in enumerate(notes):
-        for i, t in enumerate(pair):
-            o.append(text(0, IN_H + 5 + i * 5, t, 10, "start", ox0 + n * step, oy))
+    o.append(text(0, -3, title, 12, ox=ox, oy=oy))
+    o.append(rect(0, 0, IN_W, IN_H, "solid", ox, oy))
+    for name, x, y, w, h, st in items:
+        o.append(rect(x, fy(y, h), w, h, st, ox, oy))
+        cx, ty, size = x + w / 2, fy(y, h) + h / 2 + 0.8, 10
+        if name.startswith("S3"):
+            cx -= 2.6                     # 안테나 빗금 피함
+        elif "브레이크아웃" in name:
+            ty, size = fy(y, h) + 2.6, 9  # 아래 빈 칩 자리와 안 겹치게 위로
+        elif name == "SCD41 모듈":
+            ty, size = fy(y, h) + h - 0.6, 8.5
+            cx = x + w - 5
+        elif w < 8:
+            size = 7.5
+        for i, part in enumerate(name.split("|")):
+            label(o, ox, oy, part, cx, ty + i * 2.6, size)
+    for name, x, y, w, h in empty:
+        o.append(rect(x, fy(y, h), w, h, "dash", ox, oy))
+        label(o, ox, oy, name, x + w / 2, fy(y, h) + h / 2 + 0.6, 7.5)
+
+
+def front():
+    o = [head(430, 540)]
+    items = [("S3 SuperMini|(소켓)" if i[0].startswith("S3") else i[0], *i[1:]) for i in FRONT]
+    panel(o, 30, 40, "앞면 (TFT 쪽): MCU · 전원 · 화면", items)
+    o.append(text(24.5, IN_H - 70, "← 빗금: 안테나, 구리 없음", 10, "start", 30, 40))
+    for i, t in enumerate(("보드의 USB-C는 왼쪽 옆벽으로 (전원·업로드·로그)", "바깥 51 × 86, 앞에서 본 좌표")):
+        o.append(text(0, IN_H + 5 + i * 4, t, 11, "start", 30, 40))
     o.append("</svg>")
-    return "\n".join(o), W, H
+    return zoom("\n".join(o), 1.8)
+
+
+def back(kind, title):
+    o = [head(640, 560)]
+    for ox, suffix, sub in ((30, "_BO", "브레이크아웃형"), (340, "_SMT", "실장형")):
+        items, empty = VARIANTS[kind + suffix]
+        panel(o, ox, 60, f"{kind}{suffix} — {sub}", items, empty)
+    o.append(text(0, -8, title, 13, ox=30, oy=60))
+    for i, t in enumerate(("앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 칩·GH 자리",
+                           "GH = SEN6x 케이블 커넥터, 0Ω = 칩을 버스에서 떼는 자리 (3개), QT = SHT45를 뒷벽에 붙일 때")):
+        o.append(text(0, IN_H + 5 + i * 4, t, 10, "start", 30, 60))
+    o.append("</svg>")
+    return zoom("\n".join(o), 1.8)
 
 
 if __name__ == "__main__":
-    for name, fn in (("concept-section.svg", section), ("concept-faces.svg", faces)):
-        svg, _, _ = fn()
-        (OUT / name).write_text(svg, encoding="utf-8")
-        print("wrote", OUT / name)
+    figs = {"section": zoom(section()[0], 1.6), "front": front(),
+            "back-alt": back("ALT", "뒷면 (뒷벽 쪽), 대안: SEN68 + SCD41 + SHT45 + ZE07"),
+            "back-base": back("BASE", "뒷면 (뒷벽 쪽), 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07")}
+    for name, svg in figs.items():
+        (OUT / f"concept-{name}.svg").write_text(svg, encoding="utf-8")
     print(f"PCB 앞면 Z {PCB_FRONT:.1f}, 뒷면 {PCB_BACK:.1f}, 뒷벽 안쪽 {WALL_IN:.1f}")
-    for n, z in (("ZE07", ZE_TOP), ("SHT45 브레이크아웃 + 연장", SHT_TOP), ("SEN6x+SHT45 스택", STACK_TOP),
+    for n, z in (("ZE07", ZE_TOP), ("SHT45 브레이크아웃 + 연장", SHT_TOP), ("SEN6x 브레이크아웃", SEN_BO_TOP),
                  ("SCD41 모듈", SCD_TOP), ("ZE08 (가정, 소켓 포함이면)", PCB_BACK + ZE08_T),
                  ("ZE08 (가정, 소켓 4.3 따로면)", PCB_BACK + 4.3 + ZE08_T)):
         print(f"  {n} 끝 {z:.1f}, 뒷벽까지 {WALL_IN - z:+.1f}")

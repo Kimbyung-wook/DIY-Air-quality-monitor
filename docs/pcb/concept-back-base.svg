@@ -1,0 +1,43 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1152' height='1008' viewBox='0 0 640 560'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
+<text x='30.0' y='45.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_BO — 브레이크아웃형</text>
+<rect x='30.0' y='60.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='151.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='215.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (뒷벽)</text>
+<rect x='35.0' y='358.0' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='79.5' y='371.0' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 브레이크아웃</text>
+<rect x='35.0' y='91.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='79.5' y='104.5' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 브레이크아웃</text>
+<rect x='34.0' y='225.5' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='90.0' y='293.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
+<rect x='126.5' y='400.0' width='22.5' height='40.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='137.8' y='424.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT</text>
+<rect x='128.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='137.5' y='469.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
+<rect x='155.0' y='60.5' width='120.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='215.0' y='139.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (크기 가정)</text>
+<rect x='62.0' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='79.5' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
+<rect x='102.0' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='110.0' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='75.0' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='86.2' y='158.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
+<text x='340.0' y='45.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_SMT — 실장형</text>
+<rect x='340.0' y='60.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='461.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='525.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (뒷벽)</text>
+<rect x='344.0' y='225.5' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='400.0' y='293.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
+<rect x='438.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='447.5' y='469.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
+<rect x='465.0' y='60.5' width='120.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='525.0' y='139.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (크기 가정)</text>
+<rect x='372.0' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='389.5' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
+<rect x='412.0' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='420.0' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
+<rect x='385.0' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='396.2' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
+<text x='30.0' y='20.0' font-size='13' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷면 (뒷벽 쪽), 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07</text>
+<text x='30.0' y='515.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 칩·GH 자리</text>
+<text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>GH = SEN6x 케이블 커넥터, 0Ω = 칩을 버스에서 떼는 자리 (3개), QT = SHT45를 뒷벽에 붙일 때</text>
+</svg>
