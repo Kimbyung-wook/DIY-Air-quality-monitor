@@ -91,9 +91,6 @@ def front(s, lab=True, tft=False):
         s.add(box(x - 1.27, y - 1.27, F - 2.54, 2.54, 2.54, 2.54), C["sock"])
         s.add(box(x - 0.32, y - 0.32, F - g.TP_H, 0.64, 0.64, g.TP_H - 2.54), "#c8a84e")
         s.add(cyl(x, y, B, 1.5, g.R_TAIL), C["metal"])
-    for x, y in g.LDO_HOLES:                     # 보유 레귤레이터 모듈용 구멍
-        s.add(cyl(x, y, F - 0.06, 1.7, 0.06), "#c8a84e")
-        s.add(cyl(x, y, F - 0.08, 1.0, 0.08), "#333333")
     for z in g.R_ZONES:                          # 0805 + 2.54 구멍 겸용 저항 (배치는 예시)
         for i in range(int(z[3] // 5.4)):
             for j in range(int(z[4] // 4.2)):
@@ -127,19 +124,19 @@ def front(s, lab=True, tft=False):
         s.add(box(cx - n * 1.27, y - 1.25, F - g.TFT_SOCKET, n * 2.54, 2.5, g.TFT_SOCKET), C["sock"])
     for i in range(3):
         x = 27.4 + i * 8.3                       # SOT-223 (몸체 6.5 x 3.5, 리드 포함 7) + 캡 2
-        s.add(box(x - 3.25, 43.05, F - 1.7, 6.5, 3.5, 1.7), C["chip"])
-        s.add(box(x - 1.5, 41.3, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
+        s.add(box(x - 3.25, 44.8, F - 1.7, 6.5, 3.5, 1.7), C["chip"])
+        s.add(box(x - 1.5, 43.05, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
         for k in (-2.3, 0, 2.3):
-            s.add(box(x + k - 0.35, 46.55, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
-        s.add(box(x - 3.7, 38.5, F - 1.6, 3.2, 1.6, 1.6), "#b08d57")
-        s.add(box(x + 1.2, 38.65, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
-    s.add(cyl(8.0, 48.0, F - 7.7, 6.3, 7.7), C["metal"])
+            s.add(box(x + k - 0.35, 48.3, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
+        s.add(box(x - 3.8, 39.4, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
+        s.add(box(x + 1.4, 40.1, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
+    s.add(cyl(*g.CAP5_C, F - g.CAP5_H, g.CAP5_D, g.CAP5_H), "#2b3550")
     for i in range(4):
         s.add(box(13.5 + i * 2.3, 47, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
     b = next(i for i in g.FRONT if i[0] == "부저")
     s.add(box(b[1], b[2], F - g.BUZ_T, g.BUZ, g.BUZ, g.BUZ_T) - cyl(b[1] + 4.25, b[2] + 4.25, F - g.BUZ_T - 0.1, 2.0, 1.0), C["sock"])
-    s.add(box(14.5, 39, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
-    s.add(box(18.8, 39, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
+    s.add(box(4.0, 37, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
+    s.add(box(8.2, 37, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
     if lab:
         s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, g.J2_Y, F - g.TFT_SOCKET, "R")
         s.label("화면 받침 1×4 소켓 (SD 핀 자리)", g.J4_X, g.J4_Y, F - g.TFT_SOCKET, "R")
@@ -150,11 +147,11 @@ def front(s, lab=True, tft=False):
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
         s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
-        s.label("5V 벌크 캡 *", 8, 48, F - 7.7, "L")
+        s.label("5V 캡 470µF *\n(보유품 또는 SMD)", *g.CAP5_C, F - g.CAP5_H, "L")
         s.label("전압 측정 저항", 18, 48, F - 0.5, "R")
-        s.label("3.3V 레귤레이터 3개\n(센서마다 따로)", 43, 42, F - 1, "R")
-        s.label("부저", 7, 39, F - 3.3, "L")
-        s.label("부저 구동", 20, 39.5, F - 1, "R")
+        s.label("3.3V 레귤레이터 3개 (SOT-223)\n+ 출력·입력 캡", 43, 42, F - 1, "R")
+        s.label("부저", 14, 39, F - 3.3, "L")
+        s.label("부저 구동", 5, 37.5, F - 1, "L")
 
 
 def heads(s, pts, z=None):
