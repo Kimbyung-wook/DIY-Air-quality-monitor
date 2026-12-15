@@ -7,14 +7,14 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~09 더함, 전체 196 = 유효 172 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~10 더함, 전체 197 = 유효 173 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
 | 실물 부분 확인 | 17 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 7 |
 | 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
-| 설계 | 30 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, 개념 설계 (PCB판) 9 |
+| 설계 | 31 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, 개념 설계 (PCB판) 10 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 확인 대기 | 6 | 후보 REQ-UI-57~61·REQ-HW-20 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
@@ -33,7 +33,7 @@
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
-| [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
+| [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 10 | 0 | 0 | 0 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -155,7 +155,7 @@
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | — | — | — | VER-HW-20 (—) | 확인 대기 (후보, 2026-12-14, 부저) |
-| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-02, DEC-PCB-09 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06 | docs/build-manual.md | R | VER-HW-22 (R) | 설계 (v2가 기준, 다음 판부터) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
@@ -329,19 +329,20 @@
 
 ## 10. PCB판 전용 (PCB)
 
-유효 9: 설계 9. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md), DES 번호는 회로도를 시작할 때 붙임.
+유효 10: 설계 10. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md), DES 번호는 회로도를 시작할 때 붙임.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-02, DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-06 | — | DEC-PCB-02 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-06 | — | DEC-PCB-10 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-07 | — | DEC-PCB-03 | — | — | VER-PCB-07 (H) | 설계 (PCB판 개념) |
 | REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-10 (R·H) | 설계 (PCB판 개념) |
 
 ## 각주
 

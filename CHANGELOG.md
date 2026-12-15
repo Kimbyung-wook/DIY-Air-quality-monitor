@@ -12,6 +12,8 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판 MCU 정정: ESP32-S3 SuperMini (DEC-PCB-02 폐기) → NodeMCU-32S를 소켓에 장착 (DEC-PCB-10)(사용자 "SuperMini 는 가능한지만 물어봤던 것이고, NodeMCU 를 장착하는 게 기본 방안이니까 이에 맞춰서 해줘.") — 문서 영향: docs/spec/decisions.md#dec-pcb-10, docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
+- [확인] 2026-12-15 PCB판: SCL·SDA 순서를 납땜으로 바꿀 수 있게 (REQ-PCB-10)(사용자 "이거를 손땜하면 스위칭할 수 있도록 회로를 구성") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - ⚠ SEN6x 브레이크아웃 VIN에 5V를 주는 대안을 금지로 바꿈: I2C 풀업이 VIN에 걸려 버스가 5V로 올라감 (Adafruit 회로 파일, PM 확인 2026-12-15). docs/build-manual.md §5.4
 - [확인] 2026-12-15 PCB판: 센서는 칩 실장 또는 브레이크아웃, 손납땜 0, SCD41은 QT 브레이크아웃 구매 → 안 되면 보유 4핀 모듈을 소켓에, 4층 허용·크기 유지(사용자 "dual-use 형태로 실장하거나 breakout 보드를 장착할 수 있도록 만들어주면 되. 손납땜 없이 할거고 … 레이어수를 4층으로 늘려도 되니까") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-pcb-08, docs/spec/traceability.md — 반영: ☑
 - ⚠ SCD41 모듈 핀 순서: VCC·GND·SCL·SDA 가정 → GND·VDD·SCL·SDA 추정 (판매 사진, 실물 대조 전). 역전압 주의를 docs/build-manual.md §5.3·docs/wiring-harness.md W18에 넣음
