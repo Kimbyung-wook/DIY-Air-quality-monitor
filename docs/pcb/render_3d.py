@@ -5,7 +5,7 @@
 
 - 개념 단계라 부품은 상자·원기둥. 가정 치수인 부품은 이름 뒤에 * 표시
 - 좌표: gen_concept과 같은 X (앞에서 봐 왼쪽 0), Y (위), Z (앞벽 안쪽 0 → 뒤). 3D에서는 오른손 좌표가 되게 z = -Z
-- 케이스 바깥은 개념: 벽 3, 뒷벽 안쪽 WALL_IN. 실제 케이스는 v3에서 case-cad가 만듦
+- 케이스 바깥은 개념: 벽 3, 뒷벽 안쪽 WALL_IN. 실제 케이스는 pcb-v1에서 case-cad가 만듦
 """
 from pathlib import Path
 
@@ -73,6 +73,17 @@ def pcb(s):
         for j in range(2):
             for i in range(3):
                 s.add(box(x0 + 0.4 + i * 1.0, y0 + 0.2 + j * 1.6, B, 0.8, 1.2, 0.06), "#c8a84e")
+    fix_pads(s)
+
+
+def fix_pads(s):
+    for _, x0, y0, *_ in g.UART_SW:                       # ZE07·ZE08의 TXD↔RXD
+        for i in range(3):
+            s.add(box(x0 + 0.4 + i * 1.0, y0 + 0.3, B, 0.8, 1.2, 0.06), "#c8a84e")
+    _, x0, y0, w, h = g.PADS                              # 시험 패드·점퍼 (배치는 예시)
+    for i in range(6):
+        for j in range(5):
+            s.add(box(x0 + 0.8 + i * 2.9, y0 + 0.8 + j * 3.1, B, 1.5, 1.5, 0.06), "#c8a84e")
 
 
 def front(s, lab=True, tft=False):
@@ -356,16 +367,16 @@ def case(s, back=True, side_open=None, off=0.0):
     """개념 케이스. side_open: 'R'이면 오른쪽 옆벽을 뺌."""
     d = g.WALL_IN + g.WALL_T + WALL
     xl, xr = g.CASE_X
-    gz = B - g.GROOVE_W            # 홈: 뒤쪽 면이 PCB 뒷면과 맞음
+    for n, a, b, y0, y1, z0, z1 in g.ribs():         # 격벽: 아래 두 꼭지점, 뚜껑 밑면 두 곳 (앞뒤 한 쌍씩)
+        s.add(box(a, y0, z0, b - a, y1 - y0, z1 - z0), "#e0b65c")
     fw = box(xl - WALL, -WALL, -WALL, xr - xl + 6, g.CASE_H + 6, WALL) - box(4, 12.7, -WALL - 1, 43.4, 60.9, WALL + 2)
     s.add(fw, C["case"])
     left = box(xl - WALL, -WALL, 0, WALL, g.CASE_H + 6, d - WALL) - box(xl - WALL - 1, 58.0, F - g.MCU_STACK - 1.6, WALL + 2, 13.0, 7.0)
-    left -= box(xl - g.GROOVE_D, -g.GROOVE_D, gz, g.GROOVE_D + 1, g.CASE_H + 5, g.GROOVE_W)
     s.add(left, C["case"])
     if side_open != "R":
-        s.add(box(xr, -WALL, 0, WALL, g.CASE_H + 6, d - WALL) - box(xr - 1, -g.GROOVE_D, gz, g.GROOVE_D + 1, g.CASE_H + 5, g.GROOVE_W), C["case"])
+        s.add(box(xr, -WALL, 0, WALL, g.CASE_H + 6, d - WALL), C["case"])
     for y in (-WALL, g.CASE_H):
-        p = box(xl, y, 0, xr - xl, WALL, d - WALL) - box(xl - 1, -g.GROOVE_D if y < 0 else y - 1, gz, xr - xl + 2, g.GROOVE_D + (0 if y < 0 else 1), g.GROOVE_W)
+        p = box(xl, y, 0, xr - xl, WALL, d - WALL)
         for z0, z1 in ((7.0, 15.0), (24.0, 40.0)):
             for x in (6, 16, 26, 36):
                 p -= box(x, y - 1, z0, 6, WALL + 2, z1 - z0) if z0 < 20 else box(x, y - 1, z0 + 4, 6, WALL + 2, 3)
@@ -458,7 +469,7 @@ def main():
     s = Scene()
     pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
     s.label("나일론 볼트 머리 (브레이크아웃 고정)", *g.BOLTS_BO[2], F - 1.6, "R")
-    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 54.4 × 89", STAR], (-0.35, 0.3, 1), BOARD, 52)
+    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 50.6 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
     back = (0.35, 0.3, -1)
     mirror = "뒤에서 본 모습이라 좌우가 앞면 그림과 반대. 앞면과 같은 축척"
     s = Scene()
@@ -479,12 +490,12 @@ def main():
         s = Scene()
         case(s, back=False); pcb(s); front(s, False); tft(s); ze07(s)
         (back_smt if smt else back_bo)(s, False); sen68(s); sen_cable(s, smt)
-        s.label("SHT45", 5, 14, B + 1 if smt else g.SHT_BO_Z + 1.6, "R")
+        s.label("SHT45", 8, 14, B + 1 if smt else g.SHT_BO_Z + 1.6, "R")
         s.label("SCD41", *(g.SCD_CHIP if smt else g.SCD_C), B + 6 if smt else g.SCD_TOP, "L")
         if not smt:
             s.label("SEN6x 보드", 5, 80, g.SEN_BO_Z + 1.6, "R")
         s.label("SEN68 케이블 (GH 6핀)", *((14.5, 65.5, B + 4) if smt else (22.3, 71, g.SEN_BO_Z + 4)), "R")
-        s.label("케이스 (개념, v3에서 설계)", g.IN_W + 1.5, 85, 45, "L")
+        s.label("케이스 (개념, pcb-v1에서 설계)", g.IN_W + 1.5, 85, 45, "L")
         render(s, f"case-back-{tag}", f"(d) 케이스 안 — 뒷벽을 떼고 본 모습 ({kind})", ["뒤에서 본 모습. 실제 조립에서는 SEN68이 뒷벽에 붙어 함께 떨어짐", STAR], back, (25.5, 43, 25), 58)
     s = Scene()
     case(s, side_open="R"); pcb(s); front(s, False); tft(s); ze07(s, False); back_bo(s, False); sen68(s, False)
