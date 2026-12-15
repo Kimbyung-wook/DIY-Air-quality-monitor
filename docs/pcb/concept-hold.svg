@@ -1,0 +1,34 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1116' height='648' viewBox='0 0 620 360'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
+<text x='20.0' y='17.5' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>위에서 본 단면 (받침 소켓 높이 Y 6.5) — 화면을 누르면 소켓 → PCB → 옆벽 홈의 뒤쪽 면으로 힘이 감</text>
+<rect x='77.5' y='45.0' width='290.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='92.5' y='300.1' width='260.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='77.5' y='60.0' width='15.0' height='99.1' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='77.5' y='174.1' width='15.0' height='141.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='77.5' y='159.1' width='7.5' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='352.5' y='60.0' width='15.0' height='99.1' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='352.5' y='174.1' width='15.0' height='141.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='360.0' y='159.1' width='7.5' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='115.7' y='60.0' width='40.0' height='5.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='289.3' y='60.0' width='40.0' height='5.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='115.7' y='65.0' width='213.6' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='198.7' y='73.0' width='50.8' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='198.7' y='85.5' width='50.8' height='80.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='86.5' y='166.1' width='272.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='216.0' y='188.6' width='128.0' height='106.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='100.0' y='252.2' width='88.9' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='100.2' y='174.1' width='25.0' height='78.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='163.7' y='174.1' width='25.0' height='78.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<line x1='222.5' y1='25.0' x2='222.5' y2='43.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
+<text x='230.0' y='37.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>누름</text>
+<text x='372.5' y='55.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 앞벽 (마지막에 붙임)</text>
+<text x='372.5' y='72.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 폼 테이프 1 + 화면 기판</text>
+<text x='372.5' y='125.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 받침 1×4 소켓 16.13</text>
+<text x='372.5' y='174.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← PCB 54.4, 홈에 한쪽 1.2 들어감</text>
+<text x='372.5' y='192.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 홈: 폭 3, 깊이 1.5 (벽 1.5 남음)</text>
+<text x='372.5' y='260.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SEN68 (뒷벽)</text>
+<text x='372.5' y='310.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 뒷벽</text>
+<text x='224.1' y='130.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>소켓</text>
+<text x='280.0' y='250.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN68</text>
+<text x='144.5' y='286.5' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 보드</text>
+<text x='95.0' y='337.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>안쪽 폭 52, 바깥 폭 58. SEN68은 PCB 뒷면에서 2.9 (가장 긴 납땜 끝 1.4를 빼면 1.5)</text>
+</svg>

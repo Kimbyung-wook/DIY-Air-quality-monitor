@@ -62,7 +62,7 @@ def cable(s, a, b, lift, via=()):
 
 
 def pcb(s):
-    body = box(0, 0, F, g.IN_W, g.IN_H, g.PCB_T)
+    body = box(g.PCB_X[0], g.PCB_Y[0], F, g.PCB_X[1] - g.PCB_X[0], g.PCB_Y[1] - g.PCB_Y[0], g.PCB_T)
     for x, y in g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN + g.BOLTS_ZE08:
         body -= cyl(x, y, F - 1, g.BOLT_HOLE, g.PCB_T + 2)
     cx, cy = g.SHT_XY[0] + g.BO_W / 2, g.SHT_XY[1] + g.BO_H / 2       # SHT45 칩 둘레 ㄷ자 열 차단 홈
@@ -355,21 +355,24 @@ def sen_cable(s, smt):
 def case(s, back=True, side_open=None, off=0.0):
     """개념 케이스. side_open: 'R'이면 오른쪽 옆벽을 뺌."""
     d = g.WALL_IN + g.WALL_T + WALL
-    fw = box(-WALL, -WALL, -WALL, g.IN_W + 6, g.IN_H + 6, WALL) - box(4, 12.7, -WALL - 1, 43.4, 60.9, WALL + 2)
+    xl, xr = g.CASE_X
+    gz = B - g.GROOVE_W            # 홈: 뒤쪽 면이 PCB 뒷면과 맞음
+    fw = box(xl - WALL, -WALL, -WALL, xr - xl + 6, g.CASE_H + 6, WALL) - box(4, 12.7, -WALL - 1, 43.4, 60.9, WALL + 2)
     s.add(fw, C["case"])
-    left = box(-WALL, -WALL, 0, WALL, g.IN_H + 6, d - WALL) - box(-WALL - 1, 58.7, 2.9, WALL + 2, 13.0, 7.0)
+    left = box(xl - WALL, -WALL, 0, WALL, g.CASE_H + 6, d - WALL) - box(xl - WALL - 1, 58.0, F - g.MCU_STACK - 1.6, WALL + 2, 13.0, 7.0)
+    left -= box(xl - g.GROOVE_D, -g.GROOVE_D, gz, g.GROOVE_D + 1, g.CASE_H + 5, g.GROOVE_W)
     s.add(left, C["case"])
     if side_open != "R":
-        s.add(box(g.IN_W, -WALL, 0, WALL, g.IN_H + 6, d - WALL), C["case"])
-    for y in (-WALL, g.IN_H):
-        p = box(0, y, 0, g.IN_W, WALL, d - WALL)
+        s.add(box(xr, -WALL, 0, WALL, g.CASE_H + 6, d - WALL) - box(xr - 1, -g.GROOVE_D, gz, g.GROOVE_D + 1, g.CASE_H + 5, g.GROOVE_W), C["case"])
+    for y in (-WALL, g.CASE_H):
+        p = box(xl, y, 0, xr - xl, WALL, d - WALL) - box(xl - 1, -g.GROOVE_D if y < 0 else y - 1, gz, xr - xl + 2, g.GROOVE_D + (0 if y < 0 else 1), g.GROOVE_W)
         for z0, z1 in ((7.0, 15.0), (24.0, 40.0)):
             for x in (6, 16, 26, 36):
                 p -= box(x, y - 1, z0, 6, WALL + 2, z1 - z0) if z0 < 20 else box(x, y - 1, z0 + 4, 6, WALL + 2, 3)
         s.add(p, C["case"], 1.0 if y < 0 else (0.35 if side_open else 1.0))
     if back:
         z = g.WALL_IN + off
-        w = box(0, 0, z, g.IN_W, g.IN_H, g.WALL_T)
+        w = box(xl, 0, z, xr - xl, g.CASE_H, g.WALL_T)
         for x, y, dia in g.HOLES:
             w -= cyl(x, y, z - 1, dia, g.WALL_T + 2)
         w -= cyl(*sen_xy(42.4, 12.8), z - 1, 21.5, g.WALL_T + 2)
@@ -455,7 +458,7 @@ def main():
     s = Scene()
     pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
     s.label("나일론 볼트 머리 (브레이크아웃 고정)", *g.BOLTS_BO[2], F - 1.6, "R")
-    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 51 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
+    render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 54.4 × 89", STAR], (-0.35, 0.3, 1), BOARD, 52)
     back = (0.35, 0.3, -1)
     mirror = "뒤에서 본 모습이라 좌우가 앞면 그림과 반대. 앞면과 같은 축척"
     s = Scene()

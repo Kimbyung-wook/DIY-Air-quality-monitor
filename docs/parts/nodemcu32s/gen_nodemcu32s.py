@@ -33,7 +33,8 @@ MCU_BTN_X = 1.5                           # 버튼 USB 쪽 끝 x 2)
 MCU_BTN_Y = (4.0, 22.0)                   # 버튼 중심 y: EN, BOOT 2)
 MCU_MOD_W, MCU_MOD_L = 18.0, 25.5         # ESP-32S 모듈 폭 × 길이 (가정, 안테나 끝 = PCB 끝)
 MCU_ANT = 6.5                             # 모듈 끝 안테나 구역 길이 3)
-MCU_PIN_N, MCU_PIN_EDGE = 19, 1.3         # 핀 구멍 한 줄 19개, 긴 변 → 줄 중심 3)
+MCU_PIN_N, MCU_ROWS = 19, 22.86           # 핀 구멍 한 줄 19개 (사용자 확인), 두 줄 간격 0.9 inch (같은 USB-C 38핀판 모델 github.com/jason9075/esp32-overview, 사용자 어림 22.95, ~~23.4~~) 3)
+MCU_PIN_EDGE = (MCU_W - MCU_ROWS) / 2     # 긴 변 → 줄 중심 = 1.57 (~~1.3~~)
 
 PHOTO = {
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
@@ -586,7 +587,7 @@ def part_nodemcu():
         vdim(sv, t, (MCU_L, 0, 0), (MCU_L, MCU_W, 0), 96, f"{MCU_W:g}")
         vdim(sv, t, (MCU_L, my0, 0), (MCU_L, my0 + MCU_MOD_W, 0), 22, f"모듈\n{MCU_MOD_W:g}", "가정")
         vdim(sv, t, (MCU_L, 0, 0), (MCU_L, my0, 0), 22, f"{my0:g}", "가정")
-        vdim(sv, t, (MCU_L, MCU_W - MCU_PIN_EDGE, 0), (MCU_L, MCU_W, 0), 22, f"{MCU_PIN_EDGE:g}", "가정")
+        vdim(sv, t, (MCU_L, MCU_W - MCU_PIN_EDGE, 0), (MCU_L, MCU_W, 0), 22, f"{MCU_PIN_EDGE:.2f}", "가정")
         vdim(sv, t, (-MCU_USB_OUT, uy0, 0), (-MCU_USB_OUT, uy0 + MCU_USB_W, 0), -18, f"USB\n{MCU_USB_W:g}", "가정")
         vdim(sv, t, (-MCU_USB_OUT, 0, 0), (-MCU_USB_OUT, MCU_W / 2, 0), -96, f"가운데\n{MCU_W / 2:g}")
         vdim(sv, t, (0, 0, 0), (0, MCU_BTN_Y[0], 0), -170, f"EN 중심\n{MCU_BTN_Y[0]:g}", "사진")
@@ -620,13 +621,13 @@ def part_nodemcu():
             ("EN·BOOT 버튼", f"USB-C 양옆 (EN 위, BOOT 아래), {bw:g} × {bh:g}", "사진 추정"),
             ("ESP-32S 모듈·안테나", f"{MCU_MOD_W:g} × {MCU_MOD_L:g}, 안테나 {MCU_ANT:g}", "가정"),
             ("USB-UART 칩·LDO", "위치·크기 (Micro USB 원판 사진)", "사진 추정"),
-            ("핀 구멍", f"{MCU_PIN_N} × 2줄, 2.54, 변에서 {MCU_PIN_EDGE:g}", "가정"),
+            ("핀 구멍", f"{MCU_PIN_N} × 2줄, 2.54, 줄 간격 {MCU_ROWS:g} (변에서 {MCU_PIN_EDGE:.2f})", "가정"),
             ("고정", "구멍 없음 → 양면 접착테이프 (PCB 아랫면)", "실측"),
         ],
         checks=["USB-C 커넥터 실제 크기·높이, EN·BOOT 버튼 위치·크기",
                 "ESP-32S 모듈 외곽과 안테나 끝 (PCB 끝과 같은지)",
                 "PCB 두께 (1.6 가정) → 부품 높이 = 5 − PCB",
-                "핀 구멍 줄 위치·첫 구멍 위치 (선 납땜 자리)",
+                "핀 두 줄 간격 22.86 (PCB 주문 전 실물 확인)·첫 구멍 위치 (선 납땜 자리)",
                 "아랫면 부품·납땜 돌기 높이 (테이프 두께와 함께)"],
         notes=["안테나 구역 위·아래에는 금속·배선·5V 선을 두지 않음. USB-C가 판 쪽으로 조금 나와도 됨, 버튼은 판을 빼서 누름 (사용자).",
                f"참고 사진: {PHOTO['mcu']}"],

@@ -1,6 +1,10 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='774' height='972' viewBox='0 0 430 540'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
-<text x='30.0' y='25.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞면 (TFT 쪽): MCU · 전원 · 화면</text>
-<rect x='30.0' y='40.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='30.0' y='23.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞면 (TFT 쪽): MCU · 전원 · 화면</text>
+<rect x='21.5' y='31.0' width='272.0' height='445.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='21.5' y='31.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='21.5' y='466.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='21.5' y='31.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='283.5' y='31.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='248.5' y='102.5' width='32.5' height='90.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <text x='264.8' y='151.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
 <rect x='38.5' y='82.5' width='242.5' height='130.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -37,5 +41,5 @@
 <rect x='39.1' y='84.1' width='241.3' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='30.0' y='535.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>빗금 = 안테나 (구리 없음), 긴 파선 = NodeMCU 소켓 두 줄 (19핀)</text>
 <text x='30.0' y='495.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>NodeMCU는 가로로 눕힘, USB-C는 왼쪽 옆벽으로</text>
-<text x='30.0' y='515.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>바깥 51 × 86, 앞에서 본 좌표</text>
+<text x='30.0' y='515.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>PCB 54.4 × 89, 앞에서 본 좌표. 네 변 빗금 = 벽·바닥·뚜껑이 무는 띠 (부품 없음)</text>
 </svg>

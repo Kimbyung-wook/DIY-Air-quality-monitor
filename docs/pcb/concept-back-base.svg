@@ -1,6 +1,10 @@
 <svg xmlns='http://www.w3.org/2000/svg' width='1152' height='1035' viewBox='0 0 640 575'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
-<text x='30.0' y='45.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_BO — 브레이크아웃형</text>
-<rect x='30.0' y='60.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='30.0' y='43.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_BO — 브레이크아웃형</text>
+<rect x='21.5' y='51.0' width='272.0' height='445.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='21.5' y='51.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='21.5' y='486.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='21.5' y='51.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='283.5' y='51.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='151.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='215.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (뒷벽)</text>
 <rect x='35.0' y='358.0' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -48,8 +52,12 @@
 <circle cx='45.2' cy='74.2' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='166.5' cy='168.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='166.5' cy='73.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<text x='340.0' y='45.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_SMT — 실장형</text>
-<rect x='340.0' y='60.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='340.0' y='43.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_SMT — 실장형</text>
+<rect x='331.5' y='51.0' width='272.0' height='445.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='331.5' y='51.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='331.5' y='486.0' width='272.0' height='10.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='331.5' y='51.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='593.5' y='51.0' width='10.0' height='445.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='461.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='525.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN63C (뒷벽)</text>
 <rect x='344.0' y='203.0' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
