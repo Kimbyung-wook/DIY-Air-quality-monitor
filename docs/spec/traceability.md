@@ -344,7 +344,7 @@
 | REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-10 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11 | — | — | VER-PCB-12 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (PCB판 개념) |
 
 ## 각주
 
