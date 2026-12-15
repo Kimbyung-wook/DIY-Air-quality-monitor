@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [PCB] 2026-12-15 개념 설계 값 (PCB 50.6 × 86, 안쪽 깊이 48.3, 전압 측정 4곳, 고칠 자리 항목표)을 spec에 맞춤 (PM 전달, 6f3ec52·83e4c92·aa75673) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/requirements.md, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 저항 자리는 SMD 기본 실장 + 리드(DIP) 저항·전선도 이을 수 있는 구멍 (REQ-PCB-13)(사용자 "저항들은 SMD 도 좋지만 DIP 타입도 연결할 수 있게 해줘.") — 문서 영향: docs/spec/requirements.md — 반영: ☑
 - [확인] 2026-12-15 PCB판은 5V·센서 3.3V 분압을 기본 실장해 기기가 전압을 잼, 레일 B·C 측정은 검토 중(사용자 "5V 와 3.3V 모두 계측할 수 있으면 좋을 것 같아.") — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 앞벽은 제작·시험 동안 가조립 (접착 안 함), 최종 고정은 미정(사용자 "제작 간에는 앞면 판을 가조립 형태로 가져가려 해.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/requirements.md, docs/project-log.md — 반영: ☑
