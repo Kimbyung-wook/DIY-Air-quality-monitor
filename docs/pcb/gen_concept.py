@@ -32,31 +32,82 @@ ZE_TOP = PCB_BACK + ZE_SOCKET + ZE_PCB + ZE_CAN
 SEN68_T = 21.3
 SEN68_GAP = 1.0         # PCB 뒷면 ↔ SEN6x 면 B (SEN63C·SEN68 같은 외형)
 TAPE = 1.0
-P3_IN = PCB_BACK + SEN68_GAP + SEN68_T + TAPE
-P3_T = 3.0
+WALL_IN = PCB_BACK + SEN68_GAP + SEN68_T + TAPE
+WALL_T = 3.0
 SCD41_H = 6.5           # (대안 구성) LGA 몸체 높이 (데이터시트 그림 3, 어림)
 ZE08_W, ZE08_H, ZE08_T = 24.0, 30.0, 20.0   # ZE08-CH2O 크기 **가정** (매뉴얼 사본에 치수 없음, 실측 필요)
 BUZ = 8.5               # MLT-8530 8.5 × 8.5 × 3.3 (LCSC C94599)
 BUZ_T = 3.3
+
+# ── 보유 브레이크아웃 (docs/parts, Adafruit 보드 파일) ─────
+BO_W, BO_H = 17.78, 25.4        # Adafruit 5665·6331을 세로로 돌려 꽂음
+BO_SOCKET, BO_SPACER = 5.0, 8.5  # 낮은 1×5 암 소켓 + 긴 핀 연장 헤더 (SHT45만 꽂을 때), 가정
+SHT_BO_T = 4.8                  # 부품 포함 두께
+BO_STACK = 1.6 + 5.0 + SHT_BO_T  # SEN6x 브레이크아웃 + 사이 5 + SHT45 (지금 스택)
+SHT_TOP = PCB_BACK + BO_SOCKET + BO_SPACER + HDR_PLASTIC + SHT_BO_T
+STACK_TOP = PCB_BACK + BO_SOCKET + HDR_PLASTIC + BO_STACK
+SHT_CHIP = SHT_TOP - SHT_BO_T + 1.6 + 0.5      # SHT45 칩 윗면
+SCD_W, SCD_H, SCD_T, SCD_SOCKET = 22.2, 13.2, 7.85, 8.5
+SCD_TOP = PCB_BACK + SCD_SOCKET + HDR_PLASTIC + SCD_T
 
 # ── 면 배치 (X, Y, 폭, 높이), 앞에서 본 좌표 ──────────
 FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("", 18.0, 58.0, 5.5, MOD_H, "hatch"),
     ("S3 SuperMini (소켓)", 0.0, 58.0, MOD_W, MOD_H, "solid"),
     ("TFT 1×14 암 소켓", 8.0, 78.0, 35.6, 4.0, "solid"),
-    ("LDO A·B", 28.0, 39.0, 20.0, 7.0, "solid"),
-    ("분압·벌크 캡", 3.0, 39.0, 20.0, 7.0, "solid"),
-    ("부저", 3.0, 27.0, BUZ, BUZ, "solid"),
-    ("구동", 13.0, 29.0, 12.0, 4.5, "solid"),
+    ("LDO A·B·C", 28.0, 39.0, 20.0, 7.0, "solid"),
+    ("분압·벌크 캡", 3.0, 42.0, 20.0, 7.0, "solid"),
+    ("부저", 3.0, 31.0, BUZ, BUZ, "solid"),
+    ("구동", 13.0, 33.0, 10.0, 4.5, "solid"),
 ]
-BACK = [  # PCB 뒷면 (판3 쪽) = 센서 칸, 앞에서 비춰 본 좌표
-    ("SEN63C 자리", 24.2, 0.5, 25.6, 55.2, "dash"),
-    ("ZE07 (2.0 소켓)", 0.8, 26.0, 22.4, 25.4, "solid"),
-    ("ZE08 (기본안, 크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
-    ("SCD41 (대안)", 4.0, 12.0, 10.1, 10.1, "dash"),
-    ("SH 4핀", 1.0, 1.5, 9.0, 5.0, "solid"),
-    ("GH 6핀", 14.0, 57.0, 8.0, 5.0, "solid"),
+SHT_XY, SCD_XY, ZE_XY = (1.0, 1.0), (27.5, 57.0), (0.8, 27.5)
+COMMON = [
+    ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid"),
+    ("GH 6핀", 12.0, 64.5, 11.0, 4.5, "solid"),
+    ("QT 4핀", 1.0, 64.5, 8.0, 4.5, "solid"),
 ]
+BACK_ALT = [  # 보유 브레이크아웃 구성 (대안, 추천 1차)
+    ("SEN68 (뒷벽에 붙음)", 24.2, 0.5, 25.6, 55.2, "dash"),
+    ("SHT45 브레이크아웃", *SHT_XY, BO_W, BO_H, "solid"),
+    ("SCD41 모듈", *SCD_XY, SCD_W, SCD_H, "solid"),
+] + COMMON
+BACK_BASE = [  # 기본안 + 칩 자리
+    ("SEN63C (뒷벽에 붙음)", 24.2, 0.5, 25.6, 55.2, "dash"),
+    ("SHT45 브레이크아웃", *SHT_XY, BO_W, BO_H, "solid"),
+    ("SGP40", 19.6, 2.0, 3.8, 6.0, "solid"),
+    ("ZE08 (크기 가정)", 25.0, 55.9, ZE08_W, ZE08_H, "dash"),
+] + COMMON
+CHIPS = [  # 칩 자리 (DNP), 브레이크아웃 바로 아래
+    ("SHT45 칩", 6.4, 10.2, 7.0, 7.0, "dash"),
+    ("SCD41 칩", 29.1, 58.5, 10.1, 10.1, "dash"),
+]
+HOLES = [  # 뒷벽 개구부 (X, Y 중심, 지름)
+    (SHT_XY[0] + BO_W / 2, SHT_XY[1] + BO_H / 2, 7),
+    (SCD_XY[0] + 6.6, SCD_XY[1] + SCD_H / 2, 10),
+    (ZE_XY[0] + 11.2, ZE_XY[1] + 12.7, 12),
+]
+# 반대면으로 나오는 THT 납땜 끝 (X, Y, 폭, 높이)
+TAILS_BACK = [("MCU 줄1", 0.5, 58.9, 22.5, 1.0), ("MCU 줄2", 0.5, 74.1, 22.5, 1.0),
+              ("TFT", 8.0, 79.5, 35.6, 1.0)]
+TAILS_FRONT = [("ZE07 줄1", 0.8, 28.3, 22.4, 1.0), ("ZE07 줄2", 0.8, 51.1, 22.4, 1.0),
+               ("1×5", 3.0, 7.0, 1.1, 13.4), ("SCD41 1×4", 47.9, 58.4, 1.1, 10.4)]
+
+
+def overlaps():
+    """정면에서 본 겹침. SMT·몸체끼리, 그리고 반대면 납땜 끝과 낮은 부품."""
+    def hit(a, b):
+        return (min(a[1] + a[3], b[1] + b[3]) - max(a[1], b[1]) > 1e-6
+                and min(a[2] + a[4], b[2] + b[4]) - max(a[2], b[2]) > 1e-6)
+    out = []
+    for label, items in (("앞면", [i for i in FRONT if i[0]]), ("뒷면 대안", BACK_ALT), ("뒷면 기본안", BACK_BASE)):
+        for i, a in enumerate(items):
+            if a[1] < 0 or a[2] < 0 or a[1] + a[3] > IN_W or a[2] + a[4] > IN_H:
+                out.append(f"{label}: {a[0]} 판 밖")
+            out += [f"{label}: {a[0]} × {b[0]}" for b in items[i + 1:] if hit(a, b)]
+        tails = TAILS_FRONT if label == "앞면" else TAILS_BACK
+        out += [f"{label}: {a[0]} 자리에 {t[0]} 납땜 끝" for a in items for t in tails if hit(a, t)]
+    return out
+
 
 S = 5.0                 # mm → px
 FONT = "font-family='Malgun Gothic, Noto Sans KR, sans-serif'"
@@ -98,7 +149,7 @@ def section():
     o = [head(W, H)]
     o.append(text(0, -9, "옆 단면 (왼쪽에서 봄, 어림) — PCB가 열 칸과 센서 칸을 나눔", 14, ox=ox, oy=oy))
     # 케이스 안쪽 경계
-    o.append(rect(-3, 0, P3_IN + P3_T + 3, IN_H, "dash", ox, oy))
+    o.append(rect(-3, 0, WALL_IN + WALL_T + 3, IN_H, "dash", ox, oy))
     # 앞벽 + TFT
     o.append(rect(-3, 0, 3, IN_H, "hatch", ox, oy))
     o.append(rect(0, fy(81.5), TFT_BACK, 77, "solid", ox, oy))
@@ -115,27 +166,39 @@ def section():
     o.append(text(-4, fy(42), "LDO →", 10, "end", ox, oy))
     # TFT 연결: PCB 앞면 암 소켓에 TFT 핀을 바로 꽂음
     o.append(rect(TFT_HDR_BOT, fy(81.5), PCB_FRONT - TFT_HDR_BOT, 3, "dash", ox, oy))
-    o.append(text((TFT_HDR_BOT + PCB_FRONT) / 2, fy(86.8), f"TFT 암 소켓 {PCB_FRONT - TFT_HDR_BOT:.1f}", 10, "middle", ox, oy))
-    # 뒷면: SCD41, SHT45, ZE07
-    o.append(rect(PCB_BACK, fy(22), SCD41_H, 10.1, "dash", ox, oy))
-    o.append(text(PCB_BACK + SCD41_H + 1, fy(16), "SCD41 (대안)", 10, "start", ox, oy))
-    o.append(rect(PCB_BACK, fy(6.5), 3, 5, "solid", ox, oy))
-    o.append(text(PCB_BACK + 4, fy(3.5), "꼬리판 SH 4핀 → 판3", 10, "start", ox, oy))
-    o.append(rect(PCB_BACK, fy(55.9 + ZE08_H), ZE08_T, ZE08_H, "dash", ox, oy))
-    o.append(text(PCB_BACK + ZE08_T / 2, fy(72), "ZE08 (가정)", 10, "middle", ox, oy))
-    o.append(rect(PCB_FRONT - BUZ_T, fy(27 + BUZ), BUZ_T, BUZ, "solid", ox, oy))
-    o.append(text(-4, fy(30), "부저 →", 10, "end", ox, oy))
+    o.append(text(-4, fy(79), f"TFT 암 소켓 {PCB_FRONT - TFT_HDR_BOT:.1f} →", 10, "end", ox, oy))
+    # 뒷면: 보유 브레이크아웃, ZE07 (칩 자리는 브레이크아웃 아래)
+    zb = PCB_BACK
+    y0 = SHT_XY[1]
+    o.append(rect(zb, fy(y0 + BO_H / 2 + 7), BO_SOCKET + BO_SPACER + HDR_PLASTIC, 14, "dash", ox, oy))
+    zs = zb + BO_SOCKET + BO_SPACER + HDR_PLASTIC
+    o.append(rect(zs, fy(y0 + BO_H), 1.6, BO_H, "solid", ox, oy))
+    o.append(rect(zs + 1.6, fy(y0 + BO_H / 2 + 0.75), 0.5, 1.5, "solid", ox, oy))
+    o.append(text(zb + 8, fy(y0 + BO_H / 2), "소켓 + 연장 핀", 9, "middle", ox, oy))
+    o.append(text(WALL_IN + WALL_T + 1, fy(y0 + BO_H / 2), f"← SHT45 브레이크아웃 (칩 Z {SHT_CHIP:.1f})", 10, "start", ox, oy))
+    ys = SCD_XY[1]
+    o.append(rect(zb, fy(ys + SCD_H), SCD_SOCKET + HDR_PLASTIC, SCD_H, "dash", ox, oy))
+    o.append(rect(zb + SCD_SOCKET + HDR_PLASTIC, fy(ys + SCD_H), SCD_T, SCD_H, "solid", ox, oy))
+    o.append(text(WALL_IN + WALL_T + 1, fy(ys + SCD_H / 2), f"← SCD41 모듈 (끝 Z {SCD_TOP:.1f})", 10, "start", ox, oy))
+    o.append(rect(zb, fy(55.9 + ZE08_H), ZE08_T, ZE08_H, "dash", ox, oy))
+    o.append(text(WALL_IN + WALL_T + 1, fy(77), "← ZE08 (파선, 기본안, 크기 가정)", 10, "start", ox, oy))
+    o.append(rect(PCB_FRONT - BUZ_T, fy(31 + BUZ), BUZ_T, BUZ, "solid", ox, oy))
+    o.append(text(-4, fy(34), "부저 →", 10, "end", ox, oy))
     o.append(text(-4, fy(70), "(보드 USB-C → 왼쪽 옆벽)", 10, "end", ox, oy))
-    o.append(rect(PCB_BACK, fy(51.4), ZE_SOCKET, 25.4, "solid", ox, oy))
-    o.append(rect(PCB_BACK + ZE_SOCKET, fy(51.4), ZE_PCB, 25.4, "solid", ox, oy))
-    o.append(rect(PCB_BACK + ZE_SOCKET + ZE_PCB, fy(48.7), ZE_CAN, 20, "solid", ox, oy))
-    o.append(text(PCB_BACK + ZE_SOCKET + ZE_PCB + ZE_CAN / 2, fy(38), "ZE07", 11, "middle", ox, oy))
-    # SEN68 (판3에 붙음, 다른 X 칸이라 파선)
-    o.append(rect(PCB_BACK + SEN68_GAP, fy(55.7), SEN68_T, 55.2, "dash", ox, oy))
-    o.append(text(PCB_BACK + SEN68_GAP + SEN68_T / 2, fy(53), "SEN63C (다른 X 칸)", 10, "middle", ox, oy))
-    # 판3
-    o.append(rect(P3_IN, 0, P3_T, IN_H, "hatch", ox, oy))
-    o.append(text(P3_IN + P3_T + 1, fy(84), "판3 (포맥스, 뒷면)", 11, "start", ox, oy))
+    yz = ZE_XY[1]
+    o.append(rect(zb, fy(yz + 25.4), ZE_SOCKET, 25.4, "solid", ox, oy))
+    o.append(rect(zb + ZE_SOCKET, fy(yz + 25.4), ZE_PCB, 25.4, "solid", ox, oy))
+    o.append(rect(zb + ZE_SOCKET + ZE_PCB, fy(yz + 22.7), ZE_CAN, 20, "solid", ox, oy))
+    o.append(text(zb + ZE_SOCKET + ZE_PCB + ZE_CAN / 2, fy(yz + 12), "ZE07", 11, "middle", ox, oy))
+    # SEN6x (뒷벽에 붙음, 다른 X 칸이라 파선)
+    o.append(rect(zb + SEN68_GAP, fy(55.7), SEN68_T, 55.2, "dash", ox, oy))
+    o.append(text(WALL_IN + WALL_T + 1, fy(53.5), "← SEN68 / SEN63C (파선, 다른 X 칸, 뒷벽에 붙음)", 10, "start", ox, oy))
+    # 뒷벽
+    o.append(rect(WALL_IN, 0, WALL_T, IN_H, "hatch", ox, oy))
+    o.append(text(WALL_IN + WALL_T + 1, fy(84), "뒷벽 (포맥스, 옛 판3)", 11, "start", ox, oy))
+    for _, cy, d in HOLES:
+        o.append(f"<rect x='{ox + WALL_IN * S:.1f}' y='{oy + fy(cy + d / 2) * S:.1f}' width='{WALL_T * S:.1f}' "
+                 f"height='{d * S:.1f}' fill='white' stroke='black' stroke-width='1'/>")
     # 공기 흐름
     for z in (8, 15):
         o.append(arrow(z, IN_H + 6, z, IN_H - 4, ox, oy))
@@ -150,7 +213,7 @@ def section():
         f"TFT 뒷면 {TFT_BACK} · 핀 끝 {TFT_PIN_TIP}",
         f"TFT 뒷면 {TFT_BACK} + MCU 쌓기 {MCU_STACK:.1f} (낮은 소켓 {LOW_SOCKET}) → PCB 앞면 {PCB_FRONT:.1f} (NodeMCU 23.0, 일반 소켓이면 {TFT_BACK + MCU_STACK + 3.5:.1f})",
         f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET})",
-        f"판3 안쪽 {P3_IN:.1f} → 뒷면 {P3_IN + P3_T:.1f} (지금 판3 53.25~55.95)",
+        f"뒷벽 안쪽 {WALL_IN:.1f} → 바깥면 {WALL_IN + WALL_T:.1f} (지금 판3 53.25~55.95)",
         "Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)",
     ]
     for i, r in enumerate(rows):
@@ -160,29 +223,40 @@ def section():
 
 
 def faces():
-    gap = 30
-    ox1, oy = 40, 60
-    ox2 = ox1 + IN_W * S + gap * S / 2
-    W = int(ox2 + IN_W * S + 140)
-    H = int(oy + IN_H * S + 70)
+    ox0, oy, step = 40, 70, IN_W * S + 60
+    W = int(ox0 + 3 * step)
+    H = int(oy + IN_H * S + 100)
     fy = lambda y, h: IN_H - y - h  # noqa: E731
     o = [head(W, H)]
-    for ox, title, items in ((ox1, "PCB 앞면 (TFT 쪽, 열 칸)", FRONT),
-                             (ox2, "PCB 뒷면 (판3 쪽, 센서 칸, 두 구성 겸용) — 앞에서 비춰 봄", BACK)):
-        o.append(text(0, -6, title, 13, ox=ox, oy=oy))
+    panels = (("앞면 (TFT 쪽): MCU·전원·화면", FRONT, []),
+              ("뒷면, 대안: 보유 브레이크아웃", BACK_ALT, CHIPS),
+              ("뒷면, 기본안 (SEN63C·SGP40·ZE08)", BACK_BASE, CHIPS[:1]))
+    for n, (title, items, chips) in enumerate(panels):
+        ox = ox0 + n * step
+        o.append(text(0, -5, title, 13, ox=ox, oy=oy))
         o.append(rect(0, 0, IN_W, IN_H, "solid", ox, oy))
         for name, x, y, w, h, st in items:
             o.append(rect(x, fy(y, h), w, h, st, ox, oy))
-            size = 10 if w > 20 else 9
             cx = x + w / 2 - (2.5 if name.startswith("S3") else 0)   # 안테나 빗금 피함
-            o.append(text(cx, fy(y, h) + h / 2 + 1, name, size, "middle", ox, oy))
-        if ox == ox1:
-            o.append(text(12, fy(56, 0) + 3.5, "↑ 보드 안테나 아래 구리 없음", 9, "start", ox1, oy))
-        o.append(text(11, fy(4, 0), "← SHT45·SGP40 꼬리판으로", 9, "start", ox2, oy))
-    o.append(text(0, IN_H + 6, "꽂는 보드의 USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", 10, "start", ox1, oy))
-    o.append(text(0, IN_H + 11, "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서", 10, "start", ox1, oy))
-    o.append(text(0, IN_H + 6, "아래 = 공기 들어옴 (센서), 위 = 나감 (열원)", 10, "start", ox2, oy))
-    o.append(text(0, IN_H + 11, "파선 = PCB 밖 부품·가정 크기·구성 따라 실장", 10, "start", ox2, oy))
+            ty = fy(y, h) + h / 2 + 1
+            if name.startswith("SCD41"):
+                cx += 5.85                # 칩 자리 오른쪽
+            elif name.startswith("SHT45"):
+                ty = fy(y, h) + 2.6       # 칩 자리 글자와 안 겹치게 위로
+            elif name == "SGP40":
+                ty = fy(y, h) - 0.8
+            o.append(text(cx, ty, name, 7 if name == "SGP40" else 8 if name.startswith("SCD41") else 10 if w > 20 else 9, "middle", ox, oy))
+        for name, x, y, w, h, st in chips:
+            o.append(rect(x, fy(y, h), w, h, st, ox, oy))
+            o.append(text(x + w / 2, fy(y, h) + h / 2 + 0.5, name, 7, "middle", ox, oy))
+        if n == 0:
+            o.append(text(12, fy(56, 0) + 1, "↑ 보드 안테나 아래 구리 없음", 9, "start", ox, oy))
+    notes = [("꽂는 보드의 USB-C ← 왼쪽 옆벽 (전원·업로드·로그)", "바깥 51 × 86 = 지금 케이스 안쪽, 테두리 탭은 v3에서"),
+             ("파선 = 칩 자리 (DNP)·뒷벽에 붙는 SEN68", "칩과 브레이크아웃은 같은 주소 → 둘 중 하나만"),
+             ("뒷면도 앞에서 비춰 본 좌표 (X 방향 같음)", "SGP40은 칩, ZE08은 실측 뒤 다시 배치")]
+    for n, pair in enumerate(notes):
+        for i, t in enumerate(pair):
+            o.append(text(0, IN_H + 5 + i * 5, t, 10, "start", ox0 + n * step, oy))
     o.append("</svg>")
     return "\n".join(o), W, H
 
@@ -192,5 +266,10 @@ if __name__ == "__main__":
         svg, _, _ = fn()
         (OUT / name).write_text(svg, encoding="utf-8")
         print("wrote", OUT / name)
-    print(f"PCB 앞면 Z {PCB_FRONT:.1f}, 뒷면 {PCB_BACK:.1f}, ZE07 끝 {ZE_TOP:.1f}, "
-          f"판3 안쪽 {P3_IN:.1f} (ZE07 ↔ 판3 {P3_IN - ZE_TOP:.1f})")
+    print(f"PCB 앞면 Z {PCB_FRONT:.1f}, 뒷면 {PCB_BACK:.1f}, 뒷벽 안쪽 {WALL_IN:.1f}")
+    for n, z in (("ZE07", ZE_TOP), ("SHT45 브레이크아웃 + 연장", SHT_TOP), ("SEN6x+SHT45 스택", STACK_TOP),
+                 ("SCD41 모듈", SCD_TOP), ("ZE08 (가정, 소켓 포함이면)", PCB_BACK + ZE08_T),
+                 ("ZE08 (가정, 소켓 4.3 따로면)", PCB_BACK + 4.3 + ZE08_T)):
+        print(f"  {n} 끝 {z:.1f}, 뒷벽까지 {WALL_IN - z:+.1f}")
+    print("개구부 중심", [(round(x, 1), round(y, 1), d) for x, y, d in HOLES], "SHT45 칩 ↔ 뒷벽", round(WALL_IN - SHT_CHIP, 1))
+    print("겹침:", overlaps() or "없음")
