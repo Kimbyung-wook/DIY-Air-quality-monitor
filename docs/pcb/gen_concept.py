@@ -17,21 +17,22 @@ IN_W, IN_H = 51.0, 86.0
 # ── 깊이 쌓기 (Z, 어림) ───────────────────────────────
 TFT_BACK = 5.6          # TFT SD 슬롯 뒷면 (DES-HW-08)
 TFT_PIN_TIP = 10.9      # TFT 핀 끝 (DES-HW-01)
-TFT_SOCKET = 13.59      # PCB 앞면의 1×14 암 소켓 높이: 긴 것 (Samtec ESQ-114-23-G-S). 일반 8.5면 NodeMCU와 화면이 겹침
+TFT_SOCKET = 16.13      # PCB 앞면의 1×14 암 소켓 높이: Samtec ESQ-114-33 (사용자 2026-12-15 확정). 일반 8.5면 NodeMCU와 화면이 겹침
 TFT_HDR_BOT = 5.1       # TFT 헤더 플라스틱 끝 = 기판 뒷면 2.6 + 2.5 (가정)
 PIN_IN = (3.68, 6.35)   # 소켓에 들어갈 핀 길이 (Samtec ESQ 카탈로그)
 TFT_PCB_BACK = 2.6      # TFT 기판 뒷면. SD 슬롯은 Y 20.3~48.3 (docs/parts/tft24, 사진 추정)이라 그 위쪽은 여기까지 비어 있음
 # 꽂는 MCU 보드 NodeMCU-32S (docs/parts/nodemcu32s): 48.5 × 26, USB-C 1.5 돌출, 두께 5 (헤더 제외), 19핀 × 2줄, 줄은 변에서 1.3 (가정)
-# 쌓기 = 일반 암 소켓 + 수 헤더 플라스틱 (가정) + 보드 전체 두께 (실측)
-MCU_SOCKET, HDR_PLASTIC, BOARD_T, BOARD_TOP = 8.5, 2.5, 1.6, 3.4
-MCU_STACK = MCU_SOCKET + HDR_PLASTIC + BOARD_T + BOARD_TOP          # = 16.0
-MCU_GAP = 1.5               # TFT 기판 뒷면 ↔ MCU 보드 부품 (TFT 뒷면 칩 자리, 가정)
+# 쌓기 = 암 소켓 7.1 (아이씨뱅큐 P005652548, 사용자 2026-12-15 확정. 안 되면 8.5) + 수 헤더 플라스틱 (가정) + 보드 전체 두께 (실측)
+MCU_SOCKET, HDR_PLASTIC, BOARD_T, BOARD_TOP = 7.1, 2.5, 1.6, 3.4
+MCU_STACK = MCU_SOCKET + HDR_PLASTIC + BOARD_T + BOARD_TOP          # = 14.6
+MCU_GAP_MIN = 1.0           # TFT 기판 뒷면 ↔ MCU 보드 부품의 최소 틈
 MOD_W, MOD_H = 48.5, 26.0   # 가로로 눕힘: USB-C가 왼쪽 옆벽, 안테나가 오른쪽 끝, 부품면이 TFT 쪽
 MOD_XY = (1.7, 51.5)        # USB-C 끝 X 0.2
 MCU_ROWS = (MOD_XY[1] + 1.3, MOD_XY[1] + MOD_H - 1.3)
 MCU_PIN0 = MOD_XY[0] + (MOD_W - 18 * 2.54) / 2                      # 첫 핀 X (가운데 맞춤 가정)
 PCB_T = 1.6
-PCB_FRONT = max(TFT_HDR_BOT + TFT_SOCKET, TFT_PCB_BACK + MCU_GAP + MCU_STACK)   # = 20.1
+PCB_FRONT = max(TFT_HDR_BOT + TFT_SOCKET, TFT_PCB_BACK + MCU_GAP_MIN + MCU_STACK)   # = 21.23 (화면 핀헤더가 소켓에 끝까지)
+MCU_GAP = PCB_FRONT - TFT_PCB_BACK - MCU_STACK                      # = 4.03
 PCB_BACK = PCB_FRONT + PCB_T
 ZE_SOCKET = 4.3         # 2.0mm 암 헤더 높이 (부품 고르면 바꿈) ≥ 전극 돌출 3.45
 ZE_PCB, ZE_CAN = 1.6, 16.7
@@ -325,7 +326,7 @@ def section():
     # MCU 모듈 (앞면, 위쪽, 직접 실장)
     o.append(rect(PCB_FRONT - MCU_SOCKET, fy(MOD_XY[1] + MOD_H), MCU_SOCKET, MOD_H, "dash", ox, oy))
     o.append(rect(PCB_FRONT - MCU_STACK, fy(MOD_XY[1] + MOD_H), MCU_STACK - MCU_SOCKET, MOD_H, "solid", ox, oy))
-    o.append(text(-4, fy(66), "NodeMCU-32S + 소켓 8.5 →", 10, "end", ox, oy))
+    o.append(text(-4, fy(66), f"NodeMCU-32S + 소켓 {MCU_SOCKET} →", 10, "end", ox, oy))
     o.append(rect(PCB_FRONT - 1.2, fy(46), 1.2, 7, "solid", ox, oy))
     o.append(text(-4, fy(42), "LDO →", 10, "end", ox, oy))
     # TFT 연결: PCB 앞면 암 소켓에 TFT 핀을 바로 꽂음
@@ -380,7 +381,7 @@ def section():
     # 깊이 표
     rows = [
         f"TFT 뒷면 {TFT_BACK} · 핀 끝 {TFT_PIN_TIP}",
-        f"TFT 기판 뒷면 {TFT_PCB_BACK} + 틈 {MCU_GAP} + MCU 쌓기 {MCU_STACK:.1f} → PCB 앞면 {PCB_FRONT:.1f}",
+        f"TFT 기판 뒷면 {TFT_PCB_BACK} + 틈 {MCU_GAP:.1f} + MCU 쌓기 {MCU_STACK:.1f} → PCB 앞면 {PCB_FRONT:.1f}",
         f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET}) · SHT45 보드 끝 {SHT_TOP:.1f} · SCD41 보드 끝 {SCD_TOP:.1f} (보유 모듈 {SCD_M_TOP:.1f})",
         f"뒷벽 안쪽 {WALL_IN:.1f} → 바깥면 {WALL_IN + WALL_T:.1f} (지금 판3 53.25~55.95)",
         "Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)",
@@ -461,7 +462,7 @@ def back(kind, title):
 def headers():
     """두 헤더의 높이 (옆 단면 확대): 둘 다 8.5면 겹침 ↔ TFT만 긴 소켓."""
     o = [head(1060, 560)]
-    k = 4.2     # mm → 그림 단위 (× S)
+    k = 3.9     # mm → 그림 단위 (× S)
     def r(x, y, w, h, st="solid"):
         o.append(rect(x, y, w, h, st))
     def t(x, y, v, z=12, a="start"):
@@ -473,17 +474,19 @@ def headers():
         t(x + 1, (y0 + y1) / 2 + 0.8, v, 12)
     base = 98       # PCB 앞면
     t(4, 5, "PCB에서 화면까지 높이 (옆에서 봄, PCB가 아래, 세로만 확대)", 14)
-    for x0, sock, d, title in ((6, 8.5, 11.0, "둘 다 일반 8.5 소켓 → 겹침"), (108, TFT_SOCKET, PCB_FRONT - TFT_PCB_BACK, f"TFT만 긴 소켓 {TFT_SOCKET} → 틈 {PCB_FRONT - TFT_PCB_BACK - MCU_STACK:.1f}")):
+    for x0, node, sock, d, title in ((6, 8.5, 8.5, 11.0, "둘 다 일반 8.5 소켓 → 5.0 겹침"),
+                                     (108, MCU_SOCKET, TFT_SOCKET, PCB_FRONT - TFT_PCB_BACK, f"확정: 화면 {TFT_SOCKET}, NodeMCU {MCU_SOCKET} → 틈 {MCU_GAP:.1f}")):
+        stack = node + MCU_STACK - MCU_SOCKET
         t(x0, 12, title, 14)
         r(x0, base, 92, 3, "hatch")
         t(x0 + 2, base + 7, "PCB")
         # NodeMCU
-        zb = MCU_SOCKET + HDR_PLASTIC
+        zb = node + HDR_PLASTIC
         for x in (x0 + 8, x0 + 46):
-            r(x, base - MCU_SOCKET * k, 5, MCU_SOCKET * k, "dash")
+            r(x, base - node * k, 5, node * k, "dash")
             r(x, base - zb * k, 5, HDR_PLASTIC * k)
         r(x0 + 5, base - (zb + BOARD_T) * k, 49, BOARD_T * k)
-        r(x0 + 12, base - MCU_STACK * k, 34, BOARD_TOP * k)
+        r(x0 + 12, base - stack * k, 34, BOARD_TOP * k)
         t(x0 + 22, base - (zb + 2.6) * k, "NodeMCU-32S", 12, "middle")
         # TFT
         r(x0 + 2, base - (d + 1.6) * k, 72, 1.6 * k, "hatch" if sock < 10 else "solid")
@@ -491,9 +494,10 @@ def headers():
         r(x0 + 62, base - d * k, 5, HDR_PLASTIC * k)
         r(x0 + 62, base - sock * k, 5, sock * k, "dash")
         r(x0 + 64, base - (d - HDR_PLASTIC) * k, 1, 5.8 * k)
-        dim(x0 + 34, 0, MCU_STACK, f"{MCU_STACK:.1f}", base)
+        dim(x0 + 34, 0, stack, f"{stack:.1f}", base)
         dim(x0 + 71, 0, sock, f"소켓 {sock}", base)
-        dim(x0 + 86, 0, d, f"{d:.1f}", base)
+        dim(x0 + 86, 0, d, f"{d:.4g}", base)
+        dim(x0 + 18, 0, node, f"소켓 {node}", base)
     t(110, base + 11, f"TFT 핀 물림 {TFT_PIN_TIP - PCB_FRONT + TFT_SOCKET:.2f} (필요 {PIN_IN[0]}~{PIN_IN[1]})", 12)
     o.append("</svg>")
     return "\n".join(o)
