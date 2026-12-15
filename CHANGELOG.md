@@ -12,6 +12,9 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 1대 값은 묶음이 아니라 1대에 쓰는 만큼으로 정정 (v2 약 198,701원, PCB 보드 안 약 207,221원, 조립비 제외)(사용자 "1대 분의 제작금액으로 정리해서 알려줘야지,, 저렇게 알려주면 정확한 내용을 알 수 없는걸..") — 문서 영향: docs/cost.md, README.md, docs/spec/README.md, docs/project-log.md, docs/build-manual.md — 반영: ☑
+- [확인] 2026-12-15 PCB판은 PCB만 받아 직접 납땜이 기본, 손납땜 0은 업체 조립이 될 때의 목표로, LDO 임시 기본값은 보유 HW-764 + 470µF (확정 아님)(사용자 "PCBway 의 경우에는 보드만 떠주고 어셈블리는 안해줄 것 같아. 일단은.. PCB 만 받을 것을 고려해서 보드 설계 방향이 그렇게 된거야") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/project-log.md, docs/cost.md — 반영: ☑
+- [확인] 2026-12-15 PCB판 센서 칩 전용 자리 유지, 손납땜 도구는 인두 + 열풍기(사용자 "유지해줘. 열풍기로 달 수 있어.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-15 수작업 안 (v2) / PCB 보드 안을 문서마다 구분, 1대 값은 전부 새로 살 때로 다시 정리 (v2 291,110원, PCB 2층 272,720~293,720원)(사용자 "완전 모두 살 경우를 가정해줘.") — 문서 영향: docs/cost.md, README.md, docs/spec/README.md, docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/project-log.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-15 PCB판에 센서 레일을 NodeMCU 3.3V에서 받는 예비 자리 (기본 열림)(사용자 "네, 넣기"), 만능기판에서 NodeMCU 3.3V로 모든 센서 동작 관찰, 기간·ZE07 포함 여부 미확인(사용자 "내가 만능기판에 NodeMCU 의 3.3V 을 써서도 모든 센서를 잘 썼는데") — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 LDO 자리는 후보 셋 겸용 (업체 TLV1117LV33 / 보유 칩 / 보유 모듈), 임시 기본값 TLV1117LV33 (확정 아님)(사용자 "아니면 HW-764 도 있으니까 이것도 후보군으로 생각해봐봐") — 문서 영향: docs/spec/requirements.md, docs/project-log.md — 반영: ☑

@@ -30,8 +30,8 @@
 | 전원 | 보드 USB-C → 5V 핀 → AMS1117 모듈 1개 (센서 3.3V) | 보드 USB-C → 5V 핀 → 센서용 3.3V 레귤레이터 3개 (A·B·C) |
 | 센서 | SEN68 · SCD41 · SHT45 · ZE07-CO | 같은 구성, 또는 SEN63C + SGP40 + ZE08 + SHT45 + ZE07-CO |
 | 센서 연결 | 점퍼·케이블을 전원 레인에 꽂거나 납땜 | 커넥터 (QT·GH)와 소켓에 꽂음 |
-| 손납땜 | 여러 곳 (NodeMCU, 레인, 캡 등) | 화면 4핀 핀헤더만 |
-| 1대 값 (전부 새로 살 때) | [cost.md](../cost.md) | [cost.md](../cost.md) |
+| 손납땜 | 여러 곳 (NodeMCU, 레인, 캡 등) | PCB만 받아 부품을 인두·열풍기로 직접 (기본). 업체 조립을 맡기면 화면 4핀만 |
+| 1대분 금액 | [cost.md](../cost.md) | [cost.md](../cost.md) |
 | 기준 문서 | [제작 매뉴얼](../build-manual.md) · [배선 하네스](../wiring-harness.md) · [제작 규칙](fabrication.md) | [PCB 개념 설계](../pcb/concept.md) · [PCB판 요구](requirements.md#11-pcb판-전용-pcb) |
 
 - 두 안이 함께 쓰는 것: NodeMCU-32S, 펌웨어, 화면 설계, Edge 드라이버, [docs/spec](README.md)의 공통 요구·설계

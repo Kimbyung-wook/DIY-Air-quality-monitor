@@ -335,11 +335,11 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (PCB판 개념) |
 | REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (PCB판 개념) |

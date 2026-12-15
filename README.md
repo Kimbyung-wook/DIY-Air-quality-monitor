@@ -28,8 +28,8 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 SmartThings �
 | 전원 | 보드 USB-C → 5V 핀 → AMS1117 모듈 1개 (센서 3.3V) | 보드 USB-C → 5V 핀 → 센서용 3.3V 레귤레이터 3개 (A·B·C) |
 | 센서 | SEN68 · SCD41 · SHT45 · ZE07-CO | 같은 구성, 또는 SEN63C + SGP40 + ZE08 + SHT45 + ZE07-CO |
 | 센서 연결 | 점퍼·케이블을 전원 레인에 꽂거나 납땜 | 커넥터 (QT·GH)와 소켓에 꽂음 |
-| 손납땜 | 여러 곳 (NodeMCU, 레인, 캡 등) | 화면 4핀 핀헤더만 |
-| 1대 값 (전부 새로 살 때) | [cost.md](docs/cost.md) | [cost.md](docs/cost.md) |
+| 손납땜 | 여러 곳 (NodeMCU, 레인, 캡 등) | PCB만 받아 부품을 인두·열풍기로 직접 (기본). 업체 조립을 맡기면 화면 4핀만 |
+| 1대분 금액 | [cost.md](docs/cost.md) | [cost.md](docs/cost.md) |
 | 기준 문서 | [제작 매뉴얼](docs/build-manual.md) · [배선 하네스](docs/wiring-harness.md) · [제작 규칙](docs/spec/fabrication.md) | [PCB 개념 설계](docs/pcb/concept.md) · [PCB판 요구](docs/spec/requirements.md#11-pcb판-전용-pcb) |
 
 - 두 안이 함께 쓰는 것: NodeMCU-32S, 펌웨어, 화면 설계, Edge 드라이버, [docs/spec](docs/spec/README.md)의 공통 요구·설계
@@ -39,7 +39,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 SmartThings �
 
 - 화면 설계: [UI_DESIGN.md](UI_DESIGN.md)
 - 센서 정리: [docs/sensors.md](docs/sensors.md)
-- 1대 값 (두 안): [docs/cost.md](docs/cost.md)
+- 1대분 금액 (두 안): [docs/cost.md](docs/cost.md)
 - 부품·구매 이력: [docs/project-log.md](docs/project-log.md)
 - 요구사항별 구현·검증 상태: [docs/spec/traceability.md](docs/spec/traceability.md)
 
@@ -500,7 +500,7 @@ airqualitymonitor/
     ├── spec/          # 요구사항·설계·결정·추적표 (기준)
     ├── sensors.md     # 센서 4종 연결·동작·보정·한계
     ├── datasheets/    # 데이터시트 목록 (PDF는 git에 넣지 않음)
-    ├── cost.md        # 1대 값: 수작업 안 (v2) / PCB 보드 안
+    ├── cost.md        # 1대분 금액: 수작업 안 (v2) / PCB 보드 안
     ├── project-log.md # 부품·구매·진행 이력
     ├── build-manual.md, wiring-harness.md  # v2 제작 매뉴얼·선 목록
     ├── pcb/           # PCB 보드 안 개념 설계
