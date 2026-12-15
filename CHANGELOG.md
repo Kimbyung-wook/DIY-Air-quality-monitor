@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판 앞면 양옆 시험 자리는 2.54 핀 구멍 (REQ-PCB-13)(사용자 "양옆의 TP 는 그냥 패드로 깔지말고 2.54mm 핀이 꽂히도록 해줘."), 보유 LDO 사용 희망·종류와 방식은 확인 중(사용자 "LDO 는 내가 많이 사둬서 실장 가능하겠고") — 문서 영향: docs/spec/requirements.md, docs/project-log.md, docs/spec/glossary.md — 반영: ☑
 - [PCB] 2026-12-15 개념 설계 값 (PCB 50.6 × 86, 안쪽 깊이 48.3, 전압 측정 4곳, 고칠 자리 항목표)을 spec에 맞춤 (PM 전달, 6f3ec52·83e4c92·aa75673) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/requirements.md, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 저항 자리는 SMD 기본 실장 + 리드(DIP) 저항·전선도 이을 수 있는 구멍 (REQ-PCB-13)(사용자 "저항들은 SMD 도 좋지만 DIP 타입도 연결할 수 있게 해줘.") — 문서 영향: docs/spec/requirements.md — 반영: ☑
 - [확인] 2026-12-15 PCB판은 5V·센서 3.3V 분압을 기본 실장해 기기가 전압을 잼, 레일 B·C 측정은 검토 중(사용자 "5V 와 3.3V 모두 계측할 수 있으면 좋을 것 같아.") — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
