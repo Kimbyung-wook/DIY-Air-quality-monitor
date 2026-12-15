@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 PCB판 뚜껑은 밑면에 붙인 격벽으로 PCB 위 끝을 묾, 치수 미정(사용자 "뚜껑도 격벽을 만들어줘야할 것 같아.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 고정을 아래 두 꼭지점 + 위 모서리로 바꿈, 부품 금지 자리도 거기만 (네 변 띠 안 씀)(사용자 "PCB 는 하단부 꼭지점과 상단 모서리가 잡아주면 중앙부에 공간을 많이 비워주지 않아도 되겠어.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 케이스: 앞벽은 나중에 붙임, PCB는 좌우 격벽·바닥·뚜껑이 잡고 네 변에 부품 금지 띠, 도면 이름 docs/draft/pcb-v1/(사용자 "앞벽을 나중에 붙이는걸로 하자. PCB에 격벽 자리는 만들어줘.") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 케이스는 v2와 별도로 새로 설계, PCB는 옆벽 격벽 사이에 위에서 끼움 (검토 중, 치수 미정)(사용자 "PCB 용 케이스는 별도로 만들어야겠다..") — 문서 영향: docs/spec/decisions.md#dec-pcb-13, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
