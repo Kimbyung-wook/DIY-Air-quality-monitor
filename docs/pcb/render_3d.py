@@ -160,7 +160,7 @@ def adafruit(s, z, kind):
     b = box(x, y, z, g.BO_W, g.BO_H, g.BO_T)
     for hx, hy in g.BOLTS_BO:
         b -= cyl(hx, hy, z - 1, 2.5, 4)
-    s.add(b, C["bo"] if kind == "sht" else "#7a2454")
+    s.add(b, {"sht": C["bo"], "sgp": "#2f6b4f"}.get(kind, "#7a2454"))
     zt = z + g.BO_T
     mx = x + g.BO_W - 8.89
     for yy in (y, y + g.BO_H - 4.25):
@@ -168,6 +168,8 @@ def adafruit(s, z, kind):
     if kind == "sht":
         s.add(box(mx - 0.75, y + 11.95, zt, 1.5, 1.5, 0.54), C["chip"])
         s.add(box(mx - 4.2, y + 16, zt, 2.9, 1.6, 1.1), C["chip"])
+    elif kind == "sgp":
+        s.add(box(mx - 1.22, y + 11.48, zt, 2.44, 2.44, 0.85), C["chip"])
     else:
         s.add(box(x + g.BO_W - 5.0, y + 7.2, zt, 4.5, 11, 4.3), C["white"])
     return mx, zt
@@ -214,7 +216,7 @@ def scd_module(s, x, y):
 
 
 def ze08(s, lab=True):
-    """기본안: ZE08-CH2O (볼트 2 + 7핀 케이블), SGP40 칩."""
+    """기본안: ZE08-CH2O (볼트 2 + 7핀 케이블)."""
     x, y, z = *g.ZE08_XY, g.ZE08_Z
     b = box(x, y, z, g.ZE08_W, g.ZE08_H, g.ZE08_PCB)
     for hx, hy in g.BOLTS_ZE08:
@@ -234,18 +236,15 @@ def ze08(s, lab=True):
         k = (i - 3) * 1.25
         wire(s, [(q[1] + 5.8 + k, q[2] + 2, B + 5), (q[1] + 5.8 + k, q[2] + 2, B + 11), (18 + k * 0.6, 77, z + 1),
                  (19 + k * 0.4, cy + 2 + k, zt + 1.7), (x + 0.4, cy + k, zt + 1.7)], "#333333" if i % 2 else "#c0392b", 0.7)
-    p = g.SGP
-    s.add(box(p[1] + 0.7, p[2] + 2, B, 2.44, 2.44, 0.85), C["chip"])
     if lab:
         s.label("ZE08-CH2O (포름알데히드)\n볼트 2개 + 7핀 케이블", cx, cy - 4, zt + 4, "L")
         s.label("ZE08 7핀 커넥터 *", q[1] + 3, q[2] + 2, B + 5, "R")
-        s.label("SGP40 칩 (VOC)", p[1] + 2, p[2] + 3, B + 0.8, "L")
 
 
 def back_bo(s, lab=True, module=False, scd=True):
     if scd:
         empty_chip_pads(s, [g.SCD_CHIP_SITE])
-    mx, z1 = adafruit(s, g.SEN_BO_Z, "sen")
+    mx, z1 = adafruit(s, g.SEN_BO_Z, "sen" if scd else "sgp")
     _, z2 = adafruit(s, g.SHT_BO_Z, "sht")
     for x, y in g.BOLTS_BO:
         s.add(cyl(x, y, B, 4.5, g.SPACER_SEN), C["nylon"])
@@ -265,7 +264,7 @@ def back_bo(s, lab=True, module=False, scd=True):
         (scd_module if module else scd_board)(s, x, y)
     if lab:
         s.label("SHT45 보드 (Adafruit 5665)\n볼트로 맨 위에", mx - 4, 8, z2, "R")
-        s.label("SEN6x 보드 (Adafruit 6331)\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
+        s.label(("SEN6x 보드 (Adafruit 6331)" if scd else "SGP40 보드 (VOC, Adafruit 4829)") + "\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
         s.label("나일론 볼트·서포트 M2.5 *", *g.BOLTS_BO[0][:1], g.BOLTS_BO[1][1], z2 + 1.6, "R")
         s.label("STEMMA QT 커넥터 2개\n+ 보유 QT 케이블 50mm", g.QT1[1] + 2, g.QT1[2] + 2.2, B + 6, "R")
         if module:
@@ -275,7 +274,7 @@ def back_bo(s, lab=True, module=False, scd=True):
         elif scd:
             s.label("SCD41 보드 (Adafruit 5190, 새로 삼)\n볼트 4개 + QT 케이블", x + 9, y - 7, g.SCD_BZ + 1.6, "L")
             s.label("STEMMA QT 커넥터 (SCD41용)", g.QT3[1] + 3.4, g.QT3[2] + 2, B + 6, "R")
-        s.label("GH 6핀 커넥터\n(SEN68을 바로 이을 때)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
+        s.label("GH 6핀 커넥터\n" + ("(SEN68을 바로 이을 때)" if scd else "(SEN63C 케이블)"), gh[1] + 2, gh[2] + 6, B + 4.3, "R")
 
 
 SEN = (24.2, 0.5, 25.6, 55.2)

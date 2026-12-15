@@ -84,6 +84,8 @@ BOLTS_SCD = [(AD_SCD[0] + x, AD_SCD[1] + y) for x in (2.54, 22.86) for y in (2.5
 SEN_AREA = (24.2, 0.5, 25.6, 55.2, "dash")
 ZE07 = ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid")
 SHT_BO = ("SHT45 보드|+ SEN6x 보드|(겹쳐 볼트)", *SHT_XY, BO_W, BO_H, "solid")
+# 기본안: SEN63C는 GH에 바로 잇고, SEN6x 보드 층에 SGP40 보드 (Adafruit 4829, 외곽·구멍이 SHT45 보드와 같음)를 QT1로
+SHT_SGP_BO = ("SHT45 보드|+ SGP40 보드|(겹쳐 볼트)", *SHT_XY, BO_W, BO_H, "solid")
 SCD_BO = ("SCD41 보드 (Adafruit 5190)", *AD_SCD, "solid")
 SCD_MOD = ("SCD41 모듈", *SCD_XY, SCD_W, SCD_H, "dash")
 SCD_SOCK = ("1×4 소켓", SCD_C[0] - 5.1, SCD_XY[1] + SCD_H - 1.5 - 1.25, 10.2, 2.5)  # 핀 줄은 짧은 변에서 1.5
@@ -110,13 +112,14 @@ VARIANTS = {
     "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), SHT_BO, SCD_BO, ZE07, QT1, QT2, QT3, (*GH_SITE, "solid")],
                [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK]),
     "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD, []),
-    "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_BO, ZE07, QT1, QT2, SGP, ZE08, ZE08_CN, (*GH_SITE, "solid")],
-                [SHT_CHIP_SITE, SHT_0R]),
+    "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_SGP_BO, ZE07, QT1, QT2, ZE08, ZE08_CN, (*GH_SITE, "solid")],
+                [SHT_CHIP_SITE, SHT_0R, SGP[:5]]),
     "BASE_SMT": ([("SEN63C (뒷벽)", *SEN_AREA), ZE07, SGP, ZE08, ZE08_CN] + SMT, []),
 }
 # 떠 있는 것은 발 (소켓·서포트)만 PCB 면에 닿음 (X, Y, 폭, 높이)
 SOCKETS = {
     SHT_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_BO],
+    SHT_SGP_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_BO],
     SCD_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_SCD],
     ZE08[0]: [("서포트", x - 2, y - 2, 4.0, 4.0) for x, y in BOLTS_ZE08],
     ZE07[0]: [("2.0 줄1", 0.8, ZE_XY[1] + 0.3, 22.4, 2.0), ("2.0 줄2", 0.8, ZE_XY[1] + 23.1, 22.4, 2.0)],
@@ -191,6 +194,7 @@ def solids():
         "ZE07 PCB": b(zx, zy, 22.4, 25.4, PCB_BACK, PCB_BACK + ZE_SOCKET + ZE_PCB),
         "ZE07 캔": b(zx + 1.2, zy + 2.7, 20, 20, PCB_BACK + ZE_SOCKET + ZE_PCB, ZE_TOP),
         "SEN6x 보드": b(*SHT_XY, BO_W, BO_H, SEN_BO_Z, SEN_BO_TOP),
+        "SGP40 보드": b(*SHT_XY, BO_W, BO_H, SEN_BO_Z, SEN_BO_Z + BO_T + QT_H),
         "SHT45 보드": b(*SHT_XY, BO_W, BO_H, SHT_BO_Z, SHT_TOP),
         "SCD41 보드": b(*AD_SCD, SCD_BZ, SCD_TOP),
         "ZE08": b(*ZE08_XY, ZE08_W, ZE08_H, ZE08_Z, ZE08_TOP),
@@ -214,7 +218,7 @@ def cables():
         "SCD41 보드 QT": (AD_SCD[0] - PLUG, AD_SCD[0], qy - 2.5, qy + 2.5, SCD_BZ + BO_T, SCD_BZ + BO_T + QT_H),
         "PCB GH": (GH_SITE[1] + GH_SITE[3], GH_SITE[1] + GH_SITE[3] + PLUG, GH_SITE[2], GH_SITE[2] + GH_SITE[4], PCB_BACK, PCB_BACK + 4.3),
     }
-    base = {k: v for k, v in alt.items() if k not in ("QT3", "SCD41 보드 QT")}
+    base = {k.replace("SEN6x", "SGP40"): v for k, v in alt.items() if k not in ("QT3", "SCD41 보드 QT", "SEN6x 보드 GH")}
     base["ZE08 케이블"] = (ZE08_XY[0] - PLUG, ZE08_XY[0], ZE08_C[1] - 5.3, ZE08_C[1] + 5.3, ZE08_Z + ZE08_PCB, ZE08_Z + ZE08_PCB + 3.4)
     base["ZE08 PCB 플러그"] = (ZE08_CN[1], ZE08_CN[1] + ZE08_CN[3], ZE08_CN[2], ZE08_CN[2] + ZE08_CN[4], PCB_BACK + 5, PCB_BACK + 5 + PLUG)
     return {"ALT_BO": alt, "BASE_BO": base}
@@ -226,7 +230,7 @@ def cable_check():
         return min(min(a[i + 1], b[i + 1]) - max(a[i], b[i]) for i in (0, 2, 4))
     out = []
     for k, cs in cables().items():
-        skip = {"ALT_BO": ("ZE08", "ZE08 커넥터"), "BASE_BO": ("SCD41 보드",)}[k]
+        skip = {"ALT_BO": ("ZE08", "ZE08 커넥터", "SGP40 보드"), "BASE_BO": ("SCD41 보드", "SEN6x 보드")}[k]
         sol = {n: v for n, v in solids().items() if n not in skip}
         names = list(cs)
         for i, n in enumerate(names):
@@ -373,7 +377,7 @@ def panel(o, ox, oy, title, items, empty=(), bolts=BOLTS_BO + BOLTS_SCD):
         cx, ty, size = x + w / 2, fy(y, h) + h / 2 + 0.8, 10
         if name.startswith("S3"):
             cx -= 2.6                     # 안테나 빗금 피함
-        elif name == SHT_BO[0]:
+        elif name in (SHT_BO[0], SHT_SGP_BO[0]):
             ty, size = fy(y, h) + 2.6, 8.5  # 아래 빈 칩 자리와 안 겹치게 위로
         elif name == SCD_BO[0]:
             ty, size = fy(y, h) + h - 4.5, 7.5
