@@ -1,5 +1,7 @@
 # 추적표 (REQ ↔ DES ↔ DEC ↔ 코드·시험 ↔ VER)
 
+> **어느 안**: 두 안 공통 (수작업 안 v2 / PCB 보드 안). 구현·확인 상태는 v2 기기 기준, PCB판은 [10절](#10-pcb판-전용-pcb). [두 안 비교](README.md#두-안-한눈에)
+
 요구사항마다 설계·결정·코드·시험·검증 방법과 지금 상태를 잇는 표. 무엇이 구현됐고 실물에서 확인됐는지 볼 때 봄.
 
 - 요구사항 [requirements.md](requirements.md) · 설계 [design.md](design.md) · 결정 [decisions.md](decisions.md) · 옛 ID [id-map.md](id-map.md)

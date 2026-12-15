@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-15 수작업 안 (v2) / PCB 보드 안을 문서마다 구분, 1대 값은 전부 새로 살 때로 다시 정리 (v2 291,110원, PCB 2층 272,720~293,720원)(사용자 "완전 모두 살 경우를 가정해줘.") — 문서 영향: docs/cost.md, README.md, docs/spec/README.md, docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/project-log.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-15 PCB판에 센서 레일을 NodeMCU 3.3V에서 받는 예비 자리 (기본 열림)(사용자 "네, 넣기"), 만능기판에서 NodeMCU 3.3V로 모든 센서 동작 관찰, 기간·ZE07 포함 여부 미확인(사용자 "내가 만능기판에 NodeMCU 의 3.3V 을 써서도 모든 센서를 잘 썼는데") — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 LDO 자리는 후보 셋 겸용 (업체 TLV1117LV33 / 보유 칩 / 보유 모듈), 임시 기본값 TLV1117LV33 (확정 아님)(사용자 "아니면 HW-764 도 있으니까 이것도 후보군으로 생각해봐봐") — 문서 영향: docs/spec/requirements.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-15 PCB판 회로도 단계 시작 승인, 배치 851b27e 기준, 회로도와 ERC까지. 미정 항목은 추천안을 임시 기본값으로 (확정 아님)(사용자 "네, 시작") — 문서 영향: docs/project-log.md — 반영: ☑

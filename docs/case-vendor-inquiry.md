@@ -1,5 +1,7 @@
 # 포맥스 CNC 가공 문의 (업체에 보낼 초안)
 
+> **어느 안**: 수작업 안 (v2). PCB 보드 안은 [PCB 개념 설계](pcb/concept.md) · [두 안 비교](../README.md#두-안-한눈에)
+
 - 아래 "보낼 글 (v2 본 가공)"을 그대로 복사해 보내면 됨. `[ ]` 자리만 채움
 - 첨부: [case-sheet-layout.dxf](draft/v2/case-sheet-layout.dxf) (본 가공 v2) + 미리보기 [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg)도[^files]
 - 시험 조각 문의 (2026-12-09)는 보냈고 실측 끝 (2026-12-12, [측정 기록](measurements/2026-12-09-fit-coupon.md)) → 맨 아래 "지난 글"

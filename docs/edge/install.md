@@ -1,5 +1,7 @@
 # Edge 드라이버 설치 절차
 
+> **어느 안**: 두 안 공통 (수작업 안 v2 / PCB 보드 안). [두 안 비교](../../README.md#두-안-한눈에)
+
 SmartThings Edge 드라이버를 시험·등록·허브 설치하고 측정기를 앱에 추가하는 절차.
 드라이버 이름 `BwAQM10in1 Air Quality (LAN)`, 기기 모델 `BwAQM10in1` (제조사 `BwHome`, 2026-12-03).
 

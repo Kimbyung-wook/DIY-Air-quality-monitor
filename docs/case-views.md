@@ -1,5 +1,7 @@
 # 케이스 제작 그림 (바깥 6면 · 아이소메트릭 · 뚜껑 뗀 조립 상태)
 
+> **어느 안**: 수작업 안 (v2). PCB 보드 안은 [PCB 개념 설계](pcb/concept.md) · [두 안 비교](../README.md#두-안-한눈에)
+
 - 그림: [draft/v2/case-views.svg](draft/v2/case-views.svg) · 미리보기 [case-views-preview.png](draft/v2/case-views-preview.png)
 - 생성기: [`gen_case_views.py`](gen_case_views.py) (`python docs/gen_case_views.py`) ← `gen_case_isometric.scene()` ← [`gen_fold_case_draft.py`](gen_fold_case_draft.py) 값 그대로[^src]
 - 기준: 도면 **v2** (가공 보정 반영 2026-12-12), 포맥스 3T, DES-HW-01

@@ -14,12 +14,32 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 SmartThings �
 | 전원 | USB 5V 유선 전원만[^power] | [전원 트리](#전원-트리) |
 | 화면·입력 | 2.4" 240×320 SPI TFT (기본 ILI9341 + XPT2046), 256색, 입력은 터치만[^input] | [화면·터치 상태 머신](#화면터치-상태-머신) |
 | 케이스 | 포맥스 3T Z접기 판 3장 + 포맥스 케이스, 바깥 57 × 100 × 62.6 mm (도면 v2, 시험 조각 실측 반영) | [케이스](#케이스-포맥스-cnc-폴드-판-초안-5) |
-| 진행 | 센서 3종·화면·허브 연동 실물 확인, ZE07-CO·전원 실측·케이스 남음 | [진행 상황](#진행-상황) |
+| 진행 | 센서 3종·화면·허브 연동 실물 확인, v2 케이스 가공 주문함 (2026-12-14), ZE07-CO·전원 실측·조립 남음. PCB 보드 안은 회로도 단계 | [진행 상황](#진행-상황) |
+
+위 표와 아래 전원·배선·케이스 절은 **수작업 안 (v2)** 기준.
+
+## 두 안 한눈에
+
+| | **수작업 안 (v2)** | **PCB 보드 안** (문서 표기: PCB판) |
+|---|---|---|
+| 상태 | 부품 보유, 케이스 본 가공 주문함 (2026-12-14), **조립 전** | 개념 설계 끝, **회로도 단계** (2026-12-15 시작). 레이아웃·주문은 아직 |
+| 모양 | Z접기 판 3장에 모듈을 붙이고 선으로 이음 | PCB 한 장 (50.6 × 86): 앞면 화면·MCU·전원, 뒷면 센서 |
+| 케이스 | 포맥스 3T, 바깥 57 × 100 × 62.6. 도면 `docs/draft/v2/` | 따로 새로 설계 (도면 전), 안쪽 깊이 48.3으로 더 얇음. 도면 자리 `docs/draft/pcb-v1/` |
+| 전원 | 보드 USB-C → 5V 핀 → AMS1117 모듈 1개 (센서 3.3V) | 보드 USB-C → 5V 핀 → 센서용 3.3V 레귤레이터 3개 (A·B·C) |
+| 센서 | SEN68 · SCD41 · SHT45 · ZE07-CO | 같은 구성, 또는 SEN63C + SGP40 + ZE08 + SHT45 + ZE07-CO |
+| 센서 연결 | 점퍼·케이블을 전원 레인에 꽂거나 납땜 | 커넥터 (QT·GH)와 소켓에 꽂음 |
+| 손납땜 | 여러 곳 (NodeMCU, 레인, 캡 등) | 화면 4핀 핀헤더만 |
+| 1대 값 (전부 새로 살 때) | [cost.md](docs/cost.md) | [cost.md](docs/cost.md) |
+| 기준 문서 | [제작 매뉴얼](docs/build-manual.md) · [배선 하네스](docs/wiring-harness.md) · [제작 규칙](docs/spec/fabrication.md) | [PCB 개념 설계](docs/pcb/concept.md) · [PCB판 요구](docs/spec/requirements.md#11-pcb판-전용-pcb) |
+
+- 두 안이 함께 쓰는 것: NodeMCU-32S, 펌웨어, 화면 설계, Edge 드라이버, [docs/spec](docs/spec/README.md)의 공통 요구·설계
+- PCB 보드 안은 v2를 대신하지 않음. 나눈 기준은 [적용 범위](docs/spec/requirements.md#적용-범위-v2--pcb판)
 
 관련 문서:
 
 - 화면 설계: [UI_DESIGN.md](UI_DESIGN.md)
 - 센서 정리: [docs/sensors.md](docs/sensors.md)
+- 1대 값 (두 안): [docs/cost.md](docs/cost.md)
 - 부품·구매 이력: [docs/project-log.md](docs/project-log.md)
 - 요구사항별 구현·검증 상태: [docs/spec/traceability.md](docs/spec/traceability.md)
 
@@ -54,6 +74,8 @@ Sensirion 3종은 I2C, ZE07-CO는 UART 수신 전용으로 붙음.
 USB 5V 하나로 받아 MCU 레일(보드 LDO)과 센서 레일(AMS1117)을 나눠 씀.
 
 ### 전원 트리
+
+> 수작업 안 (v2)
 
 ```mermaid
 flowchart LR
@@ -133,6 +155,8 @@ TFT 백라이트 (DES-HW-05, 실측 필요):
 
 ### 본 보드 배선 (NodeMCU-32S)
 
+> 수작업 안 (v2)
+
 ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO.
 
 **본 구성 (케이스에 넣는 배선)**: USB-C → 보드 5V 핀 → 5V 레인 → AMS1117 센서 3.3V 레일, TFT VCC·ZE07은 5V 레인, 1000µF ×2, 전압 분압 GPIO 34·35 (DES-PWR-01~03).
@@ -168,6 +192,8 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 - 자세한 방법 (처음 보는 사람용 안내서, PowerShell 기준): [docs/firmware-upload.md](docs/firmware-upload.md)
 
 ### 케이스 (포맥스 CNC, 폴드 판 초안 5)
+
+> 수작업 안 (v2)
 
 포맥스 3T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01). 도면 v2 = 시험 조각 실측으로 가공 보정 (2026-12-12), 제작 순서는 [build-manual](docs/build-manual.md).
 
@@ -474,7 +500,10 @@ airqualitymonitor/
     ├── spec/          # 요구사항·설계·결정·추적표 (기준)
     ├── sensors.md     # 센서 4종 연결·동작·보정·한계
     ├── datasheets/    # 데이터시트 목록 (PDF는 git에 넣지 않음)
+    ├── cost.md        # 1대 값: 수작업 안 (v2) / PCB 보드 안
     ├── project-log.md # 부품·구매·진행 이력
+    ├── build-manual.md, wiring-harness.md  # v2 제작 매뉴얼·선 목록
+    ├── pcb/           # PCB 보드 안 개념 설계
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: fritzing = 본 구성 전체 (gen_wiring_full.py) · nodemcu32s = bring-up. 옛 S3·ESP8266 그림은 old/wiring/
@@ -497,7 +526,7 @@ airqualitymonitor/
 - 이 보드를 본 MCU 보드로 정함 (DEC-HW-14, ESP32-S3에서 변경)
 - USB 업로드: BOOT 누른 채 EN → esptool `--before no_reset`
 - OTA(`env:esp32_ota`): 2026-12-04 실물 확인 (두 번 성공, 틀린 토큰 거부)
-- 시험: native 254개, 드라이버 74개 통과[^tests-old]
+- 시험: native 254개 (2026-12-04, 최신은 [릴리스 기록](docs/releases.md)), 드라이버 74개 통과[^tests-old]
 
 - 펌웨어 리팩토링·용량 다이어트 완료 (2026-12-04)
   - 글꼴 서브셋으로 앱 약 1.2MB (bin 1.25MB, 새 앱 칸 68%)
@@ -505,13 +534,14 @@ airqualitymonitor/
 
 진행 중:
 
-- 제작 매뉴얼 [docs/build-manual.md](docs/build-manual.md), 케이스 v2 본 가공 주문 준비
+- 제작 매뉴얼 [docs/build-manual.md](docs/build-manual.md), 케이스 v2 본 가공은 2026-12-14 주문
+- PCB 보드 안: 회로도 단계 ([개념 설계](docs/pcb/concept.md))
 
 남은 것:
 
 - ZE07-CO 연결
 - 전원 실측 (보드 USB-C → 5V 핀 경로 포함)
-- 케이스: 포맥스 CNC 폴드 판 초안 5 → ~~시험 조각~~ (끝) → v2 본 가공 → 조립 (DEC-HW-13)
+- 케이스: 포맥스 CNC 폴드 판 초안 5 → ~~시험 조각~~ (끝) → v2 본 가공 (주문함) → 조립 (DEC-HW-13)
 - 보정·24시간 시험
 
 ---
