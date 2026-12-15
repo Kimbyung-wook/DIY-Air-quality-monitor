@@ -13,12 +13,12 @@
 <text x='52.0' y='348.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT1</text>
 <rect x='95.0' y='333.0' width='34.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='112.0' y='348.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT2</text>
-<rect x='156.5' y='95.9' width='127.5' height='115.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='220.2' y='157.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (볼트 2 + 케이블)</text>
-<rect x='70.0' y='61.5' width='58.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='99.0' y='76.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 7핀</text>
-<rect x='55.0' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='66.2' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
+<rect x='156.5' y='63.5' width='127.5' height='115.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='220.2' y='125.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (볼트 2 + 케이블)</text>
+<rect x='58.0' y='61.5' width='58.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='87.0' y='76.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 7핀</text>
+<rect x='62.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='73.8' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
 <rect x='62.0' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='79.5' y='424.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
 <rect x='102.0' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -29,12 +29,15 @@
 <circle cx='47.7' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='111.2' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='111.2' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='169.2' cy='197.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='169.2' cy='108.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='270.8' cy='197.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='270.8' cy='108.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='166.5' cy='200.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='166.5' cy='105.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='169.2' cy='162.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='169.2' cy='73.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='270.8' cy='162.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='270.8' cy='73.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='45.2' cy='175.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='108.7' cy='175.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='45.2' cy='74.2' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='166.5' cy='168.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='166.5' cy='73.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <text x='340.0' y='45.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>BASE_SMT — 실장형</text>
 <rect x='340.0' y='60.0' width='255.0' height='430.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='461.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -43,28 +46,31 @@
 <text x='400.0' y='270.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
 <rect x='438.0' y='450.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='447.5' y='469.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SGP</text>
-<rect x='466.5' y='95.9' width='127.5' height='115.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='530.2' y='157.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (볼트 2 + 케이블)</text>
-<rect x='380.0' y='61.5' width='58.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='409.0' y='76.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 7핀</text>
+<rect x='466.5' y='63.5' width='127.5' height='115.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='530.2' y='125.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 (볼트 2 + 케이블)</text>
+<rect x='368.0' y='61.5' width='58.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='397.0' y='76.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE08 7핀</text>
 <rect x='372.0' y='404.0' width='35.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='389.5' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 칩</text>
 <rect x='412.0' y='409.0' width='16.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='420.0' y='425.5' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
-<rect x='365.0' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='376.2' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
+<rect x='372.5' y='127.5' width='22.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='383.8' y='159.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GH</text>
 <circle cx='357.7' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='357.7' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='421.2' cy='472.3' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='421.2' cy='370.7' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='479.2' cy='197.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='479.2' cy='108.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='580.8' cy='197.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='580.8' cy='108.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='476.5' cy='200.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
-<circle cx='476.5' cy='105.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='479.2' cy='162.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='479.2' cy='73.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='580.8' cy='162.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='580.8' cy='73.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='355.2' cy='175.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='418.7' cy='175.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='355.2' cy='74.2' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='476.5' cy='168.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='476.5' cy='73.5' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <text x='30.0' y='20.0' font-size='13' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷면 (뒷벽 쪽), 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07</text>
 <text x='30.0' y='515.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리</text>
-<text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>동그라미 = 볼트 구멍 Ø2.7 (8개, 겹친 두 곳은 ZE08과 같이 쓰는 긴 구멍), QT1~3 = STEMMA QT, GH = SEN68 케이블</text>
-<text x='30.0' y='555.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈용 (2순위), 0Ω = 칩 분리</text>
+<text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>동그라미 = 볼트 구멍 (11개, 겹친 두 곳은 ZE08과 같이 쓰는 긴 구멍), QT1~4 = STEMMA QT (QT4만 5V), GH = SEN6x 바로 (늘 실장)</text>
+<text x='30.0' y='555.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (2순위), 바꿈 자리 = 그 소켓의 핀 순서 바꿈, 0Ω = 칩 분리</text>
 </svg>

@@ -1,0 +1,46 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='1216' height='528' viewBox='0 0 760 330'><rect width='100%' height='100%' fill='white'/><defs><pattern id='hatch' width='6' height='6' patternUnits='userSpaceOnUse' patternTransform='rotate(45)'><line x1='0' y1='0' x2='0' y2='6' stroke='#888' stroke-width='1'/></pattern><marker id='arr' markerWidth='8' markerHeight='8' refX='6' refY='4' orient='auto'><path d='M0,0 L8,4 L0,8 z'/></marker></defs>
+<text x='20.0' y='25.0' font-size='14' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 (보유 SCD41 모듈)의 핀 순서 바꿈 자리</text>
+<text x='20.0' y='57.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>VCC ↔ GND 기본 (공장 실장)</text>
+<rect x='50.0' y='85.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='60.0' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 1</text>
+<rect x='110.0' y='85.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='120.0' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GND</text>
+<rect x='50.0' y='145.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='60.0' y='180.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>VCC</text>
+<rect x='110.0' y='145.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='120.0' y='180.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 2</text>
+<rect x='60.0' y='89.0' width='60.0' height='12.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='60.0' y='149.0' width='60.0' height='12.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='210.0' y='57.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>바꿈: 90° 돌려 납땜</text>
+<rect x='240.0' y='85.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='250.0' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 1</text>
+<rect x='300.0' y='85.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='310.0' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>GND</text>
+<rect x='240.0' y='145.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='250.0' y='180.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>VCC</text>
+<rect x='300.0' y='145.0' width='20.0' height='20.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='310.0' y='180.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 2</text>
+<rect x='244.0' y='95.0' width='12.0' height='60.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='304.0' y='95.0' width='12.0' height='60.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='410.0' y='60.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>빗금 = 0Ω 0603</text>
+<text x='410.0' y='85.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>VCC와 GND는 대각선이라</text>
+<text x='410.0' y='105.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>나란한 두 개로는 단락이 안 됨</text>
+<text x='20.0' y='230.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>SDA ↔ SCL — 납땜 점퍼 2개 (가운데 = 소켓 핀)</text>
+<rect x='40.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='52.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCL</text>
+<rect x='75.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='87.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 3</text>
+<rect x='110.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='122.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SDA</text>
+<rect x='65.0' y='260.0' width='10.0' height='5.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='230.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='242.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SDA</text>
+<rect x='265.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='277.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>핀 4</text>
+<rect x='300.0' y='250.0' width='25.0' height='25.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='312.5' y='295.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCL</text>
+<rect x='255.0' y='260.0' width='10.0' height='5.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<text x='410.0' y='250.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>빗금 = 처음부터 이어진 얇은 패턴</text>
+<text x='410.0' y='270.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>바꿀 때: 두 곳 모두 패턴을 자르고</text>
+<text x='410.0' y='290.0' font-size='12' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>반대쪽 두 패드를 납땜으로 이음</text>
+</svg>

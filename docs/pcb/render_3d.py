@@ -63,7 +63,7 @@ def cable(s, a, b, lift, via=()):
 
 def pcb(s):
     body = box(0, 0, F, g.IN_W, g.IN_H, g.PCB_T)
-    for x, y in g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_ZE08:
+    for x, y in g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN + g.BOLTS_ZE08:
         body -= cyl(x, y, F - 1, g.BOLT_HOLE, g.PCB_T + 2)
     cx, cy = g.SHT_XY[0] + g.BO_W / 2, g.SHT_XY[1] + g.BO_H / 2       # SHT45 칩 둘레 ㄷ자 열 차단 홈
     for q in ((cx - 4, cy - 4, 8, 1), (cx - 4, cy + 3, 8, 1), (cx - 4, cy - 4, 1, 8)):
@@ -72,35 +72,47 @@ def pcb(s):
 
 
 def front(s, lab=True, tft=False):
-    y0 = 58.0
+    x0, y0 = g.MOD_XY
     zs = F - g.LOW_SOCKET                        # 소켓 앞 끝
-    for y in (y0 + 1.4, y0 + 16.6):
-        s.add(box(0.5, y - 1.25, zs, 22.9, 2.5, g.LOW_SOCKET), C["sock"])
-        s.add(box(0.5, y - 1.25, zs - 2.5, 22.9, 2.5, 2.5), C["sock"])
+    for y in g.MCU_ROWS:
+        s.add(box(g.MCU_PIN0 - 1.27, y - 1.25, zs, 48.26, 2.5, g.LOW_SOCKET), C["sock"])
+        s.add(box(g.MCU_PIN0 - 1.27, y - 1.25, zs - 2.5, 48.26, 2.5, 2.5), C["sock"])
+        for i in range(19):                      # 뒷면 납땜 끝
+            s.add(cyl(g.MCU_PIN0 + i * 2.54, y, B, 1.5, 1.4), C["metal"])
     zb = zs - 2.5 - g.BOARD_T
-    s.add(box(0, y0, zb, g.MOD_W, g.MOD_H, g.BOARD_T), "#222a38")
-    s.add(box(-1.0, y0 + 4.5, zb - 3.2, 7.4, 9.0, 3.2), C["metal"])
-    s.add(box(10.5, y0 + 5.5, zb - 0.9, 7, 7, 0.9), C["chip"])
-    s.add(box(20.8, y0 + 4, zb - 1.0, 1.6, 10, 1.0), C["white"])
+    cy = y0 + g.MOD_H / 2
+    s.add(box(x0, y0, zb, g.MOD_W, g.MOD_H, g.BOARD_T), "#222a38")
+    s.add(box(x0 - 1.5, cy - 4.5, zb - 3.2, 7.3, 9.0, 3.2), C["metal"])
+    for yy in (cy - 9, cy + 6):
+        s.add(box(x0 + 1.5, yy, zb - 1.8, 4, 3, 1.8), C["white"])
+    s.add(box(x0 + 12, cy - 3, zb - 1.0, 6, 6, 1.0), C["chip"])
+    s.add(box(x0 + 23, cy - 9, zb - 0.8, 25.5, 18, 0.8), "#1b1b1b")
+    s.add(box(x0 + 24, cy - 8, zb - 3.2, 17, 16, 2.4), C["metal"])
+    for i in range(4):
+        s.add(box(x0 + 43, cy - 8 + i * 4.4, zb - 0.95, 4.5, 1.0, 0.15), "#c8a84e")
+    q = next(i for i in g.FRONT if i[0] == "시프터")
+    for i in range(2):
+        s.add(box(q[1] + 0.8 + i * 3, q[2] + 2, F - 1.1, 1.4, 2.9, 1.1), C["chip"])
     s.add(box(8.0, 78.75, g.TFT_HDR_BOT, 35.6, 2.5, F - g.TFT_HDR_BOT), C["sock"])
     for i in range(3):
         s.add(box(29.5 + i * 6.3, 41, F - 1.2, 2.9, 1.6, 1.2), C["chip"])
         for dx in (-0.4, 2.2):
             s.add(box(29.3 + dx + i * 6.3, 43.6, F - 0.9, 1.6, 1.2, 0.9), "#b08d57")
-    s.add(cyl(8.0, 49.5, F - 7.7, 6.3, 7.7), C["metal"])
+    s.add(cyl(8.0, 48.0, F - 7.7, 6.3, 7.7), C["metal"])
     for i in range(4):
-        s.add(box(13.5 + i * 2.3, 48.5, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
+        s.add(box(13.5 + i * 2.3, 47, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
     b = next(i for i in g.FRONT if i[0] == "부저")
     s.add(box(b[1], b[2], F - g.BUZ_T, g.BUZ, g.BUZ, g.BUZ_T) - cyl(b[1] + 4.25, b[2] + 4.25, F - g.BUZ_T - 0.1, 2.0, 1.0), C["sock"])
     s.add(box(14.5, 39, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
     s.add(box(18.8, 39, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
     if lab:
         s.label("TFT 14핀 암 소켓 (화면을 바로 꽂음)", 30, 80, g.TFT_HDR_BOT, "R")
-        s.label("ESP32-S3 SuperMini *\n(소켓에 꽂음)", 14, 71, zb, "L")
-        s.label("USB-C: 전원·업로드", 1.5, 67, zb - 3, "L")
-        s.label("안테나", 21.6, 65, zb - 1, "R")
-        s.label("5V 벌크 캡 *", 8, 50, F - 7.7, "L")
-        s.label("전압 측정 저항", 18, 49.5, F - 0.5, "R")
+        s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
+        s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
+        s.label("안테나", 47, 61, zb - 1, "R")
+        s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
+        s.label("5V 벌크 캡 *", 8, 48, F - 7.7, "L")
+        s.label("전압 측정 저항", 18, 48, F - 0.5, "R")
         s.label("3.3V 레귤레이터 3개\n(센서마다 따로)", 43, 42, F - 1, "R")
         s.label("부저", 7, 39, F - 3.3, "L")
         s.label("부저 구동", 20, 39.5, F - 1, "R")
@@ -139,7 +151,7 @@ def back_smt(s, lab=True):
     for site in (g.SHT_0R, g.SCD_0R):
         for i in range(3):
             s.add(box(site[1] + 0.8, site[2] + 0.2 + i * 1.6, B, 1.6, 0.8, 0.5), C["chip"])
-    x, y = g.SCD_C
+    x, y = g.SCD_CHIP
     s.add(box(x - 5.05, y - 5.05, B, 10.1, 10.1, 0.8), C["white"])
     s.add(box(x - 4.25, y - 4.25, B + 0.8, 8.5, 8.5, 5.5), C["metal"])
     s.add(box(x - 2.5, y - 2.5, B + 6.3, 5, 5, 0.1), "#ffffff")
@@ -151,14 +163,14 @@ def back_smt(s, lab=True):
         s.label("SCD41 칩 (CO2)", x, y, B + 6.3, "L")
         s.label("0Ω 3개 (칩 분리용)", g.SCD_0R[1] + 1.6, g.SCD_0R[2] + 2, B + 0.5, "L")
         s.label("GH 6핀 커넥터\n(SEN68 케이블)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
-        s.label("빈 볼트 구멍 Ø2.7\n(브레이크아웃용, 8개)", *g.BOLTS_BO[1], B, "R")
+        s.label("빈 볼트 구멍 Ø2.7\n(브레이크아웃용, 11개)", *g.BOLTS_BO[1], B, "R")
 
 
-def adafruit(s, z, kind):
+def adafruit(s, z, kind, xy=None, bolts=None):
     """25.4 × 17.78 보드를 세로로 (구멍 4, QT 커넥터 위·아래)."""
-    x, y = g.SHT_XY
+    x, y = xy or g.SHT_XY
     b = box(x, y, z, g.BO_W, g.BO_H, g.BO_T)
-    for hx, hy in g.BOLTS_BO:
+    for hx, hy in [(x + i, y + j) for i in (2.54, 15.24) for j in (2.54, 22.86)]:
         b -= cyl(hx, hy, z - 1, 2.5, 4)
     s.add(b, {"sht": C["bo"], "sgp": "#2f6b4f"}.get(kind, "#7a2454"))
     zt = z + g.BO_T
@@ -199,8 +211,8 @@ def scd_board(s, x, y):
     s.add(box(cx - 2.5, q[2] + 1.0, B + 3.2, 5, 2.4, 3.2), C["white"])
     for i, c in enumerate(("#d0312d", "#222222", "#e0b400", "#2a62c9")):
         k = (i - 1.5) * 0.9
-        wire(s, [(cx + k, cy, B + 6), (cx + k, cy, B + 8.5), (20.5 + k, 76, zt + 2),
-                 (20.5 + k * 0.5, a[1] + 13 + k, zt + 1.5), (a[0] + 0.5, a[1] + 11.43 + k, zt + 1.5)], c)
+        wire(s, [(cx + k, cy, B + 6), (cx + k, cy, B + 9.5), (21.5 + k, 79.5, zt + 1),
+                 (21.5 + k * 0.5, a[1] + 12 + k, zt + 2), (a[0] + 0.5, a[1] + 11.43 + k, zt + 1.5)], c)
 
 
 def scd_module(s, x, y):
@@ -209,9 +221,9 @@ def scd_module(s, x, y):
     s.add(box(*k[1:3], B, *k[3:], g.SCD_SOCKET), C["sock"])
     s.add(box(*k[1:3], B + g.SCD_SOCKET, *k[3:], g.HDR_PLASTIC), C["sock"])
     s.add(box(mx, my, g.SCD_Z, g.SCD_W, g.SCD_H, 1.55), "#2f2f7a")
-    s.add(box(mx + 2, my + 1, B, g.SCD_W - 4, 4, g.SCD_Z - B), "#777777")       # 받침 폼
+    s.add(box(mx + 2, my + g.SCD_H - 5, B + 1.5, g.SCD_W - 4, 4, g.SCD_Z - B - 1.5), "#777777")       # 받침 폼
     for i in range(4):
-        s.add(cyl(x - 3.81 + i * 2.54, my + g.SCD_H - 1.5, g.SCD_Z + 1.55, 1.7, 0.8), C["metal"])
+        s.add(cyl(x - 3.81 + i * 2.54, my + 1.5, g.SCD_Z + 1.55, 1.7, 0.8), C["metal"])
     scd_sensor(s, x, y, g.SCD_Z + 1.55)
 
 
@@ -229,52 +241,77 @@ def ze08(s, lab=True):
     s.add(box(cx - 7, cy - 7.5, zt, 14, 15, g.ZE08_CAN), C["sock"])
     s.add(cyl(cx, cy, zt + g.ZE08_CAN, 11, 0.1), C["white"])
     s.add(box(x, cy - 5.3, zt, 4.5, 10.6, 3.4), C["white"])
-    s.add(box(42, y + 6, B, 6, 11, g.SPACER_ZE08), "#777777")          # 반대쪽 받침 폼
+    s.add(box(42, y + 2, B, 6, 11, g.SPACER_ZE08), "#777777")          # 반대쪽 받침 폼
     q = g.ZE08_CN
     s.add(box(q[1], q[2], B, q[3], q[4], 5.0), C["white"])
     for i in range(7):
         k = (i - 3) * 1.25
-        wire(s, [(q[1] + 5.8 + k, q[2] + 2, B + 5), (q[1] + 5.8 + k, q[2] + 2, B + 11), (18 + k * 0.6, 77, z + 1),
-                 (19 + k * 0.4, cy + 2 + k, zt + 1.7), (x + 0.4, cy + k, zt + 1.7)], "#333333" if i % 2 else "#c0392b", 0.7)
+        wire(s, [(q[1] + 5.8 + k, q[2] + 2, B + 5), (q[1] + 5.8 + k, q[2] + 2, B + 11), (17.5 + k * 0.6, 80, z + 1),
+                 (19 + k * 0.4, cy + 1 + k, zt + 1.7), (x + 0.4, cy + k, zt + 1.7)], "#333333" if i % 2 else "#c0392b", 0.7)
     if lab:
         s.label("ZE08-CH2O (포름알데히드)\n볼트 2개 + 7핀 케이블", cx, cy - 4, zt + 4, "L")
         s.label("ZE08 7핀 커넥터 *", q[1] + 3, q[2] + 2, B + 5, "R")
 
 
-def back_bo(s, lab=True, module=False, scd=True):
+def back_bo(s, lab=True, module=False, scd=True, sen=True):
+    """scd=False면 기본안 (SHT45 아래에 SGP40). sen=False면 SEN6x를 PCB GH에 바로."""
+    sen = sen and scd
     if scd:
         empty_chip_pads(s, [g.SCD_CHIP_SITE])
-    mx, z1 = adafruit(s, g.SEN_BO_Z, "sen" if scd else "sgp")
-    _, z2 = adafruit(s, g.SHT_BO_Z, "sht")
+    mx, z2 = adafruit(s, g.SHT_BO_Z, "sht")
+    z1 = adafruit(s, g.SEN_BO_Z, "sgp")[1] if not scd else None
     for x, y in g.BOLTS_BO:
-        s.add(cyl(x, y, B, 4.5, g.SPACER_SEN), C["nylon"])
-        s.add(cyl(x, y, z1, 4.5, g.SPACER_SHT), C["nylon"])
+        if scd:
+            s.add(cyl(x, y, B, 4.5, g.SHT_BO_Z - B), C["nylon"])
+        else:
+            s.add(cyl(x, y, B, 4.5, g.SPACER_SEN), C["nylon"])
+            s.add(cyl(x, y, z1, 4.5, g.SPACER_SHT), C["nylon"])
         s.add(cyl(x, y, z2, 4.5, 1.6), C["nylon"])
     top = g.SHT_XY[1] + g.BO_H
-    for c in (g.QT1, g.QT2) + ((g.QT3,) if scd else ()):
+    for c in (g.QT2,) + ((g.QT3,) if scd else (g.QT1,)):
         conn(s, c)
-    for c, z in ((g.QT1, z1), (g.QT2, z2)):
+    for c, z in ((g.QT2, z2),) + (() if scd else ((g.QT1, z1),)):
         cx = c[1] + 3.4
         s.add(box(cx - 2.5, c[2] + 1.0, B + 3.2, 5, 2.4, 3.2), C["white"])
         cable(s, (cx, c[2] + 2.2, B + 6), (mx, top - 0.5, z + 1.5), 2.0, [(0.5 * (cx + mx), top + 3.8, z + 1.2)])
-    gh = g.GH_SITE                                   # GH는 두 방식 모두 실장 (SEN68을 바로 이어도 됨)
+    gh = g.GH_SITE                                   # GH는 모든 변형에 실장
     s.add(box(gh[1], gh[2], B, gh[3], gh[4], 4.3), C["white"])
+    if sen:
+        sx, zt = adafruit(s, g.SEN_BO_Z, "sen", g.SEN_XY)
+        for x, y in g.BOLTS_SEN:
+            s.add(cyl(x, y, B, 4.5, g.SPACER_SEN), C["nylon"])
+            s.add(cyl(x, y, zt, 4.5, 1.6), C["nylon"])
+        q = g.QT4
+        s.add(box(q[1] + 0.75, q[2] + 0.4, B, 2.9, 6.0, g.BM_H), C["white"])
+        s.add(box(q[1] + 1, q[2] + 0.9, B + 3.2, 2.4, 5, 3.2), C["white"])
+        for i, c in enumerate(("#d0312d", "#222222", "#e0b400", "#2a62c9")):
+            k = (i - 1.5) * 0.9
+            wire(s, [(q[1] + 2.2, q[2] + 3.4 + k, B + 6), (q[1] + 2.2, q[2] + 2.5 + k, B + 9), (15 + k, 57 + k * 0.5, zt + 2.5),
+                     (sx + k, g.SEN_XY[1] - 2, zt + 1.5), (sx + k, g.SEN_XY[1] + 0.5, zt + 1.5)], c)
     x, y = g.SCD_C
     if scd:
         (scd_module if module else scd_board)(s, x, y)
+    w = g.SWAP
+    if module:                                       # 바꿈 자리 (1x4 소켓 아래)
+        for i in range(6):
+            s.add(box(w[1] + 1 + i * 1.2, w[2] + 1.2, B, 0.9, 1.8, 0.06), "#c8a84e")
+        for i in range(2):
+            s.add(box(w[1] + 9.5, w[2] + 0.6 + i * 1.8, B, 1.6, 0.8, 0.5), C["chip"])
     if lab:
-        s.label("SHT45 보드 (Adafruit 5665)\n볼트로 맨 위에", mx - 4, 8, z2, "R")
-        s.label(("SEN6x 보드 (Adafruit 6331)" if scd else "SGP40 보드 (VOC, Adafruit 4829)") + "\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
-        s.label("나일론 볼트·서포트 M2.5 *", *g.BOLTS_BO[0][:1], g.BOLTS_BO[1][1], z2 + 1.6, "R")
-        s.label("STEMMA QT 커넥터 2개\n+ 보유 QT 케이블 50mm", g.QT1[1] + 2, g.QT1[2] + 2.2, B + 6, "R")
+        s.label("SHT45 보드 (Adafruit 5665)\n볼트 4개 + QT 케이블", mx - 4, 8, z2, "R")
+        if not scd:
+            s.label("SGP40 보드 (VOC, Adafruit 4829)\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
+        s.label("STEMMA QT 커넥터 (3.3V)", g.QT2[1] + 4, g.QT2[2] + 2.2, B + 6, "R")
+        if sen:
+            s.label("SEN6x 보드 (Adafruit 6331)\n볼트 3개 + QT 케이블", g.SEN_XY[0] + 4, 76, g.SEN_BO_Z + 1.6, "R")
+            s.label("QT 커넥터 (5V, SEN6x 전용)\n레벨 시프터를 거침", g.QT4[1] + 2, g.QT4[2] + 2, B + 5, "L")
+        else:
+            s.label("GH 6핀 커넥터\n(" + ("SEN68" if scd else "SEN63C") + " 케이블을 바로)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
         if module:
-            s.label("보유 SCD41 모듈 (4핀)\n1×4 소켓에 꽂음", x - 4, y + 9, g.SCD_Z + 1.6, "L")
-            s.label("받침 폼 *", x - 2, g.SCD_XY[1] + 1, B + 5, "L")
-            s.label("QT 커넥터 (비움)", g.QT3[1] + 3, g.QT3[2] + 2, B + 4, "R")
+            s.label("보유 SCD41 모듈 (4핀)\n1×4 소켓에 꽂음", x - 4, y + 2, g.SCD_Z + 1.6, "L")
+            s.label("핀 순서 바꿈 자리", w[1] + 10, w[2] + 2, B + 0.5, "L")
         elif scd:
-            s.label("SCD41 보드 (Adafruit 5190, 새로 삼)\n볼트 4개 + QT 케이블", x + 9, y - 7, g.SCD_BZ + 1.6, "L")
-            s.label("STEMMA QT 커넥터 (SCD41용)", g.QT3[1] + 3.4, g.QT3[2] + 2, B + 6, "R")
-        s.label("GH 6핀 커넥터\n" + ("(SEN68을 바로 이을 때)" if scd else "(SEN63C 케이블)"), gh[1] + 2, gh[2] + 6, B + 4.3, "R")
+            s.label("SCD41 보드 (Adafruit 5190, 새로 삼)\n볼트 + QT 케이블", x + 9, y - 7, g.SCD_BZ + 1.6, "L")
 
 
 SEN = (24.2, 0.5, 25.6, 55.2)
@@ -299,10 +336,10 @@ def sen_cable(s, smt):
     if smt:
         gh = g.GH_SITE
         a = (gh[1] + gh[3], gh[2] + 5, B + 2.5)
-        pts = [a, (a[0] + 5, a[1] - 1, B + 4), (23.0, 57.5, B + 5), (23.7, 45, z), (24.4, 30, z)]
+        pts = [a, (a[0] + 5, a[1] - 1, B + 4), (23.0, 57.5, B + 7), (23.7, 45, z), (24.4, 30, z)]
     else:
-        a = (g.SHT_XY[0] + g.BO_W, g.SHT_XY[1] + 12.7, g.SEN_BO_Z + 3.5)
-        pts = [a, (a[0] + 3.2, a[1] + 1, a[2]), (22.6, 22, z + 2), (24.4, 30, z)]
+        a = (g.SEN_XY[0] + g.BO_W, g.SEN_XY[1] + 12.7, g.SEN_BO_Z + 3.5)
+        pts = [a, (a[0] + 4, a[1] - 2, a[2]), (23.4, 58, a[2] + 2), (24.0, 45, z + 6), (24.4, 30, z + 4)]
     for i in range(6):
         k = (i - 2.5) * 0.7
         wire(s, [(x, y, zz + k) for x, y, zz in pts], "#333333" if i % 2 else "#c0392b", 0.7)
@@ -313,7 +350,7 @@ def case(s, back=True, side_open=None, off=0.0):
     d = g.WALL_IN + g.WALL_T + WALL
     fw = box(-WALL, -WALL, -WALL, g.IN_W + 6, g.IN_H + 6, WALL) - box(4, 12.7, -WALL - 1, 43.4, 60.9, WALL + 2)
     s.add(fw, C["case"])
-    left = box(-WALL, -WALL, 0, WALL, g.IN_H + 6, d - WALL) - box(-WALL - 1, 60.55, 3.7, WALL + 2, 12.9, 7.0)
+    left = box(-WALL, -WALL, 0, WALL, g.IN_H + 6, d - WALL) - box(-WALL - 1, 58.7, 2.9, WALL + 2, 13.0, 7.0)
     s.add(left, C["case"])
     if side_open != "R":
         s.add(box(g.IN_W, -WALL, 0, WALL, g.IN_H + 6, d - WALL), C["case"])
@@ -338,7 +375,7 @@ def case(s, back=True, side_open=None, off=0.0):
 def tft(s):
     s.add(box(4, 4.5, 1.0, 43, 77, 1.6), "#8c1c1c")
     s.add(box(4.2, 12.9, -3.0, 42.6, 60.5, 4.0), "#151a22")
-    s.add(box(13, 9, 2.6, 25, 27, 3.0), C["metal"])
+    s.add(box(4.5, 20.3, 2.6, 17.6, 28, 3.0), C["metal"])   # SD 슬롯 (사진 추정, 왼쪽·오른쪽은 미확인)
     s.add(box(8, 78.75, 2.6, 35.6, 2.5, g.TFT_HDR_BOT - 2.6), C["sock"])
 
 
@@ -408,7 +445,7 @@ STAR = "* = 크기·높이가 가정. 부품은 상자 모양, 치수는 gen_con
 
 def main():
     s = Scene()
-    pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD)
+    pcb(s); front(s); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN)
     s.label("나일론 볼트 머리 (브레이크아웃 고정)", *g.BOLTS_BO[2], F - 1.6, "R")
     render(s, "front", "(a) PCB 앞면 — MCU·전원·화면 연결", ["앞에서 본 모습 (화면을 뺀 상태). PCB 51 × 86", STAR], (-0.35, 0.3, 1), BOARD, 52)
     back = (0.35, 0.3, -1)
@@ -417,11 +454,11 @@ def main():
     pcb(s); front(s, False); back_smt(s); ze07(s)
     render(s, "back-smt", "(b) PCB 뒷면 — 칩을 직접 실장 (ALT_SMT)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
-    pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_SCD); back_bo(s); ze07(s)
+    pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN); back_bo(s); ze07(s)
     render(s, "back-bo", "(c) PCB 뒷면 — 브레이크아웃을 볼트·QT 케이블로 장착 (ALT_BO)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
-    pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True); ze07(s)
-    render(s, "back-bo-module", "(c-2) PCB 뒷면 — SCD41 보드를 못 사면: 보유 4핀 모듈을 소켓에", [mirror + ". 나머지는 (c)와 같음", STAR], back, BOARD, 52)
+    pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True, sen=False); ze07(s)
+    render(s, "back-bo-module", "(c-2) PCB 뒷면 — SEN68은 PCB에 바로, SCD41은 보유 4핀 모듈을 소켓에", [mirror + ". 볼트 보드는 SHT45 하나뿐", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_ZE08); back_bo(s, scd=False); ze08(s); ze07(s)
     render(s, "back-base-bo", "(e) PCB 뒷면 — 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07 (BASE_BO)", [mirror + ". SEN63C는 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
@@ -431,21 +468,23 @@ def main():
         s = Scene()
         case(s, back=False); pcb(s); front(s, False); tft(s); ze07(s)
         (back_smt if smt else back_bo)(s, False); sen68(s); sen_cable(s, smt)
-        s.label("SHT45" if smt else "SHT45 + SEN6x 보드", 5, 14, B + 1 if smt else g.SHT_BO_Z + 1.6, "R")
-        s.label("SCD41", *g.SCD_C, B + 6 if smt else g.SCD_TOP, "L")
-        s.label("SEN68 케이블 (GH 6핀)", *((14.5, 65.5, B + 4) if smt else (21.5, 15, g.SEN_BO_Z + 4)), "R")
+        s.label("SHT45", 5, 14, B + 1 if smt else g.SHT_BO_Z + 1.6, "R")
+        s.label("SCD41", *(g.SCD_CHIP if smt else g.SCD_C), B + 6 if smt else g.SCD_TOP, "L")
+        if not smt:
+            s.label("SEN6x 보드", 5, 80, g.SEN_BO_Z + 1.6, "R")
+        s.label("SEN68 케이블 (GH 6핀)", *((14.5, 65.5, B + 4) if smt else (22.3, 71, g.SEN_BO_Z + 4)), "R")
         s.label("케이스 (개념, v3에서 설계)", g.IN_W + 1.5, 85, 45, "L")
         render(s, f"case-back-{tag}", f"(d) 케이스 안 — 뒷벽을 떼고 본 모습 ({kind})", ["뒤에서 본 모습. 실제 조립에서는 SEN68이 뒷벽에 붙어 함께 떨어짐", STAR], back, (25.5, 43, 25), 58)
     s = Scene()
     case(s, side_open="R"); pcb(s); front(s, False); tft(s); ze07(s, False); back_bo(s, False); sen68(s, False)
     s.label("화면 (TFT)", 47, 30, 1, "L")
     s.label("PCB (앞면 = 화면 쪽)", 51, 48, F + 0.8, "L")
-    s.label("ESP32-S3 SuperMini *", 23, 66, 11, "L")
+    s.label("NodeMCU-32S", 50.2, 66, 9, "L")
     s.label("SEN68 (뒷벽에 붙음)", 49.8, 30, 35, "R")
     s.label("SCD41 보드 (Adafruit 5190)", 50.6, 72, g.SCD_BZ + 1, "R")
     s.label("뒷벽 (옛 판3, 개구부)", 51, 80, g.WALL_IN + 1.5, "R")
     render(s, "case-side-bo", "(d) 케이스 안 — 오른쪽 옆벽을 떼고 본 모습 (ALT_BO)",
-           [f"왼쪽이 화면. 안쪽 깊이 {g.WALL_IN:.1f} (지금 판3 53.25). SHT45·SEN6x 보드와 ZE07은 SEN68 뒤에 가려짐", STAR], (1, 0.12, -0.12), (25.5, 43, 21), 52)
+           [f"왼쪽이 화면. 안쪽 깊이 {g.WALL_IN:.1f} (지금 판3 53.25). SHT45 보드와 ZE07은 SEN68 뒤에 가려짐", STAR], (1, 0.12, -0.12), (25.5, 43, 21), 52)
     s = Scene()
     case(s, off=14); pcb(s); front(s, False); tft(s); ze07(s, False); back_bo(s, False); sen68(s, False)
     s.label("공기구멍: SHT45", *g.HOLES[0][:2], g.WALL_IN + 17, "R")
