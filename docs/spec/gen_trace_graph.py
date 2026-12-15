@@ -22,7 +22,7 @@ OUT = os.path.join(HERE, 'trace-graph.html')
 
 AREAS = [('SYS', '시스템'), ('SEN', '센서'), ('PWR', '전원'), ('HW', '하드웨어·케이스'),
          ('FAB', '제작 규칙'), ('UI', '화면·터치'), ('NET', '네트워크·API'), ('SEC', '보안'),
-         ('ST', 'Edge 드라이버'), ('DATA', '데이터')]
+         ('ST', 'Edge 드라이버'), ('DATA', '데이터'), ('PCB', 'PCB판')]
 AREA_NAME = dict(AREAS)
 KIND_COL = {'REQ': 0, 'DES': 1, 'DEC': 2, 'VER': 3}
 

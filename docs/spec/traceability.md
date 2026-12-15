@@ -7,14 +7,14 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 전체 184 = 유효 160 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~09 더함, 전체 196 = 유효 172 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
 | 실물 부분 확인 | 17 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 7 |
 | 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
-| 설계 | 18 | 설계 초안 5: 4, 설계 13, 설계 · 시험 조각 확인 1 |
+| 설계 | 30 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, 개념 설계 (PCB판) 9 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 확인 대기 | 6 | 후보 REQ-UI-57~61·REQ-HW-20 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
@@ -26,13 +26,14 @@
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 4 | 13 | 0 | 0 | 0 | 1 |
-| [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 1 | 2 | 0 | 1 |
-| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 16 | 0 | 0 | 2 |
+| [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
+| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 0 | 3 | 18 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
+| [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 9 | 0 | 0 | 0 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
 - 본 보드 변경으로 생긴 미결은 [아래 표](#본-보드-변경으로-생긴-미결-2026-12-04-dec-hw-14)
@@ -54,6 +55,7 @@
 | 구현 · 실물 미확인 | 코드와 native 시험 통과, 실물·허브 미확인[^tests] |
 | 일부 구현 · 미구현 | 승인된 요구사항, 코드 없음 |
 | 설계 | 하드웨어 미조립 |
+| 설계 (PCB판 개념) | 다음 PCB판 요구사항. 개념 설계만 있고 회로도 전 |
 | 미검증 | 실측·장시간 시험 필요 |
 | 확인 대기 | 후보 요구사항, 사용자 승인 전 (설계·코드 없음) |
 | 검증 | 확인 끝 |
@@ -113,7 +115,7 @@
 
 ## 3. 전원 (PWR)
 
-유효 7: 미확인 4 · 설계 1 · 미검증 2. 폐기 1.
+유효 8: 미확인 4 · 설계 2 · 미검증 2. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -124,11 +126,12 @@
 | REQ-PWR-05 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-05 (T) | 구현 · 실물 미확인 |
 | REQ-PWR-06 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-PWR-07 | DES-PWR-03 | — | lib/power_monitor, lib/settings, lib/api | test_power, test_api | VER-PWR-07 (T) | 구현 · 실물 미확인 |
+| REQ-PWR-08 | DES-PWR-01 | DEC-PWR-08, DEC-PWR-06, DEC-PCB-04 | — | H | VER-PWR-08 (H·R) | 설계 (v2 보드 USB-C, 조립 전) |
 | REQ-PWR-90 | — | — | — | — | — | 폐기 → REQ-PWR-01 |
 
 ## 4. 하드웨어·케이스 (HW)
 
-유효 19: 미확인 3 · 설계 16. 폐기 2. REQ-HW-08~19는 2026-12-12 사용자 승인
+유효 21: 미확인 3 · 설계 18. 폐기 2. REQ-HW-08~19는 2026-12-12 사용자 승인
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -152,6 +155,8 @@
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | — | — | — | VER-HW-20 (—) | 확인 대기 (후보, 2026-12-14, 부저) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-02 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06 | docs/build-manual.md | R | VER-HW-22 (R) | 설계 (v2가 기준, 다음 판부터) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
@@ -321,6 +326,22 @@
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-05 | DES-DATA-01, DES-DATA-02 | — | lib/settings, lib/history | A: 쓰기 횟수 | VER-DATA-05 (A) | 구현 · 실물 미확인 (분석 미작성) |
 | REQ-DATA-06 | DES-DATA-02 | — | lib/settings (설정 필드 표 `cfg::kFields`: 태그·형식·범위 한 곳, serialize·deserialize·sanitize 공용), lib/ui/settings_model.h (`ui::Settings`·범위 상수), lib/util (`crc32`), src/storage | test_util (crc32), test_settings (깨진 CRC·TLV 길이 → 전부 기본값, test_serialize_matches_golden_bytes·test_golden_bytes_deserialize_to_every_field: 저장 형식 골든 바이트, test_v1_golden_bytes_load_with_auto_temp_source: 태그 22 없는 옛 설정) | VER-DATA-06 (T·H) | 구현 · 실물 미확인 |
+
+## 10. PCB판 전용 (PCB)
+
+유효 9: 설계 9. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md), DES 번호는 회로도를 시작할 때 붙임.
+
+| REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
+|---|---|---|---|---|---|---|
+| REQ-PCB-01 | — | DEC-PCB-02, DEC-PCB-06 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-06 | — | DEC-PCB-02 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-07 | — | DEC-PCB-03 | — | — | VER-PCB-07 (H) | 설계 (PCB판 개념) |
+| REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (PCB판 개념) |
+| REQ-PCB-09 | — | DEC-PCB-06 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
 
 ## 각주
 
