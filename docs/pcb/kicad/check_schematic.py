@@ -60,15 +60,15 @@ BRIDGED = [("R1.1", "R1.2"), ("JP1.1", "JP1.2"), *[(f"R{k}.1", f"R{k}.2") for k 
 JP3 = [f"JP{k}" for k in range(2, 16)]
 
 
-def joined(swapped=()):
-    """이어진 자리 (0Ω·패턴·솔더 점퍼)를 선으로 보고 합친 연결. swapped = 반대로 납땜한 점퍼"""
+def joined(swapped=(), cut=(), add=()):
+    """이어진 자리 (0Ω·패턴·솔더 점퍼)를 선으로 보고 합친 연결. swapped = 반대로 납땜한 점퍼, cut = 자른 자리, add = 새로 이은 자리"""
     up = {}
 
     def find(a):
         while up.setdefault(a, a) != a:
             a = up[a]
         return a
-    for a, b_ in BRIDGED + [(f"{j}.2", f"{j}.{3 if j in swapped else 1}") for j in JP3]:
+    for a, b_ in [p for p in BRIDGED if p[0].split('.')[0] not in cut] + [(f"{j}.1", f"{j}.2") for j in add] + [(f"{j}.2", f"{j}.{3 if j in swapped else 1}") for j in JP3]:
         up[find(NET[a])] = find(NET[b_])
     return lambda pin: find(NET[pin])
 
@@ -125,7 +125,7 @@ for a in ("J13.7", "J14.5"):
     ok(not any(f(a) == f(g) for g in GPIO.values()), f"{a} (센서 RXD)가 ESP32에 이어짐 (DEC-HW-09)")
 # 전원
 for a, b_ in (("U1.19", V5), ("U3.3", V5), ("U4.3", V5), ("U2.2", RA), ("U3.2", RB), ("U4.2", RC), ("U3.1", GND), ("U4.1", GND), ("U1.14", GND), ("U1.32", GND), ("U1.38", GND),
-              ("C6.1", "U2.2"), ("C9.1", "U2.2"), ("R6.1", RB), ("TP1.1", V5), ("JP16.1", MCU3), ("JP16.2", RB), ("R18.1", RB), ("R18.2", SDA), ("R19.2", SCL), ("R20.2", SDA), ("R21.2", SCL)):
+              ("C6.1", "U2.2"), ("C9.1", "U2.2"), ("R6.1", RB), ("TP1.1", V5), *[(f"JP{16 + k}.1", MCU3) for k in range(3)], ("JP16.2", RA), ("JP17.2", RB), ("JP18.2", RC), ("R18.1", RB), ("R18.2", SDA), ("R19.2", SCL), ("R20.2", SDA), ("R21.2", SCL)):
     same(f, a, b_, "전원")
 ok(NET["C9.1"] == NET["U2.2"] != NET["J10.1"], "레일 A: 출력 캡은 자르는 자리보다 레귤레이터 쪽")
 rails = {k: f(v) for k, v in dict(V5=V5, GND=GND, A=RA, B=RB, C=RC, MCU=MCU3).items()}
@@ -171,8 +171,13 @@ for j, rxd, gp in (("JP14", "J13.7", GPIO[16]), ("JP15", "J14.5", GPIO[17])):
 
 # ------------------------------------------------ 4. 변형
 CHIP = {"SHT": ("U5", "J8"), "SGP": ("U7", "J7"), "SCD": ("U6", "J9", "J11")}
-NEED = {"ALT_BO": {"J8", "J9", "J10", "J12"}, "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
+NEED = {"ALT_BO": {"J8", "J9", "J10"}, "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
 SITES = {"J7", "J8", "J9", "J10", "J11", "J12", "J14", "U5", "U6", "U7"}
+# 예비 3.3V: 출력 패턴을 자르고 그 레일의 점퍼만 이으면 그 레일만 옮겨지고, 레귤레이터는 떨어지고, 전압 측정은 따라감
+for jp, r_, u, div in (("JP16", "R2", "U2", "R12.1"), ("JP17", "R3", "U3", "R14.1"), ("JP18", "R4", "U4", "R16.1")):
+    h = joined(cut=(r_,), add=(jp,))
+    ok(h(div) == h(MCU3) != h(f"{u}.2"), f"{jp}: 레일이 안 옮겨지거나 레귤레이터가 남음")
+    ok(sum(h(x) == h(MCU3) for x in (RA, RB, RC)) == 1, f"{jp}: 다른 레일까지 옮겨짐")
 for v, need in NEED.items():
     a = ["sch", "export", "bom", "--fields", "Reference,Value,DNP", "--labels", "Ref,Value,DNP", "-o", TMP / "b.csv"]
     cli(*a, *([] if v == "ALT_BO" else ["--variant", v]), SCH)
@@ -180,8 +185,11 @@ for v, need in NEED.items():
         fit = {r["Ref"] for r in csv.DictReader(fh) if not r["DNP"]}
     ok(fit & SITES == need, f"{v}: 센서 자리 {sorted(fit & SITES)}, 기대 {sorted(need)}")
     ok(("U4" in fit) == v.startswith("ALT"), f"{v}: 레일 C 레귤레이터")
-    ok(not fit & {"R5", "R6", "C2", "C9", "C10", "C11", "Q1", "R25"}, f"{v}: 비워야 할 자리가 실장됨")
-    ok(("R20" in fit) == v.endswith("SMT"), f"{v}: 둘째 풀업")
+    ok(not fit & {"R5", "R6", *(f"C{k}" for k in (3, 4, 5, 6, 7, 8, 16, 17)), "Q1", "Q3", "Q4", "R24", "R25", "R26", "R27", "J1", "J2", "J3", "J4"}, f"{v}: 비워야 할 자리가 실장됨")
+    for k in ("R18", "R19", "R20", "R21", "C1"):
+        ok((k in fit) == v.endswith("SMT"), f"{v}: {k}는 실장형만")
+    ok(("C2" in fit) == v.endswith("BO"), f"{v}: 1000uF는 브레이크아웃형만")
+    ok(("C11" in fit) == ("U4" in fit) and {"U2", "U3", "C9", "C10"} <= fit, f"{v}: 모듈과 470uF는 짝")
     ok(({"R32", "R33", "R34", "C18"} <= fit) == ("U5" in need) and ({"R35", "R36", "R37", "C19", "C20"} <= fit) == ("U6" in need)
        and ({"R38", "C21", "C22"} <= fit) == ("U7" in need), f"{v}: 칩 주변 부품")
     for k, s in CHIP.items():

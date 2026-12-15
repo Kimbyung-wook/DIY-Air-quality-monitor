@@ -68,12 +68,13 @@ for nm, names in (("TEST_1x06", ["EN", "GND", "BOOT", "IO14", "SDA", "SCL"]), ("
     L.box(nm, "J", ps(*enumerate(names, 1)), w=15.24, desc="시험 핀 2.54 수 핀헤더")
 
 # ------------------------------------------------------------------ 품번 (LCSC 조회 2026-12-15)
-R08 = "Resistor_SMD:R_0805_2012Metric"
-C08 = "Capacitor_SMD:C_0805_2012Metric"
-C06 = "Capacitor_SMD:C_0603_1608Metric"
+# 사용자가 인두·열풍기로 납땜 (DEC-PCB-14) → 저항·세라믹은 0805 이상, 패드가 긴 HandSolder 풋프린트
+R08 = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
+C08 = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
+SOT23 = "Package_TO_SOT_SMD:SOT-23_Handsoldering"
 PN = {"0R": ("0805W8F0000T5E", "C17477"), "100k 1%": ("0805W8F1003T5E", "C149504"), "10k 1%": ("0805W8F1002T5E", "C17414"),
       "4.7k 1%": ("0805W8F4701T5E", "C17673"), "1k 1%": ("0805W8F1001T5E", "C17513"),
-      "100nF 50V": ("CC0603KRX7R9BB104", "C14663"), "10uF 25V": ("CL21A106KAYNNNE", "C15850")}
+      "100nF 50V": ("CC0805KRX7R9BB104", "C49678"), "10uF 25V": ("CL21A106KAYNNNE", "C15850")}
 
 
 def pn(val, **kw):
@@ -159,32 +160,39 @@ s = sheet("1-power", "1. 전원: 5V 입력과 센서용 3.3V 세 레일")
 s.frame(12.7, 12.7, 190.5, 72.39, "5V 입력: NodeMCU의 USB-C → 5V 핀 → PCB 5V")
 y = 45.72
 s.pwr("+5V_MCU", (30.48, y))
-R = r(s, "R1", "0R", 45.72, y, h=True, site=True, 메모="떼면 보드 5V와 PCB 5V가 끊김 (외부 5V·전류 측정)")
+R = r(s, "R1", "패턴", 45.72, y, h=True, site=True, cut=True, 메모="자르면 보드 5V와 PCB 5V가 끊김 (외부 5V·전류 측정). 다시 이을 때 0Ω이나 선")
 s.wire((30.48, y), R.p(1))
 s.wire(R.p(2), (165.1, y))
-C = c(s, "C1", "470uF 16V", 63.5, y + 3.81, True, "Capacitor_SMD:CP_Elec_8x10.5", 메모="SMD 전해, 크기·품번은 레이아웃 때 확정. C2를 달면 뺌")
+C = c(s, "C1", "470uF 16V", 63.5, y + 3.81, True, "Capacitor_SMD:CP_Elec_8x10.5", SMT, 메모="실장형만 (1000uF 자리 뒤가 SHT45 칩이라 큰 몸체를 피함). C2를 달면 뺌")
 gnd(s, C.p(2))
-C = c(s, "C2", "1000uF", 91.44, y + 3.81, True, "", [], 메모="보유 전해. 달면 C1을 뺌",
+C = c(s, "C2", "1000uF", 91.44, y + 3.81, True, "", BO, 메모="보유 전해 (기본). 달면 C1을 뺌",
       Footprint_TODO="눕힘 Ø10.3x17.5, 구멍 간격 5.0 + 케이블 타이 구멍 2")
 gnd(s, C.p(2))
 tp(s, "TP1", (119.38, y), "5V IN")
 s.text(112, 34, "TP1 = 5V IN 패드", 1.6)
 s.pwr("+5V", (147.32, y))
 flag(s, (165.1, y))
-s.text(16, 64, "[주의] R1을 달아 둔 채 TP1에 5V를 넣고 USB도 꽂으면 두 5V가 부딪힘. TP1에 5V를 넣을 때는 R1을 먼저 뗌.\n"
+s.text(16, 64, "[주의] R1을 안 자른 채 TP1에 5V를 넣고 USB도 꽂으면 두 5V가 부딪힘. TP1에 5V를 넣을 때는 R1 패턴을 먼저 자름.\n"
        "C1과 C2는 하나만. 5V: 정상 4.7~5.2V (부하 때 5V 핀 전압 실측 필요), 피크 약 0.72A (어림)", 1.6)
 
-s.frame(207.01, 12.7, 200.66, 72.39, "레일 잇기 (레귤레이터 하나가 불량일 때)")
+s.frame(207.01, 12.7, 200.66, 72.39, "레일 잇기 (평소 모두 비움)")
+y = 30.48
 s.pwr("+3V3_A", (226.06, y)); s.pwr("+3V3_B", (279.4, y)); s.pwr("+3V3_C", (332.74, y))
 R5 = r(s, "R5", "0R", 252.73, y, h=True, fit=[], site=True)
 R6 = r(s, "R6", "0R", 306.07, y, h=True, fit=[], site=True)
 s.wire((226.06, y), R5.p(1)); s.wire(R5.p(2), (279.4, y)); s.wire((279.4, y), R6.p(1)); s.wire(R6.p(2), (332.74, y))
-s.pwr("+3V3_MCU", (355.6, y))
-JP = s.sym("Jumper:SolderJumper_2_Open", "JP16", "열림", 375.92, y, bom=False, fp="Jumper:SolderJumper-2_P1.3mm_Open_Pad1.0x1.5mm", rv=(0, -3.81, None), vv="hide")
-s.wire((355.6, y), JP.p(1)); s.wire(JP.p(2), (393.7, y)); s.pwr("+3V3_B", (393.7, y))
-s.text(350, 52, "JP16: NodeMCU 3.3V 예비 (열림)", 1.5)
-s.text(211, 74, "[주의] JP16은 R2·R3·R4를 모두 자른 뒤에만 이음 (두 레귤레이터 출력이 부딪힘). A·C는 R5·R6으로 이어 줌", 1.6)
-s.text(211, 64, "평소 비움. 불량 레일의 출력 패턴 (R2·R3·R4)을 먼저 자른 뒤 0Ω이나 선으로 이음.\n자르지 않고 이으면 불량 레귤레이터가 옆 레일을 끌어내림", 1.6)
+s.text(211, 38.5, "레귤레이터 하나가 불량일 때: 그 레일의 출력 패턴 (R2·R3·R4)을 먼저 자른 뒤 R5·R6에 0Ω이나 선.\n자르지 않고 이으면 불량 레귤레이터가 옆 레일을 끌어내림", 1.5)
+y = 58.42
+for i, k in enumerate("ABC"):      # 레일마다 따로 옮길 수 있게 하나씩 (REQ-PCB-13)
+    x = round(223.52 + 63.5 * i, 4)
+    s.pwr("+3V3_MCU", (x, y))
+    JP = s.sym("Jumper:SolderJumper_2_Open", f"JP{16 + i}", "열림", x + 20.32, y, bom=False, rv=(0, -3.81, None), vv="hide",
+               fields=dict(Description=f"레일 {k}를 NodeMCU 3.3V에 이음", Footprint_TODO="패드 1.5x2.0 두 개, 사이 0.4 (납이나 선)"))
+    s.wire((x, y), JP.p(1)); s.wire(JP.p(2), (x + 40.64, y)); s.pwr(f"+3V3_{k}", (x + 40.64, y))
+s.text(211, 66, "JP16·17·18: 그 레일만 NodeMCU 3.3V로 받음. [주의] 그 레일의 레귤레이터를 안 달았거나 R2·R3·R4를 자른 뒤에만 납땜\n"
+       "(두 레귤레이터 출력이 부딪힘). 실크 'LDO 빼고 잇기'\n"
+       "보드 레귤레이터 약 800mA (부품 미확인): MCU 약 340 + SEN6x 110~200 + SCD41 205 → 셋 다 옮기면 여유 약 50mA.\n"
+       "B (4mA)부터, A와 C는 되도록 하나만. 전압 측정은 레일 쪽에서 재므로 그대로 동작", 1.5)
 
 y = 129.54
 for i, (k, who) in enumerate((("A", "SEN6x (GH 6핀), 피크 약 0.2A"), ("B", "SHT45·SGP40·I2C 풀업, 약 4mA"), ("C", "SCD41, 피크 0.205A"))):
@@ -192,31 +200,31 @@ for i, (k, who) in enumerate((("A", "SEN6x (GH 6핀), 피크 약 0.2A"), ("B", "
     fit = ALT if k == "C" else None
     s.frame(ox - 2.54, 88.9, 129.54, 78.74, f"레일 {k}: {who}" + (" — SEN68 구성만" if k == "C" else ""))
     s.pwr("+5V", (ox + 7.62, y))
-    U = bx(s, "LDO_3V3", f"U{i + 2}", "TLV1117LV33", ox + 41.91, y, "", fit, MPN="TLV1117LV33DCYR", LCSC="C15578", Manufacturer="Texas Instruments",
-           Footprint_TODO="SOT-223-3 (탭 = 핀 2) + HW-764 모듈 구멍 3개", 메모="D5 PM 임시 기본값: (가)")
+    U = bx(s, "LDO_3V3", f"U{i + 2}", "HW-764", ox + 41.91, y, "", fit, MPN="AMS1117-3.3 모듈 (보유)",
+           Footprint_TODO="HW-764 모듈 구멍 3개 + SOT-223-3 (탭 = 핀 2) 겸용", 메모="기본 (다) 보유 모듈, 세워 납땜. 예비 (가) TLV1117LV33DCYR, LCSC C15578")
     s.wire((ox + 7.62, y), U.p(3))
-    C = c(s, f"C{3 + i}", "10uF 25V", ox + 17.78, y + 3.81, fit=fit)
+    C = c(s, f"C{3 + i}", "10uF 25V", ox + 17.78, y + 3.81, fit=[], 메모="(가)·(나) 칩일 때만. 모듈에는 세라믹이 있음")
     gnd(s, C.p(2)); gnd(s, U.p(1))
     R = r(s, f"R{2 + i}", "패턴", ox + 105.41, y, h=True, site=True, cut=True)
     s.wire(U.p(2), R.p(1))
-    C = c(s, f"C{6 + i}", "10uF 16V X7R", ox + 58.42, y + 3.81, fp="", fit=fit, pol=True, MPN="C3216X7R1C106KT000N", LCSC="C342827",
-          Footprint_TODO="1206 세라믹 + 탄탈 B (3528) 겸용", 메모="(가) 세라믹 (극성 없음) / (나) 탄탈 22uF / (다) 비움")
+    C = c(s, f"C{6 + i}", "10uF 16V X7R", ox + 58.42, y + 3.81, fp="", fit=[], pol=True, MPN="C3216X7R1C106KT000N", LCSC="C342827",
+          Footprint_TODO="1206 세라믹 + 탄탈 B (3528) 겸용", 메모="(다) 기본은 비움 (모듈에 걸림) / (가) 세라믹 (극성 없음) / (나) 탄탈 22uF")
     gnd(s, C.p(2))
-    C = c(s, f"C{9 + i}", "470uF", ox + 86.36, y + 3.81, pol=True, fp="Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", fit=[],
-          메모="(다) 보유 모듈일 때만. 보유 전해 Ø8.2x12. (가)에서는 금지")
+    C = c(s, f"C{9 + i}", "470uF", ox + 86.36, y + 3.81, pol=True, fp="Capacitor_THT:CP_Radial_D8.0mm_P3.50mm", fit=fit,
+          메모="(다) 보유 모듈과 함께 (기본). 보유 전해 Ø8.2x12. (가)에서는 금지")
     gnd(s, C.p(2))
     s.label(f"LDO_{k}_OUT", (ox + 63.5, y), "r")
     s.wire(R.p(2), (ox + 123.19, y))
     s.pwr(f"+3V3_{k}", (ox + 113.03, y)); flag(s, (ox + 123.19, y))
 s.text(14, 160, "R2·R3·R4는 처음부터 패턴으로 이어짐 (부품 없음). 끊을 때 자르고, 다시 이을 때 0Ω이나 선", 1.6)
 s.frame(12.7, 171.45, 215.9, 72.39, "레귤레이터와 출력 캡은 짝으로 (세 레일 같음)")
-s.text(16, 181, "(가) TLV1117LV33 (PM 임시 기본값 D5) → C6~C8 세라믹 10uF만. C9~C11 전해 금지 (TI 데이터시트)\n"
-       "(나) 보유 칩 '2601L / 17 33S' (1117 계열로 추정) → C6~C8 탄탈 22uF (ESR 0.033~2.2Ω) 또는 C9~C11 470uF\n"
-       "(다) 보유 모듈 HW-764 → C9~C11 470uF 필수, 칩과 C6~C8은 비움\n\n"
-       "한 레일에는 셋 중 하나만. (나)·(다)는 최대 드롭아웃 1.15V라 5V 핀이 4.7V 이상이어야 함\n"
+s.text(16, 181, "(다) 기본: 보유 모듈 HW-764 → C9~C11 470uF 필수. C3~C8은 비움 (모듈에 세라믹이 있고 몸통에 걸림)\n"
+       "(가) 예비: TLV1117LV33 → C3~C8 세라믹 10uF. C9~C11 전해 금지 (TI 데이터시트)\n"
+       "(나) 예비: 보유 칩 '2601L / 17 33S' (1117 계열로 추정) → C3~C5 세라믹 + C6~C8 탄탈 22uF (ESR 0.033~2.2Ω)\n\n"
+       "한 레일에는 셋 중 하나만. [주의] (나)·(다)는 최대 드롭아웃 1.15V라 5V 핀이 4.7V 이상이어야 함 (실측 전). 모자라면 (가)로\n"
        "SOT-223: 1 GND · 2 OUT (탭) · 3 IN. 모듈: 앞에서 봐서 왼쪽부터 GND · OUT · VIN (실물 확인 필요)\n"
        "센서 3.3V: 정상 3.20~3.40V. SEN6x 하한 3.15V", 1.7)
-s.text(240, 176, "공통 표기\n저항 0805 1% 0.125W · 세라믹 X7R/X5R\n+3V3_MCU는 보드 레귤레이터 출력, 센서 레일과 잇지 않음 (예비 JP16은 열림)\nGND는 공통", 1.7)
+s.text(240, 176, "공통 표기\n저항 0805 1% 0.125W · 세라믹 X7R/X5R\n+3V3_MCU는 보드 레귤레이터 출력, 센서 레일과 잇지 않음 (예비 JP16~18은 열림)\nGND는 공통", 1.7)
 flag(s, (350.52, 200.66)); s.wire((350.52, 200.66), (350.52, 205.74)); gnd(s, (350.52, 205.74))
 
 # ================================================================== 2. MCU
@@ -241,27 +249,27 @@ s.wire(U1.p(38), (x2 + 38.1, yy[38]), (x2 + 38.1, yy[32])); s.wire(U1.p(32), (x2
 s.frame(140.97, 68.58, 137.16, 91.44, "NodeMCU-32S (위 = 안테나 쪽, 아래 = USB-C 쪽)")
 
 s.frame(15.24, 68.58, 91.44, 50.8, "왼쪽 시험 핀 1×6 (화면 왼쪽)")
-J = bx(s, "TEST_1x06", "J1", "1x6 수 핀헤더", 78.74, 97.79, "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", MPN="2.54 1x6 수 핀헤더", LCSC="C37208")
+J = bx(s, "TEST_1x06", "J1", "1x6 수 핀헤더", 78.74, 97.79, "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", [], MPN="2.54 1x6 수 핀헤더", LCSC="C37208")
 for num, nm in ((1, "EN"), (3, "BOOT"), (4, "IO14_SPARE"), (5, "SDA"), (6, "SCL")):
     left(s, J.p(num), nm)
 x, y = J.p(2)
 s.wire((x, y), (x - 30.48, y)); gnd(s, (x - 30.48, y))
-s.text(15.24, 122, "EN–GND 잇기 = 리셋. GND–BOOT에 점퍼 캡 = 업로드 모드\n(D27 PM 임시 기본값: PCB 버튼 없음)\nIO14: 남는 핀. 다른 신호를 옮길 때 씀", 1.7)
+s.text(15.24, 122, "EN–GND 잇기 = 리셋. GND–BOOT에 점퍼 캡 = 업로드 모드\n(D27 PM 임시 기본값: PCB 버튼 없음)\nIO14: 남는 핀. 다른 신호를 옮길 때 씀\n기본은 구멍만 (점퍼 핀을 꽂아 잼). 자주 쓰거나 캡을 꽂으려면 핀헤더를 납땜", 1.7)
 
 s.frame(307.34, 68.58, 99.06, 91.44, "오른쪽 시험 핀 (화면 오른쪽)")
 H1 = "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical"
-J = bx(s, "TEST_1x01", "J2", "GND 1x1", 382.27, 88.9, H1, MPN="2.54 1x1 수 핀헤더")
+J = bx(s, "TEST_1x01", "J2", "GND 1x1", 382.27, 88.9, H1, [], MPN="2.54 1x1 수 핀헤더")
 x, y = J.p(1)
 s.wire((x, y), (x - 7.62, y)); gnd(s, (x - 7.62, y))
-J = bx(s, "TEST_1x04", "J3", "3.3V 1x4", 382.27, 120.65, "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", MPN="2.54 1x4 수 핀헤더")
+J = bx(s, "TEST_1x04", "J3", "3.3V 1x4", 382.27, 120.65, "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", [], MPN="2.54 1x4 수 핀헤더")
 for k, nm in enumerate(("+3V3_C", "+3V3_B", "+3V3_A", "+3V3_MCU"), 1):
     x, y = J.p(k)
     xk = round(x - 7.62 - (k - 1) * 12.7, 4)
     s.wire((x, y), (xk, y), (xk, 110.49)); s.pwr(nm, (xk, 110.49))
-J = bx(s, "TEST_1x01", "J4", "5V 1x1", 382.27, 147.32, H1, MPN="2.54 1x1 수 핀헤더")
+J = bx(s, "TEST_1x01", "J4", "5V 1x1", 382.27, 147.32, H1, [], MPN="2.54 1x1 수 핀헤더")
 x, y = J.p(1)
 s.wire((x, y), (x - 7.62, y)); up(s, "+5V", (x - 7.62, y))
-s.text(307.34, 163, "PCB에서는 아래부터 GND · 빈칸 · 3V3_C · 3V3_B · 3V3_A · 3V3_MCU · 빈칸 · 5V\n[주의] 전원끼리 잇지 말 것 (5V를 3.3V에 이으면 ESP32 고장)", 1.7)
+s.text(307.34, 163, "PCB에서는 아래부터 GND · 빈칸 · 3V3_C · 3V3_B · 3V3_A · 3V3_MCU · 빈칸 · 5V\n[주의] 5V를 3.3V에 이으면 ESP32 고장.\n3V3_MCU와 레일을 잇는 것은 그 레일의 LDO가 없을 때만, 잠깐 시험용\n기본은 구멍만 (핀헤더는 필요할 때)", 1.7)
 s.frame(15.24, 182.88, 215.9, 55.88, "핀 규칙")
 s.text(19, 192, "핀 배정: DES-HW-03 · firmware/include/pins_nodemcu32s.h 그대로 + 부저 13, ZE08 수신 17, 레일 B·C 전압 36·39\n"
        "비움: IO2·5·12·15 (부팅 설정), TX0·RX0 (USB 로그), SD2·SD3·CMD·SD1·SD0·CLK (내장 플래시)\n"
@@ -286,7 +294,7 @@ for i, (rail, net, gp, txt) in enumerate((("+5V", "ADC_5V", 34, "분압비 3.0 �
     s.wire((x, 72.39), (x, 78.74))
     R = r(s, f"R{rn}", "100k 1%", x, 82.55, site=True); rn += 1
     gnd(s, R.p(2))
-    C = c(s, f"C{cn}", "100nF 50V", x + 22.86, 82.55, fp=C06); cn += 1
+    C = c(s, f"C{cn}", "100nF 50V", x + 22.86, 82.55); cn += 1
     s.wire((x, 76.2), (x + 22.86, 76.2), C.p(1)); gnd(s, C.p(2))
     right(s, (round(x + 22.86, 4), 76.2), net, 5.08)
 s.text(15.24, 145, "저항 9개 모두 100k 1%. 선으로 바로 이으면 안 되는 자리 (실크 'R만'): 5V 위쪽 둘 (R9·R10)을 다 이으면 GPIO 34 고장\n"
@@ -317,7 +325,7 @@ s.frame(231.14, 12.7, 88.9, 88.9, "백라이트")
 JP = s.sym("Jumper:SolderJumper_2_Bridged", "JP1", "이어짐", 271.78, 33.02, bom=False, fp="Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm",
            rv=(0, -3.81, None), vv="hide")
 left(s, JP.p(1), "TFT_BL"); right(s, JP.p(2), "TFT_LED_D", loc=True)
-Q = s.sym("Transistor_FET:Q_PMOS_GSD", "Q1", "AO3401A", 283.21, 62.23, mirror="x", fp="Package_TO_SOT_SMD:SOT-23", fit=[],
+Q = s.sym("Transistor_FET:Q_PMOS_GSD", "Q1", "AO3401A", 283.21, 62.23, mirror="x", fp=SOT23, fit=[],
           fields=dict(MPN="AO3401A", 메모="백라이트 전류가 크면 달고 JP1을 자름. 켬·끔이 반대가 됨"), rv=(6.35, -1.27, "left"), vv=(6.35, 1.27, "left"))
 R = r(s, "R25", "10k 1%", 267.97, 57.15, fit=[])
 s.wire(Q.p(1), (267.97, 62.23)); s.wire((267.97, 62.23), R.p(2)); left(s, (267.97, 62.23), "TFT_BL", 7.62)
@@ -337,7 +345,7 @@ s.pwr("+5V", (bxx, 130.81))
 R = r(s, "R22", "15R 0.5W", bxx, 134.62, site=True, 메모="코일 저항을 데이터시트로 확인한 뒤 정함 (어림값)")
 node = (bxx, 143.51)
 s.wire(R.p(2), node)
-C = c(s, "C16", "47uF 16V", bxx - 22.86, 147.32, pol=True, fp="Capacitor_SMD:CP_Elec_5x5.4", MPN="RVT1C470M0505", LCSC="C72515")
+C = c(s, "C16", "47uF 16V", bxx - 22.86, 147.32, pol=True, fp="Capacitor_SMD:CP_Elec_5x5.4", fit=[], 메모="부저가 울릴 때 5V가 흔들리면 (실측) 달기", MPN="RVT1C470M0505", LCSC="C72515")
 s.wire(node, C.p(1)); gnd(s, C.p(2))
 D = s.sym("Device:D", "D1", "1N4148W", bxx, 149.86, 270, fp="Diode_SMD:D_SOD-123", fields=dict(MPN="1N4148W", LCSC="C81598"),
           rv=(-5.08, 0, None), vv=(7.62, 0, None))
@@ -347,15 +355,15 @@ B = s.sym("Device:Buzzer", "BZ1", "MLT-8530", bxx + 27.94, 149.86, fields=dict(M
 s.wire(node, (B.p(1)[0], node[1]), B.p(1))
 low = (bxx, 157.48)
 s.wire(D.p(2), low); s.wire(B.p(2), (B.p(2)[0], low[1]), low)
-Q = s.sym("Transistor_BJT:Q_NPN_BEC", "Q2", "MMBT3904", bxx - 2.54, 167.64, fp="Package_TO_SOT_SMD:SOT-23", fields=dict(MPN="MMBT3904", LCSC="C7420353"),
+Q = s.sym("Transistor_BJT:Q_NPN_BEC", "Q2", "MMBT3904", bxx - 2.54, 167.64, fp=SOT23, fields=dict(MPN="MMBT3904", LCSC="C7420353"),
           rv=(5.08, -1.27, "left"), vv=(5.08, 1.27, "left"))
 s.wire(low, Q.p(3)); gnd(s, Q.p(2))
 R = r(s, "R23", "1k 1%", bxx - 35.56, 167.64, h=True)
 nb = (round(bxx - 20.32, 4), 167.64)
 s.wire(R.p(2), nb); s.wire(nb, Q.p(1)); left(s, R.p(1), "BUZZER")
-R = r(s, "R24", "4.7k 1%", nb[0], 171.45)
+R = r(s, "R24", "4.7k 1%", nb[0], 171.45, fit=[], 메모="켤 때 부저가 울리면 달기")
 gnd(s, R.p(2))
-s.text(16, 196, "5V에서 R22로 전압을 낮춤 (부저 정격 2.5~4.5V). R22를 선으로 이으면 정격을 넘음\nR24가 GPIO 13이 뜬 동안 트랜지스터를 끔\nD1은 부저 코일의 역기전력을 흘림 (K가 + 쪽)", 1.8)
+s.text(16, 196, "5V에서 R22로 전압을 낮춤 (부저 정격 2.5~4.5V). R22를 선으로 이으면 정격을 넘음\nR24·C16은 비움: GPIO 13은 리셋 뒤 내부 풀다운이라 트랜지스터가 꺼져 있음 (ESP32 데이터시트). 켤 때 소리가 나면 R24\nD1은 부저 코일의 역기전력을 흘림 (K가 + 쪽)", 1.8)
 
 s.frame(231.14, 106.68, 176.53, 132.08, "뒷면 시험 패드 12개 (뒷벽을 떼면 닿음)")
 for k, nm in enumerate(("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "BUZZER", "ZE07_RX", "ZE08_RX")):
@@ -404,7 +412,7 @@ s.frame(X0[0], 81.28, W, HH, "GH 6핀 (3.3V 레일 A): SEN68·SEN63C 바로")
 swap_conn(s, X0[0], 81.28, "GH_SEN6x_1x06", "J10", "GH SEN6x", ("JP8", "JP9"), rail="+3V3_A", vp=(1, 6), gp=(2, 5, "MP"),
           fp="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", MPN="SM06B-GHS-TB(LF)(SN)", LCSC="C133065", Manufacturer="JST",
           메모="D22 PM 임시 기본값: 여기에 SEN68을 바로 꽂음")
-C = c(s, "C17", "100nF 50V", 20.32, 133.35, fp=C06)
+C = c(s, "C17", "100nF 50V", 20.32, 133.35, fit=[], 메모="SEN6x 통신 오류·잡음이 보이면 달기")
 s.pwr("+3V3_A", C.p(1)); gnd(s, C.p(2))
 s.frame(X0[1], 81.28, W, HH, "1×4 소켓 (레일 C): 보유 SCD41 모듈")
 J = swap_conn(s, X0[1], 81.28, "SCD41_MOD_1x04", "J11", "보유 SCD41 모듈", ("JP10", "JP11"), ("SCL", 3), ("SDA", 4), gp=None, fit=[],
@@ -420,12 +428,12 @@ s.text(X0[2] + 88, 94, "사각 패드 4개를 나눠 씀\n(VCC와 GND가 대각�
 s.text(X0[2] + 3, 137, "소켓을 달 때만 실장 (D28 PM 임시 기본값: 0Ω 2개 방식).\n꽂기 전에 모듈 글자와 대조하고 핀 1·2 전압을 잼", 1.5)
 
 s.frame(X0[0], 149.86, 149.86, 74.93, "I2C 풀업")
-for k, (a, net, fit) in enumerate((("R18", "SDA", None), ("R19", "SCL", None), ("R20", "SDA", SMT), ("R21", "SCL", SMT))):
+for k, (a, net, fit) in enumerate((("R18", "SDA", SMT), ("R19", "SCL", SMT), ("R20", "SDA", SMT), ("R21", "SCL", SMT))):
     x = round(27.94 + 33.02 * k, 4)
     s.pwr("+3V3_B", (x, 173.99))
     R = r(s, a, "10k 1%", x, 177.8, fit=fit, site=True)
     s.wire(R.p(2), (x, 185.42)); s.glabel(net, (x, 185.42), "d")
-s.text(13, 206, "R18·R19 항상, R20·R21은 실장형만 (합성 5k). 브레이크아웃마다 자체 풀업 10k가 더 있음\n선으로 바로 이으면 안 됨 ('R만')", 1.6)
+s.text(13, 206, "넷 다 실장형만 (합성 5k). 브레이크아웃형은 보드마다 10k 두 쌍이 있어 (두 장 합성 약 2.5k) 비움.\n브레이크아웃 없이 SEN6x만 시험하거나 보드를 한 장만 이을 때는 R18·R19를 달기\n선으로 바로 이으면 안 됨 ('R만')", 1.6)
 s.text(166, 152, "SDA·SCL 바꿈 자리 (JP2~JP11)\n"
        "가운데 = 커넥터 핀. 처음부터 1–2가 이어져 정방향.\n"
        "바꿀 때: 그 커넥터의 둘 다 자르고, 둘 다 반대쪽 (2–3)을 납땜.\n"
@@ -437,11 +445,11 @@ s.text(166, 152, "SDA·SCL 바꿈 자리 (JP2~JP11)\n"
 
 # ================================================================== 6. QT4 + 실장 칩
 s = sheet("6-chips", "6. SEN6x 보드용 5V QT4와 레벨 시프터, 실장형 센서 칩")
-only = [V[0]]
+only = []       # GH에 바로 꽂는 것이 기본 → 자리만 (PM 2026-12-15 납땜 줄이기)
 s.frame(10.16, 12.7, 264.16, 96.52, "QT4: SEN6x 브레이크아웃 전용 (5V + 레벨 시프터)")
 for k, (nm, oth, q_, rr, jr) in enumerate((("SDA", "SCL", "Q3", "R26", "JP12"), ("SCL", "SDA", "Q4", "R27", "JP13"))):
     x = round(50.8 + 81.28 * k, 4)
-    Q = s.sym("Transistor_FET:Q_NMOS_GSD", q_, "BSS138", x, 55.88, fp="Package_TO_SOT_SMD:SOT-23", fit=only, fields=dict(MPN="BSS138", LCSC="C7420339"),
+    Q = s.sym("Transistor_FET:Q_NMOS_GSD", q_, "BSS138", x, 55.88, fp=SOT23, fit=only, fields=dict(MPN="BSS138", LCSC="C7420339"),
               rv=(6.35, -1.27, "left"), vv=(6.35, 1.27, "left"))
     s.wire(Q.p(1), (x - 10.16, 55.88)); up(s, "+3V3_B", (x - 10.16, 55.88))
     R = r(s, rr, "22k 1%", x + 2.54, 38.1, fit=only)
@@ -458,7 +466,7 @@ for k in (1, "MP"):
     s.wire(J.p(k), (xv, J.p(k)[1]))
 s.wire((xv, J.p(1)[1]), (xv, J.p("MP")[1])); gnd(s, (xv, J.p("MP")[1]))
 s.text(13, 88, "브레이크아웃 풀업이 SDA·SCL을 5V로 올리므로 시프터로 3.3V 버스와 나눔. 게이트 = 3.3V, 소스 = 3.3V 쪽, 드레인 = 5V 쪽\n"
-       "3.3V 쪽 풀업은 공용 (R18·R19). 5V 쪽 풀업은 R26·R27 22k + 브레이크아웃 10k, 합쳐 약 6.9k\n"
+       "평소 비움: SEN6x 보드를 쓸 때만 J12·Q3·Q4·R26·R27을 함께 달기. 3.3V 쪽 풀업은 브레이크아웃 보드 (없으면 R18·R19). 5V 쪽 풀업은 R26·R27 22k + 브레이크아웃 10k, 합쳐 약 6.9k\n"
        "[주의] 실크 '5V · SEN6x 전용': 레귤레이터 없는 3.3V 보드를 꽂으면 고장. GH와 QT4는 하나만 (센서가 하나)", 1.6)
 
 s.frame(10.16, 113.03, 129.54, 101.6, "SHT45 칩 (실장형만)")
@@ -467,7 +475,7 @@ U = s.sym("Sensor_Humidity:SHT4x", "U5", "SHT45-AD1B", 95.25, 158.75, fp="Sensor
 R = r(s, "R32", "0R", 97.79, 137.16, fit=SMT)
 s.pwr("+3V3_B", R.p(1)); nv = (97.79, 143.51)
 s.wire(R.p(2), nv); s.wire(nv, U.p(3)); gnd(s, U.p(4))
-C = c(s, "C18", "100nF 50V", 115.57, 147.32, fp=C06, fit=SMT); s.wire(nv, C.p(1)); gnd(s, C.p(2))
+C = c(s, "C18", "100nF 50V", 115.57, 147.32, fit=SMT); s.wire(nv, C.p(1)); gnd(s, C.p(2))
 s.wire(nv, (82.55, 143.51)); flag(s, (82.55, 143.51))
 for ref, nm, num, xr in (("R33", "SCL", 2, 71.12), ("R34", "SDA", 1, 45.72)):
     R = r(s, ref, "0R", xr, U.p(num)[1], h=True, fit=SMT)
@@ -477,12 +485,12 @@ s.text(13, 184, "R32·R33·R34 (0Ω)를 떼면 칩이 버스에서 빠짐\n→ �
 s.frame(143.51, 113.03, 129.54, 101.6, "SCD41 칩 (ALT_SMT만)")
 fs = [V[1]]
 U = s.sym("Sensor_Gas:SCD40-D-R2", "U6", "SCD41-D-R2", 233.68, 158.75, mirror="y", fp="Sensor:Sensirion_SCD4x-1EP_10.1x10.1mm_P1.25mm_EP4.8x4.8mm", fit=fs,
-          fields=dict(MPN="SCD41-D-R2", Manufacturer="Sensirion", 메모="리플로 1번, 세척 금지"), rv=(10.16, 2.54, "right"), vv=(10.16, 5.08, "right"))
+          fields=dict(MPN="SCD41-D-R2", Manufacturer="Sensirion", 메모="열은 한 번만, 어디든 245℃ 이하, 덧플럭스·세척 금지"), rv=(10.16, 2.54, "right"), vv=(10.16, 5.08, "right"))
 nv = (233.68, 142.24)
 R = r(s, "R35", "0R", 233.68, 135.89, fit=fs); s.pwr("+3V3_C", R.p(1)); s.wire(R.p(2), nv); s.wire(nv, U.p(7)); gnd(s, U.p(6))
 n2 = (215.9, 142.24)
 s.wire(nv, n2)
-C = c(s, "C19", "100nF 50V", 215.9, 146.05, fp=C06, fit=fs); gnd(s, C.p(2))
+C = c(s, "C19", "100nF 50V", 215.9, 146.05, fit=fs); gnd(s, C.p(2))
 C = c(s, "C20", "10uF 25V", 193.04, 146.05, fit=fs); s.wire(n2, C.p(1)); gnd(s, C.p(2))
 s.wire(nv, (251.46, 142.24)); flag(s, (251.46, 142.24))
 xs = U.p(10)[0]
@@ -547,17 +555,17 @@ for i, sh in enumerate(P.sheets):
     root.subsheet(sh, 20.32 + 99.06 * (i % 4), 35.56 + 45.72 * (i // 4), 83.82, 25.4, str(i + 2))
 root.text(20, 14, "PCB판 회로도 초안 (ERC까지, 레이아웃 전)", 4, True)
 root.text(20, 125, "변형 (KiCad 실장 변형 4개, 기본 ALT_BO)", 2.6, True, "20 60 140 1")
-root.text(20, 132, "ALT_BO : SEN68 구성, 브레이크아웃 — GH (SEN68) + QT2 (SHT45) + QT3 (SCD41 보드) + QT4 자리\n"
+root.text(20, 132, "ALT_BO : SEN68 구성, 브레이크아웃 — GH (SEN68) + QT2 (SHT45) + QT3 (SCD41 보드)\n"
           "ALT_SMT : SEN68 구성, 칩 실장 — GH + SHT45 칩 + SCD41 칩\n"
           "BASE_BO : SEN63C 조합, 브레이크아웃 — GH (SEN63C) + QT1 (SGP40) + QT2 (SHT45) + ZE08\n"
           "BASE_SMT : SEN63C 조합, 칩 실장 — GH + SHT45 칩 + SGP40 칩 + ZE08\n"
           "부품마다 Fit 칸에 실장하는 변형 이름이 있음", 2)
 root.text(20, 164, "PM 임시 기본값 (사용자 확정 아님, 실장 목록만 바꾸면 됨)", 2.6, True, "180 60 0 1")
-root.text(20, 171, "D5 레귤레이터: TLV1117LV33. 보유 칩·HW-764 모듈도 같은 자리 (시트 1)\n"
-          "D22 SEN68: GH에 바로 꽂음. QT4 + 레벨 시프터도 함께 실장 (시트 5·6)\n"
+root.text(20, 171, "D5 레귤레이터: 보유 모듈 HW-764 + 470uF (5V 핀 4.7V 이상일 때). TLV1117LV33·보유 칩도 같은 자리 (시트 1)\n"
+          "D22 SEN68: GH에 바로 꽂음. QT4 + 레벨 시프터는 자리만 (시트 5·6)\n"
           "D27 PCB에 BOOT·EN 버튼 없음. 왼쪽 시험 핀으로 (시트 2)\n"
           "D28 1×4 소켓 전원 순서: 0Ω 2개의 방향 (시트 5)", 2)
-root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 → +5V → 레귤레이터 A·B·C → +3V3_A·B·C. +3V3_MCU는 보드 자체 레귤레이터\n"
+root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 (패턴) → +5V → 레귤레이터 A·B·C → +3V3_A·B·C. +3V3_MCU는 보드 자체 레귤레이터\n"
           "같은 센서를 두 곳에 달지 말 것: SHT45 칩 ↔ QT2, SGP40 칩 ↔ QT1, SCD41 칩 ↔ QT3 ↔ 1×4 소켓, SEN6x GH ↔ QT4\n"
           "풋프린트: 전용 풋프린트가 필요한 부품은 Footprint_TODO 칸에 적음 (실측 뒤 레이아웃에서 만듦)", 2)
 
