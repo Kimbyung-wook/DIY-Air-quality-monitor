@@ -29,9 +29,11 @@ SCD_L, SCD_W, SCD_T = 22.2, 13.2, 7.85    # PCB 길이 × 폭, 전체 두께 (�
 SCD_S_EDGE = 6.6                          # 센서 중심 ↔ 가까운 짧은 변 = ↔ 긴 변 4)
 SCD_BASE, SCD_BASE_T = 10.1, 0.8          # SCD41 바닥판
 SCD_CAP0, SCD_CAP1, SCD_CAP_H = 8.5, 7.8, 5.5   # 덮개 아래 / 위 크기, 높이
-SCD_PIN_NAMES, SCD_PIN_X = ("VCC", "GND", "SCL", "SDA"), 1.27   # 4핀 2.54 실측, 이름·줄 위치 가정
+# 4핀 2.54 실측. 이름·줄 위치는 배치가 같은 모듈의 판매 사진 (PHOTO["scd41"], 2026-12-15). 전에는 VCC·GND·SCL·SDA, 1.27 가정
+SCD_PIN_NAMES, SCD_PIN_X = ("GND", "VDD", "SCL", "SDA"), 1.5
 
 PHOTO = {
+    "scd41": "electropeak.com/scd40-scd41-co2-gas-sensor-module (SEN-16-043, 판매처 표기 13.4 × 21.6)",
     "tft": "lcdwiki.com/2.4inch_SPI_Module_ILI9341_SKU:MSP2402 (MSP2402-009.jpg 뒷면, MSP2402-010.jpg 앞면)",
     "mcu": "mischianti.org/esp32-nodemcu-32s-esp-32s-kit-high-resolution-pinout-datasheet-and-specs (Micro USB 원판 사진, USB-C 판과 다를 수 있음)",
     "sen6x": "cdn-shop.adafruit.com/970x728/6331-04.jpg (adafruit.com/product/6331)",
@@ -547,7 +549,7 @@ def part_scd41():
         box(scx - hc, scy - hc, pcb_t + SCD_BASE_T, scx + hc, scy + hc, SCD_T, "자료"),
     ]
     for i in range(n):
-        feats.append(hole(SCD_PIN_X, py0 + i * 2.54, 0.5, 0, pcb_t, "실측", side=False, cl=False))
+        feats.append(hole(SCD_PIN_X, py0 + i * 2.54, 0.5, 0, pcb_t, "사진", side=False, cl=False))
 
     def extra(sv, V):
         t = V["top"]
@@ -561,13 +563,14 @@ def part_scd41():
         t.tx(sv, (scx - hb - 0.4, scy - hb - 0.7), "1번", 7, "end")
         for i, nm in enumerate(SCD_PIN_NAMES):
             t.tx(sv, (SCD_PIN_X + 1.1, py0 + i * 2.54), nm, 8, "start")
+        t.rc(sv, (SCD_PIN_X - 0.85, py0 - 0.85), (SCD_PIN_X + 0.85, py0 + 0.85), LW_THIN, "", "none")   # 1번 핀 = 사각 패드
 
     def dims(sv, V):
         t, f, s = V["top"], V["front"], V["side"]
         hdim(sv, t, (0, 0, 0), (SCD_L, 0, 0), -60, f"{SCD_L:g}")
         hdim(sv, t, (scx, 0, 0), (SCD_L, 0, 0), -30, f"{SCD_S_EDGE:g}", "해석", out="r")
         hdim(sv, t, (SCD_PIN_X, 0, 0), (scx, 0, 0), -30, f"센서 중심 {scx:g}", "계산")
-        hdim(sv, t, (0, 0, 0), (SCD_PIN_X, 0, 0), -30, f"핀 줄 {SCD_PIN_X:g}", "가정", out="l")
+        hdim(sv, t, (0, 0, 0), (SCD_PIN_X, 0, 0), -30, f"핀 줄 {SCD_PIN_X:g}", "사진", out="l")
         vdim(sv, t, (SCD_L, 0, 0), (SCD_L, SCD_W, 0), 70, f"{SCD_W:g}")
         vdim(sv, t, (SCD_L, 0, 0), (SCD_L, scy, 0), 26, f"{SCD_S_EDGE:g}", "해석")
         hdim(sv, t, (scx - hc, SCD_W, 0), (scx + hc, SCD_W, 0), 26, f"덮개 {SCD_CAP0:g} → 위 {SCD_CAP1:g}", "자료", out="l")
@@ -596,18 +599,68 @@ def part_scd41():
             ("센서 중심 ↔ 짧은 변 = ↔ 긴 변", f"{SCD_S_EDGE:g} (\"중심과 변의 길이 동일\")", "해석"),
             ("1번 표시", "바닥판 모서리 원 + 막 모서리 잘림", "자료"),
             ("핀헤더", f"반대쪽 짧은 변, {n}핀 2.54", "실측"),
-            ("핀 이름·줄 위치", " · ".join(SCD_PIN_NAMES) + f", 변에서 {SCD_PIN_X:g}", "가정"),
-            ("케이스 연결", "STEMMA QT 케이블 (한쪽 끝 4가닥을 4핀에 납땜, 다른 끝 → SEN6x 브레이크아웃 QT①, 2026-12-05 사용자. ~~4핀 → 스택 핀 줄 선 납땜~~). QT 색: 빨 → VCC, 검 → GND, 노 → SCL, 파 → SDA", "해석"),
+            ("핀 이름 (도면 위 → 아래)", " · ".join(SCD_PIN_NAMES) + ", 1번 = GND (사각 패드)", "사진 추정"),
+            ("핀 줄 위치", f"짧은 변에서 {SCD_PIN_X:g} (사진 계산 1.48~1.58), 폭 가운데", "사진 추정"),
+            ("모듈 회로", "I2C 풀업 10 kΩ × 2 (R1·R2 \"103\"), 캡 1개 (C1), 앞면에 레귤레이터 없음", "사진 추정"),
+            ("전원", "VDD 2.4~5.5 V, ESP32와 쓸 때는 3.3 V (풀업이 VDD에 걸림)", "해석"),
+            ("케이스 연결 (v2)", "STEMMA QT 케이블 4가닥을 4핀에 납땜 (아래 메모)", "해석"),
             ("고정", "구멍 없음 → 양면 접착테이프 (PCB 아랫면)", "실측"),
+            ("비슷한 판매 모듈", "SEN-16-043, 13.4 × 21.6 (배치 같음, 같은 제품인지 모름)", "자료"),
         ],
         checks=["센서 중심 ↔ 짧은 변 6.6 해석이 맞는지 (중심 x = 15.6)",
-                "핀 이름 순서·핀 줄 위치",
+                "⚠ 핀 이름 순서: 실물 글자와 대조 (반대면 역전압)",
+                "핀 줄 위치 1.5, 핀헤더 유무·핀 길이·방향",
                 "뒷면 부품 높이 (테이프 자리)",
                 "센서 위 흰 막(필터)을 막지 않게, 통풍구 쪽으로"],
         notes=["\"해석\" = 사용자 설명을 치수로 옮긴 값. 바닥판·덮개 모양은 docs/datasheets/SCD4x_datasheet_v1.7_2025-04.pdf p24 그림 3.",
-               "흰 보호막은 떼지 말 것 (데이터시트)."],
+               "흰 보호막은 떼지 말 것 (데이터시트).",
+               "v2 케이스 연결: QT 케이블 한쪽 끝 4가닥을 4핀에 납땜, 다른 끝 → SEN6x 브레이크아웃 QT① (2026-12-05 사용자). 빨 → VDD, 검 → GND, 노 → SCL, 파 → SDA. PCB판은 납땜 없이 1×4 소켓에 꽂음 (2026-12-15 사용자).",
+               "2026-12-15 전 값: 핀 이름 VCC · GND · SCL · SDA, 핀 줄 1.27 (둘 다 가정).",
+               "사진 추정 근거 (2026-12-15): 배치가 같은 판매 모듈 " + PHOTO["scd41"] + "의 사진. 모서리 3점·핀 4점·센서 바닥판 3점을 원근 변환으로 맞춤 (평균 오차 약 0.8 px).",
+               "같은 계산에서 센서 중심 ↔ 짧은 변이 6.64로 나와 사용자 설명 6.6과 맞음 → 같은 배치로 봄.",
+               "KiCad 풋프린트: SCD41_Module_22.2x13.2_Socket_1x04_P2.54mm.kicad_mod (같은 폴더, 같은 생성기가 씀, 원점 = 1번 핀 GND).",
+               "풋프린트는 핀헤더가 모듈 아랫면(센서 반대쪽)으로 나온 경우용. 센서 쪽으로 나와 있으면 좌우가 뒤집히니 쓰지 말 것.",
+               "연결은 도면 순서가 아니라 모듈에 인쇄된 글자를 보고 할 것."],
     )
+
+
+def write_kicad_mod(here):
+    """KiCad 풋프린트: 모듈을 1×4 2.54 암 소켓에 꽂는 자리. 원점 = 1번 핀 (GND), 축 방향은 정면도와 같음.
+
+    센서가 기판 바깥쪽을 보고 핀헤더가 모듈 아랫면으로 나온 경우. 핀헤더가 센서 쪽으로 나와 있으면 좌우가 뒤집힘.
+    """
+    n = len(SCD_PIN_NAMES)
+    py0 = SCD_W / 2 - (n - 1) * 2.54 / 2
+    x0, y0, x1, y1 = -SCD_PIN_X, -py0, SCD_L - SCD_PIN_X, SCD_W - py0
+    sx, sy, hb = SCD_L - SCD_S_EDGE - SCD_PIN_X, SCD_W / 2 - py0, SCD_BASE / 2
+
+    def rect(a, b, c, d, layer, w):
+        return (f'  (fp_rect (start {a:.3f} {b:.3f}) (end {c:.3f} {d:.3f}) (stroke (width {w}) (type solid)) '
+                f'(fill none) (layer "{layer}"))')
+
+    def txt(kind, t, x, y, layer, size=1.0):
+        return (f'  ({kind} "{t}" (at {x:.3f} {y:.3f} 0) (layer "{layer}") '
+                f'(effects (font (size {size:g} {size:g}) (thickness {size * 0.15:g}))))')
+
+    cx = (x0 + x1) / 2
+    o = ['(footprint "SCD41_Module_22.2x13.2_Socket_1x04_P2.54mm"', "  (version 20240108)", '  (generator "gen_scd41_module")', '  (layer "F.Cu")',
+         '  (descr "SCD41 4-pin module 22.2x13.2 in 1x04 2.54 socket. Pin order from a look-alike module photo: check the print on the real module before ordering")',
+         '  (tags "SCD41 CO2 module socket")', "  (attr through_hole)",
+         txt('property "Reference"', "REF**", cx, y0 - 1.5, "F.SilkS"), txt('property "Value"', "SCD41_Module", cx, y1 + 1.5, "F.Fab"),
+         rect(x0, y0, x1, y1, "F.SilkS", 0.12), rect(x0, y0, x1, y1, "F.Fab", 0.1),
+         rect(sx - hb, sy - hb, sx + hb, sy + hb, "F.Fab", 0.1),
+         rect(x0 - 0.5, y0 - 0.5, x1 + 0.5, y1 + 0.5, "F.CrtYd", 0.05)]
+    for i, nm in enumerate(SCD_PIN_NAMES):
+        o.append(f'  (pad "{i + 1}" thru_hole {"rect" if i == 0 else "oval"} (at 0 {i * 2.54:.2f}) (size 1.7 1.7) (drill 1.0) '
+                 '(layers "*.Cu" "*.Mask"))')
+        o.append(txt("fp_text user", nm, 2.8, i * 2.54, "F.SilkS", 0.8))
+    o.append(")")
+    path = os.path.join(here, "SCD41_Module_22.2x13.2_Socket_1x04_P2.54mm.kicad_mod")
+    with open(path, "w", encoding="utf-8", newline="\n") as f:
+        f.write("\n".join(o) + "\n")
+    print("wrote", path)
 
 
 if __name__ == "__main__":
     sheet(part_scd41())
+    write_kicad_mod(os.path.dirname(os.path.abspath(__file__)))
