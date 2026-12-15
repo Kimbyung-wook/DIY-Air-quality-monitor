@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "aqmon") (type "KiCad") (uri "${KIPRJMOD}/aqmon.kicad_sym") (options "") (descr "PCB판 전용 심볼"))
+)

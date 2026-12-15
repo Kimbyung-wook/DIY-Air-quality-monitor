@@ -1,0 +1,2612 @@
+(kicad_sch (version 20260306) (generator "eeschema") (generator_version "10.0") (uuid "2e5e2013-996f-5238-bf0d-71876997a780") (paper "A3")
+(title_block (title "4. 화면·터치·부저") (date "2026-12-15") (rev "0.1 초안") (company "DIY 공기질 측정기 · PCB판") (comment 1 "기준 docs/pcb/concept.md (851b27e), 핀 DES-HW-03 · pins_nodemcu32s.h") (comment 2 "기본 변형 ALT_BO. X 표시 = 기본 변형에서 안 다는 부품") (comment 3 "생성기 docs/pcb/kicad/gen_schematic.py — KiCad에서 고치면 다음 생성 때 지워짐"))
+(lib_symbols
+(symbol "aqmon:TFT24_14P" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "J" (at -10.16 21.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TFT24_14P" (at -10.16 -19.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "2.4인치 화면 1x14 긴 암 소켓" (at 0 0 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+(symbol "TFT24_14P_0_1" (rectangle (start -10.16 20.32) (end 10.16 -17.78) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "TFT24_14P_1_1"
+(pin passive line (at -12.7 17.78 0) (length 2.54) (name "VCC" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 15.24 0) (length 2.54) (name "GND" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 12.7 0) (length 2.54) (name "CS" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 10.16 0) (length 2.54) (name "RESET" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 7.62 0) (length 2.54) (name "DC" (effects (font (size 1.27 1.27)))) (number "5" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 5.08 0) (length 2.54) (name "SDI(MOSI)" (effects (font (size 1.27 1.27)))) (number "6" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 2.54 0) (length 2.54) (name "SCK" (effects (font (size 1.27 1.27)))) (number "7" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 0 0) (length 2.54) (name "LED" (effects (font (size 1.27 1.27)))) (number "8" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -2.54 0) (length 2.54) (name "SDO(MISO)" (effects (font (size 1.27 1.27)))) (number "9" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -5.08 0) (length 2.54) (name "T_CLK" (effects (font (size 1.27 1.27)))) (number "10" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -7.62 0) (length 2.54) (name "T_CS" (effects (font (size 1.27 1.27)))) (number "11" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -10.16 0) (length 2.54) (name "T_DIN" (effects (font (size 1.27 1.27)))) (number "12" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -12.7 0) (length 2.54) (name "T_DO" (effects (font (size 1.27 1.27)))) (number "13" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -12.7 -15.24 0) (length 2.54) (name "T_IRQ" (effects (font (size 1.27 1.27)))) (number "14" (effects (font (size 1.27 1.27)))))
+) (embedded_fonts no))
+(symbol "power:+5V"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+5V"
+			(at 0 3.556 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+5V\""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "+5V_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "+5V_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "power:GND"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "GND_0_1"
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 -1.27) (xy 1.27 -1.27) (xy 0 -2.54) (xy -1.27 -1.27) (xy 0 -1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "GND_1_1"
+			(pin power_in line
+				(at 0 0 270)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "aqmon:R_CUT"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R_CUT"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_CUT_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_CUT_0_1" (polyline (pts (xy 0 2.54) (xy 1.9 2.54) (xy 1.9 -2.54) (xy 0 -2.54)) (stroke (width 0.35) (type default)) (fill (type none)))
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_CUT_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Jumper:SolderJumper_2_Bridged"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "JP"
+			(at 0 2.032 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "SolderJumper_2_Bridged"
+			(at 0 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 -6.35 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Solder Jumper, 2-pole, closed/bridged"
+			(at 0 -5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "solder jumper SPST"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "SolderJumper*Bridged*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "SolderJumper_2_Bridged_0_1"
+			(rectangle
+				(start -0.508 0.508)
+				(end 0.508 -0.508)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy -0.254 1.016) (xy -0.254 -1.016)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start -0.254 -1.016)
+				(mid -1.2656 0)
+				(end -0.254 1.016)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(arc
+				(start 0.254 1.016)
+				(mid 1.2656 0)
+				(end 0.254 -1.016)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 1.016) (xy 0.254 -1.016)
+				)
+				(stroke
+					(width 0.1524)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "SolderJumper_2_Bridged_1_1"
+			(pin passive line
+				(at -5.08 0 0)
+				(length 3.81)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 5.08 0 180)
+				(length 3.81)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Transistor_FET:Q_PMOS_GSD"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.905 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Q_PMOS_GSD"
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 5.08 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "P-MOSFET transistor, gate/source/drain"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "transistor PMOS P-MOS P-MOSFET"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Q_PMOS_GSD_0_1"
+			(polyline
+				(pts
+					(xy 0.254 1.905) (xy 0.254 -1.905)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.254 0) (xy -2.54 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 2.286) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 1.778) (xy 3.302 1.778) (xy 3.302 -1.778) (xy 0.762 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 0.508) (xy 0.762 -0.508)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.762 -1.27) (xy 0.762 -2.286)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.651 0)
+				(radius 2.794)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.286 0) (xy 1.27 0.381) (xy 1.27 -0.381) (xy 2.286 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 2.54) (xy 2.54 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 2.54 1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(circle
+				(center 2.54 -1.778)
+				(radius 0.254)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.54 -2.54) (xy 2.54 0) (xy 0.762 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 2.921 -0.381) (xy 3.683 -0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 3.302 -0.381) (xy 2.921 0.254) (xy 3.683 0.254) (xy 3.302 -0.381)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_PMOS_GSD_1_1"
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "G"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "S"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "D"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:R"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "R"
+			(at 2.032 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "R"
+			(at 0 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at -1.778 0 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "R res resistor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "R_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "R_0_1"
+			(rectangle
+				(start -1.016 -2.54)
+				(end 1.016 2.54)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "R_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 1.27)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "aqmon:+3V3_MCU"
+		(power global)
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "#PWR"
+			(at 0 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "+3V3_MCU"
+			(at 0 3.556 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"+3V3_MCU\""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "global power"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "+3V3_MCU_0_1"
+			(polyline
+				(pts
+					(xy -0.762 1.27) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 2.54) (xy 0.762 1.27)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 0) (xy 0 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "+3V3_MCU_1_1"
+			(pin power_in line
+				(at 0 0 90)
+				(length 0)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "aqmon:TFT24_SD4P" (pin_names (offset 1.016)) (exclude_from_sim no) (in_bom yes) (on_board yes)
+(property "Reference" "J" (at -8.89 6.35 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Value" "TFT24_SD4P" (at -8.89 -8.89 0) (effects (font (size 1.27 1.27)) (justify left)))
+(property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
+(property "Description" "화면 아래쪽 받침 소켓. 전기 연결 없음" (at 0 0 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+(symbol "TFT24_SD4P_0_1" (rectangle (start -8.89 5.08) (end 8.89 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
+(symbol "TFT24_SD4P_1_1"
+(pin passive line (at -11.43 2.54 0) (length 2.54) (name "SD_CS" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -11.43 0 0) (length 2.54) (name "SD_MOSI" (effects (font (size 1.27 1.27)))) (number "2" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -11.43 -2.54 0) (length 2.54) (name "SD_MISO" (effects (font (size 1.27 1.27)))) (number "3" (effects (font (size 1.27 1.27)))))
+(pin passive line (at -11.43 -5.08 0) (length 2.54) (name "SD_SCK" (effects (font (size 1.27 1.27)))) (number "4" (effects (font (size 1.27 1.27)))))
+) (embedded_fonts no))
+(symbol "Device:C_Polarized"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.254)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "C"
+			(at 0.635 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "C_Polarized"
+			(at 0.635 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 0.9652 -3.81 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Polarized capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "cap capacitor"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "CP_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "C_Polarized_0_1"
+			(rectangle
+				(start -2.286 0.508)
+				(end 2.286 1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.778 2.286) (xy -0.762 2.286)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.27 2.794) (xy -1.27 1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(rectangle
+				(start 2.286 -0.508)
+				(end -2.286 -1.016)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+		)
+		(symbol "C_Polarized_1_1"
+			(pin passive line
+				(at 0 3.81 270)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 0 -3.81 90)
+				(length 2.794)
+				(name ""
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:D"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 1.016)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "D"
+			(at 0 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "D"
+			(at 0 -2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "D"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=K 2=A"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "diode"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "TO-???* *_Diode_* *SingleDiode* D_*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "D_0_1"
+			(polyline
+				(pts
+					(xy -1.27 1.27) (xy -1.27 -1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 1.27) (xy 1.27 -1.27) (xy -1.27 0) (xy 1.27 1.27)
+				)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 0) (xy -1.27 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "D_1_1"
+			(pin passive line
+				(at -3.81 0 0)
+				(length 2.54)
+				(name "K"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 3.81 0 180)
+				(length 2.54)
+				(name "A"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Device:Buzzer"
+		(pin_names
+			(offset 0.0254)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "BZ"
+			(at 3.81 1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Buzzer"
+			(at 3.81 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at -0.635 2.54 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at -0.635 2.54 90)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Buzzer, polarized"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "quartz resonator ceramic"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "*Buzzer*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Buzzer_0_1"
+			(polyline
+				(pts
+					(xy -1.651 1.905) (xy -1.143 1.905)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy -1.397 2.159) (xy -1.397 1.651)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(arc
+				(start 0 3.175)
+				(mid 3.1612 0)
+				(end 0 -3.175)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0 3.175) (xy 0 -3.175)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Buzzer_1_1"
+			(pin passive line
+				(at -2.54 2.54 0)
+				(length 2.54)
+				(name "+"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at -2.54 -2.54 0)
+				(length 2.54)
+				(name "-"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Transistor_BJT:Q_NPN_BEC"
+		(pin_names
+			(offset 0)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "Q"
+			(at 5.08 1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Q_NPN_BEC"
+			(at 5.08 -1.27 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" ""
+			(at 5.08 2.54 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "NPN transistor, base/emitter/collector"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Device" "NPN"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Sim.Pins" "1=B 2=E 3=C"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "BJT"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "Q_NPN_BEC_0_1"
+			(polyline
+				(pts
+					(xy -2.54 0) (xy 0.635 0)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 1.905) (xy 0.635 -1.905)
+				)
+				(stroke
+					(width 0.508)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(circle
+				(center 1.27 0)
+				(radius 2.8194)
+				(stroke
+					(width 0.254)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "Q_NPN_BEC_1_1"
+			(polyline
+				(pts
+					(xy 0.635 0.635) (xy 2.54 2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 0.635 -0.635) (xy 2.54 -2.54)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+			(polyline
+				(pts
+					(xy 1.27 -1.778) (xy 1.778 -1.27) (xy 2.286 -2.286) (xy 1.27 -1.778)
+				)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type outline)
+				)
+			)
+			(pin input line
+				(at -5.08 0 0)
+				(length 2.54)
+				(name "B"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 -5.08 90)
+				(length 2.54)
+				(name "E"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "2"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+			(pin passive line
+				(at 2.54 5.08 270)
+				(length 2.54)
+				(name "C"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "3"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+(symbol "Connector:TestPoint"
+		(pin_numbers
+			(hide yes)
+		)
+		(pin_names
+			(offset 0.762)
+			(hide yes)
+		)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(in_pos_files yes)
+		(duplicate_pin_numbers_are_jumpers no)
+		(property "Reference" "TP"
+			(at 0 6.858 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "TestPoint"
+			(at 0 5.08 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 5.08 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "test point"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_keywords" "test point tp"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "ki_fp_filters" "Pin* Test*"
+			(at 0 0 0)
+			(show_name no)
+			(do_not_autoplace no)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(symbol "TestPoint_0_1"
+			(circle
+				(center 0 3.302)
+				(radius 0.762)
+				(stroke
+					(width 0)
+					(type default)
+				)
+				(fill
+					(type none)
+				)
+			)
+		)
+		(symbol "TestPoint_1_1"
+			(pin passive line
+				(at 0 0 90)
+				(length 2.54)
+				(name "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+				(number "1"
+					(effects
+						(font
+							(size 1.27 1.27)
+						)
+					)
+				)
+			)
+		)
+		(embedded_fonts no)
+	)
+)
+(junction (at 97.79 167.64) (diameter 0) (color 0 0 0 0) (uuid "bb2c30d3-6dee-52cd-a540-0546b797dc77"))
+(junction (at 118.11 143.51) (diameter 0) (color 0 0 0 0) (uuid "4da50136-a170-5d68-b48c-e8552a7e7b66"))
+(junction (at 118.11 157.48) (diameter 0) (color 0 0 0 0) (uuid "942597a1-c4c1-50c1-a4ce-393e34c71f5c"))
+(junction (at 267.97 62.23) (diameter 0) (color 0 0 0 0) (uuid "e0a709b9-1ac3-5490-ac61-5b4606a91265"))
+(junction (at 285.75 50.8) (diameter 0) (color 0 0 0 0) (uuid "abccf249-76a9-5278-a95b-27e717f88eea"))
+(rectangle (start 12.7 12.7) (end 134.62 101.6) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "258def7a-7c66-5b41-b2bb-e03abc02e1d3"))
+(text "화면 14핀 소켓" (exclude_from_sim no) (at 14.2 14.2 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "c02fc15e-913f-54b9-b64f-b9bd88221c53"))
+(symbol (lib_id "aqmon:TFT24_14P") (at 110.49 54.61 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "8c7d265b-f6c8-5c1c-9af4-a7f3ca5b49d1")
+  (property "Reference" "J5" (at 100.33 30.48 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "2.4\" TFT + 터치" (at 100.33 33.02 0) (effects (font (face "Malgun Gothic") (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "" (at 110.49 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 110.49 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 110.49 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "ESQ-114-33-L-S" (at 110.49 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Manufacturer" "Samtec" (at 110.49 54.61 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint_TODO" "1x14 2.54 긴 암 소켓 16.13, 받침 소켓과 73.01 (실측 필요)" (at 110.49 54.61 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Fit" "모두" (at 110.49 54.61 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "d12b3530-d561-5170-955c-2812f63cf4b8"))
+  (pin "2" (uuid "b97ecab1-a5ef-586a-808b-dc924c201b45"))
+  (pin "3" (uuid "4d5300d5-209d-5a6b-8c7d-87df99f2cd90"))
+  (pin "4" (uuid "e6f1d8f1-0488-5650-bc56-e2769ca1e846"))
+  (pin "5" (uuid "11c406e4-b56e-5f5e-b108-01efb2ed1263"))
+  (pin "6" (uuid "c9fee28a-63be-5d8d-9c4f-625ef33df3f6"))
+  (pin "7" (uuid "86e4c86e-abcb-564f-831c-fab9918725d6"))
+  (pin "8" (uuid "67c66d56-f20a-5347-9e97-3a14ac9fa9fc"))
+  (pin "9" (uuid "c5b8f964-a9fc-5fa6-bef7-b41d85796290"))
+  (pin "10" (uuid "1bb95250-14ca-5d9a-b7eb-1a67d6ec15a1"))
+  (pin "11" (uuid "c7f4fb9e-facb-585c-9a3b-8875a357556d"))
+  (pin "12" (uuid "3e05fb71-bd69-53d9-9427-e64cc2c8655f"))
+  (pin "13" (uuid "7763c5e6-bba2-5db2-b649-ede813bfcbb8"))
+  (pin "14" (uuid "4ca8616f-48f6-5cec-8d1b-0a4940164b9e"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "J5") (unit 1)))))
+(wire (pts (xy 97.79 41.91) (xy 90.17 41.91)) (stroke (width 0) (type default)) (uuid "400c6fb8-2ff3-5fbf-8992-fe433361e48b"))
+(global_label "TFT_CS" (shape bidirectional) (at 90.17 41.91 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "1192d6ff-294e-5df6-8205-284eefc3e891") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 41.91 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 44.45) (xy 90.17 44.45)) (stroke (width 0) (type default)) (uuid "2206441e-c0f6-563e-964c-94cea88f298e"))
+(global_label "TFT_RST" (shape bidirectional) (at 90.17 44.45 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "4f1dcab0-4f5c-5a74-843d-3f408b242e1c") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 44.45 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 46.99) (xy 90.17 46.99)) (stroke (width 0) (type default)) (uuid "5e3065cb-23f7-5cbf-8c60-beee0f531303"))
+(global_label "TFT_DC" (shape bidirectional) (at 90.17 46.99 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "87ccd005-ec5d-5713-a470-d1381d6a3586") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 46.99 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 49.53) (xy 69.85 49.53)) (stroke (width 0) (type default)) (uuid "4aca809f-483a-502f-84a5-651efbde255f"))
+(label "TFT_MOSI_D" (at 69.85 49.53 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "c0b0dafa-ebe7-550e-a734-00d7fc1a0968"))
+(wire (pts (xy 97.79 52.07) (xy 69.85 52.07)) (stroke (width 0) (type default)) (uuid "15285288-a311-5aab-85c2-2438b9862983"))
+(label "TFT_SCK_D" (at 69.85 52.07 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "d2402a1a-4dde-52ba-895c-5219b72726e6"))
+(wire (pts (xy 97.79 54.61) (xy 69.85 54.61)) (stroke (width 0) (type default)) (uuid "fa5a4319-9e5f-5481-a3c9-ac7d866c569e"))
+(label "TFT_LED_D" (at 69.85 54.61 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "44c428f4-b5b6-5f9b-a4a5-eaa8422c751d"))
+(wire (pts (xy 97.79 57.15) (xy 90.17 57.15)) (stroke (width 0) (type default)) (uuid "adf433a8-2bc6-51bd-ad9c-fab0d1024265"))
+(global_label "SPI_MISO" (shape bidirectional) (at 90.17 57.15 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "9d02c2cd-7b02-5d1d-ad09-06b8ca64cd08") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 57.15 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 59.69) (xy 69.85 59.69)) (stroke (width 0) (type default)) (uuid "bca46e32-5afa-55ac-954b-e6e2afdd9d16"))
+(label "TFT_SCK_D" (at 69.85 59.69 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "2b01161e-4123-57b2-b32b-3d51c030e2e6"))
+(wire (pts (xy 97.79 62.23) (xy 90.17 62.23)) (stroke (width 0) (type default)) (uuid "ec79fe9c-33a2-5e4a-a525-824ed0ade60d"))
+(global_label "TOUCH_CS" (shape bidirectional) (at 90.17 62.23 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "55d3a991-2b44-5ee8-99aa-c6cbb7403ea8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 62.23 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 64.77) (xy 69.85 64.77)) (stroke (width 0) (type default)) (uuid "25c9ac4c-926e-52cc-996d-49138502c49e"))
+(label "TFT_MOSI_D" (at 69.85 64.77 180) (effects (font (size 1.27 1.27)) (justify right bottom)) (uuid "6ee8d1eb-c670-5ff4-8b61-4f5a7ca649f7"))
+(wire (pts (xy 97.79 67.31) (xy 90.17 67.31)) (stroke (width 0) (type default)) (uuid "babae371-83df-5e62-b153-a020bb53b9b1"))
+(global_label "SPI_MISO" (shape bidirectional) (at 90.17 67.31 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "c602004a-49f2-5976-9deb-509bc4a5a7b7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 67.31 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 69.85) (xy 90.17 69.85)) (stroke (width 0) (type default)) (uuid "a807b8ab-2b80-55df-acab-9e3b97cb966d"))
+(global_label "TOUCH_IRQ" (shape bidirectional) (at 90.17 69.85 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d6db8ac6-6e30-5d25-bf77-033b85518f3b") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 90.17 69.85 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 97.79 36.83) (xy 92.71 36.83)) (stroke (width 0) (type default)) (uuid "fbdf7d6b-2d83-592e-a967-740fb30380fd"))
+(wire (pts (xy 92.71 36.83) (xy 92.71 34.29)) (stroke (width 0) (type default)) (uuid "5881ffee-64e5-551e-9bb6-51e07f3005f0"))
+(symbol (lib_id "power:+5V") (at 92.71 34.29 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "3c756381-8f37-5145-aac1-5fc5168a870c")
+  (property "Reference" "#PWR057" (at 92.71 34.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "+5V" (at 92.71 29.21 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 92.71 34.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 92.71 34.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 92.71 34.29 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "0bf4ad50-74d5-54c7-a09a-8badc55d93ab"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR057") (unit 1)))))
+(wire (pts (xy 97.79 39.37) (xy 36.83 39.37)) (stroke (width 0) (type default)) (uuid "80f05b98-f351-54f3-927b-b8b8882c9a61"))
+(symbol (lib_id "power:GND") (at 36.83 39.37 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "1f2ca4d7-c38f-553c-b3b3-0d7d7126a065")
+  (property "Reference" "#PWR058" (at 36.83 39.37 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "GND" (at 36.83 44.45 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 36.83 39.37 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 36.83 39.37 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 36.83 39.37 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "ad5cf23b-0514-5ebe-8d2f-8782cbe6b583"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR058") (unit 1)))))
+(text "VCC는 5V (모듈 자체 레귤레이터, DEC-PWR-07), 신호는 3.3V\n핀 순서: lcdwiki MSP2402. 보유 화면의 인쇄 글자와 대조 필요" (exclude_from_sim no) (at 15 88 0) (effects (font (face "Malgun Gothic") (size 1.92 1.92)) (justify left top)) (uuid "573208b6-3d2f-5e3d-a3c3-29f668d52aa2"))
+(rectangle (start 138.43 12.7) (end 227.33 101.6) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "d1c36b02-bb44-5e09-a65b-bf5aa7899ce3"))
+(text "SCK·MOSI 직렬 (신호 울림 대비)" (exclude_from_sim no) (at 139.93 14.2 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "ce6fee85-8d59-55f6-9ff9-831ca120006e"))
+(symbol (lib_id "aqmon:R_CUT") (at 182.88 38.1 90)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "62cce5f8-ecd4-5bee-a334-365fe62353b6")
+  (property "Reference" "R7" (at 182.88 34.29 90) (effects (font (size 1.27 1.27))))
+  (property "Value" "패턴" (at 182.88 40.64 90) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint" "" (at 182.88 38.1 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 182.88 38.1 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 182.88 38.1 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Site" "저항 자리 16/22" (at 182.88 38.1 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint_TODO" "0805 + 2.54 구멍 2개 (Ø0.9) 겸용, 패드 사이를 얇은 패턴으로 이음" (at 182.88 38.1 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "58c113c9-077b-5573-a8eb-83414479587c"))
+  (pin "2" (uuid "8e8af734-008e-5d9c-9fa3-c43907e4412b"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R7") (unit 1)))))
+(wire (pts (xy 179.07 38.1) (xy 173.99 38.1)) (stroke (width 0) (type default)) (uuid "5e8a9a73-95ed-5d02-bd32-5bbfe60ef215"))
+(global_label "TFT_SCK" (shape bidirectional) (at 173.99 38.1 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "6c1671d2-8411-5de4-b02c-e226a5a59bdc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 173.99 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 186.69 38.1) (xy 191.77 38.1)) (stroke (width 0) (type default)) (uuid "c8fa20e3-f63d-51b2-86e2-269fb0892198"))
+(label "TFT_SCK_D" (at 191.77 38.1 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c738446c-5795-5d21-918b-58fdaca74230"))
+(symbol (lib_id "aqmon:R_CUT") (at 182.88 58.42 90)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "d8d1e316-bd8d-5500-9722-675e838a3a85")
+  (property "Reference" "R8" (at 182.88 54.61 90) (effects (font (size 1.27 1.27))))
+  (property "Value" "패턴" (at 182.88 60.96 90) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint" "" (at 182.88 58.42 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 182.88 58.42 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 182.88 58.42 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Site" "저항 자리 17/22" (at 182.88 58.42 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint_TODO" "0805 + 2.54 구멍 2개 (Ø0.9) 겸용, 패드 사이를 얇은 패턴으로 이음" (at 182.88 58.42 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "0a2bc468-7f39-5d8e-a0ed-061b606da0d7"))
+  (pin "2" (uuid "827fe877-71a4-5e2a-9ec5-bd5aac526c7e"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R8") (unit 1)))))
+(wire (pts (xy 179.07 58.42) (xy 173.99 58.42)) (stroke (width 0) (type default)) (uuid "850c3690-fd85-5436-b19c-f42284b2448c"))
+(global_label "TFT_MOSI" (shape bidirectional) (at 173.99 58.42 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "d6df974e-b6ee-5999-b0b7-410927a56a75") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 173.99 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 186.69 58.42) (xy 191.77 58.42)) (stroke (width 0) (type default)) (uuid "d658b3eb-8e4d-5757-8712-baa1fc24e711"))
+(label "TFT_MOSI_D" (at 191.77 58.42 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "c2d291ae-1e74-5e00-8bbe-734feeb9b8f1"))
+(text "처음부터 이어짐. 울리면 자르고 22~33Ω\n터치 (T_CLK·T_DIN)도 이 뒤에서 나눔" (exclude_from_sim no) (at 141 76 0) (effects (font (face "Malgun Gothic") (size 1.92 1.92)) (justify left top)) (uuid "85dad72a-54eb-59fc-ab6c-9156f72ff99c"))
+(rectangle (start 231.14 12.7) (end 320.04 101.6) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "0efc4e9d-1cc9-5771-925a-1a535b7b46db"))
+(text "백라이트" (exclude_from_sim no) (at 232.64 14.2 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "9c86c6d9-87ce-59e4-b20c-cfb4df6f8e50"))
+(symbol (lib_id "Jumper:SolderJumper_2_Bridged") (at 271.78 33.02 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "78cedb9d-db31-5ed9-b8b9-2d76e01bdad0")
+  (property "Reference" "JP1" (at 271.78 29.21 0) (effects (font (size 1.27 1.27))))
+  (property "Value" "이어짐" (at 271.78 33.02 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint" "Jumper:SolderJumper-2_P1.3mm_Bridged_Pad1.0x1.5mm" (at 271.78 33.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 271.78 33.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 271.78 33.02 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "9e8e5bfb-be5c-5ec2-b542-6690b38f510e"))
+  (pin "2" (uuid "95faf75f-db20-5ce1-a7be-cabc5bf22d30"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "JP1") (unit 1)))))
+(wire (pts (xy 266.7 33.02) (xy 261.62 33.02)) (stroke (width 0) (type default)) (uuid "24c4381b-585a-5884-9235-3063d82709f2"))
+(global_label "TFT_BL" (shape bidirectional) (at 261.62 33.02 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "34b11250-403d-5dce-90fc-523967407d4e") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 261.62 33.02 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 276.86 33.02) (xy 281.94 33.02)) (stroke (width 0) (type default)) (uuid "4a5f659b-4fa9-5814-9f74-8915754dd08d"))
+(label "TFT_LED_D" (at 281.94 33.02 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "0a9c9164-62c2-54f8-8659-91001d044679"))
+(symbol (lib_id "Transistor_FET:Q_PMOS_GSD") (at 283.21 62.23 0) (mirror x)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes)
+  (uuid "51b79df0-faeb-5307-85b4-96d3cfcc23bb")
+  (property "Reference" "Q1" (at 289.56 60.96 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "AO3401A" (at 289.56 63.5 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 283.21 62.23 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 283.21 62.23 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 283.21 62.23 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "AO3401A" (at 283.21 62.23 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "메모" "백라이트 전류가 크면 달고 JP1을 자름. 켬·끔이 반대가 됨" (at 283.21 62.23 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Fit" "안 달음 (자리만)" (at 283.21 62.23 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "b61c4adb-245b-55ff-997b-8f20d640e6a9"))
+  (pin "2" (uuid "9fc39c9f-3684-5db7-81cb-b8e92099e174"))
+  (pin "3" (uuid "201db74e-6f53-50ec-a1f7-942e026f3dcd"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "Q1") (unit 1)))))
+(symbol (lib_id "Device:R") (at 267.97 57.15 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp yes)
+  (uuid "16a86a66-0718-53d9-a1d0-d73a39b37af0")
+  (property "Reference" "R25" (at 270.51 55.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "10k 1%" (at 270.51 58.42 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 267.97 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 267.97 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 267.97 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "0805W8F1002T5E" (at 267.97 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C17414" (at 267.97 57.15 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "안 달음 (자리만)" (at 267.97 57.15 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "75faad7d-3cfc-51ea-81f9-9cc7a92e774e"))
+  (pin "2" (uuid "42b1438d-88ed-51f2-b3bb-95d6dfc28585"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R25") (unit 1)))))
+(wire (pts (xy 278.13 62.23) (xy 267.97 62.23)) (stroke (width 0) (type default)) (uuid "61bc748a-60ad-5e9d-95ff-ddc50b409a3e"))
+(wire (pts (xy 267.97 62.23) (xy 267.97 60.96)) (stroke (width 0) (type default)) (uuid "4ab76938-97b2-5cc6-9300-8ac6fa3c9750"))
+(wire (pts (xy 267.97 62.23) (xy 260.35 62.23)) (stroke (width 0) (type default)) (uuid "7e0b8f79-103d-5a0f-a16b-5e3fa5c28260"))
+(global_label "TFT_BL" (shape bidirectional) (at 260.35 62.23 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "a1f8f4bd-3eec-5418-8694-67c549a399ac") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 260.35 62.23 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(wire (pts (xy 267.97 53.34) (xy 267.97 50.8)) (stroke (width 0) (type default)) (uuid "0064e476-86a6-5661-b201-1215e8c60a2a"))
+(wire (pts (xy 267.97 50.8) (xy 285.75 50.8)) (stroke (width 0) (type default)) (uuid "864f5081-d80f-5383-bf19-bcb5aedf5c27"))
+(wire (pts (xy 285.75 50.8) (xy 285.75 57.15)) (stroke (width 0) (type default)) (uuid "fb3e8ed6-31bf-5103-a8aa-3fdaef2af94c"))
+(wire (pts (xy 285.75 50.8) (xy 285.75 48.26)) (stroke (width 0) (type default)) (uuid "e3d0a9fd-1636-5537-a8b3-3b9f2642e043"))
+(symbol (lib_id "aqmon:+3V3_MCU") (at 285.75 48.26 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "add99494-2cdb-5f44-a4a4-4960b102b614")
+  (property "Reference" "#PWR059" (at 285.75 48.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "+3V3_MCU" (at 285.75 43.18 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 285.75 48.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 285.75 48.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 285.75 48.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "4f92bf00-b84e-561c-8a17-65079760ad54"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR059") (unit 1)))))
+(wire (pts (xy 285.75 67.31) (xy 285.75 71.12)) (stroke (width 0) (type default)) (uuid "5284458f-859d-532b-b2f1-325d270aaa90"))
+(wire (pts (xy 285.75 71.12) (xy 290.83 71.12)) (stroke (width 0) (type default)) (uuid "3d36afec-0b22-5a6d-b16d-2723dcbb49a1"))
+(label "TFT_LED_D" (at 290.83 71.12 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4ee6a47d-6ca1-5554-b477-40bae2406996"))
+(text "LED 핀은 +쪽이라 N-MOSFET로는 못 끊음 → P-MOSFET 자리.\n평소 GPIO 32 직결. LED 핀 전류가 크면 (실측) JP1을 자르고\nQ1·R25를 실장. 그때 펌웨어 켬·끔을 뒤집어야 함" (exclude_from_sim no) (at 233 80 0) (effects (font (face "Malgun Gothic") (size 1.92 1.92)) (justify left top)) (uuid "1278fe94-2c35-5e39-abed-ba2647c3cbfd"))
+(rectangle (start 323.85 12.7) (end 407.67 101.6) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "b29d3283-6e5a-5b12-9f20-6ca7d92006b2"))
+(text "화면 받침 소켓 (연결 없음)" (exclude_from_sim no) (at 325.35 14.2 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "17031182-db9a-5406-9d7d-4f97fcbdf13f"))
+(symbol (lib_id "aqmon:TFT24_SD4P") (at 367.03 45.72 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "94d98dd6-eb17-55d5-a1f8-1cf9de06664e")
+  (property "Reference" "J6" (at 358.14 36.83 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "1x4 (받침)" (at 358.14 39.37 0) (effects (font (face "Malgun Gothic") (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "" (at 367.03 45.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 367.03 45.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 367.03 45.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "ESQ-104-33-L-S" (at 367.03 45.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Manufacturer" "Samtec" (at 367.03 45.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint_TODO" "1x4 2.54 긴 암 소켓 16.13" (at 367.03 45.72 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Fit" "모두" (at 367.03 45.72 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "0b940a92-f6a6-584e-824f-19301b7acb62"))
+  (pin "2" (uuid "bbaaaae0-01a1-5c9a-a211-4cbf6f80398c"))
+  (pin "3" (uuid "f1add78a-b1f4-57fd-b580-3487d0f2e8e6"))
+  (pin "4" (uuid "1cb16fcb-d7d7-5d02-83f0-a4f27ed14bc8"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "J6") (unit 1)))))
+(no_connect (at 355.6 43.18) (uuid "0b94dcf2-d3ed-5096-a4d9-815c83e15d7b"))
+(no_connect (at 355.6 45.72) (uuid "128cd09e-587f-511c-bd5b-7bf771d08e4b"))
+(no_connect (at 355.6 48.26) (uuid "8212d027-c1b7-5112-8f40-8b2f9fa3442a"))
+(no_connect (at 355.6 50.8) (uuid "4ff29082-337f-5747-a32a-69c077ec4d83"))
+(text "화면 아래쪽 SD 4핀을 받치기만 함.\nSD 카드는 안 씀 (D30)" (exclude_from_sim no) (at 326 64 0) (effects (font (face "Malgun Gothic") (size 1.92 1.92)) (justify left top)) (uuid "a0277310-3d96-52c4-8228-19006543ea02"))
+(rectangle (start 12.7 106.68) (end 227.33 238.76) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "1c1c5d34-3c1c-58b3-abe1-fc1543bf3117"))
+(text "부저 (패시브, 켜질 때 조용함)" (exclude_from_sim no) (at 14.2 108.18 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "72490927-fdc3-5884-8bd1-b36965828e01"))
+(symbol (lib_id "power:+5V") (at 118.11 130.81 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "a9666e1a-a089-5c56-8808-f179e1c7339d")
+  (property "Reference" "#PWR060" (at 118.11 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "+5V" (at 118.11 125.73 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 118.11 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 118.11 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 118.11 130.81 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "d7d5a58a-d4b8-5c39-afb6-c82d1d793a8f"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR060") (unit 1)))))
+(symbol (lib_id "Device:R") (at 118.11 134.62 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "21266535-f26c-5318-9f4d-e35a8307c769")
+  (property "Reference" "R22" (at 120.65 133.35 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "15R 0.5W" (at 120.65 135.89 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "" (at 118.11 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 118.11 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 118.11 134.62 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "메모" "코일 저항을 데이터시트로 확인한 뒤 정함 (어림값)" (at 118.11 134.62 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Site" "저항 자리 18/22" (at 118.11 134.62 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Footprint_TODO" "0805 + 2.54 구멍 2개 (Ø0.9) 겸용" (at 118.11 134.62 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Fit" "모두" (at 118.11 134.62 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "2831964b-4902-555d-85fb-79069a2467ec"))
+  (pin "2" (uuid "3f5afdfb-c467-5fb2-85bd-4755c7f001e8"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R22") (unit 1)))))
+(wire (pts (xy 118.11 138.43) (xy 118.11 143.51)) (stroke (width 0) (type default)) (uuid "e7400169-05f5-548f-af5d-043a94977ecc"))
+(symbol (lib_id "Device:C_Polarized") (at 95.25 147.32 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "03bb2fc3-cf95-5f9e-a127-5f4f59e3aa2e")
+  (property "Reference" "C16" (at 97.79 146.05 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "47uF 16V" (at 97.79 148.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Capacitor_SMD:CP_Elec_5x5.4" (at 95.25 147.32 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 95.25 147.32 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 95.25 147.32 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "RVT1C470M0505" (at 95.25 147.32 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C72515" (at 95.25 147.32 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "모두" (at 95.25 147.32 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "acd494fe-0878-5598-a658-c786bc5ec56b"))
+  (pin "2" (uuid "c4e3fcfc-c976-5532-a23d-c2c60422c908"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "C16") (unit 1)))))
+(wire (pts (xy 118.11 143.51) (xy 95.25 143.51)) (stroke (width 0) (type default)) (uuid "c6ff8795-05d9-53af-b691-b1b58467c9f6"))
+(symbol (lib_id "power:GND") (at 95.25 151.13 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "a9825dfe-b1c1-5a28-9e66-c20806a72802")
+  (property "Reference" "#PWR061" (at 95.25 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "GND" (at 95.25 156.21 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 95.25 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 95.25 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 95.25 151.13 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "9f7db177-02b8-580f-a165-a379411159a5"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR061") (unit 1)))))
+(symbol (lib_id "Device:D") (at 118.11 149.86 270)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "71bbced9-7928-5c60-9be1-07c0562dec09")
+  (property "Reference" "D1" (at 113.03 149.86 90) (effects (font (size 1.27 1.27))))
+  (property "Value" "1N4148W" (at 125.73 149.86 90) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "Diode_SMD:D_SOD-123" (at 118.11 149.86 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 118.11 149.86 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 118.11 149.86 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "1N4148W" (at 118.11 149.86 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C81598" (at 118.11 149.86 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "모두" (at 118.11 149.86 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "ba68cdb3-20c2-5c84-8a44-79914b7c0e62"))
+  (pin "2" (uuid "0a9b53ae-e3b1-5be6-bb7a-d108690ea6d0"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "D1") (unit 1)))))
+(wire (pts (xy 118.11 143.51) (xy 118.11 146.05)) (stroke (width 0) (type default)) (uuid "8127b0ac-c1c9-56e3-88a0-bad9332850af"))
+(symbol (lib_id "Device:Buzzer") (at 146.05 149.86 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "6e186e84-c78f-5c56-b644-06693104ea51")
+  (property "Reference" "BZ1" (at 151.13 148.59 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "MLT-8530" (at 151.13 151.13 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "" (at 146.05 149.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 146.05 149.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 146.05 149.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "MLT-8530" (at 146.05 149.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C94599" (at 146.05 149.86 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint_TODO" "8.5x8.5 SMD, 데이터시트 패드 확인" (at 146.05 149.86 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (property "Fit" "모두" (at 146.05 149.86 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "ed2278d7-0168-5bb6-9b1a-7dd91d8dac2b"))
+  (pin "2" (uuid "5dc7b5a6-b74b-5cd3-a2d5-6b12664e1c7a"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "BZ1") (unit 1)))))
+(wire (pts (xy 118.11 143.51) (xy 143.51 143.51)) (stroke (width 0) (type default)) (uuid "31145c38-78f4-5417-a726-8596528fbb77"))
+(wire (pts (xy 143.51 143.51) (xy 143.51 147.32)) (stroke (width 0) (type default)) (uuid "c1e0dcdd-52bd-5447-a076-6aac41b771d6"))
+(wire (pts (xy 118.11 153.67) (xy 118.11 157.48)) (stroke (width 0) (type default)) (uuid "7df42904-0484-585b-a4b9-ccc8250e592c"))
+(wire (pts (xy 143.51 152.4) (xy 143.51 157.48)) (stroke (width 0) (type default)) (uuid "4425080c-9544-5d18-a36c-cd574a969193"))
+(wire (pts (xy 143.51 157.48) (xy 118.11 157.48)) (stroke (width 0) (type default)) (uuid "0d7f9690-fe62-5dc6-81bf-6c184708d0c7"))
+(symbol (lib_id "Transistor_BJT:Q_NPN_BEC") (at 115.57 167.64 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "bff2deac-de9f-55dd-8f96-02602ef5cd71")
+  (property "Reference" "Q2" (at 120.65 166.37 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "MMBT3904" (at 120.65 168.91 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Package_TO_SOT_SMD:SOT-23" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "MMBT3904" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C7420353" (at 115.57 167.64 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "모두" (at 115.57 167.64 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "c2eba20f-ca0b-5d4a-9853-a7bef69e5b04"))
+  (pin "2" (uuid "fe4e427f-1097-5291-a397-4e07f66e2173"))
+  (pin "3" (uuid "d70aa781-eb90-57a5-9c7b-5a3ee1ebe6ed"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "Q2") (unit 1)))))
+(wire (pts (xy 118.11 157.48) (xy 118.11 162.56)) (stroke (width 0) (type default)) (uuid "416cf9b9-d877-5b4e-88ea-e4ca40eef98e"))
+(symbol (lib_id "power:GND") (at 118.11 172.72 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "2c26b046-bf73-5c52-bc08-87cb61a6b314")
+  (property "Reference" "#PWR062" (at 118.11 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "GND" (at 118.11 177.8 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 118.11 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 118.11 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 118.11 172.72 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "b6eaf113-40bf-5caf-83d0-aa47d42ace04"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR062") (unit 1)))))
+(symbol (lib_id "Device:R") (at 82.55 167.64 90)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "9dd743bc-b673-525d-b3a0-ccd3371e0dbb")
+  (property "Reference" "R23" (at 82.55 165.1 90) (effects (font (size 1.27 1.27))))
+  (property "Value" "1k 1%" (at 82.55 170.18 90) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 82.55 167.64 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 82.55 167.64 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 82.55 167.64 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "0805W8F1001T5E" (at 82.55 167.64 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C17513" (at 82.55 167.64 90) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "모두" (at 82.55 167.64 90) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "a9a3105f-6481-5683-9b47-e0718bebfdb0"))
+  (pin "2" (uuid "956bd0b1-2a75-5c9e-8dc3-e9a0bdcd8d02"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R23") (unit 1)))))
+(wire (pts (xy 86.36 167.64) (xy 97.79 167.64)) (stroke (width 0) (type default)) (uuid "ada28d00-5e1f-5f7a-80ea-c9928808a619"))
+(wire (pts (xy 97.79 167.64) (xy 110.49 167.64)) (stroke (width 0) (type default)) (uuid "592fe082-186e-571c-8f76-708ef5ba2f1d"))
+(wire (pts (xy 78.74 167.64) (xy 73.66 167.64)) (stroke (width 0) (type default)) (uuid "da81aa00-a467-50c1-9219-cfd56b092f1b"))
+(global_label "BUZZER" (shape bidirectional) (at 73.66 167.64 180) (effects (font (size 1.27 1.27)) (justify right)) (uuid "e5169259-372d-57bf-ba15-a70f83380a42") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 73.66 167.64 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Device:R") (at 97.79 171.45 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "2b673702-97a2-59ef-a796-0c646d96fd4a")
+  (property "Reference" "R24" (at 100.33 170.18 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "4.7k 1%" (at 100.33 172.72 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Footprint" "Resistor_SMD:R_0805_2012Metric" (at 97.79 171.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 97.79 171.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 97.79 171.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "MPN" "0805W8F4701T5E" (at 97.79 171.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "LCSC" "C17673" (at 97.79 171.45 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Fit" "모두" (at 97.79 171.45 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+  (pin "1" (uuid "c468cd33-4caf-5084-8e72-c335384183d1"))
+  (pin "2" (uuid "de2ba6cc-19c5-5724-a019-be531a0d55c4"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "R24") (unit 1)))))
+(symbol (lib_id "power:GND") (at 97.79 175.26 0)
+  (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no)
+  (uuid "ef55f83a-3b4e-5ead-a1e5-50253b3ec5a8")
+  (property "Reference" "#PWR063" (at 97.79 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Value" "GND" (at 97.79 180.34 0) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "" (at 97.79 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 97.79 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 97.79 175.26 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "44c5354f-6798-5938-98d1-a9cf5d2d0350"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "#PWR063") (unit 1)))))
+(text "5V에서 R22로 전압을 낮춤 (부저 정격 2.5~4.5V). R22를 선으로 이으면 정격을 넘음\nR24가 GPIO 13이 뜬 동안 트랜지스터를 끔\nD1은 부저 코일의 역기전력을 흘림 (K가 + 쪽)" (exclude_from_sim no) (at 16 196 0) (effects (font (face "Malgun Gothic") (size 2.16 2.16)) (justify left top)) (uuid "41dc145c-c999-5d9b-bf53-060716810f10"))
+(rectangle (start 231.14 106.68) (end 407.67 238.76) (stroke (width 0.2) (type dash) (color 120 120 120 1)) (fill (type none)) (uuid "8373508f-2652-5a09-ae4a-840cc61d17f7"))
+(text "뒷면 시험 패드 12개 (뒷벽을 떼면 닿음)" (exclude_from_sim no) (at 232.64 108.18 0) (effects (font (face "Malgun Gothic") (size 2.4 2.4) (bold yes) (color 20 60 140 1)) (justify left top)) (uuid "5198e2f5-6a5c-576a-918d-648a9a7bc131"))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 132.08 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "a7502b66-b8f7-532e-b1b4-ba7c23fdf7d7")
+  (property "Reference" "TP2" (at 252.09 128.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_SCK" (at 250.19 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "219fdbfb-136a-5a1d-8830-544555440e28"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP2") (unit 1)))))
+(wire (pts (xy 250.19 132.08) (xy 255.27 132.08)) (stroke (width 0) (type default)) (uuid "86cf13e6-e947-5846-8c89-995d43fe9421"))
+(global_label "TFT_SCK" (shape bidirectional) (at 255.27 132.08 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "18d8b8a1-aaa8-5b28-bd84-48e56d9ab44d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 132.08 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 144.78 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "32333ef4-5bfd-593a-8914-ba16d688fbc2")
+  (property "Reference" "TP3" (at 252.09 141.58 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_MOSI" (at 250.19 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "b5c0620f-aff2-5d81-a3a5-97d46b8a0b43"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP3") (unit 1)))))
+(wire (pts (xy 250.19 144.78) (xy 255.27 144.78)) (stroke (width 0) (type default)) (uuid "209da1e3-511a-5de4-b541-57cae6e77ac5"))
+(global_label "TFT_MOSI" (shape bidirectional) (at 255.27 144.78 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "ff1dd4ed-9dc3-5ed6-9938-42adf3e96afc") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 144.78 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 157.48 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "eb93c3ee-b6d5-57c0-917e-45ba7cb86091")
+  (property "Reference" "TP4" (at 252.09 154.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "SPI_MISO" (at 250.19 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "f53db0ce-d155-5316-8e8b-3ee0038536a9"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP4") (unit 1)))))
+(wire (pts (xy 250.19 157.48) (xy 255.27 157.48)) (stroke (width 0) (type default)) (uuid "c2455819-2ed6-50ea-997b-b240b768d03b"))
+(global_label "SPI_MISO" (shape bidirectional) (at 255.27 157.48 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "1bc68fcd-17fd-5726-ad18-3c5ca09dfb4d") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 157.48 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 170.18 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "c19c10fd-5278-5c24-abc9-22be3df80038")
+  (property "Reference" "TP5" (at 252.09 166.98 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_CS" (at 250.19 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "d161e29a-d5c2-5d27-a69f-37d92f334db0"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP5") (unit 1)))))
+(wire (pts (xy 250.19 170.18) (xy 255.27 170.18)) (stroke (width 0) (type default)) (uuid "614d8438-14e6-51ca-9fac-df6c2fcf6717"))
+(global_label "TFT_CS" (shape bidirectional) (at 255.27 170.18 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "cf906f81-8f5a-5d0e-9541-66c01e485ba8") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 170.18 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 182.88 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "21190588-82b5-577e-9765-dd1eede03dd4")
+  (property "Reference" "TP6" (at 252.09 179.68 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_DC" (at 250.19 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "247d38b6-ca95-588a-a4a8-9bb77fdac677"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP6") (unit 1)))))
+(wire (pts (xy 250.19 182.88) (xy 255.27 182.88)) (stroke (width 0) (type default)) (uuid "a803b0d2-d8f7-553d-a033-db850306fff7"))
+(global_label "TFT_DC" (shape bidirectional) (at 255.27 182.88 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "06c30c47-845a-51e0-9c3d-dd1d04eae763") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 250.19 195.58 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "ba4de7c6-92d7-5a5c-8cfb-13a1f223d611")
+  (property "Reference" "TP7" (at 252.09 192.38 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_RST" (at 250.19 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 250.19 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 250.19 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 250.19 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "7fc26dec-70e5-55fe-957d-aff7af75aca7"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP7") (unit 1)))))
+(wire (pts (xy 250.19 195.58) (xy 255.27 195.58)) (stroke (width 0) (type default)) (uuid "d0baa74c-69bb-5a7a-9b7e-386f5192be18"))
+(global_label "TFT_RST" (shape bidirectional) (at 255.27 195.58 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "9eb5734a-9eb8-59fe-b6ab-8bbc60a9b95a") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 255.27 195.58 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 132.08 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "8044dd6f-e89a-57a3-81bf-0a5ffc820673")
+  (property "Reference" "TP8" (at 328.29 128.88 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TFT_BL" (at 326.39 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 132.08 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "9858fce5-dc45-54e1-b49f-84516ef93c64"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP8") (unit 1)))))
+(wire (pts (xy 326.39 132.08) (xy 331.47 132.08)) (stroke (width 0) (type default)) (uuid "31c873b6-083a-5164-a16d-32ce1f06066d"))
+(global_label "TFT_BL" (shape bidirectional) (at 331.47 132.08 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "10080460-8e57-58af-a169-d993e16a2a00") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 132.08 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 144.78 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "7e2235bc-f10b-5c57-bf8c-ed5cd897030f")
+  (property "Reference" "TP9" (at 328.29 141.58 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TOUCH_CS" (at 326.39 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 144.78 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "e78721f7-fa36-53ce-8912-d043c527fde0"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP9") (unit 1)))))
+(wire (pts (xy 326.39 144.78) (xy 331.47 144.78)) (stroke (width 0) (type default)) (uuid "6c456b47-5e5e-5259-bc71-346629aad185"))
+(global_label "TOUCH_CS" (shape bidirectional) (at 331.47 144.78 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "c59692fe-ba05-511a-8175-65297dd691c7") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 144.78 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 157.48 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "3d6b669c-2e79-589d-bdc7-1c0543235c49")
+  (property "Reference" "TP10" (at 328.29 154.28 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "TOUCH_IRQ" (at 326.39 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 157.48 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "3be6360d-2789-552c-8bf9-1b27c4a99658"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP10") (unit 1)))))
+(wire (pts (xy 326.39 157.48) (xy 331.47 157.48)) (stroke (width 0) (type default)) (uuid "59be542a-e109-5188-84a5-fa70d81913c7"))
+(global_label "TOUCH_IRQ" (shape bidirectional) (at 331.47 157.48 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "d330ccd8-5e74-5511-bcc9-81c71e70d253") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 157.48 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 170.18 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "6a03a5e2-8858-5a64-bab9-58327fa05fa8")
+  (property "Reference" "TP11" (at 328.29 166.98 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "BUZZER" (at 326.39 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 170.18 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "f6ae4ce5-6fd6-5154-96c5-088d036a870a"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP11") (unit 1)))))
+(wire (pts (xy 326.39 170.18) (xy 331.47 170.18)) (stroke (width 0) (type default)) (uuid "aa5a6a24-ae5b-5092-88b9-5c1a3b70296b"))
+(global_label "BUZZER" (shape bidirectional) (at 331.47 170.18 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "2fbe5e06-98f5-5b44-9075-46d7d505488f") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 170.18 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 182.88 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "3b1a9179-ebe6-5740-9f1c-4dab9a0c54a9")
+  (property "Reference" "TP12" (at 328.29 179.68 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "ZE07_RX" (at 326.39 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 182.88 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "5ff73fd1-1793-526a-8039-05edd8a93bd6"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP12") (unit 1)))))
+(wire (pts (xy 326.39 182.88) (xy 331.47 182.88)) (stroke (width 0) (type default)) (uuid "f383ee53-0fd6-5248-beef-7a85edd607e1"))
+(global_label "ZE07_RX" (shape bidirectional) (at 331.47 182.88 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "198818fa-5137-5372-91fa-827483c33ed1") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 182.88 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(symbol (lib_id "Connector:TestPoint") (at 326.39 195.58 0)
+  (unit 1) (exclude_from_sim no) (in_bom no) (on_board yes) (dnp no)
+  (uuid "beb57d36-0f08-53e2-9733-ef609b5ab6a1")
+  (property "Reference" "TP13" (at 328.29 192.38 0) (effects (font (size 1.27 1.27)) (justify left)))
+  (property "Value" "ZE08_RX" (at 326.39 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Footprint" "TestPoint:TestPoint_Pad_D1.5mm" (at 326.39 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Datasheet" "" (at 326.39 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (property "Description" "" (at 326.39 195.58 0) (hide yes) (effects (font (size 1.27 1.27))))
+  (pin "1" (uuid "78d2b327-735b-5045-b367-9c758956d0f4"))
+  (instances (project "aqmon-pcb" (path "/fe20ba0e-763f-5dc8-8391-f25c3c1aaf40/922b960c-0c32-522c-92bb-c96dc161b3ba" (reference "TP13") (unit 1)))))
+(wire (pts (xy 326.39 195.58) (xy 331.47 195.58)) (stroke (width 0) (type default)) (uuid "3d386e5c-a3e5-5bae-9106-ebbd4264c467"))
+(global_label "ZE08_RX" (shape bidirectional) (at 331.47 195.58 0) (effects (font (size 1.27 1.27)) (justify left)) (uuid "78c3643e-221b-5cf7-9cfe-d8828fdb5b19") (property "Intersheetrefs" "${INTERSHEET_REFS}" (at 331.47 195.58 0) (hide yes) (effects (font (size 1.27 1.27)))))
+(embedded_fonts no))

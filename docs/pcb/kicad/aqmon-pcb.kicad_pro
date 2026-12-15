@@ -1,0 +1,60 @@
+{
+  "meta": {
+    "filename": "aqmon-pcb.kicad_pro",
+    "version": 3
+  },
+  "schematic": {
+    "meta": {
+      "version": 1
+    },
+    "page_layout_descr_file": "aqmon.kicad_wks",
+    "variants": [
+      {
+        "name": "ALT_SMT",
+        "description": "SEN68 구성, 칩 실장"
+      },
+      {
+        "name": "BASE_BO",
+        "description": "SEN63C 조합, 브레이크아웃"
+      },
+      {
+        "name": "BASE_SMT",
+        "description": "SEN63C 조합, 칩 실장"
+      }
+    ]
+  },
+  "sheets": [
+    [
+      "fe20ba0e-763f-5dc8-8391-f25c3c1aaf40",
+      "Root"
+    ],
+    [
+      "34fb5ebc-fea8-54da-ae62-d887b595cd8d",
+      "1. 전원: 5V 입력과 센서용 3.3V 세 레일"
+    ],
+    [
+      "0f45fa5a-7ac2-5006-8421-c10ed67d8f15",
+      "2. MCU: NodeMCU-32S 소켓과 시험 핀"
+    ],
+    [
+      "b114d066-0395-5273-a55c-ff679b76aee6",
+      "3. 전압 측정: 5V와 센서 3.3V 세 레일"
+    ],
+    [
+      "922b960c-0c32-522c-92bb-c96dc161b3ba",
+      "4. 화면·터치·부저"
+    ],
+    [
+      "ecfa1f24-eaa9-567f-a2ff-47e3b3fe4c95",
+      "5. I2C 커넥터 (3.3V)와 SDA·SCL 바꿈 자리"
+    ],
+    [
+      "40bf4f82-3c86-541a-a0ff-08353fa81c52",
+      "6. SEN6x 보드용 5V QT4와 레벨 시프터, 실장형 센서 칩"
+    ],
+    [
+      "d64c92d1-4e92-5601-ab7c-957cc5191793",
+      "7. 가스 센서 (UART): ZE07-CO · ZE08-CH2O"
+    ]
+  ]
+}
