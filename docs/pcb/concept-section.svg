@@ -26,8 +26,8 @@
 <rect x='317.5' y='106.2' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='325.5' y='134.3' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='404.0' y='159.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 37.6)</text>
-<rect x='267.5' y='70.5' width='100.0' height='150.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='404.0' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안, 크기 가정)</text>
+<rect x='342.5' y='105.9' width='26.5' height='115.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='404.0' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안)</text>
 <rect x='243.0' y='280.0' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='150.0' y='310.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저 →</text>
 <text x='150.0' y='150.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>(보드 USB-C → 왼쪽 옆벽)</text>

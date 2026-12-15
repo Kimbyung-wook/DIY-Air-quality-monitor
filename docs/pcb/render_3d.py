@@ -63,7 +63,7 @@ def cable(s, a, b, lift, via=()):
 
 def pcb(s):
     body = box(0, 0, F, g.IN_W, g.IN_H, g.PCB_T)
-    for x, y in g.BOLTS_BO + g.BOLTS_SCD:
+    for x, y in g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_ZE08:
         body -= cyl(x, y, F - 1, g.BOLT_HOLE, g.PCB_T + 2)
     cx, cy = g.SHT_XY[0] + g.BO_W / 2, g.SHT_XY[1] + g.BO_H / 2       # SHT45 칩 둘레 ㄷ자 열 차단 홈
     for q in ((cx - 4, cy - 4, 8, 1), (cx - 4, cy + 3, 8, 1), (cx - 4, cy - 4, 1, 8)):
@@ -213,8 +213,38 @@ def scd_module(s, x, y):
     scd_sensor(s, x, y, g.SCD_Z + 1.55)
 
 
-def back_bo(s, lab=True, module=False):
-    empty_chip_pads(s, [g.SCD_CHIP_SITE])
+def ze08(s, lab=True):
+    """기본안: ZE08-CH2O (볼트 2 + 7핀 케이블), SGP40 칩."""
+    x, y, z = *g.ZE08_XY, g.ZE08_Z
+    b = box(x, y, z, g.ZE08_W, g.ZE08_H, g.ZE08_PCB)
+    for hx, hy in g.BOLTS_ZE08:
+        b -= cyl(hx, hy, z - 1, 2.2, 4)
+        s.add(cyl(hx, hy, B, 4, g.SPACER_ZE08), C["nylon"])
+        s.add(cyl(hx, hy, z + g.ZE08_PCB, 3.8, 1.4), C["nylon"])
+    s.add(b, "#1c5d99")
+    cx, cy = g.ZE08_C
+    zt = z + g.ZE08_PCB
+    s.add(box(cx - 7, cy - 7.5, zt, 14, 15, g.ZE08_CAN), C["sock"])
+    s.add(cyl(cx, cy, zt + g.ZE08_CAN, 11, 0.1), C["white"])
+    s.add(box(x, cy - 5.3, zt, 4.5, 10.6, 3.4), C["white"])
+    s.add(box(42, y + 6, B, 6, 11, g.SPACER_ZE08), "#777777")          # 반대쪽 받침 폼
+    q = g.ZE08_CN
+    s.add(box(q[1], q[2], B, q[3], q[4], 5.0), C["white"])
+    for i in range(7):
+        k = (i - 3) * 1.25
+        wire(s, [(q[1] + 5.8 + k, q[2] + 2, B + 5), (q[1] + 5.8 + k, q[2] + 2, B + 11), (18 + k * 0.6, 77, z + 1),
+                 (19 + k * 0.4, cy + 2 + k, zt + 1.7), (x + 0.4, cy + k, zt + 1.7)], "#333333" if i % 2 else "#c0392b", 0.7)
+    p = g.SGP
+    s.add(box(p[1] + 0.7, p[2] + 2, B, 2.44, 2.44, 0.85), C["chip"])
+    if lab:
+        s.label("ZE08-CH2O (포름알데히드)\n볼트 2개 + 7핀 케이블", cx, cy - 4, zt + 4, "L")
+        s.label("ZE08 7핀 커넥터 *", q[1] + 3, q[2] + 2, B + 5, "R")
+        s.label("SGP40 칩 (VOC)", p[1] + 2, p[2] + 3, B + 0.8, "L")
+
+
+def back_bo(s, lab=True, module=False, scd=True):
+    if scd:
+        empty_chip_pads(s, [g.SCD_CHIP_SITE])
     mx, z1 = adafruit(s, g.SEN_BO_Z, "sen")
     _, z2 = adafruit(s, g.SHT_BO_Z, "sht")
     for x, y in g.BOLTS_BO:
@@ -222,7 +252,7 @@ def back_bo(s, lab=True, module=False):
         s.add(cyl(x, y, z1, 4.5, g.SPACER_SHT), C["nylon"])
         s.add(cyl(x, y, z2, 4.5, 1.6), C["nylon"])
     top = g.SHT_XY[1] + g.BO_H
-    for c in (g.QT1, g.QT2, g.QT3):
+    for c in (g.QT1, g.QT2) + ((g.QT3,) if scd else ()):
         conn(s, c)
     for c, z in ((g.QT1, z1), (g.QT2, z2)):
         cx = c[1] + 3.4
@@ -231,7 +261,8 @@ def back_bo(s, lab=True, module=False):
     gh = g.GH_SITE                                   # GH는 두 방식 모두 실장 (SEN68을 바로 이어도 됨)
     s.add(box(gh[1], gh[2], B, gh[3], gh[4], 4.3), C["white"])
     x, y = g.SCD_C
-    (scd_module if module else scd_board)(s, x, y)
+    if scd:
+        (scd_module if module else scd_board)(s, x, y)
     if lab:
         s.label("SHT45 보드 (Adafruit 5665)\n볼트로 맨 위에", mx - 4, 8, z2, "R")
         s.label("SEN6x 보드 (Adafruit 6331)\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
@@ -241,7 +272,7 @@ def back_bo(s, lab=True, module=False):
             s.label("보유 SCD41 모듈 (4핀)\n1×4 소켓에 꽂음", x - 4, y + 9, g.SCD_Z + 1.6, "L")
             s.label("받침 폼 *", x - 2, g.SCD_XY[1] + 1, B + 5, "L")
             s.label("QT 커넥터 (비움)", g.QT3[1] + 3, g.QT3[2] + 2, B + 4, "R")
-        else:
+        elif scd:
             s.label("SCD41 보드 (Adafruit 5190, 새로 삼)\n볼트 4개 + QT 케이블", x + 9, y - 7, g.SCD_BZ + 1.6, "L")
             s.label("STEMMA QT 커넥터 (SCD41용)", g.QT3[1] + 3.4, g.QT3[2] + 2, B + 6, "R")
         s.label("GH 6핀 커넥터\n(SEN68을 바로 이을 때)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
@@ -392,6 +423,9 @@ def main():
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True); ze07(s)
     render(s, "back-bo-module", "(c-2) PCB 뒷면 — SCD41 보드를 못 사면: 보유 4핀 모듈을 소켓에", [mirror + ". 나머지는 (c)와 같음", STAR], back, BOARD, 52)
+    s = Scene()
+    pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_ZE08); back_bo(s, scd=False); ze08(s); ze07(s)
+    render(s, "back-base-bo", "(e) PCB 뒷면 — 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07 (BASE_BO)", [mirror + ". SEN63C는 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     for smt in (False, True):
         tag = "smt" if smt else "bo"
         kind = "실장형 ALT_SMT" if smt else "브레이크아웃형 ALT_BO"

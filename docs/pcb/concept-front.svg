@@ -24,6 +24,8 @@
 <circle cx='169.2' cy='88.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='270.8' cy='177.8' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <circle cx='270.8' cy='88.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='166.5' cy='180.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
+<circle cx='166.5' cy='85.9' r='6.8' fill='white' stroke='black' stroke-width='1.4'/>
 <text x='152.5' y='120.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 빗금: 안테나, 구리 없음</text>
 <text x='30.0' y='495.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>보드의 USB-C는 왼쪽 옆벽으로 (전원·업로드·로그)</text>
 <text x='30.0' y='515.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>바깥 51 × 86, 앞에서 본 좌표</text>
