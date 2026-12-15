@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- ⚠ SEN6x 브레이크아웃 VIN에 5V를 주는 대안을 금지로 바꿈: I2C 풀업이 VIN에 걸려 버스가 5V로 올라감 (Adafruit 회로 파일, PM 확인 2026-12-15). docs/build-manual.md §5.4
 - [확인] 2026-12-15 PCB판: 센서는 칩 실장 또는 브레이크아웃, 손납땜 0, SCD41은 QT 브레이크아웃 구매 → 안 되면 보유 4핀 모듈을 소켓에, 4층 허용·크기 유지(사용자 "dual-use 형태로 실장하거나 breakout 보드를 장착할 수 있도록 만들어주면 되. 손납땜 없이 할거고 … 레이어수를 4층으로 늘려도 되니까") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-pcb-08, docs/spec/traceability.md — 반영: ☑
 - ⚠ SCD41 모듈 핀 순서: VCC·GND·SCL·SDA 가정 → GND·VDD·SCL·SDA 추정 (판매 사진, 실물 대조 전). 역전압 주의를 docs/build-manual.md §5.3·docs/wiring-harness.md W18에 넣음
 - [확인] 2026-12-15 PCB판 요구사항·결정 정리, v2와 공통·PCB판 전용으로 나눔: REQ-PWR-08·REQ-HW-21·22 (공통), REQ-PCB-01~09·DEC-PCB-01~07 (PCB판). v2 요구·결정은 유효 그대로, 수용 기준은 제안(사용자 "이러한 요구사항도 문서로 잘 정리해줄래?") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/spec/README.md — 반영: ☑

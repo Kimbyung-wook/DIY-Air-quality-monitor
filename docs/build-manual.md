@@ -544,16 +544,18 @@ SEN68과 SHT45 + 브레이크아웃 스택을 붙이고 QT 케이블 2개를 냄
 - QT 색: 검정 GND · 빨강 V+ (3.3V) · 파랑 SDA · 노랑 SCL
 - SHT45 자체 QT는 스택 클리어런스 안이라 쓰지 않음
 
-**브레이크아웃 전원 경로 (실물 확인 필요)**
+**브레이크아웃 전원 경로 (회로도 확인 2026-12-15, 전압은 실측 필요)**
 
-- 확인할 것: 브레이크아웃의 QT V+가 보드 VIN과 이어져 SHT45·SEN68까지 센서 3.3V가 가는지 (문서에 전원 경로 설명 없음)
-- 알려진 것: 보드에 **3.3V 레귤레이터 + 레벨 시프터**, 3Vo는 레귤레이터 출력 ("최대 100mA"), VIN은 3.3V·5V 모두 받음[^ada]
-- 걱정: 레인 3.3V를 넣으면 레귤레이터를 한 번 더 거쳐 SEN68 VDD가 하한 **3.15V**에 가까워질 수 있음
+- ⚠ **VIN·QT V+에는 3.3V만. 5V 금지**: 바깥쪽 SDA·SCL 10kΩ 풀업이 VIN에 걸려 있어, 5V를 주면 I2C 버스가 5V로 올라가 ESP32와 같은 버스의 센서로 감[^ada]
+- 경로: QT V+ 2개 = VIN = 레귤레이터 (AP2127K-3.3) 입력 → 레귤레이터 출력 = 3Vo = SEN68 VDD (GH 1·6번)
+- 남은 확인: **SEN68 팬이 도는 상태의 3Vo 전압** (≥ 3.15V)
+- 알려진 것: 보드에 레벨 시프터도 있음. 3Vo는 "최대 100mA"
+- 걱정: 레인 3.3V가 레귤레이터를 한 번 더 거쳐 SEN68 VDD가 하한 **3.15V**에 가까워질 수 있음
 - 걱정: SEN68 팬 기동 약 110mA (가정)가 3Vo 100mA를 넘을 수 있음
 - 확인 방법: §7 S1에서 팬 도는 상태로 측정
 - 참고: bring-up(2026-12-03) 때 보드 3.3V → 브레이크아웃 → SEN68 정상 동작 (전압은 안 잼)
 - 낮으면 대안 **(제안)**
-  1. 브레이크아웃 VIN을 레인 5V로[^alt5v]
+  1. ~~브레이크아웃 VIN을 레인 5V로~~ → **금지: SDA·SCL이 5V로 올라감**[^alt5v]
   2. SEN68 VDD만 레인 3.3V에서 레귤레이터 거치지 않고 바로
 
 [^sen-conn]: 커넥터는 면 B(판2 쪽), 케이블은 왼쪽 긴 변으로 나옴 (위치 확인 중).
@@ -561,8 +563,8 @@ SEN68과 SHT45 + 브레이크아웃 스택을 붙이고 QT 케이블 2개를 냄
 [^bo-orient]: 판 안에서 180° 돌림: 핀 줄이 왼쪽 = 테이프 힌지 2 쪽, GH 변이 SEN68 쪽, VIN이 위.
 [^qt1]: QT-점퍼핀 수 200mm, 점퍼 끝 잘라 납땜.
 [^qt2]: 테이프 힌지 2 (Y 54) → 판2 SEN68 위 끝 ~ ZE07 사이 (Y 57.3) → 테이프 힌지 1 컷아웃.
-[^ada]: Adafruit 제품 페이지 기준 (adafruit.com/product/6331, 2026-12-05 확인). SEN68이 레귤레이터 출력에서 전원을 받는지, QT V+가 VIN에 이어지는지는 공개 페이지에 없음 (회로도로 확인 필요).
-[^alt5v]: QT를 거쳐 SCD41 모듈에도 5V가 갈 수 있으니 모듈 5V 허용 먼저 확인.
+[^ada]: Adafruit 제품 페이지 기준 (adafruit.com/product/6331, 2026-12-05 확인). 제품 페이지는 VIN에 3.3V·5V를 모두 받는다고 하지만 이 장치에서는 3.3V만. 전원 경로와 풀업은 Adafruit 공개 회로 파일 ([Adafruit-SEN6x-Breakout-PCB](https://github.com/adafruit/Adafruit-SEN6x-Breakout-PCB), .sch 넷 목록)에서 PM이 확인 (2026-12-15). ~~공개 페이지에 없음 (회로도로 확인 필요)~~.
+[^alt5v]: 2026-12-15 금지. 바깥쪽 SDA·SCL 풀업이 VIN에 걸림. VIN에 이어진 QT V+로 SCD41 모듈·SHT45에도 5V가 감. ~~SCD41 모듈 5V 허용 먼저 확인~~ (모듈이 5V를 받아도 I2C 때문에 안 됨).
 
 ### 5.5 테이프 힌지·접기
 
@@ -747,7 +749,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 
 [^s7]: 근거: [design.md](spec/design.md) DES-HW-06·07 ("확인 순서 `esp32_i2cscan` → `esp32_tfttest` → `esp32`"), [sensors.md](sensors.md), [project-log.md](project-log.md) §3 (2026-12-03 실물 기록), [edge/install.md](edge/install.md), [measurements/2026-12-04-device-checklist.md](measurements/2026-12-04-device-checklist.md).
 [^s0]: ① 전원 넣기 전: 레인 이웃 단끼리 (GND–3.3V, 3.3V–5V, 5V–SCL, SCL–SDA) 저항을 재 단락 없음 확인 (1000µF 충전 때문에 처음엔 낮게 나왔다가 올라감) **(제안)**. 1000µF 2개 (5V·3.3V) 극성 재확인. ② 센서·TFT·ZE07 빼고 AMS1117만 꽂은 채 USB 전류계를 끼워 첫 전원 **(제안)**. ③ 멀티미터: 칸 6 **VIN–GND ≈ 5V, VOUT–GND ≈ 3.3V** (AMS1117 방향 확인), 칸 2·3·4 각 단 전압.
-[^s1v]: SEN68 사양 3.15~3.6V, 브레이크아웃 전원 경로 미확인 → §5.4.
+[^s1v]: SEN68 사양 3.15~3.6V, SEN68 VDD = 브레이크아웃 레귤레이터 출력 (3Vo). 낮아도 **VIN을 5V로 바꾸지 말 것** → §5.4.
 [^s2id]: SHT45 시리얼, SCD41 시리얼·변종(`get_sensor_variant`), SEN68 제품명 "SEN68".
 [^s2b]: 새 모듈은 5분 이상 보고 판단. 프레임 오류는 `/api/info` `link` `ze07_bad_frames`.
 [^s3tabs]: 패널 탭(판별·색·백라이트), 터치 탭(점·raw·T_IRQ, 4점 보정 → NVS), I2C 탭.
