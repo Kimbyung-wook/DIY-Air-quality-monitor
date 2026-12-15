@@ -3,6 +3,11 @@
     "filename": "aqmon-pcb.kicad_pro",
     "version": 3
   },
+  "erc": {
+    "rule_severities": {
+      "single_global_label": "warning"
+    }
+  },
   "schematic": {
     "meta": {
       "version": 1

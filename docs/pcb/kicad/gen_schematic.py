@@ -573,6 +573,7 @@ def main():
                                         '(options "") (descr "PCB판 전용 심볼"))\n)\n', encoding="utf-8", newline="\n")
     desc = {"ALT_SMT": "SEN68 구성, 칩 실장", "BASE_BO": "SEN63C 조합, 브레이크아웃", "BASE_SMT": "SEN63C 조합, 칩 실장"}
     pro = {"meta": {"filename": "aqmon-pcb.kicad_pro", "version": 3},
+           "erc": {"rule_severities": {"single_global_label": "warning"}},
            "schematic": {"meta": {"version": 1}, "page_layout_descr_file": "aqmon.kicad_wks", "variants": [{"name": k, "description": d} for k, d in desc.items()]},
            "sheets": [[root.uuid, "Root"]] + [[sh.sheet_uuid, sh.title] for sh in P.sheets]}
     (HERE / "aqmon-pcb.kicad_pro").write_text(json.dumps(pro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
