@@ -6,12 +6,14 @@ KiCad에서 손으로 고치면 다시 실행할 때 지워짐. 실행 뒤 check
 import json
 from pathlib import Path
 
+import silk_data
 from schlib import Project, Sheet
 
 HERE = Path(__file__).parent
 V = ["ALT_BO", "ALT_SMT", "BASE_BO", "BASE_SMT"]      # 첫째가 기본 변형
 ALT, BASE, BO, SMT = V[:2], V[2:], [V[0], V[2]], [V[1], V[3]]
 P = Project("aqmon-pcb", "2026-12-15", "0.1 초안", "DIY 공기질 측정기 · PCB판", V)
+P.silk = silk_data.text     # 부품마다 Silk 칸 (인쇄 표시, ../silk.md)
 L = P.lib
 OWN = "aqmon:"
 
@@ -574,6 +576,7 @@ def main():
     assert next(SITE, None) is None, "저항 자리가 22곳이 아님"
     refs = [p["ref"] for p in P.parts]
     assert len(refs) == len(set(refs)), sorted(x for x in refs if refs.count(x) > 1)
+    assert set(refs) == set(silk_data.D), sorted(set(refs) ^ set(silk_data.D))
     for sh in [root, *P.sheets]:
         (HERE / f"{sh.key}.kicad_sch").write_text(sh.dump(), encoding="utf-8", newline="\n")
     L.write_own(HERE / "aqmon.kicad_sym")

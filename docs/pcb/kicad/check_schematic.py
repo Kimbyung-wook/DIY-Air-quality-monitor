@@ -6,6 +6,7 @@
    - 보드 핀 순서: docs/gen_wiring_nodemcu32s.py의 J1·J3 (Ai-Thinker 사양서와 같음)
    - 센서·화면 커넥터 핀 번호: 아래 표 (데이터시트, 출처는 README.md)
 3. 바꿈 자리를 반대로 납땜했을 때, 변형마다 실장 목록이 규칙에 맞는지
+4. 인쇄 표시 (Silk 칸): 안 다는 부품의 비움·조건, 극성, 핀 이름이 실제 연결과 같은지
 --pdf: PDF와 쪽마다 PNG도 새로 만듦 (pymupdf 필요)
 """
 import ast
@@ -170,6 +171,7 @@ for j, rxd, gp in (("JP14", "J13.7", GPIO[16]), ("JP15", "J14.5", GPIO[17])):
     ok(h(rxd) == h(gp), f"{j}: TX·RX가 안 바뀜")
 
 # ------------------------------------------------ 4. 변형
+FIT = {}
 CHIP = {"SHT": ("U5", "J8"), "SGP": ("U7", "J7"), "SCD": ("U6", "J9", "J11")}
 NEED = {"ALT_BO": {"J8", "J9", "J10"}, "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
 SITES = {"J7", "J8", "J9", "J10", "J11", "J12", "J14", "U5", "U6", "U7"}
@@ -183,6 +185,7 @@ for v, need in NEED.items():
     cli(*a, *([] if v == "ALT_BO" else ["--variant", v]), SCH)
     with open(TMP / "b.csv", encoding="utf-8") as fh:
         fit = {r["Ref"] for r in csv.DictReader(fh) if not r["DNP"]}
+    FIT[v] = fit
     ok(fit & SITES == need, f"{v}: 센서 자리 {sorted(fit & SITES)}, 기대 {sorted(need)}")
     ok(("U4" in fit) == v.startswith("ALT"), f"{v}: 레일 C 레귤레이터")
     ok(not fit & {"R5", "R6", *(f"C{k}" for k in (3, 4, 5, 6, 7, 8, 16, 17)), "Q1", "Q3", "Q4", "R24", "R25", "R26", "R27", "J1", "J2", "J3", "J4"}, f"{v}: 비워야 할 자리가 실장됨")
@@ -195,6 +198,49 @@ for v, need in NEED.items():
     for k, s in CHIP.items():
         ok(len(fit & set(s)) <= 1, f"{v}: {k} 자리 둘 이상")
     print(f"  {v}: 실장 {len(fit)}개")
+
+# ------------------------------------------------ 5. 인쇄 표시 (Silk 칸)
+SILK = {}
+for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)(?=\(comp\s|\(libparts)', txt, re.S):
+    v = re.search(r'\(field\s*\(name "Silk"\)\s*"([^"]*)"', m[2])
+    SILK[m[1]] = dict(x.split(" ", 1) for x in v[1].split(" | ")) if v else {}
+WHEN = {"": set(NEED), "DNP": set(), "HOLES": set(), "IF QT4": set(), "IF NO QT3": set(), "IF J11": set(), "BOARD ONLY": {"ALT_BO", "BASE_BO"}, "CHIP ONLY": {"ALT_SMT", "BASE_SMT"},
+        "SEN68 ONLY": {"ALT_BO", "ALT_SMT"}, "SEN63C ONLY": {"BASE_BO", "BASE_SMT"}, "SEN68+BOARD": {"ALT_BO"}, "SEN63C+BOARD": {"BASE_BO"}, "SEN68+CHIP": {"ALT_SMT"}, "SEN63C+CHIP": {"BASE_SMT"}}
+NOPART = {"LINKED": {f"R{k}" for k in (1, 2, 3, 4, 7, 8)} | {f"JP{k}" for k in range(1, 16)}, "OPEN": {"JP16", "JP17", "JP18"}}     # 부품 없는 자리
+POLAR = {*(f"C{k}" for k in (1, 2, 6, 7, 8, 9, 10, 11, 16)), "D1", "BZ1", *(f"Q{k}" for k in (1, 2, 3, 4)), *(f"U{k}" for k in range(1, 8)), *(f"J{k}" for k in (5, 7, 8, 9, 10, 11, 12, 13, 14))}
+ok(POLAR == {r for r, s in SILK.items() if "POL" in s}, f"극성 표시: {sorted(POLAR ^ {r for r, s in SILK.items() if 'POL' in s})}")
+bomref = {r for r in REFS if not re.match(r"TP|JP", r)} - NOPART["LINKED"]
+ok(set(SILK) >= REFS and all(SILK[r].get("SIDE") for r in REFS), "Silk 칸이 빈 부품")
+for r in sorted(REFS):
+    e = SILK[r].get("EMPTY", "")
+    if r in bomref:
+        ok(e in WHEN and WHEN[e] == {v for v in NEED if r in FIT[v]}, f"{r}: 비움 표시 '{e}' ≠ 실장 {sorted(v for v in NEED if r in FIT[v])}")
+    else:
+        ok(e == next((k for k, s in NOPART.items() if r in s), ""), f"{r}: 부품 없는 자리의 표시 '{e}'")
+    ok(" ".join(SILK[r].values()).isascii(), f"{r}: 인쇄 글자에 영문·기호가 아닌 것")
+for r in ("R1", "R2", "R3", "R4", "R7", "R8"):
+    ok(SILK[r].get("WARN") == "WIRE OK", f"{r}: 선으로 이어도 되는 표시")
+for r in [f"R{k}" for k in (*range(9, 18), 18, 19, 20, 21, 22)]:
+    ok(SILK[r].get("WARN") == "R ONLY", f"{r}: 'R만' 표시")
+RAIL = {**{r: {"3V3": v} for r, v in dict(J7=RB, J8=RB, J9=RC, J10=RA, J11="J11.2", U1=MCU3).items()}, "J3": {"3V3_A": RA, "3V3_B": RB, "3V3_C": RC, "3V3_MCU": MCU3}}
+FIX = {"U2": {"OUT": RA, "VIN": V5}, "U3": {"OUT": RB, "VIN": V5}, "U4": {"OUT": RC, "VIN": V5}, "J1": {"EN": "U1.2", "BOOT": GPIO[0], "IO14": GPIO[14]}, "J12": {"SDA": "Q3.3", "SCL": "Q4.3"},
+       "J11": {"GND": "J11.1"}, "J13": {"TXD": GPIO[16], "RXD": "JP14.3"}, "J14": {"TXD": GPIO[17], "RXD": "JP15.3"},
+       "J5": {"VCC": V5, **{a: PIN[b_] for a, b_ in dict(CS="PIN_TFT_CS", RST="PIN_TFT_RST", DC="PIN_TFT_DC", MOSI="PIN_TFT_MOSI", SCK="PIN_TFT_SCK", LED="PIN_TFT_BL", MISO="PIN_SPI_MISO", TCLK="PIN_TFT_SCK",
+                            TCS="PIN_TOUCH_CS", TDIN="PIN_TFT_MOSI", TDO="PIN_SPI_MISO", TIRQ="PIN_TOUCH_IRQ").items()}},
+       "U1": {s: f"U1.{k}" for k, s in BOARD.items() if s not in ("GND", "3V3", "5V")}}
+for r in sorted(SILK):
+    for x in SILK[r].get("PIN", "").split():
+        k, nm = x.split("=")
+        want = {"GND": GND, "5V": "U1.19" if r == "U1" else V5, "SDA": SDA, "SCL": SCL, **RAIL.get(r, {}), **FIX.get(r, {})}.get(nm)
+        ok(want is not None, f"{r}: 모르는 핀 이름 {nm}")
+        if want:
+            same(f, f"{r}.{k}", want, f"인쇄 {nm}")
+for r, k in {"U1": 38, "U2": 3, "U3": 3, "U4": 3, "J1": 6, "J2": 1, "J3": 4, "J4": 1, "J5": 14, "J7": 4, "J8": 4, "J9": 4, "J10": 6, "J11": 4, "J12": 4, "J13": 5, "J14": 4}.items():
+    ok(len(SILK[r].get("PIN", "").split()) == k, f"{r}: 핀 이름 {k}개가 아님")
+for r, nm in zip([f"TP{k}" for k in range(2, 14)], ("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "BUZZER", "ZE07_RX", "ZE08_RX")):
+    t = {"TOUCH_CS": "TCS", "TOUCH_IRQ": "TIRQ", "BUZZER": "BUZ", "ZE07_RX": "CO", "ZE08_RX": "HCHO"}.get(nm, nm.split("_")[-1])
+    ok(SILK[r]["VAL"] == t and NET[f"{r}.1"].lstrip("/") == nm, f"{r}: 인쇄 {SILK[r]['VAL']}, 연결 {NET[f'{r}.1']}")
+print(f"인쇄 표시: 부품 {len(SILK)}, 극성 {len(POLAR)}, 비움·조건 {sum(bool(SILK[r].get('EMPTY')) for r in bomref)}")
 
 print(f"부품 {len(REFS)}, 대조 {count}건, 어긋남 {len(fails)}")
 for m in fails:
