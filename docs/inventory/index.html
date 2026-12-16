@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>공기질 측정기 부품 재고</title>
+<meta name="claude:search" content="공기질 측정기를 만드는 부품의 재고관리 도구. 부품마다 보유 체크와 수량을 적으면 전체 BOM, v2 손납땜, PCB 두 구성의 BOM에 함께 반영되고 모자란 수량과 살 것 목록이 나온다. 하늘색 머리띠와 탭이 있는 목록 화면. Parts inventory, stock tracker, BOM checklist.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1726);--ink:light-dark(#10223a,#eaf2fa);--sub:light-dark(#4d5f75,#a3b5c9);--line:light-dark(#d9e2ea,#24374d);
+--sky:light-dark(#4fb3e8,#14527a);--onsky:light-dark(#0b1b30,#f2f9ff);--soft:light-dark(#eaf6fd,#132a41);--act:light-dark(#0a5f94,#7fcbf5);--bad:light-dark(#b93d00,#ffa266);--ask:light-dark(#6a5200,#f0cf6a);--ok:light-dark(#17663a,#7fd6a0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+.in{max-width:1080px;margin:auto;padding-inline:max(16px,3vw)}
+header{background:var(--sky);color:var(--onsky);padding-top:26px}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.1;font-weight:800;margin:0}
+#sum{margin:8px 0 18px;font-weight:500}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);padding:0 14px}
+button.main{background:var(--act);color:var(--bg);border-color:var(--act);font-weight:700}
+button.text{border:0;background:none;color:var(--act);padding:0 8px;text-decoration:underline;text-underline-offset:3px}
+:focus-visible{outline:3px solid var(--act);outline-offset:2px}
+header :focus-visible{outline-color:var(--onsky)}
+#tabs{display:flex;gap:4px;overflow-x:auto;padding-top:3px;scrollbar-width:none}
+#tabs button{flex:1 0 auto;border:0;border-radius:10px 10px 0 0;background:transparent;color:var(--onsky);padding:8px 14px;text-align:left;line-height:1.3}
+#tabs button b{display:block}#tabs small{font-size:13px}
+#tabs [aria-selected=true]{background:var(--bg);color:var(--ink)}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-block:16px}
+.bar input[type=search]{flex:1 1 200px}
+input,select{height:44px;border:1px solid var(--line);border-radius:8px;background:var(--bg);padding:0 12px;font-size:16px;width:100%}
+select{width:auto}
+.make{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;background:var(--soft);border-radius:10px;padding:10px 14px}
+.make label{display:flex;align-items:center;gap:8px}.make input{width:64px;text-align:center}
+h2{font-size:18px;margin:26px 0 4px}
+.row{display:grid;grid-template-columns:32px minmax(0,1fr) 148px 150px 66px;gap:4px 14px;align-items:center;border-top:1px solid var(--line);padding:10px 0}
+.row>input{width:26px;height:26px;margin:0;accent-color:var(--act)}
+.nm{font-weight:500;overflow-wrap:anywhere}.nm small{display:block;color:var(--sub);font-weight:400;font-size:13.5px}
+.nm a{color:var(--act)}
+.tag{display:inline-block;font-size:13px;line-height:1.5;border:1px solid var(--line);border-radius:5px;padding:0 6px;margin-right:4px;color:var(--ink)}
+.qty{display:flex}.qty button{width:44px;padding:0;font-size:20px;flex:none}.qty button:first-child{border-radius:8px 0 0 8px}.qty button:last-child{border-radius:0 8px 8px 0}
+.qty input{border-radius:0;border-inline:0;text-align:center;padding:0;width:60px;font-weight:700}
+.st{font-size:14.5px;line-height:1.4}.st b{display:block;font-size:15.5px}.bad b{color:var(--bad)}.ask b{color:var(--ask)}.ok b{color:var(--ok)}
+.warn{color:var(--bad)}
+.row>button{justify-self:end;white-space:nowrap}
+table{border-collapse:collapse;width:100%}td,th{text-align:left;padding:10px 12px 10px 0;border-top:1px solid var(--line);vertical-align:top}th{border:0;color:var(--sub);font-weight:500;font-size:14px}.n{text-align:right;white-space:nowrap}
+#msg{padding:30px 0;color:var(--sub)}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:10px;max-width:calc(100vw - 24px);z-index:5}
+#toast[hidden]{display:none}#toast button{background:none;border:0;color:inherit;font-weight:700;text-decoration:underline;flex:none}
+dialog{border:0;border-radius:14px;background:var(--bg);color:var(--ink);width:min(560px,calc(100vw - 24px));padding:20px;max-height:90vh;overflow:auto}
+dialog::backdrop{background:#0008}dialog h2{margin:0 0 12px}
+.f{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.f label{font-size:14px;color:var(--sub)}.f .w{grid-column:1/-1}.f select{width:100%}
+.f input,.f select{color:var(--ink)}
+.end{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}.end .sp{flex:1}
+footer{padding:30px 0 90px;color:var(--sub);font-size:14px}
+@media(max-width:720px){.row{grid-template-columns:32px 148px minmax(0,1fr)}.nm{grid-column:2/-1;grid-row:1}.row>input{grid-row:1}.qty{grid-column:2;grid-row:2}.st{grid-column:3;grid-row:2}.row>button{grid-column:2/-1;grid-row:3;justify-self:start;padding-left:0;min-height:36px}
+table{font-size:14px}.hide{display:none}}
+</style></head><body>
+<header><div class="in"><h1>공기질 측정기 부품 재고</h1><p id="sum">불러오는 중</p><div id="tabs" role="tablist" aria-label="BOM 선택"></div></div></header>
+<main class="in">
+<div class="bar" id="bar"><input type="search" id="q" placeholder="부품 찾기" aria-label="부품 찾기"><select id="flt" aria-label="보기"><option value="">모두 보기</option><option value="short">부족한 것</option><option value="ask">확인할 것</option><option value="share">함께 쓰는 것</option></select><button id="add">부품 추가</button></div>
+<div class="make" id="make"></div>
+<div id="list"></div><p id="msg" role="status"></p>
+<footer class="in" style="padding-inline:0">수량은 바꾸는 즉시 저장되고 모든 BOM에 같이 반영됩니다. “기록 기준”은 구매 기록에서 옮긴 수량이라 실물과 다를 수 있습니다.</footer>
+</main>
+<div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
+<dialog id="dlg" aria-labelledby="dt"><form id="frm"><h2 id="dt"></h2><div class="f" id="ff"></div><div class="end"><button type="button" id="del">삭제</button><span class="sp"></span><button type="button" id="no">취소</button><button class="main">저장</button></div></form></dialog>
+<script>
+{
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),won=n=>Math.round(n).toLocaleString('ko-KR')+'원';
+const VS=[['v2','v2 손납땜'],['p68','PCB (SEN68)'],['p63','PCB (SEN63C 조합)']],VN=Object.fromEntries(VS);
+const CATS=['센서','보드·화면·전원','PCB 부품','케이블·배선','케이스·고정','BOM 밖 보유품'];
+const items=new Map();let make={v2:1,p68:1,p63:0},db=null,tab='all',shown=[],loaded=false,undo=null,editId=null,armed=false,tt;
+try{tab=localStorage.getItem('aq-tab')||'all'}catch{}
+if(!['all','buy',...VS.map(v=>v[0])].includes(tab))tab='all';
+const norm=d=>({cat:'BOM 밖 보유품',name:'',has:null,qty:null,counted:false,ordered:0,price:0,moq:1,shop:'',link:'',note:'',kind:'count',unit:'개',sort:999,...d,need:{v2:0,p68:0,p63:0,...(d.need||{})}});
+const needOf=(i,t)=>{if(t!=='all')return i.need[t]*Math.max(1,make[t]);return VS.reduce((s,[k])=>s+i.need[k]*make[k],0)};
+const uses=i=>VS.filter(([k])=>i.need[k]>0);
+// 상태: t = ok·bad·ask·none, n = 모자란 수
+function state(i,need){
+ if(!need)return{t:'none',n:0,s:uses(i).length?'지금은 안 씀':'BOM 밖'};
+ if(i.kind==='have')return i.has?{t:'ok',n:0,s:'있음'}:i.has===false?(i.ordered?{t:'ok',n:0,s:'주문 중'}:{t:'bad',n:1,s:'없음'}):{t:'ask',n:0,s:'있는지 확인'};
+ if(i.qty===null&&i.has!==false)return{t:'ask',n:0,s:i.has?'있음, 수량 세기':'있는지 확인'};
+ const q=i.qty||0,n=need-q-i.ordered;
+ if(n>0)return{t:'bad',n,s:n+i.unit+' 부족'};
+ return q>=need?{t:'ok',n:0,s:'충분'}:{t:'ok',n:0,s:'주문 중 '+i.ordered+i.unit};
+}
+const all=()=>[...items.values()].sort((a,b)=>CATS.indexOf(a.cat)-CATS.indexOf(b.cat)||a.sort-b.sort||a.name.localeCompare(b.name));
+// 저장: 문서마다 한 번에 하나씩, 화면은 먼저 바꿈
+const queue=new Map(),busy=new Set();
+async function flush(id){
+ if(busy.has(id))return;busy.add(id);
+ try{while(queue.has(id)){const p=queue.get(id);queue.delete(id);const r=db.doc(id==='@make'?'settings/make':'items/'+id);
+  if(p===null)await r.delete();else await r.set(p)}}
+ catch(e){queue.delete(id);fail()}
+ busy.delete(id);
+}
+function fail(){$('#sum').textContent='저장하지 못했습니다. 페이지를 새로 열어 값을 확인하세요.'}
+let tm={};
+function save(id,v){queue.set(id,v);clearTimeout(tm[id]);tm[id]=setTimeout(()=>flush(id),350)}
+const plain=i=>JSON.parse(JSON.stringify(i));
+function put(i,msg){const old=items.get(i.id);items.set(i.id,i);save(i.id,plain(i));if(msg)toast(msg,()=>{if(old){items.set(old.id,old);save(old.id,plain(old))}else{items.delete(i.id);save(i.id,null)}build()});paint()}
+function toast(m,fn){undo=fn;$('#toast span').textContent=m;$('#toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('#toast').hidden=true,7000)}
+$('#toast button').onclick=()=>{$('#toast').hidden=true;undo&&undo();undo=null};
+function setQty(id,v){const i=items.get(id);if(!i)return;const q=v===null?null:Math.max(0,Math.min(99999,Math.round(v)));if(q===i.qty&&i.counted)return;
+ put({...i,qty:q,has:q===null?i.has:q>0,counted:true},i.name+': '+(q===null?'수량 모름':q+i.unit))}
+function pick(){
+ const q=$('#q').value.trim().toLowerCase(),f=$('#flt').value;
+ return all().filter(i=>(tab==='all'||i.need[tab]>0)&&(!q||(i.name+i.note+i.shop).toLowerCase().includes(q))).filter(i=>{
+  const s=state(i,needOf(i,tab)).t;return !f||f==='short'&&s==='bad'||f==='ask'&&(s==='ask'||i.has&&!i.counted)||f==='share'&&i.need.v2>0&&(i.need.p68>0||i.need.p63>0)}).map(i=>i.id);
+}
+function build(){
+ const buy=tab==='buy';$('#bar').hidden=buy;$('#bar').style.display=buy?'none':'';
+ if(buy){shown=[];paint();return}
+ shown=pick();let h='',c='';
+ for(const id of shown){const i=items.get(id);if(i.cat!==c){c=i.cat;h+=`<h2>${esc(c)}</h2>`}
+  h+=`<div class="row" data-id="${esc(id)}"><input type="checkbox" data-a="has" aria-label="${esc(i.name)} 보유"><div class="nm"></div>`+
+  (i.kind==='have'?'<div class="qty"></div>':`<div class="qty"><button data-a="dec" aria-label="${esc(i.name)} 하나 빼기">−</button><input inputmode="numeric" data-a="qty" aria-label="${esc(i.name)} 수량" placeholder="?"><button data-a="inc" aria-label="${esc(i.name)} 하나 더하기">+</button></div>`)+
+  `<div class="st"></div><button class="text" data-a="edit" aria-label="${esc(i.name)} 고치기">고치기</button></div>`}
+ $('#list').innerHTML=h;paint();
+}
+const html=(e,h)=>{if(e._h!==h){e.innerHTML=h;e._h=h}};
+function paint(){
+ if(!loaded)return;
+ const cnt=k=>{const l=all().filter(i=>needOf(i,k)>0);return[l.filter(i=>state(i,needOf(i,k)).t==='ok').length,l.length]};
+ const buys=all().map(i=>({i,s:state(i,needOf(i,'all'))})).filter(x=>x.s.t==='bad');
+ html($('#tabs'),[['all','전체 BOM'],...VS,['buy','살 것']].map(([k,n])=>{const c=k==='buy'?buys.length+'종':cnt(k).join(' / ')+' 갖춤';return`<button role="tab" data-t="${k}" aria-selected="${k===tab}"><b>${n}</b><small>${c}</small></button>`}).join(''));
+ const ask=all().filter(i=>state(i,needOf(i,'all')).t==='ask').length;
+ $('#sum').textContent=`부품 ${items.size}종 · 부족 ${buys.length}종 · 확인할 것 ${ask}종`;
+ if(!$('#make').contains(document.activeElement)||!$('#make').innerHTML)$('#make').innerHTML='<strong>만들 대수</strong>'+VS.map(([k,n])=>`<label>${n}<input id="mk-${k}" type="number" min="0" max="99" inputmode="numeric" data-m="${k}" value="${make[k]}"></label>`).join('');
+ $('#msg').textContent='';
+ if(tab==='buy')return paintBuy(buys);
+ if(!shown.length)$('#msg').textContent=items.size?'조건에 맞는 부품이 없습니다.':'아직 등록된 부품이 없습니다. “부품 추가”로 시작하세요.';
+ for(const r of document.querySelectorAll('.row')){const i=items.get(r.dataset.id);if(!i){r.remove();continue}
+  const need=needOf(i,tab),s=state(i,need),tot=needOf(i,'all'),sa=state(i,tot),cb=r.querySelector('[data-a=has]'),qi=r.querySelector('[data-a=qty]');
+  cb.checked=!!i.has;cb.indeterminate=i.has===null;
+  if(qi&&qi!==document.activeElement)qi.value=i.qty??'';
+  const tags=uses(i).map(([k,n])=>`<span class="tag">${k==='v2'?'v2':k==='p68'?'PCB·68':'PCB·63C'}${i.kind==='have'?'':' '+i.need[k]}</span>`).join('');
+  const rec=i.has&&!i.counted?(i.qty===null&&i.kind!=='have'?'':' 기록 기준 <button class="text" data-a="okq" style="min-height:28px;padding:0 4px">맞음</button>'):'';
+  html(r.querySelector('.nm'),esc(i.name)+`<small>${tags}${rec}</small>`+(i.note||i.shop?`<small>${esc(i.note)}${i.note&&i.shop?' · ':''}${/^https:\/\//.test(i.link)?`<a href="${esc(i.link)}" target="_blank" rel="noopener">${esc(i.shop||'구매 링크')}</a>`:esc(i.shop)}</small>`:''));
+  const st=r.querySelector('.st');st.className='st '+s.t;
+  const mix=tab!=='all'&&s.t==='ok'&&sa.t==='bad'?`<span class="warn">다른 판과 합치면 ${sa.n}${esc(i.unit)} 부족</span>`:'';
+  html(st,`<b>${esc(s.s)}</b>${need&&i.kind!=='have'?`필요 ${need}${esc(i.unit)}`:''}${mix?'<br>'+mix:''}`);
+ }
+}
+const buyN=x=>Math.max(x.s.n,x.i.moq||1);
+function paintBuy(b){
+ const sum=b.reduce((s,x)=>s+buyN(x)*x.i.price,0);
+ $('#list').innerHTML=b.length?`<h2>만들 대수 기준으로 모자란 부품 ${b.length}종, 약 ${won(sum)}</h2><p>최소 주문 수량을 반영한 값입니다. 배송비는 빠져 있고, 확인할 것 ${all().filter(i=>state(i,needOf(i,'all')).t==='ask').length}종은 아직 안 셌습니다.</p><button id="copy">목록 복사</button><table><thead><tr><th>부품</th><th class="n">부족</th><th class="n">살 수량</th><th class="n">금액</th><th class="hide">구매처</th></tr></thead><tbody>`+
+ b.map(x=>`<tr><td>${esc(x.i.name)}</td><td class="n">${x.s.n}</td><td class="n">${buyN(x)}</td><td class="n">${x.i.price?won(buyN(x)*x.i.price):'값 모름'}</td><td class="hide">${/^https:\/\//.test(x.i.link)?`<a href="${esc(x.i.link)}" target="_blank" rel="noopener" style="color:var(--act)">${esc(x.i.shop||'링크')}</a>`:esc(x.i.shop)}</td></tr>`).join('')+'</tbody></table>':'<h2>모자란 부품이 없습니다</h2>';
+ const c=$('#copy');if(c)c.onclick=async()=>{try{await navigator.clipboard.writeText(b.map(x=>[x.i.name,buyN(x)+x.i.unit,x.i.shop,x.i.link].filter(Boolean).join('\t')).join('\n'));c.textContent='복사했습니다'}catch{c.textContent='복사하지 못했습니다'}};
+}
+$('#tabs').onclick=e=>{const b=e.target.closest('[data-t]');if(!b)return;tab=b.dataset.t;try{localStorage.setItem('aq-tab',tab)}catch{}build();document.querySelector(`[data-t=${tab}]`).focus()};
+$('#q').oninput=build;$('#flt').onchange=build;
+$('#make').onchange=e=>{const k=e.target.dataset.m;if(!k)return;make={...make,[k]:Math.max(0,Math.min(99,Math.round(+e.target.value)||0))};e.target.value=make[k];save('@make',{...make});build()};
+$('#list').onclick=e=>{const b=e.target.closest('button[data-a]');if(!b)return;const id=b.closest('.row').dataset.id,i=items.get(id),a=b.dataset.a;
+ if(a==='inc')setQty(id,(i.qty||0)+1);if(a==='dec'&&(i.qty||0)>0)setQty(id,i.qty-1);if(a==='okq')put({...i,counted:true},i.name+': 확인함');if(a==='edit')edit(id)};
+$('#list').onchange=e=>{const a=e.target.dataset.a;if(!a)return;const i=items.get(e.target.closest('.row').dataset.id);
+ if(a==='has'){const on=e.target.checked;put({...i,has:on,qty:on?(i.qty>0?i.qty:null):0,counted:true},i.name+': '+(on?'있음':'없음'))}
+ if(a==='qty'){const t=e.target.value.trim();if(t===''){setQty(i.id,null)}else if(/^\d+$/.test(t))setQty(i.id,+t);else e.target.value=i.qty??''}};
+$('#list').onkeydown=e=>{if(e.key==='Enter'&&e.target.dataset.a==='qty')e.target.blur()};
+$('#list').addEventListener('focusout',e=>{if(e.target.dataset?.a==='qty')setTimeout(paint)});
+function edit(id){
+ editId=id;armed=false;const i=id?items.get(id):norm({cat:'BOM 밖 보유품'});$('#dt').textContent=id?i.name:'부품 추가';$('#del').hidden=!id;$('#del').textContent='삭제';
+ const F=(k,l,v,t='number',c='')=>`<label class="${c}">${l}<input id="f-${k}" type="${t}" ${t==='number'?'min="0" step="1" inputmode="numeric"':''} value="${esc(v)}"></label>`;
+ const S=(k,l,v,o)=>`<label>${l}<select id="f-${k}">${o.map(([a,b])=>`<option value="${esc(a)}"${a===v?' selected':''}>${esc(b)}</option>`).join('')}</select></label>`;
+ $('#ff').innerHTML=F('name','이름',i.name,'text','w')+S('cat','분류',i.cat,[...new Set([...CATS,i.cat])].map(c=>[c,c]))+S('kind','세는 방법',i.kind,[['count','수량'],['have','있음·없음']])+F('unit','단위',i.unit,'text')+
+ VS.map(([k,n])=>F(k,n+' 1대분',i.need[k])).join('')+F('ordered','주문 중',i.ordered)+F('price','단가 (원)',i.price)+F('moq','최소 주문',i.moq)+F('shop','구매처',i.shop,'text','w')+F('link','구매 링크 (https)',i.link,'text','w')+F('note','메모',i.note,'text','w');
+ $('#dlg').showModal();
+}
+$('#add').onclick=()=>edit(null);$('#no').onclick=()=>$('#dlg').close();
+$('#del').onclick=()=>{if(!armed){armed=true;$('#del').textContent='한 번 더 누르면 삭제';return}const o=items.get(editId);items.delete(editId);save(editId,null);$('#dlg').close();build();toast(o.name+': 모든 BOM에서 삭제',()=>{items.set(o.id,o);save(o.id,plain(o));build()})};
+$('#frm').onsubmit=e=>{e.preventDefault();const v=k=>$('#f-'+k).value.trim(),n=k=>Math.max(0,Math.round(+v(k))||0);if(!v('name')){$('#f-name').focus();return}
+ const o=editId?items.get(editId):norm({id:'x'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),sort:1000+items.size});
+ const i={...o,name:v('name'),cat:v('cat'),kind:v('kind'),unit:v('unit')||'개',need:{v2:n('v2'),p68:n('p68'),p63:n('p63')},ordered:n('ordered'),price:n('price'),moq:Math.max(1,n('moq')),shop:v('shop'),link:v('link'),note:v('note')};
+ $('#dlg').close();put(i,i.name+(editId?': 고침':': 추가함'));build()};
+// 다른 기기에서 바뀐 값을 받음. 이 화면에서 저장 중인 것은 건너뜀
+function take(snap){const ids=new Set();let re=!loaded;
+ for(const d of snap.docs){ids.add(d.id);if(queue.has(d.id)||busy.has(d.id))continue;const i=norm({...d.data(),id:d.id}),o=items.get(d.id);if(!o||o.name!==i.name||o.cat!==i.cat||o.kind!==i.kind)re=true;items.set(d.id,i)}
+ for(const id of [...items.keys()])if(!ids.has(id)&&!queue.has(id)&&!busy.has(id)){items.delete(id);re=true}
+ if(!ids.size&&snap.metadata?.fromCache&&!loaded)return;
+ loaded=true;re?build():paint()}
+(async()=>{
+ const slow=setTimeout(()=>{if(!loaded)$('#sum').textContent='저장된 재고를 불러오지 못하고 있습니다. 로그인 상태와 연결을 확인하세요.'},10000);
+ try{db=await window.claude?.use('db')}catch{}
+ if(!db){clearTimeout(slow);$('#sum').textContent='저장소를 쓸 수 없습니다. claude.ai에 로그인해서 여세요.';return}
+ const bad=()=>{if(!loaded)$('#sum').textContent='재고를 불러오지 못했습니다. 페이지를 새로 여세요.'};
+ db.doc('settings/make').onSnapshot(s=>{if(s.exists&&!queue.has('@make')&&!busy.has('@make')){const d=s.data();make={v2:+d.v2||0,p68:+d.p68||0,p63:+d.p63||0};loaded&&paint()}},bad);
+ db.collection('items').onSnapshot(s=>{clearTimeout(slow);take(s)},bad);
+})();
+}
+</script></body></html>
