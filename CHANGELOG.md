@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-16 납땜 기준을 곳 수에서 "선을 직접 납땜하는 수"로 변경, PCB판 0가닥 (v2 약 25), 부품을 붙이는 납땜은 허용(사용자 "지금 땜 해야하는게, 핀헤더와 SMD, 커넥터 정도이지 않아? 선을 직접 납땜하는게 아니고 단순히 붙이는거라면 난 괜찮다 생각해. 작업 시에 헷갈릴 일도 적어서 좋아.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/pcb/solder.md, docs/pcb/concept.md, README.md, docs/spec/README.md — 반영: ☑
 - [확인] 2026-12-15 손납땜은 0이 아니라 되도록 적게, "곳 수가 v2보다 적음" 기준은 PCB판에도 유지 (충족 여부 미확인, 회로도 뒤 셈)(사용자 "되도록 납땜을 안하려고 한거지, 아예 안할 순 없어 그냥 유지하자.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-15 1대 값은 묶음이 아니라 1대에 쓰는 만큼으로 정정 (v2 약 198,701원, PCB 보드 안 약 207,221원, 조립비 제외)(사용자 "1대 분의 제작금액으로 정리해서 알려줘야지,, 저렇게 알려주면 정확한 내용을 알 수 없는걸..") — 문서 영향: docs/cost.md, README.md, docs/spec/README.md, docs/project-log.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-15 PCB판은 PCB만 받아 직접 납땜이 기본, 손납땜 0은 업체 조립이 될 때의 목표로, LDO 임시 기본값은 보유 HW-764 + 470µF (확정 아님)(사용자 "PCBway 의 경우에는 보드만 떠주고 어셈블리는 안해줄 것 같아. 일단은.. PCB 만 받을 것을 고려해서 보드 설계 방향이 그렇게 된거야") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/project-log.md, docs/cost.md — 반영: ☑

@@ -158,7 +158,7 @@
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | — | — | — | VER-HW-20 (—) | 확인 대기 (후보, 2026-12-14, 부저) |
 | REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
-| REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06 | docs/build-manual.md | R | VER-HW-22 (R) | 설계 (v2가 기준, 다음 판부터) |
+| REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
@@ -335,7 +335,7 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | — | — | VER-PCB-01 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | docs/pcb/solder.md | R (직접 납땜하는 선 0), H는 조립 때 | VER-PCB-01 (R·H) | 설계 (설계에서 충족, 실물 미확인) |
 | REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
