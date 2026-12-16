@@ -24,6 +24,7 @@
 - 목적: 납땜을 되도록 줄여, 싸고 편하게, **최대한 작게**
 - 상태: **개념안**. 위 사용자 결정 말고는 [6. 결정할 것](#6-결정할-것-사용자-확인-필요)에 모음. 확정된 요구사항·결정은 [REQ-PCB](../spec/requirements.md#11-pcb판-전용-pcb)·[DEC-PCB](../spec/decisions.md#10-pcb판-pcb), 남은 후보는 [부록](#부록-요구사항-후보-확인-대기)
 - 기준 문서: 핀 DES-HW-03, I2C DES-HW-04, 전원 DES-PWR-01~04, 케이스 DES-HW-01 ([design.md](../spec/design.md)). v2 케이스는 그대로, PCB판 케이스는 따로 설계 → `docs/draft/pcb-v1/` (DEC-PCB-13). 이름은 pcb-v1 (v3은 v2 수정용)
+- 배치 요약: [layout.md](layout.md)
 - 그림: [concept-section.svg](concept-section.svg) (옆 단면) · [concept-front.svg](concept-front.svg) (앞면) · [concept-back-alt.svg](concept-back-alt.svg) (뒷면, 대안) · [concept-back-base.svg](concept-back-base.svg) (뒷면, 기본안) · [concept-swap.svg](concept-swap.svg) (핀 순서 바꿈) · [concept-headers.svg](concept-headers.svg) (화면·NodeMCU 헤더 높이) · [concept-hold.svg](concept-hold.svg) (PCB를 잡는 격벽), 같은 이름의 png도 있음. 생성기 [gen_concept.py](gen_concept.py), 3D 그림 (`render-*.png`)은 [render_3d.py](render_3d.py). 모든 치수는 어림
 
 ## 한눈에 보기
