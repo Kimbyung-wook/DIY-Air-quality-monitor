@@ -179,6 +179,7 @@ class Sheet:
         pt = Part(self, d, lib_id, ref, x, y, rot, mirror)
         self.pts += [pt.at(*xy) for xy in d["pos"]]
         fields = dict(fields or {})
+        fp = fp or self.prj.fps.get(ref, "")
         if self.prj.silk and not ref.startswith("#"):
             fields["Silk"] = self.prj.silk(ref)      # 인쇄 표시 (없으면 KeyError)
         fit = list(self.prj.variants) if fit is None else [v for v in self.prj.variants if v in fit]
@@ -292,4 +293,4 @@ class Project:
     def __init__(self, name, date, rev, company, variants, lib="aqmon"):
         self.name, self.date, self.rev, self.company, self.variants = name, date, rev, company, variants
         self.lib, self.parts, self.npwr = Lib(lib), [], 0
-        self.root, self.sheets, self.silk = None, [], None
+        self.root, self.sheets, self.silk, self.fps = None, [], None, {}

@@ -1,0 +1,445 @@
+"""PCB판 시험 배치 (배선 전). ⚠ 시험용, 주문 금지 (치수 실측 전).
+
+실행 (KiCad의 파이썬): "C:/Program Files/KiCad/10.0/bin/python.exe" docs/pcb/kicad/gen_pcb.py [출력.kicad_pcb] [--layers 4]
+→ aqmon-pcb.kicad_pcb를 새로 만듦 (배선은 지워짐), aqmon-pcb.kicad_pro에 설계 규칙
+
+- 좌표는 ../gen_concept.py와 같음: 앞에서 본 X → 오른쪽, Y → 위 (mm). KiCad 좌표 = (OX + X, OY - Y)
+- 자리는 gen_concept.py 상수에서 계산하고, 바꾼 곳은 MOVED에 이유를 적음
+- 실측하면 바꿀 치수는 gen_footprints.py DIMS
+"""
+import json
+import math
+import os
+import random
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import pcbnew
+
+HERE = Path(__file__).resolve().parent
+sys.path[:0] = [str(HERE), str(HERE.parent)]
+import gen_concept as g  # noqa: E402
+import pcb_silk  # noqa: E402
+from gen_footprints import DIMS  # noqa: E402
+
+KICAD = Path(os.environ.get("KICAD10_DIR", r"C:\Program Files\KiCad\10.0"))
+OX, OY = 50.0, 140.0
+mm = pcbnew.FromMM
+V = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY - y))  # noqa: E731
+
+# ── 설계 규칙 ────────────────────────────────────────
+# PCBWay 표준 (https://www.pcbway.com/capabilities.html, 2026-12-16 읽음): 선·간격 최소 0.1, 구멍 0.2~6.0, 둘레 구리 0.15,
+# 구리 ↔ 외곽 0.2, 부품 구멍끼리 0.41, 비아 구멍끼리 0.28, 외곽 ±0.2. 비용을 줄이려면 선·간격 0.15 이상 권장
+# (https://www.pcbway.com/pcb_prototype/PCB_Design_Rule_Check.html). 여기서는 그보다 넉넉히
+RULES = dict(min_clearance=0.15, min_track_width=0.15, min_via_annular_width=0.13, min_via_diameter=0.5, min_through_hole_diameter=0.3,
+             min_hole_to_hole=0.45, min_hole_clearance=0.25, min_copper_edge_clearance=0.3, min_silk_clearance=0.0, min_text_height=0.8, min_text_thickness=0.12)
+# 전류 (concept.md 어림): 5V 최대 0.72 A, 레일 A·C 각 0.2 A, MCU 3.3V 0.34 A. 외층 1 oz 0.3 mm ≈ 1 A (10 °C 오름, IPC-2221)이라
+# 발열은 넉넉하고 폭은 전압 강하로 정함: 5V 0.8 mm × 100 mm ≈ 61 mΩ, 0.72 A에서 약 45 mV
+CLASSES = {"Default": (0.2, 0.2), "RAIL": (0.4, 0.2), "P5V": (0.8, 0.2), "GND": (0.3, 0.2)}
+VIA = (0.6, 0.3)
+
+
+def net_class(n):
+    if n == "GND":
+        return "GND"
+    if n in ("+5V", "+5V_MCU"):
+        return "P5V"
+    return "RAIL" if n.startswith("+3V3") or "LDO_" in n else "Default"
+
+
+# ── 부품 자리: ref: (면, 중심 X, Y, 패드 a, 패드 b, a → b 방향 (도, 앞에서 본 0 = 오른쪽, 90 = 위)) ───────────
+# 중심 = 패드 전체를 싼 상자의 가운데. 방향의 패드 "S" = 신호 패드들, "MP" = 고정 패드들의 가운데
+P, MOVED = {}, []
+
+
+def put(ref, side, x, y, a="1", b="2", d=0):
+    assert ref not in P, ref
+    P[ref] = (side, x, y, str(a), str(b), d)
+
+
+def moved(refs, why, case=False):
+    MOVED.append((refs, why, case))
+
+
+mcu_y = g.MOD_XY[1] + g.MOD_H / 2
+tft_y, tft_x = g.J2_Y, g.J2_X
+put("U1", "F", g.MCU_PIN0 + 22.86, mcu_y, 19, 1, 0)
+put("J5", "F", tft_x, tft_y, 1, 14, 180)
+put("J6", "F", tft_x + DIMS["tft_shift"], tft_y - DIMS["tft_rows"], 1, 4, 180)
+for i, x in enumerate(g.LDO_X):
+    put(f"U{2 + i}", "F", x, g.LDO_Y, 1, 3, 0)
+    put(f"C{6 + i}", "F", x - 2.0, 40.75, 2, 1, 0)
+    put(f"C{3 + i}", "F", x + 2.4, 40.75, 2, 1, 0)
+    put(f"C{9 + i}", "F", 27.2 + 8.5 * i, 34.95, 2, 1, 0)
+    put(f"JP{16 + i}", "F", 29.0 + 5.4 * i, 56.2, 1, 2, 0)
+moved("C9·C10·C11 (470µF)", "간격 8.4 → 8.5, 왼쪽으로 0~0.4. 몸통 Ø8.2에 조립 여유가 0.2뿐이라")
+put("C1", "F", g.CAP5_C[0], g.CAP5_C[1] + 0.6, 2, 1, 180)
+put("C2", "F", g.BIG_X + 6.7, g.BIG_Y, 2, 1, 90)
+for i, r in enumerate(("C12", "C13", "C14", "C15")):
+    put(r, "F", 15.35 + 3.8 * (i % 2), 49.4 - 2.5 * (i // 2), 1, 2, 0)
+put("BZ1", "F", 17.25, 39.75, 1, 2, 0)
+put("Q2", "F", 5.9, 38.2, "1", "3", 0)
+put("D1", "F", 10.3, 38.2, 2, 1, 90)
+put("C16", "F", 7.4, 29.4, 2, 1, 0)
+put("R23", "F", 14.6, 30.6)
+put("R24", "F", 14.6, 28.2)
+# 백라이트 (전 안에 자리 없음), 5V 입력 패드
+put("Q1", "F", 21.2, 71.2, "1", "3", 0)
+put("R25", "F", 20.4, 67.7)
+put("JP1", "F", 20.4, 65.45)
+put("TP1", "F", 10.0, 23.0)
+moved("Q1·R25·JP1·TP1·C17·R38", "전 안에 자리가 없던 부품. Q1·R25·JP1은 NodeMCU 밑 (앞), TP1은 1000µF 위 (앞), C17은 GH 옆 (뒤), R38은 SGP40 캡 위 (뒤)")
+put("Q3", "F", 20.2, 59.5, "1", "3", 90)
+put("Q4", "F", 23.85, 59.5, "1", "3", 90)
+put("R26", "F", 20.2, 63.2)
+put("R27", "F", 24.0, 63.2)
+tx, ty = g.TP_X, g.TP_Y0
+put("J1", "F", tx[0], ty + 2.5 * 2.54, 1, 6, 90)
+put("J2", "F", tx[1], ty, 1, 1)
+put("J3", "F", tx[1], ty + 3.5 * 2.54, 1, 4, 90)
+put("J4", "F", tx[1], ty + 7 * 2.54, 1, 1)
+# 저항 자리 22곳 (구역 1: 4 × 4, 구역 2·3: 3씩). 어느 저항이 어느 자리인지는 SITE
+SITES = ([(27.3 + 5.4 * i, 10.7 + 4.2 * j) for j in range(3, -1, -1) for i in range(4)] + [(33.4 + 5.4 * i, 28.3) for i in range(3)]
+         + [(33.9 + 5.4 * i, 5.6) for i in range(3)])
+SITE_REFS = [f"R{k}" for k in (*range(1, 23),)]
+# 뒷면
+put("J13", "B", 0.8 + 11.2 + 0.4, 44.7, 8, 15, 180)
+moved("J13 (ZE07 소켓)", "자리는 같음. 방향을 정함: 10핀 줄이 아래 (Y 33.3), 5V (15번)가 왼쪽")
+put("J7", "B", 4.4, 29.2, "S", "MP", 270)
+put("J8", "B", 17.4, 29.2, "S", "MP", 270)
+put("J9", "B", 34.0, 83.4, "S", "MP", 90)
+put("J10", "B", 8.7, 67.0, "S", "MP", 0)
+put("J12", "B", 21.6, 83.1, "S", "MP", 90)
+put("J14", "B", 21.5, 64.0, "S", "MP", 0)
+moved("J14 (ZE08 커넥터) ↔ J12 (QT4)", "실제 JST GH 7핀은 12.2 × 5.6 (전 안은 11.6 × 4.4 가정)이라 위 변과 화면 소켓 사이 5.35에 안 들어감. 둘의 자리를 맞바꿈: J14 = (21.5, 64.0) 세로, J12 = (21.6, 83.1) 가로")
+
+
+def pair(a, b, x, y):       # SDA·SCL 바꿈 한 쌍
+    put(a, "B", x, y + 0.86, 1, 3, 0)
+    put(b, "B", x, y - 0.86, 1, 3, 0)
+
+
+pair("JP2", "JP3", 28.0, 29.2)
+pair("JP4", "JP5", 23.5, 29.2)
+pair("JP12", "JP13", 20.6, 72.7)
+pair("JP8", "JP9", 15.6, 83.4)
+pair("JP6", "JP7", 47.0, 78.7)
+moved("JP12·13 (QT4), JP8·9 (GH), JP6·7 (QT3)", "J14가 내려온 자리를 비움: QT4는 (20.6, 72.7), GH는 위 변 왼쪽 (15.6, 83.4), QT3는 위 변 오른쪽 아래 (47.0, 78.7, SCD41 보드 밑)")
+put("JP14", "B", 10.8, 30.2, 1, 3, 0)
+put("JP15", "B", 10.8, 28.0, 1, 3, 0)
+put("J11", "B", g.SCD_C[0], g.SCD_XY[1] + 1.5, 1, 4, 180)
+for r, x, y in (("R28", 32.4, 57.95), ("R29", 32.4, 56.0), ("R30", 36.3, 57.95), ("R31", 36.3, 56.0)):
+    put(r, "B", x, y)
+put("JP10", "B", 40.8, 58.0, 1, 3, 0)
+put("JP11", "B", 40.8, 56.0, 1, 3, 0)
+put("U5", "B", 12.2, 13.7, "1", "2", 90)
+for i, r in enumerate(("R32", "R33", "R34")):
+    put(r, "B", 17.75, 14.8 - 1.93 * i)
+put("C18", "B", 11.45, 18.15)
+put("U6", "B", *g.SCD_CHIP, "1", "5", 270)
+for i, r in enumerate(("R35", "R36", "R37")):
+    put(r, "B", 30.75, 72.4 - 1.95 * i)
+put("C19", "B", 36.6, 63.25)
+put("C20", "B", 40.4, 63.25)
+put("U7", "B", 22.1, 12.0, "1", "3", 270)
+put("C21", "B", 21.95, 16.1)
+put("C22", "B", 21.95, 18.1)
+put("R38", "B", 21.95, 20.1)
+put("C17", "B", 14.6, 70.3)
+for i in range(12):
+    put(f"TP{2 + i}", "B", 30.5 + 3 * (i % 6), 44.0 - 3 * (i // 6))
+
+# 볼트 구멍 (비도금): (X, Y, 폭, 높이, 각도). SCD41 왼쪽과 ZE08은 1 안쪽이라 긴 구멍 하나로 합침
+HOLES = [(x, y, g.BOLT_HOLE, g.BOLT_HOLE, 0) for x, y in g.BOLTS_BO + g.BOLTS_SEN + g.BOLTS_SCD[2:]]
+for (x1, y1), (x2, y2) in zip(g.BOLTS_SCD[:2], g.BOLTS_ZE08):
+    L = math.hypot(x1 - x2, y1 - y2)
+    HOLES.append(((x1 + x2) / 2, (y1 + y2) / 2, g.BOLT_HOLE + L, g.BOLT_HOLE, math.degrees(math.atan2(y1 - y2, x1 - x2))))
+
+
+def parse(t):
+    st = [[]]
+    for m in re.finditer(r'"((?:[^"\\]|\\.)*)"|\(|\)|[^\s()"]+', t):
+        s = m[0]
+        if s == "(":
+            st.append([])
+        elif s == ")":
+            x = st.pop()
+            st[-1].append(x)
+        else:
+            st[-1].append(m[1].replace('\\"', '"') if s[0] == '"' else s)
+    return st[0][0]
+
+
+def netlist():
+    tmp = Path(tempfile.mkdtemp()) / "n.net"
+    subprocess.run([str(KICAD / "bin/kicad-cli.exe"), "sch", "export", "netlist", "-o", str(tmp), str(HERE / "aqmon-pcb.kicad_sch")], check=True, capture_output=True)
+    r = parse(tmp.read_text(encoding="utf-8"))
+    kids = lambda n, k: [x for x in n if isinstance(x, list) and x[0] == k]  # noqa: E731
+    one = lambda n, k, d="": (kids(n, k) or [[0, d]])[0][1]  # noqa: E731
+    parts = {}
+    for c in kids(kids(r, "components")[0], "comp"):
+        props = {one(p, "name"): one(p, "value", None) for p in kids(c, "property")}
+        fields = {one(f, "name"): (f[2] if len(f) > 2 else "") for f in kids(kids(c, "fields")[0], "field")} if kids(c, "fields") else {}
+        parts[one(c, "ref")] = dict(val=one(c, "value"), fp=one(c, "footprint"), props=props, fields=fields, desc=one(c, "description"),
+                                    sheet=one(kids(c, "sheetpath")[0], "tstamps"), id=kids(c, "tstamps")[0][1], sheetname=one(kids(c, "sheetpath")[0], "names"))
+    nets = {}
+    for n in kids(kids(r, "nets")[0], "net"):
+        for x in kids(n, "node"):
+            nets[(one(x, "ref"), one(x, "pin"))] = one(n, "name")
+    return parts, nets
+
+
+def load(fpid):
+    lib, name = fpid.split(":")
+    d = HERE / f"{lib}.pretty" if lib == "aqmon" else KICAD / f"share/kicad/footprints/{lib}.pretty"
+    f = pcbnew.FootprintLoad(str(d), name)
+    assert f, fpid
+    f.SetFPID(pcbnew.LIB_ID(lib, name))
+    return f
+
+
+def center(f, key):
+    ps = [p for p in f.Pads() if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH and
+          (p.GetNumber() == key if key not in ("S",) else p.GetNumber() not in ("", "MP"))]
+    if key not in ("S", "MP"):
+        ps = ps[:1]
+    assert ps, (f.GetReference(), key)
+    return sum(p.GetPosition().x for p in ps) / len(ps), sum(p.GetPosition().y for p in ps) / len(ps)
+
+
+def place(f, side, x, y, a, b, d):
+    if side == "B":
+        f.Flip(f.GetPosition(), pcbnew.FLIP_DIRECTION_LEFT_RIGHT)
+    b = a if len({p.GetNumber() for p in f.Pads()}) == 1 else b
+    best = None
+    for rot in (0, 90, 180, 270):
+        f.SetOrientationDegrees(rot)
+        (ax, ay), (bx, by) = center(f, a), center(f, b)
+        err = abs((math.degrees(math.atan2(-(by - ay), bx - ax)) - d + 180) % 360 - 180) if (ax, ay) != (bx, by) else rot
+        if best is None or err < best[0] - 1e-6:
+            best = (err, rot)
+    f.SetOrientationDegrees(best[1])
+    assert best[0] < 46, (f.GetReference(), best)
+    bbs = [p.GetBoundingBox() for p in f.Pads() if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH]
+    x0, x1 = min(q.GetLeft() for q in bbs), max(q.GetRight() for q in bbs)
+    y0, y1 = min(q.GetTop() for q in bbs), max(q.GetBottom() for q in bbs)
+    if f.GetReference() == "C2":        # 다리 줄과 타이 구멍 사이의 가운데 = 개념도의 축
+        p1, h = center(f, "1"), [p.GetPosition() for p in f.Pads() if p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH]
+        c = pcbnew.VECTOR2I(int((p1[0] + h[0].x) / 2), int((h[0].y + h[1].y) / 2))
+    else:
+        c = pcbnew.VECTOR2I((x0 + x1) // 2, (y0 + y1) // 2)
+    f.Move(V(x, y) - c)
+
+
+def keepout(b, name, pts, layers, pads=True, pour=True, tracks=True):
+    z = pcbnew.ZONE(b)
+    z.SetIsRuleArea(True)
+    z.SetZoneName(name)
+    ls = pcbnew.LSET()
+    for la in layers:
+        ls.AddLayer(la)
+    z.SetLayerSet(ls)
+    z.SetDoNotAllowTracks(tracks), z.SetDoNotAllowVias(tracks), z.SetDoNotAllowZoneFills(pour), z.SetDoNotAllowPads(pads), z.SetDoNotAllowFootprints(False)
+    z.AddPolygon(pcbnew.VECTOR_VECTOR2I([V(*p) for p in pts]))
+    b.Add(z)
+
+
+def box(x, y, w, h):
+    return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
+
+
+def pad_xy(spots, pads, nets):
+    """저항 자리 배정용: 다른 부품의 패드 위치를 신호 이름으로."""
+    d = {}
+    for ref, f in pads.items():
+        for p in f.Pads():
+            n = nets.get((ref, p.GetNumber()))
+            if n and n != "GND":
+                d.setdefault(n, set()).add((pcbnew.ToMM(p.GetPosition().x) - OX, OY - pcbnew.ToMM(p.GetPosition().y)))
+    return d
+
+
+def assign(fixed, nets):
+    """저항 22개 → 자리 22곳. 배선 길이 (묶음마다 최소 신장 나무)의 합이 가장 짧게, 담금질. 씨앗 고정이라 늘 같은 답."""
+    rnd = random.Random(7)
+    n1, n2 = ({r: nets.get((r, k)) for r in SITE_REFS} for k in "12")
+    use = sorted({n for r in SITE_REFS for n in (n1[r], n2[r])} - {"GND"})
+    w = {n: {"P5V": 3, "RAIL": 2}.get(net_class(n), 1) for n in use}
+    w |= {n: 3 for n in use if "TFT_SCK" in n or "TFT_MOSI" in n}       # SPI는 짧게
+
+    def mst(pts):
+        pts, tot = list(pts), 0
+        dist = [abs(p[0] - pts[0][0]) + abs(p[1] - pts[0][1]) for p in pts]
+        left = set(range(1, len(pts)))
+        while left:
+            i = min(left, key=dist.__getitem__)
+            tot += dist[i]
+            left.discard(i)
+            for j in left:
+                dist[j] = min(dist[j], abs(pts[i][0] - pts[j][0]) + abs(pts[i][1] - pts[j][1]))
+        return tot
+
+    memb = {n: [r for r in SITE_REFS if n in (n1[r], n2[r])] for n in use}
+    slot = dict(zip(SITE_REFS, range(22)))
+    flip = dict.fromkeys(SITE_REFS, 0)
+
+    def cost(n):
+        pts = sorted(fixed.get(n, ()))
+        for r in memb[n]:
+            x, y = SITES[slot[r]]
+            pts.append((x + (-1.2 if (n == n1[r]) != flip[r] else 1.2), y))
+        return w[n] * mst(pts)
+
+    cs = {n: cost(n) for n in use}
+    T = 30.0
+    while T > 0.05:
+        for _ in range(250):
+            a, b = rnd.sample(SITE_REFS, 2)
+            fl = rnd.random() < 0.3
+            if fl:
+                flip[a] ^= 1
+                tn = sorted({n1[a], n2[a]} - {"GND"})
+            else:
+                slot[a], slot[b] = slot[b], slot[a]
+                tn = sorted({n1[a], n2[a], n1[b], n2[b]} - {"GND"})
+            new = {n: cost(n) for n in tn}
+            dl = sum(new.values()) - sum(cs[n] for n in tn)
+            if dl <= 0 or rnd.random() < math.exp(-dl / T):
+                cs |= new
+            elif fl:
+                flip[a] ^= 1
+            else:
+                slot[a], slot[b] = slot[b], slot[a]
+        T *= 0.95
+    return {r: (*SITES[slot[r]], 180 if flip[r] else 0) for r in SITE_REFS}
+
+
+def write_rules(path, nets):
+    f = Path(path)
+    pro = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {"meta": {"filename": f.name, "version": 3}}
+    cls = lambda k, i: {"name": k, "clearance": CLASSES[k][1], "track_width": CLASSES[k][0], "via_diameter": VIA[0], "via_drill": VIA[1],  # noqa: E731
+                        "diff_pair_gap": 0.25, "diff_pair_width": 0.2, "diff_pair_via_gap": 0.25, "microvia_diameter": 0.3, "microvia_drill": 0.1, "bus_width": 12,
+                        "wire_width": 6, "line_style": 0, "pcb_color": "rgba(0, 0, 0, 0.000)", "schematic_color": "rgba(0, 0, 0, 0.000)", "priority": i}
+    pro["board"] = {"design_settings": {"rules": RULES, "meta": {"version": 2}, "track_widths": [0.0, 0.2, 0.3, 0.5, 0.8], "via_dimensions": [{"diameter": 0.0, "drill": 0.0}, {"diameter": VIA[0], "drill": VIA[1]}],
+                                        "rule_severities": {"lib_footprint_mismatch": "ignore", "lib_footprint_issues": "ignore"}}}
+    pro["net_settings"] = {"classes": [cls(k, i if k != "Default" else 2147483647) for i, k in enumerate(CLASSES)], "meta": {"version": 4},
+                           "netclass_patterns": [{"netclass": net_class(n), "pattern": n} for n in sorted(nets) if net_class(n) != "Default"]}
+    f.write_text(json.dumps(pro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
+
+
+def main(out, layers=2):
+    parts, nets = netlist()
+    out = Path(out)
+    write_rules(out.with_suffix(".kicad_pro"), set(nets.values()))
+    out.unlink(missing_ok=True)
+    b = pcbnew.NewBoard(str(out))
+    b.SetCopperLayerCount(layers)
+    tb = b.GetTitleBlock()
+    tb.SetTitle("AQMON PCB TRIAL LAYOUT - DO NOT ORDER (시험 배치, 주문 금지)")
+    tb.SetRevision("0.1 trial")
+    tb.SetDate("2026-12-16")
+    b.SetTitleBlock(tb)
+    info = {}
+    for n in sorted(set(nets.values())):
+        info[n] = pcbnew.NETINFO_ITEM(b, n)
+        b.Add(info[n])
+    fps = {}
+
+    def add(ref):
+        q = parts[ref]
+        f = load(q["fp"])
+        f.SetReference(ref)
+        f.SetValue(q["val"])
+        for p in f.Pads():
+            n = nets.get((ref, p.GetNumber()))
+            if n:
+                p.SetNet(info[n])
+        f.SetPath(pcbnew.KIID_PATH(q["sheet"] + q["id"]))
+        f.SetSheetname(q["sheetname"])
+        f.SetDNP("dnp" in q["props"])
+        f.SetExcludedFromBOM("exclude_from_bom" in q["props"])
+        f.SetExcludedFromPosFiles("exclude_from_pos_files" in q["props"] or f.IsExcludedFromPosFiles())
+        for k, v in q["fields"].items():
+            if k not in ("Reference", "Value", "Footprint"):
+                f.SetField(k, v)
+                fd = f.GetField(k)
+                if fd:
+                    fd.SetVisible(False)
+                    fd.SetLayer(pcbnew.F_Fab)
+        b.Add(f)
+        fps[ref] = f
+        place(f, *P[ref])
+        return f
+
+    missing = set(parts) ^ (set(P) | set(SITE_REFS))
+    assert not missing, missing
+    for ref in P:
+        add(ref)
+    for r, (x, y, d) in assign(pad_xy(None, fps, nets), nets).items():
+        put(r, "F", x, y, 1, 2, d)
+        add(r)
+    # 외곽
+    sh = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT)
+    sh.SetStart(V(g.PCB_X[0], g.PCB_Y[0])), sh.SetEnd(V(g.PCB_X[1], g.PCB_Y[1]))
+    sh.SetLayer(pcbnew.Edge_Cuts), sh.SetWidth(mm(0.05))
+    b.Add(sh)
+    cu = [pcbnew.F_Cu, pcbnew.B_Cu] + ([pcbnew.In1_Cu, pcbnew.In2_Cu] if layers == 4 else [])
+    for n, x, y, w, h in g.KEEP:
+        keepout(b, f"격벽 {n}", box(x, y, w, h), cu)
+    keepout(b, "안테나", box(*g.FRONT[0][1:5]), cu, pads=False)
+    for i, (x, y, w, h, ang) in enumerate(HOLES, 1):
+        f = pcbnew.FOOTPRINT(b)
+        f.SetReference(f"H{i}"), f.SetValue("bolt")
+        f.Reference().SetVisible(False), f.Value().SetVisible(False)
+        f.SetAttributes(pcbnew.FP_BOARD_ONLY | pcbnew.FP_EXCLUDE_FROM_POS_FILES | pcbnew.FP_EXCLUDE_FROM_BOM)
+        p = pcbnew.PAD(f)
+        p.SetAttribute(pcbnew.PAD_ATTRIB_NPTH)
+        p.SetShape(pcbnew.PAD_SHAPE_OVAL if w != h else pcbnew.PAD_SHAPE_CIRCLE)
+        p.SetSize(pcbnew.VECTOR2I(mm(w), mm(h)))
+        if w != h:
+            p.SetDrillShape(pcbnew.PAD_DRILL_SHAPE_OBLONG)
+        p.SetDrillSize(pcbnew.VECTOR2I(mm(w), mm(h)))
+        p.SetLayerSet(pcbnew.PAD.UnplatedHoleMask())
+        f.Add(p)
+        f.SetPosition(V(x, y))
+        f.SetOrientationDegrees(ang)
+        b.Add(f)
+    # 앞면 볼트 머리 밑은 배선 금지 (머리가 마스크를 긁음). 구리 판 (GND)도 뺌
+    for x, y, d in g.HEADS:
+        if not any(math.hypot(x - u, y - v) < 1.3 and d > 4 for u, v in g.BOLTS_ZE08) or d > 4:
+            r = d / 2 + 0.1
+            keepout(b, f"볼트 머리 {x:.1f}, {y:.1f}", [(x + r * math.cos(t * math.pi / 8), y + r * math.sin(t * math.pi / 8)) for t in range(16)], [pcbnew.F_Cu], pads=False)
+    # GND 판: 2층이면 앞·뒤, 4층이면 안쪽 1층도
+    for la in [pcbnew.F_Cu, pcbnew.B_Cu] + ([pcbnew.In1_Cu] if layers == 4 else []):
+        z = pcbnew.ZONE(b)
+        z.SetLayer(la)
+        z.SetNet(info["GND"])
+        z.SetZoneName("GND")
+        z.SetLocalClearance(mm(0.2)), z.SetMinThickness(mm(0.2))
+        z.SetThermalReliefGap(mm(0.25)), z.SetThermalReliefSpokeWidth(mm(0.4))
+        z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
+        z.AddPolygon(pcbnew.VECTOR_VECTOR2I([V(*p) for p in box(g.PCB_X[0], g.PCB_Y[0], g.PCB_X[1] - g.PCB_X[0], g.PCB_Y[1])]))
+        b.Add(z)
+    n, miss, under = pcb_silk.add(b, g.PCB_X[0], OX, OY)
+    by = {}
+    for w, r, s in miss:
+        by.setdefault(w, []).append(f"{r} `{s}`" if r != "-" else f"`{s}`")
+    print(f"인쇄 글자 {n - len(miss)}/{n}, 못 넣음 " + (", ".join(f"{w} {len(v)}" for w, v in by.items()) or "0"))
+    if "-v" in sys.argv:
+        print("  몸체 밑 (달면 안 보임):", ", ".join(f"{r} `{s}`" for r, s in under))
+        print("\n".join(f"  {w}: " + ", ".join(v) for w, v in by.items()))
+    pcbnew.SaveBoard(str(out), b)
+    print(f"부품 {len(fps)}, 구멍 {len(HOLES)}, 층 {layers} → {out}")
+    return b
+
+
+if __name__ == "__main__":
+    a = sys.argv[1:]
+    n = int(a[a.index("--layers") + 1]) if "--layers" in a else 2
+    o = [x for x in a if x.endswith(".kicad_pcb")]
+    main(o[0] if o else HERE / "aqmon-pcb.kicad_pcb", n)
+    for r, w, c in MOVED:
+        print("-", r, ":", w)

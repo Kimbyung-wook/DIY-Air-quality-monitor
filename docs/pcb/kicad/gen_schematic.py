@@ -7,12 +7,14 @@ import json
 from pathlib import Path
 
 import silk_data
+from gen_footprints import FP
 from schlib import Project, Sheet
 
 HERE = Path(__file__).parent
 V = ["ALT_BO", "ALT_SMT", "BASE_BO", "BASE_SMT"]      # 첫째가 기본 변형
 ALT, BASE, BO, SMT = V[:2], V[2:], [V[0], V[2]], [V[1], V[3]]
 P = Project("aqmon-pcb", "2026-12-15", "0.1 초안", "DIY 공기질 측정기 · PCB판", V)
+P.fps = {r: f"aqmon:{n}" for r, n in FP.items()}     # 전용 풋프린트 (시험, 실측 뒤 확정)
 P.silk = silk_data.text     # 부품마다 Silk 칸 (인쇄 표시, ../silk.md)
 L = P.lib
 OWN = "aqmon:"
@@ -112,7 +114,7 @@ def bx(s, name, ref, val, x, y, fp="", fit=None, bom=True, **kw):
 def jp3(s, ref, x, y, mirror=None, **kw):
     k = -1 if mirror else 1
     return s.sym("Jumper:SolderJumper_3_Bridged12", ref, "1-2 이어짐", x, y, mirror=mirror, bom=False,
-                 fp="Jumper:SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm", fields=kw, rv=(0, -3.81 * k, None), vv="hide")
+                 fp="aqmon:JP3_Bridged12", fields=kw, rv=(0, -3.81 * k, None), vv="hide")
 
 
 def left(s, at, name, d=5.08, loc=False):
@@ -251,7 +253,7 @@ s.wire(U1.p(38), (x2 + 38.1, yy[38]), (x2 + 38.1, yy[32])); s.wire(U1.p(32), (x2
 s.frame(140.97, 68.58, 137.16, 91.44, "NodeMCU-32S (위 = 안테나 쪽, 아래 = USB-C 쪽)")
 
 s.frame(15.24, 68.58, 91.44, 50.8, "왼쪽 시험 핀 1×6 (화면 왼쪽)")
-J = bx(s, "TEST_1x06", "J1", "1x6 수 핀헤더", 78.74, 97.79, "Connector_PinHeader_2.54mm:PinHeader_1x06_P2.54mm_Vertical", [], MPN="2.54 1x6 수 핀헤더", LCSC="C37208")
+J = bx(s, "TEST_1x06", "J1", "1x6 수 핀헤더", 78.74, 97.79, "aqmon:TestHole_1x06", [], MPN="2.54 1x6 수 핀헤더", LCSC="C37208")
 for num, nm in ((1, "EN"), (3, "BOOT"), (4, "IO14_SPARE"), (5, "SDA"), (6, "SCL")):
     left(s, J.p(num), nm)
 x, y = J.p(2)
@@ -259,11 +261,11 @@ s.wire((x, y), (x - 30.48, y)); gnd(s, (x - 30.48, y))
 s.text(15.24, 122, "EN–GND 잇기 = 리셋. GND–BOOT에 점퍼 캡 = 업로드 모드\n(D27 PM 임시 기본값: PCB 버튼 없음)\nIO14: 남는 핀. 다른 신호를 옮길 때 씀\n기본은 구멍만 (점퍼 핀을 꽂아 잼). 자주 쓰거나 캡을 꽂으려면 핀헤더를 납땜", 1.7)
 
 s.frame(307.34, 68.58, 99.06, 91.44, "오른쪽 시험 핀 (화면 오른쪽)")
-H1 = "Connector_PinHeader_2.54mm:PinHeader_1x01_P2.54mm_Vertical"
+H1 = "aqmon:TestHole_1x01"
 J = bx(s, "TEST_1x01", "J2", "GND 1x1", 382.27, 88.9, H1, [], MPN="2.54 1x1 수 핀헤더")
 x, y = J.p(1)
 s.wire((x, y), (x - 7.62, y)); gnd(s, (x - 7.62, y))
-J = bx(s, "TEST_1x04", "J3", "3.3V 1x4", 382.27, 120.65, "Connector_PinHeader_2.54mm:PinHeader_1x04_P2.54mm_Vertical", [], MPN="2.54 1x4 수 핀헤더")
+J = bx(s, "TEST_1x04", "J3", "3.3V 1x4", 382.27, 120.65, "aqmon:TestHole_1x04", [], MPN="2.54 1x4 수 핀헤더")
 for k, nm in enumerate(("+3V3_C", "+3V3_B", "+3V3_A", "+3V3_MCU"), 1):
     x, y = J.p(k)
     xk = round(x - 7.62 - (k - 1) * 12.7, 4)
@@ -569,7 +571,7 @@ root.text(20, 171, "D5 레귤레이터: 보유 모듈 HW-764 + 470uF (5V 핀 4.7
           "D28 1×4 소켓 전원 순서: 0Ω 2개의 방향 (시트 5)", 2)
 root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 (패턴) → +5V → 레귤레이터 A·B·C → +3V3_A·B·C. +3V3_MCU는 보드 자체 레귤레이터\n"
           "같은 센서를 두 곳에 달지 말 것: SHT45 칩 ↔ QT2, SGP40 칩 ↔ QT1, SCD41 칩 ↔ QT3 ↔ 1×4 소켓, SEN6x GH ↔ QT4\n"
-          "풋프린트: 전용 풋프린트가 필요한 부품은 Footprint_TODO 칸에 적음 (실측 뒤 레이아웃에서 만듦)", 2)
+          "풋프린트: 전용 풋프린트는 aqmon.pretty (시험). Footprint_TODO 칸 = 조건과 확인할 것 (실측 뒤 확정)", 2)
 
 
 def main():
@@ -587,6 +589,9 @@ def main():
            "erc": {"rule_severities": {"single_global_label": "warning"}},
            "schematic": {"meta": {"version": 1}, "page_layout_descr_file": "aqmon.kicad_wks", "variants": [{"name": k, "description": d} for k, d in desc.items()]},
            "sheets": [[root.uuid, "Root"]] + [[sh.sheet_uuid, sh.title] for sh in P.sheets]}
+    old = HERE / "aqmon-pcb.kicad_pro"      # 보드 설계 규칙 (gen_pcb.py가 씀)은 그대로 둠
+    old = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
+    pro |= {k: old[k] for k in ("board", "net_settings") if k in old}
     (HERE / "aqmon-pcb.kicad_pro").write_text(json.dumps(pro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
     print(f"시트 {len(P.sheets) + 1}, 부품 {len(P.parts)}, 저항 자리 22")
 

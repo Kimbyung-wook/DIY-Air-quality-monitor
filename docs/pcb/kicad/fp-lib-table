@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "aqmon") (type "KiCad") (uri "${KIPRJMOD}/aqmon.pretty") (options "") (descr "PCB판 전용 풋프린트, 시험"))
+)
