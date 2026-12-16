@@ -348,7 +348,7 @@
 | REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-13 | — | — | — | — | VER-PCB-13 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-14 | — | — | — | — | VER-PCB-14 (R·H) | 설계 (PCB판 개념, 표시 목록 작성 중) |
+| REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영, 레이아웃 전) |
 
 ## 각주
 

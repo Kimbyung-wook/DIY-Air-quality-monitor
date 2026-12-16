@@ -40,6 +40,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 SmartThings �
 - 화면 설계: [UI_DESIGN.md](UI_DESIGN.md)
 - 센서 정리: [docs/sensors.md](docs/sensors.md)
 - 1대분 금액 (두 안): [docs/cost.md](docs/cost.md)
+- 부품 재고관리 페이지: [docs/inventory/README.md](docs/inventory/README.md)
 - 부품·구매 이력: [docs/project-log.md](docs/project-log.md)
 - 요구사항별 구현·검증 상태: [docs/spec/traceability.md](docs/spec/traceability.md)
 
@@ -501,6 +502,7 @@ airqualitymonitor/
     ├── sensors.md     # 센서 4종 연결·동작·보정·한계
     ├── datasheets/    # 데이터시트 목록 (PDF는 git에 넣지 않음)
     ├── cost.md        # 1대분 금액: 수작업 안 (v2) / PCB 보드 안
+    ├── inventory/     # 부품 재고관리 페이지 (두 안의 BOM과 보유 수량)
     ├── project-log.md # 부품·구매·진행 이력
     ├── build-manual.md, wiring-harness.md  # v2 제작 매뉴얼·선 목록
     ├── pcb/           # PCB 보드 안 개념 설계
