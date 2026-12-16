@@ -19,7 +19,8 @@
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, 개념 설계 (PCB판) 14 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
-| 확인 대기 | 6 | 후보 REQ-UI-57~61·REQ-HW-20 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
+| 확인 대기 | 5 | 후보 REQ-UI-57~61 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
+| 제외 | 1 | 승인 전에 뺀 후보 REQ-HW-20 (부저, 2026-12-17). 전체·유효·폐기 수에 안 셈 |
 | 폐기 | 24 | 대체 ID는 상태 칸에. 폐기 전 실물 확인 기록이 있으면 "폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전)" (VERIFY_LOG 대조용) |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
@@ -60,6 +61,7 @@
 | 설계 (PCB판 개념) | 다음 PCB판 요구사항. 개념 설계만 있고 회로도 전 |
 | 미검증 | 실측·장시간 시험 필요 |
 | 확인 대기 | 후보 요구사항, 사용자 승인 전 (설계·코드 없음) |
+| 제외 | 승인 전에 사용자가 뺀 후보. 폐기 (승인 뒤 뺀 것)와 다름 |
 | 검증 | 확인 끝 |
 
 ## 본 보드 변경으로 생긴 미결 (2026-12-04, DEC-HW-14)
@@ -156,8 +158,8 @@
 | REQ-HW-17 | DES-HW-12, DES-HW-13, DES-FAB-01~07 | DEC-HW-21 | docs/measurements/2026-12-09-fit-coupon.md | H | VER-HW-17 (H) | 설계 · 시험 조각 확인 (본 가공 전) |
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
-| REQ-HW-20 | — | — | — | — | VER-HW-20 (—) | 확인 대기 (후보, 2026-12-14, 부저) |
-| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-20 | — | DEC-PCB-15 | — | — | — | 제외 (후보 부저, 2026-12-17 사용자) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
@@ -347,7 +349,7 @@
 | REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (PCB판 개념) |
 | REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-13 | — | — | — | — | VER-PCB-13 (R·H) | 설계 (PCB판 개념) |
+| REQ-PCB-13 | — | DEC-PCB-16 | — | — | VER-PCB-13 (R·H) | 설계 (PCB판 개념) |
 | REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영, 레이아웃 전) |
 
 ## 각주

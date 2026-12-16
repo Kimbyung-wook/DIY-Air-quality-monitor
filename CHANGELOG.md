@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-17 부저 제외 (REQ-HW-20 후보, DEC-PCB-15), PCB 저항 자리는 2.54 구멍 2개 하나로 합치고 리드 저항 기본·0805 겸용 (DEC-PCB-16)(사용자 "부저는 그냥 빼주고, DIP 저항이랑 SMD 저항이랑 패턴 위치가 비슷해보이는데, DIP 저항으로 대체해줄 수 있어?") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-16 부품 재고관리 페이지 추가 (전체·버전별 BOM이 재고 하나를 같이 씀)(사용자 요청, PM 전달) — 문서 영향: docs/inventory/README.md, README.md — 반영: ☑
 - [확인] 2026-12-16 PCB 인쇄에 극성·방향, 핀 이름, 비움 표시 (REQ-PCB-14, 수용 기준은 제안)(사용자 "기판 인쇄에 극성, 핀 이름, 비움 표시 넣어줘") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-16 납땜 기준을 곳 수에서 "선을 직접 납땜하는 수"로 변경, PCB판 0가닥 (v2 약 25), 부품을 붙이는 납땜은 허용(사용자 "지금 땜 해야하는게, 핀헤더와 SMD, 커넥터 정도이지 않아? 선을 직접 납땜하는게 아니고 단순히 붙이는거라면 난 괜찮다 생각해. 작업 시에 헷갈릴 일도 적어서 좋아.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/pcb/solder.md, docs/pcb/concept.md, README.md, docs/spec/README.md — 반영: ☑
