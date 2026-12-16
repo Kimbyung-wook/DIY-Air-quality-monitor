@@ -126,7 +126,7 @@
 | REQ-PWR-01 | DES-PWR-01 | DEC-PWR-02 | — | R | VER-PWR-01 (R) | 설계 (하드웨어 미조립) |
 | REQ-PWR-02 | DES-PWR-01, DES-PWR-04 | — | — | M: 5V 최저값 | VER-PWR-02 (M) | 미검증 (실측 필요) |
 | REQ-PWR-03 | DES-PWR-02 | DEC-PWR-06 | — | M | VER-PWR-03 (M) | 미검증 (실측 필요) |
-| REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인[^pwr-04] |
+| REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01, DEC-PCB-17 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인[^pwr-04] |
 | REQ-PWR-05 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-05 (T) | 구현 · 실물 미확인 |
 | REQ-PWR-06 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-PWR-07 | DES-PWR-03 | — | lib/power_monitor, lib/settings, lib/api | test_power, test_api | VER-PWR-07 (T) | 구현 · 실물 미확인 |
@@ -159,7 +159,7 @@
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | DEC-PCB-15 | — | — | — | 제외 (후보 부저, 2026-12-17 사용자) |
-| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16, DEC-PCB-17 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
@@ -363,7 +363,7 @@
 [^sen-16]: ZE07은 프레임 수만: ok·crc
 [^sen-03]: 2026-12-05 대체 순서 추가 (SHT45 없음·오류 → SEN68 → SCD41, 옛 문구 REQ-SEN-90). 기기 확인 항목: docs/measurements/2026-12-04-device-checklist.md. 2026-12-05 NodeMCU-32S: SHT45 배선 불안정으로 missing → API `temp_source` sen68 (20.1°C·59.7%), 배선 고친 뒤 sht45로 복귀 (23.5°C·54.8%). 메인 화면 "SEN68" 표시·SCD41 대체·고정 모드는 미확인
 [^ui-23]: 2026-12-05 버그 고침: 전에는 SEN68 PM·VOC·NOx·HCHO와 SCD41 CO2만 보였음. SEN68 온도·습도·상태 레지스터, SCD41 온도·습도·변종 추가
-[^pwr-04]: 분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14. PCB판은 분압 기본 실장 (5V + 레일 A·B·C, 2026-12-15), 펌웨어 채널·분압비·플래그는 할 일 (DES-PWR-03)
+[^pwr-04]: 분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14. PCB판은 분압 기본 실장 (5V + 레일 A, 2026-12-17, DEC-PCB-17), 펌웨어는 플래그만 켜면 됨 (DES-PWR-03)
 [^hw-03]: 현재 기준 폴드 판 초안 5 (design.md DES-HW-01, 2026-12-09 포맥스 3T·엔드밀 Ø2.7, DEC-HW-20): NodeMCU-32S 가로, 안쪽 51 × 86 × 59.6, 바깥 57 × 100 × 62.6 (2026-12-12 화면 유리 앞벽 개구부 안 DEC-HW-22 전 63.2 · 66.2) (높이 = 몸통 92 + 스탠드 (옛 발) 8, 2026-12-12 스탠드 7 → 8 전 99). 2026-12-12 TFT 점퍼·판1+판2 위 컷아웃 (옛 따냄) (DEC-HW-23), 조립 경로 전 구간 검사 (DEC-HW-24), 생성기 반영은 case-fold. 하드웨어 미조립. 2026-12-09 끼움·공차 시험 조각 가공 주문, 2026-12-12 실측 → 가공 보정 규칙 (DEC-HW-21, DEC-HW-19 대체), 도면 v2 (`docs/draft/v2/`, 다음은 본 가공 요청). 2T 때 값: 2026-12-05 안 51 × 86 × 57.5 · 바깥 55 × 97 × 59.5 → 제작성 반영 58.6 · 60.6. 옛 값: 설계 초안 4, 실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1
 [^hw-draft]: 옛 값: 폴드 판 초안 4 → 초안 5 (2026-12-05, DES-HW-01).
 [^hw-05]: 흡·배기 구멍 면적은 실측 뒤 확인, 하드웨어 미조립

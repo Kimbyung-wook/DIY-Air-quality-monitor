@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-17 PCB판 전압 측정은 5V와 센서 레일 A 두 곳, 100kΩ 4개로 줄임 (DEC-PCB-17)(사용자 "100kΩ 리드 저항은 왜 9개나 필요해? 분압용 저항 4개면 되지 않아?" → "4개로 줄이기") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-17 부저 제외 (REQ-HW-20 후보, DEC-PCB-15), PCB 저항 자리는 2.54 구멍 2개 하나로 합치고 리드 저항 기본·0805 겸용 (DEC-PCB-16)(사용자 "부저는 그냥 빼주고, DIP 저항이랑 SMD 저항이랑 패턴 위치가 비슷해보이는데, DIP 저항으로 대체해줄 수 있어?") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-16 부품 재고관리 페이지 추가 (전체·버전별 BOM이 재고 하나를 같이 씀)(사용자 요청, PM 전달) — 문서 영향: docs/inventory/README.md, README.md — 반영: ☑
 - [확인] 2026-12-16 PCB 인쇄에 극성·방향, 핀 이름, 비움 표시 (REQ-PCB-14, 수용 기준은 제안)(사용자 "기판 인쇄에 극성, 핀 이름, 비움 표시 넣어줘") — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
