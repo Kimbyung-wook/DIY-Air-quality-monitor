@@ -38,11 +38,8 @@ def own(won, note=""):
 QT = ("QT 커넥터 (JST SH 4핀)", el(717.27, "BM04B-SRSS-TB", 18185608))
 # 회로도의 값 → 부품 이름, 값. 국내에서 소량으로 사는 기준
 PCB = {
-    "100k 1%": ("저항 100kΩ 1% 0805", el(6.36, "RC0805FR-07100KL", 6610414, 100)), "1k 1%": ("저항 1kΩ 1% 0805", el(5.45, "RC0805FR-071KL", 6610408, 100)),
-    "15R 0.5W": ("저항 15Ω 0.5W 0805", el(80.91, "CRCW080515R0FKEAHP", 12859662, 10, "값은 부저 코일 저항을 확인한 뒤 확정")),
+    "100k 1%": ("리드 저항 100kΩ 1% 1/4W", {**kr(44, DM, "2055", "https://www.devicemart.co.kr/goods/view?no=2055", "탄소피막. 최소 수량은 확인 필요 (10개로 셈). 얻어 둔 것이 있으면 안 사도 됨"), "min": 10, "day": "2026-12-17"}),
     "100nF 50V": ("세라믹 100nF 50V 0805", el(16.36, "CL21B104KBCNNNC", 8010109, 20)),
-    "MMBT3904": ("트랜지스터 MMBT3904 (부저)", el(100.91, "MMBT3904", 16830520, 5)), "1N4148W": ("다이오드 1N4148W (부저)", el(162.73, "1N4148W", 14568500)),
-    "MLT-8530": ("부저 MLT-8530", el(395.45, "MLT-8530", 6615623, 5, "아이씨뱅큐 319, 최소 수량 확인 필요")),
     "HW-764": ("레귤레이터 모듈 HW-764", own(1008, "10개 보유")), "470uF": ("전해 470µF Ø8.2 × 12", own(100, "cost.md 값")), "1000uF": ("전해 1000µF Ø10.3 × 17.5", own(100, "cost.md 값")),
     "QT1 SGP40 보드": QT, "QT2 SHT45 보드": QT, "QT3 SCD41 보드": QT,
     "GH SEN6x": ("GH 커넥터 6핀 SM06B-GHS-TB", el(536.36, "SM06B-GHS-TB", 19306734)),
@@ -105,7 +102,7 @@ with open(HERE / "bom.csv", "w", encoding="utf-8-sig", newline="") as f:
     w = csv.writer(f)
     w.writerow(head)
     for nm, (gp, p, q) in rows.items():
-        w.writerow([gp, nm, q[A], q[B], round(p["won"], 2), line(p, q[A]), line(p, q[B]), p.get("min", 1), buy(p, q[A]), buy(p, q[B]), p["shop"], p["pn"], p["link"], "보유" if p.get("own") else "", p["kind"], "" if p.get("own") or p["kind"] == "어림" else DAY, p["note"]])
+        w.writerow([gp, nm, q[A], q[B], round(p["won"], 2), line(p, q[A]), line(p, q[B]), p.get("min", 1), buy(p, q[A]), buy(p, q[B]), p["shop"], p["pn"], p["link"], "보유" if p.get("own") else "", p["kind"], "" if p.get("own") or p["kind"] == "어림" else p.get("day", DAY), p["note"]])
     w.writerow(["", "합", "", "", "", total(A), total(B), "", *(sum(buy(p, q[v]) for _, p, q in rows.values()) for v in (A, B))] + [""] * 7)
 
 

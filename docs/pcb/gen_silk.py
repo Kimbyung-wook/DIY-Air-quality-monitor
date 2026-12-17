@@ -8,7 +8,7 @@ sys.path.insert(0, str(HERE / "kicad"))
 import gen_schematic as g  # noqa: E402
 import silk_data as S  # noqa: E402
 
-NAME = {"1-power": "전원", "2-mcu": "MCU·시험 핀", "3-vsense": "전압 측정", "4-display": "화면·부저", "5-i2c": "I2C 커넥터", "6-chips": "QT4·센서 칩", "7-uart": "가스 센서"}
+NAME = {"1-power": "전원", "2-mcu": "MCU·시험 핀", "3-vsense": "전압 측정", "4-display": "화면", "5-i2c": "I2C 커넥터", "6-chips": "QT4·센서 칩", "7-uart": "가스 센서"}
 
 
 def ranges(refs):
