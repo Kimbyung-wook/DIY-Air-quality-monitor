@@ -12,6 +12,13 @@ KiCad 기판 파일에서 그대로 뽑은 그림. 뒷면은 **뒤에서 본 방
 | 앞면 | [placement-front.png](placement-front.png) | [placement-raw-front.png](placement-raw-front.png) |
 | 뒷면 | [placement-back.png](placement-back.png) | [placement-raw-back.png](placement-raw-back.png) |
 
+**틈 0.5 이상** (2026-12-17, 사용자 "틈이 0mm 인 부분은 적어도 0.5mm 라도 떨어뜨려줘.")
+
+- 잰 것: 부품 몸체, 납땜 패드, 반대면으로 나온 다리 끝, 볼트 머리·서포트, 격벽·옆벽·뚜껑 → 모두 0.5 이상
+- 예외 (같이 안 달음): 칩 레귤레이터용 캡 C3~C8은 모듈 HW-764 바로 밑. 모듈을 달면 비움
+- 조건: 서포트 바깥 지름 5.0 이하. 육각 서포트는 모서리가 약 5.8이라 몇 곳이 0.1까지 좁아짐 → **둥근 것이나 맞변 4.3 이하** (모서리 5.0)
+- 조건: SHT45 보드 왼쪽 위 볼트 머리는 4.5 이하
+
 ![앞면 배치](placement-front.png)
 
 ![뒷면 배치](placement-back.png)

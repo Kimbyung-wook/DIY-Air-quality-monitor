@@ -32,7 +32,7 @@ FRONT = {
     "U2": ("레귤레이터 A|SEN6x용", "I"), "U3": ("레귤레이터 B|SHT45용", "I"), "U4": ("레귤레이터 C|SCD41용", "I"),
     "C9": ("470µF|레일 A", "I"), "C10": ("470µF|레일 B", "I"), "C11": ("470µF|레일 C", "I"),
     "C2": ("1000µF (5V)|눕혀서 케이블 타이로 고정", "I"), "C1": ("5V 캡 470µF SMD|(1000µF 대신 쓸 때)", "I"),
-    "C5": ("레귤레이터를 칩으로|바꿀 때 쓰는 캡 여섯 곳", "R"), "C12": ("전압 측정용|100nF 두 곳", "L"),
+    "C5": ("레귤레이터를 칩으로|바꿀 때 쓰는 캡 여섯 곳|(모듈과 같이 안 달음)", "R"), "C12": ("전압 측정용|100nF 두 곳", "L"),
     "R9": ("100k · 5V 위", "B"), "R11": ("100k · 5V 아래", "B"), "R12": ("100k · 3.3V 위", "B"), "R13": ("100k · 3.3V 아래", "B"),
     "R1": ("5V 잇기", "B"), "R2": ("레일 A 출력", "B"), "R3": ("레일 B 출력", "B"), "R4": ("레일 C 출력", "B"),
     "R5": ("레일 A–B 잇기", "B"), "R6": ("레일 B–C 잇기", "B"), "R7": ("화면 SCK", "B"), "R8": ("화면 MOSI", "B"),
@@ -58,7 +58,18 @@ def run():
     tmp = Path(tempfile.mkdtemp())
     (tmp / "x.py").write_text(EXTRACT, encoding="utf-8")
     subprocess.run([str(KICAD / "python.exe"), "-X", "utf8", str(tmp / "x.py"), str(PCB), str(tmp / "b.json")], check=True)
-    return tmp, json.loads((tmp / "b.json").read_text(encoding="utf-8"))
+    subprocess.run([str(KICAD / "python.exe"), "-X", "utf8", str(HERE / "kicad/check_layout.py"), "--json", str(tmp / "s.json")], capture_output=True)
+    parts, S = (json.loads((tmp / f"{n}.json").read_text(encoding="utf-8")) for n in "bs")
+    for p in parts:         # 외곽선 (courtyard, 여유가 들어 실제보다 큼) 대신 실물: 몸체와 패드를 싼 상자
+        q = [(w, a[1:] if a[0] == "상자" else [a[1] - a[3], a[2] - a[3], a[1] + a[3], a[2] + a[3]]) for w, a in S.get(p["r"], {}).get(p["s"], [])]
+        body = [a for w, a in q if w == "몸체"]
+        if p["r"] in ("U1", "J13"):
+            p["cy"] = body
+        elif p["r"] in ("C2", "C9", "C10", "C11"):
+            p["cy"] = body
+        elif q:
+            p["cy"] = [a for w, a in q if w != "타이"]
+    return tmp, parts
 
 
 def raw(tmp):
@@ -162,6 +173,9 @@ def draw(side, parts):
                 d.rounded_rectangle([cx - w * k / 2, cy - h * k / 2, cx + w * k / 2, cy + h * k / 2], radius=min(w, h) * k / 2, fill="white")
             elif p["s"] == side and q["m"]:
                 d.rounded_rectangle(b, radius=5, fill="#c99a2e")
+    if side == "F":         # 모듈 HW-764 몸체: 칩용 캡 위를 덮음
+        for x in g.LDO_X:
+            dashed((x - g.MODL_W / 2, g.LDO_PIN_Y - 6.7, x + g.MODL_W / 2, g.LDO_PIN_Y + 1.3), "#1f7a33", 4, 10)
     for r in ("R1", "R2", "R3", "R4", "R7", "R8"):
         if r in by:
             q = [z["b"] for z in by[r]["pads"]]
@@ -229,8 +243,8 @@ def draw(side, parts):
         text(x + 72, yy, s, f, anchor="lm")
     yy = y + 120
     d.line([(60, yy), (76, yy)], fill="#c0392b", width=4), d.line([(86, yy), (102, yy)], fill="#c0392b", width=4)
-    text(132, yy, "점선 = PCB에서 떨어져 있는 모듈·센서의 외곽 · 검은 동그라미 = 볼트·타이 구멍 · 옅은 노랑 = 반대면 부품의 구멍", font(28, False), anchor="lm")
-    text(60, yy + 55, f"PCB 50.6 × 86 mm · 기준 구성: SEN68 + SCD41 보드 + SHT45 보드 + ZE07 (ALT_BO) · 저항은 앞면에 세움", font(28, False), anchor="lm")
+    text(132, yy, "점선 = PCB에서 떨어져 있는 모듈·센서의 외곽 (초록 = 레귤레이터 모듈) · 검은 동그라미 = 볼트·타이 구멍 · 옅은 노랑 = 반대면 부품의 구멍", font(28, False), anchor="lm")
+    text(60, yy + 55, f"PCB 50.6 × 86 mm · 기준 구성: SEN68 + SCD41 보드 + SHT45 보드 + ZE07 (ALT_BO) · 저항은 앞면에 세움 · 색칠한 칸 = 부품 몸체와 납땜 패드의 실제 크기 (서로 0.5 이상)", font(28, False), anchor="lm")
     im.save(HERE / f"placement-{'front' if side == 'F' else 'back'}.png")
 
 

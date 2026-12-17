@@ -8,8 +8,8 @@
 <rect x='138.7' y='83.0' width='50.8' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='138.7' y='95.5' width='50.8' height='80.6' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='164.1' y='140.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>소켓</text>
-<rect x='35.0' y='184.1' width='15.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
-<rect x='35.0' y='159.1' width='15.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='35.0' y='184.1' width='14.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='35.0' y='159.1' width='14.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='275.0' y='184.1' width='15.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='275.0' y='159.1' width='15.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='36.0' y='176.1' width='253.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -26,13 +26,13 @@
 <rect x='465.0' y='311.6' width='255.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='450.0' y='70.0' width='15.0' height='256.6' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='720.0' y='70.0' width='15.0' height='256.6' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
-<rect x='495.0' y='184.1' width='35.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
-<rect x='495.0' y='159.1' width='35.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
-<rect x='655.0' y='184.1' width='35.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
-<rect x='655.0' y='159.1' width='35.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='495.5' y='184.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='495.5' y='159.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='655.5' y='184.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
+<rect x='655.5' y='159.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='466.0' y='176.1' width='253.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='591.5' y='244.1' width='127.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='655.0' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
+<rect x='590.7' y='244.1' width='127.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='654.2' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
 <rect x='467.5' y='214.1' width='88.9' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='511.9' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
 <rect x='532.0' y='184.1' width='58.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -40,9 +40,9 @@
 <rect x='618.0' y='184.1' width='34.0' height='21.2' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='635.0' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>QT3</text>
 <rect x='467.7' y='184.1' width='25.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='591.7' y='184.1' width='25.0' height='60.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='693.3' y='184.1' width='25.0' height='60.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='655.0' y='269.1' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 보드</text>
+<rect x='590.9' y='184.1' width='25.0' height='60.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='692.5' y='184.1' width='25.0' height='60.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='654.2' y='269.1' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 보드</text>
 <text x='512.5' y='239.1' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드</text>
 <text x='740.0' y='65.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 앞벽 (나중에, 시험 동안 가조립)</text>
 <text x='740.0' y='166.1' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 앞 격벽 (PCB와 0.4)</text>

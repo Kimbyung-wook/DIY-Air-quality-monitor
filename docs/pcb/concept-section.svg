@@ -27,20 +27,20 @@
 <rect x='195.5' y='462.4' width='80.6' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='150.0' y='470.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>화면 받침 1×4 소켓 16.13 →</text>
 <text x='150.0' y='105.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>TFT 긴 암 소켓 16.13 →</text>
-<rect x='284.1' y='469.8' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='284.1' y='368.2' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='314.1' y='368.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='362.1' y='368.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='370.1' y='427.8' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='431.6' y='431.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 보드 (칩 Z 40.6)</text>
-<text x='431.6' y='475.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 안쪽은 SGP40 보드 (기본안만), 서포트 파선</text>
+<rect x='284.1' y='470.3' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='284.1' y='368.7' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='314.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='362.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='370.1' y='428.2' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='431.6' y='432.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 보드 (칩 Z 40.6)</text>
+<text x='431.6' y='475.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 안쪽은 SGP40 보드 (기본안만), 서포트 파선</text>
 <rect x='314.1' y='71.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='431.6' y='175.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SEN6x 보드 (파선, 왼쪽 위, Z 28.8)</text>
-<rect x='284.1' y='160.3' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='284.1' y='71.4' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='344.1' y='71.2' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='352.1' y='99.3' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='431.6' y='124.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 42.9)</text>
+<rect x='284.1' y='160.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='284.1' y='71.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='344.1' y='71.1' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='352.1' y='99.1' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='431.6' y='124.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 42.9)</text>
 <rect x='359.1' y='73.5' width='26.5' height='115.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='431.6' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안)</text>
 <text x='150.0' y='150.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>(보드 USB-C → 왼쪽 옆벽)</text>
@@ -52,8 +52,8 @@
 <text x='431.6' y='232.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SEN68 / SEN63C (파선, 다른 X 칸, 뒷벽에 붙음)</text>
 <rect x='411.6' y='70.0' width='15.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <text x='431.6' y='80.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷벽 (포맥스, 옛 판3)</text>
-<rect x='411.6' y='414.0' width='15.0' height='35.0' fill='white' stroke='black' stroke-width='1'/>
-<rect x='411.6' y='99.5' width='15.0' height='50.0' fill='white' stroke='black' stroke-width='1'/>
+<rect x='411.6' y='414.5' width='15.0' height='35.0' fill='white' stroke='black' stroke-width='1'/>
+<rect x='411.6' y='99.4' width='15.0' height='50.0' fill='white' stroke='black' stroke-width='1'/>
 <rect x='411.6' y='246.5' width='15.0' height='60.0' fill='white' stroke='black' stroke-width='1'/>
 <line x1='210.0' y1='530.0' x2='210.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
 <line x1='245.0' y1='530.0' x2='245.0' y2='480.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
