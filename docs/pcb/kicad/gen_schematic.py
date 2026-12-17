@@ -76,8 +76,7 @@ for nm, names in (("TEST_1x06", ["EN", "GND", "BOOT", "IO14", "SDA", "SCL"]), ("
 R08 = "Resistor_SMD:R_0805_2012Metric_Pad1.20x1.40mm_HandSolder"
 C08 = "Capacitor_SMD:C_0805_2012Metric_Pad1.18x1.45mm_HandSolder"
 SOT23 = "Package_TO_SOT_SMD:SOT-23_Handsoldering"
-PN = {"0R": ("0805W8F0000T5E", "C17477"), "100k 1%": ("0805W8F1003T5E", "C149504"), "10k 1%": ("0805W8F1002T5E", "C17414"),
-      "4.7k 1%": ("0805W8F4701T5E", "C17673"), "1k 1%": ("0805W8F1001T5E", "C17513"),
+PN = {"0R": ("0805W8F0000T5E", "C17477"), "100k 1%": ("리드 1/4W 1% 100k (MF-25급)", ""), "10k 1%": ("0805W8F1002T5E", "C17414"),
       "100nF 50V": ("CC0805KRX7R9BB104", "C49678"), "10uF 25V": ("CL21A106KAYNNNE", "C15850")}
 
 
@@ -85,18 +84,19 @@ def pn(val, **kw):
     f = dict(kw)
     if val in PN:
         f.setdefault("MPN", PN[val][0])
-        f.setdefault("LCSC", PN[val][1])
+        if PN[val][1]:
+            f.setdefault("LCSC", PN[val][1])
     return f
 
 
-SITE = iter(range(1, 23))
+SITE = iter(range(1, 17))
 
 
 def r(s, ref, val, x, y, h=False, fit=None, site=False, cut=False, **kw):
     f = pn(val, **kw)
     if site:
-        f["Site"] = f"저항 자리 {next(SITE)}/22"
-        f["Footprint_TODO"] = "0805 + 2.54 구멍 2개 (Ø0.9) 겸용" + (", 패드 사이를 얇은 패턴으로 이음" if cut else "")
+        f["Site"] = f"저항 자리 {next(SITE)}/16"
+        f["Footprint_TODO"] = "2.54 구멍 2개 (Ø0.8), 리드 저항 기본. 같은 자리에 0805도 됨" + (", 패드 사이를 얇은 패턴으로 이음" if cut else "")
     return s.sym(OWN + "R_CUT" if cut else "Device:R", ref, val, x, y, 90 if h else 0, fp="" if site else R08, fields=f, fit=fit,
                  bom=not cut, rv=(0, -3.81 if cut else -2.54, None) if h else None, vv=(0, 2.54, None) if h else None)
 
@@ -147,7 +147,7 @@ def gnd(s, at):
     s.pwr("GND", at)
 
 
-COM = ("기준 docs/pcb/concept.md (851b27e), 핀 DES-HW-03 · pins_nodemcu32s.h", "기본 변형 ALT_BO. X 표시 = 기본 변형에서 안 다는 부품",
+COM = ("기준 docs/pcb/concept.md, 핀 DES-HW-03 · pins_nodemcu32s.h", "기본 변형 ALT_BO. X 표시 = 기본 변형에서 안 다는 부품",
        "생성기 docs/pcb/kicad/gen_schematic.py — KiCad에서 고치면 다음 생성 때 지워짐")
 
 
@@ -228,15 +228,15 @@ s.text(16, 181, "(다) 기본: 보유 모듈 HW-764 → C9~C11 470uF 필수. C3~
        "한 레일에는 셋 중 하나만. [주의] (나)·(다)는 최대 드롭아웃 1.15V라 5V 핀이 4.7V 이상이어야 함 (실측 전). 모자라면 (가)로\n"
        "SOT-223: 1 GND · 2 OUT (탭) · 3 IN. 모듈: 앞에서 봐서 왼쪽부터 GND · OUT · VIN (실물 확인 필요)\n"
        "센서 3.3V: 정상 3.20~3.40V. SEN6x 하한 3.15V", 1.7)
-s.text(240, 176, "공통 표기\n저항 0805 1% 0.125W · 세라믹 X7R/X5R\n+3V3_MCU는 보드 레귤레이터 출력, 센서 레일과 잇지 않음 (예비 JP16~18은 열림)\nGND는 공통", 1.7)
+s.text(240, 176, "공통 표기\n저항 0805 1% 0.125W (전압 측정 100k 4개는 리드 1/4W) · 세라믹 X7R/X5R\n+3V3_MCU는 보드 레귤레이터 출력, 센서 레일과 잇지 않음 (예비 JP16~18은 열림)\nGND는 공통", 1.7)
 flag(s, (350.52, 200.66)); s.wire((350.52, 200.66), (350.52, 205.74)); gnd(s, (350.52, 205.74))
 
 # ================================================================== 2. MCU
 s = sheet("2-mcu", "2. MCU: NodeMCU-32S 소켓과 시험 핀")
 U1 = bx(s, "NodeMCU-32S", "U1", "NodeMCU-32S (보유, 소켓)", 209.55, 120.65, MPN="암 소켓 2.54 1x19 H7.1 x2",
         Footprint_TODO="1x19 암 소켓 2줄, 줄 간격 22.86 (실측 필요)")
-IO = {"IO36/VP": "ADC_3V3_B", "IO39/VN": "ADC_3V3_C", "IO34": "ADC_5V", "IO35": "ADC_3V3_A", "IO32": "TFT_BL", "IO33": "TOUCH_CS",
-      "IO25": "TFT_RST", "IO26": "TFT_DC", "IO27": "TFT_CS", "IO14": "IO14_SPARE", "IO13": "BUZZER", "EN": "EN", "IO0": "BOOT",
+IO = {"IO34": "ADC_5V", "IO35": "ADC_3V3_A", "IO32": "TFT_BL", "IO33": "TOUCH_CS",
+      "IO25": "TFT_RST", "IO26": "TFT_DC", "IO27": "TFT_CS", "IO14": "IO14_SPARE", "EN": "EN", "IO0": "BOOT",
       "IO23": "TFT_MOSI", "IO22": "SCL", "IO21": "SDA", "IO19": "SPI_MISO", "IO18": "TFT_SCK", "IO17": "ZE08_RX", "IO16": "ZE07_RX", "IO4": "TOUCH_IRQ"}
 for col, names, put in ((range(1, 20), NL, left), (range(38, 19, -1), NR, right)):
     for num, nm in zip(col, names):
@@ -275,7 +275,7 @@ x, y = J.p(1)
 s.wire((x, y), (x - 7.62, y)); up(s, "+5V", (x - 7.62, y))
 s.text(307.34, 163, "PCB에서는 아래부터 GND · 빈칸 · 3V3_C · 3V3_B · 3V3_A · 3V3_MCU · 빈칸 · 5V\n[주의] 5V를 3.3V에 이으면 ESP32 고장.\n3V3_MCU와 레일을 잇는 것은 그 레일의 LDO가 없을 때만, 잠깐 시험용\n기본은 구멍만 (핀헤더는 필요할 때)", 1.7)
 s.frame(15.24, 182.88, 215.9, 55.88, "핀 규칙")
-s.text(19, 192, "핀 배정: DES-HW-03 · firmware/include/pins_nodemcu32s.h 그대로 + 부저 13, ZE08 수신 17, 레일 B·C 전압 36·39\n"
+s.text(19, 192, "핀 배정: DES-HW-03 · firmware/include/pins_nodemcu32s.h 그대로 + ZE08 수신 17. 남는 핀 13·14·36·39\n"
        "비움: IO2·5·12·15 (부팅 설정), TX0·RX0 (USB 로그), SD2·SD3·CMD·SD1·SD0·CLK (내장 플래시)\n"
        "BOOT (IO0): 시험 핀에만. 보드의 BOOT 버튼과 같은 선\n"
        "ADC는 ADC1 (34·35·36·39)만: ADC2는 Wi-Fi와 충돌\n"
@@ -283,30 +283,27 @@ s.text(19, 192, "핀 배정: DES-HW-03 · firmware/include/pins_nodemcu32s.h 그
        "핀을 옮겨야 할 때: 그 신호 패턴을 자르고 IO14로 이음", 1.7)
 
 # ================================================================== 3. 전압 측정
-s = sheet("3-vsense", "3. 전압 측정: 5V와 센서 3.3V 세 레일")
-rn, cn = 9, 12
-for i, (rail, net, gp, txt) in enumerate((("+5V", "ADC_5V", 34, "분압비 3.0 → 핀 1.67V"), ("+3V3_A", "ADC_3V3_A", 35, "분압비 2.0 → 핀 1.65V"),
-                                          ("+3V3_B", "ADC_3V3_B", 36, "분압비 2.0 → 핀 1.65V"), ("+3V3_C", "ADC_3V3_C", 39, "분압비 2.0. SEN63C 조합은 0V가 정상"))):
+s = sheet("3-vsense", "3. 전압 측정: 5V와 센서 3.3V 레일 A")
+for i, (rail, net, gp, txt, top, bot, cap) in enumerate((("+5V", "ADC_5V", 34, "분압비 2.0 → 핀 2.5V (보정 필요)", "R9", "R11", "C12"),
+                                                         ("+3V3_A", "ADC_3V3_A", 35, "분압비 2.0 → 핀 1.65V", "R12", "R13", "C13"))):
     x = round(35.56 + 97.79 * i, 4)
     s.frame(x - 20.32, 25.4, 93.98, 109.22, f"{rail[1:]} → GPIO {gp}")
     s.text(x - 18.5, 34, txt, 1.8)
-    s.pwr(rail, (x, 53.34 if rail == "+5V" else 64.77))
-    for yc in ((57.15, 68.58) if rail == "+5V" else (68.58,)):
-        R = r(s, f"R{rn}", "100k 1%", x, yc, site=True); rn += 1
-        if yc == 57.15:
-            s.wire(R.p(2), (x, 64.77))
+    s.pwr(rail, (x, 64.77))
+    r(s, top, "100k 1%", x, 68.58, site=True)
     s.wire((x, 72.39), (x, 78.74))
-    R = r(s, f"R{rn}", "100k 1%", x, 82.55, site=True); rn += 1
+    R = r(s, bot, "100k 1%", x, 82.55, site=True)
     gnd(s, R.p(2))
-    C = c(s, f"C{cn}", "100nF 50V", x + 22.86, 82.55); cn += 1
+    C = c(s, cap, "100nF 50V", x + 22.86, 82.55)
     s.wire((x, 76.2), (x + 22.86, 76.2), C.p(1)); gnd(s, C.p(2))
     right(s, (round(x + 22.86, 4), 76.2), net, 5.08)
-s.text(15.24, 145, "저항 9개 모두 100k 1%. 선으로 바로 이으면 안 되는 자리 (실크 'R만'): 5V 위쪽 둘 (R9·R10)을 다 이으면 GPIO 34 고장\n"
-       "저항·캡은 ESP32 핀 가까이, 재는 선은 레일의 커넥터 쪽에서 이음\n"
-       "펌웨어 (PCB판만): 5V 분압비 2.0 → 3.0, 레일 B·C 채널 추가, AQ_HAS_VSENSE = 1", 1.8)
+s.text(15.24, 145, "저항 4개 모두 100k 1% 리드 (v2와 같은 회로, DEC-PCB-17). [주의] 위쪽 (R9·R12)을 선으로 이으면 안 됨 (실크 'R ONLY'): R9를 이으면 GPIO 34에 5V가 걸려 고장\n"
+       "5V는 핀에서 2.5V라 ADC 권장 범위 (약 2.45V)를 조금 넘음 → 멀티미터로 재어 v5_scale로 맞춤\n"
+       "저항·캡은 ESP32 핀 가까이, 재는 선은 레일의 커넥터 쪽에서 이음. 레일 B·C는 시험 핀에서 멀티미터로 잼\n"
+       "펌웨어 (PCB판만): AQ_HAS_VSENSE = 1. 분압비는 v2와 같은 2.0", 1.8)
 
-# ================================================================== 4. 화면·부저
-s = sheet("4-display", "4. 화면·터치·부저")
+# ================================================================== 4. 화면
+s = sheet("4-display", "4. 화면·터치")
 s.frame(12.7, 12.7, 121.92, 88.9, "화면 14핀 소켓")
 J = bx(s, "TFT24_14P", "J5", "2.4\" TFT + 터치", 110.49, 54.61, MPN="ESQ-114-33-L-S", Manufacturer="Samtec",
        Footprint_TODO="1x14 2.54 긴 암 소켓 16.13, 받침 소켓과 73.01 (실측 필요)")
@@ -343,34 +340,8 @@ for k in range(1, 5):
     s.nc(J.p(k))
 s.text(326, 64, "화면 아래쪽 SD 4핀을 받치기만 함.\nSD 카드는 안 씀 (D30)", 1.6)
 
-s.frame(12.7, 106.68, 214.63, 132.08, "부저 (패시브, 켜질 때 조용함)")
-bxx = 118.11
-s.pwr("+5V", (bxx, 130.81))
-R = r(s, "R22", "15R 0.5W", bxx, 134.62, site=True, 메모="코일 저항을 데이터시트로 확인한 뒤 정함 (어림값)")
-node = (bxx, 143.51)
-s.wire(R.p(2), node)
-C = c(s, "C16", "47uF 16V", bxx - 22.86, 147.32, pol=True, fp="Capacitor_SMD:CP_Elec_5x5.4", fit=[], 메모="부저가 울릴 때 5V가 흔들리면 (실측) 달기", MPN="RVT1C470M0505", LCSC="C72515")
-s.wire(node, C.p(1)); gnd(s, C.p(2))
-D = s.sym("Device:D", "D1", "1N4148W", bxx, 149.86, 270, fp="Diode_SMD:D_SOD-123", fields=dict(MPN="1N4148W", LCSC="C81598"),
-          rv=(-5.08, 0, None), vv=(7.62, 0, None))
-s.wire(node, D.p(1))
-B = s.sym("Device:Buzzer", "BZ1", "MLT-8530", bxx + 27.94, 149.86, fields=dict(MPN="MLT-8530", LCSC="C94599", Footprint_TODO="8.5x8.5 SMD, 데이터시트 패드 확인"),
-          rv=(5.08, -1.27, "left"), vv=(5.08, 1.27, "left"))
-s.wire(node, (B.p(1)[0], node[1]), B.p(1))
-low = (bxx, 157.48)
-s.wire(D.p(2), low); s.wire(B.p(2), (B.p(2)[0], low[1]), low)
-Q = s.sym("Transistor_BJT:Q_NPN_BEC", "Q2", "MMBT3904", bxx - 2.54, 167.64, fp=SOT23, fields=dict(MPN="MMBT3904", LCSC="C7420353"),
-          rv=(5.08, -1.27, "left"), vv=(5.08, 1.27, "left"))
-s.wire(low, Q.p(3)); gnd(s, Q.p(2))
-R = r(s, "R23", "1k 1%", bxx - 35.56, 167.64, h=True)
-nb = (round(bxx - 20.32, 4), 167.64)
-s.wire(R.p(2), nb); s.wire(nb, Q.p(1)); left(s, R.p(1), "BUZZER")
-R = r(s, "R24", "4.7k 1%", nb[0], 171.45, fit=[], 메모="켤 때 부저가 울리면 달기")
-gnd(s, R.p(2))
-s.text(16, 196, "5V에서 R22로 전압을 낮춤 (부저 정격 2.5~4.5V). R22를 선으로 이으면 정격을 넘음\nR24·C16은 비움: GPIO 13은 리셋 뒤 내부 풀다운이라 트랜지스터가 꺼져 있음 (ESP32 데이터시트). 켤 때 소리가 나면 R24\nD1은 부저 코일의 역기전력을 흘림 (K가 + 쪽)", 1.8)
-
-s.frame(231.14, 106.68, 176.53, 132.08, "뒷면 시험 패드 12개 (뒷벽을 떼면 닿음)")
-for k, nm in enumerate(("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "BUZZER", "ZE07_RX", "ZE08_RX")):
+s.frame(231.14, 106.68, 176.53, 132.08, "뒷면 시험 패드 11개 (뒷벽을 떼면 닿음)")
+for k, nm in enumerate(("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "ZE07_RX", "ZE08_RX")):
     at = (round(250.19 + 76.2 * (k // 6), 4), round(132.08 + 12.7 * (k % 6), 4))
     tp(s, f"TP{k + 2}", at, nm); right(s, at, nm)
 
@@ -575,7 +546,7 @@ root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 (패턴) → +5V 
 
 
 def main():
-    assert next(SITE, None) is None, "저항 자리가 22곳이 아님"
+    assert next(SITE, None) is None, "저항 자리가 16곳이 아님"
     refs = [p["ref"] for p in P.parts]
     assert len(refs) == len(set(refs)), sorted(x for x in refs if refs.count(x) > 1)
     assert set(refs) == set(silk_data.D), sorted(set(refs) ^ set(silk_data.D))
@@ -593,7 +564,7 @@ def main():
     old = json.loads(old.read_text(encoding="utf-8")) if old.exists() else {}
     pro |= {k: old[k] for k in ("board", "net_settings") if k in old}
     (HERE / "aqmon-pcb.kicad_pro").write_text(json.dumps(pro, ensure_ascii=False, indent=2) + "\n", encoding="utf-8", newline="\n")
-    print(f"시트 {len(P.sheets) + 1}, 부품 {len(P.parts)}, 저항 자리 22")
+    print(f"시트 {len(P.sheets) + 1}, 부품 {len(P.parts)}, 저항 자리 16")
 
 
 if __name__ == "__main__":

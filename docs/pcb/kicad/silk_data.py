@@ -4,7 +4,7 @@
 면: F 앞 · B 뒤 · ? 레이아웃 때 정함
 """
 # 극성·방향 그림
-POL = {"+": "+ 쪽 구멍·패드 옆에 `+`", "K BAR": "캐소드 쪽에 굵은 선, 몸체 밖에 `K`", "DOT 1": "1번 핀 옆에 점, 몸체 밖",
+POL = {"+": "+ 쪽 구멍·패드 옆에 `+`", "DOT 1": "1번 핀 옆에 점, 몸체 밖",
        "BODY": "몸체 외곽선 (다리 수·꺾인 모서리로 방향이 보이게)", "SQ 1": "1번 핀 구멍은 네모 패드, 옆에 `1`", "USB <": "USB-C 쪽에 `USB <` (왼쪽 옆벽)"}
 # 비움·조건: 인쇄 → (뜻, 실장하는 변형)
 BO, SMT, ALT, BASE = {"ALT_BO", "BASE_BO"}, {"ALT_SMT", "BASE_SMT"}, {"ALT_BO", "ALT_SMT"}, {"BASE_BO", "BASE_SMT"}
@@ -81,10 +81,10 @@ a("J2", "F", "", "", "1=GND", "HOLES")
 a("J3", "F", "", "", names("3V3_C 3V3_B 3V3_A 3V3_MCU"), "HOLES", "DO NOT JOIN 5V-3V3")
 a("J4", "F", "", "", "1=5V", "HOLES", "DO NOT JOIN 5V-3V3")
 # ---- 3. 전압 측정
-for rail, rs, cp in (("5V", "R9 R10 R11", "C12"), ("A", "R12 R13", "C13"), ("B", "R14 R15", "C14"), ("C", "R16 R17", "C15")):
+for rail, rs, cp in (("5V", "R9 R11", "C12"), ("A", "R12 R13", "C13")):
     a(rs, "F", f"100k {rail}", warn="R ONLY")
     a(cp, "F", "100n")
-# ---- 4. 화면·부저
+# ---- 4. 화면
 a("J5", "F", "TFT", "SQ 1", names("VCC GND CS RST DC MOSI SCK LED MISO TCLK TCS TDIN TDO TIRQ"))
 a("J6", "F", "TFT SD", warn="NO CONNECTION")
 a("R7", "F", "SCK", empty="LINKED", warn="WIRE OK")
@@ -92,14 +92,7 @@ a("R8", "F", "MOSI", empty="LINKED", warn="WIRE OK")
 a("JP1", "?", "BL", empty="LINKED")
 a("Q1", "?", "AO3401A", "BODY", empty="DNP", warn="PMOS: CUT JP1")
 a("R25", "?", "10k", empty="DNP")
-a("R22", "F", "15R", warn="R ONLY")
-a("C16", "F", "47u", "+", empty="DNP")
-a("D1", "F", "1N4148W", "K BAR")
-a("BZ1", "F", "BUZZER", "+")
-a("Q2", "F", "MMBT3904", "BODY")
-a("R23", "F", "1k")
-a("R24", "F", "4k7", empty="DNP")
-for k, nm in enumerate("SCK MOSI MISO CS DC RST BL TCS TIRQ BUZ CO HCHO".split(), 2):
+for k, nm in enumerate("SCK MOSI MISO CS DC RST BL TCS TIRQ CO HCHO".split(), 2):
     a(f"TP{k}", "B", nm)
 # ---- 5. I2C 커넥터
 QT = names("GND 3V3 SDA SCL")

@@ -96,14 +96,18 @@ def front(s, lab=True, tft=False, module=True):
     for x, y, _ in g.TPS:                        # 시험 핀 구멍 (핀헤더는 필요할 때)
         s.add(cyl(x, y, F - 0.06, 1.8, 0.06), "#c8a84e")
         s.add(cyl(x, y, F - 0.08, 1.0, 0.08), "#333333")
-    for z in g.R_ZONES:                          # 0805 + 2.54 구멍 겸용 저항 (배치는 예시)
-        for i in range(int(z[3] // 5.4)):
-            for j in range(int(z[4] // 4.2)):
-                x, y = z[1] + 0.6 + i * 5.4, z[2] + 0.5 + j * 4.2
-                s.add(box(x + 1.1, y + 2.0, F - 0.5, 2.0, 1.25, 0.5), C["chip"])
-                for dx in (0.8, 3.34):
-                    s.add(cyl(x + dx, y + 0.8, F - 0.06, 1.6, 0.06), "#c8a84e")
-                    s.add(cyl(x + dx, y + 0.8, F - 0.08, 0.9, 0.08), "#333333")
+    for n, x0, y0, w, h in g.R_ZONES:            # 2.54 구멍 2개짜리 저항 자리. 전압 측정 4곳만 리드 저항 (나머지는 배치 예시)
+        meas = "전압" in n
+        for i in range(1 if meas else 3):
+            for j in range(4):
+                x, y = x0 + 2.6 + i * 7.0, y0 + 1.3 + j * (3.3 if meas else 3.6)
+                for dx in (-1.27, 1.27):
+                    s.add(box(x + dx - 0.77, y - 0.75, F - 0.06, 1.54, 1.5, 0.06), "#c8a84e")
+                    s.add(cyl(x + dx, y, F - 0.08, 0.8, 0.08), "#333333")
+                if meas:
+                    s.add(cyl(x - 1.27, y, F - 8.0, 2.4, 6.5), "#7fb2d9")
+                    s.add(box(x + 1.0, y - 0.25, F - 9.0, 0.5, 0.5, 9.0), C["metal"])
+                    s.add(box(x - 1.5, y - 0.25, F - 9.0, 3.0, 0.5, 0.5), C["metal"])
     x0, y0 = g.MOD_XY
     zs = F - g.MCU_SOCKET                        # 소켓 앞 끝
     for y in g.MCU_ROWS:
@@ -131,19 +135,19 @@ def front(s, lab=True, tft=False, module=True):
     for i in range(3):
         x = g.LDO_X[i]
         if module:                               # 보유 모듈 (HW-764), 칩 면이 아래쪽
-            y = g.LDO_Y
+            y = g.LDO_PIN_Y
             for k in (-2.54, 0, 2.54):
                 s.add(box(x + k - 0.32, y - 0.32, F - 3.5, 0.64, 0.64, 3.5), "#c8a84e")
             s.add(box(x - 3.9, y - 1.3, F - 3.2, 7.8, 2.5, 2.5), C["sock"])
             s.add(box(x - 4.15, y - 2.9, F - g.MODL_H, 8.3, 1.6, 12.5), "#1f3f8f")
             s.add(box(x - 3.25, y - 4.5, F - g.MODL_H + 2.5, 6.5, 1.6, 3.5), C["chip"])
             continue
-        s.add(box(x - 3.25, 44.8, F - 1.7, 6.5, 3.5, 1.7), C["chip"])       # SOT-223 (탭이 위)
-        s.add(box(x - 1.5, 48.3, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
+        s.add(box(x - 3.25, 45.25, F - 1.7, 6.5, 3.5, 1.7), C["chip"])       # SOT-223 (탭이 위)
+        s.add(box(x - 1.5, 48.75, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
         for k in (-2.3, 0, 2.3):
-            s.add(box(x + k - 0.35, 43.05, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
-        s.add(box(x - 3.8, 39.4, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
-        s.add(box(x + 1.4, 40.1, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
+            s.add(box(x + k - 0.35, 43.5, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
+        s.add(box(x - 3.8, 39.65, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
+        s.add(box(x + 1.4, 40.35, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
     for x, y in g.CAPS_RAIL if module else ():
         s.add(cyl(x, y, F - g.CAP_H, g.CAP_D, g.CAP_H), "#2b3550")
     bx = cq_lying(g.BIG_X + 2.0, g.BIG_Y, F - 0.3 - g.BIG_D / 2, g.BIG_D, g.BIG_L)
@@ -151,29 +155,23 @@ def front(s, lab=True, tft=False, module=True):
     for d in (-2.5, 2.5):
         s.add(box(g.BIG_X - 0.3, g.BIG_Y + d - 0.3, F - 5.8, 0.6, 0.6, 5.8), C["metal"])
         s.add(box(g.BIG_X, g.BIG_Y + d - 0.3, F - 5.8, 2.2, 0.6, 0.6), C["metal"])
-    for i in range(4):
-        s.add(box(13.5 + i * 2.3, 47, F - 0.5, 1.0, 2.0, 0.5), C["chip"])
-    b = next(i for i in g.FRONT if i[0] == "부저")
-    s.add(box(b[1], b[2], F - g.BUZ_T, g.BUZ, g.BUZ, g.BUZ_T) - cyl(b[1] + 4.25, b[2] + 4.25, F - g.BUZ_T - 0.1, 2.0, 1.0), C["sock"])
-    s.add(box(4.0, 37, F - 1.1, 2.9, 1.4, 1.1), C["chip"])
-    s.add(box(8.2, 37, F - 1.0, 2.6, 1.5, 1.0), C["chip"])
+    for x in (15.35, 19.15):                     # 전압 측정 100nF
+        s.add(box(x - 1.0, 48.8, F - 0.9, 2.0, 1.25, 0.9), "#b08d57")
     if lab:
         s.label("TFT 14핀 긴 암 소켓 (화면을 바로 꽂음)", 30, g.J2_Y, F - g.TFT_SOCKET, "R")
         s.label("화면 받침 1×4 소켓 (SD 핀 자리)", g.J4_X, g.J4_Y, F - g.TFT_SOCKET, "R")
-        s.label("저항 자리: 0805 + 구멍 2개\n(배치는 예시)", 40, 20, F - 0.5, "R")
+        s.label("저항 자리: 구멍 2개\n(리드 저항, 0805도 됨)", 40, 20, F - 0.5, "R")
         s.label("시험 핀 구멍: 5V·3.3V·GND\n(점퍼 핀을 꽂음)", 49, 30.48, F, "R")
         s.label("시험 핀 구멍: EN·BOOT·SDA·SCL", 1.85, 17.8, F, "L")
         s.label("NodeMCU-32S\n(소켓 두 줄에 꽂음)", 30, 67, zb - 3, "R")
         s.label("USB-C: 전원·업로드\n(왼쪽 옆벽)", 2, cy, zb - 3, "L")
         s.label("안테나", 47, 61, zb - 1, "R")
         s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
-        s.label("전압 측정 저항", 18, 48, F - 0.5, "R")
+        s.label("전압 측정 저항 4개\n(100kΩ, 세움)", 18, 40, F - 0.5, "R")
         s.label("보유 모듈 HW-764 3개\n(세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(예비 안)", 44.6, 47, F - (13 if module else 1.7), "R")
         if module:
             s.label("보유 470µF 3개 (세움)\n레일마다 하나", *g.CAPS_RAIL[2], F - g.CAP_H, "R")
         s.label("보유 1000µF (눕힘, 5V)\n케이블 타이로 고정", 10, g.BIG_Y, F - 10.8, "L")
-        s.label("부저", 14, 39, F - 3.3, "L")
-        s.label("부저 구동", 5, 37.5, F - 1, "L")
 
 
 def heads(s, pts, z=None):

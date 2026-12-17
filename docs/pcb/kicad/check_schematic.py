@@ -132,26 +132,24 @@ ok(NET["C9.1"] == NET["U2.2"] != NET["J10.1"], "레일 A: 출력 캡은 자르�
 rails = {k: f(v) for k, v in dict(V5=V5, GND=GND, A=RA, B=RB, C=RC, MCU=MCU3).items()}
 ok(len(set(rails.values())) == 6, f"전원끼리 붙음: {rails}")
 # 전압 측정
-for adc, top, chain, cap in ((PIN["PIN_ADC_5V"], V5, ("R9", "R10", "R11"), "C12"), (PIN["PIN_ADC_3V3_SENSOR"], RA, ("R12", "R13"), "C13"),
-                             (GPIO[36], RB, ("R14", "R15"), "C14"), (GPIO[39], RC, ("R16", "R17"), "C15")):
+for adc, top, chain, cap in ((PIN["PIN_ADC_5V"], V5, ("R9", "R11"), "C12"), (PIN["PIN_ADC_3V3_SENSOR"], RA, ("R12", "R13"), "C13")):
     same(f, chain[0] + ".1", top, "분압")
     for a, b_ in zip(chain, chain[1:]):
         same(f, a + ".2", b_ + ".1", "분압")
     same(f, chain[-1] + ".2", GND, "분압"); same(f, chain[-1] + ".1", adc, "분압"); same(f, cap + ".1", adc, "분압")
-# 부저, 백라이트
-for a, b_ in (("R22.1", V5), ("R22.2", "BZ1.1"), ("C16.1", "BZ1.1"), ("D1.1", "BZ1.1"), ("D1.2", "BZ1.2"), ("Q2.3", "BZ1.2"), ("Q2.2", GND), ("R23.1", GPIO[13]), ("R23.2", "Q2.1"),
-              ("R24.1", "Q2.1"), ("R24.2", GND), ("Q1.1", PIN["PIN_TFT_BL"]), ("Q1.2", MCU3), ("Q1.3", "J5.8"), ("R25.1", MCU3), ("R25.2", "Q1.1")):
-    same(f, a, b_, "부저·백라이트")
+# 백라이트
+for a, b_ in (("Q1.1", PIN["PIN_TFT_BL"]), ("Q1.2", MCU3), ("Q1.3", "J5.8"), ("R25.1", MCU3), ("R25.2", "Q1.1")):
+    same(f, a, b_, "백라이트")
 # 시험 핀
 for num, want in {1: "U1.2", 2: GND, 3: GPIO[0], 4: GPIO[14], 5: SDA, 6: SCL}.items():
     same(f, f"J1.{num}", want, "왼쪽 시험 핀")
 for a, b_ in (("J2.1", GND), ("J3.1", RC), ("J3.2", RB), ("J3.3", RA), ("J3.4", MCU3), ("J4.1", V5)):
     same(f, a, b_, "오른쪽 시험 핀")
 for k, p in enumerate((PIN["PIN_TFT_SCK"], PIN["PIN_TFT_MOSI"], PIN["PIN_SPI_MISO"], PIN["PIN_TFT_CS"], PIN["PIN_TFT_DC"], PIN["PIN_TFT_RST"], PIN["PIN_TFT_BL"],
-                       PIN["PIN_TOUCH_CS"], PIN["PIN_TOUCH_IRQ"], GPIO[13], PIN["PIN_ZE07_RX"], GPIO[17]), 2):
+                       PIN["PIN_TOUCH_CS"], PIN["PIN_TOUCH_IRQ"], PIN["PIN_ZE07_RX"], GPIO[17]), 2):
     same(f, f"TP{k}.1", p, "뒷면 시험 패드")
 # 비워야 하는 핀
-EMPTY = [GPIO[g] for g in (2, 5, 12, 15)] + [f"U1.{k}" for k, s in BOARD.items() if s in ("TX", "RX", "SD0", "SD1", "SD2", "SD3", "CMD", "CLK")]
+EMPTY = [GPIO[g] for g in (2, 5, 12, 13, 15, 36, 39)] + [f"U1.{k}" for k, s in BOARD.items() if s in ("TX", "RX", "SD0", "SD1", "SD2", "SD3", "CMD", "CLK")]
 for p in EMPTY + [f"J6.{k}" for k in range(1, 5)] + [f"J13.{k}" for k in (1, 2, 3, 4, 6, 9, 10, 11, 12, 13)] + [f"J14.{k}" for k in (1, 2, 7)]:
     ok(sum(v == NET.get(p) for v in NET.values()) <= 1, f"{p}는 비어야 함 (지금 {NET.get(p)})")
 ok({p.split(".")[0] for p, v in NET.items() if f(p) == f(GPIO[0])} == {"U1", "J1"}, "IO0은 시험 핀에만")
@@ -176,7 +174,7 @@ CHIP = {"SHT": ("U5", "J8"), "SGP": ("U7", "J7"), "SCD": ("U6", "J9", "J11")}
 NEED = {"ALT_BO": {"J8", "J9", "J10"}, "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
 SITES = {"J7", "J8", "J9", "J10", "J11", "J12", "J14", "U5", "U6", "U7"}
 # 예비 3.3V: 출력 패턴을 자르고 그 레일의 점퍼만 이으면 그 레일만 옮겨지고, 레귤레이터는 떨어지고, 전압 측정은 따라감
-for jp, r_, u, div in (("JP16", "R2", "U2", "R12.1"), ("JP17", "R3", "U3", "R14.1"), ("JP18", "R4", "U4", "R16.1")):
+for jp, r_, u, div in (("JP16", "R2", "U2", "R12.1"), ("JP17", "R3", "U3", RB), ("JP18", "R4", "U4", RC)):
     h = joined(cut=(r_,), add=(jp,))
     ok(h(div) == h(MCU3) != h(f"{u}.2"), f"{jp}: 레일이 안 옮겨지거나 레귤레이터가 남음")
     ok(sum(h(x) == h(MCU3) for x in (RA, RB, RC)) == 1, f"{jp}: 다른 레일까지 옮겨짐")
@@ -188,7 +186,7 @@ for v, need in NEED.items():
     FIT[v] = fit
     ok(fit & SITES == need, f"{v}: 센서 자리 {sorted(fit & SITES)}, 기대 {sorted(need)}")
     ok(("U4" in fit) == v.startswith("ALT"), f"{v}: 레일 C 레귤레이터")
-    ok(not fit & {"R5", "R6", *(f"C{k}" for k in (3, 4, 5, 6, 7, 8, 16, 17)), "Q1", "Q3", "Q4", "R24", "R25", "R26", "R27", "J1", "J2", "J3", "J4"}, f"{v}: 비워야 할 자리가 실장됨")
+    ok(not fit & {"R5", "R6", *(f"C{k}" for k in (3, 4, 5, 6, 7, 8, 17)), "Q1", "Q3", "Q4", "R25", "R26", "R27", "J1", "J2", "J3", "J4"}, f"{v}: 비워야 할 자리가 실장됨")
     for k in ("R18", "R19", "R20", "R21", "C1"):
         ok((k in fit) == v.endswith("SMT"), f"{v}: {k}는 실장형만")
     ok(("C2" in fit) == v.endswith("BO"), f"{v}: 1000uF는 브레이크아웃형만")
@@ -207,7 +205,7 @@ for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)(?=\(comp\s|\(libparts)', 
 WHEN = {"": set(NEED), "DNP": set(), "HOLES": set(), "IF QT4": set(), "IF NO QT3": set(), "IF J11": set(), "BOARD ONLY": {"ALT_BO", "BASE_BO"}, "CHIP ONLY": {"ALT_SMT", "BASE_SMT"},
         "SEN68 ONLY": {"ALT_BO", "ALT_SMT"}, "SEN63C ONLY": {"BASE_BO", "BASE_SMT"}, "SEN68+BOARD": {"ALT_BO"}, "SEN63C+BOARD": {"BASE_BO"}, "SEN68+CHIP": {"ALT_SMT"}, "SEN63C+CHIP": {"BASE_SMT"}}
 NOPART = {"LINKED": {f"R{k}" for k in (1, 2, 3, 4, 7, 8)} | {f"JP{k}" for k in range(1, 16)}, "OPEN": {"JP16", "JP17", "JP18"}}     # 부품 없는 자리
-POLAR = {*(f"C{k}" for k in (1, 2, 6, 7, 8, 9, 10, 11, 16)), "D1", "BZ1", *(f"Q{k}" for k in (1, 2, 3, 4)), *(f"U{k}" for k in range(1, 8)), *(f"J{k}" for k in (5, 7, 8, 9, 10, 11, 12, 13, 14))}
+POLAR = {*(f"C{k}" for k in (1, 2, 6, 7, 8, 9, 10, 11)), *(f"Q{k}" for k in (1, 3, 4)), *(f"U{k}" for k in range(1, 8)), *(f"J{k}" for k in (5, 7, 8, 9, 10, 11, 12, 13, 14))}
 ok(POLAR == {r for r, s in SILK.items() if "POL" in s}, f"극성 표시: {sorted(POLAR ^ {r for r, s in SILK.items() if 'POL' in s})}")
 bomref = {r for r in REFS if not re.match(r"TP|JP", r)} - NOPART["LINKED"]
 ok(set(SILK) >= REFS and all(SILK[r].get("SIDE") for r in REFS), "Silk 칸이 빈 부품")
@@ -220,7 +218,7 @@ for r in sorted(REFS):
     ok(" ".join(SILK[r].values()).isascii(), f"{r}: 인쇄 글자에 영문·기호가 아닌 것")
 for r in ("R1", "R2", "R3", "R4", "R7", "R8"):
     ok(SILK[r].get("WARN") == "WIRE OK", f"{r}: 선으로 이어도 되는 표시")
-for r in [f"R{k}" for k in (*range(9, 18), 18, 19, 20, 21, 22)]:
+for r in [f"R{k}" for k in (9, 11, 12, 13, 18, 19, 20, 21)]:
     ok(SILK[r].get("WARN") == "R ONLY", f"{r}: 'R만' 표시")
 RAIL = {**{r: {"3V3": v} for r, v in dict(J7=RB, J8=RB, J9=RC, J10=RA, J11="J11.2", U1=MCU3).items()}, "J3": {"3V3_A": RA, "3V3_B": RB, "3V3_C": RC, "3V3_MCU": MCU3}}
 FIX = {"U2": {"OUT": RA, "VIN": V5}, "U3": {"OUT": RB, "VIN": V5}, "U4": {"OUT": RC, "VIN": V5}, "J1": {"EN": "U1.2", "BOOT": GPIO[0], "IO14": GPIO[14]}, "J12": {"SDA": "Q3.3", "SCL": "Q4.3"},
@@ -237,8 +235,8 @@ for r in sorted(SILK):
             same(f, f"{r}.{k}", want, f"인쇄 {nm}")
 for r, k in {"U1": 38, "U2": 3, "U3": 3, "U4": 3, "J1": 6, "J2": 1, "J3": 4, "J4": 1, "J5": 14, "J7": 4, "J8": 4, "J9": 4, "J10": 6, "J11": 4, "J12": 4, "J13": 5, "J14": 4}.items():
     ok(len(SILK[r].get("PIN", "").split()) == k, f"{r}: 핀 이름 {k}개가 아님")
-for r, nm in zip([f"TP{k}" for k in range(2, 14)], ("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "BUZZER", "ZE07_RX", "ZE08_RX")):
-    t = {"TOUCH_CS": "TCS", "TOUCH_IRQ": "TIRQ", "BUZZER": "BUZ", "ZE07_RX": "CO", "ZE08_RX": "HCHO"}.get(nm, nm.split("_")[-1])
+for r, nm in zip([f"TP{k}" for k in range(2, 13)], ("TFT_SCK", "TFT_MOSI", "SPI_MISO", "TFT_CS", "TFT_DC", "TFT_RST", "TFT_BL", "TOUCH_CS", "TOUCH_IRQ", "ZE07_RX", "ZE08_RX")):
+    t = {"TOUCH_CS": "TCS", "TOUCH_IRQ": "TIRQ", "ZE07_RX": "CO", "ZE08_RX": "HCHO"}.get(nm, nm.split("_")[-1])
     ok(SILK[r]["VAL"] == t and NET[f"{r}.1"].lstrip("/") == nm, f"{r}: 인쇄 {SILK[r]['VAL']}, 연결 {NET[f'{r}.1']}")
 print(f"인쇄 표시: 부품 {len(SILK)}, 극성 {len(POLAR)}, 비움·조건 {sum(bool(SILK[r].get('EMPTY')) for r in bomref)}")
 

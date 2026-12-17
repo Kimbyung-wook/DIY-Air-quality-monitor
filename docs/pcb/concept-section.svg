@@ -7,7 +7,7 @@
 <rect x='183.0' y='261.0' width='15.0' height='140.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='150.0' y='350.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>SD 슬롯 →</text>
 <rect x='183.0' y='96.2' width='12.5' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='183.0' y='461.3' width='12.5' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='183.0' y='462.4' width='12.5' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='276.1' y='70.0' width='8.0' height='430.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <text x='280.1' y='572.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>PCB 21.2~22.8</text>
 <rect x='284.1' y='445.0' width='15.0' height='55.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
@@ -24,7 +24,7 @@
 <rect x='270.1' y='270.0' width='6.0' height='35.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='150.0' y='290.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>LDO →</text>
 <rect x='195.5' y='96.2' width='80.6' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='195.5' y='461.3' width='80.6' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='195.5' y='462.4' width='80.6' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='150.0' y='470.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>화면 받침 1×4 소켓 16.13 →</text>
 <text x='150.0' y='105.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>TFT 긴 암 소켓 16.13 →</text>
 <rect x='284.1' y='469.8' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -43,8 +43,6 @@
 <text x='431.6' y='124.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 42.9)</text>
 <rect x='359.1' y='73.5' width='26.5' height='115.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='431.6' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안)</text>
-<rect x='259.6' y='280.0' width='16.5' height='42.5' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='150.0' y='310.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>부저 →</text>
 <text x='150.0' y='150.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>(보드 USB-C → 왼쪽 옆벽)</text>
 <rect x='284.1' y='213.0' width='21.5' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='305.6' y='213.0' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>

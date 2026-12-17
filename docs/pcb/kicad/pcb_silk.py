@@ -11,7 +11,7 @@ import silk_data
 
 S = 0.1
 W, H = 506, 860
-LIB_PLUS = {"C1", "C9", "C10", "C11", "C16"}      # KiCad 풋프린트 그림에 +가 이미 있음
+LIB_PLUS = {"C1", "C9", "C10", "C11"}      # KiCad 풋프린트 그림에 +가 이미 있음
 mm, T = pcbnew.FromMM, pcbnew.ToMM
 
 

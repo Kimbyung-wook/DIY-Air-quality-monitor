@@ -1,6 +1,6 @@
 """PCB판 시험 배치 (배선 전). ⚠ 시험용, 주문 금지 (치수 실측 전).
 
-실행 (KiCad의 파이썬): "C:/Program Files/KiCad/10.0/bin/python.exe" docs/pcb/kicad/gen_pcb.py [출력.kicad_pcb] [--layers 4]
+실행 (KiCad의 파이썬): "C:/Program Files/KiCad/10.0/bin/python.exe" docs/pcb/kicad/gen_pcb.py [출력.kicad_pcb] [--layers 4] [--plain]
 → aqmon-pcb.kicad_pcb를 새로 만듦 (배선은 지워짐), aqmon-pcb.kicad_pro에 설계 규칙
 
 - 좌표는 ../gen_concept.py와 같음: 앞에서 본 X → 오른쪽, Y → 위 (mm). KiCad 좌표 = (OX + X, OY - Y)
@@ -71,50 +71,50 @@ put("J5", "F", tft_x, tft_y, 1, 14, 180)
 put("J6", "F", tft_x + DIMS["tft_shift"], tft_y - DIMS["tft_rows"], 1, 4, 180)
 for i, x in enumerate(g.LDO_X):
     put(f"U{2 + i}", "F", x, g.LDO_Y, 1, 3, 0)
-    put(f"C{6 + i}", "F", x - 2.0, 40.75, 2, 1, 0)
-    put(f"C{3 + i}", "F", x + 2.4, 40.75, 2, 1, 0)
-    put(f"C{9 + i}", "F", 27.2 + 8.5 * i, 34.95, 2, 1, 0)
+    put(f"C{6 + i}", "F", x - 2.0, 41.0, 2, 1, 0)
+    put(f"C{3 + i}", "F", x + 2.4, 41.0, 2, 1, 0)
+    put(f"C{9 + i}", "F", *g.CAPS_RAIL[i], 2, 1, 0)
     put(f"JP{16 + i}", "F", 29.0 + 5.4 * i, 56.2, 1, 2, 0)
-moved("C9·C10·C11 (470µF)", "간격 8.4 → 8.5, 왼쪽으로 0~0.4. 몸통 Ø8.2에 조립 여유가 0.2뿐이라")
+moved("C9·C10·C11 (470µF)", "0.6 아래로 (Y 34.95 → 34.35): 레귤레이터 모듈 구멍이 0.95 내려옴. 간격 8.4 → 8.5 (조립 여유)")
+moved("U2·U3·U4 (레귤레이터)와 C3~C8", "0.45, 0.25 위로. 모듈 구멍 줄은 Y 46.55 → 45.6")
 put("C1", "F", g.CAP5_C[0], g.CAP5_C[1] + 0.6, 2, 1, 180)
 put("C2", "F", g.BIG_X + 6.7, g.BIG_Y, 2, 1, 90)
-for i, r in enumerate(("C12", "C13", "C14", "C15")):
-    put(r, "F", 15.35 + 3.8 * (i % 2), 49.4 - 2.5 * (i // 2), 1, 2, 0)
-put("BZ1", "F", 17.25, 39.75, 1, 2, 0)
-put("Q2", "F", 5.9, 38.2, "1", "3", 0)
-put("D1", "F", 10.3, 38.2, 2, 1, 90)
-put("C16", "F", 7.4, 29.4, 2, 1, 0)
-put("R23", "F", 14.6, 30.6)
-put("R24", "F", 14.6, 28.2)
+# 전압 측정 네 곳 (DEC-PCB-17): 부저가 있던 자리에 회로 순서대로
+for r, x, y in (("C12", 15.35, 49.4), ("C13", 19.15, 49.4)):
+    put(r, "F", x, y)
+for i, r in enumerate(("R9", "R11", "R12", "R13")):
+    put(r, "F", 16.5, 46.3 - 3.3 * i)
+moved("R9·R11·R12·R13 (전압 측정)", "아래 저항 구역 → 부저가 있던 자리 (16.5, 36.4~46.3)")
 # 백라이트 (전 안에 자리 없음), 5V 입력 패드
 put("Q1", "F", 21.2, 71.2, "1", "3", 0)
 put("R25", "F", 20.4, 67.7)
 put("JP1", "F", 20.4, 65.45)
 put("TP1", "F", 10.0, 23.0)
 moved("Q1·R25·JP1·TP1·C17·R38", "전 안에 자리가 없던 부품. Q1·R25·JP1은 NodeMCU 밑 (앞), TP1은 1000µF 위 (앞), C17은 GH 옆 (뒤), R38은 SGP40 캡 위 (뒤)")
-put("Q3", "F", 20.2, 59.5, "1", "3", 90)
-put("Q4", "F", 23.85, 59.5, "1", "3", 90)
-put("R26", "F", 20.2, 63.2)
-put("R27", "F", 24.0, 63.2)
+put("Q3", "F", 20.2, 59.53, "1", "3", 90)
+put("Q4", "F", 23.85, 59.53, "1", "3", 90)
+put("R26", "F", 27.75, 59.6)
+put("R27", "F", 23.4, 63.23)
+moved("R26 (QT4용 풀업, 비움)", "볼트 머리에 닿아 Q4 오른쪽 (27.75, 59.6)으로. R27·J9·J10·J12·J14·JP8·JP9·R35~R37은 볼트를 피해 0.05~0.6")
 tx, ty = g.TP_X, g.TP_Y0
 put("J1", "F", tx[0], ty + 2.5 * 2.54, 1, 6, 90)
 put("J2", "F", tx[1], ty, 1, 1)
 put("J3", "F", tx[1], ty + 3.5 * 2.54, 1, 4, 90)
 put("J4", "F", tx[1], ty + 7 * 2.54, 1, 1)
-# 저항 자리 22곳 (구역 1: 4 × 4, 구역 2·3: 3씩). 어느 저항이 어느 자리인지는 SITE
-SITES = ([(27.3 + 5.4 * i, 10.7 + 4.2 * j) for j in range(3, -1, -1) for i in range(4)] + [(33.4 + 5.4 * i, 28.3) for i in range(3)]
-         + [(33.9 + 5.4 * i, 5.6) for i in range(3)])
-SITE_REFS = [f"R{k}" for k in (*range(1, 23),)]
+# 나머지 저항 자리 12곳 (4 줄 × 3 칸). 어느 저항이 어느 자리인지는 assign()이 배선이 짧게 정함
+SITES = [(28.8 + 7.0 * i, 26.1 - 3.6 * j) for j in range(4) for i in range(3)]
+SITE_REFS = [f"R{k}" for k in (*range(1, 9), 18, 19, 20, 21)]
+moved("저항 자리 12곳", "22곳이 4.2 간격으로 차 있던 X 25~46 · Y 3.6~30 → Y 14~27.5만 씀. 아래쪽이 빔")
 # 뒷면
 put("J13", "B", 0.8 + 11.2 + 0.4, 44.7, 8, 15, 180)
 moved("J13 (ZE07 소켓)", "자리는 같음. 방향을 정함: 10핀 줄이 아래 (Y 33.3), 5V (15번)가 왼쪽")
 put("J7", "B", 4.4, 29.2, "S", "MP", 270)
 put("J8", "B", 17.4, 29.2, "S", "MP", 270)
-put("J9", "B", 34.0, 83.4, "S", "MP", 90)
-put("J10", "B", 8.7, 67.0, "S", "MP", 0)
-put("J12", "B", 21.6, 83.1, "S", "MP", 90)
-put("J14", "B", 21.5, 64.0, "S", "MP", 0)
-moved("J14 (ZE08 커넥터) ↔ J12 (QT4)", "실제 JST GH 7핀은 12.2 × 5.6 (전 안은 11.6 × 4.4 가정)이라 위 변과 화면 소켓 사이 5.35에 안 들어감. 둘의 자리를 맞바꿈: J14 = (21.5, 64.0) 세로, J12 = (21.6, 83.1) 가로")
+put("J9", "B", 34.27, 83.4, "S", "MP", 90)
+put("J10", "B", 8.77, 67.0, "S", "MP", 0)
+put("J12", "B", 21.36, 83.1, "S", "MP", 90)
+put("J14", "B", 21.58, 64.0, "S", "MP", 0)
+moved("J14 (ZE08 커넥터) ↔ J12 (QT4)", "실제 JST GH 7핀은 12.2 × 5.6 (전 안은 11.6 × 4.4 가정)이라 위 변과 화면 소켓 사이 5.35에 안 들어감. 둘의 자리를 맞바꿈: J14 = (21.6, 64.0) 세로, J12 = (21.4, 83.1) 가로")
 
 
 def pair(a, b, x, y):       # SDA·SCL 바꿈 한 쌍
@@ -125,9 +125,9 @@ def pair(a, b, x, y):       # SDA·SCL 바꿈 한 쌍
 pair("JP2", "JP3", 28.0, 29.2)
 pair("JP4", "JP5", 23.5, 29.2)
 pair("JP12", "JP13", 20.6, 72.7)
-pair("JP8", "JP9", 15.6, 83.4)
+pair("JP8", "JP9", 15.45, 83.4)
 pair("JP6", "JP7", 47.0, 78.7)
-moved("JP12·13 (QT4), JP8·9 (GH), JP6·7 (QT3)", "J14가 내려온 자리를 비움: QT4는 (20.6, 72.7), GH는 위 변 왼쪽 (15.6, 83.4), QT3는 위 변 오른쪽 아래 (47.0, 78.7, SCD41 보드 밑)")
+moved("JP12·13 (QT4), JP8·9 (GH), JP6·7 (QT3)", "J14가 내려온 자리를 비움: QT4는 (20.6, 72.7), GH는 위 변 왼쪽 (15.5, 83.4), QT3는 위 변 오른쪽 아래 (47.0, 78.7, SCD41 보드 밑)")
 put("JP14", "B", 10.8, 30.2, 1, 3, 0)
 put("JP15", "B", 10.8, 28.0, 1, 3, 0)
 put("J11", "B", g.SCD_C[0], g.SCD_XY[1] + 1.5, 1, 4, 180)
@@ -141,7 +141,7 @@ for i, r in enumerate(("R32", "R33", "R34")):
 put("C18", "B", 11.45, 18.15)
 put("U6", "B", *g.SCD_CHIP, "1", "5", 270)
 for i, r in enumerate(("R35", "R36", "R37")):
-    put(r, "B", 30.75, 72.4 - 1.95 * i)
+    put(r, "B", 30.75, 72.6 - 1.95 * i)
 put("C19", "B", 36.6, 63.25)
 put("C20", "B", 40.4, 63.25)
 put("U7", "B", 22.1, 12.0, "1", "3", 270)
@@ -149,8 +149,9 @@ put("C21", "B", 21.95, 16.1)
 put("C22", "B", 21.95, 18.1)
 put("R38", "B", 21.95, 20.1)
 put("C17", "B", 14.6, 70.3)
-for i in range(12):
-    put(f"TP{2 + i}", "B", 30.5 + 3 * (i % 6), 44.0 - 3 * (i // 6))
+for i in range(11):
+    put(f"TP{2 + i}", "B", 30.5 + 3 * (i % 6), 42.2 - 2.8 * (i // 6))
+moved("TP2~TP12 (뒷면 시험 패드)", "1.8~2.0 아래로. 레귤레이터 구멍이 내려온 자리를 비움. 부저 패드는 없앰")
 
 # 볼트 구멍 (비도금): (X, Y, 폭, 높이, 각도). SCD41 왼쪽과 ZE08은 1 안쪽이라 긴 구멍 하나로 합침
 HOLES = [(x, y, g.BOLT_HOLE, g.BOLT_HOLE, 0) for x, y in g.BOLTS_BO + g.BOLTS_SEN + g.BOLTS_SCD[2:]]
@@ -263,7 +264,7 @@ def pad_xy(spots, pads, nets):
 
 
 def assign(fixed, nets):
-    """저항 22개 → 자리 22곳. 배선 길이 (묶음마다 최소 신장 나무)의 합이 가장 짧게, 담금질. 씨앗 고정이라 늘 같은 답."""
+    """저항 12개 → 자리 12곳. 배선 길이 (묶음마다 최소 신장 나무)의 합이 가장 짧게, 담금질. 씨앗 고정이라 늘 같은 답."""
     rnd = random.Random(7)
     n1, n2 = ({r: nets.get((r, k)) for r in SITE_REFS} for k in "12")
     use = sorted({n for r in SITE_REFS for n in (n1[r], n2[r])} - {"GND"})
@@ -283,7 +284,7 @@ def assign(fixed, nets):
         return tot
 
     memb = {n: [r for r in SITE_REFS if n in (n1[r], n2[r])] for n in use}
-    slot = dict(zip(SITE_REFS, range(22)))
+    slot = dict(zip(SITE_REFS, range(len(SITES))))
     flip = dict.fromkeys(SITE_REFS, 0)
 
     def cost(n):
@@ -339,8 +340,8 @@ def main(out, layers=2):
     b.SetCopperLayerCount(layers)
     tb = b.GetTitleBlock()
     tb.SetTitle("AQMON PCB TRIAL LAYOUT - DO NOT ORDER (시험 배치, 주문 금지)")
-    tb.SetRevision("0.1 trial")
-    tb.SetDate("2026-12-16")
+    tb.SetRevision("0.2 trial")
+    tb.SetDate("2026-12-17")
     b.SetTitleBlock(tb)
     info = {}
     for n in sorted(set(nets.values())):
@@ -423,6 +424,9 @@ def main(out, layers=2):
         z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
         z.AddPolygon(pcbnew.VECTOR_VECTOR2I([V(*p) for p in box(g.PCB_X[0], g.PCB_Y[0], g.PCB_X[1] - g.PCB_X[0], g.PCB_Y[1])]))
         b.Add(z)
+    if "--plain" in sys.argv:       # 배치 비교 그림용: 인쇄 글자 없이 부품 번호만
+        pcbnew.SaveBoard(str(out), b)
+        return b
     n, miss, under = pcb_silk.add(b, g.PCB_X[0], OX, OY)
     by = {}
     for w, r, s in miss:
