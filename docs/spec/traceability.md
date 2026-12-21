@@ -16,7 +16,7 @@
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
 | 실물 부분 확인 | 17 | 구현 · 실물 부분 확인 10, 구현 · 시험 통과 · 실물 부분 확인 7 |
 | 실물 미확인 | 100 | 구현 · 실물 미확인 97, 구현 · 시험 통과 · 실물 미확인 3 |
-| 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, 개념 설계 (PCB판) 14 |
+| 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 확인 대기 | 5 | 후보 REQ-UI-57~61 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
@@ -58,11 +58,19 @@
 | 구현 · 실물 미확인 | 코드와 native 시험 통과, 실물·허브 미확인[^tests] |
 | 일부 구현 · 미구현 | 승인된 요구사항, 코드 없음 |
 | 설계 | 하드웨어 미조립 |
-| 설계 (PCB판 개념) | 다음 PCB판 요구사항. 개념 설계만 있고 회로도 전 |
+| 설계 (시험 배선 완료 …) | 다음 PCB판 요구사항. 회로도·시험 배선까지, PCB 주문 전 (2026-12-21, ~~개념 설계만 있고 회로도 전~~) |
 | 미검증 | 실측·장시간 시험 필요 |
 | 확인 대기 | 후보 요구사항, 사용자 승인 전 (설계·코드 없음) |
 | 제외 | 승인 전에 사용자가 뺀 후보. 폐기 (승인 뒤 뺀 것)와 다름 |
 | 검증 | 확인 끝 |
+
+### 실물 bring-up 도구
+
+| 빌드 환경 | 무엇을 봄 | 문서 |
+|---|---|---|
+| `env:esp32_i2cscan` | I2C 주소 0x44·0x62·0x6B | [project-log](../project-log.md) |
+| `env:esp32_tfttest` | 화면 판별·터치 | [project-log](../project-log.md) |
+| `env:esp32_sensortest` | 화면 없이 센서 배선 (I2C·풀업·값, 손납땜 중 확인용, 3980797) | [bringup-sensor-test.md](../bringup-sensor-test.md) |
 
 ## 본 보드 변경으로 생긴 미결 (2026-12-04, DEC-HW-14)
 
@@ -333,24 +341,24 @@
 
 ## 10. PCB판 전용 (PCB)
 
-유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md), DES 번호는 회로도를 시작할 때 붙임.
+유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 08c77f3** (2층, DRC·미배선·회로도 불일치 0), 주문 전.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | docs/pcb/solder.md | R (직접 납땜하는 선 0), H는 조립 때 | VER-PCB-01 (R·H) | 설계 (설계에서 충족, 실물 미확인) |
-| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-02 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (PCB판 개념) |
-| REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (PCB판 개념) |
-| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-13 | — | DEC-PCB-16 | — | — | VER-PCB-13 (R·H) | 설계 (PCB판 개념) |
-| REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영, 레이아웃 전) |
+| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | docs/pcb/solder.md | R (직접 납땜하는 선 0), H는 조립 때 | VER-PCB-01 (R·H) | 설계 (설계에서 충족, 실물 미확인; 시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | [docs/pcb/bom.md](../pcb/bom.md), [docs/cost.md](../cost.md) | — | VER-PCB-02 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-13 | — | DEC-PCB-16 | — | — | VER-PCB-13 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영; 시험 배선 완료 08c77f3, 주문 전) |
 
 ## 각주
 
