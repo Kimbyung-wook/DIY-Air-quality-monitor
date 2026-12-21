@@ -2,7 +2,9 @@
 
 ⚠ **`aqmon-pcb.kicad_pcb`는 시험 배선 (2층): 주문·거버 금지**. 배치는 0f369d8 (사용자 확인 2026-12-17), 배선 시작 (사용자 2026-12-17 "배선 시작")
 
-회로도·ERC와 부품 배치까지 (2026-12-17). 제조 파일은 실측과 사용자 확인 뒤.
+회로도·ERC, 부품 배치 (2026-12-17), 시험 배선 2층 (2026-12-21). 제조 파일은 실측과 사용자 확인 뒤.
+
+- **1:1 출력**: [print-1to1.pdf](../print-1to1.pdf) (A4 두 쪽, `../gen_print.py`). 100% 크기로 인쇄해 화면 14핀↔4핀 (73.01~73.45), NodeMCU 두 줄 (22.86), ZE07 두 줄 (22.80)을 실물과 대 봄
 
 - 열기: [aqmon-pcb.kicad_pro](aqmon-pcb.kicad_pro) · 한 파일로 보기: [schematic.pdf](out/schematic.pdf)
 - 설계 근거: [개념 설계](../concept.md) · 납땜 점 수와 순서: [solder.md](../solder.md) · 인쇄 표시: [silk.md](../silk.md)
@@ -153,7 +155,9 @@ python docs/pcb/kicad/check_schematic.py --pdf
 | `check_layout.py` | 반대면 구멍·볼트·화면·NodeMCU와의 간섭 |
 | `pcb_silk.py` | 인쇄 글자 |
 | `../gen_placement.py` | 배치 그림 네 장 |
-| `route_pcb.py`, `router.c` | 배선 (**아직 안 씀**: 앞 배치 2층 시험에서 충돌이 다 안 풀림) |
+| `route_pcb.py`, `router.c` | 배선 (격자 라우터, gcc 필요: `C:/msys64/ucrt64`가 있으면 씀). 지금 배선은 `out/route-result.txt.gz` |
+| `../render_routing.py` | 배선 그림 네 장 (층별 2D, 3D) |
+| `../gen_print.py` | 1:1 출력 PDF |
 
 - KiCad 10 필요. 다른 곳에 설치했으면 환경 변수 `KICAD10_DIR`
 - `--pdf`는 pymupdf 필요. 빼면 검사만 함
