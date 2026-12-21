@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-21 README를 입구 요약으로 줄임 (576 → 118줄), 전원·배선·케이스·소프트웨어 그림과 저장소 구조는 docs/architecture.md로 옮김, 핀·API 표는 design.md 링크로(사용자 "README.md 파일이 좀 길던데, 핵심만 간결하게, 개조식으로 구조화해서 작성해줄 수 있어?") — 문서 영향: README.md, docs/architecture.md — 반영: ☑
 - [확인] 2026-12-17 PCB 저항 자리 16곳 유지 (12곳은 0Ω·패턴·예비 자리)(사용자 "아하~ 0옴 저항을 다는 곳을 이야기하는거구나 오케이 알았어. 유지하자.") — 문서 영향: docs/spec/decisions.md#dec-pcb-16, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-17 레귤레이터 U2~U4는 SOT-223 리드 패드에 구멍을 합침, HW-764 모듈 구멍 줄 없앰 (A안, DEC-PCB-18)(사용자 "내 생각엔 AMS1117 도 아랫다리 3개가 0.1inch 핀 3개와 패턴 위치가 비슷해보이는데, SMD 패턴에 쓰루홀을 뚫어줄 수 있어?" → "그러면 AMS1117 DIP 핀 자리를 없엘 수 있겠어.") — 문서 영향: docs/spec/decisions.md#dec-pcb-18, docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-17 화면 4핀 소켓은 긴 구멍, 14핀 줄에서 73.23 ± 0.4 (도면 73.01, 사용자 실측 74.72 → 73.45)(사용자 "플라스틱 바깥에서 4핀 홀 중심거리") — 문서 영향: docs/spec/decisions.md#dec-pcb-12, docs/project-log.md — 반영: ☑
