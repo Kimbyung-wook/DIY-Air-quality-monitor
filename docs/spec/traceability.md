@@ -154,7 +154,7 @@
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v2/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
-| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check, docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
+| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check, docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
 | REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |
 | REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v2/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
 | REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v2/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
@@ -167,7 +167,7 @@
 | REQ-HW-18 | DES-HW-15 | DEC-HW-15 | docs/build-manual.md | H | VER-HW-18 (H) | 설계 |
 | REQ-HW-19 | DES-HW-08 | DEC-HW-16 | plate_path_check (SD 슬롯 면 접촉) | R | VER-HW-19 (R, H) | 설계 |
 | REQ-HW-20 | — | DEC-PCB-15 | — | — | — | 제외 (후보 부저, 2026-12-17 사용자) |
-| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16, DEC-PCB-17 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
+| REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16, DEC-PCB-17, DEC-PCB-18, DEC-PCB-19 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
@@ -356,8 +356,8 @@
 | REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
 | REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
 | REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-13 | — | DEC-PCB-16 | — | — | VER-PCB-13 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13, DEC-PCB-19 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-13 | — | DEC-PCB-16, DEC-PCB-18 | — | — | VER-PCB-13 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
 | REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영; 시험 배선 완료 08c77f3, 주문 전) |
 
 ## 각주

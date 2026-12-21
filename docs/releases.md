@@ -36,7 +36,7 @@
 ## 0.4.0
 
 - 날짜: 2026-12-07 시작 (개발 중, 펌웨어 표기 `0.4.0-dev`)
-- 커밋: 3e69895 (설정 칸 `wifi_enabled`·`hub_enabled`), 8d9ef9c (버전 표기 0.4.0-dev), 화면 f73f3a6, 드라이버 fc8e69c·eb3ef4e, 합침 d606f03, 실물 피드백 5d3938e (Wi-Fi 화면 줄 나눔·문구), 백로그 fd9aebd·adf4a8c
+- 커밋: 3e69895 (설정 칸 `wifi_enabled`·`hub_enabled`), 8d9ef9c (버전 표기 0.4.0-dev), 화면 f73f3a6, 드라이버 fc8e69c·eb3ef4e, 합침 d606f03, 실물 피드백 5d3938e (Wi-Fi 화면 줄 나눔·문구), 백로그 fd9aebd·adf4a8c. 시험 펌웨어 3980797 (`env:esp32_sensortest`, 본 펌웨어 기능 아님, 2026-12-21)
 - 범위: 백로그 B11 (사용자 2026-12-07, 새 기능이라 MINOR)
 
 **충족할 요구사항** (개발 중)

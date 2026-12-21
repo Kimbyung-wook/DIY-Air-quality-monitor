@@ -46,7 +46,7 @@ edge-driver\.venv\Scripts\python.exe -m pip install -r edge-driver\tests\require
 ```powershell
 edge-driver\.venv\Scripts\python.exe edge-driver\tests\run_tests.py
 ```
-- 결과 끝에 `합계: 통과 74, 실패 0` (2026-12-05 실행)[^tests62]
+- 결과 끝에 `합계: 통과 85, 실패 0` (2026-12-21 PM 실행, ~~74 (2026-12-05)~~)[^tests62]
 
 ```powershell
 smartthings edge:drivers:package --build-only "$env:TEMP\aq-monitor.zip" edge-driver

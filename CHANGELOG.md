@@ -12,6 +12,12 @@
 
 ## 미출시
 
+- [확인] 2026-12-17 PCB 저항 자리 16곳 유지 (12곳은 0Ω·패턴·예비 자리)(사용자 "아하~ 0옴 저항을 다는 곳을 이야기하는거구나 오케이 알았어. 유지하자.") — 문서 영향: docs/spec/decisions.md#dec-pcb-16, docs/project-log.md — 반영: ☑
+- [확인] 2026-12-17 레귤레이터 U2~U4는 SOT-223 리드 패드에 구멍을 합침, HW-764 모듈 구멍 줄 없앰 (A안, DEC-PCB-18)(사용자 "내 생각엔 AMS1117 도 아랫다리 3개가 0.1inch 핀 3개와 패턴 위치가 비슷해보이는데, SMD 패턴에 쓰루홀을 뚫어줄 수 있어?" → "그러면 AMS1117 DIP 핀 자리를 없엘 수 있겠어.") — 문서 영향: docs/spec/decisions.md#dec-pcb-18, docs/spec/requirements.md, docs/spec/traceability.md — 반영: ☑
+- [확인] 2026-12-17 화면 4핀 소켓은 긴 구멍, 14핀 줄에서 73.23 ± 0.4 (도면 73.01, 사용자 실측 74.72 → 73.45)(사용자 "플라스틱 바깥에서 4핀 홀 중심거리") — 문서 영향: docs/spec/decisions.md#dec-pcb-12, docs/project-log.md — 반영: ☑
+- [확인] 2026-12-17 부품 사이 틈 0.5mm 이상, 서포트 Ø5.0 이하 (육각 4.3 이하)·SHT45 볼트 머리 Ø4.5 이하 (0f369d8, DEC-PCB-19)(사용자 "틈이 0mm 인 부분은 적어도 0.5mm 라도 떨어뜨려줘.") — 문서 영향: docs/spec/decisions.md#dec-pcb-19, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
+- [확인] 2026-12-17 PCB 배치 승인·배선 시작 → 2층 시험 배선 08c77f3, 거버·주문 전(사용자 "배선 시작") — 문서 영향: docs/project-log.md, docs/spec/traceability.md — 반영: ☑
+- [확인] 2026-12-21 화면 없이 센서 연결 점검 펌웨어 env:esp32_sensortest 3980797, main 합침(사용자 "지금 수납땜 진행중인데, 디스플레이 없는 상황에서 센서 연결을 점검할 수 있는 테스트 코드를 만들어줄래?", "main에 합치기") — 문서 영향: docs/project-log.md, docs/releases.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-21 1대분 금액을 정식 PCB BOM에 맞춤: PCB 보드 안 207,221 → 207,284원, v2 198,701 → 198,913원 (분압 저항·캡을 값에 넣음). PCB판 요구사항 상태는 시험 배선 완료 08c77f3·주문 전, bring-up 도구에 env:esp32_sensortest(사용자 "하위 세션에 진행 중단되었던게 있으면 확인하고 다시 진행해줘.") — 문서 영향: docs/cost.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-17 PCB판 전압 측정은 5V와 센서 레일 A 두 곳, 100kΩ 4개로 줄임 (DEC-PCB-17)(사용자 "100kΩ 리드 저항은 왜 9개나 필요해? 분압용 저항 4개면 되지 않아?" → "4개로 줄이기") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-17 부저 제외 (REQ-HW-20 후보, DEC-PCB-15), PCB 저항 자리는 2.54 구멍 2개 하나로 합치고 리드 저항 기본·0805 겸용 (DEC-PCB-16)(사용자 "부저는 그냥 빼주고, DIP 저항이랑 SMD 저항이랑 패턴 위치가 비슷해보이는데, DIP 저항으로 대체해줄 수 있어?") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
