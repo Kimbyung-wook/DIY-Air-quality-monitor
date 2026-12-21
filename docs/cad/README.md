@@ -28,8 +28,8 @@ uv run python check_assembly.py
 | `--master` | 판 = `case_master.py` 완성 크기 (가공 보정 없음, 보강판만 생성기 실제 모양). `--tag -master` 와 같이 |
 | `--no-render`, `--no-export`, `--tag <꼬리>` | 렌더·STEP 건너뜀, 출력 파일 이름 꼬리 (`result<꼬리>.md` 등) |
 
-생성기 import는 약 6분 (3df69bc부터 원판 배치 시험이 길어짐), 전체 검사 약 2분, 렌더 약 1분.
-**한 번에 모두**: `uv run python -u run_all.py --rev <커밋>` = 같은 형상 확인 → 검사 (실제 모양, 렌더·STEP) → 검사 `--master` → 뷰어, 생성기 import 한 번 (약 9분). 뷰어 템플릿만 고쳤으면 `uv run python export_viewer.py --from-cache` (생성기 안 읽음, 지난 데이터 `.cache/viewer-data.json`)
+생성기 import는 약 100초 (2026-12-21 a0b657b 실측 102 s. `--rev`로 git에서 꺼내 읽으면 생성기 배치 캐시가 매번 처음부터라 a0b657b 커밋 글의 "다음 10초"는 해당 안 됨), 전체 검사 약 2.5분, 완성 크기 검사 약 0.5분, 렌더 약 1분.
+**한 번에 모두**: `uv run python -u run_all.py --rev <커밋>` = 같은 형상 확인 → 검사 (실제 모양, 렌더·STEP) → 검사 `--master` → 뷰어, 생성기 import 한 번 (2026-12-21 실측 약 5분 30초: 생성기 102 s + 검사·렌더 155 s + 완성 크기 32 s + 뷰어 2 s, uv 시작 포함 331 s). 뷰어 템플릿만 고쳤으면 `uv run python export_viewer.py --from-cache` (생성기 안 읽음, 지난 데이터 `.cache/viewer-data.json`)
 
 같은 형상 확인 (약 25 s): `uv run python compare_master.py` → `compare_master.md`
 
