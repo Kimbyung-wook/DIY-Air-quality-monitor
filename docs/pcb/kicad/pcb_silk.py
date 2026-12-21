@@ -4,6 +4,7 @@
 - 순서: 이름 → 극성 → 핀 이름 → 경고 → 비움 → 값. 극성·핀 이름·경고는 부품 몸체 밖에만, 비움·값은 자기 몸체 밑도 됨
 - 글자가 다른 부품에 더 가까우면 헷갈리므로 그 자리는 안 씀 → 못 넣은 것은 목록으로 돌려줌
 """
+import math
 import numpy as np
 import pcbnew
 
@@ -217,4 +218,72 @@ def add(b, X0, OX, OY, trial=True):
             at = {"ANTENNA - NO METAL": (46.5, 21.5), "SEN68/63C ON REAR WALL": (37, 60), "USB <": (2, 21.5)}.get(t, (25, 43))
             if t != "USB <":
                 go(q, tt, at, 0, 45, False, what="보드", ref="-")
+    clip(b)
     return n, miss, under
+
+
+def clip(b, gap=0.15, step=0.1):
+    """부품 외곽 인쇄 (선·사각형·원)에서 구멍·패드·글자·다른 부품 인쇄와 겹치는 토막을 지움.
+    제조사는 패드 위 인쇄를 깎아 버리므로 미리 자르고, 겹친 인쇄는 못 읽으므로 뒤에 그린 것을 끊음."""
+    T, F = pcbnew.ToMM, pcbnew.FromMM
+    pads = [p for f in b.GetFootprints() for p in f.Pads()]
+    texts = {la: [] for la in (pcbnew.F_SilkS, pcbnew.B_SilkS)}
+    for it in b.GetDrawings():
+        if it.GetClass() == "PCB_TEXT" and it.GetLayer() in texts:
+            texts[it.GetLayer()].append(it.GetBoundingBox())
+    kept = {la: [] for la in texts}     # (부품, x0, y0, x1, y1, 반폭)
+    cut = 0
+    for f in b.GetFootprints():
+        for it in list(f.GraphicalItems()):
+            la = it.GetLayer()
+            if la not in texts or it.GetClass() != "PCB_SHAPE":
+                continue
+            sh, w = it.GetShape(), T(it.GetWidth())
+            if sh == pcbnew.SHAPE_T_SEGMENT:
+                pts = [(it.GetStart(), it.GetEnd())]
+            elif sh == pcbnew.SHAPE_T_RECTANGLE:
+                c = it.GetRectCorners()
+                pts = [(c[i], c[(i + 1) % 4]) for i in range(4)]
+            elif sh == pcbnew.SHAPE_T_CIRCLE:
+                ce, r = it.GetCenter(), it.GetRadius()
+                q = [pcbnew.VECTOR2I(int(ce.x + r * math.cos(k * math.pi / 24)), int(ce.y + r * math.sin(k * math.pi / 24))) for k in range(49)]
+                pts = list(zip(q, q[1:]))
+            else:
+                continue
+            new, bad = [], False
+            for a, c in pts:
+                n = max(1, int(math.hypot(T(c.x - a.x), T(c.y - a.y)) / step))
+                run = None
+                for i in range(n + 1):
+                    p = pcbnew.VECTOR2I(int(a.x + (c.x - a.x) * i / n), int(a.y + (c.y - a.y) * i / n))
+                    clear = F(w / 2 + gap)
+                    ok = not any(pd.GetEffectiveShape(pcbnew.F_Cu if pd.IsOnLayer(pcbnew.F_Cu) or pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD else pcbnew.B_Cu).Collide(p, clear)
+                                 for pd in pads if (pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or pd.IsOnLayer(pcbnew.F_Cu if la == pcbnew.F_SilkS else pcbnew.B_Cu)) and pd.GetBoundingBox().GetInflated(clear).Contains(p))
+                    ok = ok and not any(t.GetInflated(clear).Contains(p) for t in texts[la])
+                    ok = ok and not any(r != f.GetReference() and math.hypot(T(p.x) - x, T(p.y) - y) < w / 2 + hw + gap for r, x, y, hw in kept[la])
+                    if ok:
+                        run = (run[0], p) if run else (p, p)
+                    else:
+                        bad = True
+                        if run:
+                            new.append(run)
+                        run = None
+                if run:
+                    new.append(run)
+            if not bad:
+                for a, c in pts:
+                    for i in range(0, 11):
+                        p = (a.x + (c.x - a.x) * i / 10, a.y + (c.y - a.y) * i / 10)
+                        kept[la].append((f.GetReference(), T(p[0]), T(p[1]), w / 2))
+                continue
+            f.Remove(it)
+            cut += 1
+            for a, c in new:
+                if a == c:
+                    continue
+                s = pcbnew.PCB_SHAPE(f)
+                s.SetShape(pcbnew.SHAPE_T_SEGMENT), s.SetStart(a), s.SetEnd(c), s.SetLayer(la), s.SetWidth(it.GetWidth())
+                f.Add(s)
+                for i in range(0, 11):
+                    kept[la].append((f.GetReference(), T(a.x + (c.x - a.x) * i / 10), T(a.y + (c.y - a.y) * i / 10), w / 2))
+    return cut

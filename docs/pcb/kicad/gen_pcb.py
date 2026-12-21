@@ -35,10 +35,10 @@ V = lambda x, y: pcbnew.VECTOR2I(mm(OX + x), mm(OY - y))  # noqa: E731
 # 구리 ↔ 외곽 0.2, 부품 구멍끼리 0.41, 비아 구멍끼리 0.28, 외곽 ±0.2. 비용을 줄이려면 선·간격 0.15 이상 권장
 # (https://www.pcbway.com/pcb_prototype/PCB_Design_Rule_Check.html). 여기서는 그보다 넉넉히
 RULES = dict(min_clearance=0.15, min_track_width=0.15, min_via_annular_width=0.13, min_via_diameter=0.5, min_through_hole_diameter=0.3,
-             min_hole_to_hole=0.45, min_hole_clearance=0.25, min_copper_edge_clearance=0.3, min_silk_clearance=0.0, min_text_height=0.8, min_text_thickness=0.12)
+             min_hole_to_hole=0.45, min_hole_clearance=0.25, min_copper_edge_clearance=0.3, min_silk_clearance=0.0, min_text_height=0.8, min_text_thickness=0.15, min_resolved_spokes=1)
 # 전류 (concept.md 어림): 5V 최대 0.72 A, 레일 A·C 각 0.2 A, MCU 3.3V 0.34 A. 외층 1 oz 0.3 mm ≈ 1 A (10 °C 오름, IPC-2221)이라
 # 발열은 넉넉하고 폭은 전압 강하로 정함: 5V 0.8 mm × 100 mm ≈ 61 mΩ, 0.72 A에서 약 45 mV
-CLASSES = {"Default": (0.2, 0.2), "RAIL": (0.4, 0.2), "P5V": (0.8, 0.2), "GND": (0.3, 0.2)}
+CLASSES = {"Default": (0.2, 0.15), "RAIL": (0.4, 0.15), "P5V": (0.8, 0.15), "GND": (0.3, 0.15)}
 VIA = (0.6, 0.3)
 
 
@@ -117,15 +117,16 @@ put("J14", "B", 21.58, 64.0, "S", "MP", 0)
 moved("J14 (ZE08 커넥터) ↔ J12 (QT4)", "실제 JST GH 7핀은 12.2 × 5.6 (전 안은 11.6 × 4.4 가정)이라 위 변과 화면 소켓 사이 5.35에 안 들어감. 둘의 자리를 맞바꿈: J14 = (21.6, 64.0) 세로, J12 = (21.4, 83.1) 가로")
 
 
-def pair(a, b, x, y):       # SDA·SCL 바꿈 한 쌍
-    put(a, "B", x, y + 1.0, 1, 3, 0)
+def pair(a, b, x, y, flip=False):       # SDA·SCL 바꿈 한 쌍. flip = 위쪽 것을 좌우로 뒤집음 (같은 신호 패드가 위아래로 마주 봄)
+    put(a, "B", x, y + 1.0, 1, 3, 180 if flip else 0)
     put(b, "B", x, y - 1.0, 1, 3, 0)
 
 
 pair("JP2", "JP3", 28.0, 29.2)
 pair("JP4", "JP5", 23.5, 29.2)
 pair("JP12", "JP13", 20.6, 72.7)
-pair("JP8", "JP9", 15.2, 83.4)
+pair("JP8", "JP9", 15.2, 83.4, flip=True)
+moved("JP8 (GH 바꿈 위쪽)", "배선: 왼쪽은 격벽, 오른쪽은 J12라 길이 하나뿐. 좌우로 뒤집어 SDA·SCL 패드가 위아래로 바로 이어지게 함 (자르는 다리는 오른쪽)")
 pair("JP6", "JP7", 26.5, 72.7)
 moved("JP2~JP9·JP12·JP13 (바꿈 패턴)", "틈 0.5: 짝 사이 0.22 → 0.50")
 moved("JP12·13 (QT4), JP8·9 (GH), JP6·7 (QT3)", "J14가 내려온 자리를 비움: QT4는 (20.6, 72.7), GH는 위 변 왼쪽 (15.5, 83.4), QT3는 (26.5, 72.7, SCD41 보드 밑). 앞 자리 (47.0, 78.7)는 높이가 2.9뿐이라 0.5씩 못 띄움")
