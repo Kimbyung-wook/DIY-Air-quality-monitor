@@ -7,7 +7,8 @@
 // 메인 펌웨어로 돌아가기: pio run -e esp32 -t upload (같은 방법). 설정(NVS)·기록(LittleFS)은 건드리지 않음
 //
 // 부팅 때 한 번: I2C 버스 점검(풀업, 붙잡힘이면 9펄스 복구)·스캔·ID (i2c_probe, 읽기 전용)
-// 그 뒤 2초마다 한 블록: I2C 주소 3개, SHT45, SCD41, SEN68, ZE07, 전압 2개, 맨 끝 한 줄 요약.
+// 그 뒤 2초마다 한 블록: 버스 복구(매번: 선 상태 → SCL 9펄스 + STOP → Wire 다시 시작, 2026-12-21 사용자 요청)·
+//   주소 직접 응답(0x44·0x62·0x6B), I2C 주소 3개, SHT45, SCD41, SEN68, ZE07, 전압 2개, 맨 끝 한 줄 요약.
 // 항목마다 OK / 없음 / 이상 한 단어 + 값 (예열 중이면 OK 뒤에 "(예열 중)").
 //
 // 보내는 명령: 측정 시작·중지, 값 읽기, ID 읽기, 휘발성 설정(SCD41 고도 0·ASC, 전원을 끄면 원래대로)뿐.
@@ -26,6 +27,33 @@ constexpr uint32_t kBlockMs = 2000;
 sensors::SensorHub* g_hub = nullptr;
 uint32_t g_start_ms = 0;
 uint32_t g_last_block_ms = 0;
+sensors::WireBus g_bus(Wire, PIN_I2C_SDA, PIN_I2C_SCL);  // 블록마다 버스 복구용 (같은 Wire, 같은 핀)
+uint32_t g_recover_n = 0, g_recover_fail = 0;
+
+// 매 블록 버스 복구: 복구 전 SDA·SCL 선 상태를 보이고, SCL 9펄스(SDA가 LOW인 동안) + STOP 뒤 Wire 다시 시작
+void busRecoverEveryBlock() {
+  const int sda = digitalRead(PIN_I2C_SDA), scl = digitalRead(PIN_I2C_SCL);
+  const bool ok = g_bus.recover();
+  ++g_recover_n;
+  if (!ok) ++g_recover_fail;
+  Serial.printf("버스   복구 전 SDA %s SCL %s → 복구 %s (누적 %lu번, 실패 %lu번)%s\n", sda ? "HIGH" : "LOW",
+                scl ? "HIGH" : "LOW", ok ? "OK" : "실패(SDA LOW 그대로)", static_cast<unsigned long>(g_recover_n),
+                static_cast<unsigned long>(g_recover_fail),
+                (!sda || !scl) ? "  ← 선이 LOW: 풀업·납땜 브리지·센서가 버스를 잡음" : "");
+}
+
+// 주소에 직접 물어봄 (드라이버와 별개. ACK만 확인, 명령 없음)
+void rawPing() {
+  static const uint8_t kAddr[] = {0x44, 0x62, 0x6B};
+  static const char* kName[] = {"SHT45", "SCD41", "SEN68"};
+  Serial.print("응답  ");
+  for (int i = 0; i < 3; ++i) {
+    Wire.beginTransmission(kAddr[i]);
+    const uint8_t e = Wire.endTransmission();
+    Serial.printf(" 0x%02X %s %s,", kAddr[i], kName[i], e == 0 ? "ACK" : (e == 2 ? "NACK" : "버스오류"));
+  }
+  Serial.println("  (NACK = 그 주소에 아무도 답하지 않음)");
+}
 
 // OK / 없음 / 이상 (예열은 OK + 표시)
 const char* word(sensors::State s) {
@@ -78,6 +106,10 @@ void printBlock(uint32_t now) {
   const sensors::Readings& r = g_hub->readings();
   const float t = (now - g_start_ms) / 1000.0f;
   Serial.printf("\n==== %.0f초 ====\n", t);
+
+  // 0. 매번 버스 복구 + 직접 응답 확인 (SEN68 등이 버스를 잡거나 늦게 깨어날 때)
+  busRecoverEveryBlock();
+  rawPing();
 
   // 1. I2C: 동작 중인 센서는 ping하지 않고 드라이버 상태로 (scanI2c)
   const sensors::I2cScanResult sc = g_hub->scanI2c();
