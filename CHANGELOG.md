@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-23 부팅 때 I2C 버스 복구 한 번 + 한 번도 응답 안 한 센서도 처음 3번 초기화 실패에 복구 요청 (89175d1, native 329, 기기 확인 전, 원인은 미확인)(사용자 "초기 전원 인가 시에 좀 SDA 가 GND 에 종종 붙는데 원인이 뭘까?" → "고쳐 주세요") — 문서 영향: docs/sensors.md 공통, docs/spec/design.md DES-SEN-03, docs/spec/traceability.md REQ-SEN-10 — 반영: ☑
 - [확인] 2026-12-23 I2C ID 스캔 화면에 SDA·SCL 선 상태 (정상·끊김·GND) 표시, 시리얼 `[i2c] 선:` (33ce4c5·9f043e7, native 329, 기기 확인 전)(사용자 "선 상태 추가") — 문서 영향: UI_DESIGN.md I2C ID 스캔, docs/spec/traceability.md REQ-UI-25 — 반영: ☑
 - [확인] 2026-12-23 새 NodeMCU(aqmon-2d70)·새 TFT 모듈: 칩 ID를 못 읽음 (RDDID 0xFFB38181) → ST7789 고정 시 방향 정상, 흰 배경 → 색 반전 뒤집기로 정상, 터치 보정 뒤 동작 (사용자 "1번 반전 잘 됐고", "터치도 잘 되는걸 확인했어"). 빌드 환경을 화면 칩별로 나눔: env:esp32* = 이전 화면 ILI9341, env:esp32_st7789* = 이번 화면 (사용자 "이전에 쓴 디스플레이와, 이번 디스플레이 칩용으로 분류하면 되겠어.") — 문서 영향: README.md, docs/firmware-upload.md, docs/spec/decisions.md, docs/VERIFY_LOG.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-23 v2 TFT 전원을 레인 칸 4 대신 NodeMCU 5V 핀·GND 핀에서 직접 받음 (5V·J1 열림 그대로, 레인 칸 4는 빔, GND 핀 자리는 도면에서 정함)(사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야." → 5V/3V3 비교 설명 뒤 "5V 핀") — 문서 영향: docs/spec/decisions.md DEC-PWR-07, docs/spec/design.md DES-PWR-01·DES-HW-01, docs/wiring-harness.md T01·T02, docs/build-manual.md §5.6, docs/project-log.md — 반영: ☑

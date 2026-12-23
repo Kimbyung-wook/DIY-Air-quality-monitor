@@ -116,7 +116,7 @@
 | REQ-SEN-07 | DES-SEN-05 | — | lib/sensors/sen68_driver, lib/settings | test_sensors, test_settings | VER-SEN-07 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-08 | DES-SEN-01 | — | lib/sensors | test_sensors | VER-SEN-08 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-09 | DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SEN-09 (T) | 구현 · 실물 미확인 |
-| REQ-SEN-10 | DES-SEN-03 | — | lib/sensors (`DriverBase::enter(state, clear_values)`: SEN68 상태 레지스터 오류는 값 유지), lib/i2c_check | test_sensors, test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
+| REQ-SEN-10 | DES-SEN-03 | — | lib/sensors (`DriverBase::enter(state, clear_values)`: SEN68 상태 레지스터 오류는 값 유지, `failInit` 처음 3번 복구 요청), lib/sensors/sensor_hub (`begin` 부팅 복구, 89175d1), lib/i2c_check | test_sensors (test_sen68_missing·test_hub_all_sensors: 초기화 복구), test_i2c_check | VER-SEN-10 (T·H) | 구현 · 실물 미확인 |
 | REQ-SEN-11 | DES-SEN-04, DES-HW-03 | DEC-HW-09 | lib/ze07, lib/sensors/ze07_driver | test_ze07, test_sensors | VER-SEN-11 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-12 | DES-SEN-01, DES-HW-06 | DEC-SEN-02 | lib/sensors/scd41_driver, src/bringup/i2c_scan.cpp | test_sensors, test_sensirion_data | VER-SEN-12 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^sen-12] |
 | REQ-SEN-13 | DES-SEN-05 | DEC-SEN-07 | lib/sensors/sen68_driver, lib/sensors/fan_clean, lib/sensors/sensor_hub | test_sensors (test_fan_clean_schedule, test_sen68_fan_cleaning_sequence·failure_recovers, test_hub_fan_cleaning) | VER-SEN-13 (T·H) | 구현 · 실물 미확인[^sen-13] |

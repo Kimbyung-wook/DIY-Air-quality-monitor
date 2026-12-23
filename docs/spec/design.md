@@ -206,6 +206,8 @@ ESP-IDF task watchdog 5초로 `loop`를 감시하고, 리셋 횟수를 NVS에 �
 
 만족: REQ-SEN-10 · 결정: DEC-HW-06
 
+- 부팅 때 한 번 복구 (`SensorHub::begin`, 화면 횟수에는 안 셈). 한 번도 응답 안 한 센서도 처음 3번 (`DriverBase::kInitRecoveries`) 초기화 실패에 복구 요청, 허브 10초 간격 제한 그대로 (2026-12-23, 89175d1, 기기 확인 전)
+
 ### DES-SEN-04 ZE07-CO 파서 — 구현
 
 ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.7).
