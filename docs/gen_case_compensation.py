@@ -4,7 +4,7 @@
 - 원판 배치 (gen_fold_case_draft.SHEET, 같은 자리·같은 축척 1:1)에 자를 선 (검정) + 공구 Ø{TOOL_REAL} 모의 실제 모양 (회색 가는 선)을 겹치고
   보정 종류별 색: 도그본 (빨강), 판 끝 SEAT_OVER (주황), 포켓 +0.3 보정 (파랑, 한쪽 −0.15), 공구 한 번 홈 2.7 (보라), 보정 없음 (회색)
 - 범례 + 규칙 표 + 조각별 개수 + 작은 자리 확대 6칸 (끼우는 판은 초록 점선)
-- 출력: draft/v2/case-sheet-compensation.svg + -preview.png. 업체용 DXF·미리보기는 그대로 (gen_fold_case_draft.py가 만듦)
+- 출력: draft/<G.VERSION>/case-sheet-compensation.svg + -preview.png. 업체용 DXF·미리보기는 그대로 (gen_fold_case_draft.py가 만듦)
 실행: python -X utf8 gen_case_compensation.py  (gen_fold_case_draft를 불러 약 30초)
 """
 import contextlib
@@ -18,7 +18,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 from shapely.geometry import LineString, MultiLineString, Point, Polygon, box
 from shapely.ops import unary_union
 
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "draft", "v2", "case-sheet-compensation")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "draft", G.VERSION, "case-sheet-compensation")   # v2 = 주문본 동결 (2026-12-14)
 RD, RR = G.TOOL_D / 2, G.TOOL_REAL / 2
 COL = {"db": "#d32f2f", "seat": "#ef6c00", "pocket": "#1565c0", "pass": "#7b1fa2", "none": "#757575",
        "cut": "#000000", "real": "#9e9e9e", "mate": "#2e7d32"}

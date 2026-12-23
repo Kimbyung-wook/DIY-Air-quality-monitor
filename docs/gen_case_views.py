@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """케이스 제작 그림 (DES-HW-01): 바깥 6면 (정면·평면·왼쪽 옆면·오른쪽 옆면·뒷면) + 아이소메트릭, 뚜껑 뗀 평면·아이소메트릭.
 
-실행: python docs/gen_case_views.py → docs/draft/v2/case-views.svg + case-views-preview.png (pillow 있으면). 설명 docs/case-views.md
+실행: python docs/gen_case_views.py → docs/draft/<VERSION>/case-views.svg (v2 = 주문본 동결) + case-views-preview.png (pillow 있으면). 설명 docs/case-views.md
 - 3D 모델은 gen_case_isometric.scene() (= gen_fold_case_draft.py 판 모양·구멍·도그본·부품 자리) + 이 파일에서 더하는 것:
   테이프 힌지 tesa 천 테이프 0.3 (테이프 힌지마다 위·아래). 양면 폼 테이프 1T·SCD41 받침은 scene() (G.foam_tapes)
 - 케이스 판 (앞벽·옆벽·바닥·뚜껑)은 반투명 (채움 FILL_OP, 윤곽 진하게) → 안 패널 어셈블리·부품·TFT·지지판이 비쳐 보임 (2026-12-12 사용자)

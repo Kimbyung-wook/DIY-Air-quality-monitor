@@ -52,10 +52,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: 출력 파일은 docs/draft/), 생성기는 docs/에
 # 판 구분 (2026-12-12 사용자): 본 케이스(시제작품) 도면은 docs/draft/v2/ (가공 보정 반영). v1 = 보정 전·시험 조각 실측 전 출력,
 # docs/draft/v1/에 그대로 보존 (다시 만들지 않음, 재현은 커밋 V1_COMMIT). 시험 조각 도면은 docs/draft/ 그대로
-VERSION = "v2"
+VERSION = "v3"                           # 2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3": v2 = 주문본 (d9d49f7, docs/draft/v2/ 동결)
 V1_COMMIT = "4a98b63"
 CASE_DIR = os.path.join(OUT_DIR, VERSION)
-VERSION_NOTE = f"{VERSION} (가공 보정 반영 2026-12-12) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
+VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 가공 형상 = v2 주문본 d9d49f7 docs/draft/v2/) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
 DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
 
 
@@ -65,7 +65,7 @@ def out_path(name):
 
 
 def case_path(name):
-    """본 케이스 도면 출력 (docs/draft/v2/)."""
+    """본 케이스 도면 출력 (docs/draft/<VERSION>/, v2는 주문본이라 동결)."""
     os.makedirs(CASE_DIR, exist_ok=True)
     return os.path.join(CASE_DIR, name)
 
@@ -463,7 +463,7 @@ LANE_YR = {nm: (c[0] - LANE_P / 2 - 0.6, c[-1] + LANE_P / 2 + 0.6) for nm, c in 
 LANE_SLOTS = {("레인", 0): {"GND": "NodeMCU GND", "5V": "NodeMCU 5V", "SCL": "NodeMCU SCL", "SDA": "NodeMCU SDA"},
               ("레인", 1): {"GND": "ZE07 GND", "5V": "ZE07 Vin"},
               ("레인", 2): {"GND": "QT② GND", "3.3V": "QT② 3.3V", "SCL": "QT② SCL", "SDA": "QT② SDA"},
-              ("레인", 3): {"GND": "TFT GND", "5V": "TFT VCC"},          # TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 확인됨 (사용자 2026-12-05)
+              ("레인", 3): {},                                          # 빈 칸 (2026-12-23 사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야", ~~TFT GND·TFT VCC~~)
               ("레인", 4): {},                                          # 빈 칸
               ("레인", 5): {"GND": "AMS GND", "3.3V": "AMS VOUT", "5V": "AMS VIN"}}   # SCL 단은 AMS 몸통에 막힘, SDA 단은 비어 있음
 AMS_HDR_OUT = 3.0                             # 앵글 핀헤더 플라스틱이 콘덴서 면 밖으로 (높이 7 − 모듈 4)
@@ -2425,6 +2425,10 @@ MCU_J1_Y, MCU_J3_Y = MCU_Y0 + MCU_W - 1.3, MCU_Y0 + 1.3
 
 def mcu_pin(row, name):
     names, y = (MCU_J1, MCU_J1_Y) if row == "J1" else (MCU_J3, MCU_J3_Y)
+    if "@" in name:   # 같은 이름이 여럿 (GND): "GND@7" = 그 줄 7번 핀
+        nm_, n = name.split("@")[0], int(name.split("@")[1])
+        assert names[n - 1] == nm_, (row, name)
+        return IW / 2 - 9 * 2.54 + 2.54 * (19 - n), y
     n = names.index(name) + 1
     return IW / 2 - 9 * 2.54 + 2.54 * (19 - n), y
 
@@ -2444,8 +2448,7 @@ QT_CABLES = [("QT①", QT1_ROUTE), ("QT②", QT2_ROUTE)]   # STEMMA QT 케이블
 # 칸 끝 (하우징 끝 X, 칸 Y + 그림 어긋남). 단(Z)은 겹쳐 보이므로 그림에서만 Y로 살짝 벌림 (선 교차가 적게)
 SLOT_OFF = {("레인", 0): {"5V": -0.9, "GND": -0.3, "SCL": 0.3, "SDA": 0.9},   # 2026-12-12 C안: 아래부터 통로 X 순서와 같게 (교차 없음)
             ("레인", 1): {"5V": -0.4, "GND": 0.4},
-            ("레인", 2): {"3.3V": -0.6, "GND": -0.2, "SCL": 0.2, "SDA": 0.6},
-            ("레인", 3): {"GND": -0.4, "5V": 0.4}}
+            ("레인", 2): {"3.3V": -0.6, "GND": -0.2, "SCL": 0.2, "SDA": 0.6}}
 QT2_FAN_Y = {"3.3V": 56.6, "GND": 57.05, "SCL": 57.5, "SDA": 57.95}   # (QT2_FAN 끝 Y에 맞춤)   # QT② 끝 듀폰 4가닥이 갈라지는 Y
 
 
@@ -2562,8 +2565,11 @@ LANE_PLUGS = [(blk, c, LANE_ENT_X, LANE_X_END, LANE_COLS[blk][c] - LANE_P / 2, L
               for (blk, c), sl in LANE_SLOTS.items() if sl and not any(v.startswith("AMS") for v in sl.values())]   # 꽂힌 하우징 구역
 WARN, OKS = check()
 # TFT (앞벽, 판 아님): 보드 핀에서 짧은 꼬리 + 이름표 (선은 판1 앞 ↔ TFT 핀헤더)
-# VCC·GND는 레인 전원 칸 3 (5V·GND, 듀폰) — TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 확인됨 (사용자 2026-12-05). ~~보드 3V3 → TFT VCC~~
-TFT_NETS = [("VCC", "5V", "LANE", "5V"), ("GND", "GND", "LANE", "GND"), ("CS", "CS", "J1", "27"), ("RESET", "RST", "J1", "25"),
+# VCC → 보드 5V 핀 (J1 19번, W01과 같은 패드에 선 두 가닥), GND → 보드 J3 7번 GND (IO21·IO19 사이: TFT MISO·SCK 선이 이미 오는 자리,
+# 격벽 왼쪽 통로에서 가장 가까운 J1 GND는 W02 자리라 피함, J3 1번 GND는 안테나 쪽). TFT 모듈 자체 3.3V 레귤레이터, J1 점퍼 열림 (사용자 2026-12-05).
+# 2026-12-23 사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야" · "5V 핀" (~~레인 칸 4 5V·GND 단, 듀폰~~, ~~보드 3V3 → TFT VCC~~)
+TFT_GND_PIN = "GND@7"
+TFT_NETS = [("VCC", "5V", "J1", "5V"), ("GND", "GND", "J3", TFT_GND_PIN), ("CS", "CS", "J1", "27"), ("RESET", "RST", "J1", "25"),
             ("DC", "DC", "J1", "26"), ("SDI(MOSI)", "MOSI", "J3", "23"), ("SCK", "SCK", "J3", "18"), ("LED", "LED", "J1", "32"),
             ("SDO(MISO)", "MISO", "J3", "19"), ("T_CLK", "SCK", "J3", "18"), ("T_CS", "TCS", "J1", "33"), ("T_DIN", "MOSI", "J3", "23"),
             ("T_DO", "MISO", "J3", "19"), ("T_IRQ", "TIRQ", "J3", "4")]
@@ -2667,15 +2673,16 @@ def draw_wiring():
         sv.rect(*r_, "#e0e0e0", "#555", 1, 2)
         sv.text(r_[0] + r_[2] + 4, r_[1] + r_[3] / 2 + 4, lab, 9, "#bdbdbd", 700)
     sv.text(bx + 150, by + bh / 2 + 5, "NodeMCU-32S", 15, "#eceff1", 700, "middle")
-    used = {"J1": {"5V", "GND", "34", "35", "32", "33", "25", "26", "27"}, "J3": {"21", "22", "23", "19", "18", "16", "4"}}
+    used = {"J1": {"5V", "GND", "34", "35", "32", "33", "25", "26", "27"}, "J3": {"21", "22", "23", "19", "18", "16", "4", TFT_GND_PIN}}
     tail_pins = {(row, mp) for _pn, _n, row, mp in TFT_NETS if row != "LANE"}
     for row, names in (("J1", MCU_J1), ("J3", MCU_J3)):
-        for nm in names:
-            x, y = P("P1", *mcu_pin(row, nm))
-            on = nm in used[row]
+        for i_, nm in enumerate(names):
+            key_ = nm if names.count(nm) == 1 else f"{nm}@{i_ + 1}"   # 같은 이름 (J3 GND 1·7번)은 핀 번호로
+            x, y = P("P1", *mcu_pin(row, key_))
+            on = key_ in used[row] or nm in used[row]
             sv.circle(x, y, 7, "#d4af37" if on else "#8d7a3c", "#6b5a1e", 1)
             sv.circle(x, y, 3, "#2b2b2b", "none", 0)
-            if (row, nm) in tail_pins:   # TFT 꼬리 끝 이름표에 같이 적음
+            if (row, key_) in tail_pins or (row, nm) in tail_pins:   # TFT 꼬리 끝 이름표에 같이 적음
                 continue
             if row == "J1":   # 위 줄: 보드 안 (핀 아래)
                 sv.text(x, y + 26, nm, 9 if on else 8, "#ffffff" if on else "#8a8a8a", 700 if on else 400, "middle")
@@ -2873,7 +2880,7 @@ def draw_wiring():
         sv.circle(tx0 + 8, yy - 4, 6, "#d4af37", "#6b5a1e", 1)
         sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, WC[net], 4, 'stroke-linecap="round"')
         sv.text(tx0 + 66, yy, pn, 11, "#263238", 700)
-        sv.text(tx0 + 150, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else mp)}", 11, WC[net] if net not in ("SCL", "TIRQ") else "#555", 700)
+        sv.text(tx0 + 150, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else (row + ' ' + mp.split('@')[0] + (' ' + mp.split('@')[1] + '번' if '@' in mp else '') + ' 납땜'))}", 11, WC[net] if net not in ("SCL", "TIRQ") else "#555", 700)
     warn(tx0, ly0 + len(TFT_NETS) * 21 + 6, "TFT 핀 순서·이름 (모듈 인쇄)", size=10)
     # 보드 쪽 TFT 꼬리 (판1 핀에서 짧게 + 이름표)
     tails = {}
@@ -2882,16 +2889,14 @@ def draw_wiring():
             continue
         tails.setdefault((row, mp), (net, pn))
     for (row, mp), (net, pn) in tails.items():
-        if mp == "GND":
-            continue
         x, y = P("P1", *mcu_pin(row, mp))
         dy = 30 if row == "J1" else -30
         sv.line(x, y, x, y + dy, "#fff", 6, 'stroke-linecap="round"')
         sv.line(x, y, x, y + dy, WC[net], 3.4, 'stroke-linecap="round"')
-        tag = {"3V3": "TFT VCC", "27": "CS", "25": "RST", "26": "DC", "32": "LED", "33": "T_CS", "23": "MOSI", "19": "MISO", "18": "SCK", "4": "T_IRQ"}[mp]
+        tag = {"5V": "TFT VCC", TFT_GND_PIN: "TFT GND", "27": "CS", "25": "RST", "26": "DC", "32": "LED", "33": "T_CS", "23": "MOSI", "19": "MISO", "18": "SCK", "4": "T_IRQ"}[mp]
         ty_ = y + dy + (12 if row == "J1" else -6)
-        for j, t in enumerate((mp, tag) if row == "J1" else (tag, mp)):
-            sv.text(x, ty_ + j * 10, t, 8 if j == (1 if row == "J1" else 0) else 9, WC[net] if net not in ("SCL", "TIRQ") else "#9ccc65", 700, "middle",
+        for j, t in enumerate((mp.split("@")[0], tag) if row == "J1" else (tag, mp.split("@")[0])):
+            sv.text(x, ty_ + j * 10, t, 8 if j == (1 if row == "J1" else 0) else 9, {"SCL": "#9ccc65", "TIRQ": "#9ccc65", "GND": "#cfd8dc"}.get(net, WC[net]), 700, "middle",
                     'stroke="#1c1c1e" stroke-width="3" paint-order="stroke"')
     # 양면 폼 테이프 1T 자리 (2026-12-12 사용자): 부품 아래 (판 쪽), 노랑 점선
     tape_pnl = {"SEN68": "P3", "SHT45": "P3", "SCD41 받침 ↔ 판2": "P2"}
@@ -2904,7 +2909,7 @@ def draw_wiring():
     # 범례
     lx, ly = ox0, oy0 + PH * S + 70
     sv.text(lx, ly, "선 색", 14, weight=700)
-    legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
+    legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력 · TFT VCC는 보드 5V 핀 직접)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
               ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"), ("TXD", "ZE07 TXD → IO16 (UART1 RX)"),
               ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
     for i, (k, t) in enumerate(legend):
@@ -2927,9 +2932,9 @@ def draw_wiring():
         f"STEMMA QT ② 암-점퍼 {QT_FIXED} mm (경로 약 {L2:.0f}, 판1 팬 → 칸 약 10 더함" + (")" if std2 else " → 모자람 ▲)") + f": 브레이크아웃 위 변 QT② → 판3 가장자리 → 테이프 힌지 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)",
         f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 테이프 힌지 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
         "SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
-        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND → 칸 4. RXD 미연결 (DEC-HW-09)",
+        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 4·5 빔. RXD 미연결 (DEC-HW-09)",
         f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45. ZE07은 핀을 판2에 박음, 브레이크아웃은 핀헤더 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
-        "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). 보드 GND는 TFT GND에도",
+        "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)",
         "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3)",
     ]
     for i, s in enumerate(notes):
