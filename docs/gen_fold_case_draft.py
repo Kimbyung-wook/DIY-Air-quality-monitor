@@ -2600,7 +2600,10 @@ def wiring_check():
     return bad
 
 
-def draw_wiring():
+def draw_wiring(tft_colors=False):
+    """배선 그림. tft_colors=True = TFT 신호선만 실물 선 색 (노랑·초록·파랑) + T 번호 라벨인 별도 그림
+    (2026-12-23 사용자 "별도로 만들어줘" → fold-panel-wiring-tft-colors.svg, 기존 fold-panel-wiring.svg는 그대로)."""
+    tcol = tft_wc if tft_colors else (lambda n: WC[n])
     S = 10.0
     U_P = {"P1": 0.0, "P2": BW + GAP1, "P3": 2 * BW + GAP1 + GAP2}
     total_u = U_P["P3"] + BW
@@ -2613,7 +2616,8 @@ def draw_wiring():
          '<radialGradient id="zecan" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#9aa3a9"/></radialGradient>'
          '<filter id="sh" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1.5" dy="2" stdDeviation="1.3" flood-opacity=".35"/></filter>'
          '<pattern id="perf" width="25.4" height="25.4" patternUnits="userSpaceOnUse"><circle cx="12.7" cy="12.7" r="3" fill="#7a5a2e"/></pattern></defs>')
-    sv.text(40, 40, "Z접기 판 — 배선 그림 (Fritzing 브레드보드 보기 스타일, 부품면 = 위)  폴드 판 초안 5", 22, weight=700)
+    sv.text(40, 40, "Z접기 판 — 배선 그림 (Fritzing 브레드보드 보기 스타일, 부품면 = 위)  폴드 판 초안 5"
+            + ("  · TFT 신호선 실물 선 색" if tft_colors else ""), 22, weight=700)
     sv.text(40, 66, "부품 자리·선 경로는 펼친 평면도(fold-panel-top.svg)와 같은 좌표 (같은 생성기 gen_fold_case_draft.py). 치수는 그쪽 도면. "
                     "연결은 docs/spec/design.md DES-HW-03 + 레인 2덩어리 (전원·신호, 눕힌 암 핀헤더 3단)", 13, "#555")
     sv.text(40, 88, "선 경로는 대략 (실제 길이·묶음은 조립 때). 판 사이 선은 테이프 힌지 1 컷아웃(판1–판2) · 테이프 힌지 2 구간(판2–판3) 안으로만 건넘. "
@@ -2885,9 +2889,9 @@ def draw_wiring():
     for i, (pn, net, row, mp) in enumerate(TFT_NETS):
         yy = ly0 + i * 21
         sv.circle(tx0 + 8, yy - 4, 6, "#d4af37", "#6b5a1e", 1)
-        sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, tft_wc(net), 4, 'stroke-linecap="round"')
-        sv.text(tx0 + 66, yy, f"T{i + 1:02d} {pn}", 11, "#263238", 700)
-        sv.text(tx0 + 172, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else (row + ' ' + mp.split('@')[0] + (' ' + mp.split('@')[1] + '번' if '@' in mp else '') + ' 납땜'))}", 11, TFT_TXT.get(tft_wc(net), WC[net] if net != "GND" else "#555"), 700)
+        sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, tcol(net), 4, 'stroke-linecap="round"')
+        sv.text(tx0 + 66, yy, f"T{i + 1:02d} {pn}" if tft_colors else pn, 11, "#263238", 700)
+        sv.text(tx0 + (172 if tft_colors else 150), yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else (row + ' ' + mp.split('@')[0] + (' ' + mp.split('@')[1] + '번' if '@' in mp else '') + ' 납땜'))}", 11, (TFT_TXT.get(tcol(net), WC[net] if net != "GND" else "#555") if tft_colors else (WC[net] if net not in ("SCL", "TIRQ") else "#555")), 700)
     warn(tx0, ly0 + len(TFT_NETS) * 21 + 6, "TFT 핀 순서·이름 (모듈 인쇄)", size=10)
     # 보드 쪽 TFT 꼬리 (판1 핀에서 짧게 + 이름표)
     tails = {}
@@ -2899,13 +2903,14 @@ def draw_wiring():
         x, y = P("P1", *mcu_pin(row, mp))
         dy = 30 if row == "J1" else -30
         sv.line(x, y, x, y + dy, "#fff", 6, 'stroke-linecap="round"')
-        sv.line(x, y, x, y + dy, tft_wc(net), 3.4, 'stroke-linecap="round"')
-        # 이름표: 핀 이름 + T 번호 (한 줄에 하나, 같은 핀 두 가닥이면 두 줄). J1은 아래로, J3은 위로 쌓음
-        labs = [mp.split("@")[0]] + tn
+        sv.line(x, y, x, y + dy, tcol(net), 3.4, 'stroke-linecap="round"')
+        # 이름표: 핀 이름 + (실물 색 그림) T 번호 한 줄에 하나 / (기존 그림) 신호 이름. J1은 아래로, J3은 위로 쌓음
+        tag = {"5V": "TFT VCC", TFT_GND_PIN: "TFT GND", "27": "CS", "25": "RST", "26": "DC", "32": "LED", "33": "T_CS", "23": "MOSI", "19": "MISO", "18": "SCK", "4": "T_IRQ"}[mp]
+        labs = [mp.split("@")[0]] + (tn if tft_colors else [tag])
         ty_ = y + dy + (12 if row == "J1" else -6)
         for j, t in enumerate(labs if row == "J1" else labs[::-1]):
             is_pin = t == labs[0]
-            sv.text(x, ty_ + (j if row == "J1" else j - len(labs) + 1) * 10, t, 9 if is_pin else 8, {"GND": "#cfd8dc"}.get(net, tft_wc(net)), 700, "middle",
+            sv.text(x, ty_ + (j if row == "J1" or not tft_colors else j - len(labs) + 1) * 10, t, 9 if is_pin else 8, ({"GND": "#cfd8dc"} if tft_colors else {"SCL": "#9ccc65", "TIRQ": "#9ccc65", "GND": "#cfd8dc"}).get(net, tcol(net)), 700, "middle",
                     'stroke="#1c1c1e" stroke-width="3" paint-order="stroke"')
     # 양면 폼 테이프 1T 자리 (2026-12-12 사용자): 부품 아래 (판 쪽), 노랑 점선
     tape_pnl = {"SEN68": "P3", "SHT45": "P3", "SCD41 받침 ↔ 판2": "P2"}
@@ -2920,8 +2925,9 @@ def draw_wiring():
     sv.text(lx, ly, "선 색", 14, weight=700)
     legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력 · TFT VCC는 보드 5V 핀 직접)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
               ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"), ("TXD", "ZE07 TXD → IO16 (UART1 RX)"),
-              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)"),
-              ("TFTW", "TFT 신호선 = 실물 선 색 (노랑·초록·파랑 세 색, docs/tft-wire-colors.svg), 같은 색은 T 번호로")]
+              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
+    if tft_colors:
+        legend.append(("TFTW", "TFT 신호선 = 실물 선 색 (노랑·초록·파랑 세 색, docs/tft-wire-colors.svg), 같은 색은 T 번호로"))
     for i, (k, t) in enumerate(legend):
         xx, yy = lx + (i % 3) * 470, ly + 24 + (i // 3) * 24
         if k == "QT":
@@ -2953,7 +2959,7 @@ def draw_wiring():
     for i, s in enumerate(notes):
         sv.text(lx, ny + i * 22, "· " + s, 12, "#c62828" if s.startswith("▲") else "#333", 700 if s.startswith("▲") else 400)
     sv.h = int(max(ny + len(notes) * 22 + 20, ly0 + len(TFT_NETS) * 21 + 40))
-    sv.save("fold-panel-wiring.svg")
+    sv.save("fold-panel-wiring-tft-colors.svg" if tft_colors else "fold-panel-wiring.svg")
 
 
 # ================================================================ (2) 케이스 끼움
@@ -4515,6 +4521,7 @@ if __name__ == "__main__":
     print(("  ok: " if _pv_ok else "  알림: ") + _pv_msg)
     draw_top()
     draw_wiring()
+    draw_wiring(tft_colors=True)
     draw_assembly()
     draw_sheet()
     draw_tape_jig()

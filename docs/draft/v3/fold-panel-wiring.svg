@@ -496,108 +496,105 @@
 <text x="40.0" y="220.0" font-size="12" font-weight="700" fill="#263238" text-anchor="start" >TFT 핀헤더 → 보드 핀 (선은 판1 앞 ↔ TFT)</text>
 <circle cx="48.0" cy="736.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <line x1="56.0" y1="736.0" x2="100.0" y2="736.0" stroke="#b71c1c" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="740.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T01 VCC</text>
-<text x="212.0" y="740.0" font-size="11" font-weight="700" fill="#b71c1c" text-anchor="start" >→ J1 5V 납땜</text>
+<text x="106.0" y="740.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >VCC</text>
+<text x="190.0" y="740.0" font-size="11" font-weight="700" fill="#b71c1c" text-anchor="start" >→ J1 5V 납땜</text>
 <circle cx="48.0" cy="757.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <line x1="56.0" y1="757.0" x2="100.0" y2="757.0" stroke="#263238" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="761.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T02 GND</text>
-<text x="212.0" y="761.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >→ J3 GND 7번 납땜</text>
+<text x="106.0" y="761.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >GND</text>
+<text x="190.0" y="761.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >→ J3 GND 7번 납땜</text>
 <circle cx="48.0" cy="778.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="778.0" x2="100.0" y2="778.0" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="782.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T03 CS</text>
-<text x="212.0" y="782.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >→ IO27</text>
+<line x1="56.0" y1="778.0" x2="100.0" y2="778.0" stroke="#00897b" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="782.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >CS</text>
+<text x="190.0" y="782.0" font-size="11" font-weight="700" fill="#00897b" text-anchor="start" >→ IO27</text>
 <circle cx="48.0" cy="799.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="799.0" x2="100.0" y2="799.0" stroke="#f9c80e" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="803.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T04 RESET</text>
-<text x="212.0" y="803.0" font-size="11" font-weight="700" fill="#9a7400" text-anchor="start" >→ IO25</text>
+<line x1="56.0" y1="799.0" x2="100.0" y2="799.0" stroke="#9e9e9e" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="803.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >RESET</text>
+<text x="190.0" y="803.0" font-size="11" font-weight="700" fill="#9e9e9e" text-anchor="start" >→ IO25</text>
 <circle cx="48.0" cy="820.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="820.0" x2="100.0" y2="820.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="824.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T05 DC</text>
-<text x="212.0" y="824.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >→ IO26</text>
+<line x1="56.0" y1="820.0" x2="100.0" y2="820.0" stroke="#8d6e63" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="824.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >DC</text>
+<text x="190.0" y="824.0" font-size="11" font-weight="700" fill="#8d6e63" text-anchor="start" >→ IO26</text>
 <circle cx="48.0" cy="841.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="841.0" x2="100.0" y2="841.0" stroke="#f9c80e" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="845.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T06 SDI(MOSI)</text>
-<text x="212.0" y="845.0" font-size="11" font-weight="700" fill="#9a7400" text-anchor="start" >→ IO23</text>
+<line x1="56.0" y1="841.0" x2="100.0" y2="841.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="845.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >SDI(MOSI)</text>
+<text x="190.0" y="845.0" font-size="11" font-weight="700" fill="#43a047" text-anchor="start" >→ IO23</text>
 <circle cx="48.0" cy="862.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="862.0" x2="100.0" y2="862.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="866.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T07 SCK</text>
-<text x="212.0" y="866.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >→ IO18</text>
+<line x1="56.0" y1="862.0" x2="100.0" y2="862.0" stroke="#8e24aa" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="866.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >SCK</text>
+<text x="190.0" y="866.0" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="start" >→ IO18</text>
 <circle cx="48.0" cy="883.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="883.0" x2="100.0" y2="883.0" stroke="#f9c80e" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="887.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T08 LED</text>
-<text x="212.0" y="887.0" font-size="11" font-weight="700" fill="#9a7400" text-anchor="start" >→ IO32</text>
+<line x1="56.0" y1="883.0" x2="100.0" y2="883.0" stroke="#ec407a" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="887.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >LED</text>
+<text x="190.0" y="887.0" font-size="11" font-weight="700" fill="#ec407a" text-anchor="start" >→ IO32</text>
 <circle cx="48.0" cy="904.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="904.0" x2="100.0" y2="904.0" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="908.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T09 SDO(MISO)</text>
-<text x="212.0" y="908.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >→ IO19</text>
+<line x1="56.0" y1="904.0" x2="100.0" y2="904.0" stroke="#00acc1" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="908.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >SDO(MISO)</text>
+<text x="190.0" y="908.0" font-size="11" font-weight="700" fill="#00acc1" text-anchor="start" >→ IO19</text>
 <circle cx="48.0" cy="925.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="925.0" x2="100.0" y2="925.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="929.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T10 T_CLK</text>
-<text x="212.0" y="929.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >→ IO18</text>
+<line x1="56.0" y1="925.0" x2="100.0" y2="925.0" stroke="#8e24aa" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="929.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T_CLK</text>
+<text x="190.0" y="929.0" font-size="11" font-weight="700" fill="#8e24aa" text-anchor="start" >→ IO18</text>
 <circle cx="48.0" cy="946.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="946.0" x2="100.0" y2="946.0" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="950.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T11 T_CS</text>
-<text x="212.0" y="950.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >→ IO33</text>
+<line x1="56.0" y1="946.0" x2="100.0" y2="946.0" stroke="#ad1457" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="950.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T_CS</text>
+<text x="190.0" y="950.0" font-size="11" font-weight="700" fill="#ad1457" text-anchor="start" >→ IO33</text>
 <circle cx="48.0" cy="967.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="967.0" x2="100.0" y2="967.0" stroke="#f9c80e" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="971.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T12 T_DIN</text>
-<text x="212.0" y="971.0" font-size="11" font-weight="700" fill="#9a7400" text-anchor="start" >→ IO23</text>
+<line x1="56.0" y1="967.0" x2="100.0" y2="967.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="971.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T_DIN</text>
+<text x="190.0" y="971.0" font-size="11" font-weight="700" fill="#43a047" text-anchor="start" >→ IO23</text>
 <circle cx="48.0" cy="988.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="988.0" x2="100.0" y2="988.0" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="992.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T13 T_DO</text>
-<text x="212.0" y="992.0" font-size="11" font-weight="700" fill="#1565c0" text-anchor="start" >→ IO19</text>
+<line x1="56.0" y1="988.0" x2="100.0" y2="988.0" stroke="#00acc1" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="992.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T_DO</text>
+<text x="190.0" y="992.0" font-size="11" font-weight="700" fill="#00acc1" text-anchor="start" >→ IO19</text>
 <circle cx="48.0" cy="1009.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
-<line x1="56.0" y1="1009.0" x2="100.0" y2="1009.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
-<text x="106.0" y="1013.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T14 T_IRQ</text>
-<text x="212.0" y="1013.0" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="start" >→ IO4</text>
+<line x1="56.0" y1="1009.0" x2="100.0" y2="1009.0" stroke="#9ccc65" stroke-width="4" stroke-linecap="round"/>
+<text x="106.0" y="1013.0" font-size="11" font-weight="700" fill="#263238" text-anchor="start" >T_IRQ</text>
+<text x="190.0" y="1013.0" font-size="11" font-weight="700" fill="#555" text-anchor="start" >→ IO4</text>
 <text x="40.0" y="1040.0" font-size="10" font-weight="700" fill="#c62828" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">▲ TFT 핀 순서·이름 (모듈 인쇄)</text>
 <line x1="476.4" y1="733.0" x2="476.4" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
 <line x1="476.4" y1="733.0" x2="476.4" y2="763.0" stroke="#b71c1c" stroke-width="3.4" stroke-linecap="round"/>
 <text x="476.4" y="775.0" font-size="9" font-weight="700" fill="#b71c1c" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">5V</text>
-<text x="476.4" y="785.0" font-size="8" font-weight="700" fill="#b71c1c" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T01</text>
+<text x="476.4" y="785.0" font-size="8" font-weight="700" fill="#b71c1c" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">TFT VCC</text>
 <line x1="781.2" y1="967.0" x2="781.2" y2="937.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
 <line x1="781.2" y1="967.0" x2="781.2" y2="937.0" stroke="#263238" stroke-width="3.4" stroke-linecap="round"/>
-<text x="781.2" y="921.0" font-size="8" font-weight="700" fill="#cfd8dc" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T02</text>
-<text x="781.2" y="931.0" font-size="9" font-weight="700" fill="#cfd8dc" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">GND</text>
+<text x="781.2" y="931.0" font-size="8" font-weight="700" fill="#cfd8dc" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">TFT GND</text>
+<text x="781.2" y="941.0" font-size="9" font-weight="700" fill="#cfd8dc" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">GND</text>
 <line x1="679.6" y1="733.0" x2="679.6" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="679.6" y1="733.0" x2="679.6" y2="763.0" stroke="#1e88e5" stroke-width="3.4" stroke-linecap="round"/>
-<text x="679.6" y="775.0" font-size="9" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">27</text>
-<text x="679.6" y="785.0" font-size="8" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T03</text>
+<line x1="679.6" y1="733.0" x2="679.6" y2="763.0" stroke="#00897b" stroke-width="3.4" stroke-linecap="round"/>
+<text x="679.6" y="775.0" font-size="9" font-weight="700" fill="#00897b" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">27</text>
+<text x="679.6" y="785.0" font-size="8" font-weight="700" fill="#00897b" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">CS</text>
 <line x1="730.4" y1="733.0" x2="730.4" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="730.4" y1="733.0" x2="730.4" y2="763.0" stroke="#f9c80e" stroke-width="3.4" stroke-linecap="round"/>
-<text x="730.4" y="775.0" font-size="9" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">25</text>
-<text x="730.4" y="785.0" font-size="8" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T04</text>
+<line x1="730.4" y1="733.0" x2="730.4" y2="763.0" stroke="#9e9e9e" stroke-width="3.4" stroke-linecap="round"/>
+<text x="730.4" y="775.0" font-size="9" font-weight="700" fill="#9e9e9e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">25</text>
+<text x="730.4" y="785.0" font-size="8" font-weight="700" fill="#9e9e9e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">RST</text>
 <line x1="705.0" y1="733.0" x2="705.0" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="705.0" y1="733.0" x2="705.0" y2="763.0" stroke="#43a047" stroke-width="3.4" stroke-linecap="round"/>
-<text x="705.0" y="775.0" font-size="9" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">26</text>
-<text x="705.0" y="785.0" font-size="8" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T05</text>
+<line x1="705.0" y1="733.0" x2="705.0" y2="763.0" stroke="#8d6e63" stroke-width="3.4" stroke-linecap="round"/>
+<text x="705.0" y="775.0" font-size="9" font-weight="700" fill="#8d6e63" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">26</text>
+<text x="705.0" y="785.0" font-size="8" font-weight="700" fill="#8d6e63" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">DC</text>
 <line x1="908.2" y1="967.0" x2="908.2" y2="937.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="908.2" y1="967.0" x2="908.2" y2="937.0" stroke="#f9c80e" stroke-width="3.4" stroke-linecap="round"/>
-<text x="908.2" y="911.0" font-size="8" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T12</text>
-<text x="908.2" y="921.0" font-size="8" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T06</text>
-<text x="908.2" y="931.0" font-size="9" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">23</text>
+<line x1="908.2" y1="967.0" x2="908.2" y2="937.0" stroke="#43a047" stroke-width="3.4" stroke-linecap="round"/>
+<text x="908.2" y="931.0" font-size="8" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">MOSI</text>
+<text x="908.2" y="941.0" font-size="9" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">23</text>
 <line x1="730.4" y1="967.0" x2="730.4" y2="937.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="730.4" y1="967.0" x2="730.4" y2="937.0" stroke="#43a047" stroke-width="3.4" stroke-linecap="round"/>
-<text x="730.4" y="911.0" font-size="8" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T10</text>
-<text x="730.4" y="921.0" font-size="8" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T07</text>
-<text x="730.4" y="931.0" font-size="9" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">18</text>
+<line x1="730.4" y1="967.0" x2="730.4" y2="937.0" stroke="#8e24aa" stroke-width="3.4" stroke-linecap="round"/>
+<text x="730.4" y="931.0" font-size="8" font-weight="700" fill="#8e24aa" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">SCK</text>
+<text x="730.4" y="941.0" font-size="9" font-weight="700" fill="#8e24aa" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">18</text>
 <line x1="781.2" y1="733.0" x2="781.2" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="781.2" y1="733.0" x2="781.2" y2="763.0" stroke="#f9c80e" stroke-width="3.4" stroke-linecap="round"/>
-<text x="781.2" y="775.0" font-size="9" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">32</text>
-<text x="781.2" y="785.0" font-size="8" font-weight="700" fill="#f9c80e" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T08</text>
+<line x1="781.2" y1="733.0" x2="781.2" y2="763.0" stroke="#ec407a" stroke-width="3.4" stroke-linecap="round"/>
+<text x="781.2" y="775.0" font-size="9" font-weight="700" fill="#ec407a" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">32</text>
+<text x="781.2" y="785.0" font-size="8" font-weight="700" fill="#ec407a" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">LED</text>
 <line x1="755.8" y1="967.0" x2="755.8" y2="937.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="755.8" y1="967.0" x2="755.8" y2="937.0" stroke="#1e88e5" stroke-width="3.4" stroke-linecap="round"/>
-<text x="755.8" y="911.0" font-size="8" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T13</text>
-<text x="755.8" y="921.0" font-size="8" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T09</text>
-<text x="755.8" y="931.0" font-size="9" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">19</text>
+<line x1="755.8" y1="967.0" x2="755.8" y2="937.0" stroke="#00acc1" stroke-width="3.4" stroke-linecap="round"/>
+<text x="755.8" y="931.0" font-size="8" font-weight="700" fill="#00acc1" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">MISO</text>
+<text x="755.8" y="941.0" font-size="9" font-weight="700" fill="#00acc1" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">19</text>
 <line x1="755.8" y1="733.0" x2="755.8" y2="763.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="755.8" y1="733.0" x2="755.8" y2="763.0" stroke="#1e88e5" stroke-width="3.4" stroke-linecap="round"/>
-<text x="755.8" y="775.0" font-size="9" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">33</text>
-<text x="755.8" y="785.0" font-size="8" font-weight="700" fill="#1e88e5" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T11</text>
+<line x1="755.8" y1="733.0" x2="755.8" y2="763.0" stroke="#ad1457" stroke-width="3.4" stroke-linecap="round"/>
+<text x="755.8" y="775.0" font-size="9" font-weight="700" fill="#ad1457" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">33</text>
+<text x="755.8" y="785.0" font-size="8" font-weight="700" fill="#ad1457" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T_CS</text>
 <line x1="628.8" y1="967.0" x2="628.8" y2="937.0" stroke="#fff" stroke-width="6" stroke-linecap="round"/>
-<line x1="628.8" y1="967.0" x2="628.8" y2="937.0" stroke="#43a047" stroke-width="3.4" stroke-linecap="round"/>
-<text x="628.8" y="921.0" font-size="8" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T14</text>
-<text x="628.8" y="931.0" font-size="9" font-weight="700" fill="#43a047" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">4</text>
+<line x1="628.8" y1="967.0" x2="628.8" y2="937.0" stroke="#9ccc65" stroke-width="3.4" stroke-linecap="round"/>
+<text x="628.8" y="931.0" font-size="8" font-weight="700" fill="#9ccc65" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">T_IRQ</text>
+<text x="628.8" y="941.0" font-size="9" font-weight="700" fill="#9ccc65" text-anchor="middle" stroke="#1c1c1e" stroke-width="3" paint-order="stroke">4</text>
 <rect x="461.0" y="726.0" width="488.0" height="248.0" rx="0" fill="#fdd83555" stroke="#f57f17" stroke-width="1.6" stroke-dasharray="7 4"/>
 <rect x="616.0" y="618.0" width="163.0" height="91.0" rx="0" fill="#fdd83555" stroke="#f57f17" stroke-width="1.6" stroke-dasharray="7 4"/>
 <rect x="616.0" y="341.0" width="163.0" height="91.0" rx="0" fill="#fdd83555" stroke="#f57f17" stroke-width="1.6" stroke-dasharray="7 4"/>
@@ -644,10 +641,6 @@
 <line x1="1360.0" y1="1259.2" x2="1400.0" y2="1259.2" stroke="#1e88e5" stroke-width="1.6" />
 <line x1="1360.0" y1="1261.8" x2="1400.0" y2="1261.8" stroke="#f9c80e" stroke-width="1.6" />
 <text x="1410.0" y="1262.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)</text>
-<line x1="420.0" y1="1282.0" x2="431.0" y2="1282.0" stroke="#f9c80e" stroke-width="4" stroke-linecap="round"/>
-<line x1="434.0" y1="1282.0" x2="445.0" y2="1282.0" stroke="#43a047" stroke-width="4" stroke-linecap="round"/>
-<line x1="448.0" y1="1282.0" x2="459.0" y2="1282.0" stroke="#1e88e5" stroke-width="4" stroke-linecap="round"/>
-<text x="470.0" y="1286.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >TFT 신호선 = 실물 선 색 (노랑·초록·파랑 세 색, docs/tft-wire-colors.svg), 같은 색은 T 번호로</text>
 <text x="420.0" y="1296.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판1 전원: USB-C(왼쪽 옆벽) → 보드 5V·GND 핀 납땜 → 점퍼 수 핀 → 레인 칸 1 (눕힌 6핀 암 핀헤더 5단, 아래부터 GND·3.3V·5V·SCL·SDA). AMS1117은 세워 맨 위 칸 6에 꽂음 (VIN → 5V, VOUT → 3.3V 센서 전용, 보드 3V3와 안 이음, 칸 6 SCL 단은 몸통에 막힘)</text>
 <text x="420.0" y="1318.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 레인 띠 뒤 납땜 (가는 선): 1000µF ×2 다리 (5V · 3.3V) · 분압 입력·GND. 꽂는 선 끝 = 듀폰·점퍼 하우징 (검은 막대, 칸마다 5단 겹침)</text>
 <text x="420.0" y="1340.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)</text>
