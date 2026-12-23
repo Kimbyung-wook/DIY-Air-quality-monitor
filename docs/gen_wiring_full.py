@@ -4,7 +4,7 @@
 실행: python docs/gen_wiring_full.py  →  docs/wiring-fritzing.svg
 기준: docs/spec/design.md DES-PWR-01~03 (전원 트리·레일 분리·전압 측정), DES-HW-03 (핀, firmware/include/pins_nodemcu32s.h),
 DEC-PWR-05~08 (1000µF ×2·AMS1117 모듈·TFT VCC 5V·보드 USB-C 급전), DEC-HW-09 (ZE07 RXD 미연결).
-논리 연결 그림. 판 위 실제 배치·레인 칸은 docs/draft/v2/fold-panel-wiring.svg (case-fold), 선 길이·색은 docs/wiring-harness.md.
+논리 연결 그림. 판 위 실제 배치·레인 칸은 docs/draft/v3/fold-panel-wiring.svg (case-fold), 선 길이·색은 docs/wiring-harness.md.
 핀을 바꾸면 design.md DES-HW-03·pins_nodemcu32s.h·이 스크립트를 같이 고친다.
 2026-12-12 새로 그림. 옛 ESP32-S3 그림은 docs/old/wiring/wiring-fritzing-esp32s3.svg.
 """
@@ -70,7 +70,7 @@ e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
 text(40, 34, "전체 배선도 (본 구성) — USB 5V 유선: NodeMCU-32S + 2.4\" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO", 21, weight=700)
-text(40, 58, "기준: design.md DES-PWR-01~03 · DES-HW-03 (pins_nodemcu32s.h) · DEC-PWR-05~08 · DEC-HW-09. 논리 연결 그림 — 판 위 배치는 draft/v2/fold-panel-wiring.svg. "
+text(40, 58, "기준: design.md DES-PWR-01~03 · DES-HW-03 (pins_nodemcu32s.h) · DEC-PWR-05~08 · DEC-HW-09. 논리 연결 그림 — 판 위 배치는 draft/v3/fold-panel-wiring.svg. "
      "생성: python docs/gen_wiring_full.py", 13, "#555")
 
 # ---------------------------------------------------------------- NodeMCU-32S (38핀, 위 = 안테나, 아래 = USB-C)
@@ -87,7 +87,7 @@ J1 = ["3V3", "EN", "36", "39", "34", "35", "32", "33", "25", "26", "27", "14", "
       "5V"]
 J3 = ["GND", "23", "22", "TX", "RX", "21", "GND", "19", "18", "5", "17", "16", "4", "0", "2", "15", "SD1", "SD0", "CLK"]
 USED1 = {5, 6, 7, 8, 9, 10, 11, 19}
-USED3 = {1, 2, 3, 6, 8, 9, 12, 13}
+USED3 = {1, 2, 3, 6, 7, 8, 9, 12, 13}   # 7 = TFT GND (2026-12-23)
 
 rect(BX, BY, BW, BH, "#1d1d1f", "#000", 1.5, 8, 'filter="url(#sh)"')
 rect(BX + 30, BY + 8, BW - 60, 78, "url(#can)", "#777", 1, 3)
@@ -167,9 +167,10 @@ under(13, 590, 980, 926, 13, C["TIRQ"]) # T_IRQ → IO4
 tee(11, 545, C["MOSI"])   # T_DIN
 tee(9, 560, C["SCK"])     # T_CLK
 tee(12, 575, C["MISO"])   # T_DO
-# TFT 전원 = 레인 5V · GND (DEC-PWR-07)
-wire([(TPX, ty(0)), (605, ty(0)), (605, 995), (R5, 995)], C["5V"], dot_end=True)
-wire([(TPX, ty(1)), (620, ty(1)), (620, 1010), (RG, 1010)], C["GND"], dot_end=True)
+# TFT 전원 = 보드 핀 직접 (DEC-PWR-07 5V): VCC → 보드 5V 핀 (왼쪽 19, 레인 가는 선과 같은 패드), GND → 보드 J3 7번 GND
+# 2026-12-23 사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야" · "5V 핀" (~~레인 칸 4 5V·GND~~)
+wire([(TPX, ty(0)), (605, ty(0)), (605, py(19)), (660, py(19))], C["5V"], dot_end=True)
+under(1, 620, 995, 938, 7, C["GND"])    # GND → J3 7번 GND
 
 # ---------------------------------------------------------------- 레인: 5V · 센서 3.3V · GND (+ I2C 단)
 RY0, RY1 = 110, 1350
@@ -306,7 +307,7 @@ text(700, 1372, "분압기 없이도 동작 (화면 \"--\"). 달면 -DAQ_HAS_VSE
 LGX, LGY = 1240, 1150
 rect(LGX - 14, LGY - 26, 530, 290, "#fafafa", "#ddd", 1, 8)
 text(LGX, LGY - 6, "선 색", 14, weight=700)
-legend = [("5V", "5V (보드 5V 핀 → 레인, TFT·ZE07)"), ("3V3S", "센서 3.3V (AMS1117)"),
+legend = [("5V", "5V (보드 5V 핀 → TFT 직접 · 레인 → ZE07)"), ("3V3S", "센서 3.3V (AMS1117)"),
           ("GND", "GND"), ("SDA", "I2C SDA · IO21 (100kHz)"), ("SCL", "I2C SCL · IO22"),
           ("UART", "ZE07 TXD → IO16"), ("ADC", "전압 측정 · IO34 / IO35"),
           ("SCK", "SPI SCK · IO18"), ("MOSI", "SPI MOSI · IO23"), ("MISO", "SPI MISO · IO19"),
@@ -326,10 +327,10 @@ text(TX, TYT - 8, "연결표 (DES-HW-03, DES-PWR-01)", 15, weight=700)
 rows = [
     ("USB-C (보드 포트)", "5V 2A 어댑터", "전원·업로드·로그. 보드 5V 핀은 출력으로 씀"),
     ("보드 5V/VIN 핀 (왼쪽 19)", "5V 레인", "1000µF 16V"),
-    ("5V 레인", "AMS1117 VIN · ZE07 Vin · TFT VCC · 5V 분압", "TFT는 모듈 레귤레이터 (DEC-PWR-07)"),
+    ("5V 레인", "AMS1117 VIN · ZE07 Vin · 5V 분압", ""),
     ("AMS1117 OUT", "센서 3.3V 레인", "1000µF 16V (DEC-PWR-05)"),
     ("센서 3.3V 레인", "SEN68 · SCD41 · SHT45 · 3.3V 분압", ""),
-    ("TFT VCC / GND", "5V 레인 / GND 레인", "레인 칸 4"),
+    ("TFT VCC / GND", "보드 5V 핀 / J3 7번 GND", "납땜, 레인 안 거침 (2026-12-23). 모듈 레귤레이터 (DEC-PWR-07)"),
     ("TFT CS / RESET / DC", "IO27 / IO25 / IO26", ""),
     ("TFT SDI / SCK / SDO", "IO23 / IO18 / IO19", "터치 T_DIN·T_CLK·T_DO도 같은 핀"),
     ("TFT LED", "IO32", "LEDC PWM"),
@@ -356,7 +357,7 @@ notes = [
     "1. 전원은 보드 USB-C 하나 (5V 2A 어댑터). 배터리·충전·승압·전원 브레이크아웃 없음 (DEC-PWR-02·08)",
     "   PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음",
     "2. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06)",
-    "3. TFT VCC는 5V 레인: 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)",
+    "3. TFT VCC는 보드 5V 핀 직접 (GND는 J3 7번): 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)",
     "4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인",
     "5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)",
     "6. I2C는 100kHz 고정. 전해 캡은 1000µF 16V ×2 (5V·3.3V), 극성 흰 띠 = −",

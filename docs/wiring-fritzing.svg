@@ -3,7 +3,7 @@
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>
 <rect x="0" y="0" width="1780" height="1960" rx="0" fill="#ffffff" stroke="none" stroke-width="1" />
 <text x="40" y="34" font-size="21" font-weight="700" fill="#222" text-anchor="start" >전체 배선도 (본 구성) — USB 5V 유선: NodeMCU-32S + 2.4" 터치 TFT + SEN68 + SCD41 + SHT45 + ZE07-CO</text>
-<text x="40" y="58" font-size="13" font-weight="400" fill="#555" text-anchor="start" >기준: design.md DES-PWR-01~03 · DES-HW-03 (pins_nodemcu32s.h) · DEC-PWR-05~08 · DEC-HW-09. 논리 연결 그림 — 판 위 배치는 draft/v2/fold-panel-wiring.svg. 생성: python docs/gen_wiring_full.py</text>
+<text x="40" y="58" font-size="13" font-weight="400" fill="#555" text-anchor="start" >기준: design.md DES-PWR-01~03 · DES-HW-03 (pins_nodemcu32s.h) · DEC-PWR-05~08 · DEC-HW-09. 논리 연결 그림 — 판 위 배치는 draft/v3/fold-panel-wiring.svg. 생성: python docs/gen_wiring_full.py</text>
 <rect x="680" y="100" width="180" height="760" rx="8" fill="#1d1d1f" stroke="#000" stroke-width="1.5" filter="url(#sh)"/>
 <rect x="710" y="108" width="120" height="78" rx="3" fill="url(#can)" stroke="#777" stroke-width="1" />
 <text x="770.0" y="136" font-size="13" font-weight="700" fill="#333" text-anchor="middle" >ESP-32S</text>
@@ -84,9 +84,9 @@
 <rect x="838" y="349" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="844" cy="355" r="2.6" fill="#3b3b3b"/>
 <text x="832" y="359" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO21</text>
-<rect x="838" y="380" width="12" height="12" rx="2" fill="#b9a46a" stroke="#6b5a1e" stroke-width="1" />
+<rect x="838" y="380" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="844" cy="386" r="2.6" fill="#3b3b3b"/>
-<text x="832" y="390" font-size="11" font-weight="400" fill="#8a8a8a" text-anchor="end" >GND</text>
+<text x="832" y="390" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >GND</text>
 <rect x="838" y="411" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="844" cy="417" r="2.6" fill="#3b3b3b"/>
 <text x="832" y="421" font-size="11" font-weight="700" fill="#fff" text-anchor="end" >IO19</text>
@@ -207,12 +207,11 @@
 <path d="M402,602 L575,602" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
 <path d="M402,602 L575,602" class="w" stroke="#00acc1"/>
 <circle cx="575" cy="602" r="6" fill="#00acc1" stroke="#222" stroke-width="1.2"/>
-<path d="M402,230 L605,230 L605,995 L1030,995" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M402,230 L605,230 L605,995 L1030,995" class="w" stroke="#b71c1c"/>
-<circle cx="1030" cy="995" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
-<path d="M402,261 L620,261 L620,1010 L1090,1010" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M402,261 L620,261 L620,1010 L1090,1010" class="w" stroke="#263238"/>
-<circle cx="1090" cy="1010" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M402,230 L605,230 L605,758 L660,758" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,230 L605,230 L605,758 L660,758" class="w" stroke="#b71c1c"/>
+<circle cx="660" cy="758" r="6" fill="#b71c1c" stroke="#222" stroke-width="1.2"/>
+<path d="M402,261 L620,261 L620,995 L938,995 L938,386 L844,386" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M402,261 L620,261 L620,995 L938,995 L938,386 L844,386" class="w" stroke="#263238"/>
 <rect x="1008" y="100" width="104" height="1260" rx="6" fill="#f2f2f2" stroke="#c8c8c8" stroke-width="1.5" filter="url(#sh)"/>
 <line x1="1030" y1="110" x2="1030" y2="1350" stroke="#b71c1c" stroke-width="4"/>
 <line x1="1060" y1="110" x2="1060" y2="1350" stroke="#ff6d00" stroke-width="4"/>
@@ -433,7 +432,7 @@
 <rect x="1226" y="1124" width="530" height="290" rx="8" fill="#fafafa" stroke="#ddd" stroke-width="1" />
 <text x="1240" y="1144" font-size="14" font-weight="700" fill="#222" text-anchor="start" >선 색</text>
 <line x1="1240" y1="1168" x2="1274" y2="1168" class="w" stroke="#b71c1c"/>
-<text x="1284" y="1172" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5V (보드 5V 핀 → 레인, TFT·ZE07)</text>
+<text x="1284" y="1172" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5V (보드 5V 핀 → TFT 직접 · 레인 → ZE07)</text>
 <line x1="1240" y1="1195" x2="1274" y2="1195" class="w" stroke="#ff6d00"/>
 <text x="1284" y="1199" font-size="12" font-weight="400" fill="#222" text-anchor="start" >센서 3.3V (AMS1117)</text>
 <line x1="1240" y1="1222" x2="1274" y2="1222" class="w" stroke="#263238"/>
@@ -475,8 +474,8 @@
 <text x="290" y="1496" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인</text>
 <text x="580" y="1496" font-size="11" font-weight="400" fill="#555" text-anchor="start" >1000µF 16V</text>
 <text x="40" y="1526" font-size="12" font-weight="700" fill="#222" text-anchor="start" >5V 레인</text>
-<text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >AMS1117 VIN · ZE07 Vin · TFT VCC · 5V 분압</text>
-<text x="580" y="1526" font-size="11" font-weight="400" fill="#555" text-anchor="start" >TFT는 모듈 레귤레이터 (DEC-PWR-07)</text>
+<text x="290" y="1526" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >AMS1117 VIN · ZE07 Vin · 5V 분압</text>
+<text x="580" y="1526" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
 <text x="40" y="1556" font-size="12" font-weight="700" fill="#222" text-anchor="start" >AMS1117 OUT</text>
 <text x="290" y="1556" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >센서 3.3V 레인</text>
 <text x="580" y="1556" font-size="11" font-weight="400" fill="#555" text-anchor="start" >1000µF 16V (DEC-PWR-05)</text>
@@ -484,8 +483,8 @@
 <text x="290" y="1586" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >SEN68 · SCD41 · SHT45 · 3.3V 분압</text>
 <text x="580" y="1586" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
 <text x="40" y="1616" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT VCC / GND</text>
-<text x="290" y="1616" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >5V 레인 / GND 레인</text>
-<text x="580" y="1616" font-size="11" font-weight="400" fill="#555" text-anchor="start" >레인 칸 4</text>
+<text x="290" y="1616" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >보드 5V 핀 / J3 7번 GND</text>
+<text x="580" y="1616" font-size="11" font-weight="400" fill="#555" text-anchor="start" >납땜, 레인 안 거침 (2026-12-23). 모듈 레귤레이터 (DEC-PWR-07)</text>
 <text x="40" y="1646" font-size="12" font-weight="700" fill="#222" text-anchor="start" >TFT CS / RESET / DC</text>
 <text x="290" y="1646" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO27 / IO25 / IO26</text>
 <text x="580" y="1646" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
@@ -521,7 +520,7 @@
 <text x="930" y="1520" font-size="12" font-weight="400" fill="#222" text-anchor="start" >1. 전원은 보드 USB-C 하나 (5V 2A 어댑터). 배터리·충전·승압·전원 브레이크아웃 없음 (DEC-PWR-02·08)</text>
 <text x="948" y="1550" font-size="12" font-weight="400" fill="#222" text-anchor="start" >PC USB 2.0 포트(500mA)는 피크 약 0.72A에서 부족할 수 있음</text>
 <text x="930" y="1580" font-size="12" font-weight="400" fill="#222" text-anchor="start" >2. 센서 3.3V(AMS1117)와 MCU 3.3V(보드 LDO)는 잇지 않음 (DEC-PWR-06)</text>
-<text x="930" y="1610" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. TFT VCC는 5V 레인: 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)</text>
+<text x="930" y="1610" font-size="12" font-weight="400" fill="#222" text-anchor="start" >3. TFT VCC는 보드 5V 핀 직접 (GND는 J3 7번): 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)</text>
 <text x="930" y="1640" font-size="12" font-weight="400" fill="#222" text-anchor="start" >4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인</text>
 <text x="930" y="1670" font-size="12" font-weight="400" fill="#222" text-anchor="start" >5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)</text>
 <text x="930" y="1700" font-size="12" font-weight="400" fill="#222" text-anchor="start" >6. I2C는 100kHz 고정. 전해 캡은 1000µF 16V ×2 (5V·3.3V), 극성 흰 띠 = −</text>
