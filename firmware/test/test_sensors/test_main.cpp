@@ -827,8 +827,16 @@ void test_hub_fan_cleaning() {
   TEST_ASSERT_EQUAL(1, bus.device(Sen68Driver::kAddr).countCommand(0x5607));
 }
 
+void test_classify_line() {
+  TEST_ASSERT_EQUAL(static_cast<int>(sensors::LineState::PulledUp), static_cast<int>(sensors::classifyLine(true, true)));
+  TEST_ASSERT_EQUAL(static_cast<int>(sensors::LineState::Floating), static_cast<int>(sensors::classifyLine(true, false)));
+  TEST_ASSERT_EQUAL(static_cast<int>(sensors::LineState::Stuck), static_cast<int>(sensors::classifyLine(false, false)));
+  TEST_ASSERT_EQUAL(static_cast<int>(sensors::LineState::Stuck), static_cast<int>(sensors::classifyLine(false, true)));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_classify_line);
   RUN_TEST(test_sen68_normal);
   RUN_TEST(test_sen68_warmup_until_nox_hcho);
   RUN_TEST(test_sen68_fresh_start_sets_value_warmup);

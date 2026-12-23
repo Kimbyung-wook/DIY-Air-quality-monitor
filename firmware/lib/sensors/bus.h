@@ -11,6 +11,16 @@ namespace sensors {
 // I2C 버스 속도 (SEN68·SCD41·SHT45 공용). 화면의 I2C 스캔 표시도 이 값을 씀
 constexpr uint32_t kI2cHz = 100000;
 
+// I2C 선 상태 (2026-12-23 사용자 "선 상태 추가"): Wire를 놓고 내부 풀업·풀다운을 번갈아 걸어 읽은 값으로 가림
+//   PulledUp = 풀다운에도 HIGH → 외부 풀업 있음 (센서 보드가 꽂힘, 정상)
+//   Floating = 풀업 HIGH·풀다운 LOW → 선이 떠 있음 (아무것도 안 꽂힘·선 끊김)
+//   Stuck    = 풀업에도 LOW → GND와 닿음·납땜 브리지·장치가 선을 잡음
+enum class LineState : uint8_t { Unknown, PulledUp, Floating, Stuck };
+inline LineState classifyLine(bool high_with_pullup, bool high_with_pulldown) {
+  if (!high_with_pullup) return LineState::Stuck;
+  return high_with_pulldown ? LineState::PulledUp : LineState::Floating;
+}
+
 class I2cBus {
  public:
   virtual ~I2cBus() {}

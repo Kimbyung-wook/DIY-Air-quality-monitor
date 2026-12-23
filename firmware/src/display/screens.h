@@ -2,6 +2,7 @@
 #pragma once
 
 #include "alert.h"
+#include "bus.h"
 #include "draw_util.h"
 #include "graph_history.h"
 #include "items.h"
@@ -25,6 +26,8 @@ struct I2cView {
   uint8_t extra[8] = {};        // 예상 밖 주소
   int n_extra = 0;
   uint32_t recoveries = 0;
+  sensors::LineState sda = sensors::LineState::Unknown;  // 스캔 직전 선 점검 (내부 풀업·풀다운)
+  sensors::LineState scl = sensors::LineState::Unknown;
   uint32_t scans = 0;    // 부팅 뒤 스캔 횟수 ("n번째 스캔")
   uint32_t scan_ms = 0;  // 마지막 스캔 끝난 millis
 };

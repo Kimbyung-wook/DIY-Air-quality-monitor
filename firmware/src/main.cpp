@@ -340,8 +340,31 @@ void runTouchCalibration() {
 
 // --- 메뉴 동작 -------------------------------------------------------------------------------
 
+// I2C 선 점검 (스캔 직전): Wire를 잠깐 놓고 내부 풀업·풀다운으로 SDA·SCL을 읽은 뒤 Wire를 다시 시작.
+// 루프 안(센서 전송 사이)에서만 불려 진행 중인 전송은 없음. 외부 풀업(센서 보드)이 있으면 선은 HIGH 그대로
+sensors::LineState probeI2cLine(int pin) {
+  pinMode(pin, INPUT_PULLUP);
+  delay(2);
+  const bool up = digitalRead(pin) == HIGH;
+  pinMode(pin, INPUT_PULLDOWN);
+  delay(2);
+  const bool down = digitalRead(pin) == HIGH;
+  pinMode(pin, INPUT);
+  return sensors::classifyLine(up, down);
+}
+
+void checkI2cLines() {
+  Wire.end();
+  g_i2c.sda = probeI2cLine(PIN_I2C_SDA);
+  g_i2c.scl = probeI2cLine(PIN_I2C_SCL);
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, sensors::kI2cHz);
+  static const char* kWord[] = {"?", "정상(외부 풀업)", "떠 있음(연결 없음)", "GND로 붙음"};
+  Serial.printf("[i2c] 선: SDA %s, SCL %s\n", kWord[static_cast<int>(g_i2c.sda)], kWord[static_cast<int>(g_i2c.scl)]);
+}
+
 void runI2cScan() {
   g_i2c.driver = true;
+  checkI2cLines();
   const sensors::I2cScanResult r = hub().scanI2c();
   g_i2c.done = true;
   g_i2c.recoveries = r.recoveries;

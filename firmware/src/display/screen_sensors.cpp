@@ -214,6 +214,25 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     char buf[48];
     snprintf(buf, sizeof buf, "버스 복구 %lu회", static_cast<unsigned long>(v->recoveries));
     text(c, fontLabel(), v->recoveries ? kWarn : kOk, middle_left, 8, 51, buf);
+    // 선 상태 (스캔 직전 점검): 정상 = 외부 풀업 있음, 끊김 = 떠 있음, GND = 풀업에도 LOW
+    {
+      auto lineWord = [](sensors::LineState st) {
+        switch (st) {
+          case sensors::LineState::PulledUp: return "정상";
+          case sensors::LineState::Floating: return "끊김";
+          case sensors::LineState::Stuck: return "GND";
+          default: return "?";
+        }
+      };
+      auto worst = [](sensors::LineState a, sensors::LineState b) {
+        return static_cast<int>(a) > static_cast<int>(b) ? a : b;
+      };
+      const sensors::LineState w = worst(v->sda, v->scl);
+      const uint16_t col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
+      char ln[40];
+      snprintf(ln, sizeof ln, "SDA %s · SCL %s", lineWord(v->sda), lineWord(v->scl));
+      text(c, fontLabel(), col, middle_right, kWidth - 8, 51, ln);
+    }
     int ok = 0;
     for (int i = 0; i < 3; ++i) {
       const I2cView::Dev& d = v->dev[i];
