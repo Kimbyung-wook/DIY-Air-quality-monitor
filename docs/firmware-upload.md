@@ -18,6 +18,17 @@
 | [3. OTA (Wi-Fi)](#3-ota-wi-fi) | 토큰을 환경변수로 → `pio run -e esp32_ota -t upload` | 평소 |
 | [4. 성공 확인](#4-성공-확인) | 브라우저로 `http://<IP>/api/info`의 `fw` | 올릴 때마다 |
 
+화면 칩에 맞는 빌드 환경 (DEC-HW-26, 2026-12-23)
+
+| 화면 | 본 펌웨어 (USB) | OTA | 화면·터치 점검 | 기기 |
+|---|---|---|---|---|
+| 이전 화면 (ILI9341) | `esp32` | `esp32_ota` | `esp32_tfttest` | `aqmon-f9d0` |
+| 이번 화면 (ST7789) | `esp32_st7789` | `esp32_st7789_ota` | `esp32_st7789_tfttest` | `aqmon-2d70` |
+
+- 이번 화면은 칩 ID를 못 읽어 ST7789 고정 + 색 반전 뒤집기를 빌드에 넣음
+- 아래 명령의 `esp32`·`esp32_ota`는 기기 화면에 맞는 이름으로 바꿔 씀
+- 어느 화면인지 모르면: 시리얼 `[tft]` 로그가 unknown이거나 배경이 흰색이면 이번 화면
+
 꼭 지킬 것
 
 - **모든 `pio` 명령은 `firmware` 폴더에서** 실행 (저장소 맨 위 폴더가 아님)
@@ -186,7 +197,7 @@ pio run -e esp32_ota -t upload --upload-port 192.168.0.25
 
 - `192.168.0.25` 자리에 [1.](#1-기기-정보-알아내기)에서 본 IP
   - 기기 이름도 됨: `--upload-port aqmon-f9d0.local` (안 풀리면 IP로)
-  - `--upload-port`를 빼면 `platformio.ini` 기본값 `aqmon-f9d0.local` (이 프로젝트 실물)로 감
+  - `--upload-port`를 빼면 `platformio.ini` 기본값으로 감: `esp32_ota`는 `aqmon-f9d0.local`, `esp32_st7789_ota`는 `aqmon-2d70.local`
 - 진행: `Authenticating...OK` → `Uploading: [====…] 100%` → `SUCCESS`
 - 올리는 동안 측정기 화면·센서·HTTP API가 잠깐 멈춤. 끝나면 스스로 재부팅 (정상)[^ota-wdt]
 - fw 0.3.4부터 측정기 화면에 "펌웨어 업데이트 중" 상자와 진행 %가 뜸. **새 기능은 그다음 OTA부터 보임**: 상자를 그리는 건 지금 기기에 들어 있는 (받는 쪽) 펌웨어라, 0.3.3에서 0.3.4로 올릴 때는 상자가 없음

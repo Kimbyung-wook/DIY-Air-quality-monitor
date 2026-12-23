@@ -69,7 +69,8 @@
 | 빌드 환경 | 무엇을 봄 | 문서 |
 |---|---|---|
 | `env:esp32_i2cscan` | I2C 주소 0x44·0x62·0x6B | [project-log](../project-log.md) |
-| `env:esp32_tfttest` | 화면 판별·터치 | [project-log](../project-log.md) |
+| `env:esp32_tfttest` | 화면 판별·터치 (이전 화면 ILI9341) | [project-log](../project-log.md) |
+| `env:esp32_st7789_tfttest` | 화면·터치·터치 보정 (이번 화면 ST7789 고정, DEC-HW-26, 03d9039) | [firmware-upload.md](../firmware-upload.md) |
 | `env:esp32_sensortest` | 화면 없이 센서 배선 (I2C·풀업·값, 손납땜 중 확인용, 3980797) | [bringup-sensor-test.md](../bringup-sensor-test.md) |
 
 ## 본 보드 변경으로 생긴 미결 (2026-12-04, DEC-HW-14)
@@ -147,12 +148,12 @@
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest | VER-HW-01 (H) | 구현 · 실물 미확인 |
+| REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02, DEC-HW-26 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest·esp32_st7789_tfttest | VER-HW-01 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70, 2026-12-23) |
 | REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/board.h (보드 기능 플래그, 보드 매크로 없으면 #error), include/pins_esp32s3.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
 | REQ-HW-03 | DES-HW-01, DES-HW-11, DES-FAB-01~02 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14, DEC-HW-20, DEC-HW-21, DEC-HW-22, DEC-HW-23, DEC-HW-24, DEC-HW-25 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/old/case-layout/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
 | REQ-HW-04 | DES-HW-01 | DEC-HW-10 | docs/draft/v2/fold-panel-top.svg (SHT45는 판 3, 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
-| REQ-HW-06 | DES-HW-02 | — | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 미확인 |
+| REQ-HW-06 | DES-HW-02 | DEC-HW-26 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70 책상 위, 케이스 장착 미확인, 2026-12-23) |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v2/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
 | REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check, docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
 | REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |

@@ -663,12 +663,13 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 부팅 때 컨트롤러를 읽어 ILI9341/ST7789를 고르고, 화면·터치를 180° 돌림.
 
-만족: REQ-HW-01·06 · 결정: DEC-HW-02, DEC-HW-03
+만족: REQ-HW-01·06 · 결정: DEC-HW-02, DEC-HW-03, DEC-HW-26
 
 - 판별: 부팅 때 RDDID(0x04)·RDDST(0x09)를 읽어 ILI9341/ST7789 선택
   - MISO 필요, 실패 시 ILI9341
   - 강제: `-DAQ_TFT_FORCE_*`
   - 색 보정: `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`
+  - 화면 칩별 빌드 환경 (DEC-HW-26, 2026-12-23): `env:esp32*` = ILI9341 자동 판별, `env:esp32_st7789*` = ST7789 고정 + 반전 뒤집기 (칩 ID를 못 읽는 모듈, aqmon-2d70)
 - 방향: `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`)
   - 거꾸로면 `-DAQ_TFT_ROTATION=0`
   - 시리얼 `[tft]` 로그

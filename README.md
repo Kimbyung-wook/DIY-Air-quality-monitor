@@ -70,11 +70,12 @@ flowchart LR
 
 | 빌드 환경 | 용도 |
 |---|---|
-| `esp32` | 본 펌웨어, USB로 올림 (처음 한 번) |
+| `esp32` | 본 펌웨어, USB로 올림 (처음 한 번). 이전 화면 (ILI9341) |
 | `esp32_ota` | 본 펌웨어, Wi-Fi로 올림 (`AQ_OTA_TOKEN` 필요) |
 | `esp32_sensortest` | 화면 없이 센서 배선 점검 ([안내](docs/bringup-sensor-test.md)) |
 | `esp32_i2cscan` | I2C 주소 확인 |
 | `esp32_tfttest` | 화면 판별·터치 확인 |
+| `esp32_st7789` · `esp32_st7789_ota` · `esp32_st7789_tfttest` | 위 셋의 이번 화면 (ST7789) 판: 칩 고정 + 색 반전 뒤집기, 기기 `aqmon-2d70`[^st7789] |
 | `native` | 하드웨어 없는 단위 테스트 (`pio test -e native`) |
 
 - USB로 올리기: **BOOT를 누른 채 EN을 눌렀다 뗌** → `pio run -e esp32 -t upload` (esptool `--before no_reset`)
@@ -115,4 +116,5 @@ flowchart LR
 [^power]: 5V 2A 충전기 권장, 보드 USB-C 포트로 급전. 배터리·충전·승압 회로는 2026-12-02 제외.
 [^input]: PIR·조도·엔코더·배터리는 2026-12-02 제외. 화면은 첫 터치로 켜지고 유지 시간 뒤 꺼짐.
 [^cost]: 보유품 없이 전부 새로 산다고 보고, 묶음은 쓰는 만큼만 나눈 값. 충전기·케이블·배송비 제외. PCB 보드 안은 SEN68 + 보유 SCD41 모듈, PCB만 받아 직접 납땜. 자세히 [docs/cost.md](docs/cost.md).
+[^st7789]: 같은 판매 모듈인데 칩이 달라 칩 ID를 못 읽음 (2026-12-23, DEC-HW-26). 어느 쪽인지는 [firmware-upload.md](docs/firmware-upload.md#한눈에-보기).
 [^excluded]: 2026-12-02 제외. 조도 VEML7700 (포토다이오드, I2C 0x10), 사람 감지 AM312 (PIR, GPIO), 배터리 MAX17048 (연료게이지, I2C 0x36).
