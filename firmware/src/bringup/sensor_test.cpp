@@ -42,6 +42,33 @@ void busRecoverEveryBlock() {
                 (!sda || !scl) ? "  ← 선이 LOW: 풀업·납땜 브리지·센서가 버스를 잡음" : "");
 }
 
+// 선 자체 점검: Wire를 잠깐 놓고 내부 풀업·풀다운을 번갈아 걸어 읽음 (2026-12-23 사용자: 아무것도 안 꽂아도 버스오류)
+//   풀업 HIGH·풀다운 LOW = 선이 떠 있음 (아무것도 안 꽂힘, 외부 풀업 없음 → I2C 응답 없음이 정상)
+//   풀다운에도 HIGH    = 외부 풀업 있음 (센서 보드가 꽂힘)
+//   풀업에도 LOW       = 무언가 선을 GND로 당김 (납땜 브리지·GND와 닿음·장치가 잡음)
+const char* lineWord(bool up, bool down) {
+  if (!up) return "GND로 붙음";
+  if (down) return "외부 풀업 있음";
+  return "떠 있음(연결 없음)";
+}
+void lineTest() {
+  Wire.end();
+  int up[2], down[2];
+  const int pins[2] = {PIN_I2C_SDA, PIN_I2C_SCL};
+  for (int i = 0; i < 2; ++i) {
+    pinMode(pins[i], INPUT_PULLUP);
+    delay(2);
+    up[i] = digitalRead(pins[i]);
+    pinMode(pins[i], INPUT_PULLDOWN);
+    delay(2);
+    down[i] = digitalRead(pins[i]);
+    pinMode(pins[i], INPUT);
+  }
+  Serial.printf("선     SDA(GPIO%d) %s, SCL(GPIO%d) %s  [풀업/풀다운에서 읽은 값 SDA %d/%d SCL %d/%d]\n", PIN_I2C_SDA,
+                lineWord(up[0], down[0]), PIN_I2C_SCL, lineWord(up[1], down[1]), up[0], down[0], up[1], down[1]);
+  // 이어서 busRecoverEveryBlock()이 Wire를 다시 시작함
+}
+
 // 주소에 직접 물어봄 (드라이버와 별개. ACK만 확인, 명령 없음)
 void rawPing() {
   static const uint8_t kAddr[] = {0x44, 0x62, 0x6B};
@@ -50,9 +77,9 @@ void rawPing() {
   for (int i = 0; i < 3; ++i) {
     Wire.beginTransmission(kAddr[i]);
     const uint8_t e = Wire.endTransmission();
-    Serial.printf(" 0x%02X %s %s,", kAddr[i], kName[i], e == 0 ? "ACK" : (e == 2 ? "NACK" : "버스오류"));
+    Serial.printf(" 0x%02X %s %s(%u),", kAddr[i], kName[i], e == 0 ? "ACK" : (e == 2 ? "NACK" : "버스오류"), e);
   }
-  Serial.println("  (NACK = 그 주소에 아무도 답하지 않음)");
+  Serial.println("  (NACK = 그 주소에 아무도 답하지 않음. 선이 떠 있으면 버스오류로 나올 수 있음)");
 }
 
 // OK / 없음 / 이상 (예열은 OK + 표시)
@@ -108,6 +135,7 @@ void printBlock(uint32_t now) {
   Serial.printf("\n==== %.0f초 ====\n", t);
 
   // 0. 매번 버스 복구 + 직접 응답 확인 (SEN68 등이 버스를 잡거나 늦게 깨어날 때)
+  lineTest();
   busRecoverEveryBlock();
   rawPing();
 
