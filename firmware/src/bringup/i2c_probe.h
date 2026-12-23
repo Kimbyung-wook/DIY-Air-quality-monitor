@@ -4,6 +4,8 @@
 
 #include <Arduino.h>
 
+#include "bus.h"  // sensors::kI2cHz (AQ_I2C_HZ)
+
 namespace probe {
 
 constexpr int kMaxFound = 16;
@@ -33,7 +35,7 @@ struct ScanReport {
 
 // 버스 점검 → 스캔 → 기대 장치 식별. log가 있으면 같은 내용을 텍스트로 출력.
 // 보정·설정 저장 같은 쓰기 명령은 보내지 않는다. SCD41은 시리얼을 읽으려고 stop_periodic_measurement만 보냄.
-void run(ScanReport* out, Print* log, uint32_t i2c_hz = 100000);
+void run(ScanReport* out, Print* log, uint32_t i2c_hz = sensors::kI2cHz);
 
 // 예상 밖 주소 설명 (모르면 "예상 밖 장치")
 const char* describe(uint8_t addr);

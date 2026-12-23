@@ -8,8 +8,14 @@
 
 namespace sensors {
 
-// I2C 버스 속도 (SEN68·SCD41·SHT45 공용). 화면의 I2C 스캔 표시도 이 값을 씀
-constexpr uint32_t kI2cHz = 100000;
+// I2C 버스 속도 (SEN68·SCD41·SHT45 공용). 화면의 I2C 스캔 표시도 이 값을 씀.
+// 빌드 옵션 -DAQ_I2C_HZ=50000 으로 낮출 수 있음 (2026-12-23 사용자 "통신속도 낮추는 것도 가능하면 해줘":
+// 안테나 가까운 선에 Wi-Fi 잡음이 섞여 CRC·NACK 오류. 세 센서 모두 최대 100kHz 표준 모드, 더 느려도 됨)
+#ifndef AQ_I2C_HZ
+#define AQ_I2C_HZ 100000
+#endif
+constexpr uint32_t kI2cHz = AQ_I2C_HZ;
+static_assert(kI2cHz >= 10000 && kI2cHz <= 100000, "I2C 속도는 10~100kHz (센서 표준 모드)");
 
 // I2C 선 상태 (2026-12-23 사용자 "선 상태 추가"): Wire를 놓고 내부 풀업·풀다운을 번갈아 걸어 읽은 값으로 가림
 //   PulledUp = 풀다운에도 HIGH → 외부 풀업 있음 (센서 보드가 꽂힘, 정상)
