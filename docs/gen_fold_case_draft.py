@@ -2573,6 +2573,13 @@ TFT_NETS = [("VCC", "5V", "J1", "5V"), ("GND", "GND", "J3", TFT_GND_PIN), ("CS",
             ("DC", "DC", "J1", "26"), ("SDI(MOSI)", "MOSI", "J3", "23"), ("SCK", "SCK", "J3", "18"), ("LED", "LED", "J1", "32"),
             ("SDO(MISO)", "MISO", "J3", "19"), ("T_CLK", "SCK", "J3", "18"), ("T_CS", "TCS", "J1", "33"), ("T_DIN", "MOSI", "J3", "23"),
             ("T_DO", "MISO", "J3", "19"), ("T_IRQ", "TIRQ", "J3", "4")]
+# TFT 신호선 = 실물 선 색 (사용자 2026-12-23 "내가 가진 와이어가 노초파 밖에 없어서", "폴드 판 배선 그림에도 이 색으로 표시해줘").
+# 기준: docs/gen_tft_wire_colors.py WIRES (5e6738a). 같은 망 (MOSI T06·T12, SCK T07·T10, MISO T09·T13)은 같은 색. 같은 색은 T 번호로 구분.
+# WC (다른 선, cad·review도 씀)는 그대로 두고 TFT 그림에서만 씀. T01 VCC·T02 GND는 WC 그대로
+TFT_Y, TFT_G, TFT_B = "#f9c80e", "#43a047", "#1e88e5"
+TFT_WC = {"RST": TFT_Y, "MOSI": TFT_Y, "LED": TFT_Y, "DC": TFT_G, "SCK": TFT_G, "TIRQ": TFT_G, "CS": TFT_B, "MISO": TFT_B, "TCS": TFT_B}
+TFT_TXT = {TFT_Y: "#9a7400", TFT_G: "#2e7d32", TFT_B: "#1565c0"}   # 흰 바탕 글자 (노랑은 어둡게)
+tft_wc = lambda net: TFT_WC.get(net, WC[net])
 
 
 def wiring_check():
@@ -2878,25 +2885,27 @@ def draw_wiring():
     for i, (pn, net, row, mp) in enumerate(TFT_NETS):
         yy = ly0 + i * 21
         sv.circle(tx0 + 8, yy - 4, 6, "#d4af37", "#6b5a1e", 1)
-        sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, WC[net], 4, 'stroke-linecap="round"')
-        sv.text(tx0 + 66, yy, pn, 11, "#263238", 700)
-        sv.text(tx0 + 150, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else (row + ' ' + mp.split('@')[0] + (' ' + mp.split('@')[1] + '번' if '@' in mp else '') + ' 납땜'))}", 11, WC[net] if net not in ("SCL", "TIRQ") else "#555", 700)
+        sv.line(tx0 + 16, yy - 4, tx0 + 60, yy - 4, tft_wc(net), 4, 'stroke-linecap="round"')
+        sv.text(tx0 + 66, yy, f"T{i + 1:02d} {pn}", 11, "#263238", 700)
+        sv.text(tx0 + 172, yy, f"→ {'IO' + mp if mp.isdigit() else ('레인 ' + mp + ' (듀폰)' if row == 'LANE' else (row + ' ' + mp.split('@')[0] + (' ' + mp.split('@')[1] + '번' if '@' in mp else '') + ' 납땜'))}", 11, TFT_TXT.get(tft_wc(net), WC[net] if net != "GND" else "#555"), 700)
     warn(tx0, ly0 + len(TFT_NETS) * 21 + 6, "TFT 핀 순서·이름 (모듈 인쇄)", size=10)
     # 보드 쪽 TFT 꼬리 (판1 핀에서 짧게 + 이름표)
     tails = {}
-    for pn, net, row, mp in TFT_NETS:
+    for i, (pn, net, row, mp) in enumerate(TFT_NETS):
         if row == "LANE":
             continue
-        tails.setdefault((row, mp), (net, pn))
-    for (row, mp), (net, pn) in tails.items():
+        tails.setdefault((row, mp), (net, []))[1].append(f"T{i + 1:02d}")
+    for (row, mp), (net, tn) in tails.items():
         x, y = P("P1", *mcu_pin(row, mp))
         dy = 30 if row == "J1" else -30
         sv.line(x, y, x, y + dy, "#fff", 6, 'stroke-linecap="round"')
-        sv.line(x, y, x, y + dy, WC[net], 3.4, 'stroke-linecap="round"')
-        tag = {"5V": "TFT VCC", TFT_GND_PIN: "TFT GND", "27": "CS", "25": "RST", "26": "DC", "32": "LED", "33": "T_CS", "23": "MOSI", "19": "MISO", "18": "SCK", "4": "T_IRQ"}[mp]
+        sv.line(x, y, x, y + dy, tft_wc(net), 3.4, 'stroke-linecap="round"')
+        # 이름표: 핀 이름 + T 번호 (한 줄에 하나, 같은 핀 두 가닥이면 두 줄). J1은 아래로, J3은 위로 쌓음
+        labs = [mp.split("@")[0]] + tn
         ty_ = y + dy + (12 if row == "J1" else -6)
-        for j, t in enumerate((mp.split("@")[0], tag) if row == "J1" else (tag, mp.split("@")[0])):
-            sv.text(x, ty_ + j * 10, t, 8 if j == (1 if row == "J1" else 0) else 9, {"SCL": "#9ccc65", "TIRQ": "#9ccc65", "GND": "#cfd8dc"}.get(net, WC[net]), 700, "middle",
+        for j, t in enumerate(labs if row == "J1" else labs[::-1]):
+            is_pin = t == labs[0]
+            sv.text(x, ty_ + (j if row == "J1" else j - len(labs) + 1) * 10, t, 9 if is_pin else 8, {"GND": "#cfd8dc"}.get(net, tft_wc(net)), 700, "middle",
                     'stroke="#1c1c1e" stroke-width="3" paint-order="stroke"')
     # 양면 폼 테이프 1T 자리 (2026-12-12 사용자): 부품 아래 (판 쪽), 노랑 점선
     tape_pnl = {"SEN68": "P3", "SHT45": "P3", "SCD41 받침 ↔ 판2": "P2"}
@@ -2911,13 +2920,17 @@ def draw_wiring():
     sv.text(lx, ly, "선 색", 14, weight=700)
     legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력 · TFT VCC는 보드 5V 핀 직접)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
               ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"), ("TXD", "ZE07 TXD → IO16 (UART1 RX)"),
-              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
+              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)"),
+              ("TFTW", "TFT 신호선 = 실물 선 색 (노랑·초록·파랑 세 색, docs/tft-wire-colors.svg), 같은 색은 T 번호로")]
     for i, (k, t) in enumerate(legend):
         xx, yy = lx + (i % 3) * 470, ly + 24 + (i // 3) * 24
         if k == "QT":
             sv.line(xx, yy - 4, xx + 40, yy - 4, "#212121", 12)
             for j, c in enumerate(("#90a4ae", "#e53935", WC["SDA"], WC["SCL"])):
                 sv.line(xx, yy - 7.75 + j * 2.5, xx + 40, yy - 7.75 + j * 2.5, c, 1.6)
+        elif k == "TFTW":
+            for j, c in enumerate((TFT_Y, TFT_G, TFT_B)):
+                sv.line(xx + j * 14, yy - 4, xx + j * 14 + 11, yy - 4, c, 4, 'stroke-linecap="round"')
         elif k == "GH":
             sv.line(xx, yy - 4, xx + 40, yy - 4, "#78909c", 10, 'stroke-linecap="round"')
             sv.line(xx, yy - 4, xx + 40, yy - 4, "#eceff1", 6, 'stroke-dasharray="2 2"')
