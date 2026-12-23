@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-23 새 NodeMCU(aqmon-2d70)·새 TFT 모듈: 칩 ID를 못 읽음 (RDDID 0xFFB38181) → ST7789 고정 시 방향 정상, 흰 배경 → 색 반전 뒤집기로 정상, 터치 보정 뒤 동작 (사용자 "1번 반전 잘 됐고", "터치도 잘 되는걸 확인했어"). 빌드 환경을 화면 칩별로 나눔: env:esp32* = 이전 화면 ILI9341, env:esp32_st7789* = 이번 화면 (사용자 "이전에 쓴 디스플레이와, 이번 디스플레이 칩용으로 분류하면 되겠어.") — 문서 영향: README.md, docs/firmware-upload.md, docs/spec/decisions.md, docs/VERIFY_LOG.md, docs/spec/traceability.md — 반영: ☐
 - [확인] 2026-12-23 v2 TFT 전원을 레인 칸 4 대신 NodeMCU 5V 핀·GND 핀에서 직접 받음 (5V·J1 열림 그대로, 레인 칸 4는 빔, GND 핀 자리는 도면에서 정함)(사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야." → 5V/3V3 비교 설명 뒤 "5V 핀") — 문서 영향: docs/spec/decisions.md DEC-PWR-07, docs/spec/design.md DES-PWR-01·DES-HW-01, docs/wiring-harness.md T01·T02, docs/build-manual.md §5.6, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-21 README를 입구 요약으로 줄임 (576 → 118줄), 전원·배선·케이스·소프트웨어 그림과 저장소 구조는 docs/architecture.md로 옮김, 핀·API 표는 design.md 링크로(사용자 "README.md 파일이 좀 길던데, 핵심만 간결하게, 개조식으로 구조화해서 작성해줄 수 있어?") — 문서 영향: README.md, docs/architecture.md — 반영: ☑
 - [확인] 2026-12-17 PCB 저항 자리 16곳 유지 (12곳은 0Ω·패턴·예비 자리)(사용자 "아하~ 0옴 저항을 다는 곳을 이야기하는거구나 오케이 알았어. 유지하자.") — 문서 영향: docs/spec/decisions.md#dec-pcb-16, docs/project-log.md — 반영: ☑
