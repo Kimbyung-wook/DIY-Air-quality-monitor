@@ -182,7 +182,14 @@ void test_sen68_missing() {
   run(d, t, 12000);
   TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
   TEST_ASSERT_TRUE(d.stats().restarts >= 2);  // 5초마다 다시 시도
-  TEST_ASSERT_FALSE(d.takeRecoveryRequest());  // 원래 없던 장치는 버스 복구 안 함
+  // 한 번도 응답 안 한 장치: 처음 kInitRecoveries번 실패까지는 복구 요청 (부팅 때 SDA 붙잡힘 대비, 2026-12-23)
+  TEST_ASSERT_TRUE(d.takeRecoveryRequest());
+  run(d, t, 40000);  // 초기화 실패가 kInitRecoveries번을 넘김
+  TEST_ASSERT_TRUE(d.stats().restarts > Sen68Driver::kInitRecoveries);
+  d.takeRecoveryRequest();
+  run(d, t, 60000);
+  TEST_ASSERT_FALSE(d.takeRecoveryRequest());  // 그 뒤로는 아예 없는 장치 때문에 복구하지 않음
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
   TEST_ASSERT_TRUE(isnan(r.pm25));
 }
 
@@ -592,7 +599,8 @@ void test_hub_all_sensors() {
   int ok = 0;
   for (size_t i = 0; i < g_changes.size(); ++i) ok += g_changes[i].to == State::Ok;
   TEST_ASSERT_EQUAL(kCount, ok);
-  TEST_ASSERT_EQUAL(0, bus.recover_count);
+  TEST_ASSERT_EQUAL(1, bus.recover_count);  // 부팅 때 한 번 (begin)
+  TEST_ASSERT_EQUAL_UINT32(0, hub.recoveries());  // 화면 "버스 복구 N회"에는 안 셈
 
   // SHT45 끊김 → Error 알림 + 버스 복구 1번
   g_changes.clear();
@@ -603,7 +611,7 @@ void test_hub_all_sensors() {
   for (size_t i = 0; i < g_changes.size(); ++i)
     saw |= g_changes[i].id == kSht45 && g_changes[i].from == State::Ok && g_changes[i].to == State::Error;
   TEST_ASSERT_TRUE(saw);
-  TEST_ASSERT_TRUE(bus.recover_count >= 1 && bus.recover_count <= 2);  // 10초에 최대 1번
+  TEST_ASSERT_TRUE(bus.recover_count >= 2 && bus.recover_count <= 3);  // 부팅 1번 + 10초에 최대 1번
 }
 
 void test_hub_scan() {

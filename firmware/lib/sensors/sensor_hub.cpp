@@ -24,6 +24,10 @@ SensorHub::SensorHub(I2cBus& i2c, ByteStream* ze07, const HubConfig& cfg)
 
 void SensorHub::begin(uint32_t now) {
   r_ = Readings();
+  // 부팅 때 버스 복구 한 번 (2026-12-23 사용자 "고쳐 주세요": 전원 켤 때 SDA가 종종 GND에 붙음).
+  // ESP32만 다시 시작돼 센서가 전송 도중 SDA를 잡고 있으면 SCL 9펄스 + STOP으로 풂.
+  // 화면의 "버스 복구 N회"(recoveries_)에는 세지 않음 (매 부팅 경고색 방지)
+  i2c_.recover();
   scd41_.setAltitude(cfg_.altitude_m);
   sen68_.setTempOffset(cfg_.sen68_temp_offset_c);
   sen68_.begin(now);

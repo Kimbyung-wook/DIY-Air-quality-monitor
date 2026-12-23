@@ -26,7 +26,8 @@ struct DriverStats {
 class DriverBase {
  public:
   static const uint8_t kMaxFails = 3;       // 연속 실패 허용 횟수 (그 다음 Error)
-  static const uint32_t kRetryMs = 5000;    // Missing·Error에서 다시 초기화하기까지
+  static const uint32_t kRetryMs = 5000;
+  static const uint32_t kInitRecoveries = 3;  // 한 번도 응답 안 한 장치의 초기화 실패 때 복구 요청 횟수    // Missing·Error에서 다시 초기화하기까지
   static const uint32_t kFailRetryMs = 100; // 한 번 실패 후 다시 시도까지
 
   State state() const { return state_; }
@@ -62,7 +63,9 @@ class DriverBase {
   void failInit(uint32_t now) {
     ++stats_.restarts;
     fails_ = 0;
-    if (ever_ok_) want_recovery_ = true;
+    // 응답하던 장치가 실패하면 늘 복구 요청. 한 번도 응답 안 한 장치도 처음 kInitRecoveries번은 요청
+    // (부팅 직후 SDA가 붙잡힌 경우 대비, 2026-12-23. 아예 없는 장치 때문에 계속 복구하지 않게 횟수 제한)
+    if (ever_ok_ || stats_.restarts <= kInitRecoveries) want_recovery_ = true;
     enter(ever_ok_ ? State::Error : State::Missing);
     waitMs(now, kRetryMs);
     restart();
