@@ -33,7 +33,9 @@ I2C 3개는 같은 버스·같은 센서 3.3V 레일, ZE07만 5V·UART.
 | ZE07-CO | **5V** | 1초 (모듈이 자동 송신) | `lib/ze07`, `lib/sensors/ze07_driver` |
 
 - I2C 핀: SDA GPIO 21, SCL GPIO 22 (DEC-HW-14)[^i2c-pins]
-- I2C 속도: **100kHz 고정** (DEC-HW-06)[^i2c-speed]
+- I2C 속도: **100kHz** 기본, 빌드 옵션 `AQ_I2C_HZ`로 10~100kHz (DEC-HW-06)[^i2c-speed]
+  - `env:esp32_st7789*`만 50kHz, `env:esp32*`는 100kHz. I2C 스캔 화면 맨 위 줄에 속도 표시
+  - 50kHz로도 오류가 줄지 않아 오류 해결책으로 쓰지 않음[^i2c-50k]
 - 외부 풀업: 불안정할 때만 4.7kΩ
 - 센서 3.3V: AMS1117-3.3 모듈 레일 (DEC-PWR-06)[^rail]
 - ZE07: 5V 레인에서 직접 받음. 연결은 UART1 RX GPIO 16 ← ZE07 TXD
@@ -252,7 +254,8 @@ SHT45를 못 쓸 때 다른 센서 온습도로 대신함. 코드 `lib/bridge/te
 [^device]: 근거: `docs/project-log.md` bring-up 기록 (SCD41 변종 0x1441, 부팅 로그 SHT45·SCD41 상태 Ok, SEN68 연결). 옛 문구: "실물 확인 전이라 동작은 데이터시트와 단위 시험으로만 확인함". 세부 동작(팬 세정·FRC 등)은 아직 실물 미확인 (traceability REQ-SEN).
 [^scan-env]: 옛 S3는 `env:i2cscan`.
 [^i2c-pins]: 본 보드 NodeMCU-32S 기준 (2026-12-04). 옛 S3는 GPIO 1·2.
-[^i2c-speed]: SEN6x 최대 100 kbit/s.
+[^i2c-speed]: SEN6x 최대 100 kbit/s. 2026-12-23까지는 100kHz 고정 (사용자 "통신속도 낮추는 것도 가능하면 해줘."), a9cf2ee.
+[^i2c-50k]: aqmon-2d70에서 50kHz로 낮춰도 센서 3개 연결 때 NACK·CRC 오류가 줄지 않음 (178초에 버스 복구 17번) → 오류 해결책 아님. SEN68만 연결하면 오류 0 (사용자 2026-12-24 "SEN68 만 연결하고 SHT45와 SCD41 은 연결 제외하니까 잘 되네.") → 원인은 SHT45·SCD41 또는 그 배선 (W17·W18), 어느 쪽인지 미확인.
 [^rail]: MCU 레일과 분리.
 [^sen-boot]: 통신 가능까지 typ 100ms (Table 1).
 [^sen-serial]: 가품·배선 확인용. 기기 정보 화면에 표시.
