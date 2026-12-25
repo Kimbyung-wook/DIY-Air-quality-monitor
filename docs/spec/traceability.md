@@ -9,15 +9,15 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함, 전체 203 = 유효 179 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인, 전체 203 = 유효 179 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
-| 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
-| 실물 부분 확인 | 20 | 구현 · 실물 부분 확인 13, 구현 · 시험 통과 · 실물 부분 확인 7 |
-| 실물 미확인 | 99 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 5 |
+| 실물 확인 | 20 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 8 |
+| 실물 부분 확인 | 21 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 7 |
+| 실물 미확인 | 98 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 4 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
-| 미검증 | 3 | 실측·장시간 시험 필요 |
+| 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
 | 확인 대기 | 5 | 후보 REQ-UI-57~61 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
 | 제외 | 1 | 승인 전에 뺀 후보 REQ-HW-20 (부저, 2026-12-17). 전체·유효·폐기 수에 안 셈 |
@@ -27,14 +27,14 @@
 
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
-| [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 0 | 6 | 1 | 1 | 2 | 0 |
+| [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 1 | 6 | 1 | 0 | 2 | 0 |
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 5 | 12 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
-| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 11 | 0 | 0 | 0 | 2 |
+| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 1 | 10 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
 | [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 
@@ -96,7 +96,7 @@
 | REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
-| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 미검증 |
+| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0, 2026-12-25)[^sys-07] |
 | REQ-SYS-08 | DES-SYS-03 | — | src/main.cpp (task_wdt) | H | VER-SYS-08 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-09 | DES-SYS-03 | — | src/main.cpp, lib/api | test_api | VER-SYS-09 (T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`, `formatLocalClockTz`), lib/api, src/display/screen_info.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz, test_format_local_clock_with_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인[^sys-10] |
@@ -318,7 +318,7 @@
 | REQ-ST-17 | DES-ST-06 | DEC-SEC-06 | edge-driver/src/init.lua (`subscribe` 401, `refresh`) | Edge test_driver_flow (받은 토큰 401 → 지우고 다시 페어링) | VER-ST-17 (T) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-ST-18 | DES-ST-06, DES-NET-03 | DEC-ST-05 | edge-driver/src/init.lua (`resubscribe_reason`), lib/api (`buildStatus` `hub_registered`·`time_synced`) | Edge test_driver_flow (hub_registered·time_synced false, uptime 감소), test_api (test_status_json) | VER-ST-18 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S·Hub v3)[^st-18] |
 | REQ-ST-19 | DES-ST-02 | DEC-ST-06 | edge-driver/src/aq/discovery.lua (`handler`) | Edge test_driver_flow (못 찾으면 아무 기기도 만들지 않음, 예전 수동 기기가 있어도 그대로) | VER-ST-19 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-19] |
-| REQ-ST-20 | DES-ST-05, DES-ST-03 | DEC-ST-07 | edge-driver/src/aq/refresh.lua, src/init.lua (`emit_all`) | Edge test_refresh (8개), test_driver_flow (5분 갱신 2개) | VER-ST-20 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-ST-20 | DES-ST-05, DES-ST-03 | DEC-ST-07 | edge-driver/src/aq/refresh.lua, src/init.lua (`emit_all`) | Edge test_refresh (8개), test_driver_flow (5분 갱신 2개) | VER-ST-20 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-20] |
 | REQ-ST-21 | DES-ST-05 | DEC-ST-08 | edge-driver/src/aq/presence.lua, src/init.lua (`update_presence`·`emit_all`·`info_changed`), src/aq/refresh.lua (`mark_pending`), profiles (16개), tools/gen_profiles.py | Edge test_presence (9개), test_refresh (1개), test_driver_flow (3개), 연동 (프로필 16개 최신) | VER-ST-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-ST-02 | DES-ST-02 | DEC-ST-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-ST-19 (2026-12-08)[^st-02] |
 | REQ-ST-90 | — | DEC-ST-04 | — | — | — | 폐기 (앱 자동화) |
@@ -398,6 +398,8 @@
 [^st-01]: 2026-12-03, NodeMCU-32S·Hub v3, 앱 주변 기기 검색으로 `aqmon-f9d0` 생성
 [^st-02]: 폐기 전 상태: 구현 · 실물 부분 확인. 2026-12-03, NodeMCU-32S, 기기 IP preference 입력으로 폴링 동작. IP 입력 필요 기기 생성 경로는 미확인. preference 폴링은 예전 수동 기기에 그대로 남음
 [^st-19]: 2026-12-08, Hub v3, 측정기 꺼진 상태로 앱 주변 기기 검색 → 새 기기 0개, logcat `기기 추가 안 함` (VERIFY_LOG)
+[^st-20]: 2026-12-25, Hub v3·aqmon-2d70, 드라이버 8a4651b. 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (PM 확인, VERIFY_LOG)
+[^sys-07]: SCD41·SHT45가 빠진 부분 시험. 센서 전체 24시간 시험은 남음 (SHT45 더한 시험 12-25 09:40부터 진행 중). 상세 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md)
 [^st-04]: 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링
 [^st-05]: 2026-12-03, NodeMCU-32S·Hub v3, devices:status에 CO2·온도·PM2.5 값. 나머지 capability·CO는 미확인, ZE07 미연결
 [^st-07]: 2026-12-03, NodeMCU-32S·Hub v3, 센서 상태 "ze07: 없음"

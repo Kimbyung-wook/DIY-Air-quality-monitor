@@ -12,6 +12,8 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 Edge 5분 갱신 실물 확인: 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (8a4651b, aqmon-2d70·Hub v3, PM 확인). 숨김 (0830b3d, 09:25 설치)은 확인 전 — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md — 반영: ☑
+- [확인] 2026-12-25 24시간 시험 (aqmon-2d70, SEN68 + ZE07만, 23시간 52분): 통신 오류·버스 복구·재시작·응답 끊김 0 → REQ-SYS-07 부분. SCD41·SHT45 포함 시험은 남음, SHT45 더한 시험 진행 중 (d20d053)(사용자 "앞으로 약 24시간동안 켜둘테니, 로그를 계속 수집해서 분석해줘. 전압은 계측할 수 없는데 나머지에 대해서 오류들을 검토해줘") — 문서 영향: docs/VERIFY_LOG.md#기록, docs/spec/traceability.md, docs/measurements/2026-12-25-soak-24h.md — 반영: ☑
 - [확인] 2026-12-25 Edge: 1시간 넘게 보고 없는(null) 측정값 묶음 (CO2·CO·온습도·SEN68)을 앱에서 숨기고 값이 오면 다시 보임, 프로필 16개를 try_update_metadata로 바꿈 (0830b3d, Edge 109 통과, 허브 설치·앱 확인 전)(사용자 "1시간 이상 보고 되지 않은 값이면 안나오게 해줄래? Co2 수치가 계속 떠있어서 오해가 생기겠어.") — 문서 영향: docs/spec/requirements.md#8-smartthings-edge-드라이버-st, docs/spec/design.md, docs/spec/decisions.md#dec-st-08, docs/spec/traceability.md, docs/edge/install.md — 반영: ☑
 - [확인] 2026-12-25 Edge: 값이 그대로여도 5분마다 앱에 갱신 (`state_change`, capability·속성별, 센서 상태 문구 제외, null 계속 안 보냄, 8a4651b, Edge 95 통과, 허브 설치·앱 확인 전)(사용자 "그리고 스마트싱스에 미세먼지를 제외한 다른 정보들의 업데이트가 매우 늦던데, 원인을 찾아줄래?" → "5분마다 갱신") — 문서 영향: docs/spec/requirements.md#8-smartthings-edge-드라이버-st, docs/spec/design.md, docs/spec/decisions.md#dec-st-07, docs/spec/traceability.md, docs/edge/install.md — 반영: ☑
 - [확인] 2026-12-23 I2C 속도를 빌드 옵션 `AQ_I2C_HZ`로 (기본 100kHz, 10~100kHz), `env:esp32_st7789*`만 50kHz (a9cf2ee). 50kHz로도 센서 3개 연결 때 오류는 줄지 않음, SEN68만 연결하면 오류 0 (2026-12-24 사용자 "SEN68 만 연결하고 SHT45와 SCD41 은 연결 제외하니까 잘 되네.")(사용자 "통신속도 낮추는 것도 가능하면 해줘.") — 문서 영향: docs/sensors.md 공통, docs/spec/design.md DES-HW-04, docs/spec/decisions.md DEC-HW-06, docs/VERIFY_LOG.md, docs/spec/traceability.md REQ-SEN-10 — 반영: ☑
