@@ -26,6 +26,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   bridge::fillInfoFromHub(hub_, x);
   bridge::fillVocDebug(hub_.readings(), millis(), &x->voc_debug);  // SEN68 VOC 기록용 (사용자 2026-12-25)
   bridge::fillI2cScanLog(hub_.i2cPatrol(), millis(), &x->i2c_scan);  // 주기 I2C 점검 (사용자 2026-12-25)
+  x->i2c_scan.log_end = hub_.i2cLog().end();
   x->tz_offset_min = c.tz_offset_min;
   // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)
   x->free_heap_min_boot = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -55,6 +56,14 @@ bool ApiBackend::onHubTime(uint32_t epoch) {
 void ApiBackend::onPaired(const char* ip) {
   Serial.printf("[api] 허브 연결: %s 에 토큰을 건넴 (창 닫음)\n", ip);
   redraw_();  // 토큰 화면에 "허브에 연결됨"
+}
+
+// GET /api/i2c_log (사용자 2026-12-25): 사건 고리 버퍼 한 쪽
+bool ApiBackend::i2cLog(bool has_since, uint32_t since, uint32_t now_ms, api::I2cLogPage* p) {
+  bridge::fillI2cLogPage(hub_.i2cLog(), has_since, since, now_ms, p);
+  p->boot_count = boot_.boot_count;
+  p->reset_reason = net::resetReasonKey(boot_.reason);
+  return true;
 }
 
 void ApiBackend::onStatusPolled(const char* ip) {

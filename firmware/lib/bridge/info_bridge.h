@@ -57,6 +57,42 @@ inline void fillI2cScanLog(const sensors::I2cPatrol& p, uint32_t now_ms, api::I2
   l->last_sda_high = p.last_sda_high;
   l->last_scl_high = p.last_scl_high;
   l->deferred = p.deferred;
+  l->skipped = p.skipped;
+  l->interval_ms = p.interval_ms;
+  l->fast_entries = p.fast_entries;
+  l->problems = p.problems;
+}
+
+// GET /api/i2c_log 한 쪽: since부터 최대 kMax개 (사용자 2026-12-25)
+inline void fillI2cLogPage(const sensors::I2cEventLog& log, bool has_since, uint32_t since, uint32_t now_ms,
+                           api::I2cLogPage* p) {
+  static_assert(static_cast<int>(api::I2cLogKind::Mode) == static_cast<int>(sensors::I2cEv::Mode), "사건 종류 순서");
+  static_assert(static_cast<int>(api::I2cLogKind::Boot) == static_cast<int>(sensors::I2cEv::Boot), "사건 종류 순서");
+  static_assert(static_cast<int>(api::I2cLogKind::Action) == static_cast<int>(sensors::I2cEv::Action), "사건 종류 순서");
+  static_assert(static_cast<int>(sensors::Action::Scd41FactoryReset) == 5, "api.cpp kAction 순서");
+  p->now_ms = now_ms;
+  p->cap = sensors::I2cEventLog::kCap;
+  p->first = log.first();
+  p->end = log.end();
+  uint32_t s = has_since ? since : p->first;
+  p->restart = s > p->end;  // 기기가 다시 켜져 번호가 0부터
+  p->lost = 0;
+  if (p->restart) s = p->first;
+  if (s < p->first) {
+    p->lost = p->first - s;
+    s = p->first;
+  }
+  p->from = s;
+  const uint32_t avail = p->end - s;
+  p->n = static_cast<int>(avail < static_cast<uint32_t>(api::I2cLogPage::kMax) ? avail : api::I2cLogPage::kMax);
+  for (int i = 0; i < p->n; ++i) {
+    const sensors::I2cEvent& e = log.at(s + static_cast<uint32_t>(i));
+    api::I2cLogEvent& o = p->ev[i];
+    o.ms = e.ms;
+    o.kind = static_cast<api::I2cLogKind>(e.kind);
+    o.arg = e.arg;
+    o.data = e.kind == sensors::I2cEv::Status ? sensors::unpackSen68Status(e.data) : e.data;
+  }
 }
 
 inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {

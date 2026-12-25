@@ -819,6 +819,8 @@ void setup() {
   hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
   hc.scd41_low_power = !conf.ui.scd41_fast;
   hc.scd41_asc = conf.ui.scd41_asc;
+  hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
+  hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
   g_hub_ptr = &sensors::setupSensors(hc);
   hub().setStateListener(onSensorState, nullptr);

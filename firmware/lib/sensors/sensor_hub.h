@@ -10,6 +10,7 @@
 #pragma once
 
 #include "fan_clean.h"
+#include "i2c_log.h"
 #include "scd41_driver.h"
 #include "sensor_actions.h"
 #include "sen68_driver.h"
@@ -28,6 +29,9 @@ struct HubConfig {
   // SEN68 자동 팬 세정 (REQ-SEN-13·15). 둘 다 통합 쪽 NVS에서 읽어 넣음
   uint8_t fan_clean_days = FanCleanSchedule::kDefaultDays;  // 0~30, 0 = 자동 청소 끔
   FanCleanRecord fan_clean;                                 // 마지막 세정 epoch·세정 뒤 누적 가동시간
+  // I2C 사건 기록 첫 항목 (기록은 RAM이라 재시작하면 사라짐 → 무엇 때문에 다시 켜졌는지 남김)
+  uint8_t boot_reason = 0;   // esp_reset_reason 값
+  uint32_t boot_count = 0;
 };
 
 // 기기 정보 화면·/api/info `fan_clean`용
@@ -70,10 +74,16 @@ struct I2cScanResult {
 // 예상 밖 주소 설명 ("SHT4x 주소 B형?" 등, 모르면 "예상 밖 장치")
 const char* describeI2cAddr(uint8_t addr);
 
-// 주기 I2C 점검 (기록용, 사용자 2026-12-25): kI2cPatrolMs마다 알려진 주소(kExpectedI2cAddrs)에 주소만 보내 ACK 확인,
+// 주기 I2C 점검 (기록용, 사용자 2026-12-25): 알려진 주소(kExpectedI2cAddrs)에 주소만 보내 ACK 확인,
 // SDA·SCL은 읽기만. 모든 드라이버가 응답을 기다리지 않을 때만 (끼어들지 않음). 결과는 센서 상태·재시도·버스 복구·
-// 통신 통계(DriverStats)에 섞지 않고 따로 셈. /api/info "i2c_scan"
+// 통신 통계(DriverStats)에 섞지 않고 따로 셈. /api/info "i2c_scan", 사건은 i2cLog() (GET /api/i2c_log)
+// 간격: 평소 kI2cPatrolMs. 문제(점검 NACK·선 LOW·드라이버 NACK/CRC/timeout·버스 복구)가 생기면 kI2cPatrolFastMs,
+// 문제 없이 kI2cPatrolCalmMs가 지나면 다시 평소. 부팅 뒤 한 번도 응답 안 한 센서(everOk false)는 문제로 안 셈.
+// SEN68 팬 세정 시작부터 측정 재개 뒤 kI2cPatrolCalmMs까지도 빠른 점검 (팬 최고 속도 때 버스 영향, 사용자 2026-12-25).
+// 세정 중 SEN68은 명령 사이에 응답을 기다리지 않으므로 나머지 주소·선은 점검하고 0x6B만 건너뜀
 constexpr uint32_t kI2cPatrolMs = 60000;
+constexpr uint32_t kI2cPatrolFastMs = 500;
+constexpr uint32_t kI2cPatrolCalmMs = 30000;
 struct I2cPatrol {
   uint32_t runs = 0;
   uint32_t last_ms = 0;                   // 마지막 점검 millis (runs 0이면 의미 없음)
@@ -84,6 +94,10 @@ struct I2cPatrol {
   bool lines_known = false;               // 선 읽기를 지원하는 버스
   bool last_sda_high = false, last_scl_high = false;
   uint32_t deferred = 0;                  // 드라이버가 바빠 미룬 poll 횟수 (점검이 계속 밀리는지 보려고)
+  uint32_t skipped = 0;                   // 선이 LOW라 ping을 안 한 점검 횟수 (runs에 포함)
+  uint32_t interval_ms = kI2cPatrolMs;    // 지금 간격
+  uint32_t fast_entries = 0;              // 빠른 점검으로 바뀐 횟수
+  uint32_t problems = 0;                  // 문제로 센 사건 수
 };
 
 typedef void (*StateListener)(Id id, State from, State to, void* ctx);
@@ -143,6 +157,13 @@ class SensorHub {
   Ze07Driver& ze07() { return ze07_; }
   uint32_t recoveries() const { return recoveries_; }
   const I2cPatrol& i2cPatrol() const { return patrol_; }
+  const I2cEventLog& i2cLog() const { return log_; }
+  // 다른 구획(센서 기능·드라이버 동작)이 사건을 남길 때 (I2cEv 종류·arg·data 뜻은 i2c_log.h).
+  // problem = true면 버스 문제로 세어 빠른 점검(0.5초)으로 바꿈
+  void logEvent(uint32_t now_ms, I2cEv kind, uint8_t arg, uint16_t data, bool problem = false) {
+    log_.add(now_ms, kind, arg, data);
+    if (problem) noteProblem(now_ms);
+  }
 
  private:
   State current(Id id) const;
@@ -168,7 +189,25 @@ class SensorHub {
   void pollAction(uint32_t now);
   I2cPatrol patrol_;
   uint32_t patrol_due_ = 0;
+  uint32_t last_problem_ms_ = 0;
+  bool problem_fast_ = false;
+  bool fan_tail_ = false;       // 세정 끝 뒤 kI2cPatrolCalmMs 동안
+  uint32_t fan_tail_until_ = 0;
+  bool line_low_[2] = {};       // 쉬는 버스에서 본 SDA·SCL LOW (시작·풀림 기록)
+  I2cEventLog log_;
+  // 사건 기록용 직전 값
+  DriverStats seen_stats_[3];  // kSen68·kScd41·kSht45
+  uint32_t seen_co2_ms_ = 0;
+  bool seen_fan_ = false;
+  uint16_t seen_status_ = 0;
   void patrolI2c(uint32_t now);
+  bool sensorBusy(Id id) const;
+  void noteProblem(uint32_t now);
+  void watchEvents(uint32_t now);
+  void updateInterval(uint32_t now);
+  void watchLines(uint32_t now);
+  void recoverBus(uint32_t now, uint8_t who, bool problem, bool boot);
+  bool busIdle() const;
 };
 
 }  // namespace sensors

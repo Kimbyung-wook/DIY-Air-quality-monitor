@@ -39,6 +39,7 @@ enum class Route : uint8_t {
   Subscribe,
   Unsubscribe,
   Pair,
+  I2cLog,  // GET /api/i2c_log?since=N (토큰 없음, 읽기 전용)
 };
 
 Route match(const char* method, const char* path);
@@ -83,7 +84,37 @@ struct I2cScanLog {
   uint32_t sda_low = 0, scl_low = 0;
   bool last_sda_high = false, last_scl_high = false;
   uint32_t deferred = 0;
+  uint32_t skipped = 0;           // 선이 LOW라 ping 안 한 점검
+  uint32_t interval_ms = 60000;   // 지금 간격 (60000 / 500)
+  uint32_t fast_entries = 0;      // 빠른 점검으로 바뀐 횟수
+  uint32_t problems = 0;          // 문제로 센 사건 수
+  uint32_t log_end = 0;           // /api/i2c_log 다음 번호 (= 지금까지 기록한 사건 수)
 };
+
+// GET /api/i2c_log 한 쪽 (사용자 2026-12-25, 버스 이상 주기 분석). 번호 since부터 최대 kMax개.
+// kind는 sensors::I2cEv 순서 (bridge가 static_assert). 응답이 버퍼에 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
+enum class I2cLogKind : uint8_t { Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action };
+struct I2cLogEvent {
+  uint32_t ms;
+  I2cLogKind kind;
+  uint8_t arg;
+  uint32_t data;
+};
+struct I2cLogPage {
+  static const int kMax = 64;
+  uint32_t now_ms = 0;
+  uint32_t cap = 0;      // 고리 버퍼 칸 수
+  uint32_t first = 0;    // 남아 있는 가장 오래된 번호
+  uint32_t end = 0;      // 다음에 쓸 번호
+  uint32_t from = 0;     // ev[0]의 번호
+  uint32_t lost = 0;     // since부터 first 전까지 덮어써져 못 주는 개수
+  bool restart = false;  // since > end: 기기가 다시 켜져 번호가 0부터 (from = first)
+  uint32_t boot_count = 0;           // PC가 기기 재시작을 알아보게 (번호가 0부터 다시)
+  const char* reset_reason = "unknown";
+  int n = 0;
+  I2cLogEvent ev[kMax];
+};
+size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap);
 
 struct InfoExtra {
   const char* reset_reason = "unknown";
@@ -140,6 +171,7 @@ struct Request {
   const char* token = nullptr;      // X-Auth-Token 헤더 (없으면 nullptr)
   const char* remote_ip = "";
   uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
+  const char* since = nullptr;      // GET /api/i2c_log?since= 값 (없으면 nullptr)
 };
 
 // 토큰 오답 제한 (REQ-SEC-09, DES-SEC-03, DEC-SEC-05): 60초 안에 5번 넘게 틀리면 60초 동안 🔒 요청 429.
@@ -194,6 +226,14 @@ class Backend {
   }
   // /api/pair로 토큰을 건넴 (화면 "허브에 연결됨", 기록용)
   virtual void onPaired(const char* remote_ip) { (void)remote_ip; }
+  // GET /api/i2c_log: has_since false면 남은 것 처음부터. 지원 안 하면 false (404)
+  virtual bool i2cLog(bool has_since, uint32_t since, uint32_t now_ms, I2cLogPage* p) {
+    (void)has_since;
+    (void)since;
+    (void)now_ms;
+    (void)p;
+    return false;
+  }
 };
 
 class Service {

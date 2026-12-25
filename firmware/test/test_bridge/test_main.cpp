@@ -370,6 +370,37 @@ void test_fill_i2c_scan_log() {
   TEST_ASSERT_EQUAL_UINT32(7, l.deferred);
 }
 
+// GET /api/i2c_log 한 쪽: 처음부터·이어 읽기·놓침·기기 재시작·최대 개수
+void test_fill_i2c_log_page() {
+  static sensors::I2cEventLog log;
+  log.clear();
+  static api::I2cLogPage p;
+  bridge::fillI2cLogPage(log, false, 0, 100, &p);
+  TEST_ASSERT_EQUAL(0, p.n);
+  TEST_ASSERT_EQUAL_UINT32(0, p.end);
+  for (uint32_t i = 0; i < 600; ++i) log.add(i, sensors::I2cEv::Scan, 7, 0);
+  log.add(700, sensors::I2cEv::Status, 0, sensors::packSen68Status(1ul << 21));
+  bridge::fillI2cLogPage(log, false, 0, 800, &p);  // since 없음 → 남은 것 처음부터
+  TEST_ASSERT_EQUAL_UINT32(601 - 512, p.first);
+  TEST_ASSERT_EQUAL_UINT32(p.first, p.from);
+  TEST_ASSERT_EQUAL(api::I2cLogPage::kMax, p.n);
+  TEST_ASSERT_EQUAL_UINT32(0, p.lost);
+  bridge::fillI2cLogPage(log, true, 10, 800, &p);  // 덮어써진 번호부터 → 놓친 개수
+  TEST_ASSERT_EQUAL_UINT32(89 - 10, p.lost);
+  TEST_ASSERT_EQUAL_UINT32(89, p.from);
+  TEST_ASSERT_FALSE(p.restart);
+  bridge::fillI2cLogPage(log, true, 600, 800, &p);  // 끝 한 개
+  TEST_ASSERT_EQUAL(1, p.n);
+  TEST_ASSERT_TRUE(p.ev[0].kind == api::I2cLogKind::Status);
+  TEST_ASSERT_EQUAL_UINT32(1ul << 21, p.ev[0].data);
+  bridge::fillI2cLogPage(log, true, 601, 800, &p);  // 새 사건 없음
+  TEST_ASSERT_EQUAL(0, p.n);
+  TEST_ASSERT_EQUAL_UINT32(601, p.from);
+  bridge::fillI2cLogPage(log, true, 5000, 800, &p);  // 기기가 다시 켜짐
+  TEST_ASSERT_TRUE(p.restart);
+  TEST_ASSERT_EQUAL_UINT32(p.first, p.from);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -387,5 +418,6 @@ int main(int, char**) {
   RUN_TEST(test_warmup_hides_values_and_marks_sensor);
   RUN_TEST(test_apply_voc_mean);
   RUN_TEST(test_fill_i2c_scan_log);
+  RUN_TEST(test_fill_i2c_log_page);
   return UNITY_END();
 }

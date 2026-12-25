@@ -185,6 +185,7 @@ Route match(const char* method, const char* path) {
   if (strcmp(path, "/api/subscribe") == 0)
     return post ? Route::Subscribe : del ? Route::Unsubscribe : Route::MethodNotAllowed;
   if (strcmp(path, "/api/pair") == 0) return post ? Route::Pair : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/i2c_log") == 0) return get ? Route::I2cLog : Route::MethodNotAllowed;
   return Route::NotFound;
 }
 
@@ -347,7 +348,109 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
     io["sda_last"] = nullptr;
     io["scl_last"] = nullptr;
   }
+  io["skipped"] = is.skipped;
+  io["interval_ms"] = is.interval_ms;
+  io["fast_entries"] = is.fast_entries;
+  io["problems"] = is.problems;
+  io["log_end"] = is.log_end;
   return finish(doc, out, cap);
+}
+
+// GET /api/i2c_log (ArduinoJson 없이 버퍼에 바로: 힙을 안 씀). 사건 한 줄 = [ms, 종류, a, b]
+//   scan    [ms,"scan",응답 비트(1=0x44 2=0x62 4=0x6B), 표시(1 SDA high·2 SCL high·4 선 모름·8 ping 안 함·16 빠른 점검)]
+//   err     [ms,"err","sen68"|"scd41"|"sht45","nack"|"crc"|"timeout"]
+//   recover [ms,"recover",요청 센서 비트(1 SHT45·2 SCD41·4 SEN68), 1=문제로 셈]
+//   co2     [ms,"co2",0,ppm]   SCD41 새 값 수신 (정확한 측정 순간 대신)
+//   fan     [ms,"fan","start"|"done"|"failed",0]
+//   status  [ms,"status",0,SEN68 상태 레지스터]
+//   mode    [ms,"mode",빠른 이유 비트(1 문제·2 SEN68 팬 세정 구간),간격 ms]
+//   restart [ms,"restart","sen68"|"scd41"|"sht45",0]   응답하던 센서가 초기화부터 다시
+//   state   [ms,"state","sen68"|"scd41"|"sht45"|"ze07","missing"|"warmup"|"ok"|"error"]
+//   line    [ms,"line","sda"|"scl","low"|"high"]   쉬는 버스에서 LOW 시작·풀림
+//   boot    [ms,"boot",리셋 이유 키,부팅 횟수 하위 16비트]   첫 항목
+//   action  [ms,"action","fan_clean"|"sen68_reset"|"sht45_heat"|"scd41_test"|"scd41_reset","start"|"done"|"failed"]
+//           센서 기능 (메뉴 2초 누름). '지금 청소'는 fan 줄도 같이 남음
+//   scan의 b 비트: 32 SEN68 팬 세정 중(0x6B 안 함)·64 센서 기능 중인 주소 안 함
+//   recover의 b 비트: 1 문제로 셈·2 풀림(SDA HIGH)·4 전 SDA·8 전 SCL·16 뒤 SDA·32 뒤 SCL (HIGH면 1)·64 선 모름·128 부팅 때
+size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
+  static const char* const kSensor[] = {"sen68", "scd41", "sht45", "ze07"};
+  static const char* const kState[] = {"missing", "warmup", "ok", "error"};
+  static const char* const kErr[] = {"nack", "crc", "timeout"};
+  static const char* const kFan[] = {"start", "done", "failed"};
+  // sensors::Action 순서 (None 포함, info_bridge.h static_assert)
+  static const char* const kAction[] = {"none", "fan_clean", "sen68_reset", "sht45_heat", "scd41_test", "scd41_reset"};
+  static const size_t kTail = 96;  // 끝맺음("],"next":…,"more":…}) 자리
+  if (cap < 256) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap,
+      "{\"boot_count\":%lu,\"reset_reason\":\"%s\",\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,"
+      "\"from\":%lu,\"lost\":%lu,\"restart\":%s,\"events\":[",
+      static_cast<unsigned long>(p.boot_count), p.reset_reason ? p.reset_reason : "unknown",
+      static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap), static_cast<unsigned long>(p.first),
+      static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from), static_cast<unsigned long>(p.lost),
+      p.restart ? "true" : "false"));
+  int written = 0;
+  for (int i = 0; i < p.n; ++i) {
+    const I2cLogEvent& e = p.ev[i];
+    char line[64];
+    const unsigned long ms = e.ms, d = e.data;
+    const char* sep = written ? "," : "";
+    int k = 0;
+    switch (e.kind) {
+      case I2cLogKind::Scan: k = snprintf(line, sizeof line, "%s[%lu,\"scan\",%u,%lu]", sep, ms, e.arg, d); break;
+      case I2cLogKind::Err:
+        k = snprintf(line, sizeof line, "%s[%lu,\"err\",\"%s\",\"%s\"]", sep, ms, kSensor[e.arg < 3 ? e.arg : 0],
+                     kErr[d < 3 ? d : 0]);
+        break;
+      case I2cLogKind::Recover: k = snprintf(line, sizeof line, "%s[%lu,\"recover\",%u,%lu]", sep, ms, e.arg, d); break;
+      case I2cLogKind::Co2: k = snprintf(line, sizeof line, "%s[%lu,\"co2\",0,%lu]", sep, ms, d); break;
+      case I2cLogKind::Fan:
+        k = snprintf(line, sizeof line, "%s[%lu,\"fan\",\"%s\",0]", sep, ms, kFan[d < 3 ? d : 0]);
+        break;
+      case I2cLogKind::Status: k = snprintf(line, sizeof line, "%s[%lu,\"status\",0,%lu]", sep, ms, d); break;
+      case I2cLogKind::Mode: k = snprintf(line, sizeof line, "%s[%lu,\"mode\",%u,%lu]", sep, ms, e.arg, d); break;
+      case I2cLogKind::Restart:
+        k = snprintf(line, sizeof line, "%s[%lu,\"restart\",\"%s\",0]", sep, ms, kSensor[e.arg < 4 ? e.arg : 0]);
+        break;
+      case I2cLogKind::State:
+        k = snprintf(line, sizeof line, "%s[%lu,\"state\",\"%s\",\"%s\"]", sep, ms, kSensor[e.arg < 4 ? e.arg : 0],
+                     kState[d < 4 ? d : 0]);
+        break;
+      case I2cLogKind::Line:
+        k = snprintf(line, sizeof line, "%s[%lu,\"line\",\"%s\",\"%s\"]", sep, ms, e.arg ? "scl" : "sda",
+                     d ? "low" : "high");
+        break;
+      case I2cLogKind::Action:
+        k = snprintf(line, sizeof line, "%s[%lu,\"action\",\"%s\",\"%s\"]", sep, ms, kAction[e.arg < 6 ? e.arg : 0],
+                     kFan[d < 3 ? d : 0]);
+        break;
+      default:  // Boot
+        k = snprintf(line, sizeof line, "%s[%lu,\"boot\",\"%s\",%lu]", sep, ms, net::resetReasonKey(e.arg), d);
+        break;
+    }
+    if (k <= 0 || n + static_cast<size_t>(k) + kTail >= cap) break;
+    memcpy(out + n, line, static_cast<size_t>(k));
+    n += static_cast<size_t>(k);
+    ++written;
+  }
+  const uint32_t next = p.from + static_cast<uint32_t>(written);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
+// since 값: 10진 숫자만 (uint32 범위)
+static bool parseSince(const char* s, uint32_t* v) {
+  if (s == nullptr || *s == '\0') return false;
+  uint64_t x = 0;
+  for (int i = 0; s[i]; ++i) {
+    if (s[i] < '0' || s[i] > '9' || i >= 10) return false;
+    x = x * 10 + static_cast<uint64_t>(s[i] - '0');
+  }
+  if (x > 0xFFFFFFFFull) return false;
+  *v = static_cast<uint32_t>(x);
+  return true;
 }
 
 // 표(cfg::kFields)에 없는 형식의 GET 키: 경고 기준·허브 주소·메인 구성·SSID
@@ -673,6 +776,14 @@ Response Service::handle(const Request& q) {
       return json(200, buildInfo(s, x, buf_, sizeof buf_));
     }
     case Route::SettingsGet: return json(200, buildSettings(b_->config(), buf_, sizeof buf_));
+    case Route::I2cLog: {
+      uint32_t since = 0;
+      const bool has = q.since != nullptr;
+      if (has && !parseSince(q.since, &since)) return error(400, "since는 0 이상의 정수");
+      I2cLogPage p;  // 약 1KB (루프 태스크 스택)
+      if (!b_->i2cLog(has, since, q.now_ms, &p)) return error(404, "not found");
+      return json(200, buildI2cLog(p, buf_, sizeof buf_));
+    }
     case Route::SettingsPost: {
       cfg::Config c = b_->config();
       if (!applySettings(q.body, &c, err, sizeof err)) return error(400, err);

@@ -249,6 +249,8 @@ void handleAll() {
              static_cast<unsigned>(a[2]), static_cast<unsigned>(a[3]));
     q.remote_ip = ip;
     q.now_ms = millis();
+    const String since = g_server.arg("since");  // GET /api/i2c_log?since=N
+    if (g_server.hasArg("since")) q.since = since.c_str();
     sendApiResponse(g_api->handle(q));
     return;
   }
