@@ -1,6 +1,9 @@
 // sensors::Readings → ui::Snapshot, 센서 허브 → /api/info·FRC 응답 (native): pio test -e native -f test_bridge
 #include <unity.h>
 
+#include "font_text.h"
+#include "sensor_functions.h"
+
 #include <cmath>
 #include <cstring>
 
@@ -401,6 +404,51 @@ void test_fill_i2c_log_page() {
   TEST_ASSERT_EQUAL_UINT32(p.first, p.from);
 }
 
+// 가열 건조 안내 문구 여섯 경우 (사용자 2026-12-25): SHT45를 '없음'으로 놓은 pickTemperature 결과 → ui::heatDryNote
+static ui::HeatNote heatNoteFor(sensors::State sen68, sensors::State scd41, uint8_t mode) {
+  sensors::Readings r;
+  r.temp_c = 23.0f;  // SHT45 값이 남아 있어도 쓰지 않음
+  r.rh = 40.0f;
+  r.sen68_temp_c = 24.0f;
+  r.sen68_rh = 41.0f;
+  r.scd41_temp_c = 25.0f;
+  r.scd41_rh = 42.0f;
+  r.state[sensors::kSht45] = sensors::State::Missing;
+  r.state[sensors::kSen68] = sen68;
+  r.state[sensors::kScd41] = scd41;
+  const bridge::TempPick p = bridge::pickTemperature(r, mode);
+  return ui::heatDryNote(mode, p.source, !isnan(p.temp_c) && !isnan(p.rh));
+}
+
+void test_heat_dry_note_follows_pick_temperature() {
+  const sensors::State ok = sensors::State::Ok, no = sensors::State::Missing, err = sensors::State::Error;
+  const char* const kNone = "5분 동안 온습도 표시 안됨.";
+  const struct {
+    sensors::State sen68, scd41;
+    uint8_t mode;
+    const char* l1;
+    const char* l2;
+  } cases[] = {
+      {ok, ok, ui::kTempAuto, "온습도는 자동(SEN68) 값으로 표시", nullptr},
+      {no, ok, ui::kTempAuto, "온습도는 자동(SCD41) 값으로 표시", nullptr},
+      {err, ok, ui::kTempAuto, "온습도는 자동(SCD41) 값으로 표시", nullptr},
+      {ok, ok, ui::kTempSen68, "온습도는 SEN68 값으로 표시", nullptr},
+      {ok, ok, ui::kTempScd41, "온습도는 SCD41 값으로 표시", nullptr},
+      {no, no, ui::kTempAuto, "가용센서 없음.", kNone},
+      {no, ok, ui::kTempSen68, "가용센서 없음.", kNone},   // 고정이면 다른 센서로 넘기지 않음
+      {ok, err, ui::kTempScd41, "가용센서 없음.", kNone},
+      {ok, ok, ui::kTempSht45, kNone, nullptr},
+      {no, no, ui::kTempSht45, kNone, nullptr},
+  };
+  for (const auto& c : cases) {
+    const ui::HeatNote n = heatNoteFor(c.sen68, c.scd41, c.mode);
+    TEST_ASSERT_EQUAL_STRING(c.l1, n.line1);
+    if (c.l2 == nullptr) TEST_ASSERT_NULL(n.line2);
+    else TEST_ASSERT_EQUAL_STRING(c.l2, n.line2);
+    TEST_ASSERT_LESS_OR_EQUAL(236, ui::textWidthPx(n.line1, 14));  // 화면 폭 안
+  }
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -419,5 +467,6 @@ int main(int, char**) {
   RUN_TEST(test_apply_voc_mean);
   RUN_TEST(test_fill_i2c_scan_log);
   RUN_TEST(test_fill_i2c_log_page);
+  RUN_TEST(test_heat_dry_note_follows_pick_temperature);
   return UNITY_END();
 }

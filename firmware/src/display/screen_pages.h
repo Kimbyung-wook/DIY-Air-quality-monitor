@@ -4,6 +4,7 @@
 //   screen_settings.cpp 경고 기준·화면·취침 모드·메인 화면 구성·CO2 보정·설치 고도 (§3.4, §3.3)
 //   screen_net.cpp      Wi-Fi·허브 연결 (§3.6)
 //   screen_info.cpp     기기 정보
+//   screen_functions.cpp 센서 기능 목록과 하위 화면 (§3.3, 0.4.1)
 //   screens.cpp         메뉴·터치 보정·drawPage
 #pragma once
 
@@ -28,6 +29,8 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawReboot(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawFunctionList(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 센서 기능 목록
+void drawFunctionPage(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 그 아래 화면 7개 (ui::isFnPage)
 
 // 메뉴 통신 두 줄·Wi-Fi 화면·허브 연결 화면이 같이 쓰는 연결 상태 (사용자 2026-12-25). drawPage가 그릴 때마다 대기 시간을 갱신
 ui::LinkStatus wifiLink(const PageContext& ctx);

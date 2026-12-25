@@ -14,6 +14,7 @@
 
 #include "alert.h"
 #include "items.h"
+#include "sensor_functions.h"
 #include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
 #include "touch_gesture.h"
 #include "touch_layout.h"
@@ -41,7 +42,21 @@ enum class Page : uint8_t {
   TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
   FontSizes,   // 글자 크기 보기 (읽기 전용, 스크롤, REQ-UI-47)
   Reboot,      // 재부팅 확인 ([재부팅] 2초, 사용자 2026-12-25). 설정·기록은 그대로
+  SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
+  FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
+  FnSen68Reset,    // SEN68 재부팅 2초
+  FnSht45Heat,     // SHT45 가열 건조 2초
+  FnSelfTest,      // SCD41 자가 진단 2초
+  FnInterval,      // SCD41 측정 간격 30초/5초 (바로 저장)
+  FnAsc,           // SCD41 CO2 자동 보정 켬/끔 (바로 저장)
+  FnFactoryReset,  // SCD41 공장 초기화 2초
 };
+
+constexpr Page fnPage(FnRow r) { return static_cast<Page>(static_cast<int>(Page::FnFanClean) + static_cast<int>(r)); }
+constexpr bool isFnPage(Page p) { return p >= Page::FnFanClean && p <= Page::FnFactoryReset; }
+constexpr FnRow fnRowOf(Page p) { return static_cast<FnRow>(static_cast<int>(p) - static_cast<int>(Page::FnFanClean)); }
+static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFnGroupFirst[layout::kFnGroupCount] == kFnRowCount,
+              "센서 기능 화면 순서");
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 분류별로 통신 → 화면 → 센서 → 기타.
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
@@ -60,6 +75,7 @@ enum class MenuItem : uint8_t {
   Altitude,
   TempSource,
   I2cScan,
+  SensorFn,
   // 기타
   Info,
   FontSizes,
@@ -79,7 +95,7 @@ const char* menuLabel(MenuItem item);
 // 메뉴 분류 머리줄 이름 (0 통신, 1 화면, 2 센서, 3 기타)
 const char* menuGroupLabel(int group);
 
-// [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 그 밖의 하위 화면 → 메뉴.
+// [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 센서 기능 하위 → 센서 기능, 그 밖의 하위 화면 → 메뉴.
 // 상태바 바로 가기로 연 화면(Menu::backToMain())은 이와 달리 메인으로 간다.
 Page parentOf(Page p);
 
@@ -111,11 +127,13 @@ enum class ActionType : uint8_t {
   RunTouchCal,      // 터치 4점 보정 시작 ([시작] 탭)
   FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
   Reboot,           // 메뉴 재부팅 [재부팅] 2초 → 저장 뒤 다시 시작 (설정·기록 유지, 사용자 2026-12-25)
+  RunSensorAction,  // 센서 기능 화면의 2초 누름: Action::sensor를 시작해 달라 (0.4.1)
 };
 
 struct Action {
   ActionType type = ActionType::None;
   int frc_ppm = 0;
+  sensors::Action sensor = sensors::Action::None;  // RunSensorAction일 때
 };
 
 class Menu {
@@ -153,6 +171,14 @@ class Menu {
   // Wi-Fi 설정 모드(AP)가 열려 있는지 (Wi-Fi 화면 버튼이 달라짐)
   void setWifiSetupActive(bool on) { wifi_setup_active_ = on; }
   bool wifiSetupActive() const { return wifi_setup_active_; }
+
+  // 센서 기능 (0.4.1): main이 SensorHub 상태를 옮겨 줌 (줄 흐리게·2초 누름 막기·진행과 결과 표시).
+  // 센서 기능 화면을 보는 중에 표시가 달라졌으면 true (바로 다시 그리기). 동작이 진행 중인 화면은 메인 복귀 시간을 다시 셈
+  bool setFunctions(const sensors::FunctionsView& v);
+  const sensors::FunctionsView& functions() const { return fn_; }
+  // 가열 건조 안내: SHT45를 '없음'으로 놓은 bridge::pickTemperature 결과 (출처, 온도·습도 값이 있는지)
+  void setHeatFallback(TempSource source, bool usable) { heat_source_ = source; heat_usable_ = usable; }
+  HeatNote heatNote() const { return heatDryNote(settings_.temp_source_mode, heat_source_, heat_usable_); }
 
   // 바깥(API 등)에서 설정을 바꿨을 때. 편집 중인 값은 그대로
   void replaceSettings(const Settings& s) { settings_ = s; }
@@ -233,6 +259,9 @@ class Menu {
   int altitude_edit_ = 0;
   bool brightness_adjustable_ = true;
   bool wifi_setup_active_ = false;
+  sensors::FunctionsView fn_;
+  TempSource heat_source_ = TempSource::None;
+  bool heat_usable_ = false;
   bool back_to_main_ = false;
   int thr_item_ = 0;
   Threshold thr_edit_ = defaultThreshold(0);

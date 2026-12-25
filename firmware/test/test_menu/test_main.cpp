@@ -2,7 +2,9 @@
 #include <unity.h>
 
 #include <cmath>
+#include <initializer_list>
 
+#include "font_text.h"
 #include "graph_history.h"
 #include "menu.h"
 
@@ -134,6 +136,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
+      {MenuItem::SensorFn, Page::SensorFn},
   };
   for (const auto& c : cases) {
     Menu m = at(c.item);
@@ -156,12 +159,12 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
 }
 
 // 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·허브 연결) → 화면(화면·메인 화면 구성·터치 보정) →
-// 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔) → 기타(기기 정보)
+// 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔·센서 기능) → 기타(기기 정보)
 void test_menu_groups_order_and_headers() {
   const struct { MenuItem item; int group; } order[] = {
       {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::MainLayout, 1}, {MenuItem::TouchCal, 1},
       {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
-      {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},
+      {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},        {MenuItem::SensorFn, 2},
       {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},      {MenuItem::Reboot, 3},
   };
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), static_cast<int>(sizeof order / sizeof order[0]));
@@ -822,6 +825,206 @@ void test_reboot_needs_hold() {
   TEST_ASSERT_EQUAL(Page::Menu, back.page());
 }
 
+// --- 센서 기능 (0.4.1, 사용자 2026-12-25) ---------------------------------------------------------
+namespace {
+
+sensors::FunctionsView allPresent() {
+  sensors::FunctionsView v;
+  v.sen68_present = v.sht45_present = v.scd41_present = true;
+  for (int i = 1; i < sensors::kActionCount; ++i) v.available[i] = true;
+  return v;
+}
+sensors::FunctionsView withStatus(sensors::Action a, sensors::ActionState s, uint16_t detail = 0) {
+  sensors::FunctionsView v = allPresent();
+  v.status.action = a;
+  v.status.state = s;
+  v.status.detail = detail;
+  if (s == sensors::ActionState::Running)
+    for (int i = 0; i < sensors::kActionCount; ++i) v.available[i] = false;
+  return v;
+}
+Rect fnListRow(FnRow r) { return layout::fnRow(static_cast<int>(r)); }
+Menu atFn(FnRow r, const sensors::FunctionsView& v = allPresent()) {
+  Menu m = at(MenuItem::SensorFn);
+  m.setFunctions(v);
+  tap(m, fnListRow(r));
+  return m;
+}
+const FnRow kActionRows[] = {FnRow::FanClean, FnRow::Sen68Reset, FnRow::Sht45Heat, FnRow::SelfTest, FnRow::FactoryReset};
+void checkStatus(const sensors::FunctionsView& v, FnRow r, FnTone tone, const char* s) {
+  char b[48];
+  TEST_ASSERT_EQUAL(static_cast<int>(tone), static_cast<int>(formatFnStatus(b, sizeof b, v, r)));
+  TEST_ASSERT_EQUAL_STRING(s, b);
+}
+
+}  // namespace
+
+void test_functions_list_navigation() {
+  TEST_ASSERT_EQUAL_STRING("센서 기능", menuLabel(MenuItem::SensorFn));
+  const Page pages[] = {Page::FnFanClean, Page::FnSen68Reset, Page::FnSht45Heat, Page::FnSelfTest,
+                        Page::FnInterval, Page::FnAsc,        Page::FnFactoryReset};
+  int prev_bottom = layout::kMenuTop;
+  for (int i = 0; i < kFnRowCount; ++i) {
+    const FnRow r = static_cast<FnRow>(i);
+    const Rect box = layout::fnRow(i);
+    TEST_ASSERT_TRUE(box.y >= prev_bottom && box.y + box.h <= layout::kHeight);  // 한 화면, 안 겹침
+    prev_bottom = box.y + box.h;
+    Menu m = atFn(r);
+    TEST_ASSERT_EQUAL(pages[i], m.page());
+    // 제목 16px이 [< 기능] 14px(x 5~)과 안 겹침
+    TEST_ASSERT_LESS_THAN(120 - textWidthPx(fnRowLabel(r), 16) / 2, 5 + textWidthPx("< 기능", 14));
+    tap(m, layout::kBack);
+    TEST_ASSERT_EQUAL(Page::SensorFn, m.page());
+    tap(m, layout::kBack);
+    TEST_ASSERT_EQUAL(Page::Menu, m.page());
+  }
+}
+
+void test_functions_rows_blocked_without_sensor() {
+  Menu m = at(MenuItem::SensorFn);  // 아무 값도 안 받음 = 모두 응답 없음
+  for (int i = 0; i < kFnRowCount; ++i) {
+    tap(m, layout::fnRow(i));
+    TEST_ASSERT_EQUAL(Page::SensorFn, m.page());
+  }
+  sensors::FunctionsView v = allPresent();
+  v.scd41_present = false;
+  TEST_ASSERT_TRUE(m.setFunctions(v));   // 표시가 바뀜 → 다시 그리기
+  TEST_ASSERT_FALSE(m.setFunctions(v));
+  for (int i = 0; i < kFnRowCount; ++i) TEST_ASSERT_EQUAL(i < 3, fnRowEnabled(v, static_cast<FnRow>(i)));
+  tap(m, fnListRow(FnRow::Asc));
+  TEST_ASSERT_EQUAL(Page::SensorFn, m.page());
+  tap(m, fnListRow(FnRow::Sht45Heat));
+  TEST_ASSERT_EQUAL(Page::FnSht45Heat, m.page());
+  // 재부팅 중에는 SEN68이 잠깐 응답이 없어도 그 줄은 열려 진행을 볼 수 있음 (다른 SEN68 줄은 막힘)
+  v = withStatus(sensors::Action::Sen68Reset, sensors::ActionState::Running);
+  v.sen68_present = false;
+  TEST_ASSERT_TRUE(fnRowEnabled(v, FnRow::Sen68Reset));
+  TEST_ASSERT_FALSE(fnRowEnabled(v, FnRow::FanClean));
+}
+
+void test_functions_run_needs_hold_and_available() {
+  const Rect run = layout::kFnRun;
+  for (FnRow r : kActionRows) {
+    Menu m = atFn(r);
+    const Page page = m.page();
+    TEST_ASSERT_EQUAL(ActionType::None, tap(m, run).type);  // 탭으로는 안 됨
+    TEST_ASSERT_EQUAL(ActionType::None, rep(m, run, 3).type);
+    TEST_ASSERT_TRUE(m.isHoldButton(run.x + 5, run.y + 5));
+    TEST_ASSERT_FALSE(m.isHoldButton(run.x + 5, run.y - 5));
+    const Action a = hold(m, run);
+    TEST_ASSERT_EQUAL(ActionType::RunSensorAction, a.type);
+    TEST_ASSERT_EQUAL(static_cast<int>(fnRowAction(r)), static_cast<int>(a.sensor));
+    TEST_ASSERT_EQUAL(page, m.page());  // 진행·결과를 보도록 그대로
+    // available이 아니면 막힘
+    sensors::FunctionsView v = allPresent();
+    v.available[static_cast<int>(fnRowAction(r))] = false;
+    m.setFunctions(v);
+    TEST_ASSERT_FALSE(m.isHoldButton(run.x + 5, run.y + 5));
+    TEST_ASSERT_EQUAL(ActionType::None, hold(m, run).type);
+    TEST_ASSERT_EQUAL_STRING("지금은 실행할 수 없음", fnBlockedText(v, r));
+    // 다른 동작이 진행 중이면 available이 남아 있어도 막힘
+    v = allPresent();
+    v.status.action = r == FnRow::FanClean ? sensors::Action::Sht45Heat : sensors::Action::Sen68FanClean;
+    v.status.state = sensors::ActionState::Running;
+    m.setFunctions(v);
+    TEST_ASSERT_EQUAL(ActionType::None, hold(m, run).type);
+    TEST_ASSERT_EQUAL_STRING("다른 동작 진행 중", fnBlockedText(v, r));
+  }
+  // 설정만 바꾸는 화면에는 2초 버튼이 없음
+  for (FnRow r : {FnRow::Interval, FnRow::Asc}) {
+    Menu m = atFn(r);
+    TEST_ASSERT_FALSE(m.isHoldButton(run.x + 5, run.y + 5));
+    TEST_ASSERT_EQUAL(ActionType::None, hold(m, run).type);
+  }
+}
+
+void test_functions_settings_save_on_tap() {
+  Menu m = atFn(FnRow::Interval);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::fnChoiceRow(0)).type);  // 이미 30초
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::fnChoiceRow(1)).type);
+  TEST_ASSERT_TRUE(m.settings().scd41_fast);
+  tap(m, layout::fnChoiceRow(0));
+  TEST_ASSERT_FALSE(m.settings().scd41_fast);
+  TEST_ASSERT_TRUE(m.settings().scd41_asc);
+
+  m = atFn(FnRow::Asc);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::fnChoiceRow(0)).type);  // 이미 켬
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::fnChoiceRow(1)).type);
+  TEST_ASSERT_FALSE(m.settings().scd41_asc);
+  TEST_ASSERT_FALSE(m.settings().scd41_fast);
+
+  m = atFn(FnRow::FanClean);  // 0(끔) ~ 30, 끝에서 멈춤
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kFanDaysPlus).type);
+  TEST_ASSERT_EQUAL(8, m.settings().fan_clean_days);
+  for (int i = 0; i < 8; ++i) tap(m, layout::kFanDaysMinus);
+  TEST_ASSERT_EQUAL(0, m.settings().fan_clean_days);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kFanDaysMinus).type);
+  rep(m, layout::kFanDaysPlus, 20);  // 오래 눌러도 한 칸씩
+  TEST_ASSERT_EQUAL(1, m.settings().fan_clean_days);
+  for (int i = 0; i < 40; ++i) rep(m, layout::kFanDaysPlus, i + 1);
+  TEST_ASSERT_EQUAL(30, m.settings().fan_clean_days);
+}
+
+void test_functions_status_text() {
+  using sensors::Action;
+  using sensors::ActionState;
+  checkStatus(allPresent(), FnRow::FanClean, FnTone::None, "");
+  checkStatus(withStatus(Action::Sen68FanClean, ActionState::Running), FnRow::FanClean, FnTone::Busy, "청소 중...");
+  checkStatus(withStatus(Action::Sen68FanClean, ActionState::Done), FnRow::FanClean, FnTone::Good, "성공");
+  checkStatus(withStatus(Action::Sen68FanClean, ActionState::Done), FnRow::Sen68Reset, FnTone::None, "");  // 남의 결과
+  checkStatus(withStatus(Action::Sen68Reset, ActionState::Failed), FnRow::Sen68Reset, FnTone::Bad, "실패");
+  checkStatus(withStatus(Action::Scd41SelfTest, ActionState::Running), FnRow::SelfTest, FnTone::Busy, "진단 중...");
+  checkStatus(withStatus(Action::Scd41SelfTest, ActionState::Done), FnRow::SelfTest, FnTone::Good, "결과: 정상");
+  checkStatus(withStatus(Action::Scd41SelfTest, ActionState::Failed, 0x12), FnRow::SelfTest, FnTone::Bad, "결과: 이상 (0x0012)");
+  checkStatus(withStatus(Action::Scd41SelfTest, ActionState::Failed), FnRow::SelfTest, FnTone::Bad, "진단을 끝내지 못함");
+  checkStatus(withStatus(Action::Scd41FactoryReset, ActionState::Done), FnRow::FactoryReset, FnTone::Good, "성공");
+  // 가열 건조: 끝난 뒤 남은 시간, 다 지나면 성공
+  sensors::FunctionsView h = withStatus(Action::Sht45Heat, ActionState::Done);
+  h.sht45_hold_left_s = 272;
+  checkStatus(h, FnRow::Sht45Heat, FnTone::Busy, "남은 시간 4:32");
+  h.sht45_hold_left_s = 0;
+  checkStatus(h, FnRow::Sht45Heat, FnTone::Good, "성공");
+  // 진행 중인 자기 화면에는 막힌 까닭을 따로 안 보임, 응답이 없으면 알림
+  TEST_ASSERT_NULL(fnBlockedText(withStatus(Action::Sen68Reset, ActionState::Running), FnRow::Sen68Reset));
+  TEST_ASSERT_NULL(fnBlockedText(allPresent(), FnRow::Sen68Reset));
+  TEST_ASSERT_EQUAL_STRING("센서 응답 없음", fnBlockedText(sensors::FunctionsView(), FnRow::SelfTest));
+  TEST_ASSERT_EQUAL_STRING("속도 이상", fanStateLabel(sensors::FanState::SpeedWarn));
+  TEST_ASSERT_EQUAL_STRING("모름", fanStateLabel(sensors::FanState::Unknown));
+}
+
+// 메인 복귀 (B1): 진행 중에는 안 돌아가고, 끝난 때부터 다시 셈 (결과를 볼 수 있게)
+void test_functions_timeout_waits_for_result() {
+  Menu m;
+  m.tick(1000, false);
+  tap(m, layout::kMenuButton);
+  tapItem(m, MenuItem::SensorFn);
+  m.setFunctions(allPresent());
+  tap(m, fnListRow(FnRow::SelfTest));
+  for (uint32_t t = 2000; t <= 60000; t += 1000) {
+    m.tick(t, false);
+    m.setFunctions(withStatus(sensors::Action::Scd41SelfTest, sensors::ActionState::Running));
+  }
+  TEST_ASSERT_EQUAL(Page::FnSelfTest, m.page());
+  TEST_ASSERT_TRUE(m.setFunctions(withStatus(sensors::Action::Scd41SelfTest, sensors::ActionState::Done)));
+  TEST_ASSERT_FALSE(m.tick(60000 + 29000, false));
+  TEST_ASSERT_TRUE(m.tick(60000 + 30000, false));
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+void test_format_local_date_time() {
+  char b[16];
+  formatLocalDateTime(b, sizeof b, 0, 540);
+  TEST_ASSERT_EQUAL_STRING("모름", b);
+  formatLocalDateTime(b, sizeof b, 1704067200u, 0);  // 2024-01-01 00:00 UTC
+  TEST_ASSERT_EQUAL_STRING("01-01 00:00", b);
+  formatLocalDateTime(b, sizeof b, 1704067200u, -180);  // 전날로 넘어감
+  TEST_ASSERT_EQUAL_STRING("12-31 21:00", b);
+  formatLocalDateTime(b, sizeof b, 1704067200u + 59u * 86400u, 540);  // 윤년 2월 29일
+  TEST_ASSERT_EQUAL_STRING("02-29 09:00", b);
+  formatLocalDateTime(b, sizeof b, 1704067200u + 60u * 86400u, 0);
+  TEST_ASSERT_EQUAL_STRING("03-01 00:00", b);
+}
+
 // 글자 크기 보기 (REQ-UI-47): 기타 › 글자 크기 보기, 읽기 전용, 끌어 스크롤 (한계에서 멈춤), 뒤로 → 메뉴
 void test_font_sizes_page_scrolls() {
   int sum = 4;
@@ -1234,6 +1437,13 @@ int main(int, char**) {
   RUN_TEST(test_select_rows_open_graph_of_chosen_item);
   RUN_TEST(test_factory_reset_needs_hold_on_info);
   RUN_TEST(test_reboot_needs_hold);
+  RUN_TEST(test_functions_list_navigation);
+  RUN_TEST(test_functions_rows_blocked_without_sensor);
+  RUN_TEST(test_functions_run_needs_hold_and_available);
+  RUN_TEST(test_functions_settings_save_on_tap);
+  RUN_TEST(test_functions_status_text);
+  RUN_TEST(test_functions_timeout_waits_for_result);
+  RUN_TEST(test_format_local_date_time);
   RUN_TEST(test_font_sizes_page_scrolls);
   RUN_TEST(test_graph_time_shift);
   RUN_TEST(test_graph_time_shift_partial_history);

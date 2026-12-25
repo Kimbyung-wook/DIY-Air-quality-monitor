@@ -705,6 +705,8 @@ void test_format_fan_clean() {
   TEST_ASSERT_EQUAL_STRING("0시간 전 · 30일 주기", b);
   formatFanClean(b, sizeof b, true, false, true, 86399, 7);  // 하루 안은 시간만
   TEST_ASSERT_EQUAL_STRING("23시간 전 · 7일 주기", b);
+  formatFanClean(b, sizeof b, true, false, true, 3 * 86400, 0);  // 자동 청소 끔 (0.4.1)
+  TEST_ASSERT_EQUAL_STRING("3일 전 · 자동 끔", b);
   // 예전 화면 버퍼(40)는 이 길이(41바이트)에서 "주기"가 UTF-8 중간에 잘렸음
   formatFanClean(b, sizeof b, true, false, true, 12 * 86400 + 15 * 3600, 30);
   TEST_ASSERT_EQUAL_STRING("12일 전 · 30일 주기", b);
