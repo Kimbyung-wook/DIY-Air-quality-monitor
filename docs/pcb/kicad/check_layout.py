@@ -53,11 +53,11 @@ W = 1e9
 MIN = 0.5
 # 같이 달지 않는 묶음: 묶음끼리는 기준에서 빼고 따로 적음
 GROUP = {**dict.fromkeys(("U5", "R32", "R33", "R34", "C18"), "SHT45 칩"), **dict.fromkeys(("U6", "R35", "R36", "R37", "C19", "C20"), "SCD41 칩"),
-         **dict.fromkeys(("J11", "R28", "R29", "R30", "R31"), "SCD41 모듈"), "J9": "SCD41 보드", "J14": "ZE08", "J12": "SEN6x 보드", **dict.fromkeys(("Q3", "Q4", "R26", "R27"), "SEN6x 보드"),
+         **dict.fromkeys(("J11", "R28", "R29", "R30", "R31"), "SCD41 모듈"), "J9": "SCD41 보드", "J14": "ZE08",
          **dict.fromkeys(("J10", "C17"), "SEN6x 직결"), "C1": "5V 캡 SMD", "C2": "5V 캡 1000", **dict.fromkeys(("C3", "C4", "C5"), "칩 세라믹"), **dict.fromkeys(("C6", "C7", "C8"), "칩 출력 캡"),
          **dict.fromkeys(("C9", "C10", "C11"), "470"), **{f"U{k}": "레귤레이터 칩" for k in (2, 3, 4)}, **{f"모듈 U{k}": "레귤레이터 모듈" for k in (2, 3, 4)}, "J8": "SHT45 보드"}
 NOT_WITH = [{"SHT45 칩", "SHT45 보드"}, {"SCD41 칩", "SCD41 보드"}, {"SCD41 칩", "SCD41 모듈"}, {"SCD41 보드", "SCD41 모듈"}, {"ZE08", "SCD41 칩"}, {"ZE08", "SCD41 보드"}, {"ZE08", "SCD41 모듈"},
-            {"SEN6x 보드", "SEN6x 직결"}, {"5V 캡 SMD", "5V 캡 1000"}, {"칩 세라믹", "레귤레이터 모듈"}, {"칩 출력 캡", "레귤레이터 모듈"}, {"칩 출력 캡", "470"}, {"레귤레이터 칩", "레귤레이터 모듈"}]
+            {"5V 캡 SMD", "5V 캡 1000"}, {"칩 세라믹", "레귤레이터 모듈"}, {"칩 출력 캡", "레귤레이터 모듈"}, {"칩 출력 캡", "470"}, {"레귤레이터 칩", "레귤레이터 모듈"}]
 
 
 def box_(x, y, w, h):
@@ -106,8 +106,8 @@ for f in b.GetFootprints():
             d[s].append(("몸체", ("상자", min(X) - w / 2, min(Y) - w / 2 - m, max(X) + w / 2, max(Y) + w / 2 + m)))
     elif fab:
         d[s].append(("몸체", ("상자", min(q[0] for q in fab), min(q[1] for q in fab), max(q[2] for q in fab), max(q[3] for q in fab))))
-for i, x in enumerate(g.LDO_X):
-    S[f"모듈 U{2 + i}"] = {"F": [("몸체", ("상자", x - g.MODL_W / 2, g.LDO_PIN_Y - 6.7, x + g.MODL_W / 2, g.LDO_PIN_Y + 1.3))], "B": []}
+for i, mb in enumerate(g.MODL_BOX):
+    S[f"모듈 U{2 + i}"] = {"F": [("몸체", ("상자", *mb))], "B": []}
 BN = {**{(x, y): ("SHT45 보드", "SHT45 보드") for x, y in g.BOLTS_BO}, **{p: ("SCD41 보드", "SCD41 보드") for p in g.BOLTS_SCD}, **{p: ("SEN6x 보드", "SEN6x 보드") for p in g.BOLTS_SEN}, **{p: ("ZE08", "ZE08") for p in g.BOLTS_ZE08}}
 for face, pts in (("F", g.HEADS), ("B", [(x, y, g.HEAD_D) for x, y in g.BOLTS_BO + g.BOLTS_SCD + g.BOLTS_SEN] + [(x, y, 4.0) for x, y in g.BOLTS_ZE08])):
     for x, y, d in pts:
@@ -159,8 +159,7 @@ for r, (s, cy, _) in P.items():
     if s == "F" and r not in ("U1", "J5", "J6"):
         h, c = H.get(r, 2.0), cy[0]
         if r in ("U2", "U3", "U4"):      # 모듈이 차지하는 자리 (구멍 줄에서 아래 6.7, 위 1.3)
-            x = g.LDO_X[int(r[1]) - 2]
-            c = (x - g.MODL_W / 2, g.LDO_PIN_Y - 6.7, x + g.MODL_W / 2, g.LDO_PIN_Y + 1.3)
+            c = g.MODL_BOX[int(r[1]) - 2]
             for q in ("C9", "C10", "C11", "U1"):
                 for a in P[q][1]:
                     ok(gap(c, a) >= -0.001, f"모듈 {r} ↔ {q}: {gap(c, a):.2f}")

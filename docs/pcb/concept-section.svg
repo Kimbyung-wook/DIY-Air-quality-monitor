@@ -34,8 +34,6 @@
 <rect x='370.1' y='428.2' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='431.6' y='432.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 보드 (칩 Z 40.6)</text>
 <text x='431.6' y='475.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 안쪽은 SGP40 보드 (기본안만), 서포트 파선</text>
-<rect x='314.1' y='71.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='431.6' y='175.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SEN6x 보드 (파선, 왼쪽 위, Z 28.8)</text>
 <rect x='284.1' y='160.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='284.1' y='71.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='344.1' y='71.1' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>

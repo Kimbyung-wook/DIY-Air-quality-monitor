@@ -129,25 +129,25 @@ def front(s, lab=True, tft=False, module=True):
     q = next(i for i in g.FRONT if i[0].startswith("3.3V 예비"))     # JP16~18 (시프터 자리는 평소 비움)
     for i in range(3):
         for dx in (0.1, 2.0):
-            s.add(box(q[1] + i * 5.4 + dx, q[2] + 0.2, F - 0.06, 1.5, 2.0, 0.06), "#c8a84e")
+            s.add(box(23.0 + i * 4.8 + dx, q[2] + 0.2, F - 0.06, 1.5, 2.0, 0.06), "#c8a84e")
     for cx, y, n in ((g.J2_X, g.J2_Y, 14), (g.J4_X, g.J4_Y, 4)):      # 화면 14핀, 아래쪽 4핀 (받침)
         s.add(box(cx - n * 1.27, y - 1.25, F - g.TFT_SOCKET, n * 2.54, 2.5, g.TFT_SOCKET), C["sock"])
-    for i in range(3):
-        x = g.LDO_X[i]
-        if module:                               # 보유 모듈 (HW-764), 칩 면이 아래쪽
-            y = g.LDO_PIN_Y
+    for x, y in g.LDO_C:                         # 안 B3: 3행, 90° 돌림 (구멍 줄 세로, 탭이 오른쪽 = 안테나 쪽, 칩용 캡은 왼쪽)
+        def rb(dx, dy, w, h, z, t, c):           # 옛 세로 배치 (dx, dy, w, h) → 돌린 자리
+            s.add(box(x + dy, y - dx - w, z, h, w, t), c)
+        if module:                               # 보유 모듈 (HW-764), 칩 면이 왼쪽
             for k in (-2.54, 0, 2.54):
-                s.add(box(x + k - 0.32, y - 0.32, F - 3.5, 0.64, 0.64, 3.5), "#c8a84e")
-            s.add(box(x - 3.9, y - 1.3, F - 3.2, 7.8, 2.5, 2.5), C["sock"])
-            s.add(box(x - 4.15, y - 2.9, F - g.MODL_H, 8.3, 1.6, 12.5), "#1f3f8f")
-            s.add(box(x - 3.25, y - 4.5, F - g.MODL_H + 2.5, 6.5, 1.6, 3.5), C["chip"])
+                rb(k - 0.32, -1.72, 0.64, 0.64, F - 3.5, 3.5, "#c8a84e")
+            rb(-3.9, -2.7, 7.8, 2.5, F - 3.2, 2.5, C["sock"])
+            rb(-4.15, -4.3, 8.3, 1.6, F - g.MODL_H, 12.5, "#1f3f8f")
+            rb(-3.25, -5.9, 6.5, 1.6, F - g.MODL_H + 2.5, 3.5, C["chip"])
             continue
-        s.add(box(x - 3.25, 45.25, F - 1.7, 6.5, 3.5, 1.7), C["chip"])       # SOT-223 (탭이 위)
-        s.add(box(x - 1.5, 48.75, F - 0.3, 3.0, 1.75, 0.3), C["metal"])
+        rb(-3.25, -1.85, 6.5, 3.5, F - 1.7, 1.7, C["chip"])       # SOT-223 (탭이 오른쪽)
+        rb(-1.5, 1.65, 3.0, 1.75, F - 0.3, 0.3, C["metal"])
         for k in (-2.3, 0, 2.3):
-            s.add(box(x + k - 0.35, 43.5, F - 0.3, 0.7, 1.75, 0.3), C["metal"])
-        s.add(box(x - 3.8, 39.65, F - 1.9, 3.5, 2.7, 1.9), "#b08d57")
-        s.add(box(x + 1.4, 40.35, F - 1.0, 2.0, 1.25, 1.0), "#b08d57")
+            rb(k - 0.35, -3.6, 0.7, 1.75, F - 0.3, 0.3, C["metal"])
+        rb(-3.8, -7.45, 3.5, 2.7, F - 1.9, 1.9, "#b08d57")
+        rb(1.4, -6.75, 2.0, 1.25, F - 1.0, 1.0, "#b08d57")
     for x, y in g.CAPS_RAIL if module else ():
         s.add(cyl(x, y, F - g.CAP_H, g.CAP_D, g.CAP_H), "#2b3550")
     bx = cq_lying(g.BIG_X + 2.0, g.BIG_Y, F - 0.3 - g.BIG_D / 2, g.BIG_D, g.BIG_L)
@@ -168,7 +168,7 @@ def front(s, lab=True, tft=False, module=True):
         s.label("안테나", 47, 61, zb - 1, "R")
         s.label("EN·BOOT 버튼 *", 5, cy - 8, zb - 1.8, "L")
         s.label("전압 측정 저항 4개\n(100kΩ, 세움)", 18, 40, F - 0.5, "R")
-        s.label("보유 모듈 HW-764 3개\n(세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(예비 안)", 44.6, 47, F - (13 if module else 1.7), "R")
+        s.label("보유 모듈 HW-764 3개\n(세워 납땜)" if module else "3.3V 레귤레이터 칩 3개\n(예비 안)", g.LDO_C[0][0] + 4, g.LDO_C[0][1], F - (13 if module else 1.7), "R")
         if module:
             s.label("보유 470µF 3개 (세움)\n레일마다 하나", *g.CAPS_RAIL[2], F - g.CAP_H, "R")
         s.label("보유 1000µF (눕힘, 5V)\n케이블 타이로 고정", 10, g.BIG_Y, F - 10.8, "L")
@@ -218,7 +218,7 @@ def back_smt(s, lab=True):
         s.label("0Ω 3개 (칩 분리용)", g.SHT_0R[1] + 1.6, g.SHT_0R[2] + 2, B + 0.5, "L")
         s.label("SCD41 칩 (CO2)", x, y, B + 6.3, "L")
         s.label("0Ω 3개 (칩 분리용)", g.SCD_0R[1] + 1.6, g.SCD_0R[2] + 2, B + 0.5, "L")
-        s.label("SDA↔SCL 바꿈 자리\n(커넥터마다)", g.SWS[4][1] + 1.8, g.SWS[4][2] + 2, B, "R")
+        s.label("SDA↔SCL 바꿈 자리\n(커넥터마다)", g.SWS[3][1] + 1.8, g.SWS[3][2] + 2, B, "R")
         s.label("SEN68 케이블 커넥터\n(JST GH 6핀)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
         s.label("빈 볼트 구멍 Ø2.7\n(브레이크아웃용, 11개)", *g.BOLTS_BO[1], B, "R")
 
@@ -268,8 +268,8 @@ def scd_board(s, x, y):
     s.add(box(cx - 2.5, q[2] + 1.0, B + 3.2, 5, 2.4, 3.2), C["white"])
     for i, c in enumerate(("#d0312d", "#222222", "#e0b400", "#2a62c9")):
         k = (i - 1.5) * 0.9
-        wire(s, [(cx + k, cy, B + 6), (cx + k, cy, B + 9.5), (21.5 + k, 79.5, zt + 1),
-                 (21.5 + k * 0.5, a[1] + 12 + k, zt + 2), (a[0] + 0.5, a[1] + 11.43 + k, zt + 1.5)], c)
+        wire(s, [(cx + k, cy, B + 6), (cx + k, cy, B + 9.5), (29.0, a[1] + 11.43 + k, zt + 1.5),     # 안 B3: 보드 오른쪽 QT로
+                 (a[0] + a[2] - 0.5, a[1] + 11.43 + k, zt + 1.5)], c)
 
 
 def scd_module(s, x, y):
@@ -310,9 +310,8 @@ def ze08(s, lab=True):
         s.label("ZE08 7핀 커넥터 *", q[1] + 3, q[2] + 2, B + 5, "R")
 
 
-def back_bo(s, lab=True, module=False, scd=True, sen=False):
-    """scd=False면 기본안 (SHT45 아래에 SGP40). sen=False면 SEN6x를 PCB GH에 바로."""
-    sen = sen and scd
+def back_bo(s, lab=True, module=False, scd=True):
+    """scd=False면 기본안 (SHT45 아래에 SGP40). SEN6x는 PCB GH에 바로."""
     if scd:
         empty_chip_pads(s, [g.SCD_CHIP_SITE])
     mx, z2 = adafruit(s, g.SHT_BO_Z, "sht")
@@ -333,18 +332,6 @@ def back_bo(s, lab=True, module=False, scd=True, sen=False):
         cable(s, (cx, c[2] + 2.2, B + 6), (mx, top - 0.5, z + 1.5), 2.0, [(0.5 * (cx + mx), top + 3.8, z + 1.2)])
     gh = g.GH_SITE                                   # GH는 모든 변형에 실장
     s.add(box(gh[1], gh[2], B, gh[3], gh[4], 4.3), C["white"])
-    if sen:
-        sx, zt = adafruit(s, g.SEN_BO_Z, "sen", g.SEN_XY)
-        for x, y in g.BOLTS_SEN:
-            s.add(cyl(x, y, B, 4.5, g.SPACER_SEN), C["nylon"])
-            s.add(cyl(x, y, zt, 4.5, 1.6), C["nylon"])
-        q = g.QT4
-        s.add(box(q[1] + 0.75, q[2] + 0.4, B, 2.9, 6.0, g.BM_H), C["white"])
-        s.add(box(q[1] + 1, q[2] + 0.9, B + 3.2, 2.4, 5, 3.2), C["white"])
-        for i, c in enumerate(("#d0312d", "#222222", "#e0b400", "#2a62c9")):
-            k = (i - 1.5) * 0.9
-            wire(s, [(q[1] + 2.2, q[2] + 3.4 + k, B + 6), (q[1] + 2.2, q[2] + 2.5 + k, B + 9), (15 + k, 57 + k * 0.5, zt + 2.5),
-                     (sx + k, g.SEN_XY[1] - 2, zt + 1.5), (sx + k, g.SEN_XY[1] + 0.5, zt + 1.5)], c)
     x, y = g.SCD_C
     if scd:
         (scd_module if module else scd_board)(s, x, y)
@@ -359,11 +346,7 @@ def back_bo(s, lab=True, module=False, scd=True, sen=False):
         if not scd:
             s.label("SGP40 보드 (VOC, Adafruit 4829)\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
         s.label("센서 보드용 4핀 커넥터\n(STEMMA QT, 3.3V)", g.QT2[1] + 4, g.QT2[2] + 2.2, B + 6, "R")
-        if sen:
-            s.label("SEN6x 보드 (Adafruit 6331)\n볼트 3개 + 4핀 케이블", g.SEN_XY[0] + 4, 76, g.SEN_BO_Z + 1.6, "R")
-            s.label("SEN6x 보드용 4핀 커넥터\n(STEMMA QT, 5V 전용)", g.QT4[1] + 2, g.QT4[2] + 2, B + 5, "L")
-        else:
-            s.label(("SEN68" if scd else "SEN63C") + " 케이블 커넥터\n(JST GH 6핀)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
+        s.label(("SEN68" if scd else "SEN63C") + " 케이블 커넥터\n(JST GH 6핀)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
         if module:
             s.label("보유 SCD41 모듈 (4핀)\n1×4 소켓에 꽂음", x - 4, y + 2, g.SCD_Z + 1.6, "L")
             s.label("핀 순서 바꿈 자리", w[1] + 10, w[2] + 2, B + 0.5, "L")
@@ -388,15 +371,11 @@ def sen68(s, lab=True, gh=None, side="L"):
         s.label("SEN68 (미세먼지·VOC·NOx·HCHO)\n실제로는 뒷벽에 붙음", SEN[0] + 12, 18, z + g.SEN68_T, side)
 
 
-def sen_cable(s, smt):
+def sen_cable(s, smt=True):
     z = B + g.SEN68_GAP + 4
-    if smt:
-        gh = g.GH_SITE
-        a = (gh[1] + gh[3], gh[2] + 5, B + 2.5)
-        pts = [a, (a[0] + 5, a[1] - 1, B + 4), (23.0, 57.5, B + 7), (23.7, 45, z), (24.4, 30, z)]
-    else:
-        a = (g.SEN_XY[0] + g.BO_W, g.SEN_XY[1] + 12.7, g.SEN_BO_Z + 3.5)
-        pts = [a, (a[0] + 4, a[1] - 2, a[2]), (23.4, 58, a[2] + 2), (24.0, 45, z + 6), (24.4, 30, z + 4)]
+    gh = g.GH_SITE
+    cx, cy = gh[1] + gh[3] / 2, gh[2] + gh[4] / 2      # 위 입구 (BM06B): 케이블이 판에서 곧게 나옴
+    pts = [(cx, cy, B + 4.3), (cx, cy, B + 8), (cx - 2, 57.5, B + 9), (23.7, 45, z), (24.4, 30, z)]
     for i in range(6):
         k = (i - 2.5) * 0.7
         wire(s, [(x, y, zz + k) for x, y, zz in pts], "#333333" if i % 2 else "#c0392b", 0.7)
@@ -521,7 +500,7 @@ def main():
     pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_SCD); back_bo(s); ze07(s)
     render(s, "back-bo", "(c) PCB 뒷면 — 센서 보드를 볼트·4핀 케이블로 장착 (ALT_BO)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
-    pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True, sen=False); ze07(s)
+    pcb(s); front(s, False); heads(s, g.BOLTS_BO); back_bo(s, module=True); ze07(s)
     render(s, "back-bo-module", "(c-2) PCB 뒷면 — SEN68은 PCB에 바로, SCD41은 보유 4핀 모듈을 소켓에", [mirror + ". 볼트 보드는 SHT45 하나뿐", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_ZE08); back_bo(s, scd=False); ze08(s); ze07(s)

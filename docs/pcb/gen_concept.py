@@ -93,24 +93,25 @@ SCD_M_TOP = SCD_Z + SCD_T
 # ── 면 배치 (X, Y, 폭, 높이), 앞에서 본 좌표 ──────────
 NODE = "NodeMCU-32S (소켓)"
 ANT = (MOD_XY[0] + MOD_W - 6.5, MOD_XY[1] + 4, MOD_XY[0] + MOD_W, MOD_XY[1] + 22)     # 안테나 (x0, y0, x1, y1) = 43.7~50.2 × 55.5~73.5
-# 안테나 둘레 구리 금지 (모든 층 선·비아·채움). 넓힐 수 있는 끝: 안쪽은 SCD41 칩 자리 패드 (X 42.94), 아래는 U4 패드 (Y 51.25), 위는 화면 소켓 패드 (Y 78.65), 오른쪽은 판 끝
-ANT_KEEP = (41.75, 51.6, PCB_X[1], 78.4)
-ANT_LANE = 40.85       # 안쪽 0.9 더는 선·비아만 막음: SCD41 칩 캡 C20 (X 40.53)까지. 좁은 길에 선이 몰려 안테나에 붙지 않게
+# 안테나 둘레 구리 금지 (모든 층 선·비아·채움). 안 B3 (2026-12-25): SCD41·ZE08·레귤레이터가 비켜 안쪽으로 넓힘. 안쪽 끝 = MCU 5번 핀 (X 39.5)·J14 고정 패드 (38.9), 아래는 레귤레이터 A 패드 (Y 48.9), 위는 화면
+ANT_KEEP = (40.0, 51.6, PCB_X[1], 78.4)
+ANT_LANE = 39.4       # 안쪽 0.6 더는 선·비아만 막음: 선이 안테나에서 4.3 이상 (c798bec는 2.9)
 ANT_CUT = (ANT[0], 54.4, PCB_X[1], 62.3)    # 안테나 밑 판 따냄: 위는 SCD41 보드 볼트 H8 머리 (Y 62.87), 아래는 MCU 핀 패드 (53.92) + 판 끝 0.25 + 여유
+LDO_C = [(38.6, 46.1), (38.6, 27.7), (38.6, 36.9)]     # 안 B3 (B2에서 왼쪽 4.1, 한계 = 470 C ↔ ZE07 아래 핀 줄): 레귤레이터 A·B·C를 세로 3행 (A 위, C 가운데, B 아래 = SHT45 쪽은 전류가 가장 적은 B). 90° 돌림: 구멍 줄이 세로, 칩용 캡은 왼쪽
+CAPS_RAIL = [(x - 12.9, y) for x, y in LDO_C]      # 가운데를 1.8 내려 서로, 5V 시험 핀, ZE07 납땜 끝과 0.5 이상
 FRONT = [  # PCB 앞면 (TFT 쪽) = 열 칸
     ("", MOD_XY[0] + MOD_W - 6.5, MOD_XY[1] + 4, 6.5, 18.0, "hatch"),      # 안테나
     (NODE, *MOD_XY, MOD_W, MOD_H, "solid"),
     ("TFT 1×14 암 소켓", J2_X - 17.78, J2_Y - 1.25, 35.56, 2.5, "solid"),
     ("받침 1×4", J4_X - 5.08, J4_Y - 1.25 - J4_PLAY, 10.16, 2.5 + 2 * J4_PLAY, "solid"),
-    ("시프터 (빈자리)", 18.3, 57.2, 8.7, 5.1, "dash"),                        # NodeMCU 아래 (틈 7.5). 손납땜용 SOT-23 2개 + 0805 2개
-    ("3.3V 레귤레이터 A·B·C|(SOT-223 칩 또는 모듈)", 22.75, 39.4, 26.2, 11.9, "solid"),        # 아래부터 캡 (39.6~42.4), SOT-223 패드 (42.8~51.2, 탭이 위). 모듈 3핀 구멍은 칩 다리 패드에 합침
-    ("470|A", 22.6, 30.2, 8.2, 8.2, "solid"), ("470|B", 31.15, 28.4, 8.2, 8.2, "solid"), ("470|C", 39.7, 30.2, 8.2, 8.2, "solid"),     # 레일 출력 전해 (보유, 세움)
+    *[(f"레귤레이터 {n}", x - 7.6, y - 4.35, 12.0, 8.7, "solid") for n, (x, y) in zip("ABC", LDO_C)],        # 아래부터 캡 (39.6~42.4), SOT-223 패드 (42.8~51.2, 탭이 위). 모듈 3핀 구멍은 칩 다리 패드에 합침
+    *[(f"470|{n}", x - 4.1, y - 4.1, 8.2, 8.2, "solid") for n, (x, y) in zip("ABC", CAPS_RAIL)],     # 레일 출력 전해 (보유, 세움)
     ("1000µF (눕힘)", 3.7, 8.55, 20.5, 10.3, "solid"),
     ("5V 캡", 3.0, 42.0, 8.2, 8.2, "solid"),          # SMD 전해와 리드 전해 (보유 470µF) 겸용
     ("분압 캡", 13.4, 48.4, 7.7, 2.0, "solid"),
-    ("저항 자리 1", 26.2, 14.0, 19.2, 13.4, "dash"),    # 12곳. 2.54 구멍 2개 (리드 저항, 0805도 됨). 화면을 빼면 닿음
+    ("저항 자리 1", 26.2, 9.1, 19.2, 13.4, "dash"),    # 12곳. 2.54 구멍 2개 (리드 저항, 0805도 됨). 화면을 빼면 닿음
     ("저항 자리 2|(전압 측정)", 13.9, 35.0, 5.2, 12.6, "solid"),    # 4곳
-    ("3.3V 예비 A·B·C", 27.2, 55.0, 14.4, 2.4, "dash"),      # JP16·17·18 (레일 A·B·C ← NodeMCU 3.3V), 3.6 × 2.4씩 간격 5.4. 화면과 NodeMCU를 빼면 닿음
+    ("3.3V 예비 A·B·C", 22.6, 55.0, 12.9, 2.4, "dash"),      # JP16·17·18 (레일 A·B·C ← NodeMCU 3.3V), 3.6 × 2.4씩 간격 5.4. 화면과 NodeMCU를 빼면 닿음
     ("시험 핀 왼쪽", 0.53, 11.53, 2.54, 15.24, "dash"), ("시험 핀 오른쪽", 47.73, 11.53, 2.54, 20.32, "dash"),     # TPS
 ]
 # 시험 핀: 2.54 구멍 Ø1.0에 수 핀헤더 (앞면, 화면 기판 양옆). 앞벽만 떼면 닿음. None = 구멍 없는 칸 (캡을 꽂아도 5V·GND가 옆과 안 이어짐)
@@ -120,31 +121,28 @@ TPS = [(x, TP_Y0 + i * 2.54, n) for x, ns in zip(TP_X, TP_PINS) for i, n in enum
 TP_H, DUPONT = 8.5, 14.0        # 핀헤더 높이, 점퍼선 몸통 길이 (가정)
 CAP_D, CAP_H = 8.2, 12.5        # 보유 470µF: Ø8.2 실측, 길이 약 12 (사용자 2026-12-15) + 바닥 틈 0.5. 세움
 CAP5_C = (7.1, 46.1)            # 5V 캡 (SMD 전해, 또는 470µF)
-CAPS_RAIL = [(26.7, 34.3), (35.25, 32.5), (43.8, 34.3)]      # 가운데를 1.8 내려 서로, 5V 시험 핀, ZE07 납땜 끝과 0.5 이상
 BIG_D, BIG_L, BIG_X, BIG_Y = 10.3, 17.5, 4.6, 13.7      # 보유 1000µF: 실측. 다리 구멍 X, 몸체 축 Y. 몸체는 오른쪽으로 눕힘
 TIES = [(18.0, BIG_Y - 5.8), (18.0, BIG_Y + 5.8)]        # 케이블 타이 구멍 Ø2.2 (비도금)
 # 보유 모듈 HW-764: 핀을 짧게 잘라 바로 납땜해 세움. 핀 줄에서 칩 쪽 (아래) 최대 6.7, 반대쪽 최대 1.3 (앵글 핀 모양을 몰라 넉넉히)
-LDO_X, LDO_Y, MODL_W, MODL_H = (26.95, 35.85, 44.75), 47.1, 8.3, 13.5
-LDO_PIN_Y = LDO_Y - 1.4        # 모듈 구멍 줄: SOT-223 다리 패드 바로 안쪽 (kicad/gen_footprints.py LDO_HW764_SOT223)
-LDO_HOLES = [(x + e * 2.54, LDO_PIN_Y) for x in LDO_X for e in (-1, 0, 1)]
+MODL_W, MODL_H = 8.3, 13.5
+MODL_BOX = [(x - 8.1, y - MODL_W / 2, x - 0.1, y + MODL_W / 2) for x, y in LDO_C]     # 모듈 몸체 (구멍 줄에서 칩용 캡 쪽으로 6.7, 반대로 1.3)        # 모듈 구멍 줄: SOT-223 다리 패드 바로 안쪽 (kicad/gen_footprints.py LDO_HW764_SOT223)
+LDO_HOLES = [(x - 1.4, y - e * 2.54) for x, y in LDO_C for e in (-1, 0, 1)]
 TALL = ([("5V 캡", CAP5_C[0] - CAP_D / 2, CAP5_C[1] - CAP_D / 2, CAP_D, CAP_D, CAP_H)]
         + [(f"470 {n}", x - CAP_D / 2, y - CAP_D / 2, CAP_D, CAP_D, CAP_H) for n, (x, y) in zip("ABC", CAPS_RAIL)]
         + [("1000", BIG_X + 2.0, BIG_Y - BIG_D / 2, BIG_L, BIG_D, BIG_D + 0.5)]
-        + [(f"모듈 {n}", x - MODL_W / 2, LDO_PIN_Y - 6.7, MODL_W, 8.0, MODL_H) for n, x in zip("ABC", LDO_X)])     # 이름, X, Y, 폭, 높이, 앞으로 나온 길이
+        + [(f"모듈 {n}", b[0], b[1], b[2] - b[0], b[3] - b[1], MODL_H) for n, b in zip("ABC", MODL_BOX)])     # 이름, X, Y, 폭, 높이, 앞으로 나온 길이
 R_ZONES = [i[:5] for i in FRONT if i[0].startswith("저항 자리")]     # 구멍이 뒷면으로 관통
 R_TALL, R_TAIL = 10.0, 1.5      # 세운 리드 저항 높이 (앞면), 뒷면 리드 끝
 SHT_XY, ZE_XY = (3.3, 0.9), (0.8, 32.0)      # SHT45 보드는 왼쪽 아래 격벽 (X 0~3)을 피함
-AD_SCD = (25.14, 62.93, 25.4, 22.86)                # Adafruit SCD-41 외곽
+AD_SCD = (0.5, 62.93, 25.4, 22.86)                # Adafruit SCD-41 외곽
 SCD_C = (AD_SCD[0] + 12.7, AD_SCD[1] + 12.192)    # 센서 중심 (보드 파일) = 칩·모듈·개구부 중심
-SCD_MC = (SCD_C[0] - 3.0, SCD_C[1])     # 모듈 센서: 안테나에서 멀리 왼쪽으로 3 (2026-12-25, 더 가면 소켓 다리가 앞면 R26에 닿음). 뒷벽 구멍은 보드·칩·모듈 센서를 모두 덮게 가로로 늘림
+SCD_MC = SCD_C     # 모듈 센서: 안테나에서 멀리 왼쪽으로 3 (2026-12-25, 더 가면 소켓 다리가 앞면 R26에 닿음). 뒷벽 구멍은 보드·칩·모듈 센서를 모두 덮게 가로로 늘림
 SCD_XY = (SCD_MC[0] - SCD_W / 2, SCD_MC[1] + 6.1 - SCD_H)   # 모듈은 센서 끝이 위, 핀 줄이 아래 (전 안과 180° 반대)
-SEN_XY = (0.5, 60.3)      # SEN6x 보드: 왼쪽 위, SHT45에서 멀리 (5V로 쓰면 레귤레이터 열 약 0.15W)
 BOLTS_BO = [(SHT_XY[0] + x, SHT_XY[1] + y) for x in (BO_EDGE, BO_W - BO_EDGE) for y in (BO_EDGE, BO_H - BO_EDGE)]
-BOLTS_SEN = [(SEN_XY[0] + x, SEN_XY[1] + y) for x, y in ((BO_EDGE, BO_EDGE), (BO_W - BO_EDGE, BO_EDGE), (BO_EDGE, BO_H - BO_EDGE))]  # 오른쪽 위는 TFT 소켓이라 비움
+BOLTS_SEN = []  # 오른쪽 위는 TFT 소켓이라 비움
 BOLTS_SCD = [(AD_SCD[0] + x, AD_SCD[1] + y) for x in (2.54, 22.86) for y in (2.54, 20.32)]
 SEN_AREA = (24.2, 0.5, 25.6, 55.2, "dash")
 ZE07 = ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid")
-SEN_BO = ("SEN6x 보드", *SEN_XY, BO_W, BO_H, "solid")
 SHT_BO = ("SHT45 보드|(볼트)", *SHT_XY, BO_W, BO_H, "solid")
 # 기본안: SEN63C는 GH에 바로 잇고, SHT45 보드 아래에 SGP40 보드 (Adafruit 4829, 외곽·구멍이 SHT45 보드와 같음)를 QT1로
 SHT_SGP_BO = ("SHT45 보드|+ SGP40 보드|(겹쳐 볼트)", *SHT_XY, BO_W, BO_H, "solid")
@@ -152,40 +150,38 @@ SCD_BO = ("SCD41 보드 (Adafruit 5190)", *AD_SCD, "solid")
 SCD_MOD = ("SCD41 모듈", *SCD_XY, SCD_W, SCD_H, "dash")
 SCD_SOCK = ("1×4 소켓", SCD_MC[0] - 5.1, SCD_XY[1] + 1.5 - 1.25, 10.2, 2.5)  # 핀 줄은 짧은 변에서 1.5
 SHT_CHIP_SITE = ("SHT45 칩", 8.7, 10.2, 7.0, 7.0)
-SCD_CHIP = (SCD_C[0] - 1.5, 69.45)      # 칩 자리 중심: MCU 위 줄 납땜 끝을 피해 보드 센서보다 5.5 아래, 안테나에서 멀리 왼쪽으로 1.5 (볼트 머리 (27.7, 65.5)와 0Ω까지가 끝)
+SCD_CHIP = (SCD_C[0], 69.45)      # 칩 자리 중심: MCU 위 줄 납땜 끝을 피해 보드 센서보다 5.5 아래, 안테나에서 멀리 왼쪽으로 1.5 (볼트 머리 (27.7, 65.5)와 0Ω까지가 끝)
 SCD_CHIP_SITE = ("SCD41 칩", SCD_CHIP[0] - 5.05, SCD_CHIP[1] - 5.05, 10.1, 10.1)
-SWAP = ("바꿈 자리", 27.5, 55.0, 15.0, 4.2)     # 1×4 소켓의 SDA↔SCL 점퍼, VCC↔GND 0Ω
+SWAP = ("바꿈 자리", 25.5, 55.0, 12.3, 3.9)     # 1×4 소켓의 SDA↔SCL 점퍼, VCC↔GND 0Ω
 # 커넥터마다 SDA↔SCL 점퍼 2개: 패드 1.0 × 1.3, 사이 0.4 (칼로 자를 수 있게) → 3.8 × 3.0. 보드·볼트에 안 가리는 틈에 둠
-SWS = [(f"⇄{n}", x, y, 4.0, 3.2) for n, x, y in (("QT1", 25.0, 27.6), ("QT2", 20.9, 27.6), ("QT4", 18.9, 65.0), ("GH", 18.9, 68.4), ("QT3", 18.9, 71.8))]
+SWS = [(f"⇄{n}", x, y, 4.0, 3.2) for n, x, y in (("QT1", 30.0, 23.2), ("QT2", 30.0, 27.4), ("GH", 26.35, 81.6), ("QT3", 19.6, 70.3))]
 # ZE07·ZE08의 TXD ↔ RXD: 3패드 점퍼 하나씩 (가운데 = MCU RX). 추가 부품 없음
 UART_SW = [("⇄07", 8.8, 27.3, 4.0, 1.8), ("⇄08", 8.8, 29.4, 4.0, 1.8)]
-PADS = ("그 밖의 시험 패드", 29.0, 38.2, 18.0, 5.2)     # SEN6x 몸체 밑, 뒷벽을 떼면 닿음. 납작한 패드만
-GH_SITE = ("GH", 6.5, 61.5, 4.5, 11.0)
+PADS = ("그 밖의 시험 패드", 30.6, 34.0, 5.2, 16.0)     # SEN6x 몸체 밑, 뒷벽을 떼면 닿음. 납작한 패드만
+GH_SITE = ("GH", 26.2, 66.5, 12.0, 6.6)     # 안 B: 위 입구 BM06B
 # 손납땜용 긴 패드 0805 하나 = 3.7 × 1.9 (KiCad HandSolder 풋프린트의 자리)
 SHT_0R = ("0Ω", 15.9, 10.0, 3.7, 5.7)
-SCD_0R = ("0Ω", 27.2, 68.1, 3.7, 5.7)
-CHIP_C = [("캡 SHT45", 9.6, 17.2, 3.7, 1.9), ("캡 SCD41", 33.4, 62.3, 7.4, 1.9), ("캡 SGP40", 20.1, 15.1, 3.7, 3.8)]     # 칩 옆 0805 (실장형만)
+SCD_0R = ("0Ω", 4.1, 68.2, 3.7, 5.9)
+CHIP_C = [("캡 SHT45", 9.6, 17.2, 3.7, 1.9), ("캡 SCD41", 10.1, 62.1, 7.6, 2.0), ("캡 SGP40", 20.1, 15.1, 3.7, 3.8)]     # 칩 옆 0805 (실장형만)
 QT1 = ("QT1", 1.0, 27.0, 6.8, 4.4, "solid")       # SGP40 보드 (3.3V)
 QT2 = ("QT2", 14.0, 27.0, 6.8, 4.4, "solid")      # SHT45 보드 (레일 B)
 QT3 = ("QT3", 30.6, 81.3, 6.8, 4.4, "solid")      # SCD41 (레일 C)
-QT4 = ("QT4 5V", 19.2, 57.6, 4.4, 6.8, "solid")   # SEN6x 보드 전용: 5V + 레벨 시프터
 SGP = ("SGP", 20.2, 9.0, 3.8, 6.0, "solid")
-ZE08_XY = (25.0, 62.3)
+ZE08_XY = (0.5, 62.3)
 ZE08 = ("ZE08 (볼트 2 + 케이블)", *ZE08_XY, ZE08_W, ZE08_H, "solid")
-ZE08_C = (ZE08_XY[0] + ZE08_W - 9.6, ZE08_XY[1] + ZE08_H / 2)
-BOLTS_ZE08 = [(ZE08_XY[0] + 2, ZE08_XY[1] + ZE08_H / 2 + d) for d in (-9.5, 9.5)]   # M2. SCD41 왼쪽 구멍과 1 안쪽 → 긴 구멍으로 합침
+ZE08_C = (ZE08_XY[0] + 9.6, ZE08_XY[1] + ZE08_H / 2)
+BOLTS_ZE08 = [(ZE08_XY[0] + ZE08_W - 2, ZE08_XY[1] + ZE08_H / 2 + d) for d in (-9.5, 9.5)]   # M2. SCD41 왼쪽 구멍과 1 안쪽 → 긴 구멍으로 합침
 ZE08_Z = PCB_BACK + SPACER_ZE08
 ZE08_TOP = ZE08_Z + ZE08_PCB + ZE08_CAN
-ZE08_CN = ("ZE08 7핀", 13.4, 81.3, 11.6, 4.4, "solid")     # PCB 쪽 커넥터 (크기 가정)
+ZE08_CN = ("ZE08 7핀", 26.2, 59.4, 13.2, 6.6, "solid")     # PCB 쪽 커넥터 (크기 가정)
 SMT = [(*c, "solid") for c in (SHT_CHIP_SITE, SHT_0R, GH_SITE)]
 SMT_SCD = [(*c, "solid") for c in (SCD_CHIP_SITE, SCD_0R)]
 GH_ITEM = (*GH_SITE, "solid")
 # 변형 이름 → (채우는 것, 그 변형에서 비우는 자리)
 VARIANTS = {
     "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), SHT_BO, SCD_BO, ZE07, QT2, QT3, GH_ITEM],       # SEN68은 GH에 바로 (기본)
-               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, SEN_BO[:5], QT4[:5], SGP[:5], QT1[:5]]),
-    "ALT_BO+SEN6x 보드": ([("SEN68 (뒷벽)", *SEN_AREA), SHT_BO, SEN_BO, SCD_BO, ZE07, QT2, QT3, QT4], []),     # 검사만 (QT4를 나중에 달 때)
-    "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD + [(*c, "solid") for c in CHIP_C[:2]], [SCD_SOCK, SWAP, QT1[:5], QT2[:5], QT3[:5], QT4[:5]]),
+               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, SGP[:5], QT1[:5]]),
+    "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD + [(*c, "solid") for c in CHIP_C[:2]], [SCD_SOCK, SWAP, QT1[:5], QT2[:5], QT3[:5]]),
     "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_SGP_BO, ZE07, QT1, QT2, ZE08, ZE08_CN, GH_ITEM],
                 [SHT_CHIP_SITE, SHT_0R, SGP[:5]]),
     "BASE_SMT": ([("SEN63C (뒷벽)", *SEN_AREA), ZE07, SGP, ZE08, ZE08_CN] + SMT + [(*c, "solid") for c in (CHIP_C[0], CHIP_C[2])], []),
@@ -194,7 +190,7 @@ VARIANTS = {
 SOCKETS = {
     SHT_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_BO],
     SHT_SGP_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_BO],
-    SEN_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_SEN],
+
     NODE: [(f"줄 {y:.1f}", MCU_PIN0 - 1.27, y - 1.25, 19 * 2.54, 2.5) for y in MCU_ROWS],
     SCD_BO[0]: [("서포트", x - HEAD_D / 2, y - HEAD_D / 2, HEAD_D, HEAD_D) for x, y in BOLTS_SCD],
     ZE08[0]: [("서포트", x - 2, y - 2, 4.0, 4.0) for x, y in BOLTS_ZE08],
@@ -212,7 +208,7 @@ TAILS_BACK = [(f"MCU 줄{i + 1}", MCU_PIN0 - 0.85, y - 0.85, 18 * 2.54 + 1.7, 1.
     (f"캡 구멍 {i}", x - 2.6, y - 0.85, 5.2, 1.7) for i, (x, y) in enumerate([CAP5_C, *CAPS_RAIL])] + [
     ("1000 구멍", BIG_X - 0.9, BIG_Y - 3.4, 1.8, 6.8)] + [("타이 구멍", x - 1.4, y - 1.4, 2.8, 2.8) for x, y in TIES] + [
     ("모듈 구멍", x - 0.85, y - 0.85, 1.7, 1.7) for x, y in LDO_HOLES]
-HEADS = [(x, y, 3.8 if (x, y) in (BOLTS_SCD[1], BOLTS_BO[2]) else 4.5 if (x, y) == BOLTS_BO[1] else HEAD_D) for x, y in BOLTS_BO + BOLTS_SCD + BOLTS_SEN] + [(x, y, 3.8) for x, y in BOLTS_ZE08]   # SCD41 왼쪽 위 (TFT 소켓), SHT45 오른쪽 아래 (4핀 소켓), SHT45 왼쪽 위 4.5 (시험 핀, M2.5 둥근납작 머리)는 M2
+HEADS = [(x, y, 3.8 if (x, y) in (*BOLTS_SCD, BOLTS_BO[2]) else 4.5 if (x, y) == BOLTS_BO[1] else HEAD_D) for x, y in BOLTS_BO + BOLTS_SCD + BOLTS_SEN] + [(x, y, 3.8) for x, y in BOLTS_ZE08]   # SCD41 왼쪽 위 (TFT 소켓), SHT45 오른쪽 아래 (4핀 소켓), SHT45 왼쪽 위 4.5 (시험 핀, M2.5 둥근납작 머리)는 M2
 TAILS_FRONT = ([("ZE07 줄1", 2.6, ZE_XY[1] + 0.6, 19.6, 1.4), ("ZE07 줄2", 2.6, ZE_XY[1] + 23.4, 19.6, 1.3)]
                + [("1×4 소켓", SCD_MC[0] - 4.66, SCD_SOCK[2] + 0.4, 9.32, 1.7)]
                + [("볼트 머리", x - d / 2, y - d / 2, d, d) for x, y, d in HEADS])
@@ -266,7 +262,7 @@ def overlaps():
     pin = TFT_PIN_TIP - (PCB_FRONT - TFT_SOCKET)
     if not PIN_IN[0] <= pin <= PIN_IN[1]:
         out.append(f"TFT 핀 물림 {pin:.2f}")
-    back = [(*i[:5],) for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, QT4, ZE08_CN, PADS, *SWS, *UART_SW, *CHIP_C)]
+    back = [(*i[:5],) for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, ZE08_CN, PADS, *SWS, *UART_SW, *CHIP_C)]
     back += feet(ZE07[0])
     out += pairs("뒷면", back)
     out += [f"뒷면: {p[0]} × {t[0]} 납땜 끝" for p in back for t in TAILS_BACK if hit(p, t)]
@@ -333,7 +329,7 @@ def descend():
         if a[2] < 0.3 or a[3] > CASE_H - 0.3:
             out.append(f"{n} ↔ 바닥·뚜껑")
     out += [f"SEN6x 몸체 × 격벽 {r}" for r, *q in ribs() if cut(q, fix, 0) and cut(q, fix, 2) and cut(q, fix, 4)]
-    touch = [i[:5] for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, QT4, ZE08_CN, PADS, *SWS, *UART_SW, *CHIP_C)] + TAILS_BACK + TAILS_FRONT
+    touch = [i[:5] for i in (SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, GH_SITE, SGP, QT1, QT2, QT3, ZE08_CN, PADS, *SWS, *UART_SW, *CHIP_C)] + TAILS_BACK + TAILS_FRONT
     touch += [(f[0], *f[1:]) for v in SOCKETS.values() for f in v] + [i[:5] for i in FRONT if i[0] and i[0] != NODE]
     return out + [f"{k[0]}: {t[0]}" for k in KEEP for t in touch if hit(k, t)]
 
@@ -350,7 +346,6 @@ def solids():
         "SEN6x 본체": b(*SEN_AREA[:4], PCB_BACK + SEN68_GAP, PCB_BACK + SEN68_GAP + SEN68_T),
         "ZE07 PCB": b(zx, zy, 22.4, 25.4, PCB_BACK + ZE_SOCKET, PCB_BACK + ZE_SOCKET + ZE_PCB),
         "ZE07 캔": b(zx + 1.2, zy + 2.7, 20, 20, PCB_BACK + ZE_SOCKET + ZE_PCB, ZE_TOP),
-        "SEN6x 보드": b(*SEN_XY, BO_W, BO_H, SEN_BO_Z, SEN_BO_TOP),
         "SGP40 보드": b(*SHT_XY, BO_W, BO_H, SEN_BO_Z, SEN_BO_Z + BO_T + QT_H),
         "SHT45 보드": b(*SHT_XY, BO_W, BO_H, SHT_BO_Z, SHT_TOP),
         "SCD41 보드": b(*AD_SCD, SCD_BZ, SCD_TOP),
@@ -369,24 +364,20 @@ def cables():
     mx, top = SHT_XY[0] + BO_W - 8.89, SHT_XY[1] + BO_H
     up = lambda q: (q[1] + 0.9, q[1] + 5.9, q[2] + 1, q[2] + 3.4, PCB_BACK + BM_H, PCB_BACK + BM_H + PLUG)  # noqa: E731
     qy = AD_SCD[1] + 11.43
-    sx = SEN_XY[0] + BO_W - 8.89
     alt = {
         "QT2": up(QT2), "QT3": up(QT3),
-        "QT4": (QT4[1] + 1, QT4[1] + 3.4, QT4[2] + 0.9, QT4[2] + 5.9, PCB_BACK + BM_H, PCB_BACK + BM_H + PLUG),
-        "SEN6x 보드 QT": (sx - 2.5, sx + 2.5, SEN_XY[1] - PLUG, SEN_XY[1], SEN_BO_Z + BO_T, SEN_BO_Z + BO_T + QT_H),
-        "SEN6x 보드 GH": (SEN_XY[0] + BO_W, SEN_XY[0] + BO_W + PLUG, SEN_XY[1] + 7.2, SEN_XY[1] + 18.2, SEN_BO_Z + BO_T, SEN_BO_TOP),
         "SHT45 보드 QT": (mx - 2.5, mx + 2.5, top, top + PLUG, SHT_BO_Z + BO_T, SHT_TOP),
-        "SCD41 보드 QT": (AD_SCD[0] - PLUG, AD_SCD[0], qy - 2.5, qy + 2.5, SCD_BZ + BO_T, SCD_BZ + BO_T + QT_H),
+        "SCD41 보드 QT": (AD_SCD[0] + AD_SCD[2], AD_SCD[0] + AD_SCD[2] + PLUG, qy - 2.5, qy + 2.5, SCD_BZ + BO_T, SCD_BZ + BO_T + QT_H),
     }
     base = {
         "QT1": up(QT1), "QT2": up(QT2), "SHT45 보드 QT": alt["SHT45 보드 QT"],
         "SGP40 보드 QT": (mx - 2.5, mx + 2.5, top, top + PLUG, SEN_BO_Z + BO_T, SEN_BO_Z + BO_T + QT_H),
-        "PCB GH": (GH_SITE[1] + GH_SITE[3], GH_SITE[1] + GH_SITE[3] + PLUG, GH_SITE[2], GH_SITE[2] + GH_SITE[4], PCB_BACK, PCB_BACK + 4.3),
+        "PCB GH": (GH_SITE[1], GH_SITE[1] + GH_SITE[3], GH_SITE[2], GH_SITE[2] + GH_SITE[4], PCB_BACK + 4.3, PCB_BACK + 4.3 + PLUG),
     }
-    base["ZE08 케이블"] = (ZE08_XY[0] - PLUG, ZE08_XY[0], ZE08_C[1] - 5.3, ZE08_C[1] + 5.3, ZE08_Z + ZE08_PCB, ZE08_Z + ZE08_PCB + 3.4)
+    base["ZE08 케이블"] = (ZE08_XY[0] + ZE08_W, ZE08_XY[0] + ZE08_W + PLUG, ZE08_C[1] - 5.3, ZE08_C[1] + 5.3, ZE08_Z + ZE08_PCB, ZE08_Z + ZE08_PCB + 3.4)
     base["ZE08 PCB 플러그"] = (ZE08_CN[1], ZE08_CN[1] + ZE08_CN[3], ZE08_CN[2], ZE08_CN[2] + ZE08_CN[4], PCB_BACK + 5, PCB_BACK + 5 + PLUG)
-    direct = {n: c for n, c in alt.items() if n != "QT4" and "SEN6x 보드" not in n} | {"PCB GH": base["PCB GH"]}
-    return {"ALT_BO": direct, "ALT_BO+SEN6x 보드": alt, "BASE_BO": base}
+    direct = alt | {"PCB GH": base["PCB GH"]}
+    return {"ALT_BO": direct, "BASE_BO": base}
 
 
 def cable_check():
@@ -482,8 +473,6 @@ def section():
     xt = WALL_IN + WALL_T + 1
     o.append(text(xt, fy(y0 + BO_H / 2), f"← SHT45 보드 (칩 Z {SHT_CHIP:.1f})", 10, "start", ox, oy))
     o.append(text(xt, fy(y0 + 4), "← 안쪽은 SGP40 보드 (기본안만), 서포트 파선", 10, "start", ox, oy))
-    o.append(rect(SEN_BO_Z, fy(SEN_XY[1] + BO_H), BO_T, BO_H, "dash", ox, oy))
-    o.append(text(xt, fy(65), f"← SEN6x 보드 (파선, 왼쪽 위, Z {SEN_BO_Z:.1f})", 10, "start", ox, oy))
     for _, y in BOLTS_SCD[:2]:
         o.append(rect(zb, fy(y + 2.5), SPACER_SCD, 5, "dash", ox, oy))
     o.append(rect(SCD_BZ, fy(AD_SCD[1] + AD_SCD[3]), BO_T, AD_SCD[3], "solid", ox, oy))
@@ -555,8 +544,6 @@ def panel(o, ox, oy, title, items, empty=(), bolts=BOLTS_BO + BOLTS_SCD + BOLTS_
             cx, ty = 33, fy(y, h) + 11    # 시프터·안테나 피함
         elif name in (SHT_BO[0], SHT_SGP_BO[0]):
             ty, size = fy(y, h) + 2.6, 8.5  # 아래 빈 칩 자리와 안 겹치게 위로
-        elif name == SEN_BO[0]:
-            ty = fy(y, h) + 8.5
         elif name == SCD_BO[0]:
             ty, size = fy(y, h) + 7.4, 8.5
         elif w < 8:
@@ -598,7 +585,7 @@ def back(kind, title):
         panel(o, ox, 60, f"{kind}{suffix} — {sub}", items, empty)
     o.append(text(0, -8, title, 13, ox=30, oy=60))
     for i, t in enumerate(("앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리",
-                           "QT1~4 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). QT4만 5V (평소 자리만)",
+                           "QT1~3 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). 모두 3.3V",
                            "GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)",
                            "1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리")):
         o.append(text(0, IN_H + 5 + i * 4, t, 10, "start", 30, 60))
@@ -732,14 +719,13 @@ def hold():
             o.append(arrow(25.5, -7, 25.5, -3.4, ox, oy))
             t(27, -4.5, "누름")
         else:
-            for n, x0, w, z0, z1, st in (("", AD_SCD[0], AD_SCD[2], SCD_BZ, SCD_BZ + BO_T, "solid"), ("", SEN_XY[0], BO_W, SEN_BO_Z, SEN_BO_Z + BO_T, "solid"),
+            for n, x0, w, z0, z1, st in (("", AD_SCD[0], AD_SCD[2], SCD_BZ, SCD_BZ + BO_T, "solid"), 
                                          ("7핀", ZE08_CN[1], ZE08_CN[3], PCB_BACK, PCB_BACK + 5, "dash"), ("QT3", QT3[1], QT3[3], PCB_BACK, PCB_BACK + BM_H, "dash")):
                 r(x0, x0 + w, z0, z1, st)
                 t(x0 + w / 2, PCB_BACK + 3.2, n, 8, "middle")
-            for x, d in ((BOLTS_SEN[2][0], SEN_BO_Z), (BOLTS_SCD[1][0], SCD_BZ), (BOLTS_SCD[3][0], SCD_BZ)):
+            for x, d in ((BOLTS_SCD[1][0], SCD_BZ), (BOLTS_SCD[3][0], SCD_BZ)):
                 r(x - 2.5, x + 2.5, PCB_BACK, d, "dash")
             t(AD_SCD[0] + 12.7, SCD_BZ + 5, "SCD41 보드", 9, "middle")
-            t(SEN_XY[0] + 9, SEN_BO_Z + 5, "SEN6x 보드", 9, "middle")
             R = xr + 4
             for z, v in ((-1, "앞벽 (나중에, 시험 동안 가조립)"), (PCB_FRONT - 2, f"앞 격벽 (PCB와 {RIB_FRONT})"), (PCB_FRONT + 1.4, "PCB 50.6"),
                          (PCB_BACK + 2.2, "뒤 격벽 (PCB에 닿음)"), (WALL_IN + 2, "뒷벽")):

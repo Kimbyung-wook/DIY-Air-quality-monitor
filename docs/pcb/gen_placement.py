@@ -38,18 +38,18 @@ FRONT = {
     "R5": ("레일 A–B 잇기", "B"), "R6": ("레일 B–C 잇기", "B"), "R7": ("화면 SCK", "B"), "R8": ("화면 MOSI", "B"),
     "R18": ("SDA 풀업 ①", "B"), "R19": ("SCL 풀업 ①", "B"), "R20": ("SDA 풀업 ②", "B"), "R21": ("SCL 풀업 ②", "B"),
     "Q1": ("백라이트 트랜지스터", "L"), "R25": ("백라이트 10k", "L"), "JP1": ("백라이트 직결 패턴", "L"),
-    "R27": ("QT4용 22k (SCL)", "R"), "R26": ("QT4용 22k (SDA)", "R"), "Q3": ("QT4용 전압 변환 (SDA)", "L"), "Q4": ("QT4용 전압 변환 (SCL)", "L"),
+    "C17": ("SEN68용 100nF", "R"),
     "JP18": ("3.3V 예비 A·B·C|(NodeMCU 3.3V로 잇기)", "R"), "TP1": ("5V 입력 패드", "L"),
     "J1": ("시험 구멍|EN·GND·BOOT·|IO14·SDA·SCL|(아래부터)", "L"), "J2": ("시험 구멍 GND", "R"), "J3": ("시험 구멍 3.3V|C·B·A·MCU|(아래부터)", "R"), "J4": ("시험 구멍 5V", "R"),
 }
 BACK = {
     "J13": ("ZE07-CO 소켓 (2줄)", None), "J10": ("SEN68 커넥터 (GH 6핀)", "R"), "J9": ("SCD41 보드 커넥터 (QT3)", "L"), "J8": ("SHT45 보드 커넥터 (QT2)", "B"),
-    "J7": ("SGP40 보드|커넥터 (QT1)", "R"), "J12": ("SEN6x 보드용 5V 커넥터 (QT4)", "R"), "J14": ("ZE08 커넥터 (7핀)", "R"), "J11": ("SCD41 모듈용 4핀 소켓", "L"),
+    "J7": ("SGP40 보드|커넥터 (QT1)", "R"), "J14": ("ZE08 커넥터 (7핀)", "R"), "J11": ("SCD41 모듈용 4핀 소켓", "L"),
     "U6": ("SCD41 칩", "I"), "U5": ("SHT45 칩", "R"), "U7": ("SGP40 칩", "L"),
-    "JP6": ("바꿈: QT3 SDA·SCL", "L"), "JP8": ("바꿈: GH SDA·SCL", "R"), "JP12": ("바꿈: QT4 SDA·SCL", "R"), "JP4": ("바꿈: QT2 SDA·SCL", "L"), "JP2": ("바꿈: QT1 SDA·SCL", "L"),
+    "JP6": ("바꿈: QT3 SDA·SCL", "L"), "JP8": ("바꿈: GH SDA·SCL", "R"), "JP4": ("바꿈: QT2 SDA·SCL", "L"), "JP2": ("바꿈: QT1 SDA·SCL", "L"),
     "JP10": ("바꿈: 모듈 소켓 SDA·SCL", "L"), "JP14": ("바꿈: ZE07 TX·RX", "R"), "JP15": ("바꿈: ZE08 TX·RX", "R"),
     "R35": ("SCD41 칩용 0Ω 세 곳", "L"), "C20": ("SCD41 칩용 10µF", "L"), "C19": ("SCD41 칩용 100nF", "L"), "R30": ("모듈 전원 순서 0Ω 네 곳|(둘만 골라 달기)", "L"),
-    "C17": ("SEN68용 100nF", "R"), "C18": ("SHT45 칩용 100nF", "R"), "R33": ("SHT45 칩용 0Ω 세 곳", "R"), "R38": ("SGP40용 4.7Ω", "L"), "C22": ("SGP40용 1µF 두 곳", "L"),
+    "C18": ("SHT45 칩용 100nF", "R"), "R33": ("SHT45 칩용 0Ω 세 곳", "R"), "R38": ("SGP40용 4.7Ω", "L"), "C22": ("SGP40용 1µF 두 곳", "L"),
     "TP7": ("시험 패드 11개|(화면 신호, ZE07·ZE08 수신)", "L"),
 }
 
@@ -174,8 +174,8 @@ def draw(side, parts):
             elif p["s"] == side and q["m"]:
                 d.rounded_rectangle(b, radius=5, fill="#c99a2e")
     if side == "F":         # 모듈 HW-764 몸체: 칩용 캡 위를 덮음
-        for x in g.LDO_X:
-            dashed((x - g.MODL_W / 2, g.LDO_PIN_Y - 6.7, x + g.MODL_W / 2, g.LDO_PIN_Y + 1.3), "#1f7a33", 4, 10)
+        for b in g.MODL_BOX:
+            dashed(b, "#1f7a33", 4, 10)
     for r in ("R1", "R2", "R3", "R4", "R7", "R8"):
         if r in by:
             q = [z["b"] for z in by[r]["pads"]]
@@ -198,9 +198,11 @@ def draw(side, parts):
         dashed(bx(z), "#6c3fa0"), text(X(8.0), Y(46.5), "ZE07-CO|(소켓에 꽂음)", font(30), "#6c3fa0")
         dashed(bx(g.SHT_BO), "#0b7285"), text(X(9.5), Y(6.5), "SHT45 보드|(볼트 4개)", font(28), "#0b7285")
         dashed((g.AD_SCD[0], g.AD_SCD[1], g.AD_SCD[0] + g.AD_SCD[2], g.AD_SCD[1] + g.AD_SCD[3]), "#b35c00")
-        text(X(47.5), Y(70.6), "SCD41 보드|(볼트 4개)", font(26), "#b35c00")
-        dashed((g.SEN_XY[0], g.SEN_XY[1], g.SEN_XY[0] + g.BO_W, g.SEN_XY[1] + g.BO_H), "#999", 3)
-        text(X(6.4), Y(79.6), "SEN6x 보드 자리|(평소 비움)", font(24), "#777")
+        text(X(15.5), Y(80.8), "SCD41 보드 / ZE08|(볼트, 같은 자리)", font(26), "#b35c00")
+        dashed((g.ZE08_XY[0], g.ZE08_XY[1], g.ZE08_XY[0] + g.ZE08_W, g.ZE08_XY[1] + g.ZE08_H), "#b35c00", 3)
+    dashed(g.ANT, "#d6336c", 5, 10)     # 안 B 검토: 안테나 칸, 5 띄운 칸
+    dashed((g.ANT[0] - 5, g.ANT[1] - 5, g.PCB_X[1], g.ANT[3] + 5), "#f783ac", 2, 6)
+    text(X((g.ANT[0] + g.PCB_X[1]) / 2), Y(g.ANT[3] + 1.6), "안테나", font(26), "#d6336c")
     # 이름
     out = {"L": [], "R": []}
     for r, (s, where) in (FRONT if side == "F" else BACK).items():

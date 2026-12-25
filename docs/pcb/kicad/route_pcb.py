@@ -176,8 +176,8 @@ def knife(b):
 
 
 def heat(b):
-    """레귤레이터 OUT (탭)에 넓은 구리: 모듈 자리 둘레 앞뒤. 아래 (SHT45)와 위 (SCD41)로는 안 넓힘."""
-    for x, r in zip(g.LDO_X, "ABC"):
+    """레귤레이터 OUT (탭)에 넓은 구리: 행마다 모듈 자리 둘레 앞뒤 (안 B3, 3행). 위아래 행과 0.5 떨어지게 높이 8.7, 오른쪽은 안테나 쪽이라 탭 바깥 4.4까지만."""
+    for (x, y), r in zip(g.LDO_C, "ABC"):
         net = next(n for n in b.GetNetsByName() if str(n).endswith(f"LDO_{r}_OUT"))
         for la in (pcbnew.F_Cu, pcbnew.B_Cu):
             z = pcbnew.ZONE(b)
@@ -185,7 +185,7 @@ def heat(b):
             z.SetLocalClearance(pcbnew.FromMM(0.2)), z.SetMinThickness(pcbnew.FromMM(0.2))
             z.SetThermalReliefGap(pcbnew.FromMM(0.25)), z.SetThermalReliefSpokeWidth(pcbnew.FromMM(0.5))
             z.SetIslandRemovalMode(pcbnew.ISLAND_REMOVAL_MODE_ALWAYS)
-            q = [(x - 4.35, 40.2), (x + 4.35, 40.2), (x + 4.35, 51.9), (x - 4.35, 51.9)]
+            q = [(x - 6.9, y - 4.35), (x + 4.4, y - 4.35), (x + 4.4, y + 4.35), (x - 6.9, y + 4.35)]
             z.AddPolygon(pcbnew.VECTOR_VECTOR2I([pcbnew.VECTOR2I(pcbnew.FromMM(OX + u), pcbnew.FromMM(OY - v)) for u, v in q]))
             b.Add(z)
 

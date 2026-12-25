@@ -10,7 +10,6 @@ POL = {"+": "+ 쪽 구멍·패드 옆에 `+`", "DOT 1": "1번 핀 옆에 점, �
 BO, SMT, ALT, BASE = {"ALT_BO", "BASE_BO"}, {"ALT_SMT", "BASE_SMT"}, {"ALT_BO", "ALT_SMT"}, {"BASE_BO", "BASE_SMT"}
 EMPTY = {"DNP": ("**비움**. 평소 달지 않음 (Do Not Populate)", set()),
          "HOLES": ("구멍만 둠. 핀헤더는 필요할 때", set()),
-         "IF QT4": ("비움. QT4 (SEN6x 보드용 5V 커넥터)를 쓸 때만", set()),
          "IF NO QT3": ("비움. SCD41 보드 (QT3)를 못 사서 보유 모듈을 꽂을 때만", set()),
          "IF J11": ("비움. J11 (1×4 소켓)을 달 때만", set()),
          "BOARD ONLY": ("센서를 보드로 쓸 때만 (칩을 안 달 때)", BO),
@@ -37,10 +36,9 @@ WARN = {"CUT R1 FIRST": "5V를 넣기 전에 R1 패턴을 자름 (안 자르고 
         "CUT + SOLDER": "자르고 반대쪽을 납땜",
         "CHECK 1-2 POWER": "`1×4 전원 순서 확인!`: 모듈을 꽂기 전에 핀 1·2 전압을 잼",
         "R28+R29 / R30+R31": "나란히 둘만. R28·R30이나 R29·R31을 같이 달면 전원 단락",
-        "5V! SEN6x ONLY": "`5V · SEN6x 전용`: 레귤레이터 없는 3.3V 보드를 꽂으면 고장",
         "CHIP OR BOARD": "칩 또는 보드 하나만 (I2C 주소가 같음)",
-        "GH OR QT4": "SEN6x는 GH와 QT4 중 하나에만",
-        "3V3 ONLY": "3.3V 커넥터. SEN6x 보드는 QT4에",
+        "GH OR STACK": "SEN6x는 GH 또는 SHT45 보드 위 겹쳐 쌓기 중 하나만",
+        "3V3 ONLY": "3.3V 커넥터 (5V 보드 금지)",
         "ZE08, NOT ZE08B": "ZE08B는 핀 순서가 달라 꽂으면 고장",
         "DO NOT JOIN 5V-3V3": "전원끼리 잇지 말 것. 점퍼선으로 5V를 3.3V에 이으면 ESP32 고장",
         "NO CONNECTION": "전기 연결 없음. 화면을 받치기만 함",
@@ -99,19 +97,16 @@ QT = names("GND 3V3 SDA SCL")
 a("J7", "B", "QT1 SGP40", "DOT 1", QT, "SEN63C+BOARD", "3V3 ONLY")
 a("J8", "B", "QT2 SHT45", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")
 a("J9", "B", "QT3 SCD41", "DOT 1", QT, "SEN68+BOARD", "3V3 ONLY")
-a("J10", "B", "GH SEN68/63C", "DOT 1", names("3V3 GND SDA SCL GND 3V3"), warn="GH OR QT4")
+a("J10", "B", "GH SEN68/63C", "DOT 1", names("3V3 GND SDA SCL GND 3V3"), warn="GH OR STACK")
 a("J11", "B", "SCD41 MODULE", "SQ 1", names("GND 3V3 SCL SDA"), "IF NO QT3", "CHECK 1-2 POWER")
 a("R28 R29 R30 R31", "B", "0R", empty="IF J11", warn="R28+R29 / R30+R31")
 a("C17", "?", "100n", empty="DNP")
 a("R18 R20", "F", "10k SDA", empty="CHIP ONLY", warn="R ONLY")
 a("R19 R21", "F", "10k SCL", empty="CHIP ONLY", warn="R ONLY")
 for refs, nm, w in (("JP2 JP3", "QT1", ""), ("JP4 JP5", "QT2", ""), ("JP6 JP7", "QT3", ", BEFORE BOARD"), ("JP8 JP9", "GH", ", BEFORE BOARD"),
-                    ("JP10 JP11", "J11", ""), ("JP12 JP13", "QT4", ", BEFORE BOARD")):
+                    ("JP10 JP11", "J11", "")):
     a(refs, "B", f"{nm} SDA/SCL", empty="LINKED", warn="CUT BOTH + SOLDER" + w)
-# ---- 6. QT4, 칩
-a("J12", "B", "QT4 SEN6x", "DOT 1", names("GND 5V SDA SCL"), "IF QT4", "5V! SEN6x ONLY")
-a("Q3 Q4", "F", "BSS138", "BODY", empty="IF QT4")
-a("R26 R27", "F", "22k", empty="IF QT4")
+# ---- 6. 칩
 a("U5", "B", "SHT45", "DOT 1", empty="CHIP ONLY", warn="CHIP OR BOARD")
 a("U6", "B", "SCD41", "DOT 1", empty="SEN68+CHIP", warn="CHIP OR BOARD")
 a("U7", "B", "SGP40", "DOT 1", empty="SEN63C+CHIP", warn="CHIP OR BOARD")
@@ -136,9 +131,8 @@ BOARD = [("F B", "AQMON PCB v0.1 2026-__", "판 이름·버전·날짜", "빈 �
          ("F", "ANTENNA - NO METAL", "안테나 자리", "오른쪽 변, NodeMCU 밑"),
          ("F", "외곽선 + TIE x2", "1000µF를 눕히는 자리와 케이블 타이 구멍", "C2 둘레"),
          ("B", "외곽선 + SHT45 (+SGP40) M2.5", "보드 자리와 볼트", "왼쪽 아래"),
-         ("B", "외곽선 + SCD41 M2.5", "보드 자리와 볼트", "오른쪽 위"),
-         ("B", "외곽선 + SEN6x BOARD M2.5 (IF QT4)", "보드 자리와 볼트, 평소 비움", "왼쪽 위"),
-         ("B", "외곽선 + ZE08 M2 (SEN63C ONLY)", "모듈 자리와 볼트", "오른쪽 위, SCD41과 겹침"),
+         ("B", "외곽선 + SCD41 M2", "보드 자리와 볼트", "왼쪽 위"),
+         ("B", "외곽선 + ZE08 M2 (SEN63C ONLY)", "모듈 자리와 볼트", "왼쪽 위, SCD41과 겹침"),
          ("B", "외곽선 + ZE07", "센서 몸통이 놓이는 방향", "왼쪽 가운데"),
          ("B", "SEN68/63C ON REAR WALL", "센서가 뒷벽에 붙는 자리", "오른쪽 아래"),
          ("F", "5V 4.7 MIN / 3V3 3.20-3.40", "시험 핀에서 나와야 하는 전압", "오른쪽 시험 핀 옆, 자리가 되면")]

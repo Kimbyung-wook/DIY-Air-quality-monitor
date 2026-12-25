@@ -34,7 +34,6 @@
 |---|---|
 | `DNP` | **비움**. 평소 달지 않음 (Do Not Populate) |
 | `HOLES` | 구멍만 둠. 핀헤더는 필요할 때 |
-| `IF QT4` | 비움. QT4 (SEN6x 보드용 5V 커넥터)를 쓸 때만 |
 | `IF NO QT3` | 비움. SCD41 보드 (QT3)를 못 사서 보유 모듈을 꽂을 때만 |
 | `IF J11` | 비움. J11 (1×4 소켓)을 달 때만 |
 | `BOARD ONLY` | 센서를 보드로 쓸 때만 (칩을 안 달 때) |
@@ -81,10 +80,9 @@
 | `CUT + SOLDER` | 자르고 반대쪽을 납땜 |
 | `CHECK 1-2 POWER` | `1×4 전원 순서 확인!`: 모듈을 꽂기 전에 핀 1·2 전압을 잼 |
 | `R28+R29 / R30+R31` | 나란히 둘만. R28·R30이나 R29·R31을 같이 달면 전원 단락 |
-| `5V! SEN6x ONLY` | `5V · SEN6x 전용`: 레귤레이터 없는 3.3V 보드를 꽂으면 고장 |
 | `CHIP OR BOARD` | 칩 또는 보드 하나만 (I2C 주소가 같음) |
-| `GH OR QT4` | SEN6x는 GH와 QT4 중 하나에만 |
-| `3V3 ONLY` | 3.3V 커넥터. SEN6x 보드는 QT4에 |
+| `GH OR STACK` | SEN6x는 GH 또는 SHT45 보드 위 겹쳐 쌓기 중 하나만 |
+| `3V3 ONLY` | 3.3V 커넥터 (5V 보드 금지) |
 | `ZE08, NOT ZE08B` | ZE08B는 핀 순서가 달라 꽂으면 고장 |
 | `DO NOT JOIN 5V-3V3` | 전원끼리 잇지 말 것. 점퍼선으로 5V를 3.3V에 이으면 ESP32 고장 |
 | `NO CONNECTION` | 전기 연결 없음. 화면을 받치기만 함 |
@@ -170,7 +168,7 @@
 | JP4·JP5 | 뒤 | `QT2 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
 | J9 | 뒤 | `QT3 SCD41` | `DOT 1` | `SEN68+BOARD` | `3V3 ONLY` |
 | JP6·JP7 | 뒤 | `QT3 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
-| J10 | 뒤 | `GH SEN68/63C` | `DOT 1` |  | `GH OR QT4` |
+| J10 | 뒤 | `GH SEN68/63C` | `DOT 1` |  | `GH OR STACK` |
 | JP8·JP9 | 뒤 | `GH SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
 | C17 | 미정 | `100n` |  | `DNP` |  |
 | J11 | 뒤 | `SCD41 MODULE` | `SQ 1` | `IF NO QT3` | `CHECK 1-2 POWER` |
@@ -179,14 +177,10 @@
 | R18·R20 | 앞 | `10k SDA` |  | `CHIP ONLY` | `R ONLY` |
 | R19·R21 | 앞 | `10k SCL` |  | `CHIP ONLY` | `R ONLY` |
 
-**QT4·센서 칩**
+**센서 칩**
 
 | 부품 | 면 | 값·이름 | 극성·방향 | 비움·조건 | 경고 |
 |---|---|---|---|---|---|
-| Q3·Q4 | 앞 | `BSS138` | `BODY` | `IF QT4` |  |
-| R26·R27 | 앞 | `22k` |  | `IF QT4` |  |
-| JP12·JP13 | 뒤 | `QT4 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
-| J12 | 뒤 | `QT4 SEN6x` | `DOT 1` | `IF QT4` | `5V! SEN6x ONLY` |
 | U5 | 뒤 | `SHT45` | `DOT 1` | `CHIP ONLY` | `CHIP OR BOARD` |
 | R32~R34 | 뒤 | `0R` |  | `CHIP ONLY` |  |
 | C18 | 뒤 | `100n` |  | `CHIP ONLY` |  |
@@ -227,7 +221,6 @@
 | J9 QT3 SCD41 | `1=GND 2=3V3 3=SDA 4=SCL` |
 | J10 GH SEN68/63C | `1=3V3 2=GND 3=SDA 4=SCL 5=GND 6=3V3` |
 | J11 SCD41 MODULE | `1=GND 2=3V3 3=SCL 4=SDA` |
-| J12 QT4 SEN6x | `1=GND 2=5V 3=SDA 4=SCL` |
 | J13 ZE07-CO | `5=GND 7=RXD 8=TXD 14=GND 15=5V` |
 | J14 ZE08-CH2O | `3=GND 4=5V 5=RXD 6=TXD` |
 <!-- /핀 -->
@@ -249,9 +242,8 @@
 | 앞 | `ANTENNA - NO METAL` | 안테나 자리 | 오른쪽 변, NodeMCU 밑 |
 | 앞 | `외곽선 + TIE x2` | 1000µF를 눕히는 자리와 케이블 타이 구멍 | C2 둘레 |
 | 뒤 | `외곽선 + SHT45 (+SGP40) M2.5` | 보드 자리와 볼트 | 왼쪽 아래 |
-| 뒤 | `외곽선 + SCD41 M2.5` | 보드 자리와 볼트 | 오른쪽 위 |
-| 뒤 | `외곽선 + SEN6x BOARD M2.5 (IF QT4)` | 보드 자리와 볼트, 평소 비움 | 왼쪽 위 |
-| 뒤 | `외곽선 + ZE08 M2 (SEN63C ONLY)` | 모듈 자리와 볼트 | 오른쪽 위, SCD41과 겹침 |
+| 뒤 | `외곽선 + SCD41 M2` | 보드 자리와 볼트 | 왼쪽 위 |
+| 뒤 | `외곽선 + ZE08 M2 (SEN63C ONLY)` | 모듈 자리와 볼트 | 왼쪽 위, SCD41과 겹침 |
 | 뒤 | `외곽선 + ZE07` | 센서 몸통이 놓이는 방향 | 왼쪽 가운데 |
 | 뒤 | `SEN68/63C ON REAR WALL` | 센서가 뒷벽에 붙는 자리 | 오른쪽 아래 |
 | 앞 | `5V 4.7 MIN / 3V3 3.20-3.40` | 시험 핀에서 나와야 하는 전압 | 오른쪽 시험 핀 옆, 자리가 되면 |

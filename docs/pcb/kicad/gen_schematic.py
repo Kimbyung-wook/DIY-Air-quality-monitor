@@ -385,7 +385,7 @@ for i, (ref, val, rail, jps, fit, t) in enumerate((
     swap_conn(s, X0[i], 12.7, "QT_1x04", ref, val, jps, rail=rail, fit=fit, **QTP)
 s.frame(X0[0], 81.28, W, HH, "GH 6핀 (3.3V 레일 A): SEN68·SEN63C 바로")
 swap_conn(s, X0[0], 81.28, "GH_SEN6x_1x06", "J10", "GH SEN6x", ("JP8", "JP9"), rail="+3V3_A", vp=(1, 6), gp=(2, 5, "MP"),
-          fp="Connector_JST:JST_GH_SM06B-GHS-TB_1x06-1MP_P1.25mm_Horizontal", MPN="SM06B-GHS-TB(LF)(SN)", LCSC="C133065", Manufacturer="JST",
+          fp="Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical", MPN="BM06B-GHS-TBT(LF)(SN)(N)", LCSC="C133065", Manufacturer="JST",
           메모="D22 PM 임시 기본값: 여기에 SEN68을 바로 꽂음")
 C = c(s, "C17", "100nF 50V", 20.32, 133.35, fit=[], 메모="SEN6x 통신 오류·잡음이 보이면 달기")
 s.pwr("+3V3_A", C.p(1)); gnd(s, C.p(2))
@@ -418,31 +418,10 @@ s.text(166, 152, "SDA·SCL 바꿈 자리 (JP2~JP11)\n"
        "GH 핀 순서: 1 VDD · 2 GND · 3 SDA · 4 SCL · 5 GND · 6 VDD (SEN6x 데이터시트 표 17)\n"
        "GH 케이블 방향이 뒤집혀도 (1↔6) 전원은 그대로이고 SDA·SCL만 바뀜 → JP8·JP9로 고침", 1.7)
 
-# ================================================================== 6. QT4 + 실장 칩
-s = sheet("6-chips", "6. SEN6x 보드용 5V QT4와 레벨 시프터, 실장형 센서 칩")
-only = []       # GH에 바로 꽂는 것이 기본 → 자리만 (PM 2026-12-15 납땜 줄이기)
-s.frame(10.16, 12.7, 264.16, 96.52, "QT4: SEN6x 브레이크아웃 전용 (5V + 레벨 시프터)")
-for k, (nm, oth, q_, rr, jr) in enumerate((("SDA", "SCL", "Q3", "R26", "JP12"), ("SCL", "SDA", "Q4", "R27", "JP13"))):
-    x = round(50.8 + 81.28 * k, 4)
-    Q = s.sym("Transistor_FET:Q_NMOS_GSD", q_, "BSS138", x, 55.88, fp=SOT23, fit=only, fields=dict(MPN="BSS138", LCSC="C7420339"),
-              rv=(6.35, -1.27, "left"), vv=(6.35, 1.27, "left"))
-    s.wire(Q.p(1), (x - 10.16, 55.88)); up(s, "+3V3_B", (x - 10.16, 55.88))
-    R = r(s, rr, "22k 1%", x + 2.54, 38.1, fit=only)
-    n5 = (round(x + 2.54, 4), 45.72)
-    s.pwr("+5V", R.p(1)); s.wire(R.p(2), n5); s.wire(n5, Q.p(3)); right(s, n5, f"QT4_{nm}_5V", 5.08, True)
-    JP = jp3(s, jr, x + 2.54, 69.85, "x", Description=f"QT4: {nm} 바꿈 (3.3V 쪽)")
-    s.wire(Q.p(2), JP.p(2))
-    left(s, JP.p(1), nm); right(s, JP.p(3), oth)
-J = bx(s, "QT_1x04", "J12", "QT4 5V·SEN6x 전용", 248.92, 52.07, fit=only, 메모="D22: GH와 하나만 씀", **QTP)
-left(s, J.p(3), "QT4_SDA_5V", 7.62, True); left(s, J.p(4), "QT4_SCL_5V", 7.62, True)
-xv = round(J.p(2)[0] - 5.08, 4)
-s.wire(J.p(2), (xv, J.p(2)[1])); up(s, "+5V", (xv, J.p(2)[1]))
-for k in (1, "MP"):
-    s.wire(J.p(k), (xv, J.p(k)[1]))
-s.wire((xv, J.p(1)[1]), (xv, J.p("MP")[1])); gnd(s, (xv, J.p("MP")[1]))
-s.text(13, 88, "브레이크아웃 풀업이 SDA·SCL을 5V로 올리므로 시프터로 3.3V 버스와 나눔. 게이트 = 3.3V, 소스 = 3.3V 쪽, 드레인 = 5V 쪽\n"
-       "평소 비움: SEN6x 보드를 쓸 때만 J12·Q3·Q4·R26·R27을 함께 달기. 3.3V 쪽 풀업은 브레이크아웃 보드 (없으면 R18·R19). 5V 쪽 풀업은 R26·R27 22k + 브레이크아웃 10k, 합쳐 약 6.9k\n"
-       "[주의] 실크 '5V · SEN6x 전용': 레귤레이터 없는 3.3V 보드를 꽂으면 고장. GH와 QT4는 하나만 (센서가 하나)", 1.6)
+# ================================================================== 6. 실장 칩
+s = sheet("6-chips", "6. 실장형 센서 칩")
+s.text(13, 30, "QT4 (SEN6x 브레이크아웃용 5V 커넥터)·레벨 시프터 Q3·Q4·풀업 R26·R27·바꿈 JP12·JP13은 뺌 (2026-12-25, 안테나 둘레 비우기)\n"
+       "SEN6x 브레이크아웃은 SHT45 브레이크아웃 위에 겹쳐 쌓고 그 보드 케이블로 이음 (사용자 2026-12-25). 참조 번호는 비워 둠", 1.6)
 
 s.frame(10.16, 113.03, 129.54, 101.6, "SHT45 칩 (실장형만)")
 U = s.sym("Sensor_Humidity:SHT4x", "U5", "SHT45-AD1B", 95.25, 158.75, fp="Sensor_Humidity:Sensirion_DFN-4_1.5x1.5mm_P0.8mm_SHT4x_NoCentralPad", fit=SMT,
@@ -537,11 +516,11 @@ root.text(20, 132, "ALT_BO : SEN68 구성, 브레이크아웃 — GH (SEN68) + Q
           "부품마다 Fit 칸에 실장하는 변형 이름이 있음", 2)
 root.text(20, 164, "PM 임시 기본값 (사용자 확정 아님, 실장 목록만 바꾸면 됨)", 2.6, True, "180 60 0 1")
 root.text(20, 171, "D5 레귤레이터: 보유 모듈 HW-764 + 470uF (5V 핀 4.7V 이상일 때). TLV1117LV33·보유 칩도 같은 자리 (시트 1)\n"
-          "D22 SEN68: GH에 바로 꽂음. QT4 + 레벨 시프터는 자리만 (시트 5·6)\n"
+          "D22 SEN68: GH에 바로 꽂음. QT4 + 레벨 시프터는 뺌 (2026-12-25)\n"
           "D27 PCB에 BOOT·EN 버튼 없음. 왼쪽 시험 핀으로 (시트 2)\n"
           "D28 1×4 소켓 전원 순서: 0Ω 2개의 방향 (시트 5)", 2)
 root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 (패턴) → +5V → 레귤레이터 A·B·C → +3V3_A·B·C. +3V3_MCU는 보드 자체 레귤레이터\n"
-          "같은 센서를 두 곳에 달지 말 것: SHT45 칩 ↔ QT2, SGP40 칩 ↔ QT1, SCD41 칩 ↔ QT3 ↔ 1×4 소켓, SEN6x GH ↔ QT4\n"
+          "같은 센서를 두 곳에 달지 말 것: SHT45 칩 ↔ QT2, SGP40 칩 ↔ QT1, SCD41 칩 ↔ QT3 ↔ 1×4 소켓\n"
           "풋프린트: 전용 풋프린트는 aqmon.pretty (시험). Footprint_TODO 칸 = 조건과 확인할 것 (실측 뒤 확정)", 2)
 
 
