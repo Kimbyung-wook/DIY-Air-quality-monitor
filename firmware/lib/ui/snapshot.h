@@ -10,6 +10,8 @@ namespace ui {
 enum class SensorState : uint8_t { Missing, Warmup, Ok, Error };
 
 enum SensorId : uint8_t { kSen68, kScd41, kSht45, kZe07, kSensorCount };
+// 오류 원인 (sensors::FailKind와 같은 순서, 사용자 2026-12-25 "어떤 오류인지 확인할 수 있게")
+enum class FaultKind : uint8_t { None, Nack, Crc, Timeout, Status, NoSignal, BadData };
 
 // 예열·학습이 따로 있는 값 묶음 (REQ-SEN-17, DEC-SEN-10). sensors::WarmId와 같은 순서
 enum WarmId : uint8_t { kWarmPm, kWarmVoc, kWarmNox, kWarmHcho, kWarmCo2, kWarmCo, kWarmCount };
@@ -88,6 +90,7 @@ struct Snapshot {
   uint32_t epoch = 0;           // UTC 초 (모르면 0)
 
   SensorState sensors[kSensorCount] = {};  // 기본 Missing. 값 하나라도 예열 중이면 Warmup (bridge::applyWarmup)
+  FaultKind fault[kSensorCount] = {};      // 드라이버 상태가 Error일 때 원인 (그 밖엔 None)
   // 예열 남은 초 (0 = 끝). 그동안 그 값들은 NAN (화면 "예열 2:30", API null, 기록·경고 없음)
   uint16_t warm_left_s[kWarmCount] = {};
   // 학습 중 (VOC 1시간·NOx 6시간): 값은 내지만 흐리게, 경고 판정 안 함

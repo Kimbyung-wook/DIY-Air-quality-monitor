@@ -950,6 +950,7 @@ void test_info_worst_case_fits_buffer() {
   x.fan_clean.days = 30;
   x.fan_clean.running = false;
   for (LinkStats& l : x.link) l.ok = l.nack = l.crc = l.timeout = l.restarts = UINT32_MAX;
+  for (LinkStats& l : x.link) l.last_error = "no_signal";
   x.i2c_recoveries = x.ze07_frames = x.ze07_bad_frames = UINT32_MAX;
   x.free_heap_min_boot = x.heap_max_block = x.hist_iram_bytes = UINT32_MAX;
   x.http_ok = x.http_fail = x.push_ok = x.push_fail = UINT32_MAX;

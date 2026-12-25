@@ -10,7 +10,7 @@ struct Spot {
   uint16_t bg;
   ui::Beat last;
 };
-constexpr int kMaxSpots = 12;  // 메인 전체 10칸, 센서 값 화면 머리줄 4 + 붙은 머리줄 1
+constexpr int kMaxSpots = 12;  // 메인 전체 10칸, 센서 값 화면 머리줄 4 + 붙은 머리줄 1, I2C 스캔 3
 Spot g_spots[kMaxSpots];
 int g_n = 0;
 int g_clip0 = 0, g_clip1 = kHeight;
@@ -21,29 +21,50 @@ uint8_t to332(uint16_t c) {
 
 template <typename Gfx>
 void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
-  auto fill = [&](int rr, uint16_t col) {
-    if (depth8) g.fillCircle(x, y, rr, to332(col));
-    else g.fillCircle(x, y, rr, col);
-  };
-  fill(r, bg);
+  auto col = [&](uint16_t c) -> uint32_t { return depth8 ? to332(c) : c; };
+  // 칸 (2r+1)² 전체를 지움 (X 끝은 원 밖 모서리까지 감)
+  g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1, col(bg));
   switch (b) {
-    case ui::Beat::Never:
-      if (depth8) g.drawCircle(x, y, r, to332(kFaint));
-      else g.drawCircle(x, y, r, kFaint);
+    case ui::Beat::Idle: g.fillCircle(x, y, r, col(kBeatIdle)); break;
+    case ui::Beat::Flash: g.fillCircle(x, y, r, col(kOk)); break;
+    case ui::Beat::Warm:
+    case ui::Beat::WarmFlash: {
+      // 속이 빈 파란 테두리 원 2px (예열·준비 중), 방금 새 값이면 밝게
+      const uint32_t c = col(b == ui::Beat::WarmFlash ? kAccent : kBeatWarm);
+      g.drawCircle(x, y, r, c);
+      g.drawCircle(x, y, r - 1, c);
       break;
-    case ui::Beat::Idle: fill(r, kBeatIdle); break;
-    case ui::Beat::Flash: fill(r, kOk); break;
-    case ui::Beat::Stale: fill(r, kDanger); break;
+    }
+    case ui::Beat::Missing: {
+      // 붉은 X (없음): 대각선 두 줄, 각각 2px 두께 (작아도 X로 읽히게), 칸 밖으로 안 나감
+      const uint32_t c = col(kDanger);
+      g.drawLine(x - r, y - r, x + r, y + r, c);
+      g.drawLine(x - r + 1, y - r, x + r, y + r - 1, c);
+      g.drawLine(x - r, y + r, x + r, y - r, c);
+      g.drawLine(x - r + 1, y + r, x + r, y - r + 1, c);
+      break;
+    }
+    case ui::Beat::Fault: {
+      // 붉은 ! (오류·값 멈춤): 2px 세로 막대 + 한 칸 띄고 2×2 점. X와 같은 칸
+      const uint32_t c = col(kDanger);
+      g.fillRect(x - 1, y - r, 2, 2 * r - 2, c);
+      g.fillRect(x - 1, y + r - 1, 2, 2, c);
+      break;
+    }
   }
 }
 
 }  // namespace
 
 ui::Beat beatOf(const BeatView& v, int sensor) {
-  if (v.updated_ms == nullptr || sensor < 0 || sensor >= ui::kSensorCount) return ui::Beat::Never;
-  const bool sen = sensor == ui::kSen68;
-  return ui::beatState(v.updated_ms[sensor], v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power), sen && v.sen68_held,
-                       sen ? v.sen68_held_end_ms : 0);
+  if (v.updated_ms == nullptr || sensor < 0 || sensor >= ui::kSensorCount) return ui::Beat::Idle;
+  ui::BeatIn in;
+  in.updated_ms = v.updated_ms[sensor];
+  in.state = v.state[sensor];
+  in.settled = v.settled;
+  in.held = v.held[sensor];
+  in.held_end_ms = v.held_end_ms[sensor];
+  return ui::beatJudge(in, v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power));
 }
 
 void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, uint16_t bg, int sensor) {

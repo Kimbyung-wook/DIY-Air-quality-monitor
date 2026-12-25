@@ -128,15 +128,40 @@ const PRESETS = {
 };
 const vals = Object.assign({}, PRESETS.normal);
 const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
-// 값 갱신 점 (사용자 2026-12-25, 펌웨어 ui::beatState): never 한 번도 못 읽음(흐린 테두리) · idle 기다림(어두운 회색) ·
-// flash 방금 새 값 0.3초(초록) · stale 주기 3배(최소 5초) 넘게 없음(빨강). 응답 없는 센서는 stale
-const beat = { sen68: 'idle', scd41: 'idle', sht45: 'flash', ze07: 'idle' };
-const beatOf = s => (!sensOk[s] && beat[s] !== 'never' ? 'stale' : beat[s]);
+// 값 갱신 신호 (사용자 2026-12-25, 펌웨어 ui::beatJudge): idle 회색 점(기다림·일부러 멈춤) · flash 방금 새 값 0.3초(초록 점) ·
+// warm 예열·준비 중 어두운 파랑 테두리 (방금 새 값이면 밝은 파랑) · x 붉은 X(없음) · fault 붉은 !(오류·값 멈춤)
+const beat = { sen68: 'idle', scd41: 'idle', sht45: 'flash', ze07: 'idle' };  // 'fault' = 값 멈춤
+const fault = { sen68: null, scd41: null, sht45: null, ze07: null };  // 오류 종류 (펌웨어 ui::faultText), null = 오류 아님
+const SENS_WARM = { sen68: ['pm1', 'pm25', 'pm10', 'voc', 'nox', 'hcho'], scd41: ['co2'], ze07: ['co'], sht45: [] };
+const sensWarm = s => SENS_WARM[s].some(k => S.warm[k] > 0);
+function beatOf(s) {
+  if (!sensOk[s]) return 'x';
+  if (fault[s] || beat[s] === 'fault') return 'fault';
+  if (sensWarm(s)) return beat[s] === 'flash' ? 'warmflash' : 'warm';
+  return beat[s];
+}
+const faultText = s => (!sensOk[s] ? null : fault[s] || (beatOf(s) === 'fault' ? '값 멈춤' : null));
 function beatDot(s, x, y, r) {
   const b = beatOf(s);
+  if (b === 'x') {  // 펌웨어: 칸 (2r+1)² 안 대각선 두 줄, 2px
+    const k = r - 0.5;
+    g.strokeStyle = C.danger; g.lineWidth = 2; g.lineCap = 'butt';
+    g.beginPath(); g.moveTo(x - k, y - k); g.lineTo(x + k, y + k); g.moveTo(x - k, y + k); g.lineTo(x + k, y - k); g.stroke();
+    return;
+  }
+  if (b === 'fault') {  // 붉은 !: 2px 막대 (2r-2) + 한 칸 띄고 2×2 점
+    const x0 = Math.round(x - 0.5) - 1, y0 = Math.round(y - 0.5) - Math.floor(r);
+    rect(x0, y0, 2, 2 * Math.floor(r) - 2, C.danger);
+    rect(x0, y0 + 2 * Math.floor(r) - 1, 2, 2, C.danger);
+    return;
+  }
+  if (b === 'warm' || b === 'warmflash') {  // 속이 빈 파란 테두리 2px
+    g.beginPath(); g.arc(x, y, r - 1, 0, Math.PI * 2);
+    g.strokeStyle = b === 'warmflash' ? C.accent : '#103C84'; g.lineWidth = 2; g.stroke();
+    return;
+  }
   g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
-  if (b === 'never') { g.strokeStyle = C.faint; g.lineWidth = 1; g.stroke(); return; }
-  g.fillStyle = b === 'flash' ? C.ok : b === 'stale' ? C.danger : '#424242'; g.fill();
+  g.fillStyle = b === 'flash' ? C.ok : '#424242'; g.fill();
 }
 const itemSensor = k => (k === 'temp' || k === 'rh') ? (tempSource() || 'sht45')
   : k === 'co2' ? 'scd41' : k === 'co' ? 'ze07' : 'sen68';
@@ -744,7 +769,7 @@ function sensorSections() {
       row('sht45', '온도', r((T + 45) / 175 * 65535), fmt(T, 2), '°C'),
       row('sht45', '습도', r((RH + 6) / 125 * 65535), fmt(RH, 1), '%RH'),
     ] },
-    { h: 'ZE07-CO · UART1 9600', sensor: 'ze07', st: stw('ze07', ['co']), rows: [
+    { h: 'ZE07-CO · UART1', sensor: 'ze07', st: stw('ze07', ['co']), rows: [
       row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
         fmt(vals.co, 1), 'ppm', 'co'),
     ] },
@@ -770,7 +795,9 @@ function drawSensors() {
     rect(0, yy, W, HH, '#262626');
     if (s.sensor) beatDot(s.sensor, 8.5, yy + HH / 2, 4.5);  // 값 갱신 점: 센서 이름 앞 (전압은 없음)
     pill(s.h, s.sensor ? 16 : 4, yy + HH / 2, { s: 14 });
-    if (s.st) txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
+    const f = s.sensor && faultText(s.sensor);  // 오류면 종류 (펌웨어 ui::faultText)
+    if (f) txt(f, 234, yy + HH / 2, { s: 14, a: 'right', c: C.danger });
+    else if (s.st) txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
   };
   secs.forEach((s, si) => {
     let yy = top + starts[si] - S.sScroll;
@@ -856,9 +883,13 @@ function drawI2c() {
     list.forEach(([a, n, s, id], i) => {
       const y = 80 + i * 48;
       rrect(4, y, W - 8, 44, 4, C.tile);
-      pill(a, 10, y + 14, { s: 14, box: sensOk[s] ? C.text : C.faint });
-      txt(n, 64, y + 14, { s: 14 });
-      txt(sensOk[s] ? '응답' : '응답 없음', W - 12, y + 14, { s: 14, a: 'right', c: sensOk[s] ? C.ok : C.danger });
+      const pw = pill(a, 10, y + 14, { s: 14, box: sensOk[s] ? C.text : C.faint });
+      // 갱신 신호 (사용자 2026-12-25): 스캔 결과가 아니라 실제 값 읽기를 따라감 (펌웨어: 알약 끝 + 8, r 3, 이름은 + 9)
+      const bx = 10 + pw + 8;
+      beatDot(s, bx + 0.5, y + 14.5, 3.5);
+      txt(n, bx + 9, y + 14, { s: 14 });
+      const f = faultText(s);  // 오류 중이면 종류 (사용자 2026-12-25)
+      txt(f || (sensOk[s] ? '응답' : '응답 없음'), W - 12, y + 14, { s: 14, a: 'right', c: f || !sensOk[s] ? C.danger : C.ok });
       const l2 = sensOk[s] ? id : '배선·전원 확인';
       txt(l2, 12, y + 33, { s: textWidth(l2, { s: 14 }) <= W - 24 ? 14 : 12, c: C.dim });
     });
@@ -1489,8 +1520,9 @@ const SHOTS = {
   graph_drag: () => { S.gItem = 3; S.period = 0; go('graph'); S.gOff = 37; },  // 10분 그래프를 끌다 점 단위로 멈춤 (-6.2분, DEC-UI-43)
   graph_oldest: () => { S.gItem = 4; S.period = 2; go('graph'); S.gOff = gMaxOff(2); },  // 24시간 맨 끝 (3일 전, 기록 처음)
   // 전원을 넣고 약 2분 뒤 (REQ-SEN-17, DEC-SEN-10): PM 끝, NOx·HCHO·CO 예열, VOC 학습
-  main_warmup: () => { S.warm = { nox: 170, hcho: 470, co: 50 }; S.learn = { voc: true }; },
-  sensors_warmup: () => { go('sensors'); S.warm = { pm1: 12, pm25: 12, pm10: 12, nox: 170, hcho: 470, co2: 8, co: 50 }; S.learn = { voc: true }; },
+  main_warmup: () => { S.warm = { nox: 170, hcho: 470, co: 50 }; S.learn = { voc: true }; beat.sen68 = 'flash'; },  // 예열: 파란 테두리 (SEN68 방금 새 값 = 밝게)
+  sensors_warmup: () => { go('sensors'); S.warm = { pm1: 12, pm25: 12, pm10: 12, nox: 170, hcho: 470, co2: 8, co: 50 }; S.learn = { voc: true }; beat.sen68 = 'flash'; },
+  i2c_warmup: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.warm = { pm1: 12, nox: 170, co2: 8 }; beat.sen68 = 'flash'; },
   graph_short: () => { S.gItem = 3; S.period = 1; go('graph'); S.gShort = { 1: 25 }; Object.assign(P, { down: true, gAxis: 'time' }); },  // 재부팅 뒤 25분만 모임, 끄는 중 (DEC-UI-44)
   menu: () => go('menu'),
   menu_links: () => { sys.wifi = false; sys.wifiWait = true; settings.hubOn = false; go('menu'); },  // 통신 두 줄: Wi-Fi 켜짐(기다림) · 허브 꺼짐
@@ -1522,13 +1554,23 @@ const SHOTS = {
   info: () => go('info'),
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
-  // 값 갱신 점 상태 섞어 보기: SEN68 방금 새 값, SCD41 한 번도 못 읽음, SHT45 기다림, ZE07 멈춤
+  // 값 갱신 신호 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 읽다가 끊김(X)
   // I2C 가장 긴 경우: 버스 복구 세 자리, SDA 끊김 · SCL GND, SCD41 응답 없음
   i2c_bad: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; sensOk.scd41 = false; },
-  main_beat: () => { Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
+  // 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 값 멈춤(!)
+  main_beat: () => { sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },
   main_select_beat: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'voc', 'co'];
-    Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
-  sensors_beat: () => { go('sensors'); S.sScroll = 200; Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
+    sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },
+  sensors_beat: () => { go('sensors'); S.sScroll = 200; sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },
+  // 오류 종류 (사용자 2026-12-25 "어떤 오류인지 확인할 수 있게"): SEN68 팬 오류(상태 비트 4), SHT45 CRC 오류, ZE07 신호 없음
+  main_fault: () => { Object.assign(fault, { sen68: '팬 오류', sht45: 'CRC 오류', ze07: '신호 없음' }); },
+  sensors_fault: () => { go('sensors'); Object.assign(fault, { sen68: '팬 오류', sht45: 'CRC 오류', ze07: '신호 없음' }); },
+  sensors_fault2: () => { go('sensors'); S.sScroll = 200; Object.assign(fault, { scd41: '시간 초과', sht45: '응답 없음', ze07: '수신 오류' }); },
+  i2c_fault: () => { go('i2c'); S.i2cStart = performance.now() - 1500; Object.assign(fault, { sen68: '팬 오류', sht45: 'CRC 오류', scd41: '시간 초과' }); },
+  // SCD41 미연결 (지금 기기): CO2 칸·I2C 0x62 줄에 붉은 X, SHT45 방금 새 값
+  main_scd41_missing: () => { sensOk.scd41 = false; Object.assign(beat, { sen68: 'idle', sht45: 'flash' }); },
+  i2c_scd41_missing: () => { go('i2c'); S.i2cStart = performance.now() - 1500; sensOk.scd41 = false;
+    Object.assign(beat, { sen68: 'flash', sht45: 'idle' }); },
   ota_box: () => { S.ota = { phase: 'progress', pct: 60 }; },
   ota_box_fail: () => { S.ota = { phase: 'fail', pct: 0, err: 3 }; },  // OTA 수신 오류 (B10)  // OTA 중 화면 위 상자 (B10, 0.3.4)
   main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)

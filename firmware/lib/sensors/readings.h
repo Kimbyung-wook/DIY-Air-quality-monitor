@@ -12,6 +12,11 @@ enum class State : uint8_t { Missing, Warmup, Ok, Error };  // ui::SensorState�
 
 enum Id : uint8_t { kSen68, kScd41, kSht45, kZe07, kCount };  // ui::SensorId와 같은 순서
 
+// Error로 넘어가게 한 마지막 실패 (사용자 2026-12-25 "어떤 오류인지 확인할 수 있게"). ui::FaultKind와 같은 순서
+//   Status = SEN68 상태 레지스터 오류 비트 (값은 유지), NoSignal = ZE07 프레임이 끊김
+//   BadData = ZE07 바이트는 오는데 맞는 프레임이 없음
+enum class FailKind : uint8_t { None, Nack, Crc, Timeout, Status, NoSignal, BadData };
+
 // 예열·안정화가 따로 필요한 값 묶음 (REQ-SEN-17, DEC-SEN-10). ui::WarmId와 같은 순서
 //   PM(1·2.5·4·10)·VOC·NOx·HCHO = SEN68, CO2 = SCD41, CO = ZE07. 온습도는 예열 없음
 enum WarmId : uint8_t { kWarmPm, kWarmVoc, kWarmNox, kWarmHcho, kWarmCo2, kWarmCo, kWarmCount };
@@ -43,6 +48,7 @@ struct Readings {
   float scd41_temp_c = NAN, scd41_rh = NAN;
 
   State state[kCount] = {};     // 기본 Missing
+  FailKind fault[kCount] = {};  // state가 Error일 때 그 원인 (SensorHub가 매 poll 채움). 그 밖엔 None
   uint32_t sen68_status = 0;    // SEN68 장치 상태 레지스터 (0 = 이상 없음)
   char scd41_variant[8] = "?";  // "SCD40"/"SCD41"/"SCD43"/"?" (get_sensor_variant)
   char sen68_product[16] = "";  // 제품명 ("SEN68")

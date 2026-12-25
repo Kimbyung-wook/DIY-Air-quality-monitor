@@ -95,6 +95,19 @@ inline void fillI2cLogPage(const sensors::I2cEventLog& log, bool has_since, uint
   }
 }
 
+// /api/info link last_error 키 (sensors::FailKind), None이면 nullptr
+inline const char* failKindKey(sensors::FailKind k) {
+  switch (k) {
+    case sensors::FailKind::Nack: return "nack";
+    case sensors::FailKind::Crc: return "crc";
+    case sensors::FailKind::Timeout: return "timeout";
+    case sensors::FailKind::Status: return "status";
+    case sensors::FailKind::NoSignal: return "no_signal";
+    case sensors::FailKind::BadData: return "bad_data";
+    default: return nullptr;
+  }
+}
+
 inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {
   const sensors::FrcResult& r = hub.frcResult();
   x->frc_status = frcStatusKey(r.status);
@@ -115,6 +128,9 @@ inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {
     x->link[i].timeout = st[i]->timeout;
     x->link[i].restarts = st[i]->restarts;
   }
+  const sensors::DriverBase* drv[3] = {&hub.sen68(), &hub.scd41(), &hub.sht45()};
+  for (int i = 0; i < 3; ++i) x->link[i].last_error = failKindKey(drv[i]->lastError());
+  x->link[3].last_error = failKindKey(hub.readings().fault[sensors::kZe07]);  // ZE07: 지금 오류일 때만
   x->link[3].ok = hub.ze07().frames();
   x->link[3].crc = hub.ze07().badFrames();
   x->i2c_recoveries = hub.recoveries();

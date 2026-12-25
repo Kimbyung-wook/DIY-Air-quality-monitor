@@ -134,13 +134,13 @@
   - 값 없음·예열·학습 중이면 말 없음
 - 타일을 누르면 그 항목의 그래프 (§3.2), 상태바 시계를 누르면 메뉴 (§3.3)
 - **값 갱신 점** (REQ-UI-66, DEC-UI-54, 0.4.0-dev 44fa969, 기기 확인 전): 칸 이름 앞 지름 7 (이름 10px 오른쪽, 모든 칸 같은 열)
-  - 점 상태 (§3.5와 같음): 방금 읽음 0.3초 초록 · 기다림 어두운 회색 · 멈춤 빨강 · 한 번도 못 읽음 흐린 테두리
+  - 상태 (§3.5와 같음): 방금 읽음 0.3초 초록 점 · 기다림 어두운 회색 점 · 예열·준비 중 **파란 테두리 원** · 없음 **붉은 X** · 오류·값 멈춤 **붉은 !**[^beat-x] (메인은 칸이 좁아 ! 만, 종류 글자 없음)
   - 점은 값을 낸 센서를 봄. 온도·습도는 지금 출처 (SHT45 → SEN68 → SCD41)
 - PM4는 메인에 없음 (센서 값 확인 화면에만)
 
 **예열 표시** (REQ-SEN-17, DEC-SEN-10)
 
-<table><tr><td align="center"><img src="docs/ui/main_beat.png" width="240" alt="값 갱신 점 (방금 읽음·못 읽음·기다림·멈춤)"><br><sub>값 갱신 점 (전체 구성)</sub></td><td align="center"><img src="docs/ui/main_index.png" width="240" alt="VOC·NOx 단계 말 (전체 구성)"><br><sub>VOC·NOx 단계 말 (전체 구성)</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/main_beat.png" width="240" alt="값 갱신 신호 (방금 읽음·기다림·SCD41 없음 X·ZE07 값 멈춤 !)"><br><sub>값 갱신 신호 (전체 구성)</sub></td><td align="center"><img src="docs/ui/main_fault.png" width="240" alt="오류: SEN68 칸들·온습도·CO에 붉은 !"><br><sub>오류 (!)</sub></td><td align="center"><img src="docs/ui/main_scd41_missing.png" width="240" alt="SCD41 미연결: CO2 칸 붉은 X"><br><sub>SCD41 미연결</sub></td><td align="center"><img src="docs/ui/main_index.png" width="240" alt="VOC·NOx 단계 말 (전체 구성)"><br><sub>VOC·NOx 단계 말 (전체 구성)</sub></td></tr></table>
 
 <table><tr><td align="center"><img src="docs/ui/main_warmup.png" width="240" alt="전원 뒤 약 2분: NOx·HCHO·CO 예열, VOC 학습"><br><sub>전원 뒤 약 2분: NOx·HCHO·CO 예열, VOC 학습</sub></td></tr></table>
 
@@ -270,9 +270,11 @@
 - 표시: 0x44·0x62·0x6B 응답과 식별 문자열, 예상 밖 주소, 버스 복구 횟수
 - 선 상태 (2026-12-23 사용자 "선 상태 추가", 기기 확인 전): 스캔 직전 SDA·SCL을 내부 풀업·풀다운으로 읽어 "SDA 정상 · SCL 정상"[^i2c-line]
 - 배치 (0.4.1 54595ca, 기기 확인 전)[^i2c-rows]: "버스 복구 N회" y 51, 그 아랫줄 "SDA … · SCL …" y 69, 둘 다 왼쪽 x 8 (~~같은 y 51 양끝~~)
+- 갱신 신호 (0.4.1, 사용자 2026-12-25 "i2c id 스캔에도 정상 동작하는지 확인 목적으로 센서 이름 앞에 동일하게 heartbeat"): 주소 알약 끝 + 8에 지름 7 점·파란 테두리·X·!, 이름은 그 + 9. 스캔 결과가 아니라 **실제 값 읽기**를 따라감 (센서 값 화면과 같은 판정), 이 화면에 있는 동안 점만 부분 갱신
+- 오류 종류: 오른쪽 "응답" 자리에 (센서 값 화면과 같은 문구, 응답한 주소만). 이름 끝 (약 x 115)과 안 겹침 — 가장 긴 "수신 오류"·"온습도 오류" ≤ 108px (시험)
   - 장치 칸 y 80 + 48i, 높이 44 (마지막 칸 끝 220), 장치 줄 232, 예상 밖 주소 250. [다시 스캔] (y 262~) 누름 칸과 안 겹침
 
-<table><tr><td align="center"><img src="docs/ui/i2c.png" width="240" alt="I2C ID 스캔"><br><sub>I2C ID 스캔</sub></td><td align="center"><img src="docs/ui/i2c_bad.png" width="240" alt="가장 긴 경우 (복구 123회, SDA 끊김 · SCL GND, SCD41 응답 없음)"><br><sub>가장 긴 경우</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/i2c.png" width="240" alt="I2C ID 스캔"><br><sub>I2C ID 스캔</sub></td><td align="center"><img src="docs/ui/i2c_scd41_missing.png" width="240" alt="SCD41 미연결: 0x62 줄 붉은 X"><br><sub>SCD41 미연결</sub></td><td align="center"><img src="docs/ui/i2c_fault.png" width="240" alt="오류 종류: CRC 오류·시간 초과·팬 오류"><br><sub>오류 종류</sub></td><td align="center"><img src="docs/ui/i2c_warmup.png" width="240" alt="예열 중: 파란 테두리"><br><sub>예열 중</sub></td><td align="center"><img src="docs/ui/i2c_bad.png" width="240" alt="가장 긴 경우 (복구 123회, SDA 끊김 · SCL GND, SCD41 응답 없음)"><br><sub>가장 긴 경우</sub></td></tr></table>
 - [다시 스캔]은 눌린 동안 파랑. 버튼 아래 "n번째 스캔 · 방금" (3초 안 파랑) → "m초 전"·"m분 전" (회색). 결과가 같아도 다시 했는지 보임 (사용자 2026-12-05)
 
 **터치 보정** (REQ-UI-35)
@@ -434,12 +436,21 @@
   - 알고리즘 상태를 못 읽었거나 3분 넘게 갱신이 없으면 "--". 색·경고 없음
   - 평균은 SEN68 VOC 알고리즘 상태 (`0x6181`)에서 꺼낸 **추정** 해석 (DES-SEN-05)
 - **값 갱신 점** (REQ-UI-66, DEC-UI-54, 44fa969): 센서 머리줄 이름 알약 앞 지름 9 (알약 x 4 → 16). 전압은 점 없음
-  - 방금 새 값 0.3초 초록 · 기다림 어두운 회색 · 멈춤 (정상 주기 × 3, 최소 5초 넘게 없음) 빨강 고정 · 한 번도 못 읽음 흐린 테두리 (고장 아님)
-  - SEN68 자동 팬 세정 중 (약 10초)은 빨강 대신 회색, 끝난 뒤부터 5초를 다시 셈 (0.4.1 cd07fcc)
+  - 방금 새 값 0.3초 초록 점 · 기다림 어두운 회색 점 (0.4.1, 사용자 2026-12-25)[^beat-x]
+  - **파란 테두리 원** (속이 빔, 2px): 예열 중, 켠 뒤 10초까지의 첫 값 기다림 ('준비 중'). 새 값을 읽은 순간 0.3초 밝은 파랑 (강조 파랑), 평소 어두운 파랑 — 사라지지 않음
+  - **붉은 X** = 없음 (부팅 뒤 한 번도 응답 없음이 정해짐)
+  - **붉은 !** = 오류 (통신 실패·SEN68 상태 비트·ZE07 끊김), 또는 정상·예열인데 주기 × 3 (최소 5초) 넘게 새 값 없음 (값 멈춤)
+  - 회색 점 (예열·오류보다 먼저): 일부러 멈춤 — SEN68 팬 청소·재부팅, SHT45 가열·가열 뒤 5분, SCD41 측정 루프 밖 (자가 진단·공장 초기화·FRC·간격 바꿈). 멈춤이 끝난 뒤부터 주기 × 3을 다시 셈
+  - X·!는 점과 같은 자리·같은 칸 (지름 9 → 9×9), 위험색. X 대각선 두 줄 2px, ! 2px 막대 + 한 칸 띄고 2×2 점
+  - 오류 종류: 머리줄 오른쪽 "오류" 자리에 고정 문구 (`ui::faultText`, I2C 스캔과 같은 함수), 정상이 되면 사라짐. 여럿이면 하나
+    - 통신: 응답 없음 (NACK) · CRC 오류 · 시간 초과 (데이터가 제때 안 나옴) — 오류로 넘어가게 한 **마지막 실패** (`DriverBase::errorCause`, 횟수 비교로 추측 안 함)
+    - SEN68 상태 비트 (값은 유지): 팬 오류 (4) > PM 오류 (11) > 가스 오류 (7) > HCHO 오류 (10) > 온습도 오류 (6) > 팬 속도 이상 (21) > 상태 오류
+    - ZE07: 신호 없음 (바이트 안 옴, 머리줄 알약은 "ZE07-CO · UART1"로 줄임 — ~~UART1 9600~~) · 수신 오류 (바이트는 오는데 맞는 프레임 없음)
+    - 정상·예열인데 멈춤: 값 멈춤
   - 예열 중에도 읽기가 되면 깜빡임. 스크롤 밖·붙은 머리줄에 덮인 점은 안 그림
 - 예열 (REQ-SEN-17, DEC-SEN-10): 값·단위 자리에 "예열 0:12" (파랑, 오른쪽 끝 x 234), raw는 그대로. 머리줄 상태 "예열 중"도 파랑 (경고색 아님). 학습 중 VOC·NOx 값은 회색
 
-<table><tr><td align="center"><img src="docs/ui/sensors_warmup.png" width="240" alt="예열 중 센서 값"><br><sub>예열 중 센서 값</sub></td><td align="center"><img src="docs/ui/sensors_beat.png" width="240" alt="값 갱신 점 (방금 새 값·못 읽음·기다림·멈춤)"><br><sub>값 갱신 점</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/sensors_warmup.png" width="240" alt="예열 중 센서 값"><br><sub>예열 중 센서 값</sub></td><td align="center"><img src="docs/ui/sensors_beat.png" width="240" alt="값 갱신 신호 (방금 새 값·SCD41 없음 X·기다림·ZE07 값 멈춤 !)"><br><sub>값 갱신 신호</sub></td></tr><tr><td align="center"><img src="docs/ui/sensors_fault.png" width="240" alt="오류 종류: SEN68 팬 오류"><br><sub>오류 종류 (SEN68 팬 오류)</sub></td><td align="center"><img src="docs/ui/sensors_fault2.png" width="240" alt="오류 종류: SCD41 시간 초과·SHT45 응답 없음·ZE07 수신 오류"><br><sub>오류 종류 (시간 초과·응답 없음·수신 오류)</sub></td></tr></table>
 
 ### 3.6 Wi-Fi 연결 (REQ-NET-01~05)
 
@@ -701,6 +712,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 [^changed-mark]: `src/display/screen_settings.cpp`가 `*`를 붙임. efontKR에 `•`가 없음 (§2). 옛 문구: 점(•).
 [^spec]: 2026-12-03 식별자 체계 변경.
 [^i2c-line]: 정상 = 외부 풀업 있음 (초록), 끊김 = 선이 떠 있음 (경고색), GND = 풀업에도 LOW, 납땜 브리지·GND 닿음 (빨강). 시리얼 `[i2c] 선: …`. 분류 `lib/sensors/bus.h` `classifyLine`. 손납땜 브리지로 SDA가 LOW에 붙어 버스 전체가 끊겼는데 본 펌웨어로는 원인이 안 보여서 더함 (33ce4c5·9f043e7).
+[^beat-x]: 사용자 2026-12-25 "센서 연결이 안되서 못 띄우고 있는 값은 heartbeat 에 O 가 아니라 붉은 X 표로 바꾸자" (PM 전달). ~~한 번도 못 읽음 흐린 테두리 원~~, ~~읽다가 끊김 빨간 점~~ → 둘 다 붉은 X 하나로 (PM 판단: 빨간 표시는 X 하나만). 온습도는 실제 출처 센서를 따름 (SHT45가 없어도 SEN68 값을 보여 주면 X 아님). 이어서 "예열중이면 … 테두리만 파란 원으로 깜빡이게", "오류 이면 붉은 느낌표 ! 으로 해줄 수 있어? 어떤 오류인지 확인할 수 있게" → ~~예열 회색 점~~ → 파란 테두리, ~~오류·끊김도 X~~ → X는 없음만, 오류·값 멈춤은 !
 [^i2c-rows]: 사용자 2026-12-25 "'I2C ID 스캔' 메뉴에 버스 복구와 SDA/SCL 정상 값이 일부 겹치는데, 각각 다른 줄로 나눠줘. 줄바꿈해서. 그리고 둘은 좌측 정렬해줘." (PM 전달). 전에는 "버스 복구 123회" (약 100px)와 "SDA 끊김 · SCL 끊김" (약 133px, 오른쪽 끝 232)이 같은 줄에서 겹침. 시뮬레이터에는 선 상태 줄이 없어 안 보였음 (54595ca에서 기기와 같게). 옛 칸: y 64 + 50i·높이 46, 장치 줄 222, 예상 밖 242.
 [^updated]: 2026-12-03까지 구현한 것: 그래프 10분/1시간/24시간/30일 4단 기록·LittleFS, 경고 기준 표·편집, I2C ID 스캔, 센서 raw 열, 전압 ADC, 설정 NVS 저장, Wi-Fi 설정 모드, 터치 보정 메뉴, 취침 모드, 공장 초기화, 팬 세정 기록 (native 테스트 통과, 빌드 성공).
 [^subset]: 외국어·드문 한글 SSID 등.

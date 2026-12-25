@@ -119,6 +119,18 @@ void SensorHub::poll(uint32_t now) {
       if (listener_) listener_(static_cast<Id>(i), from, s, listener_ctx_);
     }
   }
+  // Error 원인 (화면 오류 종류). ZE07은 Error = 프레임 끊김
+  r_.fault[kSen68] = sen68_.errorCause();
+  r_.fault[kScd41] = scd41_.errorCause();
+  r_.fault[kSht45] = sht45_.errorCause();
+  if (ze07_.bytes() != ze07_bytes_seen_) {
+    ze07_bytes_seen_ = ze07_.bytes();
+    ze07_bytes_ms_ = now ? now : 1;
+  }
+  const bool ze07_bytes_recent = ze07_bytes_ms_ != 0 && now - ze07_bytes_ms_ < 3000;
+  r_.fault[kZe07] = ze07_.state() != State::Error ? FailKind::None
+                    : ze07_bytes_recent          ? FailKind::BadData
+                                                 : FailKind::NoSignal;
 }
 
 // 문제 → 빠른 점검 (이미 빠르면 조용한 시간만 다시 셈)

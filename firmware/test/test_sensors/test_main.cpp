@@ -296,9 +296,12 @@ void test_sen68_status_register() {
   TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
   TEST_ASSERT_EQUAL_HEX32(0x0800, r.sen68_status);
   TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);  // 센서가 알린 오류는 값 유지
+  TEST_ASSERT_TRUE(d.errorCause() == FailKind::Status);  // 오류 종류: 상태 레지스터
   bus.device(Sen68Driver::kAddr).respondWords(0xD210, {0x0000, 0x0000});
   run(d, t, 34000);
   TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.errorCause() == FailKind::None);  // 정상이면 사라짐
+  TEST_ASSERT_TRUE(d.lastError() == FailKind::Status);  // 기록용은 남음
 }
 
 void test_sen68_offset_at_runtime() {
@@ -551,8 +554,36 @@ void test_sht45_crc_errors() {
   TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
   TEST_ASSERT_TRUE(isnan(r.temp_c));
   TEST_ASSERT_EQUAL_UINT32(4, d.stats().crc);
+  TEST_ASSERT_TRUE(d.errorCause() == FailKind::Crc);  // Error로 넘어가게 한 마지막 실패
   run(d, t, 11000);  // 5초 뒤 초기화부터 다시 → 복구
   TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.errorCause() == FailKind::None);
+  // 응답 끊김 → NACK 원인
+  bus.device(Sht45Driver::kAddr).present = false;
+  run(d, t, 14000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(d.state()));
+  TEST_ASSERT_TRUE(d.errorCause() == FailKind::Nack);
+}
+
+// 허브가 Readings.fault에 원인을 옮김 (화면 오류 종류), ZE07은 신호 없음
+void test_hub_fault_kinds() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  fakeSht45(bus);
+  SensorHub hub(bus, nullptr);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 20000; t += 10) hub.poll(t);
+  TEST_ASSERT_TRUE(hub.readings().fault[kSht45] == FailKind::None);
+  bus.device(Sht45Driver::kAddr).corrupt_reads = 100;
+  for (; t < 23000; t += 10) hub.poll(t);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Error), static_cast<int>(hub.readings().state[kSht45]));
+  TEST_ASSERT_TRUE(hub.readings().fault[kSht45] == FailKind::Crc);
+  TEST_ASSERT_TRUE(hub.readings().fault[kSen68] == FailKind::None);
+  bus.device(Sht45Driver::kAddr).corrupt_reads = 0;
+  for (; t < 40000; t += 10) hub.poll(t);
+  TEST_ASSERT_TRUE(hub.readings().fault[kSht45] == FailKind::None);
 }
 
 void test_sht45_missing() {
@@ -1892,6 +1923,7 @@ int main(int, char**) {
   RUN_TEST(test_hub_i2c_driver_error_goes_fast);
   RUN_TEST(test_hub_i2c_log_events);
   RUN_TEST(test_i2c_event_log_ring);
+  RUN_TEST(test_hub_fault_kinds);
   RUN_TEST(test_hub_log_event_public);
   RUN_TEST(test_hub_i2c_patrol_stops_when_bus_drops);
   RUN_TEST(test_hub_log_boot_first);

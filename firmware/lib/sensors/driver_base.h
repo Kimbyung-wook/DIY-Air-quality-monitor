@@ -34,6 +34,9 @@ class DriverBase {
   const DriverStats& stats() const { return stats_; }
   // 부팅 뒤 한 번이라도 응답(초기화 통과)했는지. 주기 I2C 점검이 미연결 센서를 문제로 세지 않으려고 씀
   bool everOk() const { return ever_ok_; }
+  // Error로 넘어가게 한 마지막 실패 (Error 동안만, 정상이 되면 None)
+  FailKind errorCause() const { return state_ == State::Error ? cause_ : FailKind::None; }
+  FailKind lastError() const { return cause_; }  // 마지막 Error 원인 (정상이 돼도 남음, /api/info link last_error)
   // 초기화 순서를 처음부터 다시 (다른 코드가 센서에 직접 명령을 보낸 뒤 등). SEN68은 측정을 멈추지 않음
   void reinit(uint32_t now) {
     fails_ = 0;
@@ -52,8 +55,19 @@ class DriverBase {
   void waitMs(uint32_t now, uint32_t ms) { due_ = now + ms; }
 
   void count(Xfer x) {
-    if (x == Xfer::Nack) ++stats_.nack;
-    if (x == Xfer::Crc) ++stats_.crc;
+    if (x == Xfer::Nack) {
+      ++stats_.nack;
+      last_fail_ = FailKind::Nack;
+    }
+    if (x == Xfer::Crc) {
+      ++stats_.crc;
+      last_fail_ = FailKind::Crc;
+    }
+  }
+  // 데이터가 제때 안 나옴
+  void countTimeout() {
+    ++stats_.timeout;
+    last_fail_ = FailKind::Timeout;
   }
   // 측정이 정상으로 읽힘
   void noteOk() {
@@ -86,6 +100,7 @@ class DriverBase {
   // 통신은 되는데 센서 자체가 상태 레지스터로 오류를 알린 경우, SEN68)
   void enter(State s, bool clear_values = true) {
     if (s == state_) return;
+    if (s == State::Error) cause_ = last_fail_;  // 넘어가게 한 마지막 실패 (횟수 비교로 추측하지 않음)
     state_ = s;
     if (clear_values && (s == State::Error || s == State::Missing)) clearValues();
   }
@@ -98,6 +113,8 @@ class DriverBase {
   bool ever_ok_ = false;
   bool want_recovery_ = false;
   DriverStats stats_;
+  FailKind last_fail_ = FailKind::None;  // 가장 최근 실패
+  FailKind cause_ = FailKind::None;      // Error로 넘어갈 때의 last_fail_
 };
 
 }  // namespace sensors

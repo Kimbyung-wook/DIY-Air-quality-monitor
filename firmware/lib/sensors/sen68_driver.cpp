@@ -152,6 +152,7 @@ void Sen68Driver::readValues(uint32_t now) {
   last_data_ms_ = now;
   const bool warm = (!isnan(v.nox_index) && !isnan(v.hcho_ppb)) || timeReached(now, start_ms_ + kWarmupMaxMs);
   const bool status_err = (out_.sen68_status & kStatusErrorMask) != 0;
+  if (status_err) last_fail_ = FailKind::Status;  // 오류 원인 = 상태 레지스터 (통신은 정상)
   // 상태 레지스터 오류는 값을 지우지 않는다 (센서 자체가 알린 오류, 방금 읽은 값 유지)
   enter(status_err ? State::Error : (warm ? State::Ok : State::Warmup), /*clear_values=*/false);
   values_ms_ = now;
@@ -236,7 +237,7 @@ void Sen68Driver::poll(uint32_t now) {
       return waitMs(now, kFirstDataMs);
     case kIdle:
       if (timeReached(now, last_data_ms_ + kDataTimeoutMs)) {
-        ++stats_.timeout;
+        countTimeout();
         last_data_ms_ = now;
         return measureFail(now, Xfer::Ok);
       }
@@ -350,6 +351,7 @@ void Sen68Driver::poll(uint32_t now) {
       status_known_ = true;
       next_status_ms_ = now + kStatusEveryMs;
       if (out_.sen68_status & kStatusErrorMask) {
+        last_fail_ = FailKind::Status;  // 오류 원인 = 상태 레지스터
         enter(State::Error, /*clear_values=*/false);  // 값은 유지 (센서 자체가 알린 오류)
       } else if (state_ == State::Error) {
         enter(State::Warmup);  // 다음 값 읽기에서 Ok로

@@ -51,6 +51,8 @@ bool authorized(const char* header, const char* token);
 // 센서 통신 통계 (REQ-SEN-16, 드라이버 DriverStats를 main이 옮겨 담음)
 struct LinkStats {
   uint32_t ok = 0, nack = 0, crc = 0, timeout = 0, restarts = 0;
+  // 마지막으로 Error로 넘어가게 한 실패 (0.4.1): "nack"·"crc"·"timeout"·"status"·"no_signal"·"bad_data", 없으면 null
+  const char* last_error = nullptr;
 };
 
 // SEN68 팬 세정 기록 (REQ-UI-26, REQ-NET-09, DES-SEN-05)

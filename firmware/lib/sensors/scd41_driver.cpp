@@ -192,7 +192,7 @@ void Scd41Driver::poll(uint32_t now) {
       }
       // 저전력 모드 첫 값은 30초 뒤. 두 주기 + 10초 동안 새 값이 없으면 실패 1회
       if (timeReached(now, last_data_ms_ + 2 * intervalMs() + 10000)) {
-        ++stats_.timeout;
+        countTimeout();
         last_data_ms_ = now;
         return measureFail(now, Xfer::Ok);
       }

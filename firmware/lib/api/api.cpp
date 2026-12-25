@@ -281,6 +281,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
     e["crc"] = x.link[i].crc;
     e["timeout"] = x.link[i].timeout;
     e["restarts"] = x.link[i].restarts;
+    if (x.link[i].last_error) e["last_error"] = x.link[i].last_error;
+    else e["last_error"] = nullptr;
   }
   ls["i2c_recoveries"] = x.i2c_recoveries;
   ls["ze07_frames"] = x.ze07_frames;

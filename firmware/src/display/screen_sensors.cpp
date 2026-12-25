@@ -93,7 +93,7 @@ int buildSections(const ui::Snapshot& s, Section* out) {
             {{"온도", rw(r2, s.raw_sht45[0]), s.sht45_temp_c, 2, "°C", nullptr, false, nullptr, -1},
              {"습도", rw(r2, s.raw_sht45[1]), s.sht45_rh, 1, "%RH", nullptr, false, nullptr, -1}},
             2};
-  out[3] = {"ZE07-CO · UART1 9600", ui::kZe07, s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm", nullptr, false, nullptr, ui::kWarmCo}}, 1};
+  out[3] = {"ZE07-CO · UART1", ui::kZe07, s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm", nullptr, false, nullptr, ui::kWarmCo}}, 1};
   auto mv = [](float v) { return isnan(v) ? -1L : static_cast<long>(lroundf(v)); };
   // 핀 번호는 보드 핀 표(DES-HW-03)에서. 보드마다 다름 (NodeMCU-32S 34·35)
   static char v5_name[16], v33_name[18];
@@ -126,13 +126,18 @@ uint16_t stateColor(ui::SensorState st) {
 
 // 값 갱신 점 (사용자 2026-12-25): 센서 이름 알약 앞 (지름 9, 모든 센서 같은 열). 전압은 점 없이 알약 x 4
 constexpr int kBeatX = 8, kBeatR = 4, kPillAfterBeat = 16;
-void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView& beat) {
+void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView& beat, const ui::Snapshot& s) {
   c.fillRect(0, y, kWidth, kSecH, kTile);
   const bool dot = sec.sensor >= 0 && beat.updated_ms != nullptr;
   if (dot) beatDot(c, beat, kBeatX, y + kSecH / 2, kBeatR, kTile, sec.sensor);
   pillText(c, fontLabel(), kText, middle_left, dot ? kPillAfterBeat : 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
-  if (sec.has_state)
-    text(c, fontLabel(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
+  if (sec.has_state) {
+    // 오류면 "오류" 대신 종류 (사용자 2026-12-25 "어떤 오류인지 확인할 수 있게"), 값 멈춤도 여기
+    const char* f = sec.sensor >= 0 ? ui::faultText(sec.st, s.fault[sec.sensor], s.sen68_status, beatOf(beat, sec.sensor))
+                                    : nullptr;
+    if (f) text(c, fontLabel(), kDanger, middle_right, kWidth - 6, y + kSecH / 2, f);
+    else text(c, fontLabel(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
+  }
 }
 
 }  // namespace
@@ -158,7 +163,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int i = 0; i < ns; ++i) {
     const Section& sec = secs[i];
     int yy = top + starts[i] - scroll;
-    sectionHead(c, sec, yy, ctx.beat);
+    sectionHead(c, sec, yy, ctx.beat, *ctx.snapshot);
     yy += kSecH;
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
@@ -199,7 +204,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       if (next_y - kSecH < hy) hy = next_y - kSecH;
     }
     beatForgetRows(hy, hy + kSecH);  // 붙은 머리줄이 덮은 점은 버림
-    sectionHead(c, secs[cur], hy, ctx.beat);
+    sectionHead(c, secs[cur], hy, ctx.beat, *ctx.snapshot);
   }
   c.clearClipRect();
   const int total = sensorsContentHeight();
@@ -211,6 +216,16 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 }
 
 // --- I2C ID 스캔 (§3.3, REQ-UI-25) ------------------------------------------------------------
+
+constexpr int kI2cBeatR = 3;  // 메인 칸 점과 같은 크기
+static int i2cSensor(uint8_t addr) {
+  switch (addr) {
+    case 0x44: return ui::kSht45;  // DES-HW-04
+    case 0x62: return ui::kScd41;
+    case 0x6B: return ui::kSen68;
+    default: return -1;
+  }
+}
 
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
@@ -255,9 +270,18 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int y = 80 + i * 48;
       c.fillRoundRect(4, y, kWidth - 8, 44, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
-      pillText(c, fontLabel(), d.found ? kText : kFaint, middle_left, 10, y + 14, buf);  // 알약 (DEC-UI-42)
-      text(c, fontLabel(), kText, middle_left, 64, y + 14, d.name);
-      text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
+      const int pw = pillText(c, fontLabel(), d.found ? kText : kFaint, middle_left, 10, y + 14, buf);  // 알약 (DEC-UI-42)
+      // 갱신 신호 (사용자 2026-12-25): 스캔 결과가 아니라 실제 값 읽기를 따라감 (센서 값 화면과 같은 판정)
+      const int bx = 10 + pw + 8;
+      beatDot(c, ctx.beat, bx, y + 14, kI2cBeatR, kTile, i2cSensor(d.addr));  // 실제 값 읽기 판정
+      text(c, fontLabel(), kText, middle_left, bx + kI2cBeatR + 6, y + 14, d.name);
+      // 오른쪽: 오류 중이면 종류 (사용자 2026-12-25), 아니면 스캔 응답. 이름 끝(약 x 115)과 안 겹침 (가장 긴 "온습도 오류")
+      const int sid = i2cSensor(d.addr);
+      const char* f = sid >= 0 ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
+                                               ctx.snapshot->sen68_status, beatOf(ctx.beat, sid))
+                               : nullptr;
+      if (f && d.found) text(c, fontLabel(), kDanger, middle_right, kWidth - 12, y + 14, f);
+      else text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
       char id[sizeof d.id];  // 센서가 보낸 이름·시리얼 포함 → 글꼴 밖 바이트는 '?'
       ui::fontSafeText(id, sizeof id, d.id);
       const char* line2 = d.found ? id : "배선·전원 확인";  // 14, 칸 왼쪽부터 (216px), 넘으면 "…"

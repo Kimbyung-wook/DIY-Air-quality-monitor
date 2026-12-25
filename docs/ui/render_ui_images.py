@@ -14,7 +14,7 @@ HERE = pathlib.Path(__file__).resolve().parent
 SHOTS = ["main", "main_alert", "main_offline", "status_off", "status_down", "status_hub_down", "wifi_off", "token_hub_off", "wifi_down", "main_fallback", "graph", "graph_10m", "graph_24h", "graph_past", "graph_past_hours", "graph_drag", "graph_oldest", "graph_short", "main_warmup", "sensors_warmup", "menu", "menu_links", "menu_links_red", "thresholds", "threshold_edit",
          "sensors", "i2c", "wifi", "wifi_ap", "co2_confirm", "info", "display",
          "main_select", "main_select_page2", "main_index", "main_select_index", "graph_voc", "ota_box", "ota_box_fail", "main_select_alert", "main_layout", "main_layout_all",
-         "token", "token_pairing", "token_paired", "menu_scrolled", "temp_source", "sensors_scrolled", "font_sizes", "reboot", "main_beat", "main_select_beat", "sensors_beat", "i2c_bad",
+         "token", "token_pairing", "token_paired", "menu_scrolled", "temp_source", "sensors_scrolled", "font_sizes", "reboot", "main_beat", "main_select_beat", "sensors_beat", "i2c_bad", "main_scd41_missing", "i2c_scd41_missing", "main_fault", "sensors_fault", "sensors_fault2", "i2c_fault", "i2c_warmup",
          "fn_list", "fn_fan", "fn_reset", "fn_heat", "fn_test", "fn_interval", "fn_asc", "fn_factory",
          "fn_list_missing", "fn_fan_running", "fn_heat_hold", "fn_heat_none", "fn_test_bad"]
 CANDIDATES = [

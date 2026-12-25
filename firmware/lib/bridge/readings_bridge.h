@@ -35,6 +35,8 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t te
   s->sen68_status = r.sen68_status;
   for (int i = 0; i < ui::kSensorCount && i < sensors::kCount; ++i) {
     s->sensors[i] = static_cast<ui::SensorState>(r.state[i]);
+    s->fault[i] = static_cast<ui::FaultKind>(r.fault[i]);
+    static_assert(static_cast<int>(ui::FaultKind::BadData) == static_cast<int>(sensors::FailKind::BadData), "오류 원인 순서");
     s->raw_valid[i] = r.raw.updated_ms[i] != 0;
   }
   s->scd41_variant = r.scd41_variant;

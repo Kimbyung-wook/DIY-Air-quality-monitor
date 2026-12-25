@@ -646,16 +646,26 @@ void logGraphFrame(uint32_t now, uint32_t draw_us, uint32_t push_us) {
 // 값 갱신 점 판정 재료: 드라이버가 새 값을 읽은 시각 (sensors::Raw::updated_ms, 실시간)
 screen::BeatView beatView(uint32_t now) {
   screen::BeatView v;
-  v.updated_ms = hub().readings().raw.updated_ms;
+  const sensors::Readings& r = hub().readings();
+  v.updated_ms = r.raw.updated_ms;
   v.now_ms = now;
-  // SEN68 자동 팬 세정 중에는 점을 회색으로, 끝난 때부터 5초 기준을 다시 셈 (PM 전달 2026-12-25)
-  static bool fan_was = false;
-  static uint32_t fan_end_ms = 0;
-  const bool fan = hub().fanClean().running || hub().sen68().resetting();  // 메뉴 재부팅도 일부러 멈춤
-  if (fan_was && !fan) fan_end_ms = now ? now : 1;
-  fan_was = fan;
-  v.sen68_held = fan;
-  v.sen68_held_end_ms = fan_end_ms;
+  // 붉은 X는 센서가 없음·오류일 때만, 부팅 뒤 10초까지는 '없음'도 회색 (사용자 2026-12-25, PM 전달)
+  static ui::BeatSettle settle;
+  v.settled = settle.update(now);
+  for (int i = 0; i < ui::kSensorCount; ++i) v.state[i] = static_cast<ui::SensorState>(r.state[i]);
+  // 일부러 멈춘 동안 회색, 끝난 때부터 멈춤 기준을 다시 셈:
+  //   SEN68 팬 청소·재부팅, SHT45 가열·가열 뒤 5분, SCD41 측정 루프 밖(자가 진단·공장 초기화·FRC·간격 바꿈·초기화)
+  bool held[ui::kSensorCount] = {};
+  held[ui::kSen68] = hub().fanClean().running || hub().sen68().resetting();
+  held[ui::kSht45] = hub().sht45().heating() || hub().sht45HoldLeftMs(now) > 0;
+  held[ui::kScd41] = r.state[sensors::kScd41] != sensors::State::Missing &&
+                     r.state[sensors::kScd41] != sensors::State::Error && !hub().scd41().measuring();
+  static ui::BeatHold hold;
+  hold.update(held, now);
+  for (int i = 0; i < ui::kSensorCount; ++i) {
+    v.held[i] = held[i];
+    v.held_end_ms[i] = hold.end_ms[i];
+  }
   v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
   return v;
 }

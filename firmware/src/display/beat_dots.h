@@ -1,4 +1,5 @@
-// 값 갱신 점 (사용자 2026-12-25): 센서 값 화면 센서 제목 앞, 메인 칸 이름 앞(선택 구성 아래 줄은 왼쪽 아래 구석).
+// 값 갱신 신호 (사용자 2026-12-25): 센서 값 화면 센서 제목 앞, 메인 칸 이름 앞(선택 구성 아래 줄은 왼쪽 아래 구석),
+// I2C ID 스캔 센서 이름 앞. 점(회색·초록) 또는 붉은 X, 같은 자리·같은 칸 (2r+1)².
 // 화면을 그릴 때 점 자리를 적어 두고, 다음 전체 그리기 전까지는 상태가 바뀐 점만 LCD에 바로 그림
 // (전체 다시 그리기·센서 읽기 지연 없음). 판정은 lib/ui/heartbeat.h
 #pragma once
@@ -9,14 +10,17 @@
 namespace screen {
 
 constexpr uint16_t kBeatIdle = 0x4208;  // 기다리는 중: 어두운 회색
+constexpr uint16_t kBeatWarm = 0x11F0;  // 예열 기다림: 어두운 파랑 (kAccent 0x2BFF의 절반쯤)
 
 // 전체 그리기에 쓰는 지금 읽기 상태 (main.cpp가 매번 채움). updated_ms = sensors::Raw::updated_ms
 struct BeatView {
   const uint32_t* updated_ms = nullptr;  // [ui::kSensorCount], nullptr = 점 안 그림
   uint32_t now_ms = 0;
   bool scd41_low_power = true;
-  bool sen68_held = false;          // SEN68 자동 팬 세정 중 → 빨강 대신 회색
-  uint32_t sen68_held_end_ms = 0;   // 마지막 세정이 끝난 millis (0 = 없음), 그때부터 멈춤 기준을 다시 셈
+  bool settled = true;                                  // 부팅 뒤 10초 지남 (전엔 '없음'도 회색)
+  ui::SensorState state[ui::kSensorCount] = {};         // 드라이버 상태 (없음·오류면 X)
+  bool held[ui::kSensorCount] = {};                     // 일부러 멈춘 중 → 회색
+  uint32_t held_end_ms[ui::kSensorCount] = {};          // 마지막 멈춤이 끝난 millis (0 = 없음)
 };
 
 ui::Beat beatOf(const BeatView& v, int sensor);
