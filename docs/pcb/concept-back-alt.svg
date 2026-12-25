@@ -7,9 +7,9 @@
 <rect x='219.0' y='60.0' width='37.0' height='20.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='151.0' y='211.5' width='128.0' height='276.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='215.0' y='353.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN68 (뒷벽)</text>
-<rect x='46.5' y='358.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='91.0' y='371.5' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 보드</text>
-<text x='91.0' y='384.5' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(볼트)</text>
+<rect x='31.5' y='358.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='76.0' y='426.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 + SEN6x 묶음</text>
+<text x='76.0' y='439.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(뒷벽에 붙음)</text>
 <rect x='32.5' y='61.1' width='127.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='96.0' y='98.1' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 보드 (Adafruit 5190)</text>
 <rect x='34.0' y='203.0' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
