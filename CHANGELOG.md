@@ -12,7 +12,7 @@
 
 ## 미출시
 
-- [확인] 2026-12-25 ZE07 3 올림 (Y 59.2~81.6, 판3 개구부 중심 Y 70.12), 3.45 = 아랫면 쇠 막대 높이로 띄우고 핀은 자르지 않음, 5·7번 끝 절연 테이프, 6번 앞 TFT 점퍼 꽂을 자리 16.25 (ae2f30a·e7d3121·a4e87ce, 도면 계산·실물 확인 전, HW PM 전달)(사용자 2026-12-25 "3mm 올리기" → "바짝 자르고" (5·6·7번) → "튀어나온 부분 있어 / 핀 말고 칩은 약 3mm 정도 나와있고, 쇠 막대 2개가 있는데" → "핀은 그냥 냅두자." (마지막이 최종)) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md, docs/build-manual.md — 반영: ☑
+- [확인] 2026-12-25 ZE07 3 올림 (Y 59.2~81.6, 판3 개구부 중심 Y 70.12), 3.45 = 아랫면 쇠 막대 높이로 띄우고 핀은 6번 (NC)만 제거·나머지 안 자름 (사용자 "6번은 제거할게"), 5·7번 끝 절연 테이프, 6번 앞 TFT 점퍼 여유는 폴드 세션 재계산 중 (~~16.25~~) (ae2f30a·e7d3121·a4e87ce, 도면 계산·실물 확인 전, HW PM 전달)(사용자 2026-12-25 "3mm 올리기" → "바짝 자르고" (5·6·7번) → "튀어나온 부분 있어 / 핀 말고 칩은 약 3mm 정도 나와있고, 쇠 막대 2개가 있는데" → "핀은 그냥 냅두자." (마지막이 최종)) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-25 갱신 신호 새 모양 (없음 붉은 X·오류 붉은 !·예열 속 빈 파란 원·새 값 초록 점·대기 회색 점, abe1bef), 색 뒤바뀜 3d5f682로 고친 뒤 기기 0.4.1-3d5f 확인, 붉은 !는 못 봄 (사용자 "화면 잘 되는 것을 확인했어") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 메뉴 재부팅 2회 실물 확인, 기록 reset_reason software (0.4.1-955b)(사용자 "재부팅 내가 2회 수행했어. 디스플레이 확인하려구") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 PC 화면 검사 `pio test -e render` 추가 (c41a114, 갱신 신호 색·모양 5개, 패널 설정·글자 겹침은 못 잡음, PM 전달) — 문서 영향: docs/spec/traceability.md, UI_DESIGN.md, docs/dev-split.md, docs/releases.md — 반영: ☑
