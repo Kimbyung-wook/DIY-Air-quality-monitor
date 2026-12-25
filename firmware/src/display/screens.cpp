@@ -26,7 +26,7 @@ const char* tempModeName(int m) {
 
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (12줄 + 머리줄 4 = 426px > 298px)
+  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (15줄 + 머리줄 4 = 516px > 298px)
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
   for (int g = 0; g < L::kMenuGroupCount; ++g) {
@@ -189,6 +189,14 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::TempSource: drawTempSource(c, ctx); break;
     case ui::Page::FontSizes: drawFontSizes(c, ctx); break;
     case ui::Page::Reboot: drawReboot(c, ctx); break;
+    case ui::Page::SensorFn: drawFunctionList(c, ctx); break;
+    case ui::Page::FnFanClean:
+    case ui::Page::FnSen68Reset:
+    case ui::Page::FnSht45Heat:
+    case ui::Page::FnSelfTest:
+    case ui::Page::FnInterval:
+    case ui::Page::FnAsc:
+    case ui::Page::FnFactoryReset: drawFunctionPage(c, ctx); break;
   }
 }
 

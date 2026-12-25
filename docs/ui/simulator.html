@@ -636,12 +636,12 @@ function drawGraph() {
 
 // ---------------------------------------------------------------- 화면: 메뉴
 // 분류별 (2026-12-05 사용자 결정): 통신 → 화면 → 센서 → 기타. 펌웨어 lib/ui/menu.h MenuItem·touch_layout.h menuRow와 같은 좌표
-// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 426px > 298px → 위아래로 끌어 스크롤
+// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 516px > 298px → 위아래로 끌어 스크롤
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['허브 연결', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
-    ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c']]],
+    ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c'], ['센서 기능', 'fnList']]],
   ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
@@ -1145,6 +1145,120 @@ function drawReboot() {
   button('reboot', 40, 200, 160, 44, '재부팅 (2초)', { s: 16, stroke: C.accent, holdColor: '#1a4d7a',
     hold: () => toast('재부팅 (시뮬레이터: 그대로)') });
 }
+// ---------------------------------------------------------------- 화면: 센서 기능 (0.4.1, 사용자 2026-12-25)
+// 펌웨어 screen_functions.cpp·lib/ui/sensor_functions.cpp를 그대로 옮김. FN = sensors::FunctionsView (실행은 흉내)
+// 줄: [화면, 이름, 센서, 동작]. 동작이 없는 줄은 설정만 (탭으로 바로 저장)
+const FN_ROWS = [['fnFan', '팬 청소', 'sen68', 'fan'], ['fnReset', '센서 재부팅', 'sen68', 'reset'], ['fnHeat', '가열 건조', 'sht45', 'heat'],
+  ['fnTest', '자가 진단', 'scd41', 'test'], ['fnInterval', '측정 간격', 'scd41', null], ['fnAsc', 'CO2 자동 보정', 'scd41', null],
+  ['fnFactory', '공장 초기화', 'scd41', 'factory']];
+const FN_GROUPS = [['SEN68', 0], ['SHT45', 2], ['SCD41', 3]];
+const FN_SIM_MS = { fan: 10000, reset: 3000, heat: 1000, test: 10000, factory: 2000 };  // 시뮬레이터에서만 쓰는 걸리는 시간
+const FN = { action: null, state: 'idle', detail: 0, until: 0, holdUntil: 0, fan: 'ok', fanLast: '12-24 03:10' };
+const fnSet = { fanDays: 7, fast: false, asc: true };
+const FAN_LABEL = { ok: ['정상', C.ok], warn: ['속도 이상', C.warn], stop: ['멈춤', C.danger], clean: ['청소 중', C.accent], unknown: ['모름', C.dim] };
+function fnTick() {
+  if (FN.state === 'run' && performance.now() >= FN.until) {
+    FN.state = 'done';
+    if (FN.action === 'heat') FN.holdUntil = performance.now() + 300000;
+  }
+}
+const fnOwnRun = r => FN.state === 'run' && FN.action === r[3];
+const fnCanRun = r => sensOk[r[2]] && FN.state !== 'run';
+function fnStatus(r) {  // formatFnStatus: [문구, 색] 또는 null
+  const a = r[3], own = a && FN.action === a, left = Math.ceil((FN.holdUntil - performance.now()) / 1000);
+  if (own && FN.state === 'run') return [{ heat: '가열 중...', fan: '청소 중...', test: '진단 중...' }[a] || '진행 중...', C.accent];
+  if (own && FN.state === 'fail') return [a !== 'test' ? '실패' : FN.detail ? `결과: 이상 (0x${FN.detail.toString(16).toUpperCase().padStart(4, '0')})` : '진단을 끝내지 못함', C.danger];
+  if (a === 'heat' && left > 0) return [`남은 시간 ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, C.accent];
+  if (own && FN.state === 'done') return [a === 'test' ? '결과: 정상' : '성공', C.ok];
+  return null;
+}
+const fnLine = (s, y, c) => txt(s, W / 2, y, { s: 14, a: 'center', c: c || C.text });
+function fnRunArea(r, label, danger) {
+  fnLine('실행은 2초 누르기', 182, C.dim);
+  const col = danger ? C.danger : C.accent, ok = fnCanRun(r);
+  if (ok) button('fnRun', 40, 200, 160, 44, label, { s: 16, stroke: col, c: col, holdColor: danger ? C.danger : '#1a4d7a',
+    hold: () => Object.assign(FN, { action: r[3], state: 'run', detail: 0, until: performance.now() + FN_SIM_MS[r[3]] }) });
+  else { rrect(40, 200, 160, 44, 5, null, '#202020'); txt(label, 120, 223, { s: 16, a: 'center', c: C.faint }); }
+  const st = fnStatus(r);
+  if (st) txt(st[0], W / 2, 266, { s: 16, a: 'center', c: st[1] });
+  if (!ok && !fnOwnRun(r)) fnLine(FN.state === 'run' ? '다른 동작 진행 중' : '센서 응답 없음', 290, C.dim);
+}
+function fnChoice(id, i, sel, name, note, tap) {
+  const y = 26 + i * 56;
+  rrect(4, y, W - 8, 52, 5, pressed(id) ? C.tilePress : sel ? C.sel : C.tile, sel ? C.accent : null);
+  txt(name, 14, y + 16, { s: 16, c: sel ? C.text : C.dim });
+  txt(note, 14, y + 37, { s: 14, c: C.dim });
+  hit(id, 4, y, W - 8, 52, { tap });
+}
+// heatDryNote: SHT45를 '없음'으로 놓은 pickTemperature 결과로 문구를 정함
+function heatNote() {
+  const none = '5분 동안 온습도 표시 안됨.', m = settings.tempMode;
+  if (m === 'sht45') return [none];
+  const src = m === 'auto' ? ['sen68', 'scd41'].find(s => sensOk[s]) : sensOk[m] ? m : null;
+  if (!src) return ['가용센서 없음.', none];
+  return [`온습도는 ${m === 'auto' ? `자동(${src.toUpperCase()})` : src.toUpperCase()} 값으로 표시`];
+}
+function drawFnList() {
+  header('센서 기능', '메뉴', 'menu');
+  FN_GROUPS.forEach(([name, first], gi) => { const y = 22 + gi * 16 + first * 30 + 8; txt(name, 8, y, { s: 14, c: C.dim }); hline(50, W - 8, y, '#202020'); });
+  FN_ROWS.forEach((r, i) => {
+    const y = 22 + ((i >= 3 ? 2 : i >= 2 ? 1 : 0) + 1) * 16 + i * 30, on = sensOk[r[2]] || fnOwnRun(r), id = 'l_' + r[0];
+    rrect(4, y, W - 8, 28, 4, on && pressed(id) ? C.tilePress : C.tile);
+    txt(r[1], 12, y + 14, { s: 14, c: on ? C.text : C.faint });
+    let right = '>', rc = C.dim;
+    if (!on) { right = '응답 없음'; rc = C.faint; }
+    else if (r[0] === 'fnFan') right = fnSet.fanDays > 0 ? `${fnSet.fanDays}일마다 >` : '끔 >';
+    else if (r[0] === 'fnInterval') right = fnSet.fast ? '5초 >' : '30초 >';
+    else if (r[0] === 'fnAsc') { right = fnSet.asc ? '켬 >' : '끔 >'; if (fnSet.asc) rc = C.ok; }
+    txt(right, W - 12, y + 14, { s: 14, a: 'right', c: rc });
+    if (on) hit(id, 4, y, W - 8, 28, { tap: () => go(r[0]) });
+  });
+}
+function drawFnPage() {
+  const r = FN_ROWS.find(q => q[0] === S.page), ask = s => pill(s, W / 2, 60, { s: 16, a: 'center' });
+  header(r[1], '기능', 'fnList');
+  if (r[0] === 'fnFan') {
+    txt('자동 청소', 12, 44, { s: 16 });
+    const f = d => () => { fnSet.fanDays = Math.min(30, Math.max(0, fnSet.fanDays + d)); };
+    button('fd-', 100, 31, 36, 26, '-', { s: 16, tap: f(-1), repeat: f(-1) });
+    txt(fnSet.fanDays > 0 ? `${fnSet.fanDays}일` : '끔', 164, 45, { s: 16, a: 'center' });
+    button('fd+', 192, 31, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
+    fnLine('끔, 1~30일마다', 70, C.dim);
+    fnLine(`마지막 청소  ${FN.fanLast}`, 100);
+    const st = FAN_LABEL[fnOwnRun(r) ? 'clean' : FN.fan];
+    fnLine(`팬 상태  ${st[0]}`, 122, st[1]);
+    fnLine('약 10초 동안 측정을 멈춥니다', 160, C.dim);
+    fnRunArea(r, '지금 청소 (2초)');
+  } else if (r[0] === 'fnReset') {
+    ask('SEN68을 재부팅할까요?');
+    fnLine('VOC 학습이 처음부터', 98); fnLine('다시 시작됩니다', 118);
+    fnRunArea(r, '재부팅 (2초)');
+  } else if (r[0] === 'fnHeat') {
+    ask('SHT45를 말릴까요?');
+    fnLine('1초 가열한 뒤 5분 동안', 92); fnLine('SHT45 값을 쓰지 않습니다', 112);
+    heatNote().forEach((s, i) => fnLine(s, 138 + i * 18, C.dim));
+    fnRunArea(r, '가열 건조 (2초)');
+  } else if (r[0] === 'fnTest') {
+    ask('SCD41을 진단할까요?');
+    fnLine('약 10초 동안', 98); fnLine('CO2 측정을 멈춥니다', 118);
+    fnRunArea(r, '자가 진단 (2초)');
+  } else if (r[0] === 'fnInterval') {
+    fnChoice('iv0', 0, !fnSet.fast, '30초 (기본)', '저전력 측정', () => { fnSet.fast = false; });
+    fnChoice('iv1', 1, fnSet.fast, '5초', 'CO2 값이 더 자주 바뀜', () => { fnSet.fast = true; });
+    fnLine('5초는 전류와 발열이 늘어납니다', 164, C.warn);
+    fnLine('바로 적용, 몇 초 뒤 저장', 194, C.dim);
+  } else if (r[0] === 'fnAsc') {
+    fnChoice('as0', 0, fnSet.asc, '켬 (기본)', '센서가 스스로 기준을 맞춤', () => { fnSet.asc = true; });
+    fnChoice('as1', 1, !fnSet.asc, '끔', 'CO2 보정 메뉴로 직접 맞춤', () => { fnSet.asc = false; });
+    fnLine('켜면 주기적으로 바깥 공기 수준', 164); fnLine('(약 420ppm)에 닿아야 정확합니다', 184);
+    fnLine('바로 적용, 몇 초 뒤 저장', 214, C.dim);
+  } else {
+    ask('SCD41을 초기화할까요?');
+    fnLine('CO2 보정 기록이 지워집니다', 98, C.danger); fnLine('되돌릴 수 없습니다', 118, C.danger);
+    fnLine('끝나면 CO2 보정을 다시 해야 함', 146, C.dim);
+    fnRunArea(r, '초기화 (2초)', true);
+  }
+}
 function drawInfo() {
   header('기기 정보', '메뉴', 'menu');
   v5Hist.min = Math.min(v5Hist.min, sys.v5); v5Hist.max = Math.max(v5Hist.max, sys.v5);
@@ -1176,7 +1290,8 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, fnList: drawFnList };
+FN_ROWS.forEach(r => { PAGES[r[0]] = drawFnPage; });
 // OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
 function drawOtaBox(o) {
   const bx = 12, by = 104, bw = 216, bh = 112, barX = 24, barY = 184, barW = 156, barH = 14, d = Math.max(0, Math.min(10, Math.floor(o.pct / 10)));
@@ -1205,6 +1320,7 @@ function draw() {
   rect(0, 0, W, H, C.bg);
   if (!S.screenOn) return;
   if (S.page !== 'token') S.pairUntil = 0;  // 토큰 화면을 떠나면 허브 연결 창 닫힘 (DEC-SEC-06)
+  fnTick();
   PAGES[S.page]();
   if (S.ota) drawOtaBox(S.ota);
   if (S.toast) {
@@ -1279,6 +1395,7 @@ function tick() {
   // 메인 복귀 (B1, 펌웨어 Menu::tick): 메인 밖(또는 2쪽)에서 터치 없이 menuTimeout초 → 메인 1쪽, 편집값 버림.
   // 예외: Wi-Fi 설정 모드 안내, 허브 연결 창이 열린 토큰 화면
   const exempt = (S.page === 'wifi' && S.wifiState === 'ap') || (S.page === 'token' && S.pairUntil > now);
+  if (FN.state === 'run' && S.page.startsWith('fn') && S.page !== 'fnList') S.lastTouch = now;  // 진행 중에는 돌아가지 않음 (Menu::setFunctions)
   if (S.screenOn && !P.down && (S.page !== 'main' || mainPage() !== 0) && !exempt && now - S.lastTouch > settings.menuTimeout * 1000) {
     S.edit = null; go('main'); S.mainPage = 0;
   }
@@ -1384,6 +1501,20 @@ const SHOTS = {
   sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
   font_sizes: () => go('fontSizes'),
   reboot: () => go('reboot'),
+  // 센서 기능 (0.4.1): 목록과 하위 화면 7개, 그 밖은 막힘·진행·결과·온습도 안내 문구
+  fn_list: () => go('fnList'),
+  fn_fan: () => go('fnFan'),
+  fn_reset: () => go('fnReset'),
+  fn_heat: () => go('fnHeat'),
+  fn_test: () => go('fnTest'),
+  fn_interval: () => go('fnInterval'),
+  fn_asc: () => go('fnAsc'),
+  fn_factory: () => go('fnFactory'),
+  fn_list_missing: () => { sensOk.scd41 = false; go('fnList'); },
+  fn_fan_running: () => { Object.assign(FN, { action: 'fan', state: 'run', until: performance.now() + 9e6 }); go('fnFan'); },
+  fn_heat_hold: () => { Object.assign(FN, { action: 'heat', state: 'done', holdUntil: performance.now() + 271900 }); go('fnHeat'); },
+  fn_heat_none: () => { sensOk.sen68 = sensOk.scd41 = false; go('fnHeat'); },
+  fn_test_bad: () => { Object.assign(FN, { action: 'test', state: 'fail', detail: 0x12 }); go('fnTest'); },
   i2c: () => { S.i2cStart = performance.now() - 1500; go('i2c'); },  // 방금 끝난 첫 스캔
   wifi: () => go('wifi'),
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },

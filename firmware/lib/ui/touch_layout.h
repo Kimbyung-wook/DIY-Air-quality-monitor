@@ -44,12 +44,12 @@ inline Rect periodButton(int i) { return Rect{4 + i * 78, 24, 74, 22}; }
 constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
 constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
-// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 13개 (28px, 30px 간격).
+// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 15개 (28px, 30px 간격).
 // 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
-// 내용(426px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
+// 내용(516px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 11, 14};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 12, 15};
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
@@ -72,6 +72,20 @@ constexpr int kFontContentH = 38 + 40 + 42 + 42 + 50 + 62 + 4;  // 278 (test_men
 // 온습도 출처 (REQ-SEN-03): 자동·SHT45·SEN68·SCD41 네 줄 (이름 14px + 정확도 12px 두 줄)
 constexpr int kTempModeY0 = 26, kTempModePitch = 56, kTempModeH = 52;
 inline Rect tempModeRow(int i) { return Rect{4, kTempModeY0 + i * kTempModePitch, kWidth - 8, kTempModeH}; }
+
+// 센서 기능 목록 (0.4.1): 센서별 머리줄 3개(SEN68·SHT45·SCD41) + 줄 7개. 메뉴와 같은 간격, 한 화면에 들어감 (끝 y 278)
+constexpr int kFnGroupCount = 3;
+constexpr int kFnGroupFirst[kFnGroupCount + 1] = {0, 2, 3, 7};
+inline int fnGroupOfRow(int i) { return i >= kFnGroupFirst[2] ? 2 : (i >= kFnGroupFirst[1] ? 1 : 0); }
+inline int fnHeadY(int g) { return kMenuTop + g * kMenuHeadH + kFnGroupFirst[g] * kMenuPitch; }
+inline Rect fnRow(int i) {
+  return Rect{4, kMenuTop + (fnGroupOfRow(i) + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+}
+// 센서 기능 하위 화면: [실행] 2초 (재부팅 화면과 같은 자리·크기), 팬 자동 청소 −/+, 고르는 줄 2개 (측정 간격·CO2 자동 보정)
+constexpr Rect kFnRun{40, 200, 160, 44};
+constexpr Rect kFanDaysMinus{100, 31, 36, 26};
+constexpr Rect kFanDaysPlus{192, 31, 36, 26};
+inline Rect fnChoiceRow(int i) { return tempModeRow(i); }
 
 // 센서 값 (위아래 끌어 스크롤): 제목줄 아래 열 머리줄(21~37) 고정, 목록은 38부터
 constexpr int kListTop = 38;

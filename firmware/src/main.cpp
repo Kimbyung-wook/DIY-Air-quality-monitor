@@ -44,6 +44,7 @@
 #include "sensors/arduino_sensors.h"
 #include "snapshot.h"
 #include "storage/storage.h"
+#include "temp_select.h"
 #include "touch_gesture.h"
 #include "ui_logic.h"
 
@@ -435,6 +436,30 @@ void reboot() {
   ESP.restart();
 }
 
+// 센서 기능 화면(메뉴 › 센서 › 센서 기능)이 보는 값. 드라이버 구획이 합쳐지기 전이라 실행은 모두 막힘 (available = false).
+// 합칠 때 이을 곳 (sensor_actions.h의 SensorHub 함수):
+//   available[a] = hub().actionAvailable(a) · status = hub().actionStatus() · fan = hub().fanState()
+//   sht45_hold_left_s = (hub().sht45HoldLeftMs(now) + 999) / 1000
+sensors::FunctionsView functionsView() {
+  sensors::FunctionsView v;
+  const sensors::Readings& r = hub().readings();
+  v.sen68_present = bridge::tempStateUsable(r.state[sensors::kSen68]);  // 정상·예열 중
+  v.sht45_present = bridge::tempStateUsable(r.state[sensors::kSht45]);
+  v.scd41_present = bridge::tempStateUsable(r.state[sensors::kScd41]);
+  const sensors::FanCleanInfo f = hub().fanClean();
+  v.fan = f.running ? sensors::FanState::Cleaning : sensors::FanState::Unknown;
+  v.fan_last_epoch = f.last_epoch;
+  return v;
+}
+
+// 가열 건조 안내: SHT45를 '없음'으로 놓고 대표 온습도를 골라 봄 (REQ-SEN-03과 같은 규칙)
+void updateHeatFallback() {
+  sensors::Readings r = hub().readings();
+  r.state[sensors::kSht45] = sensors::State::Missing;
+  const bridge::TempPick p = bridge::pickTemperature(r, g_settings.config().ui.temp_source_mode);
+  g_menu.setHeatFallback(p.source, !isnan(p.temp_c) && !isnan(p.rh));
+}
+
 void handleAction(const ui::Action& a) {
   const uint32_t now = millis();
   switch (a.type) {
@@ -460,6 +485,10 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::RunTouchCal: runTouchCalibration(); break;
     case ui::ActionType::FactoryReset: factoryReset(); break;
     case ui::ActionType::Reboot: reboot(); break;
+    case ui::ActionType::RunSensorAction:
+      // 합칠 때: hub().startAction(a.sensor, now)
+      Serial.printf("[fn] 센서 동작 요청 %d (드라이버 연결 전)\n", static_cast<int>(a.sensor));
+      break;
     default: break;
   }
 }
@@ -641,6 +670,8 @@ screen::BeatView beatView(uint32_t now) {
 
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
+  if (g_menu.setFunctions(functionsView())) g_dirty = true;  // 센서 기능 화면 (0.4.1)
+  if (g_menu.page() == ui::Page::FnSht45Heat) updateHeatFallback();
   g_menu.setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
   // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
   if (g_menu.page() != ui::Page::Token) netio::closePairing();

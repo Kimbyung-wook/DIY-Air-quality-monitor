@@ -40,6 +40,10 @@ constexpr Stepper kSleepSteppers[] = {
     {&layout::kSleepBrMinus, &layout::kSleepBrPlus, &Settings::sleep_brightness_pct, &kSleepBrightnessRange, true, false, 10},
 };
 
+constexpr Stepper kFanSteppers[] = {  // 0 = 끔. 범위가 0~30이라 빠른 반복도 한 칸씩
+    {&layout::kFanDaysMinus, &layout::kFanDaysPlus, &Settings::fan_clean_days, &kFanCleanDaysRange, false, false, 1},
+};
+
 // 표에서 (x, y)의 −/+를 찾아 값을 바꾼다. 값이 바뀌면 true
 bool applySteppers(const Stepper* table, int n, Settings& s, bool brightness_ok, int x, int y, int mult) {
   for (int i = 0; i < n; ++i) {
@@ -72,6 +76,7 @@ bool applySteppers(const Stepper (&table)[N], Settings& s, bool brightness_ok, i
 }  // namespace
 
 Page parentOf(Page p) {
+  if (isFnPage(p)) return Page::SensorFn;
   switch (p) {
     case Page::Main:
     case Page::Graph:
@@ -95,6 +100,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::Altitude: return "설치 고도";
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C ID 스캔";
+    case MenuItem::SensorFn: return "센서 기능";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
     case MenuItem::FontSizes: return "글자 크기 보기";
     case MenuItem::Reboot: return "재부팅";
@@ -140,6 +146,7 @@ void Menu::clampScroll() {
 }
 
 bool Menu::isHoldButton(int x, int y) const {
+  if (isFnPage(page_)) return layout::kFnRun.contains(x, y) && fnCanRun(fn_, fnRowAction(fnRowOf(page_)));
   switch (page_) {
     case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
     case Page::Token:  // 허브 끔이면 [허브 연결]은 막음 (B11)
@@ -263,6 +270,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
           case MenuItem::Reboot: go(Page::Reboot); break;
+          case MenuItem::SensorFn: go(Page::SensorFn); break;
           default: break;
         }
         break;
@@ -310,6 +318,32 @@ Action Menu::onTap(int x, int y) {
         break;
       }
       return a;
+
+    case Page::SensorFn:  // 응답 없는 센서의 줄은 흐리게, 누름 무시
+      for (int i = 0; i < kFnRowCount; ++i) {
+        const FnRow r = static_cast<FnRow>(i);
+        if (!layout::fnRow(i).contains(x, y)) continue;
+        if (fnRowEnabled(fn_, r)) go(fnPage(r));
+        break;
+      }
+      break;
+
+    case Page::FnFanClean:
+      return onAdjust(x, y, 1);
+
+    case Page::FnInterval:  // 줄을 누르면 바로 저장: 0 = 기본 (30초), 1 = 5초
+    case Page::FnAsc:       // 0 = 켬 (기본), 1 = 끔
+      for (int i = 0; i < 2; ++i) {
+        if (!layout::fnChoiceRow(i).contains(x, y)) continue;
+        bool& field = page_ == Page::FnInterval ? settings_.scd41_fast : settings_.scd41_asc;
+        const bool want = page_ == Page::FnInterval ? i == 1 : i == 0;
+        if (field != want) {
+          field = want;
+          a.type = ActionType::SettingsChanged;
+        }
+        break;
+      }
+      break;
 
     case Page::MainLayout: {  // REQ-UI-41, DEC-UI-32: 바로 저장
       uint8_t mode = settings_.main_layout;
@@ -445,6 +479,9 @@ Action Menu::onAdjust(int x, int y, int mult) {
     case Page::Sleep:
       if (applySteppers(kSleepSteppers, settings_, brightness_adjustable_, x, y, mult)) a.type = ActionType::SettingsChanged;
       break;
+    case Page::FnFanClean:
+      if (applySteppers(kFanSteppers, settings_, true, x, y, mult)) a.type = ActionType::SettingsChanged;
+      break;
     case Page::Co2Set:
       if (layout::kBigMinus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, -1, kFrcRange, mult);
       else if (layout::kBigPlus.contains(x, y)) frc_ppm_ = stepped(frc_ppm_, 1, kFrcRange, mult);
@@ -466,6 +503,11 @@ Action Menu::onAdjust(int x, int y, int mult) {
 Action Menu::onLongPress(int x, int y) {
   Action a;
   if (!isHoldButton(x, y)) return a;
+  if (isFnPage(page_)) {  // 화면은 그대로 (진행·결과를 보여 줌)
+    a.type = ActionType::RunSensorAction;
+    a.sensor = fnRowAction(fnRowOf(page_));
+    return a;
+  }
   switch (page_) {
     case Page::Co2Confirm:
       a.type = ActionType::RunFrc;
@@ -564,6 +606,17 @@ bool Menu::stepGlide(uint32_t now) {
   graph_offset_ = clampi(target, 0, max);
   if (target <= 0 || target >= max) glide_v_ = 0.0f;
   return graph_offset_ != before;
+}
+
+bool Menu::setFunctions(const sensors::FunctionsView& v) {
+  bool changed = v.sen68_present != fn_.sen68_present || v.sht45_present != fn_.sht45_present ||
+                 v.scd41_present != fn_.scd41_present || v.status.action != fn_.status.action ||
+                 v.status.state != fn_.status.state || v.fan != fn_.fan;
+  for (int i = 0; i < sensors::kActionCount; ++i) changed = changed || v.available[i] != fn_.available[i];
+  fn_ = v;
+  // 진행 중에는 메인으로 돌아가지 않고, 끝난 뒤 결과를 볼 시간을 둠
+  if (isFnPage(page_) && v.status.state == sensors::ActionState::Running) last_input_ms_ = now_ms_;
+  return changed && (page_ == Page::SensorFn || isFnPage(page_));
 }
 
 bool Menu::menuTimeoutExempt() const {

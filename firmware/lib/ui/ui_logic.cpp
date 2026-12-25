@@ -127,18 +127,21 @@ void formatLocalClockTz(char* buf, size_t n, bool synced, uint32_t epoch, int tz
 }
 
 void formatFanClean(char* buf, size_t n, bool known, bool running, bool ever, uint32_t since_s, int days) {
+  char cycle[20];
+  if (days > 0) snprintf(cycle, sizeof cycle, "%d일 주기", days);
+  else snprintf(cycle, sizeof cycle, "자동 끔");
   if (!known) {
     snprintf(buf, n, "-");
   } else if (running) {
-    snprintf(buf, n, "세정 중 · %d일 주기", days);
+    snprintf(buf, n, "세정 중 · %s", cycle);
   } else if (!ever) {
-    snprintf(buf, n, "기록 없음 · %d일 주기", days);
+    snprintf(buf, n, "기록 없음 · %s", cycle);
   } else {
     // 기기 정보 칸(kr12, x 90~240 = 150 px)에 들어가게 짧게 (2026-12-05): 하루 넘으면 일, 아니면 시간만
     if (since_s >= 86400)
-      snprintf(buf, n, "%lu일 전 · %d일 주기", static_cast<unsigned long>(since_s / 86400), days);
+      snprintf(buf, n, "%lu일 전 · %s", static_cast<unsigned long>(since_s / 86400), cycle);
     else
-      snprintf(buf, n, "%lu시간 전 · %d일 주기", static_cast<unsigned long>(since_s / 3600), days);
+      snprintf(buf, n, "%lu시간 전 · %s", static_cast<unsigned long>(since_s / 3600), cycle);
   }
 }
 
