@@ -19,7 +19,9 @@ package.loaded["log"] = {
 
 local caps = setmetatable({}, { __index = function(t, id)
   local cap = setmetatable({ ID = id }, { __index = function(c, attr)
-    local f = function(arg) return { cap = id, attr = attr, value = arg.value, unit = arg.unit } end
+    local f = function(arg, meta)
+      return { cap = id, attr = attr, value = arg.value, unit = arg.unit, state_change = meta and meta.state_change }
+    end
     rawset(c, attr, f)
     return f
   end })
@@ -790,6 +792,79 @@ T.case("허브 연결: 응답 토큰 형식이 틀리면 저장 안 함", functi
   d.first()
   T.is_nil(d.fields.aq_paired_token)
   T.eq(count("POST", "/api/subscribe"), 0)
+end)
+
+---------------------------------------------------------------- 값이 그대로여도 5분마다 갱신 (aq.refresh, 2026-12-25)
+local function changes(d, from)
+  local out = {}
+  for i = from, #d.events do
+    local e = d.events[i]
+    if e.state_change then out[e.cap .. "." .. e.attr] = true end
+  end
+  return out
+end
+
+T.case("5분 갱신: 같은 값은 300초 지나면 state_change, 센서 상태 문구는 빼고, 바뀐 값은 표시 없이", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    local co2 = 612
+    responder = function(ip, port, method, path, opts)
+      if method == "GET" and path == "/api/status" then
+        return { status = 200, json = status_body({ co2_ppm = co2 }), local_ip = hub_ip, headers = {} }
+      end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    ids["192.168.0.81"] = "r1"
+    local d = new_device("aqmon-r1", { deviceIp = "192.168.0.81", apiToken = "tok", pollInterval = 30 })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    T.eq(next(changes(d, 1)), nil, "재시작 뒤 첫 전송은 표시 없음")
+    for _ = 1, 9 do advance(30); d.timers[1].fn() end -- 270초
+    T.eq(next(changes(d, 1)), nil, "300초 전")
+    co2 = 700
+    local mark = #d.events + 1
+    advance(30); d.timers[1].fn() -- 300초: CO2만 바뀜
+    local c = changes(d, mark)
+    T.is_nil(c["carbonDioxideMeasurement.carbonDioxide"], "바뀐 값은 표시 없이 (플랫폼이 변화로 침)")
+    T.truthy(c["temperatureMeasurement.temperature"], "그대로인 온도는 300초 → 갱신")
+    T.truthy(c["carbonMonoxideMeasurement.carbonMonoxideLevel"], "하루 종일 같던 CO도 갱신")
+    T.truthy(c[NS .. ".noxIndex.noxIndex"], "NOx 지수(커스텀)도 갱신")
+    for k in pairs(c) do T.truthy(not k:find("sensorStatus", 1, true), "센서 상태 문구는 5분 갱신 안 함: " .. k) end
+    mark = #d.events + 1
+    advance(30); d.timers[1].fn()
+    T.eq(next(changes(d, mark)), nil, "갱신 바로 뒤에는 다시 300초 기다림")
+    for _ = 1, 8 do advance(30); d.timers[1].fn() end -- 온도 갱신 뒤 270초
+    mark = #d.events + 1
+    advance(30); d.timers[1].fn() -- 온도 갱신 뒤 300초, CO2 변화 뒤 300초
+    c = changes(d, mark)
+    T.truthy(c["temperatureMeasurement.temperature"])
+    T.truthy(c["carbonDioxideMeasurement.carbonDioxide"], "CO2는 바뀐 시점부터 따로 300초")
+  end)
+end)
+
+T.case("5분 갱신: 폴링 주기가 300초보다 길면 폴링마다 갱신, 끊긴 센서(null)는 보내지 않음", function()
+  reset()
+  with_clock(1796256000, function(advance)
+    local body = status_body()
+    responder = function(ip, port, method, path, opts)
+      if method == "GET" and path == "/api/status" then
+        return { status = 200, json = body, local_ip = hub_ip, headers = {} }
+      end
+      return ok_responder(ip, port, method, path, opts)
+    end
+    ids["192.168.0.82"] = "r2"
+    local d = new_device("aqmon-r2", { deviceIp = "192.168.0.82", apiToken = "tok", pollInterval = 600 })
+    driver.lifecycle_handlers.init(driver, d)
+    d.first()
+    advance(600); d.timers[1].fn()
+    local mark = #d.events + 1
+    T.truthy(changes(d, 1)["carbonDioxideMeasurement.carbonDioxide"], "600초 폴링 → 첫 갱신")
+    body = status_body(); body.co2_ppm = nil; body.status.scd41 = "error"
+    advance(600); d.timers[1].fn()
+    T.is_nil(find_event({ events = { table.unpack(d.events, mark) } }, "carbonDioxideMeasurement", "carbonDioxide"),
+      "null 값은 이벤트 없음 (옛 값을 새 값처럼 갱신 안 함)")
+    T.truthy(changes(d, mark)["temperatureMeasurement.temperature"], "다른 값은 폴링마다 갱신")
+  end)
 end)
 
 ---------------------------------------------------------------- 정리

@@ -15,6 +15,7 @@ local custom = require "aq.custom"
 local client = require "aq.client"
 local push_server = require "aq.push_server"
 local discovery = require "aq.discovery"
+local refresh = require "aq.refresh"
 
 local OFFLINE_AFTER_FAILS = 3          -- 연속 실패 몇 번이면 오프라인
 local RESOLVE_AFTER_FAILS = 2          -- 연속 실패 몇 번이면 mDNS로 IP 다시 찾기
@@ -39,6 +40,7 @@ local F = {
   PAIR_NOTED = "aq_pair_noted",        -- 예전 펌웨어 안내 로그를 이미 남김
   UPTIME = "aq_uptime",                -- 지난 폴링의 장치 uptime_s (줄면 재시작)
   FORCE_AT = "aq_force_sub_at",        -- 마지막 강제 재구독 시각
+  LAST_EV = "aq_last_ev",              -- capability·속성별 마지막 값·변화 시각 (aq.refresh, 메모리만)
 }
 
 ------------------------------------------------------------------------
@@ -78,14 +80,22 @@ local function cap_of(id)
 end
 
 local warned_missing = {}
+-- 값이 그대로여도 5분(refresh.REFRESH_S)마다 state_change = true로 보내 앱 갱신 시각이 멈추지 않게 (2026-12-25)
 local function emit_all(device, events)
+  local last = device:get_field(F.LAST_EV)
+  if not last then
+    last = {}
+    device:set_field(F.LAST_EV, last)
+  end
+  local now = os.time()
   for _, e in ipairs(events) do
     local cap = cap_of(e.cap)
     local attr = cap and cap[e.attr]
     if attr then
       local arg = { value = e.value }
       if e.unit then arg.unit = e.unit end
-      local ok, err = pcall(function() device:emit_event(attr(arg)) end)
+      local meta = refresh.force(last, e.cap, e.attr, e.value, e.unit, now) and { state_change = true } or nil
+      local ok, err = pcall(function() device:emit_event(attr(arg, meta)) end)
       if not ok then log.warn(string.format("[aq] %s.%s 이벤트 실패: %s", e.cap, e.attr, tostring(err))) end
     elseif not warned_missing[e.cap] then
       warned_missing[e.cap] = true
