@@ -1,6 +1,6 @@
 # 선 길이 (3D 뷰어 경로 근사)
 
-- 생성기 a0b657b, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)
+- 생성기 a690755, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)
 - 경로 = 판 정면 2D 경로(fold-panel-wiring.svg와 같음)를 판 높이에 올린 꺾은선 + 판 사이 건너기. 휘는 반지름·여유 고리·납땜 꼬리 없음 → 실제 자를 길이는 + 여유
 - TFT 점퍼 T01~T14 (사용자 2026-12-12 "격벽 안쪽으로 정리"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층) → 통로 아래 끝에서 갈라져 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영
 
@@ -13,8 +13,8 @@
 | W11 | 분압 ② 탭 → IO35 | ADC 분압 | 58 |
 | W09 | 분압 ① 탭 → IO34 | ADC 분압 | 60 |
 | W13 | ZE07 Vin → 레인 칸 2 5V | 5V | 42 |
-| W14 | ZE07 GND → 레인 칸 2 GND | GND | 40 |
-| W15 | ZE07 TXD → IO16 | UART ZE07 TXD → RX | 114 |
+| W14 | ZE07 GND → 레인 칸 2 GND | GND | 42 |
+| W15 | ZE07 TXD → IO16 | UART ZE07 TXD → RX | 120 |
 | W19 3.3V | QT② 끝 3.3V → 레인 칸 3 | 센서 3.3V | 4 |
 | W19 GND | QT② 끝 GND → 레인 칸 3 | GND | 6 |
 | W19 SCL | QT② 끝 SCL → 레인 칸 3 | I2C SCL | 9 |
@@ -32,20 +32,20 @@
 | W08·W10 GND | 분압 GND | GND | 0 |
 | W18 QT① | QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 68 |
 | W19 QT② | QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 118 |
-| T01 | TFT VCC → 레인 칸 4 5V | 5V | 120 |
-| T02 | TFT GND → 레인 칸 4 GND | GND | 126 |
-| T03 | TFT CS → NodeMCU IO27 | TFT CS | 74 |
-| T04 | TFT RESET → NodeMCU IO25 | TFT RST | 84 |
-| T05 | TFT DC → NodeMCU IO26 | TFT DC | 92 |
+| T01 | TFT VCC → NodeMCU IO5V | 5V | 65 |
+| T02 | TFT GND → NodeMCU IOGND@7 | GND | 120 |
+| T03 | TFT CS → NodeMCU IO27 | TFT CS | 77 |
+| T04 | TFT RESET → NodeMCU IO25 | TFT RST | 87 |
+| T05 | TFT DC → NodeMCU IO26 | TFT DC | 94 |
 | T06 | TFT SDI(MOSI) → NodeMCU IO23 | SPI MOSI | 150 |
-| T07 | TFT SCK → NodeMCU IO18 | SPI SCK | 126 |
-| T08 | TFT LED → NodeMCU IO32 | 백라이트 PWM | 107 |
-| T09 | TFT SDO(MISO) → NodeMCU IO19 | SPI MISO | 140 |
-| T10 | TFT T_CLK → NodeMCU IO18 | SPI SCK | 134 |
-| T11 | TFT T_CS → NodeMCU IO33 | 터치 CS | 114 |
+| T07 | TFT SCK → NodeMCU IO18 | SPI SCK | 124 |
+| T08 | TFT LED → NodeMCU IO32 | 백라이트 PWM | 109 |
+| T09 | TFT SDO(MISO) → NodeMCU IO19 | SPI MISO | 138 |
+| T10 | TFT T_CLK → NodeMCU IO18 | SPI SCK | 131 |
+| T11 | TFT T_CS → NodeMCU IO33 | 터치 CS | 117 |
 | T12 | TFT T_DIN → NodeMCU IO23 | SPI MOSI | 166 |
-| T13 | TFT T_DO → NodeMCU IO19 | SPI MISO | 151 |
-| T14 | TFT T_IRQ → NodeMCU IO4 | 터치 IRQ | 134 |
+| T13 | TFT T_DO → NodeMCU IO19 | SPI MISO | 148 |
+| T14 | TFT T_IRQ → NodeMCU IO4 | 터치 IRQ | 131 |
 
 - QT 케이블 (200 고정): W18 경로 약 94 (케이블 + 가장 긴 끝), W19 약 130
 - 없는 선: W05 (AMS1117 꽂음), W12 (100nF 다리), W16 (GH 동봉), W17 (스택)

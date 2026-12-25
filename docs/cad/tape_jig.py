@@ -23,7 +23,7 @@ def fold_side(it, g):
         return None
     if n.startswith("테이프 힌지"):
         return "hinge"
-    if n in P2_FIX:
+    if n in P2_FIX or n.startswith("ZE07 "):
         return "p2"
     if n in P3_FIX:
         return "p3"

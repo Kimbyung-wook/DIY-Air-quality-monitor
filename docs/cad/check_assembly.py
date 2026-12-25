@@ -127,7 +127,7 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그"}
     p3 = [i for i in items if i.name in p3_names or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
     p2_names = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
-    p2 = [i for i in items if i.name in p2_names or (i.kind == "tape" and "SCD41" in i.name)]
+    p2 = [i for i in items if i.name in p2_names or i.name.startswith("ZE07 ") or (i.kind == "tape" and "SCD41" in i.name)]
     zc = (g.Z_P2B + g.Z_P3) / 2
     hits = {}
     for a in angles:

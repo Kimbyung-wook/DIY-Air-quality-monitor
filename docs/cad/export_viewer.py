@@ -98,7 +98,7 @@ def wires3d(g):
     for row, names in (("J1", g.MCU_J1), ("J3", g.MCU_J3)):
         for nm in names:
             mcu[tuple(round(v, 6) for v in g.mcu_pin(row, nm))] = pad1
-    ze = {tuple(round(v, 6) for v in (x, y)): g.Z_P2B + g.ZE_PCB for _n, x, y in g.ZE_PINS}
+    ze = {tuple(round(v, 6) for v in (x, y)): g.Z_P2B + getattr(g, "ZE_LIFT", 0.0) + g.ZE_PCB for _n, x, y in g.ZE_PINS}   # 캔 쪽 땜 자리 (PCB가 막대로 뜸)
 
     def end_z(panel, p):
         k = tuple(round(v, 6) for v in p)
@@ -322,6 +322,7 @@ def write_lengths(g, W, path):
 def write_html(data, b64, a):
     html = open(TEMPLATE, encoding="utf-8").read()
     js = lambda o: json.dumps(o, ensure_ascii=False).replace("</", "<\\/")
+    html = html.replace("__VER__", data.get("version", "v2"))   # 생성기 VERSION (v3부터, 없으면 v2)
     html = html.replace("/*__DATA__*/null", js(data)).replace("__GLB_B64__", b64)
     html = html.replace("/*__VENDOR__*/null", "null" if a.cdn else js(vendor()))
     with open(a.out, "w", encoding="utf-8", newline="\n") as fh:
@@ -363,7 +364,7 @@ def main():
         import tape_jig
     sides = [tape_jig.fold_side(it, g) if has_jig else None for it in vitems]
     data = {
-        "source": g.CAD_SOURCE, "mode": "완성 크기 (master)" if mode == "master" else "가공 보정 후 실제 모양",
+        "source": g.CAD_SOURCE, "version": getattr(g, "VERSION", "v2"), "mode": "완성 크기 (master)" if mode == "master" else "가공 보정 후 실제 모양",
         "outer": [g.OW, g.OD, g.OH_T], "center": [g.IW / 2, g.IH / 2, g.ID / 2],
         "parts": [dict(id=f"p{k:02d}", name=it.name, group=it.group, kind=it.kind, color=it.color, sub=sides[k],
                        **({"shape": panel_json(it)} if it.poly is not None else {})) for k, it in enumerate(vitems)],

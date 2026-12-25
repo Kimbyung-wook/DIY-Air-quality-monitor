@@ -267,9 +267,21 @@ def build(g, mode="real", jumper=False):
         elif lab.startswith(f"{g.CAP_UF}µF"):
             add(lab, cyl((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, g.CAP_D / 2, y1 - y0, "y"), "bundle", "#c62828")
         elif lab == "ZE07-CO":
-            pcb = box(x0, x1, y0, y1, g.Z_P2B, g.Z_P2B + g.ZE_PCB)
-            can = cyl(g.ZE_C[0], g.ZE_C[1], g.Z_P2B + g.ZE_PCB + g.ZE_CAN_H / 2, g.ZE_CAN_D / 2, g.ZE_CAN_H, "z")
+            # 생성기 a690755 (v3, 2026-12-25): 아랫면 쇠 막대 ZE_EL_H가 판2에 닿아 PCB가 ZE_LIFT 뜸, 칩·핀은 아랫면에서 (옛 판은 ZE_LIFT 없음 = 0)
+            zl = g.Z_P2B + getattr(g, "ZE_LIFT", 0.0)
+            pcb = box(x0, x1, y0, y1, zl, zl + g.ZE_PCB)
+            can = cyl(g.ZE_C[0], g.ZE_C[1], zl + g.ZE_PCB + g.ZE_CAN_H / 2, g.ZE_CAN_D / 2, g.ZE_CAN_H, "z")
             add(lab, pcb.fuse(can), "bundle", "#2e7d32")
+            if hasattr(g, "ZE_BAR_X"):
+                for k, bx in enumerate(g.ZE_BAR_X):
+                    cx, cy = g.ze_xy(bx, g.ZE_BAR_YB)
+                    add(f"ZE07 쇠 막대 {k + 1}", cyl(cx, cy, g.Z_P2B + g.ZE_LIFT / 2, g.ZE_BAR_D / 2, g.ZE_LIFT, "z"), "bundle", "#90a4ae")
+                for k, (cx0, cx1, cy0, cy1) in enumerate(g.ZE_CHIPS):
+                    (ax, ay), (bx_, by) = g.ze_xy(cx0, cy0), g.ze_xy(cx1, cy1)
+                    add(f"ZE07 아랫면 칩 {k + 1}", box(min(ax, bx_), max(ax, bx_), min(ay, by), max(ay, by), zl - g.ZE_CHIP_H, zl), "bundle", "#263238")
+                for n, px_, py_ in g.ZE_PINS:   # 핀 0.64 □, 판2에 눌러 박음 (6번 제거 = 뿌리 받침만)
+                    h = g.ze_pin_len(n)
+                    add(f"ZE07 핀 {n}", box(px_ - 0.32, px_ + 0.32, py_ - 0.32, py_ + 0.32, zl - h, zl), "bundle", "#ffd54f")
         elif lab == "SCD41":
             rx0, rx1, ry0, ry1 = g.RISER_R
             add("SCD41 받침 (3T × 4)", box(rx0, rx1, ry0, ry1, g.Z_P2B + g.TAPE_T, g.Z_P2B + g.TAPE_T + g.RISER_H), "bundle", FOREX, kind="panel")
@@ -315,6 +327,10 @@ def intended(a, b):
         return "플러그 ↔ 리셉터클 (꽂힘)"
     if any(n.startswith("TFT 점퍼") for n in s) and any(n.startswith("TFT 핀") for n in s):
         return "점퍼 ↔ 핀 (꽂힘)"
+    if any(n.startswith("ZE07 핀") for n in s) and "판2" in s:
+        return "핀을 판2에 눌러 박음 (구멍 없음, 생성기 ZE_PIN_IN)"
+    if any(n.startswith("ZE07 핀") for n in s) and "ZE07-CO" in s:
+        return "핀 ↔ ZE07 PCB (같은 모듈)"
     if any(n.startswith("레인 듀폰") for n in s) and "레인 5단" in s:
         return "듀폰 ↔ 레인 소켓 (꽂힘)"
     if any(n.startswith("레인 듀폰") for n in s) and any(n.startswith("테이프 힌지 1") for n in s):
