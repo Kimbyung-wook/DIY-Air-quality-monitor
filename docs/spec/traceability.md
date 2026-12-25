@@ -355,7 +355,7 @@
 
 ## 10. PCB판 전용 (PCB)
 
-유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 b600f21** (안 B3 안테나 둘레 비우기, DEC-PCB-20, 2층, DRC·ERC·미배선·회로도 불일치 0, 안테나 거리 확인 — HW PM 사본 재검사 2026-12-25, ~~08c77f3~~), 거버·주문 전.
+유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 b600f21** (안 B3 안테나 둘레 비우기, DEC-PCB-20, 2층, DRC·ERC·미배선·회로도 불일치 0, 안테나 거리 확인 — HW PM 사본 재검사 2026-12-25, ~~08c77f3~~), **배치 e196625** (안 A2 SEN6x 보드 세움, QT1 J7 ALT_BO 실장, 배선 변화 없음, DEC-PCB-20·DEC-HW-27), 거버·주문 전.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -363,7 +363,7 @@
 | REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | [docs/pcb/bom.md](../pcb/bom.md), [docs/cost.md](../cost.md) | — | VER-PCB-02 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
-| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-20, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-20, DEC-HW-27, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
