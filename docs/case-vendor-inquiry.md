@@ -1,9 +1,10 @@
-# 포맥스 CNC 가공 문의 (업체에 보낼 초안)
+# 포맥스 CNC 가공 문의 (v2 본 가공 주문 끝, 2026-12-14)
 
 > **어느 안**: 수작업 안 (v2). PCB 보드 안은 [PCB 개념 설계](pcb/concept.md) · [두 안 비교](../README.md#두-안-한눈에)
 
-- 아래 "보낼 글 (v2 본 가공)"을 그대로 복사해 보내면 됨. `[ ]` 자리만 채움
-- 첨부: [case-sheet-layout.dxf](draft/v2/case-sheet-layout.dxf) (본 가공 v2) + 미리보기 [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg)도[^files]
+- **v2 본 가공은 2026-12-14 주문함** (시험 조각을 깎은 업체, 35,000원, 도면 d9d49f7). 지금 보낼 글 없음
+- 아래 글은 주문 때 쓴 초안. 다시 주문하면 첨부를 [v3 DXF](draft/v3/case-sheet-layout.dxf)로 바꿔 씀 (판3 ZE07 구멍만 v2와 다름, [도면 판 안내](draft/README.md))
+- v2 첨부: [case-sheet-layout.dxf](draft/v2/case-sheet-layout.dxf) (본 가공 v2) + 미리보기 [case-sheet-layout-preview.png](draft/v2/case-sheet-layout-preview.png) (DXF를 그대로 그린 것, 검정 = 자름 / 빨강 = 안 자름). 그림이 필요하면 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg)도[^files]
 - 시험 조각 문의 (2026-12-09)는 보냈고 실측 끝 (2026-12-12, [측정 기록](measurements/2026-12-09-fit-coupon.md)) → 맨 아래 "지난 글"
 
 [^files]: 2026-12-12 v2 기준: 3T 200 × 300 한 장, 판 9 + TFT 지지판 (옛 TFT 받침판) 보강판 (옛 덧판) 4 + 판1 격벽 2 + SCD41 받침 조각 13 + 테이프 힌지 지그 4 = 32조각, 사용률 66% (판2 180° 반전, 원판 끝까지 296, 조각 간격·가장자리 3.5, 2026-12-13 d9d49f7, ~~39조각 68% 297 간격 2.7~~, ~~24조각 63% a663856~~)[^pieces-old], 경고 0, DXF 다시 읽기 검사 통과. 시험 조각 실측으로 가공 보정 (실제 공구 약 Ø3.0, 한 장 홈 2.7 → 실제 3.0), 앞벽 TFT 개구부 = 화면 유리 크기 + 0.2/쪽 (네 모서리 도그본 없음, 손으로 다듬음). ~~v2 첫 판 2026-12-12 오전: 깊이 66.2, 받침 조각 16, 사용률 70%~~. v1 (`docs/draft/v1/`) = 보정 전·실측 전 (커밋 4a98b63).
@@ -12,7 +13,7 @@
 
 ---
 
-## 보낼 글 (v2 본 가공)
+## 주문 때 글 (v2 본 가공, 2026-12-14)
 
 안녕하세요. 지난번 시험 조각 가공 감사했습니다. 조각을 재어 도면을 맞췄고, 이번에 **본 가공**을 부탁드리려고 합니다.
 

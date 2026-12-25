@@ -1,12 +1,12 @@
 # -*- coding: utf-8 -*-
-"""케이스 배치 한눈에 보기 (DES-HW-01, 폴드 v2): 바깥 크기·부품 배치·깊이 쌓기·통기·USB·화면을 한 장에.
+"""케이스 배치 한눈에 보기 (DES-HW-01, 폴드 v3): 바깥 크기·부품 배치·깊이 쌓기·통기·USB·화면을 한 장에.
 
 실행: python docs/gen_case_layout.py → docs/case-layout.svg
 - 치수는 모두 gen_fold_case_draft.py 상수 (실제 크기, 가공 보정 전. 2026-12-12 사용자 "문서용 그림 제작 시에는 3D 도면 치수를 그대로 쓰고")
 - 케이스 판은 반투명 (case-views와 같은 FILL_OP), 안 부품이 비쳐 보임
-- 이전 초안 3·4·5 (docs/old/case-layout/)가 보여 주던 것 중 v2 그림에 따로 없던 것을 담음:
+- 이전 초안 3·4·5 (docs/old/case-layout/)가 보여 주던 것 중 v3 그림에 따로 없던 것을 담음:
   한 장 요약 (바깥 크기 + 정면·옆 단면·평면), 깊이 쌓기 표 (Z), 부품 위치 표 (판·X·Y·Z), 공기 흐름.
-  레인 기판·전선 목록은 docs/draft/v2/fold-panel-wiring.svg·docs/wiring-harness.md, 판 모양은 fold-panel-top.svg
+  레인·전선 목록은 docs/draft/v3/fold-panel-wiring.svg·docs/wiring-harness.md, 판 모양은 fold-panel-top.svg
 - 2026-12-12 PM (사용자 "이전 버전이면 백업을 하고 새로 만들어줘")
 """
 import os
@@ -31,8 +31,8 @@ def part_label(p):
 
 def main():
     sv = G.Svg(W, H)
-    sv.text(40, 44, f"케이스 배치 한눈에 보기 — 폴드 v2 (DES-HW-01) · 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:g} (폭 × 높이 × 깊이, 스탠드 {G.FOOT_H:g} 포함)", 22, weight=700)
-    sv.text(40, 70, f"NodeMCU-32S · 포맥스 {G.TW:g}T · 안 {G.IW:g} × {G.IH:g} × {G.ID:.1f} · 치수 = 실제 크기 (가공 보정 전, 자를 선은 docs/draft/v2 DXF) · "
+    sv.text(40, 44, f"케이스 배치 한눈에 보기 — 폴드 v3 (DES-HW-01) · 바깥 {G.OW:g} × {G.OH_T:g} × {G.OD:g} (폭 × 높이 × 깊이, 스탠드 {G.FOOT_H:g} 포함)", 22, weight=700)
+    sv.text(40, 70, f"NodeMCU-32S · 포맥스 {G.TW:g}T · 안 {G.IW:g} × {G.IH:g} × {G.ID:.1f} · 치수 = 실제 크기 (가공 보정 전, 주문한 자를 선은 docs/draft/v2 DXF) · "
             f"케이스 판 반투명, 판1 남 · 판2 초록 · 판3 보라", 13, "#455a64")
 
     front_view(sv, 90, 150)
@@ -119,7 +119,7 @@ def side_view(sv, ox, oy):
     sv.rect(Z(G.USB_Z + ut / 2), Y(G.USB_Y + uw / 2), ut * S, uw * S, "none", G.PWR, 2, 0, 'stroke-dasharray="5 3"')
     sv.line(Z(G.USB_Z - ut / 2), Y(G.USB_Y), Z(-G.TW) + 8, Y(G.USB_Y), G.PWR, 1)
     sv.text(Z(-G.TW) + 12, Y(G.USB_Y) - 4, "USB-C 구멍", 11, G.PWR, 700, "start")
-    sv.text(Z(-G.TW) + 12, Y(G.USB_Y) + 11, f"(왼쪽 옆벽) {uw:.1f} × {ut:.1f}", 11, G.PWR, 400, "start")
+    sv.text(Z(-G.TW) + 12, Y(G.USB_Y) + 11, "(왼쪽 옆벽) 실제 약 13.2 × 7.3", 11, G.PWR, 400, "start")
     # 공기 흐름: 바닥 통기구 → 위 → 뚜껑 통기구
     for za, zb in G.VENT_ZS:
         zc = (za + zb) / 2
@@ -202,9 +202,9 @@ def tables(sv, ox, oy):
             sv.text(tx + dx, y, v, 12, PANEL_COL[k] if dx == 200 else "#222", 700 if dx == 200 else 400)
     y = oy + 54 + len(G.PARTS) * 21 + 14
     notes = [
-        "판1 = MCU·전원 (부품면이 앞 = 지지판 쪽), 판2 = ZE07·SCD41 (뒤 칸), 판3 = SEN68·SHT45 (센서가 판3 개구부로 바깥을 봄)",
-        "레인 기판 줄 배정·전선 길이: docs/draft/v2/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg",
-        "바깥 6면·아이소: docs/draft/v2/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg",
+        "판1 = MCU·전원 (부품면이 앞 = 지지판 쪽), 판2 = ZE07·SCD41 (뒤 칸), 판3 = SEN68·SHT45·세운 SEN6x 보드 (센서가 판3 개구부로 바깥을 봄)",
+        "레인 칸 배정·전선 길이: docs/draft/v3/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg",
+        "바깥 6면·아이소: docs/draft/v3/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg",
         "이전 초안 3·4·5 (옛 S3, 3D 프린트·만능기판): docs/old/case-layout/ — 현재 기준 아님",
     ]
     for j, s in enumerate(notes):

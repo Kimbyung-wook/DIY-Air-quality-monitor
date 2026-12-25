@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 """NodeMCU-32S(ESP-32S, 클래식 ESP32) 본 보드 bring-up 배선도 SVG 생성 (DEC-HW-14, 처음엔 임시 DEC-HW-12).
-케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2)은 docs/draft/v2/fold-panel-wiring.svg·docs/wiring-harness.md.
+케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2)은 docs/draft/v3/fold-panel-wiring.svg·docs/wiring-harness.md.
 
 실행: python docs/gen_wiring_nodemcu32s.py  →  docs/wiring-nodemcu32s.svg
-핀은 firmware/include/pins_nodemcu32s.h (env:esp32·esp32_i2cscan·esp32_tfttest). 그리는 모양은 옛 docs/old/wiring/gen_wiring_bringup_esp32s3.py와 같음. 본 구성 전체 배선은 gen_wiring_full.py.
+핀은 firmware/include/pins_nodemcu32s.h (env:esp32*·esp32_st7789*, 화면 칩별 DEC-HW-26). 그리는 모양은 옛 docs/old/wiring/gen_wiring_bringup_esp32s3.py와 같음. 본 구성 전체 배선은 gen_wiring_full.py.
 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준 → 실물 인쇄로 확인.
 """
 import os
@@ -67,8 +67,8 @@ e('<style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",
   '.w{fill:none;stroke-width:5;stroke-linecap:round;stroke-linejoin:round}</style>')
 rect(0, 0, W, H, "#ffffff")
 text(40, 34, "NodeMCU-32S bring-up 배선도 (본 보드, DEC-HW-14) — ESP-32S + 2.4\" 터치 TFT + SCD41 + SHT45 + SEN68 + ZE07-CO", 21, weight=700)
-text(40, 58, "펌웨어: pio run -e esp32 (본 펌웨어) · esp32_tfttest · esp32_i2cscan. 핀 firmware/include/pins_nodemcu32s.h. "
-     "USB 하나로 동작, 센서도 보드 3V3에서 받는 bring-up 구성. 케이스 본 배선 (AMS1117 센서 레일·TFT 5V) = draft/v2/fold-panel-wiring.svg", 13, "#555")
+text(40, 58, "펌웨어 환경은 화면 칩별 (아래 '순서', DEC-HW-26). 핀 firmware/include/pins_nodemcu32s.h. "
+     "USB 하나로 동작, 센서도 보드 3V3에서 받는 bring-up 구성. 케이스 본 배선 (AMS1117 센서 레일·TFT 5V) = draft/v3/fold-panel-wiring.svg", 13, "#555")
 
 # ---------------------------------------------------------------- NodeMCU-32S (38핀, 위 = 안테나, 아래 = USB)
 BX, BY, BW, BH = 650, 100, 180, 760
@@ -325,16 +325,16 @@ notes = [
     "5. I2C 풀업: 센서 보드마다 있음 → 외부 저항 없이 시작. 화면 I2C 탭이 X면 4.7kΩ를 3.3V로",
     "6. 배선은 USB를 뽑은 상태에서. 다 꽂고 나서 USB 연결",
     "7. OTA 켬 (4MB, app 1.75MB × 2 + LittleFS 384KB, DEC-NET-07), 화면 버퍼는 8비트 색 (PSRAM 없음)",
-    "8. ZE07: esp32_tfttest는 읽지 않음 → 본 펌웨어(env:esp32)에서 예열 3분 뒤 CO 값 확인",
+    "8. ZE07: 화면 점검 펌웨어는 읽지 않음 → 본 펌웨어에서 예열 3분 뒤 CO 값 확인",
     "",
-    "순서",
+    "순서 (화면 칩에 맞는 환경으로, DEC-HW-26)",
     " · pio run -e esp32_i2cscan -t upload → 시리얼에서 0x44·0x62·0x6B 확인",
-    " · pio run -e esp32_tfttest -t upload → 화면·터치 보정·색 확인",
-    " · pio run -e esp32 -t upload → 본 펌웨어 (Wi-Fi 설정 모드 → STA, API)",
+    " · 화면·터치·색: ST7789 -e esp32_st7789_tfttest / ILI9341 -e esp32_tfttest",
+    " · 본 펌웨어: ST7789 -e esp32_st7789 (I2C 50kHz) / ILI9341 -e esp32 (100kHz)",
     " · 터치 보정값은 NVS라 tfttest → 본 펌웨어로 바꿔도 남음",
 ]
 for i, s in enumerate(notes):
-    bold = s == "순서"
+    bold = s.startswith("순서")
     text(NX, NY + 20 + i * 25, s, 13 if bold else 12, "#222" if not s.startswith(" ") else "#444",
          700 if bold else 400)
 

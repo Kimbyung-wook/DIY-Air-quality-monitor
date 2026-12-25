@@ -1,4 +1,4 @@
-# AMS1117 TO-220 (지금 임시로 쓰는 칩) 부품 도면
+# AMS1117 TO-220 (예비, 지금은 HW-764 모듈 사용) 부품 도면
 
 도면: [ams1117_to220.svg](ams1117_to220.svg) — 생성기 [`gen_ams1117_to220.py`](gen_ams1117_to220.py) (`python docs/parts/ams1117_to220/gen_ams1117_to220.py`). 이 README도 생성기가 씀: 값은 생성기 맨 위 상수에서 고칠 것.
 

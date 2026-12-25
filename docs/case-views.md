@@ -2,10 +2,10 @@
 
 > **어느 안**: 수작업 안 (v2). PCB 보드 안은 [PCB 개념 설계](pcb/concept.md) · [두 안 비교](../README.md#두-안-한눈에)
 
-- 그림: [draft/v2/case-views.svg](draft/v2/case-views.svg) · 미리보기 [case-views-preview.png](draft/v2/case-views-preview.png)
+- 그림: [draft/v3/case-views.svg](draft/v3/case-views.svg) · 미리보기 [case-views-preview.png](draft/v3/case-views-preview.png)
 - 생성기: [`gen_case_views.py`](gen_case_views.py) (`python docs/gen_case_views.py`) ← `gen_case_isometric.scene()` ← [`gen_fold_case_draft.py`](gen_fold_case_draft.py) 값 그대로[^src]
-- 기준: 도면 **v2** (가공 보정 반영 2026-12-12), 포맥스 3T, DES-HW-01
-- 같이 볼 그림: 배치 한눈에 보기 [case-layout.svg](case-layout.svg) (깊이 쌓기·부품 위치 표·공기 흐름), 끼움 순서 [case-isometric.svg](draft/v2/case-isometric.svg), 단면·판 목록 [case-fold-assembly.svg](draft/v2/case-fold-assembly.svg), 배선 [fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg), 가공 배치 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg), 만드는 순서 [build-manual.md](build-manual.md)
+- 기준: 도면 **v3** (지금 설계), 포맥스 3T, DES-HW-01. 판을 자른 도면은 v2이고 판3 ZE07 구멍 자리만 다름 ([도면 판 안내](draft/README.md))
+- 같이 볼 그림: 배치 한눈에 보기 [case-layout.svg](case-layout.svg) (깊이 쌓기·부품 위치 표·공기 흐름), 끼움 순서 [case-isometric.svg](draft/v3/case-isometric.svg), 단면·판 목록 [case-fold-assembly.svg](draft/v3/case-fold-assembly.svg), 배선 [fold-panel-wiring.svg](draft/v3/fold-panel-wiring.svg), 가공 배치 [case-sheet-layout.svg](draft/v2/case-sheet-layout.svg), 만드는 순서 [build-manual.md](build-manual.md)
 
 [^src]: 판 모양·구멍·도그본·핑거·스탠드 (옛 발)·통기구·USB-C 구멍·개구부 (옛 창)는 DXF 자를 선 그대로. 실제 가공 모양과의 차는 한쪽 0.2 이하 (가공 보정 규칙, 그림 배율에서 1 px 미만). 치수 글은 **실제 크기**.
 
@@ -33,10 +33,10 @@
 |---|---|
 | 바깥 (폭 × 높이 × 깊이) | **57 × 100 × 62.6** (몸통 92 + 스탠드 8, 2026-12-12 ~~7~~) |
 | 안 | 51 × 86 × 59.6 |
-| TFT 개구부 | **43.4 × 60.9** = 화면 유리 43 × 60.5 + 0.2/쪽 (자를 선 43.0 × 60.5) |
-| USB-C 구멍 (왼쪽 옆벽) | 실제 약 13.2 × 7.3 (자를 선 12.8 × 6.9), 중심 책상 위 34.0 · 앞면에서 22.6 |
+| TFT 개구부 | **43.4 × 60.9** = 화면 유리 43 × 60.5 + 0.2/쪽 (자를 선 43.1 × 60.6) |
+| USB-C 구멍 (왼쪽 옆벽) | 실제 약 13.2 × 7.3 (자를 선 12.9 × 7.0), 중심 책상 위 35.0 (~~34.0~~, 스탠드 8) · 앞면에서 22.6 |
 | 통기구 (뚜껑·바닥 같음) | 두 줄 × 7, 폭 2.7, 길이 뒤 칸 15.0 · 앞 칸 7.6, 피치 6.4 (보정 안 함) |
-| 판 자리 (앞벽 안쪽 Z 0, 뒤로 +) | TFT 지지판 (옛 TFT 받침판) 5.4~8.4 · 보강판 (옛 덧판) 뒤 11.4 · 판1 23.8 · 판2 26.8 · 판3 53.1 |
+| 판 자리 (앞벽 안쪽 Z 0, 뒤로 +) | TFT 지지판 (옛 TFT 받침판) 5.6~8.6 · 보강판 (옛 덧판) 뒤 11.6 · 판1 23.8 · 판2 26.8 · 판3 53.1 |
 | 판3 뒤 여유 | 옆벽·바닥·뚜껑이 판3보다 3.5 뒤로 |
 
 ## 3. 조립 상태 (② 그림)
@@ -49,8 +49,8 @@
 4. **TFT 지지판**: SD 슬롯 뒷면에 닿음, 걸림 탭 → 옆벽 노치, 아래 탭 → 바닥 슬롯, 핀헤더 홈 위로 열림 (깊이 18.5). 뒤에 보강판 2장 (아래)
 5. **판1** (앞면 부품): NodeMCU-32S (파랑), 1000µF ×2 (눕힘), 레인 5단, AMS1117 (세움), 분압
 6. **판2** (판1과 등을 맞댐, 뒷면 부품): ZE07-CO, SCD41 + 받침 (3T × 4)
-7. **판3** (= 장치 뒷면, 앞면 부품): SEN68, SHT45 + SEN6x 브레이크아웃
-8. **테이프 힌지 tesa 테이프** (보라, 테이프 힌지마다 위·아래):
+7. **판3** (= 장치 뒷면, 앞면 부품): SEN68, SHT45, SEN68 옆면에 세운 SEN6x 보드 (DEC-HW-27, ~~SHT45 위 스택~~)
+8. **테이프 힌지 tesa 테이프** (갈색, 테이프 힌지마다 위·아래):
    - 테이프 힌지 1 = 판1 오른 가장자리, 판1 앞면 → 옆면 → 판2 뒷면
    - 테이프 힌지 2 = 판2·판3 왼 가장자리 (옆면 0.5 들인 자리), 판2 뒷면 → 판3 앞면 (사이 칸 23.3을 건넘)
 
@@ -65,6 +65,7 @@
 
 ## 5. 바뀐 내력
 
+- 2026-12-25: 그림 링크를 v3로, SEN6x 보드 세운 배치 (4dd5ad2)
 - 2026-12-12: 처음 만듦 (e977075, 바깥 5면 + 아이소메트릭) → 같은 날 반투명 벽·뚜껑 뗀 조립 그림·테이프·SCD41 받침 더함 (사용자 "3면도와 양 옆, iso view", "윗 판을 제거한 상태", "벽면은 약간 투명하게")[^old]
 
 [^old]: 예전에 그린 3면도·아이소메트릭 그림은 저장소·스크래치·지난 대화 기록에 파일로 남아 있지 않아 새로 그림. 옛 `case-layout*.svg`는 ESP32-S3 때 초안 (기록용).

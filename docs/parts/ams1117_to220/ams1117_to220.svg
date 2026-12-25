@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1300" height="1200" viewBox="0 0 1300 1200">
 <defs><marker id="arr" viewBox="0 0 10 10" refX="9.5" refY="5" markerWidth="8" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto-start-reverse"><path d="M0,1.5 L10,5 L0,8.5 z" fill="#111"/></marker></defs><style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style><rect x="0" y="0" width="1300" height="1200" fill="#ffffff"/><rect x="12" y="12" width="1276" height="1176" fill="none" stroke="#111" stroke-width="1.2"/>
-<text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >AMS1117 TO-220 (지금 임시로 쓰는 칩) 부품 도면</text>
+<text x="40.0" y="48.0" font-size="22" font-weight="700" fill="#111111" text-anchor="start" >AMS1117 TO-220 (예비, 지금은 HW-764 모듈 사용) 부품 도면</text>
 <text x="40.0" y="72.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >패키지는 사용자 확인 (TO-220). 치수는 JEDEC TO-220 표준값 — 실측 아님. 정면도 = 글자 면에서 봄, 원점(○) = 탭 윗변 왼쪽, 탭 뒷면.</text>
 <text x="40.0" y="92.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >단위 mm, 일반 공차 ±0.2. 굵은 실선 = 외형, 가는 실선 = 디테일, 파선 = 숨은선, 일점쇄선 = 중심선, 이점쇄선 = 가정한 외곽.</text>
 <text x="40.0" y="110.0" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >각주: 표기 없음 = 실측 또는 자료(데이터시트·공식 도면), 1) 그림 추정, 2) 사진 추정, 3) 가정 (확인 필요), 4) 해석 (사용자 설명을 치수로), 5) 계산</text>

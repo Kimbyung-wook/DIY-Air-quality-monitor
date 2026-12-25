@@ -24,7 +24,7 @@ import os
 PCB_T = 1.6          # 일반 PCB 두께 (부품마다 출처 따로 표시)
 TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 
-# AMS1117 TO-220 (지금 임시로 쓰는 칩, 패키지 사용자 확인) — JEDEC TO-220 표준값, 실측 아님
+# AMS1117 TO-220 (예비, 지금은 모듈을 씀 DEC-PWR-06. 패키지 사용자 확인) — JEDEC TO-220 표준값, 실측 아님
 T2_W, T2_BH, T2_T = 10.0, 9.0, 4.5        # 몸통 폭 × 높이 × 두께 (탭 포함 두께)
 T2_H = 15.5                               # 탭 포함 전체 높이 (다리 제외)
 T2_TAB_T, T2_HOLE_D, T2_HOLE_Y = 1.3, 3.6, 2.8
@@ -576,7 +576,7 @@ def part_to220():
     return dict(
         file="ams1117_to220.svg", S=8, iso_k=0.7, side="left", pad=dict(left=180, top=80, mid=240, gap=220, gap2=190),
         cap_pad=dict(top=60),
-        title="AMS1117 TO-220 (지금 임시로 쓰는 칩) 부품 도면",
+        title="AMS1117 TO-220 (예비, 지금은 HW-764 모듈 사용) 부품 도면",
         sub="패키지는 사용자 확인 (TO-220). 치수는 JEDEC TO-220 표준값 — 실측 아님. 정면도 = 글자 면에서 봄, 원점(○) = 탭 윗변 왼쪽, 탭 뒷면.",
         feats=feats, dims=dims, extra=extra,
         table=[

@@ -308,7 +308,7 @@ LGX, LGY = 1240, 1150
 rect(LGX - 14, LGY - 26, 530, 290, "#fafafa", "#ddd", 1, 8)
 text(LGX, LGY - 6, "선 색", 14, weight=700)
 legend = [("5V", "5V (보드 5V 핀 → TFT 직접 · 레인 → ZE07)"), ("3V3S", "센서 3.3V (AMS1117)"),
-          ("GND", "GND"), ("SDA", "I2C SDA · IO21 (100kHz)"), ("SCL", "I2C SCL · IO22"),
+          ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"),
           ("UART", "ZE07 TXD → IO16"), ("ADC", "전압 측정 · IO34 / IO35"),
           ("SCK", "SPI SCK · IO18"), ("MOSI", "SPI MOSI · IO23"), ("MISO", "SPI MISO · IO19"),
           ("CS", "TFT CS · IO27"), ("DC", "TFT DC · IO26"), ("RST", "TFT RESET · IO25"),
@@ -360,7 +360,7 @@ notes = [
     "3. TFT VCC는 보드 5V 핀 직접 (GND는 J3 7번): 모듈 뒷면 J1이 열려 있어야 함 (확인됨, DEC-PWR-07)",
     "4. SEN68은 3.3V 전용 (5V 금지). GH 케이블 1번 핀 방향이 양쪽에서 같은지 확인",
     "5. ZE07-CO는 5V 전원, TXD만 연결. 전원 후 3분 예열 (새 모듈은 5분 이상)",
-    "6. I2C는 100kHz 고정. 전해 캡은 1000µF 16V ×2 (5V·3.3V), 극성 흰 띠 = −",
+    "6. I2C는 100kHz 기본, ST7789 화면 빌드는 50kHz (DEC-HW-06·26). 전해 캡은 1000µF 16V ×2 (5V·3.3V), 극성 흰 띠 = −",
     "7. 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준 → 실물 인쇄로 확인",
     "8. 배선은 USB를 뽑은 상태에서. 브레드보드 시험은 wiring-nodemcu32s.svg (센서도 보드 3V3)",
     "",
