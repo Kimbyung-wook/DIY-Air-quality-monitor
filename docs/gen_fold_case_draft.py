@@ -430,7 +430,16 @@ ZE_H = ZE_PCB + ZE_CAN_H                     # 18.3 5): 핀을 판2에 눌러 �
 ZE_PIN_EDGE, ZE_PITCH, ZE_PIN6_YB = 1.3, 2.0, 1.8   # 핀 줄 ↔ 짧은 변, 간격, 6번 핀 ↔ 아래 변
 # 핀은 판2 포맥스에 박기만 함 (2026-12-04 사용자: 판1 따냄 필요 없음). 판1·판2는 등을 맞대 틈 0 →
 # 핀 3.45 4)가 판2 2를 뚫으면 판1에 1.45 닿음 → 핀을 판2 안에서 끝나게 잘라 박음 (0.2 남김, 사용자 결정)
-ZE_PIN_IN = min(ZE_PIN_L, TP - 0.2)        # 핀을 약 1.8로 자름 (2026-12-04 사용자 결정)
+ZE_PIN_IN = min(ZE_PIN_L, TP - 0.2)        # 핀을 2.8로 자름 (판 3T 기준, 2026-12-25 HW PM 확정. ~~약 1.8~~ = 2T 때, 2026-12-04 사용자 결정)
+ZE_CUT_FLUSH = (5, 6, 7)                    # PCB에 바짝 자르는 안 쓰는 핀 (사용자 2026-12-25 "바짝 자르고"): 위 컷아웃에 드러나 TFT 점퍼 꽂을 자리를 막음
+ZE_CUT_TXT = f"ZE07 {'·'.join(map(str, ZE_CUT_FLUSH))}번은 PCB에 바짝 자름 (안 쓰는 핀). 8 TXD·14 GND·15 Vin은 바짝 자르지 말고 {ZE_PIN_IN:g} 남김 (나머지 핀도 {ZE_PIN_IN:g})"
+
+
+def ze_pin_len(n):
+    """ZE07 n번 핀이 PCB 아랫면에서 남는 길이."""
+    return 0.0 if n in ZE_CUT_FLUSH else ZE_PIN_IN
+
+
 ZE_GAS_WIN = 12.0                            # 캔 윗면 가스 창 지름 3)
 # ams1117_to220 (JEDEC 표준값): 몸통 10 × 9 × 4.5, 탭 포함 15.5, 탭 Ø3.6, 다리 13. 탭 = 3.3V 출력
 TO_W, TO_H, TO_T, TO_TAB, TO_LEG = 10.0, 9.0, 4.5, 15.5, 13.0
@@ -1714,9 +1723,9 @@ def check():
                 tip = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT
                 need = DUPONT_L + 2 * WIRE_D
                 inway = [n for n, x, y in ZE_PINS if y + 0.32 > _pin_row - DUPONT_W / 2 and _hc - 7 * DUPONT_W < x < _hc + 7 * DUPONT_W]
-                room = Z_P2B - (ZE_PIN_IN if inway else 0.0) - tip
+                room = Z_P2B - max([ze_pin_len(n) for n in inway], default=0.0) - tip
                 (warn if room < need - 1e-9 else ok).append(
-                    f"TFT 점퍼 꽂을 자리 ↔ 컷아웃에 드러난 ZE07 핀 {', '.join(map(str, inway)) or '없음'} (핀 길이 {ZE_PIN_IN:g}): TFT 핀 끝 Z {tip:.1f} ↔ {tip + room:.1f} = {room:.1f}, "
+                    f"TFT 점퍼 꽂을 자리 ↔ 컷아웃에 드러난 ZE07 핀 {', '.join(map(str, inway)) or '없음'} (남긴 길이 {'·'.join(f'{ze_pin_len(n):g}' for n in inway)}, {'·'.join(map(str, ZE_CUT_FLUSH))}번 바짝 자름 2026-12-25): TFT 핀 끝 Z {tip:.1f} ↔ {tip + room:.1f} = {room:.1f}, "
                     f"필요 {need:.1f} (하우징 {DUPONT_L:g} + 선 꺾임 {2 * WIRE_D:.1f} 3)). PCB 앞면까지는 {Z_P2B - tip:.1f}")
     # 판1 ZE07 핀 끝 따냄
     for x0, x1, y0, y1, lab in P1_CUTS:
@@ -1843,7 +1852,7 @@ def check():
     raw = ZE_PIN_L - TP
     (warn if ZE_PIN_IN - TP > gap12 else ok).append(
         f"ZE07 핀: 그대로 {ZE_PIN_L:g} 4)면 판2 {TP:g}를 뚫고 {raw:.2f} 나옴 ↔ 판1·판2 클리어런스 {gap12:g} → 판1에 닿음. "
-        f"핀을 {ZE_PIN_IN:g}로 잘라 판2 안에서 끝냄 (사용자 결정, 판1 컷아웃 없음)")
+        f"핀을 {ZE_PIN_IN:g}로 잘라 판2 안에서 끝냄 (사용자 결정, 판1 컷아웃 없음). {ZE_CUT_TXT}")
     ok.append(f"ZE07 캔 윗면 ↔ 판3: {GAP2 - ZE_H:.1f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음, 판3 개구부 Ø{ZE_GAS_WIN:g} 3) 그대로 (Ø{ZE_CAN_D + 0.4:g} 불필요)")
     # SEN6x 브레이크아웃·SHT45 ↔ SCD41 (정면 Y 거리, 깊이)
     scd_top = SCD_Y0 + SCD_FH
@@ -2402,6 +2411,7 @@ def draw_top():
         f"SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 = 포맥스 {TP:g}T × {RISER_N} 블록 {RISER_W:g} × {RISER_L:g} 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - SCD_H:.2f}). 4핀 ← STEMMA QT 케이블 ① (브레이크아웃 아래 변 QT①, 테이프 힌지 2 Y {QT1_CROSS_Y:g}에서 건넘, 주황 실선, {qt_len(QT1_ROUTE)[2]} mm 3)). 브레이크아웃 위 변 QT② → 테이프 힌지 2 (Y {QT2_CROSS_Y:g}) → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 ({qt_len(QT2_ROUTE)[2]} mm 3)). 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 {QT_PLUG_L:g} 3)",
         f"ZE07-CO: 핀(길이 {ZE_PIN_L:g} 4))을 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리) → PCB 아랫면이 판2에 닿음, 높이 {ZE_H:.2f} 5). "
         f"핀 {ZE_PIN_L:g}이면 판2를 뚫고 {ZE_PIN_L - TP:.2f} 나와 판1(클리어런스 0)에 닿음 → 핀을 {ZE_PIN_IN:g}로 잘라 박음 (사용자 결정). 판1 컷아웃 없음",
+        f"{ZE_CUT_TXT}. 자르기 전 ze07-pin-cut.svg로 번호 확인",
         f"ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → "
         f"판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø{ZE_CAN_D:g}·판3 개구부 Ø{ZE_GAS_WIN:g}과 안 겹침",
         f"ZE07 캔 윗면 ↔ 판3 {GAP2 - ZE_H:.1f} 5) → 판3 가스 개구부 Ø{ZE_GAS_WIN:g} 3) 그대로. {CAP_UF}µF 지름 {CAP_D:g} · 길이 {CAP_LEN:g} (실측)",
@@ -2789,8 +2799,13 @@ def draw_wiring(tft_colors=False):
     for n, x, y in ZE_PINS:
         X, Y = P("P2", x, y)
         sv.circle(X, Y, 4.5 if n in ZE_USE else 3, "#d4af37" if n in ZE_USE else "#8d7a3c", "#6b5a1e", 0.8)
-        if n in ZE_USE:
-            sv.text(X + 8, Y - 6, f"{n} {ZE_USE[n]}", 8, "#fff", 700, "start", 'stroke="#0d47a1" stroke-width="3" paint-order="stroke"')
+        left = x > ZE_C[0]   # 펼친 판2는 거울 → 6~15 줄이 그림 왼쪽
+        flush = n in ZE_CUT_FLUSH
+        if flush:   # 바짝 자르는 핀 = 빨간 ×
+            for d in (-1, 1):
+                sv.line(X - 5, Y - 5 * d, X + 5, Y + 5 * d, "#ff1744", 2.4)
+        sv.text(X + (9 if left else -9), Y + 3, f"{n} {ZE_USE[n]}" if n in ZE_USE else str(n), 8, "#ff8a80" if flush else "#fff", 700,
+                "start" if left else "end", 'stroke="#0d47a1" stroke-width="3" paint-order="stroke"')
     # ---- 판3: SEN68 (면 B 보임), SHT45 + 브레이크아웃 스택
     er = R("P3", SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L)
     sv.rect(*er, "url(#sen)", "#1f2427", 1.5, 6, 'filter="url(#sh)"')
@@ -2961,6 +2976,7 @@ def draw_wiring(tft_colors=False):
         f"STEMMA QT ② 암-점퍼 {QT_FIXED} mm (경로 약 {L2:.0f}, 판1 팬 → 칸 약 10 더함" + (")" if std2 else " → 모자람 ▲)") + f": 브레이크아웃 위 변 QT② → 판3 가장자리 → 테이프 힌지 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)",
         f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): 브레이크아웃 아래 변 QT① → 판3 가장자리 → 테이프 힌지 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜. "
         "SHT45 ↔ 브레이크아웃은 0.1인치 핀헤더 4핀 (VIN·GND·SCL·SDA, 검은 네모) 위아래 납땜, 3Vo 뺌. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
+        f"{ZE_CUT_TXT}. 빨간 × = 바짝 자르는 핀. 자를 때는 뒤집어 봐서 좌우가 바뀜 → ze07-pin-cut.svg",
         "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 4·5 빔. RXD 미연결 (DEC-HW-09)",
         f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45. ZE07은 핀을 판2에 박음, 브레이크아웃은 핀헤더 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)",
@@ -2970,6 +2986,50 @@ def draw_wiring(tft_colors=False):
         sv.text(lx, ny + i * 22, "· " + s, 12, "#c62828" if s.startswith("▲") else "#333", 700 if s.startswith("▲") else 400)
     sv.h = int(max(ny + len(notes) * 22 + 20, ly0 + len(TFT_NETS) * 21 + 40))
     sv.save("fold-panel-wiring-tft-colors.svg" if tft_colors else "fold-panel-wiring.svg")
+
+
+def draw_ze_pin_cut():
+    """ZE07 핀 자르기 그림: 캔 쪽 · 핀 쪽 (뒤집음, 좌우 반대) 두 면에 핀 번호. 번호 = 매뉴얼 v1.7 Fig2 (캔 쪽에서 본 그림, Fig1과 같은 면)."""
+    S = 17.0
+    sv = Svg(1240, 860)
+    sv.text(40, 42, "ZE07-CO 핀 자르기 — 자르기 전에 번호 확인", 24, weight=700)
+    sv.text(40, 72, ZE_CUT_TXT, 15, "#c62828", 700)
+    halo = 'stroke="#fff" stroke-width="3" paint-order="stroke"'
+    for ox, title, sub, flip in ((90, "핀 쪽 (자를 때 보는 면)", "캔이 아래, 핀이 나를 향함", False),
+                                 (690, "캔 쪽 (펼친 판2 그림과 같은 방향)", "캔이 나를 향함. 핀 쪽과 좌우 반대", True)):
+        oy = 170
+        sv.text(ox + ZE_L * S / 2, oy - 44, title, 18, "#263238", 700, "middle")
+        sv.text(ox + ZE_L * S / 2, oy - 22, sub, 13, "#555", 400, "middle")
+        sv.rect(ox, oy, ZE_L * S, ZE_W * S, "#e3f2fd", "#0d47a1", 2, 6)
+        q = lambda x, y: (ox + ((ZE_X0 + ZE_L - x) if flip else (x - ZE_X0)) * S, oy + (ZE_Y0 + ZE_W - y) * S)
+        cx, cy = q(*ZE_C)
+        sv.circle(cx, cy, ZE_CAN_D / 2 * S, "#eceff1" if flip else "none", "#90a4ae", 1.5, "" if flip else 'stroke-dasharray="6 4"')
+        sv.text(cx, cy + 5, "캔" if flip else "캔 (뒤에 가려짐)", 14, "#607d8b", 700, "middle")
+        for n, x, y in ZE_PINS:
+            X, Y = q(x, y)
+            flush, use = n in ZE_CUT_FLUSH, n in ZE_USE
+            col = "#d50000" if flush else ("#2e7d32" if use else "#78909c")
+            if n in (1, 6):   # 네모 패드
+                sv.rect(X - 9, Y - 9, 18, 18, "#fff", col, 2.5)
+            else:
+                sv.circle(X, Y, 9, "#fff", col, 2.5)
+            if flush:
+                for d in (-1, 1):
+                    sv.line(X - 9, Y - 9 * d, X + 9, Y + 9 * d, col, 3.5)
+            lab = f"{n}" + (" 자름" if flush else f" {ZE_USE[n]}" if use else "")
+            right = X > cx
+            sv.text(X + (18 if right else -18) + (0 if not right else 6), Y + 5, lab, 15, col, 700, "start" if right else "end", halo)
+    yy = 170 + ZE_W * S + 50
+    for i, (t, c) in enumerate((
+            ("찾는 법: 네모 패드가 1번과 6번. 핀 10개 줄에서 네모 (6)와 바로 옆 (7), 핀 5개 줄에서 네모 (1)의 반대쪽 끝 (5)을 자름", "#263238"),
+            (f"빨강 × = PCB에 바짝 자름 · 초록 = 쓰는 핀, 바짝 자르지 말 것 (자르면 못 되돌림) · 회색 = {ZE_PIN_IN:g} 남김", "#263238"),
+            ("5번은 GND지만 14번 GND를 쓰므로 안 씀. 7번 RXD는 미연결 (DEC-HW-09). 6번은 NC", "#555"),
+            ("번호는 매뉴얼 v1.7 Fig2 기준. 네모 패드 위치가 실물과 다르면 자르지 말고 확인", "#c62828"),
+            (f"먼저 볼 것: PCB 아랫면에 핀 말고 튀어나온 전극 (매뉴얼 Fig1, {ZE_EL_H:g})이 있으면 PCB가 판2에 안 붙음 → {ZE_PIN_IN:g}로 자르지 말고 알려 줄 것", "#c62828"),
+            ("결정: 사용자 2026-12-25 \"바짝 자르고\" (5·6·7번), 나머지 2.8은 판 3T 기준 (HW PM)", "#777"))):
+        sv.text(40, yy + i * 28, t, 14, c, 700 if i in (0, 3, 4) else 400)
+    sv.h = int(yy + 6 * 28 + 20)
+    sv.save("ze07-pin-cut.svg")
 
 
 # ================================================================ (2) 케이스 끼움
@@ -3202,9 +3262,9 @@ def draw_assembly():
         for x0, x1, y0, y1, lab in P1_CUTS:   # 판1 따냄 (단면에서 빈칸)
             if x0 <= XC <= x1:
                 RZ(Z_P1, Z_P1 + TP, Yc(y1), (y1 - y0) * S, "#ffffff", "#e65100", 1)
-        for _n, x, y in ZE_PINS:
+        for n_, x, y in ZE_PINS:
             if abs(x - XC) < ZE_PITCH / 2:
-                sv.line(Zc(Z_P2B), Yc(y), Zc(Z_P2B - ZE_PIN_IN), Yc(y), "#263238", 1.6)
+                sv.line(Zc(Z_P2B), Yc(y), Zc(Z_P2B - ze_pin_len(n_)), Yc(y), "#263238", 1.6)
         if not mirror:   # 왼쪽 벽 USB 구멍 (단면 뒤, 숨은선)
             RZ(USB_Z - ut / 2, USB_Z + ut / 2, Yc(USB_Y + uw / 2), uw * S, "none", "#e65100", 1.2, 0, 'stroke-dasharray="4 2"')
             sv.line(Zc(USB_Z - ut / 2), Yc(USB_Y), Zc(-TW) - 4, Yc(USB_Y), "#e65100", 0.8)
@@ -4532,6 +4592,7 @@ if __name__ == "__main__":
     draw_top()
     draw_wiring()
     draw_wiring(tft_colors=True)
+    draw_ze_pin_cut()
     draw_assembly()
     draw_sheet()
     draw_tape_jig()
