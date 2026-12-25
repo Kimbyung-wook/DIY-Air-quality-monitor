@@ -77,6 +77,7 @@ flowchart LR
 | `esp32_tfttest` | 화면 판별·터치 확인 |
 | `esp32_st7789` · `esp32_st7789_ota` · `esp32_st7789_tfttest` | 위 셋의 이번 화면 (ST7789) 판: 칩 고정 + 색 반전 뒤집기, 기기 `aqmon-2d70`[^st7789] |
 | `native` | 하드웨어 없는 단위 테스트 (`pio test -e native`) |
+| `render` | 실제 화면 코드(`src/display`)를 PC에서 그려 색·모양 검사 + PNG 저장 (`pio test -e render` → `firmware/.pio/render/`, 모음 `all.png`) |
 
 - USB로 올리기: **BOOT를 누른 채 EN을 눌렀다 뗌** → `pio run -e esp32 -t upload` (esptool `--before no_reset`)
 - 처음 한 번은 USB, 그 뒤는 OTA. 처음 보는 사람용 안내: [docs/firmware-upload.md](docs/firmware-upload.md)

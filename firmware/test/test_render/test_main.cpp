@@ -1,0 +1,526 @@
+// 실제 펌웨어 그리기 코드(src/display)를 PC에서 그려 검사하고 PNG로 저장: pio test -e render
+//
+//  - '버퍼' = 기기와 같은 240×320 8비트 스프라이트, 'LCD' = 240×320 16비트 스프라이트 (패널 메모리 흉내)
+//  - 그리는 순서는 main.cpp updateScreen과 같음: drawPage(버퍼) → LCD로 전송 → 상태 바뀜 → beatRefresh(LCD에 바로)
+//  - 바로 그리는 길은 전체 그리기와 색 형식이 달라 따로 틀릴 수 있음 (abe1bef: 붉은 X가 초록, 3d5f682에서 고침)
+//  - 그림: .pio/render/<이름>.png (LCD에 보이는 색, 2배), 한 장 모음 .pio/render/all.png
+//  - 패널 자체 설정(반전·BGR·회전, lgfx_config.h)과 센서·통신은 여기서 안 봄. 센서 값은 아래 makeScene의 가짜 값
+#include <sys/stat.h>
+#include <unity.h>
+#ifdef _WIN32
+#include <io.h>
+#endif
+// (Unity가 실패 문구의 UTF-8을 이스케이프하므로 문구는 ASCII)
+
+#include <stdio.h>
+#include <string.h>
+
+#include <string>
+#include <vector>
+
+#include "../../src/display/screens.h"
+#include "Arduino.h"
+#include "SPI.h"
+
+uint32_t stub_ms = 1000000;  // 지금 시각 (millis)
+SPIClass SPI;
+
+void setUp() {}
+void tearDown() {}
+
+namespace {
+
+namespace L = ui::layout;
+using ui::Beat;
+constexpr int W = screen::kWidth, H = screen::kHeight;
+constexpr Beat kBeats[] = {Beat::Idle, Beat::Flash, Beat::Warm, Beat::WarmFlash, Beat::Missing, Beat::Fault};
+const char* const kBeatNames[] = {"Idle", "Flash", "Warm", "WarmFlash", "Missing", "Fault"};
+
+struct States {
+  Beat b[ui::kSensorCount];
+};
+States all(Beat b) { return States{{b, b, b, b}}; }
+
+// --- 가짜 기기 ---------------------------------------------------------------------------
+
+struct Device {
+  lgfx::LGFX_Sprite canvas, lcd;
+  ui::Menu menu;
+  ui::Snapshot snap;
+  ui::LevelTracker levels;
+  hist::Recorder history;
+  screen::I2cView i2c;
+  screen::InfoView info;
+  uint32_t updated[ui::kSensorCount];
+
+  explicit Device(int depth = 8, const ui::Settings& s = ui::Settings()) : menu(s) {
+    canvas.setColorDepth(depth);
+    canvas.createSprite(W, H);
+    lcd.setColorDepth(16);
+    lcd.createSprite(W, H);
+    menu.setScrollContentHeight(screen::sensorsContentHeight());
+    sensors::FunctionsView fn;
+    for (bool& a : fn.available) a = true;
+    fn.sen68_present = fn.sht45_present = fn.scd41_present = true;
+    fn.fan = sensors::FanState::Ok;
+    menu.setFunctions(fn);
+    menu.setHeatFallback(ui::TempSource::Sen68, true);
+  }
+
+  // 센서 상태(신호 모양)에 맞는 값. 없음·오류면 값 없음, 온습도는 다음 출처로 (REQ-SEN-03)
+  void makeScene(const States& st) {
+    ui::Snapshot s;
+    bool ok[ui::kSensorCount];
+    for (int i = 0; i < ui::kSensorCount; ++i) {
+      const Beat b = st.b[i];
+      ok[i] = b != Beat::Missing && b != Beat::Fault;
+      s.raw_valid[i] = ok[i];
+      s.sensors[i] = b == Beat::Missing ? ui::SensorState::Missing
+                     : b == Beat::Fault ? ui::SensorState::Error
+                     : (b == Beat::Warm || b == Beat::WarmFlash) ? ui::SensorState::Warmup
+                                                                  : ui::SensorState::Ok;
+      s.fault[i] = b == Beat::Fault ? (i == ui::kZe07 ? ui::FaultKind::NoSignal : ui::FaultKind::Crc) : ui::FaultKind::None;
+      updated[i] = b == Beat::Missing ? 0 : stub_ms - ((b == Beat::Flash || b == Beat::WarmFlash) ? 100 : 1000);
+    }
+    const bool warm68 = s.sensors[ui::kSen68] == ui::SensorState::Warmup;
+    if (ok[ui::kSen68]) {
+      s.pm1 = 3.2f; s.pm25 = 5.1f; s.pm4 = 6.0f; s.pm10 = 6.8f;
+      s.voc_index = 102;
+      s.learning[ui::kWarmVoc] = warm68;
+      if (warm68) { s.warm_left_s[ui::kWarmNox] = 170; s.warm_left_s[ui::kWarmHcho] = 470; }
+      else { s.nox_index = 1; s.hcho_ppb = 12.0f; }
+      s.sen68_temp_c = 24.2f; s.sen68_rh = 40.3f;
+      const uint16_t raw[9] = {32, 51, 60, 68, 4030, 4840, 1020, 10, 120};
+      memcpy(s.raw_sen68, raw, sizeof raw);
+      s.voc_raw_mean = 30039; s.voc_raw_now = 30043;
+    }
+    if (ok[ui::kScd41]) {
+      if (s.sensors[ui::kScd41] == ui::SensorState::Warmup) s.warm_left_s[ui::kWarmCo2] = 8;
+      else s.co2_ppm = 612;
+      s.scd41_temp_c = 23.9f; s.scd41_rh = 41.3f;
+      s.scd41_variant = "SCD41";
+      s.raw_scd41[0] = 612; s.raw_scd41[1] = 25802; s.raw_scd41[2] = 27066;
+    }
+    if (ok[ui::kSht45]) {
+      s.sht45_temp_c = 23.4f; s.sht45_rh = 42.3f;
+      s.raw_sht45[0] = 25615; s.raw_sht45[1] = 25323;
+    }
+    if (ok[ui::kZe07]) {
+      if (s.sensors[ui::kZe07] == ui::SensorState::Warmup) s.warm_left_s[ui::kWarmCo] = 50;
+      else s.co_ppm = 0.4f;
+      s.raw_ze07 = 4;
+    }
+    if (ok[ui::kSht45]) { s.temp_source = ui::TempSource::Sht45; s.temp_c = s.sht45_temp_c; s.rh = s.sht45_rh; }
+    else if (ok[ui::kSen68]) { s.temp_source = ui::TempSource::Sen68; s.temp_c = s.sen68_temp_c; s.rh = s.sen68_rh; }
+    else if (ok[ui::kScd41]) { s.temp_source = ui::TempSource::Scd41; s.temp_c = s.scd41_temp_c; s.rh = s.scd41_rh; }
+    s.v5 = 4.97f; s.v3v3_sensor = 3.30f;
+    s.wifi_connected = s.hub_online = s.time_synced = true;
+    s.wifi_rssi = -58;
+    s.epoch = 1798160000;
+    snprintf(s.ssid, sizeof s.ssid, "HomeWiFi");
+    snprintf(s.ip, sizeof s.ip, "192.168.0.10");
+    snprintf(s.mac, sizeof s.mac, "00:11:22:33:44:55");
+    s.panel = "ST7789";
+    s.fw_version = "0.0.0";
+    s.uptime_s = stub_ms / 1000;
+    s.free_heap = 120000; s.heap_total = 280000;
+    s.free_heap_min_24h = 100000; s.free_heap_max_24h = 140000;
+    snap = s;
+    for (int i = 0; i < ui::kItemCount; ++i) levels.update(i, ui::itemValue(snap, i));
+
+    i2c = screen::I2cView();
+    i2c.done = i2c.driver = true;
+    const struct { uint8_t addr; const char* name; int sensor; const char* id; } d[3] = {
+        {0x44, "SHT45", ui::kSht45, "시리얼 1A2B3C4D"},
+        {0x62, "SCD41", ui::kScd41, "SCD41 시리얼 586DD9073BA9"},
+        {0x6B, "SEN68", ui::kSen68, "SEN68 시리얼 0123456789ABCDEF"}};
+    for (int k = 0; k < 3; ++k) {
+      i2c.dev[k].addr = d[k].addr;
+      i2c.dev[k].name = d[k].name;
+      i2c.dev[k].found = st.b[d[k].sensor] != Beat::Missing;
+      snprintf(i2c.dev[k].id, sizeof i2c.dev[k].id, "%s", d[k].id);
+    }
+    i2c.sda = i2c.scl = sensors::LineState::PulledUp;
+    i2c.scans = 1;
+    i2c.scan_ms = stub_ms;
+  }
+
+  screen::BeatView beat() const {
+    screen::BeatView v;
+    v.updated_ms = updated;
+    v.now_ms = stub_ms;
+    for (int i = 0; i < ui::kSensorCount; ++i) v.state[i] = snap.sensors[i];
+    return v;
+  }
+
+  // 전체 그리기 (updateScreen: drawPage → pushSprite)
+  void drawFull(const States& st) {
+    makeScene(st);
+    screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, screen::TouchView()};
+    ctx.pair_seconds = 0;
+    ctx.pair_done = false;
+    ctx.hub_registered = true;
+    ctx.beat = beat();
+    screen::drawPage(canvas, ctx);
+    canvas.pushSprite(&lcd, 0, 0);
+  }
+  // 전체 그리기 사이: 신호만 LCD에 바로 (updateScreen: beatRefresh)
+  void refresh(const States& st) {
+    makeScene(st);
+    screen::beatRefresh(lcd, beat(), canvas.getColorDepth() == 8);
+  }
+
+  void tap(int x, int y) { event(touch::EventType::Tap, x, y, 0); }
+  void event(touch::EventType t, int x, int y, int dy) {
+    touch::Event e;
+    e.type = t;
+    e.x = x;
+    e.y = y;
+    e.dy = dy;
+    e.first = true;
+    menu.onTouch(e);
+  }
+  void openMenu(int scroll = 0) {
+    tap(L::kMenuButton.x + 60, 10);
+    if (scroll) event(touch::EventType::Drag, 120, 200, -scroll);
+  }
+  void open(ui::MenuItem item) {
+    openMenu();
+    const ui::Rect r = L::menuRow(static_cast<int>(item));
+    if (r.y + r.h > H) event(touch::EventType::Drag, 120, 200, H - r.y - r.h - 4);
+    tap(120, r.y + r.h / 2 - menu.scroll());
+  }
+  std::vector<uint16_t> pixels() {
+    std::vector<uint16_t> p(W * H);
+    for (int y = 0; y < H; ++y)
+      for (int x = 0; x < W; ++x) p[y * W + x] = static_cast<uint16_t>(lcd.readPixel(x, y));
+    return p;
+  }
+};
+
+ui::Settings selectSettings() {
+  ui::Settings s;
+  s.main_layout = ui::kLayoutSelect;
+  return s;
+}
+
+// --- 신호 칸 ------------------------------------------------------------------------------
+
+struct Cell {
+  int x, y, r, sensor;
+};
+
+struct Screen {
+  const char* name;
+  ui::Settings settings;
+  ui::Page page;
+  std::vector<Cell> cells;
+};
+
+void openScreen(Device& d, const Screen& s) {
+  if (s.page == ui::Page::Sensors) d.open(ui::MenuItem::Sensors);
+  if (s.page == ui::Page::I2cScan) d.open(ui::MenuItem::I2cScan);
+  TEST_ASSERT_TRUE_MESSAGE(d.menu.page() == s.page, s.name);
+}
+
+std::vector<Screen> beatScreens() {
+  std::vector<Screen> v;
+  Screen m{"main", ui::Settings(), ui::Page::Main, {}};
+  for (int i = 0; i < ui::kItemCount; ++i) {
+    const ui::Rect r = L::tileRect(i);
+    m.cells.push_back({r.x + 8, r.y + 10, 3, ui::itemSensor(i, ui::TempSource::Sht45)});
+  }
+  v.push_back(m);
+  Screen s{"main_select", selectSettings(), ui::Page::Main, {}};
+  for (int i = 0; i < 2; ++i) s.cells.push_back(m.cells[i]);
+  for (int k = 0; k < 4; ++k) {
+    const ui::Rect r = L::selectRowRect(k);
+    s.cells.push_back({r.x + 7, r.y + r.h - 7, 3, ui::itemSensor(ui::mainRowItem(s.settings, 0, k), ui::TempSource::Sht45)});
+  }
+  v.push_back(s);
+  v.push_back({"sensors", ui::Settings(), ui::Page::Sensors, {{8, 38 + 11, 4, ui::kSen68}}});
+  Device d;
+  const char* const addr[3] = {"0x44", "0x62", "0x6B"};
+  const int id[3] = {ui::kSht45, ui::kScd41, ui::kSen68};
+  Screen q{"i2c", ui::Settings(), ui::Page::I2cScan, {}};
+  for (int k = 0; k < 3; ++k)
+    q.cells.push_back({10 + screen::pillWidth(d.canvas, screen::fontLabel(), addr[k]) + 8, 80 + k * 48 + 14, 3, id[k]});
+  v.push_back(q);
+  return v;
+}
+
+// 팔레트 색(RGB565)이 버퍼를 거쳐 LCD에 나오는 색
+uint16_t onLcd(uint16_t c565, int depth) {
+  lgfx::LGFX_Sprite a, b;
+  a.setColorDepth(depth);
+  a.createSprite(1, 1);
+  b.setColorDepth(16);
+  b.createSprite(1, 1);
+  a.drawPixel(0, 0, c565);
+  a.pushSprite(&b, 0, 0);
+  return static_cast<uint16_t>(b.readPixel(0, 0));
+}
+
+uint16_t paletteOf(Beat b) {
+  switch (b) {
+    case Beat::Idle: return screen::kBeatIdle;
+    case Beat::Flash: return screen::kOk;
+    case Beat::Warm: return screen::kBeatWarm;
+    case Beat::WarmFlash: return screen::kAccent;
+    default: return screen::kDanger;
+  }
+}
+
+// 눈에 보이는 색 갈래. 팔레트 상수나 색 형식이 같이 틀려도 걸리게 이름으로 따로 확인
+bool hueOk(Beat b, uint16_t c) {
+  const int r = (c >> 11) * 255 / 31, g = ((c >> 5) & 63) * 255 / 63, bl = (c & 31) * 255 / 31;
+  switch (b) {
+    case Beat::Idle: return abs(r - g) < 48 && abs(g - bl) < 48 && r > 30 && r < 130;  // 어두운 회색
+    case Beat::Flash: return g > r + 60 && g > bl + 60;                               // 초록
+    case Beat::Warm:
+    case Beat::WarmFlash: return bl > r + 60 && bl > g + 60;  // 파랑
+    default: return r > g + 100 && r > bl + 100;              // 빨강
+  }
+}
+
+// 칸 안 모양 (펌웨어와 따로 적은 기대 모양): 0 배경, 1 색, -1 상관없음
+int expectAt(Beat b, int dx, int dy, int r) {
+  const int d2 = dx * dx + dy * dy;
+  const bool corner = abs(dx) == r && abs(dy) == r;
+  switch (b) {
+    case Beat::Idle:
+    case Beat::Flash: return corner ? 0 : (d2 <= (r - 1) * (r - 1) ? 1 : -1);  // 속이 찬 원
+    case Beat::Warm:
+    case Beat::WarmFlash: return corner || (dx == 0 && dy == 0) ? 0 : (d2 == r * r ? 1 : -1);  // 속이 빈 원
+    case Beat::Missing: return abs(dx) == abs(dy) ? 1 : ((dx == 0 && abs(dy) == r) || (dy == 0 && dx == -r) ? 0 : -1);  // X
+    default: return dx < -1 || dx > 0 || dy == r - 2 ? 0 : 1;  // !: 두 줄 막대, 한 칸 띄고 점
+  }
+}
+
+void checkCells(const std::vector<uint16_t>& p, const Screen& s, const States& st, int depth, const char* path) {
+  const uint16_t bg = onLcd(screen::kTile, depth);
+  for (const Cell& c : s.cells) {
+    const Beat b = st.b[c.sensor];
+    const uint16_t want = onLcd(paletteOf(b), depth);
+    char msg[160];
+    snprintf(msg, sizeof msg, "%s %s %dbit %s cell(%d,%d): palette hue 0x%04X", s.name, path, depth, kBeatNames[static_cast<int>(b)], c.x, c.y, want);
+    TEST_ASSERT_TRUE_MESSAGE(hueOk(b, want), msg);
+    for (int dy = -c.r; dy <= c.r; ++dy)
+      for (int dx = -c.r; dx <= c.r; ++dx) {
+        const uint16_t got = p[(c.y + dy) * W + c.x + dx];
+        const int e = expectAt(b, dx, dy, c.r);
+        const bool good = e == 1 ? got == want : e == 0 ? got == bg : (got == want || got == bg);
+        if (good) continue;
+        snprintf(msg, sizeof msg, "%s %s %dbit %s cell(%d,%d) at (%+d,%+d): got 0x%04X, color 0x%04X, bg 0x%04X", s.name, path, depth,
+                 kBeatNames[static_cast<int>(b)], c.x, c.y, dx, dy, got, want, bg);
+        TEST_FAIL_MESSAGE(msg);
+      }
+  }
+}
+
+// --- 검사 ---------------------------------------------------------------------------------
+
+// 전체 그리기: 상태마다 칸 색·모양
+void test_full_draw_colors() {
+  for (int depth : {8, 16})
+    for (const Screen& s : beatScreens()) {
+      Device d(depth, s.settings);
+      openScreen(d, s);
+      for (Beat b : kBeats) {
+        d.drawFull(all(b));
+        // 온습도 칸은 SHT45가 없으면 다른 출처를 따름: 모두 같은 상태라 모양은 같음
+        checkCells(d.pixels(), s, all(b), depth, "full");
+      }
+    }
+}
+
+// 상태 a로 전체 그리기 → 상태 b로 부분 갱신: 칸 색·모양이 전체 그리기와 같고(이전 모양 안 남음), 칸 밖은 그대로
+void test_partial_refresh_matches_full_draw() {
+  for (int depth : {8, 16})
+    for (const Screen& s : beatScreens()) {
+      Device d(depth, s.settings);
+      openScreen(d, s);
+      std::vector<uint16_t> full[6];
+      for (int b = 0; b < 6; ++b) {
+        d.drawFull(all(kBeats[b]));
+        full[b] = d.pixels();
+      }
+      for (int a = 0; a < 6; ++a)
+        for (int b = 0; b < 6; ++b) {
+          if (a == b) continue;
+          d.drawFull(all(kBeats[a]));
+          d.refresh(all(kBeats[b]));
+          const std::vector<uint16_t> p = d.pixels();
+          char path[40];
+          snprintf(path, sizeof path, "refresh %s->", kBeatNames[a]);
+          checkCells(p, s, all(kBeats[b]), depth, path);
+          std::vector<bool> in(W * H, false);
+          for (const Cell& c : s.cells)
+            for (int y = c.y - c.r; y <= c.y + c.r; ++y)
+              for (int x = c.x - c.r; x <= c.x + c.r; ++x) in[y * W + x] = true;
+          for (int i = 0; i < W * H; ++i) {
+            // 센서 값 화면은 아래 머리줄도 보일 수 있어, 칸 밖에서 바뀐 점은 새 전체 그리기와 같으면 됨
+            const bool ok = in[i] ? p[i] == full[b][i] : (p[i] == full[a][i] || p[i] == full[b][i]);
+            if (ok) continue;
+            char msg[160];
+            snprintf(msg, sizeof msg, "%s %dbit %s->%s pixel (%d,%d): refresh 0x%04X, full draw 0x%04X", s.name, depth, kBeatNames[a],
+                     kBeatNames[b], i % W, i / W, p[i], full[b][i]);
+            TEST_FAIL_MESSAGE(msg);
+          }
+        }
+    }
+}
+
+// 센서 값 화면을 어디까지 스크롤해도: 부분 갱신이 바꾼 점은 모두 새 전체 그리기와 같음 (머리줄에 덮인 칸·잘린 칸에 안 그림)
+void test_sensors_scroll_refresh() {
+  Device d;
+  d.open(ui::MenuItem::Sensors);
+  int last = -1, steps = 0;
+  while (d.menu.scroll() != last) {
+    last = d.menu.scroll();
+    d.drawFull(all(Beat::Missing));
+    const std::vector<uint16_t> full = d.pixels();
+    d.drawFull(all(Beat::Flash));
+    const std::vector<uint16_t> before = d.pixels();
+    d.refresh(all(Beat::Missing));
+    const std::vector<uint16_t> p = d.pixels();
+    int changed = 0;
+    for (int i = 0; i < W * H; ++i) {
+      if (p[i] == before[i]) continue;
+      ++changed;
+      if (p[i] == full[i]) continue;
+      char msg[120];
+      snprintf(msg, sizeof msg, "scroll %d pixel (%d,%d): refresh 0x%04X, full draw 0x%04X", last, i % W, i / W, p[i], full[i]);
+      TEST_FAIL_MESSAGE(msg);
+    }
+    if (last == 0) TEST_ASSERT_GREATER_THAN(20, changed);
+    d.event(touch::EventType::Drag, 120, 200, -5);
+    ++steps;
+  }
+  TEST_ASSERT_GREATER_THAN(20, steps);
+}
+
+// 센서마다 상태가 달라도 자기 센서 칸만 바뀜 (SCD41만 없음)
+void test_only_changed_sensor_is_redrawn() {
+  for (const Screen& s : beatScreens()) {
+    Device d(8, s.settings);
+    openScreen(d, s);
+    States st = all(Beat::Idle);
+    d.drawFull(st);
+    st.b[ui::kScd41] = Beat::Missing;
+    st.b[ui::kSen68] = Beat::Flash;
+    d.refresh(st);
+    checkCells(d.pixels(), s, st, 8, "mixed");
+  }
+}
+
+// --- PNG ----------------------------------------------------------------------------------
+
+struct Shot {
+  std::string name;
+  std::vector<uint16_t> px;
+};
+std::vector<Shot> g_shots;
+
+void writePng(const std::string& path, lgfx::LGFX_Sprite& sp) {
+  size_t n = 0;
+  void* png = sp.createPng(&n, 0, 0, sp.width(), sp.height());
+  TEST_ASSERT_NOT_NULL_MESSAGE(png, path.c_str());
+  FILE* f = fopen(path.c_str(), "wb");
+  TEST_ASSERT_NOT_NULL_MESSAGE(f, path.c_str());
+  const size_t w = fwrite(png, 1, n, f);
+  fclose(f);
+  free(png);
+  TEST_ASSERT_EQUAL_MESSAGE(n, w, path.c_str());
+}
+
+void makeDir(const char* p) {
+#ifdef _WIN32
+  _mkdir(p);
+#else
+  mkdir(p, 0755);
+#endif
+}
+
+void shot(Device& d, const char* name) {
+  g_shots.push_back({name, d.pixels()});
+  lgfx::LGFX_Sprite big;
+  big.setColorDepth(16);
+  TEST_ASSERT_NOT_NULL(big.createSprite(W * 2, H * 2));
+  const std::vector<uint16_t>& p = g_shots.back().px;
+  for (int i = 0; i < W * H; ++i) big.fillRect(i % W * 2, i / W * 2, 2, 2, p[i]);
+  writePng(std::string(".pio/render/") + name + ".png", big);
+}
+
+void test_save_png() {
+  makeDir(".pio");
+  makeDir(".pio/render");
+  const States normal{{Beat::Idle, Beat::Idle, Beat::Flash, Beat::Idle}};
+  const States now{{Beat::Flash, Beat::Missing, Beat::Idle, Beat::Idle}};  // SCD41만 연결 안 됨
+  const States warm{{Beat::WarmFlash, Beat::Warm, Beat::Idle, Beat::Warm}};
+  const States crc{{Beat::Flash, Beat::Idle, Beat::Fault, Beat::Fault}};  // SHT45 CRC 오류, ZE07 신호 없음
+  const struct { const char* suffix; const States& st; } cases[] = {{"", normal}, {"_scd41_missing", now}, {"_warm", warm}, {"_fault", crc}};
+  for (const Screen& s : beatScreens())
+    for (const auto& k : cases) {
+      Device d(8, s.settings);
+      openScreen(d, s);
+      if (s.page == ui::Page::Sensors) d.event(touch::EventType::Drag, 120, 200, -200);  // 머리줄 네 개가 다 보이는 자리
+      d.drawFull(k.st);
+      shot(d, (std::string(s.name) + k.suffix).c_str());
+      // 같은 상태를 부분 갱신으로 만든 LCD (이번 버그가 보이던 길)
+      if (&k.st == &now) {
+        d.drawFull(all(Beat::Idle));
+        d.refresh(now);
+        shot(d, (std::string(s.name) + "_refresh").c_str());
+      }
+    }
+  {
+    Device d;
+    d.openMenu();
+    d.drawFull(normal);
+    shot(d, "menu");
+    d.event(touch::EventType::Drag, 120, 200, -1000);
+    d.drawFull(normal);
+    shot(d, "menu_scrolled");
+  }
+  {
+    Device d;
+    d.open(ui::MenuItem::SensorFn);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::SensorFn);
+    d.drawFull(normal);
+    shot(d, "fn_list");
+  }
+  const char* const fn[ui::kFnRowCount] = {"fn_fan", "fn_reset", "fn_heat", "fn_test", "fn_interval", "fn_asc", "fn_factory"};
+  for (int i = 0; i < ui::kFnRowCount; ++i) {
+    Device d;
+    d.open(ui::MenuItem::SensorFn);
+    const ui::Rect r = L::fnRow(i);
+    d.tap(120, r.y + r.h / 2);
+    TEST_ASSERT_TRUE_MESSAGE(d.menu.page() == ui::fnPage(static_cast<ui::FnRow>(i)), fn[i]);
+    d.drawFull(normal);
+    shot(d, fn[i]);
+  }
+  // 한 장 모음 (한 줄 5장, 1배)
+  const int cols = 5, gap = 6, n = static_cast<int>(g_shots.size()), rows = (n + cols - 1) / cols;
+  lgfx::LGFX_Sprite sheet;
+  sheet.setColorDepth(16);
+  TEST_ASSERT_NOT_NULL(sheet.createSprite(cols * (W + gap) + gap, rows * (H + gap) + gap));
+  sheet.fillScreen(static_cast<uint16_t>(0x7BEF));
+  for (int k = 0; k < n; ++k)
+    for (int i = 0; i < W * H; ++i)
+      sheet.drawPixel(gap + k % cols * (W + gap) + i % W, gap + k / cols * (H + gap) + i / W, g_shots[k].px[i]);
+  writePng(".pio/render/all.png", sheet);
+  printf("%d PNG: firmware/.pio/render (all.png)\n", n);
+}
+
+}  // namespace
+
+int main() {
+  UNITY_BEGIN();
+  RUN_TEST(test_full_draw_colors);
+  RUN_TEST(test_partial_refresh_matches_full_draw);
+  RUN_TEST(test_sensors_scroll_refresh);
+  RUN_TEST(test_only_changed_sensor_is_redrawn);
+  RUN_TEST(test_save_png);
+  return UNITY_END();
+}
