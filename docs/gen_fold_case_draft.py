@@ -885,7 +885,7 @@ QT2_ROUTE = [("P3", [(QT_SHT_X, SHT_Y1), (QT_SHT_X, SHT_Y1 + QT_PLUG_L + 1.2), (
 QT3_ROUTE = [("P3", [(QT_SHT_X, SHT_Y0), (QT_SHT_X, SHT_Y0 - QT_PLUG_L - 0.4), (16.0, SHT_Y0 - QT_PLUG_L - 0.4), (16.0, BRK_Y0 - QT_PLUG_L - 0.7),
                      (QT_BRK_X, BRK_Y0 - QT_PLUG_L - 0.7), (QT_BRK_X, BRK_Y0)])]
 QT_RISE = {"QT①": sum(QT_BRK_Z) / 2, "QT②": sum(QT_SHT_Z) / 2, "QT③": (sum(QT_BRK_Z) - sum(QT_SHT_Z)) / 2}   # 플러그 높이 (판3에서) / 두 플러그 높이 차
-QT3_FIXED = 50                                    # QT-QT 양쪽 암 50 mm 1개 (새로 필요, 보유 여부 실물 확인)
+QT3_FIXED = 50                                    # QT-QT 양쪽 암 50 mm 1개 (있는 것: 보유 4개, project-log 부품 표. ~~새로 필요~~)
 # ~~QT_STD = (50, 100, 150, 200, 300) 경로 + 15 %로 규격 고르기~~ → 2026-12-05 사용자: 둘 다 "STEMMA QT 암 - 점퍼핀 수" (QT-QT 안 씀), 길이 ~~100~~ → 200mm (사용자 정정 2026-12-05). 남는 길이: QT① 잘라 냄, QT② 묶어 정리.
 # QT① 점퍼 끝을 잘라 SCD41에 납땜, QT② 점퍼 핀을 레인 소켓에 꽂음 → 200 고정으로 검사 (경로 + 15 % ≤ 200)
 QT_FIXED = 200
@@ -1857,7 +1857,7 @@ def check():
             need = L * QT_MARGIN
             std = fx if need <= fx else None
             extra = f" (판1 팬 → 칸 {fan:.0f} 포함)"
-        kind = "QT 양쪽 암, 새로 필요. 보유 여부 실물 확인" if nm == "QT③" else "암-점퍼, 사용자 케이블"
+        kind = "QT 양쪽 암, 보유 4개 중 1개" if nm == "QT③" else "암-점퍼, 사용자 케이블"
         rest = {"QT①": "잘라 냄 (점퍼 끝 잘라 납땜)", "QT②": "묶어 정리", "QT③": f"보드 아래 빈 곳 (X {SCD_X0 + SCD_FW:.1f}~{SEN_X0:g}, Y 1~23)에 접어 둠"}[nm]
         (warn if std is None else ok).append(
             f"STEMMA QT 케이블 {nm} {to}: 펼친 경로 + 테이프 힌지 클리어런스 + 플러그 높이 {QT_RISE[nm]:.1f}{extra} = {L:.0f}, +{(QT_MARGIN - 1) * 100:.0f} % = {need:.0f} "
@@ -2587,7 +2587,7 @@ def draw_top():
         f"   ① SHT45 (보드가 □{SHT_WIN:g} 구멍보다 앞에서 본 오른쪽 {SHT_X0 + SHT_W - SHT_SLOT[0][2]:.1f} · 왼쪽 {SHT_SLOT[0][1] - SHT_X0:.1f} 더 나오게) + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 (SEN68 위 끝에서 {SEN_Y0 + SEN_L - BRK_Y1:.1f}, 면 B에서 {TAPE_T + SEN_H - BRK_TOP:.1f} 안쪽) + GH·QT①",
         f"   → ③ QT③ 다른 끝을 SEN6x 보드 아래에 → ④ SEN68을 곧게 내려 붙임 (판3 오른쪽 옆면에서 {IW - CLR_SIDE - SEN_X0 - SEN_W:.1f}) → ⑤ 접기",
         f"SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 SHT45 쪽) (받침 = 포맥스 {TP:g}T × {RISER_N} 블록 {RISER_W:g} × {RISER_L:g} 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - SCD_H:.2f}). 4핀 ← QT①",
-        f"STEMMA QT 케이블 3개 (주황 실선, 길이 3)): QT② 레인 → SHT45 위 ({QT_FIXED} mm 암-점퍼), QT③ SHT45 아래 ↔ SEN6x 보드 아래 ({QT3_FIXED} mm QT-QT, 새로 필요), QT① SEN6x 보드 위 → SCD41 ({QT_FIXED} mm 암-점퍼). 이미 만든 측정기의 실제 배선은 확인 필요. 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 {QT_PLUG_L:g} 3)",
+        f"STEMMA QT 케이블 3개 (주황 실선, 길이 3)): QT② 레인 → SHT45 위 ({QT_FIXED} mm 암-점퍼), QT③ SHT45 아래 ↔ SEN6x 보드 아래 ({QT3_FIXED} mm QT-QT, 있는 것), QT① SEN6x 보드 위 → SCD41 ({QT_FIXED} mm 암-점퍼). 이미 만든 측정기의 실제 배선은 확인 필요. 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 {QT_PLUG_L:g} 3)",
         f"ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 ({ZE_EL_H:g}, 회색 원 2) 사진에서 잰 자리)가 판2에 닿아 PCB가 {ZE_LIFT:g} 뜨고 핀은 {ZE_PIN_IN:g} 5) 박힘, 캔 윗면까지 {ZE_H:.2f} 5). "
         f"누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누르고, 마지막은 막대 높이 (13번 핀과 맞은편 빈 구멍)를 누름. 판1 컷아웃 없음",
         f"{ZE_CUT_TXT}. 번호 확인·박는 법 = ze07-pin-cut.svg",
@@ -3084,7 +3084,7 @@ def draw_wiring(tft_colors=False):
     sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(QT1_CROSS_Y) * S + 22, f"QT① → SCD41 ({QT_FIXED} mm 암-점퍼, 끝 잘라 납땜)", 10, "#455a64", 700, "middle", lab_halo)
     sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[1]) * S - 10, f"QT② → 레인 ({QT_FIXED} mm 암-점퍼, 핀 꽂음" + (")" if std2 else " · 모자람 ▲)"), 10, "#455a64", 700, "middle", lab_halo)
     X, Y = P("P3", SHT_X0 + 1.0, BRK_Y0 - QT_PLUG_L - 0.7)
-    sv.text(X, Y + 22, f"QT③ {QT3_FIXED} mm QT-QT (새로 필요 ▲)", 10, "#455a64", 700, "start", lab_halo)
+    sv.text(X, Y + 22, f"QT③ {QT3_FIXED} mm QT-QT (있는 것)", 10, "#455a64", 700, "start", lab_halo)
     sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + to_v(HOLE_Y[1]) * S - 12, "컷아웃: QT② + ZE07 3가닥", 10, "#455a64", 700, "middle", lab_halo)
 
     # ---- TFT (앞벽, 판 아님): 핀헤더 + 이름표
@@ -3162,14 +3162,14 @@ def draw_wiring(tft_colors=False):
         "판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)",
         f"STEMMA QT ② 암-점퍼 {QT_FIXED} mm (경로 약 {L2:.0f}, 판1 팬 → 칸 약 5 더함" + (")" if std2 else " → 모자람 ▲)") + f": SHT45 위 QT② → 판3 가장자리 → 테이프 힌지 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)",
         f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): SEN6x 보드 위 QT① → SHT45 위로 떠서 → 테이프 힌지 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜",
-        f"STEMMA QT ③ QT-QT {QT3_FIXED} mm 1개 (경로 약 {L3:.0f}): SHT45 아래 ↔ SEN6x 보드 아래. ~~핀헤더 4핀으로 쌓음~~ (2026-12-25). 케이블이 없으면 두 보드의 VIN·GND·SCL·SDA 핀 구멍을 선 4가닥 (28AWG 약 40 mm)으로 납땜해도 같음 (3Vo는 안 이음). VIN은 지금처럼 센서 3.3V",
+        f"STEMMA QT ③ QT-QT {QT3_FIXED} mm 1개 (경로 약 {L3:.0f}): SHT45 아래 ↔ SEN6x 보드 아래. ~~핀헤더 4핀으로 쌓음~~ (2026-12-25). 예비: 두 보드의 VIN·GND·SCL·SDA 핀 구멍을 선 4가닥 (28AWG 약 40 mm)으로 납땜해도 같음 (3Vo는 안 이음). VIN은 지금처럼 센서 3.3V",
         "이미 만든 측정기의 두 보드 사이·레인·SCD41 배선은 모름 → 실물 확인 필요. 동작하면 배선과 자리 모두 그대로 둠. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
         f"판3 순서 (새로 붙일 때): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH (초록 점선, 판2까지 {GAP2 - BRK_TOP:.1f})·QT① → ③ QT③ 다른 끝 → ④ SEN68을 곧게 내려 붙임 → ⑤ 접기. 자리·단면 = panel3-sen6x-upright.svg",
         f"{ZE_CUT_TXT}. 빨간 × = 제거한 핀, 노란 테 = 테이프 감는 핀. 핀 쪽에서 보면 좌우가 바뀜 → ze07-pin-cut.svg",
         "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 4·5 빔. RXD 미연결 (DEC-HW-09)",
         f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45, SEN6x 보드는 SEN68 옆면. ZE07은 핀을 판2에 박음 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)",
-        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3), QT③ 케이블 보유 여부, SEN68 커넥터 자리",
+        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3), SEN68 커넥터 자리",
     ]
     for i, s in enumerate(notes):
         sv.text(lx, ny + i * 22, "· " + s, 12, "#c62828" if s.startswith("▲") else "#333", 700 if s.startswith("▲") else 400)
@@ -3269,8 +3269,8 @@ def draw_panel3_upright():
     L_ = {n: qt_len(r_, QT_RISE[n])[0] for n, r_ in QT_CABLES}
     lines = [
         f"QT② {QT_FIXED} mm 암-점퍼 (있는 것): 레인 칸 3 → SHT45 위. 판3–판1 경로 약 {L_['QT②']:.0f} + 레인 칸까지 약 5",
-        f"QT③ {QT3_FIXED} mm QT-QT 양쪽 암 1개 (새로 필요): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 {L_['QT③']:.0f}",
-        "   없으면 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)",
+        f"QT③ {QT3_FIXED} mm QT-QT 양쪽 암 1개 (있는 것): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 {L_['QT③']:.0f}",
+        "   예비: 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)",
         f"QT① {QT_FIXED} mm 암-점퍼 (있는 것, 끝 잘라 납땜): SEN6x 보드 위 → SCD41 4핀. 경로 약 {L_['QT①']:.0f}",
         "전원: 두 보드 모두 VIN = 센서 3.3V (지금 그대로)",
         f"SEN68 선: 보드가 옆쪽을 막으므로 보드 윗변 ↔ 판2 {GAP2 - BRK_TOP:.1f} 사이로 넘겨 GH에 꽂음 (커넥터 자리 실물 확인)",

@@ -122,8 +122,8 @@
 <rect x="1300.0" y="599.6" width="118.0" height="34.0" rx="4" fill="#2e7d3222" stroke="#2e7d32" stroke-width="1.5" />
 <text x="1359.0" y="621.6" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41 (판2)</text>
 <text x="760.0" y="663.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT② 200 mm 암-점퍼 (있는 것): 레인 칸 3 → SHT45 위. 판3–판1 경로 약 112 + 레인 칸까지 약 5</text>
-<text x="760.0" y="684.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT③ 50 mm QT-QT 양쪽 암 1개 (새로 필요): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 28</text>
-<text x="760.0" y="705.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >   없으면 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)</text>
+<text x="760.0" y="684.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT③ 50 mm QT-QT 양쪽 암 1개 (있는 것): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 28</text>
+<text x="760.0" y="705.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >   예비: 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)</text>
 <text x="760.0" y="726.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT① 200 mm 암-점퍼 (있는 것, 끝 잘라 납땜): SEN6x 보드 위 → SCD41 4핀. 경로 약 102</text>
 <text x="760.0" y="747.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 전원: 두 보드 모두 VIN = 센서 3.3V (지금 그대로)</text>
 <text x="760.0" y="768.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68 선: 보드가 옆쪽을 막으므로 보드 윗변 ↔ 판2 3.3 사이로 넘겨 GH에 꽂음 (커넥터 자리 실물 확인)</text>
