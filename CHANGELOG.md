@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 PCB J10 (GH 6핀)을 SEN68 구성 (ALT_BO)에서 비움 (7b22746, 패드는 남김): cost.md PCB 보드 안 218,453원 (~~219,043~~), 수작업 안보다 17,740원 비쌈, 선택지 줄 −590 (Adafruit SCD41 267,670 = BOM 기본, 업체 조립 1대 259,053), SEN63C 조합 209,838 그대로 (차이 −8,615). DEC-PCB-20 "ALT_BO에서 실장 안 함", 추적표 7b22746 (HW PM 전달) — 문서 영향: docs/cost.md, README.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-25 cost.md SEN63C 조합 209,838원 (~~221,179~~): SEN6x 보드를 안 쓰고 (GH에 바로) QT 2개는 BOM 값에 이미 있어 케이블 단가만 1,800으로 맞춤, PCB 보드 안보다 9,205원 쌈, NOx 없음 그대로 (HW PM 전달) — 문서 영향: docs/cost.md — 반영: ☑
 - [확인] 2026-12-25 cost.md PCB 보드 안을 안 A2에 맞춤: 약 219,043원 (~~207,284~~, 확정 166,506 · 어림 52,537) = SEN6x 보드 8,961 + QT 커넥터 1 → 2개 789 + QT 케이블 50mm 2개 × 1,800 (+2,009), 수작업 안보다 18,330원 비쌈, 선택지 표도 +11,759 (업체 조립 1대 259,643). PCB BOM은 SEN6x 보드를 보유품으로 빼서 다름. 추적표에 실크 326fd06 (HW PM 전달) — 문서 영향: docs/cost.md, README.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-25 PCB 케이스 안 A2 세운 배치 (e196625, 배선 b600f21 그대로): SHT45 X 0.3~18.1 · Y 0.9~26.3 뒷벽 ㄷ자 테이프 (칩 Z 45.2, 뒷벽까지 3.1), SEN6x 보드 SEN68 왼쪽 옆면 X 21.6~23.2 · Z 28.0~45.8, 뒷벽 구멍 Ø10 (10.7, 13.6), QT1 (J7) ← SHT45, QT2 ← SEN6x 보드 (VIN–3Vo, 3.3V), PCB GH J10 안 씀, 안 A1 버림 (도면 계산·실물 확인 전, HW PM 전달)(사용자 "둘 다 세우는 배치로 해줘") — 문서 영향: docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
