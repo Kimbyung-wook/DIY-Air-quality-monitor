@@ -1,8 +1,9 @@
 """기기 상태를 오래 모아 오류를 분석 (24시간 시험용). GET만 씀, 토큰 필요 없음, 표준 라이브러리만.
   python soak_log.py collect <IP> <기록.jsonl> [--hours 24] [--every 30]   이어 쓰기, 끝나면 분석 출력
   python soak_log.py report <기록.jsonl>
+  python soak_log.py i2c <기록-i2c.jsonl>     I2C 사건 분석 (collect가 GET /api/i2c_log를 이어 읽어 옆 파일에 저장)
 """
-import argparse, json, sys, time, urllib.request
+import argparse, json, os, sys, time, urllib.request
 from collections import defaultdict
 
 SENS = ("sen68", "scd41", "sht45", "ze07")
@@ -22,7 +23,85 @@ def hm(t):
     return time.strftime("%m-%d %H:%M:%S", time.localtime(t))
 
 
+def i2c_path(path):
+    return path[:-6] + "-i2c.jsonl" if path.endswith(".jsonl") else path + "-i2c.jsonl"
+
+
+class I2cTail:
+    """/api/i2c_log를 이어 읽음. 기기가 재시작하면(boot_count 바뀜, restart 표시) 0번부터 다시"""
+
+    def __init__(self, path):
+        self.path, self.since, self.boot = path, None, None
+
+    def pull(self, ip, boot, fetch=get):
+        out = []
+        if self.boot is not None and boot != self.boot:
+            self.since = 0
+        for _ in range(40):  # 한 번에 읽는 쪽 수 상한
+            try:
+                d = fetch(ip, "/api/i2c_log" + ("" if self.since is None else f"?since={self.since}"))
+            except Exception:  # 없는 펌웨어(404)·끊김: 다음에 다시
+                break
+            now = time.time()
+            if d.get("restart") or (d.get("lost") and self.since is not None):
+                out.append({"t": round(now, 1), "boot": boot, "gap": d.get("lost", 0), "restart": bool(d.get("restart"))})
+            for e in d["events"]:
+                out.append({"t": round(now - ((d["now_ms"] - e[0]) & 0xFFFFFFFF) / 1000, 2), "boot": boot, "e": e})
+            stuck = d["next"] == self.since
+            self.since, self.boot = d["next"], boot
+            if not d["more"] or stuck:
+                break
+        if out:
+            with open(self.path, "a", encoding="utf-8") as f:
+                f.writelines(json.dumps(x, ensure_ascii=False, separators=(",", ":")) + "\n" for x in out)
+
+
+def i2c_report(path):
+    rows = [json.loads(x) for x in open(path, encoding="utf-8") if x.strip()]
+    ev = [r for r in rows if "e" in r]
+    if not ev:
+        print("I2C 사건 없음"); return
+    print(f"I2C 사건 {len(ev)}개, {hm(ev[0]['t'])} ~ {hm(ev[-1]['t'])}, 놓친 것 {sum(r.get('gap', 0) for r in rows)}개, 부팅 {sorted({r['boot'] for r in ev})}")
+    cnt, low, lows = defaultdict(int), {}, []
+    co2 = fan = None
+    ph, prev_boot = defaultdict(int), None
+    for r in ev:
+        t, (ms, kind, x, y) = r["t"], r["e"][:4]
+        if r["boot"] != prev_boot:
+            low, co2, fan, prev_boot = {}, None, None, r["boot"]
+        if kind == "scan":
+            cnt["점검"] += 1
+            for name, bit in (("SDA", 1), ("SCL", 2)):
+                if y & 4:
+                    continue
+                if not y & bit:
+                    low.setdefault(name, t)
+                elif name in low:
+                    lows.append((name, low[name], t - low.pop(name)))
+        elif kind == "co2":
+            co2 = t
+        elif kind == "fan":
+            fan = t if x == "start" else None
+            print(f"  {hm(t)} 팬 청소 {x}")
+        elif kind == "err":
+            cnt[f"{x} {y}"] += 1
+            ph["CO2 새 값 뒤 " + ("모름" if co2 is None else f"{int((t - co2) // 5) * 5}초대")] += 1
+            if fan is not None:
+                cnt["팬 청소 중 오류"] += 1
+        else:
+            cnt[kind] += 1
+    print("  " + ", ".join(f"{k} {v}" for k, v in sorted(cnt.items())))
+    for name, t in low.items():
+        lows.append((name, t, ev[-1]["t"] - t))
+    print(f"  선 LOW {len(lows)}번" + (" (점검 간격만큼 오차)" if lows else ""))
+    for name, t, d in sorted(lows, key=lambda q: q[1])[:60]:
+        print(f"    {hm(t)} {name} LOW {d:.1f}초")
+    if ph:  # 오류가 SCD41 측정 주기에 몰리는지
+        print("  오류 시점: " + ", ".join(f"{k} {v}" for k, v in sorted(ph.items(), key=lambda q: -q[1])[:12]))
+
+
 def collect(a):
+    tail = I2cTail(i2c_path(a.file))
     end = time.time() + a.hours * 3600
     while time.time() < end:
         t = time.time()
@@ -31,6 +110,7 @@ def collect(a):
             info, st = get(a.ip, "/api/info"), get(a.ip, "/api/status")
             row.update({k: info.get(k) for k in INFO})
             row["v"] = {k: st.get(k) for k in VALS}
+            tail.pull(a.ip, info.get("boot_count"))
         except Exception as e:  # 끊김도 기록
             row["err"] = f"{type(e).__name__}: {e}"[:120]
         with open(a.file, "a", encoding="utf-8") as f:
@@ -107,7 +187,13 @@ if __name__ == "__main__":
     c.add_argument("ip"); c.add_argument("file")
     c.add_argument("--hours", type=float, default=24); c.add_argument("--every", type=float, default=30)
     sp.add_parser("report").add_argument("file")
+    sp.add_parser("i2c").add_argument("file")
     a = p.parse_args()
     if a.cmd == "collect":
         collect(a)
-    report(a.file)
+    if a.cmd == "i2c":
+        i2c_report(a.file)
+    else:
+        report(a.file)
+        if os.path.exists(i2c_path(a.file)):
+            i2c_report(i2c_path(a.file))
