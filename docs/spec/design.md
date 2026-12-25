@@ -844,7 +844,10 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 - 먼저: LED 핀을 3.3V에 물렸을 때 전류를 잼
 - 약 10mA 이하: GPIO 32 (NodeMCU-32S, 옛 S3는 GPIO 13) LEDC PWM 직결
-  - 지금 `env:esp32`는 `AQ_BACKLIGHT_PWM=1`로 실물 동작 중이나 전류는 미측정
+  - 지금 `env:esp32`는 `AQ_BACKLIGHT_PWM=1`로 실물 동작 중이나 전류는 미측정 (LED 핀 전류)
+- 실측 (2026-12-25, `aqmon-2d70` ST7789, 밝기 100%, USB 입력 전체 전류): 화면 켜짐 0.21~0.24A, 꺼짐 0.12~0.14A ([측정](../measurements/2026-12-25-usb-power-fan-clean.md), 5c292d1)
+  - 차이 약 0.1A는 5V 쪽 패널 + 백라이트 합이고 GPIO 32 핀 전류가 아님
+  - 모듈에 백라이트 트랜지스터가 있는지, LED 핀 전류·전압은 여전히 실측 필요
 - 크면: LED 핀을 3V3_MCU에 고정하고 `AQ_BACKLIGHT_PWM=0`으로 빌드
   - 밝기·취침 밝기 메뉴 숨김, 화면 끔은 패널 sleep
 

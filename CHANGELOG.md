@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 이번 ST7789 모듈 J1 열림·TFT VCC = NodeMCU VIN (5V), 화면 켜짐 0.21~0.24A·꺼짐 0.12~0.14A (밝기 100%, 5c292d1)(사용자 "J1 은 열려있어. 디스플레이 전원은 ESP32 의 VIN (5V) 을 주고 있어.") — 문서 영향: docs/spec/decisions.md#dec-pwr-07, docs/spec/design.md, docs/VERIFY_LOG.md#기록 — 반영: ☑
 - [확인] 2026-12-25 켤 때 번쩍임 없음 실물 확인 (`aqmon-2d70` 0.4.1-955b, ST7789만, ILI9341 미확인)(사용자 "번쩍임은 없어졌어.") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/spec/decisions.md#dec-ui-56, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 메뉴 SEN68 '지금 청소' 3회 실행, 세 번 모두 약 12초 뒤 측정 재개·SHT45 NACK 0·선 이상 0 (REQ-SEN-18 중 팬 청소만, 사용자 실행·PM 기록 분석) — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 I2C 점검: 미연결 0x62 NACK 직후 오판을 955b454로 고친 뒤 팬 청소 때 0.5초 → 30초 뒤 60초 복귀 확인 (실제 통신 문제 때 전환 미확인, PM 기록 분석) — 문서 영향: docs/spec/design.md, docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
