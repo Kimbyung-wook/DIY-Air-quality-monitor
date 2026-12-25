@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, 전체 214 = 유효 190 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
-| 실물 확인 | 20 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 8 |
-| 실물 부분 확인 | 22 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 8 |
-| 실물 미확인 | 108 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 14 |
+| 실물 확인 | 21 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 9 |
+| 실물 부분 확인 | 24 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 10 |
+| 실물 미확인 | 105 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 11 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -28,10 +28,10 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 1 | 6 | 1 | 0 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 5 | 16 | 0 | 0 | 0 | 1 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 44 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 8 | 6 | 43 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
@@ -124,10 +124,10 @@
 | REQ-SEN-15 | DES-SEN-05 | — | lib/sensors/fan_clean, lib/sensors/sensor_hub (`fanClean()`, `takeFanCleanSave()`, `setClock()`), src/storage (NVS "aqfan"), src/main.cpp, lib/api (`fan_clean`), src/display/screen_info.cpp (기기 정보) | test_sensors (test_fan_clean_schedule, test_fan_clean_record_restored_unknown_epoch, test_hub_fan_cleaning), test_api (test_info_fan_clean_and_link_stats) | VER-SEN-15 (T) | 구현 · 실물 미확인 |
 | REQ-SEN-16 | DES-SEN-01 | — | lib/sensors (stats()), lib/api (`/api/info` `link`), lib/bridge/info_bridge.h (`fillInfoFromHub`), src/main.cpp | test_sensors, test_api (test_info_fan_clean_and_link_stats), test_bridge (test_info_filled_from_hub) | VER-SEN-16 (T) | 구현 · 실물 미확인[^sen-16] |
 | REQ-SEN-17 | DES-SEN-01, DES-NET-03 | DEC-SEN-10 | lib/sensors (`readings.h` `warm_until_ms`·`learn_until_ms`, sen68_driver 시작 전 data ready 묻기·`setWarm`·팬 세정 PM 예열, scd41_driver 유효 값 2개째, ze07_driver 3분), lib/bridge/readings_bridge.h (`applyWarmup`: NAN·남은 초·상태), lib/ui (`items.h` `itemWarmLeft`·`itemLearning`, `formatWarmLeft`), lib/api (`warmup_s`·`learning`), src/main.cpp (학습 중 경고 판정 안 함), src/display/screen_main.cpp·screen_sensors.cpp ("예열 m:ss"), 시뮬레이터 main_warmup.png·sensors_warmup.png | test_sensors (test_sen68_fresh_start_sets_value_warmup, test_sen68_already_measuring_no_warmup, test_scd41_warmup_until_second_reading), test_bridge (test_warmup_hides_values_and_marks_sensor), test_api (test_status_warmup_fields, test_status_json_matches_schema), test_ui (test_format_warm_left) | VER-SEN-17 (T, H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
-| REQ-SEN-18 | DES-SEN-06 | DEC-SEN-11 | lib/sensors/sensor_actions.h, lib/sensors/sensor_hub (`startAction`·`actionStatus`·`fanState`), sen68·sht45·scd41 드라이버, src/main.cpp (`startSensorAction`) | test_sensors (동작 순서·대기·실패 뒤 재개·동시 실행 막기·동작 사건), test_api (`fan_state`) | VER-SEN-18 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-SEN-18 | DES-SEN-06 | DEC-SEN-11 | lib/sensors/sensor_actions.h, lib/sensors/sensor_hub (`startAction`·`actionStatus`·`fanState`), sen68·sht45·scd41 드라이버, src/main.cpp (`startSensorAction`) | test_sensors (동작 순서·대기·실패 뒤 재개·동시 실행 막기·동작 사건), test_api (`fan_state`) | VER-SEN-18 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 팬 지금 청소만, 2026-12-25)[^sen-18] |
 | REQ-SEN-19 | DES-SEN-06 | DEC-SEN-11 | lib/sensors/sht45_driver (가열·5분 보류), lib/bridge/temp_select.h (`pickTemperature`), lib/ui/sensor_functions (`heatDryNote`) | test_sensors (5분 보류), test_bridge (대체·안내 여섯 경우) | VER-SEN-19 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-SEN-20 | DES-SEN-06, DES-NET-03 | DEC-SEN-11 | lib/sensors/scd41_driver (간격·ASC), lib/ui/settings_model.h·lib/settings/config.cpp (`scd41_fast`·`scd41_asc`, 태그 26·27) | test_sensors, test_settings (0.4.0 저장값 읽기) | VER-SEN-20 (T·M) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-SEN-21 | DES-SEN-07, DES-NET-03 | DEC-SEN-12 | lib/sensors/sensor_hub (`patrolI2c`), lib/sensors/i2c_log.h, lib/api (`buildI2cLog`, `i2c_scan`), firmware/tools/soak_log.py | test_sensors (`test_hub_i2c_patrol*`, 간격 전환·고리 버퍼), test_api (i2c_log 형식·since·최악 크기) | VER-SEN-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-SEN-21 | DES-SEN-07, DES-NET-03 | DEC-SEN-12 | lib/sensors/sensor_hub (`patrolI2c`), lib/sensors/i2c_log.h, lib/api (`buildI2cLog`, `i2c_scan`), firmware/tools/soak_log.py | test_sensors (`test_hub_i2c_patrol*`, 간격 전환·고리 버퍼), test_api (i2c_log 형식·since·최악 크기) | VER-SEN-21 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 팬 청소 때 0.5초 → 60초 복귀, 2026-12-25)[^sen-21] |
 | REQ-SEN-90 | — | — | — | — | — | 폐기 → REQ-SEN-03 (2026-12-05) |
 
 ## 3. 전원 (PWR)
@@ -245,7 +245,7 @@
 | REQ-UI-65 | DES-SEN-05, DES-UI-01 | DEC-UI-52 | lib/sensirion_data (`vocStateMean`), lib/bridge (`applyVocMean`), lib/ui/snapshot.h (`voc_raw_mean`·`voc_raw_now`), src/display (센서 값 화면) | test_sensirion_data (`test_voc_state_mean`), test_bridge (`test_apply_voc_mean`), 시뮬레이터 sensors.png | VER-UI-65 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-66 | DES-UI-05 | DEC-UI-54 | lib/ui/heartbeat.h, src/display/beat_dots, src/display/screen_main.cpp·센서 값 화면, src/main.cpp | test_ui (`test_beat_state`, `test_item_sensor`), 시뮬레이터 main_beat·main_select_beat·sensors_beat | VER-UI-66 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-67 | DES-UI-02 | DEC-UI-55 | lib/ui/sensor_functions, lib/ui/menu, src/display/screen_functions.cpp | test_menu (이동·막힘·2초 누름·설정·복귀 시간), 시뮬레이터 fn_*.png | VER-UI-67 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-59 | — | — | — | — | VER-UI-59 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -412,6 +412,9 @@
 [^st-20]: 2026-12-25, Hub v3·aqmon-2d70, 드라이버 8a4651b. 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (PM 확인, VERIFY_LOG)
 [^st-21]: 2026-12-25, Hub v3·aqmon-2d70 (SCD41 뺀 상태), 드라이버 0830b3d 09:25 설치 → 10:35 SmartThings CLI 조회: capability 목록에 carbonDioxideMeasurement 없음, 나머지는 남고 10:35:42까지 갱신 (PM 확인). 미확인: SCD41을 다시 연결했을 때 칸이 돌아오는지, 프로필이 바뀐 뒤 설정값·자동화 유지, 숨겨진 정확한 시각
 [^sys-07]: SCD41·SHT45가 빠진 부분 시험. 센서 전체 24시간 시험은 남음 (SHT45 더한 시험 12-25 09:40부터 진행 중). 상세 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md)
+[^ui-68]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 이번 화면 ST7789 (`env:esp32_st7789_ota`)만. 사용자 "번쩍임은 없어졌어." 이전 화면 ILI9341 (`env:esp32*`)은 미확인.
+[^sen-18]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 사용자가 '지금 청소' 3회: 세 번 모두 약 12초 뒤 측정 재개, 그동안 SHT45 NACK 0·선 이상 0 (기기 기록 `docs/measurements/2026-12-25-soak-041-i2c.jsonl`). SEN68 재부팅·SHT45 가열 건조·SCD41 동작 (자가 진단·공장 초기화·간격·ASC)은 미확인 (SCD41 미연결).
+[^sen-21]: 2026-12-25, `aqmon-2d70`. af5a957에서 미연결 0x62 ping 직후 선을 바로 읽어 '붙잡힘'으로 오판 (점검 34번 중 23번), 0.5초에서 안 돌아옴 → 955b454 (LOW면 최대 2ms 다시 읽음) 뒤 팬 청소 때 0.5초 → 끝난 30초 뒤 60초 복귀 확인. 실제 통신 문제 때의 전환은 미확인.
 [^st-04]: 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링
 [^st-05]: 2026-12-03, NodeMCU-32S·Hub v3, devices:status에 CO2·온도·PM2.5 값. 나머지 capability·CO는 미확인, ZE07 미연결
 [^st-07]: 2026-12-03, NodeMCU-32S·Hub v3, 센서 상태 "ze07: 없음"
