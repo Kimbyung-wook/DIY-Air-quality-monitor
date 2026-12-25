@@ -55,7 +55,7 @@ OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: �
 VERSION = "v3"                           # 2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3": v2 = 주문본 (d9d49f7, docs/draft/v2/ 동결)
 V1_COMMIT = "4a98b63"
 CASE_DIR = os.path.join(OUT_DIR, VERSION)
-VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 가공 형상 = v2 주문본 d9d49f7 docs/draft/v2/) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
+VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
 DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
 
 
@@ -693,7 +693,8 @@ ZE_X0 = {"center": (CLR_SIDE + IW - CLR_SIDE) / 2 - ZE_L / 2, "edge": 1.0, "wall
          "hole": HOLE_XC - HOLE_W / 2 - 0.3 - ZE_L}[ZE_POS]
 # ~~57.5~~ (2026-12-05 위로 2, QT② 플러그). 2026-12-12 점퍼 안 B: 위 컷아웃 76 아래로 넣으려면 6.4 내려야 하나 판3 SEN68·SHT45 스택·QT② 플러그와
 # 겹침 → 사용자 결정 (그림 10): SEN68 위 끝까지만 내리고 (~~59.5~~ → 56.2) 위 컷아웃으로 나오는 PCB 2.6·핀 1개는 굽혀 정리
-ZE_Y0 = SEN_Y0 + SEN_L   # 2026-12-12 사용자 "ZE07-CO는 SEN68 에 닿을 만큼만 내리자": SEN68 위 끝 56.2 (~~59.5~~). 핀·선은 굽혀 정리 (사용자)
+ZE_UP = 3.0   # 2026-12-25 사용자 "폴드 판에서 ZE07을 배치해보니, 좀 더 위로 올려야겠더라" → "3mm 올리기" (v3, v2 주문본은 0)
+ZE_Y0 = SEN_Y0 + SEN_L + ZE_UP   # 59.2 = SEN68 위 끝 + 3 (~~56.2~~). 2026-12-12 사용자 "ZE07-CO는 SEN68 에 닿을 만큼만 내리자": SEN68 위 끝 56.2 (~~59.5~~). 핀·선은 굽혀 정리 (사용자)
 # 90° 돌림 (2026-12-04 사용자): 25.4 (길이)가 X, 22.4 (폭)이 Y
 PARTS = [
     ("P1", MCU, MCU_X0, MCU_X0 + MCU_L, MCU_Y0, MCU_Y0 + MCU_W, TAPE_T + MCU_T, "NodeMCU-32S", ""),
@@ -1707,7 +1708,16 @@ def check():
             pins = [y for _n, x, y in ZE_PINS if n4[0] <= x <= n4[1] and y > P12_NOTCH[2]] if p[7] == "ZE07-CO" else []
             ok.append(f"판2 {p[7]} 위 끝 Y {p[5]:.1f} > 컷아웃 {P12_NOTCH[2]:g} → PCB {p[5] - P12_NOTCH[2]:.1f}가 컷아웃 위로 나옴"
                       + (f", 판 없는 핀 {len(pins)}개 (Y {', '.join(f'{y:.1f}' for y in pins)})" if pins else "")
-                      + f" (2026-12-12 사용자 \"SEN68에 닿을 만큼만 내리자\", 핀·선은 굽혀 정리, 검토 그림 10)")
+                      + f" (2026-12-12 SEN68 위 끝까지 내림 → 2026-12-25 사용자 \"3mm 올리기\", 핀·선은 굽혀 정리)")
+            # 2026-12-25: 위 컷아웃으로 TFT 점퍼를 꽂을 때 (하우징이 위에서 핀 줄 Y까지 내려옴) 뒤쪽 한계 = 컷아웃에 드러난 ZE07 핀 끝
+            if TFT_JUMPER and p[7] == "ZE07-CO":
+                tip = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT
+                need = DUPONT_L + 2 * WIRE_D
+                inway = [n for n, x, y in ZE_PINS if y + 0.32 > _pin_row - DUPONT_W / 2 and _hc - 7 * DUPONT_W < x < _hc + 7 * DUPONT_W]
+                room = Z_P2B - (ZE_PIN_IN if inway else 0.0) - tip
+                (warn if room < need - 1e-9 else ok).append(
+                    f"TFT 점퍼 꽂을 자리 ↔ 컷아웃에 드러난 ZE07 핀 {', '.join(map(str, inway)) or '없음'} (핀 길이 {ZE_PIN_IN:g}): TFT 핀 끝 Z {tip:.1f} ↔ {tip + room:.1f} = {room:.1f}, "
+                    f"필요 {need:.1f} (하우징 {DUPONT_L:g} + 선 꺾임 {2 * WIRE_D:.1f} 3)). PCB 앞면까지는 {Z_P2B - tip:.1f}")
     # 판1 ZE07 핀 끝 따냄
     for x0, x1, y0, y1, lab in P1_CUTS:
         r = (x0, x1, y0, y1)

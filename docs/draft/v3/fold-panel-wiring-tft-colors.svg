@@ -110,7 +110,7 @@
 <circle cx="2138.0" cy="656.0" r="107.5" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <circle cx="2084.0" cy="1013.0" r="35.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="2163.0" y="973.0" width="80.0" height="80.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
-<circle cx="2027.7" cy="418.8" r="60.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
+<circle cx="2027.7" cy="388.8" r="60.0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1856.9" y="628.0" width="70.0" height="70.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1788.0" y="964.0" width="100.0" height="100.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
 <rect x="1856.9" y="628.0" width="70.0" height="70.0" rx="0" fill="#ffffff" stroke="#9e9e9e" stroke-width="1.2" stroke-dasharray="5 3"/>
@@ -309,29 +309,29 @@
 <circle cx="1426.9" cy="883.0" r="6.0" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <text x="1426.9" y="903.0" font-size="8" font-weight="700" fill="#ffffff" text-anchor="middle" >SDA</text>
 <text x="1393.0" y="834.0" font-size="9" font-weight="700" fill="#c62828" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">▲ SCD41 핀 순서 VCC·GND·SCL·SDA</text>
-<rect x="1149.0" y="304.0" width="254.0" height="224.0" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5" filter="url(#sh)"/>
-<circle cx="1275.3" cy="418.8" r="100.0" fill="url(#zecan)" stroke="#78909c" stroke-width="1.5" />
-<circle cx="1275.3" cy="418.8" r="48.0" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1" />
-<text x="1275.3" y="414.8" font-size="13" font-weight="700" fill="#37474f" text-anchor="middle" >ZE07-CO</text>
-<text x="1275.3" y="431.8" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle" >5V · UART 9600</text>
-<circle cx="1390.0" cy="418.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1390.0" cy="398.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1390.0" cy="378.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1390.0" cy="358.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1390.0" cy="338.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="322.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="342.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="362.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1170.0" y="356.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">8 TXD</text>
-<circle cx="1162.0" cy="382.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="402.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="422.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="442.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="462.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
-<circle cx="1162.0" cy="482.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1170.0" y="476.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">14 GND</text>
-<circle cx="1162.0" cy="502.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
-<text x="1170.0" y="496.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">15 Vin</text>
+<rect x="1149.0" y="274.0" width="254.0" height="224.0" rx="4" fill="#1565c0" stroke="#0d47a1" stroke-width="1.5" filter="url(#sh)"/>
+<circle cx="1275.3" cy="388.8" r="100.0" fill="url(#zecan)" stroke="#78909c" stroke-width="1.5" />
+<circle cx="1275.3" cy="388.8" r="48.0" fill="#cfd8dc" stroke="#90a4ae" stroke-width="1" />
+<text x="1275.3" y="384.8" font-size="13" font-weight="700" fill="#37474f" text-anchor="middle" >ZE07-CO</text>
+<text x="1275.3" y="401.8" font-size="9" font-weight="400" fill="#37474f" text-anchor="middle" >5V · UART 9600</text>
+<circle cx="1390.0" cy="388.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1390.0" cy="368.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1390.0" cy="348.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1390.0" cy="328.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1390.0" cy="308.8" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="292.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="312.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="332.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1170.0" y="326.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">8 TXD</text>
+<circle cx="1162.0" cy="352.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="372.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="392.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="412.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="432.0" r="3.0" fill="#8d7a3c" stroke="#6b5a1e" stroke-width="0.8" />
+<circle cx="1162.0" cy="452.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1170.0" y="446.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">14 GND</text>
+<circle cx="1162.0" cy="472.0" r="4.5" fill="#d4af37" stroke="#6b5a1e" stroke-width="0.8" />
+<text x="1170.0" y="466.0" font-size="8" font-weight="700" fill="#fff" text-anchor="start" stroke="#0d47a1" stroke-width="3" paint-order="stroke">15 Vin</text>
 <rect x="2010.0" y="528.0" width="256.0" height="552.0" rx="6" fill="url(#sen)" stroke="#1f2427" stroke-width="1.5" filter="url(#sh)"/>
 <text x="2179.0" y="796.0" font-size="18" font-weight="700" fill="#eceff1" text-anchor="middle" >SEN68</text>
 <text x="2179.0" y="816.0" font-size="10" font-weight="400" fill="#cfd8dc" text-anchor="middle" >PM·VOC·NOx·HCHO</text>
@@ -417,15 +417,15 @@
 <polyline points="880.0,349.0 949.5,349.0 949.5,618.0 823.0,618.0 823.0,727.0 832.0,727.0 832.0,733.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="880.0,349.0 949.5,349.0 949.5,618.0 823.0,618.0 823.0,727.0 832.0,727.0 832.0,733.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="880.0,349.0 949.5,349.0 949.5,618.0 823.0,618.0 823.0,727.0 832.0,727.0 832.0,733.0" fill="none" stroke="#78909c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,502.0 1132.0,502.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1162.0,502.0 1132.0,502.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,502.0 1132.0,502.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,482.0 1140.0,482.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1162.0,482.0 1140.0,482.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,482.0 1140.0,482.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,362.0 1124.0,362.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
-<polyline points="1162.0,362.0 1124.0,362.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
-<polyline points="1162.0,362.0 1124.0,362.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,472.0 1132.0,472.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1162.0,472.0 1132.0,472.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,472.0 1132.0,472.0 1132.0,466.0 1045.0,466.0 940.0,466.0 942.0,466.0 942.0,567.1 920.0,567.1" fill="none" stroke="#b71c1c" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,452.0 1140.0,452.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1162.0,452.0 1140.0,452.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,452.0 1140.0,452.0 1140.0,460.0 1045.0,460.0 940.0,460.0 944.0,460.0 944.0,559.1 920.0,559.1" fill="none" stroke="#263238" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,332.0 1124.0,332.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
+<polyline points="1162.0,332.0 1124.0,332.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline points="1162.0,332.0 1124.0,332.0 1124.0,454.0 1045.0,454.0 940.0,454.0 946.0,454.0 946.0,614.0 813.0,614.0 813.0,895.0 654.2,895.0 654.2,967.0" fill="none" stroke="#2e7d32" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="936.0,524.0 933.0,524.0 933.0,543.7 920.0,543.7" fill="none" stroke="#000" stroke-opacity=".25" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" transform="translate(1,1.5)"/>
 <polyline points="936.0,524.0 933.0,524.0 933.0,543.7 920.0,543.7" fill="none" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"/>
 <polyline points="936.0,524.0 933.0,524.0 933.0,543.7 920.0,543.7" fill="none" stroke="#ff6d00" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/>
@@ -462,11 +462,11 @@
 <circle cx="806.6" cy="733.0" r="3.6" fill="#78909c" stroke="#111" stroke-width="1" />
 <circle cx="880.0" cy="349.0" r="3.6" fill="#78909c" stroke="#111" stroke-width="1" />
 <circle cx="832.0" cy="733.0" r="3.6" fill="#78909c" stroke="#111" stroke-width="1" />
-<circle cx="1162.0" cy="502.0" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
+<circle cx="1162.0" cy="472.0" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
 <circle cx="920.0" cy="567.1" r="3.6" fill="#b71c1c" stroke="#111" stroke-width="1" />
-<circle cx="1162.0" cy="482.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
+<circle cx="1162.0" cy="452.0" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
 <circle cx="920.0" cy="559.1" r="3.6" fill="#263238" stroke="#111" stroke-width="1" />
-<circle cx="1162.0" cy="362.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
+<circle cx="1162.0" cy="332.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
 <circle cx="654.2" cy="967.0" r="3.6" fill="#2e7d32" stroke="#111" stroke-width="1" />
 <circle cx="936.0" cy="524.0" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
 <circle cx="920.0" cy="543.7" r="3.6" fill="#ff6d00" stroke="#111" stroke-width="1" />
@@ -657,5 +657,5 @@
 <text x="420.0" y="1428.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 노랑 점선 = 양면 폼 테이프 1T 자리 (부품 ↔ 판): 판1 NodeMCU·1000µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45. ZE07은 핀을 판2에 박음, 브레이크아웃은 핀헤더 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T</text>
 <text x="420.0" y="1450.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)</text>
 <text x="420.0" y="1472.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >· ▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3)</text>
-<text x="2344.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 가공 형상 = v2 주문본 d9d49f7 docs/draft/v2/) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
+<text x="2344.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 </svg>
