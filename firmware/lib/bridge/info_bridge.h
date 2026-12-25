@@ -18,6 +18,17 @@ inline const char* frcStatusKey(sensors::FrcResult::Status s) {
 }
 
 // 허브에서 FRC 결과·팬 세정 기록·센서 통신 통계를 InfoExtra에 채운다 (나머지 칸은 그대로)
+// SEN68 VOC 기록용 (사용자 2026-12-25): Readings → /api/info "voc_debug" (시각은 millis 기준 경과 초)
+inline void fillVocDebug(const sensors::Readings& r, uint32_t now_ms, api::VocDebug* v) {
+  v->has_raw = r.sen68_raw_ms != 0;
+  v->raw_voc = r.sen68_raw_voc;
+  v->raw_nox = r.sen68_raw_nox;
+  v->raw_age_s = v->has_raw ? (now_ms - r.sen68_raw_ms) / 1000 : 0;
+  v->has_state = r.sen68_voc_state_ms != 0;
+  for (int i = 0; i < 8; ++i) v->state[i] = r.sen68_voc_state[i];
+  v->state_age_s = v->has_state ? (now_ms - r.sen68_voc_state_ms) / 1000 : 0;
+}
+
 inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {
   const sensors::FrcResult& r = hub.frcResult();
   x->frc_status = frcStatusKey(r.status);

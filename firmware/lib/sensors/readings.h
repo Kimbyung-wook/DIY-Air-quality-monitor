@@ -48,6 +48,14 @@ struct Readings {
 
   Raw raw;
 
+  // SEN68 VOC 기록용 (사용자 2026-12-25, 24시간 시험에서 장기 평균을 쓸 수 있는지 보려고. 화면·/api/status엔 안 씀)
+  //   read_measured_raw_values 0x0455 (v1.0 §4.8.11): Raw VOC·NOx ticks (uint16, 0xFFFF = 없음)
+  //   get_voc_algorithm_state 0x6181 (v1.0 §4.8.28): 8바이트 그대로 (뜻은 문서에 없음 → 해석 안 함)
+  uint16_t sen68_raw_voc = 0xFFFF, sen68_raw_nox = 0xFFFF;
+  uint32_t sen68_raw_ms = 0;         // 마지막으로 읽은 시각 (millis), 0 = 아직 없음
+  uint8_t sen68_voc_state[8] = {};
+  uint32_t sen68_voc_state_ms = 0;   // 0 = 아직 없음
+
   // 예열 끝 시각 (millis, 0 = 예열 없음). 이때까지 값은 화면·API·기록에 안 냄 (bridge::applyWarmup)
   uint32_t warm_until_ms[kWarmCount] = {};
   // 학습(안정화) 끝 시각: 값은 내지만 경고 판정은 안 함 (VOC 1시간·NOx 6시간, SEN6x v1.0 Table 4)

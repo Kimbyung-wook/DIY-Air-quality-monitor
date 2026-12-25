@@ -24,6 +24,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->hub_registered = c.hub_host[0] != '\0';
   // FRC 결과·팬 세정 기록·센서 통신 통계 (lib/bridge/info_bridge.h, REQ-NET-09·REQ-SEN-16)
   bridge::fillInfoFromHub(hub_, x);
+  bridge::fillVocDebug(hub_.readings(), millis(), &x->voc_debug);  // SEN68 VOC 기록용 (사용자 2026-12-25)
   x->tz_offset_min = c.tz_offset_min;
   // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)
   x->free_heap_min_boot = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);

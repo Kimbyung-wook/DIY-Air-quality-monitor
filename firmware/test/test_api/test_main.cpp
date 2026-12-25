@@ -823,6 +823,36 @@ void reportMargin(const char* name, size_t n) {
 // 최악 크기: 모든 카운터 UINT32_MAX, 문자열은 고정 길이 칸을 꽉 채우고 JSON 이스케이프가 가장 긴 글자(\u0001 → 6바이트),
 // 실수는 -FLT_MAX (지수 표기). 3072B 응답 버퍼(Service::kBufSize)에 들어가야 함
 // 2026-12-04 native 측정: /api/info 1354 B (여유 1717 B), /api/status 404 B (여유 2667 B), /api/settings 1101 B (여유 1970 B)
+// SEN68 VOC 기록용 (사용자 2026-12-25): 없으면 null, 상태는 16진수 원본
+void test_info_voc_debug() {
+  ui::Snapshot s;
+  InfoExtra x;
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_TRUE(d["voc_debug"].is<JsonObject>());
+  TEST_ASSERT_TRUE(d["voc_debug"]["raw_voc"].isNull());
+  TEST_ASSERT_TRUE(d["voc_debug"]["raw_age_s"].isNull());
+  TEST_ASSERT_TRUE(d["voc_debug"]["state"].isNull());
+  x.voc_debug.has_raw = true;
+  x.voc_debug.raw_voc = 30123;
+  x.voc_debug.raw_nox = 0xFFFF;  // 센서가 값 없음
+  x.voc_debug.raw_age_s = 2;
+  x.voc_debug.has_state = true;
+  const uint8_t st[8] = {0x00, 0x01, 0xab, 0xcd, 0x10, 0x20, 0xfe, 0xff};
+  for (int i = 0; i < 8; ++i) x.voc_debug.state[i] = st[i];
+  x.voc_debug.state_age_s = 45;
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  JsonDocument e;
+  TEST_ASSERT_TRUE(deserializeJson(e, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(30123, e["voc_debug"]["raw_voc"].as<int>());
+  TEST_ASSERT_TRUE(e["voc_debug"]["raw_nox"].isNull());
+  TEST_ASSERT_EQUAL(2, e["voc_debug"]["raw_age_s"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("0001abcd1020feff", e["voc_debug"]["state"].as<const char*>());
+  TEST_ASSERT_EQUAL(45, e["voc_debug"]["state_age_s"].as<int>());
+}
+
 void test_info_worst_case_fits_buffer() {
   static char variant[8], product[16], mac[18], ip[16], fw[33], host[11], id[5];
   fill(variant, sizeof variant, '\x01');   // sensors::Readings::scd41_variant[8] (센서 바이트 그대로)
@@ -868,6 +898,9 @@ void test_info_worst_case_fits_buffer() {
   x.i2c_recoveries = x.ze07_frames = x.ze07_bad_frames = UINT32_MAX;
   x.free_heap_min_boot = x.heap_max_block = x.hist_iram_bytes = UINT32_MAX;
   x.http_ok = x.http_fail = x.push_ok = x.push_fail = UINT32_MAX;
+  x.voc_debug.has_raw = x.voc_debug.has_state = true;
+  x.voc_debug.raw_voc = x.voc_debug.raw_nox = 65534;
+  x.voc_debug.raw_age_s = x.voc_debug.state_age_s = UINT32_MAX;
 
   static char buf[Service::kBufSize];
   const size_t n = buildInfo(s, x, buf, sizeof buf);
@@ -966,6 +999,7 @@ int main(int, char**) {
   RUN_TEST(test_deep_nesting_400);
   RUN_TEST(test_settings_get_post_roundtrip);
   RUN_TEST(test_info_worst_case_fits_buffer);
+  RUN_TEST(test_info_voc_debug);
   RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);

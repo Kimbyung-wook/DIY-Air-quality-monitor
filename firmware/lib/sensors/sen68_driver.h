@@ -10,6 +10,10 @@
 //   read_device_status 0xD206  20ms, uint32 (2워드). 오류 비트는 읽어도 안 지워짐(sticky)
 //     bit 4 팬 오류, 6 RH/T 오류, 7 가스(VOC/NOx) 오류, 10 HCHO 오류, 11 PM 오류 → 오류
 //     bit 21 팬 속도 경고 → 경고만 (상태는 Ok 유지)
+//   read_measured_raw_values 0x0455  20ms, 4워드 [RH, T, Raw VOC, Raw NOx] (v1.0 §4.8.11)
+//   get_voc_algorithm_state 0x6181  20ms, 8바이트 (4워드, v1.0 §4.8.28). Set(같은 코드 + 인자)은 쓰지 않음
+//     둘 다 기록용 (사용자 2026-12-25): 측정값을 먼저 읽은 뒤에만 (데이터 준비 플래그는 측정값 읽기로 지워짐).
+//     실패해도 통신 통계에 세기만 하고 상태·재시도·재초기화·버스 복구에는 영향 없음
 //   NOx 지수: 시작 후 10~11초 0x7FFF / HCHO: 전원 후 첫 측정 시작부터 60초 0xFFFF → Warmup
 //
 // 측정은 끄지 않는다 (DEC-SEN-04: VOC/NOx 알고리즘은 연속 측정 전제). stop_measurement(0x0104)는
@@ -46,6 +50,7 @@ class Sen68Driver : public DriverBase {
   static const uint32_t kNoxWarmMs = 300000;      // Table 4 p.7 SRAW_NOx <300 s
   static const uint32_t kNoxLearnMs = 21600000;   // Table 4 p.7 NOx Index 사양까지 <6 h
   static const uint32_t kHchoWarmMs = 600000;     // Table 7 p.9 start-up time 10 min (사양 안으로)
+  static const uint32_t kVocStateEveryMs = 60000;  // VOC 알고리즘 상태 읽기 주기 (기록용)
   static const uint8_t kProbeTries = 6;           // 시작 전 data ready 묻기 (250ms 간격 ≈ 1.3초, 측정 주기 1초보다 길게)
 
   Sen68Driver(I2cBus& bus, Readings& out) : bus_(bus), out_(out) {}
@@ -75,8 +80,10 @@ class Sen68Driver : public DriverBase {
   enum Step : uint8_t {
     kName, kNameRead, kSerial, kSerialRead, kOffset, kProbe, kProbeRead, kStart, kStarted,
     kIdle, kReadyRead, kValues, kValuesRead, kStatusRead, kOffsetDone,
-    kCleanStop, kCleanFan, kCleanStart
+    kCleanStop, kCleanFan, kCleanStart,
+    kRaw, kRawRead, kVocState, kVocStateRead  // 측정값 다음 기록용 읽기 (실패해도 측정에 영향 없음)
   };
+  void extraDone(uint32_t now);  // 기록용 읽기 끝: 측정값 읽은 시각 + kPollMs에 다음 측정
   void clearValues() override;
   void restart() override;
   void readValues(uint32_t now);
@@ -98,6 +105,8 @@ class Sen68Driver : public DriverBase {
   void setWarm(uint32_t now);
   uint32_t last_data_ms_ = 0;  // 마지막 새 값 (또는 시작) 시각
   uint32_t next_status_ms_ = 0;
+  uint32_t values_ms_ = 0;      // 마지막 측정값 읽은 시각
+  uint32_t next_voc_state_ms_ = 0;
   bool cleaning_ = false;
   CleanResult clean_result_ = CleanResult::None;
 };

@@ -22,6 +22,8 @@ static void fakeSen68(FakeI2c& bus) {
   // PM 3.2 / 5.1 / 6.0 / 6.8, RH 42.30, T 23.41, VOC 102, NOx 1, HCHO 12.5
   d.respondWords(0x0467, {32, 51, 60, 68, 4230, 4682, 1020, 10, 125});
   d.respondWords(0xD210, {0, 0});
+  d.respondWords(0x0455, {4230, 4682, 30123, 16456});  // 원시값: RH, T, Raw VOC, Raw NOx
+  d.respondWords(0x6181, {0x0102, 0x0304, 0x0506, 0x0708});  // VOC 알고리즘 상태 8바이트
 }
 
 static void fakeScd41(FakeI2c& bus) {
@@ -191,6 +193,58 @@ void test_sen68_missing() {
   TEST_ASSERT_FALSE(d.takeRecoveryRequest());  // 그 뒤로는 아예 없는 장치 때문에 복구하지 않음
   TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(d.state()));
   TEST_ASSERT_TRUE(isnan(r.pm25));
+}
+
+// 기록용 원시값·VOC 알고리즘 상태 (사용자 2026-12-25): 측정값 다음에 읽고, 측정값은 빠지지 않음
+void test_sen68_raw_and_voc_state() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 3000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_EQUAL_UINT16(30123, r.sen68_raw_voc);
+  TEST_ASSERT_EQUAL_UINT16(16456, r.sen68_raw_nox);
+  TEST_ASSERT_TRUE(r.sen68_raw_ms > 0);
+  const uint8_t want[8] = {1, 2, 3, 4, 5, 6, 7, 8};
+  TEST_ASSERT_EQUAL_UINT8_ARRAY(want, r.sen68_voc_state, 8);
+  const FakeI2c::Device& dev = bus.device(Sen68Driver::kAddr);
+  TEST_ASSERT_EQUAL(1, dev.countCommand(0x6181));
+  // 측정값 읽기 다음에만: 0x0455 바로 앞 명령은 늘 0x0467
+  const std::vector<uint16_t> c = dev.commands();
+  for (size_t i = 0; i < c.size(); ++i)
+    if (c[i] == 0x0455) TEST_ASSERT_EQUAL_HEX16(0x0467, c[i - 1]);
+  for (size_t i = 0; i < dev.writes.size(); ++i)  // Set(인자 붙은 0x6181)은 보내지 않음
+    if (dev.code(dev.writes[i]) == 0x6181) TEST_ASSERT_EQUAL(2u, dev.writes[i].size());
+  const uint32_t ok0 = d.stats().ok;
+  run(d, t, 63100);  // 60초: 측정값은 거의 매초, 상태는 60초에 한 번 더
+  TEST_ASSERT_EQUAL(2, dev.countCommand(0x6181));
+  TEST_ASSERT_TRUE(d.stats().ok - ok0 >= 56);  // 측정 주기(1초 + 준비 확인·읽기 약 50ms)가 밀리지 않음: 60초에 57번
+  TEST_ASSERT_EQUAL(dev.countCommand(0x0467), dev.countCommand(0x0455));
+}
+
+// 기록용 읽기가 실패해도 측정·상태·복구에는 영향 없음, 통신 통계에는 보임
+void test_sen68_raw_failure_harmless() {
+  FakeI2c bus;
+  fakeSen68(bus);
+  bus.device(Sen68Driver::kAddr).responses.erase(0x0455);  // 원시값 읽기 → 읽기 NACK
+  bus.device(Sen68Driver::kAddr).responses.erase(0x6181);
+  Readings r;
+  Sen68Driver d(bus, r);
+  uint32_t t = 0;
+  d.begin(t);
+  run(d, t, 20000);
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, 5.1f, r.pm25);
+  TEST_ASSERT_FALSE(d.takeRecoveryRequest());
+  TEST_ASSERT_EQUAL_UINT32(0, d.stats().restarts);
+  TEST_ASSERT_TRUE(d.stats().nack >= 15);  // 숨기지 않음
+  TEST_ASSERT_TRUE(d.stats().ok >= 15);
+  TEST_ASSERT_EQUAL_UINT16(0xFFFF, r.sen68_raw_voc);
+  TEST_ASSERT_EQUAL_UINT32(0, r.sen68_raw_ms);
+  TEST_ASSERT_EQUAL_UINT32(0, r.sen68_voc_state_ms);
 }
 
 void test_sen68_nack_error_and_recover() {
@@ -853,6 +907,8 @@ int main(int, char**) {
   RUN_TEST(test_scd41_warmup_until_second_reading);
   RUN_TEST(test_sen68_crc_error_retried);
   RUN_TEST(test_sen68_missing);
+  RUN_TEST(test_sen68_raw_and_voc_state);
+  RUN_TEST(test_sen68_raw_failure_harmless);
   RUN_TEST(test_sen68_nack_error_and_recover);
   RUN_TEST(test_sen68_timeout);
   RUN_TEST(test_sen68_status_register);

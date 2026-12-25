@@ -61,6 +61,16 @@ struct FanCleanInfo {
   bool running = false;     // 지금 세정 중
 };
 
+// SEN68 VOC 기록용 (사용자 2026-12-25): /api/info "voc_debug". 해석하지 않은 원본 (age_s 0xFFFFFFFF = 없음)
+struct VocDebug {
+  bool has_raw = false;
+  uint16_t raw_voc = 0xFFFF, raw_nox = 0xFFFF;  // 0xFFFF = 센서가 값 없음
+  uint32_t raw_age_s = 0;
+  bool has_state = false;
+  uint8_t state[8] = {};
+  uint32_t state_age_s = 0;
+};
+
 struct InfoExtra {
   const char* reset_reason = "unknown";
   uint32_t boot_count = 0;
@@ -84,6 +94,7 @@ struct InfoExtra {
   uint32_t hist_iram_bytes = 0;     // 그래프 점 버퍼 중 IRAM에 잡힌 바이트 (나머지는 일반 RAM)
   // 송신 (0.3.2): HTTP 응답·허브 푸시. fail = 시간 초과(메모리 부족·상대가 안 받음) + 소켓 오류·연결 실패
   uint32_t http_ok = 0, http_fail = 0, push_ok = 0, push_fail = 0;
+  VocDebug voc_debug;
 };
 
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };

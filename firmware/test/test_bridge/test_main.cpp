@@ -12,6 +12,28 @@
 void setUp() {}
 void tearDown() {}
 
+// SEN68 VOC 기록용 (사용자 2026-12-25): 없으면 has_* false, 경과 초는 millis 차이
+void test_fill_voc_debug() {
+  sensors::Readings r;
+  api::VocDebug v;
+  bridge::fillVocDebug(r, 5000, &v);
+  TEST_ASSERT_FALSE(v.has_raw);
+  TEST_ASSERT_FALSE(v.has_state);
+  r.sen68_raw_voc = 30123;
+  r.sen68_raw_nox = 16456;
+  r.sen68_raw_ms = 1000;
+  r.sen68_voc_state[0] = 0xAB;
+  r.sen68_voc_state_ms = 2000;
+  bridge::fillVocDebug(r, 63500, &v);
+  TEST_ASSERT_TRUE(v.has_raw);
+  TEST_ASSERT_EQUAL_UINT16(30123, v.raw_voc);
+  TEST_ASSERT_EQUAL_UINT16(16456, v.raw_nox);
+  TEST_ASSERT_EQUAL_UINT32(62, v.raw_age_s);
+  TEST_ASSERT_TRUE(v.has_state);
+  TEST_ASSERT_EQUAL_HEX8(0xAB, v.state[0]);
+  TEST_ASSERT_EQUAL_UINT32(61, v.state_age_s);
+}
+
 void test_values_states_and_raw_are_copied() {
   sensors::Readings r;
   r.pm25 = 5.1f;
@@ -258,6 +280,7 @@ void test_warmup_hides_values_and_marks_sensor() {
 
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_fill_voc_debug);
   RUN_TEST(test_values_states_and_raw_are_copied);
   RUN_TEST(test_temp_prefers_sht45_when_ok_or_warming);
   RUN_TEST(test_temp_falls_back_to_sen68_when_sht45_missing_or_error);

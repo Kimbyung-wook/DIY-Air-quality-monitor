@@ -14,6 +14,8 @@ const uint16_t kCmdDataReady = 0x0202;
 const uint16_t kCmdReadValues = 0x0467;
 const uint16_t kCmdStop = 0x0104;        // 자동 팬 세정 때만
 const uint16_t kCmdFanCleaning = 0x5607;  // idle에서만
+const uint16_t kCmdReadRaw = 0x0455;      // 기록용 (Raw VOC·NOx)
+const uint16_t kCmdGetVocState = 0x6181;  // 기록용, 인자 없이 = Get (인자 8바이트를 붙이면 Set → 보내지 않음)
 const uint16_t kCmdReadClearStatus = 0xD210;  // 읽고 지움: 오류가 계속되면 다음 읽기에도 다시 보임
 const uint32_t kCmdWaitMs = 20;
 const uint32_t kStartWaitMs = 50;
@@ -128,8 +130,14 @@ void Sen68Driver::readValues(uint32_t now) {
   const bool status_err = (out_.sen68_status & kStatusErrorMask) != 0;
   // 상태 레지스터 오류는 값을 지우지 않는다 (센서 자체가 알린 오류, 방금 읽은 값 유지)
   enter(status_err ? State::Error : (warm ? State::Ok : State::Warmup), /*clear_values=*/false);
+  values_ms_ = now;
+  step_ = kRaw;  // 기록용 원시값 (측정값을 먼저 읽었으니 준비 플래그와 상관없음)
+}
+
+void Sen68Driver::extraDone(uint32_t now) {
   step_ = kIdle;
-  waitMs(now, kPollMs);
+  const uint32_t next = values_ms_ + kPollMs;
+  waitMs(now, timeReached(now, next) ? 0 : next - now);
 }
 
 void Sen68Driver::poll(uint32_t now) {
@@ -190,6 +198,7 @@ void Sen68Driver::poll(uint32_t now) {
       start_ms_ = now;
       last_data_ms_ = now;
       next_status_ms_ = now + kStatusEveryMs;
+      next_voc_state_ms_ = now;  // 첫 측정값 다음에 한 번, 그 뒤 60초마다
       out_.sen68_status = 0;
       ever_ok_ = true;
       enter(State::Warmup);
@@ -234,6 +243,44 @@ void Sen68Driver::poll(uint32_t now) {
       return waitMs(now, kCmdWaitMs);
     case kValuesRead:
       return readValues(now);
+    // 기록용 읽기 (사용자 2026-12-25): 실패는 count만 (통신 통계에 보이게), failRun·상태 변경·복구 요청 없음
+    case kRaw:
+      if (!sendCommand(bus_, kAddr, kCmdReadRaw)) return count(Xfer::Nack), extraDone(now);
+      step_ = kRawRead;
+      return waitMs(now, kCmdWaitMs);
+    case kRawRead: {
+      uint16_t w[4];
+      x = readWords(bus_, kAddr, w, 4);
+      if (x == Xfer::Ok) {
+        out_.sen68_raw_voc = w[2];
+        out_.sen68_raw_nox = w[3];
+        out_.sen68_raw_ms = now ? now : 1;
+      } else {
+        count(x);
+      }
+      if (!timeReached(now, next_voc_state_ms_)) return extraDone(now);
+      step_ = kVocState;
+      return;
+    }
+    case kVocState:
+      next_voc_state_ms_ = now + kVocStateEveryMs;
+      if (!sendCommand(bus_, kAddr, kCmdGetVocState)) return count(Xfer::Nack), extraDone(now);
+      step_ = kVocStateRead;
+      return waitMs(now, kCmdWaitMs);
+    case kVocStateRead: {
+      uint16_t w[4];
+      x = readWords(bus_, kAddr, w, 4);
+      if (x == Xfer::Ok) {
+        for (int i = 0; i < 4; ++i) {
+          out_.sen68_voc_state[2 * i] = static_cast<uint8_t>(w[i] >> 8);
+          out_.sen68_voc_state[2 * i + 1] = static_cast<uint8_t>(w[i] & 0xFF);
+        }
+        out_.sen68_voc_state_ms = now ? now : 1;
+      } else {
+        count(x);
+      }
+      return extraDone(now);
+    }
     case kCleanStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
       fails_ = 0;

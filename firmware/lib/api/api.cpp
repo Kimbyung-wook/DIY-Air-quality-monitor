@@ -297,6 +297,24 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   nt["push_ok"] = x.push_ok;
   nt["push_fail"] = x.push_fail;
   o["free_psram"] = s.free_psram;
+  // SEN68 VOC 기록용 (사용자 2026-12-25): raw_voc·raw_nox ticks, VOC 알고리즘 상태 8바이트 16진수 원본, 읽은 지 초
+  const VocDebug& vd = x.voc_debug;
+  JsonObject vo = o["voc_debug"].to<JsonObject>();
+  if (vd.has_raw && vd.raw_voc != 0xFFFF) vo["raw_voc"] = vd.raw_voc;
+  else vo["raw_voc"] = nullptr;
+  if (vd.has_raw && vd.raw_nox != 0xFFFF) vo["raw_nox"] = vd.raw_nox;
+  else vo["raw_nox"] = nullptr;
+  if (vd.has_raw) vo["raw_age_s"] = vd.raw_age_s;
+  else vo["raw_age_s"] = nullptr;
+  if (vd.has_state) {
+    char hex[17];
+    for (int i = 0; i < 8; ++i) snprintf(hex + 2 * i, 3, "%02x", vd.state[i]);
+    vo["state"] = hex;  // ArduinoJson이 복사 (const char*가 아닌 char[]로 넘김)
+    vo["state_age_s"] = vd.state_age_s;
+  } else {
+    vo["state"] = nullptr;
+    vo["state_age_s"] = nullptr;
+  }
   return finish(doc, out, cap);
 }
 
