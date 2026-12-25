@@ -77,7 +77,7 @@
 | [DES-ST-03](#des-st-03-폴링오프라인재검색--구현) | 폴링·오프라인·재검색 | 30초 폴링, 3번 실패 → 오프라인 | 구현 |
 | [DES-ST-04](#des-st-04-push-서버구독--구현) | push 서버·구독 | cosock 서버 + 1시간마다 구독 | 구현 |
 | [DES-ST-06](#des-st-06-허브-연결페어링토큰-선택다시-구독--구현-허브-확인-예전-펌웨어-404) | 허브 연결·토큰 선택·다시 구독 | 토큰 자동 받기, 구독 유실 감지 | 구현 (허브 확인) |
-| [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability | 구현 |
+| [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability, 같은 값 5분 갱신 | 구현 |
 | [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간 3단 (30일은 0.3.2에서 삭제) | 구현 (실물 미확인) |
 | [DES-DATA-02](#des-data-02-설정-저장--구현) | 설정 저장 | TLV + CRC, 쓰기 지연 | 구현 |
 
@@ -1318,13 +1318,14 @@ mDNS `_aqmon._tcp`로 찾고 DNI `aqmon-<id>`로 기기를 구분함.
 
 preference 주기로 `/api/status`를 읽고, 실패가 이어지면 오프라인·재검색.
 
-만족: REQ-ST-04·08·11·12
+만족: REQ-ST-04·08·11·12·20
 
 - 주기: preference (기본 30초, 10~3600)
 - null 값은 이벤트 안 보냄
 - 3번 연속 실패 → 오프라인
 - 2번 실패 → (수동 IP가 비었을 때) mDNS로 IP 재검색
 - refresh = 즉시 폴링
+- 폴링마다 모든 값을 보냄. 같은 값의 5분 갱신 판단은 DES-ST-05 (REQ-ST-20)
 
 ### DES-ST-04 push 서버·구독 — 구현
 
@@ -1363,7 +1364,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 측정값을 표준·커스텀 capability로 보냄. 상세·단위는 `docs/edge/capabilities.md` (공식 정의로 확인).
 
-만족: REQ-ST-05·06·07 · 결정: DEC-ST-02·03
+만족: REQ-ST-05·06·07·20 · 결정: DEC-ST-02·03·07
 
 | 값 | capability |
 |---|---|
@@ -1373,6 +1374,16 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 | HCHO | formaldehydeMeasurement (ppb → ppm) |
 | 온도 / 습도 | temperatureMeasurement / relativeHumidityMeasurement |
 | VOC 지수, NOx 지수 | 커스텀 (0~500, 단위 없음) |
+
+같은 값 5분 갱신 (REQ-ST-20, DEC-ST-07, 코드 `src/aq/refresh.lua`·`init.lua` `emit_all`)
+
+- capability·속성별로 마지막 "변화" 전송 시각을 기억 (`REFRESH_S` 300)
+- 값·단위가 바뀜: 표시 없이 보냄 (플랫폼이 변화로 침), 시각 갱신
+- 같은 값, 300초 안: 표시 없이 보냄
+- 같은 값, 300초 이상: 이벤트에 `state_change = true`, 시각 갱신 (폴링 주기가 더 길면 폴링마다)
+- 드라이버 재시작 뒤 첫 전송은 표시 없음, 시계가 뒤로 가면 지금부터 다시 셈
+- 뺌: `custom.sensorStatus` (센서 상태 문구). null 값은 이벤트를 안 만듦 (REQ-ST-08)
+- 시험: Edge `test_refresh` 8개, `test_driver_flow` "5분 갱신" 2개
 | 센서 상태 | 커스텀 `sensorStatus` |
 
 ## 9. 데이터 (DATA)

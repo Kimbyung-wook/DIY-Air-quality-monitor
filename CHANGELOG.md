@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 Edge: 값이 그대로여도 5분마다 앱에 갱신 (`state_change`, capability·속성별, 센서 상태 문구 제외, null 계속 안 보냄, 8a4651b, Edge 95 통과, 허브 설치·앱 확인 전)(사용자 "그리고 스마트싱스에 미세먼지를 제외한 다른 정보들의 업데이트가 매우 늦던데, 원인을 찾아줄래?" → "5분마다 갱신") — 문서 영향: docs/spec/requirements.md#8-smartthings-edge-드라이버-st, docs/spec/design.md, docs/spec/decisions.md#dec-st-07, docs/spec/traceability.md, docs/edge/install.md — 반영: ☑
 - [확인] 2026-12-23 I2C 속도를 빌드 옵션 `AQ_I2C_HZ`로 (기본 100kHz, 10~100kHz), `env:esp32_st7789*`만 50kHz (a9cf2ee). 50kHz로도 센서 3개 연결 때 오류는 줄지 않음, SEN68만 연결하면 오류 0 (2026-12-24 사용자 "SEN68 만 연결하고 SHT45와 SCD41 은 연결 제외하니까 잘 되네.")(사용자 "통신속도 낮추는 것도 가능하면 해줘.") — 문서 영향: docs/sensors.md 공통, docs/spec/design.md DES-HW-04, docs/spec/decisions.md DEC-HW-06, docs/VERIFY_LOG.md, docs/spec/traceability.md REQ-SEN-10 — 반영: ☑
 - [확인] 2026-12-23 부팅 때 I2C 버스 복구 한 번 + 한 번도 응답 안 한 센서도 처음 3번 초기화 실패에 복구 요청 (89175d1, native 329, 기기 확인 전, 원인은 미확인)(사용자 "초기 전원 인가 시에 좀 SDA 가 GND 에 종종 붙는데 원인이 뭘까?" → "고쳐 주세요") — 문서 영향: docs/sensors.md 공통, docs/spec/design.md DES-SEN-03, docs/spec/traceability.md REQ-SEN-10 — 반영: ☑
 - [확인] 2026-12-23 I2C ID 스캔 화면에 SDA·SCL 선 상태 (정상·끊김·GND) 표시, 시리얼 `[i2c] 선:` (33ce4c5·9f043e7, native 329, 기기 확인 전)(사용자 "선 상태 추가") — 문서 영향: UI_DESIGN.md I2C ID 스캔, docs/spec/traceability.md REQ-UI-25 — 반영: ☑
