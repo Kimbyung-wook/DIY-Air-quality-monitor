@@ -68,16 +68,32 @@ def i2c_report(path):
     for r in ev:
         t, (ms, kind, x, y) = r["t"], r["e"][:4]
         if r["boot"] != prev_boot:
+            for name, a in low.items():
+                lows.append((name, a, 0))
             low, co2, fan, prev_boot = {}, None, None, r["boot"]
         if kind == "scan":
             cnt["점검"] += 1
-            for name, bit in (("SDA", 1), ("SCL", 2)):
-                if y & 4:
-                    continue
-                if not y & bit:
-                    low.setdefault(name, t)
-                elif name in low:
-                    lows.append((name, low[name], t - low.pop(name)))
+            if not x & 7 and not y & 8:
+                cnt["점검 무응답"] += 1
+        elif kind == "line":  # 쉬는 버스에서 LOW 시작·풀림
+            if y == "low":
+                low.setdefault(x.upper(), t)
+            elif x.upper() in low:
+                lows.append((x.upper(), low[x.upper()], t - low.pop(x.upper())))
+        elif kind == "boot":
+            print(f"  {hm(t)} 기기 부팅 {y} ({x})")
+        elif kind == "restart":
+            cnt[f"{x} 재초기화"] += 1
+        elif kind == "state":
+            print(f"  {hm(t)} {x} → {y}")
+        elif kind == "recover" and y & 128:
+            pass  # 부팅 때 복구 (정상)
+        elif kind == "recover":
+            cnt["버스 복구 풀림" if y & 2 else "버스 복구 그대로"] += 1
+        elif kind == "action":
+            print(f"  {hm(t)} 동작 {x} {y}")
+        elif kind == "mode":
+            print(f"  {hm(t)} 점검 간격 {y / 1000:g}초" + (" (문제)" if x & 1 else " (팬 청소)" if x & 2 else ""))
         elif kind == "co2":
             co2 = t
         elif kind == "fan":
