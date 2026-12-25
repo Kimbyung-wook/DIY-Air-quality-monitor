@@ -9,6 +9,7 @@
 --   - 같은 값, REFRESH_S 안: 지금처럼 표시 없이 보냄
 --   - 같은 값, REFRESH_S 이상 지남: state_change = true, 시각 갱신 (폴링 주기가 더 길면 폴링마다)
 --   - 시계가 뒤로 감: 표시 없이 보내고 시각을 지금으로
+--   - 숨겼다 다시 보임(mark_pending): 첫 전송에 state_change = true
 -- 값이 없는(null) 항목은 convert가 이벤트를 만들지 않으므로 여기 오지 않음 (REQ-ST-08)
 
 local M = {}
@@ -23,6 +24,10 @@ function M.force(state, cap, attr, value, unit, now)
   if M.EXEMPT[cap] then return false end
   local key = cap .. "." .. attr
   local rec = state[key]
+  if rec and rec.pending then -- 숨겼다 다시 보이는 첫 값: 같은 값이어도 앱에 확실히 들어가게
+    state[key] = { value = value, unit = unit, at = now }
+    return true
+  end
   if not rec or rec.value ~= value or rec.unit ~= unit or now < rec.at then
     state[key] = { value = value, unit = unit, at = now }
     return false
@@ -32,6 +37,12 @@ function M.force(state, cap, attr, value, unit, now)
     return true
   end
   return false
+end
+
+-- 숨긴 동안 못 보낸 값: 다시 보일 때 첫 전송에 state_change를 붙이게 표시 (aq.presence)
+function M.mark_pending(state, cap, attr)
+  if M.EXEMPT[cap] then return end
+  state[cap .. "." .. attr] = { pending = true }
 end
 
 return M

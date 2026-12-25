@@ -65,4 +65,14 @@ T.case("센서 상태 문구(custom.sensorStatus)는 5분 갱신에서 뺌", fun
   T.eq(r.force(st, "custom.sensorStatus", "summary", "정상", nil, 10000), false)
 end)
 
+T.case("숨겼다 다시 보이는 첫 값은 같은 값이어도 state_change, 그 뒤는 평소대로", function()
+  local st = {}
+  r.force(st, CAP, ATTR, 23.4, "C", 1000)
+  r.mark_pending(st, CAP, ATTR)
+  T.eq(r.force(st, CAP, ATTR, 23.4, "C", 1010), true)
+  T.eq(r.force(st, CAP, ATTR, 23.4, "C", 1040), false)
+  r.mark_pending(st, "custom.sensorStatus", "summary")
+  T.is_nil(st["custom.sensorStatus.summary"], "센서 상태 문구는 표시 안 함")
+end)
+
 return T

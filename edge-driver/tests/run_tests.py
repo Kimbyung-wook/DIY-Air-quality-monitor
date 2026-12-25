@@ -259,6 +259,45 @@ def run_integration(lua) -> tuple[int, list[str]]:
         assert reply.startswith(b"HTTP/1.1 200 OK"), reply
     case("짧은 push 요청이 기다림 없이 바로 처리됨 (실제 소켓)", push_read_fast)
 
+    def profiles_match_presence():
+        """숨김 프로필(tools/gen_profiles.py)이 aq.presence 묶음과 맞고 최신인지, 설정·센서 상태·새로고침이 다 있는지"""
+        import re
+        import subprocess
+        pres = lua.eval('require "aq.presence"')
+        ns = lua.eval('require "aq.custom"').NAMESPACE
+        prof_dir = ROOT / "profiles"
+
+        def caps_and_prefs(path):
+            text = path.read_text(encoding="utf-8")
+            caps = set(re.findall(r"^      - id: (\S+)$", text, re.M))
+            return caps, text[text.index("preferences:"):]
+        base_caps, base_prefs = caps_and_prefs(prof_dir / "aq-monitor.yml")
+        allp = pres.all_profiles()
+        names = set()
+        for i in range(1, len(allp) + 1):
+            e = allp[i]
+            names.add(e.name)
+            f = prof_dir / (e.name + ".yml")
+            assert f.exists(), f"{f.name} 없음 (python tools/gen_profiles.py)"
+            caps, prefs = caps_and_prefs(f)
+            assert f"name: {e.name}" in f.read_text(encoding="utf-8")
+            assert prefs == base_prefs, f"{f.name} 설정이 다름"
+            off = set()
+            for j in range(1, len(pres.GROUPS) + 1):
+                g = pres.GROUPS[j]
+                if e.hidden[g.id]:
+                    for k in range(1, len(g.caps) + 1):
+                        c = g.caps[k]
+                        off.add(ns + c[len("custom"):] if c.startswith("custom.") else c)
+            assert caps == base_caps - off, (f.name, caps ^ (base_caps - off))
+            assert {"refresh", ns + ".sensorStatus"} <= caps, f.name
+        extra = {p.stem for p in prof_dir.glob("*.yml")} - names
+        assert not extra, f"쓰지 않는 프로필: {extra}"
+        r = subprocess.run([sys.executable, str(ROOT / "tools" / "gen_profiles.py"), "--check"],
+                           capture_output=True, text=True, encoding="utf-8")
+        assert r.returncode == 0, r.stdout + r.stderr
+    case("숨김 프로필 16개가 aq.presence 묶음과 맞고 최신", profiles_match_presence)
+
     srv.shutdown()
     print(f"  integration: 통과 {passed}, 실패 {len(failures)}")
     return passed, failures

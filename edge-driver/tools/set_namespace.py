@@ -15,7 +15,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 CUSTOM_LUA = ROOT / "src" / "aq" / "custom.lua"
 FILES = [
     CUSTOM_LUA,
-    ROOT / "profiles" / "aq-monitor.yml",
+    *sorted((ROOT / "profiles").glob("aq-monitor*.yml")),  # 숨김용 프로필 포함 (tools/gen_profiles.py)
     ROOT / "capabilities" / "vocIndex.presentation.json",
     ROOT / "capabilities" / "noxIndex.presentation.json",
     ROOT / "capabilities" / "sensorStatus.presentation.json",

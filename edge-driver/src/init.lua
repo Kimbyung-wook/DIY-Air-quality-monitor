@@ -16,6 +16,7 @@ local client = require "aq.client"
 local push_server = require "aq.push_server"
 local discovery = require "aq.discovery"
 local refresh = require "aq.refresh"
+local presence = require "aq.presence"
 
 local OFFLINE_AFTER_FAILS = 3          -- 연속 실패 몇 번이면 오프라인
 local RESOLVE_AFTER_FAILS = 2          -- 연속 실패 몇 번이면 mDNS로 IP 다시 찾기
@@ -28,6 +29,8 @@ local PAIR_MIN_GAP_S = 15
 local FORCE_RESUB_GAP_S = 60
 local PAIR_BACKOFF_LOCKED_S = 60       -- 429 (오답 제한 잠김)
 local PAIR_BACKOFF_UNSUPPORTED_S = 3600 -- 404·405: /api/pair가 없는 예전 펌웨어. 1시간 뒤 다시 확인
+-- 숨김 프로필 바꾸기 요청을 같은 내용으로 다시 보내는 간격 (안 바뀌었으면 실패로 보고 다시, aq.presence)
+local PROFILE_RETRY_S = 600
 
 -- 필드 이름
 local F = {
@@ -41,6 +44,9 @@ local F = {
   UPTIME = "aq_uptime",                -- 지난 폴링의 장치 uptime_s (줄면 재시작)
   FORCE_AT = "aq_force_sub_at",        -- 마지막 강제 재구독 시각
   LAST_EV = "aq_last_ev",              -- capability·속성별 마지막 값·변화 시각 (aq.refresh, 메모리만)
+  MISSING = "aq_missing",              -- 묶음별 null 시작 시각 (aq.presence, 바뀔 때만 persist)
+  PROFILE_REQ = "aq_profile_req",      -- 마지막 프로필 바꾸기 요청 { name, at } (메모리만)
+  PROFILE_SEEN = "aq_profile_seen",    -- 지난번 본 프로필 이름 (바뀌면 바로 폴링)
 }
 
 ------------------------------------------------------------------------
@@ -79,6 +85,13 @@ local function cap_of(id)
   return nil
 end
 
+-- 지금 프로필에 이 capability가 있는지 (숨김 프로필이면 없음). 확인할 수 없으면 있다고 봄
+local function supports(device, cap_id)
+  if type(device.supports_capability_by_id) ~= "function" then return true end
+  local ok, yes = pcall(device.supports_capability_by_id, device, custom.resolve(cap_id))
+  return not ok or yes ~= false
+end
+
 local warned_missing = {}
 -- 값이 그대로여도 5분(refresh.REFRESH_S)마다 state_change = true로 보내 앱 갱신 시각이 멈추지 않게 (2026-12-25)
 local function emit_all(device, events)
@@ -91,7 +104,10 @@ local function emit_all(device, events)
   for _, e in ipairs(events) do
     local cap = cap_of(e.cap)
     local attr = cap and cap[e.attr]
-    if attr then
+    if attr and not supports(device, e.cap) then
+      -- 숨긴 묶음: 보내지 않고, 다시 보일 때 첫 값에 state_change를 붙이게 (aq.presence)
+      refresh.mark_pending(last, e.cap, e.attr)
+    elseif attr then
       local arg = { value = e.value }
       if e.unit then arg.unit = e.unit end
       local meta = refresh.force(last, e.cap, e.attr, e.value, e.unit, now) and { state_change = true } or nil
@@ -102,6 +118,35 @@ local function emit_all(device, events)
       log.warn("[aq] capability 없음 (커스텀 등록·네임스페이스 확인): " .. custom.resolve(e.cap))
     end
   end
+end
+
+------------------------------------------------------------------------
+-- 1시간 넘게 보고되지 않은 묶음 숨기기 (aq.presence, 2026-12-25)
+
+-- 지금 프로필 이름: 묶음마다 첫 capability가 있는지로 판단
+local function current_profile(device)
+  local h = {}
+  for _, g in ipairs(presence.GROUPS) do
+    if not supports(device, g.caps[1]) then h[g.id] = true end
+  end
+  return presence.profile_name(h)
+end
+
+-- 폴링 성공 때만 부름 (기기 전체가 응답하지 않으면 지금처럼 오프라인, 숨기지 않음)
+local function update_presence(device, doc)
+  local now = os.time()
+  local missing = device:get_field(F.MISSING)
+  if type(missing) ~= "table" then missing = {} end
+  if presence.update(missing, doc, now) then
+    device:set_field(F.MISSING, missing, { persist = true }) -- 시작·끝에만 저장
+  end
+  local want = presence.profile_name(presence.hidden(missing, now))
+  local cur = current_profile(device)
+  if not presence.should_request(cur, want, device:get_field(F.PROFILE_REQ), now, PROFILE_RETRY_S) then return end
+  device:set_field(F.PROFILE_REQ, { name = want, at = now })
+  log.info(string.format("[aq] 프로필 %s → %s (1시간 넘게 보고 없는 값 숨김/다시 보임)", cur, want))
+  local ok, err = pcall(function() device:try_update_metadata({ profile = want }) end)
+  if not ok then log.warn("[aq] 프로필 바꾸기 실패 (나중에 다시): " .. tostring(err)) end
 end
 
 local function emit_status_text(device, text)
@@ -330,6 +375,8 @@ local function poll(driver, device)
   if not check_identity(driver, device, ip, port) then return end
   device:set_field(F.FAILS, 0)
   device:online()
+  local pok_, perr_ = pcall(update_presence, device, res.json)
+  if not pok_ then log.error("[aq] 숨김 판단 오류: " .. tostring(perr_)) end
   emit_all(device, convert.status_to_events(res.json))
   -- 허브 IP(연결의 로컬 주소)나 서버 포트가 바뀌었으면 다시 등록
   local why = resubscribe_reason(device, res.json)
@@ -390,6 +437,7 @@ local function device_init(driver, device)
     if not ok then log.error("[aq] init IP 찾기 오류: " .. tostring(err)) end
   end
   device:set_field(F.SUB_KEY, nil) -- init 때는 항상 다시 등록
+  device:set_field(F.PROFILE_SEEN, current_profile(device))
   start_polling(driver, device)
 end
 
@@ -401,6 +449,16 @@ end
 local function info_changed(driver, device, _, args)
   local old = args and args.old_st_store and args.old_st_store.preferences or {}
   local p = device.preferences
+  -- 숨김 프로필이 바뀌어 다시 보이는 값이 있으면 바로 한 번 폴링해서 채움 (기기 설정·폴링 타이머는 그대로)
+  local prof = current_profile(device)
+  if device:get_field(F.PROFILE_SEEN) ~= prof then
+    local before = device:get_field(F.PROFILE_SEEN)
+    device:set_field(F.PROFILE_SEEN, prof)
+    if before then
+      log.info("[aq] 프로필 바뀜: " .. before .. " → " .. prof)
+      device.thread:queue_event(function() poll(driver, device) end)
+    end
+  end
   if old.pollInterval ~= p.pollInterval then start_polling(driver, device) end
   if old.deviceIp ~= p.deviceIp or old.apiToken ~= p.apiToken then
     device:set_field(F.SUB_KEY, nil)
