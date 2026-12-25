@@ -77,6 +77,22 @@ class FakeBackend : public Backend {
     return true;
   }
   uint32_t hub_time = 0;
+  bool i2cLog(bool has, uint32_t since, uint32_t now_ms, I2cLogPage* p) override {
+    log_has = has;
+    log_since = since;
+    p->now_ms = now_ms;
+    p->cap = 512;
+    p->first = 10;
+    p->end = 13;
+    p->from = 10;
+    p->n = 3;
+    p->ev[0] = {1000, I2cLogKind::Scan, 7, 3};
+    p->ev[1] = {1200, I2cLogKind::Err, 2, 1};
+    p->ev[2] = {1500, I2cLogKind::Status, 0, (1ul << 21) | 0x10};
+    return true;
+  }
+  bool log_has = false;
+  uint32_t log_since = 0;
   void onPaired(const char* ip) override {
     ++paired;
     strcpy(paired_by, ip);
@@ -940,6 +956,8 @@ void test_info_worst_case_fits_buffer() {
   x.voc_debug.raw_voc = x.voc_debug.raw_nox = 65534;
   x.voc_debug.raw_age_s = x.voc_debug.state_age_s = UINT32_MAX;
   x.i2c_scan.runs = x.i2c_scan.age_s = x.i2c_scan.deferred = UINT32_MAX;
+  x.i2c_scan.skipped = x.i2c_scan.interval_ms = x.i2c_scan.fast_entries = UINT32_MAX;
+  x.i2c_scan.problems = x.i2c_scan.log_end = UINT32_MAX;
   x.i2c_scan.lines_known = true;
   x.i2c_scan.sda_low = x.i2c_scan.scl_low = UINT32_MAX;
   for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
@@ -1011,6 +1029,101 @@ void test_reason_phrase_and_head() {
   TEST_ASSERT_EQUAL(0, buildResponseHead(ok, 2, tiny, sizeof tiny));
 }
 
+// GET /api/i2c_log (사용자 2026-12-25): 토큰 없음, since 검사, 사건 줄 형식
+void test_i2c_log_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/i2c_log");
+  Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);  // 토큰 없이
+  TEST_ASSERT_FALSE(b.log_has);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(10, d["from"].as<int>());
+  TEST_ASSERT_EQUAL(13, d["next"].as<int>());
+  TEST_ASSERT_FALSE(d["more"].as<bool>());
+  TEST_ASSERT_EQUAL(3, d["events"].size());
+  TEST_ASSERT_EQUAL_STRING("scan", d["events"][0][1].as<const char*>());
+  TEST_ASSERT_EQUAL(7, d["events"][0][2].as<int>());
+  TEST_ASSERT_EQUAL_STRING("sht45", d["events"][1][2].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("crc", d["events"][1][3].as<const char*>());
+  TEST_ASSERT_EQUAL_UINT32((1ul << 21) | 0x10, d["events"][2][3].as<uint32_t>());
+  q.since = "4294967295";
+  TEST_ASSERT_EQUAL(200, svc.handle(q).status);
+  TEST_ASSERT_TRUE(b.log_has);
+  TEST_ASSERT_EQUAL_UINT32(4294967295u, b.log_since);
+  for (const char* bad : {"", "-1", "12a", "4294967296", "99999999999"}) {
+    q.since = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+  TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/i2c_log")).status);
+}
+
+// 64개 최악 길이 줄이 버퍼에 들어가거나, 안 들어가면 앞쪽만 쓰고 next로 이어 읽음
+void test_i2c_log_worst_case_fits_buffer() {
+  static I2cLogPage p;
+  p.now_ms = p.cap = p.first = p.end = p.lost = UINT32_MAX;
+  p.from = 0;
+  p.restart = true;
+  p.boot_count = UINT32_MAX;
+  p.reset_reason = "deepsleep";
+  p.n = I2cLogPage::kMax;
+  for (int i = 0; i < p.n; ++i) p.ev[i] = {UINT32_MAX, I2cLogKind::Status, 255, UINT32_MAX};
+  static char buf[Service::kBufSize];
+  const size_t n = buildI2cLog(p, buf, sizeof buf);
+  TEST_ASSERT_TRUE(n > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(I2cLogPage::kMax, d["events"].size());
+  char msg[80];
+  snprintf(msg, sizeof msg, "/api/i2c_log worst %u B / buffer %u B", static_cast<unsigned>(n),
+           static_cast<unsigned>(sizeof buf));
+  TEST_MESSAGE(msg);
+  // 작은 버퍼: 앞쪽만, next = from + 쓴 개수, more
+  static char small[600];
+  TEST_ASSERT_TRUE(buildI2cLog(p, small, sizeof small) > 0);
+  JsonDocument e;
+  TEST_ASSERT_TRUE(deserializeJson(e, small) == DeserializationError::Ok);
+  const int k = e["events"].size();
+  TEST_ASSERT_TRUE(k > 0 && k < I2cLogPage::kMax);
+  TEST_ASSERT_EQUAL(k, e["next"].as<int>());
+  TEST_ASSERT_TRUE(e["more"].as<bool>());
+}
+
+// 사건 종류별 줄 (재시작·상태·선·부팅·간격·복구) + 맨 위 boot_count
+void test_i2c_log_kinds() {
+  static I2cLogPage p;
+  p = I2cLogPage();
+  p.boot_count = 71;
+  p.reset_reason = "brownout";
+  p.end = 6;
+  p.n = 6;
+  p.ev[0] = {5, I2cLogKind::Boot, 9, 71};
+  p.ev[1] = {6, I2cLogKind::Recover, 0, 2 | 4 | 8 | 16 | 32 | 128};
+  p.ev[2] = {900, I2cLogKind::Line, 0, 1};
+  p.ev[3] = {950, I2cLogKind::Restart, 2, 0};
+  p.ev[4] = {990, I2cLogKind::State, 3, 2};
+  p.ev[5] = {999, I2cLogKind::Mode, 2, 500};
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildI2cLog(p, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(71, d["boot_count"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("brownout", d["reset_reason"].as<const char*>());
+  JsonArray e = d["events"];
+  TEST_ASSERT_EQUAL_STRING("boot", e[0][1].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("brownout", e[0][2].as<const char*>());
+  TEST_ASSERT_EQUAL(190, e[1][3].as<int>());
+  TEST_ASSERT_EQUAL_STRING("sda", e[2][2].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("low", e[2][3].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("sht45", e[3][2].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("ze07", e[4][2].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("ok", e[4][3].as<const char*>());
+  TEST_ASSERT_EQUAL(2, e[5][2].as<int>());
+  TEST_ASSERT_EQUAL(500, e[5][3].as<int>());
+  TEST_MESSAGE(buf);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_routes_and_methods);
@@ -1043,6 +1156,9 @@ int main(int, char**) {
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_info_voc_debug);
   RUN_TEST(test_info_i2c_scan);
+  RUN_TEST(test_i2c_log_route);
+  RUN_TEST(test_i2c_log_worst_case_fits_buffer);
+  RUN_TEST(test_i2c_log_kinds);
   RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);

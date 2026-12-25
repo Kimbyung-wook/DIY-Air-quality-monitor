@@ -32,6 +32,8 @@ class DriverBase {
 
   State state() const { return state_; }
   const DriverStats& stats() const { return stats_; }
+  // 부팅 뒤 한 번이라도 응답(초기화 통과)했는지. 주기 I2C 점검이 미연결 센서를 문제로 세지 않으려고 씀
+  bool everOk() const { return ever_ok_; }
   // 초기화 순서를 처음부터 다시 (다른 코드가 센서에 직접 명령을 보낸 뒤 등). SEN68은 측정을 멈추지 않음
   void reinit(uint32_t now) {
     fails_ = 0;

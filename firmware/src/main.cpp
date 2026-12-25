@@ -787,6 +787,8 @@ void setup() {
   hc.altitude_m = static_cast<uint16_t>(conf.ui.altitude_m);
   hc.sen68_temp_offset_c = conf.sen68_temp_offset_c;
   hc.fan_clean_days = static_cast<uint8_t>(conf.fan_clean_days);
+  hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
+  hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
   g_hub_ptr = &sensors::setupSensors(hc);
   hub().setStateListener(onSensorState, nullptr);

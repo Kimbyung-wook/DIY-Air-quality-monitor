@@ -28,6 +28,7 @@ class ApiBackend : public api::Backend {
   api::FrcStart runFrc(int ppm) override;
   bool onHubTime(uint32_t epoch) override;
   void onPaired(const char* ip) override;
+  bool i2cLog(bool has_since, uint32_t since, uint32_t now_ms, api::I2cLogPage* p) override;
   void onStatusPolled(const char* ip) override;
 
   uint32_t hist_iram_bytes = 0;  // 그래프 점 버퍼 중 IRAM에 잡힌 바이트 (main이 부팅 때 채움, 0.3.2)
