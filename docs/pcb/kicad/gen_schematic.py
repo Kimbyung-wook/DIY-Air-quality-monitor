@@ -385,8 +385,8 @@ for i, (ref, val, rail, jps, fit, t) in enumerate((
     swap_conn(s, X0[i], 12.7, "QT_1x04", ref, val, jps, rail=rail, fit=fit, **QTP)
 s.frame(X0[0], 81.28, W, HH, "GH 6핀 (3.3V 레일 A): SEN68·SEN63C 바로")
 swap_conn(s, X0[0], 81.28, "GH_SEN6x_1x06", "J10", "GH SEN6x", ("JP8", "JP9"), rail="+3V3_A", vp=(1, 6), gp=(2, 5, "MP"),
-          fp="Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical", MPN="BM06B-GHS-TBT(LF)(SN)(N)", LCSC="C133065", Manufacturer="JST",
-          메모="D22 PM 임시 기본값: 여기에 SEN68을 바로 꽂음")
+          fp="Connector_JST:JST_GH_BM06B-GHS-TBT_1x06-1MP_P1.25mm_Vertical", MPN="BM06B-GHS-TBT(LF)(SN)", LCSC="C189892", Manufacturer="JST", fit=[V[1], V[2], V[3]],     # LCSC 페이지에서 MPN 확인 (2026-12-25). ~~C133065~~ = SM06B-GHS-TB 옆 입구
+          메모="안 A2: ALT_BO는 비움 (SEN68은 SEN6x 보드 GH로). 칩 실장형·SEN63C 조합은 여기에 바로 꽂음")
 C = c(s, "C17", "100nF 50V", 20.32, 133.35, fit=[], 메모="SEN6x 통신 오류·잡음이 보이면 달기")
 s.pwr("+3V3_A", C.p(1)); gnd(s, C.p(2))
 s.frame(X0[1], 81.28, W, HH, "1×4 소켓 (레일 C): 보유 SCD41 모듈")

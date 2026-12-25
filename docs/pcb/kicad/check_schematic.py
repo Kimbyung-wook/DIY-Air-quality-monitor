@@ -166,7 +166,7 @@ for j, rxd, gp in (("JP14", "J13.7", GPIO[16]), ("JP15", "J14.5", GPIO[17])):
 # ------------------------------------------------ 4. 변형
 FIT = {}
 CHIP = {"SHT": ("U5", "J8"), "SGP": ("U7", "J7"), "SCD": ("U6", "J9", "J11")}
-NEED = {"ALT_BO": {"J7", "J8", "J9", "J10"},     # 안 A2 (2026-12-25): ALT_BO도 QT1 (J7) ← SHT45 보드. GH (J10)는 SEN68을 바로 이을 때를 위해 그대로
+NEED = {"ALT_BO": {"J7", "J8", "J9"},     # 안 A2 (2026-12-25): ALT_BO도 QT1 (J7) ← SHT45 보드. GH (J10)는 비움 (SEN68은 SEN6x 보드 GH로, 자리·실크는 남김)
          "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
 SITES = {"J7", "J8", "J9", "J10", "J11", "J14", "U5", "U6", "U7"}
 # 예비 3.3V: 출력 패턴을 자르고 그 레일의 점퍼만 이으면 그 레일만 옮겨지고, 레귤레이터는 떨어지고, 전압 측정은 따라감
@@ -200,7 +200,7 @@ for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)(?=\(comp\s|\(libparts)', 
     SILK[m[1]] = dict(x.split(" ", 1) for x in v[1].split(" | ")) if v else {}
 WHEN = {"": set(NEED), "DNP": set(), "HOLES": set(), "IF NO QT3": set(), "IF J11": set(), "BOARD ONLY": {"ALT_BO", "BASE_BO"}, "CHIP ONLY": {"ALT_SMT", "BASE_SMT"},
         "SEN68 ONLY": {"ALT_BO", "ALT_SMT"}, "SEN63C ONLY": {"BASE_BO", "BASE_SMT"}, "SEN68+BOARD": {"ALT_BO"}, "SEN63C+BOARD": {"BASE_BO"}, "SEN68+CHIP": {"ALT_SMT"}, "SEN63C+CHIP": {"BASE_SMT"}}
-SILK_WAIT = {}     # 실크를 일부러 안 바꾼 것 (ref, 표시) → 바꿀 표시
+SILK_WAIT = {("J10", ""): "ALT_BO만 비움 (새 표시 필요)"}     # 실크를 일부러 안 바꾼 것 (ref, 표시) → 바꿀 표시. J10: HW PM "패드와 실크는 그대로" (2026-12-25)
 NOPART = {"LINKED": {f"R{k}" for k in (1, 2, 3, 4, 7, 8)} | {f"JP{k}" for k in (*range(1, 12), 14, 15)}, "OPEN": {"JP16", "JP17", "JP18"}}     # 부품 없는 자리
 POLAR = {*(f"C{k}" for k in (1, 2, 6, 7, 8, 9, 10, 11)), "Q1", *(f"U{k}" for k in range(1, 8)), *(f"J{k}" for k in (5, 7, 8, 9, 10, 11, 13, 14))}
 ok(POLAR == {r for r, s in SILK.items() if "POL" in s}, f"극성 표시: {sorted(POLAR ^ {r for r, s in SILK.items() if 'POL' in s})}")
