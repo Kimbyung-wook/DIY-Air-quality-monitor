@@ -181,7 +181,7 @@ local function subscribe(driver, device, hub_ip, force)
     if not device:get_field("aq_warned_token") then
       device:set_field("aq_warned_token", true)
       log.warn("[aq] API 토큰이 없어 이벤트 구독을 건너뜀 (폴링만 동작). "
-        .. "측정기 메뉴 API 토큰에서 [허브 연결] 2초, 또는 설정에서 토큰 입력")
+        .. "측정기 메뉴 '허브 연결' 화면에서 [허브 연결] 2초, 또는 설정에서 토큰 입력")
     end
     return
   end

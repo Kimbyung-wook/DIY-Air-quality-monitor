@@ -39,7 +39,7 @@ preferences:
       default: 30
   - name: apiToken
     title: "API 토큰"
-    description: "기기 설정 메뉴 'API 토큰' 화면의 값. 이벤트 즉시 전달(구독)에 필요"
+    description: "기기 설정 메뉴 '허브 연결' 화면의 'API 토큰' 값. 이벤트 즉시 전달(구독)에 필요"
     required: false
     preferenceType: string
     definition:
