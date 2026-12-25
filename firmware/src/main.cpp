@@ -52,8 +52,15 @@
 #ifndef AQ_BRINGUP_ALWAYS_ON
 #define AQ_BRINGUP_ALWAYS_ON 0
 #endif
+// 펌웨어 버전 (사용자 2026-12-25): 번호는 firmware/VERSION 한 곳, 빌드 때 tools/pio_fw_version.py가 fw_version.h를 만듦
+// (개발 0.4.1-2b97, 커밋 안 된 변경 있으면 끝에 +, 배포 0.4.1). 스크립트 없이 빌드하면 아래 값
+#if defined(__has_include)
+#if __has_include("fw_version.h")
+#include "fw_version.h"
+#endif
+#endif
 #ifndef AQ_FW_VERSION
-#define AQ_FW_VERSION "0.4.0-dev"
+#define AQ_FW_VERSION "?-????"
 #endif
 #if !AQ_USE_TOUCH
 #error "메인 펌웨어는 터치 입력이 필요: build_flags에 -DAQ_USE_TOUCH=1"
