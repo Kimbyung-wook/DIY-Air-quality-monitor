@@ -124,7 +124,7 @@ def path_check(moving, static, path):
 def fold_check(items, g, angles=range(5, 176, 5)):
     """테이프 힌지 2 (판2–판3) 접기 근사: 판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면~판3 앞면 가운데) Y축으로 돌림.
     0° = 접힌 상태, 180° = 펼침. 판2 + 판2 부품과 교차. 천 테이프 힌지이라 실제 회전축은 움직임 → 근사."""
-    p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그"}
+    p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그", "GH 플러그·선"}
     p3 = [i for i in items if i.name in p3_names or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
     p2_names = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
     p2 = [i for i in items if i.name in p2_names or i.name.startswith("ZE07 ") or (i.kind == "tape" and "SCD41" in i.name)]
@@ -361,6 +361,22 @@ def run(args):
         for (j, n), o in hj.items():
             vv = {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
             print(f"     [{vv}] {j} ↔ {n}: {o[0]:.2f} mm³ 두께 {o[1]:.2f}, 자리 {o[3]}")
+    # 판3 붙이는 순서 (생성기 ed59bdf, 사용자 2026-12-25): ① SHT45 + SEN6x 묶음 → ② GH 플러그 (보드 끝에 옆으로 꽂고 선을 판2 쪽으로) → ③ SEN68 (곧게 내림)
+    if any(i.name == "GH 플러그·선" for i in items):
+        p3_all = [i for i in items if i.group == "bundle" and (i.name in ("판3", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그")
+                                                               or (i.kind == "tape" and "SHT45" in i.name))]
+        sen = [i for i in items if i.name == "SEN68" or (i.kind == "tape" and "SEN68" in i.name)]
+        gh = [i for i in items if i.name == "GH 플러그·선"]
+        steps3 = [("② GH 플러그: 보드 끝에 옆으로 (+X에서) 꽂음", gh, p3_all, [(6.0, 0, 0), (0, 0, 0)]),
+                  ("③ SEN68: 판3으로 곧게 내림", sen, p3_all + gh, [(0, 0, -15.0), (0, 0, 0)])]
+        report["p3_order"] = {}
+        for t3, mv, st, pth in steps3:
+            h3 = path_check(mv, st, pth)
+            report["p3_order"][t3] = h3
+            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+            print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
+            for (m, s_), h in h3.items():
+                print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh

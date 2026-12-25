@@ -13,7 +13,7 @@ from shapely.geometry import Polygon
 import case_model as cm
 
 P2_FIX = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
-P3_FIX = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그"}
+P3_FIX = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그", "GH 플러그·선"}
 
 
 def fold_side(it, g):

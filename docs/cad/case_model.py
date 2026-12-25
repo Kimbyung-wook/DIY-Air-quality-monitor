@@ -301,6 +301,9 @@ def build(g, mode="real", jumper=False):
             add(f"레인 듀폰 {nm}", box(g.LANE_ENT_X, g.LANE_X_END, yc - g.LANE_P / 2 + 0.05, yc + g.LANE_P / 2 - 0.05, z1 - g.LANE_P + 0.05, z1 - 0.05), "bundle", "#6d4c41")
     # STEMMA QT 플러그 (브레이크아웃 부품면, 판3 쪽에서 −Z)
     zq = g.Z_P3 - g.Z_BRK_TOP
+    if hasattr(g, "GH_BOX"):   # GH 플러그 + 선 자리 (생성기 ed59bdf, 사용자 실물 "약 3mm"): 브레이크아웃 부품면 ~ 판2 − WIRE_CLR (선을 판2 쪽으로 꺾음)
+        x0, x1, y0, y1 = g.GH_BOX
+        add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - (g.GAP2 - g.WIRE_CLR), zq), "bundle", "#6d4c41")
     for nm, (x0, x1, y0, y1) in (("QT① 플러그", g.QT1_PLUG), ("QT② 플러그", g.QT2_PLUG)):
         add(nm, box(x0, x1, y0, y1, zq - g.QT_PLUG_H, zq), "bundle", "#6d4c41")
     # 테이프 힌지 천 테이프 0.3 (U자: 부품면 띠 + 판 끝 감김)

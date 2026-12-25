@@ -68,6 +68,12 @@ def results_md(report, render_prefix="render/", tag=""):
         a("- 겹침: " + ("**없음**" if not jr["hits"] else "; ".join(f"{k[0]} ↔ {k[1]} {o[0]:.2f} mm³ 두께 {o[1]:.2f} ({o[4]})" for k, o in jr["hits"].items())))
         a("- 판까지 거리 (0 = 기준면 맞닿음): " + ", ".join(f"{j} ↔ {p} {d:.2f}" for (j, p), d in sorted(jr["dist"].items())))
         a("")
+    if "p3_order" in report:
+        a("### (b'''') 판3 붙이는 순서 (SHT45 + SEN6x 묶음 → GH 플러그 → SEN68, 패널 어셈블리 접기 전)")
+        a("")
+        for t3, h3 in report["p3_order"].items():
+            a(f"- {t3}: " + ("**ok** (닿음 없음)" if not h3 else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in h3.items())))
+        a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")
     a("")
