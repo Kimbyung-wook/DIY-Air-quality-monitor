@@ -1047,7 +1047,8 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
   - 판정 `lib/ui/heartbeat.h` (타이머 없음, `sensors::Raw::updated_ms`만 봄): Never · Flash (읽은 뒤 0.3초) · Idle · Stale (정상 주기 × 3, 최소 5초)
   - 정상 주기: SEN68 1초 · SCD41 저전력 30초 (멈춤 90초) · SHT45 2초 (6초) · ZE07 1초. `itemSensor`: 메인 칸 → 센서 (온습도는 지금 출처)
   - 그리기 `src/display/beat_dots`: 전체 그리기 때 점 자리·배경을 적고, 1초 사이에는 상태가 바뀐 점만 LCD에 바로 (8비트 버퍼면 332 색). 화면 꺼짐·OTA 실패 상자 동안 안 그림
-  - 시험 `test_beat_state`, `test_item_sensor`
+  - SEN68 팬 세정 (cd07fcc): `beatState(updated, now, period, held, held_end_ms)`. 세정 중 (`fanClean().running`) = Idle (새 값은 Flash, 못 읽었으면 Never), 끝난 순간부터 멈춤 기준을 셈. SEN68 점에만 (메인 SEN68 칸·출처가 SEN68인 온습도·센서 값 머리줄)
+  - 시험 `test_beat_state`, `test_item_sensor`, `test_beat_held_fan_clean`
 
 ### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 
