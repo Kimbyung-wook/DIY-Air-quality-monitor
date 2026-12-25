@@ -73,6 +73,12 @@ def results_md(report, render_prefix="render/", tag=""):
         a("")
         for t3, h3 in report["p3_order"].items():
             a(f"- {t3}: " + ("**ok** (닿음 없음)" if not h3 else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in h3.items())))
+        if "p3_down_min" in report:
+            d = report["p3_down_min"]
+            a(f"- 곧게 내릴 때 가장 가까운 거리: {d[0]:.2f} ({d[1]} ↔ {d[2]})")
+        if "fold_min" in report:
+            d = report["fold_min"]
+            a(f"- 테이프 힌지 2를 접는 동안 (0~90°) 판3 부품 ↔ 판2 부품 가장 가까운 거리: {d[0]:.2f} ({d[1]} ↔ {d[2]}, {d[3]}°, 근사 회전축)")
         a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")

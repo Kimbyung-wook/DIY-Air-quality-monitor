@@ -25,7 +25,7 @@ def fold_side(it, g):
         return "hinge"
     if n in P2_FIX or n.startswith("ZE07 "):
         return "p2"
-    if n in P3_FIX:
+    if n in P3_FIX or cm.on_p3(n):
         return "p3"
     ks = {p[7]: p[0] for p in g.PARTS}
     if n in ks:

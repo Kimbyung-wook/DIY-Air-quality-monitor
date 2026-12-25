@@ -45,6 +45,14 @@ SIMPLIFY = 0.01   # 3D로 올리기 전 꼭짓점 줄임 (10 µm 이내 한 줄 
 _GEN_CACHE = {}
 
 
+P3_NAMES = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "GH 플러그·선"}
+
+
+def on_p3(name):
+    """판3에 붙는 부품 (테이프 제외): 판3·SEN68·SHT45·SEN6x 보드·GH·QT 커넥터·플러그."""
+    return name in P3_NAMES or name.startswith("QT")
+
+
 def load_gen(rev="HEAD", path=None):
     """생성기 모듈 읽기 (한 프로세스에서 rev·path마다 한 번만: 생성기 실행 약 6분, run_all.py가 여러 도구를 한 번에 돌림).
     rev = git 커밋 (기본 HEAD), path = 파일 경로 (작업 트리 판을 보려면)."""
@@ -282,6 +290,13 @@ def build(g, mode="real", jumper=False):
                 for n, px_, py_ in g.ZE_PINS:   # 핀 0.64 □, 판2에 눌러 박음 (6번 제거 = 뿌리 받침만)
                     h = g.ze_pin_len(n)
                     add(f"ZE07 핀 {n}", box(px_ - 0.32, px_ + 0.32, py_ - 0.32, py_ + 0.32, zl - h, zl), "bundle", "#ffd54f")
+        elif lab == "SEN6x 브레이크아웃" and hasattr(g, "BRK_PCB_X"):
+            # 생성기 4dd5ad2 (사용자 2026-12-25 "둘 다 세우는 배치로 해줘"): SEN68 옆면에 세움. PCB (X BRK_PCB_X~BRK_X1) + GH 커넥터 몸통 (부품면, 판2 쪽 긴 변)
+            # 부품 외곽 X BRK_X0은 SHT45 위로 걸치지만 판3에서 QT·GH 높이부터라 생성기처럼 PCB·GH·QT만 둠 (다른 작은 부품은 모름)
+            zt, zbt = g.Z_P3 - g.BRK_TOP, g.Z_P3 - g.BRK_ZB
+            pcb = box(g.BRK_PCB_X, g.BRK_X1, y0, y1, zt, zbt)
+            ghb = box(g.BRK_X0, g.BRK_PCB_X, g.GH_BOX[2], g.GH_BOX[3], zt, zt + g.BRK_GH_D)
+            add(lab, pcb.fuse(ghb), "bundle", "#283593")
         elif lab == "SCD41":
             rx0, rx1, ry0, ry1 = g.RISER_R
             add("SCD41 받침 (3T × 4)", box(rx0, rx1, ry0, ry1, g.Z_P2B + g.TAPE_T, g.Z_P2B + g.TAPE_T + g.RISER_H), "bundle", FOREX, kind="panel")
@@ -300,11 +315,20 @@ def build(g, mode="real", jumper=False):
             z1 = zp1 - g.LANE_TAPE_T - i * g.LANE_P
             add(f"레인 듀폰 {nm}", box(g.LANE_ENT_X, g.LANE_X_END, yc - g.LANE_P / 2 + 0.05, yc + g.LANE_P / 2 - 0.05, z1 - g.LANE_P + 0.05, z1 - 0.05), "bundle", "#6d4c41")
     # STEMMA QT 플러그 (브레이크아웃 부품면, 판3 쪽에서 −Z)
-    zq = g.Z_P3 - g.Z_BRK_TOP
-    if hasattr(g, "GH_BOX"):   # GH 플러그 + 선 자리 (생성기 ed59bdf, 사용자 실물 "약 3mm"): 브레이크아웃 부품면 ~ 판2 − WIRE_CLR (선을 판2 쪽으로 꺾음)
+    if hasattr(g, "QT_PLUGS"):   # 생성기 4dd5ad2: 플러그 4곳 (이름, 커넥터 몸통, 플러그 + 곧은 선, 판3에서 깊이 Z0~Z1). SHT45 쪽 몸통은 SHT45 상자 안
+        for nm, body, plug, (d0, d1) in g.QT_PLUGS:
+            if (d0, d1) == tuple(g.QT_BRK_Z):
+                add(f"{nm} 커넥터", box(*body, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#eeeeee")
+            add(f"{nm} 플러그", box(*plug, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#6d4c41")
+        x0, x1, y0, y1 = g.GH_BOX   # GH 플러그 + 선: 보드 윗변 ~ + GH_ROOM (판2 쪽으로 꺾음, 생성기 MOVE_BOX와 같음)
+        add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - g.BRK_TOP - g.GH_ROOM, g.Z_P3 - g.BRK_TOP), "bundle", "#6d4c41")
+    zq = g.Z_P3 - getattr(g, "Z_BRK_TOP", 0.0)
+    if hasattr(g, "QT_PLUGS"):
+        pass
+    elif hasattr(g, "GH_BOX"):   # GH 플러그 + 선 자리 (생성기 ed59bdf, 사용자 실물 "약 3mm"): 브레이크아웃 부품면 ~ 판2 − WIRE_CLR (선을 판2 쪽으로 꺾음)
         x0, x1, y0, y1 = g.GH_BOX
         add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - (g.GAP2 - g.WIRE_CLR), zq), "bundle", "#6d4c41")
-    for nm, (x0, x1, y0, y1) in (("QT① 플러그", g.QT1_PLUG), ("QT② 플러그", g.QT2_PLUG)):
+    for nm, (x0, x1, y0, y1) in ((("QT① 플러그", g.QT1_PLUG), ("QT② 플러그", g.QT2_PLUG)) if not hasattr(g, "QT_PLUGS") else ()):
         add(nm, box(x0, x1, y0, y1, zq - g.QT_PLUG_H, zq), "bundle", "#6d4c41")
     # 테이프 힌지 천 테이프 0.3 (U자: 부품면 띠 + 판 끝 감김)
     t = g.HINGE_TAPE_T

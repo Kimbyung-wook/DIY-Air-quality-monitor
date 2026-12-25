@@ -124,8 +124,7 @@ def path_check(moving, static, path):
 def fold_check(items, g, angles=range(5, 176, 5)):
     """테이프 힌지 2 (판2–판3) 접기 근사: 판3 + 판3 부품을 판 왼쪽 가장자리 (X 0, Z 판2 뒷면~판3 앞면 가운데) Y축으로 돌림.
     0° = 접힌 상태, 180° = 펼침. 판2 + 판2 부품과 교차. 천 테이프 힌지이라 실제 회전축은 움직임 → 근사."""
-    p3_names = {"판3", "SEN68", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그", "GH 플러그·선"}
-    p3 = [i for i in items if i.name in p3_names or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
+    p3 = [i for i in items if cm.on_p3(i.name) or (i.kind == "tape" and ("SEN68" in i.name or "SHT45" in i.name))]
     p2_names = {"판2", "ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)"}
     p2 = [i for i in items if i.name in p2_names or i.name.startswith("ZE07 ") or (i.kind == "tape" and "SCD41" in i.name)]
     zc = (g.Z_P2B + g.Z_P3) / 2
@@ -147,6 +146,23 @@ def fold_check(items, g, angles=range(5, 176, 5)):
                     if k not in hits or o[0] > hits[k][0]:
                         hits[k] = (o[0], o[1], a, o[3], o[4])
     return hits
+
+
+def fold_min(items, g, angles=range(0, 91, 5)):
+    """접는 동안 판3 부품 (판·테이프 빼고) ↔ 판2 부품 (판·테이프 빼고) 최소 거리. 0° = 접힌 상태, fold_check와 같은 근사 회전축."""
+    p3 = [i for i in items if cm.on_p3(i.name) and i.kind not in ("panel", "tape")]
+    p2 = [i for i in items if (i.name in ("ZE07-CO", "SCD41", "SCD41 받침 (3T × 4)") or i.name.startswith("ZE07 ")) and i.kind != "tape"]
+    zc = (g.Z_P2B + g.Z_P3) / 2
+    best = (99.0, "", "", 0)
+    for a in angles:
+        loc = bd.Pos(0, 0, zc) * bd.Rot(0, -a, 0) * bd.Pos(0, 0, -zc)
+        for m in p3:
+            ms = loc * m.shape
+            for s_ in p2:
+                d = ms.distance_to(s_.shape)
+                if d < best[0]:
+                    best = (d, m.name, s_.name, a)
+    return best
 
 
 def jumper_park(g):
@@ -361,8 +377,38 @@ def run(args):
         for (j, n), o in hj.items():
             vv = {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
             print(f"     [{vv}] {j} ↔ {n}: {o[0]:.2f} mm³ 두께 {o[1]:.2f}, 자리 {o[3]}")
-    # 판3 붙이는 순서 (생성기 ed59bdf, 사용자 2026-12-25): ① SHT45 + SEN6x 묶음 → ② GH 플러그 (보드 끝에 옆으로 꽂고 선을 판2 쪽으로) → ③ SEN68 (곧게 내림)
-    if any(i.name == "GH 플러그·선" for i in items):
+    # 판3 붙이는 순서
+    if any(i.name == "QT③ (SEN6x) 플러그" for i in items):
+        # 생성기 4dd5ad2 (사용자 2026-12-25 "둘 다 세우는 배치로 해줘"): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68에 SEN6x 보드 (테이프)·GH·QT①
+        # → ③ QT③ 다른 끝을 보드 아래에 → ④ SEN68 묶음을 판3으로 곧게 내림 → 접기
+        tp = lambda i, w: i.kind == "tape" and w in i.name
+        stay = [i for i in items if i.name in ("판3", "SHT45", "QT② 플러그", "QT③ (SHT45) 플러그") or tp(i, "SHT45")]
+        sub0 = [i for i in items if i.name in ("SEN68", "SEN6x 브레이크아웃") or (tp(i, "SEN68") and "SEN6x" not in i.name)]
+        btape = [i for i in items if tp(i, "SEN6x")]
+        gh = [i for i in items if i.name == "GH 플러그·선"]
+        q1 = [i for i in items if i.name.startswith("QT① ")]
+        q3 = [i for i in items if i.name == "QT③ (SEN6x) 플러그"]
+        q3c = [i for i in items if i.name == "QT③ (SEN6x) 커넥터"]
+        steps3 = [("② SEN6x 보드를 SEN68 옆면에 붙임 (옆에서, −X)", [i for i in sub0 if i.name == "SEN6x 브레이크아웃"] + btape + q1[:1] + q3c,
+                   [i for i in sub0 if i.name != "SEN6x 브레이크아웃"], [(-5.0, 0, 0), (0, 0, 0)]),
+                  ("② GH 플러그를 판2 쪽에서 꽂음", gh, sub0 + btape + q1 + q3c, [(0, 0, -5.0), (0, 0, 0)]),
+                  ("② QT① 플러그를 위에서 꽂음", [i for i in q1 if i.name.endswith("플러그")], sub0 + btape + gh + q3c, [(0, 6.0, 0), (0, 0, 0)]),
+                  ("③ QT③ 다른 끝을 보드 아래에서 꽂음", q3, sub0 + btape + gh + q1 + q3c, [(0, -6.0, 0), (0, 0, 0)]),
+                  ("④ SEN68 묶음을 판3으로 곧게 내림", sub0 + btape + gh + q1 + q3 + q3c, stay, [(0, 0, -20.0), (0, 0, 0)])]
+        report["p3_order"] = {}
+        for t3, mv, st, pth in steps3:
+            h3 = path_check(mv, st, pth)
+            report["p3_order"][t3] = h3
+            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+            print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
+            for (m, s_), h in h3.items():
+                print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+        # 곧게 내릴 때 가장 가까운 거리 = 다 내린 자리의 거리 (아래로만 움직임). 생성기 dm과 비교
+        mv4, st4 = steps3[-1][1], steps3[-1][2]
+        dmin = min((m.shape.distance_to(s_.shape), m.name, s_.name) for m in mv4 if m.kind != "tape" for s_ in st4 if s_.kind not in ("panel", "tape"))
+        report["p3_down_min"] = dmin
+        print(f"     내릴 때 최소 거리 {dmin[0]:.2f} ({dmin[1]} ↔ {dmin[2]})")
+    elif any(i.name == "GH 플러그·선" for i in items):   # 생성기 ed59bdf (스택): ① SHT45 + SEN6x 묶음 → ② GH 플러그 → ③ SEN68
         p3_all = [i for i in items if i.group == "bundle" and (i.name in ("판3", "SHT45", "SEN6x 브레이크아웃", "QT① 플러그", "QT② 플러그")
                                                                or (i.kind == "tape" and "SHT45" in i.name))]
         sen = [i for i in items if i.name == "SEN68" or (i.kind == "tape" and "SEN68" in i.name)]
@@ -380,6 +426,8 @@ def run(args):
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh
+    report["fold_min"] = fold_min(items, g)
+    print(f"     접는 동안 판3 부품 ↔ 판2 부품 최소 거리 {report['fold_min'][0]:.2f} ({report['fold_min'][1]} ↔ {report['fold_min'][2]}, 접힌 상태에서 {report['fold_min'][3]}°)")
     print(f"(b') 테이프 힌지 2 접기 (근사): {'ok' if not fh else f'간섭 {len(fh)}쌍'} ({time.time() - t0:.1f} s)")
     for (m, s_), (v, d, a, at, kind) in fh.items():
         print(f"     {m} ↔ {s_}: {v:.1f} mm³ 두께 {d:.2f} ({kind}), 펼친 각 {a}°, {at}")

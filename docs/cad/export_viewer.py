@@ -140,11 +140,18 @@ def wires3d(g):
         wid, nm = back_id(g, k, net, segs)
         p1 = [[x, y, g.Z_P1 - LIFT] for x, y in segs[0][1]]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=p1))
-    zq = g.Z_P3 - g.Z_BRK_TOP - g.QT_PLUG_H / 2
-    for wid, nm, route in (("W18 QT①", "QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE),
-                           ("W19 QT②", "QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE)):
+    if hasattr(g, "QT_PLUGS"):   # 생성기 4dd5ad2: 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41, 플러그 높이는 QT_*_Z 가운데
+        zb_, zs_ = g.Z_P3 - sum(g.QT_BRK_Z) / 2, g.Z_P3 - sum(g.QT_SHT_Z) / 2
+        qts = (("W18 QT①", "QT① 케이블 SEN6x 보드 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE, zb_, None),
+               ("W19 QT②", "QT② 케이블 SHT45 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE, zs_, None),
+               ("W20 QT③", "QT③ 케이블 SHT45 아래 → SEN6x 보드 아래 (QT-QT 50)", g.QT3_ROUTE, zs_, zb_))
+    else:
+        zq = g.Z_P3 - g.Z_BRK_TOP - g.QT_PLUG_H / 2
+        qts = (("W18 QT①", "QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE, zq, None),
+               ("W19 QT②", "QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE, zq, None))
+    for wid, nm, route, fz, lz in qts:
         W.append(dict(id=wid, name=nm, net="QT", signal="STEMMA QT 4가닥 (3.3V·GND·SCL·SDA)", color="#37474f", r=QT_R, group="bundle",
-                      pts=[[max(p[0], QT_R + 0.1), p[1], p[2]] for p in lift(route, first_z=zq)]))
+                      pts=[[max(p[0], QT_R + 0.1), p[1], p[2]] for p in lift(route, first_z=fz, last_z=lz)]))
     # ↑ 생성기 2D 경로는 테이프 힌지 2를 판 가장자리 X 0 (= 옆벽 면, CLR_SIDE 0)에서 건너게 그림 → 3D에서는 케이블이 접힌 판2·판3 사이
     #   (힌지 안쪽)로 건넌다고 보고 X ≥ 반지름 + 0.1로 (근사 경로 탓 옆벽 면 닿음 없앰, QT② 판2 세로 구간 X 1.0도 같이 1.1)
     # TFT 점퍼 (DEC-HW-23, 사용자 2026-12-12 "TFT 선들은 옆의 격벽 안쪽으로 정리"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 안에서

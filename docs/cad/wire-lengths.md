@@ -1,6 +1,6 @@
 # 선 길이 (3D 뷰어 경로 근사)
 
-- 생성기 ed59bdf, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)
+- 생성기 4dd5ad2, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)
 - 경로 = 판 정면 2D 경로(fold-panel-wiring.svg와 같음)를 판 높이에 올린 꺾은선 + 판 사이 건너기. 휘는 반지름·여유 고리·납땜 꼬리 없음 → 실제 자를 길이는 + 여유
 - TFT 점퍼 T01~T14 (사용자 2026-12-12 "격벽 안쪽으로 정리"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층) → 통로 아래 끝에서 갈라져 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영
 
@@ -30,8 +30,9 @@
 | W08 | 분압 ① 입력 ← 5V | 5V | 4 |
 | W10 | 분압 ② 입력 ← 센서 3.3V | 센서 3.3V | 2 |
 | W08·W10 GND | 분압 GND | GND | 0 |
-| W18 QT① | QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 67 |
-| W19 QT② | QT② 케이블 브레이크아웃 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 118 |
+| W18 QT① | QT① 케이블 SEN6x 보드 → 테이프 힌지 2 → SCD41 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 98 |
+| W19 QT② | QT② 케이블 SHT45 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆 | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 112 |
+| W20 QT③ | QT③ 케이블 SHT45 아래 → SEN6x 보드 아래 (QT-QT 50) | STEMMA QT 4가닥 (3.3V·GND·SCL·SDA) | 35 |
 | T01 | TFT VCC → NodeMCU IO5V | 5V | 65 |
 | T02 | TFT GND → NodeMCU IOGND@7 | GND | 120 |
 | T03 | TFT CS → NodeMCU IO27 | TFT CS | 77 |
@@ -47,5 +48,5 @@
 | T13 | TFT T_DO → NodeMCU IO19 | SPI MISO | 148 |
 | T14 | TFT T_IRQ → NodeMCU IO4 | 터치 IRQ | 131 |
 
-- QT 케이블 (200 고정): W18 경로 약 93 (케이블 + 가장 긴 끝), W19 약 130
+- QT 케이블 (200 고정): W18 경로 약 124 (케이블 + 가장 긴 끝), W19 약 124
 - 없는 선: W05 (AMS1117 꽂음), W12 (100nF 다리), W16 (GH 동봉), W17 (스택)
