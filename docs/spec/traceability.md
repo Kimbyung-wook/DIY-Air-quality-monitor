@@ -154,15 +154,15 @@
 |---|---|---|---|---|---|---|
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02, DEC-HW-26 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest·esp32_st7789_tfttest | VER-HW-01 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70, 2026-12-23) |
 | REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/board.h (보드 기능 플래그, 보드 매크로 없으면 #error), include/pins_esp32s3.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
-| REQ-HW-03 | DES-HW-01, DES-HW-11, DES-FAB-01~02 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14, DEC-HW-20, DEC-HW-21, DEC-HW-22, DEC-HW-23, DEC-HW-24, DEC-HW-25, DEC-HW-27 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/old/case-layout/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
-| REQ-HW-04 | DES-HW-01 | DEC-HW-10, DEC-HW-27 | docs/draft/v2/fold-panel-top.svg·docs/draft/v3/panel3-sen6x-upright.svg (SHT45는 판 3, 앞이 열림 (DEC-HW-27), 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
-| REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v2/fold-panel-top.svg·docs/draft/v2/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
+| REQ-HW-03 | DES-HW-01, DES-HW-11, DES-FAB-01~02 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14, DEC-HW-20, DEC-HW-21, DEC-HW-22, DEC-HW-23, DEC-HW-24, DEC-HW-25, DEC-HW-27 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/old/case-layout/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
+| REQ-HW-04 | DES-HW-01 | DEC-HW-10, DEC-HW-27 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/panel3-sen6x-upright.svg (SHT45는 판 3, 앞이 열림 (DEC-HW-27), 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
+| REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | DEC-HW-26 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70 책상 위, 케이스 장착 미확인, 2026-12-23) |
-| REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v2/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
+| REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v3/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
 | REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check·ZE07 6번 핀 쪽 기울기 (틈 차이 0.5, a690755), 세운 SEN6x 보드 GH 자리·QT 플러그 ↔ ZE07·SEN68 선 출구·내리기·접기 (4dd5ad2), docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
 | REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |
-| REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v2/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
-| REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v2/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
+| REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v3/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
+| REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v3/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
 | REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23, DEC-HW-25 | tft_jumper_check·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A | VER-HW-12 (A, H) | 설계 |
 | REQ-HW-13 | DES-HW-11, DES-HW-12 | DEC-HW-13 | 생성기 EXT 3.5, docs/review/clearances/12 | R | VER-HW-13 (R, H) | 설계 |
 | REQ-HW-14 | DES-HW-13, DES-HW-16, DES-FAB-11 | DEC-HW-21 | fab_check·dxf_readback, docs/cad/case_model.py real_2d (계획) | R | VER-HW-14 (R) | 설계 (계획 포함) |
@@ -377,7 +377,7 @@
 ## 각주
 
 [^targets]: 2026-12-04부터 NodeMCU-32S가 본 보드 (DEC-HW-14, 그 전에는 임시 시험 보드 DEC-HW-12)라 S3에서 다시 확인할 필요는 없음. 옛 요약 제목: "요약 (2026-12-04, NodeMCU-32S·허브 실물 확인·첫 OTA 반영)", 그때 개수는 지금과 같음.
-[^tests]: 펌웨어 native 254개 (CLAUDE.md, 2026-12-04), Edge 74개 (2026-12-05 run_tests.py 실행: 통과 74, 실패 0). 옛 값: 2026-12-03 기준 펌웨어 201개, Edge 62개.
+[^tests]: 펌웨어 native 391개 + render 5개 (0.4.1, releases.md), Edge 109개 (2026-12-25). ~~native 254개 (2026-12-04), Edge 74개 (2026-12-05)~~. 옛 값: 2026-12-03 기준 펌웨어 201개, Edge 62개.
 [^ota]: 리팩토링 4단계에서 `env:esp32` 파티션을 `partitions_aq_4mb.csv`(app 1.75MB × 2 + LittleFS 384KB)로 바꾸고 `AQ_HAS_OTA=1` (DEC-NET-07). 첫 업로드만 USB-C + BOOT/EN 버튼으로 4개 이미지, 이후 `env:esp32_ota`. 옛 문구 "기기 확인 필요" → 2026-12-04 실물 확인 (REQ-NET-14·SEC-04 행).
 [^sys-10]: 시간대는 API로만 변경
 [^sen-02]: stop은 세정 때만
@@ -386,7 +386,7 @@
 [^sen-03]: 2026-12-05 대체 순서 추가 (SHT45 없음·오류 → SEN68 → SCD41, 옛 문구 REQ-SEN-90). 기기 확인 항목: docs/measurements/2026-12-04-device-checklist.md. 2026-12-05 NodeMCU-32S: SHT45 배선 불안정으로 missing → API `temp_source` sen68 (20.1°C·59.7%), 배선 고친 뒤 sht45로 복귀 (23.5°C·54.8%). 메인 화면 "SEN68" 표시·SCD41 대체·고정 모드는 미확인
 [^ui-23]: 2026-12-05 버그 고침: 전에는 SEN68 PM·VOC·NOx·HCHO와 SCD41 CO2만 보였음. SEN68 온도·습도·상태 레지스터, SCD41 온도·습도·변종 추가
 [^pwr-04]: 분압기 없음 → --. 본 보드는 GPIO 34·35, `env:esp32` `AQ_HAS_VSENSE=0`, DEC-HW-14. PCB판은 분압 기본 실장 (5V + 레일 A, 2026-12-17, DEC-PCB-17), 펌웨어는 플래그만 켜면 됨 (DES-PWR-03)
-[^hw-03]: 현재 기준 폴드 판 초안 5 (design.md DES-HW-01, 2026-12-09 포맥스 3T·엔드밀 Ø2.7, DEC-HW-20): NodeMCU-32S 가로, 안쪽 51 × 86 × 59.6, 바깥 57 × 100 × 62.6 (2026-12-12 화면 유리 앞벽 개구부 안 DEC-HW-22 전 63.2 · 66.2) (높이 = 몸통 92 + 스탠드 (옛 발) 8, 2026-12-12 스탠드 7 → 8 전 99). 2026-12-12 TFT 점퍼·판1+판2 위 컷아웃 (옛 따냄) (DEC-HW-23), 조립 경로 전 구간 검사 (DEC-HW-24), 생성기 반영은 case-fold. 하드웨어 미조립. 2026-12-09 끼움·공차 시험 조각 가공 주문, 2026-12-12 실측 → 가공 보정 규칙 (DEC-HW-21, DEC-HW-19 대체), 도면 v2 (`docs/draft/v2/`, 다음은 본 가공 요청). 2T 때 값: 2026-12-05 안 51 × 86 × 57.5 · 바깥 55 × 97 × 59.5 → 제작성 반영 58.6 · 60.6. 옛 값: 설계 초안 4, 실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1
+[^hw-03]: 현재 기준 폴드 판 초안 5 (design.md DES-HW-01, 2026-12-09 포맥스 3T·엔드밀 Ø2.7, DEC-HW-20): NodeMCU-32S 가로, 안쪽 51 × 86 × 59.6, 바깥 57 × 100 × 62.6 (2026-12-12 화면 유리 앞벽 개구부 안 DEC-HW-22 전 63.2 · 66.2) (높이 = 몸통 92 + 스탠드 (옛 발) 8, 2026-12-12 스탠드 7 → 8 전 99). 2026-12-12 TFT 점퍼·판1+판2 위 컷아웃 (옛 따냄) (DEC-HW-23), 조립 경로 전 구간 검사 (DEC-HW-24), 생성기 반영은 case-fold. 하드웨어 미조립. 2026-12-09 끼움·공차 시험 조각 가공 주문, 2026-12-12 실측 → 가공 보정 규칙 (DEC-HW-21, DEC-HW-19 대체), 도면 v2 (`docs/draft/v2/`, ~~다음은 본 가공 요청~~ → 2026-12-14 v2 본 가공 주문 (d9d49f7). 지금 생성기 출력은 `docs/draft/v3/`). 2T 때 값: 2026-12-05 안 51 × 86 × 57.5 · 바깥 55 × 97 × 59.5 → 제작성 반영 58.6 · 60.6. 옛 값: 설계 초안 4, 실측 전, 바깥 약 54×90×48.1 + 다리 15. 예정: 보드 실측 뒤 가로 배치·안쪽 폭 = 보드 길이 + 1
 [^hw-draft]: 옛 값: 폴드 판 초안 4 → 초안 5 (2026-12-05, DES-HW-01).
 [^hw-05]: 흡·배기 구멍 면적은 실측 뒤 확인, 하드웨어 미조립
 [^hw-07]: NodeMCU-32S 가로 배치, 안테나는 오른쪽 끝 비움 (DES-HW-01 초안 5). 조립 뒤 안테나 둘레 확인 필요, 하드웨어 미조립. 옛 문구: 가로 배치 때 안테나 둘레 다시 확인

@@ -37,7 +37,7 @@
 | [DES-PWR-03](#des-pwr-03-전압-측정--구현-분압-저항-없으면---) | 전압 측정 | 5V·센서 3.3V 분압 → GPIO 34·35 | 구현 |
 | [DES-PWR-04](#des-pwr-04-전류-예산--분석-실측-필요) | 전류 예산 | 5V 피크 약 0.72A → 5V 2A 어댑터 | 분석 (실측 필요) |
 | [DES-HW-01](#des-hw-01-케이스배치-3면-z접기-판--포맥스-케이스-폴드-판-초안-5--설계) | 케이스·배치 (v2) | 3면 Z접기 판 + 포맥스 3T 케이스, 폴드 판 초안 5, 바깥 57 × 100 × 62.6 | 설계 |
-| [DES-HW-02](#des-hw-02-tft-방향컨트롤러-판별--구현-실물-미확인) | TFT 방향·컨트롤러 판별 | ILI9341/ST7789 자동 판별, 180° 회전 | 구현 (실물 미확인) |
+| [DES-HW-02](#des-hw-02-tft-방향컨트롤러-판별--구현-실물-부분-확인) | TFT 방향·컨트롤러 판별 | ILI9341/ST7789 자동 판별, 180° 회전 | 구현 (실물 부분 확인, ST7789 2026-12-23) |
 | [DES-HW-03](#des-hw-03-핀-배정-nodemcu-32s--구현) | 핀 배정 (NodeMCU-32S) | **핀 단일 기준** 표 | 구현 |
 | [DES-HW-04](#des-hw-04-i2c-버스--구현) | I2C 버스 | **I2C 주소 단일 기준**, 100kHz 기본 (`AQ_I2C_HZ` 10~100kHz) | 구현 |
 | [DES-HW-05](#des-hw-05-tft-백라이트--설계-실측-필요) | TFT 백라이트 | GPIO 32 PWM 직결 여부는 전류 실측 후 | 설계 (실측 필요) |
@@ -66,15 +66,15 @@
 | [DES-NET-03](#des-net-03-http-api--구현--스키마-단일-기준) | HTTP API | **API 스키마 단일 기준** | 구현 |
 | [DES-NET-04](#des-net-04-이벤트-푸시--구현) | 이벤트 푸시 | 센서 상태 변화 → 허브 `POST /push` | 구현 |
 | [DES-NET-05](#des-net-05-허브-시각--구현-허브실물-미확인) | 허브 시각 | `/api/subscribe`의 `time`으로 시각 맞춤 | 구현 (허브·실물 미확인) |
-| [DES-NET-06](#des-net-06-ota--구현-본-보드-envesp32는-2026-12-04부터-기기-확인-필요) | OTA | ArduinoOTA, 비밀번호 = API 토큰 | 구현 (기기 확인 필요) |
+| [DES-NET-06](#des-net-06-ota--구현-실물-확인) | OTA | ArduinoOTA, 비밀번호 = API 토큰 | 구현 (실물 확인 2026-12-04, ~~기기 확인 필요~~) |
 | [DES-NET-07](#des-net-07-허브-연결-판정--구현) | 허브 연결 판정 | 창 = max(폴링 간격 × 2, 120초) | 구현 |
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
-| [DES-SEC-05](#des-sec-05-허브-연결페어링-창--구현-실물-미확인) | 허브 연결(페어링) 창 | 2분 창에서 토큰 한 번 건넴 | 구현 (실물 미확인) |
+| [DES-SEC-05](#des-sec-05-허브-연결페어링-창--구현-실물-부분-확인) | 허브 연결(페어링) 창 | 2분 창에서 토큰 한 번 건넴 | 구현 (REQ-SEC-11 실물 확인, REQ-SEC-12 부분) |
 | [DES-SEC-04](#des-sec-04-평문-http-위험-고지--구현-문서) | 평문 HTTP 위험 고지 | README·설치 문서에 경고 문구 | 구현 (문서) |
-| [DES-ST-01](#des-st-01-드라이버-구성--구현-허브-미확인) | 드라이버 구성 | `edge-driver/` 파일 구성·시험 | 구현 (허브 미확인) |
+| [DES-ST-01](#des-st-01-드라이버-구성--구현-허브-실물-확인) | 드라이버 구성 | `edge-driver/` 파일 구성·시험 | 구현 (Hub v3 실물 확인, ~~허브 미확인~~) |
 | [DES-ST-02](#des-st-02-검색기기-구분--구현) | 검색·기기 구분 | mDNS `_aqmon._tcp`, DNI `aqmon-<id>` | 구현 |
 | [DES-ST-03](#des-st-03-폴링오프라인재검색--구현) | 폴링·오프라인·재검색 | 30초 폴링, 3번 실패 → 오프라인 | 구현 |
 | [DES-ST-04](#des-st-04-push-서버구독--구현) | push 서버·구독 | cosock 서버 + 1시간마다 구독 | 구현 |
@@ -140,14 +140,15 @@
 | `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙, 제한 시간 송신 `BoundedSend`·`SendStats`·`LogThrottle` (DEC-NET-08, fw 0.3.2) | `test_net` |
 | `lib/power_monitor` | 전압 평균·최저/최고·경고 (DES-PWR-03) | `test_power` |
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
+| `lib/util` | 여러 모듈이 같이 쓰는 도구: `crc32` (설정·기록 파일 검사), `epochValid` (허브 시각, REQ-SYS-04) | `test_util` |
 | `tools/fw_version.py`, `tools/pio_fw_version.py` | 펌웨어 버전 문자열 (`firmware/VERSION` + 커밋 4자리, DEC-SYS-04, 0.4.1) | `tools/test_fw_version.py` |
-| `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`, 옛 S3 `env:esp32s3`) |
+| `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`·이번 화면 ST7789 `env:esp32_st7789`·`_ota` (DEC-HW-26), 옛 S3 `env:esp32s3`) |
 | `src/display/` | LovyanGFX 그리기 (DES-UI-05) | 빌드 |
 | `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터 | 빌드 |
 | `src/sensors/arduino_sensors.h` | I2C·UART 실물 어댑터 | 빌드 |
 | `src/storage/` | NVS·LittleFS 어댑터 | 빌드 |
 | `src/power/voltage.*` | ADC 어댑터 | 빌드 |
-| `src/bringup/` | 시험 펌웨어 `env:esp32_i2cscan`·`esp32_tfttest` (본 보드), `env:i2cscan`·`tfttest` (옛 S3)·`nodemcu` (ESP8266) (DES-HW-06) | 빌드 |
+| `src/bringup/` | 시험 펌웨어 `env:esp32_i2cscan`·`esp32_tfttest`·`esp32_st7789_tfttest`·`esp32_sensortest` (`sensor_test.cpp`, 화면 없이 센서 점검) (본 보드), `env:i2cscan`·`tfttest` (옛 S3)·`nodemcu` (ESP8266) (DES-HW-06) | 빌드 |
 
 ### DES-SYS-03 워치독·재부팅 기록 — 구현
 
@@ -178,7 +179,7 @@ ESP-IDF task watchdog 5초로 `loop`를 감시하고, 리셋 횟수를 NVS에 �
 | 센서 | 측정 주기 |
 |---|---|
 | SEN68 | 1초 |
-| SCD41 | 30초 (저전력 주기) |
+| SCD41 | 30초 (저전력 주기, 기본) / 5초 (메뉴 › 센서 기능 `scd41_fast`, DEC-SEN-11) |
 | SHT45 | 2초 (고정밀) |
 | ZE07 | 1초 (주동 업로드) |
 
@@ -194,7 +195,7 @@ ESP-IDF task watchdog 5초로 `loop`를 감시하고, 리셋 횟수를 NVS에 �
 
 만족: REQ-SEN-04·05·06 · 결정: DEC-SEN-03, DEC-SEN-08
 
-- 시작 순서: stop → `set_sensor_altitude`(설정 `altitude_m`) → ASC 켜기 → 시리얼·변종 → 저전력 주기 측정 시작
+- 시작 순서: stop → `set_sensor_altitude`(설정 `altitude_m`) → ASC 켬/끔 (설정 `scd41_asc`, 기본 켬, DEC-SEN-11, ~~ASC 켜기~~) → 시리얼·변종 → 저전력 주기 측정 시작
   - 기압 센서 없음
   - 고도·ASC는 부팅마다 보내고 persist 안 함
 - FRC
@@ -236,7 +237,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **자동 팬 세정** (드라이버 구현 2026-12-03)
 
-- 조건: 세정 뒤 누적 가동시간이 주기(기본 7일, 1~30일)가 되고 SEN68이 Ok
+- 조건: 세정 뒤 누적 가동시간이 주기(기본 7일, 1~30일, 0 = 끔, DEC-SEN-11)가 되고 SEN68이 Ok
 - 순서: stop `0x0104` → 1400ms → `start_fan_cleaning` `0x5607` → 10.5초 → start `0x0021`
 - 세정 중: 상태 '예열', 값은 마지막 값 유지
 - 명령 실패: 3번 재시도 → 초기화부터 (측정 다시 시작) + 1시간 뒤 재시도
@@ -455,7 +456,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 | SHT45 | 센서 3.3V | 0.1mA 미만 | 약 1mA | |
 | **센서 레일 합** | AMS1117 | **약 80mA** | **약 320mA** | SCD41+SEN68 동시 가정 |
 | ESP32 (NodeMCU-32S) | MCU 3.3V | 40~100mA | 약 340mA (Wi-Fi 송신) | S3 때 값 준용, 클래식 ESP32 송신 피크도 비슷한 수준 (실측 필요) |
-| TFT 패널+백라이트 | **5V (레인) → TFT 모듈 자체 3.3V 레귤레이터** (DEC-PWR-07)[^tft-rail] | 꺼짐 0 / 켜짐 30~80mA | 80mA | 실측 필요 |
+| TFT 패널+백라이트 | **5V (NodeMCU 5V 핀에서 직접, ~~레인~~) → TFT 모듈 자체 3.3V 레귤레이터** (DEC-PWR-07)[^tft-rail] | 꺼짐 0 / 켜짐 30~80mA | 80mA | 실측 필요 |
 | **MCU 레일 합** | 보드 LDO | **40~100mA**[^mcu-sum] | **약 340mA**[^mcu-sum] | TFT가 5V로 옮겨 빠짐 |
 | ZE07-CO | 5V | 수 mA | 10mA 이하 추정 | 매뉴얼 미표기 |
 | **5V 합** | 5V | **약 0.15~0.27A** | **약 0.72A** | 선형 LDO라 5V 전류 ≈ 3.3V 합[^5v-sum] |
@@ -489,12 +490,12 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **그림·생성기**
 
-- 도면 판: `docs/draft/v2/` = 현재 (가공 보정 반영), `docs/draft/v1/` = 보정 전·시험 조각 실측 전 (커밋 4a98b63 출력 보존). 생성기는 v2만 만듦
+- 도면 판: `docs/draft/v2/` = 현재 (가공 보정 반영), `docs/draft/v1/` = 보정 전·시험 조각 실측 전 (커밋 4a98b63 출력 보존). ~~생성기는 v2만 만듦~~ → 생성기 출력은 `docs/draft/v3/` (55c5886부터)
   - **v2 = 2026-12-14 주문본 (d9d49f7) 고정**, 조립 후 수정은 `docs/draft/v3/` (2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3 이야.")
-- `docs/draft/v2/fold-panel-top.svg`: Z접기 판 펼친 평면도
-- `docs/draft/v2/fold-panel-wiring.svg`: 배선
-- `docs/draft/v2/case-fold-assembly.svg`: 평면·정면·측면 단면, 바닥·뚜껑, 옆벽, 앞벽, TFT 지지판, 핑거 조인트, 깊이 쌓기 표, 겹침 검사
-- `docs/draft/v2/case-sheet-layout.svg`: 포맥스 200 × 300 한 장 배치
+- `docs/draft/v3/fold-panel-top.svg`: Z접기 판 펼친 평면도
+- `docs/draft/v3/fold-panel-wiring.svg`: 배선
+- `docs/draft/v3/case-fold-assembly.svg`: 평면·정면·측면 단면, 바닥·뚜껑, 옆벽, 앞벽, TFT 지지판, 핑거 조인트, 깊이 쌓기 표, 겹침 검사
+- `docs/draft/v3/case-sheet-layout.svg`: 포맥스 200 × 300 한 장 배치
 - 생성 `docs/gen_fold_case_draft.py`: 치수는 맨 위 상수, 실행하면 깊이 쌓기·겹침 검사도 출력
 - 부품 치수 기준: `docs/parts/<부품>/README.md`
   - 공식 값 우선, 자리·개구부·구멍은 + 여유 0.2, 가정 값 부품은 한쪽 0.2
@@ -504,7 +505,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 **케이스 판**
 
 - 스탠드: 앞벽·옆벽을 바닥 아래로 **8** 연장 (2026-12-12 7 → 8, 0594718), 앞벽 가운데 사다리꼴 컷아웃 (바닥 통기구 공기 입구)
-  - 앞벽 ↔ 바닥 탭 = 사다리꼴 윗변 폭: 앞벽 받는 노치 자를 선 X 16~35 (19), 바닥 탭 X 15.8~35.2 (19.4, 보정 규칙으로 한쪽 0.2 넓게) (54d4811)[^ftongue-old]
+  - 앞벽 ↔ 바닥 탭 = 사다리꼴 윗변 폭: 앞벽 받는 노치 자를 선 X 17~34 (17, 스탠드 8 뒤), 바닥 탭 X 16.85~34.15 (17.3, 한쪽 0.15 넓게, DES-FAB-04) (54d4811, ~~노치 X 16~35 (19)·탭 X 15.8~35.2 (19.4)·한쪽 0.2~~)[^ftongue-old]
 - 조인트: 케이스 판끼리 핑거 조인트 (톱니 깊이 3 = 판 두께, 받는 노치 자를 선 한쪽 −0.2 → 실제 ≈ 톱니, DEC-HW-21)[^fj-v2]
 - 고정 (DEC-HW-15): 앞벽·옆벽·바닥 = 포맥스 접착제로 붙인 통, 뚜껑·Z패널 어셈블리·TFT 지지판 = 끼움 (뺄 수 있음)
 - 뒷벽 없음: 판 3이 장치 뒷면 (센서 개구부가 바로 바깥)
@@ -581,7 +582,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - 사용자 "우측처럼 해줘. 선은 내가 정리할게." → 지지판 뒤 1 여유 규칙 폐기 (DEC-HW-25)[^bar-old]
   - 왼쪽 선 통로 X 0~12.5: TFT 점퍼 14가닥 다발 (사용자 "TFT 선들은 옆의 격벽 안쪽으로 정리")
   - 원판에 30.47 × 15.4 (12.4 + 탭 3, ㄷ자) × 2장 (여분 1, REQ-HW-16, ~~32.37 × 12.4~~)
-- 선 경로 (생성기 `build_wires`, 그림 `docs/draft/v2/fold-panel-wiring.svg`)
+- 선 경로 (생성기 `build_wires`, 그림 `docs/draft/v3/fold-panel-wiring.svg`)
   - NodeMCU 쪽 선: 5V 캡 ↔ 안테나 비움 사이 통로 X 34~37.75 + 안테나 비움 위 띠 Y 47.2~48.6 → 오른쪽 선 컷아웃 안에서 오르내려 레인 칸으로
   - 분압 탭·ZE07 TXD: 컷아웃 오른쪽 X 50.3~50.8로 내려와 통로 → IO35·IO34·IO16
   - TFT 점퍼: 판1+판2 위 컷아웃 → 격벽 왼쪽 통로 → 통로 아래 끝에서 NodeMCU 패드. T01·T02도 NodeMCU 5V·GND 핀으로 (2026-12-23, 길은 다시 잼, ~~격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4~~ 3D c9fbc32)
@@ -693,7 +694,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 **제작성 (2026-12-05, DEC-HW-17)**
 
 - 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09) = 생성기 상수 `TOOL_D` 하나에서 계산
-  - 판 간격 = `TOOL_D` 2.7, 도그본 반지름 = `TOOL_D`/2 = 1.35, 최소 절단 폭 ≥ `TOOL_D` (가장 좁은 곳 통기구 2.7)
+  - 판 간격 = `SHEET_GAP` 3.5 (위 시트 배치, ~~`TOOL_D` 2.7~~), 도그본 반지름 = `TOOL_D`/2 = 1.35, 최소 절단 폭 ≥ `TOOL_D` (가장 좁은 곳 통기구 2.7)
 - 도그본: 끼우는 판이 끝까지 들어가야 하는 안쪽 모서리 **118곳** (격벽 4 포함 122, 2026-12-13 c782cb0. 2026-12-12 보정 전 180곳 → 116곳 → 112곳 → 110곳)
   - 판 한 장이 앉는 걸림 탭 노치 바닥·바닥 탭 구멍 끝·슬롯 끝은 도그본 대신 0.75 더 깎음, 판1+판2 두 장 자리는 도그본 (DEC-HW-21 규칙 3 나눔)
   - 실제 공구 반지름 1.5는 모서리보다 0.15 더 나가 그대로 모서리까지 깎임
@@ -719,7 +720,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 **남은 일**
 
-- 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → `docs/draft/v2/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13). 시험 조각으로 가공 보정 규칙 확정 (2026-12-12, DEC-HW-21) → 다음은 v2 본 가공 요청
+- 위 미결 값 실측·확인 → `docs/gen_fold_case_draft.py` 상수 수정 → `docs/draft/v2/case-sheet-layout.dxf`를 업체에 (포맥스 CNC, DEC-HW-13). 시험 조각으로 가공 보정 규칙 확정 (2026-12-12, DEC-HW-21) → v2 본 가공 주문함 (2026-12-14, d9d49f7, ~~다음은 v2 본 가공 요청~~), 이후 수정은 v3
   - 시험 조각 도면 `docs/draft/fit-coupon.dxf`·`.svg` ← `docs/gen_fit_coupon.py` (2026-12-05): 슬롯·걸림 탭 노치·핑거·인서트 구멍·USB 구멍·통기구, 한쪽 클리어런스 0.05~0.30 여섯 칸 (2026-12-09 0d49b2a, 공차 시험 겸함, 시트 187 × 74) (build-manual §4.2.1)
   - **2026-12-09 시험 조각 가공 주문** → 2026-12-12 실측 끝 (DEC-HW-21) (사용자, 포맥스 3T·Ø2.7, 0d49b2a 도면): 받은 뒤 실두께·홈 실제 폭·끼움 → 클리어런스 확정 → 본 가공 요청. 측정 양식 `docs/measurements/2026-12-09-fit-coupon.md`
 - 부품별 3면도 + 등각도는 `docs/parts/` (완료)
@@ -755,7 +756,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 </details>
 
-### DES-HW-02 TFT 방향·컨트롤러 판별 — 구현 (실물 미확인)
+### DES-HW-02 TFT 방향·컨트롤러 판별 — 구현 (실물 부분 확인)
 
 부팅 때 컨트롤러를 읽어 ILI9341/ST7789를 고르고, 화면·터치를 180° 돌림.
 
@@ -777,7 +778,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 만족: REQ-HW-01, REQ-PWR-04, REQ-SEN-01 · 결정: DEC-HW-14 (2026-12-04)
 
-- 코드: `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`, `env:esp32`·`esp32_i2cscan`·`esp32_tfttest`)
+- 코드: `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`, `env:esp32`·`esp32_ota`·`esp32_i2cscan`·`esp32_tfttest`·`esp32_sensortest`·`esp32_st7789*`)
 - 배선도: `docs/wiring-nodemcu32s.svg`
 
 | 기능 | GPIO | 연결 |
@@ -885,6 +886,8 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 | `env:esp32` | 본 펌웨어 | |
 | `env:esp32_i2cscan` | `src/bringup/i2c_scan.cpp` | 풀업·붙잡힘·스캔·ID |
 | `env:esp32_tfttest` | `tft_touch_test.cpp` | 패널 판별·색·터치 보정·백라이트 |
+| `env:esp32_st7789_tfttest` | `tft_touch_test.cpp` | 이번 화면 ST7789 고정 (DEC-HW-26) |
+| `env:esp32_sensortest` | `sensor_test.cpp` | 화면 없이 I2C·SHT45·SCD41·SEN68·ZE07·전압 OK/없음/이상 (`docs/bringup-sensor-test.md`) |
 
 - 그대로 남은 것: 옛 S3용 `env:i2cscan`·`env:tfttest`, ESP8266 임시 시험 `env:nodemcu` (`nodemcu_test.cpp`, A0 전압 기록)
 - 배선도
@@ -905,12 +908,12 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 | 모듈 | ESP-32S = 클래식 ESP32, 4MB 플래시, PSRAM 없음 |
 | USB-UART | CP2102/CH340 |
 | 커넥터 | 사용자 보드는 **USB-C 커넥터 변형** |
-| 크기 | **실측 필요**[^board-size] |
+| 크기 | PCB 48.5 × 26, USB-C 포함 50, 두께 5 (실측, `docs/parts/nodemcu32s/README.md`, ~~실측 필요~~)[^board-size] |
 | 핀 | DES-HW-03 표 |
 | 확인 순서 | `esp32_i2cscan` → `esp32_tfttest` → `esp32` |
 
 - 핀 요약: I2C SDA 21·SCL 22, SPI(VSPI) SCK 18·MOSI 23·MISO 19, TFT CS 27·DC 26·RST 25·백라이트 32, 터치 CS 33·IRQ 4, ZE07 RX 16, 전압 ADC 34(5V)·35(센서 3.3V)
-- 전원 (본 설계): USB-C 5V → 보드 LDO 3.3V(MCU) + 보드 5V/VIN 핀 → 레인 5V → AMS1117 센서 레일·ZE07·TFT 모듈 VCC (DES-PWR-01, DEC-PWR-07)[^hw07-tft]
+- 전원 (본 설계): USB-C 5V → 보드 LDO 3.3V(MCU) + 보드 5V/VIN 핀 → 레인 5V → AMS1117 센서 레일·ZE07, TFT 모듈 VCC는 보드 5V·GND 핀에서 직접 (DES-PWR-01, DEC-PWR-07, ~~레인 5V → TFT~~)[^hw07-tft]
 - 전원 (지금 bring-up 배선, 임시 구성): AMS1117 모듈 없이 보드 3.3V로 TFT·센서 3개 모두, ZE07은 보드 5V 핀 (3.3V 최대 약 700mA)
 - 펌웨어 차이
   - 파티션 `partitions_aq_4mb.csv` (앱 1.75MB × 2 + LittleFS 384KB, 2026-12-04 리팩토링 4단계, DEC-NET-07) → OTA 있음 (`AQ_HAS_OTA=1`)
@@ -948,7 +951,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
    - 자동 리셋 회로는 고치지 않고 버튼으로 올리기로 함 (2026-12-04 사용자, DEC-NET-07)
 6. **옛 S3 그림**
    - 옛 S3 그림은 2026-12-12 백업 (`docs/old/wiring/`, 케이스 초안 3~5 `docs/old/case-layout/`, 그림 위 '이전 버전' 띠)
-   - NodeMCU-32S 기준 그림은 `docs/wiring-fritzing.svg` (본 구성)·`docs/wiring-nodemcu32s.svg` (bring-up), 케이스 `docs/case-layout.svg`, 폴드 판 초안 5 `docs/draft/v2/fold-panel-top.svg`·`docs/draft/v2/case-fold-assembly.svg` (DES-HW-01)
+   - NodeMCU-32S 기준 그림은 `docs/wiring-fritzing.svg` (본 구성)·`docs/wiring-nodemcu32s.svg` (bring-up), 케이스 `docs/case-layout.svg`, 폴드 판 초안 5 `docs/draft/v3/fold-panel-top.svg`·`docs/draft/v3/case-fold-assembly.svg` (DES-HW-01, 주문본은 v2)
 7. **펌웨어 주석** — 정리됨[^fw-comments]
 
 ### DES-HW-08 TFT 지지판 홈·걸림 탭·끼우는 길 — 설계
@@ -1021,7 +1024,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 - 판 9 + 격벽 2 + 보강판 4 + SCD41 받침 13 + 테이프 힌지 지그 4 = **32조각 66%**, 사용 길이 296 (간격 3.5, d9d49f7, ~~받침 20 39조각 68% 297~~), 원판 끝까지 (2026-12-13 사용자 "어차피 300 까지 써도 되", "도면 간의 빈틈 … 받침을 옮겨서 더 넣으면", 3df69bc). ~~작은 조각은 큰 판 길이 안에만, 24조각 63% (a663856)~~[^sheet-c]
 - 격벽 두 장은 엇갈림 그대로 (2026-12-13 c782cb0): 사용자 제안 "옆으로 딱 붙이면 받침 9도 세로로 들어갈것 같은데" → 나란히 놓으면 받침 9 → 8 (받침 세로 자리 16 + 간격이 격벽 높이 15.4와 2.9 겹침, 원판 사용 길이 282 안) → 버림. 그 뒤 원판 끝까지 쓰기로 바뀜 (위)
 - 격벽 3T 30.47 × 15.4 (ㄷ자, 탭 3 포함, ~~32.37 × 12.4~~) 원판에 2장 (여분 1), 판1+판2 걸림 탭 13.5 반영 (a663856·f625da1·ea9e10a)
-- 검증: 생성기 `sheet_check()`·`dxf_readback()`, `docs/draft/v2/case-sheet-layout.dxf`
+- 검증: 생성기 `sheet_check()`·`dxf_readback()`, `docs/draft/v3/case-sheet-layout.dxf` (주문본은 `docs/draft/v2/`)
 
 ### DES-HW-15 조립 순서·조립 경로 검사 — 설계
 
@@ -1049,7 +1052,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 만족: REQ-HW-12·15 · 결정: DEC-HW-11·15·23 · 상세 값: DES-HW-01
 
 - 선 목록 W01~W19·TFT T01~T14: 시작·끝 핀, 신호, 그림 색, 연결 방식, 지나가는 길: [`docs/wiring-harness.md`](../wiring-harness.md)
-- 핀 기준은 DES-HW-03, 자리·경로는 `docs/draft/v2/fold-panel-wiring.svg`
+- 핀 기준은 DES-HW-03, 자리·경로는 `docs/draft/v3/fold-panel-wiring.svg`
 - 패널 어셈블리 접기 전에 납땜, TFT 점퍼는 패널 어셈블리 넣은 뒤
 - 길이: 3D 경로 근사 `docs/cad/wire-lengths.md` (c9fbc32·c893f4f, 확인용 — 자를 길이는 + 여유)
 - TFT 점퍼 14가닥은 격벽 왼쪽 통로 다발, T01·T02는 NodeMCU 5V·GND 핀 (2026-12-23, 길은 다시 잼, ~~격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4~~)
@@ -1061,7 +1064,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 화면 설계 본문은 [UI_DESIGN.md](../../UI_DESIGN.md).
 
-만족: REQ-UI-01~41 · 결정: DEC-UI-01~34
+만족: REQ-UI-01~68 (~~01~41~~) · 결정: DEC-UI-01~56 (~~01~34~~)
 
 | UI_DESIGN.md 절 | 내용 |
 |---|---|
@@ -1298,7 +1301,7 @@ RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
 - 받기 전에는 가동시간으로 기록, 재부팅 경계는 그래프 빈 점
 - 코드: `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
 
-### DES-NET-06 OTA — 구현 (본 보드 `env:esp32`는 2026-12-04부터, 기기 확인 필요)
+### DES-NET-06 OTA — 구현 (실물 확인)
 
 ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 
@@ -1388,7 +1391,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 
 만족: REQ-SEC-09 · 결정: DEC-SEC-05 · 코드 `lib/api` `AuthLimiter`, 시험 `test_api`
 
-### DES-SEC-05 허브 연결(페어링) 창 — 구현 (실물 미확인)
+### DES-SEC-05 허브 연결(페어링) 창 — 구현 (실물 부분 확인)
 
 측정기에서 [허브 연결] 2초 → 2분 창 동안 `POST /api/pair`로 토큰을 한 번 건넴.
 
@@ -1418,7 +1421,7 @@ README·`docs/edge/install.md`에 평문 HTTP 위험 문구를 둠.
 
 ## 8. SmartThings Edge 드라이버 (ST)
 
-### DES-ST-01 드라이버 구성 — 구현 (허브 미확인)
+### DES-ST-01 드라이버 구성 — 구현 (허브 실물 확인)
 
 `edge-driver/`에 Lua LAN 드라이버와 시험·도구를 둠. 설치는 `docs/edge/install.md`.
 
@@ -1509,6 +1512,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 | HCHO | formaldehydeMeasurement (ppb → ppm) |
 | 온도 / 습도 | temperatureMeasurement / relativeHumidityMeasurement |
 | VOC 지수, NOx 지수 | 커스텀 (0~500, 단위 없음) |
+| 센서 상태 | 커스텀 `sensorStatus` |
 
 같은 값 5분 갱신 (REQ-ST-20, DEC-ST-07, 코드 `src/aq/refresh.lua`·`init.lua` `emit_all`)
 
@@ -1541,7 +1545,6 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
   - `infoChanged`에서 프로필이 바뀌면 바로 한 번 폴링, 다시 보이는 첫 값은 `aq.refresh.mark_pending`으로 `state_change = true`
   - 기존 기기는 다시 추가할 필요 없음 (지금 `aq-monitor`, 드라이버가 바꿈)
 - 시험: Edge `test_presence` 9개, `test_refresh` 1개, `test_driver_flow` 3개, 연동 1개 (프로필 16개가 묶음과 맞고 최신)
-| 센서 상태 | 커스텀 `sensorStatus` |
 
 ## 9. 데이터 (DATA)
 
@@ -1624,7 +1627,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^cap-old]: 옛 안: 470µF Ø8 5개 (5V 입력 2, AMS 출력 1, SEN68 쪽 1, SCD41 쪽 1), 각 단 100nF.
 [^tft-rail]: 옛 값 MCU 3.3V → 5V 레인 (2026-12-05, DEC-PWR-07).
 [^mcu-sum]: TFT가 5V로 옮겨 빠짐 (2026-12-05, DEC-PWR-07). 옛 값: MCU 레일 평균 40~145mA → 40~100mA, 피크 390mA → 약 340mA, 보드 LDO 요구 390mA → 340mA.
-[^5v-sum]: TFT 30~80mA는 보드 LDO에서 5V 레인으로 옮겨 갈 뿐 5V 합은 그대로 (TFT 레귤레이터도 선형 가정). 다만 레인 5V 칸·띠 전류가 최대 80mA 늘어남.
+[^5v-sum]: TFT 30~80mA는 보드 LDO에서 5V 레인으로 옮겨 갈 뿐 5V 합은 그대로 (TFT 레귤레이터도 선형 가정). ~~다만 레인 5V 칸·띠 전류가 최대 80mA 늘어남.~~ 2026-12-23부터 TFT는 보드 5V 핀에서 직접이라 레인 전류는 안 늘어남 (DEC-PWR-07).
 [^case-old]: 옛 값: 안 51 × 86 × 50.3, 바깥 55 × 90 × 52.3, 다리 없음 → 2026-12-05 레인 5단으로 판1 앞 공간 9.2 → 13.7 (깊이 +4.5).
 [^gap-old]: 옛 값 0.25 → 0.1 (판 몸통 폭 50.8) → 2026-12-12 0 (e12cb78, 가공 보정 규칙이 실제 = 도면을 맞춤, DEC-HW-21).
 [^groove-old]: 옛 안: 선 홈 3 × 26.

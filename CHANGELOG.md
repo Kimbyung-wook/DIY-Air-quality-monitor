@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 옛 설계 내용 정리 (spec·project-log·releases): 앞벽 노치 17·탭 17.3, 도면 v3 = 생성기 출력 (v2 주문본), TFT VCC는 보드 5V 핀 직접, DES 실물 상태 4곳 (HW-02·NET-06·SEC-05·ST-01), 판 간격 3.5, NodeMCU 크기 실측값, SCD41 5초·ASC 끔·팬 0 = 끔, UI 범위, 주제 표 19·21·73, 긴장 5·7·8 설명, 허브 연결 이름, fabrication 슬롯·계단·원판, DEC-HW-11·13·25·PCB-05·SEN-03·04·DATA-02·UI-33·35·SEC-06·ST-07·08·글꼴·UI-52 보충, 시험 수 (SW PM 전달, 사용자 "모두 고쳐줘") — 문서 영향: docs/spec/design.md, docs/spec/requirements.md, docs/spec/fabrication.md, docs/spec/README.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/project-log.md, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 cost.md를 BOM 7b22746 합계와 맞춤: SEN63C 조합 209,924원 (~~209,838~~, 케이블 +418 + 위 입구 GH +86), 차이 −8,529. BOM 비교 행 137,042원 (실제로 내는 돈, ~~121,514~~), BOM도 c5e8b67부터 SEN6x 보드·1,800 포함 같은 기준 (HW PM 전달) — 문서 영향: docs/cost.md — 반영: ☑
 - [확인] 2026-12-25 PCB J10 (GH 6핀)을 SEN68 구성 (ALT_BO)에서 비움 (7b22746, 패드는 남김): cost.md PCB 보드 안 218,453원 (~~219,043~~), 수작업 안보다 17,740원 비쌈, 선택지 줄 −590 (Adafruit SCD41 267,670 = BOM 기본, 업체 조립 1대 259,053), SEN63C 조합 209,838 그대로 (차이 −8,615). DEC-PCB-20 "ALT_BO에서 실장 안 함", 추적표 7b22746 (HW PM 전달) — 문서 영향: docs/cost.md, README.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-25 cost.md SEN63C 조합 209,838원 (~~221,179~~): SEN6x 보드를 안 쓰고 (GH에 바로) QT 2개는 BOM 값에 이미 있어 케이블 단가만 1,800으로 맞춤, PCB 보드 안보다 9,205원 쌈, NOx 없음 그대로 (HW PM 전달) — 문서 영향: docs/cost.md — 반영: ☑
