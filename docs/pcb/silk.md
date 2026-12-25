@@ -41,7 +41,6 @@
 | `SEN68 ONLY` | SEN68 구성만 |
 | `SEN63C ONLY` | SEN63C 조합만 |
 | `SEN68+BOARD` | SEN68 구성이고 SCD41을 보드로 쓸 때만 |
-| `SEN63C+BOARD` | SEN63C 조합이고 SGP40을 보드로 쓸 때만 |
 | `SEN68+CHIP` | SEN68 구성이고 칩을 달 때만 |
 | `SEN63C+CHIP` | SEN63C 조합이고 칩을 달 때만 |
 | `LINKED` | 부품 없음. 처음부터 패턴으로 이어짐 |
@@ -81,7 +80,7 @@
 | `CHECK 1-2 POWER` | `1×4 전원 순서 확인!`: 모듈을 꽂기 전에 핀 1·2 전압을 잼 |
 | `R28+R29 / R30+R31` | 나란히 둘만. R28·R30이나 R29·R31을 같이 달면 전원 단락 |
 | `CHIP OR BOARD` | 칩 또는 보드 하나만 (I2C 주소가 같음) |
-| `GH OR STACK` | SEN6x는 GH 또는 SHT45 보드 위 겹쳐 쌓기 중 하나만 |
+| `GH OR SEN6x BRD` | SEN6x는 GH 또는 SEN6x 보드 (QT2) 중 하나만 (안 A2, 2026-12-25) |
 | `3V3 ONLY` | 3.3V 커넥터 (5V 보드 금지) |
 | `ZE08, NOT ZE08B` | ZE08B는 핀 순서가 달라 꽂으면 고장 |
 | `DO NOT JOIN 5V-3V3` | 전원끼리 잇지 말 것. 점퍼선으로 5V를 3.3V에 이으면 ESP32 고장 |
@@ -162,13 +161,13 @@
 
 | 부품 | 면 | 값·이름 | 극성·방향 | 비움·조건 | 경고 |
 |---|---|---|---|---|---|
-| J7 | 뒤 | `QT1 SGP40` | `DOT 1` | `SEN63C+BOARD` | `3V3 ONLY` |
+| J7 | 뒤 | `QT1 SGP40/SHT45` | `DOT 1` | `BOARD ONLY` | `3V3 ONLY` |
 | JP2·JP3 | 뒤 | `QT1 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
-| J8 | 뒤 | `QT2 SHT45` | `DOT 1` | `BOARD ONLY` | `3V3 ONLY` |
+| J8 | 뒤 | `QT2 SHT/6x` | `DOT 1` | `BOARD ONLY` | `3V3 ONLY` |
 | JP4·JP5 | 뒤 | `QT2 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
 | J9 | 뒤 | `QT3 SCD41` | `DOT 1` | `SEN68+BOARD` | `3V3 ONLY` |
 | JP6·JP7 | 뒤 | `QT3 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
-| J10 | 뒤 | `GH SEN68/63C` | `DOT 1` |  | `GH OR STACK` |
+| J10 | 뒤 | `GH SEN68/63C` | `DOT 1` |  | `GH OR SEN6x BRD` |
 | JP8·JP9 | 뒤 | `GH SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
 | C17 | 미정 | `100n` |  | `DNP` |  |
 | J11 | 뒤 | `SCD41 MODULE` | `SQ 1` | `IF NO QT3` | `CHECK 1-2 POWER` |
@@ -216,8 +215,8 @@
 | J3 시험 핀 | `1=3V3_C 2=3V3_B 3=3V3_A 4=3V3_MCU` |
 | J4 시험 핀 | `1=5V` |
 | J5 TFT | `1=VCC 2=GND 3=CS 4=RST 5=DC 6=MOSI 7=SCK 8=LED 9=MISO 10=TCLK 11=TCS 12=TDIN 13=TDO 14=TIRQ` |
-| J7 QT1 SGP40 | `1=GND 2=3V3 3=SDA 4=SCL` |
-| J8 QT2 SHT45 | `1=GND 2=3V3 3=SDA 4=SCL` |
+| J7 QT1 SGP40/SHT45 | `1=GND 2=3V3 3=SDA 4=SCL` |
+| J8 QT2 SHT/6x | `1=GND 2=3V3 3=SDA 4=SCL` |
 | J9 QT3 SCD41 | `1=GND 2=3V3 3=SDA 4=SCL` |
 | J10 GH SEN68/63C | `1=3V3 2=GND 3=SDA 4=SCL 5=GND 6=3V3` |
 | J11 SCD41 MODULE | `1=GND 2=3V3 3=SCL 4=SDA` |

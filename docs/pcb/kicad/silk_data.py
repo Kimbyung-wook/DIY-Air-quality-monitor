@@ -37,7 +37,7 @@ WARN = {"CUT R1 FIRST": "5V를 넣기 전에 R1 패턴을 자름 (안 자르고 
         "CHECK 1-2 POWER": "`1×4 전원 순서 확인!`: 모듈을 꽂기 전에 핀 1·2 전압을 잼",
         "R28+R29 / R30+R31": "나란히 둘만. R28·R30이나 R29·R31을 같이 달면 전원 단락",
         "CHIP OR BOARD": "칩 또는 보드 하나만 (I2C 주소가 같음)",
-        "GH OR STACK": "SEN6x는 GH 또는 SHT45 보드 위 겹쳐 쌓기 중 하나만",
+        "GH OR SEN6x BRD": "SEN6x는 GH 또는 SEN6x 보드 (QT2) 중 하나만 (안 A2, 2026-12-25)",
         "3V3 ONLY": "3.3V 커넥터 (5V 보드 금지)",
         "ZE08, NOT ZE08B": "ZE08B는 핀 순서가 달라 꽂으면 고장",
         "DO NOT JOIN 5V-3V3": "전원끼리 잇지 말 것. 점퍼선으로 5V를 3.3V에 이으면 ESP32 고장",
@@ -94,10 +94,10 @@ for k, nm in enumerate("SCK MOSI MISO CS DC RST BL TCS TIRQ CO HCHO".split(), 2)
     a(f"TP{k}", "B", nm)
 # ---- 5. I2C 커넥터
 QT = names("GND 3V3 SDA SCL")
-a("J7", "B", "QT1 SGP40", "DOT 1", QT, "SEN63C+BOARD", "3V3 ONLY")
-a("J8", "B", "QT2 SHT45", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")
+a("J7", "B", "QT1 SGP40/SHT45", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")     # 안 A2: ALT_BO는 SHT45 보드
+a("J8", "B", "QT2 SHT/6x", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")     # 안 A2: ALT_BO는 SEN6x 보드. "SHT45/SEN6x"는 자리가 없어 못 넣음 → 짧게
 a("J9", "B", "QT3 SCD41", "DOT 1", QT, "SEN68+BOARD", "3V3 ONLY")
-a("J10", "B", "GH SEN68/63C", "DOT 1", names("3V3 GND SDA SCL GND 3V3"), warn="GH OR STACK")
+a("J10", "B", "GH SEN68/63C", "DOT 1", names("3V3 GND SDA SCL GND 3V3"), warn="GH OR SEN6x BRD")
 a("J11", "B", "SCD41 MODULE", "SQ 1", names("GND 3V3 SCL SDA"), "IF NO QT3", "CHECK 1-2 POWER")
 a("R28 R29 R30 R31", "B", "0R", empty="IF J11", warn="R28+R29 / R30+R31")
 a("C17", "?", "100n", empty="DNP")
