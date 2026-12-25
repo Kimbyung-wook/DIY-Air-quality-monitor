@@ -9,6 +9,7 @@
 """
 import json
 import math
+from itertools import pairwise
 import os
 import random
 import re
@@ -250,6 +251,32 @@ def keepout(b, name, pts, layers, pads=True, pour=True, tracks=True):
     b.Add(z)
 
 
+def ant_keep(b, cu):
+    """안테나 둘레 (g.ANT_KEEP): 채움은 전부 금지, 선·비아는 MCU 핀 패드에서 바깥 (안테나 반대쪽)으로 나가는 길만 남김."""
+    x0, y0, x1, y1 = g.ANT_KEEP
+    keepout(b, "안테나 채움", box(x0, y0, x1 - x0, y1 - y0), cu, pads=False, tracks=False)
+    keepout(b, "안테나 안쪽 길", box(g.ANT_LANE, y0, x0 - g.ANT_LANE, y1 - y0), cu, pads=False)
+    u = next(f for f in b.GetFootprints() if f.GetReference() == "U1")
+    cols = {"lo": [], "hi": []}
+    for p in u.Pads():
+        q = p.GetBoundingBox()
+        px0, px1 = pcbnew.ToMM(q.GetLeft()) - OX, pcbnew.ToMM(q.GetRight()) - OX
+        py0, py1 = OY - pcbnew.ToMM(q.GetBottom()), OY - pcbnew.ToMM(q.GetTop())
+        if px1 > x0 and p.GetNetname() and not p.GetNetname().startswith("unconnected"):
+            cols["lo" if py0 < (y0 + y1) / 2 else "hi"].append((px0, px1, py0, py1))
+    rows = [p for c in cols.values() for p in c]
+    mid0, mid1 = max(p[3] for p in cols["lo"]), min(p[2] for p in cols["hi"])
+    keepout(b, "안테나 가운데", box(x0, mid0, x1 - x0, mid1 - mid0), cu, pads=False, pour=False)
+    for k, (a, c) in (("lo", (y0, mid0)), ("hi", (mid1, y1))):
+        xs = sorted(cols[k])
+        edges = [x0] + [v for p in xs for v in p[:2]] + [x1]
+        for i in range(0, len(edges), 2):
+            l, r = max(edges[i], x0), edges[i + 1]
+            if r - l > 0.05:
+                keepout(b, f"안테나 {'아래' if k == 'lo' else '위'} {i // 2}", box(l, a, r - l, c - a), cu, pads=False, pour=False)
+    return rows
+
+
 def box(x, y, w, h):
     return [(x, y), (x + w, y), (x + w, y + h), (x, y + h)]
 
@@ -385,14 +412,16 @@ def main(out, layers=2):
         put(r, "F", x, y, 1, 2, d)
         add(r)
     # 외곽
-    sh = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_RECT)
-    sh.SetStart(V(g.PCB_X[0], g.PCB_Y[0])), sh.SetEnd(V(g.PCB_X[1], g.PCB_Y[1]))
-    sh.SetLayer(pcbnew.Edge_Cuts), sh.SetWidth(mm(0.05))
-    b.Add(sh)
+    (X0, X1), (Y0, Y1), (cx0, cy0, _, cy1) = g.PCB_X, g.PCB_Y, g.ANT_CUT     # 오른쪽 변에 안테나 밑 따냄 (g.ANT_CUT)
+    for p, q in pairwise([(X0, Y0), (X1, Y0), (X1, cy0), (cx0, cy0), (cx0, cy1), (X1, cy1), (X1, Y1), (X0, Y1), (X0, Y0)]):
+        sh = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
+        sh.SetStart(V(*p)), sh.SetEnd(V(*q))
+        sh.SetLayer(pcbnew.Edge_Cuts), sh.SetWidth(mm(0.05))
+        b.Add(sh)
     cu = [pcbnew.F_Cu, pcbnew.B_Cu] + ([pcbnew.In1_Cu, pcbnew.In2_Cu] if layers == 4 else [])
     for n, x, y, w, h in g.KEEP:
         keepout(b, f"격벽 {n}", box(x, y, w, h), cu)
-    keepout(b, "안테나", box(*g.FRONT[0][1:5]), cu, pads=False)
+    ant_keep(b, cu)
     for i, (x, y, w, h, ang) in enumerate(HOLES, 1):
         f = pcbnew.FOOTPRINT(b)
         f.SetReference(f"H{i}"), f.SetValue("bolt")

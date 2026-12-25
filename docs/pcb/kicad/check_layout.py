@@ -180,6 +180,52 @@ for r, (s, cy, _) in P.items():
             if gap(c, sen) < 0:
                 ok(r.startswith(("TP", "JP")) or r in ("R28", "R29", "R30", "R31"), f"{r}: SEN6x 몸체 밑")      # 0805는 높이 0.6
 print(f"SEN6x 밑: 리드 끝 {g.R_TAIL} 뒤 남는 틈 {g.SEN68_GAP - g.R_TAIL:.1f}")
+# 5. 안테나 둘레 (g.ANT_KEEP): 선·비아·채움 없음. MCU 핀 패드와 거기서 안테나 반대쪽으로 나가는 선만 (금지 구역 사이 길)
+ant, K = g.ANT, g.ANT_KEEP
+inside = lambda p, q, e=0: q[0] - e < p[0] < q[2] + e and q[1] - e < p[1] < q[3] + e  # noqa: E731
+rdist = lambda p, q: math.hypot(max(q[0] - p[0], p[0] - q[2], 0), max(q[1] - p[1], p[1] - q[3], 0))  # noqa: E731
+az = {z.GetZoneName(): bb(z.GetBoundingBox()) for z in b.Zones() if z.GetIsRuleArea() and z.GetZoneName().startswith("안테나")}
+fz = az.get("안테나 채움")
+ok(fz is not None and all(abs(u - v) < 0.01 for u, v in zip(fz, K)), f"안테나 채움 금지 구역 {fz} ≠ ANT_KEEP {K}")
+lanes = [q for k, q in az.items() if k not in ("안테나 채움", "안테나 안쪽 길")]
+ok(az.get("안테나 안쪽 길", (0,))[0] <= g.ANT_LANE + 0.01, "안테나 안쪽 길 막음이 없음")
+u1 = next(f for f in b.GetFootprints() if f.GetReference() == "U1")
+pin = {p.GetNetname() for p in u1.Pads() if inside((T(p.GetPosition().x) - OX, OY - T(p.GetPosition().y)), K)}
+near, stub = {}, set()
+for t in b.GetTracks():
+    a_, c_ = (t.GetPosition(), t.GetPosition()) if t.GetClass() == "PCB_VIA" else (t.GetStart(), t.GetEnd())
+    (ax, ay), (cx, cy) = [(T(v.x) - OX, OY - T(v.y)) for v in (a_, c_)]
+    k_ = max(1, int(math.hypot(cx - ax, cy - ay) / 0.05))
+    hw, net = T(t.GetWidth(pcbnew.F_Cu) if t.GetClass() == "PCB_VIA" else t.GetWidth()) / 2, t.GetNetname()
+    for i in range(k_ + 1):
+        q = (ax + (cx - ax) * i / k_, ay + (cy - ay) * i / k_)
+        ok(not inside(q, (g.ANT_LANE, K[1], K[0], K[3])), f"안테나 안쪽 길에 선·비아: {net} ({q[0]:.2f}, {q[1]:.2f})")
+        if inside(q, K):        # 겹침은 DRC (금지 구역)가 봄. 여기서는 선 가운데가 들어갔는지만
+            stub.add(net)
+            ok(net in pin and not any(inside(q, z) for z in lanes), f"안테나 금지 구역 안 선·비아: {net} ({q[0]:.2f}, {q[1]:.2f})")
+        else:
+            near[net] = min(near.get(net, 1e9), rdist(q, ant) - hw)
+for f in b.GetFootprints():
+    if f.GetReference() != "U1":
+        for p in f.Pads():
+            if p.GetAttribute() != pcbnew.PAD_ATTRIB_NPTH:
+                q = bb(p.GetBoundingBox())
+                d = math.hypot(max(ant[0] - q[2], q[0] - ant[2], 0), max(ant[1] - q[3], q[1] - ant[3], 0))
+                ok(gap(q, K) >= 0, f"안테나 금지 구역 안 패드: {f.GetReference()}.{p.GetNumber()}")
+                near[p.GetNetname() or f"{f.GetReference()} 빈 패드"] = min(near.get(p.GetNetname() or f"{f.GetReference()} 빈 패드", 1e9), d)
+for z in b.Zones():
+    if not z.GetIsRuleArea():
+        for la in (pcbnew.F_Cu, pcbnew.B_Cu):
+            if z.IsOnLayer(la):
+                fp = z.GetFilledPolysList(la)
+                hit = [(x, y) for x in [K[0] + 0.1 + 0.25 * i for i in range(int((K[2] - K[0]) / 0.25))] for y in [K[1] + 0.1 + 0.25 * j for j in range(int((K[3] - K[1]) / 0.25))]
+                       if fp.Contains(pcbnew.VECTOR2I(pcbnew.FromMM(OX + x), pcbnew.FromMM(OY - y)))]
+                ok(not hit, f"안테나 금지 구역 안 채움: {z.GetNetname()} {pcbnew.LayerName(la)} {hit[:1]}")
+grp = lambda m: "I2C" if m in ("SDA", "SCL") or "I2C" in m or m.startswith("Net-(J11") else "전원" if m.startswith(("+", "/1.")) or "LDO" in m else "화면" if m.startswith("TFT") else "기타"  # noqa: E731
+print(f"안테나 ({ant[0]:.1f}~{ant[2]:.1f} × {ant[1]:.1f}~{ant[3]:.1f})까지 가장 가까운 구리 (금지 구역 {K[0]}~{K[2]} × {K[1]}~{K[3]} 밖, MCU 핀에서 나가는 선 = {', '.join(sorted(stub)) or '없음'}):")
+for gname in ("I2C", "전원", "화면", "기타"):
+    v = sorted((d, m) for m, d in near.items() if grp(m) == gname)[:4]
+    print(f"  {gname}: " + ", ".join(f"{m[:14]} {d:.2f}" for d, m in v))
 print(f"검사 {n}건, 걸림 {len(bad)}")
 print("\n".join("  ✗ " + m for m in bad))
 sys.exit(bool(bad))

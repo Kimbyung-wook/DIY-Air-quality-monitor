@@ -28,6 +28,9 @@ class Side:
         e = 4
         self.hard[:e] = self.hard[-e:] = 1
         self.hard[:, :e] = self.hard[:, -e:] = 1
+        import gen_concept as g     # 오른쪽 변의 안테나 밑 따냄도 판 끝
+        cx0, cy0, cx1, cy1 = g.ANT_CUT
+        self.fill(self.hard, (cx0 - X0, 86 - cy1, cx1 - X0, 86 - cy0), 0.4, 1)
         for k, f in enumerate(b.GetFootprints(), 1):
             for p in f.Pads():
                 npth = p.GetAttribute() == pcbnew.PAD_ATTRIB_NPTH
@@ -232,6 +235,9 @@ def clip(b, gap=0.15, step=0.1):
         if it.GetClass() == "PCB_TEXT" and it.GetLayer() in texts:
             texts[it.GetLayer()].append(it.GetBoundingBox())
     kept = {la: [] for la in texts}     # (부품, x0, y0, x1, y1, 반폭)
+    import gen_concept as g
+    nx0, ny0, nx1, ny1 = g.ANT_CUT      # 안테나 밑 따냄 (앞에서 본 좌표) → 판 좌표
+    notch = (50 + nx0, 140 - ny1, 50 + nx1 + 1, 140 - ny0)
     cut = 0
     for f in b.GetFootprints():
         for it in list(f.GraphicalItems()):
@@ -260,6 +266,8 @@ def clip(b, gap=0.15, step=0.1):
                     ok = not any(pd.GetEffectiveShape(pcbnew.F_Cu if pd.IsOnLayer(pcbnew.F_Cu) or pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD else pcbnew.B_Cu).Collide(p, clear)
                                  for pd in pads if (pd.GetAttribute() != pcbnew.PAD_ATTRIB_SMD or pd.IsOnLayer(pcbnew.F_Cu if la == pcbnew.F_SilkS else pcbnew.B_Cu)) and pd.GetBoundingBox().GetInflated(clear).Contains(p))
                     ok = ok and not any(t.GetInflated(clear).Contains(p) for t in texts[la])
+                    e = w / 2 + gap
+                    ok = ok and not (notch[0] - e < T(p.x) < notch[2] + e and notch[1] - e < T(p.y) < notch[3] + e)
                     ok = ok and not any(r != f.GetReference() and math.hypot(T(p.x) - x, T(p.y) - y) < w / 2 + hw + gap for r, x, y, hw in kept[la])
                     if ok:
                         run = (run[0], p) if run else (p, p)
