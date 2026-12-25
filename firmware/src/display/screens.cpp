@@ -97,11 +97,13 @@ void drawTempSource(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.fillRoundRect(r.x, r.y, r.w, r.h, 5, ctx.touch.on(r) ? kTilePress : (sel ? kSelFill : kTile));
     if (sel) c.drawRoundRect(r.x, r.y, r.w, r.h, 5, kAccent);
     text(c, fontLabel(), sel ? kText : kDim, middle_left, r.x + 10, r.y + 16, kTempModes[m].name);
-    // 오른쪽: 지금 값 (자동은 대표 값과 출처)
+    // 오른쪽: 지금 값 (자동은 대표 값과 출처). 소수 둘째 자리까지 (사용자 2026-12-25): 드라이버가 raw에서 바꾼
+    // 값 그대로 (SHT45·SCD41 약 0.003°C, SEN68 0.005°C·0.01%RH 해상도), 메인·그래프·API 자릿수는 그대로.
+    // "23.40°C 42.31%RH" 약 112px → x 114~226, 이름 "자동 (권장)" x 14~91과 안 겹침
     char t[12], h[12], buf[32];
-    ui::formatFixed(t, sizeof t, tv[m], 1);
-    ui::formatFixed(h, sizeof h, hv[m], 0);
-    snprintf(buf, sizeof buf, "%s°C %s%%", t, h);
+    ui::formatFixed(t, sizeof t, tv[m], 2);
+    ui::formatFixed(h, sizeof h, hv[m], 2);
+    snprintf(buf, sizeof buf, "%s°C %s%%RH", t, h);
     text(c, fontLabel(), isnan(tv[m]) ? kFaint : kText, middle_right, r.x + r.w - 10, r.y + 16, buf);
     text(c, fontLabel(), kDim, middle_left, r.x + 10, r.y + 37, kTempModes[m].acc);
   }

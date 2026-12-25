@@ -699,7 +699,7 @@ function drawTempSource() {
     const sens = mode === 'auto' ? src : mode;
     const ok = sens && (mode === 'auto' || sensOk[mode]);
     const tv = ok ? vals.temp + CLIMATE_OFS[sens].temp : null, hv = ok ? vals.rh + CLIMATE_OFS[sens].rh : null;
-    txt(`${fmt(tv, 1)}°C ${fmt(hv, 0)}%`, W - 14, y + 16, { s: 14, a: 'right', c: tv == null ? C.faint : C.text });
+    txt(`${fmt(tv, 2)}°C ${fmt(hv, 2)}%RH`, W - 14, y + 16, { s: 14, a: 'right', c: tv == null ? C.faint : C.text });
     txt(TEMP_MODE_ROWS[i][1], 14, y + 37, { s: 14, c: C.dim });
     hit(id, 4, y, W - 8, 52, { tap: () => { settings.tempMode = mode; } });
   });
