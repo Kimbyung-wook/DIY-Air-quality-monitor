@@ -761,6 +761,24 @@ void test_beat_state() {
   TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(0xFFFFFF00u, 0x00000010u, 1000));
 }
 
+// SEN68 팬 세정 (약 10초 측정 멈춤): 세정 중 회색, 끝난 뒤부터 5초를 다시 셈 (PM 전달 2026-12-25)
+void test_beat_held_fan_clean() {
+  using ui::Beat;
+  // 마지막 읽기 10000, 세정 10500~22500
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(10000, 20000, 1000, true, 0));   // 세정 중: 10초 지나도 회색
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(10000, 22500, 1000, false, 22500));  // 끝난 순간
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(10000, 27500, 1000, false, 22500));  // 끝난 뒤 5초까지
+  TEST_ASSERT_EQUAL(Beat::Stale, ui::beatState(10000, 27501, 1000, false, 22500));
+  // 세정 뒤 새 값이 오면 그 값부터 (예전 세정 끝 시각은 무시)
+  TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(23000, 23100, 1000, false, 22500));
+  TEST_ASSERT_EQUAL(Beat::Stale, ui::beatState(23000, 28001, 1000, false, 22500));
+  // 세정 중에도 새 값을 읽으면 깜빡임, 한 번도 못 읽었으면 Never
+  TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(20000, 20100, 1000, true, 0));
+  TEST_ASSERT_EQUAL(Beat::Never, ui::beatState(0, 20000, 1000, true, 0));
+  // 멈춤 정보가 없으면 예전과 같음
+  TEST_ASSERT_EQUAL(Beat::Stale, ui::beatState(10000, 15001, 1000, false, 0));
+}
+
 void test_item_sensor() {
   TEST_ASSERT_EQUAL(ui::kSen68, ui::itemSensor(ui::kPm25, ui::TempSource::Sht45));
   TEST_ASSERT_EQUAL(ui::kSen68, ui::itemSensor(ui::kHcho, ui::TempSource::Sht45));
@@ -778,6 +796,7 @@ int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_beat_state);
   RUN_TEST(test_item_sensor);
+  RUN_TEST(test_beat_held_fan_clean);
   RUN_TEST(test_panel_st7789_by_rddid);
   RUN_TEST(test_panel_ili9341_needs_nonzero_status);
   RUN_TEST(test_panel_unknown_when_miso_floats);

@@ -41,7 +41,9 @@ void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
 
 ui::Beat beatOf(const BeatView& v, int sensor) {
   if (v.updated_ms == nullptr || sensor < 0 || sensor >= ui::kSensorCount) return ui::Beat::Never;
-  return ui::beatState(v.updated_ms[sensor], v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power));
+  const bool sen = sensor == ui::kSen68;
+  return ui::beatState(v.updated_ms[sensor], v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power), sen && v.sen68_held,
+                       sen ? v.sen68_held_end_ms : 0);
 }
 
 void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, uint16_t bg, int sensor) {

@@ -620,6 +620,14 @@ screen::BeatView beatView(uint32_t now) {
   screen::BeatView v;
   v.updated_ms = hub().readings().raw.updated_ms;
   v.now_ms = now;
+  // SEN68 자동 팬 세정 중에는 점을 회색으로, 끝난 때부터 5초 기준을 다시 셈 (PM 전달 2026-12-25)
+  static bool fan_was = false;
+  static uint32_t fan_end_ms = 0;
+  const bool fan = hub().fanClean().running;
+  if (fan_was && !fan) fan_end_ms = now ? now : 1;
+  fan_was = fan;
+  v.sen68_held = fan;
+  v.sen68_held_end_ms = fan_end_ms;
   return v;
 }
 

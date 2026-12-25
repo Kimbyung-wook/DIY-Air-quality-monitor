@@ -15,6 +15,8 @@ struct BeatView {
   const uint32_t* updated_ms = nullptr;  // [ui::kSensorCount], nullptr = 점 안 그림
   uint32_t now_ms = 0;
   bool scd41_low_power = true;
+  bool sen68_held = false;          // SEN68 자동 팬 세정 중 → 빨강 대신 회색
+  uint32_t sen68_held_end_ms = 0;   // 마지막 세정이 끝난 millis (0 = 없음), 그때부터 멈춤 기준을 다시 셈
 };
 
 ui::Beat beatOf(const BeatView& v, int sensor);

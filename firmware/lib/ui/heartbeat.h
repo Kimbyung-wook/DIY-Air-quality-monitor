@@ -44,6 +44,17 @@ inline Beat beatState(uint32_t updated_ms, uint32_t now_ms, uint32_t period_ms) 
   return Beat::Idle;
 }
 
+// 측정을 일부러 멈춘 동안 (SEN68 자동 팬 세정 약 10초, DEC-SEN-07): 빨강 대신 회색 (PM 전달 2026-12-25).
+// held_end_ms = 멈춤이 끝난 millis (0 = 없음). 끝난 뒤부터 멈춤 기준을 다시 셈 (마지막 읽기가 그보다 앞이면)
+inline Beat beatState(uint32_t updated_ms, uint32_t now_ms, uint32_t period_ms, bool held, uint32_t held_end_ms) {
+  if (updated_ms == 0) return Beat::Never;
+  if (now_ms - updated_ms < kBeatFlashMs) return Beat::Flash;
+  if (held) return Beat::Idle;
+  uint32_t ref = updated_ms;
+  if (held_end_ms != 0 && static_cast<int32_t>(held_end_ms - updated_ms) > 0) ref = held_end_ms;
+  return now_ms - ref > beatStaleMs(period_ms) ? Beat::Stale : Beat::Idle;
+}
+
 // 메인 칸의 값을 낸 센서 (-1 = 없음). 온습도는 지금 대표 온습도 출처를 따라감 (SHT45 → SEN68 → SCD41, REQ-SEN-03)
 inline int itemSensor(int item, TempSource temp_source) {
   switch (item) {
