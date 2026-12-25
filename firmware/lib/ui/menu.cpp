@@ -97,6 +97,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
     case MenuItem::FontSizes: return "글자 크기 보기";
+    case MenuItem::Reboot: return "재부팅";
     default: return "?";
   }
 }
@@ -144,6 +145,7 @@ bool Menu::isHoldButton(int x, int y) const {
     case Page::Token:  // 허브 끔이면 [허브 연결]은 막음 (B11)
       return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
     case Page::Info: return layout::kFactoryReset.contains(x, y);
+    case Page::Reboot: return layout::kRebootRun.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
   }
@@ -260,6 +262,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::TouchCal: go(Page::TouchCal); break;
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
+          case MenuItem::Reboot: go(Page::Reboot); break;
           default: break;
         }
         break;
@@ -474,6 +477,7 @@ Action Menu::onLongPress(int x, int y) {
       break;
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
     case Page::Info: a.type = ActionType::FactoryReset; break;
+    case Page::Reboot: a.type = ActionType::Reboot; break;
     default: break;
   }
   return a;

@@ -133,7 +133,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
-      {MenuItem::FontSizes, Page::FontSizes},
+      {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
   };
   for (const auto& c : cases) {
     Menu m = at(c.item);
@@ -150,7 +150,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
   for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
   }
-  const Rect last = row(MenuItem::FontSizes);
+  const Rect last = row(MenuItem::Reboot);
   TEST_ASSERT_EQUAL(last.y + last.h + 4 - layout::kMenuTop, layout::kMenuContentH);  // 스크롤 한계 = 마지막 줄 끝
   TEST_ASSERT_TRUE(row(MenuItem::Wifi).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
 }
@@ -162,7 +162,7 @@ void test_menu_groups_order_and_headers() {
       {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::MainLayout, 1}, {MenuItem::TouchCal, 1},
       {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
       {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},
-      {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},
+      {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},      {MenuItem::Reboot, 3},
   };
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), static_cast<int>(sizeof order / sizeof order[0]));
   int prev_bottom = 0;
@@ -803,6 +803,25 @@ void test_factory_reset_needs_hold_on_info() {
   TEST_ASSERT_TRUE(hold(other, layout::kFactoryReset).type != ActionType::FactoryReset);
 }
 
+// 재부팅 (사용자 2026-12-25): 기타 › 재부팅 → 확인 화면 [재부팅] 2초만 (REQ-SYS-05와 같은 방식)
+void test_reboot_needs_hold() {
+  TEST_ASSERT_EQUAL_STRING("재부팅", menuLabel(MenuItem::Reboot));
+  TEST_ASSERT_EQUAL(3, layout::menuGroupOfRow(static_cast<int>(MenuItem::Reboot)));  // 기타
+  Menu m = at(MenuItem::Reboot);
+  TEST_ASSERT_EQUAL(Page::Reboot, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kRebootRun).type);  // 탭으로는 안 됨
+  TEST_ASSERT_EQUAL(Page::Reboot, m.page());
+  TEST_ASSERT_TRUE(m.isHoldButton(layout::kRebootRun.x + 10, layout::kRebootRun.y + 10));
+  TEST_ASSERT_FALSE(m.isHoldButton(layout::kRebootRun.x + 10, layout::kRebootRun.y - 20));  // 버튼 밖
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, Rect{40, 60, 160, 20}).type);
+  TEST_ASSERT_EQUAL(ActionType::Reboot, hold(m, layout::kRebootRun).type);
+  Menu info = at(MenuItem::Info);  // 기기 정보에서는 같은 자리여도 재부팅 아님
+  TEST_ASSERT_TRUE(hold(info, layout::kRebootRun).type != ActionType::Reboot);
+  Menu back = at(MenuItem::Reboot);
+  tap(back, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Menu, back.page());
+}
+
 // 글자 크기 보기 (REQ-UI-47): 기타 › 글자 크기 보기, 읽기 전용, 끌어 스크롤 (한계에서 멈춤), 뒤로 → 메뉴
 void test_font_sizes_page_scrolls() {
   int sum = 4;
@@ -1214,6 +1233,7 @@ int main(int, char**) {
   RUN_TEST(test_main_layout_page_navigation_and_cycling);
   RUN_TEST(test_select_rows_open_graph_of_chosen_item);
   RUN_TEST(test_factory_reset_needs_hold_on_info);
+  RUN_TEST(test_reboot_needs_hold);
   RUN_TEST(test_font_sizes_page_scrolls);
   RUN_TEST(test_graph_time_shift);
   RUN_TEST(test_graph_time_shift_partial_history);

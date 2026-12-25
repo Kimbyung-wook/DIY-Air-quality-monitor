@@ -93,4 +93,15 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawButton(c, L::kFactoryReset, "공장 초기화 (2초)", ctx.touch, holdStyle(kDanger, kDanger));
 }
 
+// 재부팅 확인 (사용자 2026-12-25): 바로 실행하지 않고 [재부팅] 2초 누름 (REQ-SYS-05와 같은 방식).
+// 공장 초기화(빨강, 기기 정보 안)와 헷갈리지 않게 파랑
+void drawReboot(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  drawHeader(c, "재부팅", "메뉴", ctx.touch);
+  pillText(c, fontMid(), kText, middle_center, kWidth / 2, 70, "기기를 다시 켤까요?");
+  text(c, fontLabel(), kText, middle_center, kWidth / 2, 104, "설정·기록은 그대로");
+  text(c, fontLabel(), kText, middle_center, kWidth / 2, 124, "약 10초 뒤 다시 켜짐");
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 172, "실행은 2초 누르기");
+  drawButton(c, L::kRebootRun, "재부팅 (2초)", ctx.touch, holdStyle(kAccent, kHoldAccent, fontMid()));
+}
+
 }  // namespace screen

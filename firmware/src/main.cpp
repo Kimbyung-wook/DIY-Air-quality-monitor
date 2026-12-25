@@ -128,6 +128,7 @@ uint32_t g_last_draw_ms = 0;
 // OTA 실패 상자 (B10, 0.3.4): onError에서 그린 "업데이트 실패"를 이만큼 둔 뒤 원래 화면으로 (updateScreen이 기다림)
 constexpr uint32_t kOtaFailHoldMs = 1500;
 bool g_ota_fail_hold = false;
+bool g_ota_running = false;  // OTA 받는 중 (Start ~ Done/Failed): 메뉴 재부팅을 막음
 uint32_t g_ota_fail_ms = 0;
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
@@ -268,6 +269,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       }
       setBacklight(255);
       g_ota_fail_hold = false;
+      g_ota_running = true;
       screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0);
       break;
     case netio::OtaEvent::Progress:
@@ -283,6 +285,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
         g_panel_awake = true;
       }
       setBacklight(255);
+      g_ota_running = false;
       screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0, error);  // "오류 3 · 수신" (ota_error_t)
       g_ota_fail_hold = true;  // 1.5초 뒤 updateScreen이 원래 화면을 다시 그림
       g_ota_fail_ms = millis();
@@ -400,6 +403,22 @@ void factoryReset() {
   ESP.restart();
 }
 
+// 메뉴 재부팅 (사용자 2026-12-25): [재부팅] 2초 누름에서만 옴. 설정은 바로 NVS에 저장하고 다시 시작
+// (reset_reason "software" → 비정상 재시작으로 세지 않음: 워치독 수는 task_wdt·int_wdt·wdt만, storage::recordBoot).
+// 그래프 기록은 구간이 끝날 때마다 이미 저장됨 (1분 점은 10개 묶음이라 아직 안 찬 묶음은 OTA·재시작 때처럼 빠짐)
+void reboot() {
+  if (g_ota_running) return;  // OTA 중에는 막음 (OTA 동안 loop가 막혀 보통 여기 안 옴)
+  Serial.println("[reset] 메뉴 재부팅");
+  g_lcd.fillScreen(TFT_BLACK);
+  g_lcd.setTextColor(TFT_WHITE);
+  g_lcd.setFont(screen::fontLabel());
+  g_lcd.setTextDatum(lgfx::middle_center);
+  g_lcd.drawString("재부팅 중...", screen::kWidth / 2, screen::kHeight / 2);
+  g_settings.saveNow();
+  delay(300);
+  ESP.restart();
+}
+
 void handleAction(const ui::Action& a) {
   const uint32_t now = millis();
   switch (a.type) {
@@ -424,6 +443,7 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::RunI2cScan: runI2cScan(); break;
     case ui::ActionType::RunTouchCal: runTouchCalibration(); break;
     case ui::ActionType::FactoryReset: factoryReset(); break;
+    case ui::ActionType::Reboot: reboot(); break;
     default: break;
   }
 }

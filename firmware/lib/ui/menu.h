@@ -40,6 +40,7 @@ enum class Page : uint8_t {
   Info,        // 기기 정보
   TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
   FontSizes,   // 글자 크기 보기 (읽기 전용, 스크롤, REQ-UI-47)
+  Reboot,      // 재부팅 확인 ([재부팅] 2초, 사용자 2026-12-25). 설정·기록은 그대로
 };
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 분류별로 통신 → 화면 → 센서 → 기타.
@@ -62,6 +63,7 @@ enum class MenuItem : uint8_t {
   // 기타
   Info,
   FontSizes,
+  Reboot,  // 맨 끝 (기기 정보 안 [공장 초기화]와 떨어뜨림, 색도 파랑)
   kCount
 };
 
@@ -108,6 +110,7 @@ enum class ActionType : uint8_t {
   RunI2cScan,       // I2C ID 스캔 (읽기 전용, 화면 들어갈 때와 [다시 스캔])
   RunTouchCal,      // 터치 4점 보정 시작 ([시작] 탭)
   FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
+  Reboot,           // 메뉴 재부팅 [재부팅] 2초 → 저장 뒤 다시 시작 (설정·기록 유지, 사용자 2026-12-25)
 };
 
 struct Action {

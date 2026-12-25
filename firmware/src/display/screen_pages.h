@@ -27,6 +27,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawReboot(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 
 // 메뉴 통신 두 줄·Wi-Fi 화면·허브 연결 화면이 같이 쓰는 연결 상태 (사용자 2026-12-25). drawPage가 그릴 때마다 대기 시간을 갱신
 ui::LinkStatus wifiLink(const PageContext& ctx);

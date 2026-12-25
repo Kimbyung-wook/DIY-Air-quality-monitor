@@ -49,7 +49,7 @@ constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 // 내용(426px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 11, 13};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 11, 14};
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
@@ -124,6 +124,8 @@ constexpr Rect kHubToggle{168, 26, 60, 24};
 
 // 기기 정보 [공장 초기화] 2초 (REQ-UI-37, DEC-UI-24)
 constexpr Rect kFactoryReset{40, 266, 160, 34};
+// 메뉴 재부팅 [재부팅] 2초 (사용자 2026-12-25, REQ-SYS-05와 같은 2초 누름)
+constexpr Rect kRebootRun{40, 200, 160, 44};
 
 // Wi-Fi [다시 연결], [설정 모드] 2초. 설정 모드(AP) 화면은 [설정 모드 끝내기]
 constexpr Rect kWifiReconnect{12, 262, 100, 36};

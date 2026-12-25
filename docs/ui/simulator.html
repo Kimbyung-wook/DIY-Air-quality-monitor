@@ -627,7 +627,7 @@ const MENU_GROUPS = [
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
     ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c']]],
-  ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes']]],
+  ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
@@ -1109,6 +1109,16 @@ function drawToken() {
   } });
   // 시뮬레이터: 대기 중 오른쪽 패널 [허브가 토큰 받음]으로 /api/pair 흉내
 }
+// 재부팅 확인 (사용자 2026-12-25): [재부팅] 2초 누름, 공장 초기화(빨강)와 다르게 파랑
+function drawReboot() {
+  header('재부팅', '메뉴', 'menu');
+  pill('기기를 다시 켤까요?', W / 2, 70, { s: 16, a: 'center' });
+  txt('설정·기록은 그대로', W / 2, 104, { s: 14, a: 'center' });
+  txt('약 10초 뒤 다시 켜짐', W / 2, 124, { s: 14, a: 'center' });
+  txt('실행은 2초 누르기', W / 2, 172, { s: 14, a: 'center', c: C.dim });
+  button('reboot', 40, 200, 160, 44, '재부팅 (2초)', { s: 16, stroke: C.accent, holdColor: '#1a4d7a',
+    hold: () => toast('재부팅 (시뮬레이터: 그대로)') });
+}
 function drawInfo() {
   header('기기 정보', '메뉴', 'menu');
   v5Hist.min = Math.min(v5Hist.min, sys.v5); v5Hist.max = Math.max(v5Hist.max, sys.v5);
@@ -1140,7 +1150,7 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot };
 // OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
 function drawOtaBox(o) {
   const bx = 12, by = 104, bw = 216, bh = 112, barX = 24, barY = 184, barW = 156, barH = 14, d = Math.max(0, Math.min(10, Math.floor(o.pct / 10)));
@@ -1347,6 +1357,7 @@ const SHOTS = {
   sensors: () => go('sensors'),
   sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
   font_sizes: () => go('fontSizes'),
+  reboot: () => go('reboot'),
   i2c: () => { S.i2cStart = performance.now() - 1500; go('i2c'); },  // 방금 끝난 첫 스캔
   wifi: () => go('wifi'),
   wifi_ap: () => { S.wifiState = 'ap'; S.apStart = performance.now() - 2000; S.apReveal = performance.now() - 18000; S.apPass = '48203917'; go('wifi'); },
