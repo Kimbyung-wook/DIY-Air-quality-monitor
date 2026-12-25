@@ -10,7 +10,7 @@ ERRS = ("nack", "crc", "timeout", "restarts")
 VALS = ("pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm", "temp_c", "rh", "wifi_rssi")
 INFO = ("fw", "uptime_s", "sensors", "reset_reason", "boot_count", "brownout_count", "watchdog_count", "hub_online",
         "time_synced", "fan_clean", "link", "free_heap", "free_heap_min_boot", "heap_max_block", "net",
-        "voc_debug")  # voc_debug: SEN68 원시값·VOC 학습 상태 (없는 펌웨어면 None)
+        "i2c_scan", "voc_debug")  # i2c_scan: 60초 주기 주소 점검, voc_debug: SEN68 원시값·VOC 학습 상태 (없는 펌웨어면 None)
 
 
 def get(ip, path):
