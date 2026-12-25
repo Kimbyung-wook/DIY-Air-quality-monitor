@@ -462,17 +462,19 @@ def sheet(part):
     sv.circle(ox_, oy_, 3, "#ffffff", 1)
     views = dict(top=top, front=front, side=side, bot=bot)
     if part.get("tape"):
-        body = [f for f in feats if f.get("body")][0]
+        # 테이프 = 면 A (윗판 윗면) 바깥 (2026-12-04 사용자: 면 A를 판3에, ~~면 B를 판2에~~)
+        plate = max((f for f in feats if f["k"] == "box"), key=lambda f: f["z1"])
         for v in (front, side):
-            a, b = v.P(body["x0"], body["y0"], body["z0"]), v.P(body["x1"], body["y1"], body["z0"])
+            a, b = v.P(plate["x0"], plate["y0"], plate["z1"]), v.P(plate["x1"], plate["y1"], plate["z1"])
             x0_, x1_ = min(a[0], b[0]), max(a[0], b[0])
-            sv.rect(x0_, a[1] + 1.5, x1_ - x0_, 4, "#ffffff", K, 0.6)
+            yt = a[1] - 5.5
+            sv.rect(x0_, yt, x1_ - x0_, 4, "#ffffff", K, 0.6)
             k = x0_ + 3
-            while k < x1_ - 2:
-                sv.line(k, a[1] + 5.5, k + 4, a[1] + 1.5, 0.5)
+            while k < x1_ - 5:
+                sv.line(k, yt + 4, k + 4, yt, 0.5)
                 k += 6
         sv.text(front.ox, cap_y(front) + 22,
-                "빗금 띠 = 양면 접착테이프 (판에 닿는 면). " + part["tape"], 11)
+                "빗금 띠 = 양면 접착테이프 (판3에 닿는 면 A). " + part["tape"], 11)
     if part.get("extra"):
         part["extra"](sv, views)
     part["dims"](sv, views)
@@ -614,8 +616,8 @@ def part_sen68():
         file="sen68.svg", S=5, iso_k=0.75, bottom=True, cap_pad=dict(front=40, bottom=40),
         title="Sensirion SEN68 부품 도면",
         sub=f"원점(○) = 사각·Ø6 구멍 쪽 짧은 변·위 긴 변 모서리. 팬 원·Ø6·□7은 모두 면 A, 커넥터는 반대면 B (실물 확인). 치수 출처 {SEN_DS} 그림 8 (커넥터 위치는 p15 그림 1 추정).",
-        bot_title="면 B (위에서 비춰 봄, 커넥터 있음 = 접착 면, 커넥터는 피함)",
-        tape="고정 구멍 없음. 접착 면은 환풍구 없는 면 B, 테이프는 커넥터·플러그 자리를 피함 (면 A의 팬·Ø6·□7은 막지 않음)",
+        bot_title="면 B (위에서 비춰 봄, 커넥터 있음 = 판2 쪽, 안 붙임)",
+        tape="고정 구멍 없음. 접착 면은 면 A (판3), 테이프는 팬·Ø6·□7을 피함. 면 B (커넥터)는 판2 쪽, 안 붙임",
         feats=feats, dims=dims, extra=extra, pad=dict(left=150, top=110, mid=150, gap=260),
         table=[
             ("길이 × 폭 × 높이", f"{SEN_L:g} × {SEN_W:g} × {SEN_H:g}", "자료"),
@@ -629,13 +631,14 @@ def part_sen68():
             ("커넥터", "ACES 51468-0064N-001 (케이블 GHR-06V-S), 공기 출구 옆", "자료"),
             ("커넥터 위치", f"면 B (환풍구 반대, 실물 확인), Ø6 쪽 긴 변 y ≈{SEN_CONN[1]:g}~{SEN_CONN[3]:g}, 케이블도 그쪽 (해석) / x ≈{SEN_CONN[0]:g}~{SEN_CONN[2]:g} (그림 추정, 확인 중)", "해석·그림 추정"),
             ("고정", "구멍 없음 → 양면 접착테이프", "실측"),
-            ("플러그", "몸체 안으로 들어감, 면 B 밖으로 안 튀어나옴 → 면 B를 판에 평평하게 붙이고 케이블은 Ø6 쪽 긴 변 옆으로", "실물 확인"),
-            ("접착 면", "면 B (환풍구 없음, 커넥터 자리 피함)", "실물 확인"),
+            ("플러그", "면 B 밖으로 안 튀어나옴, 케이블은 Ø6 쪽 긴 변 옆으로", "실물 확인"),
+            ("접착 면", "면 A → 판3, 팬·Ø6·□7 피함 (2026-12-04, ~~면 B~~)", "결정"),
         ],
         checks=[                "커넥터 길이 방향 위치 (사용자: 그린 것과 정반대일 수 있음, 실측 대기)",
                 "공기 흡입·배출 방향 (구멍·홈을 막지 않게 판·테이프 배치)",
                 ],
-        notes=["SEN68 측정은 끄지 않음. 팬 원·Ø6·□·긴 면 홈 모두 케이스 통풍구와 맞춰야 함 (VOC·NOx·PM 정확도).",
+        notes=["접착 면: ~~면 B (환풍구 없음, 커넥터 자리 피함)를 판2에 평평하게~~ → 면 A를 판3에, 면 B (커넥터)는 판2 쪽 (2026-12-04 사용자). 이유: 공기 구멍이 판3 개구부로 바깥 공기를 바로 봄.",
+               "SEN68 측정은 끄지 않음. 팬 원·Ø6·□·긴 면 홈 모두 케이스 통풍구와 맞춰야 함 (VOC·NOx·PM 정확도).",
                "참고: docs/datasheets/SEN6x_datasheet_v1.0_2026-10.pdf p15 그림 1 (커넥터), p56 그림 8 (외형). 사용자 실측과 0.1~0.2 차이는 일반 공차로 덮음."],
     )
 
