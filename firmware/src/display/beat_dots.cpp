@@ -19,9 +19,11 @@ uint8_t to332(uint16_t c) {
   return static_cast<uint8_t>(((c >> 13) << 5) | (((c >> 8) & 7) << 2) | ((c >> 3) & 3));
 }
 
-template <typename Gfx>
-void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
-  auto col = [&](uint16_t c) -> uint32_t { return depth8 ? to332(c) : c; };
+// 색의 자료형이 곧 형식: LovyanGFX는 uint8_t = RGB332, uint16_t = RGB565, uint32_t = RGB888로 읽음.
+// 하나로 묶으려고 uint32_t로 넘기면 붉은색이 초록으로 나옴 (abe1bef, 사용자 2026-12-25 "초록색으로 표시")
+template <typename Gfx, typename Col>
+void paintAs(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, Col col) {
+  static_assert(sizeof(col(bg)) <= sizeof(uint16_t), "색은 uint8_t(332)·uint16_t(565)로만");
   // 칸 (2r+1)² 전체를 지움 (X 끝은 원 밖 모서리까지 감)
   g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1, col(bg));
   switch (b) {
@@ -30,14 +32,14 @@ void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
     case ui::Beat::Warm:
     case ui::Beat::WarmFlash: {
       // 속이 빈 파란 테두리 원 2px (예열·준비 중), 방금 새 값이면 밝게
-      const uint32_t c = col(b == ui::Beat::WarmFlash ? kAccent : kBeatWarm);
+      const auto c = col(b == ui::Beat::WarmFlash ? kAccent : kBeatWarm);
       g.drawCircle(x, y, r, c);
       g.drawCircle(x, y, r - 1, c);
       break;
     }
     case ui::Beat::Missing: {
       // 붉은 X (없음): 대각선 두 줄, 각각 2px 두께 (작아도 X로 읽히게), 칸 밖으로 안 나감
-      const uint32_t c = col(kDanger);
+      const auto c = col(kDanger);
       g.drawLine(x - r, y - r, x + r, y + r, c);
       g.drawLine(x - r + 1, y - r, x + r, y + r - 1, c);
       g.drawLine(x - r, y + r, x + r, y - r, c);
@@ -46,12 +48,18 @@ void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
     }
     case ui::Beat::Fault: {
       // 붉은 ! (오류·값 멈춤): 2px 세로 막대 + 한 칸 띄고 2×2 점. X와 같은 칸
-      const uint32_t c = col(kDanger);
+      const auto c = col(kDanger);
       g.fillRect(x - 1, y - r, 2, 2 * r - 2, c);
       g.fillRect(x - 1, y + r - 1, 2, 2, c);
       break;
     }
   }
+}
+
+template <typename Gfx>
+void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
+  if (depth8) paintAs(g, x, y, r, bg, b, [](uint16_t c) -> uint8_t { return to332(c); });
+  else paintAs(g, x, y, r, bg, b, [](uint16_t c) -> uint16_t { return c; });
 }
 
 }  // namespace
