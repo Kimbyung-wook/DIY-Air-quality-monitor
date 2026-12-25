@@ -6,8 +6,8 @@
 - 케이스 판은 GLB 대신 2D 모양(외곽선·구멍, 판 좌표) + 놓는 면 + 두께를 JSON으로 → 브라우저가 밀어 올림 (three.js ExtrudeGeometry).
   판 메시가 GLB의 약 80 % 라 이렇게 해야 HTML이 1 MB 안팎 (앱 안 브라우저 파일 열기 한도 약 2 MB 인코딩)
 - 단계: check_assembly.assembly_steps (간섭 검사와 같은 경로 정의, 한 곳)
-- 배선: 생성기 WIRES·BACK_WIRES·QT1_ROUTE·QT2_ROUTE (정면 2D 경로, fold-panel-wiring.svg와 같음)를 판마다 정한 높이(Z)에 올림
-  + TFT 점퍼 T01~T14 (TFT_NETS): 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발) → NodeMCU 패드·레인 칸 4. **경로 근사**
+- 배선: 생성기 WIRES·BACK_WIRES·QT1_ROUTE·QT2_ROUTE·QT3_ROUTE (정면 2D 경로, fold-panel-wiring.svg와 같음)를 판마다 정한 높이(Z)에 올림
+  + TFT 점퍼 T01~T14 (TFT_NETS): 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발) → NodeMCU 패드 (T01·T02 포함, 옛 생성기는 레인 칸 4). **경로 근사**
 - 선 길이 (근사) → wire-lengths.md (하네스 docs/wiring-harness.md 길이 칸 확인용)
 """
 import argparse
@@ -144,7 +144,7 @@ def wires3d(g):
         zb_, zs_ = g.Z_P3 - sum(g.QT_BRK_Z) / 2, g.Z_P3 - sum(g.QT_SHT_Z) / 2
         qts = (("W18 QT①", "QT① 케이블 SEN6x 보드 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE, zb_, None),
                ("W19 QT②", "QT② 케이블 SHT45 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE, zs_, None),
-               ("W20 QT③", "QT③ 케이블 SHT45 아래 → SEN6x 보드 아래 (QT-QT 50)", g.QT3_ROUTE, zs_, zb_))
+               ("W17 QT③", "QT③ 케이블 SHT45 아래 → SEN6x 보드 아래 (QT 암-암 50)", g.QT3_ROUTE, zs_, zb_))
     else:
         zq = g.Z_P3 - g.Z_BRK_TOP - g.QT_PLUG_H / 2
         qts = (("W18 QT①", "QT① 케이블 브레이크아웃 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE, zq, None),
@@ -201,7 +201,7 @@ def wires3d(g):
             xv = 0.9 + i * 1.15
             yv = py + 1.8 + i * 1.3
             pts += [[gx, yfan, zfront], [xv, yfan, zfront], [xv, yv, zfront], [px, yv, zfront], [px, py, zfront], [px, py, pad1]]
-        W.append(dict(id=f"T{k + 1:02d}", name=f"TFT {pn} → " + ("레인 칸 4 " + mp if row == "LANE" else f"NodeMCU IO{mp}"),
+        W.append(dict(id=f"T{k + 1:02d}", name=f"TFT {pn} → " + ("레인 칸 4 " + mp if row == "LANE" else f"NodeMCU IO{mp}" if mp.isdigit() else f"NodeMCU {mp.split('@')[0]}"),
                       net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=pts,
                       park=head_park + pts[3:], hid=f"TFT 점퍼 하우징 T{k + 1:02d}"))
     for w in W:
@@ -313,15 +313,15 @@ def write_lengths(g, W, path):
     L = ["# 선 길이 (3D 뷰어 경로 근사)", "",
          f"- 생성기 {g.CAD_SOURCE}, `export_viewer.py`가 만듦. 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) 길이 칸 **확인용** (확정 값 아님)",
          "- 경로 = 판 정면 2D 경로(fold-panel-wiring.svg와 같음)를 판 높이에 올린 꺾은선 + 판 사이 건너기. 휘는 반지름·여유 고리·납땜 꼬리 없음 → 실제 자를 길이는 + 여유",
-         "- TFT 점퍼 T01~T14 (사용자 2026-12-12 \"격벽 안쪽으로 정리\"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층) → 통로 아래 끝에서 갈라져 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영", "",
+         "- TFT 점퍼 T01~T14 (사용자 2026-12-12 \"격벽 안쪽으로 정리\"): 하우징 뒤 끝 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층) → 통로 아래 끝에서 갈라져 NodeMCU 패드, T01 VCC·T02 GND도 NodeMCU 5V·GND 핀에 직접 (생성기 55c5886, ~~레인 칸 4~~). 하우징 안 길이·핀 순서(▲ 핀 1 = 왼쪽 가정) 미반영", "",
          "| 번호 | 연결 | 신호 | 길이 (mm, 근사) |", "|---|---|---|---|"]
     for w in W:
         L.append(f"| {w['id']} | {w['name']} | {w['signal']} | {w['len']:.0f} |")
     q = {w["id"]: w["len"] for w in W}
     tot18 = q["W18 QT①"] + max(v for k, v in q.items() if k.startswith("W18 ") and k != "W18 QT①")
     tot19 = q["W19 QT②"] + max(v for k, v in q.items() if k.startswith("W19 ") and k != "W19 QT②")
-    L += ["", f"- QT 케이블 (200 고정): W18 경로 약 {tot18:.0f} (케이블 + 가장 긴 끝), W19 약 {tot19:.0f}",
-          "- 없는 선: W05 (AMS1117 꽂음), W12 (100nF 다리), W16 (GH 동봉), W17 (스택)"]
+    L += ["", f"- QT 케이블 (200 고정): W18 경로 약 {tot18:.0f} (케이블 + 가장 긴 끝), W19 약 {tot19:.0f}" + (f", W17 QT③ 약 {q['W17 QT③']:.0f} (암-암 50 고정)" if "W17 QT③" in q else ""),
+          "- 없는 선: W05 (AMS1117 꽂음), W12 (100nF 다리), W16 (GH 동봉)" + ("" if hasattr(g, "QT3_ROUTE") else ", W17 (스택)")]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")
 

@@ -40,7 +40,7 @@ uv run python export_viewer.py          # → assembly-viewer.html, wire-lengths
 ```
 
 - 조립 순서 애니메이션: 단계는 `check_assembly.assembly_steps` (간섭 검사와 같은 경로 정의, 한 곳). 재생·멈춤, 이전·다음, 단계 글, 움직이는 부품 주황 강조, 상자·뚜껑 반투명, 다크 모드, 보기 (아이소·앞·위·오른쪽·뒤)
-- 배선 40가닥: 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) W01~W19·T01~T14. 생성기 `WIRES`·`BACK_WIRES`·`QT1_ROUTE`·`QT2_ROUTE` (fold-panel-wiring.svg와 같은 2D 경로)를 판 높이에 올림. TFT 점퍼는 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층, 사용자 2026-12-12) → 통로 아래 끝에서 NodeMCU 패드, T01·T02는 격벽 아래 → 5V 캡 앞 → 오른쪽 선 컷아웃 → 레인 칸 4. **경로 근사**, 선 외경 1.1 (QT 케이블 2). 마우스를 올리면 번호·신호·길이
+- 배선 41가닥: 하네스 [`docs/wiring-harness.md`](../wiring-harness.md) W01~W19 (QT③ = W17)·T01~T14. 생성기 `WIRES`·`BACK_WIRES`·`QT1_ROUTE`·`QT2_ROUTE`·`QT3_ROUTE` (fold-panel-wiring.svg와 같은 2D 경로)를 판 높이에 올림. TFT 점퍼는 핀헤더 → 판1+판2 위 컷아웃 → 격벽 왼쪽 선 통로 (다발 4열 × 4층, 사용자 2026-12-12) → 통로 아래 끝에서 NodeMCU 패드, T01 VCC·T02 GND도 NodeMCU 5V·GND 핀에 직접 (생성기 55c5886, ~~레인 칸 4~~). **경로 근사**, 선 외경 1.1 (QT 케이블 2). 마우스를 올리면 번호·신호·길이
 - 선 길이 (근사) → [wire-lengths.md](wire-lengths.md) (하네스 길이 칸 확인용)
 - 파일 크기 약 1.3 MB: 부품은 GLB (base64, 0.3 MB), 케이스 판은 2D 모양만 넣고 브라우저가 밀어 올림, three.js r160 사본을 파일 안에 넣음 (`.cache/`에 받아 둠, git 안 올림). `--cdn` 이면 jsDelivr에서 (0.5 MB, 인터넷 필요)
 - 화면: [render/viewer-step4-hold.jpg](render/viewer-step4-hold.jpg) (단계 4, 점퍼 하우징·선이 달린 채 내려오다 걸림 탭이 옆벽 위 끝에 얹혀 멈춘 자리), [render/viewer-step5-plug.jpg](render/viewer-step5-plug.jpg) (단계 5, 하우징 하나씩 꽂는 중, 꽂힌 것 초록), [render/viewer-back.jpg](render/viewer-back.jpg) (끝, 뒤에서), [render/viewer-tft-wires.jpg](render/viewer-tft-wires.jpg) (TFT 점퍼 선 다발이 격벽 왼쪽 통로로 내려감)
@@ -76,9 +76,9 @@ uv run python export_viewer.py          # → assembly-viewer.html, wire-lengths
 
 방법: "빈 곳"을 공구 중심이 갈 수 있는 곳으로 줄였다가 (침식 1.349 또는 1.30) 실제 공구 반지름 1.5로 넓힘 → 안쪽 모서리는 둥글고 재료 쪽 볼록 모서리는 날카롭게 남음. 판 두께는 원판 3.00 (가공 안 함).
 
-**부품** (외곽 상자·원통, 값은 생성기 상수 = `docs/parts/*` 옮겨 적은 값): TFT 화면 유리·PCB·SD 슬롯·핀헤더·핀 (점퍼 안: 긴 핀 6 + 하우징·선 PCB 뒤 20), NodeMCU-32S (PCB + 부품 외곽을 판 전체로 + USB-C), 1000µF ×2 (눕힌 원통), 레인 5단 + 꽂힌 듀폰 (칸 × 단마다), AMS1117 (세움), 분압, ZE07 (PCB + 캔), SCD41 + 받침 3T × 4, SHT45 + SEN6x 브레이크아웃 스택, SEN68, STEMMA QT 플러그 2, 양면 테이프 1T (생성기 `foam_tapes()`), 테이프 힌지 천 테이프 0.3 (U자로 판 끝을 감음), USB-C 플러그 몸통.
+**부품** (외곽 상자·원통, 값은 생성기 상수 = `docs/parts/*` 옮겨 적은 값): TFT 화면 유리·PCB·SD 슬롯·핀헤더·핀 (점퍼 안: 긴 핀 6 + 하우징·선 PCB 뒤 20), NodeMCU-32S (PCB + 부품 외곽을 판 전체로 + USB-C), 1000µF ×2 (눕힌 원통), 레인 5단 + 꽂힌 듀폰 (칸 × 단마다), AMS1117 (세움), 분압, ZE07 (PCB + 캔 + 아랫면 쇠 막대 2·칩 2·핀, 생성기 a690755), SCD41 + 받침 3T × 4, SHT45, SEN6x 브레이크아웃 (SEN68 옆면에 세움 = PCB + GH 커넥터, 생성기 4dd5ad2, ~~SHT45 위 스택~~), SEN68, GH 플러그·선 자리, STEMMA QT 커넥터·플러그 4곳 (QT①·②·③ 양 끝), 양면 테이프 1T (생성기 `foam_tapes()`), 테이프 힌지 천 테이프 0.3 (U자로 판 끝을 감음), USB-C 플러그 몸통.
 
-**안 넣은 것 (메모)**: 선·케이블 (QT 케이블, 점퍼 뒤 선, 레인 듀폰 뒤 선 굽힘), 부품 안 세부 (NodeMCU 부품은 판 전체 높이 상자로 보수적), ZE07 핀 (판2에 박힘), 인서트 (지금 안 박음), 접착제 두께.
+**안 넣은 것 (메모)**: 선·케이블 (QT 케이블, 점퍼 뒤 선, 레인 듀폰 뒤 선 굽힘), 부품 안 세부 (NodeMCU 부품은 판 전체 높이 상자로 보수적, SEN6x 보드는 PCB·GH·QT만), 인서트 (지금 안 박음), 접착제 두께.
 
 ## 조립 순서와 경로 (검사한 움직임)
 
