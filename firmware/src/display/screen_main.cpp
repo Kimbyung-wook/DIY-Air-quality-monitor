@@ -3,6 +3,7 @@
 
 #include "power_monitor.h"
 #include "screens.h"
+#include "heartbeat.h"
 #include "ui_logic.h"
 
 namespace screen {
@@ -110,7 +111,12 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   ui::formatFixed(num, sizeof num, v, info.decimals);
   const uint16_t col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
   // 윗줄: 이름 왼쪽, 단위 오른쪽. 아랫부분: 값 (24pt, 칸을 넘으면 18pt로)
-  text(c, fontLabel(), kDim, lgfx::top_left, r.x + 5, r.y + 3, info.label);  // 보통 글씨 (DEC-UI-42 보완: 사용자 요청으로 알약 되돌림)
+  // 값 갱신 점 (사용자 2026-12-25): 이름 앞 (지름 7), 이름은 10px 오른쪽. 모든 칸 같은 열. 온습도는 지금 출처 센서
+  const uint16_t bg = ctx.touch.on(r) ? kTilePress : kTile;
+  const int sensor = ui::itemSensor(i, ctx.snapshot->temp_source);
+  const int lx = r.x + 5 + (ctx.beat.updated_ms != nullptr && sensor >= 0 ? 10 : 0);
+  beatDot(c, ctx.beat, r.x + 8, r.y + 10, 3, bg, sensor);
+  text(c, fontLabel(), kDim, lgfx::top_left, lx, r.y + 3, info.label);  // 보통 글씨 (DEC-UI-42 보완: 사용자 요청으로 알약 되돌림)
   c.setFont(fontLabel());
   const int lw = c.textWidth(info.label);
   // VOC·NOx 단계 말 (짧게, 12, 사용자 2026-12-25): 이름 뒤 4px. 말이 있으면 단위 "지수"는 뺌
@@ -121,13 +127,13 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   if (i == ui::kTemp || i == ui::kRh) {
     const char* src = ui::tempSourceLabel(ctx.snapshot->temp_source);
     if (src[0] != '\0') {
-      text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, src);
+      text(c, fontSmall(), kAccent, lgfx::top_left, lx + lw + 4, r.y + 5, src);
     }
   }
   if (ui::itemLearning(*ctx.snapshot, i))  // VOC·NOx 학습 중: 값은 보이되 경고 판정 안 함 (DEC-SEN-10)
-    text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, "학습");
+    text(c, fontSmall(), kAccent, lgfx::top_left, lx + lw + 4, r.y + 5, "학습");
   if (word != nullptr)
-    text(c, fontSmall(), wordColor(ctx.levels->level(i)), lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, word);
+    text(c, fontSmall(), wordColor(ctx.levels->level(i)), lgfx::top_left, lx + lw + 4, r.y + 5, word);
   if (drawWarm(c, *ctx.snapshot, i, r.x + r.w - 5, r.y + kValueBaseY)) return;
   c.setFont(fontBigNum());
   const lgfx::IFont* vf = c.textWidth(num) <= r.w - 10 ? fontBigNum() : fontNum();
@@ -154,6 +160,8 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
                         : lv == ui::kLevelDanger ? kDanger
                         : lv == ui::kLevelWarn   ? kWarn
                                                  : kOk;
+  // 값 갱신 점 (사용자 2026-12-25): 줄 왼쪽 아래 구석 (알약·글자 자리는 그대로)
+  beatDot(c, ctx.beat, r.x + 7, r.y + r.h - 7, 3, ctx.touch.on(r) ? kTilePress : kTile, ui::itemSensor(id, ctx.snapshot->temp_source));
   const int py = r.y + (r.h - kPillH) / 2;
   c.fillRoundRect(r.x + kPillX, py, kPillW, kPillH, kPillH / 2, pill);
   text(c, &fonts::FreeSansBold12pt7b, isnan(v) && !warm ? kText : kBg, lgfx::middle_center, r.x + kPillX + kPillW / 2,

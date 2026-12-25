@@ -128,6 +128,18 @@ const PRESETS = {
 };
 const vals = Object.assign({}, PRESETS.normal);
 const sensOk = { sen68: true, scd41: true, sht45: true, ze07: true };
+// 값 갱신 점 (사용자 2026-12-25, 펌웨어 ui::beatState): never 한 번도 못 읽음(흐린 테두리) · idle 기다림(어두운 회색) ·
+// flash 방금 새 값 0.3초(초록) · stale 주기 3배(최소 5초) 넘게 없음(빨강). 응답 없는 센서는 stale
+const beat = { sen68: 'idle', scd41: 'idle', sht45: 'flash', ze07: 'idle' };
+const beatOf = s => (!sensOk[s] && beat[s] !== 'never' ? 'stale' : beat[s]);
+function beatDot(s, x, y, r) {
+  const b = beatOf(s);
+  g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2);
+  if (b === 'never') { g.strokeStyle = C.faint; g.lineWidth = 1; g.stroke(); return; }
+  g.fillStyle = b === 'flash' ? C.ok : b === 'stale' ? C.danger : '#424242'; g.fill();
+}
+const itemSensor = k => (k === 'temp' || k === 'rh') ? (tempSource() || 'sht45')
+  : k === 'co2' ? 'scd41' : k === 'co' ? 'ze07' : 'sen68';
 const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true,
   ssidSet: true, hubReg: true, wifiWait: false, hubWait: false };  // 공유기 저장됨, 허브 등록됨(구독 주소), 켠 뒤 기다리는 중
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
@@ -434,15 +446,17 @@ function drawTile(i) {
   const m = ITEMS[k], x = 3 + (i % 2) * (tw + 4), y = 23 + (i >> 1) * (th + 2);
   const id = 'tile_' + k, v = value(k);
   rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
-  txt(m.label, x + 5, y + 10, { s: 14, c: C.dim });  // 이름 보통 글씨 (2026-12-05 알약에서 되돌림)
+  beatDot(itemSensor(k), x + 8.5, y + 10.5, 3.5);  // 값 갱신 점: 이름 앞, 이름은 10px 오른쪽 (사용자 2026-12-25)
+  const lx = x + 15;
+  txt(m.label, lx, y + 10, { s: 14, c: C.dim });  // 이름 보통 글씨 (2026-12-05 알약에서 되돌림)
   const lw = textWidth(m.label, { s: 14 });
   const iw = indexWord(k, v, true);  // VOC·NOx 단계 말 짧게: 이름 뒤. 말이 있으면 단위 뺌
   if (!iw) txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03)
   const src = (k === 'temp' || k === 'rh') ? tempSource() : null;
-  if (src && src !== 'sht45') txt(src.toUpperCase(), x + 5 + lw + 4, y + 11, { s: 12, c: C.accent });
-  if (S.learn[k]) txt('학습', x + 5 + lw + 4, y + 11, { s: 12, c: C.accent });  // VOC·NOx 학습: 값은 보이되 경고 안 함
-  if (iw) txt(iw, x + 5 + lw + 4, y + 11, { s: 12, c: wordColor(level(k, v)) });
+  if (src && src !== 'sht45') txt(src.toUpperCase(), lx + lw + 4, y + 11, { s: 12, c: C.accent });
+  if (S.learn[k]) txt('학습', lx + lw + 4, y + 11, { s: 12, c: C.accent });  // VOC·NOx 학습: 값은 보이되 경고 안 함
+  if (iw) txt(iw, lx + lw + 4, y + 11, { s: 12, c: wordColor(level(k, v)) });
   const wt = warmText(k);
   if (wt) txt(wt, x + tw - 5, y + 50, { s: 16, a: 'right', v: 'base', c: C.accent });  // 예열: 값 대신 (DEC-SEN-10)
   else {
@@ -465,6 +479,7 @@ function drawSelectRow(r) {
   const m = ITEMS[k], x = 3, w = 234, h = 57, y = 23 + (r + 1) * 59;
   const wt = warmText(k), id = 'row_' + r, v = value(k), lv = v == null || wt ? -1 : S.learn[k] ? 0 : level(k, v);
   rrect(x, y, w, h, 4, pressed(id) ? C.tilePress : C.tile);
+  beatDot(itemSensor(k), x + 7.5, y + h - 6.5, 3.5);  // 값 갱신 점: 줄 왼쪽 아래 구석 (알약·글자 자리 그대로)
   const py = y + 12, pill = wt ? C.accent : lv < 0 ? C.faint : [C.ok, C.warn, C.danger][lv];
   g.beginPath(); g.roundRect(x + 6, py, 86, 32, 16); g.fillStyle = pill; g.fill();
   txt(m.label, x + 6 + 43, py + 17, { f: NUM, s: 20, b: true, a: 'center', c: lv < 0 && !wt ? C.text : C.bg });
@@ -704,7 +719,7 @@ function sensorSections() {
   const st0 = st;
   const stw = (s, ks) => (sensOk[s] && ks.some(k => warmText(k)) ? ['예열 중', C.accent] : st0(s));
   return [
-    { h: 'SEN68 · I2C 0x6B', st: stw('sen68', ['pm1', 'voc', 'nox', 'hcho']), rows: [
+    { h: 'SEN68 · I2C 0x6B', sensor: 'sen68', st: stw('sen68', ['pm1', 'voc', 'nox', 'hcho']), rows: [
       row('sen68', 'PM1', r(vals.pm1 * 10), fmt(vals.pm1, 1), 'ug/m³', 'pm1'),
       row('sen68', 'PM2.5', r(vals.pm25 * 10), fmt(vals.pm25, 1), 'ug/m³', 'pm25'),
       row('sen68', 'PM4', r(vals.pm4 * 10), fmt(vals.pm4, 1), 'ug/m³', 'pm1'),
@@ -719,17 +734,17 @@ function sensorSections() {
       row('sen68', '습도', r((RH - 2) * 100), fmt(RH - 2, 1), '%RH'),
       row('sen68', '상태', '0x00000000', '오류 없음', null),  // raw 열 = 상태 레지스터 16진
     ] },
-    { h: 'SCD41 · I2C 0x62', st: stw('scd41', ['co2']), rows: [
+    { h: 'SCD41 · I2C 0x62', sensor: 'scd41', st: stw('scd41', ['co2']), rows: [
       row('scd41', 'CO2', r(vals.co2), fmt(vals.co2, 0), 'ppm', 'co2'),
       row('scd41', '온도', r((T + 0.5 + 45) / 175 * 65535), fmt(T + 0.5, 2), '°C'),
       row('scd41', '습도', r((RH - 1) / 100 * 65535), fmt(RH - 1, 1), '%RH'),
       row('scd41', '변종', '--', 'SCD41', null),
     ] },
-    { h: 'SHT45 · I2C 0x44', st: st('sht45'), rows: [
+    { h: 'SHT45 · I2C 0x44', sensor: 'sht45', st: st('sht45'), rows: [
       row('sht45', '온도', r((T + 45) / 175 * 65535), fmt(T, 2), '°C'),
       row('sht45', '습도', r((RH + 6) / 125 * 65535), fmt(RH, 1), '%RH'),
     ] },
-    { h: 'ZE07-CO · UART1 9600', st: stw('ze07', ['co']), rows: [
+    { h: 'ZE07-CO · UART1 9600', sensor: 'ze07', st: stw('ze07', ['co']), rows: [
       row('ze07', 'CO', (() => { const n = r(vals.co * 10); return `0x${(n >> 8).toString(16).padStart(2, '0')} 0x${(n & 255).toString(16).padStart(2, '0')}`; })(),
         fmt(vals.co, 1), 'ppm', 'co'),
     ] },
@@ -753,7 +768,8 @@ function drawSensors() {
   g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
   const secHead = (s, yy) => {
     rect(0, yy, W, HH, '#262626');
-    pill(s.h, 4, yy + HH / 2, { s: 14 });
+    if (s.sensor) beatDot(s.sensor, 8.5, yy + HH / 2, 4.5);  // 값 갱신 점: 센서 이름 앞 (전압은 없음)
+    pill(s.h, s.sensor ? 16 : 4, yy + HH / 2, { s: 14 });
     if (s.st) txt(s.st[0], 234, yy + HH / 2, { s: 14, a: 'right', c: s.st[1] });
   };
   secs.forEach((s, si) => {
@@ -1371,6 +1387,11 @@ const SHOTS = {
   info: () => go('info'),
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
+  // 값 갱신 점 상태 섞어 보기: SEN68 방금 새 값, SCD41 한 번도 못 읽음, SHT45 기다림, ZE07 멈춤
+  main_beat: () => { Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
+  main_select_beat: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'voc', 'co'];
+    Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
+  sensors_beat: () => { go('sensors'); S.sScroll = 200; Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
   ota_box: () => { S.ota = { phase: 'progress', pct: 60 }; },
   ota_box_fail: () => { S.ota = { phase: 'fail', pct: 0, err: 3 }; },  // OTA 수신 오류 (B10)  // OTA 중 화면 위 상자 (B10, 0.3.4)
   main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)

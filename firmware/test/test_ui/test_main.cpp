@@ -7,6 +7,7 @@
 #include "alert.h"
 #include "font_text.h"
 #include "graph_scale.h"
+#include "heartbeat.h"
 #include "panel_id.h"
 #include "settings_model.h"
 #include "ui_logic.h"
@@ -740,8 +741,43 @@ void test_threshold_source_fits_14px() {
     }
 }
 
+// 값 갱신 점 (사용자 2026-12-25): 새로 읽은 순간만 0.3초 초록, 주기 3배(최소 5초) 넘으면 빨강, 못 읽은 센서는 Never
+void test_beat_state() {
+  using ui::Beat;
+  TEST_ASSERT_EQUAL(Beat::Never, ui::beatState(0, 123456, 1000));
+  TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(10000, 10000, 1000));
+  TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(10000, 10299, 1000));
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(10000, 10300, 1000));
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(10000, 15000, 1000));   // 1초 주기: 최소 5초까지는 기다림
+  TEST_ASSERT_EQUAL(Beat::Stale, ui::beatState(10000, 15001, 1000));
+  // SCD41 저전력 30초: 90초까지 회색
+  const uint32_t scd = ui::beatPeriodMs(ui::kScd41);
+  TEST_ASSERT_EQUAL(30000u, scd);
+  TEST_ASSERT_EQUAL(5000u, ui::beatPeriodMs(ui::kScd41, false));
+  TEST_ASSERT_EQUAL(Beat::Idle, ui::beatState(1000, 91000, scd));
+  TEST_ASSERT_EQUAL(Beat::Stale, ui::beatState(1000, 91001, scd));
+  TEST_ASSERT_EQUAL(6000u, ui::beatStaleMs(ui::beatPeriodMs(ui::kSht45)));  // 2초 × 3
+  // millis 넘침 (49.7일): 넘기 직전 읽음 → 넘은 뒤에도 방금 읽은 것으로
+  TEST_ASSERT_EQUAL(Beat::Flash, ui::beatState(0xFFFFFF00u, 0x00000010u, 1000));
+}
+
+void test_item_sensor() {
+  TEST_ASSERT_EQUAL(ui::kSen68, ui::itemSensor(ui::kPm25, ui::TempSource::Sht45));
+  TEST_ASSERT_EQUAL(ui::kSen68, ui::itemSensor(ui::kHcho, ui::TempSource::Sht45));
+  TEST_ASSERT_EQUAL(ui::kScd41, ui::itemSensor(ui::kCo2, ui::TempSource::Sht45));
+  TEST_ASSERT_EQUAL(ui::kZe07, ui::itemSensor(ui::kCo, ui::TempSource::Sht45));
+  // 온습도는 지금 출처를 따라감
+  TEST_ASSERT_EQUAL(ui::kSht45, ui::itemSensor(ui::kTemp, ui::TempSource::Sht45));
+  TEST_ASSERT_EQUAL(ui::kSen68, ui::itemSensor(ui::kRh, ui::TempSource::Sen68));
+  TEST_ASSERT_EQUAL(ui::kScd41, ui::itemSensor(ui::kTemp, ui::TempSource::Scd41));
+  TEST_ASSERT_EQUAL(ui::kSht45, ui::itemSensor(ui::kTemp, ui::TempSource::None));
+  TEST_ASSERT_EQUAL(-1, ui::itemSensor(ui::kItemCount, ui::TempSource::Sht45));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_beat_state);
+  RUN_TEST(test_item_sensor);
   RUN_TEST(test_panel_st7789_by_rddid);
   RUN_TEST(test_panel_ili9341_needs_nonzero_status);
   RUN_TEST(test_panel_unknown_when_miso_floats);

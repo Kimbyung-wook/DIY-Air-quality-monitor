@@ -2,6 +2,7 @@
 #pragma once
 
 #include "alert.h"
+#include "beat_dots.h"
 #include "bus.h"
 #include "draw_util.h"
 #include "graph_history.h"
@@ -60,6 +61,7 @@ struct PageContext {
   bool pair_done;
   // 허브에 등록된 적 있음 = 저장된 구독 주소(cfg hub_host)가 있음. false면 메뉴 허브 연결 줄 "설정 필요" (사용자 2026-12-25)
   bool hub_registered;
+  BeatView beat;  // 값 갱신 점 (사용자 2026-12-25). updated_ms nullptr면 점 없음
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)

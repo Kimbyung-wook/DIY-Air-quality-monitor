@@ -608,6 +608,14 @@ void logGraphFrame(uint32_t now, uint32_t draw_us, uint32_t push_us) {
   n = sum_draw = sum_push = max_us = 0;
 }
 
+// 값 갱신 점 판정 재료: 드라이버가 새 값을 읽은 시각 (sensors::Raw::updated_ms, 실시간)
+screen::BeatView beatView(uint32_t now) {
+  screen::BeatView v;
+  v.updated_ms = hub().readings().raw.updated_ms;
+  v.now_ms = now;
+  return v;
+}
+
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
   g_menu.setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
@@ -670,12 +678,16 @@ void updateScreen(uint32_t now) {
       ctx.pair_seconds = netio::status().pair_seconds_left;
       ctx.pair_done = netio::status().pair_done;
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
+      ctx.beat = beatView(now);
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
       const uint32_t t1 = micros();
       g_canvas.pushSprite(0, 0);
       if (g_menu.page() == ui::Page::Graph) logGraphFrame(now, t1 - t0, micros() - t1);
     }
+  } else if (g_canvas_ok) {
+    // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)
+    screen::beatRefresh(g_lcd, beatView(millis()), g_canvas.getColorDepth() == 8);
   }
 }
 

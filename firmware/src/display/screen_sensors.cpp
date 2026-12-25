@@ -43,6 +43,7 @@ constexpr int kSections = 5;
 
 struct Section {
   const char* head;
+  int8_t sensor;  // 값 갱신 점 (ui::SensorId), -1 = 점 없음 (전압)
   ui::SensorState st;
   bool has_state;
   SensorRow rows[kMaxRows];
@@ -64,7 +65,7 @@ int buildSections(const ui::Snapshot& s, Section* out) {
                             ? s.scd41_variant
                             : "--";
   Section& sen = out[0];
-  sen = {"SEN68 · I2C 0x6B", s.sensors[ui::kSen68], true, {}, 0};
+  sen = {"SEN68 · I2C 0x6B", ui::kSen68, s.sensors[ui::kSen68], true, {}, 0};
   const SensorRow sen_rows[] = {
       {"PM1", rw(r0, s.raw_sen68[0]), s.pm1, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
       {"PM2.5", rw(r0, s.raw_sen68[1]), s.pm25, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
@@ -82,17 +83,17 @@ int buildSections(const ui::Snapshot& s, Section* out) {
       {"상태", -1L, NAN, 0, "", status_text, r0 && s.sen68_status != 0, status_hex, -1},
   };
   for (const SensorRow& r : sen_rows) sen.rows[sen.n++] = r;
-  out[1] = {"SCD41 · I2C 0x62", s.sensors[ui::kScd41], true,
+  out[1] = {"SCD41 · I2C 0x62", ui::kScd41, s.sensors[ui::kScd41], true,
             {{"CO2", rw(r1, s.raw_scd41[0]), s.co2_ppm, 0, "ppm", nullptr, false, nullptr, ui::kWarmCo2},
              {"온도", rw(r1, s.raw_scd41[1]), s.scd41_temp_c, 2, "°C", nullptr, false, nullptr, -1},
              {"습도", rw(r1, s.raw_scd41[2]), s.scd41_rh, 1, "%RH", nullptr, false, nullptr, -1},
              {"변종", -1L, NAN, 0, "", variant, false, nullptr, -1}},
             4};
-  out[2] = {"SHT45 · I2C 0x44", s.sensors[ui::kSht45], true,
+  out[2] = {"SHT45 · I2C 0x44", ui::kSht45, s.sensors[ui::kSht45], true,
             {{"온도", rw(r2, s.raw_sht45[0]), s.sht45_temp_c, 2, "°C", nullptr, false, nullptr, -1},
              {"습도", rw(r2, s.raw_sht45[1]), s.sht45_rh, 1, "%RH", nullptr, false, nullptr, -1}},
             2};
-  out[3] = {"ZE07-CO · UART1 9600", s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm", nullptr, false, nullptr, ui::kWarmCo}}, 1};
+  out[3] = {"ZE07-CO · UART1 9600", ui::kZe07, s.sensors[ui::kZe07], true, {{"CO", rw(r3, s.raw_ze07), s.co_ppm, 1, "ppm", nullptr, false, nullptr, ui::kWarmCo}}, 1};
   auto mv = [](float v) { return isnan(v) ? -1L : static_cast<long>(lroundf(v)); };
   // 핀 번호는 보드 핀 표(DES-HW-03)에서. 보드마다 다름 (NodeMCU-32S 34·35)
   static char v5_name[16], v33_name[18];
@@ -100,7 +101,7 @@ int buildSections(const ui::Snapshot& s, Section* out) {
     snprintf(v5_name, sizeof v5_name, "전체 5V");  // 핀 표시는 뺌 (2026-12-05 사용자)
     snprintf(v33_name, sizeof v33_name, "센서 3.3V");
   }
-  out[4] = {"전압 (raw = 핀 mV)", ui::SensorState::Missing, false,
+  out[4] = {"전압 (raw = 핀 mV)", -1, ui::SensorState::Missing, false,
             {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V", nullptr, false, nullptr, -1},
              {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V", nullptr, false, nullptr, -1}},
             2};
@@ -123,9 +124,13 @@ uint16_t stateColor(ui::SensorState st) {
   }
 }
 
-void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y) {
+// 값 갱신 점 (사용자 2026-12-25): 센서 이름 알약 앞 (지름 9, 모든 센서 같은 열). 전압은 점 없이 알약 x 4
+constexpr int kBeatX = 8, kBeatR = 4, kPillAfterBeat = 16;
+void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView& beat) {
   c.fillRect(0, y, kWidth, kSecH, kTile);
-  pillText(c, fontLabel(), kText, middle_left, 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
+  const bool dot = sec.sensor >= 0 && beat.updated_ms != nullptr;
+  if (dot) beatDot(c, beat, kBeatX, y + kSecH / 2, kBeatR, kTile, sec.sensor);
+  pillText(c, fontLabel(), kText, middle_left, dot ? kPillAfterBeat : 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
   if (sec.has_state)
     text(c, fontLabel(), stateColor(sec.st), middle_right, kWidth - 6, y + kSecH / 2, ui::sensorStateLabel(sec.st));
 }
@@ -143,6 +148,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   text(c, fontLabel(), kDim, middle_right, kNumRight, 29, "값");
   text(c, fontLabel(), kDim, middle_left, kUnitLeft, 29, "단위");
   c.setClipRect(0, top, kWidth, view);
+  beatClip(top, kHeight);  // 스크롤 영역 밖 점은 다시 그리지 않음
   int starts[kSections];
   int y = 0;
   for (int i = 0; i < ns; ++i) {
@@ -152,7 +158,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int i = 0; i < ns; ++i) {
     const Section& sec = secs[i];
     int yy = top + starts[i] - scroll;
-    sectionHead(c, sec, yy);
+    sectionHead(c, sec, yy, ctx.beat);
     yy += kSecH;
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
@@ -192,7 +198,8 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int next_y = top + starts[cur + 1] - scroll;
       if (next_y - kSecH < hy) hy = next_y - kSecH;
     }
-    sectionHead(c, secs[cur], hy);
+    beatForgetRows(hy, hy + kSecH);  // 붙은 머리줄이 덮은 점은 버림
+    sectionHead(c, secs[cur], hy, ctx.beat);
   }
   c.clearClipRect();
   const int total = sensorsContentHeight();

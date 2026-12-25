@@ -164,6 +164,7 @@ uint16_t linkColor(ui::LinkStatus st) {
 
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   updateLinkWait(ctx);
+  beatReset();  // 값 갱신 점 자리 (이 그리기에서 다시 적음)
   if (ctx.menu->page() != ui::Page::Main) c.fillScreen(kBg);
   switch (ctx.menu->page()) {
     case ui::Page::Main: drawMain(c, ctx); break;
