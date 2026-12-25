@@ -367,7 +367,7 @@
 | REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
-| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08, DEC-PCB-20, DEC-HW-27 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
 | REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13, DEC-PCB-19 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
