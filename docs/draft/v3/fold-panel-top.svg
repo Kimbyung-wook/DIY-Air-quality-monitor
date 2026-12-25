@@ -127,6 +127,8 @@
 <rect x="833.3" y="511.4" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
 <rect x="831.0" y="394.6" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
 <rect x="833.3" y="371.6" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<circle cx="585.4" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
+<circle cx="542.1" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
 <circle cx="616.2" cy="326.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <circle cx="616.2" cy="317.6" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
 <circle cx="616.2" cy="308.4" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
@@ -191,7 +193,7 @@
 <text x="40.0" y="887.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 5 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4핀을 0.1인치 핀헤더로 위아래 납땜 (3Vo 뺌, 보드 사이 약 5 = 핀헤더). 판2에는 ZE07·SCD41만 → 재배치 여지</text>
 <text x="40.0" y="909.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 컷아웃 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 실선) → 왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)</text>
 <text x="40.0" y="931.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 = 포맥스 3T × 4 블록 12 × 16 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 1.45). 4핀 ← STEMMA QT 케이블 ① (브레이크아웃 아래 변 QT①, 테이프 힌지 2 Y 31에서 건넘, 주황 실선, 200 mm 3)). 브레이크아웃 위 변 QT② → 테이프 힌지 2 (Y 54) → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 (200 mm 3)). 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 5 3)</text>
-<text x="40.0" y="953.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 (3.45, 파선 원 1) 3))가 판2에 닿아 PCB가 3.45 뜨고 핀은 2.65 5) 박힘, 캔 윗면까지 21.75 5). 누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누름. 판1 컷아웃 없음</text>
+<text x="40.0" y="953.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 (3.45, 회색 원 2) 사진에서 잰 자리)가 판2에 닿아 PCB가 3.45 뜨고 핀은 2.65 5) 박힘, 캔 윗면까지 21.75 5). 누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누르고, 마지막은 막대 높이 (13번 핀과 맞은편 빈 구멍)를 누름. 판1 컷아웃 없음</text>
 <text x="40.0" y="975.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 6번 (NC)만 제거, 나머지 핀은 자르지 않음. 판2 위 컷아웃에 드러나는 5·7번 끝은 절연 테이프로 감쌈. 번호 확인·박는 법 = ze07-pin-cut.svg</text>
 <text x="40.0" y="997.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø20·판3 개구부 Ø12과 안 겹침</text>
 <text x="40.0" y="1019.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3 1.55 5) → 판3 가스 개구부 Ø12 3) 그대로. 1000µF 지름 10.3 · 길이 17.5 (실측)</text>
