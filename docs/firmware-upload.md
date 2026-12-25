@@ -315,11 +315,11 @@ python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.
 [^py]: PlatformIO가 Python 위에서 돎. 확인한 버전 Python 3.12.
 [^pio-ver]: 2026-12-06 이 프로젝트 PC 기준. PlatformIO Core 버전 자체는 저장소에 고정하지 않음 (보드 패키지·라이브러리는 `platformio.ini`에 고정).
 [^uart]: NodeMCU-32S는 판매처에 따라 CP2102 또는 CH340을 씀 (DEC-HW-14). 이 프로젝트 실물은 CP2102, COM8.
-[^wifi-setup]: 설정 모드를 열면 측정기가 AP `AQMON-XXXX`를 열고 화면에 비밀번호(숫자 8자리)를 보여 줌. 폰으로 접속하면 설정 페이지가 뜨고(안 뜨면 `http://192.168.4.1`), 2.4GHz 공유기를 골라 저장. API 토큰은 이때 처음 만들어짐. 자세한 화면 설명은 [UI_DESIGN.md](../UI_DESIGN.md) §3.3 Wi-Fi.
+[^wifi-setup]: 설정 모드를 열면 측정기가 AP `AQMON-XXXX`를 열고 화면에 비밀번호(숫자 8자리)를 보여 줌. 폰으로 접속하면 설정 페이지가 뜨고(안 뜨면 `http://192.168.4.1`), 2.4GHz 공유기를 골라 저장. API 토큰은 이때 처음 만들어짐. 자세한 화면 설명은 [UI_DESIGN.md](../UI_DESIGN.md) §3.6 Wi-Fi 연결.
 [^ota-wdt]: 업로드 중에는 loop 워치독을 끔. 끝나면 다시 켜고 재부팅. 시리얼에는 `[ota] 시작` → `[ota] 10%…` → `[ota] 끝, 재부팅`, 실패면 `[ota] 오류 n (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)`.
 [^regen]: 재생성하면 SmartThings 쪽은 측정기 허브 연결 화면 [허브 연결] 2초로 다시 이어야 함 ([edge/install.md](edge/install.md)). 옛 토큰으로는 API 401·OTA 거부.
 [^ver]: 버전 규칙은 [releases.md](releases.md).
 [^espota-port]: espota는 PC 쪽에서 TCP 포트를 열고, 인증 뒤 기기가 그 포트로 접속해 펌웨어를 받아 감. 그래서 PC 방화벽이 들어오는 연결을 막으면 인증은 되고 업로드만 멈춤. 포트는 원래 매번 임의로 정해지는데, 방화벽 규칙을 하나로 두려고 `--host_port=3233`(espota `-P`)으로 고정 (2026-12-06).
 [^ota-fail]: 옛 huge_app 표에는 app1 칸이 없어 OTA가 실패함.
 [^spiffs-old]: 예전 위치·크기 0x310000 896KB.
-[^lfs-first]: 마운트 실패 → 포맷 → OK. 그래프 24시간·30일 기록은 비어 있음.
+[^lfs-first]: 마운트 실패 → 포맷 → OK. 그래프 1시간·24시간 기록은 비어 있음.

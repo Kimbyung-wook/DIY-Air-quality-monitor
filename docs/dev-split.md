@@ -3,6 +3,8 @@
 세 세션 (펌웨어 통합·장비 드라이버·Edge 드라이버)이 **같은 폴더**에서 동시에 일할 때의 파일 담당·인터페이스 약속.
 파일 담당을 지켜 서로 덮어쓰지 않게 함.
 
+> **2026-12-03 분담 기록.** §1 담당과 §5 표는 그때 상태. §2 `SensorHub` API는 지금도 참고하되 기준은 헤더 주석
+
 ## 한눈에 보기
 
 | 절 | 내용 |
@@ -10,7 +12,7 @@
 | [1. 담당 파일](#1-담당-파일) | 세션별 담당 폴더·파일, 함께 쓰는 문서 규칙 |
 | [2. 장비 드라이버 → 펌웨어 통합](#2-장비-드라이버--펌웨어-통합) | `SensorHub` API (`sensors::Readings`, FRC, I2C 스캔, 팬 세정, 상태 리스너) |
 | [3. 펌웨어 통합 → Edge 드라이버](#3-펌웨어-통합--edge-드라이버) | HTTP API 기준은 design.md DES-NET-03·04 |
-| [4. 빌드·테스트](#4-빌드테스트-windows-세-세션-공통) | `P:` 드라이브, 세션마다 빌드 폴더 따로 |
+| [4. 빌드·테스트](#4-빌드테스트-windows-세-세션-공통) | `pio` 명령, 세션마다 작업 폴더 따로 (옛 `P:` 절차는 각주) |
 | [5. 케이스·전장을 뺄 때 펌웨어에서 챙길 것](#5-케이스전장을-뺄-때-펌웨어에서-챙길-것) | 하드웨어 없이 먼저 준비한 항목 |
 
 - 케이스·전장 (배선, 레인 기판, 실측)은 이번 분담에서 뺌 → §5
@@ -68,7 +70,7 @@
 
 SEN68 자동 팬 세정 (REQ-SEN-13·15, 2026-12-03)
 
-- 설정: `HubConfig.fan_clean_days`(1~30, 기본 7)·`HubConfig.fan_clean`을 NVS에서 넣음[^fanrec]
+- 설정: `HubConfig.fan_clean_days`(0~30, 기본 7, 0 = 자동 청소 끔)·`HubConfig.fan_clean`을 NVS에서 넣음[^fanrec]
 - 동작: 주기가 되면 `poll()` 안에서 저절로 세정
   - 약 12초 SEN68 Warmup → 상태 리스너에 Ok→Warmup→Ok가 감
 - API
@@ -88,16 +90,12 @@ HTTP API·이벤트 푸시 형식은 `docs/spec/design.md` DES-NET-03·04가 기
 
 ## 4. 빌드·테스트 (Windows, 세 세션 공통)
 
-PlatformIO는 긴 경로 문제로 `P:` 드라이브 (subst)에 있음. **세션마다 빌드 폴더를 따로** (`PLATFORMIO_BUILD_DIR`).
+`firmware/`에서 `pio`를 바로 실행 (설치는 [firmware-upload.md](firmware-upload.md))[^p-drive].
 
-- 재부팅 뒤에는 subst부터 다시
-- 같은 폴더에서 동시에 빌드하면 깨짐
+- 같은 폴더에서 동시에 빌드하면 깨짐 → 세션마다 작업 폴더 (git worktree)나 `PLATFORMIO_BUILD_DIR`을 따로
 
 ```powershell
-$S="C:\Users\user\AppData\Local\Temp\claude\0a24ae5d5af9373f\65b2d13a-8ec5-449a-8d37-0cf017d0b597\scratchpad"
-if (-not (Test-Path P:\)) { subst P: "$S\pio-core" }
-$env:PLATFORMIO_CORE_DIR="P:\"; $env:PLATFORMIO_BUILD_DIR="P:\build-int"   # 통합 build-int, 드라이버 build-drv
-cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
+pio test -e native
 ```
 
 - 펌웨어 두 세션: 끝내기 전에 `pio test -e native` 전체와 자기 담당 env 빌드를 확인
@@ -114,7 +112,7 @@ cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
 | 전압 ADC (GPIO 34·35, 옛 S3는 4·5) | 분압 저항이 없어도 코드·보정값·경고는 먼저. 저항 없으면 NAN | 통합 ✅ 2026-12-03 (`-DAQ_HAS_VSENSE=1`로 켬) |
 | 백라이트 구동 방식 플래그 | 실측 (10mA 기준)에 따라 PWM / 3.3V 고정. 고정이면 밝기 메뉴 숨김 | 통합 ✅ 2026-12-03 (`AQ_BACKLIGHT_PWM`) |
 | 터치 보정을 메인 펌웨어 메뉴에 | 지금은 `env:tfttest`에서만 보정 가능 | 통합 ✅ 2026-12-03 (메뉴 › 터치 보정, BOOT 2초) |
-| 시간 기준 (NTP 또는 허브) | RTC 없음. 24시간·30일 그래프, 재부팅 뒤 기록 이어 붙이기에 필요 | 통합 ✅ 2026-12-03 허브 시각 (`/api/subscribe`의 `time`) + 가동시간 대체. NTP 안 씀 (DEC-NET-02) |
+| 시간 기준 (NTP 또는 허브) | RTC 없음. 1시간·24시간 그래프 (~~30일~~, DEC-DATA-06), 재부팅 뒤 기록 이어 붙이기에 필요 | 통합 ✅ 2026-12-03 허브 시각 (`/api/subscribe`의 `time`) + 가동시간 대체. NTP 안 씀 (DEC-NET-02) |
 | 워치독, 브라운아웃 리셋 이유 기록 | 5V 강하로 재부팅되면 원인 확인 (`/api/info`) | 통합 ✅ 2026-12-03 |
 | SEN68 온도 오프셋·SCD41 고도 적용 | 값은 케이스 조립 뒤 실측. 코드·API·NVS는 먼저 | 드라이버 + 통합 (통합 쪽 ✅ 2026-12-03) |
 | SCD41 ASC 기간 (30초 저전력 모드) | 데이터시트 확인 후 설정 | 드라이버 ✅ 2026-12-03[^asc] |
@@ -125,6 +123,7 @@ cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
 ## 각주
 
 [^env-esp32]: 본 보드 NodeMCU-32S (2026-12-04, DEC-HW-14).
+[^p-drive]: 2026-12-03에는 긴 경로 문제로 PlatformIO를 `P:` 드라이브 (subst, 세션 임시 폴더)에 두고 썼음. 지금은 안 씀.
 [^spec]: 요구사항·설계·결정·추적표. 옛 `docs/requirements.md`는 기록용.
 [^setup]: Wire 100kHz GPIO 21·22 (본 보드 NodeMCU-32S, 옛 S3는 1·2), Serial1 9600 RX16 수신 전용, `hub.begin()`까지 함.
 [^frc]: 결과 `Accepted / NotRunning / TooSoon(측정 3분 미만) / Busy / BadValue(400~2000 밖, DEC-SEN-08)`. 진행 결과는 `hub.frcResult()` (`status` None·Running·Done·Failed, `correction_ppm`). 약 1초 걸리고 끝나면 SCD41은 Warmup → Ok.
