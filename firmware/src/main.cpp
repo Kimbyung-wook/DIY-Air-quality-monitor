@@ -648,6 +648,7 @@ void updateScreen(uint32_t now) {
                               &g_i2c, &g_info, touchView(now)};
       ctx.pair_seconds = netio::status().pair_seconds_left;
       ctx.pair_done = netio::status().pair_done;
+      ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
       const uint32_t t1 = micros();

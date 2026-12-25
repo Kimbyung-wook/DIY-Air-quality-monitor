@@ -44,10 +44,11 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
     char right[24] = ">";
     uint16_t rc = kDim;
-    if (item == ui::MenuItem::Wifi) {
-      const bool on = ctx.menu->settings().wifi_enabled;  // 끔 (B11)이면 흐린 "꺼짐"
-      snprintf(right, sizeof right, "%s >", ui::wifiStatusShort(on, s.wifi_connected, s.ssid[0] != '\0'));
-      rc = !on ? kDim : s.wifi_connected ? kOk : kDanger;
+    if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
+      // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨, 같은 모양·색
+      const ui::LinkStatus st = item == ui::MenuItem::Wifi ? wifiLink(ctx) : hubLink(ctx);
+      snprintf(right, sizeof right, "%s >", ui::linkStatusShort(st));
+      rc = linkColor(st);
     } else if (item == ui::MenuItem::Altitude) {
       snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
     } else if (item == ui::MenuItem::TempSource) {
@@ -124,7 +125,45 @@ void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 
 }  // namespace
 
+// --- 연결 상태 (메뉴 통신 두 줄·Wi-Fi·허브 연결 화면, 사용자 2026-12-25) ----------------------------
+namespace {
+ui::LinkWait g_wifi_wait, g_hub_wait;  // 켠 뒤 "켜짐"으로 기다리는 중인지 (화면을 그릴 때마다 갱신)
+bool g_wifi_waiting = false, g_hub_waiting = false;
+
+void updateLinkWait(const PageContext& ctx) {
+  const uint32_t now = millis();
+  const ui::Settings& st = ctx.menu->settings();
+  const ui::Snapshot& s = *ctx.snapshot;
+  g_wifi_wait.update(now, st.wifi_enabled, s.wifi_connected);
+  // 허브는 허브 켬 + Wi-Fi 켬일 때만 기다림 (Wi-Fi를 다시 켜면 허브도 처음부터 기다림)
+  g_hub_wait.update(now, st.hub_enabled && st.wifi_enabled, s.hub_online);
+  g_wifi_waiting = g_wifi_wait.waiting(now, ui::kWifiWaitMs);
+  g_hub_waiting = g_hub_wait.waiting(now, ui::kHubWaitMs);
+}
+}  // namespace
+
+ui::LinkStatus wifiLink(const PageContext& ctx) {
+  const ui::Snapshot& s = *ctx.snapshot;
+  return ui::wifiLinkStatus(ctx.menu->settings().wifi_enabled, s.ssid[0] != '\0', s.wifi_connected, g_wifi_waiting);
+}
+
+ui::LinkStatus hubLink(const PageContext& ctx) {
+  const ui::Settings& st = ctx.menu->settings();
+  return ui::hubLinkStatus(st.hub_enabled, ctx.hub_registered, st.wifi_enabled, ctx.snapshot->hub_online, g_hub_waiting);
+}
+
+uint16_t linkColor(ui::LinkStatus st) {
+  switch (st) {
+    case ui::LinkStatus::On: return kAccent;
+    case ui::LinkStatus::NeedsSetup:
+    case ui::LinkStatus::Disconnected: return kDanger;
+    case ui::LinkStatus::Connected: return kOk;
+    default: return kDim;
+  }
+}
+
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  updateLinkWait(ctx);
   if (ctx.menu->page() != ui::Page::Main) c.fillScreen(kBg);
   switch (ctx.menu->page()) {
     case ui::Page::Main: drawMain(c, ctx); break;

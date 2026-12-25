@@ -35,7 +35,7 @@ enum class Page : uint8_t {
   Co2Set,      // CO2 보정 기준값 맞추기
   Co2Confirm,  // CO2 보정 실행 확인 ([실행] 2초)
   Altitude,    // 설치 고도 편집
-  Token,       // API 토큰 보기·허브 연결·재생성 (이 화면을 떠나면 허브 연결 창 닫힘, main.cpp)
+  Token,       // 메뉴 "허브 연결": API 토큰 보기·허브 연결·재생성 (이 화면을 떠나면 허브 연결 창 닫힘, main.cpp)
   TouchCal,    // 터치 보정 안내 ([시작])
   Info,        // 기기 정보
   TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
@@ -128,7 +128,7 @@ class Menu {
   // 시간 흐름 (B1 메인 복귀, B3 관성). main이 터치를 읽을 때마다 onTouch보다 먼저 부름. 다시 그려야 하면 true.
   //   메인 밖 화면(또는 메인 2쪽 이상)에서 menu_timeout_s 동안 누름이 없으면 onScreenOff처럼 메인 1쪽으로
   //   (편집 중 값은 저장 안 하고 버림. 2초 누름 동작은 자동 실행 안 함, REQ-SYS-05).
-  //   예외: Wi-Fi 설정 모드 안내 화면 (AP 비밀번호를 보며 휴대폰에 입력 중), 허브 연결 창이 열린 API 토큰 화면
+  //   예외: Wi-Fi 설정 모드 안내 화면 (AP 비밀번호를 보며 휴대폰에 입력 중), 허브 연결 창이 열린 허브 연결 화면
   bool tick(uint32_t now_ms, bool pressed);
   // 허브 연결 창(2분)이 열려 있는지 (열린 동안 토큰 화면에서 메인 복귀 안 함)
   void setPairingActive(bool on) { pairing_active_ = on; }
@@ -155,7 +155,7 @@ class Menu {
   void replaceSettings(const Settings& s) { settings_ = s; }
 
   Page page() const { return page_; }
-  // 상태바 아이콘으로 연 Wi-Fi·API 토큰 화면이면 true: [< 메인]으로 메인에 돌아감 (REQ-UI-42, DEC-UI-33)
+  // 상태바 아이콘으로 연 Wi-Fi·허브 연결 화면이면 true: [< 메인]으로 메인에 돌아감 (REQ-UI-42, DEC-UI-33)
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }

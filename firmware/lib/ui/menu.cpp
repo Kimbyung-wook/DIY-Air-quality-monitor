@@ -85,7 +85,7 @@ Page parentOf(Page p) {
 const char* menuLabel(MenuItem item) {
   switch (item) {
     case MenuItem::Wifi: return "Wi-Fi 연결";
-    case MenuItem::Token: return "API 토큰";
+    case MenuItem::Token: return "허브 연결";
     case MenuItem::Display: return "화면 (밝기·유지 시간)";
     case MenuItem::MainLayout: return "메인 화면 구성";
     case MenuItem::TouchCal: return "터치 보정";

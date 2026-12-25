@@ -58,6 +58,8 @@ struct PageContext {
   // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06): 남은 초 (0 = 닫힘), 방금 토큰을 건넴
   int pair_seconds;  // 기본 초기값 없음: C++11 집합 초기화 (빠진 필드는 0)
   bool pair_done;
+  // 허브에 등록된 적 있음 = 저장된 구독 주소(cfg hub_host)가 있음. false면 메뉴 허브 연결 줄 "설정 필요" (사용자 2026-12-25)
+  bool hub_registered;
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)

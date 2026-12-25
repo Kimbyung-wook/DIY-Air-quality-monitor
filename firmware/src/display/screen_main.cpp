@@ -41,7 +41,7 @@ void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
 // 상태바 (REQ-UI-01, DEC-UI-28·30): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
 void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& m, int tz_offset_min, const TouchView& t) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
-  // 아이콘 누름 = Wi-Fi 화면 / API 토큰 화면 (REQ-UI-42, DEC-UI-33), 누르는 동안 시계처럼 배경 표시
+  // 아이콘 누름 = Wi-Fi 화면 / 허브 연결 화면 (REQ-UI-42, DEC-UI-33), 누르는 동안 시계처럼 배경 표시
   for (const ui::Rect& r : {L::kWifiIconButton, L::kHubIconButton})
     if (t.on(r)) c.fillRoundRect(r.x + 1, 1, r.w - 2, L::kBarH - 2, 4, kTilePress);
   const ui::Settings& st = m.settings();

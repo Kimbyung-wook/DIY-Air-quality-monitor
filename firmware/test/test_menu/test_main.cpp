@@ -155,7 +155,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
   TEST_ASSERT_TRUE(row(MenuItem::Wifi).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
 }
 
-// 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·API 토큰) → 화면(화면·메인 화면 구성·터치 보정) →
+// 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·허브 연결) → 화면(화면·메인 화면 구성·터치 보정) →
 // 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔) → 기타(기기 정보)
 void test_menu_groups_order_and_headers() {
   const struct { MenuItem item; int group; } order[] = {
@@ -382,7 +382,7 @@ void test_token_pairing_needs_long_press() {
   TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kTokenPair).type);
 }
 
-// 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 아이콘 → Wi-Fi, 허브 아이콘 → API 토큰, 뒤로 = 메인
+// 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33): Wi-Fi 아이콘 → Wi-Fi, 허브 아이콘 → 허브 연결, 뒤로 = 메인
 void test_status_bar_icon_shortcuts() {
   TEST_ASSERT_TRUE(layout::kWifiIconButton.x + layout::kWifiIconButton.w <= layout::kHubIconButton.x);
   TEST_ASSERT_TRUE(layout::kHubIconButton.x + layout::kHubIconButton.w <= layout::kMenuButton.x);

@@ -160,22 +160,59 @@ LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online) {
   return hub_online ? LinkIcon::Up : LinkIcon::Down;
 }
 
-const char* wifiStatusText(bool wifi_enabled, bool connected, bool has_ssid) {
-  if (!wifi_enabled) return "꺼짐";
-  if (connected) return "켜짐 / 연결됨";
-  return has_ssid ? "켜짐 / 연결 안 됨" : "켜짐 / 설정 없음";
+void LinkWait::update(uint32_t now_ms, bool on, bool connected) {
+  if (!seen_) {
+    seen_ = true;
+    since_ms_ = 0;  // 처음 볼 때 켬이면 부팅 때부터 켠 것 (millis 0)
+  } else if (on && !on_) {
+    since_ms_ = now_ms;  // 끔 → 켬: 다시 기다림
+  }
+  if (!on) ever_ = false;
+  on_ = on;
+  if (on && connected) ever_ = true;
 }
 
-const char* wifiStatusShort(bool wifi_enabled, bool connected, bool has_ssid) {
-  if (!wifi_enabled) return "꺼짐";
-  if (connected) return "연결됨";
-  return has_ssid ? "연결 안 됨" : "설정 없음";
+LinkStatus wifiLinkStatus(bool wifi_enabled, bool has_ssid, bool connected, bool waiting) {
+  if (!wifi_enabled) return LinkStatus::Off;
+  if (!has_ssid) return LinkStatus::NeedsSetup;
+  if (connected) return LinkStatus::Connected;
+  return waiting ? LinkStatus::On : LinkStatus::Disconnected;
 }
 
-const char* hubStatusText(bool hub_enabled, bool wifi_enabled, bool hub_online) {
-  if (!hub_enabled) return "꺼짐 · 앱에서 오프라인";
-  if (!wifi_enabled) return "켜짐 / Wi-Fi 꺼짐";
-  return hub_online ? "켜짐 / 연결됨" : "켜짐 / 연결 안 됨";
+LinkStatus hubLinkStatus(bool hub_enabled, bool registered, bool wifi_enabled, bool hub_online, bool waiting) {
+  if (!hub_enabled) return LinkStatus::Off;
+  if (!registered) return LinkStatus::NeedsSetup;
+  if (!wifi_enabled) return LinkStatus::Disconnected;
+  if (hubIconState(hub_enabled, wifi_enabled, hub_online) == LinkIcon::Up) return LinkStatus::Connected;
+  return waiting ? LinkStatus::On : LinkStatus::Disconnected;
+}
+
+const char* linkStatusShort(LinkStatus st) {
+  switch (st) {
+    case LinkStatus::Off: return "꺼짐";
+    case LinkStatus::On: return "켜짐";
+    case LinkStatus::NeedsSetup: return "설정 필요";
+    case LinkStatus::Disconnected: return "연결 안 됨";
+    case LinkStatus::Connected: return "연결됨";
+  }
+  return "?";
+}
+
+const char* wifiStatusText(LinkStatus st) {
+  switch (st) {
+    case LinkStatus::Off: return "꺼짐";
+    case LinkStatus::On: return "켜짐";
+    case LinkStatus::NeedsSetup: return "켜짐 / 설정 필요";
+    case LinkStatus::Disconnected: return "켜짐 / 연결 안 됨";
+    case LinkStatus::Connected: return "켜짐 / 연결됨";
+  }
+  return "?";
+}
+
+const char* hubStatusText(LinkStatus st, bool wifi_enabled) {
+  if (st == LinkStatus::Off) return "꺼짐 · 앱에서 오프라인";
+  if (st == LinkStatus::Disconnected && !wifi_enabled) return "켜짐 / Wi-Fi 꺼짐";
+  return wifiStatusText(st);
 }
 
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {

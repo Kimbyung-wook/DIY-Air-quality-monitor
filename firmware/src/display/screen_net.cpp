@@ -1,4 +1,4 @@
-// Wi-Fi 화면 (UI_DESIGN.md §3.6)·API 토큰 화면 (REQ-SEC-11·12)
+// Wi-Fi 화면 (UI_DESIGN.md §3.6)·허브 연결 화면 (API 토큰 보기·허브 연결·재생성, REQ-SEC-11·12)
 #include "screen_pages.h"
 
 #include <stdio.h>
@@ -66,7 +66,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   if (s.wifi_connected) snprintf(buf, sizeof buf, "%d dBm", s.wifi_rssi);
   else snprintf(buf, sizeof buf, "--");
   const struct { const char* k; const char* v; uint16_t col; } rows[] = {
-      {"상태", ui::wifiStatusText(on, s.wifi_connected, s.ssid[0] != '\0'), !on ? kDim : s.wifi_connected ? kOk : kDanger},
+      {"상태", ui::wifiStatusText(wifiLink(ctx)), linkColor(wifiLink(ctx))},
       {"SSID", ssid[0] ? ssid : "--", kText},
       {"IP", s.ip, kText},
       {"신호", buf, kText},
@@ -92,18 +92,21 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawButton(c, L::kWifiSetupMode, "설정 모드", ctx.touch, holdStyle(kWarn, kHoldWarn));
 }
 
-// --- API 토큰 · 기기 정보 ---------------------------------------------------------------
+// --- 허브 연결 (API 토큰) · 기기 정보 ---------------------------------------------------------------
 
 void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  drawHeader(c, "API 토큰", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  drawHeader(c, "허브 연결", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
   // 허브 켬/끔 (B11): 맨 위 줄. 끔이면 허브 push·구독·API 요청 거부 → 앱에서 오프라인
   const bool hub_on = ctx.menu->settings().hub_enabled;
   text(c, fontLabel(), kDim, middle_left, 12, 38, "허브 연결");
   drawButton(c, L::kHubToggle, hub_on ? "켬" : "끔", ctx.touch, selectedStyle(hub_on));
   const char* token = ctx.token;
   const bool has = token != nullptr && token[0] != '\0';
+  // 토큰 이름 "API 토큰"은 값 왼쪽에 (메뉴 이름이 '허브 연결'로 바뀌어도 토큰이 어디 있는지 알게, 사용자 2026-12-25)
+  // 값은 오른쪽 맞춤 (kr16 16자 128px → x 100~228, 이름 kr14 56px x 12~68과 안 겹침)
+  text(c, fontLabel(), kDim, middle_left, 12, 62, "API 토큰");
   if (!has) {
-    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 74, "Wi-Fi 설정 후 생성됩니다");
+    text(c, fontLabel(), kDim, middle_right, kWidth - 12, 62, "Wi-Fi 설정 후 생성");
   } else {
     char line[17];
     const size_t len = strlen(token);
@@ -111,18 +114,19 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const size_t k = len - i < 16 ? len - i : 16;
       memcpy(line, token + i, k);
       line[k] = '\0';
-      text(c, fontMid(), kText, middle_center, kWidth / 2, 62 + static_cast<int>(r) * 24, line);
+      text(c, fontMid(), kText, middle_right, kWidth - 12, 62 + static_cast<int>(r) * 24, line);
     }
   }
   // 허브 연결 상태 (REQ-SEC-11·12, DEC-SEC-06): 대기 중 남은 시간 또는 "허브에 연결됨" (30초),
-  // 그 밖엔 허브 상태 (B11, 사용자 2026-12-07): 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨
+  // 그 밖엔 허브 상태 (메뉴 줄과 같은 판정·색, 사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨
   const ui::Rect box{8, 106, kWidth - 16, 32};
   const bool wifi_on = ctx.menu->settings().wifi_enabled;
   if (!hub_on || (ctx.pair_seconds <= 0 && !ctx.pair_done)) {
     char hs[48];
-    snprintf(hs, sizeof hs, "허브 %s", ui::hubStatusText(hub_on, wifi_on, ctx.snapshot->hub_online));
-    const uint16_t col = !hub_on || !wifi_on ? kDim : ctx.snapshot->hub_online ? kOk : kDanger;
-    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, !hub_on || !wifi_on ? kLine : col);
+    const ui::LinkStatus st = hubLink(ctx);
+    snprintf(hs, sizeof hs, "허브 %s", ui::hubStatusText(st, wifi_on));
+    const uint16_t col = linkColor(st);
+    c.drawRoundRect(box.x, box.y, box.w, box.h, 5, st == ui::LinkStatus::Off ? kLine : col);
     text(c, fontLabel(), col, middle_center, kWidth / 2, box.y + box.h / 2, hs);
   } else if (ctx.pair_seconds > 0) {
     char t[8], buf[40];

@@ -117,14 +117,46 @@ LinkIcon wifiIconState(bool wifi_enabled, bool connected, bool setup_active);
 // 허브: 허브 끔 또는 Wi-Fi 끔이면 Off, 켬인데 허브가 안 가져감(hub_online false) Down, 가져감 Up
 LinkIcon hubIconState(bool hub_enabled, bool wifi_enabled, bool hub_online);
 
-// 연결 상태 문구 (B11, 사용자 2026-12-07: "끊김" 대신 꺼짐 / 켜짐 / 연결 안 됨 / 켜짐 / 연결됨)
-//   Wi-Fi 화면 "상태": 끔 "꺼짐", 공유기 설정 없음 "켜짐 / 설정 없음", 끊김 "켜짐 / 연결 안 됨", 연결 "켜짐 / 연결됨"
-const char* wifiStatusText(bool wifi_enabled, bool connected, bool has_ssid);
-//   메뉴 Wi-Fi 줄 오른쪽 (짧게): "꺼짐" · "설정 없음" · "연결 안 됨" · "연결됨"
-const char* wifiStatusShort(bool wifi_enabled, bool connected, bool has_ssid);
-//   API 토큰 화면 허브 상태: 끔 "꺼짐 · 앱에서 오프라인", Wi-Fi 끔 "켜짐 / Wi-Fi 꺼짐",
-//   허브가 안 가져감 "켜짐 / 연결 안 됨", 가져감 "켜짐 / 연결됨"
-const char* hubStatusText(bool hub_enabled, bool wifi_enabled, bool hub_online);
+// 메뉴 통신 두 줄(Wi-Fi 연결·허브 연결)의 상태 (사용자 2026-12-25 "켜짐/설정필요/연결안됨/연결됨", 색은
+// 꺼짐 회색 · 켜짐 파랑 · 설정 필요·연결 안 됨 빨강 · 연결됨 초록). 상태바 아이콘(LinkIcon)은 따로 그대로
+enum class LinkStatus : uint8_t {
+  Off,           // 꺼짐: 기능을 끔
+  On,            // 켜짐: 켜거나 부팅한 직후, 아직 연결을 기다림 (한 번도 연결 안 됐고 대기 시간 안)
+  NeedsSetup,    // 설정 필요: Wi-Fi = 저장된 공유기 없음, 허브 = 허브에 등록된 적 없음 (구독 주소 없음)
+  Disconnected,  // 연결 안 됨: 설정은 있는데 연결 실패·끊김. 허브는 Wi-Fi 꺼짐도 여기
+  Connected,     // 연결됨
+};
+// "켜짐"으로 기다리는 시간. 넘으면 "연결 안 됨" (평소 재부팅 때 빨강이 잠깐 번쩍이지 않게)
+//   Wi-Fi: 첫 시도 + 재시도 한 번 (net::WifiLogic::kRetryMinMs 10초 × 2)
+//   허브: 허브 연결 판정 창의 최소값 (HubLink::kMinWindowMs 120초, 아래)
+constexpr uint32_t kWifiWaitMs = 20000;
+constexpr uint32_t kHubWaitMs = 120000;
+
+// 켠 뒤(또는 부팅 뒤) 아직 연결을 기다리는 중인지. 화면을 그릴 때마다 update (now = millis, 부팅 0부터)
+//   처음 update 때 켬이면 부팅 때부터 켠 것으로 봄. 끔 → 켬이 되면 그때부터 다시 셈.
+//   한 번 연결됐으면 끊겨도 기다리지 않음 (바로 "연결 안 됨")
+class LinkWait {
+ public:
+  void update(uint32_t now_ms, bool on, bool connected);
+  bool waiting(uint32_t now_ms, uint32_t wait_ms) const { return on_ && !ever_ && now_ms - since_ms_ < wait_ms; }
+
+ private:
+  bool seen_ = false, on_ = false, ever_ = false;
+  uint32_t since_ms_ = 0;
+};
+
+// waiting = LinkWait::waiting (켜짐으로 기다리는 중)
+LinkStatus wifiLinkStatus(bool wifi_enabled, bool has_ssid, bool connected, bool waiting);
+// 허브: 끔 → 꺼짐, 등록 없음 → 설정 필요, Wi-Fi 끔 → 연결 안 됨, 켬 + Wi-Fi + 가져감 → 연결됨 (= hubIconState Up),
+//       그 밖엔 기다리는 중이면 켜짐, 아니면 연결 안 됨
+LinkStatus hubLinkStatus(bool hub_enabled, bool registered, bool wifi_enabled, bool hub_online, bool waiting);
+// 메뉴 줄 오른쪽 (짧게): "꺼짐" · "켜짐" · "설정 필요" · "연결 안 됨" · "연결됨"
+const char* linkStatusShort(LinkStatus st);
+// Wi-Fi 화면 "상태": "꺼짐" · "켜짐" · "켜짐 / 설정 필요" · "켜짐 / 연결 안 됨" · "켜짐 / 연결됨"
+const char* wifiStatusText(LinkStatus st);
+// 허브 연결 화면 상태 상자 (앞에 "허브 "): 끔 "꺼짐 · 앱에서 오프라인", 그 밖은 Wi-Fi와 같고
+//   Wi-Fi 끔으로 연결 안 됨이면 "켜짐 / Wi-Fi 꺼짐"
+const char* hubStatusText(LinkStatus st, bool wifi_enabled);
 
 // 허브가 window_ms 안에 /api/status를 폴링했으면 연결 OK
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms = 120000);

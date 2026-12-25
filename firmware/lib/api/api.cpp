@@ -574,7 +574,7 @@ Response Service::pair(const Request& q) {
   const char* tok = b_->config().token;
   if (tok[0] == '\0' || !pair_.take(q.now_ms)) {
     limiter_.onFail(q.now_ms);
-    return error(403, "허브 연결 대기 중이 아님 (측정기 메뉴 API 토큰 [허브 연결] 2초)");
+    return error(403, "허브 연결 대기 중이 아님 (측정기 메뉴 허브 연결 [허브 연결] 2초)");
   }
   b_->onPaired(q.remote_ip);
   JsonDocument doc;
