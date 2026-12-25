@@ -30,6 +30,8 @@
 | [DES-SEN-03](#des-sen-03-센서-오류-복구--구현) | 센서 오류 복구 | 3번 실패 → 버스 복구 → 재초기화 | 구현 |
 | [DES-SEN-04](#des-sen-04-ze07-co-파서--구현) | ZE07-CO 파서 | 9바이트 프레임 주동 업로드 해석 | 구현 |
 | [DES-SEN-05](#des-sen-05-sen68-설정자동-팬-세정--구현-실물-미확인) | SEN68 설정·자동 팬 세정 | 온도 오프셋, 7일마다 팬 세정 | 구현 (실물 미확인) |
+| [DES-SEN-06](#des-sen-06-센서-기능-동작--구현-실물-미확인) | 센서 기능 동작 | 메뉴 2초 → 한 번에 하나, SHT45 5분 보류, SCD41 간격·ASC | 구현 (실물 미확인) |
+| [DES-SEN-07](#des-sen-07-주기-i2c-점검사건-기록--구현-실물-미확인) | 주기 I2C 점검·사건 기록 | 60초 ↔ 0.5초, 고리 버퍼 512칸, `/api/i2c_log` | 구현 (실물 미확인) |
 | [DES-PWR-01](#des-pwr-01-전원-트리--설계-실측-필요) | 전원 트리 (v2) | USB-C → 보드 5V 핀 → 레인 5V → AMS1117 센서 레일 | 설계 (실측 필요) |
 | [DES-PWR-02](#des-pwr-02-센서-레일-분리--설계) | 센서 레일 분리 (v2) | 센서 레일(AMS1117)과 MCU 레일(보드 LDO) 분리 | 설계 |
 | [DES-PWR-03](#des-pwr-03-전압-측정--구현-분압-저항-없으면---) | 전압 측정 | 5V·센서 3.3V 분압 → GPIO 34·35 | 구현 |
@@ -276,6 +278,52 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - **SEN6x 권장 세정 주기와 NOx 상태 유지는 데이터시트에 없음**
   - 7일은 SEN5x 기본값 유지
   - NOx는 세정 뒤 다시 나올 때까지 '예열'[^sen-link]
+
+### DES-SEN-06 센서 기능 동작 — 구현 (실물 미확인)
+
+메뉴 센서 기능의 2초 누름을 받아 센서 명령을 한 번에 하나씩 실행함 (0.4.1 1a76714·023487a·fc746a2·af5a957).
+
+만족: REQ-SEN-18·19·20, REQ-SEN-02·05·13 · 결정: DEC-SEN-11
+
+- 접점 `lib/sensors/sensor_actions.h`: `SensorHub::actionAvailable`·`startAction`·`actionStatus`·`fanState`·`sht45HoldLeftMs`·`setScd41Fast`·`setScd41Asc`·`functionsView`
+- 한 번에 하나: 동작 중엔 다른 동작·FRC (Busy) 안 됨, FRC 중엔 동작 안 됨, 자동 팬 청소는 끝날 때까지 미룸
+- 실패해도 측정은 늘 다시 시작 (명령 NACK은 평소처럼 초기화부터). 결과 Done·Failed는 측정을 다시 시작한 뒤
+- 일부러 응답을 안 받는 구간 (stop·리셋·가열·자가 진단 10초)은 `quiet()` false → 주기 I2C 점검이 그 주소를 건너뜀
+
+| 동작 | 순서 |
+|---|---|
+| SEN68 지금 청소 | 자동과 같음: stop 1400ms → `0x5607` → 10.5초 → start. 청소 기록·주기 갱신 |
+| SEN68 재부팅 | stop 1400ms → `0xD304` (1200ms, v1.0 §4.8.22) → 초기화 순서 (제품명·시리얼·온도 오프셋) → 측정 시작 |
+| SHT45 가열 건조 | `0x39` 한 번 (200 mW 1초, 1.2초 대기, 뜨거운 값 버림), 가열 시작끼리 10초 (듀티 10%) → 5분 (`kSht45HoldMs`) 보류 |
+| SCD41 자가 진단 | stop 500ms → `0x3639` → 10초 (poll 안 막음) → 0 = Done, 그 밖 = Failed + 값 (못 읽으면 0xFFFF) |
+| SCD41 공장 초기화 | stop → `0x3632` (1200ms) → 고도·ASC 다시 보내고 측정 시작 |
+| SCD41 간격 | `scd41_fast`: `0x21B1` (5초) / `0x21AC` (30초). 바뀌면 stop → 설정 → 새 시작 |
+| SCD41 ASC | `0x2416` 켬/끔, 부팅·재초기화마다 보냄 (`persist_settings` 안 씀) |
+
+- SHT45 보류: 5분 동안 `temp_c`·`rh` NAN + `Readings::sht45_held`, 읽기는 계속, 상태 그대로. `pickTemperature`는 보류 중 SHT45를 못 쓰는 것으로 봄 → 자동 SEN68 → SCD41, SHT45 고정이면 값 없음 (예열 규칙과 별개). 안내 `ui::heatDryNote`
+- SEN68 팬 상태: 상태 레지스터 bit 4 = stopped (오류), bit 21 = speed_warning (상태 Ok 유지), 측정 시작 뒤 첫 상태 읽기 (10초)까지 unknown → `/api/info` `fan_state`
+- 자동 팬 청소 주기 0 = 끔 (7일로 바꾸지 않음)
+- 갱신 점: SCD41 주기를 지금 간격으로 (`BeatView.scd41_low_power`), SEN68 재부팅 중 점 회색
+- 시험: `test_sensors` 16개 (순서·대기 시간·실패 뒤 재개·동시 실행 막기·5분 보류·동작 사건·주소 건너뛰기), `test_bridge` (안내 여섯 경우), `test_api` (`fan_state`)
+- 실물 확인 필요: SEN68 재부팅 뒤 예열 전체, 가열 뒤 SHT45가 5분 안에 식는지, SCD41 자가 진단 값, 5초 간격 전류
+
+### DES-SEN-07 주기 I2C 점검·사건 기록 — 구현 (실물 미확인)
+
+버스를 따로 점검하고 사건을 RAM 고리 버퍼에 남김. 센서 상태·재시도·재초기화·버스 복구·통신 통계에는 안 섞음 (0.4.1 af9b395·8758839·fc746a2).
+
+만족: REQ-SEN-21 · 결정: DEC-SEN-12
+
+- `SensorHub::patrolI2c` (poll 안, 드라이버 poll 뒤): 알려진 주소 셋에 주소만 보냄 (센서 명령 없음). 전체 주소 훑기·풀업/풀다운 시험은 안 함
+- 선: `I2cBus::readLines` → `WireBus`는 `gpio_get_level`로 읽기만 (핀 모드·Wire 그대로)
+- 간격: 평소 60초 (첫 점검은 켠 뒤 60초)
+  - 문제 = 점검 NACK·쉬는 버스 선 LOW·드라이버 NACK/CRC/timeout·버스 복구 → 0.5초, 문제 없이 30초 → 60초
+  - 부팅 뒤 한 번도 응답 안 한 센서 (`DriverBase::everOk`)의 NACK·초기화 재시도·복구 요청은 문제·기록 아님
+  - SEN68 팬 청소 시작 ~ 측정 재개 뒤 30초: 0.5초, 0x6B만 건너뜀 (scan 비트 32). 센서 기능 중인 주소도 건너뜀 (비트 64), 응답 없음은 문제로 안 셈
+- 끼어들지 않음: 응답을 기다리는 드라이버가 있으면 다음 poll로 미룸 (deferred)
+- 시간 상한: 선이 LOW면 ping 안 하고 선만 기록. ping 실패 뒤 선이 LOW가 되면 남은 ping 중단 → 정상 약 1ms, 최악 Wire 시간 제한 50ms 1번. 루프 워치독 5초·화면·터치 영향 없음
+- 사건 기록 `lib/sensors/i2c_log.h`: 8B × 512칸 (4KB), 번호는 부팅 뒤 0부터. 0.5초 점검만이면 256초 분량. 공개 함수 `SensorHub::logEvent(now, kind, arg, data, problem)`
+- 내보냄: `/api/info` `i2c_scan`, `GET /api/i2c_log` (DES-NET-03)
+- 시험 native: 간격 전환·복귀, 미연결 센서 제외, 선 LOW면 ping 안 함, ping 중 버스 끊김, 드라이버 CRC → 빠름, 팬 세정 구간, 부팅 첫 항목, 선 LOW 시작·풀림, 재시작·상태, 고리 버퍼 번호·놓침·재시작, `test_hub_i2c_patrol*`
 
 ## 3. 전원 (PWR)
 
@@ -1003,7 +1051,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 터치 이벤트를 받아 화면을 전환하는 상태 머신.
 
-만족: REQ-UI-15·21·22·24·27·28·29·31·32·62·64 · 결정: DEC-UI-10·51·53
+만족: REQ-UI-15·21·22·24·27·28·29·31·32·62·64·67 · 결정: DEC-UI-10·51·53·55
 
 - `lib/ui/menu`: 터치 이벤트 → 화면 전환
 - `lib/ui/touch_layout.h`: 시뮬레이터와 같은 좌표, 누름 영역 최소 크기는 REQ-UI-32 (폭 30·높이 22, 메뉴 줄 28, 2초 버튼 88×34)
@@ -1012,6 +1060,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 - 화면 꺼지면 메인으로·편집 값 버림
 - 메뉴 통신 두 줄 상태 (REQ-UI-62, DEC-UI-51, 9f49a7f): `lib/ui/ui_logic` `LinkStatus` 다섯 가지, `wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`, 기다림 `LinkWait` (Wi-Fi 20초·허브 120초). 허브 "설정 필요" = cfg `hub_host` 없음 (`PageContext.hub_registered`, 새 저장 항목 없음). 시험 `test_link_status`·`test_link_wait`
 - 재부팅 (REQ-UI-64, DEC-UI-53, 2b979c2): 메뉴 '기타' 끝 → 확인 화면 [재부팅] 2초 → `main.cpp` `reboot()`: "재부팅 중..." → 설정 `saveNow` → `ESP.restart()`. OTA 중 (`g_ota_running`) 막음. 리셋 이유 "software"는 워치독 수에 안 셈. 시험 `test_reboot_needs_hold`
+- 센서 기능 화면 (REQ-UI-67, DEC-UI-55, 8b0b877·af5a957): `lib/ui/sensor_functions` 목록·막힘 판정·진행과 결과 문구·가열 건조 안내, `src/display/screen_functions.cpp`. 2초 누름 → `ui::Action{RunSensorAction, sensor}` → `SensorHub::startAction` (DES-SEN-06). 진행 중엔 메인 복귀 안 함. 시험 `test_menu`·`test_bridge`
 
 ### DES-UI-03 터치 제스처 — 구현
 
@@ -1054,9 +1103,10 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
 
 화면 유지 시간·밝기와, 허브 시각 기준 취침 시간대 밝기를 정함.
 
-만족: REQ-UI-29·30·38·39, REQ-SYS-10 · 결정: DEC-UI-25, DEC-HW-05
+만족: REQ-UI-29·30·38·39·68, REQ-SYS-10 · 결정: DEC-UI-25·56, DEC-HW-05
 
 - 유지 시간 10~300초 (기본 30), 상시 켜기, 밝기 10~100% (`lib/ui/ui_logic`)
+- 켤 때 번쩍임 없음 (REQ-UI-68, DEC-UI-56, fc4ac99): `ui::BacklightRamp` 깨움 → 첫 화면 pushSprite → `kSettleMs` 120ms 0 → `kFadeMs` 120ms에 걸쳐 설정·취침 밝기 (delay 없이 시각으로). 끌 때는 백라이트 먼저 0 → sleep. 루프가 막히는 경로 (OTA 상자·터치 보정)는 `wakeAndShowBlocking` (그리기 → 꺼져 있었으면 delay 120ms → 백라이트). 시험 `test_backlight_ramp`
 
 **취침**
 
@@ -1139,13 +1189,38 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
-| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
+| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
 | `POST /api/pair` | 없음 | 허브 연결 (REQ-SEC-11·12, DEC-SEC-06). 본문 무시. 창(측정기 [허브 연결] 2초, 2분)이 열려 있으면 200 `{"token": "<16진수 32자>"}` 한 번 주고 창을 닫음. 닫혀 있거나 토큰이 아직 없으면 403 `{"error": …}`, 이 403은 토큰 오답으로 셈 (DES-SEC-03). 잠긴 동안 429 `{"error", "retry_after_s"}`. GET 등은 405 |
+
+`GET /api/i2c_log` 형식 (읽기 전용, 비밀값 없음, ArduinoJson 없이 버퍼에 바로, 최악 2440 B / 3072 B)
+
+- 맨 위: `boot_count`, `reset_reason`, `now_ms`, `cap` (칸 수 512), `first`, `end`, `from`, `lost` (덮어써져 놓친 수), `restart` (since > end = 기기 재시작, from = first), `events` […], `next`, `more`
+- 한 번에 최대 64개. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `since`는 10진 숫자만
+- 사건 한 줄 = `[ms, 종류, a, b]`
+
+| 종류 | a | b |
+|---|---|---|
+| `scan` | 응답 비트 (1 = 0x44, 2 = 0x62, 4 = 0x6B) | 표시 비트: 1 SDA high · 2 SCL high · 4 선 모름 · 8 ping 안 함 · 16 빠른 점검 · 32 SEN68 팬 세정 중 (0x6B 안 함) · 64 센서 기능 중인 주소 안 함 |
+| `err` | "sen68"·"scd41"·"sht45" | "nack"·"crc"·"timeout" |
+| `recover` | 요청 센서 비트 (1 SHT45 · 2 SCD41 · 4 SEN68) | 1 문제로 셈 · 2 풀림 (SDA HIGH) · 4 전 SDA · 8 전 SCL · 16 뒤 SDA · 32 뒤 SCL (HIGH면 1) · 64 선 모름 · 128 부팅 때 |
+| `co2` | 0 | ppm (SCD41 새 값 수신, 측정 순간 대신) |
+| `fan` | "start"·"done"·"failed" | 0 |
+| `status` | 0 | SEN68 상태 레지스터 |
+| `mode` | 빠른 이유 비트 (1 문제 · 2 SEN68 팬 세정 구간) | 간격 ms |
+| `restart` | 센서 | 0 (응답하던 센서가 초기화부터 다시) |
+| `state` | "sen68"·"scd41"·"sht45"·"ze07" | "missing"·"warmup"·"ok"·"error" |
+| `line` | "sda"·"scl" | "low"·"high" (쉬는 버스에서 LOW 시작·풀림) |
+| `boot` | 리셋 이유 키 | 부팅 횟수 하위 16비트 (첫 항목) |
+| `action` | "fan_clean"·"sen68_reset"·"sht45_heat"·"scd41_test"·"scd41_reset" | "start"·"done"·"failed" (센서 기능. '지금 청소'는 fan 줄도 남음) |
+
+- 시험 `test_api` (형식·since 검사·최악 크기·action 줄)
+- 수집·분석 `firmware/tools/soak_log.py` (35a26de)
 
 `GET /api/status` 예시:
 
