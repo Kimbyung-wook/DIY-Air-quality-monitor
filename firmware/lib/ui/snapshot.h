@@ -101,6 +101,10 @@ struct Snapshot {
   uint16_t raw_sht45[2] = {};  // 온도, 습도
   uint16_t raw_ze07 = 0;       // High*256+Low
   bool raw_valid[kSensorCount] = {};
+  // SEN68 VOC 원시값 이동평균 (센서 값 화면, 사용자 2026-12-25). 원시 ticks 단위, 작을수록 VOC 많음.
+  // 상태를 못 읽었거나 3분 넘게 갱신이 없거나 풀 수 없으면 NAN (bridge::applyVocMean, 형식은 추정)
+  float voc_raw_mean = NAN;
+  int32_t voc_raw_now = -1;  // 지금 원시 VOC ticks (비교용), -1 = 없음 (같은 3분 기준)
   const char* panel = "?";                 // TFT 컨트롤러 이름 (기기 정보 화면)
   const char* fw_version = "?";
   // 여유 RAM (바이트, 0.3.2부터 8비트 힙 = MALLOC_CAP_INTERNAL|8BIT: malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM.

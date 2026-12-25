@@ -66,4 +66,18 @@ bool scd4xDataReady(const uint8_t* buf3, bool* ready) {
   return true;
 }
 
+bool vocStateMean(const uint8_t state[8], float* mean, float* stddev) {
+  auto fix1616 = [](const uint8_t* b) {
+    const int32_t v = static_cast<int32_t>((static_cast<uint32_t>(b[0]) << 24) | (static_cast<uint32_t>(b[1]) << 16) |
+                                           (static_cast<uint32_t>(b[2]) << 8) | b[3]);
+    return static_cast<float>(v) / 65536.0f;
+  };
+  const float m = fix1616(state) + kVocSrawMinimum;
+  const float s = fix1616(state + 4);
+  if (!(m >= 0.0f && m <= 65535.0f)) return false;
+  if (mean) *mean = m;
+  if (stddev) *stddev = s;
+  return true;
+}
+
 }  // namespace sensirion_data

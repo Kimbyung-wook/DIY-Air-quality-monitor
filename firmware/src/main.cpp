@@ -156,6 +156,7 @@ ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
   bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode);  // 온습도 출처 (REQ-SEN-03)
   bridge::applyWarmup(hub().readings(), &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
+  bridge::applyVocMean(hub().readings(), &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();

@@ -163,6 +163,28 @@ void test_ready_word_masks() {
   TEST_ASSERT_TRUE(scd4xReady(0x8006));
 }
 
+// VOC 알고리즘 상태 → 원시값 이동평균 (사용자 2026-12-25, 형식 추정, PM 실측 예 두 개)
+void test_voc_state_mean() {
+  using sensirion_data::vocStateMean;
+  const uint8_t a[8] = {0x27, 0x67, 0x6f, 0xe0, 0x00, 0x31, 0x04, 0xa3};
+  float m = 0, s = 0;
+  TEST_ASSERT_TRUE(vocStateMean(a, &m, &s));
+  TEST_ASSERT_FLOAT_WITHIN(0.05f, 30087.4f, m);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 49.02f, s);
+  const uint8_t b[8] = {0x27, 0x36, 0xf3, 0x9f, 0x00, 0x31, 0x01, 0xab};
+  TEST_ASSERT_TRUE(vocStateMean(b, &m, &s));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 30038.95f, m);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 49.01f, s);
+  const uint8_t zero[8] = {};  // 모두 0 → 평균 20000 (최솟값 그대로)
+  TEST_ASSERT_TRUE(vocStateMean(zero, &m, nullptr));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 20000.0f, m);
+  const uint8_t neg[8] = {0x80, 0, 0, 0, 0, 0, 0, 0};  // 큰 음수 → 0 아래
+  TEST_ASSERT_FALSE(vocStateMean(neg, &m, nullptr));
+  const uint8_t big[8] = {0x7f, 0xff, 0, 0, 0, 0, 0, 0};  // 16.16 최대 32767 + 20000 = 52767 (위로는 못 넘음)
+  TEST_ASSERT_TRUE(vocStateMean(big, &m, nullptr));
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 52767.0f, m);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_sen68_scaling);
@@ -174,5 +196,6 @@ int main(int, char**) {
   RUN_TEST(test_data_ready_flags);
   RUN_TEST(test_words_match_bytes);
   RUN_TEST(test_ready_word_masks);
+  RUN_TEST(test_voc_state_mean);
   return UNITY_END();
 }

@@ -278,6 +278,31 @@ void test_warmup_hides_values_and_marks_sensor() {
   TEST_ASSERT_TRUE(ui::itemLearning(s, ui::kVoc));
 }
 
+// 센서 값 화면 VOC 평균 (사용자 2026-12-25): 상태 없음·3분 넘음이면 NAN, 지금 원시값도 같은 기준
+void test_apply_voc_mean() {
+  sensors::Readings r;
+  ui::Snapshot s;
+  bridge::applyVocMean(r, &s, 10000);
+  TEST_ASSERT_TRUE(isnan(s.voc_raw_mean));
+  TEST_ASSERT_EQUAL(-1, s.voc_raw_now);
+  const uint8_t st[8] = {0x27, 0x36, 0xf3, 0x9f, 0x00, 0x31, 0x01, 0xab};
+  for (int i = 0; i < 8; ++i) r.sen68_voc_state[i] = st[i];
+  r.sen68_voc_state_ms = 1000;
+  r.sen68_raw_voc = 30043;
+  r.sen68_raw_ms = 5000;
+  bridge::applyVocMean(r, &s, 6000);
+  TEST_ASSERT_FLOAT_WITHIN(0.01f, 30038.95f, s.voc_raw_mean);
+  TEST_ASSERT_EQUAL(30043, s.voc_raw_now);
+  bridge::applyVocMean(r, &s, 1000 + bridge::kVocMeanStaleMs);  // 딱 3분: 아직 보임
+  TEST_ASSERT_FALSE(isnan(s.voc_raw_mean));
+  bridge::applyVocMean(r, &s, 1001 + bridge::kVocMeanStaleMs);  // 3분 넘음: "--"
+  TEST_ASSERT_TRUE(isnan(s.voc_raw_mean));
+  TEST_ASSERT_EQUAL(30043, s.voc_raw_now);  // 원시값은 4초 전이라 그대로
+  r.sen68_raw_voc = 0xFFFF;  // 센서가 값 없음
+  bridge::applyVocMean(r, &s, 6000);
+  TEST_ASSERT_EQUAL(-1, s.voc_raw_now);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -291,5 +316,6 @@ int main(int, char**) {
   RUN_TEST(test_frc_status_and_request_mapping);
   RUN_TEST(test_info_filled_from_hub);
   RUN_TEST(test_warmup_hides_values_and_marks_sensor);
+  RUN_TEST(test_apply_voc_mean);
   return UNITY_END();
 }

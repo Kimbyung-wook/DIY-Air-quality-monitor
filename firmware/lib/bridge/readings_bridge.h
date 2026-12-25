@@ -5,6 +5,7 @@
 #include <string.h>
 
 #include "readings.h"
+#include "sensirion_data.h"
 #include "snapshot.h"
 #include "temp_select.h"
 
@@ -98,5 +99,19 @@ static_assert(sizeof(sensors::Raw::sen68) == sizeof(ui::Snapshot::raw_sen68) &&
                   sizeof(sensors::Raw::sht45) == sizeof(ui::Snapshot::raw_sht45) &&
                   sizeof(sensors::Raw::ze07) == sizeof(ui::Snapshot::raw_ze07),
               "raw 배치 (memcpy 크기)");
+
+// SEN68 VOC 원시값 이동평균 (센서 값 화면, 사용자 2026-12-25): 60초마다 읽는 VOC 알고리즘 상태에서 풂
+// (sensirion_data::vocStateMean, 형식은 추정). 못 읽었거나 kVocMeanStaleMs 넘게 갱신이 없으면 NAN·-1
+constexpr uint32_t kVocMeanStaleMs = 180000;
+inline void applyVocMean(const sensors::Readings& r, ui::Snapshot* s, uint32_t now_ms) {
+  s->voc_raw_mean = NAN;
+  s->voc_raw_now = -1;
+  float m = 0;
+  if (r.sen68_voc_state_ms != 0 && now_ms - r.sen68_voc_state_ms <= kVocMeanStaleMs &&
+      sensirion_data::vocStateMean(r.sen68_voc_state, &m, nullptr))
+    s->voc_raw_mean = m;
+  if (r.sen68_raw_ms != 0 && now_ms - r.sen68_raw_ms <= kVocMeanStaleMs && r.sen68_raw_voc != 0xFFFF)
+    s->voc_raw_now = r.sen68_raw_voc;
+}
 
 }  // namespace bridge

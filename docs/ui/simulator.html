@@ -710,6 +710,9 @@ function sensorSections() {
       row('sen68', 'PM4', r(vals.pm4 * 10), fmt(vals.pm4, 1), 'ug/m³', 'pm1'),
       row('sen68', 'PM10', r(vals.pm10 * 10), fmt(vals.pm10, 1), 'ug/m³', 'pm10'),
       row('sen68', 'VOC', r(vals.voc * 10), fmt(vals.voc, 0), '', 'voc'),
+      // VOC 원시값 이동평균 (사용자 2026-12-25): raw = 지금 원시값, 값 = 평균 (원시 ticks, 농도 아님). 다음 줄 안내 (흐리게)
+      row('sen68', 'VOC 평균', 30043, '30039', '원시'),
+      { note: '  낮을수록 VOC 많음' },
       row('sen68', 'NOx', r(vals.nox * 10), fmt(vals.nox, 0), '', 'nox'),
       row('sen68', 'HCHO', r(vals.hcho * 10), fmt(vals.hcho, 1), 'ppb', 'hcho'),
       row('sen68', '온도', r((T + 0.8) * 200), fmt(T + 0.8, 2), '°C'),
@@ -757,7 +760,10 @@ function drawSensors() {
     let yy = top + starts[si] - S.sScroll;
     secHead(s, yy); yy += HH;
     s.rows.forEach(rw => {
-      if (yy > top - RH && yy < H) {
+      if (yy > top - RH && yy < H && rw.note) {  // 안내 줄 (값 없음)
+        txt(rw.note, 8, yy + RH / 2, { s: 14, c: C.dim });
+        hline(4, W - 4, yy + RH - 1, '#202020');
+      } else if (yy > top - RH && yy < H) {
         txt(rw[0], 8, yy + RH / 2, { s: 14 });
         txt(String(rw[1]), 124, yy + RH / 2, { s: 14, a: 'right', c: C.dim });
         const none = rw[2] === '--';

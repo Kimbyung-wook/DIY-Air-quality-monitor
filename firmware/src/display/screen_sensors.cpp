@@ -38,7 +38,7 @@ struct SensorRow {
   int8_t warm;          // 예열 묶음 (ui::WarmId), -1 = 없음 (REQ-SEN-17)
 };
 
-constexpr int kMaxRows = 10;  // SEN68: PM 4 + VOC·NOx·HCHO + 온도·습도 + 상태
+constexpr int kMaxRows = 12;  // SEN68: PM 4 + VOC·VOC 평균·안내·NOx·HCHO + 온도·습도 + 상태
 constexpr int kSections = 5;
 
 struct Section {
@@ -71,6 +71,10 @@ int buildSections(const ui::Snapshot& s, Section* out) {
       {"PM4", rw(r0, s.raw_sen68[2]), s.pm4, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
       {"PM10", rw(r0, s.raw_sen68[3]), s.pm10, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
       {"VOC", rw(r0, s.raw_sen68[6]), s.voc_index, 0, "", nullptr, false, nullptr, ui::kWarmVoc},
+      // VOC 원시값 이동평균 (사용자 2026-12-25): raw 열 = 지금 원시값(비교용), 값 = 평균 (원시 ticks, 농도 아님).
+      // 형식은 추정 (sensirion_data::vocStateMean). 다음 줄은 읽는 법 안내 (흐리게)
+      {"VOC 평균", s.voc_raw_now, s.voc_raw_mean, 0, "원시", nullptr, false, nullptr, -1},
+      {"  낮을수록 VOC 많음", -1L, NAN, 0, "", "", false, "", -1},
       {"NOx", rw(r0, s.raw_sen68[7]), s.nox_index, 0, "", nullptr, false, nullptr, ui::kWarmNox},
       {"HCHO", rw(r0, s.raw_sen68[8]), s.hcho_ppb, 1, "ppb", nullptr, false, nullptr, ui::kWarmHcho},
       {"온도", rw(r0, s.raw_sen68[5]), s.sen68_temp_c, 2, "°C", nullptr, false, nullptr, -1},
@@ -157,7 +161,9 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
       else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
       else snprintf(raw, sizeof raw, "%ld", row.raw);
-      text(c, fontLabel(), kText, middle_left, 8, yy + kRowH / 2, row.name);
+      // 글자 값·raw 글자가 모두 ""인 줄은 안내 줄 (흐리게, 값 없음)
+      const bool note = row.str != nullptr && row.str[0] == '\0' && row.raw_str != nullptr && row.raw_str[0] == '\0';
+      text(c, fontLabel(), note ? kDim : kText, middle_left, 8, yy + kRowH / 2, row.name);
       text(c, fontLabel(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
       char warm[20] = "";
       if (row.warm >= 0) ui::formatWarmLeft(warm, sizeof warm, ctx.snapshot->warm_left_s[row.warm]);

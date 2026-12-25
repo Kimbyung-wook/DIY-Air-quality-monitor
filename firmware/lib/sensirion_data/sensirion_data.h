@@ -54,4 +54,12 @@ bool parseScd4x(const uint8_t* buf, Scd4xValues* out);
 bool sen6xDataReady(const uint8_t* buf3, bool* ready);
 bool scd4xDataReady(const uint8_t* buf3, bool* ready);
 
+// SEN68 get_voc_algorithm_state 0x6181 8바이트 → VOC 원시값 이동평균·표준편차 (사용자 2026-12-25)
+// ※ 형식은 추정: 데이터시트(v1.0 §4.8.28)에 뜻이 없음. Sensirion 공개 gas-index-algorithm의 get_states와 실측으로
+//   앞 4바이트 = 평균, 뒤 4바이트 = 표준편차, 둘 다 빅엔디언 부호 있는 16.16 고정소수점, 평균에 20000
+//   (VOC_SRAW_MINIMUM)을 더함. 예: 27676fe0003104a3 → 평균 30087.4, 편차 49.02 (같은 때 원시값 30043~30112)
+// 원시 ticks와 같은 단위 (작을수록 VOC가 많음). 평균이 0~65535 밖이면 false (형식이 다르거나 상태가 이상)
+constexpr float kVocSrawMinimum = 20000.0f;
+bool vocStateMean(const uint8_t state[8], float* mean, float* stddev);
+
 }  // namespace sensirion_data
