@@ -845,13 +845,17 @@ function drawI2c() {
   txt('GPIO SDA 21 · SCL 22 · 100kHz', 8, 33, { s: 14, c: C.dim });
   if (busy) { txt('스캔 중…', W / 2, 150, { s: 14, a: 'center', c: C.dim }); }
   else {
-    txt('버스 복구 0회', 8, 51, { s: 14, c: C.ok });
-    // 펌웨어 drawI2c와 같은 배치: 칸 y 64 + 50i, 높이 46, 둘째 줄 14px 칸 왼쪽부터 (넘으면 12)
+    // 버스 복구·선 상태는 각각 줄, 둘 다 왼쪽 x 8 (사용자 2026-12-25). 선 상태 색: 모두 정상 초록, 끊김 주황, GND 빨강
+    const rec = S.i2cRecov || 0, ln = S.i2cLines || ['정상', '정상'];
+    txt(`버스 복구 ${rec}회`, 8, 51, { s: 14, c: rec ? C.warn : C.ok });
+    const lcol = ln.includes('GND') ? C.danger : ln.includes('끊김') ? C.warn : C.ok;
+    txt(`SDA ${ln[0]} · SCL ${ln[1]}`, 8, 69, { s: 14, c: lcol });
+    // 펌웨어 drawI2c와 같은 배치: 칸 y 80 + 48i, 높이 44, 둘째 줄 14px 칸 왼쪽부터 (넘으면 12)
     const list = [['0x44', 'SHT45', 'sht45', '시리얼 1A2B3C4D'], ['0x62', 'SCD41', 'scd41', 'SCD41 시리얼 586DD9073BA9'],
       ['0x6B', 'SEN68', 'sen68', 'SEN68 시리얼 0123456789ABCDEF']];
     list.forEach(([a, n, s, id], i) => {
-      const y = 64 + i * 50;
-      rrect(4, y, W - 8, 46, 4, C.tile);
+      const y = 80 + i * 48;
+      rrect(4, y, W - 8, 44, 4, C.tile);
       pill(a, 10, y + 14, { s: 14, box: sensOk[s] ? C.text : C.faint });
       txt(n, 64, y + 14, { s: 14 });
       txt(sensOk[s] ? '응답' : '응답 없음', W - 12, y + 14, { s: 14, a: 'right', c: sensOk[s] ? C.ok : C.danger });
@@ -859,7 +863,7 @@ function drawI2c() {
       txt(l2, 12, y + 33, { s: textWidth(l2, { s: 14 }) <= W - 24 ? 14 : 12, c: C.dim });
     });
     const n = list.filter(l => sensOk[l[2]]).length;
-    txt(`장치 ${n}개 / 예상 3개`, 8, 222, { s: 14, c: n === 3 ? C.ok : C.warn });
+    txt(`장치 ${n}개 / 예상 3개`, 8, 232, { s: 14, c: n === 3 ? C.ok : C.warn });
   }
   // [다시 스캔] 눌린 동안 파랑, 아래 "n번째 스캔 · 방금/m초 전" (2026-12-05)
   button('rescan', 70, 262, 100, 36, '다시 스캔', { pressFill: C.accent, tap: () => { S.i2cStart = performance.now(); S.i2cScans = (S.i2cScans || 1) + 1; } });
@@ -1388,6 +1392,8 @@ const SHOTS = {
   display: () => go('display'),
   main_select: () => { settings.mainLayout = 'select'; },
   // 값 갱신 점 상태 섞어 보기: SEN68 방금 새 값, SCD41 한 번도 못 읽음, SHT45 기다림, ZE07 멈춤
+  // I2C 가장 긴 경우: 버스 복구 세 자리, SDA 끊김 · SCL GND, SCD41 응답 없음
+  i2c_bad: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; sensOk.scd41 = false; },
   main_beat: () => { Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },
   main_select_beat: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'voc', 'co'];
     Object.assign(beat, { sen68: 'flash', scd41: 'never', sht45: 'idle', ze07: 'stale' }); },

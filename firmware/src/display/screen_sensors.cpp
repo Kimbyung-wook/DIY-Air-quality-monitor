@@ -244,13 +244,16 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const uint16_t col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
       char ln[40];
       snprintf(ln, sizeof ln, "SDA %s · SCL %s", lineWord(v->sda), lineWord(v->scl));
-      text(c, fontLabel(), col, middle_right, kWidth - 8, 51, ln);
+      // 버스 복구와 다른 줄, 같은 왼쪽 열 x 8 (사용자 2026-12-25: 한 줄 양끝이면 "버스 복구 123회"와 겹침)
+      text(c, fontLabel(), col, middle_left, 8, 69, ln);
     }
     int ok = 0;
     for (int i = 0; i < 3; ++i) {
       const I2cView::Dev& d = v->dev[i];
-      const int y = 64 + i * 50;
-      c.fillRoundRect(4, y, kWidth - 8, 46, 4, kTile);
+      // 칸 y 80 + 48i, 높이 44 (선 상태 줄이 생겨 18px 내림, 칸 사이 4): 마지막 칸 끝 220, 장치 줄 232, 예상 밖 250,
+      // [다시 스캔] 262~와 안 겹침. 칸 안 둘째 줄 y+33 (글자 y+26~40)
+      const int y = 80 + i * 48;
+      c.fillRoundRect(4, y, kWidth - 8, 44, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
       pillText(c, fontLabel(), d.found ? kText : kFaint, middle_left, 10, y + 14, buf);  // 알약 (DEC-UI-42)
       text(c, fontLabel(), kText, middle_left, 64, y + 14, d.name);
@@ -262,7 +265,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       ok += d.found ? 1 : 0;
     }
     snprintf(buf, sizeof buf, "장치 %d개 / 예상 3개", ok);
-    text(c, fontLabel(), ok == 3 ? kOk : kWarn, middle_left, 8, 222, buf);
+    text(c, fontLabel(), ok == 3 ? kOk : kWarn, middle_left, 8, 232, buf);
     if (v->n_extra > 0) {
       char ex[48] = "예상 밖:";
       for (int i = 0; i < v->n_extra && i < 6; ++i) {
@@ -270,7 +273,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         snprintf(a, sizeof a, " 0x%02X", v->extra[i]);
         strncat(ex, a, sizeof ex - strlen(ex) - 1);
       }
-      fitLine(c, kWarn, 8, 242, ex, kWidth - 16);
+      fitLine(c, kWarn, 8, 250, ex, kWidth - 16);
     }
   }
   // [다시 스캔]: 눌린 동안 파랑, 아래에 몇 번째·언제 (사용자 2026-12-05: 눌렀는지 모르겠음)
