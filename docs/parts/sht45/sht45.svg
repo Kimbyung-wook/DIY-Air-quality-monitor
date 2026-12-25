@@ -250,13 +250,13 @@
 <line x1="290.00" y1="983.30" x2="290.00" y2="1005.30" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="983.30" x2="690.00" y2="1005.30" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="998.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >STEMMA QT 사용</text>
-<text x="296.0" y="998.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >SHT45 QT는 안 씀 (브레이크아웃 아래 스택 틈 안, 꽂기 어려움). 브레이크아웃 QT 2개를 씀 (2026-12-05 사용자, ~~QT 전부 안 씀~~)</text>
+<text x="296.0" y="998.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >2개 다 씀 (2026-12-25 세운 배치, ~~안 씀~~): 위 QT② ← 레인, 아래 QT③ ↔ SEN6x 보드. 실물 확인 필요</text>
 <text x="696.0" y="998.3" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
 <rect x="40.00" y="1005.30" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1005.30" x2="290.00" y2="1027.30" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="1005.30" x2="690.00" y2="1027.30" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="1020.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >브레이크아웃과 잇기</text>
-<text x="296.0" y="1020.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >VIN·GND·SCL·SDA 4핀을 0.1인치 핀헤더로 위아래 납땜 (3Vo 뺌, 2026-12-05 사용자), 보드 사이 약 5 = 핀헤더</text>
+<text x="296.0" y="1020.3" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >QT③ 50 mm QT-QT (또는 선 4가닥 납땜, 3Vo 뺌). ~~핀헤더로 쌓음~~ (2026-12-25 사용자)</text>
 <text x="696.0" y="1020.3" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
 <rect x="40.00" y="1027.30" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1027.30" x2="290.00" y2="1049.30" stroke="#111111" stroke-width="0.5" />
