@@ -315,6 +315,37 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
     vo["state"] = nullptr;
     vo["state_age_s"] = nullptr;
   }
+  // 주기 I2C 점검 (사용자 2026-12-25, 기록용): 60초마다 알려진 주소 ACK, 선은 읽기만. 센서 상태·link와 따로
+  const I2cScanLog& is = x.i2c_scan;
+  JsonObject io = o["i2c_scan"].to<JsonObject>();
+  io["runs"] = is.runs;
+  if (is.runs) io["age_s"] = is.age_s;
+  else io["age_s"] = nullptr;
+  io["deferred"] = is.deferred;
+  JsonObject ia = io["addr"].to<JsonObject>();
+  for (int i = 0; i < I2cScanLog::kAddrs; ++i) {
+    char key[6];
+    snprintf(key, sizeof key, "0x%02X", is.addr[i]);
+    JsonObject a = ia[key].to<JsonObject>();  // ArduinoJson이 키를 복사 (char[])
+    a["ack"] = is.ack[i];
+    a["nack"] = is.nack[i];
+    if (is.runs) a["last"] = is.last_ack[i];
+    else a["last"] = nullptr;
+  }
+  if (is.lines_known) {
+    io["sda_low"] = is.sda_low;
+    io["scl_low"] = is.scl_low;
+  } else {
+    io["sda_low"] = nullptr;
+    io["scl_low"] = nullptr;
+  }
+  if (is.lines_known && is.runs) {
+    io["sda_last"] = is.last_sda_high ? "high" : "low";
+    io["scl_last"] = is.last_scl_high ? "high" : "low";
+  } else {
+    io["sda_last"] = nullptr;
+    io["scl_last"] = nullptr;
+  }
   return finish(doc, out, cap);
 }
 

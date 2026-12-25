@@ -303,6 +303,34 @@ void test_apply_voc_mean() {
   TEST_ASSERT_EQUAL(-1, s.voc_raw_now);
 }
 
+// 주기 I2C 점검 → /api/info (사용자 2026-12-25)
+void test_fill_i2c_scan_log() {
+  sensors::I2cPatrol p;
+  api::I2cScanLog l;
+  bridge::fillI2cScanLog(p, 5000, &l);
+  TEST_ASSERT_EQUAL_UINT32(0, l.runs);
+  TEST_ASSERT_EQUAL_UINT32(0, l.age_s);
+  p.runs = 2;
+  p.last_ms = 61000;
+  p.ack[2] = 2;
+  p.nack[0] = 1;
+  p.last_ack[2] = true;
+  p.lines_known = true;
+  p.scl_low = 1;
+  p.deferred = 7;
+  bridge::fillI2cScanLog(p, 75500, &l);
+  TEST_ASSERT_EQUAL_UINT32(2, l.runs);
+  TEST_ASSERT_EQUAL_UINT32(14, l.age_s);
+  TEST_ASSERT_EQUAL_HEX8(0x44, l.addr[0]);
+  TEST_ASSERT_EQUAL_HEX8(0x6B, l.addr[2]);
+  TEST_ASSERT_EQUAL_UINT32(2, l.ack[2]);
+  TEST_ASSERT_EQUAL_UINT32(1, l.nack[0]);
+  TEST_ASSERT_TRUE(l.last_ack[2]);
+  TEST_ASSERT_TRUE(l.lines_known);
+  TEST_ASSERT_EQUAL_UINT32(1, l.scl_low);
+  TEST_ASSERT_EQUAL_UINT32(7, l.deferred);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -317,5 +345,6 @@ int main(int, char**) {
   RUN_TEST(test_info_filled_from_hub);
   RUN_TEST(test_warmup_hides_values_and_marks_sensor);
   RUN_TEST(test_apply_voc_mean);
+  RUN_TEST(test_fill_i2c_scan_log);
   return UNITY_END();
 }

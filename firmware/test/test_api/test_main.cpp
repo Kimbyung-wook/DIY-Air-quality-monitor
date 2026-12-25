@@ -853,6 +853,44 @@ void test_info_voc_debug() {
   TEST_ASSERT_EQUAL(45, e["voc_debug"]["state_age_s"].as<int>());
 }
 
+// 주기 I2C 점검 기록 (사용자 2026-12-25): 아직 없으면 age_s·last null, 선 읽기 못 하면 null
+void test_info_i2c_scan() {
+  ui::Snapshot s;
+  InfoExtra x;
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(0, d["i2c_scan"]["runs"].as<int>());
+  TEST_ASSERT_TRUE(d["i2c_scan"]["age_s"].isNull());
+  TEST_ASSERT_TRUE(d["i2c_scan"]["addr"]["0x44"]["last"].isNull());
+  TEST_ASSERT_TRUE(d["i2c_scan"]["sda_low"].isNull());
+  x.i2c_scan.runs = 5;
+  x.i2c_scan.age_s = 12;
+  x.i2c_scan.ack[0] = 5;
+  x.i2c_scan.ack[1] = 3;
+  x.i2c_scan.nack[1] = 2;
+  x.i2c_scan.last_ack[0] = true;
+  x.i2c_scan.lines_known = true;
+  x.i2c_scan.sda_low = 1;
+  x.i2c_scan.last_sda_high = true;
+  x.i2c_scan.last_scl_high = false;
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  JsonDocument e;
+  TEST_ASSERT_TRUE(deserializeJson(e, buf) == DeserializationError::Ok);
+  JsonObject is = e["i2c_scan"];
+  TEST_ASSERT_EQUAL(5, is["runs"].as<int>());
+  TEST_ASSERT_EQUAL(12, is["age_s"].as<int>());
+  TEST_ASSERT_EQUAL(5, is["addr"]["0x44"]["ack"].as<int>());
+  TEST_ASSERT_TRUE(is["addr"]["0x44"]["last"].as<bool>());
+  TEST_ASSERT_EQUAL(2, is["addr"]["0x62"]["nack"].as<int>());
+  TEST_ASSERT_FALSE(is["addr"]["0x62"]["last"].as<bool>());
+  TEST_ASSERT_TRUE(is["addr"]["0x6B"].is<JsonObject>());
+  TEST_ASSERT_EQUAL(1, is["sda_low"].as<int>());
+  TEST_ASSERT_EQUAL_STRING("high", is["sda_last"].as<const char*>());
+  TEST_ASSERT_EQUAL_STRING("low", is["scl_last"].as<const char*>());
+}
+
 void test_info_worst_case_fits_buffer() {
   static char variant[8], product[16], mac[18], ip[16], fw[33], host[11], id[5];
   fill(variant, sizeof variant, '\x01');   // sensors::Readings::scd41_variant[8] (센서 바이트 그대로)
@@ -901,6 +939,10 @@ void test_info_worst_case_fits_buffer() {
   x.voc_debug.has_raw = x.voc_debug.has_state = true;
   x.voc_debug.raw_voc = x.voc_debug.raw_nox = 65534;
   x.voc_debug.raw_age_s = x.voc_debug.state_age_s = UINT32_MAX;
+  x.i2c_scan.runs = x.i2c_scan.age_s = x.i2c_scan.deferred = UINT32_MAX;
+  x.i2c_scan.lines_known = true;
+  x.i2c_scan.sda_low = x.i2c_scan.scl_low = UINT32_MAX;
+  for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
 
   static char buf[Service::kBufSize];
   const size_t n = buildInfo(s, x, buf, sizeof buf);
@@ -1000,6 +1042,7 @@ int main(int, char**) {
   RUN_TEST(test_settings_get_post_roundtrip);
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_info_voc_debug);
+  RUN_TEST(test_info_i2c_scan);
   RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);

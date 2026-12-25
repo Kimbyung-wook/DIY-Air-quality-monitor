@@ -896,6 +896,99 @@ void test_classify_line() {
   TEST_ASSERT_EQUAL(static_cast<int>(sensors::LineState::Stuck), static_cast<int>(sensors::classifyLine(false, true)));
 }
 
+// 주기 I2C 점검 (사용자 2026-12-25): 60초마다 주소만 ping, 드라이버 명령–응답 사이에 끼어들지 않음,
+// 실패가 센서 상태·통계·버스 복구에 영향 없음, 누적
+namespace {
+struct PatrolBus : FakeI2c {
+  int pings = 0, interleaved = 0;
+  int nack_ping_addr = -1;  // 이 주소는 ping만 NACK (드라이버 명령은 정상)
+  bool sda = true, scl = true;
+  bool write(uint8_t addr, const uint8_t* data, size_t len) override {
+    if (len == 0) {
+      ++pings;
+      // 응답을 아직 안 읽은 명령이 있으면 끼어든 것 (SHT45 측정 중 포함)
+      for (uint8_t a : {Sht45Driver::kAddr, Scd41Driver::kAddr, Sen68Driver::kAddr})
+        if (has(a) && !device(a).pending.empty()) ++interleaved;
+      if (addr == nack_ping_addr) return false;
+    }
+    return FakeI2c::write(addr, data, len);
+  }
+  bool readLines(bool* s, bool* c) override {
+    *s = sda;
+    *c = scl;
+    return true;
+  }
+};
+}  // namespace
+
+void test_hub_i2c_patrol() {
+  PatrolBus bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  fakeSht45(bus);
+  SensorHub hub(bus, nullptr);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 59000; t += 10) hub.poll(t);
+  TEST_ASSERT_EQUAL_UINT32(0, hub.i2cPatrol().runs);  // 켠 뒤 60초 전에는 안 함
+  for (; t <= 185000; t += 10) hub.poll(t);
+  const I2cPatrol& p = hub.i2cPatrol();
+  TEST_ASSERT_EQUAL_UINT32(3, p.runs);  // 60·120·180초 (드라이버가 바쁘면 조금 밀림)
+  TEST_ASSERT_TRUE(p.last_ms >= 180000 && p.last_ms < 185000);
+  TEST_ASSERT_EQUAL(0, bus.interleaved);
+  TEST_ASSERT_EQUAL(9, bus.pings);  // 주소 3개 × 3번, 전체 주소 훑기 없음
+  for (int i = 0; i < kExpectedI2cCount; ++i) {
+    TEST_ASSERT_EQUAL_UINT32(3, p.ack[i]);
+    TEST_ASSERT_EQUAL_UINT32(0, p.nack[i]);
+    TEST_ASSERT_TRUE(p.last_ack[i]);
+  }
+  TEST_ASSERT_TRUE(p.lines_known);
+  TEST_ASSERT_EQUAL_UINT32(0, p.sda_low);
+  TEST_ASSERT_TRUE(p.last_sda_high && p.last_scl_high);
+  // 미룸(deferred)은 시점에 따라 0일 수 있음. 끼어들지 않았는지는 위 interleaved로 확인
+  // poll을 드물게(1.5초) 부르면 매번 드라이버가 명령을 보내고 응답 대기로 끝나는 때가 많음 → 미뤘다가 조용할 때 함
+  const uint32_t d0 = p.deferred, r0 = p.runs;
+  for (; t <= 400000; t += 1500) hub.poll(t);
+  TEST_ASSERT_TRUE(p.deferred > d0);
+  TEST_ASSERT_TRUE(p.runs > r0);
+  TEST_ASSERT_EQUAL(0, bus.interleaved);
+}
+
+void test_hub_i2c_patrol_failure_is_log_only() {
+  PatrolBus bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  // SHT45 없음 → 0x44 ping NACK은 기록만 (SHT45 상태는 드라이버가 정함: Missing)
+  SensorHub hub(bus, nullptr);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 50000; t += 10) hub.poll(t);
+  const DriverStats sen_before = hub.sen68().stats();
+  const int rec_before = bus.recover_count;
+  const uint32_t hub_rec_before = hub.recoveries();
+  bus.nack_ping_addr = Sen68Driver::kAddr;  // SEN68은 ping만 NACK, 측정은 정상
+  bus.sda = false;                          // 선 LOW로 읽힘 → 셈만
+  for (; t <= 125000; t += 10) hub.poll(t);
+  const I2cPatrol& p = hub.i2cPatrol();
+  TEST_ASSERT_EQUAL_UINT32(2, p.runs);
+  TEST_ASSERT_EQUAL_UINT32(2, p.nack[0]);  // 0x44 없음
+  TEST_ASSERT_EQUAL_UINT32(2, p.ack[1]);   // 0x62
+  TEST_ASSERT_EQUAL_UINT32(2, p.nack[2]);  // 0x6B ping NACK
+  TEST_ASSERT_FALSE(p.last_ack[2]);
+  TEST_ASSERT_EQUAL_UINT32(2, p.sda_low);
+  TEST_ASSERT_EQUAL_UINT32(0, p.scl_low);
+  TEST_ASSERT_FALSE(p.last_sda_high);
+  // 센서 상태·통신 통계·버스 복구는 그대로
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(hub.readings().state[kSen68]));
+  TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(hub.readings().state[kSht45]));
+  TEST_ASSERT_EQUAL_UINT32(sen_before.nack, hub.sen68().stats().nack);
+  TEST_ASSERT_EQUAL_UINT32(sen_before.restarts, hub.sen68().stats().restarts);
+  TEST_ASSERT_TRUE(hub.sen68().stats().ok > sen_before.ok);
+  TEST_ASSERT_EQUAL_UINT32(hub_rec_before, hub.recoveries());
+  TEST_ASSERT_EQUAL(rec_before, bus.recover_count);
+  TEST_ASSERT_EQUAL(0, bus.interleaved);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_classify_line);
@@ -936,5 +1029,7 @@ int main(int, char**) {
   RUN_TEST(test_sen68_fan_cleaning_sequence);
   RUN_TEST(test_sen68_fan_cleaning_failure_recovers);
   RUN_TEST(test_hub_fan_cleaning);
+  RUN_TEST(test_hub_i2c_patrol);
+  RUN_TEST(test_hub_i2c_patrol_failure_is_log_only);
   return UNITY_END();
 }

@@ -25,6 +25,7 @@ class WireBus : public I2cBus {
   bool write(uint8_t addr, const uint8_t* data, size_t len) override;
   bool read(uint8_t addr, uint8_t* data, size_t len) override;
   bool recover() override;
+  bool readLines(bool* sda_high, bool* scl_high) override;
 
  private:
   TwoWire& wire_;

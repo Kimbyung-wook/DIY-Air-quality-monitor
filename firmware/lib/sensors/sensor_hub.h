@@ -68,6 +68,22 @@ struct I2cScanResult {
 // 예상 밖 주소 설명 ("SHT4x 주소 B형?" 등, 모르면 "예상 밖 장치")
 const char* describeI2cAddr(uint8_t addr);
 
+// 주기 I2C 점검 (기록용, 사용자 2026-12-25): kI2cPatrolMs마다 알려진 주소(kExpectedI2cAddrs)에 주소만 보내 ACK 확인,
+// SDA·SCL은 읽기만. 모든 드라이버가 응답을 기다리지 않을 때만 (끼어들지 않음). 결과는 센서 상태·재시도·버스 복구·
+// 통신 통계(DriverStats)에 섞지 않고 따로 셈. /api/info "i2c_scan"
+constexpr uint32_t kI2cPatrolMs = 60000;
+struct I2cPatrol {
+  uint32_t runs = 0;
+  uint32_t last_ms = 0;                   // 마지막 점검 millis (runs 0이면 의미 없음)
+  uint32_t ack[kExpectedI2cCount] = {};   // kExpectedI2cAddrs 순서 누적
+  uint32_t nack[kExpectedI2cCount] = {};
+  uint32_t sda_low = 0, scl_low = 0;      // 쉬는 버스에서 선이 LOW였던 횟수
+  bool last_ack[kExpectedI2cCount] = {};  // 마지막 결과
+  bool lines_known = false;               // 선 읽기를 지원하는 버스
+  bool last_sda_high = false, last_scl_high = false;
+  uint32_t deferred = 0;                  // 드라이버가 바빠 미룬 poll 횟수 (점검이 계속 밀리는지 보려고)
+};
+
 typedef void (*StateListener)(Id id, State from, State to, void* ctx);
 
 class SensorHub {
@@ -110,6 +126,7 @@ class SensorHub {
   Sht45Driver& sht45() { return sht45_; }
   Ze07Driver& ze07() { return ze07_; }
   uint32_t recoveries() const { return recoveries_; }
+  const I2cPatrol& i2cPatrol() const { return patrol_; }
 
  private:
   State current(Id id) const;
@@ -129,6 +146,9 @@ class SensorHub {
   FanCleanSchedule fan_;
   uint32_t fan_done_ = 0;
   uint32_t fan_failed_ = 0;
+  I2cPatrol patrol_;
+  uint32_t patrol_due_ = 0;
+  void patrolI2c(uint32_t now);
 };
 
 }  // namespace sensors

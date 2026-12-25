@@ -29,6 +29,25 @@ inline void fillVocDebug(const sensors::Readings& r, uint32_t now_ms, api::VocDe
   v->state_age_s = v->has_state ? (now_ms - r.sen68_voc_state_ms) / 1000 : 0;
 }
 
+// 주기 I2C 점검 → /api/info "i2c_scan" (사용자 2026-12-25)
+inline void fillI2cScanLog(const sensors::I2cPatrol& p, uint32_t now_ms, api::I2cScanLog* l) {
+  static_assert(api::I2cScanLog::kAddrs == sensors::kExpectedI2cCount, "주소 수");
+  l->runs = p.runs;
+  l->age_s = p.runs ? (now_ms - p.last_ms) / 1000 : 0;
+  for (int i = 0; i < api::I2cScanLog::kAddrs; ++i) {
+    l->addr[i] = sensors::kExpectedI2cAddrs[i];
+    l->ack[i] = p.ack[i];
+    l->nack[i] = p.nack[i];
+    l->last_ack[i] = p.last_ack[i];
+  }
+  l->lines_known = p.lines_known;
+  l->sda_low = p.sda_low;
+  l->scl_low = p.scl_low;
+  l->last_sda_high = p.last_sda_high;
+  l->last_scl_high = p.last_scl_high;
+  l->deferred = p.deferred;
+}
+
 inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {
   const sensors::FrcResult& r = hub.frcResult();
   x->frc_status = frcStatusKey(r.status);

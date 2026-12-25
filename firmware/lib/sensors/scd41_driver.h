@@ -38,6 +38,8 @@ enum class FrcRequest : uint8_t {
 class Scd41Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x62;
+  // 보낸 명령의 응답·대기 중이 아님 (주기 I2C 점검이 끼어들지 않게)
+  bool quiet() const { return step_ == kIdle || step_ == kStop; }
   static const uint32_t kFrcMinMeasureMs = 180000;
   // FRC 기준값 범위 (ppm). 메뉴 ui::kFrcRange·API /api/calibrate/co2와 같은 400~2000 (CLAUDE.md 보정 절)
   static const uint16_t kFrcMinPpm = 400;

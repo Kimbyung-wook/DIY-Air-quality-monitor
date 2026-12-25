@@ -71,6 +71,20 @@ struct VocDebug {
   uint32_t state_age_s = 0;
 };
 
+// 주기 I2C 점검 기록 (사용자 2026-12-25): /api/info "i2c_scan". 주소 순서 0x44·0x62·0x6B (sensors::kExpectedI2cAddrs)
+struct I2cScanLog {
+  static const int kAddrs = 3;
+  uint32_t runs = 0;
+  uint32_t age_s = 0;  // runs 0이면 null
+  uint8_t addr[kAddrs] = {0x44, 0x62, 0x6B};
+  uint32_t ack[kAddrs] = {}, nack[kAddrs] = {};
+  bool last_ack[kAddrs] = {};
+  bool lines_known = false;
+  uint32_t sda_low = 0, scl_low = 0;
+  bool last_sda_high = false, last_scl_high = false;
+  uint32_t deferred = 0;
+};
+
 struct InfoExtra {
   const char* reset_reason = "unknown";
   uint32_t boot_count = 0;
@@ -95,6 +109,7 @@ struct InfoExtra {
   // 송신 (0.3.2): HTTP 응답·허브 푸시. fail = 시간 초과(메모리 부족·상대가 안 받음) + 소켓 오류·연결 실패
   uint32_t http_ok = 0, http_fail = 0, push_ok = 0, push_fail = 0;
   VocDebug voc_debug;
+  I2cScanLog i2c_scan;
 };
 
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };

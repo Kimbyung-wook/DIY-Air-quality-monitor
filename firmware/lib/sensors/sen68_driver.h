@@ -36,6 +36,8 @@ namespace sensors {
 class Sen68Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x6B;
+  // 보낸 명령의 응답·대기 중이 아님 (팬 세정·초기화 중이면 false, 주기 I2C 점검이 끼어들지 않게)
+  bool quiet() const { return step_ == kIdle || step_ == kName; }
   static const uint32_t kStatusErrorMask = (1ul << 4) | (1ul << 6) | (1ul << 7) | (1ul << 10) | (1ul << 11);
   static const uint32_t kStatusFanSpeedWarning = 1ul << 21;
   static const uint32_t kPollMs = 1000;        // 측정 읽기 주기 (센서 갱신 1초)

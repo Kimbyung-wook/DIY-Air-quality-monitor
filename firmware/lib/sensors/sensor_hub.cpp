@@ -35,6 +35,8 @@ void SensorHub::begin(uint32_t now) {
   sht45_.begin(now);
   ze07_.begin(now, cfg_.ze07_preheat_ms);
   fan_.begin(cfg_.fan_clean, cfg_.fan_clean_days, now);
+  patrol_ = I2cPatrol();
+  patrol_due_ = now + kI2cPatrolMs;  // 첫 주기 점검은 켠 뒤 60초 (초기화 명령과 겹치지 않게)
   fan_done_ = fan_failed_ = 0;
   for (int i = 0; i < kCount; ++i) r_.state[i] = State::Missing;
 }
@@ -72,6 +74,8 @@ void SensorHub::poll(uint32_t now) {
     last_recovery_ms_ = now;
   }
 
+  patrolI2c(now);
+
   for (int i = 0; i < kCount; ++i) {
     const State s = current(static_cast<Id>(i));
     if (s != r_.state[i]) {
@@ -80,6 +84,31 @@ void SensorHub::poll(uint32_t now) {
       if (listener_) listener_(static_cast<Id>(i), from, s, listener_ctx_);
     }
   }
+}
+
+void SensorHub::patrolI2c(uint32_t now) {
+  if (!timeReached(now, patrol_due_)) return;
+  // 드라이버가 명령을 보내고 응답을 기다리는 중이면 다음 poll로 미룸 (SHT45 측정 중 NACK은 정상, SEN68 팬 세정 포함)
+  if (!sen68_.quiet() || !scd41_.quiet() || !sht45_.quiet()) {
+    ++patrol_.deferred;
+    return;
+  }
+  bool sda = false, scl = false;
+  patrol_.lines_known = i2c_.readLines(&sda, &scl);
+  if (patrol_.lines_known) {
+    patrol_.last_sda_high = sda;
+    patrol_.last_scl_high = scl;
+    if (!sda) ++patrol_.sda_low;
+    if (!scl) ++patrol_.scl_low;
+  }
+  for (int i = 0; i < kExpectedI2cCount; ++i) {
+    const bool ack = i2c_.write(kExpectedI2cAddrs[i], nullptr, 0);  // 주소만 (센서에 명령 없음)
+    patrol_.last_ack[i] = ack;
+    ++(ack ? patrol_.ack[i] : patrol_.nack[i]);
+  }
+  ++patrol_.runs;
+  patrol_.last_ms = now;
+  patrol_due_ = now + kI2cPatrolMs;
 }
 
 void SensorHub::setAltitude(uint16_t m) {

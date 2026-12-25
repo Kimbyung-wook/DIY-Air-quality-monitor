@@ -2,6 +2,10 @@
 
 #include "pins.h"
 
+#if !defined(ARDUINO_ARCH_ESP8266)
+#include <driver/gpio.h>
+#endif
+
 namespace sensors {
 
 void WireBus::begin(uint32_t hz) {
@@ -14,6 +18,19 @@ void WireBus::begin(uint32_t hz) {
   wire_.begin(sda_, scl_, hz);
   wire_.setTimeOut(50);  // ms
 #endif
+}
+
+// 주기 I2C 점검 (사용자 2026-12-25): 선 수준을 읽기만. 핀 모드·Wire는 건드리지 않음
+// (ESP32: I2C에 붙은 핀도 GPIO 입력 레지스터로 읽힘 → gpio_get_level. digitalRead는 GPIO로 잡힌 핀만 읽음)
+bool WireBus::readLines(bool* sda_high, bool* scl_high) {
+#if defined(ARDUINO_ARCH_ESP8266)
+  *sda_high = digitalRead(sda_) == HIGH;
+  *scl_high = digitalRead(scl_) == HIGH;
+#else
+  *sda_high = gpio_get_level(static_cast<gpio_num_t>(sda_)) != 0;
+  *scl_high = gpio_get_level(static_cast<gpio_num_t>(scl_)) != 0;
+#endif
+  return true;
 }
 
 bool WireBus::write(uint8_t addr, const uint8_t* data, size_t len) {

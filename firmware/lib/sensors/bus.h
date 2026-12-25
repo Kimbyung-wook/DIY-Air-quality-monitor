@@ -36,6 +36,12 @@ class I2cBus {
   virtual bool read(uint8_t addr, uint8_t* data, size_t len) = 0;
   // 장치가 SDA를 붙잡았을 때 SCL 9펄스 + STOP. 지원하지 않으면 false
   virtual bool recover() { return false; }
+  // 지금 SDA·SCL 선 수준을 읽기만 (핀 설정·Wire는 그대로). 쉬는 버스는 둘 다 HIGH. 지원하지 않으면 false
+  virtual bool readLines(bool* sda_high, bool* scl_high) {
+    (void)sda_high;
+    (void)scl_high;
+    return false;
+  }
 };
 
 // UART 수신 (ZE07-CO). 막지 않음

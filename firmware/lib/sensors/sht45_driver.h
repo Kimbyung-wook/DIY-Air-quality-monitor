@@ -18,6 +18,8 @@ class Sht45Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x44;
   static const uint32_t kPollMs = 2000;
+  // 보낸 명령의 응답을 기다리는 중이 아님 (측정 중이면 false: 측정 중 NACK이 정상이라 주기 점검을 미룸)
+  bool quiet() const { return step_ == kIdle || step_ == kReset; }
 
   Sht45Driver(I2cBus& bus, Readings& out) : bus_(bus), out_(out) {}
 
