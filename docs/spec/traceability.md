@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
-| 실물 확인 | 21 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 9 |
-| 실물 부분 확인 | 24 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 10 |
-| 실물 미확인 | 105 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 11 |
+| 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
+| 실물 부분 확인 | 25 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 11 |
+| 실물 미확인 | 103 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 9 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,7 +31,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 8 | 6 | 43 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 7 | 41 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
@@ -241,9 +241,9 @@
 | REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·허브 연결 (~~API 토큰~~) [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6, 줄 나눔·문구 `wifiStatusText`·`wifiStatusShort`·`hubStatusText` 5d3938e) | test_ui (`test_link_icon_states`, 상태 문구 11개 5d3938e), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
 | REQ-UI-62 | DES-UI-02 | DEC-UI-51 | lib/ui/ui_logic (`LinkStatus`·`wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`·`LinkWait`), lib/ui/menu ("허브 연결"), src/display/screens.cpp (`drawMenu` 오른쪽 상태)·screen_net.cpp (상태 줄·상자·토큰 이름), src/main.cpp (`hub_registered`) | test_ui (`test_link_status`, `test_link_wait`), test_menu, 시뮬레이터 menu·menu_links·menu_links_red·token* | VER-UI-62 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-63 | DES-UI-04 | DEC-UI-52 | lib/ui/alert (`indexLevelWord`), src/display/screen_main.cpp (타일·선택 줄)·screen_graph.cpp (축 단위 줄), lib/ui/font_charset.h (글꼴 서브셋) | test_ui (`test_index_level_word`), test_font, 시뮬레이터 main_index·main_select_index·graph_voc | VER-UI-63 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-UI-64 | DES-UI-02 | DEC-UI-53 | lib/ui/menu (`MenuItem` 재부팅·확인 화면), src/display/screens.cpp, src/main.cpp (`reboot()`) | test_menu (`test_reboot_needs_hold`, 메뉴 순서·분류·스크롤), 시뮬레이터 reboot.png·menu_scrolled.png | VER-UI-64 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-64 | DES-UI-02 | DEC-UI-53 | lib/ui/menu (`MenuItem` 재부팅·확인 화면), src/display/screens.cpp, src/main.cpp (`reboot()`) | test_menu (`test_reboot_needs_hold`, 메뉴 순서·분류·스크롤), 시뮬레이터 reboot.png·menu_scrolled.png | VER-UI-64 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-64] |
 | REQ-UI-65 | DES-SEN-05, DES-UI-01 | DEC-UI-52 | lib/sensirion_data (`vocStateMean`), lib/bridge (`applyVocMean`), lib/ui/snapshot.h (`voc_raw_mean`·`voc_raw_now`), src/display (센서 값 화면) | test_sensirion_data (`test_voc_state_mean`), test_bridge (`test_apply_voc_mean`), 시뮬레이터 sensors.png | VER-UI-65 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
-| REQ-UI-66 | DES-UI-05 | DEC-UI-54 | lib/ui/heartbeat.h (`beatJudge`·`faultText`), src/display/beat_dots, src/display/screen_main.cpp·센서 값·I2C 스캔 화면, src/main.cpp, lib/sensors/driver_base.h (`errorCause`) | test_ui (`test_beat_state`, `test_beat_down_and_wait`, `test_fault_text`, `test_beat_held_fan_clean`, `test_item_sensor`), test_sensors (`test_hub_fault_kinds`, SHT45 CRC·NACK, SEN68 상태 비트), 시뮬레이터 main_beat·main_select_beat·sensors_beat·main_fault·sensors_fault·sensors_fault2·i2c_fault·i2c_warmup·main_scd41_missing·i2c_scd41_missing | VER-UI-66 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-66 | DES-UI-05 | DEC-UI-54 | lib/ui/heartbeat.h (`beatJudge`·`faultText`), src/display/beat_dots, src/display/screen_main.cpp·센서 값·I2C 스캔 화면, src/main.cpp, lib/sensors/driver_base.h (`errorCause`) | test_ui (`test_beat_state`, `test_beat_down_and_wait`, `test_fault_text`, `test_beat_held_fan_clean`, `test_item_sensor`), test_sensors (`test_hub_fault_kinds`, SHT45 CRC·NACK, SEN68 상태 비트), 시뮬레이터 main_beat·main_select_beat·sensors_beat·main_fault·sensors_fault·sensors_fault2·i2c_fault·i2c_warmup·main_scd41_missing·i2c_scd41_missing, render (c41a114, PC에서 실제 화면 코드로 갱신 신호 색·모양 5개) | VER-UI-66 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 붉은 ! 못 봄, 2026-12-25)[^ui-66] |
 | REQ-UI-67 | DES-UI-02 | DEC-UI-55 | lib/ui/sensor_functions, lib/ui/menu, src/display/screen_functions.cpp | test_menu (이동·막힘·2초 누름·설정·복귀 시간), 시뮬레이터 fn_*.png | VER-UI-67 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -413,6 +413,8 @@
 [^st-21]: 2026-12-25, Hub v3·aqmon-2d70 (SCD41 뺀 상태), 드라이버 0830b3d 09:25 설치 → 10:35 SmartThings CLI 조회: capability 목록에 carbonDioxideMeasurement 없음, 나머지는 남고 10:35:42까지 갱신 (PM 확인). 미확인: SCD41을 다시 연결했을 때 칸이 돌아오는지, 프로필이 바뀐 뒤 설정값·자동화 유지, 숨겨진 정확한 시각
 [^sys-07]: SCD41·SHT45가 빠진 부분 시험. 센서 전체 24시간 시험은 남음 (SHT45 더한 시험 12-25 09:40부터 진행 중). 상세 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md)
 [^ui-68]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 이번 화면 ST7789 (`env:esp32_st7789_ota`)만. 사용자 "번쩍임은 없어졌어." 이전 화면 ILI9341 (`env:esp32*`)은 미확인.
+[^ui-64]: 2026-12-25 11:57, `aqmon-2d70` fw 0.4.1-955b, 사용자가 메뉴 재부팅 2회 "재부팅 내가 2회 수행했어. 디스플레이 확인하려구" 기록 `reset_reason` software. OTA 중 막음은 기기에서 안 해 봄 (native 시험만).
+[^ui-66]: 2026-12-25, `aqmon-2d70` fw 0.4.1-3d5f (ST7789). 새 모양 (abe1bef: 없음 붉은 X, 오류 붉은 !, 예열·초기화 속 빈 파란 원, 새 값 초록 점, 대기 회색 점), 색이 뒤바뀌던 버그 (붉은 X가 초록, 초록 점이 청록) 3d5f682에서 고친 뒤 사용자 "화면 잘 되는 것을 확인했어" 붉은 !는 기기에서 아직 못 봄. ILI9341 미확인.
 [^sen-18]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 사용자가 '지금 청소' 3회: 세 번 모두 약 12초 뒤 측정 재개, 그동안 SHT45 NACK 0·선 이상 0 (기기 기록 `docs/measurements/2026-12-25-soak-041-i2c.jsonl`). SEN68 재부팅·SHT45 가열 건조·SCD41 동작 (자가 진단·공장 초기화·간격·ASC)은 미확인 (SCD41 미연결).
 [^sen-21]: 2026-12-25, `aqmon-2d70`. af5a957에서 미연결 0x62 ping 직후 선을 바로 읽어 '붙잡힘'으로 오판 (점검 34번 중 23번), 0.5초에서 안 돌아옴 → 955b454 (LOW면 최대 2ms 다시 읽음) 뒤 팬 청소 때 0.5초 → 끝난 30초 뒤 60초 복귀 확인. 실제 통신 문제 때의 전환은 미확인.
 [^st-04]: 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링

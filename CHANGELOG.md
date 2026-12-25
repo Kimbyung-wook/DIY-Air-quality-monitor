@@ -12,6 +12,9 @@
 
 ## 미출시
 
+- [확인] 2026-12-25 갱신 신호 새 모양 (없음 붉은 X·오류 붉은 !·예열 속 빈 파란 원·새 값 초록 점·대기 회색 점, abe1bef), 색 뒤바뀜 3d5f682로 고친 뒤 기기 0.4.1-3d5f 확인, 붉은 !는 못 봄 (사용자 "화면 잘 되는 것을 확인했어") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
+- [확인] 2026-12-25 메뉴 재부팅 2회 실물 확인, 기록 reset_reason software (0.4.1-955b)(사용자 "재부팅 내가 2회 수행했어. 디스플레이 확인하려구") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑
+- [확인] 2026-12-25 PC 화면 검사 `pio test -e render` 추가 (c41a114, 갱신 신호 색·모양 5개, 패널 설정·글자 겹침은 못 잡음, PM 전달) — 문서 영향: docs/spec/traceability.md, UI_DESIGN.md, docs/dev-split.md, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 이번 ST7789 모듈 J1 열림·TFT VCC = NodeMCU VIN (5V), 화면 켜짐 0.21~0.24A·꺼짐 0.12~0.14A (밝기 100%, 5c292d1)(사용자 "J1 은 열려있어. 디스플레이 전원은 ESP32 의 VIN (5V) 을 주고 있어.") — 문서 영향: docs/spec/decisions.md#dec-pwr-07, docs/spec/design.md, docs/VERIFY_LOG.md#기록 — 반영: ☑
 - [확인] 2026-12-25 켤 때 번쩍임 없음 실물 확인 (`aqmon-2d70` 0.4.1-955b, ST7789만, ILI9341 미확인)(사용자 "번쩍임은 없어졌어.") — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/spec/decisions.md#dec-ui-56, docs/releases.md — 반영: ☑
 - [확인] 2026-12-25 메뉴 SEN68 '지금 청소' 3회 실행, 세 번 모두 약 12초 뒤 측정 재개·SHT45 NACK 0·선 이상 0 (REQ-SEN-18 중 팬 청소만, 사용자 실행·PM 기록 분석) — 문서 영향: docs/spec/traceability.md, docs/VERIFY_LOG.md#기록, docs/releases.md — 반영: ☑

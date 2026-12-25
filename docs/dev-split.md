@@ -101,6 +101,7 @@ cmd /c "`"$S\piovenv\Scripts\pio.exe`" test -e native > P:\log-int.txt 2>&1"
 ```
 
 - 펌웨어 두 세션: 끝내기 전에 `pio test -e native` 전체와 자기 담당 env 빌드를 확인
+- 화면 코드 (`src/display`)를 바꾸면 `pio test -e render` (c41a114): 실제 `src/display` 코드를 PC에서 그려 갱신 신호 색·모양 5개 검사, 그림 `firmware/.pio/render/`. 패널 설정 (반전·색 순서·방향)과 글자 겹침은 자동으로 못 잡음
 - Edge: SmartThings CLI 있음 (`C:\Program Files\SmartThings\smartthings.exe`)
 - Lua 런타임은 없음 → 설치 여부는 사용자에게 물음
 
