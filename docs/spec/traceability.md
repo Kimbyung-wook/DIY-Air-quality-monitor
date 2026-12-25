@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, 전체 205 = 유효 181 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, 전체 208 = 유효 184 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 20 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 8 |
-| 실물 부분 확인 | 21 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 7 |
-| 실물 미확인 | 100 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 6 |
+| 실물 부분 확인 | 22 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 8 |
+| 실물 미확인 | 102 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 8 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,10 +31,10 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 5 | 12 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 39 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 42 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
-| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 1 | 10 | 0 | 0 | 0 | 2 |
+| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
 | [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 
@@ -237,6 +237,9 @@
 | REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·허브 연결 (~~API 토큰~~) [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6, 줄 나눔·문구 `wifiStatusText`·`wifiStatusShort`·`hubStatusText` 5d3938e) | test_ui (`test_link_icon_states`, 상태 문구 11개 5d3938e), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
 | REQ-UI-62 | DES-UI-02 | DEC-UI-51 | lib/ui/ui_logic (`LinkStatus`·`wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`·`LinkWait`), lib/ui/menu ("허브 연결"), src/display/screens.cpp (`drawMenu` 오른쪽 상태)·screen_net.cpp (상태 줄·상자·토큰 이름), src/main.cpp (`hub_registered`) | test_ui (`test_link_status`, `test_link_wait`), test_menu, 시뮬레이터 menu·menu_links·menu_links_red·token* | VER-UI-62 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-63 | DES-UI-04 | DEC-UI-52 | lib/ui/alert (`indexLevelWord`), src/display/screen_main.cpp (타일·선택 줄)·screen_graph.cpp (축 단위 줄), lib/ui/font_charset.h (글꼴 서브셋) | test_ui (`test_index_level_word`), test_font, 시뮬레이터 main_index·main_select_index·graph_voc | VER-UI-63 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-64 | DES-UI-02 | DEC-UI-53 | lib/ui/menu (`MenuItem` 재부팅·확인 화면), src/display/screens.cpp, src/main.cpp (`reboot()`) | test_menu (`test_reboot_needs_hold`, 메뉴 순서·분류·스크롤), 시뮬레이터 reboot.png·menu_scrolled.png | VER-UI-64 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-65 | DES-SEN-05, DES-UI-01 | DEC-UI-52 | lib/sensirion_data (`vocStateMean`), lib/bridge (`applyVocMean`), lib/ui/snapshot.h (`voc_raw_mean`·`voc_raw_now`), src/display (센서 값 화면) | test_sensirion_data (`test_voc_state_mean`), test_bridge (`test_apply_voc_mean`), 시뮬레이터 sensors.png | VER-UI-65 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-66 | DES-UI-05 | DEC-UI-54 | lib/ui/heartbeat.h, src/display/beat_dots, src/display/screen_main.cpp·센서 값 화면, src/main.cpp | test_ui (`test_beat_state`, `test_item_sensor`), 시뮬레이터 main_beat·main_select_beat·sensors_beat | VER-UI-66 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-59 | — | — | — | — | VER-UI-59 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -321,7 +324,7 @@
 | REQ-ST-18 | DES-ST-06, DES-NET-03 | DEC-ST-05 | edge-driver/src/init.lua (`resubscribe_reason`), lib/api (`buildStatus` `hub_registered`·`time_synced`) | Edge test_driver_flow (hub_registered·time_synced false, uptime 감소), test_api (test_status_json) | VER-ST-18 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S·Hub v3)[^st-18] |
 | REQ-ST-19 | DES-ST-02 | DEC-ST-06 | edge-driver/src/aq/discovery.lua (`handler`) | Edge test_driver_flow (못 찾으면 아무 기기도 만들지 않음, 예전 수동 기기가 있어도 그대로) | VER-ST-19 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-19] |
 | REQ-ST-20 | DES-ST-05, DES-ST-03 | DEC-ST-07 | edge-driver/src/aq/refresh.lua, src/init.lua (`emit_all`) | Edge test_refresh (8개), test_driver_flow (5분 갱신 2개) | VER-ST-20 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-20] |
-| REQ-ST-21 | DES-ST-05 | DEC-ST-08 | edge-driver/src/aq/presence.lua, src/init.lua (`update_presence`·`emit_all`·`info_changed`), src/aq/refresh.lua (`mark_pending`), profiles (16개), tools/gen_profiles.py | Edge test_presence (9개), test_refresh (1개), test_driver_flow (3개), 연동 (프로필 16개 최신) | VER-ST-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-ST-21 | DES-ST-05 | DEC-ST-08 | edge-driver/src/aq/presence.lua, src/init.lua (`update_presence`·`emit_all`·`info_changed`), src/aq/refresh.lua (`mark_pending`), profiles (16개), tools/gen_profiles.py | Edge test_presence (9개), test_refresh (1개), test_driver_flow (3개), 연동 (프로필 16개 최신) | VER-ST-21 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (Hub v3, aqmon-2d70 CO2 숨김, 2026-12-25)[^st-21] |
 | REQ-ST-02 | DES-ST-02 | DEC-ST-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-ST-19 (2026-12-08)[^st-02] |
 | REQ-ST-90 | — | DEC-ST-04 | — | — | — | 폐기 (앱 자동화) |
 
@@ -401,6 +404,7 @@
 [^st-02]: 폐기 전 상태: 구현 · 실물 부분 확인. 2026-12-03, NodeMCU-32S, 기기 IP preference 입력으로 폴링 동작. IP 입력 필요 기기 생성 경로는 미확인. preference 폴링은 예전 수동 기기에 그대로 남음
 [^st-19]: 2026-12-08, Hub v3, 측정기 꺼진 상태로 앱 주변 기기 검색 → 새 기기 0개, logcat `기기 추가 안 함` (VERIFY_LOG)
 [^st-20]: 2026-12-25, Hub v3·aqmon-2d70, 드라이버 8a4651b. 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (PM 확인, VERIFY_LOG)
+[^st-21]: 2026-12-25, Hub v3·aqmon-2d70 (SCD41 뺀 상태), 드라이버 0830b3d 09:25 설치 → 10:35 SmartThings CLI 조회: capability 목록에 carbonDioxideMeasurement 없음, 나머지는 남고 10:35:42까지 갱신 (PM 확인). 미확인: SCD41을 다시 연결했을 때 칸이 돌아오는지, 프로필이 바뀐 뒤 설정값·자동화 유지, 숨겨진 정확한 시각
 [^sys-07]: SCD41·SHT45가 빠진 부분 시험. 센서 전체 24시간 시험은 남음 (SHT45 더한 시험 12-25 09:40부터 진행 중). 상세 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md)
 [^st-04]: 2026-12-03, NodeMCU-32S·Hub v3, logcat 30초 간격 폴링
 [^st-05]: 2026-12-03, NodeMCU-32S·Hub v3, devices:status에 CO2·온도·PM2.5 값. 나머지 capability·CO는 미확인, ZE07 미연결

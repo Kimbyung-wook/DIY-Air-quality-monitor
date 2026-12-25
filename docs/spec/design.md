@@ -138,6 +138,7 @@
 | `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙, 제한 시간 송신 `BoundedSend`·`SendStats`·`LogThrottle` (DEC-NET-08, fw 0.3.2) | `test_net` |
 | `lib/power_monitor` | 전압 평균·최저/최고·경고 (DES-PWR-03) | `test_power` |
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
+| `tools/fw_version.py`, `tools/pio_fw_version.py` | 펌웨어 버전 문자열 (`firmware/VERSION` + 커밋 4자리, DEC-SYS-04, 0.4.1) | `tools/test_fw_version.py` |
 | `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`, 옛 S3 `env:esp32s3`) |
 | `src/display/` | LovyanGFX 그리기 (DES-UI-05) | 빌드 |
 | `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터 | 빌드 |
@@ -264,6 +265,14 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 내보냄: `/api/info` `voc_debug` (DES-NET-03). 화면·`/api/status`·Edge는 그대로
 - state 8바이트의 뜻은 데이터시트에 없음 (gas-index-algorithm `get_states`와 같은지 미확인)
 - 시험: `test_sen68_raw_and_voc_state`, `test_sen68_raw_failure_harmless`, `test_info_voc_debug`, `test_fill_voc_debug`
+
+**VOC 평균 해석** (REQ-UI-65, 0.4.0-dev a01bbf7, 기기 확인 전)
+
+- `sensirion_data::vocStateMean`: 알고리즘 상태 8바이트 → 평균·표준편차
+- 형식은 **추정**[^voc-state-fmt]: 빅엔디언 부호 있는 16.16 고정소수점 두 개 (평균, 표준편차), 평균 + 20000 (`VOC_SRAW_MINIMUM`)
+- 0~65535 밖이면 버림. `/api/info` `voc_debug` 원본은 그대로
+- `bridge::applyVocMean` → 스냅샷 `voc_raw_mean`·`voc_raw_now`. 상태 없음·3분 넘게 갱신 없음 → "--"
+- 시험 `test_voc_state_mean` (PM 실측 예 두 개, 상태 0, 음수·범위 밖), `test_apply_voc_mean`
 - **SEN6x 권장 세정 주기와 NOx 상태 유지는 데이터시트에 없음**
   - 7일은 SEN5x 기본값 유지
   - NOx는 세정 뒤 다시 나올 때까지 '예열'[^sen-link]
@@ -994,7 +1003,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 터치 이벤트를 받아 화면을 전환하는 상태 머신.
 
-만족: REQ-UI-15·21·22·24·27·28·29·31·32·62 · 결정: DEC-UI-10·51
+만족: REQ-UI-15·21·22·24·27·28·29·31·32·62·64 · 결정: DEC-UI-10·51·53
 
 - `lib/ui/menu`: 터치 이벤트 → 화면 전환
 - `lib/ui/touch_layout.h`: 시뮬레이터와 같은 좌표, 누름 영역 최소 크기는 REQ-UI-32 (폭 30·높이 22, 메뉴 줄 28, 2초 버튼 88×34)
@@ -1002,6 +1011,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 - 꺼진 화면의 첫 터치는 켜기만
 - 화면 꺼지면 메인으로·편집 값 버림
 - 메뉴 통신 두 줄 상태 (REQ-UI-62, DEC-UI-51, 9f49a7f): `lib/ui/ui_logic` `LinkStatus` 다섯 가지, `wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`, 기다림 `LinkWait` (Wi-Fi 20초·허브 120초). 허브 "설정 필요" = cfg `hub_host` 없음 (`PageContext.hub_registered`, 새 저장 항목 없음). 시험 `test_link_status`·`test_link_wait`
+- 재부팅 (REQ-UI-64, DEC-UI-53, 2b979c2): 메뉴 '기타' 끝 → 확인 화면 [재부팅] 2초 → `main.cpp` `reboot()`: "재부팅 중..." → 설정 `saveNow` → `ESP.restart()`. OTA 중 (`g_ota_running`) 막음. 리셋 이유 "software"는 워치독 수에 안 셈. 시험 `test_reboot_needs_hold`
 
 ### DES-UI-03 터치 제스처 — 구현
 
@@ -1026,13 +1036,18 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `src/display/`.
 
-만족: REQ-UI-03·06·17·18·19·20·33·34 · 결정: DEC-UI-14·15·16·22·23·34
+만족: REQ-UI-03·06·17·18·19·20·33·34·66 · 결정: DEC-UI-14·15·16·22·23·34·54
 
 - 스프라이트: 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB (DEC-HW-14). 옛 S3는 PSRAM 16비트
 - 글꼴: efontKR 서브셋 (12·14·16, 굵게 없음, DEC-UI-41) + FreeSansBold 12·18·24pt (숫자)
   - 쓰는 글자만, 없는 글자는 '?' (DEC-UI-34)
   - `tools/font_subset.py`로 재생성
 - 그래프 눈금: 1·2·2.5·5×10ⁿ 4~6칸
+- 값 갱신 점 (REQ-UI-66, DEC-UI-54, 44fa969)
+  - 판정 `lib/ui/heartbeat.h` (타이머 없음, `sensors::Raw::updated_ms`만 봄): Never · Flash (읽은 뒤 0.3초) · Idle · Stale (정상 주기 × 3, 최소 5초)
+  - 정상 주기: SEN68 1초 · SCD41 저전력 30초 (멈춤 90초) · SHT45 2초 (6초) · ZE07 1초. `itemSensor`: 메인 칸 → 센서 (온습도는 지금 출처)
+  - 그리기 `src/display/beat_dots`: 전체 그리기 때 점 자리·배경을 적고, 1초 사이에는 상태가 바뀐 점만 LCD에 바로 (8비트 버퍼면 332 색). 화면 꺼짐·OTA 실패 상자 동안 안 그림
+  - 시험 `test_beat_state`, `test_item_sensor`
 
 ### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 
@@ -1566,3 +1581,4 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^plate-z-old]: 7291ee0 전: 걸침 앞면 Z 7.6, 핀 끝 Z 7.1 (31bacbf 때) → 11.1 (e954ac1 때).
 [^hw09-old]: e954ac1 때 1.5~1.8 (레인 앞 끝 10.1 < 핀 끝 11.1), 7291ee0 1.8 (격벽 앞 끝 9.6 기준), a663856 0.5 (레인 상자 기준) → 3D c9fbc32 1.3 (3D 레인 테이프 1.0 버그) → 3D c893f4f 0.5 (듀폰 앞 끝 실제 10.95, 생성기 b40a22d와 같음).
 [^sheet-c]: a663856~3df69bc 전 24조각 63% (사용 길이 282). e954ac1 때 28조각 (판 9 + 보강판 4 + 받침 15) 64%, 5116833 때 25장 63%.
+[^voc-state-fmt]: 데이터시트 (SEN6x v1.0 §4.8.28)에는 상태 바이트의 뜻이 없음. 공개 Sensirion gas-index-algorithm 코드의 상태 구조와 PM 실측 (기록한 상태를 바꿔 본 값이 원시값과 맞음)으로 한 추정. 펌웨어가 바뀌면 다를 수 있음.
