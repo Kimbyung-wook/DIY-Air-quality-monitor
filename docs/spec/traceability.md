@@ -355,24 +355,24 @@
 
 ## 10. PCB판 전용 (PCB)
 
-유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 08c77f3** (2층, DRC·미배선·회로도 불일치 0), 주문 전.
+유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 b600f21** (안 B3 안테나 둘레 비우기, DEC-PCB-20, 2층, DRC·ERC·미배선·회로도 불일치 0, 안테나 거리 확인 — HW PM 사본 재검사 2026-12-25, ~~08c77f3~~), 거버·주문 전.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
-| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | docs/pcb/solder.md | R (직접 납땜하는 선 0), H는 조립 때 | VER-PCB-01 (R·H) | 설계 (설계에서 충족, 실물 미확인; 시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | [docs/pcb/bom.md](../pcb/bom.md), [docs/cost.md](../cost.md) | — | VER-PCB-02 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13, DEC-PCB-19 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-13 | — | DEC-PCB-16, DEC-PCB-18 | — | — | VER-PCB-13 (R·H) | 설계 (시험 배선 완료 08c77f3, 주문 전) |
-| REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영; 시험 배선 완료 08c77f3, 주문 전) |
+| REQ-PCB-01 | — | DEC-PCB-10, DEC-PCB-06, DEC-PCB-08, DEC-PCB-12, DEC-PCB-14 | docs/pcb/solder.md | R (직접 납땜하는 선 0), H는 조립 때 | VER-PCB-01 (R·H) | 설계 (설계에서 충족, 실물 미확인; 시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-02 | — | DEC-PCB-01, DEC-PCB-07, DEC-PCB-09, DEC-PCB-14 | [docs/pcb/bom.md](../pcb/bom.md), [docs/cost.md](../cost.md) | — | VER-PCB-02 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-03 | — | DEC-PCB-01, DEC-PCB-03, DEC-PCB-05 | — | — | VER-PCB-03 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-04 | — | DEC-PCB-01 | — | — | VER-PCB-04 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-05 | — | DEC-PCB-05, DEC-PCB-20, DEC-PCB-06, DEC-PCB-08, DEC-PCB-09, DEC-PCB-14 | — | — | VER-PCB-05 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-06 | — | DEC-PCB-10, DEC-PCB-11 | — | — | VER-PCB-06 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-07 | — | DEC-PCB-03, DEC-PCB-11 | — | — | VER-PCB-07 (H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-08 | — | DEC-PCB-03 | — | — | VER-PCB-08 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-09 | — | DEC-PCB-06, DEC-PCB-08 | — | — | VER-PCB-09 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-10 | — | DEC-PCB-06, DEC-PCB-08, DEC-HW-09 | — | — | VER-PCB-10 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-11 | — | DEC-PCB-11 | — | — | VER-PCB-11 (R) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-12 | — | DEC-PCB-12, DEC-PCB-11, DEC-PCB-13, DEC-PCB-19 | — | — | VER-PCB-12 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-13 | — | DEC-PCB-16, DEC-PCB-18 | — | — | VER-PCB-13 (R·H) | 설계 (시험 배선 완료 b600f21, 주문 전) |
+| REQ-PCB-14 | — | — | [docs/pcb/silk.md](../pcb/silk.md), docs/pcb/kicad/silk_data.py | — | VER-PCB-14 (R·H) | 설계 (표시 목록·회로도 반영; 시험 배선 완료 b600f21, 주문 전) |
 
 ## 각주
 
