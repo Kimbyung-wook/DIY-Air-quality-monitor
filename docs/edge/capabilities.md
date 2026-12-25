@@ -8,7 +8,8 @@ Edge 드라이버가 측정값을 어느 capability·단위로 보내는지 정�
 
 - [표준 capability](#표준-capability-드라이버가-쓰는-것): PM1·PM2.5·PM10·CO2·CO·HCHO·온도·습도 + `refresh`
 - [커스텀 capability](#커스텀-capability-edge-drivercapabilities): VOC 지수·NOx 지수·센서 상태 (계정 네임스페이스로 등록)
-- [null·오류 처리 규칙](#null오류-처리-규칙-드라이버): null·NaN은 안 보냄, 범위 밖은 자름
+- [null·오류 처리 규칙](#null오류-처리-규칙-드라이버): null·NaN은 안 보냄, 1시간 넘게 없으면 앱에서 숨김, 범위 밖은 자름
+- [같은 값 갱신](#같은-값-갱신): 같은 값도 5분마다 앱에 갱신
 - 함정
   - 먼지 단위 `μ`는 U+03BC (micro sign U+00B5 아님)
   - 먼지 3종은 정수만
@@ -55,16 +56,29 @@ SmartThings 계정의 네임스페이스로 등록해야 함 (설치 절차 `ins
 | `sensorStatus.json` | `<ns>.sensorStatus` | `summary` | 문자열 ≤ 200자[^summary] | 상세: "센서 상태", 자동화 조건 textField |
 
 - 각 `*.presentation.json`은 `capabilities:presentation:create`로 올리는 화면 정의
-- SEN68 시작 직후 NOx 지수는 null (예열) → 드라이버는 null 값을 건너뛰고 마지막 값을 유지
+- SEN68 시작 직후 NOx 지수는 null (예열) → 드라이버는 null 값을 건너뜀, 앱에는 마지막 값이 남음 (다른 SEN68 값이 오는 동안은 안 숨김)
 
 ## null·오류 처리 규칙 (드라이버)
 
 보낼 수 없는 값은 건너뛰고, 오류 여부는 `sensorStatus`로 봄.
 
 - `/api/status`의 값이 `null`이거나 숫자가 아니면 (NaN·무한대 포함) 그 이벤트를 보내지 않음
-  - SmartThings 속성에는 null을 넣을 수 없음 → 앱에는 마지막 값이 남음
+  - SmartThings 속성에는 null을 넣을 수 없음 → 1시간까지는 앱에 마지막 값이 남음
+- 묶음의 값이 모두 1시간 넘게 null이면 그 묶음을 앱에서 숨김 (REQ-ST-21, DEC-ST-08, 실물 미확인)
+  - 묶음: CO2 / CO / 온습도 / SEN68 측정값 (먼지·HCHO·VOC·NOx)
+  - 방법: 숨길 조합마다 만든 프로필 16개 중 하나로 바꿈 (`src/aq/presence.lua`, `profiles/`)
+  - 하나라도 값이 오면 바로 다시 보임. 일부만 null이면 안 숨기고 그 값은 마지막 값이 남음
+  - 기기가 아예 응답하지 않으면 숨기지 않고 오프라인으로 표시
 - `status` 표에서 `"ok"`가 아닌 센서를 모아 `sensorStatus.summary`에 표시
 - 범위 밖 값은 capability 범위로 자름 (습도 0~100, 지수 0~500, 먼지 ≥ 0)
+
+## 같은 값 갱신
+
+같은 값은 SmartThings가 변화로 치지 않아 앱의 갱신 시각이 멈춰 보임 → 드라이버가 5분마다 갱신으로 보냄 (REQ-ST-20, DEC-ST-07, 실물 미확인).
+
+- 같은 값이 300초 이상 이어지면 그 폴링의 이벤트에 `state_change = true`를 붙임 (capability·속성별, `src/aq/refresh.lua`)
+- 값이 바뀌면 바로 보내고 그때부터 다시 셈
+- `sensorStatus`는 뺌 (상태 알림 자동화가 되풀이되지 않게)
 
 ## 각주
 

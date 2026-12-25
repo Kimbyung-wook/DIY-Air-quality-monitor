@@ -24,7 +24,7 @@ flowchart LR
     V5 --> AMS["AMS1117-3.3 모듈<br/>레인 3.3V 단 1000µF"]
     AMS --> SR["센서 3.3V 레일<br/>SEN68 · SCD41 · SHT45"]
     V5 --> ZE["ZE07-CO 5V"]
-    V5 --> TFT["TFT 모듈 VCC 5V<br/>모듈 자체 3.3V 레귤레이터 (J1 열림)"]
+    ESP -- "보드 5V 핀에서 직접" --> TFT["TFT 모듈 VCC 5V<br/>모듈 자체 3.3V 레귤레이터 (J1 열림)"]
 ```
 
 레일 분리:
@@ -47,8 +47,8 @@ flowchart LR
 
 - 눕힌 6핀 암 핀헤더 5단 + 세운 PCB 띠 한 덩어리
 - 단 순서 (아래부터): GND·3.3V·5V·SCL·SDA
-- 배선도: [docs/draft/v2/fold-panel-wiring.svg](draft/v2/fold-panel-wiring.svg)
-- TFT 모듈: 레인 5V에서 받아 모듈의 3.3V 레귤레이터 사용 (DEC-PWR-07)
+- 배선도: [docs/draft/v3/fold-panel-wiring.svg](draft/v3/fold-panel-wiring.svg)
+- TFT 모듈: 레인을 안 거치고 NodeMCU 5V·GND 핀에 직접 납땜, 모듈의 3.3V 레귤레이터 사용. 레인 칸 4는 빔 (DEC-PWR-07)
 - 전해 캡: 1000µF 2개 (5V 단·3.3V 단), 레인 띠 뒤에만 (DEC-PWR-05)
 - 100nF 세라믹: ADC 2곳(IO34·IO35)만, 레인·ZE07·센서는 생략 (2026-12-05)
 
@@ -75,12 +75,12 @@ TFT 백라이트 (DES-HW-05, 실측 필요):
 
 ESP-32S + TFT + SCD41 + SHT45 + SEN68 + ZE07-CO.
 
-**본 구성 (케이스에 넣는 배선)**: USB-C → 보드 5V 핀 → 5V 레인 → AMS1117 센서 3.3V 레일, TFT VCC·ZE07은 5V 레인, 1000µF ×2, 전압 분압 GPIO 34·35 (DES-PWR-01~03).
+**본 구성 (케이스에 넣는 배선)**: USB-C → 보드 5V 핀 → 5V 레인 → AMS1117 센서 3.3V 레일, ZE07은 5V 레인, TFT VCC는 보드 5V 핀 직접 (DEC-PWR-07), 1000µF ×2, 전압 분압 GPIO 34·35 (DES-PWR-01~03).
 
 ![전체 배선도 (본 구성, NodeMCU-32S)](wiring-fritzing.svg)
 
 - 다시 그리기: `python docs/gen_wiring_full.py` (2026-12-12 NodeMCU-32S로 새로 그림)
-- 판 위 실제 배치·레인 칸: [Z접기 판 배선 그림](draft/v2/fold-panel-wiring.svg), 선 길이·색: [배선 하네스](wiring-harness.md)
+- 판 위 실제 배치·레인 칸: [Z접기 판 배선 그림](draft/v3/fold-panel-wiring.svg), 선 길이·색: [배선 하네스](wiring-harness.md)
 
 **브레드보드 시험 (bring-up)**: 센서도 보드 3.3V에서 받는 간단한 구성.
 
@@ -111,21 +111,25 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 
 > 수작업 안 (v2)
 
-포맥스 3T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01). 도면 v2 = 시험 조각 실측으로 가공 보정 (2026-12-12), 제작 순서는 [build-manual](build-manual.md).
+포맥스 3T 판 세 장을 Z자로 접어 포맥스 케이스에 위에서 밀어 넣는 구조 (DEC-HW-13, DES-HW-01). 제작 순서는 [build-manual](build-manual.md).
 
-![Z접기 판 펼친 평면도](draft/v2/fold-panel-top.svg)
+- **v3 = 지금 도면** ([docs/draft/v3/](draft/v3/)): TFT 전원 보드 핀 직접, ZE07 3 올림, SEN6x 보드를 SEN68 옆면에 세움
+- **v2 = 가공 주문 도면** ([docs/draft/v2/](draft/v2/), 2026-12-14 주문 d9d49f7, 동결): 시험 조각 실측으로 가공 보정 (2026-12-12)
+- 판 모양은 판3 가스 개구부만 다름 (v3가 3 위). 이미 가공한 v2 판3은 위로 3 넓힘 (12 × 15)
 
-![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](draft/v2/fold-panel-wiring.svg)
+![Z접기 판 펼친 평면도](draft/v3/fold-panel-top.svg)
+
+![Z접기 판 배선 그림 (Fritzing 스타일, 같은 좌표)](draft/v3/fold-panel-wiring.svg)
 
 ![케이스 배치 한눈에 보기 (바깥 크기·정면·옆 단면·평면·깊이 쌓기·부품 위치·공기 흐름, gen_case_layout.py)](case-layout.svg)
 
-![케이스 끼움 (부품 뺌)](draft/v2/case-fold-assembly.svg)
+![케이스 끼움 (부품 뺌)](draft/v3/case-fold-assembly.svg)
 
-![포맥스 한 장 200 × 300 배치](draft/v2/case-sheet-layout.svg)
+![포맥스 한 장 200 × 300 배치 (가공 주문 도면 v2)](draft/v2/case-sheet-layout.svg)
 
-![케이스 제작 그림 (바깥 6면·아이소메트릭·뚜껑 뗀 조립 상태, 설명 docs/case-views.md)](draft/v2/case-views.svg)
+![케이스 제작 그림 (바깥 6면·아이소메트릭·뚜껑 뗀 조립 상태, 설명 docs/case-views.md)](draft/v3/case-views.svg)
 
-![케이스 등각도 (총조립 · 끼움 부품)](draft/v2/case-isometric.svg)
+![케이스 등각도 (총조립 · 끼움 부품)](draft/v3/case-isometric.svg)
 
 크기[^case-old] (폭 × 높이 × 깊이, 2026-12-12 생성기 값):
 
@@ -153,8 +157,8 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 | 판 | 부품 |
 |---|---|
 | 판 1 (부품 → 앞) | NodeMCU-32S 가로 (USB-C는 왼쪽 옆벽, 안테나는 오른쪽 끝), 1000µF ×2, 레인 5단, AMS1117 (세움), 분압 2조 |
-| 판 2 (부품 → 뒤) | ZE07-CO, SCD41 세로 (포맥스 받침 위) |
-| 판 3 (= 뒷면, 부품 → 앞) | SEN68, SHT45 + SEN6x 브레이크아웃 스택 |
+| 판 2 (부품 → 뒤) | ZE07-CO (3 올림, 아랫면 쇠 막대 2개로 판2에서 3.45 뜸, 6번 핀만 제거[^ze-v3]), SCD41 세로 (포맥스 받침 위) |
+| 판 3 (= 뒷면, 부품 → 앞) | SEN68, SHT45, SEN6x 보드 (SEN68 옆면에 세움, DEC-HW-27, ~~SHT45 위 스택~~) |
 | TFT 지지판 (옛 받침판) | 감압식 터치를 누를 때 휘지 않게 TFT 뒤 SD 슬롯을 받침, 걸림 탭을 옆벽 위 끝에 걸쳐 앞으로 당긴 뒤 내려 끼움[^tft-plate] |
 
 - 전원·업로드 플러그: 왼쪽 옆벽 USB-C 구멍 12.8 × 6.9 (플러그 몸통 가정, 자를 선 12.9 × 7.0)
@@ -163,7 +167,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 - 조립 순서 (DEC-HW-15, DES-HW-15): 상자 (앞벽·옆벽·바닥 접착) → TFT (유리를 앞벽 개구부에, 테이프) → TFT 지지판 (걸침 → 앞으로 → 내림) → 패널 어셈블리 → TFT 점퍼 (듀폰, 위에서 꽂음, DEC-HW-23) → 뚜껑. 끼움 부품은 접착하지 않아 거꾸로 빼서 수리
 - 세부 치수·미결 값: [design.md DES-HW-01](spec/design.md)
 
-한 장 배치도 (1:1 mm):
+한 장 배치도 (1:1 mm, 가공 주문 도면 v2):
 
 | 항목 | 값 |
 |---|---|
@@ -179,7 +183,7 @@ OTA (리팩토링 4단계, 2026-12-04부터 켜짐):
 1. ~~시험 조각으로 클리어런스 확정~~ (2026-12-12 끝, 가공 보정 규칙)
 2. ~~점퍼 B안 나머지 (판1 배치·격벽·ZE07 내림) 반영 → 3D 검증~~ (끝, 3D 모델 `docs/cad/`)
 3. ~~v2 본 가공 주문~~ (2026-12-14 주문, d9d49f7, 32조각)
-4. v2를 받으면 조립하고 Ø2 시험 구멍 실측 (실제 공구 지름 확인). 고칠 것이 있으면 다음 도면은 `docs/draft/v3/`
+4. v2를 받으면 조립하고 Ø2 시험 구멍 실측 (실제 공구 지름 확인). 판3 가스 개구부는 위로 3 넓힘 (v3 자리)
 5. 남은 가정 실측 (레인 기판·USB-C 플러그·SEN68 커넥터 등) → `docs/gen_fold_case_draft.py` 상수 고쳐 다시 그림
 
 이전 초안 (옛 ESP32-S3, 3D 프린트 기준, 기록용, 2026-12-12 `docs/old/case-layout/`로 옮김, 그림 위 "이전 초안" 띠):
@@ -302,11 +306,12 @@ stateDiagram-v2
     state On {
         [*] --> Main
         Main --> Graph: 타일 탭
-        Graph --> Graph: 좌우 스와이프 (이전·다음 항목)
+        Graph --> Graph: 가로로 끌기 (시간 이동) / 위아래 스와이프 (다음·이전 항목)
         Graph --> Main: < 뒤로
-        Main --> Menu: [메뉴] 탭
+        Main --> Menu: 상태바 시계 탭
+        Main --> Sub: 상태바 Wi-Fi·허브 아이콘 탭 (Wi-Fi 연결 · 허브 연결)
         Menu --> Main: < 메인
-        Menu --> Sub: 줄 탭 (센서 값 · I2C 스캔 · Wi-Fi · 경고 기준 · 화면 · 고도 · 터치 보정 · 허브 연결 · 기기 정보)
+        Menu --> Sub: 줄 탭 (Wi-Fi 연결 · 허브 연결 · 화면 · 메인 화면 구성 · 터치 보정 · 센서 값 · 경고 기준 · 설치 고도 · 온습도 출처 · I2C ID 스캔 · 센서 기능 · 기기 정보 · 글자 크기 보기 · 재부팅)
         Sub --> Menu: < 메뉴
         Menu --> Co2Set: CO2 보정 (−/+ 로 ppm)
         Co2Set --> Co2Confirm: [다음]
@@ -340,7 +345,7 @@ sequenceDiagram
         DRV->>ESP: GET /api/status
         ESP-->>DRV: JSON (pm25, co2_ppm, co_ppm, ...)
         DRV->>APP: capability 이벤트 (fineDustSensor, carbonDioxideMeasurement, ...)
-        Note over ESP: 마지막 폴링 시각 → 화면 "허브 OK"
+        Note over ESP: 마지막 폴링 시각 → 상태바 집 아이콘 초록
     end
 
     Note over ESP: 센서 오류 (또는 복구)
@@ -404,7 +409,7 @@ airqualitymonitor/
     ├── edge/          # capability 단위, 설치 방법
     ├── ui/            # 화면 그림, 시뮬레이터
     ├── wiring-*.svg   # 배선도: fritzing = 본 구성 전체 (gen_wiring_full.py) · nodemcu32s = bring-up. 옛 S3·ESP8266 그림은 old/wiring/
-    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v2/ = 현재 · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric, case-views.svg ← gen_case_views.py. DWG는 ODA File Converter가 있을 때만
+    ├── draft/         # 케이스 도면 출력 (폴드 판 초안 5, 포맥스 3T, NodeMCU-32S, v3/ = 현재 · v2/ = 가공 주문본 (동결) · v1/ = 보정 전): fold-panel-top·fold-panel-wiring·case-fold-assembly·case-sheet-layout(.svg/.dxf) ← gen_fold_case_draft.py, fit-coupon(.svg/.dxf) ← gen_fit_coupon.py, case-isometric.svg ← gen_case_isometric, case-views.svg ← gen_case_views.py. DWG는 ODA File Converter가 있을 때만
     ├── case-layout.svg  # 케이스 배치 한눈에 보기 (폴드 v2, gen_case_layout.py)
     └── old/case-layout/  # 이전 케이스 초안 3~5 (옛 S3, gen_case_layout*.py, 현재 기준 아님)
 ```
@@ -419,6 +424,7 @@ airqualitymonitor/
 [^stand8]: 2026-12-12 사용자 "높이 를 99가 아닌 100으로" → 스탠드 7 → 8 (옛 바깥 57 × 99 × 62.6). 높이 100은 보기 좋게 고른 설계 값 (DES-HW-11, 요구사항 상한 아님).
 [^tft-plate]: 포맥스 3T. 양 옆벽 노치에 걸림 탭으로 위, 바닥 슬롯에 탭으로 아래를 잡음. 핀헤더 홈이 위로 열림 (깊이 18.5): TFT를 앞벽에 붙인 뒤 지지판을 핀 끝 뒤에서 걸림 탭을 옆벽 위 끝에 걸침 → 앞으로 당김 → 10 내림 (2026-12-12, ~~위에서 수직으로~~: 내려오며 핀과 부딪힘). ~~TFT는 M3 볼트 4 + 받침판 황동 인서트 (스페이서), 받침판째 밀어 넣음~~. 핀헤더 방향은 생성기 상수 `TFT_HEADER_UP`.
 [^panels]: 앞벽·옆벽 ×2·바닥·뚜껑, Z판 ×3, TFT 지지판 (옛 받침판).
+[^ze-v3]: 막대 자리·누르는 법은 [design.md DES-HW-01](spec/design.md) 판 2, 실물 실측 전.
 [^sheet-old]: 옛 값 → 새 값: 2T 약 58% → 60% (2026-12-05), 3T 64% (2026-12-09, 덧판 4), e954ac1 64% (28조각), v2 70% (2026-12-12, 덧판 8·받침 16) → 67% (깊이 줄고 받침 19) → 67% (받침판 홈 깊게, 덧판 4·받침 22). → 64% (판2 반전·조각 끌어올림, 보강판 4·받침 15 = 28조각, 2026-12-12 dad5157·e954ac1).
 [^adc-old]: 옛 값 GPIO 4·5 (옛 ESP32-S3) → GPIO 34·35 (NodeMCU-32S, DEC-HW-14).
 [^hold]: CO2 보정 실행, Wi-Fi 설정 모드, API 토큰 재생성·허브 연결.

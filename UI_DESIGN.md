@@ -5,10 +5,10 @@
 화면 배치·터치 조작·경고 기준 기본값 표의 기준 문서 (DES-UI-01). 화면을 그리거나 바꿀 때 봄.
 
 - 요구사항·결정·추적은 [`docs/spec/`](docs/spec/README.md) (DEC-SYS-01)[^spec]
-  - 화면 요구사항 [REQ-UI-01~43](docs/spec/requirements.md#5-화면터치-ui), 결정 [DEC-UI-01~34](docs/spec/decisions.md)[^id-range], 구현 상태 [traceability.md](docs/spec/traceability.md)
+  - 화면 요구사항 [REQ-UI-01~68](docs/spec/requirements.md#5-화면터치-ui), 결정 [DEC-UI-01~56](docs/spec/decisions.md)[^id-range], 구현 상태 [traceability.md](docs/spec/traceability.md)
   - 핀·전원·API는 [design.md](docs/spec/design.md)
   - 옛 ID(UI-nn, D-nn, D-Qn)는 [id-map.md](docs/spec/id-map.md)
-- 마지막 갱신: 2026-12-03. 펌웨어 구현 완료, **실물 미확인**[^updated]
+- 마지막 갱신: 2026-12-25 (fw 0.4.1). 펌웨어 구현 완료, 실물 확인 진행 중 (항목별 상태 [traceability.md](docs/spec/traceability.md))[^updated]
 
 ---
 
@@ -39,13 +39,13 @@
 - 경고·위험 기준과 기본값 표: [§4](#4-경고위험-기준)
 - 터치 제스처·화면 켜기·취침 모드: [§5](#5-터치-조작-req-ui-27323839)
 - 그래프 기록 저장: [§6](#6-그래프-기록-req-data-010509)
-- 구현 모듈·화면별 상태: [§8](#8-구현-현황-2026-12-03-실물-미확인)
+- 구현 모듈·화면별 상태: [§8](#8-구현-현황-2026-12-25-fw-041)
 
 ---
 
 ## 1. UI 요구사항
 
-[docs/spec/requirements.md §5](docs/spec/requirements.md#5-화면터치-ui)로 옮김 (REQ-UI-01~43, 2026-12-03).
+[docs/spec/requirements.md §5](docs/spec/requirements.md#5-화면터치-ui)로 옮김 (2026-12-03, 지금 REQ-UI-01~68).
 
 - 이 문서의 절 제목에 관련 REQ를 적음
 - 옛 표(UI-01~29)의 새 ID는 [id-map.md](docs/spec/id-map.md) §1
@@ -223,7 +223,7 @@
 - 관성 (DEC-UI-45, fw 0.3.0): 빠르게 튕기고 떼면 (떼기 전 120ms 속도 0.4 px/ms 넘음) 같은 방향으로 미끄러지다 멈춤 (감속 0.004 px/ms², 최대 3 px/ms). 80ms 넘게 멈췄다 떼면 관성 없음. 기록 끝·다시 누름·화면 떠남에서 멈춤. 값은 실물 보고 조정
 - 위아래로 밀면 항목 (REQ-UI-46): 위로 = 다음, 아래로 = 이전 (메인 순서). 관성 없음
 
-<table><tr><td align="center"><img src="docs/ui/graph_past.png" width="240" alt="1시간 그래프를 끌어 -60분"><br><sub>1시간, 끌어서 -60분</sub></td><td align="center"><img src="docs/ui/graph_drag.png" width="240" alt="10분 그래프를 끌다 멈춤 (-6.2분)"><br><sub>10분, 점 단위로 멈춤 (-6.2)</sub></td><td align="center"><img src="docs/ui/graph_oldest.png" width="240" alt="24시간 맨 끝 (3일 전, 기록 처음)"><br><sub>24시간 맨 끝 (기록 처음)</sub></td></tr><tr><td align="center"><img src="docs/ui/graph_short.png" width="240" alt="1시간, 25분만 모임, 끄는 중"><br><sub>기록이 한 화면보다 짧음, 끄는 중 (DEC-UI-44)</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/graph_past.png" width="240" alt="1시간 그래프를 끌어 -60분"><br><sub>1시간, 끌어서 -60분</sub></td><td align="center"><img src="docs/ui/graph_drag.png" width="240" alt="10분 그래프를 끌다 멈춤 (-6.2분)"><br><sub>10분, 점 단위로 멈춤 (-6.2)</sub></td><td align="center"><img src="docs/ui/graph_oldest.png" width="240" alt="기록 처음 표시 (0.3.2까지의 24시간 그래프, 3일 보관)"><br><sub>"기록 처음" 표시 (옛 그림: 24시간을 3일 보관하던 0.3.2까지. 지금은 10분·1시간에서만 나옴)</sub></td></tr><tr><td align="center"><img src="docs/ui/graph_short.png" width="240" alt="1시간, 25분만 모임, 끄는 중"><br><sub>기록이 한 화면보다 짧음, 끄는 중 (DEC-UI-44)</sub></td></tr></table>
 
 ### 3.3 메뉴 (REQ-UI-22·25·26·35·37·41)
 
@@ -621,8 +621,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
   - 구간은 가동시간(millis)으로 끊고, 각 줄에 허브에게서 받은 시각(UTC epoch, 모르면 0)을 적음
   - 다시 읽을 때 두 줄의 시각 차이만큼 빈 점을 넣어 꺼져 있던 시간을 비워 둠 (최대 보관분까지)
   - 시각을 모르면 부팅 경계에 빈 점 하나만 넣고 이어 붙임
-- 4시간 점은 재부팅을 넘어 이어 모음: 부팅 때 마지막 4시간 점 뒤의 10분 기록 24개마다 4시간 점, 남은 조각은 4시간 안이면 부팅 뒤 이어 붙임 (DEC-DATA-03)
-- 10분 기록은 RAM만 (재부팅하면 비어 있음). 재부팅하면 진행 중이던 1분 묶음·10분·4시간 구간 값은 버림
+- 10분 기록은 RAM만 (재부팅하면 비어 있음). 재부팅하면 진행 중이던 1분 묶음·10분 구간 값은 버림
 - 구현: `firmware/lib/history` (native test_history), `src/storage/storage.cpp` (LittleFS)
 
 ---
@@ -633,7 +632,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 
 | 분야 | 결정 ID |
 |---|---|
-| 화면 | DEC-UI-01~34 |
+| 화면 | DEC-UI-01~56 |
 | 입력 장치 | DEC-HW-01 |
 | Wi-Fi | DEC-NET-01 |
 | 기록 | DEC-DATA-02 (옛 DEC-DATA-01) |
@@ -645,13 +644,13 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 
 ---
 
-## 8. 구현 현황 (2026-12-03, 실물 미확인)
+## 8. 구현 현황 (2026-12-25, fw 0.4.1)
 
 펌웨어 `firmware/`. 화면 좌표·색·글꼴은 시뮬레이터 `docs/ui/simulator.html`과 같게 맞춤.
 
-- 검증: `pio test -e native` 254개 통과 (lib마다 `test/test_<모듈>`)[^impl-tests]
+- 검증: `pio test -e native` 391개 (lib마다 `test/test_<모듈>`) + `pio test -e render` 5개 통과 (c41a114)[^impl-tests]
 - 빌드: `env:esp32` 성공, bin 1,247,840B = 앱 칸 68.0% (7c9bf72, [측정](docs/measurements/2026-12-04-firmware-size.md))[^impl-build]
-- 실제 2.4" 화면·터치·Wi-Fi에서는 아직 안 봄[^impl-device]
+- 실물: NodeMCU-32S에서 화면·터치·Wi-Fi·허브 연동 확인, 남은 항목은 [traceability.md](docs/spec/traceability.md)·[releases.md](docs/releases.md)[^impl-device]
 
 ### 8.1 모듈
 
@@ -662,7 +661,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 | `lib/ui/menu` | 페이지 상태 머신 (메인·그래프(기간)·메뉴·센서 값·I2C 스캔·Wi-Fi(설정 모드)·경고 기준 표·편집·화면·취침 모드·CO2 보정·확인·고도·토큰·터치 보정·기기 정보·글자 크기 보기), 설정값 범위, 동작 요청 | REQ-UI-10~35 | test_menu |
 | `lib/ui/sensor_functions` | 센서 기능 목록·막힘 판정·진행과 결과 문구·가열 건조 온습도 안내 (0.4.1) | §3.3 | test_menu, test_bridge |
 | `lib/ui/alert` | §4.2 기본 기준·근거 기관, 조건 4종, 히스테리시스 2%, 기준 검사(§3.4 저장 규칙), 조건 바꿀 때 값 옮기기, 항목별 한 칸·허용 범위 | REQ-UI-05~09·13·14, DEC-UI-21 | test_ui, test_menu |
-| `lib/history` | 10초/1분/10분/4시간 평균·최소·최대 (한 화면 60·60·144·180점, 보관 180·240·432·180점), 플래시 줄 형식(CRC), 시각 차이로 빈 구간 | REQ-UI-16·17, REQ-DATA-01~04, DEC-NET-02 | test_history |
+| `lib/history` | 3단: 10초/1분/10분 점의 평균·최소·최대 (한 화면 60·60·144점, 보관 360·360·144점), 플래시 줄 형식(CRC), 시각 차이로 빈 구간 | REQ-UI-16·17, REQ-DATA-01~04, DEC-NET-02 | test_history |
 | `lib/settings` | 설정 한 덩어리 TLV 직렬화(버전·CRC, 모르는 태그 건너뜀), 필드별 범위 검사, 쓰기 지연(3초 조용 + 최소 30초 간격, 토큰·허브 주소는 바로) | REQ-DATA-05·06 | test_settings |
 | `lib/power_monitor` | 전압 1초 평균 × 분압비 × 보정 배율, 분압기 없으면 NAN, 최저·최고, 경고 | REQ-PWR-04~07 | test_power |
 | `lib/api` | HTTP API 경로·토큰(상수 시간 비교)·JSON(ArduinoJson 7.4.3)·설정 검사(하나라도 틀리면 안 바꿈)·FRC 202 | REQ-NET-08~12, REQ-SEC-01 | test_api |
@@ -681,7 +680,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 |---|---|---|
 | 메인 | 구성 전체(2열 5행)/선택(온도·습도 + 고른 4줄, 알약 이름, REQ-UI-41), 경고·위험 글자색 (사용자 기준), 상태바 (Wi-Fi·허브 아이콘 → Wi-Fi·허브 연결 화면, 시계 → 메뉴, 5V), 이름·단위 왼쪽·값 오른쪽 | 글자 겹침·색 확인 |
 | 그래프 | 10분/1시간/24시간, 단위·시간 눈금, 최소~최대 띠, 평균선, 눈금, 기준선, 좌우 = 시간 이동·위아래 = 항목 | 띠 색 대비, 위아래 스와이프가 저항막에서 잘 잡히는지 |
-| 메뉴 | 분류 4개 + 11줄 모두 동작, 끌어 스크롤 (위치 유지) | 저항막에서 스크롤·누름 구분 |
+| 메뉴 | 분류 4개 + 15줄 모두 동작, 끌어 스크롤 (위치 유지) | 저항막에서 스크롤·누름 구분 |
 | 센서 값 | raw / 값 두 열, 머리줄 고정, 스크롤 | raw 순서 실물 확인 (SEN68 9워드) |
 | I2C ID 스캔 | 0x44·0x62·0x6B 응답·식별, 예상 밖 주소, 복구 횟수, SDA·SCL 선 상태 | |
 | 경고 기준 | 표 (항목·단위·경고·위험 4열 14px, 기본값과 다르면 `*`), 편집(조건 4종, −/+, 기본값으로, 저장 검사, 근거 기관) | |
@@ -706,7 +705,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 
 ## 각주
 
-[^id-range]: 옛 범위: REQ-UI-01~39, DEC-UI-01~27 (2026-12-03). REQ-UI-90~93은 폐기 ID. §7의 옛 범위는 DEC-UI-01~33.
+[^id-range]: 옛 범위: REQ-UI-01~39, DEC-UI-01~27 (2026-12-03). REQ-UI-90~97은 폐기 ID.
 [^font-sizes]: 2026-12-05 전 규칙 (DEC-UI-36): 12·14·16 + 굵게 12·14, 12는 메뉴 안 머리줄·raw·안내에도 씀. 그 전: efontKR 10/12/14/16. 10은 그래프 눈금·기준 표·센서 값·I2C·기기 정보·Wi-Fi 안내에 썼음. 바꾼 뒤 펌웨어 앱 약 1% 줄어듦.
 [^menu-old]: 옛 메뉴: 분류 없이 10줄이 한 화면 (REQ-UI-94). 분류 머리줄을 넣고 줄을 24px로 줄여 한 화면에 넣는 안은 온습도 출처가 더해져 스크롤로 바꿈.
 [^thr-table]: 바뀐 이력: 5열 표 (조건 열 포함, 글자 10~12, REQ-UI-95) → 한 줄 목록 (DEC-UI-37, 2026-12-05) → 4열 표 14px (DEC-UI-38, 2026-12-05 사용자 "표 형식이 보기 좋은데"). 5열을 14px로 넣으면 값 칸이 약 42px라 범위 값 "4950~5000*"(70px)가 넘쳐 조건 열을 뺌.
@@ -715,7 +714,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 [^i2c-line]: 정상 = 외부 풀업 있음 (초록), 끊김 = 선이 떠 있음 (경고색), GND = 풀업에도 LOW, 납땜 브리지·GND 닿음 (빨강). 시리얼 `[i2c] 선: …`. 분류 `lib/sensors/bus.h` `classifyLine`. 손납땜 브리지로 SDA가 LOW에 붙어 버스 전체가 끊겼는데 본 펌웨어로는 원인이 안 보여서 더함 (33ce4c5·9f043e7).
 [^beat-x]: 사용자 2026-12-25 "센서 연결이 안되서 못 띄우고 있는 값은 heartbeat 에 O 가 아니라 붉은 X 표로 바꾸자" (PM 전달). ~~한 번도 못 읽음 흐린 테두리 원~~, ~~읽다가 끊김 빨간 점~~ → 둘 다 붉은 X 하나로 (PM 판단: 빨간 표시는 X 하나만). 온습도는 실제 출처 센서를 따름 (SHT45가 없어도 SEN68 값을 보여 주면 X 아님). 이어서 "예열중이면 … 테두리만 파란 원으로 깜빡이게", "오류 이면 붉은 느낌표 ! 으로 해줄 수 있어? 어떤 오류인지 확인할 수 있게" → ~~예열 회색 점~~ → 파란 테두리, ~~오류·끊김도 X~~ → X는 없음만, 오류·값 멈춤은 !
 [^i2c-rows]: 사용자 2026-12-25 "'I2C ID 스캔' 메뉴에 버스 복구와 SDA/SCL 정상 값이 일부 겹치는데, 각각 다른 줄로 나눠줘. 줄바꿈해서. 그리고 둘은 좌측 정렬해줘." (PM 전달). 전에는 "버스 복구 123회" (약 100px)와 "SDA 끊김 · SCL 끊김" (약 133px, 오른쪽 끝 232)이 같은 줄에서 겹침. 시뮬레이터에는 선 상태 줄이 없어 안 보였음 (54595ca에서 기기와 같게). 옛 칸: y 64 + 50i·높이 46, 장치 줄 222, 예상 밖 242.
-[^updated]: 2026-12-03까지 구현한 것: 그래프 10분/1시간/24시간/30일 4단 기록·LittleFS, 경고 기준 표·편집, I2C ID 스캔, 센서 raw 열, 전압 ADC, 설정 NVS 저장, Wi-Fi 설정 모드, 터치 보정 메뉴, 취침 모드, 공장 초기화, 팬 세정 기록 (native 테스트 통과, 빌드 성공).
+[^updated]: 2026-12-03까지 구현한 것: 그래프 10분/1시간/24시간/30일 4단 기록 (30일은 0.3.2에서 삭제)·LittleFS, 경고 기준 표·편집, I2C ID 스캔, 센서 raw 열, 전압 ADC, 설정 NVS 저장, Wi-Fi 설정 모드, 터치 보정 메뉴, 취침 모드, 공장 초기화, 팬 세정 기록 (native 테스트 통과, 빌드 성공).
 [^subset]: 외국어·드문 한글 SSID 등.
 [^glyphs]: 대신 단위 `ug/m³`, 바꾼 값 표시 `*`, 뒤로 `<`, 목록 끝 `>`, 빼기 `-`. `³ ° · ≡ ↑ ↓`는 있음.
 [^sprite]: 2026-12-04 본 보드로 결정. 옛 S3는 PSRAM 16비트.
@@ -742,9 +741,9 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 [^wifi-text-old]: 2026-12-07~24: 꺼짐 (흐림) · 켜짐 / 연결 안 됨 · 켜짐 / 연결됨 · ~~켜짐 / 설정 없음~~. 메뉴 짧은 문구 (`wifiStatusShort`)는 ~~꺼짐 · 연결 안 됨 · 연결됨 · 설정 없음~~.
 [^bl]: 모듈 LED 전류가 큰 경우. 핀은 `firmware/include/pins_nodemcu32s.h` `PIN_TFT_BL`. 옛 값: GPIO 13 (2026-12-03 문서).
 [^hist-ram]: `src/main.cpp`가 `ps_malloc` 실패 시 `malloc`으로 잡음 (PSRAM 있는 옛 S3는 PSRAM). 옛 값: 항목 10개 × (60 + 144 + 180)점 × 평균·최소·최대 float = 약 46KB → PSRAM (2026-12-03). float일 때 `sizeof` 54,856B.
-[^hist-wear]: 2026-12-06 계산 (DEC-DATA-02): 하루 쓰는 양 약 0.3MB (1분 묶음 190KB + 10분 19KB + 정리 다시 쓰기 약 95KB). LittleFS는 덧붙일 때 마지막 4KB 블록과 메타데이터를 새로 써서 보수적으로 하루 약 2.4MB → 384KB(블록 96개)에 고르게 나누면 블록당 하루 약 6번 지움. 플래시 10만 번 → 40년 이상. 파일 최대 합: `/h1.bin` 63,360 + `/h24.bin` 114,048 + `/h30.bin` 47,520 + 정리 임시 57,024 B = 약 282KB (384KB 안)
+[^hist-wear]: 2026-12-06 계산 (DEC-DATA-02): 하루 쓰는 양 약 0.3MB (1분 묶음 190KB + 10분 19KB + 정리 다시 쓰기 약 95KB). LittleFS는 덧붙일 때 마지막 4KB 블록과 메타데이터를 새로 써서 보수적으로 하루 약 2.4MB → 384KB(블록 96개)에 고르게 나누면 블록당 하루 약 6번 지움. 플래시 10만 번 → 40년 이상. 파일 최대 합: `/h1.bin` 63,360 + `/h24.bin` 114,048 + `/h30.bin` 47,520 + 정리 임시 57,024 B = 약 282KB (384KB 안). 30일 삭제·24시간 보관 뒤 (0.3.3) 최대 180,576 B (DEC-DATA-07)
 [^hist-part]: 옛 값: `default_8MB.csv`의 spiffs 영역 약 1.5MB (옛 S3). 2026-12-04 OTA 켜기(4단계)로 영역이 옮겨져 첫 부팅 때 포맷 → 그래프 기록 지워짐.
-[^impl-tests]: 옛 값: 201개 (2026-12-03). 254개는 2026-12-04 리팩토링 뒤 (CLAUDE.md).
+[^impl-tests]: 옛 값: 201개 (2026-12-03), 254개 (2026-12-04 리팩토링 뒤).
 [^impl-build]: 앱 칸 = OTA app0 1,835,008B. 옛 값: esp32s3 빌드 플래시 78.1%, tfttest·nodemcu·i2cscan 빌드 성공 (2026-12-03).
 [^impl-device]: 2026-12-03 이후 NodeMCU-32S `env:esp32`에서 실물 확인 진행, 2026-12-04 이 보드가 본 보드 (DEC-HW-14).
 [^layout-entry-old]: 2026-12-06 fw 0.2.1 (fc63aa7, 백로그 B6) 전: 화면 설정 안에 **메인 화면 구성** 줄 (y 198~234, REQ-UI-41)이 있어 거기서 들어갔고, 뒤로는 [< 화면].
