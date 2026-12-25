@@ -314,7 +314,8 @@ def stack_wall(s, lab=True, off=0.0):
     """안 A1: SHT45 + SEN6x 보드 묶음을 뒷벽에 붙임 (부품면이 PCB 쪽). off = 뒷벽을 뺀 거리."""
     x, y = g.STACK_XY
     zs, zb = g.STACK_SHT_Z + off, g.STACK_BRK_Z + off
-    s.add(box(x + 1, y + 1, zs + g.BO_T, g.BO_W - 2, g.BO_H - 2, g.TAPE), "#e8e2c8")        # 폼 테이프
+    for tx, ty, tw, th in ((1, 1, g.BO_W - 2, 5.7), (1, 18.7, g.BO_W - 2, 5.7), (14.4, 6.7, 2.38, 12.0)):   # 폼 테이프 ㄷ자: 가운데 공기 구멍 (Ø10)·칩 둘레를 비움, 열린 쪽 = 핀 줄
+        s.add(box(x + tx, y + ty, zs + g.BO_T, tw, th, g.TAPE), "#e8e2c8")
     for z, col in ((zs, C["bo"]), (zb, "#7a2454")):
         b = box(x, y, z, g.BO_W, g.BO_H, g.BO_T)
         for hx, hy in [(x + i, y + j) for i in (2.54, 15.24) for j in (2.54, 22.86)]:
