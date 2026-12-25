@@ -5,6 +5,7 @@
 #include <cstring>
 
 #include "alert.h"
+#include "backlight_ramp.h"
 #include "font_text.h"
 #include "graph_scale.h"
 #include "heartbeat.h"
@@ -792,8 +793,41 @@ void test_item_sensor() {
   TEST_ASSERT_EQUAL(-1, ui::itemSensor(ui::kItemCount, ui::TempSource::Sht45));
 }
 
+// 화면 켤 때 번쩍임 없게 (사용자 2026-12-25): 깨움 → 새 화면 보냄 → 120ms 백라이트 0 → 120ms에 걸쳐 설정 밝기
+void test_backlight_ramp() {
+  ui::BacklightRamp r;
+  TEST_ASSERT_EQUAL(0, r.level(0, 200));  // 부팅: 첫 화면을 보내기 전 0
+  r.framePushed(1000);
+  TEST_ASSERT_EQUAL(0, r.level(1000, 200));
+  TEST_ASSERT_EQUAL(0, r.level(1119, 200));  // 패널 안정 전
+  TEST_ASSERT_EQUAL(0, r.level(1120, 200));
+  TEST_ASSERT_EQUAL(100, r.level(1180, 200));  // 서서히 (절반)
+  TEST_ASSERT_TRUE(r.ramping(1239));
+  TEST_ASSERT_EQUAL(200, r.level(1240, 200));
+  TEST_ASSERT_FALSE(r.ramping(1240));
+  r.settle(1240);
+  TEST_ASSERT_EQUAL(37, r.level(5000, 37));  // 다 켜진 뒤는 설정·취침 밝기 그대로
+  // 끄고 다시 켬: 깨우기만 하고 화면을 아직 안 보냈으면 0 (그 사이 시간이 지나도)
+  r.panelOff();
+  TEST_ASSERT_EQUAL(0, r.level(9000, 200));
+  r.panelWoken();
+  TEST_ASSERT_EQUAL(0, r.level(9500, 200));
+  TEST_ASSERT_TRUE(r.ramping(9500));
+  r.framePushed(9530);
+  r.framePushed(9600);  // 두 번째 화면은 시작 시각을 바꾸지 않음
+  TEST_ASSERT_EQUAL(200, r.level(9530 + 240, 200));
+  // 터치 → 보이기 시작까지: 화면 그리기·보내기(~50ms) + 120ms < 0.4초, 다 밝아지기까지 + 240ms
+  TEST_ASSERT_TRUE(50 + ui::BacklightRamp::kSettleMs + ui::BacklightRamp::kFadeMs <= 400);
+  // millis 넘침
+  ui::BacklightRamp w;
+  w.framePushed(0xFFFFFFF0u);
+  TEST_ASSERT_EQUAL(0, w.level(0x00000010u, 200));
+  TEST_ASSERT_EQUAL(200, w.level(0xFFFFFFF0u + 240, 200));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_backlight_ramp);
   RUN_TEST(test_beat_state);
   RUN_TEST(test_item_sensor);
   RUN_TEST(test_beat_held_fan_clean);

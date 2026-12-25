@@ -21,6 +21,7 @@
 #include <new>
 
 #include "alert.h"
+#include "backlight_ramp.h"
 #include "app/api_backend.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
@@ -129,6 +130,7 @@ ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120�
 bool g_frc_seen_running = false;
 
 bool g_panel_awake = true;
+ui::BacklightRamp g_ramp;  // 켤 때 새 화면을 보낸 뒤 백라이트 (번쩍임 없게, 사용자 2026-12-25)
 int g_backlight = -1;  // 마지막으로 보낸 백라이트 값 (-1 = 아직 없음). 같은 값이면 다시 보내지 않음 (D7)
 bool g_dirty = true;
 uint32_t g_last_draw_ms = 0;
@@ -232,6 +234,24 @@ void setBacklight(uint8_t v) {
   g_backlight = v;
 }
 
+// 루프가 막히는 경로(OTA 콜백·터치 보정)에서 화면 켜기: 깨움 → draw로 그림 → 패널 안정(120ms) → 백라이트.
+// 이미 켜져 있으면 그리기만. 평소 화면은 updateScreen이 g_ramp로 같은 순서를 막지 않고 함
+template <typename Draw>
+void wakeAndShowBlocking(Draw draw) {
+  const bool was_off = !g_panel_awake;
+  if (was_off) {
+    setBacklight(0);
+    g_lcd.wakeup();
+    g_panel_awake = true;
+  }
+  draw();
+  if (was_off) delay(ui::BacklightRamp::kSettleMs);
+  setBacklight(255);
+  g_ramp.panelWoken();
+  g_ramp.framePushed(0);
+  g_ramp.settle(ui::BacklightRamp::kSettleMs + ui::BacklightRamp::kFadeMs);  // 바로 다 켜진 것으로
+}
+
 // --- 설정 ------------------------------------------------------------------------------
 
 // 설정이 바뀌면 (SettingsCtl이 부름): 메뉴 사본·화면 정책·전압 배율·센서, 화면 다시 그리기
@@ -271,14 +291,10 @@ app::NetHost g_net_host(g_settings);
 void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
-      if (!g_panel_awake) {  // 화면이 꺼져 있으면 깨움. 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
-        g_lcd.wakeup();
-        g_panel_awake = true;
-      }
-      setBacklight(255);
+      // 화면이 꺼져 있으면 깨움 (상자를 그린 뒤 백라이트). 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
       g_ota_fail_hold = false;
       g_ota_running = true;
-      screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0);
+      wakeAndShowBlocking([] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0); });
       break;
     case netio::OtaEvent::Progress:
       screen::drawOtaBox(g_lcd, screen::OtaPhase::Progress, percent);  // 10% 거르기는 함수 안
@@ -288,13 +304,8 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       break;
     case netio::OtaEvent::Failed:
       // Update.begin 실패는 Start 없이 옴 → 화면이 꺼져 있었으면 여기서 깨움
-      if (!g_panel_awake) {
-        g_lcd.wakeup();
-        g_panel_awake = true;
-      }
-      setBacklight(255);
       g_ota_running = false;
-      screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0, error);  // "오류 3 · 수신" (ota_error_t)
+      wakeAndShowBlocking([error] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0, error); });  // "오류 3 · 수신" (ota_error_t)
       g_ota_fail_hold = true;  // 1.5초 뒤 updateScreen이 원래 화면을 다시 그림
       g_ota_fail_ms = millis();
       break;
@@ -327,16 +338,13 @@ void loadTouchCalibration() {
 void runTouchCalibration() {
   Serial.println("[touch] 4점 보정 시작");
   disableLoopWDT();  // calibrateTouch는 사용자가 누를 때까지 막음
-  if (!g_panel_awake) {
-    g_lcd.wakeup();
-    g_panel_awake = true;
-  }
-  setBacklight(255);
-  g_lcd.fillScreen(TFT_BLACK);
-  g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(screen::fontLabel());
-  g_lcd.setTextDatum(lgfx::middle_center);
-  g_lcd.drawString("화살표 끝을 차례로 누르세요", screen::kWidth / 2, screen::kHeight / 2);
+  wakeAndShowBlocking([] {
+    g_lcd.fillScreen(TFT_BLACK);
+    g_lcd.setTextColor(TFT_WHITE);
+    g_lcd.setFont(screen::fontLabel());
+    g_lcd.setTextDatum(lgfx::middle_center);
+    g_lcd.drawString("화살표 끝을 차례로 누르세요", screen::kWidth / 2, screen::kHeight / 2);
+  });
   uint16_t cal[8];
   g_lcd.calibrateTouch(cal, TFT_WHITE, TFT_BLACK, 20);
   storage::saveTouchCal(cal);
@@ -653,21 +661,27 @@ void updateScreen(uint32_t now) {
   if (!g_screen.isOn()) {
     if (g_panel_awake) {
       g_menu.onScreenOff();
-      setBacklight(0);
+      setBacklight(0);  // 끌 때는 백라이트 먼저
       g_lcd.sleep();
       g_panel_awake = false;
+      g_ramp.panelOff();
     }
     return;
   }
   if (!g_panel_awake) {
+    // 켤 때: 백라이트 0인 채로 깨우고 새 화면을 보낸 뒤 120ms 기다렸다 서서히 (g_ramp, 번쩍임 없게)
+    setBacklight(0);
     g_lcd.wakeup();
     g_panel_awake = true;
+    g_ramp.panelWoken();
     g_dirty = true;  // 켜지자마자 새로 그림
   }
 
   // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
   const int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
-  setBacklight(static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8)));
+  const uint8_t duty = static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8));
+  setBacklight(g_ramp.level(now, duty));  // 켜는 중이면 0 → 서서히, 다 켜졌으면 설정 밝기
+  g_ramp.settle(now);
 
   const uint32_t interval = g_gesture.isPressed() ? kPressedRedrawMs : kRedrawMs;
   if (g_dirty || now - g_last_draw_ms >= interval) {
@@ -700,6 +714,7 @@ void updateScreen(uint32_t now) {
       g_canvas.pushSprite(0, 0);
       if (g_menu.page() == ui::Page::Graph) logGraphFrame(now, t1 - t0, micros() - t1);
     }
+    g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
   } else if (g_canvas_ok) {
     // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)
     screen::beatRefresh(g_lcd, beatView(millis()), g_canvas.getColorDepth() == 8);
