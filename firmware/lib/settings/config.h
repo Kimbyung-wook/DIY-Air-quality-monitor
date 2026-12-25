@@ -28,7 +28,6 @@ struct Config {
   float v5_scale = 1.0f;              // 전압 보정 배율 kVoltScaleRange 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
   float v33_scale = 1.0f;
   int tz_offset_min = 540;            // 시간대 (분, -720 ~ 840, 15 단위). 취침 판정·화면 시각 (API로만 변경)
-  int fan_clean_days = 7;             // SEN68 자동 팬 세정 주기 1 ~ 30일 (REQ-SEN-13, API로만 변경)
 };
 
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range

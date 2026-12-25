@@ -400,7 +400,7 @@ void test_settings_sleep_tz_fan_clean() {
   TEST_ASSERT_EQUAL(6 * 60 + 50, b.cfg_.ui.sleep_end_min);
   TEST_ASSERT_EQUAL(15, b.cfg_.ui.sleep_brightness_pct);
   TEST_ASSERT_EQUAL(-300, b.cfg_.tz_offset_min);
-  TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
+  TEST_ASSERT_EQUAL(14, b.cfg_.ui.fan_clean_days);
   JsonDocument d;
   deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
   TEST_ASSERT_EQUAL_STRING("22:30", d["sleep_start"]);
@@ -414,7 +414,7 @@ void test_settings_sleep_tz_fan_clean() {
                        "{\"sleep_enabled\":1}", "{\"sleep_start\":\"7:00\"}"};
   for (const char* body : bad) TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
   TEST_ASSERT_EQUAL(22 * 60 + 30, b.cfg_.ui.sleep_start_min);
-  TEST_ASSERT_EQUAL(14, b.cfg_.fan_clean_days);
+  TEST_ASSERT_EQUAL(14, b.cfg_.ui.fan_clean_days);
 }
 
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
@@ -665,7 +665,7 @@ cfg::Config changedConfig() {
   c.v5_scale = 1.02f;
   c.v33_scale = 0.97f;
   c.tz_offset_min = -300;
-  c.fan_clean_days = 14;
+  c.ui.fan_clean_days = 14;
   return c;
 }
 
@@ -797,7 +797,7 @@ void test_settings_get_post_roundtrip() {
   TEST_ASSERT_EQUAL_FLOAT(e.v5_scale, c.v5_scale);
   TEST_ASSERT_EQUAL_FLOAT(e.v33_scale, c.v33_scale);
   TEST_ASSERT_EQUAL(e.tz_offset_min, c.tz_offset_min);
-  TEST_ASSERT_EQUAL(e.fan_clean_days, c.fan_clean_days);
+  TEST_ASSERT_EQUAL(e.ui.fan_clean_days, c.ui.fan_clean_days);
   TEST_ASSERT_EQUAL_STRING("", c.hub_host);
   TEST_ASSERT_EQUAL(0, c.hub_port);
   TEST_ASSERT_EQUAL_STRING("", c.wifi_ssid);
@@ -985,7 +985,7 @@ void test_settings_worst_case_fits_buffer() {
   fill(c.wifi_pass, sizeof c.wifi_pass, 'p');
   strcpy(c.token, kTok);
   c.tz_offset_min = -720;
-  c.fan_clean_days = 30;
+  c.ui.fan_clean_days = 30;
 
   static char buf[Service::kBufSize];
   const size_t n = buildSettings(c, buf, sizeof buf);

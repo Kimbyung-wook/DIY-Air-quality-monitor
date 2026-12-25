@@ -56,6 +56,10 @@ struct Settings {
   // hub_enabled false: 허브로 push 안 함, 구독 안 받음, 허브(구독 주소)의 API 요청 거부 → 앱에서 오프라인
   bool wifi_enabled = true;
   bool hub_enabled = true;
+  // 센서 기능 (메뉴 › 센서 › 센서 기능, 0.4.1)
+  int fan_clean_days = 7;      // SEN68 자동 팬 청소 주기 (일), 0 = 끔 (REQ-SEN-13)
+  bool scd41_fast = false;     // SCD41 측정 간격: false 30초(저전력) / true 5초
+  bool scd41_asc = true;       // SCD41 CO2 자동 보정(ASC) 켬
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
@@ -109,7 +113,7 @@ constexpr NumberRange kAltitudeRange{0, 3000, 10};
 constexpr NumberRange kSleepTimeRange{0, 1430, 10};       // 분
 constexpr NumberRange kSleepBrightnessRange{5, 100, 5};
 constexpr NumberRange kTzRange{-720, 840, 15};            // 시간대 (분), 기본 +540
-constexpr NumberRange kFanCleanDaysRange{1, 30, 1};       // SEN68 팬 세정 주기 (일), 기본 7
+constexpr NumberRange kFanCleanDaysRange{0, 30, 1};       // SEN68 팬 청소 주기 (일), 기본 7, 0 = 끔
 constexpr NumberRange kFrcRange{400, 2000, 10};
 constexpr int kFrcDefaultPpm = 420;  // 실외 공기 기준
 

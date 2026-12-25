@@ -267,8 +267,8 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   if (old == nullptr || old->ui.altitude_m != st.altitude_m) hub().setAltitude(static_cast<uint16_t>(st.altitude_m));
   if (old == nullptr || old->sen68_temp_offset_c != c.sen68_temp_offset_c)
     hub().setSen68TempOffset(c.sen68_temp_offset_c);
-  if (old == nullptr || old->fan_clean_days != c.fan_clean_days)
-    hub().setFanCleanDays(static_cast<uint8_t>(c.fan_clean_days));
+  if (old == nullptr || old->ui.fan_clean_days != c.ui.fan_clean_days)
+    hub().setFanCleanDays(static_cast<uint8_t>(c.ui.fan_clean_days));
   g_dirty = true;
 }
 
@@ -786,7 +786,7 @@ void setup() {
   sensors::HubConfig hc;
   hc.altitude_m = static_cast<uint16_t>(conf.ui.altitude_m);
   hc.sen68_temp_offset_c = conf.sen68_temp_offset_c;
-  hc.fan_clean_days = static_cast<uint8_t>(conf.fan_clean_days);
+  hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
   g_hub_ptr = &sensors::setupSensors(hc);
   hub().setStateListener(onSensorState, nullptr);

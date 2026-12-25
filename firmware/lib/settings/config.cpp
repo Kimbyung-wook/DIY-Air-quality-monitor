@@ -36,6 +36,8 @@ enum Tag : uint8_t {
   kMenuTimeout = 23,     // i16 메인 복귀 초 (B1, 0.3.0 추가: 옛 저장값엔 없음 → 기본 30)
   kWifiEnabled = 24,     // u8 Wi-Fi 켬 (B11, 0.4.0 추가: 옛 저장값엔 없음 → 켬)
   kHubEnabled = 25,      // u8 허브 연결 켬 (B11, 0.4.0 추가: 옛 저장값엔 없음 → 켬)
+  kScd41Fast = 26,       // u8 SCD41 5초 간격 (0.4.1: 옛 저장값엔 없음 → 30초)
+  kScd41Asc = 27,        // u8 SCD41 자동 보정 (0.4.1: 옛 저장값엔 없음 → 켬)
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -138,12 +140,14 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kSleepEnd, ui.sleep_end_min, "sleep_end", Hhmm, &ui::kSleepTimeRange, nullptr, 0),
     AQ_FIELD(kSleepBrightness, ui.sleep_brightness_pct, "sleep_brightness_pct", Int, &ui::kSleepBrightnessRange, nullptr, 0),
     AQ_FIELD(kTzOffset, tz_offset_min, "tz_offset_min", Int, &ui::kTzRange, nullptr, 0),
-    AQ_FIELD(kFanCleanDays, fan_clean_days, "fan_clean_days", Int, &ui::kFanCleanDaysRange, nullptr, 0),
+    AQ_FIELD(kFanCleanDays, ui.fan_clean_days, "fan_clean_days", Int, &ui::kFanCleanDaysRange, nullptr, 0),
     AQ_FIELD(kMainLayout, ui.main_layout, "main_layout", Special, nullptr, nullptr, 0),  // "all"/"select"
     AQ_FIELD(kMainRows, ui.main_rows, "main_rows", Special, nullptr, nullptr, 0),        // 항목 키 4개
     AQ_FIELD(kTempSourceMode, ui.temp_source_mode, "temp_source_mode", Special, nullptr, nullptr, 0),  // "auto"…
     AQ_FIELD(kWifiEnabled, ui.wifi_enabled, "wifi_enabled", Bool, nullptr, nullptr, 0),  // B11
     AQ_FIELD(kHubEnabled, ui.hub_enabled, "hub_enabled", Bool, nullptr, nullptr, 0),     // B11
+    AQ_FIELD(kScd41Fast, ui.scd41_fast, "scd41_fast", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kScd41Asc, ui.scd41_asc, "scd41_asc", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
