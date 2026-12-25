@@ -166,7 +166,8 @@ for j, rxd, gp in (("JP14", "J13.7", GPIO[16]), ("JP15", "J14.5", GPIO[17])):
 # ------------------------------------------------ 4. 변형
 FIT = {}
 CHIP = {"SHT": ("U5", "J8"), "SGP": ("U7", "J7"), "SCD": ("U6", "J9", "J11")}
-NEED = {"ALT_BO": {"J8", "J9", "J10"}, "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
+NEED = {"ALT_BO": {"J7", "J8", "J9", "J10"},     # 안 A2 (2026-12-25): ALT_BO도 QT1 (J7) ← SHT45 보드. GH (J10)는 SEN68을 바로 이을 때를 위해 그대로
+         "ALT_SMT": {"U5", "U6", "J10"}, "BASE_BO": {"J7", "J8", "J10", "J14"}, "BASE_SMT": {"U5", "U7", "J10", "J14"}}
 SITES = {"J7", "J8", "J9", "J10", "J11", "J14", "U5", "U6", "U7"}
 # 예비 3.3V: 출력 패턴을 자르고 그 레일의 점퍼만 이으면 그 레일만 옮겨지고, 레귤레이터는 떨어지고, 전압 측정은 따라감
 for jp, r_, u, div in (("JP16", "R2", "U2", "R12.1"), ("JP17", "R3", "U3", RB), ("JP18", "R4", "U4", RC)):
@@ -199,6 +200,7 @@ for m in re.finditer(r'\(comp\s*\(ref "([^"]+)"\)(.*?)(?=\(comp\s|\(libparts)', 
     SILK[m[1]] = dict(x.split(" ", 1) for x in v[1].split(" | ")) if v else {}
 WHEN = {"": set(NEED), "DNP": set(), "HOLES": set(), "IF NO QT3": set(), "IF J11": set(), "BOARD ONLY": {"ALT_BO", "BASE_BO"}, "CHIP ONLY": {"ALT_SMT", "BASE_SMT"},
         "SEN68 ONLY": {"ALT_BO", "ALT_SMT"}, "SEN63C ONLY": {"BASE_BO", "BASE_SMT"}, "SEN68+BOARD": {"ALT_BO"}, "SEN63C+BOARD": {"BASE_BO"}, "SEN68+CHIP": {"ALT_SMT"}, "SEN63C+CHIP": {"BASE_SMT"}}
+SILK_WAIT = {("J7", "SEN63C+BOARD"): "BOARD ONLY"}     # 안 A2로 J7이 ALT_BO에도 실장 (2026-12-25)
 NOPART = {"LINKED": {f"R{k}" for k in (1, 2, 3, 4, 7, 8)} | {f"JP{k}" for k in (*range(1, 12), 14, 15)}, "OPEN": {"JP16", "JP17", "JP18"}}     # 부품 없는 자리
 POLAR = {*(f"C{k}" for k in (1, 2, 6, 7, 8, 9, 10, 11)), "Q1", *(f"U{k}" for k in range(1, 8)), *(f"J{k}" for k in (5, 7, 8, 9, 10, 11, 13, 14))}
 ok(POLAR == {r for r, s in SILK.items() if "POL" in s}, f"극성 표시: {sorted(POLAR ^ {r for r, s in SILK.items() if 'POL' in s})}")
@@ -207,6 +209,9 @@ ok(set(SILK) >= REFS and all(SILK[r].get("SIDE") for r in REFS), "Silk 칸이 �
 for r in sorted(REFS):
     e = SILK[r].get("EMPTY", "")
     if r in bomref:
+        if (r, e) in SILK_WAIT:      # 실크를 바꾸지 않기로 한 것 (사용자·PM 결정 대기). 바꾸면 이 줄을 지움
+            print(f"  △ {r}: 비움 표시 '{e}' → '{SILK_WAIT[r, e]}'로 바꿀 것 (실크, 결정 대기)")
+            continue
         ok(e in WHEN and WHEN[e] == {v for v in NEED if r in FIT[v]}, f"{r}: 비움 표시 '{e}' ≠ 실장 {sorted(v for v in NEED if r in FIT[v])}")
     else:
         ok(e == next((k for k, s in NOPART.items() if r in s), ""), f"{r}: 부품 없는 자리의 표시 '{e}'")

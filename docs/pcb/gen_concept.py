@@ -81,15 +81,17 @@ SEN_BO_TOP = SEN_BO_Z + 5.9
 SHT_BO_Z = SEN_BO_Z + BO_T + SPACER_SHT
 SHT_TOP = SHT_BO_Z + BO_T + QT_H
 SHT_CHIP = SHT_BO_Z + BO_T + 0.54
-# SHT45 + SEN6x 보드 묶음 (안 A1, 2026-12-25 사용자): v2처럼 뒷벽에 붙임. 브레이크아웃은 연선 커넥터로 잇으므로 PCB에 볼트로 달 필요 없음
+# 안 A2 (2026-12-25 사용자 확정 "둘 다 세우는 배치로 해줘", 손 케이스와 같음). 브레이크아웃은 연선 커넥터로 잇으므로 PCB에 볼트로 달지 않음
 # (PCB 볼트 구멍 4개는 다시 배선하지 않도록 그대로 두고 "선택", BASE의 SGP40 + SHT45 볼트 묶음도 같은 구멍).
-# SHT45가 뒷벽 (바깥 공기 구멍)에 먼저 붙고 SEN6x 보드가 안쪽. 부품면은 둘 다 PCB 쪽, SEN6x 보드 GH는 SEN68 쪽 (docs/gen_fold_case_draft.py STACK_*)
-STACK_XY = (0.3, 0.9)             # 옆벽과 0.3 → SEN68까지 6.1
-STACK_GAP = 5.0                   # SHT45 부품면 ↔ SEN6x 보드 뒷면 (핀헤더, v2 사용자 값). 실측 필요
+# SHT45 보드는 뒷벽 왼쪽 (바깥 공기 구멍)에 테이프 ㄷ자, SEN6x 보드는 SEN68 왼쪽 긴 옆면에 세워 테이프 (부품면은 SHT45 쪽, GH 변이 PCB 쪽).
+# 보드끼리는 안 이음: SHT45 QT → PCB QT1, SEN6x 보드 QT → PCB QT2. ~~안 A1: 두 보드를 핀헤더로 겹쳐 뒷벽에~~ 버림 (concept.md 1.13)
+STACK_XY = (0.3, 0.9)             # SHT45 보드 (뒷벽). 옆벽과 0.3, 오른쪽으로 가면 옆 공기 길이 줄어듦
 STACK_SHT_Z = WALL_IN - TAPE - BO_T                # SHT45 판 부품면 (PCB 쪽)
 STACK_SHT_CHIP = STACK_SHT_Z - 0.54
-STACK_BRK_Z = STACK_SHT_Z - STACK_GAP - BO_T       # SEN6x 보드 부품면
-STACK_BOT = STACK_BRK_Z - (5.9 - BO_T)             # SEN6x 보드 GH·QT 끝
+SIDE_Z0 = 28.0                    # SEN6x 보드 GH 변 (PCB 쪽 끝). 둘 수 있는 범위 26.0 (PCB 뒷면 + 케이블 타이 띠 1.1 가정 + GH 플러그 3) ~ 약 29.5 (점퍼 캡 ↔ SHT45 보드 부품면)
+SIDE_Z1 = SIDE_Z0 + BO_W          # 짧은 변 17.78이 깊이 방향, 긴 변 25.4는 Y (SHT45 보드와 같은 Y)
+SIDE_PIN_Z = SIDE_Z0 + 14.4       # 핀 줄 (GH 변에서 14.4, docs/parts/sen6x_breakout): VIN–3Vo 점퍼 캡
+SIDE_GH_H, SIDE_CAP = 4.3, 8.5    # GH 높이, 핀헤더 2.5 + 점퍼 캡 6 (가정)
 # SCD41 (DEC-PCB-08): 1순위 = QT 달린 보드 (Adafruit SCD-41 5190)를 사서 볼트, 2순위 = 보유 4핀 모듈을 1×4 소켓에
 SPACER_SCD = 12.0       # SEN6x 보드의 케이블 위로
 SCD_BZ = PCB_BACK + SPACER_SCD
@@ -153,7 +155,10 @@ BOLTS_SCD = [(AD_SCD[0] + x, AD_SCD[1] + y) for x in (2.54, 22.86) for y in (2.5
 SEN_AREA = (24.2, 0.5, 25.6, 55.2, "dash")
 ZE07 = ("ZE07 (2.0 소켓)", *ZE_XY, 22.4, 25.4, "solid")
 SHT_BO = ("SHT45 보드|(볼트)", *SHT_XY, BO_W, BO_H, "solid")
-STACK_BO = ("SHT45 + SEN6x 묶음|(뒷벽에 붙음)", *STACK_XY, BO_W, BO_H, "dash")
+SIDE_PCB = SEN_AREA[0] - TAPE - BO_T     # SEN6x 보드 부품면 X 21.6
+SIDE_Y = (STACK_XY[1], STACK_XY[1] + BO_H)
+STACK_BO = ("SHT45 보드|(뒷벽)", *STACK_XY, BO_W, BO_H, "dash")
+SIDE_BO = ("SEN6x 보드 (뒷벽 SEN68 옆면에 세움)", SIDE_PCB, SIDE_Y[0], SEN_AREA[0] - SIDE_PCB, BO_H, "dash")     # 판 + 테이프 (부품은 SHT45 쪽으로 4.3, SHT45 부품보다 PCB 쪽 깊이)
 # 기본안: SEN63C는 GH에 바로 잇고, SHT45 보드 아래에 SGP40 보드 (Adafruit 4829, 외곽·구멍이 SHT45 보드와 같음)를 QT1로
 SHT_SGP_BO = ("SHT45 보드|+ SGP40 보드|(겹쳐 볼트)", *SHT_XY, BO_W, BO_H, "solid")
 SCD_BO = ("SCD41 보드 (Adafruit 5190)", *AD_SCD, "solid")
@@ -189,8 +194,8 @@ SMT_SCD = [(*c, "solid") for c in (SCD_CHIP_SITE, SCD_0R)]
 GH_ITEM = (*GH_SITE, "solid")
 # 변형 이름 → (채우는 것, 그 변형에서 비우는 자리)
 VARIANTS = {
-    "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), STACK_BO, SCD_BO, ZE07, QT2, QT3, GH_ITEM],       # SEN68은 GH에 바로 (기본)
-               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, SGP[:5], QT1[:5]]),
+    "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), STACK_BO, SIDE_BO, SCD_BO, ZE07, QT1, QT2, QT3],       # 안 A2: QT1 ← SHT45, QT2 ← SEN6x 보드. SEN68은 SEN6x 보드 GH로 (PCB GH J10은 비움)
+               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, SGP[:5], GH_SITE[:5]]),
     "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD + [(*c, "solid") for c in CHIP_C[:2]], [SCD_SOCK, SWAP, QT1[:5], QT2[:5], QT3[:5]]),
     "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_SGP_BO, ZE07, QT1, QT2, ZE08, ZE08_CN, GH_ITEM],
                 [SHT_CHIP_SITE, SHT_0R, SGP[:5]]),
@@ -207,7 +212,7 @@ SOCKETS = {
     ZE07[0]: [("2.0 줄1", 0.8, ZE_XY[1] + 0.3, 22.4, 2.0), ("2.0 줄2", 0.8, ZE_XY[1] + 23.1, 22.4, 2.0)],
 }
 HOLES = [  # 뒷벽 개구부 (X, Y 중심, 지름)
-    ((STACK_XY[0] + SHT_XY[0] + BO_W) / 2, SHT_XY[1] + BO_H / 2, 10),     # 묶음 칩 (X 9.2)과 BASE 볼트 SHT45 칩 (12.2)을 함께 덮음
+    ((STACK_XY[0] + SHT_XY[0] + BO_W) / 2, SHT_XY[1] + BO_H / 2, 10),     # 뒷벽 SHT45 칩 (X 9.2, 안 A2)과 BASE 볼트 SHT45 칩 (12.2)을 함께 덮음
     (*SCD_C, 10),   # 칩 자리 (69.45)·모듈 센서 (X 34.8)까지 쓰려면 가로 13 × 세로 15.5 긴 구멍
     (ZE_XY[0] + 11.2, ZE_XY[1] + 12.7, 12),
 ]
@@ -307,7 +312,7 @@ def descend():
     sweep = lambda mv, fx: mv[2] < fx[3] - 1e-6 and cut(mv, fx, 0) and cut(mv, fx, 4)  # noqa: E731
     sol, out = solids(), []
     fix = sol.pop("SEN6x 본체")
-    stack = sol.pop("뒷벽 묶음")      # ALT_BO만: 뒷벽에 붙어 고정 (볼트 SHT45·SGP40·BASE 케이블과는 함께 안 씀)
+    wall = {n: sol.pop(n) for n in list(sol) if n.startswith("벽 ")}      # ALT_BO만 (안 A2): 뒷벽·SEN68에 붙어 고정 (볼트 SHT45·SGP40·BASE 케이블과는 함께 안 씀)
     for n in ("옆벽", "뚜껑", "뒷벽"):
         sol.pop(n)
     x, y = MOD_XY
@@ -327,13 +332,15 @@ def descend():
         sol[f"시험 핀 {n} 리드 끝"] = (x - 0.85, x + 0.85, y - 0.85, y + 0.85, PCB_BACK, PCB_BACK + R_TAIL)
     for z in R_ZONES:
         sol[f"{z[0]} 리드 끝"] = (z[1], z[1] + z[3], z[2], z[2] + z[4], PCB_BACK, PCB_BACK + R_TAIL)
-    for k, cs in cables().items():      # 꽂힌 채 내려오는 케이블
-        sol.update({f"케이블 {k} {n}": c for n, c in cs.items()})
+    for k, cs in cables().items():      # 꽂힌 채 내려오는 케이블 (뒷벽 보드에서 나오는 것은 뒷벽과 같이 고정)
+        sol.update({f"케이블 {k} {n}": c for n, c in cs.items() if not n.startswith("벽 ")})
+        wall.update({f"케이블 {n}": c for n, c in cs.items() if n.startswith("벽 ")})
     for n, a in sol.items():
         if sweep(a, fix):
             out.append(f"{n} × SEN6x 몸체")
-        if sweep(a, stack) and not any(w in n for w in ("SHT45 보드", "SGP40 보드", "서포트 SHT45", "BASE_BO", "묶음")):
-            out.append(f"{n} × 뒷벽 묶음")
+        for m, w in wall.items():
+            if sweep(a, w) and not any(v in n for v in ("SHT45 보드", "SGP40 보드", "서포트 SHT45", "BASE_BO")):
+                out.append(f"{n} × {m}")
         for r, *q in ribs():
             if (sweep(a, q) if r.startswith("아래") else sweep(q, a)):      # 위 격벽은 뚜껑과 함께 내려옴
                 out.append(f"{n} × 격벽 {r}")
@@ -350,6 +357,21 @@ def descend():
 PLUG = 3.0              # 케이블이 나오는 쪽에 비울 길이 = 플러그 돌출 + 굽힘. 사용자 실물 확인 "약 3mm만 있어도 되더라. 선이 부드러워서 잘 휘어" (2026-12-25, ~~7 가정~~)
 
 
+def wall_parts():
+    """안 A2: 뒷벽에 붙어 같이 움직이는 브레이크아웃 (SEN68 본체는 따로). (X0, X1, Y0, Y1, Z0, Z1)"""
+    x0, y0 = STACK_XY
+    cx, (sy0, sy1) = x0 + BO_W / 2, SIDE_Y
+    yc = (sy0 + sy1) / 2
+    return {
+        "SHT45 보드": (x0, x0 + BO_W, y0, y0 + BO_H, STACK_SHT_Z, WALL_IN),                  # 판 + 테이프
+        "SHT45 QT·칩": (cx - 3, cx + 3, y0, y0 + BO_H, STACK_SHT_Z - QT_H, STACK_SHT_Z),
+        "SEN6x 보드": (SIDE_PCB, SEN_AREA[0], sy0, sy1, SIDE_Z0, SIDE_Z1),                    # 판 + 테이프
+        "SEN6x QT·부품": (SIDE_PCB - QT_H, SIDE_PCB, sy0, sy1, SIDE_Z0, SIDE_Z1),
+        "SEN6x GH": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - 5.5, yc + 5.5, SIDE_Z0, SIDE_Z0 + 4.5),
+        "SEN6x 점퍼 캡": (SIDE_PCB - SIDE_CAP, SIDE_PCB - QT_H, yc + 3.81 - 2.55, yc + 3.81 + 2.55, SIDE_PIN_Z - 1.3, SIDE_PIN_Z + 1.3),
+    }
+
+
 def solids():
     """뒷면 입체 상자 (이름: (X0, X1, Y0, Y1, Z0, Z1)). ZE07 캔은 외접 상자라 실제보다 조금 큼."""
     def b(x, y, w, h, z0, z1):
@@ -362,7 +384,7 @@ def solids():
         "SGP40 보드": b(*SHT_XY, BO_W, BO_H, SEN_BO_Z, SEN_BO_Z + BO_T + QT_H),
         "SHT45 보드": b(*SHT_XY, BO_W, BO_H, SHT_BO_Z, SHT_TOP),
         "SCD41 보드": b(*AD_SCD, SCD_BZ, SCD_TOP),
-        "뒷벽 묶음": b(*STACK_XY, BO_W, BO_H, STACK_BOT, WALL_IN),
+        **{f"벽 {n}": v for n, v in wall_parts().items()},
         "ZE08": b(*ZE08_XY, ZE08_W, ZE08_H, ZE08_Z, ZE08_TOP),
         "GH 커넥터": b(*GH_SITE[1:], PCB_BACK, PCB_BACK + 4.3),
         "ZE08 커넥터": b(*ZE08_CN[1:5], PCB_BACK, PCB_BACK + 5.0),
@@ -379,11 +401,13 @@ def cables():
     up = lambda q: (q[1] + 0.9, q[1] + 5.9, q[2] + 1, q[2] + 3.4, PCB_BACK + BM_H, PCB_BACK + BM_H + PLUG)  # noqa: E731
     qy = AD_SCD[1] + 11.43
     sx, sy = STACK_XY
+    zc, yc = (SIDE_Z0 + SIDE_Z1) / 2, (SIDE_Y[0] + SIDE_Y[1]) / 2
     alt = {
-        "QT2": up(QT2), "QT3": up(QT3),
-        "묶음 QT": (sx + BO_W / 2 - 2.5, sx + BO_W / 2 + 2.5, sy + BO_H, sy + BO_H + PLUG, STACK_BRK_Z - QT_H, STACK_BRK_Z),     # SEN6x 보드 위 QT → PCB QT2
-        "묶음 GH": (sx + BO_W, sx + BO_W + PLUG, sy + 7.2, sy + 18.2, STACK_BOT, STACK_BRK_Z),     # SEN68 케이블, 플러그 뒤에서 PCB 쪽으로 꺾음
-        "SEN68 케이블 (옆)": (SEN_AREA[0] - PLUG, SEN_AREA[0], 17.0, 32.0, PCB_BACK + SEN68_GAP, PCB_BACK + SEN68_GAP + 5),   # 커넥터가 몸체 안 → 옆 또는 PCB 쪽 중 한쪽만 비면 됨 (사용자). A1은 옆 (왼쪽 긴 변)
+        "QT1": up(QT1), "QT2": up(QT2), "QT3": up(QT3),
+        "벽 SHT45 QT → QT1": (sx + BO_W / 2 - 2.5, sx + BO_W / 2 + 2.5, sy + BO_H, sy + BO_H + PLUG, STACK_SHT_Z - QT_H, STACK_SHT_Z),
+        "벽 SEN6x QT → QT2": (SIDE_PCB - QT_H, SIDE_PCB, SIDE_Y[1], SIDE_Y[1] + PLUG, zc - 2.5, zc + 2.5),
+        "벽 SEN6x GH 플러그": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - 5.5, yc + 5.5, SIDE_Z0 - PLUG, SIDE_Z0),     # SEN68 케이블, PCB 쪽으로
+        "벽 SEN68 케이블 (PCB 쪽 틈)": (SIDE_PCB, 32.5, yc + 1.0, 22.0, PCB_BACK + SEN68_GAP - 1.4, PCB_BACK + SEN68_GAP),   # 면 B 커넥터 → 틈 3.2 → GH. 옆은 SEN6x 보드가 막음 (사용자: 둘 중 한쪽만 비면 됨)
         "SCD41 보드 QT": (AD_SCD[0] + AD_SCD[2], AD_SCD[0] + AD_SCD[2] + PLUG, qy - 2.5, qy + 2.5, SCD_BZ + BO_T, SCD_BZ + BO_T + QT_H),
     }
     base = {
@@ -393,7 +417,7 @@ def cables():
     }
     base["ZE08 케이블"] = (ZE08_XY[0] + ZE08_W, ZE08_XY[0] + ZE08_W + PLUG, ZE08_C[1] - 5.3, ZE08_C[1] + 5.3, ZE08_Z + ZE08_PCB, ZE08_Z + ZE08_PCB + 3.4)
     base["ZE08 PCB 플러그"] = (ZE08_CN[1], ZE08_CN[1] + ZE08_CN[3], ZE08_CN[2], ZE08_CN[2] + ZE08_CN[4], PCB_BACK + 5, PCB_BACK + 5 + PLUG)
-    return {"ALT_BO": alt, "BASE_BO": base}       # ALT_BO: SEN68은 묶음 GH로 (PCB GH J10은 비움)
+    return {"ALT_BO": alt, "BASE_BO": base}       # ALT_BO: SEN68은 SEN6x 보드 GH로 (PCB GH J10은 비움)
 
 
 def cable_check():
@@ -402,14 +426,16 @@ def cable_check():
         return min(min(a[i + 1], b[i + 1]) - max(a[i], b[i]) for i in (0, 2, 4))
     out = []
     for k, cs in cables().items():
-        skip = {"ALT_BO": ("ZE08", "ZE08 커넥터", "SGP40 보드", "SHT45 보드", "SEN6x 보드"), "ALT_BO+SEN6x 보드": ("ZE08", "ZE08 커넥터", "SGP40 보드"), "BASE_BO": ("SCD41 보드", "SEN6x 보드", "뒷벽 묶음")}[k]
+        skip = {"ALT_BO": ("ZE08", "ZE08 커넥터", "SGP40 보드", "SHT45 보드", "SEN6x 보드"), "ALT_BO+SEN6x 보드": ("ZE08", "ZE08 커넥터", "SGP40 보드"), "BASE_BO": ("SCD41 보드", "SEN6x 보드", *(f"벽 {n}" for n in wall_parts()))}[k]
         sol = {n: v for n, v in solids().items() if n not in skip}
         names = list(cs)
         for i, n in enumerate(names):
-            out += [f"{k}: {n} × {m} ({cut(cs[n], v):.1f})" for m, v in sol.items() if cut(cs[n], v) > 1e-6]
+            out += [f"{k}: {n} × {m} ({cut(cs[n], v):.1f})" for m, v in sol.items() if cut(cs[n], v) > 1e-6
+                    and not (n.startswith("벽 ") and m.startswith("벽 ") and n.split()[1] == m.split()[1])]     # 제 커넥터에서 나오는 플러그
             out += [f"{k}: {n} × {m} 케이블 ({cut(cs[n], cs[m]):.1f})" for m in names[i + 1:] if cut(cs[n], cs[m]) > 1e-6]
         ns = list(sol)
-        out += [f"{k}: {a} × {b} ({cut(sol[a], sol[b]):.1f})" for i, a in enumerate(ns) for b in ns[i + 1:] if cut(sol[a], sol[b]) > 1e-6]
+        out += [f"{k}: {a} × {b} ({cut(sol[a], sol[b]):.1f})" for i, a in enumerate(ns) for b in ns[i + 1:] if cut(sol[a], sol[b]) > 1e-6
+                and not (a.startswith("벽 ") and b.startswith("벽 ") and a.split()[1] == b.split()[1])]     # 한 보드의 판 ↔ 부품
     return out
 
 
@@ -485,13 +511,14 @@ def section():
         o.append(rect(zb, fy(y + 2.5), SHT_BO_Z - zb, 5, "dash", ox, oy))
     for z in (SEN_BO_Z, SHT_BO_Z):
         o.append(rect(z, fy(y0 + BO_H), BO_T, BO_H, "dash", ox, oy))
-    # 안 A1: SHT45 + SEN6x 보드 묶음을 뒷벽에 붙임 (기본, ALT_BO)
-    for z in (STACK_SHT_Z, STACK_BRK_Z):
-        o.append(rect(z, fy(y0 + BO_H), BO_T, BO_H, "solid", ox, oy))
+    # 안 A2: SHT45 보드는 뒷벽, SEN6x 보드는 SEN68 옆면에 세움 (기본, ALT_BO). 옆에서 보면 SEN6x 보드 면이 보임
+    o.append(rect(STACK_SHT_Z, fy(y0 + BO_H), BO_T, BO_H, "solid", ox, oy))
     o.append(rect(STACK_SHT_Z - 0.54, fy(y0 + BO_H / 2 + 0.75), 0.54, 1.5, "solid", ox, oy))
-    o.append(rect(STACK_BOT, fy(y0 + 18.2), STACK_BRK_Z - STACK_BOT, 11, "solid", ox, oy))
+    o.append(rect(SIDE_Z0, fy(SIDE_Y[1]), BO_W, BO_H, "solid", ox, oy))
+    o.append(rect(SIDE_Z0 - PLUG, fy(SIDE_Y[0] + BO_H / 2 + 5.5), PLUG, 11, "dash", ox, oy))
+    o.append(text(SIDE_Z0 + BO_W / 2, fy(SIDE_Y[0] + BO_H / 2), "SEN6x", 9, "middle", ox, oy))
     xt = WALL_IN + WALL_T + 1
-    o.append(text(xt, fy(y0 + BO_H / 2 + 4), f"← SHT45 + SEN6x 묶음 (뒷벽, 칩 Z {STACK_SHT_CHIP:.1f})", 10, "start", ox, oy))
+    o.append(text(xt, fy(y0 + BO_H / 2 + 4), f"← SHT45 (뒷벽, 칩 Z {STACK_SHT_CHIP:.1f}) · SEN6x 보드 (SEN68 옆면)", 10, "start", ox, oy))
     o.append(text(xt, fy(y0 + 4), "← 파선: PCB에 볼트 (선택, 기본안)", 10, "start", ox, oy))
     for _, y in BOLTS_SCD[:2]:
         o.append(rect(zb, fy(y + 2.5), SPACER_SCD, 5, "dash", ox, oy))
@@ -528,7 +555,7 @@ def section():
     rows = [
         f"TFT 뒷면 {TFT_BACK} · 핀 끝 {TFT_PIN_TIP}",
         f"TFT 기판 뒷면 {TFT_PCB_BACK} + 틈 {MCU_GAP:.1f} + MCU 쌓기 {MCU_STACK:.1f} → PCB 앞면 {PCB_FRONT:.1f}",
-        f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET}) · SHT45 + SEN6x 묶음 {STACK_BOT:.1f}~{WALL_IN:.1f} (뒷벽) · SCD41 보드 끝 {SCD_TOP:.1f} (보유 모듈 {SCD_M_TOP:.1f})",
+        f"ZE07 캔 끝 {ZE_TOP:.1f} (소켓 {ZE_SOCKET}) · SHT45 보드 {STACK_SHT_Z - QT_H:.1f}~{WALL_IN:.1f} (뒷벽) · SEN6x 보드 {SIDE_Z0:g}~{SIDE_Z1:.1f} (SEN68 옆면) · SCD41 보드 끝 {SCD_TOP:.1f} (보유 모듈 {SCD_M_TOP:.1f})",
         f"뒷벽 안쪽 {WALL_IN:.1f} → 바깥면 {WALL_IN + WALL_T:.1f} (지금 판3 53.25~55.95)",
         "Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)",
     ]
@@ -734,10 +761,11 @@ def hold():
             t(37, 38, "SEN68", 11, "middle")
             sx = STACK_XY[0]
             r(sx, sx + BO_W, STACK_SHT_Z, STACK_SHT_Z + BO_T)
-            r(sx, sx + BO_W, STACK_BRK_Z, STACK_BRK_Z + BO_T)
-            r(sx + BO_W - 4.5, sx + BO_W, STACK_BOT, STACK_BRK_Z)
-            r(sx + BO_W, sx + BO_W + PLUG, STACK_BOT + 0.3, STACK_BRK_Z - 0.3, "dash")
-            t(sx + 8.9, STACK_BRK_Z - 1.2, "SHT45 + SEN6x 묶음 (뒷벽)", 8, "middle")
+            r(SIDE_PCB, SIDE_PCB + BO_T, SIDE_Z0, SIDE_Z1)
+            r(SIDE_PCB - SIDE_GH_H, SIDE_PCB, SIDE_Z0, SIDE_Z0 + 4.5)
+            r(SIDE_PCB - SIDE_GH_H, SIDE_PCB, SIDE_Z0 - PLUG, SIDE_Z0, "dash")
+            t(sx + 8.9, STACK_SHT_Z - 1.0, "SHT45 (뒷벽)", 8, "middle")
+            t(SIDE_PCB - 1, SIDE_Z0 + 9, "SEN6x", 8, "end")
             o.append(arrow(25.5, -7, 25.5, -3.4, ox, oy))
             t(27, -4.5, "누름")
         else:
@@ -768,8 +796,9 @@ if __name__ == "__main__":
     for n, z in (("ZE07", ZE_TOP), ("SHT45 보드", SHT_TOP), ("SEN6x 보드", SEN_BO_TOP),
                  ("SCD41 보드 (5190)", SCD_TOP), ("SCD41 보유 모듈 (소켓)", SCD_M_TOP), ("ZE08", ZE08_TOP)):
         print(f"  {n} 끝 {z:.1f}, 뒷벽까지 {WALL_IN - z:+.1f}")
-    print("개구부 중심", [(round(x, 1), round(y, 1), d) for x, y, d in HOLES], "SHT45 칩 ↔ 뒷벽: 볼트 (BASE)", round(WALL_IN - SHT_CHIP, 1), "· 뒷벽 묶음", round(WALL_IN - STACK_SHT_CHIP, 1))
-    print(f"뒷벽 묶음 (안 A1): X {STACK_XY[0]}~{STACK_XY[0] + BO_W:.1f}, Z {STACK_BOT:.1f}~{WALL_IN:.1f}, SEN6x 보드 GH ↔ SEN68 {SEN_AREA[0] - STACK_XY[0] - BO_W:.1f} (플러그 + 굽힘 {PLUG})")
+    print("개구부 중심", [(round(x, 1), round(y, 1), d) for x, y, d in HOLES], "SHT45 칩 ↔ 뒷벽: 볼트 (BASE)", round(WALL_IN - SHT_CHIP, 1), "· 뒷벽 (안 A2)", round(WALL_IN - STACK_SHT_CHIP, 1))
+    print(f"안 A2: SHT45 보드 X {STACK_XY[0]}~{STACK_XY[0] + BO_W:.1f} (뒷벽), SEN6x 보드 X {SIDE_PCB - SIDE_GH_H:.1f}~{SEN_AREA[0]:.1f} Z {SIDE_Z0:g}~{SIDE_Z1:.2f} (SEN68 옆면), "
+          f"옆 공기 길 {SIDE_PCB - STACK_XY[0] - BO_W:.2f}, GH 플러그 {PLUG} 끝 ↔ PCB {SIDE_Z0 - PLUG - PCB_BACK:.2f}, 점퍼 캡 ↔ SHT45 부품면 {STACK_SHT_Z - SIDE_PIN_Z - 1.3:.2f}")
     print("겹침:", overlaps() or "없음")
     print("내리는 길·금지 띠:", descend() or "없음")
     print(f"케이블 자리 (플러그 + 굽힘 {PLUG}):", cable_check() or "없음")

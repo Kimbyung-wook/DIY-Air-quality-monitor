@@ -19035,7 +19035,7 @@
 				(justify mirror)
 			)
 		)
-		(property "Fit" "BASE_BO"
+		(property "Fit" "ALT_BO, BASE_BO"
 			(at 0 0 180)
 			(layer "B.Fab")
 			(hide yes)
@@ -19050,7 +19050,7 @@
 		)
 		(path "/ecfa1f24-eaa9-567f-a2ff-47e3b3fe4c95/b2c68398-97da-5f9e-9488-10e53ad92856")
 		(sheetname "/5. I2C 커넥터 (3.3V)와 SDA·SCL 바꿈 자리/")
-		(attr smd dnp)
+		(attr smd)
 		(duplicate_pad_numbers_are_jumpers no)
 		(fp_line
 			(start -3.11 -1.11)

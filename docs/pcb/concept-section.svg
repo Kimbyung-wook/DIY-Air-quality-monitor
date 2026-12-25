@@ -32,10 +32,11 @@
 <rect x='314.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='362.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='398.6' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='365.6' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='395.9' y='428.2' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='344.1' y='404.5' width='21.5' height='55.0' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='431.6' y='412.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 + SEN6x 묶음 (뒷벽, 칩 Z 45.2)</text>
+<rect x='310.0' y='368.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='295.0' y='404.5' width='15.0' height='55.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='354.4' y='432.0' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x</text>
+<text x='431.6' y='412.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 (뒷벽, 칩 Z 45.2) · SEN6x 보드 (SEN68 옆면)</text>
 <text x='431.6' y='475.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 파선: PCB에 볼트 (선택, 기본안)</text>
 <rect x='284.1' y='160.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='284.1' y='71.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -67,7 +68,7 @@
 <text x='350.0' y='550.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>센서 칸 공기 (아래 → 위)</text>
 <text x='170.0' y='590.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 뒷면 5.6 · 핀 끝 10.9</text>
 <text x='170.0' y='612.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>TFT 기판 뒷면 2.6 + 틈 4.0 + MCU 쌓기 14.6 → PCB 앞면 21.2</text>
-<text x='170.0' y='635.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>ZE07 캔 끝 45.4 (소켓 4.3) · SHT45 + SEN6x 묶음 34.8~48.3 (뒷벽) · SCD41 보드 끝 42.9 (보유 모듈 41.7)</text>
+<text x='170.0' y='635.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>ZE07 캔 끝 45.4 (소켓 4.3) · SHT45 보드 42.8~48.3 (뒷벽) · SEN6x 보드 28~45.8 (SEN68 옆면) · SCD41 보드 끝 42.9 (보유 모듈 41.7)</text>
 <text x='170.0' y='657.5' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>뒷벽 안쪽 48.3 → 바깥면 51.3 (지금 판3 53.25~55.95)</text>
 <text x='170.0' y='680.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>Z = 앞벽 안쪽에서 mm, 모두 어림 (실측·부품 선정 뒤 case-cad가 계산)</text>
 </svg>

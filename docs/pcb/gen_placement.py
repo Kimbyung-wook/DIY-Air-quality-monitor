@@ -196,7 +196,8 @@ def draw(side, parts):
         text(X(36.5), Y(10.3), "SEN68|(뒷벽에 붙음, PCB와 3.2 떨어짐)", font(30), "#c0392b")
         z = g.ZE07
         dashed(bx(z), "#6c3fa0"), text(X(8.0), Y(46.5), "ZE07-CO|(소켓에 꽂음)", font(30), "#6c3fa0")
-        dashed(bx(g.STACK_BO), "#0b7285"), text(X(9.2), Y(6.5), "SHT45 + SEN6x 묶음|(뒷벽에 붙음,|볼트 구멍은 선택)", font(26), "#0b7285")
+        dashed(bx(g.STACK_BO), "#0b7285"), text(X(9.2), Y(6.5), "SHT45 보드|(뒷벽에 붙음,|볼트 구멍은 선택)", font(26), "#0b7285"),
+        dashed(bx(g.SIDE_BO), "#0b7285"), text(X(22.9), Y(30.5), "SEN6x|(세움)", font(22), "#0b7285")
         dashed((g.AD_SCD[0], g.AD_SCD[1], g.AD_SCD[0] + g.AD_SCD[2], g.AD_SCD[1] + g.AD_SCD[3]), "#b35c00")
         text(X(15.5), Y(80.8), "SCD41 보드 / ZE08|(볼트, 같은 자리)", font(26), "#b35c00")
         dashed((g.ZE08_XY[0], g.ZE08_XY[1], g.ZE08_XY[0] + g.ZE08_W, g.ZE08_XY[1] + g.ZE08_H), "#b35c00", 3)

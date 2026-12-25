@@ -378,8 +378,8 @@ W, HH = 130.81, 66.04
 X0 = [10.16, 143.51, 276.86]
 QTP = dict(fp="Connector_JST:JST_SH_BM04B-SRSS-TB_1x04-1MP_P1.00mm_Vertical", MPN="BM04B-SRSS-TB(LF)(SN)", LCSC="C160390", Manufacturer="JST")
 for i, (ref, val, rail, jps, fit, t) in enumerate((
-        ("J7", "QT1 SGP40 보드", "+3V3_B", ("JP2", "JP3"), [V[2]], "QT1 (3.3V 레일 B): SGP40 보드"),
-        ("J8", "QT2 SHT45 보드", "+3V3_B", ("JP4", "JP5"), BO, "QT2 (3.3V 레일 B): SHT45 보드"),
+        ("J7", "QT1 SGP40 보드", "+3V3_B", ("JP2", "JP3"), [V[0], V[2]], "QT1 (3.3V 레일 B): SGP40 보드 / ALT_BO는 SHT45 보드 (안 A2)"),
+        ("J8", "QT2 SHT45 보드", "+3V3_B", ("JP4", "JP5"), BO, "QT2 (3.3V 레일 B): SHT45 보드 / ALT_BO는 SEN6x 보드 (안 A2)"),
         ("J9", "QT3 SCD41 보드", "+3V3_C", ("JP6", "JP7"), [V[0]], "QT3 (3.3V 레일 C): SCD41 보드"))):
     s.frame(X0[i], 12.7, W, HH, t)
     swap_conn(s, X0[i], 12.7, "QT_1x04", ref, val, jps, rail=rail, fit=fit, **QTP)
@@ -509,14 +509,14 @@ for i, sh in enumerate(P.sheets):
     root.subsheet(sh, 20.32 + 99.06 * (i % 4), 35.56 + 45.72 * (i // 4), 83.82, 25.4, str(i + 2))
 root.text(20, 14, "PCB판 회로도 초안 (ERC까지, 레이아웃 전)", 4, True)
 root.text(20, 125, "변형 (KiCad 실장 변형 4개, 기본 ALT_BO)", 2.6, True, "20 60 140 1")
-root.text(20, 132, "ALT_BO : SEN68 구성, 브레이크아웃 — GH (SEN68) + QT2 (SHT45) + QT3 (SCD41 보드)\n"
+root.text(20, 132, "ALT_BO : SEN68 구성, 브레이크아웃 — QT1 (SHT45) + QT2 (SEN6x 보드 → SEN68) + QT3 (SCD41 보드), GH는 바로 이을 때만 (안 A2)\n"
           "ALT_SMT : SEN68 구성, 칩 실장 — GH + SHT45 칩 + SCD41 칩\n"
           "BASE_BO : SEN63C 조합, 브레이크아웃 — GH (SEN63C) + QT1 (SGP40) + QT2 (SHT45) + ZE08\n"
           "BASE_SMT : SEN63C 조합, 칩 실장 — GH + SHT45 칩 + SGP40 칩 + ZE08\n"
           "부품마다 Fit 칸에 실장하는 변형 이름이 있음", 2)
 root.text(20, 164, "PM 임시 기본값 (사용자 확정 아님, 실장 목록만 바꾸면 됨)", 2.6, True, "180 60 0 1")
 root.text(20, 171, "D5 레귤레이터: 보유 모듈 HW-764 + 470uF (5V 핀 4.7V 이상일 때). TLV1117LV33·보유 칩도 같은 자리 (시트 1)\n"
-          "D22 SEN68: GH에 바로 꽂음. QT4 + 레벨 시프터는 뺌 (2026-12-25)\n"
+          "D22 SEN68: 사용자 확정 안 A2 (2026-12-25) — SEN6x 보드를 SEN68 옆면에 세워 QT2로. GH 바로도 됨. QT4 + 레벨 시프터는 뺌\n"
           "D27 PCB에 BOOT·EN 버튼 없음. 왼쪽 시험 핀으로 (시트 2)\n"
           "D28 1×4 소켓 전원 순서: 0Ω 2개의 방향 (시트 5)", 2)
 root.text(20, 200, "전원: USB-C (NodeMCU) → +5V_MCU → R1 (패턴) → +5V → 레귤레이터 A·B·C → +3V3_A·B·C. +3V3_MCU는 보드 자체 레귤레이터\n"

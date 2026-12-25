@@ -1,4 +1,4 @@
-"""안 A2 (손 케이스 배치): SHT45 보드는 뒷벽 왼쪽, SEN6x 보드는 SEN68 왼쪽 긴 옆면에 세워 붙임.
+"""안 A2 (확정 2026-12-25, 손 케이스와 같은 배치): SHT45 보드는 뒷벽 왼쪽, SEN6x 보드는 SEN68 왼쪽 긴 옆면에 세워 붙임.
 
 실행: python docs/pcb/gen_side_mount.py → concept-side-mount.svg (PNG는 pymupdf로)
 값은 gen_concept.py에서 가져옴 (PCB b600f21 그대로). 좌표: 앞에서 본 X 오른쪽, Y 위, Z 앞벽 안쪽에서 뒤로.
@@ -18,7 +18,7 @@ S_COMP = S_PCB - QT_H                    # QT 끝 42.78
 # SEN6x 보드: SEN68 왼쪽 면에 테이프 1.0
 SEN_X = g.SEN_AREA[0]                    # 24.2
 B_PCB = SEN_X - g.TAPE - BT              # 부품면 X 21.6
-B_Z0 = 27.5                              # GH 변 (PCB 쪽 끝). 아래 한계: GH 플러그 3 + 뒷면 케이블 타이 띠 1.1 → PCB 뒷면 (26.0), 위 한계: 점퍼 캡 ↔ SHT45 보드 (약 29)
+B_Z0 = g.SIDE_Z0                         # GH 변 (PCB 쪽 끝) 28.0. 범위는 gen_concept.SIDE_Z0 주석
 B_Z1 = B_Z0 + g.BO_W                     # 44.28
 BY0, BY1 = SY0, SY1                      # SHT45 보드와 같은 높이 (Y 0.9~26.3)
 BYC = (BY0 + BY1) / 2
@@ -54,7 +54,7 @@ def boxes():
 def others():
     """PCB 뒷면·케이스에서 비켜야 할 것 (A1 묶음·볼트 보드·기본안 부품 제외)."""
     skip = ("뒷벽 묶음", "SHT45 보드", "SGP40 보드", "ZE08", "ZE08 커넥터", "뒷벽")
-    o = {n: v for n, v in g.solids().items() if n not in skip}
+    o = {n: v for n, v in g.solids().items() if n not in skip and not n.startswith("벽 ")}   # 벽 * = 이 파일이 그리는 A2 보드 (gen_concept.wall_parts)
     o["SEN68"] = o.pop("SEN6x 본체")
     for q in (g.QT1, g.QT2, g.QT3):
         o[f"PCB {q[0]}"] = (q[1], q[1] + q[3], q[2], q[2] + q[4], g.PCB_BACK, g.PCB_BACK + g.BM_H)
@@ -101,7 +101,7 @@ def check():
         "점퍼 캡 ↔ SHT45 보드 부품면 (깊이)": S_PCB - CAP[5],
         "GH 플러그 ↔ 케이블 타이 띠": gap(cab["GH 플러그 (SEN68 선)"], oth["케이블 타이 띠 (뒷면, 1000µF 묶음)"]),
         "GH 플러그 끝 ↔ PCB 뒷면": B_Z0 - PLUG - g.PCB_BACK,
-        "SEN68 선 ↔ 저항 납땜 끝": gap(cab["SEN68 선 (PCB 쪽 틈)"], oth["납땜 끝 저항 자리 1 구멍"]),
+        "SEN68 선 ↔ 저항 자리 1 리드 끝 (ALT_BO는 안 닮)": gap(cab["SEN68 선 (PCB 쪽 틈)"], oth["납땜 끝 저항 자리 1 구멍"]),
         "SEN6x QT 플러그 ↔ ZE07 PCB": gap(cab["SEN6x QT 플러그 → QT2"], oth["ZE07 PCB"]),
         "SEN6x QT 플러그 ↔ QT2 플러그": gap(cab["SEN6x QT 플러그 → QT2"], cab["QT2 플러그"]),
         "SEN6x 보드 끝 ↔ 뒷벽": g.WALL_IN - B_Z1,
@@ -131,8 +131,8 @@ def svg():
         o.append(f"<rect x='{min(x0, x1):.1f}' y='{min(y0, y1):.1f}' width='{abs(x1 - x0):.1f}' height='{abs(y1 - y0):.1f}' "
                  f"fill='{fill}' stroke='{st}' stroke-width='{sw}'{d}/>")
 
-    t(30, 36, "안 A2 (손 케이스 배치): SEN6x 보드를 SEN68 옆면에 세워 붙임 — PCB b600f21 그대로", 20, w="bold")
-    t(30, 60, "치수는 gen_concept.py 값 (어림, mm). 확정 안은 A1, 바꿀지는 사용자 결정. 실선 = 부품, 초록 = 케이블 플러그 + 굽힘 3, 노랑 = 양면 테이프", 13, c="#555")
+    t(30, 36, "안 A2 (확정): SEN6x 보드를 SEN68 옆면에 세워 붙임 — PCB b600f21 그대로", 20, w="bold")
+    t(30, 60, "치수는 gen_concept.py 값 (어림, mm). 확정 안 (2026-12-25 사용자 \"둘 다 세우는 배치로 해줘\"). 실선 = 부품, 초록 = 케이블 플러그 + 굽힘 3, 노랑 = 양면 테이프", 13, c="#555")
 
     # 1. 위에서 본 단면 (Y 13.6, SEN6x GH 가운데)
     ox, oy, zt = 50, 120, 20.0                           # Z 20 → 그림 위
@@ -180,7 +180,7 @@ def svg():
                   ("점퍼 캡 ↔ SHT45 QT", near["점퍼 캡 ↔ SHT45 QT (3D)"]),
                   ("GH 플러그 ↔ PCB 뒷면 케이블 타이 띠", near["GH 플러그 ↔ 케이블 타이 띠"]),
                   ("GH 플러그 3 끝 ↔ PCB 뒷면", near["GH 플러그 끝 ↔ PCB 뒷면"]),
-                  ("SEN68 선 ↔ 저항 납땜 끝", near["SEN68 선 ↔ 저항 납땜 끝"])]:
+                  ("SEN68 선 ↔ 저항 자리 1 리드 끝 (ALT_BO는 안 닮)", near["SEN68 선 ↔ 저항 자리 1 리드 끝 (ALT_BO는 안 닮)"])]:
         t(ox, yy, f"· {k_}: {v:.2f}", 13)
         yy += 20
 

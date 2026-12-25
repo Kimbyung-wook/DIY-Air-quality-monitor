@@ -311,43 +311,47 @@ def ze08(s, lab=True):
 
 
 def stack_wall(s, lab=True, off=0.0):
-    """안 A1: SHT45 + SEN6x 보드 묶음을 뒷벽에 붙임 (부품면이 PCB 쪽). off = 뒷벽을 뺀 거리."""
+    """안 A2: SHT45 보드는 뒷벽 (부품면 PCB 쪽), SEN6x 보드는 SEN68 왼쪽 옆면에 세움 (부품면 SHT45 쪽, GH 변이 PCB 쪽).
+    off = 뒷벽을 뺀 거리. 돌려줌: (SHT45 QT 끝, SEN6x QT 끝) = 케이블이 닿는 점."""
     x, y = g.STACK_XY
-    zs, zb = g.STACK_SHT_Z + off, g.STACK_BRK_Z + off
+    zs = g.STACK_SHT_Z + off
     for tx, ty, tw, th in ((1, 1, g.BO_W - 2, 5.7), (1, 18.7, g.BO_W - 2, 5.7), (14.4, 6.7, 2.38, 12.0)):   # 폼 테이프 ㄷ자: 가운데 공기 구멍 (Ø10)·칩 둘레를 비움, 열린 쪽 = 핀 줄
         s.add(box(x + tx, y + ty, zs + g.BO_T, tw, th, g.TAPE), "#e8e2c8")
-    for z, col in ((zs, C["bo"]), (zb, "#7a2454")):
-        b = box(x, y, z, g.BO_W, g.BO_H, g.BO_T)
-        for hx, hy in [(x + i, y + j) for i in (2.54, 15.24) for j in (2.54, 22.86)]:
-            b -= cyl(hx, hy, z - 1, 2.5, 4)
-        s.add(b, col)
+    b = box(x, y, zs, g.BO_W, g.BO_H, g.BO_T)
+    for hx, hy in [(x + i, y + j) for i in (2.54, 15.24) for j in (2.54, 22.86)]:
+        b -= cyl(hx, hy, zs - 1, 2.5, 4)
+    s.add(b, C["bo"])
     mx = x + g.BO_W / 2
     s.add(box(mx - 0.75, y + g.BO_H / 2 - 0.75, zs - 0.54, 1.5, 1.5, 0.54), C["chip"])        # SHT45 칩 (PCB 쪽)
     for yy in (y, y + g.BO_H - 4.25):
-        s.add(box(mx - 3, yy, zs - g.QT_H, 6, 4.25, g.QT_H), C["white"])                    # SHT45 QT (안 씀)
-        s.add(box(mx - 3, yy, zb - g.QT_H, 6, 4.25, g.QT_H), C["white"])                    # SEN6x 보드 QT
-    s.add(box(x + g.BO_W - 4.5, y + 7.2, g.STACK_BOT + off, 4.5, 11, zb - g.STACK_BOT - off), C["white"])   # GH
-    px = x + g.BO_W - 14.4                                                                  # 핀 줄 (180° 돌림)
-    for i in range(5):
-        py = y + g.BO_H / 2 + (2 - i) * 2.54                                                # VIN이 위
-        if i != 1:                                                                          # 3Vo는 두 보드 사이를 안 이음
-            s.add(box(px - 0.32, py - 0.32, zb + g.BO_T, 0.64, 0.64, zs - zb - g.BO_T), C["metal"])
-        s.add(box(px - 0.32, py - 0.32, zb - 6.0, 0.64, 0.64, 6.0), C["metal"])
-    s.add(box(px - 1.3, y + g.BO_H / 2 + 2.54 - 1.3, zb - 6.0, 2.6, 5.1, 4.0), "#222222")   # 점퍼 캡 VIN–3Vo
+        s.add(box(mx - 3, yy, zs - g.QT_H, 6, 4.25, g.QT_H), C["white"])                    # SHT45 QT (위만 씀)
+    # SEN6x 보드 (세움): 판 X 21.6~23.2, 테이프 23.2~24.2
+    px, z0, z1 = g.SIDE_PCB, g.SIDE_Z0 + off, g.SIDE_Z1 + off
+    y0, y1 = g.SIDE_Y
+    yc = (y0 + y1) / 2
+    s.add(box(px + g.BO_T, y0 + 1, z0 + 1, g.TAPE, g.BO_H - 2, g.BO_W - 2), "#e8e2c8")
+    s.add(box(px, y0, z0, g.BO_T, g.BO_H, g.BO_W), "#7a2454")
+    s.add(box(px - g.SIDE_GH_H, yc - 5.5, z0, g.SIDE_GH_H, 11, 4.5), C["white"])           # GH (PCB 쪽 변)
+    zc = (z0 + z1) / 2
+    for yy in (y0, y1 - 4.25):
+        s.add(box(px - g.QT_H, yy, zc - 3.5, g.QT_H, 4.25, 7), C["white"])                 # QT (위만 씀)
+    pz = g.SIDE_PIN_Z + off
+    for i in range(5):                                                                      # 핀 줄 (VIN·3Vo·GND·SCL·SDA)
+        s.add(box(px - 0.3, yc + (2 - i) * 2.54 - 0.32, pz - 0.32, 0.3, 0.64, 0.64), C["metal"])
+    s.add(box(px - g.SIDE_CAP, yc + 3.81 - 2.55, pz - 1.3, g.SIDE_CAP - 2.5, 5.1, 2.6), "#222222")   # 점퍼 캡 VIN–3Vo
+    s.add(box(px - 2.5, yc + 3.81 - 2.55, pz - 1.27, 2.5, 5.1, 2.54), "#333333")                   # 핀헤더 2핀 몸체
     if lab:
-        s.label("SHT45 + SEN6x 보드 묶음\n뒷벽에 붙음 (PCB에는 안 닿음)", x + 3, y + 4, zb - 4.3, "R")
-        s.label("점퍼 캡: VIN–3Vo (3.3V 전용)", px, y + g.BO_H / 2 + 4, zb - 6, "R")
-    return mx, zb
+        s.label("SHT45 보드: 뒷벽에 붙음\n(테이프 ㄷ자, 공기 구멍 안 막음)", x + 3, y + 4, zs - g.QT_H, "R")
+        s.label("SEN6x 보드: SEN68 옆면에 세움\n점퍼 캡 VIN–3Vo (3.3V 전용)", px - 4, y0 + 3, z0 + 8, "R")
+    return (mx, y + g.BO_H, zs - g.QT_H / 2), (px - g.QT_H / 2, y1, zc)
 
 
 def back_bo(s, lab=True, module=False, scd=True):
     """scd=False면 기본안 (SHT45 아래에 SGP40). SEN6x는 PCB GH에 바로."""
     if scd:
         empty_chip_pads(s, [g.SCD_CHIP_SITE])
-    if scd:                                          # 안 A1: 묶음은 뒷벽에 (PCB 볼트 구멍은 선택, 비워 둠)
-        mx, z2 = stack_wall(s, lab)
-        z2 -= g.QT_H + 1.5
-        top = g.STACK_XY[1] + g.BO_H
+    if scd:                                          # 안 A2: SHT45는 뒷벽, SEN6x 보드는 SEN68 옆면 (PCB 볼트 구멍은 선택, 비워 둠)
+        e_sht, e_sen = stack_wall(s, lab)
     else:
         mx, z2 = adafruit(s, g.SHT_BO_Z, "sht")
         z1 = adafruit(s, g.SEN_BO_Z, "sgp")[1]
@@ -356,14 +360,19 @@ def back_bo(s, lab=True, module=False, scd=True):
             s.add(cyl(x, y, z1, 4.5, g.SPACER_SHT), C["nylon"])
             s.add(cyl(x, y, z2, 4.5, 1.6), C["nylon"])
         top = g.SHT_XY[1] + g.BO_H
-    for c in (g.QT2,) + ((g.QT3,) if scd else (g.QT1,)):
+    for c in (g.QT1, g.QT2) + ((g.QT3,) if scd else ()):
         conn(s, c)
-    for c, z in ((g.QT2, z2),) + (() if scd else ((g.QT1, z1),)):
+    if scd:                                          # QT1 ← SHT45 보드, QT2 ← SEN6x 보드 (보드끼리는 안 이음)
+        ends = ((g.QT1, e_sht), (g.QT2, e_sen))
+    else:
+        ends = ((g.QT2, (mx, top - 0.5, z2 + 1.5)), (g.QT1, (mx, top - 0.5, z1 + 1.5)))
+    for c, (ex, ey, ez) in ends:
         cx = c[1] + 3.4
         s.add(box(cx - 2.5, c[2] + 1.0, B + 3.2, 5, 2.4, 3.2), C["white"])
-        cable(s, (cx, c[2] + 2.2, B + 6), (mx, top - 0.5, z + 1.5), 2.0, [(0.5 * (cx + mx), top + 3.8, z + 1.2)])
-    gh = g.GH_SITE                                   # GH는 모든 변형에 실장
-    s.add(box(gh[1], gh[2], B, gh[3], gh[4], 4.3), C["white"])
+        cable(s, (cx, c[2] + 2.2, B + 6), (ex, ey + 0.5, ez), 2.0, [(0.5 * (cx + ex), ey + 3.8, 0.5 * (B + 6 + ez))])
+    if not scd:                                      # PCB GH (J10): 기본안만. 안 A2는 SEN6x 보드 GH로 (J10 비움)
+        gh = g.GH_SITE
+        s.add(box(gh[1], gh[2], B, gh[3], gh[4], 4.3), C["white"])
     x, y = g.SCD_C
     if scd:
         (scd_module if module else scd_board)(s, x, y)
@@ -379,7 +388,8 @@ def back_bo(s, lab=True, module=False, scd=True):
         if not scd:
             s.label("SGP40 보드 (VOC, Adafruit 4829)\n그 아래 겹침, 같은 볼트 4개", g.SHT_XY[0] + 1, 26.2, z1 - 0.8, "R")
         s.label("센서 보드용 4핀 커넥터\n(STEMMA QT, 3.3V)", g.QT2[1] + 4, g.QT2[2] + 2.2, B + 6, "R")
-        s.label(("SEN68" if scd else "SEN63C") + " 케이블 커넥터\n(JST GH 6핀)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
+        if not scd:
+            s.label("SEN63C 케이블 커넥터\n(JST GH 6핀)", gh[1] + 2, gh[2] + 6, B + 4.3, "R")
         if module:
             s.label("보유 SCD41 모듈 (4핀)\n1×4 소켓에 꽂음", x - 4, y + 2, g.SCD_Z + 1.6, "L")
             s.label("핀 순서 바꿈 자리", w[1] + 10, w[2] + 2, B + 0.5, "L")
@@ -406,10 +416,11 @@ def sen68(s, lab=True, gh=None, side="L"):
 
 def sen_cable(s, smt=True):
     z = B + g.SEN68_GAP + 4
-    if not smt:                                     # 안 A1: SEN68 왼쪽 옆 → 묶음 GH (플러그 뒤에서 PCB 쪽으로 꺾음)
-        gx, gy = g.STACK_XY[0] + g.BO_W, g.STACK_XY[1] + g.BO_H / 2
-        zg = (g.STACK_BOT + g.STACK_BRK_Z) / 2
-        pts = [(gx - 1, gy, zg), (gx + 1.5, gy, zg), (gx + 2.2, gy + 2, g.STACK_BOT - 2), (gx + 2.6, 22, z), (24.4, 24.5, z)]
+    if not smt:                                     # 안 A2: SEN68 면 B 커넥터 → PCB 쪽 틈 3.2 → SEN6x 보드 GH (옆은 SEN6x 보드가 막음)
+        yc = (g.SIDE_Y[0] + g.SIDE_Y[1]) / 2
+        gx = g.SIDE_PCB - g.SIDE_GH_H / 2
+        zt = B + g.SEN68_GAP - 0.8
+        pts = [(gx, yc, g.SIDE_Z0 + 1), (gx, yc, g.SIDE_Z0 - 1.5), (gx + 1.5, yc + 2, zt), (25.0, yc + 4, zt), (29.5, 21.0, zt), (30.0, 22.5, B + g.SEN68_GAP + 0.5)]
         for i in range(6):
             k = (i - 2.5) * 0.7
             wire(s, [(x, y + k, zz) for x, y, zz in pts], "#333333" if i % 2 else "#c0392b", 0.7)
@@ -539,10 +550,10 @@ def main():
     render(s, "back-smt", "(b) PCB 뒷면 — 칩을 직접 실장 (ALT_SMT)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_SCD); back_bo(s); ze07(s)
-    render(s, "back-bo", "(c) PCB 뒷면 — 센서 보드를 4핀 케이블로 (ALT_BO, SHT45 + SEN6x 묶음은 뒷벽 자리에 그림)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌. SHT45 볼트 구멍은 선택 (비움)", STAR], back, BOARD, 52)
+    render(s, "back-bo", "(c) PCB 뒷면 — 센서 보드를 4핀 케이블로 (ALT_BO, 안 A2: SHT45·SEN6x 보드는 뒷벽 자리에 그림)", [mirror + ". SEN68은 뒷벽에 붙으므로 뺌. SHT45 볼트 구멍은 선택 (비움)", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); back_bo(s, module=True); ze07(s)
-    render(s, "back-bo-module", "(c-2) PCB 뒷면 — SCD41은 보유 4핀 모듈을 소켓에", [mirror + ". 볼트 보드 없음 (SHT45 + SEN6x 묶음은 뒷벽)", STAR], back, BOARD, 52)
+    render(s, "back-bo-module", "(c-2) PCB 뒷면 — SCD41은 보유 4핀 모듈을 소켓에", [mirror + ". 볼트 보드 없음 (안 A2: SHT45는 뒷벽, SEN6x 보드는 SEN68 옆면)", STAR], back, BOARD, 52)
     s = Scene()
     pcb(s); front(s, False); heads(s, g.BOLTS_BO + g.BOLTS_ZE08); back_bo(s, scd=False); ze08(s); ze07(s)
     render(s, "back-base-bo", "(e) PCB 뒷면 — 기본안: SEN63C + SGP40 + SHT45 + ZE08 + ZE07 (BASE_BO)", [mirror + ". SEN63C는 뒷벽에 붙으므로 뺌", STAR], back, BOARD, 52)
@@ -552,9 +563,11 @@ def main():
         s = Scene()
         case(s, back=False); pcb(s); front(s, False); tft(s); ze07(s)
         (back_smt if smt else back_bo)(s, False); sen68(s); sen_cable(s, smt)
-        s.label("SHT45" if smt else "SHT45 + SEN6x 묶음 (뒷벽)", 8, 14, B + 1 if smt else g.STACK_BOT, "R")
+        s.label("SHT45" if smt else "SHT45 보드 (뒷벽)", 8, 14, B + 1 if smt else g.STACK_SHT_Z - g.QT_H, "R")
         s.label("SCD41", *(g.SCD_CHIP if smt else g.SCD_C), B + 6 if smt else g.SCD_TOP, "L")
-        s.label("SEN68 케이블 (6핀)", *((14.5, 65.5, B + 4) if smt else (22.5, 30, B + 8)), "R")
+        s.label("SEN68 케이블 (6핀)" if smt else "SEN68 케이블 (6핀, PCB 쪽 틈으로)", *((14.5, 65.5, B + 4) if smt else (g.SIDE_PCB - 2, 13.6, g.SIDE_Z0 - 1.5)), "R")
+        if not smt:
+            s.label("SEN6x 보드 (SEN68 옆면에 세움)", g.SIDE_PCB + 0.8, 22, g.SIDE_Z0 + 6, "R")
         s.label("케이스 (개념, pcb-v1에서 설계)", g.IN_W + 1.5, 85, 45, "L")
         render(s, f"case-back-{tag}", f"(d) 케이스 안 — 뒷벽을 떼고 본 모습 ({kind})", ["뒤에서 본 모습. 실제 조립에서는 SEN68이 뒷벽에 붙어 함께 떨어짐", STAR], back, (25.5, 43, 25), 58)
     s = Scene()
