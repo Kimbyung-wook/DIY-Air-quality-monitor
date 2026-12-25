@@ -25,7 +25,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 집 안 LAN으
 | 센서 | SEN68 · SCD41 · SHT45 · ZE07-CO | 같은 구성, 또는 SEN63C + SGP40 + ZE08 조합 |
 | 연결 | 점퍼·케이블을 전원 레인에 꽂거나 납땜 | 커넥터 (QT·GH)와 소켓에 꽂음 |
 | 직접 납땜하는 선 | 약 25가닥 | 0가닥 (부품만 PCB에 붙임) |
-| **1대분 금액**[^cost] | **약 200,713원** (~~198,913원~~) | **약 207,284원** |
+| **1대분 금액**[^cost] | **약 200,713원** (~~198,913원~~) | **약 219,043원** (~~207,284원~~) |
 | 기준 문서 | [제작 매뉴얼](docs/build-manual.md) · [배선 하네스](docs/wiring-harness.md) · [제작 규칙](docs/spec/fabrication.md) | [PCB 개념 설계](docs/pcb/concept.md) · [BOM](docs/pcb/bom.md) · [PCB판 요구](docs/spec/requirements.md#11-pcb판-전용-pcb) |
 
 - 공통: NodeMCU-32S, 펌웨어, 화면 설계, Edge 드라이버, spec의 공통 요구·설계
