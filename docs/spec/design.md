@@ -77,7 +77,7 @@
 | [DES-ST-03](#des-st-03-폴링오프라인재검색--구현) | 폴링·오프라인·재검색 | 30초 폴링, 3번 실패 → 오프라인 | 구현 |
 | [DES-ST-04](#des-st-04-push-서버구독--구현) | push 서버·구독 | cosock 서버 + 1시간마다 구독 | 구현 |
 | [DES-ST-06](#des-st-06-허브-연결페어링토큰-선택다시-구독--구현-허브-확인-예전-펌웨어-404) | 허브 연결·토큰 선택·다시 구독 | 토큰 자동 받기, 구독 유실 감지 | 구현 (허브 확인) |
-| [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability, 같은 값 5분 갱신 | 구현 |
+| [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability, 같은 값 5분 갱신, 오래된 값 숨김 | 구현 |
 | [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간 3단 (30일은 0.3.2에서 삭제) | 구현 (실물 미확인) |
 | [DES-DATA-02](#des-data-02-설정-저장--구현) | 설정 저장 | TLV + CRC, 쓰기 지연 | 구현 |
 
@@ -1293,12 +1293,13 @@ README·`docs/edge/install.md`에 평문 HTTP 위험 문구를 둠.
 | 경로 | 내용 |
 |---|---|
 | `config.yml` | LAN, fingerprints 없음 |
-| `profiles/aq-monitor.yml` | 프로필 |
+| `profiles/aq-monitor.yml` | 프로필 (전부 보임). `aq-monitor-no-*.yml` 15개는 숨김용, `tools/gen_profiles.py`가 만듦 (DES-ST-05) |
 | `capabilities/` | vocIndex·noxIndex·sensorStatus + presentation |
 | `src/init.lua` | 드라이버 진입 |
 | `src/aq/` | `convert.lua`·`httpwire.lua`(순수 로직), `client.lua`(HTTP 요청), `push_server.lua`, `discovery.lua`, `custom.lua` |
 | `tools/fake_device.py` | 가짜 장치 |
-| `tools/set_namespace.py` | 네임스페이스 |
+| `tools/set_namespace.py` | 네임스페이스 (모든 프로필) |
+| `tools/gen_profiles.py` | 숨김용 프로필 15개 만들기·`--check` |
 
 - 시험: `edge-driver/.venv/Scripts/python edge-driver/tests/run_tests.py`
   - lupa 2.8 고정 `tests/requirements.txt`, Lua 5.3
@@ -1364,7 +1365,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 측정값을 표준·커스텀 capability로 보냄. 상세·단위는 `docs/edge/capabilities.md` (공식 정의로 확인).
 
-만족: REQ-ST-05·06·07·20 · 결정: DEC-ST-02·03·07
+만족: REQ-ST-05·06·07·20·21 · 결정: DEC-ST-02·03·07·08
 
 | 값 | capability |
 |---|---|
@@ -1384,6 +1385,28 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 드라이버 재시작 뒤 첫 전송은 표시 없음, 시계가 뒤로 가면 지금부터 다시 셈
 - 뺌: `custom.sensorStatus` (센서 상태 문구). null 값은 이벤트를 안 만듦 (REQ-ST-08)
 - 시험: Edge `test_refresh` 8개, `test_driver_flow` "5분 갱신" 2개
+
+오래된 값 숨김 (REQ-ST-21, DEC-ST-08, 코드 `src/aq/presence.lua`·`init.lua` `update_presence`)
+
+| 묶음 | capability |
+|---|---|
+| `co2` | carbonDioxideMeasurement |
+| `co` | carbonMonoxideMeasurement |
+| `th` | temperatureMeasurement, relativeHumidityMeasurement |
+| `sen` | veryFineDustSensor, fineDustSensor, dustSensor, formaldehydeMeasurement, 커스텀 VOC·NOx |
+
+- 판단 (폴링 성공 응답만 셈)
+  - 묶음 값이 모두 null이 된 시각을 기록 (시작·끝에만 persist, 첫 실행은 그때부터, 시계가 뒤로 가면 다시 셈)
+  - 모두 null인 채 3600초 (`HIDE_AFTER_S`) → 숨김, 하나라도 오면 바로 다시 보임
+  - 일부만 null이면 숨기지 않음 (한계: 마지막 값이 남음)
+- 프로필 바꾸기: 숨길 묶음 조합마다 프로필 하나, `device:try_update_metadata({ profile = 이름 })`
+  - 16개: `aq-monitor` (전부 보임) + `aq-monitor-no-<묶음…>` 15개 (예 `aq-monitor-no-co2-th`)
+  - 15개는 `tools/gen_profiles.py`가 `aq-monitor.yml`에서 만듦 (직접 고치지 않음, `--check`로 최신 확인). 설정·센서 상태·새로고침은 모든 프로필에 같음
+  - 같은 요청은 600초 안에 다시 안 보냄 (반영 안 됐으면 600초 뒤 다시 요청)
+  - 지금 프로필에 없는 capability 이벤트는 보내지 않음
+  - `infoChanged`에서 프로필이 바뀌면 바로 한 번 폴링, 다시 보이는 첫 값은 `aq.refresh.mark_pending`으로 `state_change = true`
+  - 기존 기기는 다시 추가할 필요 없음 (지금 `aq-monitor`, 드라이버가 바꿈)
+- 시험: Edge `test_presence` 9개, `test_refresh` 1개, `test_driver_flow` 3개, 연동 1개 (프로필 16개가 묶음과 맞고 최신)
 | 센서 상태 | 커스텀 `sensorStatus` |
 
 ## 9. 데이터 (DATA)

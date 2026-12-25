@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20 더함, 전체 202 = 유효 178 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함, 전체 203 = 유효 179 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 19 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 7 |
 | 실물 부분 확인 | 20 | 구현 · 실물 부분 확인 13, 구현 · 시험 통과 · 실물 부분 확인 7 |
-| 실물 미확인 | 98 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 4 |
+| 실물 미확인 | 99 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 5 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 3 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -34,7 +34,7 @@
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
-| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 10 | 0 | 0 | 0 | 2 |
+| [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 8 | 1 | 11 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
 | [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 
@@ -319,6 +319,7 @@
 | REQ-ST-18 | DES-ST-06, DES-NET-03 | DEC-ST-05 | edge-driver/src/init.lua (`resubscribe_reason`), lib/api (`buildStatus` `hub_registered`·`time_synced`) | Edge test_driver_flow (hub_registered·time_synced false, uptime 감소), test_api (test_status_json) | VER-ST-18 (T, H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S·Hub v3)[^st-18] |
 | REQ-ST-19 | DES-ST-02 | DEC-ST-06 | edge-driver/src/aq/discovery.lua (`handler`) | Edge test_driver_flow (못 찾으면 아무 기기도 만들지 않음, 예전 수동 기기가 있어도 그대로) | VER-ST-19 (T·H) | 구현 · 시험 통과 · 실물 확인 (Hub v3)[^st-19] |
 | REQ-ST-20 | DES-ST-05, DES-ST-03 | DEC-ST-07 | edge-driver/src/aq/refresh.lua, src/init.lua (`emit_all`) | Edge test_refresh (8개), test_driver_flow (5분 갱신 2개) | VER-ST-20 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-ST-21 | DES-ST-05 | DEC-ST-08 | edge-driver/src/aq/presence.lua, src/init.lua (`update_presence`·`emit_all`·`info_changed`), src/aq/refresh.lua (`mark_pending`), profiles (16개), tools/gen_profiles.py | Edge test_presence (9개), test_refresh (1개), test_driver_flow (3개), 연동 (프로필 16개 최신) | VER-ST-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-ST-02 | DES-ST-02 | DEC-ST-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-ST-19 (2026-12-08)[^st-02] |
 | REQ-ST-90 | — | DEC-ST-04 | — | — | — | 폐기 (앱 자동화) |
 

@@ -46,12 +46,19 @@ edge-driver\.venv\Scripts\python.exe -m pip install -r edge-driver\tests\require
 ```powershell
 edge-driver\.venv\Scripts\python.exe edge-driver\tests\run_tests.py
 ```
-- 결과 끝에 `합계: 통과 95, 실패 0` (2026-12-25 PM 실행, ~~85 (2026-12-21)~~, ~~74 (2026-12-05)~~)[^tests62]
+- 결과 끝에 `합계: 통과 109, 실패 0` (2026-12-25 PM 실행, ~~95 (2026-12-25 아침)~~, ~~85 (2026-12-21)~~, ~~74 (2026-12-05)~~)[^tests62]
 
 ```powershell
 smartthings edge:drivers:package --build-only "$env:TEMP\aq-monitor.zip" edge-driver
 ```
 - 업로드 없이 zip만 만듦 (프로필·config 서버 검증은 업로드 때 함)
+
+프로필을 고칠 때:
+- `profiles/aq-monitor.yml`만 고치고 숨김용 15개 (`aq-monitor-no-*.yml`)를 다시 만듦 (REQ-ST-21)
+```powershell
+python edge-driver/tools/gen_profiles.py
+```
+- `--check`: 지금 파일이 최신인지 (시험도 확인함)
 
 ## 1. 커스텀 capability 등록 (한 번만)
 
@@ -80,7 +87,7 @@ smartthings capabilities:namespaces
 ```powershell
 python edge-driver/tools/set_namespace.py <네임스페이스>
 ```
-- 바뀌는 파일: `src/aq/custom.lua`, `profiles/aq-monitor.yml`, `capabilities/*.presentation.json`
+- 바뀌는 파일: `src/aq/custom.lua`, `profiles/*.yml` (16개), `capabilities/*.presentation.json`
 - `--show`로 현재 값 확인, 다시 실행하면 이전 값 → 새 값으로 바꿈
 
 ## 3. 커스텀 capability 화면 정의 올리기
