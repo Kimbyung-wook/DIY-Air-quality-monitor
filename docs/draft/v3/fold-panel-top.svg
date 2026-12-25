@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1198" height="1193" viewBox="0 0 1198 1193">
+<svg xmlns="http://www.w3.org/2000/svg" width="1198" height="1237" viewBox="0 0 1198 1237">
 <defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="7" stroke="#90a4ae" stroke-width="1.6"/></pattern><pattern id="vent" width="10" height="10" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="2.4" fill="#90a4ae"/></pattern><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#37474f"/></marker></defs>
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
-<rect x="0" y="0" width="1198" height="1193" fill="#ffffff"/>
+<rect x="0" y="0" width="1198" height="1237" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="22" font-weight="700" fill="#222" text-anchor="start" >Z접기 판 — 펼친 평면도 (부품면 = 위)  폴드 판 초안 5</text>
 <text x="40.0" y="66.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >판 3장 + 테이프 힌지 2곳. 모든 부품이 위를 봄 → 접으면 앞에서 뒤로 판1·판2·판3, 판3이 장치 뒷면 (판1 부품 → 앞 = TFT 쪽, 판2 부품 → 뒤, 판3 부품 → 앞)</text>
 <text x="40.0" y="88.0" font-size="13" font-weight="400" fill="#555" text-anchor="start" >포맥스 3T, 치수 mm. 부품 치수 = docs/parts (공식·실측), 자리·개구부는 + 여유 0.2. 판 몸통 51 × 86 (안쪽 폭 51 = NodeMCU-32S 길이 50 + 1)</text>
@@ -31,8 +31,8 @@
 <rect x="861.4" y="649.4" width="92.0" height="13.8" rx="0" fill="url(#hatch)" stroke="none" stroke-width="1" />
 <rect x="453.8" y="390.9" width="117.8" height="253.9" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="456.8" y="641.8" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SEN68</text>
-<rect x="585.0" y="394.6" width="81.8" height="116.8" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
-<text x="588.0" y="508.4" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SHT45 스택</text>
+<rect x="586.9" y="394.6" width="81.8" height="116.8" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
+<text x="589.9" y="508.4" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">SHT45 스택</text>
 <rect x="850.8" y="274.0" width="116.8" height="103.0" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
 <text x="853.8" y="374.1" font-size="7" font-weight="400" fill="#2e7d32" text-anchor="start" opacity="0.45">ZE07-CO</text>
 <rect x="791.9" y="542.7" width="60.7" height="102.1" rx="2" fill="#2e7d321f" stroke="none" stroke-width="0" />
@@ -90,26 +90,26 @@
 <text x="960.3" y="537.4" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
 <text x="960.3" y="551.4" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >면 A → 판3 테이프</text>
 <text x="960.3" y="565.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 22.3</text>
-<rect x="806.2" y="394.6" width="81.8" height="116.8" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
-<text x="847.1" y="503.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 13.5</text>
-<text x="847.1" y="409.6" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
-<text x="847.1" y="425.6" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >+ 브레이크</text>
-<text x="847.1" y="436.6" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >아웃 스택</text>
+<rect x="804.3" y="394.6" width="81.8" height="116.8" rx="3" fill="#2e7d3255" stroke="#2e7d32" stroke-width="2" />
+<text x="845.2" y="503.4" font-size="9" font-weight="400" fill="#555" text-anchor="middle" >h 13.5</text>
+<text x="845.2" y="409.6" font-size="11" font-weight="700" fill="#2e7d32" text-anchor="middle" >SHT45</text>
+<text x="845.2" y="425.6" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >+ 브레이크</text>
+<text x="845.2" y="436.6" font-size="9" font-weight="700" fill="#2e7d32" text-anchor="middle" >아웃 스택</text>
 <rect x="623.1" y="568.4" width="55.2" height="73.6" rx="0" fill="none" stroke="#455a64" stroke-width="1" stroke-dasharray="4 3"/>
 <text x="650.7" y="638.0" font-size="8" font-weight="700" fill="#455a64" text-anchor="middle" >받침 3T×4</text>
-<circle cx="876.3" cy="406.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<circle cx="817.9" cy="406.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<circle cx="876.3" cy="499.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<circle cx="817.9" cy="499.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
-<text x="847.1" y="535.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
-<text x="847.1" y="546.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
-<circle cx="821.7" cy="429.6" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="821.7" cy="441.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="821.7" cy="453.0" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="821.7" cy="464.7" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="821.7" cy="476.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<text x="815.7" y="432.6" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
-<text x="815.7" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
+<circle cx="874.4" cy="406.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<circle cx="816.0" cy="406.2" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<circle cx="874.4" cy="499.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<circle cx="816.0" cy="499.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
+<text x="845.2" y="535.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
+<text x="845.2" y="546.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
+<circle cx="819.9" cy="429.6" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="819.9" cy="441.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="819.9" cy="453.0" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="819.9" cy="464.7" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="819.9" cy="476.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<text x="813.9" y="432.6" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
+<text x="813.9" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="822.3" y="587.4" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SCD41 □10</text>
 <polyline points="511.3,300.7 511.3,365.1 511.3,370.2 457.5,370.2" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="409.2,362.4 410.1,362.4 410.1,408.9 400.0,408.9" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -117,16 +117,17 @@
 <circle cx="511.3" cy="355.9" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="511.3" cy="365.1" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="918.4" y="469.1" width="21.2" height="69.0" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" />
-<polyline points="929.0,503.6 901.4,503.6 888.0,453.0" fill="none" stroke="#e65100" stroke-width="3"/>
-<circle cx="888.0" cy="453.0" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
-<polyline points="847.1,511.4 847.1,536.2 797.4,536.2 797.4,506.8 790.1,506.8 682.9,506.8 650.7,506.8 650.7,539.0" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="929.0,503.6 901.4,503.6 886.1,453.0" fill="none" stroke="#e65100" stroke-width="3"/>
+<circle cx="886.1" cy="453.0" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
+<rect x="886.1" y="427.7" width="13.8" height="50.6" rx="0" fill="#66bb6a88" stroke="#1b5e20" stroke-width="1.2" />
+<polyline points="845.2,511.4 845.2,536.2 797.4,536.2 797.4,506.8 790.1,506.8 682.9,506.8 650.7,506.8 650.7,539.0" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
 <text x="736.5" y="520.8" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT① → SCD41</text>
-<polyline points="847.1,394.6 847.1,366.0 797.4,366.0 797.4,401.0 790.1,401.0 682.9,401.0 678.3,401.0 678.3,385.8 457.5,385.8 409.2,385.8 407.4,385.8" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="845.2,394.6 845.2,366.0 797.4,366.0 797.4,401.0 790.1,401.0 682.9,401.0 678.3,401.0 678.3,385.8 457.5,385.8 409.2,385.8 407.4,385.8" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
 <text x="736.5" y="395.0" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT② → 레인</text>
-<rect x="831.0" y="491.9" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
-<rect x="833.3" y="511.4" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
-<rect x="831.0" y="394.6" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
-<rect x="833.3" y="371.6" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<rect x="829.1" y="491.9" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
+<rect x="831.4" y="511.4" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<rect x="829.1" y="394.6" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
+<rect x="831.4" y="371.6" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
 <circle cx="585.4" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
 <circle cx="542.1" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
 <circle cx="616.2" cy="326.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />
@@ -191,17 +192,19 @@
 <text x="40.0" y="843.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· NodeMCU-32S를 가로로: USB-C 끝은 판 가장자리보다 0.5 안쪽(왼쪽 옆벽 쪽), 안테나는 오른쪽 끝 (위 10 비움). PCB 48.5 × 26, 높이 5 + 테이프 1 3). BOOT/EN은 판을 빼서 누름</text>
 <text x="40.0" y="865.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 1 3). SEN68은 면 A(팬 Ø21.5·Ø7·□8)를 판3 개구부에 테이프 (개구부·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽</text>
 <text x="40.0" y="887.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). SHT45는 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 7 × 7 → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈4.6 × 4.4을 피해 (각주 10). 위에 SEN6x 브레이크아웃을 같은 자리·같은 방향으로 약 5 띄워 쌓음 (사용자 값): 핀 줄(노랑)이 위아래로 겹침 → VIN·GND·SCL·SDA 4핀을 0.1인치 핀헤더로 위아래 납땜 (3Vo 뺌, 보드 사이 약 5 = 핀헤더). 판2에는 ZE07·SCD41만 → 재배치 여지</text>
-<text x="40.0" y="909.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 컷아웃 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 실선) → 왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림)</text>
-<text x="40.0" y="931.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 = 포맥스 3T × 4 블록 12 × 16 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 1.45). 4핀 ← STEMMA QT 케이블 ① (브레이크아웃 아래 변 QT①, 테이프 힌지 2 Y 31에서 건넘, 주황 실선, 200 mm 3)). 브레이크아웃 위 변 QT② → 테이프 힌지 2 (Y 54) → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 (200 mm 3)). 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 5 3)</text>
-<text x="40.0" y="953.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 (3.45, 회색 원 2) 사진에서 잰 자리)가 판2에 닿아 PCB가 3.45 뜨고 핀은 2.65 5) 박힘, 캔 윗면까지 21.75 5). 누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누르고, 마지막은 막대 높이 (13번 핀과 맞은편 빈 구멍)를 누름. 판1 컷아웃 없음</text>
-<text x="40.0" y="975.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 6번 (NC)만 제거, 나머지 핀은 자르지 않음. 판2 위 컷아웃에 드러나는 5·7번 끝은 절연 테이프로 감쌈. 번호 확인·박는 법 = ze07-pin-cut.svg</text>
-<text x="40.0" y="997.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø20·판3 개구부 Ø12과 안 겹침</text>
-<text x="40.0" y="1019.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3 1.55 5) → 판3 가스 개구부 Ø12 3) 그대로. 1000µF 지름 10.3 · 길이 17.5 (실측)</text>
-<text x="40.0" y="1041.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· AMS1117-3.3 모듈 (실측 12.5 × 8.3 × 4): ~~핀헤더 떼고 패드 납땜·테이프~~ → 앵글 핀헤더(콘덴서 면) 그대로 세워 (PCB ⟂ 판1, 높이 Z 0.00~8.30 3)) 전원 레인 맨 위 칸에 오른쪽에서 꽂음 (DEC-PWR-06). 점선 = 꽂힌 듀폰·점퍼 하우징 14 3). TO-220은 예비 (판1에 자리 없음)</text>
-<text x="40.0" y="1063.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지·선 컷아웃 4 × 16.44 (판1·판2 같은 자리, 걸림 탭 바로 아래, 테이프 힌지 1 가장자리로 열림): 테이프 힌지 1가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 클리어런스로 판 옆면을 따라 지나감. 판3 센서 선은 테이프 힌지 2 쪽(왼쪽)으로 건너감</text>
-<text x="40.0" y="1085.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지(살구색, tesa 천 테이프 두께 0.3 3))는 부품면에: 테이프 힌지 1 위 Y 48.78~61.58 · 아래 Y 0.5~10.2 판 가장자리에서 6.5씩 (걸림 탭 아래 테이프 힌지·선 컷아웃 4 안에서 감기고 판 면에 2.5 붙음, 2026-12-05 ~~0.5~~), 테이프 힌지 2 위 Y 58~68.5 · 아래 Y 30~56 폭 2.5씩 (2026-12-12 사용자: 테이프 힌지마다 위·아래 두 곳, 같은 접는 선). 테이프 힌지 2 자리는 판2·판3 옆면을 0.5 들임 (Y 28.8~69.7, 테이프가 판 바깥선 밖으로 안 나와 옆벽과 안 비빔, 관통 절단만), 테이프 힌지 1 아래도 컷아웃 4 × 10.7 안에서 감김. 테이프 힌지 2 펼친 클리어런스 23.3 = 판2·판3 사이 5)</text>
-<text x="40.0" y="1107.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 연한 초록 (테두리 없음) = 마주 보는 판의 부품 자리 (판2 위 = 판3 부품, 판3 위 = 판2 부품, 접으면 겹치는 곳)</text>
-<text x="40.0" y="1129.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 개구부), 굵은 긴 점선 = 접는 선 (테이프 힌지), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)</text>
-<text x="40.0" y="1151.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판3 점무늬 = 개구부 (팬 Ø21.5·Ø7·□8·ZE07 Ø12·SHT45 □7·SCD41 □10, SEN68 개구부는 구멍 + 1), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움</text>
+<text x="40.0" y="909.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68: 처음 방향 (뒤집으면 케이블이 옆벽에 막힘), 플러그는 몸체 안 (판2 컷아웃 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), 케이블 (주황 실선) → 왼쪽 바로 옆 브레이크아웃 GH (판3 안, 스택 180° 돌림). 선은 옆쪽 (긴 변 옆)으로 뺌, 뒤쪽 (판2 쪽)은 1.0뿐이라 안 씀</text>
+<text x="40.0" y="931.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판3 붙이는 순서: ① SHT45 + SEN6x 보드 (보드가 □7 구멍보다 앞에서 본 오른쪽 5.0 · 왼쪽 5.8 더 나오게, 판3 오른쪽 옆면에서 30.1)</text>
+<text x="40.0" y="953.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >·    ② GH 플러그를 꽂고 선을 판2 쪽으로 꺾음 (초록 = 자리 3) → ③ SEN68을 곧게 내려 붙임 (판3 오른쪽 옆면에서 1.2). SEN68을 먼저 붙이면 플러그를 못 꽂음</text>
+<text x="40.0" y="975.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 스택 핀 줄 쪽) (받침 = 포맥스 3T × 4 블록 12 × 16 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ 0.8로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □10 (덮개 ↔ 판3 1.45). 4핀 ← STEMMA QT 케이블 ① (브레이크아웃 아래 변 QT①, 테이프 힌지 2 Y 31에서 건넘, 주황 실선, 200 mm 3)). 브레이크아웃 위 변 QT② → 테이프 힌지 2 (Y 54) → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 (200 mm 3)). 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 5 3)</text>
+<text x="40.0" y="997.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 (3.45, 회색 원 2) 사진에서 잰 자리)가 판2에 닿아 PCB가 3.45 뜨고 핀은 2.65 5) 박힘, 캔 윗면까지 21.75 5). 누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누르고, 마지막은 막대 높이 (13번 핀과 맞은편 빈 구멍)를 누름. 판1 컷아웃 없음</text>
+<text x="40.0" y="1019.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 6번 (NC)만 제거, 나머지 핀은 자르지 않음. 판2 위 컷아웃에 드러나는 5·7번 끝은 절연 테이프로 감쌈. 번호 확인·박는 법 = ze07-pin-cut.svg</text>
+<text x="40.0" y="1041.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 선: PCB 캔 쪽 면의 핀 땜 자리에 납땜 (사용자 결정) — 15 Vin·14 GND·8 TXD (판2 주황 점) → 캔 옆 오른쪽으로 선 홈 → 판1 앞으로 나와 Vin·GND는 전원 레인 (듀폰), TXD는 IO16 (주황 실선 = Vin 대표). 캔 Ø20·판3 개구부 Ø12과 안 겹침</text>
+<text x="40.0" y="1063.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 캔 윗면 ↔ 판3 1.55 5) → 판3 가스 개구부 Ø12 3) 그대로. 1000µF 지름 10.3 · 길이 17.5 (실측)</text>
+<text x="40.0" y="1085.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· AMS1117-3.3 모듈 (실측 12.5 × 8.3 × 4): ~~핀헤더 떼고 패드 납땜·테이프~~ → 앵글 핀헤더(콘덴서 면) 그대로 세워 (PCB ⟂ 판1, 높이 Z 0.00~8.30 3)) 전원 레인 맨 위 칸에 오른쪽에서 꽂음 (DEC-PWR-06). 점선 = 꽂힌 듀폰·점퍼 하우징 14 3). TO-220은 예비 (판1에 자리 없음)</text>
+<text x="40.0" y="1107.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지·선 컷아웃 4 × 16.44 (판1·판2 같은 자리, 걸림 탭 바로 아래, 테이프 힌지 1 가장자리로 열림): 테이프 힌지 1가 안에서 감기고 선은 테이프 바깥 ↔ 옆벽 클리어런스로 판 옆면을 따라 지나감. 판3 센서 선은 테이프 힌지 2 쪽(왼쪽)으로 건너감</text>
+<text x="40.0" y="1129.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프 힌지(살구색, tesa 천 테이프 두께 0.3 3))는 부품면에: 테이프 힌지 1 위 Y 48.78~61.58 · 아래 Y 0.5~10.2 판 가장자리에서 6.5씩 (걸림 탭 아래 테이프 힌지·선 컷아웃 4 안에서 감기고 판 면에 2.5 붙음, 2026-12-05 ~~0.5~~), 테이프 힌지 2 위 Y 58~68.5 · 아래 Y 30~56 폭 2.5씩 (2026-12-12 사용자: 테이프 힌지마다 위·아래 두 곳, 같은 접는 선). 테이프 힌지 2 자리는 판2·판3 옆면을 0.5 들임 (Y 28.8~69.7, 테이프가 판 바깥선 밖으로 안 나와 옆벽과 안 비빔, 관통 절단만), 테이프 힌지 1 아래도 컷아웃 4 × 10.7 안에서 감김. 테이프 힌지 2 펼친 클리어런스 23.3 = 판2·판3 사이 5)</text>
+<text x="40.0" y="1151.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 연한 초록 (테두리 없음) = 마주 보는 판의 부품 자리 (판2 위 = 판3 부품, 판3 위 = 판2 부품, 접으면 겹치는 곳)</text>
+<text x="40.0" y="1173.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선: 실선 = 보이는 것 (부품면 쪽에서 봄), 점선 = 가려진 것 (부품 아래 판3 개구부), 굵은 긴 점선 = 접는 선 (테이프 힌지), 이점쇄선 = 참고 위치 (AMS1117 핀헤더 단 채)</text>
+<text x="40.0" y="1195.2" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판3 점무늬 = 개구부 (팬 Ø21.5·Ø7·□8·ZE07 Ø12·SHT45 □7·SCD41 □10, SEN68 개구부는 구멍 + 1), 부품색 작은 원 = 보드(PCB) 자체 고정 홀, 판에는 구멍 없음 (테이프 고정). 판1 오른쪽 아래 빗금 = 안테나 위 비움</text>
 <text x="1174.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 </svg>
