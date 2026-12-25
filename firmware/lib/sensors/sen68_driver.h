@@ -26,6 +26,14 @@
 //   그동안 상태 Warmup, 값은 마지막 값 유지 (새로 읽지 않음). 실패는 평소처럼 3번 재시도 → 초기화부터
 //   (초기화 순서가 측정을 다시 시작함). VOC 알고리즘 상태는 stop/start 사이에 유지됨 (v1.0 §4.8.28).
 //   v1.0 확인(2026-12-03): NOx 알고리즘 상태 유지와 권장 세정 주기는 데이터시트에 문구 없음 → 실물 관찰.
+//
+// 센서 기능 (메뉴 › 센서 › 센서 기능, 0.4.1, 2초 누름으로만): 팬 청소 지금 (위 순서 그대로), 재부팅
+//   재부팅: stop_measurement 0x0104 → 1400ms → device_reset 0xD304 (idle에서만, 실행 1200ms §4.8.22, 전원 재투입과 같음)
+//   → 1200ms → 초기화 순서 처음부터 (제품명·시리얼·온도 오프셋 다시 보냄 → 측정 시작). 새로 켠 것과 같으니 예열 전체.
+//   실패(NACK 3번)는 평소처럼 초기화부터 다시 → 측정은 언제나 다시 시작됨. 결과는 측정을 다시 시작한 뒤 Done
+//
+// 팬 상태 (sensors::FanState): 상태 레지스터 bit 21 속도 경고(상태는 Ok 유지), bit 4 팬 오류(0 RPM, Error).
+//   측정 시작 뒤 첫 상태 읽기(kStatusEveryMs = 10초 뒤)까지는 모름 (팬이 도는 중이라 보지 않음)
 #pragma once
 
 #include "driver_base.h"
@@ -37,7 +45,7 @@ class Sen68Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x6B;
   // 보낸 명령의 응답·대기 중이 아님 (팬 세정·초기화 중이면 false, 주기 I2C 점검이 끼어들지 않게)
-  bool quiet() const { return step_ == kIdle || step_ == kName; }
+  bool quiet() const { return step_ == kIdle || (step_ == kName && op_ == Op::None); }
   static const uint32_t kStatusErrorMask = (1ul << 4) | (1ul << 6) | (1ul << 7) | (1ul << 10) | (1ul << 11);
   static const uint32_t kStatusFanSpeedWarning = 1ul << 21;
   static const uint32_t kPollMs = 1000;        // 측정 읽기 주기 (센서 갱신 1초)
@@ -65,9 +73,15 @@ class Sen68Driver : public DriverBase {
   float tempOffset() const { return offset_c_; }
   bool fanSpeedWarning() const { return (out_.sen68_status & kStatusFanSpeedWarning) != 0; }
 
-  // 자동 팬 세정 시작 (SensorHub가 주기에 맞춰 부름). 측정 중(Ok)이고 단계가 비어 있을 때만 true
-  bool startFanCleaning(uint32_t now);
-  bool fanCleaning() const { return cleaning_; }
+  // 자동 팬 세정 시작 (SensorHub가 주기에 맞춰 부름). 측정 중(Ok)이고 다른 동작이 없을 때만 true.
+  // manual = 메뉴 '팬 청소 지금': 측정 순서 안이면 예열·상태 오류 중에도 받음
+  bool startFanCleaning(uint32_t now, bool manual = false);
+  bool fanCleaning() const { return op_ == Op::Clean; }
+  // 재부팅 (메뉴). 측정 순서 안이고 다른 동작이 없을 때만 true
+  bool startReset(uint32_t now);
+  bool resetting() const { return op_ == Op::Reset; }
+  // 동작(팬 청소·재부팅)을 받을 수 있음: 측정 순서 안 (초기화·실패 대기 중이 아님), 다른 동작 없음
+  bool canStartOp() const { return op_ == Op::None && inMeasureLoop(); }
   enum class CleanResult : uint8_t { None, Done, Failed };
   // 세정이 끝났으면 결과 한 번 (읽고 지움)
   CleanResult takeCleanResult() {
@@ -75,16 +89,30 @@ class Sen68Driver : public DriverBase {
     clean_result_ = CleanResult::None;
     return r;
   }
+  // 재부팅 결과 한 번 (읽고 지움): Done = 측정을 다시 시작함
+  CleanResult takeResetResult() {
+    const CleanResult r = reset_result_;
+    reset_result_ = CleanResult::None;
+    return r;
+  }
+  // 측정 시작 뒤 상태 레지스터를 한 번이라도 읽음 (false = 팬 상태 모름)
+  bool statusKnown() const { return status_known_; }
   static const uint32_t kStopWaitMs = 1400;  // v1.0 §4.8.2
   static const uint32_t kFanCleanWaitMs = 10500;  // 10초 + 여유
+  static const uint32_t kResetWaitMs = 1200;      // device_reset 실행 시간 (v1.0 §4.8.22)
 
  private:
   enum Step : uint8_t {
     kName, kNameRead, kSerial, kSerialRead, kOffset, kProbe, kProbeRead, kStart, kStarted,
     kIdle, kReadyRead, kValues, kValuesRead, kStatusRead, kOffsetDone,
+    kRaw, kRawRead, kVocState, kVocStateRead,  // 측정값 다음 기록용 읽기 (실패해도 측정에 영향 없음)
+    // 여기부터 동작 (측정 순서 밖)
     kCleanStop, kCleanFan, kCleanStart,
-    kRaw, kRawRead, kVocState, kVocStateRead  // 측정값 다음 기록용 읽기 (실패해도 측정에 영향 없음)
+    kResetStop, kResetCmd, kResetWait
   };
+  enum class Op : uint8_t { None, Clean, Reset };
+  bool inMeasureLoop() const { return step_ >= kIdle && step_ < kCleanStop; }
+  void beginOp(uint32_t now);  // 미뤄 둔 동작을 첫 단계로
   void extraDone(uint32_t now);  // 기록용 읽기 끝: 측정값 읽은 시각 + kPollMs에 다음 측정
   void clearValues() override;
   void restart() override;
@@ -109,8 +137,11 @@ class Sen68Driver : public DriverBase {
   uint32_t next_status_ms_ = 0;
   uint32_t values_ms_ = 0;      // 마지막 측정값 읽은 시각
   uint32_t next_voc_state_ms_ = 0;
-  bool cleaning_ = false;
+  Op op_ = Op::None;
+  bool op_pending_ = false;  // 받았지만 측정 한 주기(약 80ms)가 끝나 kIdle이 되면 시작
   CleanResult clean_result_ = CleanResult::None;
+  CleanResult reset_result_ = CleanResult::None;
+  bool status_known_ = false;
 };
 
 }  // namespace sensors

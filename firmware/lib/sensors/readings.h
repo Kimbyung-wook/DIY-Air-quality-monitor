@@ -36,6 +36,9 @@ struct Readings {
   float co2_ppm = NAN;                                 // ppm (SCD41)
   float co_ppm = NAN;                                  // ppm (ZE07-CO)
   float temp_c = NAN, rh = NAN;                        // SHT45 값 (화면·API 대표 온습도는 bridge::pickTemperature, REQ-SEN-03)
+  // SHT45 가열 뒤 보류 중 (메뉴 › 센서 기능, kSht45HoldMs = 5분): temp_c·rh NAN, 대표 온습도는 SHT45를 못 쓰는 것으로
+  // (예열과 다름: 예열 중인 SHT45는 다른 센서로 넘기지 않음). 상태는 그대로 (오류 아님)
+  bool sht45_held = false;
   float sen68_temp_c = NAN, sen68_rh = NAN;            // 오프셋 적용된 값. 비교용 + SHT45 없을 때 대표
   float scd41_temp_c = NAN, scd41_rh = NAN;
 

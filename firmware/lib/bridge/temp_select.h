@@ -5,6 +5,8 @@
 //   4. 셋 다 못 쓰면 없음 (NAN)
 // SHT45가 다시 정상이 되면 다음 스냅샷(1초)에서 바로 SHT45로 돌아온다 (따로 기다리지 않음).
 // 위는 '자동'(기본). 메뉴 › 온습도 출처에서 센서를 고정하면 그 센서만: 없음·오류면 값 없음(NAN), 출처는 그 센서.
+// SHT45 가열 뒤 5분 보류 (Readings::sht45_held, 메뉴 › 센서 기능): SHT45를 못 쓰는 것으로 봄 → 자동이면 SEN68 → SCD41,
+// SHT45 고정이면 값 없음. 예열(1번의 '넘기지 않음')과 다름. 보류가 끝나면 다음 스냅샷에서 SHT45로 돌아옴
 #pragma once
 
 #include <math.h>
@@ -29,13 +31,13 @@ inline TempPick pickTemperature(const sensors::Readings& r, uint8_t mode = ui::k
     static const ui::TempSource kSrc[] = {ui::TempSource::Sht45, ui::TempSource::Sht45, ui::TempSource::Sen68,
                                           ui::TempSource::Scd41};
     p.source = kSrc[mode];
-    if (tempStateUsable(r.state[kId[mode]])) {
+    if (tempStateUsable(r.state[kId[mode]]) && !(kId[mode] == sensors::kSht45 && r.sht45_held)) {
       p.temp_c = mode == ui::kTempSht45 ? r.temp_c : mode == ui::kTempSen68 ? r.sen68_temp_c : r.scd41_temp_c;
       p.rh = mode == ui::kTempSht45 ? r.rh : mode == ui::kTempSen68 ? r.sen68_rh : r.scd41_rh;
     }
     return p;
   }
-  if (tempStateUsable(r.state[sensors::kSht45])) {
+  if (tempStateUsable(r.state[sensors::kSht45]) && !r.sht45_held) {
     p.temp_c = r.temp_c;
     p.rh = r.rh;
     p.source = ui::TempSource::Sht45;

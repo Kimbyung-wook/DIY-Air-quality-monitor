@@ -17,6 +17,7 @@ const uint16_t kCmdFanCleaning = 0x5607;  // idle에서만
 const uint16_t kCmdReadRaw = 0x0455;      // 기록용 (Raw VOC·NOx)
 const uint16_t kCmdGetVocState = 0x6181;  // 기록용, 인자 없이 = Get (인자 8바이트를 붙이면 Set → 보내지 않음)
 const uint16_t kCmdReadClearStatus = 0xD210;  // 읽고 지움: 오류가 계속되면 다음 읽기에도 다시 보임
+const uint16_t kCmdDeviceReset = 0xD304;     // idle에서만, 1200ms (v1.0 §4.8.22). 메뉴 '재부팅'만
 const uint32_t kCmdWaitMs = 20;
 const uint32_t kStartWaitMs = 50;
 const uint32_t kFirstDataMs = 1100;
@@ -29,22 +30,45 @@ void Sen68Driver::begin(uint32_t now) {
 
 void Sen68Driver::restart() {
   step_ = kName;
-  if (cleaning_) {  // 세정 도중 초기화부터 다시 (실패·reinit) → 초기화 순서가 측정을 다시 시작함
-    cleaning_ = false;
-    clean_result_ = CleanResult::Failed;
-  }
+  status_known_ = false;
+  // 동작 도중 초기화부터 다시 (실패·reinit) → 초기화 순서가 측정을 다시 시작함, 동작은 실패로
+  if (op_ == Op::Clean) clean_result_ = CleanResult::Failed;
+  if (op_ == Op::Reset) reset_result_ = CleanResult::Failed;
+  op_ = Op::None;
+  op_pending_ = false;
 }
 
-bool Sen68Driver::startFanCleaning(uint32_t now) {
-  if (cleaning_ || state_ != State::Ok || step_ != kIdle) return false;
-  cleaning_ = true;
-  fails_ = 0;
-  // 세정 동안(약 12초)과 다시 시작한 뒤 PM 30초: 마지막 값 대신 예열 (DEC-SEN-10)
-  out_.warm_until_ms[kWarmPm] = warmStamp(now + kStopWaitMs + kFanCleanWaitMs + kStartWaitMs + kPmWarmMs);
-  enter(State::Warmup);
-  step_ = kCleanStop;
-  due_ = now;
+bool Sen68Driver::startFanCleaning(uint32_t now, bool manual) {
+  if (!canStartOp()) return false;
+  if (!manual && (state_ != State::Ok || step_ != kIdle)) return false;  // 자동: 정상 측정 중, 단계가 빌 때만
+  op_ = Op::Clean;
+  op_pending_ = true;
+  if (step_ == kIdle) beginOp(now);
   return true;
+}
+
+bool Sen68Driver::startReset(uint32_t now) {
+  if (!canStartOp()) return false;
+  op_ = Op::Reset;
+  op_pending_ = true;
+  if (step_ == kIdle) beginOp(now);
+  return true;
+}
+
+void Sen68Driver::beginOp(uint32_t now) {
+  op_pending_ = false;
+  fails_ = 0;
+  if (op_ == Op::Clean) {
+    // 세정 동안(약 12초)과 다시 시작한 뒤 PM 30초: 마지막 값 대신 예열 (DEC-SEN-10)
+    out_.warm_until_ms[kWarmPm] = warmStamp(now + kStopWaitMs + kFanCleanWaitMs + kStartWaitMs + kPmWarmMs);
+    enter(State::Warmup);
+    step_ = kCleanStop;
+  } else {
+    // 재부팅 동안: 값 유지, 다시 시작하면 새로 켠 것과 같은 예열 (kProbe가 '측정 중 아님'을 봄)
+    enter(State::Warmup);
+    step_ = kResetStop;
+  }
+  due_ = now;
 }
 
 void Sen68Driver::cleanFail(uint32_t now, Xfer x) {
@@ -141,6 +165,7 @@ void Sen68Driver::extraDone(uint32_t now) {
 }
 
 void Sen68Driver::poll(uint32_t now) {
+  if (op_pending_ && step_ == kIdle) beginOp(now);  // 측정 한 주기가 끝나면 바로 (kIdle의 1초 대기를 기다리지 않음)
   if (!due(now)) return;
   Xfer x;
   switch (step_) {
@@ -194,6 +219,11 @@ void Sen68Driver::poll(uint32_t now) {
       step_ = kStarted;
       return waitMs(now, kStartWaitMs);
     case kStarted:
+      if (op_ == Op::Reset) {  // 재부팅 뒤 측정을 다시 시작함
+        op_ = Op::None;
+        reset_result_ = CleanResult::Done;
+      }
+      status_known_ = false;  // 팬이 도는 중: 첫 상태 읽기(10초 뒤)까지 팬 상태 모름
       setWarm(now);
       start_ms_ = now;
       last_data_ms_ = now;
@@ -294,16 +324,30 @@ void Sen68Driver::poll(uint32_t now) {
     case kCleanStart:
       if (!sendCommand(bus_, kAddr, kCmdStart)) return cleanFail(now, Xfer::Nack);
       fails_ = 0;
-      cleaning_ = false;
+      op_ = Op::None;
       clean_result_ = CleanResult::Done;
       after_clean_ = true;
       step_ = kStarted;  // 평소 시작과 같음: Warmup → NOx·HCHO 나오면 Ok
       return waitMs(now, kStartWaitMs);
+    case kResetStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      step_ = kResetCmd;
+      return waitMs(now, kStopWaitMs);
+    case kResetCmd:
+      if (!sendCommand(bus_, kAddr, kCmdDeviceReset)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      step_ = kResetWait;
+      return waitMs(now, kResetWaitMs);
+    case kResetWait:
+      step_ = kName;  // 초기화 순서 처음부터 (op_ = Reset 유지 → kStarted에서 Done)
+      return;
     case kStatusRead: {
       uint16_t w[2];
       x = readWords(bus_, kAddr, w, 2);
       if (x != Xfer::Ok) return measureFail(now, x);
       out_.sen68_status = (static_cast<uint32_t>(w[0]) << 16) | w[1];
+      status_known_ = true;
       next_status_ms_ = now + kStatusEveryMs;
       if (out_.sen68_status & kStatusErrorMask) {
         enter(State::Error, /*clear_values=*/false);  // 값은 유지 (센서 자체가 알린 오류)

@@ -516,6 +516,7 @@ void test_info_fan_clean_and_link_stats() {
   TEST_ASSERT_EQUAL(0, d["fan_clean"]["since_s"].as<int>());
   TEST_ASSERT_EQUAL(7, d["fan_clean"]["days"].as<int>());
   TEST_ASSERT_FALSE(d["fan_clean"]["running"].as<bool>());
+  TEST_ASSERT_EQUAL_STRING("unknown", d["fan_state"].as<const char*>());  // 0.4.1 SEN68 팬 상태
   TEST_ASSERT_EQUAL(7, d["link"]["sen68"]["ok"].as<int>());
   TEST_ASSERT_EQUAL(2, d["link"]["scd41"]["crc"].as<int>());
   TEST_ASSERT_EQUAL(1, d["link"]["i2c_recoveries"].as<int>());

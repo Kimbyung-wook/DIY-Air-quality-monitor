@@ -17,7 +17,7 @@ void FanCleanSchedule::begin(const FanCleanRecord& rec, uint8_t days, uint32_t n
 }
 
 void FanCleanSchedule::setDays(uint8_t days) {
-  days_ = days < kMinDays ? kMinDays : (days > kMaxDays ? kMaxDays : days);
+  days_ = days > kMaxDays ? kMaxDays : days;
 }
 
 void FanCleanSchedule::tick(uint32_t now_ms) {
@@ -47,7 +47,8 @@ void FanCleanSchedule::setClock(uint32_t epoch_s, uint32_t now_ms) {
 
 bool FanCleanSchedule::due() const {
   if (retry_wait_s_) return false;
-  return force_ || since_s_ >= static_cast<uint32_t>(days_) * 86400ul;
+  if (force_) return true;
+  return days_ != 0 && since_s_ >= static_cast<uint32_t>(days_) * 86400ul;  // 0 = 끔 (계속 청소하지 않게)
 }
 
 void FanCleanSchedule::onCleaned() {

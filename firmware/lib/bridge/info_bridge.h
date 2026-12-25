@@ -17,6 +17,17 @@ inline const char* frcStatusKey(sensors::FrcResult::Status s) {
   }
 }
 
+// SEN68 팬 상태 → /api/info "fan_state" (0.4.1): 상태 레지스터 bit 21 속도 경고, bit 4 팬 오류(0 RPM)
+inline const char* fanStateKey(sensors::FanState f) {
+  switch (f) {
+    case sensors::FanState::Ok: return "ok";
+    case sensors::FanState::SpeedWarn: return "speed_warning";
+    case sensors::FanState::Stopped: return "stopped";
+    case sensors::FanState::Cleaning: return "cleaning";
+    default: return "unknown";
+  }
+}
+
 // 허브에서 FRC 결과·팬 세정 기록·센서 통신 통계를 InfoExtra에 채운다 (나머지 칸은 그대로)
 // SEN68 VOC 기록용 (사용자 2026-12-25): Readings → /api/info "voc_debug" (시각은 millis 기준 경과 초)
 inline void fillVocDebug(const sensors::Readings& r, uint32_t now_ms, api::VocDebug* v) {
@@ -58,6 +69,7 @@ inline void fillInfoFromHub(sensors::SensorHub& hub, api::InfoExtra* x) {
   x->fan_clean.since_s = f.since_s;
   x->fan_clean.days = f.days;
   x->fan_clean.running = f.running;
+  x->fan_state = fanStateKey(hub.fanState());
   // 센서 통신 통계 (REQ-SEN-16): I2C 셋은 DriverStats, ZE07(UART)은 프레임 수만 (ok = 정상, crc = 체크섬 오류)
   const sensors::DriverStats* st[3] = {&hub.sen68().stats(), &hub.scd41().stats(), &hub.sht45().stats()};
   for (int i = 0; i < 3; ++i) {

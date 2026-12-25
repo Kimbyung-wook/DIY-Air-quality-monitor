@@ -268,7 +268,10 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   if (old == nullptr || old->sen68_temp_offset_c != c.sen68_temp_offset_c)
     hub().setSen68TempOffset(c.sen68_temp_offset_c);
   if (old == nullptr || old->ui.fan_clean_days != c.ui.fan_clean_days)
-    hub().setFanCleanDays(static_cast<uint8_t>(c.ui.fan_clean_days));
+    hub().setFanCleanDays(static_cast<uint8_t>(c.ui.fan_clean_days));  // 0 = 자동 청소 끔
+  // SCD41 간격·ASC: 같은 값이면 아무 일 없음 (바뀔 때만 측정을 멈추고 다시 시작)
+  if (old == nullptr || old->ui.scd41_fast != st.scd41_fast) hub().setScd41Fast(st.scd41_fast);
+  if (old == nullptr || old->ui.scd41_asc != st.scd41_asc) hub().setScd41Asc(st.scd41_asc);
   g_dirty = true;
 }
 
@@ -631,12 +634,38 @@ screen::BeatView beatView(uint32_t now) {
   // SEN68 자동 팬 세정 중에는 점을 회색으로, 끝난 때부터 5초 기준을 다시 셈 (PM 전달 2026-12-25)
   static bool fan_was = false;
   static uint32_t fan_end_ms = 0;
-  const bool fan = hub().fanClean().running;
+  const bool fan = hub().fanClean().running || hub().sen68().resetting();  // 메뉴 재부팅도 일부러 멈춤
   if (fan_was && !fan) fan_end_ms = now ? now : 1;
   fan_was = fan;
   v.sen68_held = fan;
   v.sen68_held_end_ms = fan_end_ms;
+  v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
   return v;
+}
+
+// 메뉴 › 센서 › 센서 기능 (0.4.1): 화면이 받는 값. 화면 구획이 PageContext에 연결 (SensorHub를 직접 부르지 않음)
+sensors::FunctionsView g_functions;
+
+// 센서 기능 시작: 메뉴의 2초 누름에서만 부를 것 (REQ-SYS-05). 결과는 g_functions.status
+__attribute__((unused)) bool startSensorAction(sensors::Action a) {
+  const bool ok = hub().startAction(a, millis());
+  Serial.printf("[func] action %d %s\n", static_cast<int>(a), ok ? "start" : "refused");
+  g_dirty = true;
+  return ok;
+}
+
+// 동작 결과를 시리얼에 한 줄 (끝날 때 한 번)
+void logSensorAction() {
+  static sensors::ActionState last = sensors::ActionState::Idle;
+  const sensors::ActionStatus& s = hub().actionStatus();
+  if (s.state == last) return;
+  last = s.state;
+  if (s.state == sensors::ActionState::Done || s.state == sensors::ActionState::Failed) {
+    Serial.printf("[func] action %d %s (%lu ms, detail 0x%04X)\n", static_cast<int>(s.action),
+                  s.state == sensors::ActionState::Done ? "done" : "failed",
+                  static_cast<unsigned long>(s.finished_ms - s.started_ms), static_cast<unsigned>(s.detail));
+    g_dirty = true;
+  }
 }
 
 void updateScreen(uint32_t now) {
@@ -701,6 +730,7 @@ void updateScreen(uint32_t now) {
     g_info.fan_running = f.running;
     g_info.fan_since_s = f.since_s;
     g_info.fan_days = f.days;
+    g_functions = hub().functionsView(now);
     if (g_canvas_ok && g_rec != nullptr) {
       screen::PageContext ctx{&s,     &g_menu, g_rec, &g_levels, conf.token[0] ? conf.token : nullptr,
                               &g_i2c, &g_info, touchView(now)};
@@ -787,6 +817,8 @@ void setup() {
   hc.altitude_m = static_cast<uint16_t>(conf.ui.altitude_m);
   hc.sen68_temp_offset_c = conf.sen68_temp_offset_c;
   hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
+  hc.scd41_low_power = !conf.ui.scd41_fast;
+  hc.scd41_asc = conf.ui.scd41_asc;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
   g_hub_ptr = &sensors::setupSensors(hc);
   hub().setStateListener(onSensorState, nullptr);
@@ -813,6 +845,7 @@ void loop() {
   sampleHistory(now);
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();
+  logSensorAction();
   updateScreen(now);
   delay(2);
 }

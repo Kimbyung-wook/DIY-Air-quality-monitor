@@ -271,6 +271,7 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   fc["since_s"] = x.fan_clean.since_s;
   fc["days"] = x.fan_clean.days;
   fc["running"] = x.fan_clean.running;
+  o["fan_state"] = x.fan_state;
   JsonObject ls = o["link"].to<JsonObject>();
   for (int i = 0; i < ui::kSensorCount; ++i) {
     JsonObject e = ls[net::sensorKey(i)].to<JsonObject>();

@@ -19,6 +19,8 @@ const uint16_t kCmdStartPeriodic = 0x21B1;
 const uint16_t kCmdDataReady = 0xE4B8;
 const uint16_t kCmdRead = 0xEC05;
 const uint16_t kCmdFrc = 0x362F;
+const uint16_t kCmdSelfTest = 0x3639;      // 메뉴 '자가 진단'만
+const uint16_t kCmdFactoryReset = 0x3632;  // 메뉴 '공장 초기화'만
 const uint32_t kStopMs = 500;
 const uint32_t kCmdMs = 1;
 const uint32_t kFrcMs = 400;
@@ -37,9 +39,50 @@ void Scd41Driver::setAltitude(uint16_t m) {
   if (measuring()) reconfigure_ = true;  // 초기화 중이면 kAltitude 단계에서 새 값 사용
 }
 
+void Scd41Driver::setLowPower(bool low_power) {
+  if (low_power == low_power_) return;
+  low_power_ = low_power;
+  if (measuring()) reconfigure_ = true;  // 초기화·동작 중이면 kStart에서 새 값 사용
+}
+
+void Scd41Driver::setAsc(bool on) {
+  if (on == asc_) return;
+  asc_ = on;
+  if (measuring()) reconfigure_ = true;  // 초기화·동작 중이면 kAsc에서 새 값 사용
+}
+
+void Scd41Driver::restart() {
+  step_ = kStop;
+  if (op_ != Op::None) {  // 동작 도중 초기화부터 다시 → 실패 (초기화 순서가 측정을 다시 시작)
+    op_result_ = OpResult::Failed;
+    if (op_ == Op::SelfTest && !op_failed_) op_detail_ = kSelfTestNoAnswer;
+  }
+  op_ = Op::None;
+  op_pending_ = false;
+}
+
+bool Scd41Driver::startOp(Op op, uint32_t now) {
+  if (op == Op::None || !canStartOp()) return false;
+  op_ = op;
+  op_pending_ = true;
+  op_failed_ = false;
+  op_detail_ = 0;
+  if (step_ == kIdle) {  // 측정 순서 한가운데(읽기 중)면 끝난 뒤 바로
+    op_pending_ = false;
+    step_ = kOpStop;
+    due_ = now;
+  }
+  return true;
+}
+
+void Scd41Driver::opFail(uint32_t now) {
+  count(Xfer::Nack);
+  failInit(now);  // restart()가 결과를 Failed로, 초기화 순서가 측정을 다시 시작
+}
+
 FrcRequest Scd41Driver::forceRecalibration(uint16_t ref_ppm, uint32_t now) {
   if (ref_ppm < kFrcMinPpm || ref_ppm > kFrcMaxPpm) return FrcRequest::BadValue;
-  if (frc_pending_ || frc_.status == FrcResult::Running) return FrcRequest::Busy;
+  if (frc_pending_ || frc_.status == FrcResult::Running || op_ != Op::None) return FrcRequest::Busy;
   if (!measuring() || state_ != State::Ok) return FrcRequest::NotRunning;
   if (!timeReached(now, measure_start_ms_ + kFrcMinMeasureMs)) return FrcRequest::TooSoon;
   frc_pending_ = true;
@@ -60,6 +103,11 @@ void Scd41Driver::measureFail(uint32_t now, Xfer x) {
 }
 
 void Scd41Driver::poll(uint32_t now) {
+  if (op_pending_ && step_ == kIdle) {
+    op_pending_ = false;
+    step_ = kOpStop;
+    due_ = now;
+  }
   if (!due(now)) return;
   Xfer x;
   switch (step_) {
@@ -76,7 +124,7 @@ void Scd41Driver::poll(uint32_t now) {
       return waitMs(now, kCmdMs);
     }
     case kAsc: {
-      const uint16_t on = 1;
+      const uint16_t on = asc_ ? 1 : 0;
       if (!sendCommand(bus_, kAddr, kCmdAscEnable, &on, 1)) return count(Xfer::Nack), failInit(now);
       step_ = kSerial;
       return waitMs(now, kCmdMs);
@@ -119,6 +167,10 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kStarted;
       return waitMs(now, kCmdMs);
     case kStarted:
+      if (op_ != Op::None) {  // 동작 뒤 측정을 다시 시작함
+        op_result_ = op_failed_ ? OpResult::Failed : OpResult::Done;
+        op_ = Op::None;
+      }
       measure_start_ms_ = now;
       reads_since_start_ = 0;
       // 예열: 두 번째 유효 값까지 (저전력 약 60초). 끝 시각은 어림, 두 번째 값이 오면 바로 끝 (DEC-SEN-10)
@@ -212,6 +264,34 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kStart;  // 측정 다시 시작 (고도·ASC 설정은 RAM에 그대로)
       return;
     }
+    case kOpStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return opFail(now);
+      step_ = op_ == Op::SelfTest ? kSelfTestCmd : kFactoryResetCmd;
+      return waitMs(now, kStopMs);
+    case kSelfTestCmd:
+      if (!sendCommand(bus_, kAddr, kCmdSelfTest)) return opFail(now);
+      step_ = kSelfTestRead;
+      return waitMs(now, kSelfTestMs);  // 10초: poll은 막지 않음 (그동안 quiet() false)
+    case kSelfTestRead: {
+      uint16_t w = kSelfTestNoAnswer;
+      x = readWords(bus_, kAddr, &w, 1);
+      if (x != Xfer::Ok) {
+        count(x);
+        w = kSelfTestNoAnswer;
+      }
+      op_detail_ = w;
+      op_failed_ = w != 0;
+      step_ = kOpResume;
+      return;
+    }
+    case kFactoryResetCmd:
+      if (!sendCommand(bus_, kAddr, kCmdFactoryReset)) return opFail(now);
+      step_ = kOpResume;
+      return waitMs(now, kFactoryResetMs);
+    case kOpResume:
+      // 고도·ASC 다시 보내고 (공장 초기화가 지움) 시리얼·변종 확인 뒤 측정 시작. 센서는 이미 idle
+      step_ = kAltitude;
+      return;
   }
 }
 

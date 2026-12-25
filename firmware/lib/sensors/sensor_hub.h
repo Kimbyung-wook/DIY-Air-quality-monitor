@@ -11,6 +11,7 @@
 
 #include "fan_clean.h"
 #include "scd41_driver.h"
+#include "sensor_actions.h"
 #include "sen68_driver.h"
 #include "sht45_driver.h"
 #include "ze07_driver.h"
@@ -18,13 +19,14 @@
 namespace sensors {
 
 struct HubConfig {
-  bool scd41_low_power = true;                          // false = 5초 주기 (시험용)
+  bool scd41_low_power = true;                          // false = 5초 주기 (메뉴 scd41_fast)
+  bool scd41_asc = true;                                // SCD41 ASC 켬 (메뉴 scd41_asc). 부팅·재초기화마다 보냄
   uint32_t ze07_preheat_ms = Ze07Driver::kDefaultPreheatMs;
   uint16_t altitude_m = 0;                              // SCD41 설치 고도
   float sen68_temp_offset_c = 0.0f;                     // SEN68 온도 오프셋 (보통 음수: 케이스 발열)
   uint32_t recovery_min_interval_ms = 10000;            // 버스 9펄스 복구 최소 간격
   // SEN68 자동 팬 세정 (REQ-SEN-13·15). 둘 다 통합 쪽 NVS에서 읽어 넣음
-  uint8_t fan_clean_days = FanCleanSchedule::kDefaultDays;  // 1~30
+  uint8_t fan_clean_days = FanCleanSchedule::kDefaultDays;  // 0~30, 0 = 자동 청소 끔
   FanCleanRecord fan_clean;                                 // 마지막 세정 epoch·세정 뒤 누적 가동시간
 };
 
@@ -112,6 +114,20 @@ class SensorHub {
   // 시험·bring-up: 주기와 상관없이 다음 기회(SEN68 Ok)에 세정
   void requestFanCleaning() { fan_.requestNow(); }
 
+  // 센서 기능 (메뉴 › 센서 › 센서 기능, sensor_actions.h). 2초 누름으로만 부를 것 (REQ-SYS-05), 자동 실행 없음.
+  // 한 번에 하나 (자동 팬 청소·FRC와도 겹치지 않음). 실패해도 측정은 다시 시작됨
+  bool actionAvailable(Action a) const;
+  bool startAction(Action a, uint32_t now_ms);
+  const ActionStatus& actionStatus() const { return action_; }
+  FanState fanState() const;
+  uint32_t sht45HoldLeftMs(uint32_t now_ms) const { return sht45_.holdLeftMs(now_ms); }
+  // SCD41 측정 간격 (true = 5초, false = 30초 저전력)·ASC. 바뀌면 측정을 멈추고 다시 시작
+  void setScd41Fast(bool fast);
+  void setScd41Asc(bool on);
+  bool scd41Fast() const { return !scd41_.lowPower(); }
+  // 화면용 (main이 채워 화면에 넘김)
+  FunctionsView functionsView(uint32_t now_ms) const;
+
   // 주소 스캔 (막음: 최대 112번 ping, 100kHz에서 수십 ms). 동작 중인 센서 주소는 ping하지 않음
   I2cScanResult scanI2c();
 
@@ -146,6 +162,10 @@ class SensorHub {
   FanCleanSchedule fan_;
   uint32_t fan_done_ = 0;
   uint32_t fan_failed_ = 0;
+  ActionStatus action_;
+  uint32_t now_ms_ = 0;  // 마지막 poll 시각 (actionAvailable의 SHT45 가열 간격 판단)
+  void finishAction(bool ok, uint16_t detail, uint32_t now);
+  void pollAction(uint32_t now);
   I2cPatrol patrol_;
   uint32_t patrol_due_ = 0;
   void patrolI2c(uint32_t now);

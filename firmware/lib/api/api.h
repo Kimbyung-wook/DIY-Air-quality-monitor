@@ -97,6 +97,7 @@ struct InfoExtra {
   const char* frc_status = "none";  // "none" "running" "done" "failed"
   int frc_correction_ppm = 0;       // done일 때
   FanCleanInfo fan_clean;
+  const char* fan_state = "unknown";  // SEN68 팬: "unknown" "ok" "speed_warning" "stopped" "cleaning" (0.4.1)
   LinkStats link[4];                // ui::SensorId 순서 (sen68, scd41, sht45, ze07)
   uint32_t i2c_recoveries = 0;      // 버스 9펄스 복구
   uint32_t ze07_frames = 0, ze07_bad_frames = 0;

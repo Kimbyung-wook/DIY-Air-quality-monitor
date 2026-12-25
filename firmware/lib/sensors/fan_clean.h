@@ -24,13 +24,13 @@ struct FanCleanRecord {
 class FanCleanSchedule {
  public:
   static const uint8_t kDefaultDays = 7;  // DEC-SEN-07 (SEN5x 기본 168h. SEN6x 데이터시트 v1.0에는 권장 주기 없음)
-  static const uint8_t kMinDays = 1;
+  static const uint8_t kMinDays = 0;  // 0 = 자동 청소 끔 (메뉴, 0.4.1). requestNow()는 그래도 됨
   static const uint8_t kMaxDays = 30;
   static const uint32_t kRetryAfterFailS = 3600;
   static const uint32_t kSaveEveryS = 3600;
 
   void begin(const FanCleanRecord& rec, uint8_t days, uint32_t now_ms);
-  // 1~30 밖이면 가까운 값으로
+  // 30을 넘으면 30으로. 0 = 끔
   void setDays(uint8_t days);
   uint8_t days() const { return days_; }
 

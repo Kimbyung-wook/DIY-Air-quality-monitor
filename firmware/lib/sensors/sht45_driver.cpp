@@ -10,6 +10,7 @@ namespace {
 const uint8_t kCmdReset = 0x94;
 const uint8_t kCmdSerial = 0x89;
 const uint8_t kCmdMeasureHigh = 0xFD;
+const uint8_t kCmdHeat200mW1s = 0x39;  // 메뉴 '가열'만
 const uint32_t kResetMs = 2;
 const uint32_t kSerialMs = 2;
 const uint32_t kMeasureMs = 15;  // 고정밀 측정 데이터시트 최대 8.3ms (v7.3) + 호환 부품 여유: 0.2.0 실물에서 10ms면 첫 읽기 NACK 1회 (Wire 263)
@@ -35,12 +36,59 @@ bool Sht45Driver::sendByte(uint8_t cmd) { return bus_.write(kAddr, &cmd, 1); }
 
 void Sht45Driver::clearValues() { out_.temp_c = out_.rh = NAN; }
 
+void Sht45Driver::restart() {
+  step_ = kReset;
+  // 가열 도중 초기화부터 다시: 가열은 실패로 (보류 시간은 그대로: 센서가 이미 데워졌을 수 있음)
+  if (heat_ == HeatPhase::Running) heat_result_ = HeatResult::Failed;
+  if (heat_ == HeatPhase::Pending) heat_result_ = HeatResult::Failed;
+  heat_ = HeatPhase::None;
+}
+
+bool Sht45Driver::canHeat(uint32_t now) const {
+  if (heat_ != HeatPhase::None) return false;
+  if (!(step_ == kIdle || step_ == kMeasureRead)) return false;  // 측정 순서 안 (초기화·실패 대기 중이 아님)
+  return !heated_ || timeReached(now, heat_ms_ + kHeatMinGapMs);
+}
+
+bool Sht45Driver::startHeat(uint32_t now) {
+  if (!canHeat(now)) return false;
+  heat_ = HeatPhase::Pending;
+  if (step_ == kIdle) sendHeat(now);  // 측정 중(15ms)이면 끝난 뒤 바로
+  return true;
+}
+
+void Sht45Driver::sendHeat(uint32_t now) {
+  if (!sendByte(kCmdHeat200mW1s)) {  // 명령을 안 받음 → 가열 안 됨: 보류 없이 실패, 측정은 그대로
+    count(Xfer::Nack);
+    heat_ = HeatPhase::None;
+    heat_result_ = HeatResult::Failed;
+    step_ = kIdle;
+    return waitMs(now, kPollMs);
+  }
+  heat_ = HeatPhase::Running;
+  heated_ = true;
+  heat_ms_ = now;
+  holding_ = true;
+  out_.sht45_held = true;
+  out_.temp_c = out_.rh = NAN;  // 지금부터 5분 값 안 냄
+  heat_tries_ = 0;
+  step_ = kHeatRead;
+  waitMs(now, kHeatMs);
+}
+
+uint32_t Sht45Driver::holdLeftMs(uint32_t now) const {
+  if (!holding_) return 0;
+  const uint32_t until = heat_ms_ + kSht45HoldMs;
+  return timeReached(now, until) ? 0 : until - now;
+}
+
 void Sht45Driver::measureFail(uint32_t now, Xfer x) {
   count(x);
   if (failRun(now)) step_ = kIdle;
 }
 
 void Sht45Driver::poll(uint32_t now) {
+  if (heat_ == HeatPhase::Pending && step_ == kIdle) return sendHeat(now);
   if (!due(now)) return;
   switch (step_) {
     case kReset:
@@ -69,13 +117,32 @@ void Sht45Driver::poll(uint32_t now) {
       uint16_t w[2];
       const Xfer x = read2(bus_, w);
       if (x != Xfer::Ok) return measureFail(now, x);
-      out_.temp_c = tempC(w[0]);
-      out_.rh = rhPct(w[1]);
+      if (holding_ && timeReached(now, heat_ms_ + kSht45HoldMs)) holding_ = false;
+      out_.sht45_held = holding_;
+      out_.temp_c = holding_ ? NAN : tempC(w[0]);  // 가열 뒤 5분: 읽기는 계속 (raw·통계), 값은 안 냄
+      out_.rh = holding_ ? NAN : rhPct(w[1]);
       out_.raw.sht45[0] = w[0];
       out_.raw.sht45[1] = w[1];
       out_.raw.updated_ms[kSht45] = now ? now : 1;
       noteOk();
       enter(State::Ok);
+      step_ = kIdle;
+      return waitMs(now, kPollMs);
+    }
+    case kHeatRead: {
+      // 가열 끝의 고정밀 측정 (뜨거운 값이라 버림). 아직 바쁘면 NACK → 잠깐 뒤 다시.
+      // 못 읽어도 센서 상태·재시도·버스 복구에는 넣지 않음 (평소 측정이 판단). 결과만 실패
+      uint16_t w[2];
+      const Xfer x = read2(bus_, w);
+      if (x != Xfer::Ok) {
+        count(x);
+        if (++heat_tries_ < kHeatReadTries) return waitMs(now, kFailRetryMs);
+      } else {
+        out_.raw.sht45[0] = w[0];
+        out_.raw.sht45[1] = w[1];
+      }
+      heat_ = HeatPhase::None;
+      heat_result_ = x == Xfer::Ok ? HeatResult::Done : HeatResult::Failed;
       step_ = kIdle;
       return waitMs(now, kPollMs);
     }

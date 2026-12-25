@@ -207,6 +207,44 @@ void test_frc_status_and_request_mapping() {
                     static_cast<int>(bridge::toFrcStart(sensors::FrcRequest::BadValue)));
 }
 
+// SHT45 가열 뒤 보류 (0.4.1): 자동이면 SEN68 → SCD41로, SHT45 고정이면 값 없음. 예열과 다름
+void test_temp_sht45_hold_falls_back() {
+  sensors::Readings r = climate(State::Ok, State::Ok, State::Ok);
+  r.sht45_held = true;  // 드라이버는 값도 NAN으로 두지만, 값이 남아 있어도 쓰지 않음
+  expectPick(r, TempSource::Sen68, 23.0f, 41.0f);
+  r.state[sensors::kSen68] = State::Error;
+  expectPick(r, TempSource::Scd41, 24.0f, 42.0f);
+  r.state[sensors::kScd41] = State::Missing;
+  expectPick(r, TempSource::None, NAN, NAN);
+  r = climate(State::Ok, State::Ok, State::Ok);
+  r.sht45_held = true;
+  bridge::TempPick p = bridge::pickTemperature(r, ui::kTempSht45);  // 고정: 넘기지 않음
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sht45), static_cast<int>(p.source));
+  TEST_ASSERT_TRUE(std::isnan(p.temp_c));
+  TEST_ASSERT_TRUE(std::isnan(p.rh));
+  p = bridge::pickTemperature(r, ui::kTempSen68);  // 다른 센서 고정엔 영향 없음
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, p.temp_c);
+  r.sht45_held = false;  // 보류 끝 → 바로 SHT45
+  expectPick(r, TempSource::Sht45, 22.0f, 40.0f);
+  // 스냅샷: 대표 온습도는 대체 값, SHT45 칸은 값 없음, 상태는 오류 아님
+  r.sht45_held = true;
+  r.temp_c = r.rh = NAN;
+  ui::Snapshot s;
+  bridge::fillSnapshot(r, &s);
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, s.temp_c);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(s.temp_source));
+  TEST_ASSERT_TRUE(std::isnan(s.sht45_temp_c));
+  TEST_ASSERT_EQUAL(static_cast<int>(ui::SensorState::Ok), static_cast<int>(s.sensors[ui::kSht45]));
+}
+
+void test_fan_state_keys() {
+  TEST_ASSERT_EQUAL_STRING("unknown", bridge::fanStateKey(sensors::FanState::Unknown));
+  TEST_ASSERT_EQUAL_STRING("ok", bridge::fanStateKey(sensors::FanState::Ok));
+  TEST_ASSERT_EQUAL_STRING("speed_warning", bridge::fanStateKey(sensors::FanState::SpeedWarn));
+  TEST_ASSERT_EQUAL_STRING("stopped", bridge::fanStateKey(sensors::FanState::Stopped));
+  TEST_ASSERT_EQUAL_STRING("cleaning", bridge::fanStateKey(sensors::FanState::Cleaning));
+}
+
 void test_info_filled_from_hub() {
   sensors::FakeI2c bus;  // 장치 없음 → 드라이버마다 NACK 통계가 쌓임
   sensors::HubConfig cfg;
@@ -229,6 +267,7 @@ void test_info_filled_from_hub() {
   TEST_ASSERT_EQUAL_UINT32(1704067200u, x.fan_clean.last_epoch);
   TEST_ASSERT_EQUAL_UINT32(hub.fanClean().since_s, x.fan_clean.since_s);
   TEST_ASSERT_FALSE(x.fan_clean.running);
+  TEST_ASSERT_EQUAL_STRING("unknown", x.fan_state);  // SEN68 없음
   const sensors::DriverStats* st[3] = {&hub.sen68().stats(), &hub.scd41().stats(), &hub.sht45().stats()};
   uint32_t nack = 0;
   for (int i = 0; i < 3; ++i) {
@@ -340,6 +379,8 @@ int main(int, char**) {
   RUN_TEST(test_temp_falls_back_to_scd41_then_none);
   RUN_TEST(test_temp_returns_to_sht45_immediately);
   RUN_TEST(test_temp_fixed_mode_uses_only_that_sensor);
+  RUN_TEST(test_temp_sht45_hold_falls_back);
+  RUN_TEST(test_fan_state_keys);
   RUN_TEST(test_snapshot_gets_representative_and_per_sensor_climate);
   RUN_TEST(test_frc_status_and_request_mapping);
   RUN_TEST(test_info_filled_from_hub);
