@@ -62,7 +62,7 @@
 - ⚠ **TFT VCC를 5V에 물리기 전 모듈 J1 점퍼가 열려 있는지 확인** (DEC-PWR-07)[^j1]
 - 🔒 **LAN 전용, 평문**: API 토큰(= OTA 비밀번호)이 TLS 없이 평문 HTTP로 오감 (REQ-SEC-10)
   - 신뢰하는 집 LAN에서만, 손님용·공용 Wi-Fi 금지
-  - 새었다고 생각되면 메뉴 › API 토큰 › [재생성] 2초
+  - 새었다고 생각되면 메뉴 › 허브 연결 › [재생성] 2초
 - 🔒 이 문서·저장소에 **토큰·Wi-Fi 비밀번호 실제 값을 적지 않음** (OTA 토큰은 환경변수 `AQ_OTA_TOKEN`으로만)
 - TVOC는 농도가 아닌 **VOC 지수(상대값)**, PM10은 PM2.5보다 정확도 낮음
 - 되돌리기 어려운 동작은 화면 2초 누름 또는 인증된 API로만 (REQ-SYS-05). 실행 뒤 남는 결과는 아래 표
@@ -708,7 +708,7 @@ SEN68과 SHT45 + 브레이크아웃 스택을 붙이고 QT 케이블 2개를 냄
 **OTA**
 
 ```powershell
-$env:AQ_OTA_TOKEN = "<TOKEN>"        # 측정기 메뉴 › API 토큰 화면의 값을 사용자가 직접 넣음. 파일·문서에 적지 않음
+$env:AQ_OTA_TOKEN = "<TOKEN>"        # 측정기 메뉴 › 허브 연결 화면의 API 토큰 값을 사용자가 직접 넣음. 파일·문서에 적지 않음
 pio run -e esp32_ota -t upload --upload-port aqmon-xxxx.local   # xxxx = 자기 기기 MAC 끝 4자리 (화면·AP 이름)
 pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 안 풀리면
 ```
@@ -743,7 +743,7 @@ pio run -e esp32_ota -t upload --upload-port <기기 IP>            # .local이 
 | **S5 Wi-Fi 설정 모드** | AP `AQMON-XXXX`에 폰으로 접속 → 포털에서 **2.4GHz** SSID·비밀번호 저장 → 재시작[^s5wifi] | 새 Wi-Fi 연결, API 토큰 생성(32자). 비밀번호가 `/api/status`·`/api/info`에 안 나옴 | REQ-NET-01~05 |
 | **S6 mDNS·API** | `aqmon-xxxx.local` (xxxx = MAC 끝 4자리), `_aqmon._tcp`. `GET /api/status`, `GET /api/info` | 11개 측정값 숫자, `device_id` 일치. GET 외 요청은 토큰 없으면 401 | REQ-NET-06·08·09, REQ-SEC-01 |
 | **S7 Edge 드라이버** | [edge/install.md](edge/install.md) 0~5단계[^s7steps] | 허브에 드라이버 설치 | REQ-ST-01~ |
-| **S8 기기 추가·페어링** | 앱 › 기기 추가 › 주변 기기 검색 → "공기질 측정기 xxxx" → 측정기 메뉴 › API 토큰 › **[허브 연결] 2초**, 그 화면에서 2분 안에 대기 | 화면 "허브에 연결됨", 앱에 값 갱신, `/api/info` `hub_registered`·`time_synced` true, 시계 표시 | REQ-SEC-11·12, REQ-ST-14~16 |
+| **S8 기기 추가·페어링** | 앱 › 기기 추가 › 주변 기기 검색 → "공기질 측정기 xxxx" → 측정기 메뉴 › 허브 연결 › **[허브 연결] 2초**, 그 화면에서 2분 안에 대기 | 화면 "허브에 연결됨", 앱에 값 갱신, `/api/info` `hub_registered`·`time_synced` true, 시계 표시 | REQ-SEC-11·12, REQ-ST-14~16 |
 | **S9 전압 분압** | 분압기 장착 후 `AQ_HAS_VSENSE=1`로 빌드 → 멀티미터 값으로 `v5_scale`·`v33_scale` 보정 | 센서 값 화면 "5V (GPIO 34)"·"3.3V (GPIO 35)" 표시, 멀티미터 대비 ±2% | REQ-PWR-04·07 |
 
 - 못 찾으면 기기가 생기지 않음 → 측정기 Wi-Fi 연결, 허브와 같은 LAN인지 확인 후 다시 검색. 공유기 DHCP 고정 IP 권장

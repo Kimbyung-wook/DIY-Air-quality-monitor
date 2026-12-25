@@ -306,7 +306,7 @@ stateDiagram-v2
         Graph --> Main: < 뒤로
         Main --> Menu: [메뉴] 탭
         Menu --> Main: < 메인
-        Menu --> Sub: 줄 탭 (센서 값 · I2C 스캔 · Wi-Fi · 경고 기준 · 화면 · 고도 · 터치 보정 · API 토큰 · 기기 정보)
+        Menu --> Sub: 줄 탭 (센서 값 · I2C 스캔 · Wi-Fi · 경고 기준 · 화면 · 고도 · 터치 보정 · 허브 연결 · 기기 정보)
         Sub --> Menu: < 메뉴
         Menu --> Co2Set: CO2 보정 (−/+ 로 ppm)
         Co2Set --> Co2Confirm: [다음]

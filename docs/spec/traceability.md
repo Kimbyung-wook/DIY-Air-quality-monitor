@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인, 전체 203 = 유효 179 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, 전체 205 = 유효 181 + 폐기 24).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 20 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 8 |
 | 실물 부분 확인 | 21 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 7 |
-| 실물 미확인 | 98 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 4 |
+| 실물 미확인 | 100 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 6 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,7 +31,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 5 | 12 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 37 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 7 | 6 | 39 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 1 | 10 | 0 | 0 | 0 | 2 |
@@ -230,11 +230,13 @@
 | REQ-UI-49 | — | DEC-UI-42 | — | — | — | 폐기 → REQ-UI-50 (2026-12-05) |
 | REQ-UI-50 | DES-UI-01 | DEC-UI-41, DEC-UI-42 | src/display/draw_util (굵은 글꼴 함수 삭제, `pillText` 알약 반전, `fontSmall()`은 메뉴 밖만), src/display/screen_*.cpp, lib/ui/alert.cpp (`thresholdSource`), tools/font_subset.py (12·14·16만) | test_ui `test_threshold_source_fits_14px`, 시뮬레이터 docs/ui/*.png | VER-UI-50 (T·R·H) | 구현 · 실물 부분 확인 (NodeMCU-32S) |
 | REQ-UI-51 | DES-UI-01, DES-UI-03 | DEC-UI-40, DEC-UI-43, DEC-UI-44, DEC-UI-45 | lib/ui/menu (`onGraphDrag`·관성 `tick`·`graphMaxOffset`·`graphDragBlocked`·`setGraphAvailable` 새 점 보정), lib/touch (Drag `first`·`DragEnd`), lib/ui/graph_scale (`graphTickPoints`·`graphAgoLabel` "-HH:MM"·`graphTickLabelEvery`), lib/history (`pushed`), src/display/screen_graph.cpp, src/main.cpp (`[gfx] graph frame`) | test_menu `test_graph_drag_follows_finger`·`test_graph_drag_blocked_when_record_shorter_than_screen`·`test_graph_drag_axis_lock`·`test_graph_drag_keeps_points_when_new_point_arrives`·관성 시험 (b9941f2)·`test_graph_time_shift`·`test_graph_time_shift_partial_history`, test_touch `test_first_drag_flag_and_drag_end`, test_ui `test_graph_time_axis_labels` (HH:MM·반올림·0 = 지금·4분 글자, 2787fd8), 시뮬레이터 graph_past·graph_drag·graph_oldest.png | VER-UI-51 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-51] |
-| REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-52 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
+| REQ-UI-52 | DES-UI-02 | DEC-UI-35, DEC-UI-32 | lib/ui/menu (`parentOf(Page)`: 뒤로 갈 화면, `MenuItem` 분류 순서, `parentOf(MainLayout)` = 메뉴, `menuGroupLabel`), lib/ui/touch_layout.h (`kMenuGroupFirst`·`menuHeadY`·`menuRow`), src/display/screens.cpp (`drawMenu` 머리줄·스크롤), lib/ui/menu (`Menu::scroll` 메뉴 스크롤) | test_menu (test_menu_rows_open_pages_and_back_returns, test_menu_groups_order_and_headers, test_menu_scrolls_and_keeps_position), 시뮬레이터 menu.png·menu_scrolled.png | VER-UI-52 (T·H) | 구현 · 실물 확인 (NodeMCU-32S)[^ui-52-rename] |
 | REQ-UI-53 | DES-UI-02, DES-NET-03, DES-DATA-02 | DEC-UI-46 | lib/ui/menu (`Menu::tick` 메인 복귀, `setPairingActive`·`setWifiSetupActive` 예외), lib/ui/settings_model.h (`menu_timeout_s`, `kMenuTimeoutRange`), lib/ui/touch_layout.h·src/display/screen_settings.cpp ("복귀 (초)" −/+), lib/settings/config.cpp (태그 23), lib/api (`menu_timeout_s`), src/main.cpp (`pollTouch` → `g_menu.tick`, `updateScreen` → `setPairingActive`) | test_menu (복귀·예외·스텝퍼, b9941f2), test_settings (태그 23 왕복·0.2.x 골든 바이트 → 30·범위 밖), test_api (menu_timeout_s 400), 시뮬레이터 display.png | VER-UI-53 (T·H) | 구현 · 실물 부분 확인 (NodeMCU-32S)[^ui-53] |
 | REQ-UI-54 | DES-UI-01, DES-UI-02 | DEC-UI-46, DEC-UI-32 | lib/ui/settings_model.h (`mainPageCount`·`mainRowItem`), lib/ui/menu (메인 쪽 넘기기, 복귀·화면 꺼짐 뒤 1쪽), src/display/screen_main.cpp (쪽 점) | test_menu (쪽 계산·쪽 넘기기, b9941f2), 시뮬레이터 main_select.png (쪽 점)·main_select_page2.png | VER-UI-54 (T·H) | 구현 · 실물 확인 (NodeMCU-32S) |
 | REQ-UI-55 | DES-NET-06, DES-UI-01 | DEC-UI-48 | src/display/ota_box.cpp (`drawOtaBox`, e23a92f·0f67f6a), lib/ui/ui_logic.h (`otaDecile`), src/net/net.cpp (`setOtaListener`, 인증 실패는 안 알림, c64e12b·12a693a), src/main.cpp (`onOtaEvent`, 화면 깨우기·실패 뒤 1.5초 복귀, 62197ab·ef134f2) | test_ui `test_ota_decile`, 시뮬레이터 ota_box.png·ota_box_fail.png | VER-UI-55 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^ui-55] |
-| REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·API 토큰 [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6, 줄 나눔·문구 `wifiStatusText`·`wifiStatusShort`·`hubStatusText` 5d3938e) | test_ui (`test_link_icon_states`, 상태 문구 11개 5d3938e), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
+| REQ-UI-56 | DES-NET-07, DES-NET-08, DES-UI-01 | DEC-UI-49, DEC-UI-50 | lib/ui/ui_logic (`LinkIcon`·`wifiIconState`·`hubIconState`), lib/ui/menu (Wi-Fi·허브 연결 (~~API 토큰~~) [켬/끔]), src/display/screen_main.cpp (`drawStatusBar` 빗금)·screen_net.cpp (f73f3a6, 줄 나눔·문구 `wifiStatusText`·`wifiStatusShort`·`hubStatusText` 5d3938e) | test_ui (`test_link_icon_states`, 상태 문구 11개 5d3938e), test_menu (`test_wifi_hub_toggles`) | VER-UI-56 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
+| REQ-UI-62 | DES-UI-02 | DEC-UI-51 | lib/ui/ui_logic (`LinkStatus`·`wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`·`LinkWait`), lib/ui/menu ("허브 연결"), src/display/screens.cpp (`drawMenu` 오른쪽 상태)·screen_net.cpp (상태 줄·상자·토큰 이름), src/main.cpp (`hub_registered`) | test_ui (`test_link_status`, `test_link_wait`), test_menu, 시뮬레이터 menu·menu_links·menu_links_red·token* | VER-UI-62 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-63 | DES-UI-04 | DEC-UI-52 | lib/ui/alert (`indexLevelWord`), src/display/screen_main.cpp (타일·선택 줄)·screen_graph.cpp (축 단위 줄), lib/ui/font_charset.h (글꼴 서브셋) | test_ui (`test_index_level_word`), test_font, 시뮬레이터 main_index·main_select_index·graph_voc | VER-UI-63 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-59 | — | — | — | — | VER-UI-59 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -414,6 +416,7 @@
 [^st-09]: 2026-12-06 Edge ecb1058 뒤 허브가 기기 push(SHT45 오류·복구 2건)에 200으로 응답함 (기기 push_ok 0 → 2). 받은 뒤 바로 다시 읽어 앱 상태가 바뀌는지는 아직 따로 확인 안 함 → 실물 미확인 유지.
 [^ui-55]: 2026-12-06 NodeMCU-32S: 0.3.3 → 0.3.4 OTA에는 상자 없음 (받는 쪽이 0.3.3, 정상), 0.3.4가 받는 두 번째 OTA에서 상자 표시 (사용자 통과). 화면 꺼진 상태 OTA·틀린 토큰 때 화면 그대로·실패 상자는 미확인.
 [^ui-56]: 2026-12-07 백로그 B11 (0.4.0-dev): 설정 칸 3e69895, 화면 f73f3a6, 드라이버 fc8e69c·eb3ef4e, 합침 d606f03, 실물 피드백 5d3938e. native 328 통과, esp32 플래시 65.7%·RAM 18.1%. 2026-12-07 NodeMCU-32S USB 장입, 주변 Wi-Fi·허브 없음: 화면 켬/끔, 상태바 끔 회색·켬 연결 불능 빨간 빗금 (사용자 통과), Wi-Fi 끔 → 10초마다 연결 시도 멈춤 ("[wifi] 끔 (설정)")·EN 재부팅 뒤 끔 유지 (PM 시리얼), 5d3938e 뒤 겹침 없음·새 문구 (사용자). 미확인 (Wi-Fi·허브 있는 곳): 연결 초록, 다시 켬 → 연결 복귀, 끔 상태 설정 모드, 허브 끔 → 앱 오프라인·RPi 등 다른 LAN 도구 정상.
+[^ui-52-rename]: 2026-12-25 통신 둘째 줄 이름 'API 토큰' → '허브 연결' (9f49a7f, REQ-UI-62)은 기기 확인 전. 분류·순서는 그대로.
 [^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
 [^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한 40KB (사용자 2026-12-06): 24시간 최소 40KB 이상은 미확인, 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].

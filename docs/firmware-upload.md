@@ -120,7 +120,7 @@ OTA는 인증 뒤 **기기가 PC 쪽 TCP 3233 포트로 거꾸로 접속**해 �
 | IP 주소 | 메뉴 › 통신 › **Wi-Fi** (또는 메뉴 › 기타 › 기기 정보) | 예: `192.168.0.25` |
 | 기기 이름 | 메뉴 › 통신 › **Wi-Fi**의 MAC 끝 4자리 | `aqmon-` + 끝 4자리 소문자, 예: MAC `…:F9:D0` → `aqmon-f9d0` |
 | 펌웨어 버전 | 메뉴 › 기타 › **기기 정보** | 예: `0.3.1` |
-| API 토큰 (OTA 비밀번호) | 메뉴 › 통신 › **API 토큰** (상태바 왼쪽 집 모양 아이콘으로도 열림) | 16진수 32자, 화면에 16자씩 두 줄 → **두 줄을 이어 붙인 것**이 토큰 |
+| API 토큰 (OTA 비밀번호) | 메뉴 › 통신 › **허브 연결** 화면의 API 토큰 (옛 메뉴 이름 API 토큰, 상태바 왼쪽 집 모양 아이콘으로도 열림) | 16진수 32자, 화면에 16자씩 두 줄 → **두 줄을 이어 붙인 것**이 토큰 |
 
 - Wi-Fi 화면 상단 상태바의 Wi-Fi 아이콘을 눌러도 Wi-Fi 화면이 열림
 - 토큰 자리에 "Wi-Fi 설정 후 생성됩니다"가 보이면 아직 Wi-Fi 설정 전 → Wi-Fi 화면 [설정 모드]를 2초 눌러 공유기에 먼저 연결[^wifi-setup]
@@ -219,7 +219,7 @@ Remove-Item Env:AQ_OTA_TOKEN
 
 - 파일(`platformio.ini`, 메모장, 스크립트)·커밋·채팅·스크린숏에 남기지 않음
 - **OTA 출력을 로그·이슈·채팅에 붙일 때 `'auth': '…'` 줄을 지움**: 토큰이 그대로 찍혀 나옴. 이미 붙였으면 토큰 재생성
-- 토큰이 새어 나갔다고 생각되면 기기 화면 API 토큰 › [재생성] 2초 → OTA 비밀번호도 곧바로 새 토큰으로 바뀜 (허브 연결은 다시)[^regen]
+- 토큰이 새어 나갔다고 생각되면 기기 화면 허브 연결 › [재생성] 2초 → OTA 비밀번호도 곧바로 새 토큰으로 바뀜 (허브 연결은 다시)[^regen]
 
 ## 4. 성공 확인
 
@@ -240,7 +240,7 @@ http://192.168.0.25/api/info
 |---|---|---|
 | `NotPlatformIOProjectError` | `firmware` 폴더가 아닌 곳에서 실행 | `cd <받은 폴더>\firmware` 뒤 다시 |
 | `'auth': ''` 이 보이고 `Authenticating...FAIL` | **이 창에 토큰이 없음**: 다른 창에서 넣었거나 `Read-Host`에서 빈 Enter | 같은 창에서 [3-1)](#1-토큰을-환경변수로-넣기) 다시, `.Length`가 32인지 확인 |
-| `auth` 값은 있는데 `Authenticating...FAIL` | 토큰이 틀림 (오타·앞뒤 공백·두 줄 중 한 줄만) 또는 기기에서 재생성됨 | 기기 화면 API 토큰을 다시 보고 넣기 (시리얼에는 `[ota] 오류 0`) |
+| `auth` 값은 있는데 `Authenticating...FAIL` | 토큰이 틀림 (오타·앞뒤 공백·두 줄 중 한 줄만) 또는 기기에서 재생성됨 | 기기 화면 허브 연결의 API 토큰을 다시 보고 넣기 (시리얼에는 `[ota] 오류 0`) |
 | `Host aqmon-xxxx.local Not Found` 등 이름이 안 풀림 | PC에서 mDNS(.local)가 안 됨 | `--upload-port <IP>` 로 |
 | `Authenticating...OK` 뒤 `Waiting for device...` → `No response from device` | 기기가 PC 3233 포트로 거꾸로 접속하는데 Windows 방화벽이 막음 (특히 '공용' 네트워크)[^espota-port] | [방화벽 열기](#ota용-방화벽-열기-pc마다-한-번) 규칙 추가, 기기 IP가 바뀌었으면 규칙의 `-RemoteAddress`도 바꿈 |
 | 방화벽을 열었는데도 `No response from device`, 시리얼에 `Updater begin malloc failed` 또는 `[ota] 오류 1` | 기기 메모리 부족 (fw 0.3.1 버그, DEC-SYS-03) | [2.](#2-처음-한-번-usb) USB로 0.3.2 이상을 올림 |
@@ -316,7 +316,7 @@ python <PIO>\packages\framework-arduinoespressif32\tools\espota.py -i 192.168.0.
 [^uart]: NodeMCU-32S는 판매처에 따라 CP2102 또는 CH340을 씀 (DEC-HW-14). 이 프로젝트 실물은 CP2102, COM8.
 [^wifi-setup]: 설정 모드를 열면 측정기가 AP `AQMON-XXXX`를 열고 화면에 비밀번호(숫자 8자리)를 보여 줌. 폰으로 접속하면 설정 페이지가 뜨고(안 뜨면 `http://192.168.4.1`), 2.4GHz 공유기를 골라 저장. API 토큰은 이때 처음 만들어짐. 자세한 화면 설명은 [UI_DESIGN.md](../UI_DESIGN.md) §3.3 Wi-Fi.
 [^ota-wdt]: 업로드 중에는 loop 워치독을 끔. 끝나면 다시 켜고 재부팅. 시리얼에는 `[ota] 시작` → `[ota] 10%…` → `[ota] 끝, 재부팅`, 실패면 `[ota] 오류 n (0 인증, 1 시작, 2 연결, 3 수신, 4 끝)`.
-[^regen]: 재생성하면 SmartThings 쪽은 측정기 API 토큰 화면 [허브 연결] 2초로 다시 이어야 함 ([edge/install.md](edge/install.md)). 옛 토큰으로는 API 401·OTA 거부.
+[^regen]: 재생성하면 SmartThings 쪽은 측정기 허브 연결 화면 [허브 연결] 2초로 다시 이어야 함 ([edge/install.md](edge/install.md)). 옛 토큰으로는 API 401·OTA 거부.
 [^ver]: 버전 규칙은 [releases.md](releases.md).
 [^espota-port]: espota는 PC 쪽에서 TCP 포트를 열고, 인증 뒤 기기가 그 포트로 접속해 펌웨어를 받아 감. 그래서 PC 방화벽이 들어오는 연결을 막으면 인증은 되고 업로드만 멈춤. 포트는 원래 매번 임의로 정해지는데, 방화벽 규칙을 하나로 두려고 `--host_port=3233`(espota `-P`)으로 고정 (2026-12-06).
 [^ota-fail]: 옛 huge_app 표에는 app1 칸이 없어 OTA가 실패함.

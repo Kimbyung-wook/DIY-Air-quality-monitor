@@ -250,6 +250,20 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - `start_fan_cleaning`: idle에서만, 팬 최대 10초 후 자동 정지, 10초 이상 기다린 뒤 측정 시작 (§4.8.23)
 - stop 실행 1400ms (§4.8.2)
 - VOC 알고리즘 상태는 stop/start 사이에 유지 (§4.8.28)
+
+**VOC 기록용 읽기** (0.4.0-dev c786b5c, 2026-12-25, 기기 확인 전)
+
+| 명령 | 언제 | 내용 |
+|---|---|---|
+| `read_measured_raw_values` `0x0455` (§4.8.11) | 측정값 `0x0467`을 읽은 다음에만 | Raw VOC·NOx ticks |
+| `get_voc_algorithm_state` `0x6181` (§4.8.28) | 60초에 한 번 | 8바이트, 인자 없이 = Get. Set은 보내지 않음 |
+
+- 목적: 장기 VOC 수준을 검토할 자료 모으기 (사용자 2026-12-25, DEC-UI-52 검토 중)
+- 실패는 통신 통계 (nack·crc)에만 셈. 상태·재시도·재초기화·버스 복구에는 영향 없음
+- 다음 측정은 측정값을 읽은 시각 + 1초 그대로 (60초에 57번, 기존 주기와 같음)
+- 내보냄: `/api/info` `voc_debug` (DES-NET-03). 화면·`/api/status`·Edge는 그대로
+- state 8바이트의 뜻은 데이터시트에 없음 (gas-index-algorithm `get_states`와 같은지 미확인)
+- 시험: `test_sen68_raw_and_voc_state`, `test_sen68_raw_failure_harmless`, `test_info_voc_debug`, `test_fill_voc_debug`
 - **SEN6x 권장 세정 주기와 NOx 상태 유지는 데이터시트에 없음**
   - 7일은 SEN5x 기본값 유지
   - NOx는 세정 뒤 다시 나올 때까지 '예열'[^sen-link]
@@ -980,13 +994,14 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 터치 이벤트를 받아 화면을 전환하는 상태 머신.
 
-만족: REQ-UI-15·21·22·24·27·28·29·31·32 · 결정: DEC-UI-10
+만족: REQ-UI-15·21·22·24·27·28·29·31·32·62 · 결정: DEC-UI-10·51
 
 - `lib/ui/menu`: 터치 이벤트 → 화면 전환
 - `lib/ui/touch_layout.h`: 시뮬레이터와 같은 좌표, 누름 영역 최소 크기는 REQ-UI-32 (폭 30·높이 22, 메뉴 줄 28, 2초 버튼 88×34)
 - 2초 누름 진행 막대
 - 꺼진 화면의 첫 터치는 켜기만
 - 화면 꺼지면 메인으로·편집 값 버림
+- 메뉴 통신 두 줄 상태 (REQ-UI-62, DEC-UI-51, 9f49a7f): `lib/ui/ui_logic` `LinkStatus` 다섯 가지, `wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`, 기다림 `LinkWait` (Wi-Fi 20초·허브 120초). 허브 "설정 필요" = cfg `hub_host` 없음 (`PageContext.hub_registered`, 새 저장 항목 없음). 시험 `test_link_status`·`test_link_wait`
 
 ### DES-UI-03 터치 제스처 — 구현
 
@@ -998,13 +1013,14 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 `lib/ui/alert`가 항목별 경고 기준으로 경고·위험을 판정함.
 
-만족: REQ-UI-05·07·08·09·10·13·14 · 결정: DEC-UI-07·08·09·11·12·17~21
+만족: REQ-UI-05·07·08·09·10·13·14·63 · 결정: DEC-UI-07·08·09·11·12·17~21·52
 
 - 조건: 초과·미만·범위 내·범위 외
 - 기본값 = UI_DESIGN §4.2 표
 - 히스테리시스 2%
 - 저장 검사: 위험이 경고보다 느슨하면 거부
 - 항목별 기본값 복원
+- VOC·NOx 단계 말 `indexLevelWord(item, v, warming, learning, level, short)` (REQ-UI-63, DEC-UI-52, 80f83e3): 등급 (`LevelTracker`) 그대로, VOC·NOx 아님·값 없음·예열·학습이면 nullptr. 시험 `test_index_level_word`
 
 ### DES-UI-05 그리기 — 구현
 
@@ -1107,7 +1123,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days`, `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
@@ -1222,7 +1238,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 | `lib/net_logic` | `WifiLogic::setEnabled`·`enabled`, 명령 `kCmdStaOff`·`kCmdRadioOff`, `hubRequestBlocked` |
 | `lib/api/api.cpp` | 503 `hub_disabled` |
 | `lib/ui/ui_logic` | `LinkIcon` Off·Down·Up, `wifiIconState`·`hubIconState` |
-| `lib/ui/menu`, `src/display/screen_main.cpp`·`screen_net.cpp` | 상태바 아이콘, Wi-Fi·API 토큰 화면 [켬/끔] (DEC-UI-50) |
+| `lib/ui/menu`, `src/display/screen_main.cpp`·`screen_net.cpp` | 상태바 아이콘, Wi-Fi·허브 연결 (~~API 토큰~~) 화면 [켬/끔] (DEC-UI-50) |
 | `src/net/net.cpp`, `src/main.cpp` | net loop가 `wifi_enabled`를 따라감, `stopServices`, 허브 끔이면 페어링 창 닫기 |
 
 ## 7. 보안 (SEC)
@@ -1233,7 +1249,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 
 만족: REQ-SEC-01·02·03·08 · 결정: DEC-SEC-03
 
-- 표시: 메뉴 'API 토큰' 화면, [재생성] 2초
+- 표시: 메뉴 '허브 연결' (~~'API 토큰'~~, 2026-12-25 이름 바꿈) 화면, 값 왼쪽 이름 'API 토큰', [재생성] 2초
 - 비교: 상수 시간
 - GET 응답에 토큰·Wi-Fi 비밀번호 없음
 
