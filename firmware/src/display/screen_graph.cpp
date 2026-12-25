@@ -49,6 +49,15 @@ void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   // 세로축 단위는 축 위 왼쪽 (DEC-UI-31). 그래프 영역은 그 아래부터
   const int px0 = L::kGraphX0, px1 = L::kGraphX1, py0 = L::kGraphY0, py1 = L::kGraphY1;
   text(c, fontSmall(), kDim, lgfx::middle_left, 2, 54, info.unit);
+  // VOC·NOx 지금 단계 말 (길게, 사용자 2026-12-25): 축 단위와 같은 줄 오른쪽. 등급은 메인 숫자 색과 같은 값
+  const float now_v = ui::itemValue(*ctx.snapshot, k);
+  if (const char* w = ui::indexLevelWord(k, now_v, ui::itemWarmLeft(*ctx.snapshot, k) > 0,
+                                         ui::itemLearning(*ctx.snapshot, k), ctx.levels->level(k), false)) {
+    const ui::Level lv = ctx.levels->level(k);
+    char buf[40];
+    snprintf(buf, sizeof buf, "지금 %s", w);
+    text(c, fontSmall(), lv == ui::kLevelDanger ? kDanger : lv == ui::kLevelWarn ? kWarn : kOk, lgfx::middle_right, px1, 54, buf);
+  }
   // 보이는 구간 (REQ-UI-51): 오른쪽 끝 = 가장 최근 점에서 off개 전, 폭 = 한 화면 점 수
   const int n = static_cast<int>(h.size(period)), view = hist::periodInfo(period).points;
   const int off = ctx.menu->graphOffset();

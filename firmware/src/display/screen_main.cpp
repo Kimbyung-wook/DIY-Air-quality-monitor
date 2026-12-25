@@ -73,6 +73,15 @@ uint16_t levelColor(ui::Level l) {
   }
 }
 
+// VOC·NOx 단계 말 색 (사용자 2026-12-25): 정상 초록 · 경고 주황 · 위험 빨강 (선택 구성 알약과 같은 단계 색)
+uint16_t wordColor(ui::Level l) { return l == ui::kLevelNormal ? kOk : levelColor(l); }
+
+// VOC·NOx 단계 말 (없으면 nullptr). 등급은 숫자 색과 같은 LevelTracker 값
+const char* indexWord(const PageContext& ctx, int id, float v, bool short_form) {
+  return ui::indexLevelWord(id, v, ui::itemWarmLeft(*ctx.snapshot, id) > 0, ui::itemLearning(*ctx.snapshot, id),
+                            ctx.levels->level(id), short_form);
+}
+
 }  // namespace
 
 // 메인: 타일 2열 5행 (DEC-UI-29). 윗줄 이름(왼쪽)·단위(오른쪽), 그 아래 값을 오른쪽 정렬로 크게
@@ -104,7 +113,10 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   text(c, fontLabel(), kDim, lgfx::top_left, r.x + 5, r.y + 3, info.label);  // 보통 글씨 (DEC-UI-42 보완: 사용자 요청으로 알약 되돌림)
   c.setFont(fontLabel());
   const int lw = c.textWidth(info.label);
-  text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 5, r.y + 4, info.unit);
+  // VOC·NOx 단계 말 (짧게, 12, 사용자 2026-12-25): 이름 뒤 4px. 말이 있으면 단위 "지수"는 뺌
+  // ("매우 높음" 54px → x 30~84, 단위 86~와 2px뿐이라 붙어 보임)
+  const char* word = indexWord(ctx, i, v, true);
+  if (word == nullptr) text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 5, r.y + 4, info.unit);
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03, 전체·선택 구성 모두 이 타일)
   if (i == ui::kTemp || i == ui::kRh) {
     const char* src = ui::tempSourceLabel(ctx.snapshot->temp_source);
@@ -114,6 +126,8 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
   }
   if (ui::itemLearning(*ctx.snapshot, i))  // VOC·NOx 학습 중: 값은 보이되 경고 판정 안 함 (DEC-SEN-10)
     text(c, fontSmall(), kAccent, lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, "학습");
+  if (word != nullptr)
+    text(c, fontSmall(), wordColor(ctx.levels->level(i)), lgfx::top_left, r.x + 5 + lw + 4, r.y + 5, word);
   if (drawWarm(c, *ctx.snapshot, i, r.x + r.w - 5, r.y + kValueBaseY)) return;
   c.setFont(fontBigNum());
   const lgfx::IFont* vf = c.textWidth(num) <= r.w - 10 ? fontBigNum() : fontNum();
@@ -146,6 +160,9 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
        py + kPillH / 2 + 1, info.label);
 
   text(c, fontSmall(), kDim, lgfx::top_right, r.x + r.w - 6, r.y + 3, info.unit);
+  // VOC·NOx 단계 말 (길게, 12): 알약 오른쪽 8px, 단위와 같은 윗줄 ("매우 높음 · 환기" 96px → x 103~199, 단위 207~)
+  if (const char* w = indexWord(ctx, id, v, false))
+    text(c, fontSmall(), wordColor(lv), lgfx::top_left, r.x + kPillX + kPillW + 8, r.y + 3, w);
   if (drawWarm(c, *ctx.snapshot, id, r.x + r.w - 6, r.y + kRowValueBaseY)) return;
   char num[16];
   ui::formatFixed(num, sizeof num, v, info.decimals);

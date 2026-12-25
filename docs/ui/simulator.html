@@ -193,6 +193,12 @@ function level(k, v) {  // 0 정상, 1 경고, 2 위험
   return (lvState[k] = cur);
 }
 const levelColor = l => [C.text, C.warn, C.danger][l];
+// VOC·NOx 단계 말 (펌웨어 ui::indexLevelWord, 사용자 2026-12-25): 경고 기준 등급 그대로, 값 없음·예열·학습이면 null
+function indexWord(k, v, short) {
+  if ((k !== 'voc' && k !== 'nox') || v == null || warmText(k) || S.learn[k]) return null;
+  return (short ? ['평소', '높음', '매우 높음'] : ['평소 수준', '평소보다 높음', '매우 높음 · 환기'])[level(k, v)];
+}
+const wordColor = l => [C.ok, C.warn, C.danger][l];
 const thrText = (cond, a) => (a.length === 2 ? `${a[0]}~${a[1]}` : `${a[0]}`);
 const isRange = cond => cond === 'in' || cond === 'out';
 
@@ -430,11 +436,13 @@ function drawTile(i) {
   rrect(x, y, tw, th, 4, pressed(id) ? C.tilePress : C.tile);
   txt(m.label, x + 5, y + 10, { s: 14, c: C.dim });  // 이름 보통 글씨 (2026-12-05 알약에서 되돌림)
   const lw = textWidth(m.label, { s: 14 });
-  txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
+  const iw = indexWord(k, v, true);  // VOC·NOx 단계 말 짧게: 이름 뒤. 말이 있으면 단위 뺌
+  if (!iw) txt(m.unit, x + tw - 5, y + 10, { s: 12, a: 'right', c: C.dim });
   // 온도·습도가 SHT45 대신 다른 센서 값이면 이름 옆에 작게 그 센서 (REQ-SEN-03)
   const src = (k === 'temp' || k === 'rh') ? tempSource() : null;
   if (src && src !== 'sht45') txt(src.toUpperCase(), x + 5 + lw + 4, y + 11, { s: 12, c: C.accent });
   if (S.learn[k]) txt('학습', x + 5 + lw + 4, y + 11, { s: 12, c: C.accent });  // VOC·NOx 학습: 값은 보이되 경고 안 함
+  if (iw) txt(iw, x + 5 + lw + 4, y + 11, { s: 12, c: wordColor(level(k, v)) });
   const wt = warmText(k);
   if (wt) txt(wt, x + tw - 5, y + 50, { s: 16, a: 'right', v: 'base', c: C.accent });  // 예열: 값 대신 (DEC-SEN-10)
   else {
@@ -461,6 +469,8 @@ function drawSelectRow(r) {
   g.beginPath(); g.roundRect(x + 6, py, 86, 32, 16); g.fillStyle = pill; g.fill();
   txt(m.label, x + 6 + 43, py + 17, { f: NUM, s: 20, b: true, a: 'center', c: lv < 0 && !wt ? C.text : C.bg });
   txt(m.unit, x + w - 6, y + 10, { s: 12, a: 'right', c: C.dim });
+  const iw = indexWord(k, v, false);  // 단계 말 길게: 알약 오른쪽 8px, 단위와 같은 윗줄
+  if (iw) txt(iw, x + 6 + 86 + 8, y + 10, { s: 12, c: wordColor(level(k, v)) });
   hit(id, x, y, w, h, { tap: () => { S.gItem = GRID.indexOf(k); go('graph'); } });
   if (wt) { txt(wt, x + w - 6, y + 46, { s: 16, a: 'right', v: 'base', c: C.accent }); return; }
   const sv = fmt(v, m.dec), col = lv < 0 ? C.faint : levelColor(lv);
@@ -524,6 +534,8 @@ function drawGraph() {
   });
   const px0 = 36, px1 = 236, py0 = 62, py1 = 296;
   txt(m.unit, 2, 54, { s: 12, c: C.dim });  // 세로축 단위 (DEC-UI-31)
+  const iw = indexWord(k, value(k), false);  // VOC·NOx 지금 단계 말 (오른쪽)
+  if (iw) txt(`지금 ${iw}`, px1, 54, { s: 12, a: 'right', c: wordColor(level(k, value(k))) });
   // 보이는 구간 (REQ-UI-51): 오른쪽 끝 = 최근에서 gOff점 전, 폭 = 한 화면
   const all = hist(k, S.period).slice(GCAP[S.period] - gAvail(S.period)), view = GVIEW[S.period], off = S.gOff || 0;
   const d = all.slice(Math.max(0, all.length - off - view), all.length - off);
@@ -1347,6 +1359,10 @@ const SHOTS = {
   main_select_page2: () => { settings.mainLayout = 'select'; S.mainPage = 1; },  // 왼쪽으로 밀어 2쪽: 고르지 않은 PM1·CO·PM10·NOx (B2)
   main_select_alert: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'hcho', 'co'];
     Object.assign(vals, { co2: 1240, pm25: 88.0, hcho: 12 }); sensOk.ze07 = false; },
+  main_index: () => { Object.assign(vals, { voc: 180, nox: 160 }); },  // VOC·NOx 단계 말: 높음 · 매우 높음
+  main_select_index: () => { settings.mainLayout = 'select'; settings.mainRows = ['voc', 'nox', 'co2', 'pm25'];
+    Object.assign(vals, { voc: 180, nox: 160 }); },
+  graph_voc: () => { Object.assign(vals, { voc: 180 }); S.gItem = GRID.indexOf('voc'); go('graph'); },
   main_layout: () => { settings.mainLayout = 'select'; go('mainLayout'); },
   main_layout_all: () => go('mainLayout'),
   token: () => go('token'),

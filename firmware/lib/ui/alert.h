@@ -74,6 +74,12 @@ Threshold changeCond(int item, const Threshold& t, Cond to);
 Level rawLevel(const Threshold& t, float v);
 
 // 항목별로 지난 등급을 기억해 히스테리시스를 적용한다. NaN이면 정상으로 초기화.
+// VOC·NOx 지수 단계 말 (사용자 2026-12-25 "비직관적인 값이라 잘 이해가 안가"): 숫자 옆에 쉬운 말.
+// 따로 기준을 두지 않고 경고 기준 설정·히스테리시스를 거친 등급(LevelTracker) 그대로 → 숫자 색과 늘 같음
+//   정상 "평소 수준"(짧게 "평소") · 경고 "평소보다 높음"("높음") · 위험 "매우 높음 · 환기"("매우 높음")
+// VOC·NOx가 아니거나, 값 없음(NaN)·예열 중·학습 중(경고 판정 안 함, DEC-SEN-10)이면 nullptr (표시 안 함)
+const char* indexLevelWord(int item, float v, bool warming, bool learning, Level lv, bool short_form);
+
 class LevelTracker {
  public:
   Level update(int item, float v, const Threshold& t);

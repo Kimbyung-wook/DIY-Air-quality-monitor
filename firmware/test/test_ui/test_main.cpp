@@ -333,6 +333,43 @@ void test_link_status() {
   TEST_ASSERT_LESS_THAN(224, textWidthPx("허브 켜짐 / 연결 안 됨", 14));
 }
 
+// VOC·NOx 단계 말 (사용자 2026-12-25): 경고 기준 + 히스테리시스 등급 그대로
+void test_index_level_word() {
+  auto word = [](LevelTracker& t, int item, float v, const Threshold& th, bool s = false) {
+    return indexLevelWord(item, v, false, false, t.update(item, v, th), s);
+  };
+  const Threshold& voc = defaultThreshold(kVoc);
+  const Threshold& nox = defaultThreshold(kNox);
+  LevelTracker t;
+  TEST_ASSERT_EQUAL_STRING("평소 수준", word(t, kVoc, 150, voc));
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t, kVoc, 151, voc));
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t, kVoc, 250, voc));
+  TEST_ASSERT_EQUAL_STRING("매우 높음 · 환기", word(t, kVoc, 251, voc));
+  TEST_ASSERT_EQUAL_STRING("매우 높음", word(t, kVoc, 251, voc, true));
+  TEST_ASSERT_EQUAL_STRING("매우 높음 · 환기", word(t, kVoc, 248, voc));  // 히스테리시스 2%: 245 이하여야 내려감
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t, kVoc, 240, voc));
+  TEST_ASSERT_EQUAL_STRING("평소 수준", word(t, kNox, 20, nox));
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t, kNox, 21, nox));
+  TEST_ASSERT_EQUAL_STRING("높음", word(t, kNox, 21, nox, true));
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t, kNox, 150, nox));
+  TEST_ASSERT_EQUAL_STRING("매우 높음 · 환기", word(t, kNox, 151, nox));
+  // 사용자가 기준을 바꾸면 같이 바뀜
+  Threshold mine = voc;
+  mine.warn[0] = 100;
+  LevelTracker t2;
+  TEST_ASSERT_EQUAL_STRING("평소 수준", word(t2, kVoc, 100, mine));
+  TEST_ASSERT_EQUAL_STRING("평소보다 높음", word(t2, kVoc, 101, mine, false));
+  TEST_ASSERT_EQUAL_STRING("평소", indexLevelWord(kVoc, 90, false, false, kLevelNormal, true));
+  // 값 없음·예열·학습·다른 항목은 표시 안 함
+  TEST_ASSERT_NULL(indexLevelWord(kVoc, NAN, false, false, kLevelNormal, false));
+  TEST_ASSERT_NULL(indexLevelWord(kNox, 30, true, false, kLevelWarn, false));
+  TEST_ASSERT_NULL(indexLevelWord(kVoc, 30, false, true, kLevelNormal, false));
+  TEST_ASSERT_NULL(indexLevelWord(kCo2, 1500, false, false, kLevelWarn, false));
+  // 자리: 메인 타일 윗줄 이름 "VOC"(kr14) 뒤 4px ~ 타일 오른쪽 5px 안 (말이 있으면 단위 뺌), 선택 줄 x 103 ~ 단위 앞 4px
+  TEST_ASSERT_LESS_OR_EQUAL(115 - 5, 5 + textWidthPx("VOC", 14) + 4 + textWidthPx("매우 높음", 12));
+  TEST_ASSERT_LESS_OR_EQUAL(237 - 6 - textWidthPx("지수", 12) - 4, 3 + 100 + textWidthPx("매우 높음 · 환기", 12));
+}
+
 // 켜짐으로 기다리기 (부팅·켬 직후 빨강 번쩍임 방지)
 void test_link_wait() {
   LinkWait w;
@@ -730,6 +767,7 @@ int main(int, char**) {
   RUN_TEST(test_link_icon_states);
   RUN_TEST(test_link_status);
   RUN_TEST(test_link_wait);
+  RUN_TEST(test_index_level_word);
   RUN_TEST(test_format_clock);
   RUN_TEST(test_wifi_bars);
   RUN_TEST(test_hub_online);

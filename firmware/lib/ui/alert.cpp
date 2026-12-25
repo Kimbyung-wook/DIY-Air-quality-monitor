@@ -228,4 +228,13 @@ bool sameThresholdValues(const Threshold& a, const Threshold& b, bool danger) {
 
 int thresholdDecimals(float v) { return fmodf(fabsf(v), 1.0f) > 0.05f ? 1 : 0; }
 
+const char* indexLevelWord(int item, float v, bool warming, bool learning, Level lv, bool short_form) {
+  if ((item != kVoc && item != kNox) || isnan(v) || warming || learning) return nullptr;
+  switch (lv) {
+    case kLevelDanger: return short_form ? "매우 높음" : "매우 높음 · 환기";
+    case kLevelWarn: return short_form ? "높음" : "평소보다 높음";
+    default: return short_form ? "평소" : "평소 수준";
+  }
+}
+
 }  // namespace ui
