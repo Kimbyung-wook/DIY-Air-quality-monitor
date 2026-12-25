@@ -22,15 +22,20 @@ void WireBus::begin(uint32_t hz) {
 
 // 주기 I2C 점검 (사용자 2026-12-25): 선 수준을 읽기만. 핀 모드·Wire는 건드리지 않음
 // (ESP32: I2C에 붙은 핀도 GPIO 입력 레지스터로 읽힘 → gpio_get_level. digitalRead는 GPIO로 잡힌 핀만 읽음)
+// LOW면 최대 2ms 동안 다시 읽음: NACK 직후에는 STOP이 끝나기 전이라 잠깐 LOW로 읽힘 (기기에서 확인 2026-12-25,
+// 미연결 0x62 뒤 '붙잡힘' 오판 → 빠른 점검이 안 풀림). 진짜 붙잡힌 선은 2ms 뒤에도 LOW
 bool WireBus::readLines(bool* sda_high, bool* scl_high) {
+  for (int i = 0;; ++i) {
 #if defined(ARDUINO_ARCH_ESP8266)
-  *sda_high = digitalRead(sda_) == HIGH;
-  *scl_high = digitalRead(scl_) == HIGH;
+    *sda_high = digitalRead(sda_) == HIGH;
+    *scl_high = digitalRead(scl_) == HIGH;
 #else
-  *sda_high = gpio_get_level(static_cast<gpio_num_t>(sda_)) != 0;
-  *scl_high = gpio_get_level(static_cast<gpio_num_t>(scl_)) != 0;
+    *sda_high = gpio_get_level(static_cast<gpio_num_t>(sda_)) != 0;
+    *scl_high = gpio_get_level(static_cast<gpio_num_t>(scl_)) != 0;
 #endif
-  return true;
+    if ((*sda_high && *scl_high) || i >= 20) return true;
+    delayMicroseconds(100);
+  }
 }
 
 bool WireBus::write(uint8_t addr, const uint8_t* data, size_t len) {
