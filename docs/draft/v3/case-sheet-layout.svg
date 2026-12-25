@@ -6,7 +6,7 @@
 <text x="12.00" y="15.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >판 15장 (+ SCD41 받침 조각 13장 12 × 16 = 필요 4 + 여분, 남는 칸에. 업체가 자투리를 안 돌려줌): 위 두 열은 눕힘, 아래 띠 (지지판·바닥·뚜껑)는 세움 + TFT 지지판 보강판 4장 (남는 칸). 간격 3.5 = 실제 공구 Ø3 + 0.5 (원판 가장자리도, 2026-12-13, ~~TOOL_D 2.7~~) · 엔드밀 지름 Ø2.7 (업체 확인 2026-12-09)</text>
 <text x="12.00" y="21.00" font-size="3" font-weight="700" fill="#2e7d32" text-anchor="start" >사용률 66%. 남는 곳 (초록 빗금) 가장 큰 칸 12 × 50. 겹침·간격 검사 통과</text>
 <text x="12.00" y="26.50" font-size="3" font-weight="400" fill="#555" text-anchor="start" >외곽선 = 자를 선 (가공 보정 반영 2026-12-12, 끼움 안쪽 모서리 도그본 R 1.35, 판 끝 자리는 0.75 더 깎음). 포맥스는 결이 없어 판을 돌려도 됨. 업체 도면 = docs/draft/v3/case-sheet-layout.dxf (같은 배치, 레이어 CUT만 자름).</text>
-<text x="12.00" y="31.00" font-size="2.6" font-weight="700" fill="#c62828" text-anchor="start" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
+<text x="12.00" y="31.00" font-size="2.6" font-weight="700" fill="#c62828" text-anchor="start" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 <rect x="12.00" y="34.00" width="200.00" height="300.00" fill="#fafafa" stroke="#263238" stroke-width="0.5"/>
 <rect x="197.00" y="240.50" width="11.50" height="49.50" fill="url(#fr)" stroke="#66bb6a" stroke-width="0.3" stroke-dasharray="1.5 1"/>
 <text x="202.75" y="266.25" font-size="2.6" font-weight="700" fill="#2e7d32" text-anchor="middle" transform="rotate(-90 202.75 265.25)">남음 12 × 50</text>

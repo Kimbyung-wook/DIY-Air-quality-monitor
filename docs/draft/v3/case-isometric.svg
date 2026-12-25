@@ -560,8 +560,8 @@
 <path d="M332.0,505.2 L277.7,536.5 L274.7,534.8 L328.9,503.4 Z" fill="#e9c730" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M277.7,536.5 L277.7,539.2 L274.7,537.4 L274.7,534.8 Z" fill="#c8aa29" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M277.7,539.2 L332.0,507.9 L332.0,505.2 L277.7,536.5 Z" fill="#c3a628" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M452.9,421.7 L375.4,466.4 L319.5,434.2 L397.1,389.4 Z" fill="#2a732e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M375.4,466.4 L375.4,545.3 L319.5,513.1 L319.5,434.2 Z" fill="#246227" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M452.9,421.7 L375.4,466.4 L309.0,428.1 L386.5,383.3 Z" fill="#2a732e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M375.4,466.4 L375.4,545.3 L309.0,507.0 L309.0,428.1 Z" fill="#246227" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M375.4,545.3 L452.9,500.6 L452.9,421.7 L375.4,466.4 Z" fill="#236026" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M566.4,463.2 L441.3,535.5 L438.3,533.7 L563.4,461.5 Z" fill="#e9c730" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M441.3,535.5 L441.3,567.2 L438.3,565.4 L438.3,533.7 Z" fill="#c8aa29" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
@@ -1663,9 +1663,9 @@
 <path d="M1388.5,428.9 L1388.5,382.1 L1402.8,390.4 L1402.8,437.2 Z" fill="#246227" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1388.5,382.1 L1412.6,368.2 L1426.9,376.5 L1402.8,390.4 Z" fill="#2a732e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1426.9,423.3 L1402.8,437.2 L1402.8,390.4 L1426.9,376.5 Z" fill="#236026" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1317.3,270.6 L1363.7,243.8 L1397.1,263.1 L1350.7,289.9 Z" fill="#2a732e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1317.3,317.8 L1317.3,270.6 L1350.7,289.9 L1350.7,337.1 Z" fill="#246227" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<path d="M1397.1,310.3 L1350.7,337.1 L1350.7,289.9 L1397.1,263.1 Z" fill="#236026" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1317.3,270.6 L1363.7,243.8 L1403.4,266.7 L1357.0,293.5 Z" fill="#2a732e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1317.3,317.8 L1317.3,270.6 L1357.0,293.5 L1357.0,340.7 Z" fill="#246227" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
+<path d="M1403.4,314.0 L1357.0,340.7 L1357.0,293.5 L1403.4,266.7 Z" fill="#236026" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1277.3,389.8 L1186.0,442.5 L1184.2,441.5 L1275.5,388.8 Z" fill="#e9c730" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1186.0,442.5 L1186.0,497.3 L1184.2,496.3 L1184.2,441.5 Z" fill="#c8aa29" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1186.0,497.3 L1277.3,444.6 L1277.3,389.8 L1186.0,442.5 Z" fill="#c3a628" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
@@ -1702,11 +1702,11 @@
 <path d="M1265.1,337.4 L1233.1,355.9 L1214.3,345.0 L1246.3,326.6 Z" fill="#b62424" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1233.1,355.9 L1233.1,377.6 L1214.3,366.7 L1214.3,345.0 Z" fill="#9c1f1f" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
 <path d="M1233.1,377.6 L1265.1,359.1 L1265.1,337.4 L1233.1,355.9 Z" fill="#981e1e" fill-rule="evenodd" stroke="#455a64" stroke-width="0.7" stroke-linejoin="round" opacity="1.0"/>
-<circle cx="1389.6" cy="290.4" r="3" fill="#d84315"/>
-<line x1="1389.6" y1="290.4" x2="1082.0" y2="285.4" stroke="#d84315" stroke-width="1.1" />
-<line x1="1082.0" y1="285.4" x2="1070.0" y2="285.4" stroke="#d84315" stroke-width="1.1" />
-<text x="1064.0" y="290.4" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">판2 뒷면: ZE07-CO · SCD41</text>
-<text x="1064.0" y="309.4" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">(SCD41은 받침 3T × 4 위)</text>
+<circle cx="1395.9" cy="294.0" r="3" fill="#d84315"/>
+<line x1="1395.9" y1="294.0" x2="1082.0" y2="289.0" stroke="#d84315" stroke-width="1.1" />
+<line x1="1082.0" y1="289.0" x2="1070.0" y2="289.0" stroke="#d84315" stroke-width="1.1" />
+<text x="1064.0" y="294.0" font-size="15" fill="#bf360c" text-anchor="end" font-weight="700">판2 뒷면: ZE07-CO · SCD41</text>
+<text x="1064.0" y="313.0" font-size="13" fill="#6d4c41" text-anchor="end" font-weight="400">(SCD41은 받침 3T × 4 위)</text>
 <circle cx="1286.3" cy="345.1" r="3" fill="#d84315"/>
 <line x1="1286.3" y1="345.1" x2="1082.0" y2="340.1" stroke="#d84315" stroke-width="1.1" />
 <line x1="1082.0" y1="340.1" x2="1070.0" y2="340.1" stroke="#d84315" stroke-width="1.1" />
@@ -2873,6 +2873,6 @@
 <text x="898.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">양면 폼 테이프 1T (부품 ↔ 판, SCD41 받침 위아래, TFT PCB 띠 ↔ 앞벽)</text>
 <path d="M1420.0,122.0 L1442.0,122.0 L1442.0,132.0 L1420.0,132.0 Z" fill="#d7a86e" fill-rule="evenodd" stroke="#8d6e63" stroke-width="0.8" stroke-linejoin="round" opacity="1.0"/>
 <text x="1448.0" y="132.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">테이프 힌지 (천 테이프) 0.3 (tesa)</text>
-<text x="1860.0" y="30.0" font-size="15" fill="#c62828" text-anchor="end" font-weight="700">v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
+<text x="1860.0" y="30.0" font-size="15" fill="#c62828" text-anchor="end" font-weight="700">v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 <text x="40.0" y="1120.0" font-size="13" fill="#777" text-anchor="start" font-weight="400">gen_case_isometric.py ← gen_fold_case_draft.py 값 그대로 (판 모양·구멍·도그본·부품 자리). 안 부품은 단순 상자, 배선은 생략</text>
 </svg>

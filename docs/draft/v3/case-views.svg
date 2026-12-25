@@ -1137,7 +1137,7 @@
 <path d="M162.4,652.0 L102.4,652.0 L102.4,640.0 L162.4,640.0 Z" fill="#c0bfbc" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M296.8,652.0 L297.3,652.0 L297.3,640.0 L296.8,640.0 Z" fill="#c8c7c4" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M296.6,652.0 L296.8,652.0 L296.8,640.0 L296.6,640.0 Z" fill="#c0bfbc" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
-<path d="M179.0,669.6 L179.0,759.2 L105.8,759.2 L105.8,669.6 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M179.0,669.6 L179.0,759.2 L92.0,759.2 L92.0,669.6 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M252.6,701.6 L252.6,823.5 L203.0,823.5 L203.0,701.6 Z" fill="#c98d00" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M85.8,985.6 L85.8,945.6 L73.8,945.6 L73.8,985.6 Z" fill="#c0bfbc" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M297.3,652.0 L298.2,652.0 L298.2,640.0 L297.3,640.0 Z" fill="#cdccc8" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
@@ -1921,7 +1921,7 @@
 <path d="M987.6,652.0 L927.6,652.0 L927.6,640.0 L987.6,640.0 Z" fill="#969693" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M792.7,652.0 L793.2,652.0 L793.2,640.0 L792.7,640.0 Z" fill="#a8a8a5" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M793.2,652.0 L793.4,652.0 L793.4,640.0 L793.2,640.0 Z" fill="#b5b5b2" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
-<path d="M911.0,759.2 L911.0,669.6 L984.2,669.6 L984.2,759.2 Z" fill="#1c4d1f" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M911.0,759.2 L911.0,669.6 L998.0,669.6 L998.0,759.2 Z" fill="#1c4d1f" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1000.2,983.2 L1000.2,981.2 L1004.2,981.2 L1004.2,983.2 Z" fill="#9c8520" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1000.2,981.2 L1000.2,949.2 L1004.2,949.2 L1004.2,981.2 Z" fill="#9c8520" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1000.2,949.2 L1000.2,947.2 L1004.2,947.2 L1004.2,949.2 Z" fill="#9c8520" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
@@ -2689,7 +2689,6 @@
 <path d="M1134.4,652.0 L1134.6,652.0 L1134.6,640.0 L1134.4,640.0 Z" fill="#969693" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1335.4,652.0 L1335.6,652.0 L1335.6,640.0 L1335.4,640.0 Z" fill="#babab7" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1323.0,876.0 L1251.9,876.0 L1251.9,774.4 L1323.0,774.4 Z" fill="#57443d" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M1284.2,759.2 L1182.6,759.2 L1182.6,669.6 L1284.2,669.6 Z" fill="#1c4d1f" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1133.0,652.0 L1133.9,652.0 L1133.9,640.0 L1133.0,640.0 Z" fill="#969693" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1336.1,652.0 L1337.0,652.0 L1337.0,640.0 L1336.1,640.0 Z" fill="#a1a09d" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1133.9,652.0 L1134.4,652.0 L1134.4,640.0 L1133.9,640.0 Z" fill="#969693" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
@@ -2734,6 +2733,7 @@
 <path d="M1349.0,653.5 L1349.0,653.1 L1337.0,653.1 L1337.0,653.5 Z" fill="#d2d1cd" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1133.9,1008.0 L1134.4,1008.0 L1134.4,996.0 L1133.9,996.0 Z" fill="#969693" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1335.6,1008.0 L1336.1,1008.0 L1336.1,996.0 L1335.6,996.0 Z" fill="#aeaeab" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
+<path d="M1284.2,759.2 L1182.6,759.2 L1182.6,669.6 L1284.2,669.6 Z" fill="#1c4d1f" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1133.0,653.5 L1133.0,653.6 L1121.0,653.6 L1121.0,653.5 Z" fill="#deddd9" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1349.0,653.6 L1349.0,653.5 L1337.0,653.5 L1337.0,653.6 Z" fill="#deddd9" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M1335.4,992.0 L1282.6,992.0 L1282.6,903.2 L1335.4,903.2 Z" fill="#1c4d1f" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
@@ -3357,7 +3357,7 @@
 <path d="M647.0,466.9 L647.0,466.8 L659.0,466.8 L659.0,466.9 Z" fill="#bfbfbb" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M627.0,468.4 L463.0,468.4 L463.0,464.4 L627.0,464.4 Z" fill="#e9c730" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M631.0,464.4 L459.0,464.4 L459.0,446.0 L631.0,446.0 Z" fill="#5eac61" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M597.4,349.2 L495.8,349.2 L495.8,276.0 L597.4,276.0 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M597.4,349.2 L495.8,349.2 L495.8,262.2 L597.4,262.2 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M585.9,480.4 L584.6,480.4 L584.6,468.4 L585.9,468.4 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M527.6,480.4 L526.3,480.4 L526.3,468.4 L527.6,468.4 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M469.3,480.4 L468.0,480.4 L468.0,468.4 L469.3,468.4 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
@@ -4195,8 +4195,8 @@
 <path d="M1488.9,559.4 L1477.9,565.7 L1476.8,565.1 L1487.8,558.7 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1562.5,667.7 L1561.4,668.3 L1475.7,618.8 L1476.8,618.2 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1609.2,627.1 L1702.7,573.2 L1702.7,478.0 L1609.2,532.0 Z" fill="#236026" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M1702.7,478.0 L1609.2,532.0 L1541.9,493.1 L1635.4,439.2 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M1609.2,532.0 L1609.2,627.1 L1541.9,588.3 L1541.9,493.1 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M1702.7,478.0 L1609.2,532.0 L1529.2,485.8 L1622.7,431.8 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M1609.2,532.0 L1609.2,627.1 L1529.2,580.9 L1529.2,485.8 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1561.4,615.2 L1561.4,659.8 L1475.7,610.3 L1475.7,565.7 Z" fill="#aa8456" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1573.5,661.3 L1562.5,667.7 L1561.4,667.1 L1572.4,660.7 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1562.5,614.6 L1561.4,615.2 L1475.7,565.7 L1476.8,565.1 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
@@ -5594,7 +5594,7 @@
 <path d="M453.0,1715.4 L453.0,1715.2 L471.0,1715.2 L471.0,1715.4 Z" fill="#bfbfbb" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M423.0,1717.6 L177.0,1717.6 L177.0,1711.6 L423.0,1711.6 Z" fill="#e9c730" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M429.0,1711.6 L171.0,1711.6 L171.0,1684.0 L429.0,1684.0 Z" fill="#5eac61" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M378.6,1538.8 L226.2,1538.8 L226.2,1429.0 L378.6,1429.0 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M378.6,1538.8 L226.2,1538.8 L226.2,1408.3 L378.6,1408.3 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M361.3,1735.6 L359.4,1735.6 L359.4,1717.6 L361.3,1717.6 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M273.9,1735.6 L271.9,1735.6 L271.9,1717.6 L273.9,1717.6 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
 <path d="M186.4,1735.6 L184.5,1735.6 L184.5,1717.6 L186.4,1717.6 Z" fill="#e2e1de" fill-opacity="0.35" fill-rule="evenodd" stroke="#263238" stroke-width="0.9" stroke-linejoin="round"/>
@@ -6485,8 +6485,8 @@
 <path d="M1288.9,1546.0 L1280.1,1551.1 L1279.2,1550.6 L1288.0,1545.5 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1347.4,1632.2 L1346.5,1632.7 L1278.3,1593.3 L1279.2,1592.8 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1384.6,1599.9 L1459.0,1557.0 L1459.0,1481.3 L1384.6,1524.2 Z" fill="#236026" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M1459.0,1481.3 L1384.6,1524.2 L1331.0,1493.3 L1405.4,1450.3 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<path d="M1384.6,1524.2 L1384.6,1599.9 L1331.0,1569.0 L1331.0,1493.3 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M1459.0,1481.3 L1384.6,1524.2 L1320.9,1487.4 L1395.3,1444.5 Z" fill="#2a732e" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
+<path d="M1384.6,1524.2 L1384.6,1599.9 L1320.9,1563.1 L1320.9,1487.4 Z" fill="#246227" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1346.5,1590.4 L1346.5,1625.9 L1278.3,1586.6 L1278.3,1551.1 Z" fill="#aa8456" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1356.2,1627.1 L1347.4,1632.2 L1346.5,1631.7 L1355.3,1626.6 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1347.4,1589.9 L1346.5,1590.4 L1278.3,1551.1 L1279.2,1550.6 Z" fill="#c69b65" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
@@ -7123,8 +7123,8 @@
 <path d="M1453.7,1833.8 L1579.6,1761.1 L1579.6,1556.6 L1453.7,1629.3 Z" fill="#1d262b" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1453.7,1629.3 L1453.7,1833.8 L1453.7,1833.8 L1453.7,1629.3 Z" fill="#1e272c" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
 <path d="M1579.6,1556.6 L1453.7,1629.3 L1453.7,1629.3 L1579.5,1556.6 Z" fill="#232e33" fill-opacity="1" fill-rule="evenodd" stroke="#37474f" stroke-width="0.5" stroke-linejoin="round"/>
-<circle cx="1342.2" cy="1485.8" r="2.5" fill="#d84315"/>
-<line x1="1342.2" y1="1485.8" x2="1190.0" y2="1396.0" stroke="#d84315" stroke-width="0.9" />
+<circle cx="1332.1" cy="1480.0" r="2.5" fill="#d84315"/>
+<line x1="1332.1" y1="1480.0" x2="1190.0" y2="1396.0" stroke="#d84315" stroke-width="0.9" />
 <line x1="1190.0" y1="1396.0" x2="1180.0" y2="1396.0" stroke="#d84315" stroke-width="0.9" />
 <text x="1176.0" y="1400.0" font-size="12" fill="#bf360c" text-anchor="end" font-weight="700">ZE07-CO (판2 뒤)</text>
 <circle cx="1451.3" cy="1568.1" r="2.5" fill="#d84315"/>
@@ -7174,7 +7174,7 @@
 <text x="1420.0" y="1970.0" font-size="12" fill="#555" text-anchor="middle" font-weight="400">SCD41 + 받침은 판2 뒤 왼쪽 아래 (패널 어셈블리에 가려 거의 안 보임) → 위 정투영의 뒷면·왼쪽 옆면에서 보임</text>
 <text x="40.0" y="46.0" font-size="26" fill="#111" text-anchor="start" font-weight="700">케이스 제작 그림 — 바깥 57 × 100 × 62.6 mm (폭 × 높이 × 깊이, 스탠드 8 포함)</text>
 <text x="40.0" y="72.0" font-size="14" fill="#444" text-anchor="start" font-weight="400">포맥스 3T · 앞벽·옆벽·바닥 접착, 뚜껑·패널 어셈블리·지지판 끼움 · 안 51 × 86 × 59.6 · 선 = DXF 자를 선 (실제 모양과 한쪽 0.2 이하 차), 치수 글 = 실제 크기</text>
-<text x="1960.0" y="30.0" font-size="14" fill="#c62828" text-anchor="end" font-weight="700">v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
+<text x="1960.0" y="30.0" font-size="14" fill="#c62828" text-anchor="end" font-weight="700">v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
 <path d="M1360.0,62.0 L1382.0,62.0 L1382.0,72.0 L1360.0,72.0 Z" fill="#fdd835" fill-opacity="1" fill-rule="evenodd" stroke="#f57f17" stroke-width="0.8" stroke-linejoin="round"/>
 <text x="1388.0" y="72.0" font-size="13" fill="#5d4037" text-anchor="start" font-weight="700">양면 폼 테이프 1T</text>
 <path d="M1530.0,62.0 L1552.0,62.0 L1552.0,72.0 L1530.0,72.0 Z" fill="#d7a86e" fill-opacity="1" fill-rule="evenodd" stroke="#8d6e63" stroke-width="0.8" stroke-linejoin="round"/>
