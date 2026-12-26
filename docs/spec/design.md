@@ -82,6 +82,7 @@
 | [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability, 같은 값 5분 갱신, 오래된 값 숨김 | 구현 |
 | [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간 3단 (30일은 0.3.2에서 삭제) | 구현 (실물 미확인) |
 | [DES-DATA-02](#des-data-02-설정-저장--구현) | 설정 저장 | TLV + CRC, 쓰기 지연 | 구현 |
+| [DES-DATA-03](#des-data-03-점검-기록--구현-실물-미확인) | 점검 기록 | 특이사항만 32바이트 줄, 파일 2개 96KB, 상태 셋, `/api/log` | 구현 (실물 미확인) |
 
 ## 1. 시스템 (SYS)
 
@@ -130,6 +131,7 @@
 | `lib/ze07` | ZE07-CO UART 파서 (DES-SEN-04) | `test_ze07` |
 | `lib/sensirion_data` | SEN68·SCD41 응답 해석 (bring-up 공용) | `test_sensirion_data` |
 | `lib/i2c_check` | 풀업·버스 붙잡힘 점검, 9펄스 복구 도우미 | `test_i2c_check` |
+| `lib/evlog` | 점검 기록 (특이사항만, 32바이트 줄, 파일 2개, 상태 셋·회차, 기록 보기 query, DES-DATA-03) | `test_evlog` |
 | `lib/ui` | 등급·경고 판정, 메뉴 상태 머신, 터치 영역, 화면 로직, 패널 판별 | `test_ui`, `test_menu` |
 | `lib/touch` | 터치 제스처 | `test_touch` |
 | `lib/history` | 그래프 기록 3단 (10분·1시간·24시간, DES-DATA-01), 단마다 점 버퍼 할당 (`setTierAllocator`) | `test_history` |
@@ -431,7 +433,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 보정 배율: `v5_scale`·`v33_scale` (멀티미터 실측)
 - 분압기 장착 빌드 플래그: `-DAQ_HAS_VSENSE=1`
   - 본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"
-  - 이번 화면 빌드 `env:esp32_st7789`·`_ota`는 118e31d부터 `AQ_HAS_VSENSE=1` (5V → IO34, 센서 3.3V → IO35, 2026-12-26 사용자 "전압 측정 켠 펌웨어 준비해줘"). 기기에는 아직 안 올림, 분압기 실물 확인 전 (`env:esp32_st7789_tfttest`·`render`는 0)
+  - ~~이번 화면 빌드 `env:esp32_st7789`·`_ota`는 118e31d부터 `AQ_HAS_VSENSE=1`~~ → 9825bca로 다시 0 (2026-12-26 사용자 "분압기는 지금 못 달아서", 달면 1). 옛 문장: (5V → IO34, 센서 3.3V → IO35, 2026-12-26 사용자 "전압 측정 켠 펌웨어 준비해줘"). 기기에는 아직 안 올림, 분압기 실물 확인 전 (`env:esp32_st7789_tfttest`·`render`는 0)
   - 분압기를 달면 플래그를 켬
 - **PCB판** (2026-12-15 사용자, REQ-PWR-04): 5V와 센서 3.3V 분압을 PCB에 기본 실장. PCB판 빌드는 `AQ_HAS_VSENSE=1`이어야 값이 나옴
   - **v2와 같은 두 곳, 같은 회로** (2026-12-17 사용자, DEC-PCB-17): 5V → GPIO 34, 센서 레일 A → GPIO 35, 100kΩ 4개, 분압비 둘 다 1/2
@@ -956,7 +958,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 3. **핀·ADC**
    - 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐
    - 전압 ADC는 GPIO 34·35 (ADC1). 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03)
-   - `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬. `env:esp32_st7789*`는 118e31d부터 1 (기기 업로드 전)
+   - `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬. `env:esp32_st7789*`도 9825bca부터 다시 0 (~~118e31d부터 1~~, 분압기 아직 안 달음)
 4. **USB·전원**
    - 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01)
    - USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요
@@ -1239,6 +1241,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
+| `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`lost`·`log_*` |
 | `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
@@ -1310,13 +1313,17 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 
 RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
 
-만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04 · 결정: DEC-NET-02
+만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04, REQ-UI-70 · 결정: DEC-NET-02, DEC-NET-10
 
 - `time`: UTC epoch 초, 2024-01-01 이후만 (아니면 400)
 - `settimeofday`는 장치 시각이 없거나 5초 넘게 어긋날 때만
 - 인증된 요청만
 - 받기 전에는 가동시간으로 기록, 재부팅 경계는 그래프 빈 점
 - 코드: `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
+- 보충 (2026-12-26, 916b0ce, DEC-NET-10): 화면 '시각 설정' 저장도 `settimeofday` → 내부 타이머로 이어 감 (`net::ClockKeeper`, 출처 None/Manual/Hub, `Status.clock_source`)
+  - 허브는 그대로 (5초 넘게 어긋날 때만), 화면 저장은 `epochValid`면 항상. 허브가 주면 허브 우선
+  - 전원을 빼면 다시 모름 (0). 마지막 저장 시각으로 이어 가지 않음 (꺼진 시간을 모름). [시각 설정] 화면의 처음 값으로만 씀
+  - 시각 맞춤은 점검 기록 `clock` 줄 (DES-DATA-03)
 
 ### DES-NET-06 OTA — 구현 (실물 확인)
 
@@ -1630,6 +1637,29 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 비밀값은 DES-SEC-02
 - 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기·메인 복귀 시간 (태그 23 `menu_timeout_s`, 2026-12-06 fw 0.3.0. 태그가 없는 옛 저장값·범위 밖은 30초, 형식 버전 1 그대로)·연결 끄기 (태그 24 `wifi_enabled`·25 `hub_enabled`, 0.4.0-dev, 태그 없으면 켬)
 - 마지막 세정 기록은 NVS `aqfan`에 따로 (DES-SEN-05)
+
+### DES-DATA-03 점검 기록 — 구현 (실물 미확인)
+
+`lib/evlog` (하드웨어 무관) + `src/storage/evlog_store` (LittleFS·NVS 어댑터) + `app::EvlogCtl` (사건 모으기·메뉴 동작·기록 보기 캐시). 0.4.1-3cd0 (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a).
+
+만족: REQ-DATA-13, REQ-UI-69, REQ-DATA-05 · 결정: DEC-DATA-08, DEC-NET-10
+
+- 저장하는 것: 통신 오류 (`err`), 문제 있는 `scan`, `recover`, `restart`, `state`, `line`, `mode`, `status`, `fan`, `action`, `boot` (리셋 이유·부팅 횟수), `wifi`·`hub` (연결·끊김), `heap` (여유 힙 새 최저, 4KB 이상 내려갈 때), `clock` (맞추기 전·뒤 epoch, 출처 허브/화면), `lost`, 전환 `log_start`·`log_pause`·`log_resume`·`log_stop`
+  - 안 하는 것: 측정값·주기 요약, 정상 스캔, `co2`
+  - 사건 이름은 `/api/i2c_log`와 같은 글자 (값 0~11은 `sensors::I2cEv`와 같음)
+- 한 줄 = 고정 **32바이트** (버전 2·CRC): seq u32, session u16, boot u16, uptime_ms u32, epoch u32 (0 = 모름), kind u8, arg u8, data u32, count u16, last_ms u32
+  - 같은 (kind, arg, data)가 10초 안에 되풀이되면 한 줄로 묶음 (count·last_ms)
+  - 전원이 끊겨 반쪽으로 남은 줄은 다음 첫 쓰기 때 0으로 채워 칸을 맞춤 (CRC가 틀려 읽을 때 건너뜀)
+- 파일: `/ev0.bin`·`/ev1.bin` 번갈아, 각 48KB (1,536줄), 합 **96KB (약 3,000줄)**. 가득 차면 오래된 파일을 비움. 그래프 기록과 합쳐 LittleFS 384KB 안
+- 쓰기: RAM에 16줄까지 모아 10초에 한 번 이하, 평균 시간당 60번 이하 (몫 통). 묶는 중인 줄도 60초 지나면 씀. 부팅·전환 줄은 바로. 재부팅·OTA 전 flush
+  - 플래시 수명 계산은 `lib/evlog/evlog.cpp` 머리 주석 (REQ-DATA-05: 사건이 끊이지 않아도 약 4.7년, 평소 수백 년)
+- 상태 셋 Off·Running·Paused + 회차 (session)·시작 시각·기록 시간은 NVS `aqevlog`. 전원을 껐다 켜도 유지. Running이 아니면 플래시에 안 씀
+  - 시작 Off → Running (새 회차, 앞 회차 남김) · 중지 Running → Paused · 재시작 Paused → Running (같은 회차) · 종료 → Off · 삭제 Off에서만 (모든 회차, 번호 0부터)
+- 마지막 동작 시각: 기록 중 10분마다 NVS에 하나만 덮어씀 (epoch·uptime_s·boot). 기록이 비었을 때 정상이었는지, 언제 꺼졌는지 앎
+- 기록 보기: `Logger::query(filter, newest_first, offset, end_seq)` → 16줄 버퍼로 파일을 차례로 읽어 한 쪽만. 종류 필터 셋 (센서 통신 / I2C 선 / 기기, 분류는 `evlog::category` 한 곳), 정렬 seq 기준. 들어올 때의 end로 고정해 새 줄이 와도 자리가 안 튐. `EvlogCtl` 쪽 캐시 96줄
+- API: `GET /api/log?from=<seq>` (DES-NET-03)
+- 공장 초기화는 파일·상태 모두 지움 (`wipe`)
+- 검증: `test_evlog`, `test_api` (`/api/log`), `test_menu`·`test_render` (화면), 실물 확인 전
 
 ---
 

@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
 | 실물 부분 확인 | 25 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 11 |
-| 실물 미확인 | 103 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 9 |
+| 실물 미확인 | 106 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 12 |
 | 설계 | 35 | 설계 초안 5: 4, 설계 16, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,11 +31,11 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 3 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 7 | 41 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 7 | 43 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
-| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 7 | 0 | 0 | 0 | 4 |
+| [9. 데이터 (DATA)](#9-데이터-data) | 0 | 1 | 8 | 0 | 0 | 0 | 4 |
 | [10. PCB판 전용 (PCB)](#10-pcb판-전용-pcb) | 0 | 0 | 0 | 14 | 0 | 0 | 0 |
 
 - 실물 확인 대상: NodeMCU-32S, SmartThings Hub v3[^targets]
@@ -246,6 +246,8 @@
 | REQ-UI-65 | DES-SEN-05, DES-UI-01 | DEC-UI-52 | lib/sensirion_data (`vocStateMean`), lib/bridge (`applyVocMean`), lib/ui/snapshot.h (`voc_raw_mean`·`voc_raw_now`), src/display (센서 값 화면) | test_sensirion_data (`test_voc_state_mean`), test_bridge (`test_apply_voc_mean`), 시뮬레이터 sensors.png | VER-UI-65 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-66 | DES-UI-05 | DEC-UI-54 | lib/ui/heartbeat.h (`beatJudge`·`faultText`), src/display/beat_dots, src/display/screen_main.cpp·센서 값·I2C 스캔 화면, src/main.cpp, lib/sensors/driver_base.h (`errorCause`) | test_ui (`test_beat_state`, `test_beat_down_and_wait`, `test_fault_text`, `test_beat_held_fan_clean`, `test_item_sensor`), test_sensors (`test_hub_fault_kinds`, SHT45 CRC·NACK, SEN68 상태 비트), 시뮬레이터 main_beat·main_select_beat·sensors_beat·main_fault·sensors_fault·sensors_fault2·i2c_fault·i2c_warmup·main_scd41_missing·i2c_scd41_missing, render (c41a114, PC에서 실제 화면 코드로 갱신 신호 색·모양 5개) | VER-UI-66 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 붉은 ! 못 봄, 2026-12-25)[^ui-66] |
 | REQ-UI-67 | DES-UI-02 | DEC-UI-55 | lib/ui/sensor_functions, lib/ui/menu, src/display/screen_functions.cpp | test_menu (이동·막힘·2초 누름·설정·복귀 시간), 시뮬레이터 fn_*.png | VER-UI-67 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-69 | DES-DATA-03, DES-UI-01 | DEC-DATA-08 | lib/ui (`Page::EventLog`·`EventLogView`, 상태별 버튼, 필터·정렬, 끌기·쪽 넘김), src/display, src/app (`EvlogCtl` 쪽 캐시 96줄) (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a) | test_menu, test_render | VER-UI-69 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-3cd0 OTA, 메뉴 동작 확인 전) |
+| REQ-UI-70 | DES-NET-05, DES-UI-01 | DEC-NET-10 | lib/ui (`Page::Clock`, `stepClock`), lib/net_logic (`ClockKeeper`, 출처 None/Manual/Hub), src/net (`setClockManual`) (29f1e9e·6b5ae58·916b0ce·3cd096a) | test_menu, test_net, test_render | VER-UI-70 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-3cd0 OTA, 확인 전) |
 | REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -282,7 +284,7 @@
 | REQ-NET-13 | DES-NET-04 | — | src/net (`sendPush`: 연결 300 ms·응답 800 ms, LAN 기준), src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인[^net-13] |
 | REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` (`--host_port=3233`, c404db7) | H | VER-NET-14 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^net-14] |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (NodeMCU-32S)[^net-15] |
-| REQ-NET-16 | DES-NET-05 | DEC-NET-02 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
+| REQ-NET-16 | DES-NET-05 | DEC-NET-02, DEC-NET-10 | lib/net_logic, lib/api, src/net/net.cpp | test_net, test_api, Edge test_driver_flow | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 | REQ-NET-17 | DES-NET-03, DES-NET-04 | DEC-NET-08, DEC-SYS-03 | lib/net_logic (`BoundedSend`·`SendStats`·`LogThrottle`·`buildPushHead`·`parseHttpStatus`, 5be8eab), src/net/net.cpp (`writeBounded`, API 응답 0.8초·푸시 1초), lib/api (`/api/info` `net`), Edge edge-driver/src/aq/httpwire.lua (`read_request`, push 요청을 Content-Length만큼만 읽음, ecb1058) | test_net (`test_bounded_send_done_in_pieces`·`test_bounded_send_waits_then_gives_up_at_budget`·`test_bounded_send_error_and_millis_wrap`·`test_send_stats_and_log_throttle`·`test_push_head_and_status_line`), test_api, Edge tests/lua/test_httpwire.lua (`read_request` 9개)·run_tests.py "짧은 push 요청이 기다림 없이 바로 처리됨" | VER-NET-17 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^net-17] |
 | REQ-NET-18 | DES-NET-08, DES-NET-01, DES-DATA-02 | DEC-NET-09, DEC-UI-50 | lib/settings/config.cpp (태그 24), lib/net_logic (`WifiLogic::setEnabled`·`kCmdStaOff`·`kCmdRadioOff`), src/net/net.cpp (`stopServices`), src/main.cpp, lib/ui/menu (fc8e69c·eb3ef4e·f73f3a6) | test_settings (`test_settings_wifi_hub_enabled`, `test_v3_golden_bytes_load_with_wifi_hub_enabled`), test_net (`test_wifi_disable_enable`·`test_wifi_disabled_at_boot`·`test_wifi_disabled_setup_mode`·`test_wifi_disable_during_setup_mode`) | VER-NET-18 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
 | REQ-NET-19 | DES-NET-08, DES-NET-03, DES-NET-04, DES-SEC-05 | DEC-NET-09 | lib/settings/config.cpp (태그 25), lib/net_logic (`hubRequestBlocked`), lib/api/api.cpp (503 `hub_disabled`, 토큰 검사 전), src/net/net.cpp (push 막기·페어링 창 닫기) (fc8e69c·eb3ef4e) | test_net (`test_hub_request_blocked`), test_api (`test_hub_disabled_blocks_hub_requests`), test_settings | VER-NET-19 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
@@ -348,6 +350,7 @@
 | REQ-DATA-10 | — | DEC-DATA-05 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-11 → REQ-DATA-12 (2026-12-06) |
 | REQ-DATA-11 | — | DEC-DATA-06 | — | — | — | 폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전) → REQ-DATA-12 (2026-12-06) |
 | REQ-DATA-12 | DES-DATA-01 | DEC-DATA-07, DEC-DATA-06, DEC-DATA-05, DEC-SYS-03, DEC-DATA-02, DEC-UI-40 | lib/history (`PeriodInfo::capacity` 3단, Tier 360·360·144 (c4acc09), `setTierAllocator`·32비트 묶음 (35ce6b8), 30일 단 삭제 (5b50649), `minuteBatch`·1분 점 `pushTier`), src/storage (`/h1.bin`·`historyAppendMany`, 정리 때 보관분 남김 360줄, `/h30.bin` 부팅 때 지움), src/main.cpp (`tierAllocIramFirst`, `sampleHistory`, 부팅 로그 IRAM·DRAM) | test_history `test_restore_old_three_day_file_keeps_last_24h`·`test_compact_old_three_day_file_to_24h` (c4acc09)·할당기·할당 실패 안전·32비트 묶음 (35ce6b8)·`test_restore_old_h1_file_then_hold_six_hours`·`test_minute_batch_of_ten_with_epochs`·`test_restore_minute_points_after_reboot`·`test_capacity_is_multiple_of_view`·`test_restore_old_short_file_then_grow`·`test_compact_real_records_still_decode` | VER-DATA-12 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^data-12] |
+| REQ-DATA-13 | DES-DATA-03, DES-NET-03 | DEC-DATA-08 | lib/evlog (`Logger`·`query`·`category`·`HeapWatch`), src/storage/evlog_store (LittleFS `/ev0.bin`·`/ev1.bin`, NVS `aqevlog`), src/app (`EvlogCtl`), lib/api (`GET /api/log`) (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a) | test_evlog, test_api | VER-DATA-13 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-3cd0 OTA, 확인 전) |
 | REQ-DATA-02 | DES-DATA-01 | DEC-DATA-06 | lib/history | test_history | VER-DATA-02 (T) | 구현 · 실물 미확인 |
 | REQ-DATA-03 | DES-DATA-01 | DEC-DATA-02, DEC-DATA-06 | lib/history (graph_history, history_compact), src/storage (`/h30.bin` 부팅 때 지움, 0.3.2) | test_history (기록 형식·파일 정리·양자화) | VER-DATA-03 (T·H) | 구현 · 실물 미확인 |
 | REQ-DATA-04 | DES-DATA-01, DES-NET-05 | — | lib/history | test_history | VER-DATA-04 (T) | 구현 · 실물 미확인 |
