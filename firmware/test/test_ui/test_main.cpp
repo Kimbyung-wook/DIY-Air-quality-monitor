@@ -1056,6 +1056,7 @@ void test_log_row_text() {
   sameText("기록 중지", LogKind::Pause, 0, 0);
   sameText("기록 재시작", LogKind::Resume, 0, 0);
   sameText("못 읽은 사건 40개", LogKind::Lost, 0, 40);
+  sameText("I2C 속도 50 → 100 kHz", LogKind::I2cSpeed, 50, 100);
   sameText("사건 200 (1, 2)", static_cast<LogKind>(200), 1, 2);
 }
 

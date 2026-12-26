@@ -12,7 +12,8 @@
 
 | 항목 | v2 | v3 | 날짜·근거 |
 |---|---|---|---|
-| **절단 (DXF)** | 판3 ZE07 구멍 중심 Y 67.12 | Y 70.12 (위로 3) | 2026-12-25, DEC-HW-23. 나머지 자를 선은 같음 |
+| **절단 (DXF)** | 판3 ZE07 구멍 중심 Y 67.12 | Y 70.12 (위로 3) | 2026-12-25, DEC-HW-23 |
+| **절단 (DXF)** | 뚜껑에 터치펜 구멍 없음 | 뚜껑 오른쪽 앞에 터치펜 구멍 (완성 Ø3.6, 자를 선 Ø3.3) | 2026-12-26 사용자, 실물 확인 전. 나머지 자를 선은 같음 |
 | TFT 전원 | 레인 칸 4 | NodeMCU 5V·GND 핀에 직접 (칸 4는 QT①) | 2026-12-23, DEC-PWR-07 |
 | TFT 연결 | 듀폰 점퍼를 나중에 꽂음 | 핀헤더를 뽑고 연선 직접 납땜, 지지판은 뒤에서 넣음 | 2026-12-26 사용자 |
 | ZE07 | 핀을 짧게 잘라 박음 | 6번 핀만 제거, 쇠 막대로 3.45 띄움, 3 위로 | 2026-12-25, DEC-HW-23 |
@@ -20,6 +21,7 @@
 | QT 배선 | 보드 → SCD41, 보드 → 레인 | SEN6x 보드 → 레인, SHT45 → 레인, SHT45 → SCD41 (실물 사진대로) | 2026-12-26 |
 | ⚠ SCD41 핀 순서 그림 | VCC·GND·SCL·SDA (**틀림, 역전압**) | GND·VDD·SCL·SDA (모듈 글자) | 2026-12-26 사진 확인 |
 
+- 이미 자른 v2 뚜껑에는 [1:1 본](v3/pen-hole-template-1to1.pdf)을 대고 손으로 뚫음 ([제작 매뉴얼 §4.3](../build-manual.md#43-손으로-할-것))
 - ⚠ 이미 자른 v2 판3은 ZE07 구멍을 위로 3 넓혀 씀 (12 × 15, [제작 매뉴얼 §4.3](../build-manual.md#43-손으로-할-것))
 
 ## v3 그림
@@ -32,8 +34,9 @@
 | [ze07-pin-cut.svg](v3/ze07-pin-cut.svg) | ZE07 6번 핀 제거, 박는 법 |
 | [case-fold-assembly.svg](v3/case-fold-assembly.svg) | 케이스 단면·깊이·검사 결과 |
 | [case-isometric.svg](v3/case-isometric.svg) · [case-views.svg](v3/case-views.svg) | 끼움 순서 · 바깥 6면과 뚜껑 뗀 모습 |
+| [pen-slot.svg](v3/pen-slot.svg) · [pen-hole-template-1to1.pdf](v3/pen-hole-template-1to1.pdf) | 터치펜 자리 · 뚜껑에 대고 뚫는 1:1 본 (100%로 인쇄) |
 | [tape-jig.svg](v3/tape-jig.svg) | 테이프 힌지 지그 자리 |
 | [case-sheet-layout.svg](v3/case-sheet-layout.svg) · [case-sheet-compensation.svg](v3/case-sheet-compensation.svg) | 원판 배치 · 가공 보정 표시 (검토용) |
 
-- 생성기: `python docs/gen_fold_case_draft.py` · `gen_case_isometric.py` · `gen_case_views.py` → `v3/`에 씀 (v2는 건드리지 않음)
+- 생성기: `python docs/gen_fold_case_draft.py` · `gen_case_isometric.py` · `gen_case_views.py` · `gen_pen_hole.py` → `v3/`에 씀 (v2는 건드리지 않음)
 - 이 폴더 바로 아래의 `fit-coupon*`: 2026-12-09 끼움 시험 조각 도면과 실측 비교 (끝남)

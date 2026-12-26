@@ -16,6 +16,8 @@ namespace sensors {
 #endif
 constexpr uint32_t kI2cHz = AQ_I2C_HZ;
 static_assert(kI2cHz >= 10000 && kI2cHz <= 100000, "I2C 속도는 10~100kHz (센서 표준 모드)");
+// 메뉴에서 고른 속도 (kHz, 사용자 2026-12-26): 25·50·100만. 0·목록 밖 = 빌드 기본 kI2cHz
+inline uint32_t i2cHzFor(uint8_t khz) { return (khz == 25 || khz == 50 || khz == 100) ? khz * 1000u : kI2cHz; }
 
 // I2C 선 상태 (2026-12-23 사용자 "선 상태 추가"): Wire를 놓고 내부 풀업·풀다운을 번갈아 걸어 읽은 값으로 가림
 //   PulledUp = 풀다운에도 HIGH → 외부 풀업 있음 (센서 보드가 꽂힘, 정상)

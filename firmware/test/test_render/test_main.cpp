@@ -509,6 +509,37 @@ void test_save_png() {
     shot(d, dev ? "menu_dev_title_pressed" : "menu_title_pressed");
     TEST_ASSERT_TRUE(before != d.pixels());
   }
+  // I2C 상태/설정 (사용자 2026-12-26): 속도 세 가지, 가장 긴 경우 (복구·선 이상·예상 밖 주소·오류 종류)와 겹치지 않는지
+  for (uint8_t k : {25, 50, 100}) {
+    ui::Settings st;
+    st.i2c_khz = k;
+    Device d(8, st);
+    d.open(ui::MenuItem::I2cScan);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::I2cScan);
+    d.makeScene(normal);
+    d.i2c.khz = k;
+    d.drawSnap();
+    shot(d, (std::string("i2c_speed_") + std::to_string(k)).c_str());
+  }
+  {
+    ui::Settings st;
+    st.i2c_khz = 25;
+    Device d(8, st);
+    d.open(ui::MenuItem::I2cScan);
+    d.makeScene(crc);
+    d.i2c.khz = 25;
+    d.i2c.recoveries = 123;
+    d.i2c.sda = sensors::LineState::Floating;
+    d.i2c.scl = sensors::LineState::Stuck;
+    d.i2c.dev[1].found = false;
+    d.i2c.extra[0] = 0x3C;
+    d.i2c.extra[1] = 0x50;
+    d.i2c.extra[2] = 0x77;
+    d.i2c.n_extra = 3;
+    d.i2c.scans = 12;
+    d.drawSnap();
+    shot(d, "i2c_speed_fault");
+  }
   {
     Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
     d.open(ui::MenuItem::Sensors);

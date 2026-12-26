@@ -616,6 +616,27 @@ void test_i2c_scan_runs_on_enter_and_rescan() {
   TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{10, 100, 10, 10}).type);
 }
 
+// I2C 상태/설정 (사용자 2026-12-26): 이름, 속도 [25][50][100] 바로 적용 (같은 값은 아무것도 안 함)
+void test_i2c_status_speed_buttons() {
+  TEST_ASSERT_EQUAL_STRING("I2C 상태/설정", menuLabel(MenuItem::I2cScan));
+  Menu m = inMenu();
+  tapItem(m, MenuItem::I2cScan);
+  TEST_ASSERT_EQUAL_UINT8(0, m.settings().i2c_khz);  // 0 = 빌드 기본
+  for (int i = 0; i < kI2cKhzCount; ++i) {
+    TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::i2cSpeedButton(i)).type);
+    TEST_ASSERT_EQUAL_UINT8(kI2cKhzChoices[i], m.settings().i2c_khz);
+    TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::i2cSpeedButton(i)).type);  // 이미 고른 값
+    TEST_ASSERT_EQUAL(Page::I2cScan, m.page());
+  }
+  // 버튼끼리·[다시 스캔]과 안 겹치고 화면 안
+  for (int i = 0; i < kI2cKhzCount; ++i) {
+    const Rect a = layout::i2cSpeedButton(i);
+    TEST_ASSERT_TRUE(a.x >= 0 && a.x + a.w <= layout::kWidth && a.y + a.h <= layout::kHeight);
+    TEST_ASSERT_TRUE(a.x + a.w <= layout::kRescan.x);
+    if (i > 0) TEST_ASSERT_TRUE(layout::i2cSpeedButton(i - 1).x + layout::i2cSpeedButton(i - 1).w < a.x);
+  }
+}
+
 void test_touch_cal_start_is_a_tap() {
   Menu m = at(MenuItem::TouchCal);
   TEST_ASSERT_EQUAL(ActionType::RunTouchCal, tap(m, layout::kTouchCalStart).type);
@@ -1751,6 +1772,7 @@ int main(int, char**) {
   RUN_TEST(test_screen_off_resets_to_main_and_drops_edit);
   RUN_TEST(test_graph_period_buttons);
   RUN_TEST(test_i2c_scan_runs_on_enter_and_rescan);
+  RUN_TEST(test_i2c_status_speed_buttons);
   RUN_TEST(test_touch_cal_start_is_a_tap);
   RUN_TEST(test_wifi_setup_active_shows_stop_button);
   RUN_TEST(test_brightness_locked_when_backlight_fixed);

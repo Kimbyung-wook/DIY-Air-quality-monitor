@@ -60,6 +60,8 @@ struct Settings {
   int fan_clean_days = 7;      // SEN68 자동 팬 청소 주기 (일), 0 = 끔 (REQ-SEN-13)
   bool scd41_fast = false;     // SCD41 측정 간격: false 30초(저전력) / true 5초
   bool scd41_asc = true;       // SCD41 CO2 자동 보정(ASC) 켬
+  // I2C 속도 (메뉴 › I2C 상태/설정, 사용자 2026-12-26): 25·50·100 kHz. 0 = 빌드 기본 (AQ_I2C_HZ, sensors::i2cHzFor)
+  uint8_t i2c_khz = 0;
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
@@ -101,6 +103,12 @@ inline SleepSchedule sleepScheduleOf(const Settings& s) {
   d.brightness_pct = static_cast<uint8_t>(s.sleep_brightness_pct);
   return d;
 }
+
+// I2C 속도 버튼 (사용자 2026-12-26 "I2C 통신 속도 설정"). 위 100은 SEN6x 최대 100 kbit/s (docs/sensors.md),
+// 아래 제한은 세 센서 모두 없음 (SCD4x 0~400 kHz, SHT4x·SEN6x I2C 표준 모드)
+constexpr int kI2cKhzCount = 3;
+constexpr uint8_t kI2cKhzChoices[kI2cKhzCount] = {25, 50, 100};
+inline bool i2cKhzValid(int k) { return k == 25 || k == 50 || k == 100; }
 
 // 숫자 설정 범위 (메뉴 −/+, 설정 sanitize, API 검사가 같이 씀)
 struct NumberRange {

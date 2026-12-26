@@ -8,6 +8,7 @@
 #include "info_bridge.h"
 #include "net/net.h"
 #include "net_logic.h"  // resetReasonKey
+#include "sensors/arduino_sensors.h"  // i2cHz
 
 namespace app {
 
@@ -28,6 +29,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   bridge::fillVocDebug(hub_.readings(), millis(), &x->voc_debug);  // SEN68 VOC 기록용 (사용자 2026-12-25)
   bridge::fillI2cScanLog(hub_.i2cPatrol(), millis(), &x->i2c_scan);  // 주기 I2C 점검 (사용자 2026-12-25)
   x->i2c_scan.log_end = hub_.i2cLog().end();
+  x->i2c_scan.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // 메뉴 I2C 상태/설정 (읽기 전용)
   x->tz_offset_min = c.tz_offset_min;
   // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)
   x->free_heap_min_boot = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);

@@ -20,6 +20,12 @@ void WireBus::begin(uint32_t hz) {
 #endif
 }
 
+void WireBus::setHz(uint32_t hz) {
+  if (hz == hz_) return;
+  hz_ = hz;
+  wire_.setClock(hz);
+}
+
 // 주기 I2C 점검 (사용자 2026-12-25): 선 수준을 읽기만. 핀 모드·Wire는 건드리지 않음
 // (ESP32: I2C에 붙은 핀도 GPIO 입력 레지스터로 읽힘 → gpio_get_level. digitalRead는 GPIO로 잡힌 핀만 읽음)
 // LOW면 최대 2ms 동안 다시 읽음: NACK 직후에는 STOP이 끝나기 전이라 잠깐 LOW로 읽힘 (기기에서 확인 2026-12-25,
@@ -81,8 +87,15 @@ bool WireBus::recover() {
   return released;
 }
 
+namespace {
+WireBus g_bus(Wire, PIN_I2C_SDA, PIN_I2C_SCL);
+}  // namespace
+
+uint32_t i2cHz() { return g_bus.hz(); }
+void setI2cHz(uint32_t hz) { g_bus.setHz(hz); }
+
 SensorHub& setupSensors(const HubConfig& cfg, Stream* ze07, uint32_t i2c_hz) {
-  static WireBus bus(Wire, PIN_I2C_SDA, PIN_I2C_SCL);
+  WireBus& bus = g_bus;
   bus.begin(i2c_hz);
 #if !defined(ARDUINO_ARCH_ESP8266)
   if (!ze07) {

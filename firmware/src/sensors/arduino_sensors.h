@@ -26,6 +26,10 @@ class WireBus : public I2cBus {
   bool read(uint8_t addr, uint8_t* data, size_t len) override;
   bool recover() override;
   bool readLines(bool* sda_high, bool* scl_high) override;
+  // 속도 바꾸기 (메뉴, 사용자 2026-12-26). 드라이버 호출 밖(loop)에서만 부를 것 → 진행 중인 전송 없음.
+  // 버스 복구(recover)·Wire 다시 시작도 이 값으로
+  void setHz(uint32_t hz);
+  uint32_t hz() const { return hz_; }
 
  private:
   TwoWire& wire_;
@@ -47,5 +51,8 @@ class StreamPort : public ByteStream {
 // ze07이 nullptr이면 ESP32는 Serial1을 9600bps, RX PIN_ZE07_RX, TX 없음(수신 전용, DEC-HW-09)으로 시작해 씀.
 // ESP8266은 ze07이 없으면 ZE07 없이(Missing).
 SensorHub& setupSensors(const HubConfig& cfg = HubConfig(), Stream* ze07 = nullptr, uint32_t i2c_hz = kI2cHz);
+// 지금 I2C 속도 (setupSensors 전이면 kI2cHz)·바꾸기 (메뉴 I2C 상태/설정). 같은 값이면 아무것도 안 함
+uint32_t i2cHz();
+void setI2cHz(uint32_t hz);
 
 }  // namespace sensors

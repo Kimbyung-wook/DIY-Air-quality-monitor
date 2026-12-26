@@ -899,6 +899,8 @@ void test_info_i2c_scan() {
   TEST_ASSERT_TRUE(d["i2c_scan"]["age_s"].isNull());
   TEST_ASSERT_TRUE(d["i2c_scan"]["addr"]["0x44"]["last"].isNull());
   TEST_ASSERT_TRUE(d["i2c_scan"]["sda_low"].isNull());
+  TEST_ASSERT_EQUAL(0, d["i2c_scan"]["khz"].as<int>());
+  x.i2c_scan.khz = 50;  // 메뉴 I2C 상태/설정 (읽기 전용)
   x.i2c_scan.runs = 5;
   x.i2c_scan.age_s = 12;
   x.i2c_scan.ack[0] = 5;
@@ -913,6 +915,7 @@ void test_info_i2c_scan() {
   JsonDocument e;
   TEST_ASSERT_TRUE(deserializeJson(e, buf) == DeserializationError::Ok);
   JsonObject is = e["i2c_scan"];
+  TEST_ASSERT_EQUAL(50, is["khz"].as<int>());
   TEST_ASSERT_EQUAL(5, is["runs"].as<int>());
   TEST_ASSERT_EQUAL(12, is["age_s"].as<int>());
   TEST_ASSERT_EQUAL(5, is["addr"]["0x44"]["ack"].as<int>());

@@ -85,6 +85,8 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         snprintf(right, sizeof right, "설정 필요 >");
         rc = kDanger;
       }
+    } else if (item == ui::MenuItem::I2cScan) {  // 지금 속도 (회색, 사용자 2026-12-26)
+      snprintf(right, sizeof right, "%lu kHz >", static_cast<unsigned long>(sensors::i2cHzFor(ctx.menu->settings().i2c_khz) / 1000));
     } else if (item == ui::MenuItem::EventLog) {
       snprintf(right, sizeof right, "%s >", ui::logStateLabel(s.log_state));
       rc = logStateColor(s.log_state);
