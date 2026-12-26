@@ -4,6 +4,7 @@
 #include <esp_heap_caps.h>
 #include <string.h>
 
+#include "evlog_bridge.h"
 #include "info_bridge.h"
 #include "net/net.h"
 #include "net_logic.h"  // resetReasonKey
@@ -63,6 +64,13 @@ bool ApiBackend::i2cLog(bool has_since, uint32_t since, uint32_t now_ms, api::I2
   bridge::fillI2cLogPage(hub_.i2cLog(), has_since, since, now_ms, p);
   p->boot_count = boot_.boot_count;
   p->reset_reason = net::resetReasonKey(boot_.reason);
+  return true;
+}
+
+// GET /api/log (점검 기록, 토큰 없음·읽기 전용)
+bool ApiBackend::evLog(bool has_from, uint32_t from, api::EvLogPage* p) {
+  if (ev_logger == nullptr) return false;
+  bridge::fillEvLogPage(*ev_logger, has_from, from, p);
   return true;
 }
 

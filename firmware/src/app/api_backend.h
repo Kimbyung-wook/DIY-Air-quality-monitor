@@ -4,6 +4,7 @@
 #include <stdint.h>
 
 #include "api.h"
+#include "evlog.h"
 #include "app/settings_ctl.h"
 #include "sensor_hub.h"
 #include "snapshot.h"
@@ -30,7 +31,9 @@ class ApiBackend : public api::Backend {
   void onPaired(const char* ip) override;
   bool i2cLog(bool has_since, uint32_t since, uint32_t now_ms, api::I2cLogPage* p) override;
   void onStatusPolled(const char* ip) override;
+  bool evLog(bool has_from, uint32_t from, api::EvLogPage* p) override;
 
+  const evlog::Logger* ev_logger = nullptr;  // 점검 기록 (main이 부팅 때 이어 줌, 없으면 /api/log 404)
   uint32_t hist_iram_bytes = 0;  // 그래프 점 버퍼 중 IRAM에 잡힌 바이트 (main이 부팅 때 채움, 0.3.2)
 
  private:

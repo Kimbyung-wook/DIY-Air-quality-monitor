@@ -23,6 +23,7 @@
 #include "alert.h"
 #include "backlight_ramp.h"
 #include "app/api_backend.h"
+#include "app/evlog_ctl.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
 #include "board.h"
@@ -127,6 +128,7 @@ power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
 screen::I2cView g_i2c;
 screen::InfoView g_info;
 
+app::EvlogCtl g_evlog;  // 점검 기록 (src/app/evlog_ctl.h, 사용자 2026-12-26)
 ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120초) 안 (DES-NET-07, DEC-NET-05)
 bool g_frc_seen_running = false;
 
@@ -188,6 +190,8 @@ ui::Snapshot collect(uint32_t now) {
   s.ap_seconds_left = ns.ap_seconds_left;
   s.time_synced = ns.time_synced;
   s.epoch = ns.epoch;
+  s.time_from_hub = ns.epoch != 0 && netio::clockSource() == net::ClockSource::Hub;  // 시각 설정 화면 안내
+  g_evlog.fill(&s, now);  // 점검 기록 log_*
   // 허브 연결 끔(B11)이면 오프라인 (허브 요청은 API가 거부하지만 마지막 폴링 뒤 120초 동안 online으로 남지 않게)
   s.hub_online = g_settings.config().ui.hub_enabled && g_hub_link.online(now);
   s.uptime_s = now / 1000;
@@ -216,6 +220,7 @@ const ui::Snapshot& refreshSnapshot(uint32_t now, bool force) {
     g_snap = collect(now);
     g_snap_ms = now;
     g_snap_valid = true;
+    g_menu.setDeviceStatus(g_snap, g_settings.config().tz_offset_min);  // 시각·점검 기록 메뉴 상태
   }
   return g_snap;
 }
@@ -298,6 +303,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       // 화면이 꺼져 있으면 깨움 (상자를 그린 뒤 백라이트). 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
       g_ota_fail_hold = false;
       g_ota_running = true;
+      g_evlog.flush(millis());  // 끝나면 바로 재부팅 → 모아 둔 줄을 먼저 씀
       wakeAndShowBlocking([] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0); });
       break;
     case netio::OtaEvent::Progress:
@@ -435,6 +441,7 @@ void reboot() {
   g_lcd.setTextDatum(lgfx::middle_center);
   g_lcd.drawString("재부팅 중...", screen::kWidth / 2, screen::kHeight / 2);
   g_settings.saveNow();
+  g_evlog.flush(millis());
   delay(300);
   ESP.restart();
 }
@@ -453,6 +460,14 @@ void updateHeatFallback() {
   const bridge::TempPick p = bridge::pickTemperature(r, g_settings.config().ui.temp_source_mode);
   g_menu.setHeatFallback(p.source, !isnan(p.temp_c) && !isnan(p.rh));
 }
+
+// 점검 기록 메뉴 동작 뒤: 로그, 메뉴 상태를 바로 새로 (setDeviceStatus)
+void logAction(const char* what, bool ok) {
+  Serial.printf("[evlog] %s %s\n", what, ok ? "" : "(안 됨)");
+  refreshSnapshot(millis(), true);
+}
+
+void onClockSet(uint32_t before, uint32_t after, net::ClockSource src) { g_evlog.onClockSet(before, after, src, millis()); }
 
 void handleAction(const ui::Action& a) {
   const uint32_t now = millis();
@@ -480,6 +495,17 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::FactoryReset: factoryReset(); break;
     case ui::ActionType::Reboot: reboot(); break;
     case ui::ActionType::RunSensorAction: startSensorAction(a.sensor); break;
+    // 점검 기록 (사용자 2026-12-26): 안 되는 상태면 Logger가 false (화면이 버튼을 숨겨 보통 안 옴)
+    case ui::ActionType::LogStart: logAction("시작", g_evlog.start(now)); break;
+    case ui::ActionType::LogPause: logAction("중지", g_evlog.pause(now)); break;
+    case ui::ActionType::LogResume: logAction("재시작", g_evlog.resume(now)); break;
+    case ui::ActionType::LogStop: logAction("종료", g_evlog.stop(now)); break;
+    case ui::ActionType::LogErase: logAction("삭제", g_evlog.erase(now)); break;  // 꺼짐에서 2초 누름만
+    case ui::ActionType::SetClock:
+      // 시각 설정 [저장]: settimeofday → 내부 타이머로 이어 감. 다음 허브 시각이 5초 넘게 다르면 허브로 (허브 우선)
+      if (netio::setClockManual(a.epoch)) hub().setClock(netio::epochNow(), now);  // 세정 기록 일시도 (onHubTime과 같게)
+      refreshSnapshot(now, true);
+      break;
     default: break;
   }
 }
@@ -684,6 +710,25 @@ void logSensorAction() {
   }
 }
 
+// 기록 보기 쪽 (lib/ui/log_view.h 머리말 순서). 캐시는 g_evlog (넓게 읽어 두고 그 안이면 플래시 안 읽음)
+ui::LogRows g_log_rows;
+bool g_log_view_open = false;
+const ui::LogRows* logRowsFor(uint32_t now) {
+  (void)now;
+  if (g_menu.page() != ui::Page::EventLogView) {
+    if (g_log_view_open) g_evlog.leaveView();  // 캐시 약 3KB 돌려줌
+    g_log_view_open = false;
+    return nullptr;
+  }
+  g_log_view_open = true;
+  const bool pressed = g_gesture.isPressed();
+  for (int i = 0; i < 2; ++i) {  // 전체 건수가 바뀌면 요청 offset이 바뀔 수 있어 한 번 더
+    if (g_menu.logRowsWanted(g_log_rows) || (i == 0 && !pressed)) g_evlog.fillRows(g_menu.logRequest(), &g_log_rows, pressed);
+    if (!g_menu.setLogRows(g_log_rows)) break;
+  }
+  return &g_log_rows;
+}
+
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
   if (g_menu.setFunctions(hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
@@ -755,6 +800,7 @@ void updateScreen(uint32_t now) {
       ctx.pair_done = netio::status().pair_done;
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       ctx.beat = beatView(now);
+      ctx.log_rows = logRowsFor(now);
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
       const uint32_t t1 = micros();
@@ -828,6 +874,7 @@ void setup() {
                 static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
                 static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
+  g_evlog.begin(g_boot.boot_count);  // LittleFS 마운트 뒤. 켬 상태면 이어서 기록
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값
   sensors::HubConfig hc;
@@ -846,7 +893,9 @@ void setup() {
   g_settings.applyAll();
   static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
   api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
+  api_backend.ev_logger = &g_evlog.logger();  // GET /api/log
   netio::setOtaListener(onOtaEvent);  // B10: OTA 안내 상자
+  netio::setClockListener(onClockSet);  // 점검 기록 '시각 맞춤'
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
@@ -858,6 +907,10 @@ void loop() {
   hub().poll(now);
   vsense::poll(now, g_v5, g_v33);
   netio::loop(now);
+  {
+    const netio::Status& ns = netio::status();
+    g_evlog.tick(now, hub(), ns.connected, ns.rssi, g_settings.config().ui.hub_enabled && g_hub_link.online(now));
+  }
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
