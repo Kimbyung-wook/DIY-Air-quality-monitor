@@ -20,7 +20,7 @@ FONT = r"C:\Windows\Fonts\malgun.ttf"
 PT = 72 / 25.4                     # 1 mm
 OX, OY = 30.0, 52.0                # 종이 위 기판 왼쪽 위 (mm)
 W, H = 50.6, 86.0
-CUT = (43.7, 54.4, 50.8, 62.3)     # gen_concept.ANT_CUT (안테나 밑 따냄)
+NOCU = (43.7, 54.4, 50.8, 73.5)    # gen_concept.ANT_NOCU (안테나 밑 구리 금지, 2026-12-26부터 판은 직사각형)
 
 DUMP = r'''
 import json, sys, pcbnew
@@ -62,8 +62,10 @@ def page(doc, ps, side):
     text(15, 14, f"AQMON PCB 1:1 출력 — {name}", 13)
     text(15, 20, "주의: 100% 크기로 인쇄 (페이지 맞춤·축소 끔). 아래 두 자가 100 mm인지 자로 먼저 확인", 9.5, (0.75, 0, 0))
     text(15, 25, "시험 배선, 주문 금지. 검은 점 = 구멍, 테두리 = 구멍 패드, 회색 = 납땜 패드. 부품을 종이 위에 놓고 핀이 구멍에 맞는지 봄", 8)
-    cx0, cy0, _, cy1 = CUT        # 외곽: 오른쪽 변에 안테나 밑 따냄
-    pg.draw_polyline([(X(x), Y(y)) for x, y in ((0.2, 0), (50.8, 0), (50.8, cy0), (cx0, cy0), (cx0, cy1), (50.8, cy1), (50.8, 86), (0.2, 86), (0.2, 0))], color=(0, 0, 0), width=0.8)
+    pg.draw_polyline([(X(x), Y(y)) for x, y in ((0.2, 0), (50.8, 0), (50.8, 86), (0.2, 86), (0.2, 0))], color=(0, 0, 0), width=0.8)     # 직사각형 (2026-12-26)
+    nx0, ny0, nx1, ny1 = NOCU
+    pg.draw_polyline([(X(x), Y(y)) for x, y in ((nx0, ny0), (nx1, ny0), (nx1, ny1), (nx0, ny1), (nx0, ny0))], color=(0.8, 0, 0), width=0.4, dashes="[2 2] 0")
+    text(min(X(nx0), X(nx1)) / PT + 0.4, Y(ny1) / PT + 3, "안테나 밑", 4.5, (0.8, 0, 0)); text(min(X(nx0), X(nx1)) / PT + 0.4, Y(ny1) / PT + 5, "구리 없음", 4.5, (0.8, 0, 0))
     for p in ps:
         if side not in p["s"]:
             continue

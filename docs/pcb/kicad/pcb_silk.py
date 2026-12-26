@@ -28,7 +28,7 @@ class Side:
         e = 4
         self.hard[:e] = self.hard[-e:] = 1
         self.hard[:, :e] = self.hard[:, -e:] = 1
-        import gen_concept as g     # 오른쪽 변의 안테나 밑 따냄도 판 끝
+        import gen_concept as g     # 안테나 밑 전 따냄 자리 (g.ANT_CUT)도 판 끝처럼 실크를 안 넣음 (2026-12-26 판은 직사각형)
         cx0, cy0, cx1, cy1 = g.ANT_CUT
         self.fill(self.hard, (cx0 - X0, 86 - cy1, cx1 - X0, 86 - cy0), 0.4, 1)
         for k, f in enumerate(b.GetFootprints(), 1):
@@ -236,7 +236,7 @@ def clip(b, gap=0.15, step=0.1):
             texts[it.GetLayer()].append(it.GetBoundingBox())
     kept = {la: [] for la in texts}     # (부품, x0, y0, x1, y1, 반폭)
     import gen_concept as g
-    nx0, ny0, nx1, ny1 = g.ANT_CUT      # 안테나 밑 따냄 (앞에서 본 좌표) → 판 좌표
+    nx0, ny0, nx1, ny1 = g.ANT_CUT      # 안테나 밑 전 따냄 자리 (앞에서 본 좌표) → 판 좌표. 부품 실크 선도 자름
     notch = (50 + nx0, 140 - ny1, 50 + nx1 + 1, 140 - ny0)
     cut = 0
     for f in b.GetFootprints():

@@ -410,8 +410,8 @@ def main(out, layers=2):
         put(r, "F", x, y, 1, 2, d)
         add(r)
     # 외곽
-    (X0, X1), (Y0, Y1), (cx0, cy0, _, cy1) = g.PCB_X, g.PCB_Y, g.ANT_CUT     # 오른쪽 변에 안테나 밑 따냄 (g.ANT_CUT)
-    for p, q in pairwise([(X0, Y0), (X1, Y0), (X1, cy0), (cx0, cy0), (cx0, cy1), (X1, cy1), (X1, Y1), (X0, Y1), (X0, Y0)]):
+    (X0, X1), (Y0, Y1) = g.PCB_X, g.PCB_Y     # 직사각형 (2026-12-26, ~~오른쪽 변 안테나 밑 따냄 g.ANT_CUT~~ → 구리 금지 g.ANT_NOCU)
+    for p, q in pairwise([(X0, Y0), (X1, Y0), (X1, Y1), (X0, Y1), (X0, Y0)]):
         sh = pcbnew.PCB_SHAPE(b, pcbnew.SHAPE_T_SEGMENT)
         sh.SetStart(V(*p)), sh.SetEnd(V(*q))
         sh.SetLayer(pcbnew.Edge_Cuts), sh.SetWidth(mm(0.05))
@@ -420,6 +420,8 @@ def main(out, layers=2):
     for n, x, y, w, h in g.KEEP:
         keepout(b, f"격벽 {n}", box(x, y, w, h), cu)
     ant_keep(b, cu)
+    x0, y0, x1, y1 = g.ANT_NOCU
+    keepout(b, "안테나 밑 구리 금지", box(x0, y0, x1 - x0, y1 - y0), cu)     # 채움·선·비아·패드 모두 (2026-12-26 사용자)
     for i, (x, y, w, h, ang) in enumerate(HOLES, 1):
         f = pcbnew.FOOTPRINT(b)
         f.SetReference(f"H{i}"), f.SetValue("bolt")
