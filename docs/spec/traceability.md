@@ -96,7 +96,7 @@
 | REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
-| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0, 2026-12-25)[^sys-07] |
+| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0 2026-12-25, SEN68·SHT45·ZE07 20시간 14분 오류 0 2026-12-26, SCD41 빠짐)[^sys-07] |
 | REQ-SYS-08 | DES-SYS-03 | — | src/main.cpp (task_wdt) | H | VER-SYS-08 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-09 | DES-SYS-03 | — | src/main.cpp, lib/api | test_api | VER-SYS-09 (T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`, `formatLocalClockTz`), lib/api, src/display/screen_info.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz, test_format_local_clock_with_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인[^sys-10] |
@@ -411,7 +411,7 @@
 [^st-19]: 2026-12-08, Hub v3, 측정기 꺼진 상태로 앱 주변 기기 검색 → 새 기기 0개, logcat `기기 추가 안 함` (VERIFY_LOG)
 [^st-20]: 2026-12-25, Hub v3·aqmon-2d70, 드라이버 8a4651b. 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (PM 확인, VERIFY_LOG)
 [^st-21]: 2026-12-25, Hub v3·aqmon-2d70 (SCD41 뺀 상태), 드라이버 0830b3d 09:25 설치 → 10:35 SmartThings CLI 조회: capability 목록에 carbonDioxideMeasurement 없음, 나머지는 남고 10:35:42까지 갱신 (PM 확인). 미확인: SCD41을 다시 연결했을 때 칸이 돌아오는지, 프로필이 바뀐 뒤 설정값·자동화 유지, 숨겨진 정확한 시각
-[^sys-07]: SCD41·SHT45가 빠진 부분 시험. 센서 전체 24시간 시험은 남음 (SHT45 더한 시험 12-25 09:40부터 진행 중). 상세 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md)
+[^sys-07]: SCD41이 빠진 부분 시험 두 번. ① 12-24~25 SEN68·ZE07, 23시간 52분 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md) ② 12-25~26 SEN68·SHT45·ZE07, 0.4.1-3d5f, 20시간 14분 (SCD41을 끼려고 전원을 꺼 24시간 못 채움) [2026-12-26-power-soak-report.md](../measurements/2026-12-26-power-soak-report.md). 다시 켤 때 워치독 재시작 1회 (부팅 79, 원인 미확인). 네 센서 24시간 시험은 남음 (~~SHT45 더한 시험 12-25 09:40부터 진행 중~~)
 [^ui-68]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 이번 화면 ST7789 (`env:esp32_st7789_ota`)만. 사용자 "번쩍임은 없어졌어." 이전 화면 ILI9341 (`env:esp32*`)은 미확인.
 [^ui-64]: 2026-12-25 11:57, `aqmon-2d70` fw 0.4.1-955b, 사용자가 메뉴 재부팅 2회 "재부팅 내가 2회 수행했어. 디스플레이 확인하려구" 기록 `reset_reason` software. OTA 중 막음은 기기에서 안 해 봄 (native 시험만).
 [^ui-66]: 2026-12-25, `aqmon-2d70` fw 0.4.1-3d5f (ST7789). 새 모양 (abe1bef: 없음 붉은 X, 오류 붉은 !, 예열·초기화 속 빈 파란 원, 새 값 초록 점, 대기 회색 점), 색이 뒤바뀌던 버그 (붉은 X가 초록, 초록 점이 청록) 3d5f682에서 고친 뒤 사용자 "화면 잘 되는 것을 확인했어" 붉은 !는 기기에서 아직 못 봄. ILI9341 미확인.
