@@ -2,6 +2,7 @@
 
 #include <stdio.h>
 
+#include "clock_edit.h"
 #include "settings_model.h"  // TempSourceMode
 
 namespace ui {
@@ -122,17 +123,8 @@ void formatLocalDateTime(char* buf, size_t n, uint32_t epoch, int tz_offset_min)
     snprintf(buf, n, "모름");
     return;
   }
-  const int64_t t = static_cast<int64_t>(epoch) + static_cast<int64_t>(tz_offset_min) * 60;
-  const int32_t mins = static_cast<int32_t>((t % 86400) / 60);
-  // 1970-01-01부터의 날 수 → 월·일 (3월 1일을 해의 처음으로 놓는 계산, 그레고리력)
-  const int32_t z = static_cast<int32_t>(t / 86400) + 719468;
-  const int32_t doe = z % 146097;
-  const int32_t yoe = (doe - doe / 1460 + doe / 36524 - doe / 146096) / 365;
-  const int32_t doy = doe - (365 * yoe + yoe / 4 - yoe / 100);
-  const int32_t mp = (5 * doy + 2) / 153;
-  const int day = static_cast<int>(doy - (153 * mp + 2) / 5 + 1);
-  const int month = static_cast<int>(mp < 10 ? mp + 3 : mp - 9);
-  snprintf(buf, n, "%02d-%02d %02d:%02d", month, day, static_cast<int>(mins / 60), static_cast<int>(mins % 60));
+  const LocalDateTime t = localDateTime(epoch, tz_offset_min);
+  snprintf(buf, n, "%02d-%02d %02d:%02d", t.month, t.day, t.hour, t.minute);
 }
 
 }  // namespace ui

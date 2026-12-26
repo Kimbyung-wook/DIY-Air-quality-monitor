@@ -137,6 +137,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
       {MenuItem::SensorFn, Page::SensorFn},
+      {MenuItem::Clock, Page::Clock},     {MenuItem::EventLog, Page::EventLog},
   };
   for (const auto& c : cases) {
     Menu m = at(c.item);
@@ -159,12 +160,14 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
 }
 
 // 분류 순서 (2026-12-05 사용자 결정): 통신(Wi-Fi·허브 연결) → 화면(화면·메인 화면 구성·터치 보정) →
-// 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔·센서 기능) → 기타(기기 정보)
+// 센서(센서 값·경고 기준·CO2 보정·설치 고도·온습도 출처·I2C ID 스캔·센서 기능) →
+// 기타(시각 설정·점검 기록·기기 정보·글자 크기 보기·재부팅)
 void test_menu_groups_order_and_headers() {
   const struct { MenuItem item; int group; } order[] = {
       {MenuItem::Wifi, 0},       {MenuItem::Token, 0},          {MenuItem::Display, 1},  {MenuItem::MainLayout, 1}, {MenuItem::TouchCal, 1},
       {MenuItem::Sensors, 2},    {MenuItem::Thresholds, 2},     {MenuItem::Co2Calibration, 2},
       {MenuItem::Altitude, 2},   {MenuItem::TempSource, 2},     {MenuItem::I2cScan, 2},        {MenuItem::SensorFn, 2},
+      {MenuItem::Clock, 3},      {MenuItem::EventLog, 3},
       {MenuItem::Info, 3},       {MenuItem::FontSizes, 3},      {MenuItem::Reboot, 3},
   };
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), static_cast<int>(sizeof order / sizeof order[0]));
@@ -825,6 +828,144 @@ void test_reboot_needs_hold() {
   TEST_ASSERT_EQUAL(Page::Menu, back.page());
 }
 
+// --- 시각 설정·점검 기록 (사용자 2026-12-26) ------------------------------------------------------
+namespace {
+
+// 1798261500 = 2026-12-26 05:05:00 UTC = 14:05 KST
+constexpr uint32_t kNow = 1798261500u;
+Snapshot logSnap(bool on, uint32_t records, bool fs_ok = true, uint32_t epoch = kNow) {
+  Snapshot s;
+  s.epoch = epoch;
+  s.log_on = on;
+  s.log_fs_ok = fs_ok;
+  s.log_records = records;
+  return s;
+}
+Menu openWith(MenuItem item, const Snapshot& s, int tz = 540) {
+  Menu m = inMenu();
+  m.setDeviceStatus(s, tz);
+  tapItem(m, item);
+  return m;
+}
+void assertClock(int y, int mo, int d, int h, int mi, const LocalDateTime& t) {
+  TEST_ASSERT_EQUAL(y, t.year);
+  TEST_ASSERT_EQUAL(mo, t.month);
+  TEST_ASSERT_EQUAL(d, t.day);
+  TEST_ASSERT_EQUAL(h, t.hour);
+  TEST_ASSERT_EQUAL(mi, t.minute);
+}
+
+}  // namespace
+
+void test_menu_etc_group_starts_with_clock_and_log() {
+  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::Clock), layout::kMenuGroupFirst[3]);
+  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::Clock) + 1, static_cast<int>(MenuItem::EventLog));
+  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::EventLog) + 1, static_cast<int>(MenuItem::Info));
+  TEST_ASSERT_EQUAL(2, layout::menuGroupOfRow(static_cast<int>(MenuItem::Clock) - 1));
+  TEST_ASSERT_EQUAL(3, layout::menuGroupOfRow(static_cast<int>(MenuItem::Clock)));
+  TEST_ASSERT_EQUAL(576, layout::kMenuContentH);
+  // 끝까지 끌면 마지막 줄 [재부팅]이 화면 안에 있고 눌림
+  Menu m = inMenu();
+  Event e;
+  e.type = EventType::Drag;
+  e.x = 120;
+  e.y = 200;
+  e.dy = -5000;
+  m.onTouch(e);
+  Rect r = row(MenuItem::Reboot);
+  r.y -= m.scroll();
+  TEST_ASSERT_EQUAL(layout::kHeight - 4, r.y + r.h);
+  tap(m, r);
+  TEST_ASSERT_EQUAL(Page::Reboot, m.page());
+}
+
+void test_clock_initial_value() {
+  assertClock(2026, 12, 26, 14, 5, openWith(MenuItem::Clock, logSnap(false, 0)).clockEdit());        // 지금 시각
+  assertClock(2026, 12, 26, 0, 5, openWith(MenuItem::Clock, logSnap(false, 0), -300).clockEdit());   // 시간대
+  Snapshot s = logSnap(false, 0, true, 0);
+  assertClock(2026, 1, 1, 0, 0, openWith(MenuItem::Clock, s).clockEdit());  // 아무것도 모름
+  s.log_last_epoch = kNow - 86400;
+  assertClock(2026, 12, 25, 14, 5, openWith(MenuItem::Clock, s).clockEdit());  // 마지막으로 저장된 시각
+}
+
+void test_clock_applies_only_on_save() {
+  Menu m = openWith(MenuItem::Clock, logSnap(false, 0));
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::clockPlus(3)).type);  // 시
+  TEST_ASSERT_EQUAL(ActionType::None, rep(m, layout::clockMinus(4), 1).type);
+  assertClock(2026, 12, 26, 15, 4, m.clockEdit());
+  // 편집 중 상태가 새로 와도 편집 값은 그대로
+  m.setDeviceStatus(logSnap(false, 0, true, kNow + 600), 540);
+  assertClock(2026, 12, 26, 15, 4, m.clockEdit());
+  const Action a = tap(m, layout::kFooterRight);
+  TEST_ASSERT_EQUAL(ActionType::SetClock, a.type);
+  TEST_ASSERT_EQUAL_UINT32(kNow + 3600 - 60, a.epoch);  // UTC
+  TEST_ASSERT_EQUAL(Page::Menu, m.page());
+
+  // [취소]·뒤로·화면 꺼짐·메인 복귀 시간: 아무 동작 없음, 다시 열면 지금 시각부터
+  for (int how = 0; how < 4; ++how) {
+    Menu n = openWith(MenuItem::Clock, logSnap(false, 0));
+    tap(n, layout::clockPlus(0));
+    Action b;
+    if (how == 0) b = tap(n, layout::kFooterLeft);
+    if (how == 1) b = tap(n, layout::kBack);
+    if (how == 2) n.onScreenOff();
+    if (how == 3) n.tick(3600000u, false);
+    TEST_ASSERT_EQUAL(ActionType::None, b.type);
+    TEST_ASSERT_TRUE(n.page() != Page::Clock);
+    if (n.page() == Page::Main) tap(n, layout::kMenuButton);
+    tapItem(n, MenuItem::Clock);
+    assertClock(2026, 12, 26, 14, 5, n.clockEdit());
+  }
+  Menu h = openWith(MenuItem::Clock, logSnap(false, 0));
+  TEST_ASSERT_EQUAL(ActionType::None, hold(h, layout::kFooterRight).type);
+}
+
+void test_clock_fast_repeat_only_for_minutes() {
+  Menu m = openWith(MenuItem::Clock, logSnap(false, 0));
+  rep(m, layout::clockPlus(4), kRepeatFastAfter + 1);
+  assertClock(2026, 12, 26, 14, 15, m.clockEdit());
+  rep(m, layout::clockPlus(3), kRepeatFastAfter + 1);
+  assertClock(2026, 12, 26, 15, 15, m.clockEdit());
+}
+
+void test_clock_buttons_do_not_overlap() {
+  for (int i = 0; i < kClockFieldCount; ++i) {
+    const Rect a = layout::clockMinus(i), b = layout::clockPlus(i);
+    TEST_ASSERT_TRUE(a.x + a.w < b.x && b.x + b.w <= layout::kWidth);
+    TEST_ASSERT_TRUE(a.y >= layout::kBack.h);
+    if (i > 0) TEST_ASSERT_TRUE(layout::clockMinus(i - 1).y + a.h < a.y);
+  }
+  TEST_ASSERT_TRUE(layout::clockMinus(kClockFieldCount - 1).y + 26 < layout::kFooterLeft.y);
+}
+
+void test_log_start_stop_by_state() {
+  Menu m = openWith(MenuItem::EventLog, logSnap(false, 0, true, 0));  // 시각을 몰라도 시작됨
+  TEST_ASSERT_EQUAL(ActionType::LogStart, tap(m, layout::kLogToggle).type);
+  TEST_ASSERT_EQUAL(Page::EventLog, m.page());
+  m.setDeviceStatus(logSnap(true, 1), 540);
+  TEST_ASSERT_EQUAL(ActionType::LogStop, tap(m, layout::kLogToggle).type);
+  m.setDeviceStatus(logSnap(false, 1, false), 540);  // 저장 공간 없음: 시작 막힘
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kLogToggle).type);
+  m.setDeviceStatus(logSnap(true, 1, false), 540);  // 종료는 됨
+  TEST_ASSERT_EQUAL(ActionType::LogStop, tap(m, layout::kLogToggle).type);
+}
+
+void test_log_erase_only_by_hold() {
+  Menu m = openWith(MenuItem::EventLog, logSnap(true, 12));
+  const Rect r = layout::kLogErase;
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, r).type);
+  TEST_ASSERT_EQUAL(ActionType::None, rep(m, r, 20).type);
+  TEST_ASSERT_TRUE(m.isHoldButton(r.x + 5, r.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::LogErase, hold(m, r).type);
+  TEST_ASSERT_EQUAL(Page::EventLog, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, layout::kLogToggle).type);  // 시작·종료는 누름으로 안 됨
+  m.setDeviceStatus(logSnap(false, 0), 540);  // 지울 것 없음
+  TEST_ASSERT_FALSE(m.isHoldButton(r.x + 5, r.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, r).type);
+  Menu info = openWith(MenuItem::Info, logSnap(true, 12));  // 같은 자리의 공장 초기화와 섞이지 않음
+  TEST_ASSERT_EQUAL(ActionType::FactoryReset, hold(info, r).type);
+}
+
 // --- 센서 기능 (0.4.1, 사용자 2026-12-25) ---------------------------------------------------------
 namespace {
 
@@ -1399,6 +1540,13 @@ int main(int, char**) {
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
   RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
+  RUN_TEST(test_menu_etc_group_starts_with_clock_and_log);
+  RUN_TEST(test_clock_initial_value);
+  RUN_TEST(test_clock_applies_only_on_save);
+  RUN_TEST(test_clock_fast_repeat_only_for_minutes);
+  RUN_TEST(test_clock_buttons_do_not_overlap);
+  RUN_TEST(test_log_start_stop_by_state);
+  RUN_TEST(test_log_erase_only_by_hold);
   RUN_TEST(test_menu_groups_order_and_headers);
   RUN_TEST(test_menu_scrolls_and_keeps_position);
   RUN_TEST(test_temp_source_page);

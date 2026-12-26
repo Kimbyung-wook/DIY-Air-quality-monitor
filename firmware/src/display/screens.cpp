@@ -26,7 +26,7 @@ const char* tempModeName(int m) {
 
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (15줄 + 머리줄 4 = 516px > 298px)
+  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (17줄 + 머리줄 4 = 576px > 298px)
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
   for (int g = 0; g < L::kMenuGroupCount; ++g) {

@@ -3,8 +3,11 @@
 #include <unity.h>
 
 #include <cmath>
+#include <cstdio>
 #include <cstring>
 
+#include "aq_util.h"
+#include "clock_edit.h"
 #include "alert.h"
 #include "backlight_ramp.h"
 #include "font_text.h"
@@ -928,6 +931,62 @@ void test_backlight_ramp() {
   TEST_ASSERT_EQUAL(200, w.level(0xFFFFFFF0u + 240, 200));
 }
 
+// --- 시각 설정 날짜 계산 (사용자 2026-12-26) -------------------------------------------------------
+static LocalDateTime dt(int y, int mo, int d, int h = 0, int mi = 0) {
+  LocalDateTime t;
+  t.year = y; t.month = mo; t.day = d; t.hour = h; t.minute = mi;
+  return t;
+}
+static void sameTime(const LocalDateTime& want, const LocalDateTime& got) {
+  char a[24], b[24];
+  snprintf(a, sizeof a, "%04d-%02d-%02d %02d:%02d", want.year, want.month, want.day, want.hour, want.minute);
+  snprintf(b, sizeof b, "%04d-%02d-%02d %02d:%02d", got.year, got.month, got.day, got.hour, got.minute);
+  TEST_ASSERT_EQUAL_STRING(a, b);
+}
+
+void test_clock_epoch_and_timezone() {
+  TEST_ASSERT_EQUAL_UINT32(1709164800u, utcEpoch(dt(2024, 2, 29), 0));  // 2024-02-29 00:00 UTC
+  TEST_ASSERT_EQUAL_UINT32(1798261500u, utcEpoch(dt(2026, 12, 26, 14, 5), 540));
+  sameTime(dt(2026, 12, 26, 14, 5), localDateTime(1798261559u, 540));  // 초는 버림
+  sameTime(dt(2027, 1, 1, 0, 0), localDateTime(utcEpoch(dt(2026, 12, 31, 15, 0), 0), 540));  // 시간대로 해가 넘어감
+  sameTime(dt(2028, 2, 29, 21, 0), localDateTime(utcEpoch(dt(2028, 3, 1, 0, 0), 0), -180));
+  sameTime(dt(2027, 1, 1, 5, 15), localDateTime(utcEpoch(dt(2026, 12, 31, 23, 45), 0), 330));
+  for (int tz : {-720, -210, 0, 330, 540, 840})
+    for (int y = kClockYearMin; y <= kClockYearMax; ++y)
+      for (int m = 1; m <= 12; ++m)
+        for (int d : {1, daysInMonth(y, m)}) {
+          const uint32_t e = utcEpoch(dt(y, m, d, 23, 59), tz);
+          TEST_ASSERT_TRUE(util::epochValid(e));
+          sameTime(dt(y, m, d, 23, 59), localDateTime(e, tz));
+        }
+}
+
+void test_clock_month_end_and_leap_year() {
+  TEST_ASSERT_EQUAL(28, daysInMonth(2026, 2));
+  TEST_ASSERT_EQUAL(29, daysInMonth(2028, 2));
+  TEST_ASSERT_EQUAL(28, daysInMonth(2100, 2));
+  TEST_ASSERT_EQUAL(29, daysInMonth(2000, 2));
+  sameTime(dt(2026, 3, 1), stepClock(dt(2026, 2, 28), ClockField::Day, 1));
+  sameTime(dt(2028, 2, 29), stepClock(dt(2028, 2, 28), ClockField::Day, 1));
+  sameTime(dt(2028, 2, 29), stepClock(dt(2028, 3, 1), ClockField::Day, -1));
+  sameTime(dt(2026, 2, 28, 9, 30), stepClock(dt(2026, 1, 31, 9, 30), ClockField::Month, 1));
+  sameTime(dt(2028, 2, 29), stepClock(dt(2028, 3, 31), ClockField::Month, -1));
+  sameTime(dt(2029, 2, 28), stepClock(dt(2028, 2, 29), ClockField::Year, 1));
+  sameTime(dt(2027, 1, 31), stepClock(dt(2026, 12, 31), ClockField::Month, 1));
+  sameTime(dt(2027, 1, 1, 0, 0), stepClock(dt(2026, 12, 31, 23, 59), ClockField::Minute, 1));
+  sameTime(dt(2026, 12, 31, 23, 10), stepClock(dt(2027, 1, 1, 0, 10), ClockField::Hour, -1));
+  sameTime(dt(2028, 2, 29, 0, 5), stepClock(dt(2028, 2, 28, 23, 55), ClockField::Minute, 10));
+}
+
+void test_clock_range_ends() {
+  sameTime(dt(2025, 1, 1, 0, 0), stepClock(dt(2025, 1, 1, 0, 0), ClockField::Minute, -1));
+  sameTime(dt(2025, 1, 1, 0, 0), stepClock(dt(2025, 1, 1, 0, 0), ClockField::Month, -1));
+  sameTime(dt(2025, 6, 1), stepClock(dt(2025, 6, 1), ClockField::Year, -1));
+  sameTime(dt(2099, 12, 31, 23, 59), stepClock(dt(2099, 12, 31, 23, 59), ClockField::Day, 1));
+  sameTime(dt(2099, 6, 1), stepClock(dt(2099, 6, 1), ClockField::Year, 1));
+  sameTime(dt(2025, 1, 1), clampClock(dt(2024, 5, 5, 5, 5)));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_backlight_ramp);
@@ -984,5 +1043,8 @@ int main(int, char**) {
   RUN_TEST(test_format_fan_clean);
   RUN_TEST(test_sleep_schedule_from_settings);
   RUN_TEST(test_threshold_source_fits_14px);
+  RUN_TEST(test_clock_epoch_and_timezone);
+  RUN_TEST(test_clock_month_end_and_leap_year);
+  RUN_TEST(test_clock_range_ends);
   return UNITY_END();
 }

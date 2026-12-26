@@ -88,6 +88,16 @@ struct Snapshot {
   uint32_t uptime_s = 0;
   bool time_synced = false;     // 허브 시각을 받았는지 (DEC-NET-02)
   uint32_t epoch = 0;           // UTC 초 (모르면 0)
+  bool time_from_hub = false;   // 지금 시각을 허브가 맞춤 (false = 시각 설정 화면에서 직접 맞췄거나 모름). 안내 문구용
+
+  // 점검 기록 (메뉴 기타 › 점검 기록, 사용자 2026-12-26). evlog::View와 같은 뜻, main이 옮겨 담음 (ui는 lib/evlog를 모름)
+  bool log_on = false;             // 기록 중
+  bool log_fs_ok = false;          // 저장 공간을 쓸 수 있음 (false면 "저장 불가", 시작·삭제 막힘)
+  uint32_t log_records = 0;        // 저장된 건수
+  uint32_t log_bytes = 0, log_cap_bytes = 0;  // 쓴 크기·한도 (용량 %)
+  uint32_t log_started_epoch = 0;  // 기록 시작 시각 (UTC, 모르면 0)
+  uint32_t log_run_s = 0;          // 기록 시간
+  uint32_t log_last_epoch = 0;     // 마지막으로 저장된 시각 (UTC, 없으면 0): 시각을 모를 때 시각 설정 화면의 처음 값
 
   SensorState sensors[kSensorCount] = {};  // 기본 Missing. 값 하나라도 예열 중이면 Warmup (bridge::applyWarmup)
   FaultKind fault[kSensorCount] = {};      // 드라이버 상태가 Error일 때 원인 (그 밖엔 None)

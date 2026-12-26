@@ -101,6 +101,8 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::SensorFn: return "센서 기능";
+    case MenuItem::Clock: return "시각 설정";
+    case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
     case MenuItem::FontSizes: return "글자 크기 보기";
     case MenuItem::Reboot: return "재부팅";
@@ -153,6 +155,7 @@ bool Menu::isHoldButton(int x, int y) const {
       return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Reboot: return layout::kRebootRun.contains(x, y);
+    case Page::EventLog: return logCanErase() && layout::kLogErase.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
   }
@@ -267,6 +270,13 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::Token: go(Page::Token); break;
           case MenuItem::TempSource: go(Page::TempSource); break;
           case MenuItem::TouchCal: go(Page::TouchCal); break;
+          case MenuItem::Clock: {
+            const uint32_t from = epoch_ != 0 ? epoch_ : log_last_epoch_;
+            clock_edit_ = from != 0 ? clampClock(localDateTime(from, tz_offset_min_)) : LocalDateTime();
+            go(Page::Clock);
+            break;
+          }
+          case MenuItem::EventLog: go(Page::EventLog); break;
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
           case MenuItem::Reboot: go(Page::Reboot); break;
@@ -395,6 +405,24 @@ Action Menu::onTap(int x, int y) {
       }
       break;
 
+    case Page::Clock:
+      if (layout::kFooterLeft.contains(x, y)) {
+        go(Page::Menu);  // 취소: 시계 그대로
+      } else if (layout::kFooterRight.contains(x, y)) {
+        a.type = ActionType::SetClock;
+        a.epoch = utcEpoch(clock_edit_, tz_offset_min_);
+        go(Page::Menu);
+      } else {
+        return onAdjust(x, y, 1);
+      }
+      break;
+
+    case Page::EventLog:  // [삭제]는 탭으로 실행 안 함 (2초 누름만)
+      if (!layout::kLogToggle.contains(x, y)) break;
+      if (log_on_) a.type = ActionType::LogStop;
+      else if (logCanStart()) a.type = ActionType::LogStart;
+      break;
+
     case Page::Wifi:
       if (wifi_setup_active_) {
         a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
@@ -490,6 +518,15 @@ Action Menu::onAdjust(int x, int y, int mult) {
       if (layout::kBigMinus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, -1, kAltitudeRange, mult);
       else if (layout::kBigPlus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, 1, kAltitudeRange, mult);
       break;
+    case Page::Clock:
+      for (int i = 0; i < kClockFieldCount; ++i) {
+        const int dir = layout::clockMinus(i).contains(x, y) ? -1 : (layout::clockPlus(i).contains(x, y) ? 1 : 0);
+        if (dir == 0) continue;
+        const ClockField f = static_cast<ClockField>(i);
+        clock_edit_ = stepClock(clock_edit_, f, dir * (f == ClockField::Minute ? mult : 1));  // 빠른 반복은 분만 10칸씩
+        break;
+      }
+      break;
     case Page::ThrEdit:
       if (layout::kThrMinus.contains(x, y)) adjustThreshold(-1, mult);
       else if (layout::kThrPlus.contains(x, y)) adjustThreshold(1, mult);
@@ -520,6 +557,7 @@ Action Menu::onLongPress(int x, int y) {
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
     case Page::Info: a.type = ActionType::FactoryReset; break;
     case Page::Reboot: a.type = ActionType::Reboot; break;
+    case Page::EventLog: a.type = ActionType::LogErase; break;
     default: break;
   }
   return a;
@@ -617,6 +655,15 @@ bool Menu::setFunctions(const sensors::FunctionsView& v) {
   // 진행 중에는 메인으로 돌아가지 않고, 끝난 뒤 결과를 볼 시간을 둠
   if (isFnPage(page_) && v.status.state == sensors::ActionState::Running) last_input_ms_ = now_ms_;
   return changed && (page_ == Page::SensorFn || isFnPage(page_));
+}
+
+void Menu::setDeviceStatus(const Snapshot& s, int tz_offset_min) {
+  epoch_ = s.epoch;
+  log_last_epoch_ = s.log_last_epoch;
+  tz_offset_min_ = tz_offset_min;
+  log_on_ = s.log_on;
+  log_fs_ok_ = s.log_fs_ok;
+  log_has_data_ = s.log_records > 0 || s.log_bytes > 0;
 }
 
 bool Menu::menuTimeoutExempt() const {
