@@ -34,8 +34,8 @@
 |---|---|
 | `DNP` | **비움**. 평소 달지 않음 (Do Not Populate) |
 | `HOLES` | 구멍만 둠. 핀헤더는 필요할 때 |
-| `IF NO QT3` | 비움. SCD41 보드 (QT3)를 못 사서 보유 모듈을 꽂을 때만 |
-| `IF J11` | 비움. J11 (1×4 소켓)을 달 때만 |
+| `ONE ONLY` | SCD41은 J11 (핀헤더) 또는 QT3 (STEMMA QT) 중 하나만 꽂음. 주소 0x62가 같음 (2026-12-26) |
+| `IF J11` | 비움. J11 모듈을 반대 전원 순서로 쓸 때만 (R28·R29 대신) |
 | `BOARD ONLY` | 센서를 보드로 쓸 때만 (칩을 안 달 때) |
 | `CHIP ONLY` | 센서 칩을 PCB에 바로 달 때만 |
 | `SEN68 ONLY` | SEN68 구성만 |
@@ -165,14 +165,15 @@
 | JP2·JP3 | 뒤 | `QT1 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
 | J8 | 뒤 | `QT2 SHT/6x` | `DOT 1` | `BOARD ONLY` | `3V3 ONLY` |
 | JP4·JP5 | 뒤 | `QT2 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
-| J9 | 뒤 | `QT3 SCD41` | `DOT 1` | `SEN68+BOARD` | `3V3 ONLY` |
+| J9 | 뒤 | `QT3 SCD41` | `DOT 1` | `ONE ONLY` | `3V3 ONLY` |
 | JP6·JP7 | 뒤 | `QT3 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
 | J10 | 뒤 | `GH SEN68/63C` | `DOT 1` |  | `GH OR SEN6x BRD` |
 | JP8·JP9 | 뒤 | `GH SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER, BEFORE BOARD` |
 | C17 | 미정 | `100n` |  | `DNP` |  |
-| J11 | 뒤 | `SCD41 MODULE` | `SQ 1` | `IF NO QT3` | `CHECK 1-2 POWER` |
+| J11 | 뒤 | `SCD41 MODULE` | `SQ 1` | `ONE ONLY` | `CHECK 1-2 POWER` |
 | JP10·JP11 | 뒤 | `J11 SDA/SCL` |  | `LINKED` | `CUT BOTH + SOLDER` |
-| R30·R28·R29·R31 | 뒤 | `0R` |  | `IF J11` | `R28+R29 / R30+R31` |
+| R30·R31 | 뒤 | `0R` |  | `IF J11` | `R28+R29 / R30+R31` |
+| R28·R29 | 뒤 | `0R` |  | `SEN68+BOARD` | `R28+R29 / R30+R31` |
 | R18·R20 | 앞 | `10k SDA` |  | `CHIP ONLY` | `R ONLY` |
 | R19·R21 | 앞 | `10k SCL` |  | `CHIP ONLY` | `R ONLY` |
 

@@ -390,14 +390,14 @@ swap_conn(s, X0[0], 81.28, "GH_SEN6x_1x06", "J10", "GH SEN6x", ("JP8", "JP9"), r
 C = c(s, "C17", "100nF 50V", 20.32, 133.35, fit=[], 메모="SEN6x 통신 오류·잡음이 보이면 달기")
 s.pwr("+3V3_A", C.p(1)); gnd(s, C.p(2))
 s.frame(X0[1], 81.28, W, HH, "1×4 소켓 (레일 C): 보유 SCD41 모듈")
-J = swap_conn(s, X0[1], 81.28, "SCD41_MOD_1x04", "J11", "보유 SCD41 모듈", ("JP10", "JP11"), ("SCL", 3), ("SDA", 4), gp=None, fit=[],
-              fp="", MPN="암 소켓 2.54 1x4", Footprint_TODO="docs/parts/scd41_module/*.kicad_mod", 메모="QT3 보드를 못 살 때만 (같이 꽂으면 주소 0x62 겹침)")
+J = swap_conn(s, X0[1], 81.28, "SCD41_MOD_1x04", "J11", "보유 SCD41 모듈", ("JP10", "JP11"), ("SCL", 3), ("SDA", 4), gp=None, fit=[V[0]],
+              fp="", MPN="암 소켓 2.54 1x4", Footprint_TODO="docs/parts/scd41_module/*.kicad_mod", 메모="보유 SCD41 모듈 (핀헤더). QT3과 둘 다 실장, 꽂는 것은 하나만 (주소 0x62 겹침, 2026-12-26 사용자)")
 left(s, J.p(1), "SCD_P1", 5.08, True); left(s, J.p(2), "SCD_P2", 5.08, True)
 s.frame(X0[2], 81.28, W, HH, "1×4 소켓의 전원 순서 (0Ω 2개)")
 for k, (net, rt, rb) in enumerate((("SCD_P1", "R30", "R28"), ("SCD_P2", "R29", "R31"))):
     x = round(X0[2] + 16.51 + 41.91 * k, 4)
     s.pwr("+3V3_C", (x, 101.6))
-    a, b_ = (r(s, q_, "0R", x, yc, fit=[], 메모="기본 방향: R28 + R29" if q_ in ("R28", "R29") else "뒤집을 때: R30 + R31") for q_, yc in ((rt, 105.41), (rb, 120.65)))
+    a, b_ = (r(s, q_, "0R", x, yc, fit=[V[0]] if q_ in ("R28", "R29") else [], 메모="기본 방향: R28 + R29" if q_ in ("R28", "R29") else "뒤집을 때: R30 + R31") for q_, yc in ((rt, 105.41), (rb, 120.65)))
     s.wire(a.p(2), (x, 113.03)); s.wire((x, 113.03), b_.p(1)); gnd(s, b_.p(2)); right(s, (x, 113.03), net, 7.62, True)
 s.text(X0[2] + 88, 94, "사각 패드 4개를 나눠 씀\n(VCC와 GND가 대각선)\n\n정방향 R28 + R29\n뒤집기 R30 + R31\n\n[주의] R28과 R30, R29와 R31을\n같이 달면 전원 단락", 1.5)
 s.text(X0[2] + 3, 137, "소켓을 달 때만 실장 (D28 PM 임시 기본값: 0Ω 2개 방식).\n꽂기 전에 모듈 글자와 대조하고 핀 1·2 전압을 잼", 1.5)

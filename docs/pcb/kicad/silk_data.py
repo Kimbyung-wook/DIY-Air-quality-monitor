@@ -10,8 +10,8 @@ POL = {"+": "+ 쪽 구멍·패드 옆에 `+`", "DOT 1": "1번 핀 옆에 점, �
 BO, SMT, ALT, BASE = {"ALT_BO", "BASE_BO"}, {"ALT_SMT", "BASE_SMT"}, {"ALT_BO", "ALT_SMT"}, {"BASE_BO", "BASE_SMT"}
 EMPTY = {"DNP": ("**비움**. 평소 달지 않음 (Do Not Populate)", set()),
          "HOLES": ("구멍만 둠. 핀헤더는 필요할 때", set()),
-         "IF NO QT3": ("비움. SCD41 보드 (QT3)를 못 사서 보유 모듈을 꽂을 때만", set()),
-         "IF J11": ("비움. J11 (1×4 소켓)을 달 때만", set()),
+         "ONE ONLY": ("SCD41은 J11 (핀헤더) 또는 QT3 (STEMMA QT) 중 하나만 꽂음. 주소 0x62가 같음 (2026-12-26)", BO & ALT),
+         "IF J11": ("비움. J11 모듈을 반대 전원 순서로 쓸 때만 (R28·R29 대신)", set()),
          "BOARD ONLY": ("센서를 보드로 쓸 때만 (칩을 안 달 때)", BO),
          "CHIP ONLY": ("센서 칩을 PCB에 바로 달 때만", SMT),
          "SEN68 ONLY": ("SEN68 구성만", ALT),
@@ -96,10 +96,11 @@ for k, nm in enumerate("SCK MOSI MISO CS DC RST BL TCS TIRQ CO HCHO".split(), 2)
 QT = names("GND 3V3 SDA SCL")
 a("J7", "B", "QT1 SGP40/SHT45", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")     # 안 A2: ALT_BO는 SHT45 보드
 a("J8", "B", "QT2 SHT/6x", "DOT 1", QT, "BOARD ONLY", "3V3 ONLY")     # 안 A2: ALT_BO는 SEN6x 보드. "SHT45/SEN6x"는 자리가 없어 못 넣음 → 짧게
-a("J9", "B", "QT3 SCD41", "DOT 1", QT, "SEN68+BOARD", "3V3 ONLY")
+a("J9", "B", "QT3 SCD41", "DOT 1", QT, "ONE ONLY", "3V3 ONLY")     # J11과 둘 중 하나만 꽂음 (2026-12-26)
 a("J10", "B", "GH SEN68/63C", "DOT 1", names("3V3 GND SDA SCL GND 3V3"), warn="GH OR SEN6x BRD")
-a("J11", "B", "SCD41 MODULE", "SQ 1", names("GND 3V3 SCL SDA"), "IF NO QT3", "CHECK 1-2 POWER")
-a("R28 R29 R30 R31", "B", "0R", empty="IF J11", warn="R28+R29 / R30+R31")
+a("J11", "B", "SCD41 MODULE", "SQ 1", names("GND 3V3 SCL SDA"), "ONE ONLY", "CHECK 1-2 POWER")
+a("R28 R29", "B", "0R", empty="SEN68+BOARD", warn="R28+R29 / R30+R31")     # J11 정방향 (2026-12-26부터 기본 실장)
+a("R30 R31", "B", "0R", empty="IF J11", warn="R28+R29 / R30+R31")
 a("C17", "?", "100n", empty="DNP")
 a("R18 R20", "F", "10k SDA", empty="CHIP ONLY", warn="R ONLY")
 a("R19 R21", "F", "10k SCL", empty="CHIP ONLY", warn="R ONLY")
