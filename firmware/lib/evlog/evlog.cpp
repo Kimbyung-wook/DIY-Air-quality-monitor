@@ -177,10 +177,18 @@ uint32_t Logger::epochAt(uint32_t ms) const {
   return e > 0 ? static_cast<uint32_t>(e) : 0;
 }
 
+// 이번 구간이 지난 시간. 화면은 loop 처음에 잡은 now로 그려서 방금 누른 [시작]·[재시작]보다 몇 ms 앞설 수 있음 → 0
+// (사용자 2026-12-26 "재시작 누르면 잠깐 기록 시간이 49d17h 가 나와"). 구간은 10분마다 저장돼 24일을 넘지 않음
+static uint32_t segMs(uint32_t now_ms, uint32_t seg_ms) {
+  const int32_t d = static_cast<int32_t>(now_ms - seg_ms);
+  return d > 0 ? static_cast<uint32_t>(d) : 0;
+}
+
 void Logger::saveState(uint32_t now_ms) {
   if (p_.state == LogState::Running) {
-    p_.run_s += (now_ms - seg_ms_) / 1000;
-    seg_ms_ = now_ms - (now_ms - seg_ms_) % 1000;
+    const uint32_t e = segMs(now_ms, seg_ms_);
+    p_.run_s += e / 1000;
+    seg_ms_ += e / 1000 * 1000;
     p_.alive.epoch = epochAt(now_ms);
     p_.alive.uptime_s = now_ms / 1000;
     p_.alive.boot = boot_;
@@ -399,7 +407,7 @@ View Logger::view(uint32_t now_ms) const {
   v.cap_bytes = kCapBytes;
   v.records = v.bytes / kRecordBytes + static_cast<uint32_t>(npend_);
   v.started_epoch = p_.started_epoch;
-  v.run_s = p_.run_s + (p_.state == LogState::Running ? (now_ms - seg_ms_) / 1000 : 0);
+  v.run_s = p_.run_s + (p_.state == LogState::Running ? segMs(now_ms, seg_ms_) / 1000 : 0);
   return v;
 }
 

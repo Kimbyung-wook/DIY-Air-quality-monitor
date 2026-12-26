@@ -431,6 +431,7 @@ void test_states() {
   TEST_ASSERT_EQUAL(a, io.appends);
   TEST_ASSERT_FALSE(lg2.start(10));
   TEST_ASSERT_TRUE(lg2.resume(10000));
+  TEST_ASSERT_EQUAL_UINT32(60, lg2.view(9995).run_s);  // 화면이 몇 ms 앞선 now로 그려도 (전에는 49d17h)
   TEST_ASSERT_EQUAL_UINT16(1, lg2.session());  // 같은 회차
   lg2.add(20000, Kind::Wifi, 0, 0);
   TEST_ASSERT_EQUAL_UINT32(60 + 20, lg2.view(30000).run_s);
