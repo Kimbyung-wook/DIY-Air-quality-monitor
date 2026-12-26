@@ -148,6 +148,25 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     return hits
 
 
+def pen_clear(items, g):
+    """터치펜 몸통 ↔ 둘레 부품 거리 (최종, 생성기 pen_check 틈과 비교) + 머리 ↔ 뚜껑. {이름: (거리, 메모)}"""
+    by = {i.name: i for i in items}
+    body = by["터치펜 몸통"].shape
+    near = []
+    for i in items:
+        if i.group == "pen":
+            continue
+        d = body.distance_to(i.shape)
+        if d < 3.0:
+            near.append((d, i.name))
+    out = {f"몸통 ↔ {n}": (d, "3D 최소 거리") for d, n in sorted(near)[:8]}
+    out["촉 Y"] = (g.IH + g.TW - g.PEN_HEAD[1], "바닥 윗면 Y 0부터")
+    for ok, txt in (g.pen_check() if hasattr(g, "pen_check") else []):
+        out["생성기 pen_check"] = (1.0 if ok else 0.0, txt)
+    out["머리 ↔ 뚜껑 윗면"] = (by["터치펜 머리"].shape.distance_to(by["뚜껑"].shape), "0 = 걸림")
+    return out
+
+
 def solder_clear(items, g):
     """직접 납땜 TFT 거리: 지지판 홈 ↔ 위로 나간 선 (PLATE_DROP 높이로 지날 때), 판1 ↔ 선 다발 (최종), 납땜 돌기 ↔ 앞벽."""
     by = {i.name: i for i in items}
@@ -282,7 +301,8 @@ def solder_steps(g):
         ("4 패널 어셈블리: 위에서 곧게 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "핀이 없어 띄우지 않고 곧게 (~~뒤로 띄워 내리다가 앞으로~~)"),
         ("5 남는 TFT 선을 격벽 왼쪽 통로에 접어 넣음", None, None, "두 고정 사이 남는 선 (생성기 TFT_FREE) — 늘어지는 선이라 모양 없음, 검사 없음"),
         ("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
-        ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
+        ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)"),
+        ("8 터치펜: 뚜껑 구멍으로 위에서 꽂음", "pen", [(0, 80, 0), (0, 0, 0)], "몸통 Ø3.5가 구멍 Ø3.6을 지나 화면 오른쪽 틈으로, 돌기 (+0.25)는 구멍을 살짝 눌러 지남, 머리가 뚜껑 윗면에 걸림")]
 
 
 def assembly_steps(g, groups, jumper):
@@ -345,7 +365,8 @@ def assembly_steps(g, groups, jumper):
     else:
         steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
     steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
-              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
+              ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)"),
+        ("8 터치펜: 뚜껑 구멍으로 위에서 꽂음", "pen", [(0, 80, 0), (0, 0, 0)], "몸통 Ø3.5가 구멍 Ø3.6을 지나 화면 오른쪽 틈으로, 돌기 (+0.25)는 구멍을 살짝 눌러 지남, 머리가 뚜껑 윗면에 걸림")]
     return steps, s_back
 
 
@@ -400,11 +421,11 @@ def run(args):
         if isinstance(path, dict):
             wh = None
         report["steps"].append((title, path, memo, hits, grp))
-        bad = [k for k, h in hits.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+        bad = [k for k, h in hits.items() if path_verdict(h, finmap.get(k), k) == "간섭"]
         print(f"(b) {title}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(hits)}쌍, {time.time() - t0:.1f} s)")
         for (m, s_), h in sorted(hits.items(), key=lambda kv: -kv[1][0]):
             v, d, first, worst, at, kind = h
-            print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {v:.2f} mm³ 두께 {d:.2f} ({kind}), 처음 {fmt(first)}, 최악 {fmt(worst)}, 자리 {at}")
+            print(f"     [{path_verdict(h, finmap.get((m, s_)), (m, s_))}] {m} ↔ {s_}: 최대 {v:.2f} mm³ 두께 {d:.2f} ({kind}), 처음 {fmt(first)}, 최악 {fmt(worst)}, 자리 {at}")
         if wh is not None:
             report.setdefault("wire_hits", {})[title] = wh
             print(f"     선 (패널 어셈블리에 납땜된 선 + 늘어진 TFT 점퍼 선, 중심 꺾은선 근사): {'ok' if not wh else f'반지름 안 닿음 {len(wh)}쌍'}")
@@ -418,10 +439,10 @@ def run(args):
         others = [i for i in groups["bundle"] if i not in wall]
         wh = path_check(wall, others, [(0, 0, -(g.TP + 2)), (0, 0, 0)])
         report["wall_insert"] = wh
-        bad = [k for k, h in wh.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+        bad = [k for k, h in wh.items() if path_verdict(h, finmap.get(k), k) == "간섭"]
         print(f"(b'') 격벽 탭을 판1 슬롯에 꽂음 (접기 전, 앞에서): {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(wh)}쌍)")
         for (m, s_), h in wh.items():
-            print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+            print(f"     [{path_verdict(h, finmap.get((m, s_)), (m, s_))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
     # 테이프 힌지 지그 (펼친 상태, 생성기 jig_pieces 있을 때)
     if hasattr(g, "jig_pieces") and mode != "master":   # 지그 기준면 = 판 실제 면 (완성 크기 판과는 안 맞춤)
         import tape_jig
@@ -458,10 +479,10 @@ def run(args):
         for t3, mv, st, pth in steps3:
             h3 = path_check(mv, st, pth)
             report["p3_order"][t3] = h3
-            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k), k) == "간섭"]
             print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
             for (m, s_), h in h3.items():
-                print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+                print(f"     [{path_verdict(h, finmap.get((m, s_)), (m, s_))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
         # 곧게 내릴 때 가장 가까운 거리 = 다 내린 자리의 거리 (아래로만 움직임). 생성기 dm과 비교
         mv4, st4 = steps3[-1][1], steps3[-1][2]
         dmin = min((m.shape.distance_to(s_.shape), m.name, s_.name) for m in mv4 if m.kind != "tape" for s_ in st4 if s_.kind not in ("panel", "tape"))
@@ -478,10 +499,14 @@ def run(args):
         for t3, mv, st, pth in steps3:
             h3 = path_check(mv, st, pth)
             report["p3_order"][t3] = h3
-            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k)) == "간섭"]
+            bad = [k for k, h in h3.items() if path_verdict(h, finmap.get(k), k) == "간섭"]
             print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
             for (m, s_), h in h3.items():
-                print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+                print(f"     [{path_verdict(h, finmap.get((m, s_)), (m, s_))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+    if any(i.name == "터치펜 몸통" for i in items):
+        report["pen"] = pen_clear(items, g)
+        for k, v in report["pen"].items():
+            print(f"     터치펜 {k}: {v[0]:.2f} ({v[1]})")
     if getattr(g, "TFT_SOLDER", False):
         report["solder"] = solder_clear(items, g)
         for k, v in report["solder"].items():
@@ -508,9 +533,13 @@ def verdict(o, why=None):
     return {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
 
 
-def path_verdict(h, fin):
-    """경로 중 닿음: 최종 상태에도 같은 쌍이 같은 종류로 있고 부피가 그 이하면 그 판정 그대로 (경로가 새로 만든 간섭 아님)."""
+def path_verdict(h, fin, pair=None):
+    """경로 중 닿음: 최종 상태에도 같은 쌍이 같은 종류로 있고 부피가 그 이하면 그 판정 그대로 (경로가 새로 만든 간섭 아님).
+    pair = (움직이는 것, 고정물) 이름: cm.path_intended()가 지나가며 눌리는 것을 의도로 둔 쌍."""
     v, _d, _f, _w, _at, kind = h
+    why = cm.path_intended(*pair) if pair else None
+    if why:
+        return f"의도 ({why})"
     if fin is not None and v <= fin[0] * 1.05 + 1e-6:
         return verdict(fin) + " (최종과 같음)"
     return {"모서리": "모서리 눌림", "면": "끼임"}.get(kind, "간섭") if kind != "부피" else "간섭"

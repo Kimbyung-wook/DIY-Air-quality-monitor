@@ -367,12 +367,31 @@ def build(g, mode="real", jumper=False):
     # ---------------- USB-C 플러그 몸통 (왼쪽 옆벽 구멍으로, 리셉터클 입구 = 보드 왼쪽 끝)
     xm = g.MCU_X0
     add("USB-C 플러그 몸통", box(xm - g.PLUG_L, xm, g.USB_Y - g.PLUG_W / 2, g.USB_Y + g.PLUG_W / 2, g.USB_Z - g.PLUG_T / 2, g.USB_Z + g.PLUG_T / 2), "usb", "#424242")
+    # ---------------- 터치펜 (생성기 0dd6a2a pen_check, 사용자 실측·사진): 뚜껑 구멍으로 위에서 꽂음, 머리 밑면이 뚜껑 윗면에 걸림
+    if hasattr(g, "PEN_XZ"):
+        px, pz = g.PEN_XZ
+        top = IH + TW
+        tip = top - g.PEN_HEAD[1]
+        r = g.PEN_D / 2
+        add("터치펜 몸통", cyl(px, tip + g.PEN_HEAD[1] / 2, pz, r, g.PEN_HEAD[1], "y"), "pen", "#1e88e5")
+        ring = cyl(px, tip + g.PEN_BUMP[0], pz, r + g.PEN_BUMP[1], 0.6, "y").cut(cyl(px, tip + g.PEN_BUMP[0], pz, r, 0.6, "y"))
+        add("터치펜 돌기", ring, "pen", "#1565c0")   # 몸통 둘레 고리 (+0.25, 길이 0.6 가정)
+        add("터치펜 머리", cyl(px, top + (g.PEN_L - g.PEN_HEAD[1]) / 2, pz, g.PEN_HEAD[0] / 2, g.PEN_L - g.PEN_HEAD[1], "y"), "pen", "#0d47a1")
     return items
+
+
+def path_intended(mov, stat):
+    """조립 경로에서 지나가며 눌리는 것을 의도한 쌍 → 이유, 아니면 None."""
+    if mov == "터치펜 돌기" and stat == "뚜껑":
+        return "돌기 (Ø4.0)가 구멍 Ø3.6을 한쪽 0.2 눌러 지나 '살짝 걸림' (생성기 pen_check)"
+    return None
 
 
 # 의도한 맞닿음·겹침 (검사에서 뺄 쌍): 꽂는 것끼리 등
 def intended(a, b):
     s = {a.name, b.name}
+    if "터치펜 머리" in s and "뚜껑" in s:
+        return "머리 밑면이 뚜껑 윗면에 걸림 (생성기 pen_check)"
     if "USB-C 플러그 몸통" in s and "NodeMCU-32S" in s:
         return "플러그 ↔ 리셉터클 (꽂힘)"
     if any(n.startswith("TFT 납땜 돌기") for n in s) and any(n.startswith("테이프 TFT ↔ 앞벽") for n in s):
