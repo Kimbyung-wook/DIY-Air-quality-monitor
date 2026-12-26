@@ -1,0 +1,353 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>공기질 측정기</title>
+<link rel="icon" href="data:,">
+<style>
+:root{--bar:#1a1c1a;--tile:#121412;--press:#292d29;--text:#f5f3f5;--dim:#949694;--faint:#6b6d6b;--line:#3a3c3a;--grid:#262826;--accent:#4a90ff;--ok:#5ad25a;--warn:#ff9e18;--danger:#ff4a42;--avg:#7bb6ff}
+*{box-sizing:border-box}
+body{margin:0;background:#000;color:var(--text);font:16px/1.35 system-ui,-apple-system,"Malgun Gothic",sans-serif}
+#bar{position:sticky;top:0;z-index:1;background:var(--bar);font-variant-numeric:tabular-nums}
+#bar div{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;max-width:900px;margin:0 auto;padding:7px 10px;white-space:nowrap}
+#link{color:var(--ok)}
+#link.wait{color:var(--dim)}#link.off{color:var(--danger);font-weight:700}
+#link::before{content:"";display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:currentColor}
+#age{text-align:right;color:var(--dim);font-size:14px}
+main{max-width:900px;margin:0 auto;padding:4px 4px 24px}
+#lost{display:flex;justify-content:space-between;align-items:center;gap:12px;margin:0 0 4px;padding:8px 10px;border:1px solid var(--danger);border-radius:6px;background:var(--tile)}
+#lost.wait{border-color:var(--line)}
+[hidden]{display:none!important}
+#retry{flex:none;min-height:44px;padding:0 14px;font:inherit;color:var(--text);background:none;border:1px solid var(--line);border-radius:6px}
+#grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px}
+.t{display:grid;grid-template-columns:1fr auto;padding:5px 8px 3px;border:1px solid transparent;border-radius:6px;background:var(--tile);color:inherit;font:inherit;text-align:left;cursor:pointer}
+.t:active{background:var(--press)}
+.t[aria-expanded=true]{border-color:var(--accent)}
+.t:last-of-type{grid-column:span 2}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.n{color:var(--dim);white-space:nowrap}
+.n i{font-style:normal;font-size:14px;margin-left:6px}
+.n b{display:inline-block;width:10px;height:10px;margin-right:6px;border-radius:50%;background:#424442}
+.n b.new{background:var(--ok)}
+.n b.warm{background:none;border:2px solid #183c84}
+.n b.warm.new{border-color:var(--accent)}
+.n b.x,.n b.e{background:none;color:var(--danger);font:700 17px/10px Arial,sans-serif;text-align:center}
+.n b.x::before{content:"\d7"}.n b.e::before{content:"!"}
+.u{color:var(--dim);font-size:13px;align-self:center}
+.v{grid-column:1/-1;height:50px;font:700 46px/50px Arial,Helvetica,sans-serif;text-align:right;white-space:nowrap}
+.v.w{font:20px/50px system-ui,"Malgun Gothic",sans-serif}
+.old .t .v,.old .t i,.old #sens span{color:var(--dim)!important}
+.old .n b{visibility:hidden}
+.ok{color:var(--ok)}.warn{color:var(--warn)}.danger{color:var(--danger)}.accent{color:var(--accent)}.faint{color:var(--faint)}
+#plot{grid-column:1/-1;padding:8px 6px 6px}
+#read{display:flex;justify-content:space-between;gap:8px;padding:0 4px;font-size:14px;color:var(--dim);font-variant-numeric:tabular-nums}
+canvas{display:block;width:100%;height:230px;margin-top:6px;touch-action:pan-y}
+.hint,footer{margin:10px 6px 0;font-size:14px;color:var(--dim)}
+dl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:14px 0 0;padding:4px 10px;background:var(--tile);border-radius:6px}
+dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;min-width:0}
+dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
+@media(max-width:479px){dl{grid-template-columns:1fr}}
+@media(min-width:720px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}canvas{height:300px}}
+</style>
+</head>
+<body>
+<div id="app">
+<div id="bar"><div><span id="link" class="wait" role="status">연결 중</span><span id="clk">--:--:--</span><span id="age"></span></div></div>
+<main>
+<div id="lost" hidden><span id="lostS"></span><button id="retry" type="button">다시 시도</button></div>
+<div id="grid"></div>
+<p class="hint" id="hint">항목을 누르면 그래프가 나옵니다. 이 페이지를 연 동안의 값만 그립니다.</p>
+<dl id="sens"></dl>
+<dl><div><dt>이름</dt><dd id="name">--</dd></div><div><dt>펌웨어</dt><dd id="fw">--</dd></div><div><dt>가동 시간</dt><dd id="up">--</dd></div></dl>
+<footer>이 장치는 CO 경보기를 대체하지 않음</footer>
+<noscript>이 화면은 자바스크립트가 필요합니다.</noscript>
+</main>
+</div>
+<script>
+'use strict';
+// 항목: 이름·단위·자릿수(d)·그래프 최소 폭(s)은 기기 화면과 같음 (lib/ui/items.h, test_web이 비교)
+// 순서도 기기 메인 화면 그대로, 기기 메인에 없는 PM4만 맨 뒤
+// k = 경고 기준 키, j = /api/status 키, w = 예열·학습 묶음
+const ITEMS=[
+{k:'temp',n:'온도',u:'°C',d:1,s:1,j:'temp_c',w:''},
+{k:'rh',n:'습도',u:'%RH',d:1,s:5,j:'rh',w:''},
+{k:'pm1',n:'PM1',u:'ug/m³',d:1,s:10,j:'pm1',w:'pm'},
+{k:'co2',n:'CO2',u:'ppm',d:0,s:100,j:'co2_ppm',w:'co2'},
+{k:'pm25',n:'PM2.5',u:'ug/m³',d:1,s:10,j:'pm25',w:'pm'},
+{k:'co',n:'CO',u:'ppm',d:1,s:2,j:'co_ppm',w:'co'},
+{k:'pm10',n:'PM10',u:'ug/m³',d:1,s:10,j:'pm10',w:'pm'},
+{k:'voc',n:'VOC',u:'지수',d:0,s:20,j:'voc_index',w:'voc'},
+{k:'nox',n:'NOx',u:'지수',d:0,s:10,j:'nox_index',w:'nox'},
+{k:'hcho',n:'HCHO',u:'ppb',d:0,s:20,j:'hcho_ppb',w:'hcho'},
+{k:'pm4',n:'PM4',u:'ug/m³',d:1,s:10,j:'pm4',w:'pm'}];
+const SENS=[['sen68','SEN68'],['scd41','SCD41'],['sht45','SHT45'],['ze07','ZE07-CO']];
+const STATE={ok:['정상','ok'],warmup:['예열 중','accent'],error:['오류','danger'],missing:['없음','faint']};
+const FAULT={nack:'응답 없음',crc:'CRC 오류',timeout:'시간 초과',status:'상태 오류',no_signal:'신호 없음',bad_data:'수신 오류'};
+const WORD=['평소','높음','매우 높음'],LV=['','warn','danger'];
+const POLL=2000,INFO=30000,CONF=300000,STALE=8000,GAP=15000,KEEP=43200;
+
+const $=id=>document.getElementById(id);
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const isNum=v=>typeof v==='number'&&isFinite(v);
+const p2=n=>String(n).padStart(2,'0');
+const hms=t=>{const d=new Date(t);return p2(d.getHours())+':'+p2(d.getMinutes())+':'+p2(d.getSeconds())};
+const ago=ms=>{const s=Math.max(0,Math.floor(ms/1000));return s<60?s+'초 전':s<3600?Math.floor(s/60)+'분 전':Math.floor(s/3600)+'시간 전'};
+// 가동 시간: 기기와 같은 형식 (ui::formatUptime)
+const upText=s=>{const d=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60);return s<60?s+'s':s<3600?m+'m':s<86400?h+'h'+m+'m':d+'d'+h+'h'};
+
+let st=null,info=null,thr=null,lastOk=0,fails=0,busy=false,timer=0,nextInfo=0,nextConf=0,sel=null,cur=null;
+const T=[],D={},tile={},level={};
+
+for(const it of ITEMS){
+  D[it.k]=[];level[it.k]=0;
+  const b=el('button','t');b.type='button';b.setAttribute('aria-expanded','false');
+  const n=el('span','n'),dot=el('b'),tag=el('i'),u=el('span','u',it.u),v=el('span','v faint','--');
+  n.append(dot,it.n,tag);b.append(n,u,v);$('grid').append(b);
+  b.onclick=()=>pick(sel===it?null:it);
+  tile[it.k]={b,dot,tag,u,v};
+}
+const plot=el('div');plot.id='plot';
+const read=el('div');read.id='read';
+const readL=el('span'),readR=el('span'),cv=el('canvas');
+read.append(readL,readR);plot.append(read,cv);
+const sensOut={};
+for(const[k,n]of SENS){const d=el('div'),dd=el('dd');const s=el('span','faint','--');dd.append(s);d.append(el('dt','',n),dd);$('sens').append(d);sensOut[k]=s}
+
+// 경고 단계: 기기와 같은 조건·2% 히스테리시스 (lib/ui/alert.cpp LevelTracker)
+function hit(c,t,v,loose){
+  const a=loose?Math.abs(t[0])*.02:0,b=loose&&t.length>1?Math.abs(t[1])*.02:0;
+  if(c==='over')return v>t[0]-a;
+  if(c==='under')return v<t[0]+a;
+  if(c==='in')return v>=t[0]-a&&v<=t[1]+b;
+  return v<t[0]+a||v>t[1]-b;
+}
+function nextLevel(lv,t,v){
+  if(!t||!isNum(v))return 0;
+  const raw=hit(t.cond,t.danger,v)?2:hit(t.cond,t.warn,v)?1:0;
+  if(raw>=lv)return raw;
+  if(lv===2&&!hit(t.cond,t.danger,v,true))lv=raw===1||hit(t.cond,t.warn,v,true)?1:0;
+  if(lv===1&&!hit(t.cond,t.warn,v,true))lv=raw;
+  return lv;
+}
+function takeThr(c){
+  const o={},src=c&&c.thresholds;
+  if(!src||typeof src!=='object')return null;
+  for(const it of ITEMS){
+    const t=src[it.k];
+    if(!t||!['over','under','in','out'].includes(t.cond))continue;
+    const n=t.cond==='in'||t.cond==='out'?2:1;
+    if([t.warn,t.danger].every(a=>Array.isArray(a)&&a.length===n&&a.every(isNum)))o[it.k]=t;
+  }
+  return o;
+}
+
+async function get(path){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),6000);
+  try{
+    const r=await fetch(path,{signal:c.signal,cache:'no-store',credentials:'omit'});
+    if(!r.ok)throw Error(r.status);
+    const o=await r.json();
+    if(!o||typeof o!=='object')throw Error('json');
+    return o;
+  }finally{clearTimeout(t)}
+}
+// 한 번에 하나씩: 상태 → (때가 되면) 기기 정보 → 설정, 모두 끝난 뒤 다음을 예약
+async function tick(){
+  if(busy||document.hidden)return;
+  busy=true;clearTimeout(timer);
+  const t0=Date.now();
+  try{
+    const s=await get('/api/status?view=1');
+    if(!s.status||typeof s.status!=='object')throw Error('json');
+    takeStatus(s);
+  }catch(e){fails++}
+  render();if(!fails)setTimeout(()=>dots(false),300);
+  if(!fails&&!document.hidden){
+    if(Date.now()>=nextInfo){nextInfo=Date.now()+INFO;try{info=await get('/api/info')}catch(e){}}
+    if(Date.now()>=nextConf){
+      nextConf=Date.now()+INFO;
+      try{const n=takeThr(await get('/api/settings'));if(n){thr=n;nextConf=Date.now()+CONF;levels()}}catch(e){}
+    }
+    render();
+  }
+  busy=false;
+  if(!document.hidden)timer=setTimeout(tick,fails?Math.min(30000,POLL*2**(fails-1)):Math.max(1000,POLL-(Date.now()-t0)));
+}
+const learning=it=>Array.isArray(st.learning)&&st.learning.includes(it.w);
+const warmLeft=it=>it.w&&st.warmup_s&&isNum(st.warmup_s[it.w])?st.warmup_s[it.w]:0;
+function levels(){
+  if(st)for(const it of ITEMS)level[it.k]=nextLevel(level[it.k],thr&&thr[it.k],learning(it)?null:st[it.j]);
+}
+function takeStatus(s){
+  // 센서 상태가 바뀌거나 기기가 다시 켜지면 기기 정보(오류 종류)를 바로 다시
+  if(st&&(s.uptime_s<st.uptime_s||SENS.some(([k])=>s.status[k]!==st.status[k]))){
+    nextInfo=0;info=info&&{fw:info.fw,hostname:info.hostname};
+    if(s.uptime_s<st.uptime_s)nextConf=0;
+  }
+  st=s;fails=0;lastOk=Date.now();
+  levels();
+  T.push(lastOk);
+  for(const it of ITEMS)D[it.k].push(isNum(s[it.j])?s[it.j]:null);
+  if(T.length>KEEP){T.splice(0,1800);for(const it of ITEMS)D[it.k].splice(0,1800)}
+}
+
+function set(e,txt,cls){if(txt!==null&&e.textContent!==txt)e.textContent=txt;if(cls!=null&&e.className!==cls)e.className=cls}
+function clock(){
+  const now=Date.now(),age=now-lastOk,old=!st||fails>1||age>STALE,off=old&&fails>0;
+  set($('clk'),hms(now));
+  set($('link'),off?'연결 끊김':old?'연결 중':'연결됨',off?'off':old?'wait':'');
+  set($('age'),st?ago(age):'');
+  $('app').classList.toggle('old',old);
+  $('lost').hidden=!(old&&(st||off));
+  set($('lost'),null,off?'':'wait');
+  set($('lostS'),st?'아래는 '+hms(lastOk)+'에 받은 값':'측정기에서 값을 받지 못함');
+}
+// 갱신 신호 (기기 메인의 점과 같은 모양): 초록 = 방금 이 페이지가 새 값을 받음, 파란 테두리 = 예열, × = 없음, ! = 오류
+const SRC={co2:'scd41',co:'ze07'};
+function dots(fresh){
+  if(st)for(const it of ITEMS){
+    const src=it.w?SRC[it.k]||'sen68':st.temp_source||'sht45',s=st.status[src];
+    set(tile[it.k].dot,null,s==='missing'?'x':s==='error'?'e':warmLeft(it)||!isNum(st[it.j])?fresh?'warm new':'warm':fresh?'new':'');
+  }
+}
+function render(){
+  clock();dots(Date.now()-lastOk<300);
+  if(st)for(const it of ITEMS){
+    const o=tile[it.k],v=st[it.j],lv=level[it.k],warm=warmLeft(it),idx=it.k==='voc'||it.k==='nox',ok=isNum(v);
+    let tag='',tc='accent',unit=true;
+    if(it.w&&learning(it))tag='학습';
+    else if(ok&&!warm&&idx&&thr&&thr[it.k]){tag=WORD[lv];tc=LV[lv]||'ok';unit=false}
+    else if(ok&&lv){tag=lv>1?'위험':'경고';tc=LV[lv]}
+    else if((it.k==='temp'||it.k==='rh')&&(st.temp_source==='sen68'||st.temp_source==='scd41'))tag=st.temp_source.toUpperCase();
+    set(o.tag,tag,tc);
+    set(o.u,unit?it.u:'');
+    if(warm)set(o.v,'예열 '+Math.floor(warm/60)+':'+p2(warm%60),'v w accent');
+    else set(o.v,ok?v.toFixed(it.d):'--','v '+(ok?LV[lv]:'faint'));
+  }
+  if(st)for(const[k]of SENS){
+    const s=Object.hasOwn(STATE,st.status[k])?STATE[st.status[k]]:['--','faint'];
+    let txt=s[0];
+    if(st.status[k]==='error'){
+      const e=info&&info.link&&info.link[k]&&info.link[k].last_error;
+      if(e==='status'&&k==='sen68'&&info.fan_state==='stopped')txt+=' · 팬 오류';
+      else if(typeof e==='string'&&Object.hasOwn(FAULT,e))txt+=' · '+FAULT[e];
+    }
+    set(sensOut[k],txt,s[1]);
+  }
+  if(st&&isNum(st.uptime_s))set($('up'),upText(st.uptime_s));
+  if(info){
+    if(info.fw)set($('fw'),String(info.fw));
+    if(info.hostname)set($('name'),String(info.hostname));
+  }
+  draw();
+}
+
+function place(){
+  plot.remove();
+  if(!sel)return;
+  // 고른 항목이 있는 줄 바로 아래
+  const top=tile[sel.k].b.offsetTop;let last=null;
+  for(const it of ITEMS)if(tile[it.k].b.offsetTop===top)last=tile[it.k].b;
+  last.after(plot);
+}
+function pick(it){
+  if(sel)tile[sel.k].b.setAttribute('aria-expanded','false');
+  sel=it;cur=null;
+  if(sel)tile[sel.k].b.setAttribute('aria-expanded','true');
+  place();draw();
+}
+// 세로축: 기기 그래프와 같은 규칙 (lib/ui/graph_scale.cpp)
+function scale(lo,hi,marks,span,neg){
+  lo=Math.min(lo,...marks);hi=Math.max(hi,...marks);
+  if(hi-lo<span){const m=(hi+lo)/2;lo=m-span/2;hi=m+span/2}
+  const pad=(hi-lo)*.05;lo-=pad;hi+=pad;
+  if(!neg&&lo<0)lo=0;
+  const raw=(hi-lo)/5,mag=10**Math.floor(Math.log10(raw)),step=([1,2,2.5,5,10].find(f=>f*mag>=raw)||10)*mag;
+  return{lo:Math.floor(lo/step+1e-6)*step,hi:Math.ceil(hi/step-1e-6)*step,step,dec:step<1||step%1?1:0};
+}
+function draw(){
+  if(!sel||!plot.isConnected)return;
+  const it=sel,W=cv.clientWidth,H=cv.clientHeight,dpr=window.devicePixelRatio||1;
+  if(!W)return;
+  if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr)}
+  const g=cv.getContext('2d'),css=getComputedStyle(document.documentElement),col=n=>css.getPropertyValue('--'+n);
+  g.setTransform(dpr,0,0,dpr,0,0);g.clearRect(0,0,W,H);
+  g.font='13px system-ui,sans-serif';g.textBaseline='middle';g.lineWidth=1;
+  const d=D[it.k],n=T.length;
+  let lo=Infinity,hi=-Infinity;
+  for(const v of d)if(v!==null){if(v<lo)lo=v;if(v>hi)hi=v}
+  readL.textContent=it.n+' · '+it.u;
+  if(lo===Infinity){
+    readR.textContent='';cv.setAttribute('aria-label',it.n+' 그래프, 값 없음');
+    g.fillStyle=col('dim');g.textAlign='center';g.fillText('아직 받은 값이 없음',W/2,H/2);return;
+  }
+  const t=thr&&thr[it.k],S=scale(lo,hi,t?t.warn:[],it.s,it.k==='temp');
+  const now=Date.now(),t1=now,t0=Math.min(T[0],now-60000);
+  const x0=46,x1=W-6,y0=8,y1=H-24;
+  const X=a=>x0+(a-t0)/(t1-t0)*(x1-x0),Y=v=>y1-(v-S.lo)/(S.hi-S.lo)*(y1-y0);
+  const line=(xa,ya,xb,yb,c,dash)=>{g.strokeStyle=c;g.setLineDash(dash||[]);g.beginPath();g.moveTo(xa,ya);g.lineTo(xb,yb);g.stroke();g.setLineDash([])};
+  // 기준선 (경고·위험). 위험선이 범위 밖이면 "2000↑"
+  const labs=[],mark=(v,c,danger)=>{
+    const s=v.toFixed(0);
+    if(v>=S.lo&&v<=S.hi){line(x0,Y(v),x1,Y(v),col(c),[4,4]);labs.push([Y(v),s,c])}
+    else if(danger)labs.push(v>S.hi?[y0+6,s+'↑',c]:[y1-6,s+'↓',c]);
+  };
+  const ys=[];for(let v=S.lo;v<=S.hi+S.step/2;v+=S.step)ys.push(v);
+  for(const v of ys)line(x0,Y(v),x1,Y(v),col('grid'));
+  if(t){t.danger.forEach(v=>mark(v,'danger',true));t.warn.forEach(v=>mark(v,'warn',false))}
+  g.textAlign='right';
+  for(const v of ys){const y=Math.min(y1-5,Math.max(y0+5,Y(v)));if(labs.some(l=>Math.abs(l[0]-y)<14))continue;g.fillStyle=col('dim');g.fillText(v.toFixed(S.dec),x0-6,y)}
+  for(const l of labs){g.fillStyle=col(l[2]);g.fillText(l[1],x0-6,l[0])}
+  // 시간 눈금: 휴대폰 시각
+  const span=t1-t0,step=[1e4,2e4,3e4,6e4,12e4,3e5,6e5,9e5,18e5,36e5,72e5,144e5,216e5].find(s=>span/s*76<=x1-x0)||432e5;
+  const tz=new Date(now).getTimezoneOffset()*6e4;
+  g.textAlign='center';
+  for(let a=Math.ceil((t0-tz)/step)*step+tz;a<=t1;a+=step){
+    line(X(a),y0,X(a),y1,col('grid'));
+    const s=step<6e4?hms(a):hms(a).slice(0,5),w=g.measureText(s).width/2;
+    if(X(a)-w>=x0-10&&X(a)+w<=W){g.fillStyle=col('dim');g.fillText(s,X(a),H-9)}
+  }
+  g.strokeStyle=col('line');g.strokeRect(x0,y0,x1-x0,y1-y0);
+  // 값 선: 값이 없거나 받지 못한 구간에서 끊음. 점이 많으면 픽셀마다 최소·최대만
+  g.strokeStyle=g.fillStyle=col('avg');g.lineWidth=2;g.lineJoin='round';g.beginPath();
+  let i=0,prev=-1;
+  while(i<n){
+    if(d[i]===null){prev=-1;i++;continue}
+    const px=Math.floor(X(T[i]));let j=i,mn=d[i],mx=d[i];
+    while(j+1<n&&d[j+1]!==null&&T[j+1]-T[j]<=GAP&&Math.floor(X(T[j+1]))===px){j++;mn=Math.min(mn,d[j]);mx=Math.max(mx,d[j])}
+    const join=prev>=0&&T[i]-T[prev]<=GAP;
+    if(join)g.lineTo(X(T[i]),Y(d[i]));else g.moveTo(X(T[i]),Y(d[i]));
+    if(j>i){g.lineTo(X(T[i]),Y(mn));g.lineTo(X(T[i]),Y(mx));g.lineTo(X(T[j]),Y(d[j]))}
+    if(!join&&(j+1>=n||d[j+1]===null||T[j+1]-T[j]>GAP))g.fillRect(X(T[i])-1.5,Y(d[i])-1.5,3,3);
+    prev=j;i=j+1;
+  }
+  g.stroke();g.lineWidth=1;
+  // 손가락·마우스 위치에서 가장 가까운 값
+  let k=-1;
+  if(cur!==null){
+    const a=t0+(cur-x0)/(x1-x0)*(t1-t0);
+    let l=0,r=n-1;while(l<r){const m=(l+r)>>1;if(T[m]<a)l=m+1;else r=m}
+    k=l>0&&a-T[l-1]<T[l]-a?l-1:l;
+    line(X(T[k]),y0,X(T[k]),y1,col('dim'));
+    if(d[k]!==null){g.fillStyle=col('avg');g.beginPath();g.arc(X(T[k]),Y(d[k]),4,0,7);g.fill()}
+  }
+  const f=v=>v===null?'--':v.toFixed(it.d);
+  readR.textContent=k>=0?hms(T[k])+'  '+f(d[k]):'최소 '+f(lo)+' · 최대 '+f(hi);
+  cv.setAttribute('role','img');cv.setAttribute('aria-label',it.n+' 그래프, 최소 '+f(lo)+', 최대 '+f(hi)+' '+it.u);
+}
+const move=e=>{cur=e.clientX-cv.getBoundingClientRect().left;draw()};
+cv.onpointerdown=cv.onpointermove=move;
+cv.onpointerleave=cv.onpointercancel=()=>{cur=null;draw()};
+addEventListener('resize',()=>{place();draw()});
+
+const wake=()=>{if(!document.hidden){clock();tick()}else clearTimeout(timer)};
+document.addEventListener('visibilitychange',wake);
+addEventListener('online',wake);
+$('retry').onclick=()=>tick();
+setInterval(()=>{if(!document.hidden){clock();draw()}},1000);
+tick();
+</script>
+</body>
+</html>
