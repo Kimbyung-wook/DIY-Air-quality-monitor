@@ -801,7 +801,7 @@ Response Service::handle(const Request& q) {
     case Route::Status: {
       ui::Snapshot s;
       b_->snapshot(&s);
-      b_->onStatusPolled(q.remote_ip);
+      if (!q.viewer) b_->onStatusPolled(q.remote_ip);
       return json(200, buildStatus(s, b_->config().hub_host[0] != '\0', buf_, sizeof buf_));
     }
     case Route::Info: {

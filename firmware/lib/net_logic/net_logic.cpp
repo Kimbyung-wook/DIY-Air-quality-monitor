@@ -456,7 +456,7 @@ size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char*
         "label{display:block;margin:6px 0}input[type=text],input[type=password]{width:100%;padding:8px;box-sizing:border-box}"
         "button{padding:10px 16px;margin-top:12px}.m{color:#b45309}</style></head><body><h3>");
   b.esc(ap);
-  b.str(" Wi-Fi 설정</h3>");
+  b.str(" Wi-Fi 설정</h3><p><a href=/view>측정값 보기</a></p>");
   if (msg && msg[0]) {
     b.str("<p class=m>");
     b.esc(msg);
@@ -487,6 +487,24 @@ size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char*
     return 0;
   }
   return b.len();
+}
+
+// --- 웹 화면 주소 ---
+Page pageFor(bool ap_active, bool is_get, bool is_post, const char* path) {
+  const bool root = strcmp(path, "/") == 0;
+  if (is_get && (strcmp(path, "/view") == 0 || (root && !ap_active))) return Page::View;
+  if (!ap_active) return Page::NotFound;
+  if (is_post && strcmp(path, "/save") == 0) return Page::Save;
+  return root ? Page::Portal : Page::Redirect;
+}
+
+size_t buildViewHead(size_t body_len, const char* csp, char* out, size_t cap) {
+  const int n = snprintf(out, cap,
+                         "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Encoding: gzip\r\n"
+                         "Content-Length: %lu\r\nCache-Control: no-store\r\nX-Content-Type-Options: nosniff\r\n"
+                         "Referrer-Policy: no-referrer\r\nContent-Security-Policy: %s\r\nConnection: close\r\n\r\n",
+                         static_cast<unsigned long>(body_len), csp);
+  return (n > 0 && static_cast<size_t>(n) < cap) ? static_cast<size_t>(n) : 0;
 }
 
 // --- 제한 시간 송신 (0.3.2) ---

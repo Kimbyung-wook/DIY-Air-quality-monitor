@@ -197,6 +197,7 @@ struct Request {
   uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
   const char* since = nullptr;      // GET /api/i2c_log?since= 값 (없으면 nullptr)
   const char* from = nullptr;       // GET /api/log?from= 값 (없으면 nullptr = 처음부터)
+  bool viewer = false;              // 웹 화면이 부름 (?view=1): 응답은 같고 허브 폴링으로 세지 않음
 };
 
 // 토큰 오답 제한 (REQ-SEC-09, DES-SEC-03, DEC-SEC-05): 60초 안에 5번 넘게 틀리면 60초 동안 🔒 요청 429.
