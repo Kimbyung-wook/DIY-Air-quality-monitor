@@ -356,6 +356,7 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   io["fast_entries"] = is.fast_entries;
   io["problems"] = is.problems;
   io["log_end"] = is.log_end;
+  io["khz"] = is.khz;
   return finish(doc, out, cap);
 }
 

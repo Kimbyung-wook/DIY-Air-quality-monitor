@@ -34,9 +34,10 @@ enum class Kind : uint8_t {
   Lost,       // I2C 사건 고리 버퍼에서 못 읽고 지나간 개수: data = 개수
   LogPause,   // 중지
   LogResume,  // 재시작
+  I2cSpeed,   // I2C 속도 바꿈 (메뉴, 사용자 2026-12-26): arg = 전 kHz, data = 새 kHz. 분류 I2C 선
 };
 const char* kindName(Kind k);  // "scan" … "action", "wifi" "hub" "heap" "clock" "log_start" "log_stop" "lost"
-                               // "log_pause" "log_resume", 모르면 "?"
+                               // "log_pause" "log_resume" "i2c_speed", 모르면 "?"
 
 // 기록 보기 종류 필터 (하나 선택)
 enum class Filter : uint8_t {

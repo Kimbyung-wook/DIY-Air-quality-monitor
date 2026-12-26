@@ -22,7 +22,7 @@ constexpr int kLogFilterCount = static_cast<int>(LogFilter::kCount);
 // 사건 종류: evlog::Kind와 같은 값이어야 함 (main이 static_assert). 0~11은 sensors::I2cEv
 enum class LogKind : uint8_t {
   Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action,
-  Wifi = 32, Hub, Heap, Clock, Start, Stop, Lost, Pause, Resume,
+  Wifi = 32, Hub, Heap, Clock, Start, Stop, Lost, Pause, Resume, I2cSpeed,
 };
 
 struct LogRow {

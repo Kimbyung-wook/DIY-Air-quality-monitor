@@ -170,7 +170,7 @@ const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true,
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
 const settings = { alwaysOn: false, brightness: 70, timeout: 30, menuTimeout: 30, altitude: 0,  // menuTimeout: 메인 복귀 (B1)
   mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'], tempMode: 'auto',
-  wifiOn: true, hubOn: true };  // B11 (0.4.0): Wi-Fi·허브 연결 켬/끔 (ui::Settings wifi_enabled·hub_enabled)  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
+  wifiOn: true, hubOn: true, i2cKhz: 50 };  // i2cKhz: I2C 속도 25·50·100 (메뉴 I2C 상태/설정, 사용자 2026-12-26, 기본 = 이번 기기 빌드 50)  // B11 (0.4.0): Wi-Fi·허브 연결 켬/끔 (ui::Settings wifi_enabled·hub_enabled)  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 const ROW_ITEMS = GRID.slice(2);  // 선택 줄에 고를 수 있는 8개 (온도·습도 제외, 중복 허용)
 let token = 'a3f9c2e17b4d8e60f1a2b3c4d5e6f708';
 const bootMs = performance.now() - (3 * 3600 + 12 * 60) * 1000;
@@ -673,7 +673,7 @@ const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['허브 연결', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
-    ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c'], ['센서 기능', 'fnList']]],
+    ['온습도 출처', 'tempSource'], ['I2C 상태/설정', 'i2c'], ['센서 기능', 'fnList']]],
   ['기타', [['시각 설정', 'clock'], ['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
@@ -700,6 +700,7 @@ function drawMenu() {
       if (page === 'wifi' || page === 'token') { const st = page === 'wifi' ? wifiLink() : hubLink(); right = LINK_SHORT[st] + ' >'; rc = linkColor(st); }
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
+      if (page === 'i2c') right = `${settings.i2cKhz} kHz >`;  // 지금 I2C 속도 (회색)
       if (page === 'clock') { const d = nowDate(); right = d ? `${p2(d.getFullYear() % 100)}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}/${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} >` : '설정 필요 >'; if (!d) rc = C.danger; }
       if (page === 'eventLog') { right = LOG_STATE[LOG.state][0] + ' >'; rc = LOG_STATE[LOG.state][1](); }
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
@@ -877,9 +878,9 @@ function drawFontSizes() {
 
 // ---------------------------------------------------------------- 화면: I2C 스캔
 function drawI2c() {
-  header('I2C ID 스캔', '메뉴', 'menu');
+  header('I2C 상태/설정', '메뉴', 'menu');  // 옛 I2C ID 스캔 (사용자 2026-12-26)
   const busy = performance.now() - S.i2cStart < 700;
-  txt('GPIO SDA 21 · SCL 22 · 100kHz', 8, 33, { s: 14, c: C.dim });
+  txt(`GPIO SDA 21 · SCL 22 · ${settings.i2cKhz}kHz`, 8, 33, { s: 14, c: C.dim });
   if (busy) { txt('스캔 중…', W / 2, 150, { s: 14, a: 'center', c: C.dim }); }
   else {
     // 버스 복구·선 상태는 각각 줄, 둘 다 왼쪽 x 8 (사용자 2026-12-25). 선 상태 색: 모두 정상 초록, 끊김 주황, GND 빨강
@@ -904,14 +905,26 @@ function drawI2c() {
       txt(l2, 12, y + 33, { s: textWidth(l2, { s: 14 }) <= W - 24 ? 14 : 12, c: C.dim });
     });
     const n = list.filter(l => sensOk[l[2]]).length;
-    txt(`장치 ${n}개 / 예상 3개`, 8, 232, { s: 14, c: n === 3 ? C.ok : C.warn });
+    txt(`장치 ${n}개 / 예상 3개`, 8, 230, { s: 14, c: n === 3 ? C.ok : C.warn });
+    if (S.i2cExtra) txt(`예상 밖: ${S.i2cExtra}`, 8, 245, { s: 14, c: C.warn });
   }
   // [다시 스캔] 눌린 동안 파랑, 아래 "n번째 스캔 · 방금/m초 전" (2026-12-05)
-  button('rescan', 70, 262, 100, 36, '다시 스캔', { pressFill: C.accent, tap: () => { S.i2cStart = performance.now(); S.i2cScans = (S.i2cScans || 1) + 1; } });
+  // 속도 [25][50][100] kHz (사용자 2026-12-26): 고른 것 파랑, 누르면 바로 적용·저장 (펌웨어 layout::i2cSpeedButton)
+  txt('통신 속도 (kHz)', 8, 261, { s: 14, c: C.dim });
+  [25, 50, 100].forEach((k, i) => {
+    const sel = settings.i2cKhz === k;
+    button('i2cKhz' + k, 8 + i * 50, 272, 46, 32, String(k), { s: 16, fill: sel ? C.accent : null, stroke: sel ? C.accent : C.line, tap: () => {
+      if (settings.i2cKhz === k) return;
+      if (LOG.state === 1) { LOG.records++; LOG.bytes += 32;
+        LOG_EVENTS.push({ g: 2, s: LOG.session, n: 1, t: nowDate(), boot: 57, up: Math.floor(performance.now() / 1000), text: `I2C 속도 ${settings.i2cKhz} → ${k} kHz` }); }
+      settings.i2cKhz = k;
+    } });
+  });
+  button('rescan', 162, 272, 70, 32, '다시 스캔', { s: 14, pressFill: C.accent, tap: () => { S.i2cStart = performance.now(); S.i2cScans = (S.i2cScans || 1) + 1; } });
   if (!busy) {
     const ago = Math.floor((performance.now() - S.i2cStart - 700) / 1000), n = S.i2cScans || 1;
     const when = ago < 3 ? '방금' : ago < 60 ? `${ago}초 전` : `${Math.floor(ago / 60)}분 전`;
-    txt(`${n}번째 스캔 · ${when}`, W / 2, 309, { s: 14, a: 'center', c: ago < 3 ? C.accent : C.dim });
+    txt(`${n}번째 스캔 · ${when}`, 232, 313, { s: 14, a: 'right', c: ago < 3 ? C.accent : C.dim });
   }
 }
 
@@ -1693,6 +1706,10 @@ const SHOTS = {
   main_select: () => { settings.mainLayout = 'select'; },
   // 값 갱신 신호 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 읽다가 끊김(X)
   // I2C 가장 긴 경우: 버스 복구 세 자리, SDA 끊김 · SCL GND, SCD41 응답 없음
+  i2c_speed_25: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 25; },
+  i2c_speed_100: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 100; },
+  i2c_speed_fault: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 25; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; S.i2cExtra = '0x3C 0x50 0x77'; S.i2cScans = 12;
+    sensOk.scd41 = false; Object.assign(fault, { sht45: 'CRC 오류' }); },
   i2c_bad: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; sensOk.scd41 = false; },
   // 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 값 멈춤(!)
   main_beat: () => { sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },

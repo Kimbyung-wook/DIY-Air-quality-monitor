@@ -100,7 +100,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::Co2Calibration: return "CO2 보정";
     case MenuItem::Altitude: return "설치 고도";
     case MenuItem::TempSource: return "온습도 출처";
-    case MenuItem::I2cScan: return "I2C ID 스캔";
+    case MenuItem::I2cScan: return "I2C 상태/설정";  // 옛 "I2C ID 스캔" (사용자 2026-12-26)
     case MenuItem::SensorFn: return "센서 기능";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
@@ -293,6 +293,12 @@ Action Menu::onTap(int x, int y) {
 
     case Page::I2cScan:
       if (layout::kRescan.contains(x, y)) a.type = ActionType::RunI2cScan;
+      // 속도 [25][50][100] kHz (사용자 2026-12-26): 바로 적용·저장. 같은 값이면 아무것도 안 함
+      for (int i = 0; i < kI2cKhzCount; ++i) {
+        if (!layout::i2cSpeedButton(i).contains(x, y) || settings_.i2c_khz == kI2cKhzChoices[i]) continue;
+        settings_.i2c_khz = kI2cKhzChoices[i];
+        a.type = ActionType::SettingsChanged;
+      }
       break;
 
     case Page::Thresholds:

@@ -113,6 +113,9 @@ void test_encode_decode() {
   TEST_ASSERT_FALSE(decode(z, &o));  // 반쪽 줄을 채운 0 칸
   TEST_ASSERT_EQUAL_STRING("recover", kindName(Kind::Recover));
   TEST_ASSERT_EQUAL_STRING("log_start", kindName(Kind::LogStart));
+  TEST_ASSERT_EQUAL_STRING("i2c_speed", kindName(Kind::I2cSpeed));
+  TEST_ASSERT_EQUAL(41, static_cast<int>(Kind::I2cSpeed));  // 기기에 쌓인 기록과 번호가 같아야 함 (끝에만 더함)
+  TEST_ASSERT_EQUAL(40, static_cast<int>(Kind::LogResume));
 }
 
 // 끔: 사건이 와도 플래시·NVS에 아무것도 안 씀
@@ -458,7 +461,7 @@ void test_category() {
   TEST_ASSERT_EQUAL(static_cast<int>(Filter::Sensor), static_cast<int>(category(Kind::Err)));
   for (Kind k : {Kind::Err, Kind::Restart, Kind::State, Kind::Status, Kind::Fan, Kind::Action})
     TEST_ASSERT_EQUAL(static_cast<int>(Filter::Sensor), static_cast<int>(category(k)));
-  for (Kind k : {Kind::Line, Kind::Recover, Kind::Scan, Kind::Mode, Kind::Lost})
+  for (Kind k : {Kind::Line, Kind::Recover, Kind::Scan, Kind::Mode, Kind::Lost, Kind::I2cSpeed})
     TEST_ASSERT_EQUAL(static_cast<int>(Filter::Line), static_cast<int>(category(k)));
   for (Kind k : {Kind::Boot, Kind::Wifi, Kind::Hub, Kind::Heap, Kind::Clock, Kind::LogStart, Kind::LogPause,
                  Kind::LogResume, Kind::LogStop})

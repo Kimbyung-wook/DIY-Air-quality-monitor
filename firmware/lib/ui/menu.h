@@ -28,7 +28,7 @@ enum class Page : uint8_t {
   Graph,       // graphItem() 항목, graphPeriod() 기간
   Menu,        // 메뉴 목록
   Sensors,     // 센서 값 확인 (스크롤)
-  I2cScan,     // I2C ID 스캔 결과
+  I2cScan,     // I2C 상태/설정: 스캔 결과·선 상태·속도 (옛 I2C ID 스캔)
   Wifi,        // Wi-Fi 연결 상태 (설정 모드면 AP 안내)
   Thresholds,  // 경고 기준 표
   ThrEdit,     // 경고 기준 편집 (thresholdEditItem())
@@ -130,7 +130,7 @@ enum class ActionType : uint8_t {
   WifiSetupStop,    // 설정 모드 끝내기 (기존 설정 유지)
   WifiShowSecret,   // 설정 모드 화면 탭: AP 비밀번호·QR을 다시 1분 표시 (DEC-SEC-01)
   WifiReconnect,    // Wi-Fi 다시 연결
-  RunI2cScan,       // I2C ID 스캔 (읽기 전용, 화면 들어갈 때와 [다시 스캔])
+  RunI2cScan,       // I2C 스캔 (읽기 전용, I2C 상태/설정에 들어갈 때와 [다시 스캔])
   RunTouchCal,      // 터치 4점 보정 시작 ([시작] 탭)
   FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
   Reboot,           // 메뉴 재부팅 [재부팅] 2초 → 저장 뒤 다시 시작 (설정·기록 유지, 사용자 2026-12-25)

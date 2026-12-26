@@ -31,6 +31,7 @@ struct I2cView {
   sensors::LineState scl = sensors::LineState::Unknown;
   uint32_t scans = 0;    // 부팅 뒤 스캔 횟수 ("n번째 스캔")
   uint32_t scan_ms = 0;  // 마지막 스캔 끝난 millis
+  uint16_t khz = 0;      // 지금 I2C 속도 (0 = 모름 → 빌드 값). main이 그릴 때마다
 };
 
 // 기기 정보 화면의 추가 줄

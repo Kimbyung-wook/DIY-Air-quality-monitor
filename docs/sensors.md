@@ -34,7 +34,8 @@ I2C 3개는 같은 버스·같은 센서 3.3V 레일, ZE07만 5V·UART.
 
 - I2C 핀: SDA GPIO 21, SCL GPIO 22 (DEC-HW-14)[^i2c-pins]
 - I2C 속도: **100kHz** 기본, 빌드 옵션 `AQ_I2C_HZ`로 10~100kHz (DEC-HW-06)[^i2c-speed]
-  - `env:esp32_st7789*`만 50kHz, `env:esp32*`는 100kHz. I2C 스캔 화면 맨 위 줄에 속도 표시
+  - `env:esp32_st7789*`만 50kHz, `env:esp32*`는 100kHz. I2C 상태/설정 화면 맨 위 줄에 속도 표시
+  - 0.4.1부터 메뉴 I2C 상태/설정에서 25·50·100 kHz로 바꿈 (NVS, 빌드 값은 기본값, 사용자 2026-12-26). 아래 제한은 세 센서 모두 없음 (SCD4x 0~400 kHz, SHT4x·SEN6x 표준 모드)
   - 50kHz로도 오류가 줄지 않아 오류 해결책으로 쓰지 않음[^i2c-50k]
 - 외부 풀업: 불안정할 때만 4.7kΩ
 - 센서 3.3V: AMS1117-3.3 모듈 레일 (DEC-PWR-06)[^rail]

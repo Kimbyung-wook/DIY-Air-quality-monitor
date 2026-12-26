@@ -92,6 +92,7 @@ struct I2cScanLog {
   uint32_t fast_entries = 0;      // 빠른 점검으로 바뀐 횟수
   uint32_t problems = 0;          // 문제로 센 사건 수
   uint32_t log_end = 0;           // /api/i2c_log 다음 번호 (= 지금까지 기록한 사건 수)
+  uint16_t khz = 0;               // 지금 I2C 속도 (메뉴 I2C 상태/설정, 읽기 전용)
 };
 
 // GET /api/i2c_log 한 쪽 (사용자 2026-12-25, 버스 이상 주기 분석). 번호 since부터 최대 kMax개.

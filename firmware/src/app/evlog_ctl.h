@@ -33,6 +33,10 @@ class EvlogCtl {
   bool resume(uint32_t now_ms) { return want_states_ = lg_.resume(now_ms); }
   bool stop(uint32_t now_ms) { return lg_.stop(now_ms); }
   bool erase(uint32_t now_ms);
+  // I2C 속도를 바꿈 (메뉴): 한 줄, arg = 전 kHz, data = 새 kHz
+  void noteI2cSpeed(uint32_t from_khz, uint32_t to_khz, uint32_t now_ms) {
+    lg_.add(now_ms, evlog::Kind::I2cSpeed, static_cast<uint8_t>(from_khz), to_khz);
+  }
   void flush(uint32_t now_ms) { lg_.flush(now_ms); }  // 재부팅·OTA 시작 전
 
   void fill(ui::Snapshot* s, uint32_t now_ms) const;

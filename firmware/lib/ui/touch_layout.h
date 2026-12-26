@@ -168,8 +168,11 @@ constexpr Rect kApStop{50, 262, 140, 36};
 // Wi-Fi [켬/끔] (B11, 0.4.0): Wi-Fi 화면 "상태" 줄 오른쪽. 설정 모드 화면엔 없음
 constexpr Rect kWifiToggle{168, 26, 60, 24};
 
-// I2C ID 스캔 [다시 스캔]
-constexpr Rect kRescan{70, 262, 100, 36};
+// I2C 상태/설정 (사용자 2026-12-26, 옛 I2C ID 스캔): 아래 줄 = 속도 [25][50][100] kHz + [다시 스캔].
+// 위 "통신 속도 (kHz)" 글자 y 261, 아래 "n번째 스캔" y 313. 장치 칸 끝 220·장치 줄 230·예상 밖 246과 안 겹침
+constexpr int kI2cSpeedY = 272, kI2cSpeedH = 32;
+inline Rect i2cSpeedButton(int i) { return Rect{8 + i * 50, kI2cSpeedY, 46, kI2cSpeedH}; }  // 8~54, 58~104, 108~154
+constexpr Rect kRescan{162, kI2cSpeedY, 70, kI2cSpeedH};
 
 // 터치 보정 [시작]
 constexpr Rect kTouchCalStart{70, 230, 100, 40};

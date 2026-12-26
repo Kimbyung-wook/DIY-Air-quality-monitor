@@ -215,7 +215,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
 }
 
-// --- I2C ID 스캔 (§3.3, REQ-UI-25) ------------------------------------------------------------
+// --- I2C 상태/설정 (§3.3, REQ-UI-25, 옛 I2C ID 스캔) ------------------------------------------------------------
 
 constexpr int kI2cBeatR = 3;  // 메인 칸 점과 같은 크기
 static int i2cSensor(uint8_t addr) {
@@ -228,12 +228,12 @@ static int i2cSensor(uint8_t addr) {
 }
 
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  drawHeader(c, "I2C ID 스캔", "메뉴", ctx.touch);
-  char pins[48];
-  snprintf(pins, sizeof pins, "GPIO SDA %d · SCL %d · %lukHz", PIN_I2C_SDA, PIN_I2C_SCL,
-           static_cast<unsigned long>(sensors::kI2cHz / 1000));
-  text(c, fontLabel(), kDim, middle_left, 8, 33, pins);
+  drawHeader(c, "I2C 상태/설정", "메뉴", ctx.touch);
   const I2cView* v = ctx.i2c;
+  const unsigned khz = v != nullptr && v->khz ? v->khz : static_cast<unsigned>(sensors::kI2cHz / 1000);
+  char pins[48];
+  snprintf(pins, sizeof pins, "GPIO SDA %d · SCL %d · %ukHz", PIN_I2C_SDA, PIN_I2C_SCL, khz);
+  text(c, fontLabel(), kDim, middle_left, 8, 33, pins);
   if (v == nullptr || !v->driver) {
     text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "센서 드라이버가 연결되지 않음");
   } else if (!v->done) {
@@ -265,8 +265,8 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     int ok = 0;
     for (int i = 0; i < 3; ++i) {
       const I2cView::Dev& d = v->dev[i];
-      // 칸 y 80 + 48i, 높이 44 (선 상태 줄이 생겨 18px 내림, 칸 사이 4): 마지막 칸 끝 220, 장치 줄 232, 예상 밖 250,
-      // [다시 스캔] 262~와 안 겹침. 칸 안 둘째 줄 y+33 (글자 y+26~40)
+      // 칸 y 80 + 48i, 높이 44 (선 상태 줄이 생겨 18px 내림, 칸 사이 4): 마지막 칸 끝 220, 장치 줄 230, 예상 밖 246,
+      // 속도 글자 261·버튼 272~와 안 겹침 (사용자 2026-12-26). 칸 안 둘째 줄 y+33 (글자 y+26~40)
       const int y = 80 + i * 48;
       c.fillRoundRect(4, y, kWidth - 8, 44, 4, kTile);
       snprintf(buf, sizeof buf, "0x%02X", d.addr);
@@ -289,7 +289,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       ok += d.found ? 1 : 0;
     }
     snprintf(buf, sizeof buf, "장치 %d개 / 예상 3개", ok);
-    text(c, fontLabel(), ok == 3 ? kOk : kWarn, middle_left, 8, 232, buf);
+    text(c, fontLabel(), ok == 3 ? kOk : kWarn, middle_left, 8, 230, buf);
     if (v->n_extra > 0) {
       char ex[48] = "예상 밖:";
       for (int i = 0; i < v->n_extra && i < 6; ++i) {
@@ -297,12 +297,20 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         snprintf(a, sizeof a, " 0x%02X", v->extra[i]);
         strncat(ex, a, sizeof ex - strlen(ex) - 1);
       }
-      fitLine(c, kWarn, 8, 250, ex, kWidth - 16);
+      fitLine(c, kWarn, 8, 245, ex, kWidth - 16);
     }
   }
   // [다시 스캔]: 눌린 동안 파랑, 아래에 몇 번째·언제 (사용자 2026-12-05: 눌렀는지 모르겠음)
   ButtonStyle rescan;
   rescan.press_fill = kAccent;
+  rescan.font = fontLabel();  // 14: 속도 버튼 옆 70px 칸
+  // 속도 (사용자 2026-12-26 "I2C 통신 속도 설정"): 고른 것 파랑, 누르면 바로 적용·저장
+  text(c, fontLabel(), kDim, middle_left, 8, 261, "통신 속도 (kHz)");
+  for (int i = 0; i < ui::kI2cKhzCount; ++i) {
+    char k[8];
+    snprintf(k, sizeof k, "%u", static_cast<unsigned>(ui::kI2cKhzChoices[i]));
+    drawButton(c, L::i2cSpeedButton(i), k, ctx.touch, selectedStyle(ui::kI2cKhzChoices[i] == khz));
+  }
   drawButton(c, L::kRescan, "다시 스캔", ctx.touch, rescan);
   if (v != nullptr && v->driver && v->scans > 0) {
     const uint32_t ago_s = (millis() - v->scan_ms) / 1000;
@@ -314,7 +322,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     else
       snprintf(when, sizeof when, "%lu번째 스캔 · %lu분 전", static_cast<unsigned long>(v->scans),
                static_cast<unsigned long>(ago_s / 60));
-    text(c, fontLabel(), ago_s < 3 ? kAccent : kDim, middle_center, kWidth / 2, 309, when);
+    text(c, fontLabel(), ago_s < 3 ? kAccent : kDim, middle_right, L::kRescan.x + L::kRescan.w, 313, when);
   }
 }
 

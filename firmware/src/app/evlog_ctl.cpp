@@ -40,6 +40,7 @@ AQ_KIND_SAME(Stop, LogStop);
 AQ_KIND_SAME(Lost, Lost);
 AQ_KIND_SAME(Pause, LogPause);
 AQ_KIND_SAME(Resume, LogResume);
+AQ_KIND_SAME(I2cSpeed, I2cSpeed);
 #undef AQ_KIND_SAME
 
 namespace {

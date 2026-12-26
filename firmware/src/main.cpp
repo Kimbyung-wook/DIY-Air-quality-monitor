@@ -278,6 +278,14 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   // SCD41 간격·ASC: 같은 값이면 아무 일 없음 (바뀔 때만 측정을 멈추고 다시 시작)
   if (old == nullptr || old->ui.scd41_fast != st.scd41_fast) hub().setScd41Fast(st.scd41_fast);
   if (old == nullptr || old->ui.scd41_asc != st.scd41_asc) hub().setScd41Asc(st.scd41_asc);
+  // I2C 속도 (메뉴 I2C 상태/설정, 사용자 2026-12-26): loop 안이라 진행 중인 전송 없음 → 바로 Wire.setClock.
+  // 버스 복구·선 점검 뒤 Wire를 다시 열 때도 이 값 (WireBus::hz)
+  const uint32_t hz = sensors::i2cHzFor(st.i2c_khz), was = sensors::i2cHz();
+  if (hz != was) {
+    sensors::setI2cHz(hz);
+    g_evlog.noteI2cSpeed(was / 1000, hz / 1000, millis());
+    Serial.printf("[i2c] 속도 %lu → %lu kHz\n", static_cast<unsigned long>(was / 1000), static_cast<unsigned long>(hz / 1000));
+  }
   g_dirty = true;
 }
 
@@ -386,7 +394,7 @@ void checkI2cLines() {
   Wire.end();
   g_i2c.sda = probeI2cLine(PIN_I2C_SDA);
   g_i2c.scl = probeI2cLine(PIN_I2C_SCL);
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, sensors::kI2cHz);
+  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, sensors::i2cHz());  // 메뉴에서 고른 속도 그대로
   static const char* kWord[] = {"?", "정상(외부 풀업)", "떠 있음(연결 없음)", "GND로 붙음"};
   Serial.printf("[i2c] 선: SDA %s, SCL %s\n", kWord[static_cast<int>(g_i2c.sda)], kWord[static_cast<int>(g_i2c.scl)]);
 }
@@ -801,6 +809,7 @@ void updateScreen(uint32_t now) {
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       ctx.beat = beatView(now);
       ctx.log_rows = logRowsFor(now);
+      g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
       const uint32_t t1 = micros();
@@ -886,7 +895,7 @@ void setup() {
   hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
   hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
-  g_hub_ptr = &sensors::setupSensors(hc);
+  g_hub_ptr = &sensors::setupSensors(hc, nullptr, sensors::i2cHzFor(conf.ui.i2c_khz));  // 저장된 I2C 속도
   hub().setStateListener(onSensorState, nullptr);
 
   vsense::begin();
