@@ -155,7 +155,7 @@
 | REQ-HW-01 | DES-HW-02, DES-HW-03 | DEC-HW-02, DEC-HW-26 | src/display/lgfx_config.h, lib/ui/panel_id | test_ui (판별), B: env:tfttest·esp32_st7789_tfttest | VER-HW-01 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70, 2026-12-23) |
 | REQ-HW-02 | DES-HW-03, DES-HW-07 | DEC-HW-01, DEC-HW-14 (DEC-HW-12 대체) | include/pins_nodemcu32s.h (본 보드), include/board.h (보드 기능 플래그, 보드 매크로 없으면 #error), include/pins_esp32s3.h (옛 S3 표) | R | VER-HW-02 (R) | 구현 · 실물 미확인 |
 | REQ-HW-03 | DES-HW-01, DES-HW-11, DES-FAB-01~02 | DEC-HW-08, DEC-HW-10, DEC-HW-11, DEC-HW-13, DEC-HW-14, DEC-HW-20, DEC-HW-21, DEC-HW-22, DEC-HW-23, DEC-HW-24, DEC-HW-25, DEC-HW-27 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/case-fold-assembly.svg (폴드 판 초안 5, NodeMCU-32S, 생성 docs/gen_fold_case_draft.py)[^hw-draft]. 이전 초안 docs/old/case-layout/case-layout-v5.svg (옛 S3) | R | VER-HW-03 (R) | 설계 초안 5[^hw-03] |
-| REQ-HW-04 | DES-HW-01 | DEC-HW-10, DEC-HW-27 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/panel3-sen6x-upright.svg (SHT45는 판 3, 앞이 열림 (DEC-HW-27), 발열원과 거리는 실측 뒤 확인) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
+| REQ-HW-04 | DES-HW-01 | DEC-HW-10, DEC-HW-27 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/panel3-sen6x-upright.svg (SHT45는 판 3, 앞이 열림 (DEC-HW-27), 발열원과 거리는 실측 뒤 확인). QT 연결·SEN68 커넥터 자리 실물 사진대로 b75cc98 (2026-12-26) | M | VER-HW-04 (M) | 설계 초안 5 (하드웨어 미조립) |
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | DEC-HW-26 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70 책상 위, 케이스 장착 미확인, 2026-12-23) |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v3/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
@@ -355,7 +355,7 @@
 
 ## 10. PCB판 전용 (PCB)
 
-유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 b600f21** (안 B3 안테나 둘레 비우기, DEC-PCB-20, 2층, DRC·ERC·미배선·회로도 불일치 0, 안테나 거리 확인 — HW PM 사본 재검사 2026-12-25, ~~08c77f3~~), **배치 e196625** (안 A2 SEN6x 보드 세움, QT1 J7 ALT_BO 실장, 배선 변화 없음, DEC-PCB-20·DEC-HW-27), **실크 326fd06** (J7·J8 이름·J10 경고, 배선 같음, HW PM DRC·ERC 0 재확인), **7b22746** (J10 ALT_BO 비움·LCSC 번호 확인, 구리 그대로, DRC·ERC 0), 거버·주문 전.
+유효 14: 설계 14. v2에는 적용 안 함. 설계는 [PCB 개념 설계](../pcb/concept.md)와 [회로도](../pcb/kicad/README.md). **시험 배선 완료 b600f21** (안 B3 안테나 둘레 비우기, DEC-PCB-20, 2층, DRC·ERC·미배선·회로도 불일치 0, 안테나 거리 확인 — HW PM 사본 재검사 2026-12-25, ~~08c77f3~~), **배치 e196625** (안 A2 SEN6x 보드 세움, QT1 J7 ALT_BO 실장, 배선 변화 없음, DEC-PCB-20·DEC-HW-27), **실크 326fd06** (J7·J8 이름·J10 경고, 배선 같음, HW PM DRC·ERC 0 재확인), **7b22746** (J10 ALT_BO 비움·LCSC 번호 확인, 구리 그대로, DRC·ERC 0), **33d2f15** (SCD41 모듈 핀 순서 사진 확인 GND (사각)·VDD·SCL·SDA = J11 소켓), **bd52aea** (concept 확인 목록 7번을 안 A2로), 거버·주문 전.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
