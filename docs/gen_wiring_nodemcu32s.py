@@ -188,7 +188,7 @@ rect(SX + 70, SY + 40, 80, 80, "#cfd8dc", "#78909c", 1, 3)
 rect(SX + 88, SY + 58, 44, 44, "#455a64", rx=3)
 text(SX + 110, SY + 140, "SCD41", 15, "#fff", 700, "middle")
 text(SX + 110, SY + 158, "0x62", 11, "#c8e6c9", 400, "middle")
-SCD = {"VCC": SY + 30, "GND": SY + 60, "SCL": SY + 90, "SDA": SY + 120}
+SCD = {"GND": SY + 30, "VDD": SY + 60, "SCL": SY + 90, "SDA": SY + 120}
 for k, y in SCD.items():
     pin(SX + 14, y)
     text(SX + 26, y + 4, k, 11, "#fff", 700)
@@ -233,7 +233,7 @@ text(KX, KY + 260, "JST-GH 6핀: 1 VDD · 2 GND · 3 SDA · 4 SCL · 5 GND · 6 
 text(KX, KY + 278, "케이블 1번 핀이 양쪽에서 같은 위치인지 확인 (뒤집히면 전원 반대)", 11, "#c62828", 700, "start")
 
 # 레일 → 센서 전원
-wire([(RP, SCD["VCC"]), (SX + 14, SCD["VCC"])], C["3V3"], dot_start=True)
+wire([(RP, SCD["VDD"]), (SX + 14, SCD["VDD"])], C["3V3"], dot_start=True)
 wire([(RN, SCD["GND"]), (SX + 14, SCD["GND"])], C["GND"], dot_start=True)
 wire([(RP, BRK["VDD"]), (KX + 14, BRK["VDD"])], C["3V3"], dot_start=True)
 wire([(RN, BRK["GND"]), (KX + 14, BRK["GND"])], C["GND"], dot_start=True)
@@ -294,7 +294,7 @@ rows = [
     ("TFT SDO(MISO)", "IO19", "T_DO도 같은 핀. 없으면 컨트롤러 자동 판별 불가"),
     ("TFT LED", "IO32", "화면이 안 켜지면 LED를 3V3에 바로 꽂아 확인"),
     ("T_CS / T_IRQ", "IO33 / IO4", ""),
-    ("SCD41 VCC / GND", "+ 레일 / − 레일", "3.3V. 모듈 표기가 VIN이어도 같음"),
+    ("SCD41 VDD / GND", "+ 레일 / − 레일", "3.3V. 모듈 표기가 VIN이어도 같음"),
     ("SCD41 SDA / SCL", "IO21 / IO22", ""),
     ("SEN6x 브레이크아웃 VDD / GND", "+ 레일 / − 레일", "3.3V (5V면 I2C가 5V로 끌려 올라감)"),
     ("SEN6x 브레이크아웃 SDA / SCL", "IO21 / IO22", ""),

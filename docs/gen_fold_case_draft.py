@@ -392,10 +392,10 @@ SEN_L, SEN_W, SEN_H = 55.2, 25.6, 21.3
 SEN_FAN = (20.5, 42.4, 12.8)
 SEN_CIRC = (6.0, 6.7, 18.2)
 SEN_SQ = (3.2, 2.8, 10.2, 9.8)
-SEN_CONN = (17.0, SEN_W - 8.3, 32.0, SEN_W - 3.7)   # 면 B, Ø6 쪽 긴 변 (y = 25.6)에 붙음, 케이블도 그쪽 (사용자 설명 해석 4))
-SEN_CONN_MIRROR = True                       # 사용자: 그린 것과 정반대 → 길이 방향 거울 (x → 55.2 − x), 위치 확인 중 (실측 오면 이 상수만)
-if SEN_CONN_MIRROR:
-    SEN_CONN = (SEN_L - SEN_CONN[2], SEN_CONN[1], SEN_L - SEN_CONN[0], SEN_CONN[3])
+# 커넥터: 면 B, Ø6 쪽 긴 변 (y = 25.6) 옆의 홈 안. 길이 방향 = 데이터시트 p15 그림 1 (팬 중심 42.4를 자로 잼) x ≈17.2~29.2.
+# 2026-12-26 사용자 사진: Y 약 19.5~30 → 그림 1과 맞음 (~~길이 방향 거울 x 23.2~38.2~~)
+SEN_CONN = (17.2, SEN_W - 8.3, 29.2, SEN_W - 3.7)
+SEN_NOTCH = (19.0, 29.9, 8.0)                # Ø6 쪽 옆면이 열린 곳: x 구간, 면 A에서 이 높이부터 면 B까지 (데이터시트 p56 그림 8)
 CABLE_BEND = 2.0                             # SEN68 케이블이 몸체 옆에서 꺾여 나갈 최소 틈 3)
 # SEN6x 보드 GH에 꽂은 플러그 + 선 자리: 보드 긴 변 끝에서 (사용자 2026-12-25 "약 3mm 만 있어도 되더라. 선이 부드러워서 잘 휘어.", ~~7 가정~~)
 GH_ROOM, GH_W = 3.0, 11.0                    # 돌출 + 굽힘 (실물), 플러그 폭 (긴 변 방향) 2)
@@ -496,7 +496,7 @@ LANE_YR = {nm: (c[0] - LANE_P / 2 - 0.6, c[-1] + LANE_P / 2 + 0.6) for nm, c in 
 LANE_SLOTS = {("레인", 0): {"GND": "NodeMCU GND", "5V": "NodeMCU 5V", "SCL": "NodeMCU SCL", "SDA": "NodeMCU SDA"},
               ("레인", 1): {"GND": "ZE07 GND", "5V": "ZE07 Vin"},
               ("레인", 2): {"GND": "QT② GND", "3.3V": "QT② 3.3V", "SCL": "QT② SCL", "SDA": "QT② SDA"},
-              ("레인", 3): {},                                          # 빈 칸 (2026-12-23 사용자 "NodeMCU 의 핀에서 TFT 전원은 직접 받을거야", ~~TFT GND·TFT VCC~~)
+              ("레인", 3): {"GND": "QT① GND", "3.3V": "QT① 3.3V", "SCL": "QT① SCL", "SDA": "QT① SDA"},   # 2026-12-26 사용자 사진: SEN6x 보드도 레인에 따로 꽂음. 실물 칸 번호는 확인 필요 (~~빈 칸~~, ~~TFT GND·TFT VCC~~)
               ("레인", 4): {},                                          # 빈 칸
               ("레인", 5): {"GND": "AMS GND", "3.3V": "AMS VOUT", "5V": "AMS VIN"}}   # SCL 단은 AMS 몸통에 막힘, SDA 단은 비어 있음
 AMS_HDR_OUT = 3.0                             # 앵글 핀헤더 플라스틱이 콘덴서 면 밖으로 (높이 7 − 모듈 4)
@@ -846,8 +846,8 @@ SHT_HOLES = [sht_xy(SHT_X0, SHT_Y0, a, b) for a in (SHT_HOLE_E, SHT_L - SHT_HOLE
 BRK_GH_XY = ((BRK_X0 + BRK_PCB_X) / 2, BRK_Y0 + BRK_L / 2)   # GH 가운데 (정면). 입구가 판2를 봄
 GH_BOX = (BRK_X0, BRK_PCB_X, BRK_GH_XY[1] - GH_W / 2, BRK_GH_XY[1] + GH_W / 2)   # GH 플러그 + 선 (정면 X0, X1, Y0, Y1). 깊이 = 보드 윗변 BRK_TOP ~ 판2
 # STEMMA QT (2026-12-05 사용자 "되도록이면 STEMMA QT 핀을 활용"): 두 보드 모두 짧은 변 양쪽 가운데에 1개씩, 입구가 바깥 변을 봄 (Adafruit 안내서·사진) → 정면 위·아래.
-# 2026-12-25 세운 배치: 핀헤더 스택이 없어져 QT 케이블 3개로 한 줄 (버스)로 이음. 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41
-# (~~브레이크아웃 QT ①② + 핀헤더 4핀, SHT45 QT 안 씀~~). 순서는 전기적으로 상관없음. 사용자 실물 배선은 모름 → 실물 확인 필요
+# 2026-12-26 사용자 사진 (손으로 만든 측정기)대로: 레인 ─ QT① ─ SEN6x 보드 위, 레인 ─ QT② ─ SHT45 위, SHT45 아래 ─ QT③ ─ SCD41. SEN6x 보드 아래 QT는 빔
+# (~~2026-12-25 한 줄: 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41~~). 전기적으로는 같은 I2C 버스·같은 3.3V
 QT_W, QT_D = 7.0, 4.25                       # QT 커넥터 몸통 (변 방향 × 안쪽) 2)
 QT_PLUG_L, QT_PLUG_W, QT_PLUG_H = 5.0, 6.0, 3.0   # 꽂을 플러그 + 곧은 선 (입구 앞 여유) 3), 폭·높이 3)
 QT_SHT_X = SHT_X0 + SHT_W / 2                     # SHT45 QT 가운데 X (눕힘, 부품면 = 판3에서 2.6)
@@ -863,33 +863,43 @@ def _qt(xc, w, h_body, y, up):   # 커넥터 몸통·플러그 (정면 X0, X1, Y
     return (xc - h_body / 2, xc + h_body / 2, a, b), (xc - w / 2, xc + w / 2, c, d)
 
 
-QT1_BODY, QT1_PLUG = _qt(QT_BRK_X, QT_PLUG_H, QT_PLUG_H, BRK_Y1, True)       # SEN6x 보드 위 → SCD41
+QT1_BODY, QT1_PLUG = _qt(QT_BRK_X, QT_PLUG_H, QT_PLUG_H, BRK_Y1, True)       # SEN6x 보드 위 → 레인
 QT2_BODY, QT2_PLUG = _qt(QT_SHT_X, QT_PLUG_W, QT_W, SHT_Y1, True)            # SHT45 위 → 레인 (경로는 v2와 같음)
-QT3A_BODY, QT3A_PLUG = _qt(QT_SHT_X, QT_PLUG_W, QT_W, SHT_Y0, False)         # SHT45 아래 ┐ QT③
-QT3B_BODY, QT3B_PLUG = _qt(QT_BRK_X, QT_PLUG_H, QT_PLUG_H, BRK_Y0, False)    # SEN6x 보드 아래 ┘
+QT3A_BODY, QT3A_PLUG = _qt(QT_SHT_X, QT_PLUG_W, QT_W, SHT_Y0, False)         # SHT45 아래 → SCD41
+QT_EMPTY_BODY = _qt(QT_BRK_X, QT_PLUG_H, QT_PLUG_H, BRK_Y0, False)[0]        # SEN6x 보드 아래: 빔 (~~QT③ 다른 끝~~)
 QT_PLUGS = [("QT①", QT1_BODY, QT1_PLUG, QT_BRK_Z), ("QT②", QT2_BODY, QT2_PLUG, QT_SHT_Z),
-            ("QT③ (SHT45)", QT3A_BODY, QT3A_PLUG, QT_SHT_Z), ("QT③ (SEN6x)", QT3B_BODY, QT3B_PLUG, QT_BRK_Z)]
+            ("QT③", QT3A_BODY, QT3A_PLUG, QT_SHT_Z)]
 QT_SIDE = 1.6                                     # 케이블이 판3 가장자리(경첩 2) 쪽에서 오르내리는 X (SHT45 왼쪽 변 3.1 바깥)
 QT1_SIDE = 2.9                                    # QT①이 내려오는 X (QT② 안쪽, SHT45 위로 떠서 지나감)
 QT1_CROSS_Y = 52.0                                # 경첩 2 건너는 Y (테이프 구간 안, QT② 아래라 안 엇갈림). ~~31~~
 QT2_CROSS_Y = TAPE2_Y[1] - 2.0
+QT3_CROSS_Y = TAPE2_Y[0] + 2.0                    # SHT45 아래 → SCD41 (사진은 테이프 없이 바로 건넘, 도면은 테이프 구간 안)
+QT1_SLIT_Y = 59.6                                 # QT② 위로 나란히: ZE07 PCB 아래 (막대로 3.45 떠 있음), 핀 (Y 61.8~)보다 아래
+QT1_FAN = (48.6, QT1_SLIT_Y)
 QT2_SLIT_Y = 57.3                                 # 판2 SEN68 그림자 위 끝 ~ ZE07 캔 아래 끝 사이 → 경첩 1 따냄
 QT2_FAN = (48.6, QT2_SLIT_Y)                      # (~~46.5~~ 2026-12-12 C안: 하우징 끝 47 오른쪽, 선 컷아웃 안) 판1 레인 오른쪽: 케이블 끝 (듀폰 4가닥 → 레인 칸에 꽂음)
 # 케이블 중심선 (정면 좌표, 판별). 플러그 = 첫 구간
 _q1y = BRK_Y1 + QT_PLUG_L + 0.4                   # 59.3: ZE07 캔 아래 끝보다 아래
 QT1_ROUTE = [("P3", [(QT_BRK_X, BRK_Y1), (QT_BRK_X, _q1y), (QT1_SIDE, _q1y), (QT1_SIDE, QT1_CROSS_Y), (CLR_SIDE, QT1_CROSS_Y)]),
-             ("P2", [(CLR_SIDE, QT1_CROSS_Y), (SCD_HDR[0], QT1_CROSS_Y), (SCD_HDR[0], SCD_Y0 + SCD_FH + 0.8)])]
+             ("P2", [(CLR_SIDE, QT1_CROSS_Y), (2.4, QT1_CROSS_Y), (2.4, QT1_SLIT_Y), (HOLE_XC, QT1_SLIT_Y)]),
+             ("P1", [(HOLE_XC, QT1_SLIT_Y), QT1_FAN])]
 QT2_ROUTE = [("P3", [(QT_SHT_X, SHT_Y1), (QT_SHT_X, SHT_Y1 + QT_PLUG_L + 1.2), (QT_SIDE, SHT_Y1 + QT_PLUG_L + 1.2), (QT_SIDE, QT2_CROSS_Y), (CLR_SIDE, QT2_CROSS_Y)]),
              ("P2", [(CLR_SIDE, QT2_CROSS_Y), (1.0, QT2_CROSS_Y), (1.0, QT2_SLIT_Y), (HOLE_XC, QT2_SLIT_Y)]),
              ("P1", [(HOLE_XC, QT2_SLIT_Y), QT2_FAN])]
-QT3_ROUTE = [("P3", [(QT_SHT_X, SHT_Y0), (QT_SHT_X, SHT_Y0 - QT_PLUG_L - 0.4), (16.0, SHT_Y0 - QT_PLUG_L - 0.4), (16.0, BRK_Y0 - QT_PLUG_L - 0.7),
-                     (QT_BRK_X, BRK_Y0 - QT_PLUG_L - 0.7), (QT_BRK_X, BRK_Y0)])]
-QT_RISE = {"QT①": sum(QT_BRK_Z) / 2, "QT②": sum(QT_SHT_Z) / 2, "QT③": (sum(QT_BRK_Z) - sum(QT_SHT_Z)) / 2}   # 플러그 높이 (판3에서) / 두 플러그 높이 차
-QT3_FIXED = 50                                    # QT-QT 양쪽 암 50 mm 1개 (있는 것: 보유 4개, project-log 부품 표. ~~새로 필요~~)
+QT3_ROUTE = [("P3", [(QT_SHT_X, SHT_Y0), (QT_SHT_X, SHT_Y0 - QT_PLUG_L - 0.4), (QT_SIDE, SHT_Y0 - QT_PLUG_L - 0.4), (QT_SIDE, QT3_CROSS_Y), (CLR_SIDE, QT3_CROSS_Y)]),
+             ("P2", [(CLR_SIDE, QT3_CROSS_Y), (SCD_HDR[0], QT3_CROSS_Y), (SCD_HDR[0], SCD_Y0 + SCD_FH + 0.8)])]
+QT_RISE = {"QT①": sum(QT_BRK_Z) / 2, "QT②": sum(QT_SHT_Z) / 2, "QT③": sum(QT_SHT_Z) / 2}   # 플러그 높이 (판3에서)
 # ~~QT_STD = (50, 100, 150, 200, 300) 경로 + 15 %로 규격 고르기~~ → 2026-12-05 사용자: 둘 다 "STEMMA QT 암 - 점퍼핀 수" (QT-QT 안 씀), 길이 ~~100~~ → 200mm (사용자 정정 2026-12-05). 남는 길이: QT① 잘라 냄, QT② 묶어 정리.
-# QT① 점퍼 끝을 잘라 SCD41에 납땜, QT② 점퍼 핀을 레인 소켓에 꽂음 → 200 고정으로 검사 (경로 + 15 % ≤ 200)
+# 2026-12-26 사진대로: QT①·② 점퍼 핀을 레인에 꽂음, QT③ 한쪽 끝을 잘라 SCD41에 납땜. QT③ 케이블 종류는 확인 필요 (구매 기록의 암-점퍼는 2개) → 200으로 검사
 QT_FIXED = 200
 QT_MARGIN = 1.15
+
+
+# ---- 남는 선 자리 (2026-12-26 사용자 사진) ----
+GH_N = 6                                          # SEN68 케이블 가닥 수
+CLOTH_T = 0.3                                     # 묶는 천 테이프 두께 3) (힌지 테이프와 같다고 봄)
+GH_SLACK = (15.5, SEN_X0 - 1.0, 4.0, 27.0, 3.0, 20.3)   # SEN68 남는 선 권장 자리: SEN6x 보드 아래, 정면 X0, X1, Y0, Y1, 판3에서 깊이 D0, D1 (SEN68 옆면 홈과 1, 바닥과 4 띄움)
+COIL_N = (3, 3)                                   # ZE07 캔 둘레 선 다발: 옆으로 줄 수 × 높이 줄 수 (QT①·② 8가닥 = 1바퀴)
 
 
 def qt_len(route, z_rise, fixed=QT_FIXED):
@@ -1826,9 +1836,43 @@ def check():
     bend_x = SEN_CABLE_X - BRK_PCB_X                                  # SEN68 옆면 ↔ GH 커넥터 (보드 두께 + 테이프)
     low = (SEN_CONN_R[2], BRK_Y0)                                     # 보드 아래 끝보다 아래로 남는 옆쪽
     (warn if SEN_CABLE_RIGHT or over < CABLE_BEND or bend_x < CABLE_BEND else ok).append(
-        f"SEN68 선 나가는 곳 (사용자 2026-12-25 \"두 공간 중 하나는 비어있어야해\"): 커넥터 Y ≈{SEN_CONN_R[2]:.1f}~{SEN_CONN_R[3]:.1f} (길이 방향 확인 중)의 옆쪽은 세운 보드가 Y {BRK_Y0:g} 위로 판3에서 {BRK_ZB:g}~{BRK_TOP:.1f}를 막음 → "
-        f"뒤쪽 모서리 = 보드 윗변 위 ↔ 판2 {over:.2f} (필요 {CABLE_BEND:g} 3))로 빼서 바로 GH에 꽂음 (옆면 ↔ GH 커넥터 {bend_x:.1f}). SEN68 바로 뒤 (면 B ↔ 판2)는 {GAP2 - TAPE_T - SEN_H:.1f}. "
-        f"커넥터가 그림 자리면 보드 아래 Y {low[0]:.1f}~{low[1]:.1f}도 비지만 QT③ 플러그 옆이라 예비. 실물 확인 필요")
+        f"SEN68 선 나가는 곳 (사용자 2026-12-25 \"두 공간 중 하나는 비어있어야해\"): 커넥터 Y ≈{SEN_CONN_R[2]:.1f}~{SEN_CONN_R[3]:.1f} (2026-12-26 사진 + 데이터시트 그림 1, ~~{SEN_Y0 + 23.2:.1f}~{SEN_Y0 + 38.2:.1f}~~). "
+        f"SEN68 옆면은 Y {SEN_Y0 + SEN_NOTCH[0]:g}~{SEN_Y0 + SEN_NOTCH[1]:.1f}, 판3에서 {TAPE_T + SEN_NOTCH[2]:g} 위로 열려 있고 (그림 8), 세운 보드는 Y {BRK_Y0:g} 위 → 보드 아래 Y {low[0]:.1f}~{low[1]:.1f}의 빈 옆쪽으로 바로 나옴 → "
+        f"보드 앞면 쪽으로 올라가 GH에 꽂음 (옆면 ↔ GH 커넥터 {bend_x:.1f}, 보드 윗변 위 ↔ 판2 {over:.2f} ≥ {CABLE_BEND:g} 3))")
+    # 2026-12-26 사용자 사진: 남는 SEN68 선을 몸체에 감아 천 테이프로 묶음 → 면 B ↔ 판2 틈과 비교
+    b_gap, r_gap = GAP2 - TAPE_T - SEN_H, IW - SEN_X0 - SEN_W
+    lay1, lay2 = WIRE_D + CLOTH_T, 2 * WIRE_D + CLOTH_T
+    ok.append(f"SEN68 남는 선을 면 B에 두면 (이미 만든 측정기, 2026-12-26 사진): 면 B ↔ 판2 {b_gap:.1f} (SEN68 높이 공차 ±0.5 → {b_gap - 0.5:.1f}~{b_gap + 0.5:.1f}), 선 한 겹 {WIRE_D:g} + 천 테이프 {CLOTH_T:g} 3) = {lay1:.1f} → {lay1 - b_gap:.1f} 모자람, "
+              f"엇갈려 두 겹이면 {lay2:.1f} → {lay2 - b_gap:.1f} 모자람 → 접을 때 판2에 닿음 (도면 배치 아님). 옆으로도 사진에서 약 3 나옴 ↔ SEN68 ↔ 옆벽 {r_gap:.1f}")
+    gx0, gx1, gy0, gy1, gd0, gd1 = GH_SLACK
+    gb = 3 * WIRE_D                                   # 6가닥 다발 2 × 3 → 폭 3.3
+    w_, h_, r_ = gy1 - gy0 - gb, gd1 - gd0 - gb, 5.0
+    turn = 2 * (w_ + h_) - 8 * r_ + 2 * math.pi * r_
+    turns = int((gx1 - gx0) / gb)
+    slack_o = [("SCD41", (SCD_X0, SCD_X0 + SCD_FW, SCD_Y0, SCD_Y0 + SCD_FH), GAP2 - SCD_H, GAP2), ("SHT45", (SHT_X0, SHT_X0 + SHT_W, SHT_Y0, SHT_Y1), 0, TAPE_T + SHT_T),
+               ("SEN68", (SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L), 0, TAPE_T + SEN_H), ("SEN6x 보드", (BRK_X0, BRK_X1, BRK_Y0, BRK_Y1), BRK_ZB, GAP2),
+               ("QT③ 플러그", QT3A_PLUG, *QT_SHT_Z)]
+    sl_bad = [n for n, r, a, b in slack_o if overlap(r, (gx0, gx1, gy0, gy1), 0.3) and a < gd1 and gd0 < b]
+    sl_bad += [w[-2] for w in WINDOWS if overlap((w[1] - w[3] / 2, w[1] + w[3] / 2, w[2] - w[3] / 2, w[2] + w[3] / 2) if w[0] == "c" else tuple(w[1:5]), (gx0, gx1, gy0, gy1))]
+    (warn if sl_bad or turns < 1 else ok).append(
+        f"SEN68 남는 선 권장 자리 = SEN6x 보드 바로 아래 (커넥터가 열린 옆쪽): X {gx0:g}~{gx1:g} × Y {gy0:g}~{gy1:g} × 판3에서 {gd0:g}~{gd1:g} ({gx1 - gx0:.1f} × {gy1 - gy0:g} × {gd1 - gd0:.1f}). "
+        f"6가닥 다발 (2 × 3, 폭 {gb:.1f})을 세로 고리로 1바퀴 약 {turn:.0f}, {turns}바퀴 약 {turns * turn:.0f} mm까지. 부품·개구부와 겹침 {', '.join(sl_bad) or '없음'} (SCD41과 {gx0 - SCD_X0 - SCD_FW:.1f}, SEN68 옆면 홈과 {SEN_X0 - gx1:g}, 바닥 통기구에서 {gy0:g} 위, 팬·공기 구멍은 판3 쪽이라 안 막음)")
+    # 2026-12-26 사용자 사진: 레인 ↔ 판3 QT 케이블 2개의 남는 길이를 ZE07 캔 둘레에 감음
+    cr_, (nr, nh) = ZE_CAN_D / 2, COIL_N
+    c_out = nr * WIRE_D
+    r_sen = ZE_C[1] - cr_ - (SEN_Y0 + SEN_L)
+    r_brk = math.hypot(ZE_C[0] - QT1_PLUG[1], ZE_C[1] - QT1_PLUG[3]) - cr_
+    r_sht = math.hypot(ZE_C[0] - QT2_PLUG[1], ZE_C[1] - QT2_PLUG[3]) - cr_
+    d_pcb = GAP2 - ZE_LIFT - ZE_PCB                   # ZE07 PCB 캔 쪽 면 (판3에서)
+    h_low = d_pcb - QT_BRK_Z[1]                       # QT① 플러그보다 PCB 쪽으로 남는 높이
+    c_top = IH - (ZE_C[1] + cr_ + c_out)
+    turn_z = 2 * math.pi * (cr_ + c_out / 2)
+    z_coil = Z_P2B + ZE_LIFT + ZE_PCB
+    c_bad = [n for n, v in (("SEN68 위 끝", r_sen - c_out), ("높이", h_low - nh * WIRE_D), ("뚜껑", c_top), ("TFT 점퍼", z_coil - (Z_TFT_BACK + JUMPER_Z))) if v < 0.3]
+    (warn if c_bad or nr * nh < 8 else ok).append(
+        f"ZE07 캔 둘레에 감은 QT①·② (8가닥, 2026-12-26 사진): 캔 ↔ SEN68 위 끝 {r_sen:.2f} · QT① 플러그 {r_brk:.2f} (판3에서 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) · QT② 플러그 {r_sht:.2f} · 뚜껑 {IH - ZE_C[1] - cr_:.2f}. "
+        f"QT① 플러그 아래로 ZE07 PCB까지 {h_low:.2f} → PCB에 붙여 {nr} × {nh}가닥 (옆 {c_out:.1f} × 높이 {nh * WIRE_D:.1f})으로 모아 1바퀴 (약 {turn_z:.0f} mm)면 SEN68 {r_sen - c_out:.2f}, 뚜껑 {c_top:.2f}, TFT 점퍼 {z_coil - Z_TFT_BACK - JUMPER_Z:.1f} 남음"
+        + (f" — 모자람 {c_bad}" if c_bad else "") + f". 한 줄로 느슨하게 퍼지면 (사진에서 캔 밖 약 5~6 3)) SEN68 위 끝에 {5 - r_sen:.1f}~{6 - r_sen:.1f} 걸림. 2바퀴는 안 들어감 (16가닥 > {nr * nh}). 캔 윗면·판3 Ø{ZE_GAS_WIN:g} 구멍은 안 막음")
     # SEN68 판3 테이프 (2026-12-04 사용자): 면 A가 판3 창을 바로 봄, 면 B ↔ 판2 여유
     sen = [p for p in pp["P3"] if p[7] == "SEN68"][0]
     sen_back = GAP2 - sen[6]
@@ -1846,19 +1890,20 @@ def check():
             f"Z {vz0:.2f}~{vz1:.2f} ({where}): 폭 {VENT_W:g} ≥ 공구 {TOOL_D:g}, 사이 살 {VENT_PITCH - VENT_W:g} ≥ {VENT_RIB:g} (~~2~~), 슬롯과 실제 살 {near:.2f}, 옆벽과 {VENT_X[0] - VENT_W / 2:g}"
             + (f" — 겹침 {vbad}" if vbad else ""))
     # STEMMA QT 케이블 3개 (2026-12-25 세운 배치): 길이·규격
-    for nm, route, to, fx in (("QT①", QT1_ROUTE, "SEN6x 보드 위 → SCD41 4핀 (점퍼 끝 잘라 납땜)", QT_FIXED), ("QT②", QT2_ROUTE, "SHT45 위 → 레인 (판1, 점퍼 핀 꽂음)", QT_FIXED),
-                              ("QT③", QT3_ROUTE, "SHT45 아래 ↔ SEN6x 보드 아래 (QT-QT)", QT3_FIXED)):
+    for nm, route, to, fx in (("QT①", QT1_ROUTE, "SEN6x 보드 위 → 레인 (판1, 점퍼 핀 꽂음)", QT_FIXED), ("QT②", QT2_ROUTE, "SHT45 위 → 레인 (판1, 점퍼 핀 꽂음)", QT_FIXED),
+                              ("QT③", QT3_ROUTE, "SHT45 아래 → SCD41 4핀 (끝 잘라 납땜)", QT_FIXED)):
         L, need, std = qt_len(route, QT_RISE[nm], fx)
         extra = ""
-        if nm == "QT②":   # 판1 팬 → 칸 하우징 끝까지 (점퍼 4가닥 중 가장 긴 것)
+        if nm != "QT③":   # 판1 팬 → 칸 하우징 끝까지 (점퍼 4가닥 중 가장 긴 것)
             fan = max(sum(math.hypot(b[0] - a[0], b[1] - a[1]) for a, b in zip(q, q[1:])) for _n, sg in WIRES for k, q in sg
-                      if k == "P1" and abs(q[0][0] - QT2_FAN[0]) < 1e-6)
+                      if k == "P1" and q[0] in QT_FAN_STARTS[nm])
             L += fan
             need = L * QT_MARGIN
             std = fx if need <= fx else None
             extra = f" (판1 팬 → 칸 {fan:.0f} 포함)"
-        kind = "QT 양쪽 암, 보유 4개 중 1개" if nm == "QT③" else "암-점퍼, 사용자 케이블"
-        rest = {"QT①": "잘라 냄 (점퍼 끝 잘라 납땜)", "QT②": "묶어 정리", "QT③": f"보드 아래 빈 곳 (X {SCD_X0 + SCD_FW:.1f}~{SEN_X0:g}, Y 1~23)에 접어 둠"}[nm]
+        kind = "케이블 종류 확인 필요" if nm == "QT③" else "암-점퍼, 사용자 케이블"
+        in_turn = 2 * math.pi * (ZE_CAN_D / 2 + WIRE_D / 2)
+        rest = "잘라 냄" if nm == "QT③" else f"ZE07 캔 둘레에 1바퀴 (안쪽 줄 {in_turn:.0f}, 바깥 줄 {in_turn + 4 * math.pi * WIRE_D:.0f}. 1바퀴에 모자라면 캔 왼쪽 빈 곳에 접어 둠)"
         (warn if std is None else ok).append(
             f"STEMMA QT 케이블 {nm} {to}: 펼친 경로 + 테이프 힌지 클리어런스 + 플러그 높이 {QT_RISE[nm]:.1f}{extra} = {L:.0f}, +{(QT_MARGIN - 1) * 100:.0f} % = {need:.0f} "
             + (f"≤ {fx} mm ({kind}), 남는 약 {fx - L:.0f}는 {rest}" if std else f"> {fx} mm 모자람"))
@@ -1873,7 +1918,7 @@ def check():
     for i, (nm, _bd, pl, pz) in enumerate(QT_PLUGS):
         hits += [f"{nm} ↔ {lab}" for lab, rr, z in obst if overlap(pl, rr) and zpair(pz, z)]
         hits += [f"{nm} ↔ {n2}" for n2, _b2, p2, z2 in QT_PLUGS[i + 1:] if overlap(pl, p2) and zpair(pz, z2)]
-    (warn if hits else ok).append(f"QT 플러그 4곳 (입구 앞 {QT_PLUG_L:g}, SHT45 쪽 판3에서 Z {QT_SHT_Z[0]:.1f}~{QT_SHT_Z[1]:.1f}, SEN6x 보드 쪽 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) ↔ SEN68·SCD41·받침·ZE07 PCB·GH·두 보드·서로: "
+    (warn if hits else ok).append(f"QT 플러그 3곳 (입구 앞 {QT_PLUG_L:g}, SHT45 쪽 판3에서 Z {QT_SHT_Z[0]:.1f}~{QT_SHT_Z[1]:.1f}, SEN6x 보드 쪽 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) ↔ SEN68·SCD41·받침·ZE07 PCB·GH·두 보드·서로: "
                                   + (", ".join(hits) or f"겹침 없음 (QT③ 앞 끝 Y {QT3A_PLUG[2]:.1f} ↔ SCD41 위 끝 {SCD_Y0 + SCD_FH:g} = {QT3A_PLUG[2] - SCD_Y0 - SCD_FH:.1f}, QT①이 QT② 플러그 위를 {QT_BRK_Z[0] - QT_SHT_Z[1]:.1f} 떠서 건넘)"))
     # ZE07 캔 (판2 위 원기둥): 플러그 X 폭에서 캔 아래 끝까지 거리
     can_z = zr(ZE_H)
@@ -1886,7 +1931,8 @@ def check():
         f"QT 플러그 ↔ ZE07 캔 (판2, 판3에서 Z {can_z[0]:.1f}~): 입구 ↔ 캔 아래 끝 " + ", ".join(f"{n} {'캔 옆 (X 안 겹침)' if fr > 20 else f'{fr:.1f}'}" for n, fr, _z in can_t)
         + f" (꽂을 여유 {QT_PLUG_L:g} 3)). SEN6x 보드 위 끝 Y {BRK_Y1:g} ≤ {BRK_Y_MAX:g} (넘으면 접을 때 플러그가 캔에 닿음)" + (f" — 닿음 {ze_hit}" if ze_hit else ""))
     # 판 사이 선은 경첩 테이프(따냄) 구간 안 (2026-12-05 사용자)
-    crossings = [("QT① (SCD41)", "테이프 힌지 2", QT1_CROSS_Y, TAPE2_Y), ("QT② (레인)", "테이프 힌지 2", QT2_CROSS_Y, TAPE2_Y),
+    crossings = [("QT① (레인)", "테이프 힌지 2", QT1_CROSS_Y, TAPE2_Y), ("QT② (레인)", "테이프 힌지 2", QT2_CROSS_Y, TAPE2_Y), ("QT③ (SCD41)", "테이프 힌지 2", QT3_CROSS_Y, TAPE2_Y),
+                 ("QT① (레인)", "테이프 힌지 1 컷아웃", QT1_SLIT_Y, (HOLE_Y[0], HOLE_Y[1])),
                  ("QT② (레인)", "테이프 힌지 1 컷아웃", QT2_SLIT_Y, (HOLE_Y[0], HOLE_Y[1])),
                  ("ZE07 3가닥 (판2 쪽)", "테이프 힌지 1 컷아웃", ZE_WIRE_P2[-1][1], (HOLE_Y[0], HOLE_Y[1])),
                  ("ZE07 3가닥 (판1 쪽)", "테이프 힌지 1 컷아웃", ZE_WIRE[0][1], (HOLE_Y[0], HOLE_Y[1]))]
@@ -1976,10 +2022,11 @@ def check():
     (warn if air < 0 or BRK_X0 < SHT_SLOT[0][2] else ok).append(
         f"SHT45 공기 (판3 □{SHT_WIN:g} 구멍은 주문한 판 그대로 X {SHT_SLOT[0][1]:.2f}~{SHT_SLOT[0][2]:.2f}): 칩 ↔ 구멍 중심 {air_dx:.1f} 어긋남, 보드 공기구멍 약 {SHT_AIR:g} 둘레로 {air:.2f} 남음 → 안 가림. "
         f"칩 위도 열림: 걸친 SEN6x 부품은 구멍 오른쪽 끝에서 {BRK_X0 - SHT_SLOT[0][2]:.1f} 밖 (~~스택: 칩 위 약 5에 보드~~)")
-    # 조립: SHT45 + QT②③ → SEN68에 SEN6x 보드 + GH + QT①③ → SEN68을 판3으로 곧게 내림 → 힌지 2 접기 (판3이 X 0 둘레로 돎, 0~90°) → 어셈블리 내리기
+    # 조립: SHT45 + QT②③ → SEN68에 SEN6x 보드 + GH + QT① → SEN68을 판3으로 곧게 내림 → 힌지 2 접기 (판3이 X 0 둘레로 돎, 0~90°) → 어셈블리 내리기
     MOVE_BOX = [("SEN68", (SEN_X0, SEN_X0 + SEN_W, SEN_Y0, SEN_Y0 + SEN_L), 0.0, TAPE_T + SEN_H), ("SEN6x PCB", (BRK_PCB_X, BRK_X1, BRK_Y0, BRK_Y1), BRK_ZB, BRK_TOP),
                 ("SEN6x GH", (BRK_X0, BRK_PCB_X, GH_BOX[2], GH_BOX[3]), BRK_TOP - BRK_GH_D, BRK_TOP), ("GH 플러그·선", GH_BOX, BRK_TOP, BRK_TOP + GH_ROOM)] \
-        + [(n_ + " 커넥터·플러그", (min(b_[0], p_[0]), max(b_[1], p_[1]), min(b_[2], p_[2]), max(b_[3], p_[3])), *z_) for n_, b_, p_, z_ in QT_PLUGS if z_ is QT_BRK_Z]
+        + [(n_ + " 커넥터·플러그", (min(b_[0], p_[0]), max(b_[1], p_[1]), min(b_[2], p_[2]), max(b_[3], p_[3])), *z_) for n_, b_, p_, z_ in QT_PLUGS if z_ is QT_BRK_Z] \
+        + [("SEN6x 아래 QT (빔)", QT_EMPTY_BODY, *QT_BRK_Z), ("SEN68 남는 선", GH_SLACK[:4], *GH_SLACK[4:])]
     STAY_BOX = [("SHT45 PCB", (SHT_X0, sht_r, SHT_Y0, SHT_Y1), 0.0, TAPE_T + PCB_T), ("SHT45 부품", (SHT_X0, QT2_BODY[1], SHT_Y0, SHT_Y1), 0.0, sht_z)] \
         + [(n_ + " 플러그", p_, *z_) for n_, _b, p_, z_ in QT_PLUGS if z_ is QT_SHT_Z]
     P3_BOX = MOVE_BOX + STAY_BOX
@@ -2024,8 +2071,8 @@ def check():
                 fold.append((sat(pa, [(a0, dd), (a1, dd), (a1, GAP2), (a0, GAP2)]), n_, m_, deg))
     fm = min(fold) if fold else (99.0, "", "", 0)
     (warn if fm[0] < 0.3 or dm[0] < 0.3 else ok).append(
-        f"판3 조립 순서 (새로 붙일 때): ① SHT45를 판3에 붙이고 QT②·③ 꽂음 → ② 판 밖에서 SEN6x 보드를 SEN68 옆면에 붙이고 GH·QT① 꽂음 → ③ QT③ 다른 끝을 SEN6x 보드 아래에 꽂음 → ④ SEN68을 판3으로 곧게 내려 붙임 "
-        f"(내리는 동안 최소 {dm[0]:.2f}, {dm[1]} ↔ {dm[2]}) → ⑤ 테이프 힌지 2 접기 (0~90° 동안 판3 부품·플러그 ↔ 판2 부품 최소 {fm[0]:.2f}, {fm[1]} ↔ {fm[2]}, {fm[3]}°). 판 바깥으로 나가는 것이 없어 어셈블리를 위에서 내리는 경로는 그대로")
+        f"판3 조립 순서 (새로 붙일 때): ① SHT45를 판3에 붙이고 QT②·③ 꽂음 → ② 판 밖에서 SEN6x 보드를 SEN68 옆면에 붙이고 GH·QT① 꽂음 → ③ SEN68을 판3으로 곧게 내려 붙임 "
+        f"(내리는 동안 최소 {dm[0]:.2f}, {dm[1]} ↔ {dm[2]}) → ④ SEN68 남는 선은 보드 아래, QT①·②는 ZE07 캔 둘레에 정리 → ⑤ 테이프 힌지 2 접기 (0~90° 동안 판3 부품·플러그 ↔ 판2 부품 최소 {fm[0]:.2f}, {fm[1]} ↔ {fm[2]}, {fm[3]}°). 판 바깥으로 나가는 것이 없어 어셈블리를 위에서 내리는 경로는 그대로")
     ok.append(f"판3 붙일 자리 (새로 붙일 때의 권장 값, 선택): SHT45 보드 오른쪽 변 ↔ □{SHT_WIN:g} 구멍 {sht_r - SHT_SLOT[0][2]:.1f} · 왼쪽 변 ↔ 구멍 {SHT_SLOT[0][1] - SHT_X0:.1f}, 판3 아래 변에서 {SHT_Y0:g}. "
               f"SEN68: 판3 오른쪽 옆면에서 {IW - CLR_SIDE - SEN_X0 - SEN_W:.1f}, 아래 변에서 {SEN_Y0:g} (그대로). "
               f"SEN6x 보드 (SEN68 기준): SEN68 아래 끝에서 {BRK_Y0 - SEN_Y0:g} 위 (위 끝끼리 {SEN_Y0 + SEN_L - BRK_Y1:.1f}), 면 B에서 {TAPE_T + SEN_H - BRK_TOP:.1f} 안쪽. "
@@ -2527,14 +2574,16 @@ def draw_top():
     sv.rect(px("P3") + g0 * S, oy0 + to_v(GH_BOX[3]) * S, (g1 - g0) * S, GH_W * S, "#66bb6a88", "#1b5e20", 1.2, 0)
     sv.e('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in q) + '" fill="none" stroke="#e65100" stroke-width="3"/>')
     sv.circle(*q[-1], 1.0 * S, "#e65100", "none", 0)
-    # STEMMA QT 케이블 3개 (2026-12-25): SEN6x 보드 위 QT① → 경첩 2 → SCD41 4핀, SHT45 위 QT② → 경첩 2 → 판2 → 경첩 1 따냄 → 판1 레인, QT③ = 두 보드 아래끼리
-    for route, lab, ly in ((QT1_ROUTE, "QT① → SCD41", QT1_CROSS_Y), (QT2_ROUTE, "QT② → 레인", QT2_CROSS_Y), (QT3_ROUTE, "QT③", None)):
+    # STEMMA QT 케이블 3개 (2026-12-26 사진대로): SEN6x 보드 위 QT① · SHT45 위 QT② → 경첩 2 → 판2 → 경첩 1 따냄 → 판1 레인, SHT45 아래 QT③ → 경첩 2 → SCD41 4핀
+    sx0, sx1 = to_u("P3", GH_SLACK[0], GH_SLACK[1])   # SEN68 남는 선 권장 자리
+    sv.rect(px("P3") + sx0 * S, oy0 + to_v(GH_SLACK[3]) * S, (sx1 - sx0) * S, (GH_SLACK[3] - GH_SLACK[2]) * S, "none", "#1b5e20", 1.2, 3, 'stroke-dasharray="4 3"')
+    for i_, t_ in enumerate(("SEN68", "남는 선", "자리")):
+        sv.text(px("P3") + (sx0 + sx1) / 2 * S, oy0 + to_v(13) * S + i_ * 11, t_, 8, "#1b5e20", 700, "middle")
+    sv.circle(px("P2") + to_u("P2", ZE_C[0], ZE_C[0])[0] * S, oy0 + to_v(ZE_C[1]) * S, (ZE_CAN_D / 2 + COIL_N[0] * WIRE_D / 2) * S, "none", "#e65100", 1.2, 'stroke-dasharray="4 3"')
+    for route, lab, ly in ((QT1_ROUTE, "QT① → 레인", QT1_CROSS_Y), (QT2_ROUTE, "QT② → 레인", QT2_CROSS_Y), (QT3_ROUTE, "QT③ → SCD41", QT3_CROSS_Y)):
         pts = [(px(k) + to_u(k, x, x)[0] * S, oy0 + to_v(y) * S) for k, q in route for x, y in q]
         sv.e('<polyline points="' + " ".join(f"{x:.1f},{y:.1f}" for x, y in pts) + '" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>')
-        if ly is None:   # 판3 안
-            sv.text(px("P3") + to_u("P3", 19.6, 19.6)[0] * S, oy0 + to_v(BRK_Y0 - QT_PLUG_L - 0.7) * S + 13, lab, 9, "#e65100", 700, "end")
-        else:
-            sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(ly) * S + (14 if lab.startswith("QT①") else -6), lab, 9, "#e65100", 700, "middle")
+        sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(ly) * S + (14 if lab.startswith("QT①") else -6), lab, 9, "#e65100", 700, "middle")
     for _nm, body, plug, _z in QT_PLUGS:   # 커넥터 (보임, 실선) + 플러그·입구 앞 여유 (가는 실선)
         for r_, fill, sw_ in ((body, "#fafafa", 1.2), (plug, "none", 0.8)):
             u0, u1 = to_u("P3", r_[0], r_[1])
@@ -2580,14 +2629,15 @@ def draw_top():
         f"고정: NodeMCU·SEN68·SCD41·레인·콘덴서·AMS1117 = 양면 폼 테이프 {TAPE_T:g} 3). SEN68은 면 A({SEN_WIN_TXT})를 판3 개구부에 테이프 (개구부·구멍을 피해 붙임), 면 B(커넥터)가 판2 쪽",
         f"SHT45: 판에 구멍 없이 양면 테이프 (부품색 원 = 보드 자체 고정 홀, 판은 안 뚫음). 뒤집지 않고 뒷면을 판3에 (부품면·QT가 판2 쪽, 칩은 판2–판3 사이 공기를 잼 §5.1, 판3 사각 구멍 {SHT_WIN:g} × {SHT_WIN:g} → PCB 홈으로도 바깥 공기). 테이프는 구멍·칩 둘레 ㄷ자 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}을 피해 (각주 10)",
         f"SEN6x 보드: SEN68 옆면 (SHT45 쪽)에 세워 테이프 {BRK_GAP:g} (2026-12-25 사용자, ~~SHT45 위에 핀헤더로 쌓음~~). 긴 변 위아래, GH가 판2 쪽, 판3에서 {BRK_ZB:g}~{BRK_TOP:.1f} → GH 플러그 자리 {GAP2 - BRK_TOP:.1f}. 자세히 = panel3-sen6x-upright.svg",
-        f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 컷아웃 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 4) (점선, 길이 방향 확인 중), "
+        f"SEN68: " + ("위아래 뒤집음" if SEN_FLIP else "처음 방향 (뒤집으면 케이블이 옆벽에 막힘)") + ", 플러그는 몸체 안 (판2 컷아웃 없음), 커넥터 = 면 B의 Ø6 쪽 긴 변 (점선, 2026-12-26 사진 + 데이터시트 그림 1), "
         + "케이블 (주황 실선) → " + ("옆벽 쪽" if SEN_CABLE_RIGHT else "세운 SEN6x 보드 GH")
-        + f". 옆쪽은 보드가 막으므로 선은 뒤쪽 모서리 (보드 윗변 ↔ 판2 {GAP2 - BRK_TOP:.1f})로 뺌 (실물 확인 필요)",
+        + f". 선은 보드 아래의 빈 옆쪽으로 나와 GH로 올라감. 남는 선 = 초록 점선 자리에 고리로 접음 (면 B 위에 두면 판2까지 {GAP2 - TAPE_T - SEN_H:.1f}뿐이라 닿음)",
         "판3 (= 뒷벽): 이미 만든 측정기는 떼거나 옮기지 않음. 아래 순서와 자리는 새로 붙일 때의 권장",
         f"   ① SHT45 (보드가 □{SHT_WIN:g} 구멍보다 앞에서 본 오른쪽 {SHT_X0 + SHT_W - SHT_SLOT[0][2]:.1f} · 왼쪽 {SHT_SLOT[0][1] - SHT_X0:.1f} 더 나오게) + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 (SEN68 위 끝에서 {SEN_Y0 + SEN_L - BRK_Y1:.1f}, 면 B에서 {TAPE_T + SEN_H - BRK_TOP:.1f} 안쪽) + GH·QT①",
-        f"   → ③ QT③ 다른 끝을 SEN6x 보드 아래에 → ④ SEN68을 곧게 내려 붙임 (판3 오른쪽 옆면에서 {IW - CLR_SIDE - SEN_X0 - SEN_W:.1f}) → ⑤ 접기",
-        f"SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 SHT45 쪽) (받침 = 포맥스 {TP:g}T × {RISER_N} 블록 {RISER_W:g} × {RISER_L:g} 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - SCD_H:.2f}). 4핀 ← QT①",
-        f"STEMMA QT 케이블 3개 (주황 실선, 길이 3)): QT② 레인 → SHT45 위 ({QT_FIXED} mm 암-점퍼), QT③ SHT45 아래 ↔ SEN6x 보드 아래 ({QT3_FIXED} mm QT-QT, 있는 것), QT① SEN6x 보드 위 → SCD41 ({QT_FIXED} mm 암-점퍼). 이미 만든 측정기의 실제 배선은 확인 필요. 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 {QT_PLUG_L:g} 3)",
+        f"   → ③ SEN68을 곧게 내려 붙임 (판3 오른쪽 옆면에서 {IW - CLR_SIDE - SEN_X0 - SEN_W:.1f}) → ④ 남는 선 정리 → ⑤ 접기",
+        f"SCD41: 판2 왼쪽 아래에 세로로 PCB 테이프 — 센서(덮개)가 아래 끝(바닥 통기구 쪽, 판3 □10은 옆벽 쪽 살 2), 4핀이 위 끝(판3 SHT45 쪽) (받침 = 포맥스 {TP:g}T × {RISER_N} 블록 {RISER_W:g} × {RISER_L:g} 위·아래 테이프, docs/parts/scd41_riser. 핀헤더 빼고 선 납땜, 뒷면 납땜 끝 ≤ {TAPE_T - 0.2:g}로 자름 3)), 덮개가 판3 쪽, 판3 구멍 □{SCD_WIN:g} (덮개 ↔ 판3 {GAP2 - SCD_H:.2f}). 4핀 ← QT③",
+        f"STEMMA QT 케이블 3개 (주황 실선, 2026-12-26 사용자 사진대로): QT① 레인 → SEN6x 보드 위, QT② 레인 → SHT45 위 (둘 다 {QT_FIXED} mm 암-점퍼, 남는 길이는 ZE07 캔 둘레 주황 점선), QT③ SHT45 아래 → SCD41 (끝 잘라 납땜).",
+        f"   SEN6x 보드 아래 QT는 빔. 레인에서 QT①이 꽂힌 칸 번호는 사진으로 확정 못 함 → 확인 필요. 흰 네모 = QT 커넥터, 가는 네모 = 플러그·입구 앞 여유 {QT_PLUG_L:g} 3)",
         f"ZE07-CO: 6번 핀만 제거하고 나머지는 자르지 않고 판2에 눌러 박음 (구멍 없음, 점 = 핀 자리). 아랫면 쇠 막대 2개 ({ZE_EL_H:g}, 회색 원 2) 사진에서 잰 자리)가 판2에 닿아 PCB가 {ZE_LIFT:g} 뜨고 핀은 {ZE_PIN_IN:g} 5) 박힘, 캔 윗면까지 {ZE_H:.2f} 5). "
         f"누를 때는 캔이 아니라 PCB 가장자리 핀 줄을 누르고, 마지막은 막대 높이 (13번 핀과 맞은편 빈 구멍)를 누름. 판1 컷아웃 없음",
         f"{ZE_CUT_TXT}. 번호 확인·박는 법 = ze07-pin-cut.svg",
@@ -2636,7 +2686,7 @@ def mcu_pin(row, name):
 DIV_PADS = {"5V": DIV_R[2] + 3 * DIV[0] / 4, "3V3S": DIV_R[2] + DIV[0] / 4}
 DIV_IN_X, DIV_G_X, DIV_T_X = DIV_R[0] + 1.0, (DIV_R[0] + DIV_R[1]) / 2, DIV_R[1] - 1.0
 RELIEF_Y = {"ZE_VIN": 62.4, "ZE_GND": 63.0, "ZE_TXD": 63.6}   # (~~69.8·70.4·71.0~~ 2026-12-12 컷아웃 레인 높이로) 따냄을 지나는 ZE07 선 Y (아래부터, 판2 교차 0 유지)
-SCD_HDR_PINS = [(nm, SCD_HDR[0] + (i - 1.5) * 2.54, SCD_HDR[1]) for i, nm in enumerate(("VCC", "GND", "SCL", "SDA"))]   # 순서 3) (docs/parts/scd41_module)
+SCD_HDR_PINS = [(nm, SCD_HDR[0] + (i - 1.5) * 2.54, SCD_HDR[1]) for i, nm in enumerate(("GND", "VDD", "SCL", "SDA"))]   # 모듈 인쇄 글자, 2026-12-26 사용자 사진으로 확인 (~~VCC·GND·SCL·SDA~~: VDD와 GND가 바뀌어 있었음)
 _j = lambda nm, row="J1": mcu_pin(row, nm)
 _ZP = {n: (x, y) for n, x, y in ZE_PINS}
 QT_CABLES = [("QT①", QT1_ROUTE), ("QT②", QT2_ROUTE), ("QT③", QT3_ROUTE)]   # STEMMA QT 케이블 (띠로 그림)
@@ -2645,8 +2695,11 @@ QT_CABLES = [("QT①", QT1_ROUTE), ("QT②", QT2_ROUTE), ("QT③", QT3_ROUTE)]  
 # 칸 끝 (하우징 끝 X, 칸 Y + 그림 어긋남). 단(Z)은 겹쳐 보이므로 그림에서만 Y로 살짝 벌림 (선 교차가 적게)
 SLOT_OFF = {("레인", 0): {"5V": -0.9, "GND": -0.3, "SCL": 0.3, "SDA": 0.9},   # 2026-12-12 C안: 아래부터 통로 X 순서와 같게 (교차 없음)
             ("레인", 1): {"5V": -0.4, "GND": 0.4},
-            ("레인", 2): {"3.3V": -0.6, "GND": -0.2, "SCL": 0.2, "SDA": 0.6}}
-QT2_FAN_Y = {"3.3V": 56.6, "GND": 57.05, "SCL": 57.5, "SDA": 57.95}   # (QT2_FAN 끝 Y에 맞춤)   # QT② 끝 듀폰 4가닥이 갈라지는 Y
+            ("레인", 2): {"3.3V": -0.6, "GND": -0.2, "SCL": 0.2, "SDA": 0.6},
+            ("레인", 3): {"3.3V": -0.6, "GND": -0.2, "SCL": 0.2, "SDA": 0.6}}
+QT2_FAN_Y = {"3.3V": 56.0, "GND": 56.3, "SCL": 56.6, "SDA": 56.9}      # QT② 끝 듀폰 4가닥이 갈라지는 Y (칸 3과 칸 4 사이)
+QT1_FAN_Y = {"3.3V": 58.7, "GND": 59.15, "SCL": 59.7, "SDA": 60.1}    # QT①
+QT_FAN_STARTS = {nm: [(f_[0], y) for y in d_.values()] for nm, f_, d_ in (("QT①", QT1_FAN, QT1_FAN_Y), ("QT②", QT2_FAN, QT2_FAN_Y))}
 
 
 def slot_end(blk, col, row):
@@ -2694,13 +2747,14 @@ def build_wires():
     ]
     # QT② 케이블 끝 (판1, 듀폰 4가닥) → 3.3V는 전원 레인, GND·SCL·SDA는 신호 레인 (높은 칸일수록 오른쪽 X에서 오름)
     fx = QT2_FAN[0]
-    for net, key, xv in (("3V3S", "3.3V", 48.3), ("GND", "GND", 48.0), ("SCL", "SCL", 47.7), ("SDA", "SDA", 47.4)):   # 팬 Y 낮은 선일수록 오른쪽 X
-        t = e("레인", 2, key)
-        W.append((net, [("P1", [(fx, QT2_FAN_Y[key]), (xv, QT2_FAN_Y[key]), (xv, t[1]), t])]))
-    # QT① 케이블 끝 (판2 SCD41 위) → 4핀 (VCC·GND·SCL·SDA) 납땜
+    for col, fan_y in ((2, QT2_FAN_Y), (3, QT1_FAN_Y)):   # QT② → 칸 3, QT① → 칸 4 (실물 칸 번호는 확인 필요)
+        for net, key, xv in (("3V3S", "3.3V", 48.3), ("GND", "GND", 48.0), ("SCL", "SCL", 47.7), ("SDA", "SDA", 47.4)):   # 팬 Y 낮은 선일수록 오른쪽 X
+            t = e("레인", col, key)
+            W.append((net, [("P1", [(fx, fan_y[key]), (xv, fan_y[key]), (xv, t[1]), t])]))
+    # QT③ 케이블 끝 (판2 SCD41 위) → 4핀 (GND·VDD·SCL·SDA) 납땜
     for i, (nm, x, y) in enumerate(SCD_HDR_PINS):
-        net = {"VCC": "3V3S", "GND": "GND", "SCL": "SCL", "SDA": "SDA"}[nm]
-        q = QT1_ROUTE[-1][1][-1]
+        net = {"VDD": "3V3S", "GND": "GND", "SCL": "SCL", "SDA": "SDA"}[nm]
+        q = QT3_ROUTE[-1][1][-1]
         W.append((net, [("P2", [(q[0] + (i - 1.5) * 0.45, q[1]), (x, y + 1.6), (x, y)])]))
     return W
 
@@ -2965,7 +3019,7 @@ def draw_wiring(tft_colors=False):
         X, Y = P("P2", x, y)
         sv.circle(X, Y, 6, "#d4af37", "#6b5a1e", 1)
         sv.text(X, Y + 20, nm, 8, "#ffffff", 700, "middle")
-    warn(sr[0] - 6, sr[1] - 24, "SCD41 핀 순서 VCC·GND·SCL·SDA", "end", 9)
+    sv.text(sr[0] - 8, sr[1] + 28, "SCD41 핀 = 모듈 인쇄 글자 (사진으로 확인)", 10, "#1b5e20", 700, "end", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
     zr = R("P2", ZE_X0, ZE_X0 + ZE_L, ZE_Y0, ZE_Y0 + ZE_W)
     sv.rect(*zr, "#1565c0", "#0d47a1", 1.5, 4, 'filter="url(#sh)"')
     zx, zy = P("P2", *ZE_C)
@@ -3009,9 +3063,17 @@ def draw_wiring(tft_colors=False):
     for lab, body, plug, _z in QT_PLUGS:
         sv.rect(*R("P3", *body), "#f5f5f5", "#616161", 1.2, 1)
         sv.rect(*R("P3", *plug), "#fafafa", "#9e9e9e", 1, 1, 'opacity="0.9"')   # 꽂은 플러그 + 입구 앞 여유 3)
-        if "SEN6x" not in lab and lab != "QT①":
+        if lab != "QT①":
             r_ = R("P3", *body)
             sv.text(r_[0] + r_[2] / 2, r_[1] + r_[3] / 2 + 4, lab[:3], 9, "#263238", 700, "middle")
+    sv.rect(*R("P3", *QT_EMPTY_BODY), "#f5f5f5", "#616161", 1.2, 1)   # SEN6x 보드 아래 QT (빔)
+    # SEN68 남는 선 권장 자리 + ZE07 캔 둘레 (QT①·② 남는 길이)
+    r_ = R("P3", *GH_SLACK[:4])
+    sv.rect(*r_, "#e8f5e9", "#1b5e20", 1.6, 6, 'stroke-dasharray="6 4" opacity="0.85"')
+    for i_, t_ in enumerate(("SEN68", "남는 선", "자리")):
+        sv.text(r_[0] + r_[2] / 2, r_[1] + r_[3] * 0.62 + i_ * 13, t_, 10, "#1b5e20", 700, "middle")
+    sv.circle(zx, zy, (ZE_CAN_D / 2 + COIL_N[0] * WIRE_D / 2) * S, "none", "#e65100", COIL_N[0] * WIRE_D * S, 'stroke-opacity="0.25"')
+    sv.text(zx, zy - (ZE_CAN_D / 2 + COIL_N[0] * WIRE_D) * S - 5, "QT①·② 남는 길이 (PCB 쪽에 모음)", 9, "#e65100", 700, "middle", 'stroke="#fff" stroke-width="3" paint-order="stroke"')
     # SEN6x 보드 (세움): PCB 두께 1.6 + GH (판2 쪽을 봄)
     sv.rect(*R("P3", BRK_PCB_X, BRK_X1, BRK_Y0, BRK_Y1), "#283593", "#1a237e", 1.2, 1, 'filter="url(#sh)"')
     sv.rect(*R("P3", *GH_BOX), "#fafafa", "#9e9e9e", 1.2, 1)
@@ -3025,10 +3087,9 @@ def draw_wiring(tft_colors=False):
     sx_, sy_ = P("P3", SEN_X0, BRK_Y1)
     sv.text(sx_ + 5, sy_ + 14, "← SEN6x 보드: 옆면에 세움", 9, "#9fa8da", 700, "start", 'stroke="#1f2427" stroke-width="3" paint-order="stroke"')
     ex_, ey_ = P("P3", SEN_CABLE_X, SEN_CABLE_Y)
-    sv.text(ex_ + 6, ey_ + 60, "선은 보드 윗변 위로 (실물 확인)", 9, "#a5d6a7", 700, "start", 'stroke="#1f2427" stroke-width="3" paint-order="stroke"')
-    warn(er[0] + 6, er[1] + er[3] + 20, "SEN68 커넥터 위치 (길이 방향 확인 중)", size=9)
+    sv.text(ex_ + 6, ey_ + 60, "선은 보드 아래 옆으로 나와 GH로", 9, "#a5d6a7", 700, "start", 'stroke="#1f2427" stroke-width="3" paint-order="stroke"')
 
-    # ---- STEMMA QT 케이블 (검은 띠 + 4색 줄: 검 GND · 빨 V+ · 파 SDA · 노 SCL)
+    # ---- STEMMA QT 케이블 (검은 띠 + 4색 줄 = 기능 색. 실물 케이블 색은 케이블마다 다름, 2026-12-26 사진)
     def offset(pts, d):
         out = []
         for i, (x, y) in enumerate(pts):
@@ -3080,12 +3141,11 @@ def draw_wiring(tft_colors=False):
     # 경첩을 건너는 곳 표시
     L1, _n1, std1 = qt_len(QT1_ROUTE, QT_RISE["QT①"])
     L2, _n2, std2 = qt_len(QT2_ROUTE, QT_RISE["QT②"])
-    L3, _n3, _s3 = qt_len(QT3_ROUTE, QT_RISE["QT③"], QT3_FIXED)
-    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(QT1_CROSS_Y) * S + 22, f"QT① → SCD41 ({QT_FIXED} mm 암-점퍼, 끝 잘라 납땜)", 10, "#455a64", 700, "middle", lab_halo)
+    L3, _n3, _s3 = qt_len(QT3_ROUTE, QT_RISE["QT③"])
+    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(QT1_CROSS_Y) * S + 22, f"QT① → 레인 ({QT_FIXED} mm 암-점퍼, 핀 꽂음)", 10, "#455a64", 700, "middle", lab_halo)
+    sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(QT3_CROSS_Y) * S + 22, "QT③ → SCD41 (끝 잘라 납땜)", 10, "#455a64", 700, "middle", lab_halo)
     sv.text((px("P2") + BW * S + px("P3")) / 2, oy0 + to_v(TAPE2_Y[1]) * S - 10, f"QT② → 레인 ({QT_FIXED} mm 암-점퍼, 핀 꽂음" + (")" if std2 else " · 모자람 ▲)"), 10, "#455a64", 700, "middle", lab_halo)
-    X, Y = P("P3", SHT_X0 + 1.0, BRK_Y0 - QT_PLUG_L - 0.7)
-    sv.text(X, Y + 22, f"QT③ {QT3_FIXED} mm QT-QT (있는 것)", 10, "#455a64", 700, "start", lab_halo)
-    sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + to_v(HOLE_Y[1]) * S - 12, "컷아웃: QT② + ZE07 3가닥", 10, "#455a64", 700, "middle", lab_halo)
+    sv.text((px("P1") + BW * S + px("P2")) / 2, oy0 + to_v(HOLE_Y[1]) * S - 12, "컷아웃: QT①·② + ZE07 3가닥", 10, "#455a64", 700, "middle", lab_halo)
 
     # ---- TFT (앞벽, 판 아님): 핀헤더 + 이름표
     tx0, ty0, tw, th = 40.0, oy0 + 40, tft_w - 70, 470
@@ -3137,7 +3197,7 @@ def draw_wiring(tft_colors=False):
     sv.text(lx, ly, "선 색", 14, weight=700)
     legend = [("5V", "5V (보드 5V 핀 → 레인, ZE07·AMS1117 입력 · TFT VCC는 보드 5V 핀 직접)"), ("3V3S", "센서 3.3V (AMS1117 OUT → SEN68·SCD41·SHT45)"),
               ("GND", "GND"), ("SDA", "I2C SDA · IO21"), ("SCL", "I2C SCL · IO22"), ("TXD", "ZE07 TXD → IO16 (UART1 RX)"),
-              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (검 GND·빨 V+ 3.3V·파 SDA·노 SCL)")]
+              ("ADC", "분압 탭 → IO34 (5V) · IO35 (센서 3.3V)"), ("GH", "SEN68 GH 케이블 (동봉)"), ("QT", "STEMMA QT 케이블 (줄 색 = 기능, 실물 선 색과 다름 → 색 말고 커넥터 자리·글자로 확인)")]
     if tft_colors:
         legend.append(("TFTW", "TFT 신호선 = 실물 선 색 (노랑·초록·파랑 세 색, docs/tft-wire-colors.svg), 같은 색은 T 번호로"))
     for i, (k, t) in enumerate(legend):
@@ -3161,15 +3221,17 @@ def draw_wiring(tft_colors=False):
         f"레인 띠 뒤 납땜 (가는 선): {CAP_UF}µF ×2 다리 (5V · 3.3V) · 분압 입력·GND. 꽂는 선 끝 = 듀폰·점퍼 하우징 (검은 막대, 칸마다 5단 겹침)",
         "판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)",
         f"STEMMA QT ② 암-점퍼 {QT_FIXED} mm (경로 약 {L2:.0f}, 판1 팬 → 칸 약 5 더함" + (")" if std2 else " → 모자람 ▲)") + f": SHT45 위 QT② → 판3 가장자리 → 테이프 힌지 2 (Y {QT2_CROSS_Y:g}) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y {QT2_SLIT_Y:g}) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)",
-        f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 점퍼 끝 잘라 납땜): SEN6x 보드 위 QT① → SHT45 위로 떠서 → 테이프 힌지 2 (Y {QT1_CROSS_Y:g}) → 판2 SCD41 4핀 (받침 {TP:g}T × {RISER_N} 위, 흰 점선) 납땜",
-        f"STEMMA QT ③ QT-QT {QT3_FIXED} mm 1개 (경로 약 {L3:.0f}): SHT45 아래 ↔ SEN6x 보드 아래. ~~핀헤더 4핀으로 쌓음~~ (2026-12-25). 예비: 두 보드의 VIN·GND·SCL·SDA 핀 구멍을 선 4가닥 (28AWG 약 40 mm)으로 납땜해도 같음 (3Vo는 안 이음). VIN은 지금처럼 센서 3.3V",
-        "이미 만든 측정기의 두 보드 사이·레인·SCD41 배선은 모름 → 실물 확인 필요. 동작하면 배선과 자리 모두 그대로 둠. 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
-        f"판3 순서 (새로 붙일 때): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH (초록 점선, 판2까지 {GAP2 - BRK_TOP:.1f})·QT① → ③ QT③ 다른 끝 → ④ SEN68을 곧게 내려 붙임 → ⑤ 접기. 자리·단면 = panel3-sen6x-upright.svg",
+        f"STEMMA QT ① 암-점퍼 {QT_FIXED} mm (경로 약 {L1:.0f}, 2026-12-26 사진대로, ~~→ SCD41~~): SEN6x 보드 위 QT① → SHT45 위로 떠서 → 테이프 힌지 2 (Y {QT1_CROSS_Y:g}) → 판2 ZE07 PCB 아래 끝 (Y {QT1_SLIT_Y:g}) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 4 (실물 칸 번호 확인 필요, 같은 단이면 어느 칸이나 전기적으로 같음)",
+        f"STEMMA QT ③ (경로 약 {L3:.0f}, 케이블 종류 확인 필요): SHT45 아래 → 테이프 힌지 2 (Y {QT3_CROSS_Y:g}) → 판2 SCD41 4핀에 납땜 (받침 {TP:g}T × {RISER_N} 위, 흰 점선). 모듈 인쇄 글자 GND·VDD·SCL·SDA (□ 패드 = GND, 2026-12-26 사진으로 확인). SEN6x 보드 아래 QT는 빔 (~~SHT45 ↔ SEN6x 보드 50 mm~~)",
+        "⚠ QT 케이블은 제품마다 선 색이 다름 (사진: SCD41 쪽 노랑 = SDA·파랑 = SCL, 레인 쪽 초록 = SDA·노랑 = SCL) → 색 말고 커넥터 자리·모듈 글자로 확인. 커넥터 자리 = GND·V+·SDA·SCL 순서",
+        f"남는 선: SEN68 선은 SEN6x 보드 아래 초록 점선 자리 (면 B ↔ 판2는 {GAP2 - TAPE_T - SEN_H:.1f}뿐). QT①·②는 ZE07 캔 둘레에 PCB 쪽으로 모아 1바퀴 ({COIL_N[0]} × {COIL_N[1]}가닥, 캔 밖 {COIL_N[0] * WIRE_D:.1f} 이내), 캔 밖 3.9를 넘으면 SEN68 위 끝에 걸림",
+        "이미 만든 측정기는 자리와 배선 모두 그대로 둠 (2026-12-26 사진과 같은 연결). 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)",
+        f"판3 순서 (새로 붙일 때): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH (초록 점선, 판2까지 {GAP2 - BRK_TOP:.1f})·QT① → ③ SEN68을 곧게 내려 붙임 → ④ 남는 선 정리 → ⑤ 접기. 자리·단면 = panel3-sen6x-upright.svg",
         f"{ZE_CUT_TXT}. 빨간 × = 제거한 핀, 노란 테 = 테이프 감는 핀. 핀 쪽에서 보면 좌우가 바뀜 → ze07-pin-cut.svg",
-        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 4·5 빔. RXD 미연결 (DEC-HW-09)",
+        "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3, QT① 끝 → 칸 4. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 5 빔. RXD 미연결 (DEC-HW-09)",
         f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45, SEN6x 보드는 SEN68 옆면. ZE07은 핀을 판2에 박음 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)",
-        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, SCD41 핀 순서, TFT 핀 순서, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3), SEN68 커넥터 자리",
+        "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, TFT 핀 순서, 레인에서 QT①이 꽂힌 칸, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3), QT③ 케이블 종류·길이, SEN68 케이블 길이",
     ]
     for i, s in enumerate(notes):
         sv.text(lx, ny + i * 22, "· " + s, 12, "#c62828" if s.startswith("▲") else "#333", 700 if s.startswith("▲") else 400)
@@ -3182,7 +3244,7 @@ def draw_panel3_upright():
     K = 9.0
     sv = Svg(1560, 900)
     sv.text(40, 40, "판3: SHT45 + SEN68 옆면에 세운 SEN6x 보드 (v3 권장 배치)", 21, weight=700)
-    sv.text(40, 64, "단위 mm. 도면 계산이며 실물 확인 전. 이미 만든 측정기는 떼거나 옮기지 않음", 12, "#c62828", 700)
+    sv.text(40, 64, "단위 mm. QT 연결은 2026-12-26 사용자 사진대로, 치수는 도면 계산. 이미 만든 측정기는 떼거나 옮기지 않음", 12, "#c62828", 700)
     halo = 'stroke="#fff" stroke-width="3" paint-order="stroke"'
     GRN, IND, PUR = "#2e7d32", "#283593", "#6a1b9a"
     # A. 정면 (부품면)
@@ -3205,13 +3267,17 @@ def draw_panel3_upright():
     for _n, bd, pl, _z in QT_PLUGS:
         B(*bd, "#fafafa", "#455a64", 1.1)
         B(*pl, "none", "#455a64", 1.1, 0, 'stroke-dasharray="3 3"')
+    B(*QT_EMPTY_BODY, "#fafafa", "#455a64", 1.1)
+    B(*GH_SLACK[:4], "#e8f5e9", "#1b5e20", 1.4, 5, 'stroke-dasharray="6 4"')
+    for i, t in enumerate(("SEN68", "남는 선", "자리")):
+        sv.text(X((GH_SLACK[0] + GH_SLACK[1]) / 2), Y(13) + i * 14, t, 11, "#1b5e20", 700, "middle")
     B(*GH_BOX, "#66bb6a", "#1b5e20", 1.2)
     for _n, route in QT_CABLES:
         pts = [(X(x), Y(y)) for k, q in route if k == "P3" for x, y in q]
         sv.e('<polyline points="' + " ".join(f"{a:.1f},{b:.1f}" for a, b in pts) + '" fill="none" stroke="#e65100" stroke-width="2.4" stroke-linejoin="round"/>')
     q = [((SEN_CONN_R[0] + SEN_CONN_R[1]) / 2, SEN_CABLE_Y), (SEN_CABLE_X, SEN_CABLE_Y), BRK_GH_XY]
     sv.e('<polyline points="' + " ".join(f"{X(a):.1f},{Y(b):.1f}" for a, b in q) + '" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linejoin="round"/>')
-    for t, x, y, a in (("QT② → 레인", 3.6, 63.2, "start"), ("QT① → SCD41", 14.0, 57.4, "end"), ("QT③", 13.4, 21.6, "start")):
+    for t, x, y, a in (("QT② → 레인", 3.6, 63.2, "start"), ("QT① → 레인", 14.0, 57.4, "end"), ("QT③ → SCD41", 1.6, 22.4, "start")):
         sv.text(X(x), Y(y), t, 11, "#e65100", 700, a, halo)
     sv.dim_v(X(SEN_X0 + SEN_W) + 40, Y(SEN_Y0 + SEN_L), Y(BRK_Y1), f"{SEN_Y0 + SEN_L - BRK_Y1:.1f}", ext_from=X(BRK_X1), side=1, size=11)
     sv.dim_v(X(SEN_X0 + SEN_W) + 40, Y(BRK_Y1), Y(BRK_Y0), f"보드 {BRK_L:g}", ext_from=X(BRK_X1), side=1, size=11)
@@ -3257,29 +3323,30 @@ def draw_panel3_upright():
     sv.dim_h(XX(BRK_X1), XX(SEN_X0), yd + 28, f"테이프 {BRK_GAP:g}", ext_from=ZZ(-TP), size=11)
     # C. 연결
     yc = yd + 90
-    sv.text(ox2, yc, "QT 연결 (한 줄로 이음) — 실물 확인 필요", 15, weight=700)
+    sv.text(ox2, yc, "QT 연결 (사용자 실물 사진 2026-12-26)", 15, weight=700)
     bw_, gx_ = 118, 62
-    for i, (t, c) in enumerate((("레인 (판1)", BRD), ("SHT45", PUR), ("SEN6x 보드", IND), ("SCD41 (판2)", GRN))):
-        x = ox2 + i * (bw_ + gx_)
-        sv.rect(x, yc + 18, bw_, 34, c + "22", c, 1.5, 4)
-        sv.text(x + bw_ / 2, yc + 40, t, 12, c, 700, "middle")
-        if i < 3:
-            sv.line(x + bw_, yc + 35, x + bw_ + gx_, yc + 35, "#e65100", 3)
-            sv.text(x + bw_ + gx_ / 2, yc + 28, ("QT②", "QT③", "QT①")[i], 11, "#e65100", 700, "middle", halo)
+    for i, j, t, c, q_ in ((0, 0, "레인 (판1)", BRD, ""), (1, 0, "SHT45", PUR, "QT②"), (2, 0, "SCD41 (판2)", GRN, "QT③"), (1, 1, "SEN6x 보드", IND, "QT①"), (2, 1, "SEN68", GRN, "GH")):
+        x, y = ox2 + i * (bw_ + gx_), yc + 12 + j * 34
+        sv.rect(x, y, bw_, 26 + (34 if i == 0 else 0), c + "22", c, 1.5, 4)
+        sv.text(x + bw_ / 2, y + (35 if i == 0 else 18), t, 12, c, 700, "middle")
+        if i:
+            sv.line(x - gx_, y + 13, x, y + 13, "#1b5e20" if q_ == "GH" else "#e65100", 3)
+            sv.text(x - gx_ / 2, y + 8, q_, 11, "#1b5e20" if q_ == "GH" else "#e65100", 700, "middle", halo)
     L_ = {n: qt_len(r_, QT_RISE[n])[0] for n, r_ in QT_CABLES}
     lines = [
-        f"QT② {QT_FIXED} mm 암-점퍼 (있는 것): 레인 칸 3 → SHT45 위. 판3–판1 경로 약 {L_['QT②']:.0f} + 레인 칸까지 약 5",
-        f"QT③ {QT3_FIXED} mm QT-QT 양쪽 암 1개 (있는 것): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 {L_['QT③']:.0f}",
-        "   예비: 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)",
-        f"QT① {QT_FIXED} mm 암-점퍼 (있는 것, 끝 잘라 납땜): SEN6x 보드 위 → SCD41 4핀. 경로 약 {L_['QT①']:.0f}",
+        f"QT② {QT_FIXED} mm 암-점퍼: 레인 칸 3 → SHT45 위. 경로 약 {L_['QT②']:.0f}",
+        f"QT① 같은 케이블: 레인 칸 4 → SEN6x 보드 위. 경로 약 {L_['QT①']:.0f} (실물 칸 번호 확인 필요)",
+        f"QT③: SHT45 아래 → SCD41 4핀 (끝 잘라 납땜). 경로 약 {L_['QT③']:.0f}. SEN6x 보드 아래 QT는 빔",
+        "선 색은 케이블마다 다름 → 색 말고 커넥터 자리 (GND·V+·SDA·SCL)와 모듈 글자로 확인",
         "전원: 두 보드 모두 VIN = 센서 3.3V (지금 그대로)",
-        f"SEN68 선: 보드가 옆쪽을 막으므로 보드 윗변 ↔ 판2 {GAP2 - BRK_TOP:.1f} 사이로 넘겨 GH에 꽂음 (커넥터 자리 실물 확인)",
+        f"SEN68 선: 보드 아래의 열린 옆쪽 (Y {SEN_CONN_R[2]:.0f}~{BRK_Y0:g})으로 나와 GH에 꽂음. 남는 선은 초록 점선 자리에 고리로 (깊이 {GH_SLACK[4]:g}~{GH_SLACK[5]:g})",
+        f"   면 B (판2 쪽)에 감으면 안 됨: 틈 {GAP2 - TAPE_T - SEN_H:.1f} < 선 한 겹 + 천 테이프 {WIRE_D + CLOTH_T:.1f}",
         f"테이프: 보드 윗변 쪽 {BRK_TAPE_W:g} 폭 띠만 → SEN68 옆면 홈 (Y 11~42)을 테이프로 안 막음",
         f"보드 위 끝은 Y {BRK_Y_MAX:g} 이하 (지금 {BRK_Y1:g}): 더 높으면 접을 때 QT① 플러그가 ZE07 캔에 닿음",
-        "순서: ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH·QT① → ③ QT③ 다른 끝 → ④ SEN68을 곧게 내려 붙임 → ⑤ 접기",
+        "순서: ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH·QT① → ③ SEN68을 곧게 내려 붙임 → ④ 남는 선 정리 → ⑤ 접기",
     ]
     for i, t in enumerate(lines):
-        sv.text(ox2, yc + 82 + i * 21, t if t.startswith(" ") else "· " + t, 12, "#333")
+        sv.text(ox2, yc + 96 + i * 20, t if t.startswith(" ") else "· " + t, 12, "#333")
     for i, (f_, e_, t) in enumerate((("#ffffff", "#c62828", f"판3 □{SHT_WIN:g} 구멍"), ("#1565c044", "#0d47a1", f"SHT45 보드 공기구멍 약 Ø{SHT_AIR:g}"), ("#66bb6a", "#1b5e20", f"GH 플러그·선 자리 {GH_ROOM:g}"),
                                       (TAPE, TAPE, "테이프 힌지 2"), (FOAM_COL, FOAM_EDGE, "양면 테이프 1.0"), ("none", "#455a64", "점선 = QT 플러그 자리 5 3)"))):
         x, y = 60 + (i % 3) * 215, Y(0) + 100 + (i // 3) * 24

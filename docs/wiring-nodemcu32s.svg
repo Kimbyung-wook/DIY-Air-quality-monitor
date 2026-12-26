@@ -227,10 +227,10 @@
 <text x="1280" y="308" font-size="11" font-weight="400" fill="#c8e6c9" text-anchor="middle" >0x62</text>
 <rect x="1178" y="174" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="180" r="2.6" fill="#3b3b3b"/>
-<text x="1196" y="184" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VCC</text>
+<text x="1196" y="184" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
 <rect x="1178" y="204" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="210" r="2.6" fill="#3b3b3b"/>
-<text x="1196" y="214" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >GND</text>
+<text x="1196" y="214" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >VDD</text>
 <rect x="1178" y="234" width="12" height="12" rx="2" fill="#d4af37" stroke="#6b5a1e" stroke-width="1" />
 <circle cx="1184" cy="240" r="2.6" fill="#3b3b3b"/>
 <text x="1196" y="244" font-size="11" font-weight="700" fill="#fff" text-anchor="start" >SCL</text>
@@ -289,12 +289,12 @@
 <text x="1502" y="630" font-size="10" font-weight="400" fill="#b0bec5" text-anchor="middle" >팬 흡기·배기 막지 않기</text>
 <text x="1170" y="790" font-size="11" font-weight="400" fill="#333" text-anchor="start" >JST-GH 6핀: 1 VDD · 2 GND · 3 SDA · 4 SCL · 5 GND · 6 VDD</text>
 <text x="1170" y="808" font-size="11" font-weight="700" fill="#c62828" text-anchor="start" >케이블 1번 핀이 양쪽에서 같은 위치인지 확인 (뒤집히면 전원 반대)</text>
-<path d="M1051,180 L1184,180" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M1051,180 L1184,180" class="w" stroke="#e53935"/>
-<circle cx="1051" cy="180" r="6" fill="#e53935" stroke="#222" stroke-width="1.2"/>
-<path d="M1067,210 L1184,210" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
-<path d="M1067,210 L1184,210" class="w" stroke="#263238"/>
-<circle cx="1067" cy="210" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
+<path d="M1051,210 L1184,210" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1051,210 L1184,210" class="w" stroke="#e53935"/>
+<circle cx="1051" cy="210" r="6" fill="#e53935" stroke="#222" stroke-width="1.2"/>
+<path d="M1067,180 L1184,180" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
+<path d="M1067,180 L1184,180" class="w" stroke="#263238"/>
+<circle cx="1067" cy="180" r="6" fill="#263238" stroke="#222" stroke-width="1.2"/>
 <path d="M1051,560 L1184,560" class="w" stroke="#00000055" stroke-width="7.5" transform="translate(1,1.5)"/>
 <path d="M1051,560 L1184,560" class="w" stroke="#e53935"/>
 <circle cx="1051" cy="560" r="6" fill="#e53935" stroke="#222" stroke-width="1.2"/>
@@ -402,7 +402,7 @@
 <text x="40" y="1431" font-size="12" font-weight="700" fill="#222" text-anchor="start" >T_CS / T_IRQ</text>
 <text x="270" y="1431" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >IO33 / IO4</text>
 <text x="490" y="1431" font-size="11" font-weight="400" fill="#555" text-anchor="start" ></text>
-<text x="40" y="1458" font-size="12" font-weight="700" fill="#222" text-anchor="start" >SCD41 VCC / GND</text>
+<text x="40" y="1458" font-size="12" font-weight="700" fill="#222" text-anchor="start" >SCD41 VDD / GND</text>
 <text x="270" y="1458" font-size="12" font-weight="700" fill="#0d47a1" text-anchor="start" >+ 레일 / − 레일</text>
 <text x="490" y="1458" font-size="11" font-weight="400" fill="#555" text-anchor="start" >3.3V. 모듈 표기가 VIN이어도 같음</text>
 <text x="40" y="1485" font-size="12" font-weight="700" fill="#222" text-anchor="start" >SCD41 SDA / SCL</text>

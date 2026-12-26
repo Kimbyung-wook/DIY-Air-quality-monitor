@@ -257,7 +257,7 @@
 <line x1="290.00" y1="996.80" x2="290.00" y2="1018.80" stroke="#111111" stroke-width="0.5" />
 <line x1="690.00" y1="996.80" x2="690.00" y2="1018.80" stroke="#111111" stroke-width="0.5" />
 <text x="46.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >STEMMA QT 사용</text>
-<text x="296.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >~~안 씀~~ → 씀 (2026-12-05 사용자 "되도록이면 STEMMA QT 핀을 활용"): 위 QT① → SCD41, 아래 QT③ ↔ SHT45 (~~QT② → 레인~~). SEN68 옆면에 세움, 짧은 변 = 위·아래 (2026-12-25)</text>
+<text x="296.0" y="1011.8" font-size="12" font-weight="400" fill="#111111" text-anchor="start" >~~안 씀~~ → 씀 (2026-12-05 사용자 "되도록이면 STEMMA QT 핀을 활용"): 위 QT① → 레인, 아래는 빔 (2026-12-26 실물 사진, ~~위 → SCD41, 아래 ↔ SHT45~~). SEN68 옆면에 세움, 짧은 변 = 위·아래 (2026-12-25)</text>
 <text x="696.0" y="1011.8" font-size="12" font-weight="700" fill="#111111" text-anchor="start" >해석</text>
 <rect x="40.00" y="1018.80" width="740.00" height="22.00" rx="0.00" fill="#ffffff" stroke="#111111" stroke-width="0.5" />
 <line x1="290.00" y1="1018.80" x2="290.00" y2="1040.80" stroke="#111111" stroke-width="0.5" />

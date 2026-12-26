@@ -3,14 +3,14 @@
 <style>text{font-family:"Malgun Gothic","Apple SD Gothic Neo","Noto Sans KR",Arial,sans-serif}</style>
 <rect x="0" y="0" width="1560" height="900" fill="#ffffff"/>
 <text x="40.0" y="40.0" font-size="21" font-weight="700" fill="#222" text-anchor="start" >판3: SHT45 + SEN68 옆면에 세운 SEN6x 보드 (v3 권장 배치)</text>
-<text x="40.0" y="64.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >단위 mm. 도면 계산이며 실물 확인 전. 이미 만든 측정기는 떼거나 옮기지 않음</text>
+<text x="40.0" y="64.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="start" >단위 mm. QT 연결은 2026-12-26 사용자 사진대로, 치수는 도면 계산. 이미 만든 측정기는 떼거나 옮기지 않음</text>
 <text x="90.0" y="108.0" font-size="15" font-weight="700" fill="#222" text-anchor="start" >정면 (부품면에서 봄)</text>
 <rect x="90.0" y="130.0" width="459.0" height="594.0" rx="0" fill="#eceff1" stroke="#455a64" stroke-width="1.5" />
 <rect x="90.0" y="220.0" width="22.5" height="234.0" rx="0" fill="#d7a86eaa" stroke="#d7a86e" stroke-width="1" />
 <rect x="307.8" y="218.2" width="230.4" height="496.8" rx="0" fill="#a5c9ae" stroke="#2e7d32" stroke-width="1.5" />
 <text x="441.0" y="598.0" font-size="16" font-weight="700" fill="#1b5e20" text-anchor="middle" >SEN68</text>
 <text x="441.0" y="619.6" font-size="10" font-weight="400" fill="#1b5e20" text-anchor="middle" >면 B (커넥터)가 보임</text>
-<rect x="341.1" y="371.2" width="41.4" height="135.0" rx="0" fill="#fafafa" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 3"/>
+<rect x="341.1" y="452.2" width="41.4" height="108.0" rx="0" fill="#fafafa" stroke="#e65100" stroke-width="1.2" stroke-dasharray="4 3"/>
 <rect x="117.9" y="225.4" width="160.0" height="228.6" rx="0" fill="#ce93d8" stroke="#6a1b9a" stroke-width="1.5" />
 <rect x="170.0" y="308.2" width="63.0" height="63.0" rx="0" fill="#ffffffcc" stroke="#c62828" stroke-width="2" />
 <circle cx="197.9" cy="339.7" r="24.8" fill="#1565c044" stroke="#0d47a1" stroke-width="1.6" />
@@ -24,15 +24,18 @@
 <rect x="166.4" y="415.8" width="63.0" height="38.2" rx="0" fill="#fafafa" stroke="#455a64" stroke-width="1.1" />
 <rect x="170.9" y="454.0" width="54.0" height="45.0" rx="0" fill="none" stroke="#455a64" stroke-width="1.1" stroke-dasharray="3 3"/>
 <rect x="257.4" y="429.2" width="27.0" height="38.2" rx="0" fill="#fafafa" stroke="#455a64" stroke-width="1.1" />
-<rect x="257.4" y="467.5" width="27.0" height="45.0" rx="0" fill="none" stroke="#455a64" stroke-width="1.1" stroke-dasharray="3 3"/>
+<rect x="229.5" y="481.0" width="69.3" height="207.0" rx="5" fill="#e8f5e9" stroke="#1b5e20" stroke-width="1.4" stroke-dasharray="6 4"/>
+<text x="264.1" y="607.0" font-size="11" font-weight="700" fill="#1b5e20" text-anchor="middle" >SEN68</text>
+<text x="264.1" y="621.0" font-size="11" font-weight="700" fill="#1b5e20" text-anchor="middle" >남는 선</text>
+<text x="264.1" y="635.0" font-size="11" font-weight="700" fill="#1b5e20" text-anchor="middle" >자리</text>
 <rect x="245.7" y="303.7" width="38.7" height="99.0" rx="0" fill="#66bb6a" stroke="#1b5e20" stroke-width="1.2" />
 <polyline points="270.9,238.9 270.9,190.3 116.1,190.3 116.1,256.0 90.0,256.0" fill="none" stroke="#e65100" stroke-width="2.4" stroke-linejoin="round"/>
 <polyline points="197.9,225.4 197.9,169.6 104.4,169.6 104.4,238.0 90.0,238.0" fill="none" stroke="#e65100" stroke-width="2.4" stroke-linejoin="round"/>
-<polyline points="197.9,454.0 197.9,502.6 234.0,502.6 234.0,518.8 270.9,518.8 270.9,467.5" fill="none" stroke="#e65100" stroke-width="2.4" stroke-linejoin="round"/>
-<polyline points="361.8,438.7 307.8,438.7 265.0,353.2" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linejoin="round"/>
+<polyline points="197.9,454.0 197.9,502.6 104.4,502.6 104.4,436.0 90.0,436.0" fill="none" stroke="#e65100" stroke-width="2.4" stroke-linejoin="round"/>
+<polyline points="361.8,506.2 307.8,506.2 265.0,353.2" fill="none" stroke="#1b5e20" stroke-width="3" stroke-linejoin="round"/>
 <text x="122.4" y="155.2" font-size="11" font-weight="700" fill="#e65100" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">QT② → 레인</text>
-<text x="216.0" y="207.4" font-size="11" font-weight="700" fill="#e65100" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">QT① → SCD41</text>
-<text x="210.6" y="529.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">QT③</text>
+<text x="216.0" y="207.4" font-size="11" font-weight="700" fill="#e65100" text-anchor="end" stroke="#fff" stroke-width="3" paint-order="stroke">QT① → 레인</text>
+<text x="104.4" y="522.4" font-size="11" font-weight="700" fill="#e65100" text-anchor="start" stroke="#fff" stroke-width="3" paint-order="stroke">QT③ → SCD41</text>
 <line x1="298.8" y1="218.2" x2="574.2" y2="218.2" stroke="#78909c" stroke-width="0.8" />
 <line x1="298.8" y1="238.9" x2="574.2" y2="238.9" stroke="#78909c" stroke-width="0.8" />
 <line x1="578.2" y1="218.2" x2="578.2" y2="238.9" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
@@ -106,30 +109,35 @@
 <line x1="1050.4" y1="465.6" x2="1050.4" y2="523.6" stroke="#78909c" stroke-width="0.8" />
 <line x1="1038.4" y1="519.6" x2="1050.4" y2="519.6" stroke="#37474f" stroke-width="1" marker-start="url(#arr)" marker-end="url(#arr)"/>
 <text x="1044.4" y="515.6" font-size="11" font-weight="700" fill="#0d47a1" text-anchor="middle" >테이프 1</text>
-<text x="760.0" y="581.6" font-size="15" font-weight="700" fill="#222" text-anchor="start" >QT 연결 (한 줄로 이음) — 실물 확인 필요</text>
-<rect x="760.0" y="599.6" width="118.0" height="34.0" rx="4" fill="#8d6e6322" stroke="#8d6e63" stroke-width="1.5" />
-<text x="819.0" y="621.6" font-size="12" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 (판1)</text>
-<line x1="878.0" y1="616.6" x2="940.0" y2="616.6" stroke="#e65100" stroke-width="3" />
-<text x="909.0" y="609.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT②</text>
-<rect x="940.0" y="599.6" width="118.0" height="34.0" rx="4" fill="#6a1b9a22" stroke="#6a1b9a" stroke-width="1.5" />
-<text x="999.0" y="621.6" font-size="12" font-weight="700" fill="#6a1b9a" text-anchor="middle" >SHT45</text>
-<line x1="1058.0" y1="616.6" x2="1120.0" y2="616.6" stroke="#e65100" stroke-width="3" />
-<text x="1089.0" y="609.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT③</text>
-<rect x="1120.0" y="599.6" width="118.0" height="34.0" rx="4" fill="#28359322" stroke="#283593" stroke-width="1.5" />
-<text x="1179.0" y="621.6" font-size="12" font-weight="700" fill="#283593" text-anchor="middle" >SEN6x 보드</text>
-<line x1="1238.0" y1="616.6" x2="1300.0" y2="616.6" stroke="#e65100" stroke-width="3" />
-<text x="1269.0" y="609.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT①</text>
-<rect x="1300.0" y="599.6" width="118.0" height="34.0" rx="4" fill="#2e7d3222" stroke="#2e7d32" stroke-width="1.5" />
-<text x="1359.0" y="621.6" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41 (판2)</text>
-<text x="760.0" y="663.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT② 200 mm 암-점퍼 (있는 것): 레인 칸 3 → SHT45 위. 판3–판1 경로 약 112 + 레인 칸까지 약 5</text>
-<text x="760.0" y="684.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT③ 50 mm QT-QT 양쪽 암 1개 (있는 것): SHT45 아래 ↔ SEN6x 보드 아래. 경로 약 28</text>
-<text x="760.0" y="705.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >   예비: 두 보드의 VIN·GND·SCL·SDA를 선 4가닥 (약 40 mm)으로 납땜 (3Vo는 안 이음)</text>
-<text x="760.0" y="726.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT① 200 mm 암-점퍼 (있는 것, 끝 잘라 납땜): SEN6x 보드 위 → SCD41 4핀. 경로 약 102</text>
-<text x="760.0" y="747.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 전원: 두 보드 모두 VIN = 센서 3.3V (지금 그대로)</text>
-<text x="760.0" y="768.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68 선: 보드가 옆쪽을 막으므로 보드 윗변 ↔ 판2 3.3 사이로 넘겨 GH에 꽂음 (커넥터 자리 실물 확인)</text>
-<text x="760.0" y="789.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프: 보드 윗변 쪽 5 폭 띠만 → SEN68 옆면 홈 (Y 11~42)을 테이프로 안 막음</text>
-<text x="760.0" y="810.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 보드 위 끝은 Y 55 이하 (지금 53.9): 더 높으면 접을 때 QT① 플러그가 ZE07 캔에 닿음</text>
-<text x="760.0" y="831.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 순서: ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH·QT① → ③ QT③ 다른 끝 → ④ SEN68을 곧게 내려 붙임 → ⑤ 접기</text>
+<text x="760.0" y="581.6" font-size="15" font-weight="700" fill="#222" text-anchor="start" >QT 연결 (사용자 실물 사진 2026-12-26)</text>
+<rect x="760.0" y="593.6" width="118.0" height="60.0" rx="4" fill="#8d6e6322" stroke="#8d6e63" stroke-width="1.5" />
+<text x="819.0" y="628.6" font-size="12" font-weight="700" fill="#8d6e63" text-anchor="middle" >레인 (판1)</text>
+<rect x="940.0" y="593.6" width="118.0" height="26.0" rx="4" fill="#6a1b9a22" stroke="#6a1b9a" stroke-width="1.5" />
+<text x="999.0" y="611.6" font-size="12" font-weight="700" fill="#6a1b9a" text-anchor="middle" >SHT45</text>
+<line x1="878.0" y1="606.6" x2="940.0" y2="606.6" stroke="#e65100" stroke-width="3" />
+<text x="909.0" y="601.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT②</text>
+<rect x="1120.0" y="593.6" width="118.0" height="26.0" rx="4" fill="#2e7d3222" stroke="#2e7d32" stroke-width="1.5" />
+<text x="1179.0" y="611.6" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle" >SCD41 (판2)</text>
+<line x1="1058.0" y1="606.6" x2="1120.0" y2="606.6" stroke="#e65100" stroke-width="3" />
+<text x="1089.0" y="601.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT③</text>
+<rect x="940.0" y="627.6" width="118.0" height="26.0" rx="4" fill="#28359322" stroke="#283593" stroke-width="1.5" />
+<text x="999.0" y="645.6" font-size="12" font-weight="700" fill="#283593" text-anchor="middle" >SEN6x 보드</text>
+<line x1="878.0" y1="640.6" x2="940.0" y2="640.6" stroke="#e65100" stroke-width="3" />
+<text x="909.0" y="635.6" font-size="11" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT①</text>
+<rect x="1120.0" y="627.6" width="118.0" height="26.0" rx="4" fill="#2e7d3222" stroke="#2e7d32" stroke-width="1.5" />
+<text x="1179.0" y="645.6" font-size="12" font-weight="700" fill="#2e7d32" text-anchor="middle" >SEN68</text>
+<line x1="1058.0" y1="640.6" x2="1120.0" y2="640.6" stroke="#1b5e20" stroke-width="3" />
+<text x="1089.0" y="635.6" font-size="11" font-weight="700" fill="#1b5e20" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">GH</text>
+<text x="760.0" y="677.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT② 200 mm 암-점퍼: 레인 칸 3 → SHT45 위. 경로 약 112</text>
+<text x="760.0" y="697.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT① 같은 케이블: 레인 칸 4 → SEN6x 보드 위. 경로 약 131 (실물 칸 번호 확인 필요)</text>
+<text x="760.0" y="717.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· QT③: SHT45 아래 → SCD41 4핀 (끝 잘라 납땜). 경로 약 67. SEN6x 보드 아래 QT는 빔</text>
+<text x="760.0" y="737.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 선 색은 케이블마다 다름 → 색 말고 커넥터 자리 (GND·V+·SDA·SCL)와 모듈 글자로 확인</text>
+<text x="760.0" y="757.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 전원: 두 보드 모두 VIN = 센서 3.3V (지금 그대로)</text>
+<text x="760.0" y="777.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· SEN68 선: 보드 아래의 열린 옆쪽 (Y 18~28.5)으로 나와 GH에 꽂음. 남는 선은 초록 점선 자리에 고리로 (깊이 3~20.3)</text>
+<text x="760.0" y="797.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >   면 B (판2 쪽)에 감으면 안 됨: 틈 1.0 &lt; 선 한 겹 + 천 테이프 1.4</text>
+<text x="760.0" y="817.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 테이프: 보드 윗변 쪽 5 폭 띠만 → SEN68 옆면 홈 (Y 11~42)을 테이프로 안 막음</text>
+<text x="760.0" y="837.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 보드 위 끝은 Y 55 이하 (지금 53.9): 더 높으면 접을 때 QT① 플러그가 ZE07 캔에 닿음</text>
+<text x="760.0" y="857.6" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 순서: ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH·QT① → ③ SEN68을 곧게 내려 붙임 → ④ 남는 선 정리 → ⑤ 접기</text>
 <rect x="60.0" y="813.0" width="18.0" height="14.0" rx="0" fill="#ffffff" stroke="#c62828" stroke-width="1.6" />
 <text x="85.0" y="824.0" font-size="11" font-weight="400" fill="#222" text-anchor="start" >판3 □7 구멍</text>
 <rect x="275.0" y="813.0" width="18.0" height="14.0" rx="0" fill="#1565c044" stroke="#0d47a1" stroke-width="1.6" />

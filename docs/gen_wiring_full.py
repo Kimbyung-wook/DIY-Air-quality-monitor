@@ -236,7 +236,7 @@ def board(x, y, w, h, fill, stroke, title, sub, pins):
     return ys
 
 
-SCD = board(SXc, 280, 170, 150, "#1b5e20", "#0b3d0f", "SCD41", "CO2 · 0x62", ["VCC", "GND", "SCL", "SDA"])
+SCD = board(SXc, 280, 170, 150, "#1b5e20", "#0b3d0f", "SCD41", "CO2 · 0x62", ["GND", "VDD", "SCL", "SDA"])   # 모듈 인쇄 순서 (2026-12-26 사진 확인, ~~VCC·GND~~)
 BRK = board(SXc, 470, 150, 170, "#283593", "#1a237e", "SEN6x", "브레이크아웃", ["VDD", "GND", "SDA", "SCL"])
 SHT = board(SXc, 735, 170, 150, "#4a148c", "#311b92", "SHT45", "온습도 · 0x44", ["VIN", "GND", "SCL", "SDA"])
 ZE = board(SXc, 915, 200, 160, "#455a64", "#263238", "ZE07-CO", "UART 9600 · 5V", ["Vin", "GND", "TXD", "RXD"])
