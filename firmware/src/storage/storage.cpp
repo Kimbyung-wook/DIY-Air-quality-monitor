@@ -10,6 +10,7 @@
 #include <sys/stat.h>
 
 #include "history_compact.h"
+#include "storage/evlog_store.h"
 #include "secure_store.h"
 
 namespace storage {
@@ -32,6 +33,12 @@ bool fsExists(const char* path) {
   struct stat st;
   return stat(full, &st) == 0;
 }
+
+}  // namespace
+
+bool fsMounted() { return g_fs_ok; }
+
+namespace {
 
 int fileIndex(int period) { return period == hist::k1h ? 0 : 1; }
 
@@ -337,6 +344,7 @@ bool factoryReset(float v5_scale, float v33_scale) {
     p.end();
   }
   historyErase();
+  evlog::Logger::wipe(evlogIo(), evlogStore());  // 점검 기록 파일·켬 상태 (NVS "aqevlog")
   // 전압 보정만 남긴 새 설정 (Wi-Fi·토큰 없음 → 다음 부팅은 설정 모드)
   cfg::Config c;
   c.v5_scale = v5_scale;

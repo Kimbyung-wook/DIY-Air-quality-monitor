@@ -40,6 +40,7 @@ enum class Route : uint8_t {
   Unsubscribe,
   Pair,
   I2cLog,  // GET /api/i2c_log?since=N (토큰 없음, 읽기 전용)
+  EvLog,   // GET /api/log?from=N 점검 기록 (토큰 없음, 읽기 전용. 삭제·시작·종료는 메뉴에서만)
 };
 
 Route match(const char* method, const char* path);
@@ -118,6 +119,26 @@ struct I2cLogPage {
 };
 size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap);
 
+// GET /api/log 한 쪽 (점검 기록, lib/evlog). 번호 from부터 최대 kMax개. kind는 이름 글자 (bridge가 evlog::kindName으로)
+struct EvLogRecord {
+  uint32_t seq, uptime_ms, epoch, data, last_ms;
+  uint16_t boot, count, session;
+  uint8_t arg;
+  const char* kind;
+};
+struct EvLogPage {
+  static const int kMax = 24;
+  const char* state = "off";  // "off" "running" "paused"
+  uint16_t session = 0;       // 지금(또는 마지막) 회차
+  uint32_t first = 0, end = 0;
+  uint32_t alive_epoch = 0, alive_uptime_s = 0, alive_boot = 0;  // 마지막 동작 시각 (10분마다 저장)
+  int n = 0;
+  EvLogRecord rec[kMax];
+};
+// {"state":,"session":,"first":,"end":,"last_alive":{"epoch","uptime_s","boot"},
+//  "records":[[seq,session,boot,uptime_ms,epoch,"kind",arg,data,count,last_ms]…],"next":,"more":}
+size_t buildEvLog(const EvLogPage& p, char* out, size_t cap);
+
 struct InfoExtra {
   const char* reset_reason = "unknown";
   uint32_t boot_count = 0;
@@ -174,6 +195,7 @@ struct Request {
   const char* remote_ip = "";
   uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
   const char* since = nullptr;      // GET /api/i2c_log?since= 값 (없으면 nullptr)
+  const char* from = nullptr;       // GET /api/log?from= 값 (없으면 nullptr = 처음부터)
 };
 
 // 토큰 오답 제한 (REQ-SEC-09, DES-SEC-03, DEC-SEC-05): 60초 안에 5번 넘게 틀리면 60초 동안 🔒 요청 429.
@@ -233,6 +255,13 @@ class Backend {
     (void)has_since;
     (void)since;
     (void)now_ms;
+    (void)p;
+    return false;
+  }
+  // GET /api/log: has_from false면 남은 것 처음부터. 지원 안 하면 false (404)
+  virtual bool evLog(bool has_from, uint32_t from, EvLogPage* p) {
+    (void)has_from;
+    (void)from;
     (void)p;
     return false;
   }

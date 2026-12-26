@@ -186,6 +186,7 @@ Route match(const char* method, const char* path) {
     return post ? Route::Subscribe : del ? Route::Unsubscribe : Route::MethodNotAllowed;
   if (strcmp(path, "/api/pair") == 0) return post ? Route::Pair : Route::MethodNotAllowed;
   if (strcmp(path, "/api/i2c_log") == 0) return get ? Route::I2cLog : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/log") == 0) return get ? Route::EvLog : Route::MethodNotAllowed;
   return Route::NotFound;
 }
 
@@ -436,6 +437,35 @@ size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
     ++written;
   }
   const uint32_t next = p.from + static_cast<uint32_t>(written);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
+// GET /api/log (ArduinoJson 없이 버퍼에 바로). 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
+size_t buildEvLog(const EvLogPage& p, char* out, size_t cap) {
+  static const size_t kTail = 64;
+  if (cap < 256) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap, "{\"state\":\"%s\",\"session\":%u,\"first\":%lu,\"end\":%lu,\"last_alive\":{\"epoch\":%lu,\"uptime_s\":%lu,\"boot\":%lu},\"records\":[",
+      p.state ? p.state : "off", p.session, static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end),
+      static_cast<unsigned long>(p.alive_epoch), static_cast<unsigned long>(p.alive_uptime_s),
+      static_cast<unsigned long>(p.alive_boot)));
+  int written = 0;
+  for (int i = 0; i < p.n; ++i) {
+    const EvLogRecord& r = p.rec[i];
+    char line[128];
+    const int k = snprintf(line, sizeof line, "%s[%lu,%u,%u,%lu,%lu,\"%s\",%u,%lu,%u,%lu]", written ? "," : "",
+                           static_cast<unsigned long>(r.seq), r.session, r.boot, static_cast<unsigned long>(r.uptime_ms),
+                           static_cast<unsigned long>(r.epoch), r.kind ? r.kind : "?", r.arg,
+                           static_cast<unsigned long>(r.data), r.count, static_cast<unsigned long>(r.last_ms));
+    if (k <= 0 || n + static_cast<size_t>(k) + kTail >= cap) break;
+    memcpy(out + n, line, static_cast<size_t>(k));
+    n += static_cast<size_t>(k);
+    ++written;
+  }
+  const uint32_t next = written ? p.rec[written - 1].seq + 1 : p.end;
   const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
                          next < p.end ? "true" : "false");
   if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
@@ -785,6 +815,14 @@ Response Service::handle(const Request& q) {
       I2cLogPage p;  // 약 1KB (루프 태스크 스택)
       if (!b_->i2cLog(has, since, q.now_ms, &p)) return error(404, "not found");
       return json(200, buildI2cLog(p, buf_, sizeof buf_));
+    }
+    case Route::EvLog: {
+      uint32_t from = 0;
+      const bool has = q.from != nullptr;
+      if (has && !parseSince(q.from, &from)) return error(400, "from은 0 이상의 정수");
+      EvLogPage p;  // 약 0.9KB (루프 태스크 스택)
+      if (!b_->evLog(has, from, &p)) return error(404, "not found");
+      return json(200, buildEvLog(p, buf_, sizeof buf_));
     }
     case Route::SettingsPost: {
       cfg::Config c = b_->config();
