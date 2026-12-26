@@ -329,6 +329,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 시간 상한: 선이 LOW면 ping 안 하고 선만 기록. ping 실패 뒤 선이 LOW가 되면 남은 ping 중단 → 정상 약 1ms, 최악 Wire 시간 제한 50ms 1번. 루프 워치독 5초·화면·터치 영향 없음
 - 사건 기록 `lib/sensors/i2c_log.h`: 8B × 512칸 (4KB), 번호는 부팅 뒤 0부터. 0.5초 점검만이면 256초 분량. 공개 함수 `SensorHub::logEvent(now, kind, arg, data, problem)`
 - 내보냄: `/api/info` `i2c_scan`, `GET /api/i2c_log` (DES-NET-03)
+- I2C 속도 (REQ-SEN-22, DEC-SEN-13, ea10cca·8a3040f): 25·50·100 kHz, 설정 태그 28 `i2c_khz` (0 = 빌드 기본 `AQ_I2C_HZ`), `WireBus::setHz`로 복구·선 점검 뒤에도 같은 속도, `/api/info` `i2c_scan.khz` 읽기만, 바꾸면 점검 기록 `i2c_speed`. 화면 I2C 상태/설정 (REQ-UI-72): 센서 줄 "SHT45 (ID 0x44)"·"시리얼 XXXX", 장치 연결·복구 한 줄, 문구 `lib/ui/i2c_text.h`, 드라이버 `I2cDeviceInfo` model·serial
 - 시험 native: 간격 전환·복귀, 미연결 센서 제외, 선 LOW면 ping 안 함, ping 중 버스 끊김, 드라이버 CRC → 빠름, 팬 세정 구간, 부팅 첫 항목, 선 LOW 시작·풀림, 재시작·상태, 고리 버퍼 번호·놓침·재시작, `test_hub_i2c_patrol*`
 
 ## 3. 전원 (PWR)
@@ -1101,7 +1102,9 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 터치 이벤트를 받아 화면을 전환하는 상태 머신.
 
-만족: REQ-UI-15·21·22·24·27·28·29·31·32·62·64·67 · 결정: DEC-UI-10·51·53·55
+만족: REQ-UI-15·21·22·24·27·28·29·31·32·62·64·67·71 · 결정: DEC-UI-10·51·53·55·57
+
+- 일반·개발자 메뉴 (REQ-UI-71, DEC-UI-57, ae9a368): 제목 누름 영역 `kMenuTitle` x 70~239, y 0~21 ([< 메인] 바로 오른쪽), 누르는 동안 파랑 알약, ⇄는 선으로 그림. 일반 336px (38px 스크롤), 개발자 274px (스크롤 없음). 메인에서 열면 일반, 돌아오면 들어온 쪽·스크롤 위치. 그림 `docs/ui/menu.png`·`menu_dev.png`·`menu_dev_title_pressed.png`
 
 - `lib/ui/menu`: 터치 이벤트 → 화면 전환
 - `lib/ui/touch_layout.h`: 시뮬레이터와 같은 좌표, 누름 영역 최소 크기는 REQ-UI-32 (폭 30·높이 22, 메뉴 줄 28, 2초 버튼 88×34)
@@ -1242,7 +1245,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
-| `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`lost`·`log_*` |
+| `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
 | `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
@@ -1645,7 +1648,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 만족: REQ-DATA-13, REQ-UI-69, REQ-DATA-05 · 결정: DEC-DATA-08, DEC-NET-10
 
-- 저장하는 것: 통신 오류 (`err`), 문제 있는 `scan`, `recover`, `restart`, `state`, `line`, `mode`, `status`, `fan`, `action`, `boot` (리셋 이유·부팅 횟수), `wifi`·`hub` (연결·끊김), `heap` (여유 힙 새 최저, 4KB 이상 내려갈 때), `clock` (맞추기 전·뒤 epoch, 출처 허브/화면), `lost`, 전환 `log_start`·`log_pause`·`log_resume`·`log_stop`
+- 저장하는 것: 통신 오류 (`err`), 문제 있는 `scan`, `recover`, `restart`, `state`, `line`, `mode`, `status`, `fan`, `action`, `boot` (리셋 이유·부팅 횟수), `wifi`·`hub` (연결·끊김), `heap` (여유 힙 새 최저, 4KB 이상 내려갈 때), `clock` (맞추기 전·뒤 epoch, 출처 허브/화면), `i2c_speed` (Kind 41, 전·새 kHz, 분류 I2C 선, ea10cca), `lost`, 전환 `log_start`·`log_pause`·`log_resume`·`log_stop`
   - 안 하는 것: 측정값·주기 요약, 정상 스캔, `co2`
   - 사건 이름은 `/api/i2c_log`와 같은 글자 (값 0~11은 `sensors::I2cEv`와 같음)
 - 한 줄 = 고정 **32바이트** (버전 2·CRC): seq u32, session u16, boot u16, uptime_ms u32, epoch u32 (0 = 모름), kind u8, arg u8, data u32, count u16, last_ms u32

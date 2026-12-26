@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
 | 실물 부분 확인 | 28 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 14 |
-| 실물 미확인 | 103 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 9 |
+| 실물 미확인 | 106 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 12 |
 | 설계 | 36 | 설계 초안 5: 4, 설계 17, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -28,10 +28,10 @@
 | 영역 | 확인 | 부분 | 미확인 | 설계 | 미검증 | 검증 | 폐기 |
 |---|---|---|---|---|---|---|---|
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 1 | 6 | 1 | 0 | 2 | 0 |
-| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 14 | 0 | 0 | 0 | 1 |
+| [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 19 | 0 | 0 | 3 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 41 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 43 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
@@ -128,6 +128,7 @@
 | REQ-SEN-19 | DES-SEN-06 | DEC-SEN-11 | lib/sensors/sht45_driver (가열·5분 보류), lib/bridge/temp_select.h (`pickTemperature`), lib/ui/sensor_functions (`heatDryNote`) | test_sensors (5분 보류), test_bridge (대체·안내 여섯 경우) | VER-SEN-19 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-SEN-20 | DES-SEN-06, DES-NET-03 | DEC-SEN-11 | lib/sensors/scd41_driver (간격·ASC), lib/ui/settings_model.h·lib/settings/config.cpp (`scd41_fast`·`scd41_asc`, 태그 26·27) | test_sensors, test_settings (0.4.0 저장값 읽기) | VER-SEN-20 (T·M) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-SEN-21 | DES-SEN-07, DES-NET-03 | DEC-SEN-12 | lib/sensors/sensor_hub (`patrolI2c`), lib/sensors/i2c_log.h, lib/api (`buildI2cLog`, `i2c_scan`), firmware/tools/soak_log.py | test_sensors (`test_hub_i2c_patrol*`, 간격 전환·고리 버퍼), test_api (i2c_log 형식·since·최악 크기) | VER-SEN-21 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 팬 청소 때 0.5초 → 60초 복귀, 2026-12-25)[^sen-21] |
+| REQ-SEN-22 | DES-SEN-07, DES-DATA-02, DES-NET-03 | DEC-SEN-13 | lib/ui/settings_model.h (`i2c_khz`·`kI2cKhzChoices`), lib/settings (태그 28), src/sensors/arduino_sensors (`WireBus::setHz`·`i2cHz`), src/main.cpp, lib/evlog (`I2cSpeed`), lib/api (`i2c_scan.khz`) (ea10cca·8a3040f) | test_settings, test_menu, test_ui, test_evlog, test_api, test_render | VER-SEN-22 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
 | REQ-SEN-90 | — | — | — | — | — | 폐기 → REQ-SEN-03 (2026-12-05) |
 
 ## 3. 전원 (PWR)
@@ -249,6 +250,8 @@
 | REQ-UI-67 | DES-UI-02 | DEC-UI-55 | lib/ui/sensor_functions, lib/ui/menu, src/display/screen_functions.cpp | test_menu (이동·막힘·2초 누름·설정·복귀 시간), 시뮬레이터 fn_*.png | VER-UI-67 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-69 | DES-DATA-03, DES-UI-01 | DEC-DATA-08 | lib/ui (`Page::EventLog`·`EventLogView`, 상태별 버튼, 필터·정렬, 끌기·쪽 넘김), src/display, src/app (`EvlogCtl` 쪽 캐시 96줄) (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a) | test_menu, test_render | VER-UI-69 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 0.4.1-0638: 시작·메뉴 상태, 중지·재시작·종료, 기록 보기 종류·순서·스와이프, 2026-12-26)[^evlog-hw] |
 | REQ-UI-70 | DES-NET-05, DES-UI-01 | DEC-NET-10 | lib/ui (`Page::Clock`, `stepClock`), lib/net_logic (`ClockKeeper`, 출처 None/Manual/Hub), src/net (`setClockManual`) (29f1e9e·6b5ae58·916b0ce·3cd096a, 메뉴 줄 "YY.MM.DD/HH:MM:SS" ba9629c) | test_menu, test_net, test_render | VER-UI-70 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 0.4.1-0638: 시각 설정 열기, 2026-12-26)[^evlog-hw] |
+| REQ-UI-71 | DES-UI-02, DES-UI-01 | DEC-UI-57, DEC-UI-35 | lib/ui/menu (일반·개발자 줄 목록, 제목 탭), lib/ui/touch_layout.h (`kMenuTitle`), src/display/screens.cpp (`drawMenu`) (ae9a368) | test_menu, test_render | VER-UI-71 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
+| REQ-UI-72 | DES-SEN-07, DES-UI-01 | DEC-SEN-13 | lib/ui/i2c_text.h, lib/sensors/sensor_hub (`I2cDeviceInfo` model·serial), src/display/screen_sensors.cpp (ea10cca·8a3040f) | test_ui (`test_i2c_status_text`), test_sensors, test_render (`test_i2c_rows_fit`) | VER-UI-72 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
 | REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
