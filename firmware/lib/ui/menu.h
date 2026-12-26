@@ -5,6 +5,7 @@
 // 그래프: 가로로 끌면 손가락을 따라 시간 이동, 오른쪽 = 과거 (REQ-UI-51, DEC-UI-43), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
 //        위 버튼으로 10분/1시간/24시간 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
+//      제목을 누르면 일반 메뉴 ↔ 개발자 메뉴 (사용자 2026-12-26). 메인에서 열면 늘 일반, 하위 화면에서는 들어온 쪽·스크롤 자리로
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
 // 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드, 점검 기록 삭제)은 버튼을 2초 누름(LongPress)으로만
 // 화면이 꺼지면 메인으로 돌아가고 편집 중이던 값은 버림
@@ -63,7 +64,7 @@ constexpr FnRow fnRowOf(Page p) { return static_cast<FnRow>(static_cast<int>(p) 
 static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFnGroupFirst[layout::kFnGroupCount] == kFnRowCount,
               "센서 기능 화면 순서");
 
-// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 분류별로 통신 → 화면 → 센서 → 기타.
+// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
 enum class MenuItem : uint8_t {
   // 통신
@@ -74,15 +75,18 @@ enum class MenuItem : uint8_t {
   MainLayout,  // 메인 화면 구성 (B6, 2026-12-06: 화면 설정 안에서 메뉴 첫 단계로)
   TouchCal,
   // 센서
-  Sensors,
   Thresholds,
   Co2Calibration,
   Altitude,
+  // 기타
+  Clock,
+  // --- 여기부터 개발자 메뉴 (layout::kMenuDevGroup) ---
+  // 센서
+  Sensors,
   TempSource,
   I2cScan,
   SensorFn,
   // 기타
-  Clock,
   EventLog,
   Info,
   FontSizes,
@@ -92,14 +96,16 @@ enum class MenuItem : uint8_t {
 
 static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
                   layout::kMenuGroupFirst[1] == static_cast<int>(MenuItem::Display) &&
-                  layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Sensors) &&
+                  layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Thresholds) &&
+                  layout::kMenuGroupFirst[layout::kMenuDevGroup] == static_cast<int>(MenuItem::Sensors) &&
                   layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Clock) &&
+                  layout::kMenuGroupFirst[5] == static_cast<int>(MenuItem::EventLog) &&
                   layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
               "메뉴 분류 경계");
 
 const char* menuLabel(MenuItem item);
 
-// 메뉴 분류 머리줄 이름 (0 통신, 1 화면, 2 센서, 3 기타)
+// 메뉴 분류 머리줄 이름 (일반: 0 통신, 1 화면, 2 센서, 3 기타 / 개발자: 4 센서, 5 기타)
 const char* menuGroupLabel(int group);
 
 // [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 센서 기능 하위 → 센서 기능, 그 밖의 하위 화면 → 메뉴.
@@ -175,7 +181,7 @@ class Menu {
   // 그래프가 관성으로 미끄러지는 중 (B3)
   bool graphGliding() const { return glide_v_ != 0.0f; }
 
-  // 스크롤 화면(센서 값)의 내용 높이. 화면 그리기가 알려 준다 (스크롤 한계 계산). 메뉴는 layout::kMenuContentH
+  // 스크롤 화면(센서 값)의 내용 높이. 화면 그리기가 알려 준다 (스크롤 한계 계산). 메뉴는 layout::menuContentH
   void setScrollContentHeight(int h) { content_h_ = h; clampScroll(); }
 
   // 백라이트를 PWM으로 못 하면 (3.3V 고정) 밝기 −/+를 막는다 (화면에서도 숨김)
@@ -217,6 +223,8 @@ class Menu {
   void replaceSettings(const Settings& s) { settings_ = s; }
 
   Page page() const { return page_; }
+  // 메뉴 화면이 개발자 메뉴인지 (제목 탭으로 바뀜). 하위 화면에 있는 동안은 돌아갈 쪽
+  bool devMenu() const { return menu_dev_; }
   // 상태바 아이콘으로 연 Wi-Fi·허브 연결 화면이면 true: [< 메인]으로 메인에 돌아감 (REQ-UI-42, DEC-UI-33)
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
@@ -286,7 +294,8 @@ class Menu {
   int main_page_ = 0;
   void onGraphDrag(const touch::Event& ev);
   int scroll_ = 0;
-  int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때 0
+  int menu_scroll_ = 0;  // 메뉴 목록 스크롤: 하위 화면에서 돌아와도 유지, 메인에서 열 때·일반 ↔ 개발자를 바꿀 때 0
+  bool menu_dev_ = false;  // 개발자 메뉴: 하위 화면에서 돌아와도 유지, 메인에서 열 때·화면이 꺼질 때 일반
   int content_h_ = 0;
   int frc_ppm_ = kFrcDefaultPpm;
   int altitude_edit_ = 0;
