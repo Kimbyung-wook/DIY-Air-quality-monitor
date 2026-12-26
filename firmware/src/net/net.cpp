@@ -16,6 +16,7 @@
 
 #include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S는 partitions_aq_4mb.csv 앱 칸 두 개로 1 (DEC-NET-07)
 #include "aq_util.h"  // epochValid
+#include "view_page.h"  // 실시간 웹 화면 (web/view.html, tools/web_gen.py)
 
 // 시각 출처를 소프트 재시작 뒤에도 이어 가려고 RTC 메모리에 (전원을 끄면 지워짐 = 시계도 없어짐). 위 24비트 표시 + 출처
 RTC_NOINIT_ATTR static uint32_t g_rtc_clock_src;
@@ -31,7 +32,24 @@ char g_host_name[11] = "aqmon";
 Host* g_host = nullptr;
 api::Service* g_api = nullptr;
 const char* g_fw = "?";
-WebServer g_server(80);
+
+// WebServer는 연결을 하나씩만 잡고, 요청을 안 보내는 연결을 5초(HTTP_MAX_DATA_WAIT) 기다림. 브라우저는 안 쓸 연결을 미리
+// 여는 일이 있어 그동안 허브(제한 시간 5초)와 다른 휴대폰이 밀림 → 기다리는 연결이 또 있으면 1초 뒤 놓아 줌.
+// 요청은 연결하자마자 오므로 (모뎀 절전 지연도 0.3초쯤) 정상 요청은 걸리지 않음
+class Server : public WebServer {
+ public:
+  explicit Server(int port) : WebServer(port) {}
+  void dropIdle() {
+    if (_currentStatus != HC_WAIT_READ || millis() - _statusChange < kIdleMs || _currentClient.available() > 0) return;
+    if (!_server.hasClient()) return;
+    _currentClient = WiFiClient();  // 닫힘
+    _currentStatus = HC_NONE;
+  }
+
+ private:
+  static constexpr uint32_t kIdleMs = 1000;
+};
+Server g_server(80);
 DNSServer g_dns;
 net::WifiLogic g_logic;
 net::PushQueue g_push;
@@ -219,17 +237,14 @@ net::BoundedSend::Next writeBounded(WiFiClient& cl, const char* head, size_t hn,
 
 // API 응답 (상태 줄·Content-Length·Connection: close, 429면 Retry-After). WebServer send_P 대신 직접 써서 막히는 시간을 제한.
 // 핸들러가 send하지 않으면 WebServer는 응답을 더 쓰지 않음 (_finalizeResponse는 chunked일 때만)
-void sendApiResponse(const api::Response& r) {
-  const size_t len = strlen(r.body);
-  char head[192];
-  const size_t h = api::buildResponseHead(r, len, head, sizeof head);
+void sendBounded(const char* head, size_t h, const char* body, size_t len) {
   WiFiClient cl = g_server.client();
   if (h == 0) {  // 머리가 안 들어감 (일어나지 않음): 연결만 닫음
     cl.stop();
     return;
   }
   size_t sent = 0;
-  const net::BoundedSend::Next nx = writeBounded(cl, head, h, r.body, len, net::BoundedSend::kBudgetMs, &sent);
+  const net::BoundedSend::Next nx = writeBounded(cl, head, h, body, len, net::BoundedSend::kBudgetMs, &sent);
   g_http_stats.count(nx);
   if (nx == net::BoundedSend::Next::Done) return;
   uint32_t skipped = 0;
@@ -239,6 +254,19 @@ void sendApiResponse(const api::Response& r) {
                   static_cast<unsigned>(h + len), static_cast<unsigned>(heap_caps_get_free_size(kHeap8)),
                   static_cast<unsigned long>(g_http_stats.failures()), static_cast<unsigned long>(skipped));
   cl.stop();
+}
+
+void sendApiResponse(const api::Response& r) {
+  const size_t len = strlen(r.body);
+  char head[192];
+  sendBounded(head, api::buildResponseHead(r, len, head, sizeof head), r.body, len);
+}
+
+// 실시간 웹 화면 (보기 전용): 플래시의 gzip을 그대로 소켓에 (우리 쪽 힙 복사 없음). 값은 페이지가 /api/status로 가져감
+void sendView() {
+  char head[640];
+  sendBounded(head, net::buildViewHead(web::kViewGzLen, web::kViewCsp, head, sizeof head),
+              reinterpret_cast<const char*>(web::kViewGz), web::kViewGzLen);
 }
 
 void handleAll() {
@@ -261,23 +289,24 @@ void handleAll() {
     if (g_server.hasArg("since")) q.since = since.c_str();
     const String from = g_server.arg("from");  // GET /api/log?from=N
     if (g_server.hasArg("from")) q.from = from.c_str();
+    q.viewer = g_server.hasArg("view");  // 웹 화면: 허브 폴링으로 세지 않음
     sendApiResponse(g_api->handle(q));
     return;
   }
-  if (g_st.ap_active) {
-    if (uri == "/save" && g_server.method() == HTTP_POST) {
-      handleSave();
-    } else if (uri == "/") {
-      servePortal();
-    } else {  // 캡티브 포털: 폰의 연결 확인 요청을 설정 페이지로
+  const HTTPMethod m = g_server.method();
+  switch (net::pageFor(g_st.ap_active, m == HTTP_GET, m == HTTP_POST, uri.c_str())) {
+    case net::Page::View:
+      // 설정 모드 10분은 페이지를 열 때만 다시 셈 (자동 갱신은 세지 않음 → 켜 둔 화면이 AP를 계속 열어 두지 않게)
+      if (g_st.ap_active) g_logic.onPortalActivity(millis());
+      sendView();
+      return;
+    case net::Page::Portal: servePortal(); return;
+    case net::Page::Save: handleSave(); return;
+    case net::Page::Redirect:  // 캡티브 포털: 폰의 연결 확인 요청을 설정 페이지로
       g_server.sendHeader("Location", String("http://") + WiFi.softAPIP().toString() + "/");
       g_server.send(302, "text/plain", "");
-    }
-    return;
-  }
-  if (uri == "/") {
-    g_server.send(200, "text/plain; charset=utf-8", String(g_host_name) + ": GET /api/status, /api/info, /api/settings");
-    return;
+      return;
+    default: break;
   }
   // 모르는 경로: 누가 부르는지 볼 수 있게 시리얼에 (예: favicon, 옛 경로)
   Serial.printf("[http] 404 %s %s (%s)\n", methodName(g_server.method()), uri.c_str(),
@@ -503,6 +532,7 @@ void loop(uint32_t now_ms) {
   const bool up = g_logic.enabled() && WiFi.status() == WL_CONNECTED;
   apply(g_logic.poll(hasCreds(), up, now_ms));
   if (g_st.ap_active) g_dns.processNextRequest();
+  g_server.dropIdle();
   g_server.handleClient();
 
   if (up && !g_services_up) startServices();

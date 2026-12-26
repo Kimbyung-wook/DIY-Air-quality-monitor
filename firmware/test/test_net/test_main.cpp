@@ -158,6 +158,7 @@ void test_html_escape_and_portal_page() {
   TEST_ASSERT_NULL(strstr(page, "<evil>"));
   TEST_ASSERT_NOT_NULL(strstr(page, "old-ssid"));
   TEST_ASSERT_NOT_NULL(strstr(page, "action=/save"));
+  TEST_ASSERT_NOT_NULL(strstr(page, "<a href=/view>측정값 보기</a>"));
   TEST_ASSERT_NOT_NULL(strstr(page, "비밀번호가 짧음"));
   // 버퍼가 작아도 넘치지 않음
   char tiny[100];

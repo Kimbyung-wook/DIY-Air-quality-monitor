@@ -192,6 +192,14 @@ void test_status_json_matches_schema() {
     TEST_ASSERT_TRUE_MESSAGE(found, k);
   }
   TEST_ASSERT_EQUAL_STRING("192.168.0.10", b.polled_by);
+  // 웹 화면(?view=1)은 같은 응답이지만 허브 폴링으로 세지 않음 (허브 아이콘이 휴대폰 때문에 켜지지 않게)
+  b.polled_by[0] = '\0';
+  Request view;
+  view.path = "/api/status";
+  view.remote_ip = "192.168.0.77";
+  view.viewer = true;
+  TEST_ASSERT_EQUAL(200, s.handle(view).status);
+  TEST_ASSERT_EQUAL_STRING("", b.polled_by);
   TEST_ASSERT_NULL(strstr(r.body, "NaN"));
 }
 

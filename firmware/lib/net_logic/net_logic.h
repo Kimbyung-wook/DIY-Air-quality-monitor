@@ -270,6 +270,14 @@ struct ScanEntry {
 size_t buildPortalPage(const ScanEntry* nets, int n, const char* ap, const char* current_ssid, const char* msg,
                        char* out, size_t cap);
 
+// --- 웹 화면 주소 (0.4.1, 사용자 2026-12-26 실시간 웹 화면) ---
+// /api/ 밖의 요청을 어디로 보낼지. 설정 모드(AP)에서는 "/"가 설정 페이지 그대로, "/view"만 측정값 화면.
+// 평소(집 Wi-Fi·핫스팟)에는 "/"와 "/view" 둘 다 측정값 화면
+enum class Page : uint8_t { View, Portal, Save, Redirect, NotFound };
+Page pageFor(bool ap_active, bool is_get, bool is_post, const char* path);
+// 측정값 화면 응답 머리 (gzip, CSP·nosniff, 캐시 안 함). 길이, cap이 모자라면 0
+size_t buildViewHead(size_t body_len, const char* csp, char* out, size_t cap);
+
 // --- 제한 시간 송신 (0.3.2) --------------------------------------------------------------
 // 메모리가 모자라 lwIP가 송신 버퍼를 못 주면 send()가 EAGAIN을 돌려줌. Arduino WiFiClient::write는 그때
 // select 1초 × 최대 10번을 기다려 loop를 막고, 쌓이면 loop 워치독(5초)으로 재부팅됨 (0.3.1 기기).
