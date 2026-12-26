@@ -484,6 +484,13 @@ void test_save_png() {
     shot(d, "menu_scrolled");
   }
   {
+    Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
+    d.open(ui::MenuItem::Sensors);
+    d.event(touch::EventType::Drag, 120, 200, 1000);
+    d.drawFull(normal);
+    shot(d, "sensors_top");
+  }
+  {
     Device d;
     d.open(ui::MenuItem::SensorFn);
     TEST_ASSERT_TRUE(d.menu.page() == ui::Page::SensorFn);
