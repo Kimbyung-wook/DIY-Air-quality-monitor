@@ -83,6 +83,7 @@ Page parentOf(Page p) {
     case Page::Menu: return Page::Main;
     case Page::ThrEdit: return Page::Thresholds;
     case Page::Sleep: return Page::Display;
+    case Page::EventLogView: return Page::EventLog;
     default: return Page::Menu;  // 메뉴의 하위 화면
   }
 }
@@ -101,6 +102,8 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C ID 스캔";
     case MenuItem::SensorFn: return "센서 기능";
+    case MenuItem::Clock: return "시각 설정";
+    case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
     case MenuItem::FontSizes: return "글자 크기 보기";
     case MenuItem::Reboot: return "재부팅";
@@ -153,6 +156,7 @@ bool Menu::isHoldButton(int x, int y) const {
       return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Reboot: return layout::kRebootRun.contains(x, y);
+    case Page::EventLog: return logCanErase() && layout::kLogErase.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
   }
@@ -197,6 +201,9 @@ Action Menu::onTouch(const touch::Event& ev) {
       } else if (page_ == Page::Sensors || page_ == Page::FontSizes) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
+      } else if (page_ == Page::EventLogView) {
+        scroll_ -= ev.dy;
+        moveLogWindow();
       } else if (page_ == Page::Menu) {
         menu_scroll_ -= ev.dy;
         clampScroll();
@@ -267,6 +274,13 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::Token: go(Page::Token); break;
           case MenuItem::TempSource: go(Page::TempSource); break;
           case MenuItem::TouchCal: go(Page::TouchCal); break;
+          case MenuItem::Clock: {
+            const uint32_t from = epoch_ != 0 ? epoch_ : log_last_epoch_;
+            clock_edit_ = from != 0 ? clampClock(localDateTime(from, tz_offset_min_)) : LocalDateTime();
+            go(Page::Clock);
+            break;
+          }
+          case MenuItem::EventLog: go(Page::EventLog); break;
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
           case MenuItem::Reboot: go(Page::Reboot); break;
@@ -395,6 +409,47 @@ Action Menu::onTap(int x, int y) {
       }
       break;
 
+    case Page::Clock:
+      if (layout::kFooterLeft.contains(x, y)) {
+        go(Page::Menu);  // 취소: 시계 그대로
+      } else if (layout::kFooterRight.contains(x, y)) {
+        a.type = ActionType::SetClock;
+        a.epoch = utcEpoch(clock_edit_, tz_offset_min_);
+        go(Page::Menu);
+      } else {
+        return onAdjust(x, y, 1);
+      }
+      break;
+
+    case Page::EventLog:  // [삭제]는 탭으로 실행 안 함 (2초 누름만)
+      if (logCanView() && layout::kLogOpen.contains(x, y)) {
+        go(Page::EventLogView);
+        log_req_.filter = LogFilter::All;
+        log_req_.newest_first = true;
+        reloadLog();
+      } else if (log_state_ == LogState::Off) {
+        if (logCanStart() && layout::kLogStart.contains(x, y)) a.type = ActionType::LogStart;
+      } else if (layout::kLogPause.contains(x, y)) {
+        a.type = log_state_ == LogState::Running ? ActionType::LogPause : ActionType::LogResume;
+      } else if (layout::kLogStop.contains(x, y)) {
+        a.type = ActionType::LogStop;
+      }
+      break;
+
+    case Page::EventLogView:
+      for (int i = 0; i < kLogFilterCount; ++i)
+        if (layout::kLogFilterBtn[i].contains(x, y)) {
+          log_req_.filter = static_cast<LogFilter>(i);
+          reloadLog();  // 같은 것을 다시 눌러도 새로 읽음
+          return a;
+        }
+      if (layout::kLogNewest.contains(x, y) || layout::kLogOldest.contains(x, y)) {
+        log_req_.newest_first = layout::kLogNewest.contains(x, y);
+        reloadLog();
+        return a;
+      }
+      return onAdjust(x, y, 1);
+
     case Page::Wifi:
       if (wifi_setup_active_) {
         a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
@@ -490,6 +545,22 @@ Action Menu::onAdjust(int x, int y, int mult) {
       if (layout::kBigMinus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, -1, kAltitudeRange, mult);
       else if (layout::kBigPlus.contains(x, y)) altitude_edit_ = stepped(altitude_edit_, 1, kAltitudeRange, mult);
       break;
+    case Page::Clock:
+      for (int i = 0; i < kClockFieldCount; ++i) {
+        const int dir = layout::clockMinus(i).contains(x, y) ? -1 : (layout::clockPlus(i).contains(x, y) ? 1 : 0);
+        if (dir == 0) continue;
+        const ClockField f = static_cast<ClockField>(i);
+        clock_edit_ = stepClock(clock_edit_, f, dir * (f == ClockField::Minute ? mult : 1));  // 빠른 반복은 분만 10칸씩
+        break;
+      }
+      break;
+    case Page::EventLogView: {  // 한 쪽씩, 빠른 반복은 10쪽씩 (기록이 많을 때)
+      const int dir = layout::kLogPageUp.contains(x, y) ? -1 : (layout::kLogPageDown.contains(x, y) ? 1 : 0);
+      if (dir == 0) break;
+      scroll_ += dir * mult * layout::kLogPageRows * layout::kLogRowH;
+      moveLogWindow();
+      break;
+    }
     case Page::ThrEdit:
       if (layout::kThrMinus.contains(x, y)) adjustThreshold(-1, mult);
       else if (layout::kThrPlus.contains(x, y)) adjustThreshold(1, mult);
@@ -520,6 +591,7 @@ Action Menu::onLongPress(int x, int y) {
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
     case Page::Info: a.type = ActionType::FactoryReset; break;
     case Page::Reboot: a.type = ActionType::Reboot; break;
+    case Page::EventLog: a.type = ActionType::LogErase; break;
     default: break;
   }
   return a;
@@ -617,6 +689,42 @@ bool Menu::setFunctions(const sensors::FunctionsView& v) {
   // 진행 중에는 메인으로 돌아가지 않고, 끝난 뒤 결과를 볼 시간을 둠
   if (isFnPage(page_) && v.status.state == sensors::ActionState::Running) last_input_ms_ = now_ms_;
   return changed && (page_ == Page::SensorFn || isFnPage(page_));
+}
+
+void Menu::setDeviceStatus(const Snapshot& s, int tz_offset_min) {
+  epoch_ = s.epoch;
+  log_last_epoch_ = s.log_last_epoch;
+  tz_offset_min_ = tz_offset_min;
+  log_state_ = s.log_state;
+  log_fs_ok_ = s.log_fs_ok;
+  log_has_data_ = s.log_records > 0 || s.log_bytes > 0;
+}
+
+void Menu::reloadLog() {
+  ++log_req_.generation;
+  log_req_.offset = 0;
+  log_total_ = 0;  // 새로 읽을 때까지 모름
+  scroll_ = 0;
+}
+
+void Menu::moveLogWindow() {
+  const int view = layout::kHeight - layout::kLogTop;
+  const int content = static_cast<int>(log_total_) * layout::kLogRowH;
+  scroll_ = clampi(scroll_, 0, content > view ? content - view : 0);
+  // 보이는 줄 [first, last)와 바로 앞줄 하나(회차 경계 판정)가 읽은 쪽 안에 있으면 그대로
+  const int total = static_cast<int>(log_total_);
+  const int first = clampi(scroll_ / layout::kLogRowH - 1, 0, total);
+  const int last = clampi((scroll_ + view + layout::kLogRowH - 1) / layout::kLogRowH, 0, total);
+  const int off = static_cast<int>(log_req_.offset);
+  if (first >= off && last <= off + kLogRowsMax) return;
+  log_req_.offset = static_cast<uint32_t>(clampi((first + last - kLogRowsMax) / 2, 0, total > kLogRowsMax ? total - kLogRowsMax : 0));
+}
+
+bool Menu::setLogRows(const LogRows& r) {
+  if (page_ != Page::EventLogView || r.generation != log_req_.generation || r.total == log_total_) return false;
+  log_total_ = r.total;
+  moveLogWindow();
+  return true;
 }
 
 bool Menu::menuTimeoutExempt() const {

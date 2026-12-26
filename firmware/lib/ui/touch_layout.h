@@ -44,12 +44,12 @@ inline Rect periodButton(int i) { return Rect{4 + i * 78, 24, 74, 22}; }
 constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
 constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
-// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 15개 (28px, 30px 간격).
+// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 17개 (28px, 30px 간격).
 // 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
-// 내용(516px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
+// 내용(576px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 12, 15};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 12, 17};
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
@@ -140,6 +140,26 @@ constexpr Rect kHubToggle{168, 26, 60, 24};
 constexpr Rect kFactoryReset{40, 266, 160, 34};
 // 메뉴 재부팅 [재부팅] 2초 (사용자 2026-12-25, REQ-SYS-05와 같은 2초 누름)
 constexpr Rect kRebootRun{40, 200, 160, 44};
+
+// 시각 설정 (사용자 2026-12-26): 연·월·일·시·분 −/+ 다섯 줄. 연도 네 자리가 들어가게 두 버튼 사이 72px. 아래는 kFooterLeft·Right
+inline Rect clockMinus(int i) { return Rect{84, 28 + i * 40, 36, 26}; }
+inline Rect clockPlus(int i) { return Rect{192, 28 + i * 40, 36, 26}; }
+
+// 점검 기록 (사용자 2026-12-26). 꺼짐: [시작][기록 보기][삭제 2초], 기록 중: [중지][종료][기록 보기], 중지됨: [재시작][종료][기록 보기]
+constexpr Rect kLogStart{16, 184, 208, 38};
+constexpr Rect kLogPause{16, 184, 100, 38};  // [중지] / [재시작]
+constexpr Rect kLogStop{124, 184, 100, 38};
+constexpr Rect kLogOpen{16, 230, 208, 38};
+constexpr Rect kLogErase{40, 280, 160, 34};
+
+// 기록 보기: 종류 4칸, 그 아래 정렬 2칸·건수·한 쪽 위/아래, 목록은 끌어 스크롤 (한 건 두 줄 36px)
+constexpr Rect kLogFilterBtn[4] = {{4, 24, 42, 24}, {50, 24, 72, 24}, {126, 24, 60, 24}, {190, 24, 46, 24}};
+constexpr Rect kLogNewest{4, 52, 50, 24};
+constexpr Rect kLogOldest{58, 52, 62, 24};
+constexpr Rect kLogPageUp{172, 52, 30, 24};
+constexpr Rect kLogPageDown{206, 52, 30, 24};
+constexpr int kLogTop = 80, kLogRowH = 36;
+constexpr int kLogPageRows = (kHeight - kLogTop) / kLogRowH;  // 6
 
 // Wi-Fi [다시 연결], [설정 모드] 2초. 설정 모드(AP) 화면은 [설정 모드 끝내기]
 constexpr Rect kWifiReconnect{12, 262, 100, 36};

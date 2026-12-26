@@ -26,7 +26,7 @@ const char* tempModeName(int m) {
 
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (15줄 + 머리줄 4 = 516px > 298px)
+  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (17줄 + 머리줄 4 = 576px > 298px)
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
   for (int g = 0; g < L::kMenuGroupCount; ++g) {
@@ -53,6 +53,17 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
     } else if (item == ui::MenuItem::TempSource) {
       snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
+    } else if (item == ui::MenuItem::Clock) {
+      const int lm = ui::localMinuteOfDay(s.time_synced ? s.epoch : 0, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
+      if (lm >= 0) {
+        snprintf(right, sizeof right, "%02d:%02d >", lm / 60, lm % 60);
+      } else {
+        snprintf(right, sizeof right, "설정 필요 >");
+        rc = kDanger;
+      }
+    } else if (item == ui::MenuItem::EventLog) {
+      snprintf(right, sizeof right, "%s >", ui::logStateLabel(s.log_state));
+      rc = logStateColor(s.log_state);
     }
     text(c, fontLabel(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
@@ -189,6 +200,9 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::TempSource: drawTempSource(c, ctx); break;
     case ui::Page::FontSizes: drawFontSizes(c, ctx); break;
     case ui::Page::Reboot: drawReboot(c, ctx); break;
+    case ui::Page::Clock: drawClock(c, ctx); break;
+    case ui::Page::EventLog: drawEventLog(c, ctx); break;
+    case ui::Page::EventLogView: drawEventLogView(c, ctx); break;
     case ui::Page::SensorFn: drawFunctionList(c, ctx); break;
     case ui::Page::FnFanClean:
     case ui::Page::FnSen68Reset:

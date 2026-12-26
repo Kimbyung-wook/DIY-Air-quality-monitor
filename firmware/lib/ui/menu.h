@@ -6,16 +6,18 @@
 //        위 버튼으로 10분/1시간/24시간 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
-// 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드)은 버튼을 2초 누름(LongPress)으로만
+// 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드, 점검 기록 삭제)은 버튼을 2초 누름(LongPress)으로만
 // 화면이 꺼지면 메인으로 돌아가고 편집 중이던 값은 버림
 #pragma once
 
 #include <stdint.h>
 
 #include "alert.h"
+#include "clock_edit.h"
 #include "items.h"
 #include "sensor_functions.h"
 #include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
+#include "snapshot.h"
 #include "touch_gesture.h"
 #include "touch_layout.h"
 
@@ -42,6 +44,9 @@ enum class Page : uint8_t {
   TempSource,  // 온습도 출처: 자동·SHT45·SEN68·SCD41 (바로 저장, REQ-SEN-03)
   FontSizes,   // 글자 크기 보기 (읽기 전용, 스크롤, REQ-UI-47)
   Reboot,      // 재부팅 확인 ([재부팅] 2초, 사용자 2026-12-25). 설정·기록은 그대로
+  Clock,       // 시각 설정: 연·월·일·시·분 편집, [저장]에서만 적용 (사용자 2026-12-26)
+  EventLog,    // 점검 기록: 상태, 시작·중지·재시작·종료 탭, [삭제] 2초 (사용자 2026-12-26)
+  EventLogView,  // 기록 보기: 종류 필터·정렬·스크롤. 뒤로 → 점검 기록
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -77,6 +82,8 @@ enum class MenuItem : uint8_t {
   I2cScan,
   SensorFn,
   // 기타
+  Clock,
+  EventLog,
   Info,
   FontSizes,
   Reboot,  // 맨 끝 (기기 정보 안 [공장 초기화]와 떨어뜨림, 색도 파랑)
@@ -86,7 +93,7 @@ enum class MenuItem : uint8_t {
 static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
                   layout::kMenuGroupFirst[1] == static_cast<int>(MenuItem::Display) &&
                   layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Sensors) &&
-                  layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Info) &&
+                  layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Clock) &&
                   layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
               "메뉴 분류 경계");
 
@@ -127,6 +134,12 @@ enum class ActionType : uint8_t {
   RunTouchCal,      // 터치 4점 보정 시작 ([시작] 탭)
   FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
   Reboot,           // 메뉴 재부팅 [재부팅] 2초 → 저장 뒤 다시 시작 (설정·기록 유지, 사용자 2026-12-25)
+  LogStart,         // 점검 기록 [시작] 탭
+  LogPause,         // [중지] 탭: 기록 중 → 중지됨 (같은 회차)
+  LogResume,        // [재시작] 탭: 중지됨 → 기록 중 (같은 회차)
+  LogStop,          // [종료] 탭: 회차 끝
+  LogErase,         // [삭제] 꺼짐에서 2초 누름만 (REQ-SYS-05), 모든 회차
+  SetClock,         // 시각 설정 [저장]: Action::epoch로 시계를 맞춤
   RunSensorAction,  // 센서 기능 화면의 2초 누름: Action::sensor를 시작해 달라 (0.4.1)
 };
 
@@ -134,6 +147,7 @@ struct Action {
   ActionType type = ActionType::None;
   int frc_ppm = 0;
   sensors::Action sensor = sensors::Action::None;  // RunSensorAction일 때
+  uint32_t epoch = 0;                              // SetClock일 때 (UTC 초)
 };
 
 class Menu {
@@ -179,6 +193,25 @@ class Menu {
   // 가열 건조 안내: SHT45를 '없음'으로 놓은 bridge::pickTemperature 결과 (출처, 온도·습도 값이 있는지)
   void setHeatFallback(TempSource source, bool usable) { heat_source_ = source; heat_usable_ = usable; }
   HeatNote heatNote() const { return heatDryNote(settings_.temp_source_mode, heat_source_, heat_usable_); }
+
+  // 시각·점검 기록 상태: main이 Snapshot을 채울 때마다 부름 (Log… 동작·SetClock을 처리한 뒤에도 바로).
+  // 쓰는 값: epoch, log_state·log_fs_ok·log_records·log_bytes·log_last_epoch. tz = 현지 시간대 (분)
+  void setDeviceStatus(const Snapshot& s, int tz_offset_min);
+  // 시각 설정 화면에서 편집 중인 현지 시각 (열 때 정함: 지금 시각 → 마지막 저장 시각 → 2026-01-01 00:00)
+  const LocalDateTime& clockEdit() const { return clock_edit_; }
+  // 점검 기록 버튼: 안 되는 것은 안 보임. 저장 공간을 못 써도 [중지]·[종료]는 됨
+  LogState logState() const { return log_state_; }
+  bool logCanStart() const { return log_state_ == LogState::Off && log_fs_ok_; }
+  bool logCanView() const { return log_fs_ok_; }
+  bool logCanErase() const { return log_state_ == LogState::Off && log_fs_ok_ && log_has_data_; }
+
+  // 기록 보기 (log_view.h 머리말): 지금 필요한 쪽, 받은 쪽이 이것과 다른지, 받은 쪽 알려 주기 (전체 건수 → 스크롤 한계).
+  // setLogRows는 전체 건수가 달라져 다시 그려야 하면 true
+  const LogRowsRequest& logRequest() const { return log_req_; }
+  bool logRowsWanted(const LogRows& r) const {
+    return page_ == Page::EventLogView && (r.generation != log_req_.generation || r.offset != log_req_.offset);
+  }
+  bool setLogRows(const LogRows& r);
 
   // 바깥(API 등)에서 설정을 바꿨을 때. 편집 중인 값은 그대로
   void replaceSettings(const Settings& s) { settings_ = s; }
@@ -263,6 +296,15 @@ class Menu {
   TempSource heat_source_ = TempSource::None;
   bool heat_usable_ = false;
   bool back_to_main_ = false;
+  LocalDateTime clock_edit_;
+  uint32_t epoch_ = 0, log_last_epoch_ = 0;
+  int tz_offset_min_ = 540;  // main이 setDeviceStatus로 알려 줌
+  LogState log_state_ = LogState::Off;
+  bool log_fs_ok_ = false, log_has_data_ = false;
+  LogRowsRequest log_req_;
+  uint32_t log_total_ = 0;
+  void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
+  void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
   int thr_item_ = 0;
   Threshold thr_edit_ = defaultThreshold(0);
   int thr_box_ = 0;

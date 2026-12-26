@@ -107,6 +107,12 @@ void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset
            static_cast<int>(day % 60));
 }
 
+int logUsedPct(uint32_t bytes, uint32_t cap_bytes) {
+  if (bytes == 0 || cap_bytes == 0) return 0;
+  const uint64_t pct = static_cast<uint64_t>(bytes) * 100 / cap_bytes;
+  return pct < 1 ? 1 : (pct > 100 ? 100 : static_cast<int>(pct));
+}
+
 void formatHhmm(char* buf, size_t n, int minutes) {
   snprintf(buf, n, "%02d:%02d", (minutes / 60) % 24, minutes % 60);
 }
