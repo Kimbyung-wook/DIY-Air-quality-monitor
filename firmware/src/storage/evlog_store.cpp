@@ -61,14 +61,14 @@ class EvFs : public evlog::FileIo {
   const char* r_path_ = nullptr;  // evlog::kFiles 포인터 그대로 비교
 };
 
-// NVS "aqevlog"/"p": 버전 1바이트 + 필드 (설정 blob과 따로: 공장 초기화 때 지움)
+// NVS "aqevlog"/"p": 버전 1바이트 + 필드 (상태 셋·회차) (설정 blob과 따로: 공장 초기화 때 지움)
 struct Blob {
   uint8_t ver;
-  uint8_t on;
-  uint8_t pad[2];
+  uint8_t state;     // evlog::LogState
+  uint16_t session;
   uint32_t started_epoch, run_s, alive_epoch, alive_uptime_s, alive_boot;
 };
-const uint8_t kBlobVer = 1;
+const uint8_t kBlobVer = 2;
 
 class EvNvs : public evlog::StateStore {
  public:
@@ -79,7 +79,8 @@ class EvNvs : public evlog::StateStore {
     const size_t n = pr.getBytes("p", &b, sizeof b);
     pr.end();
     if (n != sizeof b || b.ver != kBlobVer) return false;
-    p->on = b.on != 0;
+    p->state = b.state <= 2 ? static_cast<evlog::LogState>(b.state) : evlog::LogState::Off;
+    p->session = b.session;
     p->started_epoch = b.started_epoch;
     p->run_s = b.run_s;
     p->alive.epoch = b.alive_epoch;
@@ -91,7 +92,8 @@ class EvNvs : public evlog::StateStore {
     Blob b;
     memset(&b, 0, sizeof b);
     b.ver = kBlobVer;
-    b.on = p.on ? 1 : 0;
+    b.state = static_cast<uint8_t>(p.state);
+    b.session = p.session;
     b.started_epoch = p.started_epoch;
     b.run_s = p.run_s;
     b.alive_epoch = p.alive.epoch;

@@ -122,19 +122,21 @@ size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap);
 // GET /api/log 한 쪽 (점검 기록, lib/evlog). 번호 from부터 최대 kMax개. kind는 이름 글자 (bridge가 evlog::kindName으로)
 struct EvLogRecord {
   uint32_t seq, uptime_ms, epoch, data, last_ms;
-  uint16_t boot, count;
+  uint16_t boot, count, session;
   uint8_t arg;
   const char* kind;
 };
 struct EvLogPage {
   static const int kMax = 24;
-  bool on = false;
+  const char* state = "off";  // "off" "running" "paused"
+  uint16_t session = 0;       // 지금(또는 마지막) 회차
   uint32_t first = 0, end = 0;
   uint32_t alive_epoch = 0, alive_uptime_s = 0, alive_boot = 0;  // 마지막 동작 시각 (10분마다 저장)
   int n = 0;
   EvLogRecord rec[kMax];
 };
-// {"on":,"first":,"end":,"last_alive":{"epoch","uptime_s","boot"},"records":[[seq,boot,uptime_ms,epoch,"kind",arg,data,count,last_ms]…],"next":,"more":}
+// {"state":,"session":,"first":,"end":,"last_alive":{"epoch","uptime_s","boot"},
+//  "records":[[seq,session,boot,uptime_ms,epoch,"kind",arg,data,count,last_ms]…],"next":,"more":}
 size_t buildEvLog(const EvLogPage& p, char* out, size_t cap);
 
 struct InfoExtra {

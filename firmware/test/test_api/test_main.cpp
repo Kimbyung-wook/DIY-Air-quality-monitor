@@ -96,15 +96,16 @@ class FakeBackend : public Backend {
   bool evLog(bool has, uint32_t from, EvLogPage* p) override {
     ev_has = has;
     ev_from = from;
-    p->on = true;
+    p->state = "paused";
+    p->session = 3;
     p->first = 5;
     p->end = 9;
     p->alive_epoch = 1800000000u;
     p->alive_uptime_s = 600;
     p->alive_boot = 42;
     p->n = 2;
-    p->rec[0] = {5, 1000, 1800000001u, 3, 2000, 42, 2, 7, "err"};
-    p->rec[1] = {6, 3000, 0, 0, 3000, 42, 1, 0, "log_start"};
+    p->rec[0] = {5, 1000, 1800000001u, 3, 2000, 42, 2, 3, 7, "err"};
+    p->rec[1] = {6, 3000, 0, 0, 3000, 42, 1, 3, 0, "log_start"};
     return true;
   }
   bool ev_has = false;
@@ -1087,7 +1088,8 @@ void test_ev_log_route() {
   TEST_ASSERT_FALSE(b.ev_has);
   JsonDocument d;
   TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
-  TEST_ASSERT_TRUE(d["on"].as<bool>());
+  TEST_ASSERT_EQUAL_STRING("paused", d["state"].as<const char*>());
+  TEST_ASSERT_EQUAL(3, d["session"].as<int>());
   TEST_ASSERT_EQUAL(5, d["first"].as<int>());
   TEST_ASSERT_EQUAL(9, d["end"].as<int>());
   TEST_ASSERT_EQUAL(7, d["next"].as<int>());
@@ -1098,14 +1100,15 @@ void test_ev_log_route() {
   TEST_ASSERT_EQUAL(2, d["records"].size());
   JsonArray e = d["records"][0];
   TEST_ASSERT_EQUAL(5, e[0].as<int>());          // seq
-  TEST_ASSERT_EQUAL(42, e[1].as<int>());         // boot
-  TEST_ASSERT_EQUAL(1000, e[2].as<int>());       // uptime_ms
-  TEST_ASSERT_EQUAL_UINT32(1800000001u, e[3].as<uint32_t>());
-  TEST_ASSERT_EQUAL_STRING("err", e[4].as<const char*>());
-  TEST_ASSERT_EQUAL(7, e[5].as<int>());          // arg
-  TEST_ASSERT_EQUAL(3, e[6].as<int>());          // data
-  TEST_ASSERT_EQUAL(2, e[7].as<int>());          // count
-  TEST_ASSERT_EQUAL(2000, e[8].as<int>());       // last_ms
+  TEST_ASSERT_EQUAL(3, e[1].as<int>());          // session
+  TEST_ASSERT_EQUAL(42, e[2].as<int>());         // boot
+  TEST_ASSERT_EQUAL(1000, e[3].as<int>());       // uptime_ms
+  TEST_ASSERT_EQUAL_UINT32(1800000001u, e[4].as<uint32_t>());
+  TEST_ASSERT_EQUAL_STRING("err", e[5].as<const char*>());
+  TEST_ASSERT_EQUAL(7, e[6].as<int>());          // arg
+  TEST_ASSERT_EQUAL(3, e[7].as<int>());          // data
+  TEST_ASSERT_EQUAL(2, e[8].as<int>());          // count
+  TEST_ASSERT_EQUAL(2000, e[9].as<int>());       // last_ms
   q.from = "6";
   TEST_ASSERT_EQUAL(200, svc.handle(q).status);
   TEST_ASSERT_TRUE(b.ev_has);
@@ -1122,11 +1125,12 @@ void test_ev_log_route() {
 // 최악 길이 24줄도 버퍼에 들어감, 작은 버퍼면 앞쪽만 + next
 void test_ev_log_worst_case() {
   static EvLogPage p;
-  p.on = true;
+  p.state = "running";
+  p.session = 65535;
   p.first = p.end = p.alive_epoch = p.alive_uptime_s = p.alive_boot = UINT32_MAX;
   p.n = EvLogPage::kMax;
   for (int i = 0; i < p.n; ++i)
-    p.rec[i] = {static_cast<uint32_t>(i), UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, 65535, 65535, 255, "log_start"};
+    p.rec[i] = {static_cast<uint32_t>(i), UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, 65535, 65535, 65535, 255, "log_resume"};
   static char buf[Service::kBufSize];
   const size_t n = buildEvLog(p, buf, sizeof buf);
   TEST_ASSERT_TRUE(n > 0);

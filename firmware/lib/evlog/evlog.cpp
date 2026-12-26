@@ -20,6 +20,7 @@ const uint32_t kFlushPerHour = 60;
 const uint32_t kHourMs = 3600000ul;
 const uint32_t kFlushCostMs = kHourMs / kFlushPerHour;   // 쓰기 한 번 = 1분 몫
 const uint32_t kCreditMaxMs = 30 * kFlushCostMs;         // 몰아 쓸 수 있는 최대 30번
+const size_t kChunk = 16;                                // 읽기 버퍼 16줄 = 512B (스택)
 
 void put16(uint8_t* p, uint16_t v) {
   p[0] = static_cast<uint8_t>(v);
@@ -59,11 +60,40 @@ const char* kindName(Kind k) {
     case Kind::LogStart: return "log_start";
     case Kind::LogStop: return "log_stop";
     case Kind::Lost: return "lost";
+    case Kind::LogPause: return "log_pause";
+    case Kind::LogResume: return "log_resume";
   }
   return "?";
 }
 
-// 0 버전 | 1 kind | 2 arg | 3 예약 0 | 4 seq | 8 boot | 10 count | 12 uptime | 16 epoch | 20 data | 24 last | 28 CRC(0~27)
+Filter category(Kind k) {
+  switch (k) {
+    case Kind::Err:
+    case Kind::Restart:
+    case Kind::State:
+    case Kind::Status:
+    case Kind::Fan:
+    case Kind::Action:
+    case Kind::Co2: return Filter::Sensor;
+    case Kind::Line:
+    case Kind::Recover:
+    case Kind::Scan:
+    case Kind::Mode:
+    case Kind::Lost: return Filter::Line;
+    default: return Filter::Device;  // Boot·Wifi·Hub·Heap·Clock·LogStart·LogStop·LogPause·LogResume
+  }
+}
+
+const char* stateName(LogState s) {
+  switch (s) {
+    case LogState::Running: return "running";
+    case LogState::Paused: return "paused";
+    default: return "off";
+  }
+}
+
+// 0 버전 | 1 kind | 2 arg | 3 예약 0 | 4 seq | 8 boot | 10 count | 12 uptime | 16 epoch | 20 data | 24 last | 28 session
+// | 30 CRC (0~29의 CRC-32 아래 16비트: 반쪽 줄·0 칸을 가려내기엔 충분)
 void encode(const Record& r, uint8_t out[kRecordBytes]) {
   memset(out, 0, kRecordBytes);
   out[0] = kVersion;
@@ -76,12 +106,13 @@ void encode(const Record& r, uint8_t out[kRecordBytes]) {
   put32(out + 16, r.epoch);
   put32(out + 20, r.data);
   put32(out + 24, r.last_ms);
-  put32(out + 28, util::crc32(out, 28));
+  put16(out + 28, r.session);
+  put16(out + 30, static_cast<uint16_t>(util::crc32(out, 30)));
 }
 
 bool decode(const uint8_t in[kRecordBytes], Record* r) {
   if (in[0] != kVersion || in[3] != 0) return false;
-  if (get32(in + 28) != util::crc32(in, 28)) return false;
+  if (get16(in + 30) != static_cast<uint16_t>(util::crc32(in, 30))) return false;
   r->kind = static_cast<Kind>(in[1]);
   r->arg = in[2];
   r->seq = get32(in + 4);
@@ -91,29 +122,27 @@ bool decode(const uint8_t in[kRecordBytes], Record* r) {
   r->epoch = get32(in + 16);
   r->data = get32(in + 20);
   r->last_ms = get32(in + 24);
+  r->session = get16(in + 28);
   return true;
 }
 
-// 파일의 처음·마지막 올바른 줄 번호 (앞에서·뒤에서 한 칸씩, 깨진 칸은 건너뜀)
+// 파일 전체를 16줄씩 읽어 처음·마지막 번호와 종류별 개수 (부팅 때 한 번, 최대 96KB)
 void Logger::scanFile(int i) {
   FileInfo& f = f_[i];
   f = FileInfo();
   if (!fs_ok_ || !io_->size(kFiles[i], &f.size)) return;
   const size_t slots = f.size / kRecordBytes;
-  uint8_t b[kRecordBytes];
-  Record r;
-  for (size_t k = 0; k < slots; ++k) {
-    if (io_->readAt(kFiles[i], k * kRecordBytes, b, kRecordBytes) == kRecordBytes && decode(b, &r)) {
+  uint8_t b[kRecordBytes * kChunk];
+  for (size_t k = 0; k < slots; k += kChunk) {
+    const size_t m = slots - k < kChunk ? slots - k : kChunk;
+    const size_t got = io_->readAt(kFiles[i], k * kRecordBytes, b, m * kRecordBytes) / kRecordBytes;
+    for (size_t j = 0; j < got; ++j) {
+      Record r;
+      if (!decode(b + j * kRecordBytes, &r)) continue;
+      if (!f.any) f.first = r.seq;
       f.any = true;
-      f.first = r.seq;
-      break;
-    }
-  }
-  if (!f.any) return;
-  for (size_t k = slots; k-- > 0;) {
-    if (io_->readAt(kFiles[i], k * kRecordBytes, b, kRecordBytes) == kRecordBytes && decode(b, &r)) {
       f.last = r.seq;
-      break;
+      ++f.cat[static_cast<int>(category(r.kind)) - 1];
     }
   }
 }
@@ -128,7 +157,7 @@ void Logger::begin(FileIo* io, StateStore* store, bool fs_ok, uint32_t boot_coun
   npend_ = 0;
   aligned_ = false;
   flushed_once_ = false;
-  seg_ms_ = 0;    // 켬을 이어 가면 이번 구간은 부팅(uptime 0)부터
+  seg_ms_ = 0;    // Running을 이어 가면 이번 구간은 부팅(uptime 0)부터
   alive_ms_ = 0;
   clock_epoch_ = clock_ms_ = 0;
   credit_ms_ = kCreditMaxMs;
@@ -149,7 +178,7 @@ uint32_t Logger::epochAt(uint32_t ms) const {
 }
 
 void Logger::saveState(uint32_t now_ms) {
-  if (p_.on) {
+  if (p_.state == LogState::Running) {
     p_.run_s += (now_ms - seg_ms_) / 1000;
     seg_ms_ = now_ms - (now_ms - seg_ms_) % 1000;
     p_.alive.epoch = epochAt(now_ms);
@@ -160,26 +189,58 @@ void Logger::saveState(uint32_t now_ms) {
   alive_ms_ = now_ms;
 }
 
-void Logger::start(uint32_t now_ms) {
-  if (p_.on) return;
-  p_.on = true;
+// 전환 줄은 바로 씀 (Running일 때만 add가 받으므로 상태를 바꾸기 전·후에 맞춰 부름)
+void Logger::addTransition(uint32_t now_ms, Kind k) {
+  add(now_ms, k, 0, p_.session);
+  writeOut(now_ms, true);
+}
+
+bool Logger::start(uint32_t now_ms) {
+  if (p_.state != LogState::Off) return false;
+  p_.state = LogState::Running;
+  ++p_.session;
   p_.started_epoch = epochAt(now_ms);
   p_.run_s = 0;
   seg_ms_ = now_ms;
   saveState(now_ms);
-  add(now_ms, Kind::LogStart, 0, 0);
+  addTransition(now_ms, Kind::LogStart);
+  return true;
 }
 
-void Logger::stop(uint32_t now_ms) {
-  if (!p_.on) return;
-  add(now_ms, Kind::LogStop, 0, 0);
-  writeOut(now_ms, true);
-  saveState(now_ms);  // run_s·마지막 동작 시각 갱신
-  p_.on = false;
+bool Logger::pause(uint32_t now_ms) {
+  if (p_.state != LogState::Running) return false;
+  addTransition(now_ms, Kind::LogPause);
+  saveState(now_ms);  // run_s를 여기까지
+  p_.state = LogState::Paused;
   if (store_) store_->save(p_);
+  return true;
 }
 
-void Logger::erase(uint32_t now_ms) {
+bool Logger::resume(uint32_t now_ms) {
+  if (p_.state != LogState::Paused) return false;
+  p_.state = LogState::Running;
+  seg_ms_ = now_ms;
+  saveState(now_ms);
+  addTransition(now_ms, Kind::LogResume);
+  return true;
+}
+
+bool Logger::stop(uint32_t now_ms) {
+  if (p_.state == LogState::Off) return false;
+  if (p_.state == LogState::Paused) {  // 종료 줄은 남김 (잠깐 Running으로 쳐서 add가 받게, 시간은 안 셈)
+    p_.state = LogState::Running;
+    seg_ms_ = now_ms;
+  }
+  addTransition(now_ms, Kind::LogStop);
+  saveState(now_ms);
+  p_.state = LogState::Off;
+  if (store_) store_->save(p_);
+  return true;
+}
+
+bool Logger::erase(uint32_t now_ms) {
+  (void)now_ms;
+  if (p_.state != LogState::Off) return false;
   if (io_) {
     io_->remove(kFiles[0]);
     io_->remove(kFiles[1]);
@@ -189,12 +250,7 @@ void Logger::erase(uint32_t now_ms) {
   next_seq_ = 0;
   npend_ = 0;
   aligned_ = true;  // 새 파일
-  if (p_.on) {
-    p_.started_epoch = epochAt(now_ms);
-    p_.run_s = 0;
-    seg_ms_ = now_ms;
-    saveState(now_ms);
-  }
+  return true;
 }
 
 void Logger::wipe(FileIo* io, StateStore* store) {
@@ -212,13 +268,13 @@ void Logger::tick(uint32_t now_ms, uint32_t epoch) {
   } else {
     clock_epoch_ = 0;
   }
-  if (!p_.on) return;
+  if (p_.state != LogState::Running) return;
   writeOut(now_ms, false);
   if (now_ms - alive_ms_ >= kAliveEveryMs) saveState(now_ms);
 }
 
 void Logger::add(uint32_t ms, Kind kind, uint8_t arg, uint32_t data) {
-  if (!p_.on) return;
+  if (p_.state != LogState::Running) return;
   // 같은 사건이 kMergeMs 안에 되풀이 → 그 줄에 묶음 (아직 안 쓴 줄 중 최근 것부터)
   for (int i = npend_ - 1; i >= 0; --i) {
     Record& r = pend_[i];
@@ -237,6 +293,7 @@ void Logger::add(uint32_t ms, Kind kind, uint8_t arg, uint32_t data) {
   Record& r = pend_[npend_++];
   r = Record();
   r.seq = next_seq_++;
+  r.session = p_.session;
   r.boot = boot_;
   r.uptime_ms = ms;
   r.last_ms = ms;
@@ -249,7 +306,7 @@ void Logger::add(uint32_t ms, Kind kind, uint8_t arg, uint32_t data) {
 }
 
 void Logger::flush(uint32_t now_ms) {
-  if (p_.on) writeOut(now_ms, true);
+  writeOut(now_ms, true);  // 남은 줄은 Running에서 받은 것뿐
 }
 
 // 아직 안 쓴 줄을 파일에. all이 아니면: 10초 간격·시간당 횟수를 지키고, 묶는 중인 줄(마지막 발생 10초 안,
@@ -295,7 +352,7 @@ bool Logger::writeOut(uint32_t now_ms, bool all) {
     if (f_[cur_].size + kRecordBytes > kFileBytes) {
       cur_ ^= 1;
       io_->remove(kFiles[cur_]);
-      f_[cur_] = FileInfo();
+      f_[cur_] = FileInfo();  // 종류별 개수도 같이 버림
     }
     FileInfo& f = f_[cur_];
     const size_t room = (kFileBytes - f.size) / kRecordBytes;
@@ -304,6 +361,7 @@ bool Logger::writeOut(uint32_t now_ms, bool all) {
       encode(pend_[done + k], buf + k * kRecordBytes);
       ++k;
     }
+    // (append가 실패하면 아래에서 빠지므로 개수는 성공한 뒤에 셈)
     if (!io_->append(kFiles[cur_], buf, k * kRecordBytes)) {
       ok = false;  // 이미 쓴 줄만 지우고 나머지는 다음에
       break;
@@ -313,6 +371,7 @@ bool Logger::writeOut(uint32_t now_ms, bool all) {
       f.first = pend_[done].seq;
     }
     f.last = pend_[done + k - 1].seq;
+    for (int j = 0; j < k; ++j) ++f.cat[static_cast<int>(category(pend_[done + j].kind)) - 1];
     f.size += k * kRecordBytes;
     done += k;
   }
@@ -333,13 +392,14 @@ void Logger::refill(uint32_t now_ms) {
 
 View Logger::view(uint32_t now_ms) const {
   View v;
-  v.on = p_.on;
+  v.state = p_.state;
+  v.session = p_.session;
   v.fs_ok = fs_ok_;
   v.bytes = static_cast<uint32_t>(f_[0].size + f_[1].size);
   v.cap_bytes = kCapBytes;
   v.records = v.bytes / kRecordBytes + static_cast<uint32_t>(npend_);
   v.started_epoch = p_.started_epoch;
-  v.run_s = p_.run_s + (p_.on ? (now_ms - seg_ms_) / 1000 : 0);
+  v.run_s = p_.run_s + (p_.state == LogState::Running ? (now_ms - seg_ms_) / 1000 : 0);
   return v;
 }
 
@@ -367,6 +427,97 @@ int Logger::read(uint32_t from, Record* out, int max, uint32_t* first, uint32_t*
   for (int k = 0; k < npend_ && n < max; ++k)
     if (pend_[k].seq >= from) out[n++] = pend_[k];
   return n;
+}
+
+// 기록 보기 한 쪽. 줄은 번호 순으로 오래된 파일 → 쓰는 파일 → RAM. 최신순이면 그 반대로 뒤에서부터.
+// 파일은 kChunk줄씩 읽고 쪽 범위(offset ~ offset+max)의 맞는 줄만 out에. 최신순은 범위를 다 채우면 멈춤
+QueryResult Logger::query(const Query& q, Record* out, int max) const {
+  QueryResult res;
+  const uint32_t end = (q.end_seq == 0 || q.end_seq > next_seq_) ? next_seq_ : q.end_seq;
+  res.end_seq = end;
+  // 전체 건수 = 파일 캐시 + RAM - end 뒤의 줄 (end 뒤 줄은 쓰는 파일 끝과 RAM에만 있음)
+  uint32_t total = 0;
+  for (int i = 0; i < 2; ++i)
+    for (int c = 0; c < 3; ++c)
+      if (q.filter == Filter::All || static_cast<int>(q.filter) == c + 1) total += f_[i].cat[c];
+  for (int k = 0; k < npend_; ++k)
+    if (pend_[k].seq < end && matches(q.filter, pend_[k].kind)) ++total;
+  uint8_t b[kRecordBytes * kChunk];
+  // 파일 끝(쓰는 파일, 회전했으면 오래된 파일 끝까지)에서 end 이상인 줄을 빼기 (보통 몇 줄)
+  bool past = false;
+  for (int oi = 0; oi < 2 && !past; ++oi) {
+    const int fi = oi == 0 ? cur_ : (cur_ ^ 1);
+    if (!f_[fi].any || f_[fi].last < end || !io_) {
+      if (f_[fi].any) past = true;
+      continue;
+    }
+    const size_t slots = f_[fi].size / kRecordBytes;
+    for (size_t hi = slots; hi > 0 && !past;) {
+      const size_t lo = hi > kChunk ? hi - kChunk : 0;
+      const size_t got = io_->readAt(kFiles[fi], lo * kRecordBytes, b, (hi - lo) * kRecordBytes) / kRecordBytes;
+      res.bytes_read += static_cast<uint32_t>(got * kRecordBytes);
+      for (size_t j = got; j-- > 0;) {
+        Record r;
+        if (!decode(b + j * kRecordBytes, &r)) continue;
+        if (r.seq < end) {
+          past = true;
+          break;
+        }
+        if (matches(q.filter, r.kind) && total) --total;
+      }
+      hi = lo;
+    }
+  }
+  res.total = total;
+  if (max <= 0 || q.offset >= total) return res;
+
+  uint32_t idx = 0;  // 맞는 줄 순번
+  const uint32_t want_end = q.offset + static_cast<uint32_t>(max);
+  auto take = [&](const Record& r) -> bool {  // false = 쪽을 다 채움
+    if (r.seq >= end || !matches(q.filter, r.kind)) return true;
+    if (idx >= q.offset && idx < want_end) out[res.n++] = r;
+    ++idx;
+    return idx < want_end;
+  };
+  const int old = cur_ ^ 1;
+  if (q.newest_first) {
+    for (int k = npend_; k-- > 0;)
+      if (!take(pend_[k])) return res;
+    const int order[2] = {cur_, old};
+    for (int oi = 0; oi < 2; ++oi) {
+      const int i = order[oi];
+      if (!f_[i].any || !io_) continue;
+      for (size_t hi = f_[i].size / kRecordBytes; hi > 0;) {
+        const size_t lo = hi > kChunk ? hi - kChunk : 0;
+        const size_t got = io_->readAt(kFiles[i], lo * kRecordBytes, b, (hi - lo) * kRecordBytes) / kRecordBytes;
+        res.bytes_read += static_cast<uint32_t>(got * kRecordBytes);
+        for (size_t j = got; j-- > 0;) {
+          Record r;
+          if (decode(b + j * kRecordBytes, &r) && !take(r)) return res;
+        }
+        hi = lo;
+      }
+    }
+  } else {
+    const int order[2] = {old, cur_};
+    for (int oi = 0; oi < 2; ++oi) {
+      const int i = order[oi];
+      if (!f_[i].any || !io_) continue;
+      const size_t slots = f_[i].size / kRecordBytes;
+      for (size_t lo = 0; lo < slots; lo += kChunk) {
+        const size_t m = slots - lo < kChunk ? slots - lo : kChunk;
+        const size_t got = io_->readAt(kFiles[i], lo * kRecordBytes, b, m * kRecordBytes) / kRecordBytes;
+        res.bytes_read += static_cast<uint32_t>(got * kRecordBytes);
+        for (size_t j = 0; j < got; ++j) {
+          Record r;
+          if (decode(b + j * kRecordBytes, &r) && !take(r)) return res;
+        }
+      }
+    }
+    for (int k = 0; k < npend_; ++k)
+      if (!take(pend_[k])) return res;
+  }
+  return res;
 }
 
 }  // namespace evlog

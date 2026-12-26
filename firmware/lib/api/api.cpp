@@ -448,16 +448,16 @@ size_t buildEvLog(const EvLogPage& p, char* out, size_t cap) {
   static const size_t kTail = 64;
   if (cap < 256) return 0;
   size_t n = static_cast<size_t>(snprintf(
-      out, cap, "{\"on\":%s,\"first\":%lu,\"end\":%lu,\"last_alive\":{\"epoch\":%lu,\"uptime_s\":%lu,\"boot\":%lu},\"records\":[",
-      p.on ? "true" : "false", static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end),
+      out, cap, "{\"state\":\"%s\",\"session\":%u,\"first\":%lu,\"end\":%lu,\"last_alive\":{\"epoch\":%lu,\"uptime_s\":%lu,\"boot\":%lu},\"records\":[",
+      p.state ? p.state : "off", p.session, static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end),
       static_cast<unsigned long>(p.alive_epoch), static_cast<unsigned long>(p.alive_uptime_s),
       static_cast<unsigned long>(p.alive_boot)));
   int written = 0;
   for (int i = 0; i < p.n; ++i) {
     const EvLogRecord& r = p.rec[i];
     char line[128];
-    const int k = snprintf(line, sizeof line, "%s[%lu,%u,%lu,%lu,\"%s\",%u,%lu,%u,%lu]", written ? "," : "",
-                           static_cast<unsigned long>(r.seq), r.boot, static_cast<unsigned long>(r.uptime_ms),
+    const int k = snprintf(line, sizeof line, "%s[%lu,%u,%u,%lu,%lu,\"%s\",%u,%lu,%u,%lu]", written ? "," : "",
+                           static_cast<unsigned long>(r.seq), r.session, r.boot, static_cast<unsigned long>(r.uptime_ms),
                            static_cast<unsigned long>(r.epoch), r.kind ? r.kind : "?", r.arg,
                            static_cast<unsigned long>(r.data), r.count, static_cast<unsigned long>(r.last_ms));
     if (k <= 0 || n + static_cast<size_t>(k) + kTail >= cap) break;

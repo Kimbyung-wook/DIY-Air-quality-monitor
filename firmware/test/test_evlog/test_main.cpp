@@ -130,7 +130,7 @@ void test_off_writes_nothing() {
   TEST_ASSERT_EQUAL(0, io.appends);
   TEST_ASSERT_EQUAL(0, io.removes);
   TEST_ASSERT_EQUAL(0, st.saves);
-  TEST_ASSERT_FALSE(lg.view(0).on);
+  TEST_ASSERT_EQUAL(static_cast<int>(LogState::Off), static_cast<int>(lg.view(0).state));
   TEST_ASSERT_EQUAL_UINT32(0, lg.view(0).records);
 }
 
@@ -358,7 +358,7 @@ void test_reboot_keeps_on_and_alive() {
   TEST_ASSERT_EQUAL(2, static_cast<int>(v.size()));
   TEST_ASSERT_EQUAL_UINT32(0, v[1].epoch);
   lg.stop(60000);
-  TEST_ASSERT_FALSE(st.p.on);
+  TEST_ASSERT_EQUAL(static_cast<int>(LogState::Off), static_cast<int>(st.p.state));
   TEST_ASSERT_EQUAL(static_cast<int>(Kind::LogStop), static_cast<int>(readAll(lg).back().kind));
   // 끔으로 다시 부팅 → 쓰기 0
   const int a = io.appends;
@@ -371,29 +371,248 @@ void test_reboot_keeps_on_and_alive() {
   TEST_ASSERT_EQUAL(3, static_cast<int>(readAll(lg3).size()));  // 지난 기록은 읽을 수 있음
 }
 
-// 삭제: 파일 지움, 켬이면 기록 계속 (번호 0부터, 시작 시각 새로)
+// 삭제: Off에서만, 모든 회차, 번호 0부터. 회차 번호는 이어 감
 void test_erase() {
   MemIo io;
   MemStore st;
   Logger lg;
   lg.begin(&io, &st, true, 1);
-  lg.tick(0, 1800000000u);
   lg.start(0);
   for (uint32_t i = 0; i < 50; ++i) lg.add(i * 20000, Kind::Hub, 0, i);
   lg.flush(1000000);
   TEST_ASSERT_TRUE(lg.view(1000000).records > 40);
-  lg.tick(1000000, 1800001000u);
-  lg.erase(1000000);
+  TEST_ASSERT_FALSE(lg.erase(1000000));  // 기록 중엔 안 됨
+  lg.pause(1000000);
+  TEST_ASSERT_FALSE(lg.erase(1000000));  // 중지 중에도 안 됨
+  lg.stop(1000000);
+  TEST_ASSERT_TRUE(lg.erase(1000000));
   TEST_ASSERT_EQUAL(0, static_cast<int>(io.files.size()));
   TEST_ASSERT_EQUAL_UINT32(0, lg.view(1000000).records);
-  TEST_ASSERT_TRUE(lg.on());
-  TEST_ASSERT_EQUAL_UINT32(1800001000u, lg.view(1000000).started_epoch);
-  TEST_ASSERT_EQUAL_UINT32(0, lg.view(1000000).run_s);
-  lg.add(1000001, Kind::Wifi, 0, 0);
-  lg.flush(1000002);
+  lg.start(1000001);
+  TEST_ASSERT_EQUAL_UINT16(2, lg.session());
   std::vector<Record> v = readAll(lg);
   TEST_ASSERT_EQUAL(1, static_cast<int>(v.size()));
   TEST_ASSERT_EQUAL_UINT32(0, v[0].seq);
+  TEST_ASSERT_EQUAL_UINT16(2, v[0].session);
+}
+
+// 상태 셋: 시작(새 회차)·중지·재시작(같은 회차)·종료, 안 되는 전환은 false, 전환마다 한 줄 바로 씀.
+// 중지 동안 사건·마지막 동작 시각 안 씀, 기록 시간은 Running만 셈, 전원을 껐다 켜도 상태 유지
+void test_states() {
+  MemIo io;
+  MemStore st;
+  Logger lg;
+  lg.begin(&io, &st, true, 1);
+  TEST_ASSERT_FALSE(lg.pause(0));
+  TEST_ASSERT_FALSE(lg.resume(0));
+  TEST_ASSERT_FALSE(lg.stop(0));
+  TEST_ASSERT_TRUE(lg.start(0));
+  TEST_ASSERT_FALSE(lg.start(0));
+  TEST_ASSERT_EQUAL_UINT16(1, lg.session());
+  TEST_ASSERT_EQUAL_UINT32(kRecordBytes, io.total());  // 시작 줄 바로
+  lg.add(1000, Kind::Err, 0, 0);
+  TEST_ASSERT_TRUE(lg.pause(60000));
+  TEST_ASSERT_EQUAL(static_cast<int>(LogState::Paused), static_cast<int>(st.p.state));
+  TEST_ASSERT_EQUAL_UINT32(3 * kRecordBytes, io.total());  // 오류 + 중지 줄 바로
+  TEST_ASSERT_EQUAL_UINT32(60, lg.view(60000).run_s);
+  const int a = io.appends, saves = st.saves;
+  for (uint32_t t = 60000; t < 60000 + 30 * 60000ul; t += 1000) {
+    lg.add(t, Kind::Err, 1, t);
+    lg.tick(t, 0);
+  }
+  TEST_ASSERT_EQUAL(a, io.appends);      // 중지 동안 쓰기 0
+  TEST_ASSERT_EQUAL(saves, st.saves);    // 마지막 동작 시각도 안 씀
+  TEST_ASSERT_EQUAL_UINT32(60, lg.view(2000000).run_s);
+  // 전원 끊김 → 중지 상태 유지
+  Logger lg2;
+  lg2.begin(&io, &st, true, 2);
+  TEST_ASSERT_EQUAL(static_cast<int>(LogState::Paused), static_cast<int>(lg2.state()));
+  lg2.add(5, Kind::Boot, 1, 2);
+  TEST_ASSERT_EQUAL(a, io.appends);
+  TEST_ASSERT_FALSE(lg2.start(10));
+  TEST_ASSERT_TRUE(lg2.resume(10000));
+  TEST_ASSERT_EQUAL_UINT16(1, lg2.session());  // 같은 회차
+  lg2.add(20000, Kind::Wifi, 0, 0);
+  TEST_ASSERT_EQUAL_UINT32(60 + 20, lg2.view(30000).run_s);
+  TEST_ASSERT_TRUE(lg2.stop(30000));
+  TEST_ASSERT_EQUAL(static_cast<int>(LogState::Off), static_cast<int>(lg2.state()));
+  TEST_ASSERT_TRUE(lg2.start(40000));
+  TEST_ASSERT_EQUAL_UINT16(2, lg2.session());  // 새 회차, 앞 회차 남김
+  std::vector<Record> v = readAll(lg2);
+  const Kind want[] = {Kind::LogStart, Kind::Err, Kind::LogPause, Kind::LogResume, Kind::Wifi, Kind::LogStop, Kind::LogStart};
+  const uint16_t sess[] = {1, 1, 1, 1, 1, 1, 2};
+  TEST_ASSERT_EQUAL(7, static_cast<int>(v.size()));
+  for (int i = 0; i < 7; ++i) {
+    TEST_ASSERT_EQUAL(static_cast<int>(want[i]), static_cast<int>(v[i].kind));
+    TEST_ASSERT_EQUAL_UINT16(sess[i], v[i].session);
+  }
+  // 중지에서 바로 종료도 됨 (종료 줄 남김)
+  lg2.pause(50000);
+  TEST_ASSERT_TRUE(lg2.stop(51000));
+  TEST_ASSERT_EQUAL(static_cast<int>(Kind::LogStop), static_cast<int>(readAll(lg2).back().kind));
+  TEST_ASSERT_EQUAL_STRING("paused", stateName(LogState::Paused));
+}
+
+void test_category() {
+  TEST_ASSERT_EQUAL(static_cast<int>(Filter::Sensor), static_cast<int>(category(Kind::Err)));
+  for (Kind k : {Kind::Err, Kind::Restart, Kind::State, Kind::Status, Kind::Fan, Kind::Action})
+    TEST_ASSERT_EQUAL(static_cast<int>(Filter::Sensor), static_cast<int>(category(k)));
+  for (Kind k : {Kind::Line, Kind::Recover, Kind::Scan, Kind::Mode, Kind::Lost})
+    TEST_ASSERT_EQUAL(static_cast<int>(Filter::Line), static_cast<int>(category(k)));
+  for (Kind k : {Kind::Boot, Kind::Wifi, Kind::Hub, Kind::Heap, Kind::Clock, Kind::LogStart, Kind::LogPause,
+                 Kind::LogResume, Kind::LogStop})
+    TEST_ASSERT_EQUAL(static_cast<int>(Filter::Device), static_cast<int>(category(k)));
+  TEST_ASSERT_TRUE(matches(Filter::All, Kind::Line));
+  TEST_ASSERT_FALSE(matches(Filter::Sensor, Kind::Line));
+}
+
+// 한 줄씩 섞어 넣기: i % 3 == 0 Line(data i), 1 Err, 2 Wifi
+static void fillMixed(Logger& lg, uint32_t n, uint32_t* t) {
+  for (uint32_t i = 0; i < n; ++i, *t += 10) {
+    const Kind k = i % 3 == 0 ? Kind::Line : i % 3 == 1 ? Kind::Err : Kind::Wifi;
+    lg.add(*t, k, 0, i);
+    if (i % 100 == 99) lg.flush(*t);
+  }
+}
+
+static std::vector<Record> queryAll(const Logger& lg, Query q, int page, int* pages = nullptr) {
+  std::vector<Record> out;
+  Record buf[32];
+  q.offset = 0;
+  int np = 0;
+  for (;;) {
+    QueryResult r = lg.query(q, buf, page);
+    q.end_seq = r.end_seq;
+    ++np;
+    for (int i = 0; i < r.n; ++i) out.push_back(buf[i]);
+    q.offset += static_cast<uint32_t>(r.n);
+    if (r.n < page || q.offset >= r.total) break;
+  }
+  if (pages) *pages = np;
+  return out;
+}
+
+// 필터·정렬·쪽 경계: 쪽을 이어 붙이면 전체와 같고, 겹침·빠짐 없음 (파일 2개 + RAM에 걸침)
+void test_query_filter_order_pages() {
+  MemIo io;
+  MemStore st;
+  Logger lg;
+  lg.begin(&io, &st, true, 1);
+  lg.start(0);  // seq 0 = LogStart (Device)
+  uint32_t t = 10;
+  const uint32_t per = kFileBytes / kRecordBytes;
+  fillMixed(lg, per + 50, &t);  // 두 파일에 걸침
+  lg.flush(t);
+  fillMixed(lg, 7, &t);         // 일부는 RAM에
+  const std::vector<Record> all = readAll(lg);
+  for (Filter f : {Filter::All, Filter::Sensor, Filter::Line, Filter::Device}) {
+    std::vector<Record> want;
+    for (const Record& r : all)
+      if (matches(f, r.kind)) want.push_back(r);
+    for (bool newest : {true, false}) {
+      for (int page : {1, 7, 16, 32}) {
+        Query q;
+        q.filter = f;
+        q.newest_first = newest;
+        Record one[32];
+        const QueryResult r0 = lg.query(q, one, page);
+        TEST_ASSERT_EQUAL_UINT32(want.size(), r0.total);
+        std::vector<Record> got = queryAll(lg, q, page);
+        TEST_ASSERT_EQUAL(static_cast<int>(want.size()), static_cast<int>(got.size()));
+        for (size_t i = 0; i < got.size(); ++i) {
+          const Record& w = newest ? want[want.size() - 1 - i] : want[i];
+          TEST_ASSERT_EQUAL_UINT32(w.seq, got[i].seq);
+        }
+      }
+    }
+  }
+  // 맞는 게 없으면 0
+  Logger empty;
+  MemIo io2;
+  MemStore st2;
+  empty.begin(&io2, &st2, true, 1);
+  Query q;
+  q.filter = Filter::Line;
+  Record b[4];
+  QueryResult r = empty.query(q, b, 4);
+  TEST_ASSERT_EQUAL(0, r.n);
+  TEST_ASSERT_EQUAL_UINT32(0, r.total);
+  // offset이 total을 넘으면 0
+  q.offset = 999999;
+  TEST_ASSERT_EQUAL(0, lg.query(q, b, 4).n);
+}
+
+// 보는 도중 새 줄·회전: end_seq로 고정한 최신순 쪽은 자리가 안 튐, 겹침 없음
+void test_query_while_adding_and_rotating() {
+  MemIo io;
+  MemStore st;
+  Logger lg;
+  lg.begin(&io, &st, true, 1);
+  lg.start(0);
+  uint32_t t = 10;
+  const uint32_t per = kFileBytes / kRecordBytes;
+  fillMixed(lg, per - 20, &t);
+  lg.flush(t);
+  Query q;  // 최신순·전체
+  Record a[10], b[10];
+  QueryResult r1 = lg.query(q, a, 10);
+  q.end_seq = r1.end_seq;
+  const uint32_t total1 = r1.total;
+  fillMixed(lg, 300, &t);  // 새 줄 (쓰는 파일 끝·RAM), 회전 한 번
+  lg.flush(t);
+  fillMixed(lg, 5, &t);    // RAM
+  QueryResult again = lg.query(q, b, 10);
+  TEST_ASSERT_EQUAL_UINT32(total1, again.total);  // 아직 회전으로 버린 줄 없음 (오래된 파일은 비어 있었음)
+  for (int i = 0; i < 10; ++i) TEST_ASSERT_EQUAL_UINT32(a[i].seq, b[i].seq);
+  q.offset = 10;
+  QueryResult r2 = lg.query(q, b, 10);
+  TEST_ASSERT_EQUAL_UINT32(a[9].seq - 1, b[0].seq);  // 다음 쪽이 바로 이어짐
+  TEST_ASSERT_EQUAL(10, r2.n);
+  // 회전으로 오래된 파일이 지워지면: 최신순 앞쪽은 그대로, total만 줄어듦
+  fillMixed(lg, per + 10, &t);
+  lg.flush(t);
+  q.offset = 0;
+  QueryResult r3 = lg.query(q, b, 10);
+  TEST_ASSERT_TRUE(r3.total < total1 + 1);
+  for (int i = 0; i < r3.n; ++i) TEST_ASSERT_TRUE(b[i].seq < q.end_seq);
+}
+
+// 최대 용량(두 파일 가득)에서 한 번 읽는 양 (보고용 메시지)
+void test_query_read_cost() {
+  MemIo io;
+  MemStore st;
+  Logger lg;
+  lg.begin(&io, &st, true, 1);
+  lg.start(0);
+  uint32_t t = 10;
+  const uint32_t per = kFileBytes / kRecordBytes;
+  fillMixed(lg, 2 * per - 1, &t);  // 두 파일 가득 (회전 직전)
+  lg.flush(t);
+  TEST_ASSERT_EQUAL_UINT32(kCapBytes, io.total());
+  Logger lg2;  // 부팅: 파일 전체를 한 번 읽음
+  lg2.begin(&io, &st, true, 2);
+  Record b[16];
+  char msg[160];
+  struct C { Filter f; bool newest; uint32_t off; const char* name; } cases[] = {
+      {Filter::All, true, 0, "all newest p0"},
+      {Filter::All, false, 0, "all oldest p0"},
+      {Filter::Line, true, 0, "line newest p0"},
+      {Filter::All, true, 3000, "all newest last page"},
+      {Filter::Device, false, 1000, "device oldest p1000"},
+  };
+  for (const C& c : cases) {
+    Query q;
+    q.filter = c.f;
+    q.newest_first = c.newest;
+    q.offset = c.off;
+    const QueryResult r = lg2.query(q, b, 16);
+    TEST_ASSERT_TRUE(r.bytes_read <= kCapBytes);
+    snprintf(msg, sizeof msg, "query %s: read %lu B, rows %d, total %lu", c.name,
+             static_cast<unsigned long>(r.bytes_read), r.n, static_cast<unsigned long>(r.total));
+    TEST_MESSAGE(msg);
+  }
+  Query q;
+  TEST_ASSERT_TRUE(lg2.query(q, b, 16).bytes_read <= 2 * 16 * kRecordBytes);  // 최신순 첫 쪽은 거의 바로
 }
 
 // 공장 초기화: 파일·켬 상태 모두 지움 → 다음 부팅은 끔·빈 기록
@@ -450,7 +669,7 @@ void test_fill_page() {
   for (uint32_t i = 0; i < 40; ++i) lg.add(i * 20000, Kind::Clock, 1, i);
   api::EvLogPage p;
   bridge::fillEvLogPage(lg, false, 0, &p);
-  TEST_ASSERT_TRUE(p.on);
+  TEST_ASSERT_EQUAL_STRING("running", p.state);
   TEST_ASSERT_EQUAL(api::EvLogPage::kMax, p.n);
   TEST_ASSERT_EQUAL_UINT32(0, p.first);
   TEST_ASSERT_EQUAL_UINT32(41, p.end);
@@ -473,6 +692,11 @@ int main(int, char**) {
   RUN_TEST(test_rotation);
   RUN_TEST(test_reboot_keeps_on_and_alive);
   RUN_TEST(test_erase);
+  RUN_TEST(test_states);
+  RUN_TEST(test_category);
+  RUN_TEST(test_query_filter_order_pages);
+  RUN_TEST(test_query_while_adding_and_rotating);
+  RUN_TEST(test_query_read_cost);
   RUN_TEST(test_factory_wipe);
   RUN_TEST(test_no_fs);
   RUN_TEST(test_heap_watch);

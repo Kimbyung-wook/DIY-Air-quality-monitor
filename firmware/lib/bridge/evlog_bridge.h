@@ -58,7 +58,8 @@ inline void fillEvLogPage(const evlog::Logger& lg, bool has_from, uint32_t from,
   evlog::Record r[api::EvLogPage::kMax];
   uint32_t first = 0, end = 0;
   const int n = lg.read(has_from ? from : 0, r, api::EvLogPage::kMax, &first, &end);
-  p->on = lg.on();
+  p->state = evlog::stateName(lg.state());
+  p->session = lg.session();
   p->first = first;
   p->end = end;
   const evlog::Alive a = lg.lastAlive();
@@ -69,6 +70,7 @@ inline void fillEvLogPage(const evlog::Logger& lg, bool has_from, uint32_t from,
   for (int i = 0; i < n; ++i) {
     api::EvLogRecord& o = p->rec[i];
     o.seq = r[i].seq;
+    o.session = r[i].session;
     o.boot = r[i].boot;
     o.uptime_ms = r[i].uptime_ms;
     o.epoch = r[i].epoch;
