@@ -5,10 +5,12 @@
 //   screen_net.cpp      Wi-Fi·허브 연결 (§3.6)
 //   screen_info.cpp     기기 정보
 //   screen_functions.cpp 센서 기능 목록과 하위 화면 (§3.3, 0.4.1)
+//   screen_log.cpp      시각 설정·점검 기록 (§3.3)
 //   screens.cpp         메뉴·터치 보정·drawPage
 #pragma once
 
 #include "screens.h"
+#include "sensor_functions.h"
 #include "ui_logic.h"
 
 namespace screen {
@@ -29,6 +31,8 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawReboot(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawClock(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawEventLog(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawFunctionList(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 센서 기능 목록
 void drawFunctionPage(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 그 아래 화면 7개 (ui::isFnPage)
 

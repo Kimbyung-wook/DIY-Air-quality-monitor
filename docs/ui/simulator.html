@@ -444,9 +444,16 @@ function hubIcon(x, y, st) {
   rect(x + 2, y + 8, 11, 8, c); rect(x + 6, y + 11, 3, 5, C.bar);
   if (st === 'down') downSlash(x, y + 17, x + 15, y + 1);
 }
+const p2 = n => String(n).padStart(2, '0');
+// 지금 시각 (모르면 null). 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로, 시각 설정에서 저장하면 그 시각 (CLK.offset). CLK.fixed = 그림용 고정 시각
+const CLK = { offset: null, fixed: null, edit: null };
+function nowDate() {
+  if (CLK.fixed) return CLK.fixed;
+  if (sys.wifi) return new Date();  // 허브 시각이 우선
+  return CLK.offset === null ? null : new Date(Date.now() + CLK.offset);
+}
 function clockText() {
-  if (!sys.wifi) return '--:--:--';  // 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로
-  const d = new Date(); const p = n => String(n).padStart(2, '0');
+  const d = nowDate(), p = p2; if (!d) return '--:--:--';
   return `${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}`;
 }
 function statusBar() {
@@ -661,13 +668,13 @@ function drawGraph() {
 
 // ---------------------------------------------------------------- 화면: 메뉴
 // 분류별 (2026-12-05 사용자 결정): 통신 → 화면 → 센서 → 기타. 펌웨어 lib/ui/menu.h MenuItem·touch_layout.h menuRow와 같은 좌표
-// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 516px > 298px → 위아래로 끌어 스크롤
+// 머리줄 16px(12px 글자, 누름 없음) + 줄 28px (30px 간격). 내용 576px > 298px → 위아래로 끌어 스크롤
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['허브 연결', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
   ['센서', [['센서 값 확인', 'sensors'], ['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'],
     ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c'], ['센서 기능', 'fnList']]],
-  ['기타', [['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
+  ['기타', [['시각 설정', 'clock'], ['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
@@ -693,6 +700,8 @@ function drawMenu() {
       if (page === 'wifi' || page === 'token') { const st = page === 'wifi' ? wifiLink() : hubLink(); right = LINK_SHORT[st] + ' >'; rc = linkColor(st); }
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
+      if (page === 'clock') { const d = nowDate(); right = d ? `${p2(d.getHours())}:${p2(d.getMinutes())} >` : '설정 필요 >'; if (!d) rc = C.danger; }
+      if (page === 'eventLog') { right = LOG.on ? '기록 중 >' : '꺼짐 >'; if (LOG.on) rc = C.ok; }
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
       const vy = Math.max(top, y), vh = Math.min(y + ROW, H) - vy;
       if (vh > 0) hit(id, 4, vy, W - 8, vh, { tap: () => {
@@ -700,6 +709,7 @@ function drawMenu() {
         if (page === 'i2c') S.i2cStart = performance.now();
         if (page === 'co2cal') S.frc = 420;
         if (page === 'altitude') S.alt = settings.altitude;
+        if (page === 'clock') openClock();
         go(page);
       } });
       i++;
@@ -1176,6 +1186,63 @@ function drawReboot() {
   button('reboot', 40, 200, 160, 44, '재부팅 (2초)', { s: 16, stroke: C.accent, holdColor: '#1a4d7a',
     hold: () => toast('재부팅 (시뮬레이터: 그대로)') });
 }
+// ---------------------------------------------------------------- 화면: 시각 설정·점검 기록 (사용자 2026-12-26)
+// 펌웨어 screen_log.cpp·lib/ui/clock_edit.cpp와 같은 좌표·규칙. LOG = Snapshot log_* (시작·종료·삭제는 흉내)
+const LOG = { on: false, records: 0, bytes: 0, cap: 98304, start: null, run: 0, fsOk: true, last: null };
+const CLOCK_MIN = 2025, CLOCK_MAX = 2099;
+function openClock() { const d = nowDate() || LOG.last || new Date(2026, 0, 1); CLK.edit = new Date(d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()); }
+// 일·시·분은 달력대로 넘어감, 연·월은 그 달에 없는 날이면 말일로. 2025~2099 끝에서 멈춤
+function stepClock(d, f, n) {
+  const v = [d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()];
+  if (f < 2) {
+    const m = v[0] * 12 + v[1] + (f === 0 ? n * 12 : n), y = Math.floor(m / 12);
+    if (y < CLOCK_MIN || y > CLOCK_MAX) return d;
+    return new Date(y, m % 12, Math.min(v[2], new Date(y, m % 12 + 1, 0).getDate()), v[3], v[4]);
+  }
+  v[f] += n;
+  const r = new Date(...v);
+  return r.getFullYear() < CLOCK_MIN ? new Date(CLOCK_MIN, 0, 1) : r.getFullYear() > CLOCK_MAX ? new Date(CLOCK_MAX, 11, 31, 23, 59) : r;
+}
+function drawClock() {
+  if (!CLK.edit) openClock();
+  header('시각 설정', '취소', 'menu');
+  const d = CLK.edit, v = [d.getFullYear(), d.getMonth() + 1, d.getDate(), p2(d.getHours()), p2(d.getMinutes())];
+  ['연', '월', '일', '시', '분'].forEach((name, i) => {
+    const y = 28 + i * 40, f = n => () => { CLK.edit = stepClock(CLK.edit, i, n); };
+    txt(name, 12, y + 13, { s: 16 });
+    button('ck-' + i, 84, y, 36, 26, '-', { s: 16, tap: f(-1), repeat: f(-1) });
+    txt(String(v[i]), 156, y + 14, { s: 20, a: 'center', b: true, f: NUM });
+    button('ck+' + i, 192, y, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
+  });
+  const known = nowDate() !== null;
+  txt(!known ? '지금 시각 모름' : sys.wifi ? '지금은 허브 시각 (허브가 우선)' : '지금은 직접 맞춘 시각', W / 2, 228, { s: 14, a: 'center', c: known ? C.dim : C.warn });
+  txt('[저장]을 누를 때가 0초', W / 2, 247, { s: 14, a: 'center', c: C.dim });
+  button('ckCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
+  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); toast('저장됨'); go('menu'); } });
+}
+function uptimeText(s) {  // ui::formatUptime
+  const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return s < 60 ? `${Math.floor(s)}s` : s < 3600 ? `${m}m` : s < 86400 ? `${h}h${m}m` : `${d}d${h}h`;
+}
+function drawEventLog() {
+  header('점검 기록', '메뉴', 'menu');
+  const has = LOG.on || LOG.records > 0, st = LOG.start;
+  const pct = LOG.bytes ? Math.max(1, Math.min(100, Math.floor(LOG.bytes * 100 / LOG.cap))) : 0;
+  [['상태', !LOG.fsOk ? '저장 불가' : LOG.on ? '기록 중' : '꺼짐', !LOG.fsOk ? C.danger : LOG.on ? C.ok : C.dim],
+    ['시작 시각', !has ? '-' : st ? `${p2(st.getMonth() + 1)}-${p2(st.getDate())} ${p2(st.getHours())}:${p2(st.getMinutes())}` : '모름'],
+    ['기록 시간', has ? uptimeText(LOG.run) : '-'], ['건수', `${LOG.records}건`], ['용량', `${pct}%`]].forEach(([n, val, c], i) => {
+    txt(n, 12, 38 + i * 22, { s: 14, c: C.dim });
+    txt(val, W - 12, 38 + i * 22, { s: 14, a: 'right', c: c || C.text });
+  });
+  if (!nowDate()) txt(LOG.on ? '시각 설정 필요' : '시각 설정 필요 (시작은 됨)', W / 2, 154, { s: 14, a: 'center', c: C.warn });
+  txt('전원을 꺼도 [종료]까지 이어짐', W / 2, 176, { s: 14, a: 'center', c: C.dim });
+  const off = { s: 16, stroke: '#202020', c: C.faint };
+  if (LOG.on) button('logStop', 40, 196, 160, 44, '종료', { s: 16, tap: () => { LOG.on = false; } });
+  else button('logStart', 40, 196, 160, 44, '시작', LOG.fsOk ? { s: 16, fill: C.accent, stroke: C.accent,
+    tap: () => Object.assign(LOG, { on: true, records: LOG.records + 1, bytes: LOG.bytes + 36, start: nowDate(), run: 0 }) } : off);
+  button('logErase', 40, 266, 160, 34, '삭제 (2초)', LOG.fsOk && LOG.records > 0 ? { s: 16, stroke: C.danger, c: C.danger,
+    hold: () => { Object.assign(LOG, { records: 0, bytes: 0 }); toast('기록 삭제 (시뮬레이터)'); } } : off);
+}
 // ---------------------------------------------------------------- 화면: 센서 기능 (0.4.1, 사용자 2026-12-25)
 // 펌웨어 screen_functions.cpp·lib/ui/sensor_functions.cpp를 그대로 옮김. FN = sensors::FunctionsView (실행은 흉내)
 // 줄: [화면, 이름, 센서, 동작]. 동작이 없는 줄은 설정만 (탭으로 바로 저장)
@@ -1321,7 +1388,7 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, fnList: drawFnList };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, clock: drawClock, eventLog: drawEventLog, fnList: drawFnList };
 FN_ROWS.forEach(r => { PAGES[r[0]] = drawFnPage; });
 // OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
 function drawOtaBox(o) {
@@ -1498,6 +1565,7 @@ function updatePanel() {
 }
 
 // ---------------------------------------------------------------- 스크린샷 모드 (?shot=이름)
+const SHOT_NOW = new Date(2026, 11, 26, 14, 5), SHOT_LOG = { on: true, records: 1284, bytes: 46224, start: new Date(2026, 11, 26, 10, 53), run: 11520 };
 const SHOTS = {
   main: () => {},
   main_alert: () => { Object.assign(vals, { temp: 27.1, rh: 74.0, pm1: 31, pm25: 58.5, pm10: 72, nox: 1, co2: 1240, co: 0.4, voc: 102, hcho: 185 }); },
@@ -1510,7 +1578,7 @@ const SHOTS = {
   token_hub_off: () => { settings.hubOn = false; go('token'); },
   wifi_down: () => { sys.wifi = false; sys.hub = false; go('wifi'); },  // 켜짐 / 연결 안 됨
   main_fallback: () => { sensOk.sht45 = false; },  // SHT45 없음 → 대표 온습도 SEN68 (REQ-SEN-03)
-  menu_scrolled: () => { go('menu'); S.menuScroll = 1000; },
+  menu_scrolled: () => { CLK.fixed = SHOT_NOW; Object.assign(LOG, SHOT_LOG); go('menu'); S.menuScroll = 1000; },
   temp_source: () => go('tempSource'),
   graph: () => { S.gItem = 3; S.period = 1; go('graph'); },
   graph_10m: () => { S.gItem = 3; S.period = 0; go('graph'); },
@@ -1533,6 +1601,13 @@ const SHOTS = {
   sensors_scrolled: () => { go('sensors'); S.sScroll = 1000; },  // 맨 아래 (ZE07·전압 줄)
   font_sizes: () => go('fontSizes'),
   reboot: () => go('reboot'),
+  // 시각 설정·점검 기록 (사용자 2026-12-26). 그림은 고정 시각 2026-12-26 14:05
+  clock: () => { CLK.fixed = SHOT_NOW; openClock(); go('clock'); },
+  clock_unknown: () => { sys.wifi = sys.hub = false; LOG.last = new Date(2026, 11, 25, 14, 5); openClock(); go('clock'); },
+  log_off: () => { CLK.fixed = SHOT_NOW; go('eventLog'); },
+  log_on: () => { CLK.fixed = SHOT_NOW; Object.assign(LOG, SHOT_LOG); go('eventLog'); },
+  log_on_unknown: () => { sys.wifi = sys.hub = false; Object.assign(LOG, SHOT_LOG, { start: null, records: 7, bytes: 252 }); go('eventLog'); },
+  menu_end_unknown: () => { sys.wifi = sys.hub = false; go('menu'); S.menuScroll = 1000; },
   // 센서 기능 (0.4.1): 목록과 하위 화면 7개, 그 밖은 막힘·진행·결과·온습도 안내 문구
   fn_list: () => go('fnList'),
   fn_fan: () => go('fnFan'),

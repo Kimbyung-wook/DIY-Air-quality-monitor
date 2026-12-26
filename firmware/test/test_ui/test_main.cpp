@@ -978,6 +978,14 @@ void test_clock_month_end_and_leap_year() {
   sameTime(dt(2028, 2, 29, 0, 5), stepClock(dt(2028, 2, 28, 23, 55), ClockField::Minute, 10));
 }
 
+void test_log_used_pct() {
+  TEST_ASSERT_EQUAL(0, logUsedPct(0, 98304));
+  TEST_ASSERT_EQUAL(0, logUsedPct(500, 0));
+  TEST_ASSERT_EQUAL(1, logUsedPct(40, 98304));
+  TEST_ASSERT_EQUAL(50, logUsedPct(49152, 98304));
+  TEST_ASSERT_EQUAL(100, logUsedPct(98305, 98304));
+}
+
 void test_clock_range_ends() {
   sameTime(dt(2025, 1, 1, 0, 0), stepClock(dt(2025, 1, 1, 0, 0), ClockField::Minute, -1));
   sameTime(dt(2025, 1, 1, 0, 0), stepClock(dt(2025, 1, 1, 0, 0), ClockField::Month, -1));
@@ -1046,5 +1054,6 @@ int main(int, char**) {
   RUN_TEST(test_clock_epoch_and_timezone);
   RUN_TEST(test_clock_month_end_and_leap_year);
   RUN_TEST(test_clock_range_ends);
+  RUN_TEST(test_log_used_pct);
   return UNITY_END();
 }

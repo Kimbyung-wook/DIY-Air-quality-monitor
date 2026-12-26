@@ -117,6 +117,9 @@ struct Device {
     s.wifi_connected = s.hub_online = s.time_synced = true;
     s.wifi_rssi = -58;
     s.epoch = 1798160000;
+    s.time_from_hub = true;
+    s.log_fs_ok = true;
+    s.log_cap_bytes = 96 * 1024;
     snprintf(s.ssid, sizeof s.ssid, "HomeWiFi");
     snprintf(s.ip, sizeof s.ip, "192.168.0.10");
     snprintf(s.mac, sizeof s.mac, "00:11:22:33:44:55");
@@ -156,6 +159,11 @@ struct Device {
   // 전체 그리기 (updateScreen: drawPage → pushSprite)
   void drawFull(const States& st) {
     makeScene(st);
+    drawSnap();
+  }
+  // makeScene 뒤 snap을 고쳤을 때 (시각·점검 기록 화면)
+  void drawSnap() {
+    menu.setDeviceStatus(snap, info.tz_offset_min);
     screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, screen::TouchView()};
     ctx.pair_seconds = 0;
     ctx.pair_done = false;
@@ -507,6 +515,37 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, fn[i]);
   }
+  // 시각 설정·점검 기록 (사용자 2026-12-26)
+  enum { kKnown, kUnknown };
+  const auto logShot = [&](const char* name, ui::MenuItem item, int time, bool on, uint32_t records, bool fs_ok) {
+    Device d;
+    d.makeScene(normal);
+    d.snap.log_on = on;
+    d.snap.log_fs_ok = fs_ok;
+    d.snap.log_records = records;
+    d.snap.log_bytes = records * 36;
+    d.snap.log_run_s = records ? 3 * 3600 + 12 * 60 : 0;
+    d.snap.log_started_epoch = time == kKnown && records ? d.snap.epoch - d.snap.log_run_s : 0;
+    if (time == kUnknown) {
+      d.snap.epoch = 0;
+      d.snap.time_synced = d.snap.time_from_hub = false;
+      d.snap.log_last_epoch = 1798160000 - 86400;
+    }
+    d.menu.setDeviceStatus(d.snap, d.info.tz_offset_min);
+    if (item == ui::MenuItem::kCount) d.openMenu(1000);
+    else d.open(item);
+    d.drawSnap();
+    shot(d, name);
+  };
+  logShot("clock", ui::MenuItem::Clock, kKnown, false, 0, true);
+  logShot("clock_unknown", ui::MenuItem::Clock, kUnknown, false, 0, true);
+  logShot("log_off", ui::MenuItem::EventLog, kKnown, false, 0, true);
+  logShot("log_on", ui::MenuItem::EventLog, kKnown, true, 1284, true);
+  logShot("log_on_unknown", ui::MenuItem::EventLog, kUnknown, true, 7, true);
+  logShot("log_stopped", ui::MenuItem::EventLog, kKnown, false, 1284, true);
+  logShot("log_no_fs", ui::MenuItem::EventLog, kKnown, false, 0, false);
+  logShot("menu_end_log_on", ui::MenuItem::kCount, kKnown, true, 1284, true);
+  logShot("menu_end_unknown", ui::MenuItem::kCount, kUnknown, false, 0, true);
   // 한 장 모음 (한 줄 5장, 1배)
   const int cols = 5, gap = 6, n = static_cast<int>(g_shots.size()), rows = (n + cols - 1) / cols;
   lgfx::LGFX_Sprite sheet;

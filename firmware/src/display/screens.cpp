@@ -53,6 +53,17 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
     } else if (item == ui::MenuItem::TempSource) {
       snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
+    } else if (item == ui::MenuItem::Clock) {
+      const int lm = ui::localMinuteOfDay(s.time_synced ? s.epoch : 0, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
+      if (lm >= 0) {
+        snprintf(right, sizeof right, "%02d:%02d >", lm / 60, lm % 60);
+      } else {
+        snprintf(right, sizeof right, "설정 필요 >");
+        rc = kDanger;
+      }
+    } else if (item == ui::MenuItem::EventLog) {
+      snprintf(right, sizeof right, "%s >", s.log_on ? "기록 중" : "꺼짐");
+      if (s.log_on) rc = kOk;
     }
     text(c, fontLabel(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
@@ -189,6 +200,8 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::TempSource: drawTempSource(c, ctx); break;
     case ui::Page::FontSizes: drawFontSizes(c, ctx); break;
     case ui::Page::Reboot: drawReboot(c, ctx); break;
+    case ui::Page::Clock: drawClock(c, ctx); break;
+    case ui::Page::EventLog: drawEventLog(c, ctx); break;
     case ui::Page::SensorFn: drawFunctionList(c, ctx); break;
     case ui::Page::FnFanClean:
     case ui::Page::FnSen68Reset:

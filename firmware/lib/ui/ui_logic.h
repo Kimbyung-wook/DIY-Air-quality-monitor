@@ -93,6 +93,9 @@ void formatUptime(char* buf, size_t n, uint32_t seconds);
 // 상태바 시계 "HH:MM:SS" (현지 = UTC + tz_offset_min). 허브 시각을 아직 못 받았으면 "--:--:--" (DEC-NET-02, DEC-UI-28)
 void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min);
 
+// 점검 기록 용량 % (0~100, 조금이라도 있으면 1). 한도를 모르면 0
+int logUsedPct(uint32_t bytes, uint32_t cap_bytes);
+
 // 분(0~1439) → "HH:MM" (취침 시작·끝 표시). 24시간을 넘으면 돌아감
 void formatHhmm(char* buf, size_t n, int minutes);
 
