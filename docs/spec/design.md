@@ -65,7 +65,7 @@
 | [DES-NET-02](#des-net-02-장비-idmdns--구현) | 장비 ID·mDNS | MAC 끝 2바이트 → `aqmon-1a2b.local` | 구현 |
 | [DES-NET-03](#des-net-03-http-api--구현--스키마-단일-기준) | HTTP API | **API 스키마 단일 기준** | 구현 |
 | [DES-NET-04](#des-net-04-이벤트-푸시--구현) | 이벤트 푸시 | 센서 상태 변화 → 허브 `POST /push` | 구현 |
-| [DES-NET-05](#des-net-05-허브-시각--구현-허브실물-미확인) | 허브 시각 | `/api/subscribe`의 `time`으로 시각 맞춤 | 구현 (허브·실물 미확인) |
+| [DES-NET-05](#des-net-05-허브-시각--구현-허브실물-미확인) | 허브 시각 | `/api/subscribe`의 `time`으로 시각 맞춤, 마지막 시각 저장 → 추정 시각 | 구현 (허브·실물 미확인) |
 | [DES-NET-06](#des-net-06-ota--구현-실물-확인) | OTA | ArduinoOTA, 비밀번호 = API 토큰 | 구현 (실물 확인 2026-12-04, ~~기기 확인 필요~~) |
 | [DES-NET-07](#des-net-07-허브-연결-판정--구현) | 허브 연결 판정 | 창 = max(폴링 간격 × 2, 120초) | 구현 |
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
@@ -1242,7 +1242,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `epoch`, `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
 | `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
@@ -1290,7 +1290,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
   "status": { "sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok" },
   "warmup_s": {}, "learning": [],
   "uptime_s": 12345,
-  "hub_registered": true, "time_synced": true
+  "hub_registered": true, "time_synced": true, "time_estimated": false
 }
 ```
 
@@ -1300,7 +1300,8 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
   - `warmup_s`: 예열 중인 묶음만 남은 초. 키 `pm`(PM 넷)·`voc`·`nox`·`hcho`·`co2`·`co`. 예: `{"nox": 170, "hcho": 470}`
   - `learning`: 값은 나오지만 학습 중이라 믿기 이른 묶음. 예: `["voc", "nox"]`
 - `hub_registered`: 구독 주소 있음
-- `time_synced`: 허브 시각 받음
+- `time_synced`: 허브 시각 받음 (~~허브 시각 받음~~ → 2026-12-26 adc216c: 확정 시각 (허브·화면)일 때만 true, 추정이면 false)
+- `time_estimated`: 저장된 마지막 시각으로 시작한 추정 시각 (꺼져 있던 시간만큼 늦음, DEC-NET-11). `/api/info`에도 같은 키, `/api/info` `epoch`는 추정이어도 넣음 (드라이버는 `epoch`를 안 읽음)
 - 두 키는 드라이버가 구독 유실·재시작을 알아채 다시 구독하는 데 씀 (REQ-ST-18, DEC-ST-05)[^status-keys]
 
 ### DES-NET-04 이벤트 푸시 — 구현
@@ -1317,7 +1318,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 
 RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
 
-만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04, REQ-UI-70 · 결정: DEC-NET-02, DEC-NET-10
+만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04, REQ-UI-70, REQ-NET-20 · 결정: DEC-NET-02, DEC-NET-10, DEC-NET-11
 
 - `time`: UTC epoch 초, 2024-01-01 이후만 (아니면 400)
 - `settimeofday`는 장치 시각이 없거나 5초 넘게 어긋날 때만
@@ -1326,8 +1327,15 @@ RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
 - 코드: `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
 - 보충 (2026-12-26, 916b0ce, DEC-NET-10): 화면 '시각 설정' 저장도 `settimeofday` → 내부 타이머로 이어 감 (`net::ClockKeeper`, 출처 None/Manual/Hub, `Status.clock_source`)
   - 허브는 그대로 (5초 넘게 어긋날 때만), 화면 저장은 `epochValid`면 항상. 허브가 주면 허브 우선
-  - 전원을 빼면 다시 모름 (0). 마지막 저장 시각으로 이어 가지 않음 (꺼진 시간을 모름). [시각 설정] 화면의 처음 값으로만 씀
+  - ~~전원을 빼면 다시 모름 (0). 마지막 저장 시각으로 이어 가지 않음 (꺼진 시간을 모름). [시각 설정] 화면의 처음 값으로만 씀~~ → 아래 보충 (DEC-NET-11)
   - 시각 맞춤은 점검 기록 `clock` 줄 (DES-DATA-03)
+- 보충 (2026-12-26, adc216c, DEC-NET-11): 마지막 시각 저장 → 추정 시각 (출처 None/Manual/Hub/Estimated)
+  - 저장 `net::ClockSaver`: 시각을 알면 10분마다 NVS `aqclock/last`, 맞춘 직후·메뉴 재부팅·OTA 끝·포털 저장 재시작 직전은 force, 같은 값은 안 씀
+  - 복원 `ClockKeeper::fromSaved`: 장치 시계가 없을 때만, `savedEpochUsable` (`epochValid` + `buildDateEpoch(__DATE__)` 이후). 공장 초기화 때 지움
+  - 소프트 재시작: 시계가 살아 있어 복원 안 함, 출처는 RTC_NOINIT 메모리 (`resume`)
+  - 추정 중 허브·화면 시각은 5초 규칙 없이 바로 맞춤 → 확정
+  - 그래프 기록은 `netio::epochConfirmed` (추정이면 0 = 모름), 팬 세정 일시는 확정 시각에서만
+  - 화면 표시는 UI_DESIGN '추정 시각'. API `time_estimated` (DES-NET-03)
 
 ### DES-NET-06 OTA — 구현 (실물 확인)
 
@@ -1648,7 +1656,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 만족: REQ-DATA-13, REQ-UI-69, REQ-DATA-05 · 결정: DEC-DATA-08, DEC-NET-10
 
-- 저장하는 것: 통신 오류 (`err`), 문제 있는 `scan`, `recover`, `restart`, `state`, `line`, `mode`, `status`, `fan`, `action`, `boot` (리셋 이유·부팅 횟수), `wifi`·`hub` (연결·끊김), `heap` (여유 힙 새 최저, 4KB 이상 내려갈 때), `clock` (맞추기 전·뒤 epoch, 출처 허브/화면), `i2c_speed` (Kind 41, 전·새 kHz, 분류 I2C 선, ea10cca), `lost`, 전환 `log_start`·`log_pause`·`log_resume`·`log_stop`
+- 저장하는 것: 통신 오류 (`err`), 문제 있는 `scan`, `recover`, `restart`, `state`, `line`, `mode`, `status`, `fan`, `action`, `boot` (리셋 이유·부팅 횟수), `wifi`·`hub` (연결·끊김), `heap` (여유 힙 새 최저, 4KB 이상 내려갈 때), `clock` (맞추기 전·뒤 epoch, 출처 허브/화면/추정 복원 (arg 2 "추정 시각으로 시작", adc216c: 이 줄부터 다음 허브·화면 줄까지 추정, 그 줄의 (epoch − data)만큼 늦음)), `i2c_speed` (Kind 41, 전·새 kHz, 분류 I2C 선, ea10cca), `lost`, 전환 `log_start`·`log_pause`·`log_resume`·`log_stop`
   - 안 하는 것: 측정값·주기 요약, 정상 스캔, `co2`
   - 사건 이름은 `/api/i2c_log`와 같은 글자 (값 0~11은 `sensors::I2cEv`와 같음)
 - 한 줄 = 고정 **32바이트** (버전 2·CRC): seq u32, session u16, boot u16, uptime_ms u32, epoch u32 (0 = 모름), kind u8, arg u8, data u32, count u16, last_ms u32
