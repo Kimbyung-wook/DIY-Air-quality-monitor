@@ -1,13 +1,17 @@
 // 점검 기록 (장치 안 특이사항 로그, 사용자 2026-12-26 "특이사항만 로깅하면 될 것 같은데"
-// "메뉴의 버튼을 만들어서 로깅 시작/종료/삭제"). 하드웨어 무관, native 시험: test/test_evlog
+// "로깅 메뉴에 시작/중지/재시작/종료/삭제 … 로깅 보기도"). 하드웨어 무관, native 시험: test/test_evlog
 //
 // - 측정값·주기 요약은 저장 안 함. 정상 스캔·Co2도 저장 안 함 (pumpI2c가 거름)
 // - 같은 (kind, arg, data)가 10초 안에 되풀이되면 한 줄로 묶음 (count, last_ms)
-// - 켬 상태는 StateStore(NVS)에: 전원을 껐다 켜도 [종료]까지 이어짐. 끔 상태면 플래시에 아무것도 안 씀
+// - 상태 셋 Off / Running / Paused는 StateStore(NVS)에: 전원을 껐다 켜도 유지
+//     시작 Off → Running (새 회차 session+1, 앞 회차는 남김) · 중지 Running → Paused · 재시작 Paused → Running (같은 회차)
+//     종료 Running·Paused → Off · 삭제 Off에서만 (모든 회차). 네 전환은 각각 한 줄로 남김
+//   Running이 아니면 사건·마지막 동작 시각 모두 안 씀 (플래시 쓰기 0)
 // - 기록 중 10분마다 '마지막 동작 시각' 하나만 덮어씀 (StateStore, 줄을 늘리지 않음)
 // - 파일 2개 번갈아 (각 kFileBytes, 합 96KB). 가득 차면 오래된 파일을 비우고 새로 씀
-// - 플래시 쓰기는 10초에 한 번 이하로 묶어서 (부팅 줄은 바로)
+// - 플래시 쓰기는 10초에 한 번 이하로 묶어서 (부팅 줄·전환 줄은 바로)
 // - 삭제는 메뉴 2초 누름에서만 (REQ-SYS-05), API로는 읽기만. 공장 초기화는 wipe()
+// - 기록 보기: query()가 플래시에서 필터·정렬해 한 쪽씩 (전체를 RAM에 올리지 않음)
 //
 // 한 줄 = 고정 32바이트 (버전·CRC 포함). 쓰다가 전원이 끊긴 반쪽 줄은 begin 뒤 첫 쓰기 때
 // 0으로 채워 칸을 맞추고(CRC가 틀려 읽을 때 건너뜀) 그 뒤에 이어 씀 (자르기 없이 덧붙이기만)
@@ -25,14 +29,31 @@ enum class Kind : uint8_t {
   Hub,        // arg 1 연결(구독 받음) / 0 끊김(push 실패·구독 만료)
   Heap,       // 여유 힙이 새 최저로 kHeapStep 이상 내려감: data = 여유 힙 바이트
   Clock,      // 시각 맞춤: arg 0 허브 / 1 화면, data = 맞추기 전 epoch (0 = 모름), 줄의 epoch = 맞춘 뒤
-  LogStart,   // 기록 시작 (메뉴)
-  LogStop,    // 기록 종료 (메뉴)
+  LogStart,   // 시작 (새 회차)
+  LogStop,    // 종료
   Lost,       // I2C 사건 고리 버퍼에서 못 읽고 지나간 개수: data = 개수
+  LogPause,   // 중지
+  LogResume,  // 재시작
 };
-const char* kindName(Kind k);  // "scan" … "action", "wifi" "hub" "heap" "clock" "log_start" "log_stop" "lost", 모르면 "?"
+const char* kindName(Kind k);  // "scan" … "action", "wifi" "hub" "heap" "clock" "log_start" "log_stop" "lost"
+                               // "log_pause" "log_resume", 모르면 "?"
+
+// 기록 보기 종류 필터 (하나 선택)
+enum class Filter : uint8_t {
+  All,
+  Sensor,  // 센서 통신: Err·Restart·State·Status·Fan·Action (Co2)
+  Line,    // I2C 선: Line·Recover·Scan(저장된 것은 문제 스캔뿐)·Mode·Lost
+  Device,  // 기기: Boot·Wi-Fi·허브·힙·시각·시작·중지·재시작·종료
+};
+Filter category(Kind k);  // Sensor·Line·Device 중 하나 (분류는 이 한 곳)
+inline bool matches(Filter f, Kind k) { return f == Filter::All || category(k) == f; }
+
+enum class LogState : uint8_t { Off, Running, Paused };
+const char* stateName(LogState s);  // "off" "running" "paused"
 
 struct Record {
-  uint32_t seq = 0;        // 기록 번호 (파일을 지우기 전까지 계속 늘어남)
+  uint32_t seq = 0;        // 기록 번호 (삭제 전까지 계속 늘어남, 정렬 기준)
+  uint16_t session = 0;    // 회차 (시작마다 +1)
   uint16_t boot = 0;       // 부팅 횟수 하위 16비트
   uint32_t uptime_ms = 0;  // 첫 발생
   uint32_t epoch = 0;      // 첫 발생 UTC, 0 = 모름
@@ -43,7 +64,7 @@ struct Record {
   uint32_t last_ms = 0;    // 마지막 발생 uptime
 };
 static const size_t kRecordBytes = 32;
-static const uint8_t kVersion = 1;
+static const uint8_t kVersion = 2;
 // 직렬화 (시험·어댑터 공용). decode는 버전·CRC가 맞을 때만 true
 void encode(const Record& r, uint8_t out[kRecordBytes]);
 bool decode(const uint8_t in[kRecordBytes], Record* r);
@@ -58,34 +79,50 @@ class FileIo {
   virtual bool remove(const char* path) = 0;                                        // 없어도 true
 };
 
-// 켬 상태·마지막 동작 시각 (기기: NVS "aqevlog")
+// 상태·마지막 동작 시각 (기기: NVS "aqevlog")
 struct Alive {
   uint32_t epoch = 0;     // 0 = 모름
   uint32_t uptime_s = 0;
   uint32_t boot = 0;
 };
 struct Persist {
-  bool on = false;
-  uint32_t started_epoch = 0;  // [시작] 누른 시각, 0 = 모름
-  uint32_t run_s = 0;          // 켬 상태로 지낸 시간 (마지막 저장까지, 부팅을 넘어 합침)
+  LogState state = LogState::Off;
+  uint16_t session = 0;        // 지금(또는 마지막) 회차
+  uint32_t started_epoch = 0;  // 이번 회차 [시작] 시각, 0 = 모름
+  uint32_t run_s = 0;          // 이번 회차 Running으로 지낸 시간 (마지막 저장까지, 부팅을 넘어 합침)
   Alive alive;
 };
 class StateStore {
  public:
   virtual ~StateStore() {}
-  virtual bool load(Persist* p) = 0;  // 없거나 깨졌으면 false (*p 기본값 = 끔)
+  virtual bool load(Persist* p) = 0;  // 없거나 깨졌으면 false (*p 기본값 = Off)
   virtual bool save(const Persist& p) = 0;
   virtual void clear() = 0;
 };
 
 // 화면용 (Snapshot의 log_* 값과 같은 필드)
 struct View {
-  bool on = false;
-  uint32_t records = 0;        // 저장된 줄 + 아직 안 쓴 줄
+  LogState state = LogState::Off;
+  uint16_t session = 0;
+  uint32_t records = 0;        // 저장된 줄 + 아직 안 쓴 줄 (모든 회차)
   uint32_t bytes = 0, cap_bytes = 0;
   uint32_t started_epoch = 0;
   uint32_t run_s = 0;
   bool fs_ok = false;
+};
+
+// 기록 보기 한 쪽 요청 (ui::LogRowsRequest와 같은 뜻)
+struct Query {
+  Filter filter = Filter::All;
+  bool newest_first = true;  // 최신순(기본) / 오래된순 (seq 기준)
+  uint32_t offset = 0;       // 필터에 맞는 줄 중 몇 번째부터
+  uint32_t end_seq = 0;      // 이 번호 미만만 (보기에 들어올 때의 end로 고정 → 새 줄이 와도 자리가 안 튐). 0 = 지금 end
+};
+struct QueryResult {
+  int n = 0;                 // out에 채운 줄
+  uint32_t total = 0;        // 필터에 맞는 전체 줄 (end_seq 미만)
+  uint32_t end_seq = 0;      // 실제로 쓴 end (다음 쪽 요청에 그대로)
+  uint32_t bytes_read = 0;   // 이번에 플래시에서 읽은 바이트 (시험·성능 확인)
 };
 
 static const char* const kFiles[2] = {"/ev0.bin", "/ev1.bin"};
@@ -100,24 +137,35 @@ static const uint32_t kHeapStep = 4096;
 
 class Logger {
  public:
-  // 부팅 때 한 번. 저장된 켬 상태를 읽고 (켬이면 이어서 기록), 파일 끝 번호를 찾음. 끔이면 아무것도 안 씀
+  // 부팅 때 한 번. 저장된 상태를 읽고 (Running이면 이어서 기록), 파일 끝 번호·종류별 개수를 찾음 (파일 전체 한 번 읽음).
+  // Running이 아니면 아무것도 안 씀
   void begin(FileIo* io, StateStore* store, bool fs_ok, uint32_t boot_count);
-  void start(uint32_t now_ms);  // 메뉴 [시작]: 켬 저장 + LogStart 줄
-  void stop(uint32_t now_ms);   // 메뉴 [종료]: LogStop 줄 + 바로 쓰기 + 끔 저장
-  void erase(uint32_t now_ms);  // 메뉴 [삭제] (2초 누름): 파일 지움. 켬이면 기록은 계속 (시작 시각·기록 시간 새로)
+  // 메뉴 전환. 안 되는 상태에서 부르면 false (아무것도 안 함)
+  bool start(uint32_t now_ms);   // Off → Running, 새 회차 + LogStart 줄
+  bool pause(uint32_t now_ms);   // Running → Paused, LogPause 줄 + 바로 쓰기
+  bool resume(uint32_t now_ms);  // Paused → Running, LogResume 줄
+  bool stop(uint32_t now_ms);    // Running·Paused → Off, LogStop 줄 + 바로 쓰기
+  bool erase(uint32_t now_ms);   // Off에서만 (2초 누름): 모든 회차 파일 지움, 번호 0부터
   // loop마다: 시각(0 = 모름)을 알려 주고, 때가 되면 묶음 쓰기·마지막 동작 시각 저장
   void tick(uint32_t now_ms, uint32_t epoch);
-  // 사건 하나 (끔이면 버림). Boot는 바로 씀
+  // 사건 하나 (Running이 아니면 버림). Boot는 바로 씀
   void add(uint32_t ms, Kind kind, uint8_t arg, uint32_t data);
   void flush(uint32_t now_ms);  // 남은 줄 모두 씀 (재부팅·OTA 전)
-  bool on() const { return p_.on; }
+  LogState state() const { return p_.state; }
+  bool on() const { return p_.state == LogState::Running; }
+  uint16_t session() const { return p_.session; }
   View view(uint32_t now_ms) const;
   Alive lastAlive() const { return p_.alive; }  // 이번 부팅에서 저장한 값 (begin 직후엔 지난 부팅의 마지막)
+  uint32_t end() const { return next_seq_; }     // 다음에 쓸 번호
 
-  // GET /api/log: 번호 from 이상을 최대 max개. *first = 남은 가장 오래된 번호, *end = 다음에 쓸 번호
+  // GET /api/log: 번호 from 이상을 오래된순으로 최대 max개. *first = 남은 가장 오래된 번호, *end = 다음에 쓸 번호
   int read(uint32_t from, Record* out, int max, uint32_t* first, uint32_t* end) const;
+  // 기록 보기: 필터·정렬해 offset부터 최대 max개. 파일을 작은 버퍼(16줄)로 차례로 읽고, 쪽 범위의 줄만 out에.
+  // 전체 건수(total)는 종류별 개수 캐시로 셈 (end_seq 뒤에 들어온 줄만 따로 빼므로 파일 전체를 다시 읽지 않음).
+  // 읽는 양: 최신순은 (offset + max)번째 맞는 줄까지, 오래된순은 처음부터 그 줄까지. 최대 = 파일 전체 96KB
+  QueryResult query(const Query& q, Record* out, int max) const;
 
-  // 공장 초기화: 파일·켬 상태 모두 지움 (Logger 없이 storage에서도 부름)
+  // 공장 초기화: 파일·상태 모두 지움 (Logger 없이 storage에서도 부름)
   static void wipe(FileIo* io, StateStore* store);
 
  private:
@@ -125,19 +173,21 @@ class Logger {
     size_t size = 0;
     bool any = false;
     uint32_t first = 0, last = 0;
+    uint32_t cat[3] = {0, 0, 0};  // 종류별 올바른 줄 수 (Sensor·Line·Device)
   };
   void scanFile(int i);
   bool writeOut(uint32_t now_ms, bool all);
   uint32_t epochAt(uint32_t ms) const;
   void saveState(uint32_t now_ms);
   void refill(uint32_t now_ms);
+  void addTransition(uint32_t now_ms, Kind k);
 
   FileIo* io_ = nullptr;
   StateStore* store_ = nullptr;
   bool fs_ok_ = false;
   uint16_t boot_ = 0;
   Persist p_;
-  uint32_t seg_ms_ = 0;  // 이번 켬 구간 시작 uptime (run_s 셈)
+  uint32_t seg_ms_ = 0;  // 이번 Running 구간 시작 uptime (run_s 셈)
   FileInfo f_[2];
   int cur_ = 0;          // 쓰는 파일
   bool aligned_ = false; // 반쪽 줄 정리했는지
