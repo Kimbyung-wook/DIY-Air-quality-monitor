@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-26 DEC-UI-52 보충: TVOC 환산은 계속 안 씀, 화면은 지수만 (사용자 "지금처럼 지수만"). 장기 VOC 수준 (이동평균을 TVOC로) 검토는 부적합으로 끝냄 (Sensirion 식은 학습 720시간·실험실 전제, 지금 12시간, 평소 = 지수 100 = 245µg/m³). VOC 평균 줄은 유지 (SW PM 전달, 근거 docs/measurements/2026-12-26-voc-analysis.md) — 문서 영향: docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-26 연속 전원 시험 aqmon-2d70 0.4.1-3d5f: SEN68·SHT45·ZE07 20시간 14분 오류 0, SCD41 빼고 24시간 못 채움 → REQ-SYS-07 부분. 다시 켤 때 워치독 재시작 1회 (부팅 79) 원인 미확인. DES-PWR-03: `env:esp32_st7789*`는 118e31d부터 `AQ_HAS_VSENSE=1` (기기 업로드 전) (SW PM 전달) — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/spec/design.md, docs/project-log.md — 반영: ☑
 - [확인] 2026-12-25 REQ-PCB-05·09 문장 바꿈: SHT45·SCD41은 칩·보드 두 자리, SEN6x는 SEN68 옆면 보드를 케이블로 (SEN63C는 6핀 커넥터), 센서 보드는 커넥터 + 볼트나 테이프 (SHT45 뒷벽, SEN6x 보드 SEN68 옆면). 옛 문장은 각주에 취소선, I2C 충돌 없음·핀헤더 구멍 0·SCD41 소켓 예외 유지 (사용자 "바꿔주세요.", SW PM 전달) — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-25 옛 설계 내용 정리 (spec·project-log·releases): 앞벽 노치 17·탭 17.3, 도면 v3 = 생성기 출력 (v2 주문본), TFT VCC는 보드 5V 핀 직접, DES 실물 상태 4곳 (HW-02·NET-06·SEC-05·ST-01), 판 간격 3.5, NodeMCU 크기 실측값, SCD41 5초·ASC 끔·팬 0 = 끔, UI 범위, 주제 표 19·21·73, 긴장 5·7·8 설명, 허브 연결 이름, fabrication 슬롯·계단·원판, DEC-HW-11·13·25·PCB-05·SEN-03·04·DATA-02·UI-33·35·SEC-06·ST-07·08·글꼴·UI-52 보충, 시험 수 (SW PM 전달, 사용자 "모두 고쳐줘") — 문서 영향: docs/spec/design.md, docs/spec/requirements.md, docs/spec/fabrication.md, docs/spec/README.md, docs/spec/decisions.md, docs/spec/traceability.md, docs/project-log.md, docs/releases.md — 반영: ☑
