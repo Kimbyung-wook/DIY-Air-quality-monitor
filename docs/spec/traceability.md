@@ -9,7 +9,7 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
@@ -21,7 +21,7 @@
 | 검증 | 3 | 검토·문서 |
 | 확인 대기 | 5 | 후보 REQ-UI-57~61 (2026-12-14), 사용자 승인 전. 전체·유효 수에 안 셈 |
 | 제외 | 1 | 승인 전에 뺀 후보 REQ-HW-20 (부저, 2026-12-17). 전체·유효·폐기 수에 안 셈 |
-| 폐기 | 24 | 대체 ID는 상태 칸에. 폐기 전 실물 확인 기록이 있으면 "폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전)" (VERIFY_LOG 대조용) |
+| 폐기 | 25 | 대체 ID는 상태 칸에. 폐기 전 실물 확인 기록이 있으면 "폐기 (실물 부분 확인 NodeMCU-32S, 폐기 전)" (VERIFY_LOG 대조용) |
 
 영역별 (확인 = 실물 확인, 부분 = 실물 부분 확인).
 
@@ -30,7 +30,7 @@
 | [1. 시스템 (SYS)](#1-시스템-sys) | 0 | 1 | 6 | 1 | 0 | 2 | 0 |
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 14 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
-| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 2 |
+| [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 18 | 0 | 0 | 3 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 7 | 41 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 14 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
@@ -160,10 +160,10 @@
 | REQ-HW-06 | DES-HW-02 | DEC-HW-26 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70 책상 위, 케이스 장착 미확인, 2026-12-23) |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v3/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
 | REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19, DEC-HW-28 | docs/gen_fold_case_draft.py plate_path_check·tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check·ZE07 6번 핀 쪽 기울기 (틈 차이 0.5, a690755), 세운 SEN6x 보드 GH 자리·QT 플러그 ↔ ZE07·SEN68 선 출구·내리기·접기 (4dd5ad2), docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
-| REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |
+| REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24, DEC-HW-28 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |
 | REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v3/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
 | REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v3/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
-| REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23, DEC-HW-25, DEC-HW-28 | tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A | VER-HW-12 (A, H) | 설계 |
+| REQ-HW-12 | — | — | — | — | — | 폐기 → REQ-HW-23 (2026-12-26) |
 | REQ-HW-13 | DES-HW-11, DES-HW-12 | DEC-HW-13 | 생성기 EXT 3.5, docs/review/clearances/12 | R | VER-HW-13 (R, H) | 설계 |
 | REQ-HW-14 | DES-HW-13, DES-HW-16, DES-FAB-11 | DEC-HW-21 | fab_check·dxf_readback, docs/cad/case_model.py real_2d (계획) | R | VER-HW-14 (R) | 설계 (계획 포함) |
 | REQ-HW-15 | DES-HW-10, DES-HW-17 | DEC-HW-13, DEC-HW-25 | wiring_check (판1 교차 4), docs/review/assembly/12·13 | R | VER-HW-15 (R, H) | 설계 |
@@ -174,6 +174,7 @@
 | REQ-HW-20 | — | DEC-PCB-15 | — | — | — | 제외 (후보 부저, 2026-12-17 사용자) |
 | REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16, DEC-PCB-17, DEC-PCB-18, DEC-PCB-19 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
+| REQ-HW-23 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-28, DEC-HW-11, DEC-HW-23 | tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A, H | VER-HW-23 (A, H) | 설계 (도면 계산, 실물 확인 전) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 

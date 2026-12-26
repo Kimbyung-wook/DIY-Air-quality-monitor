@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-26 요구사항 바꿈 (사용자 "손 케이스이면 연선 납땜으로 하자."): REQ-HW-12 (TFT 듀폰 점퍼) 폐기 → 새 REQ-HW-23 "손 케이스 TFT는 핀헤더를 뽑고 연선 직접 납땜, 땜 자리에 힘이 가지 않게 선 고정" (수용 기준 tft_solder_check 경고 0 (A)·실물 화면·터치 (H)). REQ-HW-09 조립 순서에서 TFT 점퍼 단계 뺌. PCB판은 해당 없음. 적용 범위 표·주제 그림·추적표·개수 (폐기 25) (HW PM 전달) — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md, docs/spec/design.md, docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-26 PCB 외곽 안테나 쪽 따냄 안 함 (5892da7, 사용자 "그럴 필요는 없어. 대신 copper plate 를  깔지만 않으면 되겠어."): DEC-PCB-20 보충, 외곽 50.6 × 86 직사각형, 안테나 밑 X 43.7~50.8 · Y 54.4~73.5 앞·뒤 구리·선·비아·패드 금지, 바깥 금지 구역·부품 비움 그대로, v2와 RSSI 비교 필요 (HW PM 전달) — 문서 영향: docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 새 결정 DEC-HW-28: 손 케이스 TFT는 핀헤더를 뽑고 28AWG 연선 직접 납땜 (~~듀폰 점퍼~~, DEC-HW-23 일부 폐기·DEC-HW-11 표시), 컷아웃·지지판 홈·격벽 그대로, 선 고정 두 곳·다발 5.5 이내, 조립 순서 (지지판 열린 뒷면에서), 자를 길이 145~215. DES-HW-01·09·15·17, 추적표 238e0d6·tft_solder_check. 도면 계산·실물 확인 전, REQ-HW-09·12는 사용자 승인 중이라 안 고침 (사용자 "점퍼핀이 그렇게 부드럽지 않아서 … 땜이 떨어져나가더라구", HW PM 전달) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 SCD41 연결 때 I2C가 멈추던 문제의 유력한 원인 = SDA·SCL 핀 사이 간헐 접촉 (땜 자리, 확정 아님): 핀 사이를 벌린 뒤 네 센서 41분 SCD41 81회 성공, NACK·CRC·버스 복구·선 LOW 0 (REQ-SEN-10 부분). SCD41 자가 진단 1회 실패 없음 (REQ-SEN-18 부분) (SW PM 전달) — 문서 영향: docs/sensors.md, docs/VERIFY_LOG.md, docs/spec/traceability.md — 반영: ☑
