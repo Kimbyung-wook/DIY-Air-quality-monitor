@@ -60,7 +60,9 @@ struct I2cDeviceInfo {
   const char* name;  // "SHT45" 등
   bool found;        // 주소 응답 (드라이버가 동작 중이면 ping 없이 true)
   State state;       // 드라이버 상태
-  char id[48];       // 식별 결과 (예: "SCD41 시리얼 1A2B3C4D5E6F"), 없으면 ""
+  // 식별 결과 (드라이버가 초기화 때 읽은 값, 사용자 2026-12-26 "시리얼 표기 통일"): 없으면 ""
+  char model[16];    // 센서가 스스로 알려 준 변종·제품명 (SCD41 "SCD40"/"SCD41"/"SCD43", SEN68 "SEN68"). SHT45는 없음
+  char serial[33];   // 시리얼 (SHT45 8자리, SCD41 12자리, SEN68 제품 문자열)
 };
 
 struct I2cScanResult {

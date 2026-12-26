@@ -44,7 +44,7 @@ def results_md(report, render_prefix="render/", tag=""):
         rows = []
         bad = 0
         for (m, s), h in sorted(hits.items(), key=lambda kv: -kv[1][0]):
-            pv = path_verdict(h, fm.get((m, s)))
+            pv = path_verdict(h, fm.get((m, s)), (m, s))
             bad += pv == "간섭"
             rows.append(f"{pv} · {m} ↔ {s} · {h[0]:.2f} · {fmt(h[2])}")
         res = "**간섭 %d쌍**" % bad if bad else "ok"
@@ -58,7 +58,7 @@ def results_md(report, render_prefix="render/", tag=""):
         wi = report["wall_insert"]
         a("### (b'') 격벽 탭을 판1 슬롯에 꽂음 (패널 어셈블리 접기 전, 앞에서)")
         a("")
-        a("- 결과: " + ("**ok** (닿음 없음)" if not wi else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in wi.items())))
+        a("- 결과: " + ("**ok** (닿음 없음)" if not wi else "; ".join(f"{path_verdict(h, fm.get(k), k)} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in wi.items())))
         a("")
     if "jig" in report:
         jr = report["jig"]
@@ -72,13 +72,19 @@ def results_md(report, render_prefix="render/", tag=""):
         a("### (b'''') 판3 붙이는 순서 (SHT45 + SEN6x 묶음 → GH 플러그 → SEN68, 패널 어셈블리 접기 전)")
         a("")
         for t3, h3 in report["p3_order"].items():
-            a(f"- {t3}: " + ("**ok** (닿음 없음)" if not h3 else "; ".join(f"{path_verdict(h, fm.get(k))} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in h3.items())))
+            a(f"- {t3}: " + ("**ok** (닿음 없음)" if not h3 else "; ".join(f"{path_verdict(h, fm.get(k), k)} · {k[0]} ↔ {k[1]} · {h[0]:.2f} mm³ 두께 {h[1]:.2f}" for k, h in h3.items())))
         if "p3_down_min" in report:
             d = report["p3_down_min"]
             a(f"- 곧게 내릴 때 가장 가까운 거리: {d[0]:.2f} ({d[1]} ↔ {d[2]})")
         if "fold_min" in report:
             d = report["fold_min"]
             a(f"- 테이프 힌지 2를 접는 동안 (0~90°) 판3 부품 ↔ 판2 부품 가장 가까운 거리: {d[0]:.2f} ({d[1]} ↔ {d[2]}, {d[3]}°, 근사 회전축)")
+        a("")
+    if "pen" in report:
+        a("### 터치펜 거리 (생성기 0dd6a2a pen_check와 비교)")
+        a("")
+        for k, v in report["pen"].items():
+            a(f"- {k}: {v[0]:.2f} ({v[1]})")
         a("")
     if "solder" in report:
         a("### 직접 납땜 TFT 거리 (생성기 238e0d6 tft_solder_check와 비교)")

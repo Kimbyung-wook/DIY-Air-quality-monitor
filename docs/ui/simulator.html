@@ -898,30 +898,33 @@ function drawI2c() {
   txt(`GPIO SDA 21 · SCL 22 · ${settings.i2cKhz}kHz`, 8, 33, { s: 14, c: C.dim });
   if (busy) { txt('스캔 중…', W / 2, 150, { s: 14, a: 'center', c: C.dim }); }
   else {
-    // 버스 복구·선 상태는 각각 줄, 둘 다 왼쪽 x 8 (사용자 2026-12-25). 선 상태 색: 모두 정상 초록, 끊김 주황, GND 빨강
+    // 장치 연결·복구 한 줄 (사용자 2026-12-26 "같은 행으로"): 왼쪽 장치 연결(예상), 오른쪽 "복구 N회" (1000 이상 999+).
+    // 양쪽 여백 4, 글자 사이 8 넘는 가장 긴 꼴 (펌웨어 ui::formatI2cCount). 선 상태는 그 아래 왼쪽 x 8
     const rec = S.i2cRecov || 0, ln = S.i2cLines || ['정상', '정상'];
-    txt(`버스 복구 ${rec}회`, 8, 51, { s: 14, c: rec ? C.warn : C.ok });
+    const list = [['0x44', 'SHT45', 'sht45', '', '1A2B3C4D'], ['0x62', 'SCD41', 'scd41', S.i2cScdModel || 'SCD41', '586DD9073BA9'],
+      ['0x6B', 'SEN68', 'sen68', 'SEN68', S.i2cSenSerial === undefined ? '0123456789ABCDEF' : S.i2cSenSerial]];
+    const n = list.filter(l => sensOk[l[2]]).length;
+    const recT = rec >= 1000 ? '복구 999+' : `복구 ${rec}회`;
+    const forms = [`장치 연결(예상) : ${n}(3) 개`, `장치 연결(예상): ${n}(3)개`, `장치 연결(예상):${n}(3)개`];
+    const cnt = forms.find(f => 4 + textWidth(f, { s: 14 }) + 8 <= W - 4 - textWidth(recT, { s: 14 })) || forms[2];
+    txt(cnt, 4, 51, { s: 14, c: n === 3 ? C.ok : C.warn });
+    txt(recT, W - 4, 51, { s: 14, a: 'right', c: rec ? C.warn : C.ok });
     const lcol = ln.includes('GND') ? C.danger : ln.includes('끊김') ? C.warn : C.ok;
     txt(`SDA ${ln[0]} · SCL ${ln[1]}`, 8, 69, { s: 14, c: lcol });
-    // 펌웨어 drawI2c와 같은 배치: 칸 y 80 + 48i, 높이 44, 둘째 줄 14px 칸 왼쪽부터 (넘으면 12)
-    const list = [['0x44', 'SHT45', 'sht45', '시리얼 1A2B3C4D'], ['0x62', 'SCD41', 'scd41', 'SCD41 시리얼 586DD9073BA9'],
-      ['0x6B', 'SEN68', 'sen68', 'SEN68 시리얼 0123456789ABCDEF']];
-    list.forEach(([a, n, s, id], i) => {
+    // 펌웨어 drawI2c와 같은 배치: 칸 y 80 + 48i, 높이 44. "[갱신 신호] SHT45 (ID 0x44)" 점 x 14, 이름 x 23 (사용자 2026-12-26)
+    list.forEach(([a, nm, s, model, serial], i) => {
       const y = 80 + i * 48;
       rrect(4, y, W - 8, 44, 4, C.tile);
-      const pw = pill(a, 10, y + 14, { s: 14, box: sensOk[s] ? C.text : C.faint });
-      // 갱신 신호 (사용자 2026-12-25): 스캔 결과가 아니라 실제 값 읽기를 따라감 (펌웨어: 알약 끝 + 8, r 3, 이름은 + 9)
-      const bx = 10 + pw + 8;
-      beatDot(s, bx + 0.5, y + 14.5, 3.5);
-      txt(n, bx + 9, y + 14, { s: 14 });
+      beatDot(s, 14.5, y + 14.5, 3.5);  // 스캔 결과가 아니라 실제 값 읽기를 따라감
+      txt(`${nm} (ID ${a})`, 23, y + 14, { s: 14, c: sensOk[s] ? C.text : C.dim });
       const f = faultText(s);  // 오류 중이면 종류 (사용자 2026-12-25)
       txt(f || (sensOk[s] ? '응답' : '응답 없음'), W - 12, y + 14, { s: 14, a: 'right', c: f || !sensOk[s] ? C.danger : C.ok });
-      const l2 = sensOk[s] ? id : '배선·전원 확인';
-      txt(l2, 12, y + 33, { s: textWidth(l2, { s: 14 }) <= W - 24 ? 14 : 12, c: C.dim });
+      // 둘째 줄: 세 센서 같게 "시리얼 …", 센서가 알려 준 이름이 다르면 붉게 "SCD40 감지, 시리얼 …" (사용자 2026-12-26)
+      const odd = model && model !== nm, sr = serial || '못 읽음';
+      const l2 = !sensOk[s] ? '배선·전원 확인' : odd ? `${model} 감지, 시리얼 ${sr}` : `시리얼 ${sr}`;
+      txt(l2, 12, y + 33, { s: textWidth(l2, { s: 14 }) <= W - 24 ? 14 : 12, c: sensOk[s] && odd ? C.danger : C.dim });
     });
-    const n = list.filter(l => sensOk[l[2]]).length;
-    txt(`장치 ${n}개 / 예상 3개`, 8, 230, { s: 14, c: n === 3 ? C.ok : C.warn });
-    if (S.i2cExtra) txt(`예상 밖: ${S.i2cExtra}`, 8, 245, { s: 14, c: C.warn });
+    if (S.i2cExtra) txt(`알 수 없음 (ID ${S.i2cExtra.split(' ').join('·')})`, 8, 232, { s: 14, c: C.warn });
   }
   // [다시 스캔] 눌린 동안 파랑, 아래 "n번째 스캔 · 방금/m초 전" (2026-12-05)
   // 속도 [25][50][100] kHz (사용자 2026-12-26): 고른 것 파랑, 누르면 바로 적용·저장 (펌웨어 layout::i2cSpeedButton)
@@ -1725,8 +1728,9 @@ const SHOTS = {
   // I2C 가장 긴 경우: 버스 복구 세 자리, SDA 끊김 · SCL GND, SCD41 응답 없음
   i2c_speed_25: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 25; },
   i2c_speed_100: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 100; },
-  i2c_speed_fault: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 25; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; S.i2cExtra = '0x3C 0x50 0x77'; S.i2cScans = 12;
+  i2c_speed_fault: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 25; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; S.i2cExtra = '0x3C 0x50 0x77'; S.i2cScans = 12; S.i2cSenSerial = '';
     sensOk.scd41 = false; Object.assign(fault, { sht45: 'CRC 오류' }); },
+  i2c_variant: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 100; S.i2cScdModel = 'SCD40'; },  // SCD41 자리 다른 변종
   i2c_bad: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; sensOk.scd41 = false; },
   // 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 값 멈춤(!)
   main_beat: () => { sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },

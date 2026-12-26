@@ -716,8 +716,12 @@ void test_hub_scan() {
   TEST_ASSERT_FALSE(res.expected[0].found);  // SHT45 없음
   TEST_ASSERT_EQUAL(static_cast<int>(State::Missing), static_cast<int>(res.expected[0].state));
   TEST_ASSERT_TRUE(res.expected[1].found);
-  TEST_ASSERT_EQUAL_STRING("SCD41 시리얼 F8969F073BB7", res.expected[1].id);
-  TEST_ASSERT_EQUAL_STRING("SEN68 시리얼 0123456789ABCDEF", res.expected[2].id);
+  TEST_ASSERT_EQUAL_STRING("SCD41", res.expected[1].model);
+  TEST_ASSERT_EQUAL_STRING("F8969F073BB7", res.expected[1].serial);
+  TEST_ASSERT_EQUAL_STRING("SEN68", res.expected[2].model);
+  TEST_ASSERT_EQUAL_STRING("0123456789ABCDEF", res.expected[2].serial);
+  TEST_ASSERT_EQUAL_STRING("", res.expected[0].model);  // SHT45 없음
+  TEST_ASSERT_EQUAL_STRING("", res.expected[0].serial);
   TEST_ASSERT_EQUAL(0, bus.device(Scd41Driver::kAddr).pings);  // 동작 중인 센서는 ping 안 함
   TEST_ASSERT_EQUAL(1, bus.device(0x45).pings);
   TEST_ASSERT_EQUAL_STRING("SEN68", describeI2cAddr(0x6B));

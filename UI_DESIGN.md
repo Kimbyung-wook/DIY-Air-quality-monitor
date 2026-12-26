@@ -281,12 +281,19 @@
 
 **I2C 상태/설정** (~~I2C ID 스캔~~)[^i2c-speed-menu]
 - 들어갈 때와 [다시 스캔]에서 한 번 스캔 (읽기 전용, 드라이버 `scanI2c()`)
-- 표시: 0x44·0x62·0x6B 응답과 식별 문자열, 예상 밖 주소, 버스 복구 횟수
+- 표시: 0x44·0x62·0x6B 응답과 시리얼, 예상 밖 주소, 장치 연결 수·버스 복구 횟수
+- 센서 줄 (사용자 2026-12-26 "장비 ID 가 앞에 나올 필요는 없어 보여"): "[갱신 신호] SHT45 (ID 0x44)", 점 x 14·이름 x 23 (세 줄 같게, ~~주소 알약 앞~~). 오른쪽 상태 그대로
+  - 둘째 줄: 세 센서 같게 "시리얼 XXXX", 못 읽었으면 "시리얼 못 읽음" (사용자 2026-12-26 "SHT 는 그냥 시리얼 로 시작하는데 …", ~~"SCD41 시리얼 …"~~)
+  - 센서가 스스로 알려 준 변종·제품명이 기대(SCD41·SEN68)와 다를 때만 붉게 "SCD40 감지, 시리얼 …". 14로 넘치면 12
+  - 이름 없는 주소도 같은 꼴: "알 수 없음 (ID 0x3C·0x50·0x77)" (~~"예상 밖: 0x3C …"~~) y 232
+- 장치 연결·복구 한 줄 y 51 (사용자 2026-12-26 "장치 연결과 버스 복구는 같은 행으로 합쳐줘."): 왼쪽 x 4 "장치 연결(예상) : 2(3) 개" (같으면 초록·모자라면 주황), 오른쪽 끝 236 "복구 N회" (0 초록·아니면 주황, 1000 이상 "복구 999+")
+  - 글자 14 실측으로 사이 8px 넘는 가장 긴 꼴: 원문 → "장치 연결(예상): 2(3)개" (복구 0~99회·999+) → "장치 연결(예상):2(3)개" (100~999회). 겹침 시험 test_render (0·12·123·999·1000회)
+  - 옛 아래 줄 "장치 N개 / 예상 3개" 없앰
 - 선 상태 (2026-12-23 사용자 "선 상태 추가", 기기 확인 전): 스캔 직전 SDA·SCL을 내부 풀업·풀다운으로 읽어 "SDA 정상 · SCL 정상"[^i2c-line]
-- 배치 (0.4.1 54595ca, 기기 확인 전)[^i2c-rows]: "버스 복구 N회" y 51, 그 아랫줄 "SDA … · SCL …" y 69, 둘 다 왼쪽 x 8 (~~같은 y 51 양끝~~)
-- 갱신 신호 (0.4.1, 사용자 2026-12-25 "i2c id 스캔에도 정상 동작하는지 확인 목적으로 센서 이름 앞에 동일하게 heartbeat"): 주소 알약 끝 + 8에 지름 7 점·파란 테두리·X·!, 이름은 그 + 9. 스캔 결과가 아니라 **실제 값 읽기**를 따라감 (센서 값 화면과 같은 판정), 이 화면에 있는 동안 점만 부분 갱신
-- 오류 종류: 오른쪽 "응답" 자리에 (센서 값 화면과 같은 문구, 응답한 주소만). 이름 끝 (약 x 115)과 안 겹침 — 가장 긴 "수신 오류"·"온습도 오류" ≤ 108px (시험)
-  - 장치 칸 y 80 + 48i, 높이 44 (마지막 칸 끝 220), 장치 줄 230, 예상 밖 주소 245, "통신 속도 (kHz)" 261. 아래 버튼 줄 (y 272~304)과 안 겹침
+- 배치 (0.4.1 54595ca, 기기 확인 전)[^i2c-rows]: 장치 연결·복구 줄 y 51, 그 아랫줄 "SDA … · SCL …" y 69 왼쪽 x 8
+- 갱신 신호 (0.4.1, 사용자 2026-12-25 "i2c id 스캔에도 정상 동작하는지 확인 목적으로 센서 이름 앞에 동일하게 heartbeat"): 이름 앞 지름 7 점·파란 테두리·X·! (x 14). 스캔 결과가 아니라 **실제 값 읽기**를 따라감 (센서 값 화면과 같은 판정), 이 화면에 있는 동안 점만 부분 갱신
+- 오류 종류: 오른쪽 "응답" 자리에 (센서 값 화면과 같은 문구, 응답한 주소만). "SEN68 (ID 0x6B)"와 가장 긴 오류 글자 ("팬 속도 이상") 사이 8px 넘음 (test_render)
+  - 장치 칸 y 80 + 48i, 높이 44 (마지막 칸 끝 220), 알 수 없는 주소 232, "통신 속도 (kHz)" 261. 아래 버튼 줄 (y 272~304)과 안 겹침
 - 통신 속도 (0.4.1, 사용자 2026-12-26, 기기 확인 전): 아래 줄 [25] [50] [100] kHz (x 8·58·108, 폭 46) + [다시 스캔] (x 162, 폭 70, 글자 14)
   - 고른 것 파랑. 누르면 바로 적용 (`Wire.setClock`, loop 안이라 진행 중인 전송 없음)·NVS 저장. 버스 복구·선 점검 뒤 Wire를 다시 열 때도 같은 속도
   - 기본 = 빌드 값 `AQ_I2C_HZ` (이번 기기 50). 저장된 적 없거나 목록 밖이면 기본, 공장 초기화도 기본. API로는 못 바꿈 (`/api/info` `i2c_scan.khz` 읽기만)
@@ -294,7 +301,7 @@
   - 바꾸면 점검 기록에 한 줄 "I2C 속도 50 → 100 kHz" (분류 I2C 선)
   - 메뉴 줄 오른쪽에 지금 속도 "50 kHz" (회색), 맨 위 줄 "GPIO SDA 21 · SCL 22 · 50kHz"
 
-<table><tr><td align="center"><img src="docs/ui/i2c.png" width="240" alt="I2C 상태/설정 50 kHz"><br><sub>50 kHz (기본)</sub></td><td align="center"><img src="docs/ui/i2c_speed_25.png" width="240" alt="25 kHz"><br><sub>25 kHz</sub></td><td align="center"><img src="docs/ui/i2c_speed_100.png" width="240" alt="100 kHz"><br><sub>100 kHz</sub></td><td align="center"><img src="docs/ui/i2c_speed_fault.png" width="240" alt="가장 긴 경우 + 예상 밖 주소 (25 kHz)"><br><sub>가장 긴 경우 + 예상 밖</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/i2c.png" width="240" alt="I2C 상태/설정 50 kHz"><br><sub>50 kHz (기본)</sub></td><td align="center"><img src="docs/ui/i2c_speed_25.png" width="240" alt="25 kHz"><br><sub>25 kHz</sub></td><td align="center"><img src="docs/ui/i2c_speed_100.png" width="240" alt="100 kHz"><br><sub>100 kHz</sub></td><td align="center"><img src="docs/ui/i2c_speed_fault.png" width="240" alt="가장 긴 경우 + 알 수 없는 주소 (25 kHz)"><br><sub>가장 긴 경우 + 알 수 없음</sub></td><td align="center"><img src="docs/ui/i2c_variant.png" width="240" alt="SCD41 자리 SCD40 감지 (붉음)"><br><sub>변종 다름</sub></td></tr></table>
 
 <table><tr><td align="center"><img src="docs/ui/i2c_scd41_missing.png" width="240" alt="SCD41 미연결: 0x62 줄 붉은 X"><br><sub>SCD41 미연결</sub></td><td align="center"><img src="docs/ui/i2c_fault.png" width="240" alt="오류 종류: CRC 오류·시간 초과·팬 오류"><br><sub>오류 종류</sub></td><td align="center"><img src="docs/ui/i2c_warmup.png" width="240" alt="예열 중: 파란 테두리"><br><sub>예열 중</sub></td><td align="center"><img src="docs/ui/i2c_bad.png" width="240" alt="가장 긴 경우 (복구 123회, SDA 끊김 · SCL GND, SCD41 응답 없음)"><br><sub>가장 긴 경우</sub></td></tr></table>
 - [다시 스캔]은 눌린 동안 파랑. 버튼 아래 "n번째 스캔 · 방금" (3초 안 파랑) → "m초 전"·"m분 전" (회색). 결과가 같아도 다시 했는지 보임 (사용자 2026-12-05)

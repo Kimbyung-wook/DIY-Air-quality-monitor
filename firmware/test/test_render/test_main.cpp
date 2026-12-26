@@ -16,6 +16,8 @@
 #include <string.h>
 
 #include <string>
+
+#include "i2c_text.h"
 #include <algorithm>
 #include <vector>
 
@@ -134,15 +136,16 @@ struct Device {
 
     i2c = screen::I2cView();
     i2c.done = i2c.driver = true;
-    const struct { uint8_t addr; const char* name; int sensor; const char* id; } d[3] = {
-        {0x44, "SHT45", ui::kSht45, "시리얼 1A2B3C4D"},
-        {0x62, "SCD41", ui::kScd41, "SCD41 시리얼 586DD9073BA9"},
-        {0x6B, "SEN68", ui::kSen68, "SEN68 시리얼 0123456789ABCDEF"}};
+    const struct { uint8_t addr; const char* name; int sensor; const char* model; const char* serial; } d[3] = {
+        {0x44, "SHT45", ui::kSht45, "", "1A2B3C4D"},
+        {0x62, "SCD41", ui::kScd41, "SCD41", "586DD9073BA9"},
+        {0x6B, "SEN68", ui::kSen68, "SEN68", "0123456789ABCDEF"}};
     for (int k = 0; k < 3; ++k) {
       i2c.dev[k].addr = d[k].addr;
       i2c.dev[k].name = d[k].name;
       i2c.dev[k].found = st.b[d[k].sensor] != Beat::Missing;
-      snprintf(i2c.dev[k].id, sizeof i2c.dev[k].id, "%s", d[k].id);
+      snprintf(i2c.dev[k].model, sizeof i2c.dev[k].model, "%s", d[k].model);
+      snprintf(i2c.dev[k].serial, sizeof i2c.dev[k].serial, "%s", d[k].serial);
     }
     i2c.sda = i2c.scl = sensors::LineState::PulledUp;
     i2c.scans = 1;
@@ -256,7 +259,7 @@ std::vector<Screen> beatScreens() {
   const int id[3] = {ui::kSht45, ui::kScd41, ui::kSen68};
   Screen q{"i2c", ui::Settings(), ui::Page::I2cScan, {}};
   for (int k = 0; k < 3; ++k)
-    q.cells.push_back({10 + screen::pillWidth(d.canvas, screen::fontLabel(), addr[k]) + 8, 80 + k * 48 + 14, 3, id[k]});
+    q.cells.push_back({14, 80 + k * 48 + 14, 3, id[k]});  // 점 x 14 (사용자 2026-12-26 이름 앞, ID는 뒤 괄호)
   v.push_back(q);
   return v;
 }
@@ -464,6 +467,37 @@ void shot(Device& d, const char* name) {
   writePng(std::string(".pio/render/") + name + ".png", big);
 }
 
+// I2C 상태/설정 글자 겹침 (사용자 2026-12-26): 장치 연결·복구 한 줄 (0·12·123·1000회), 센서 이름과 가장 긴 오른쪽 글자
+void test_i2c_rows_fit() {
+  lgfx::LGFX_Sprite c;
+  c.setColorDepth(8);
+  TEST_ASSERT_NOT_NULL(c.createSprite(W, H));
+  c.setFont(screen::fontLabel());
+  for (uint32_t rec : {0u, 12u, 123u, 999u, 1000u, 54321u}) {
+    for (int found = 0; found <= 3; ++found) {
+      char cnt[40], r[24];
+      ui::formatI2cRecover(r, sizeof r, rec);
+      for (int form = 0; form < ui::kI2cCountForms; ++form) {  // 화면과 같은 고르기
+        ui::formatI2cCount(cnt, sizeof cnt, found, 3, form);
+        if (4 + c.textWidth(cnt) + 8 <= W - 4 - c.textWidth(r)) break;
+      }
+      const int gap = (W - 4 - c.textWidth(r)) - (4 + c.textWidth(cnt));
+      printf("i2c row: \"%s\" | \"%s\" gap %d\n", cnt, r, gap);
+      TEST_ASSERT_TRUE(gap >= 8);
+    }
+  }
+  // 센서 줄: 이름 x 23 ~, 오른쪽 끝 228. 가장 긴 오류 글자 (ui::faultText 후보 전부)와 8px 넘게 띄움
+  const char* right[] = {"응답", "응답 없음", "CRC 오류", "시간 초과", "값 멈춤", "신호 없음", "수신 오류", "오류", "팬 오류",
+                         "PM 오류", "가스 오류", "HCHO 오류", "온습도 오류", "팬 속도 이상", "상태 오류"};
+  const char* names[] = {"SHT45 (ID 0x44)", "SCD41 (ID 0x62)", "SEN68 (ID 0x6B)"};
+  for (const char* n : names)
+    for (const char* rt : right) {
+      const int gap = (W - 12 - c.textWidth(rt)) - (23 + c.textWidth(n));
+      if (gap < 8) printf("i2c name overlap: %s | %s gap %d\n", n, rt, gap);
+      TEST_ASSERT_TRUE(gap >= 8);
+    }
+}
+
 void test_save_png() {
   makeDir(".pio");
   makeDir(".pio/render");
@@ -532,6 +566,7 @@ void test_save_png() {
     d.i2c.sda = sensors::LineState::Floating;
     d.i2c.scl = sensors::LineState::Stuck;
     d.i2c.dev[1].found = false;
+    d.i2c.dev[2].serial[0] = '\0';  // 시리얼 못 읽음 (세 센서 같은 문구)
     d.i2c.extra[0] = 0x3C;
     d.i2c.extra[1] = 0x50;
     d.i2c.extra[2] = 0x77;
@@ -539,6 +574,14 @@ void test_save_png() {
     d.i2c.scans = 12;
     d.drawSnap();
     shot(d, "i2c_speed_fault");
+  }
+  {
+    Device d;  // SCD41 자리에 다른 변종 (센서가 SCD40이라고 알림) → 붉은 "SCD40 감지, 시리얼 …"
+    d.open(ui::MenuItem::I2cScan);
+    d.makeScene(normal);
+    snprintf(d.i2c.dev[1].model, sizeof d.i2c.dev[1].model, "SCD40");
+    d.drawSnap();
+    shot(d, "i2c_variant");
   }
   {
     Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
@@ -683,6 +726,7 @@ int main() {
   RUN_TEST(test_partial_refresh_matches_full_draw);
   RUN_TEST(test_sensors_scroll_refresh);
   RUN_TEST(test_only_changed_sensor_is_redrawn);
+  RUN_TEST(test_i2c_rows_fit);
   RUN_TEST(test_save_png);
   return UNITY_END();
 }
