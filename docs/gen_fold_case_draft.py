@@ -366,7 +366,10 @@ TFT_SDPIN_X, TFT_SDPIN_Y0, TFT_SDPIN_N = 74.8, 17.7, 4
 TFT_ACTIVE = (48.96, 36.72)                  # 보이는 영역 (액정 가운데) 2)
 # 점퍼 안 B (2026-12-12 사용자 "점퍼 안 B 처럼 판1/2를 좀 파내어서 꽂을 수 있는 공간을 주는게 좋겠어. 폴드 판 조립 후에 점퍼를 꽂는 순서로 할게"):
 # TFT 핀헤더는 자르지 않고 1핀 듀폰 점퍼를 꽂음, 점퍼 다른 끝은 NodeMCU (핀 뽑고) 납땜. ~~핀 2만 남기고 선 납땜 (DEC-HW-11)~~
-TFT_JUMPER = True
+TFT_JUMPER = True        # 판 모양 (컷아웃·홈·격벽·옆벽 탭)은 점퍼를 기준으로 자른 그대로 둠 (절단 DXF 동일)
+# 2026-12-26 사용자 "손으로 만들 때 TFT LCD 의 경우엔 결국에 핀헤더 다 뽑고 연선으로 다 땜해서 연결했거든. 점퍼핀이 그렇게 부드럽지 않아서 곡률이 만든 선의 장력 때문에
+# 땜이 떨어져나가더라구" → 연결은 핀헤더를 뽑고 연선 직접 납땜 (~~듀폰 점퍼, DEC-HW-23~~). 자를 선은 안 바뀜, 연결·조립 순서·검사만
+TFT_SOLDER = True
 JUMPER_Z = 20.0          # PCB 뒷면 → 점퍼 하우징·선 곧은 부분 끝 (사용자 실측 약 20)
 PIN_FULL = 8.3 - 2.5     # 자르지 않은 핀헤더 핀 (플라스틱 위) 5.8: 2026-12-12 사용자 실측 "PCB 판으로부터 핀헤더 숫놈의 길이 8.3" − 플라스틱 TFT_HDR_H 2.5 (~~6.0 가정~~)
 TFT_PIN_LEFT = PIN_FULL if TFT_JUMPER else 2.0   # 핀이 헤더 플라스틱 위로 나온 길이 3)
@@ -1479,6 +1482,66 @@ DEPTH = [  # (구간, 두께, 끝 Z, 메모)
 # TFT 핀헤더 듀폰 점퍼 (2026-12-12 사용자 실측: "점퍼핀을 연결하면 TFT PCB 판으로부터 약 20mm 공간이 필요"). TFT_JUMPER는 위 (핀 길이와 같이)
 
 
+# 직접 납땜 (TFT_SOLDER): TFT와 판1이 늘 이어진 채 조립 → 지지판은 뒤에서 (열린 뒷면) 넣고, 패널 어셈블리는 그동안 상자 위 (Y+)에 나와 있음
+TFT_BUNDLE = (78.0, 82.4, 5.5)        # TFT PCB 뒷면 위 선 다발 Y0, Y1 (4 × 4가닥 4.4), PCB에서 뒤로 나온 높이 (첫 굽힘 1.1 + 다발 4.4) 3)
+TFT_TIE_T = (70.0, 78.0)              # TFT 쪽 고정: 천 테이프 고리의 두 끝을 PCB 뒷면에 붙이는 Y (부품 없는 자리는 실물 확인)
+TFT_TIE_P1 = (0.5, 12.5, 40.0, 50.0)  # 판1 쪽 고정: 격벽 왼쪽 통로 아래, 천 테이프로 다발을 판1 + 격벽 옆면에
+TFT_FREE = 100.0                      # 두 고정 자리 사이 선 길이 (14가닥 모두, TFT 구멍 → 판1 고정 위 끝)
+
+
+def tft_solder_check():
+    """핀헤더를 뽑고 연선을 직접 납땜한 TFT: 지지판·패널 어셈블리 넣는 길, 선 길이, 남는 선 자리, ZE07 핀. [(통과, 글)]"""
+    out = []
+    by0, by1, bh = TFT_BUNDLE
+    zb = Z_TFT_BACK + bh                                   # 다발 뒤 끝
+    x0s, x1s, ybs, _ = PIN_SLOT
+    xs = [_hc + (k - 6.5) * 2.54 for k in range(14)]
+    # ① 지지판: 뒤에서. 걸림 탭 아래 변이 옆벽 뚜껑 탭 (IH + TW) 위를 지나게 들고 앞으로 → 첫 뚜껑 탭 앞에서 PLATE_DROP 높이로 → 끝까지 앞으로 → 내림
+    up = TW + 0.2 + PLATE_DROP
+    lid_tab = min(z0 for z0, _z1 in FJ_SIDE_LID if z0 > Z_PLATE_F)
+    z_low = lid_tab - 0.1 - TP                             # 이 앞에서만 PLATE_DROP 높이로 낮출 수 있음 (지지판 앞면)
+    c1, c2 = z_low - zb, by0 - (ybs + PLATE_DROP)
+    cx = min(xs[0] - WIRE_D / 2 - x0s, x1s - xs[-1] - WIRE_D / 2)
+    out.append((c1 >= 0.5 and c2 >= 0.3 and cx >= 0.3 and up - TONGUE > 0,
+                f"TFT 직접 납땜 ① 지지판은 위가 아니라 뒤에서 넣음 (선이 TFT에서 위로 나가 있어 위에서 내리면 홈 아래 몸통에 걸림): 최종보다 {up:.1f} 들고 (걸림 탭 아래 변이 옆벽 뚜껑 탭 {IH + TW:g} 위 0.2, 아래 탭은 바닥 위 {up - TONGUE:.1f}) 앞으로 → "
+                f"지지판 앞면 Z {z_low:.1f}부터 {PLATE_DROP:g} 높이로 낮춤 (그때 선 다발 뒤 끝 Z {zb:.1f}과 {c1:.1f}) → SD 슬롯까지 앞으로 (홈 바닥 {ybs + PLATE_DROP:.2f} ↔ 다발 아래 {by0:g} = {c2:.2f}, 홈 옆 ↔ 끝 선 {cx:.2f}) → {PLATE_DROP:g} 내림. "
+                f"선 14가닥은 홈 (X {x0s:g}~{x1s:g}) 안에서 위로 들려 있어야 함 → 걸리지 않음"))
+    tie = 2 * CLOTH_T
+    out.append((Z_PLATE_F - Z_TFT_BACK - tie >= 0.5,
+                f"TFT 쪽 고정 (천 테이프 고리 끝 Y {TFT_TIE_T[0]:g}~{TFT_TIE_T[1]:g}, 두 겹 {tie:g} 3)) ↔ 지나가는 지지판 앞면: PCB 뒷면에서 {Z_PLATE_F - Z_TFT_BACK:g} → {Z_PLATE_F - Z_TFT_BACK - tie:.1f} 남음 (다 넣은 뒤에는 홈 바닥 {ybs:.1f} 위라 안 덮임). 붙일 자리의 부품은 실물 확인"))
+    # ② 패널 어셈블리: 다발이 PCB에 붙어 있으면 곧게 내림
+    px0, px1 = xs[0] - 1, xs[-1] + 1
+    fr = [(Z_P1 - p[6], p[7]) for p in PARTS if p[0] == "P1" and p[2] < px1 and px0 < p[3]] + [(Z_P1 - LANE_TAPE_T - LANE_STACK_H, "꽂힌 듀폰")]
+    zf, nf = min(fr)
+    out.append((zf - zb >= 0.5,
+                f"TFT 직접 납땜 ② 패널 어셈블리는 위에서 곧게 내림 (~~0.5 뒤로 띄워 내리다가 앞으로~~, 핀 없음): 판1에서 가장 앞인 {nf} Z {zf:.1f} ↔ TFT 선 다발 뒤 끝 {zb:.1f} = {zf - zb:.1f} (다발을 PCB에 붙였을 때. 선이 PCB에서 {zf - Z_TFT_BACK - 0.5:.1f} 넘게 뜨면 걸림)"))
+    # ③ 선 길이: 지지판을 넣는 동안 패널 어셈블리는 그 위 끝 + 아래 탭보다 위
+    ax, ay, az = (TFT_TIE_P1[0] + TFT_TIE_P1[1]) / 2, TFT_TIE_P1[3], Z_P1 - 2 * WIRE_D
+    lift = math.ceil(IH + up + TONGUE)
+    lift4 = IH + TW + TONGUE
+    d_in = max(math.dist((x, _pin_row, Z_TFT_BACK), (ax, ay + lift, az)) for x in xs)
+    fin = [abs(x - ax) + (_pin_row - ay) + (az - Z_TFT_BACK) for x in xs]
+    s0, s1 = TFT_FREE - max(fin), TFT_FREE - min(fin)
+    out.append((TFT_FREE >= d_in + 10 and s0 >= 0,
+                f"TFT 직접 납땜 ③ 선 길이: 지지판을 넣을 때 패널 어셈블리는 최종보다 {lift:g} 위 (상자 위로 완전히 나옴, 지지판이 들어간 뒤에는 {lift4:g} 이상) → TFT 구멍 ↔ 판1 고정 자리 곧은 거리 최대 {d_in:.0f} → "
+                f"두 고정 사이 {TFT_FREE:g} (여유 {TFT_FREE - d_in:.0f}, 14가닥 모두 같게). 다 넣은 자리에서 필요한 길이 {min(fin):.0f}~{max(fin):.0f} → 남는 선 {s0:.0f}~{s1:.0f}"))
+    # ④ 남는 선: 격벽 왼쪽 통로에 접음
+    cw, cd, ch = WALL_R[0], Z_P1 - Z_PLATE_B, P12_NOTCH[2] - ay
+    b = 4 * WIRE_D
+    lay = int(cw / b) * int(cd / b)
+    chan = [p[7] for p in PARTS if p[0] == "P1" and overlap(p[2:6], (0.0, WALL_R[0], TFT_TIE_P1[2], P12_NOTCH[2]))]
+    out.append((not chan and lay >= 3 and 2 * ch >= s1,
+                f"TFT 직접 납땜 ④ 남는 선 자리 = 격벽 왼쪽 통로 (X 0~{cw:g} × 깊이 {cd:.1f} × Y {ay:g}~{P12_NOTCH[2]:g}, 판1 부품 {', '.join(chan) or '없음'}): 다발 {b:.1f} × {b:.1f}이 {lay}줄 들어감, 한 번 접으면 (3줄) 최대 {2 * ch:.0f} ≥ {s1:.0f}. "
+                f"내리는 동안 남는 고리는 위로 빼 두었다가 마지막에 통로로 넣음 (격벽 오른쪽 레인 앞은 {zf - Z_PLATE_B:.1f}뿐이라 넣지 않음)"))
+    pz = ze_z(ZE_PIN_L)
+    dx = min(abs(x - WALL_R[0]) for n, x, _y in ZE_PINS if n in ZE_TAPE) - 0.32 - ZE_TAPE_T
+    out.append((pz - zb >= 1.0,
+                f"ZE07 5·7번 핀 ↔ TFT: 하우징이 없어 T03·T12 하우징 닿음은 해당 없음 (~~4.55~~). 핀 끝 Z {pz:.2f} ↔ TFT 선 다발 뒤 끝 {zb:.1f} = {pz - zb:.1f}, 통로에 접은 선 (X ≤ {WALL_R[0]:g}) ↔ 5번 핀 옆 {dx:.2f}. 느슨한 선이 핀 쪽으로 갈 수 있어 핀 끝 절연 테이프는 그대로 둠"))
+    out.append((TFT_TAPE_T >= 1.0 - 1e-9,
+                f"TFT 구멍 앞면 납땜 돌기 ↔ 앞벽 안쪽: 양면 테이프 두께 {TFT_TAPE_T:g} → 돌기를 0.7 이하로 다듬고, 테이프는 구멍 줄 (Y {_pin_row:.1f} ± 1.3)을 비우고 붙임"))
+    return out
+
+
 def tft_jumper_check():
     """점퍼 부피 (PCB 뒷면 ~ +JUMPER_Z, 핀 줄 Y ± 하우징 반폭)와 지지판 시작·꽂는 자리·홈 폭·뚜껑. [(통과, 글)]
     점퍼 안 B (P12_NOTCH): 패널 어셈블리를 넣은 뒤 하우징을 위에서 판1+판2 컷아웃으로 넣어 꽂음."""
@@ -1756,9 +1819,9 @@ def check():
     # ① 핀 끝 뒤에서 귀를 옆벽 위 끝(노치 입구 Y IH)에 걸침 ② 그 높이에서 앞으로 당김 ③ PLATE_DROP 내림
     if TFT_HEADER_UP:
         pv = plate_path_check()
-        for good, msg in pv:
+        for good, msg in (pv[3:] if TFT_SOLDER else pv):   # 직접 납땜: 끼우는 길 ①~③은 tft_solder_check (핀 없음), 홈 크기만
             (ok if good else warn).append(msg)
-    for good, msg in tft_jumper_check() + bundle_pin_check():
+    for good, msg in (tft_solder_check() if TFT_SOLDER else tft_jumper_check() + bundle_pin_check()):
         (ok if good else warn).append(msg)
     if P12_NOTCH:   # 점퍼 안 B: 판1+판2 위 따냄
         n4 = (P12_NOTCH[0], P12_NOTCH[1], P12_NOTCH[2], IH)
@@ -1775,7 +1838,7 @@ def check():
                       + (f", 판 없는 핀 {len(pins)}개 (Y {', '.join(f'{y:.1f}' for y in pins)})" if pins else "")
                       + f" (2026-12-12 SEN68 위 끝까지 내림 → 2026-12-25 사용자 \"3mm 올리기\", 핀·선은 굽혀 정리)")
             # 2026-12-25: 위 컷아웃으로 TFT 점퍼를 꽂을 때 (하우징이 위에서 핀 줄 Y까지 내려옴) 뒤쪽 한계 = 컷아웃에 드러난 ZE07 핀 끝
-            if TFT_JUMPER and p[7] == "ZE07-CO":
+            if TFT_JUMPER and not TFT_SOLDER and p[7] == "ZE07-CO":
                 tip = Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT
                 need = DUPONT_L + 2 * WIRE_D
                 inway = [n for n, x, y in ZE_PINS if y + 0.32 > _pin_row - DUPONT_W / 2 and _hc - 7 * DUPONT_W < x < _hc + 7 * DUPONT_W]
@@ -1868,10 +1931,10 @@ def check():
     c_top = IH - (ZE_C[1] + cr_ + c_out)
     turn_z = 2 * math.pi * (cr_ + c_out / 2)
     z_coil = Z_P2B + ZE_LIFT + ZE_PCB
-    c_bad = [n for n, v in (("SEN68 위 끝", r_sen - c_out), ("높이", h_low - nh * WIRE_D), ("뚜껑", c_top), ("TFT 점퍼", z_coil - (Z_TFT_BACK + JUMPER_Z))) if v < 0.3]
+    c_bad = [n for n, v in (("SEN68 위 끝", r_sen - c_out), ("높이", h_low - nh * WIRE_D), ("뚜껑", c_top), ("TFT 선", z_coil - Z_P1)) if v < 0.3]
     (warn if c_bad or nr * nh < 8 else ok).append(
         f"ZE07 캔 둘레에 감은 QT①·② (8가닥, 2026-12-26 사진): 캔 ↔ SEN68 위 끝 {r_sen:.2f} · QT① 플러그 {r_brk:.2f} (판3에서 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) · QT② 플러그 {r_sht:.2f} · 뚜껑 {IH - ZE_C[1] - cr_:.2f}. "
-        f"QT① 플러그 아래로 ZE07 PCB까지 {h_low:.2f} → PCB에 붙여 {nr} × {nh}가닥 (옆 {c_out:.1f} × 높이 {nh * WIRE_D:.1f})으로 모아 1바퀴 (약 {turn_z:.0f} mm)면 SEN68 {r_sen - c_out:.2f}, 뚜껑 {c_top:.2f}, TFT 점퍼 {z_coil - Z_TFT_BACK - JUMPER_Z:.1f} 남음"
+        f"QT① 플러그 아래로 ZE07 PCB까지 {h_low:.2f} → PCB에 붙여 {nr} × {nh}가닥 (옆 {c_out:.1f} × 높이 {nh * WIRE_D:.1f})으로 모아 1바퀴 (약 {turn_z:.0f} mm)면 SEN68 {r_sen - c_out:.2f}, 뚜껑 {c_top:.2f}, TFT 선 통로 (판1 앞) {z_coil - Z_P1:.1f} 남음"
         + (f" — 모자람 {c_bad}" if c_bad else "") + f". 한 줄로 느슨하게 퍼지면 (사진에서 캔 밖 약 5~6 3)) SEN68 위 끝에 {5 - r_sen:.1f}~{6 - r_sen:.1f} 걸림. 2바퀴는 안 들어감 (16가닥 > {nr * nh}). 캔 윗면·판3 Ø{ZE_GAS_WIN:g} 구멍은 안 막음")
     # SEN68 판3 테이프 (2026-12-04 사용자): 면 A가 판3 창을 바로 봄, 면 B ↔ 판2 여유
     sen = [p for p in pp["P3"] if p[7] == "SEN68"][0]
@@ -1993,13 +2056,13 @@ def check():
     can_t = GAP2 - (ZE_H * cs + (piv - (ZE_C[1] - ZE_CAN_D / 2)) * sn)
     room_t = ze_z(ZE_CHIP_H) - (Z_TFT_BACK + TFT_HDR_H + TFT_PIN_LEFT) - (_pin_row - piv) * sn
     need_t = DUPONT_L + 2 * WIRE_D
-    (warn if can_t < 0.3 or room_t < need_t else ok).append(
+    (warn if can_t < 0.3 or (room_t < need_t and not TFT_SOLDER) else ok).append(
         f"ZE07 6번 핀 쪽 기울어짐 (막대 줄이 모듈 가운데보다 {ZE_Y0 + ZE_W / 2 - bar_y:.1f} 아래, 그 위쪽은 받침 없음): 핀이 안 잡아 준다고 보면 칩 (약 {ZE_CHIP_H:g})이 판2에 닿을 때까지 {math.degrees(ang):.1f}° → "
-        f"6번 핀 쪽 변 {(ZE_Y0 + ZE_W - piv) * sn:.1f} 내려감, 캔 ↔ 판3 {can_t:.2f}, 캔 윗면 {ZE_H * sn:.1f} 위로 밀림, TFT 점퍼 자리 {room_t:.1f} (필요 {need_t:.1f}). "
+        f"6번 핀 쪽 변 {(ZE_Y0 + ZE_W - piv) * sn:.1f} 내려감, 캔 ↔ 판3 {can_t:.2f}, 캔 윗면 {ZE_H * sn:.1f} 위로 밀림" + ("" if TFT_SOLDER else f", TFT 점퍼 자리 {room_t:.1f} (필요 {need_t:.1f})") + ". "
         f"먼저 걸리는 것 = {pn}번 핀 끝이 판2를 뚫음 {math.degrees(pin_ang):.1f}° (두 긴 변의 틈 차이 {ZE_W * math.sin(pin_ang):.1f}) → 틈 차이 0.5 이하로 박으면 됨. 받침 조각은 기본으로 안 씀")
     ok.append(
         f"ZE07 예비 받침 (틈 차이가 0.5를 넘을 때만 1개, 도면 조각 아님): 판 자투리 {TP:g}T {ZE_PAD[1] - ZE_PAD[0]:g} × {ZE_PAD[3] - ZE_PAD[2]:g} + 얇은 양면 테이프 {ZE_PAD_TAPE:g} 3) = {TP + ZE_PAD_TAPE:g} (막대 {ZE_EL_H:g}보다 {ZE_EL_H - TP - ZE_PAD_TAPE:.2f} 낮아 막대를 안 띄움), "
-        f"판2 X {ZE_X0 + ZE_PAD[0]:.1f}~{ZE_X0 + ZE_PAD[1]:.1f}, Y {ze_xy(0, ZE_PAD[3])[1]:.1f}~{pad_y1:.1f} (2~4번 핀과 칩 다리 사이 빈 곳, 위 컷아웃 {P12_NOTCH[2]:g} 아래라 TFT 점퍼와 안 만남). 기울어짐 한계 {math.degrees(pad_ang):.1f}°")
+        f"판2 X {ZE_X0 + ZE_PAD[0]:.1f}~{ZE_X0 + ZE_PAD[1]:.1f}, Y {ze_xy(0, ZE_PAD[3])[1]:.1f}~{pad_y1:.1f} (2~4번 핀과 칩 다리 사이 빈 곳, 위 컷아웃 {P12_NOTCH[2]:g} 아래). 기울어짐 한계 {math.degrees(pad_ang):.1f}°")
     can_gap = GAP2 - ZE_H
     (warn if can_gap < 0.5 else ok).append(f"ZE07 캔 윗면 ↔ 판3: {can_gap:.2f} (높이 {ZE_H:.2f} 5)) → 캔이 판3에 안 닿음. 가스 길: 판3 개구부 Ø{ZE_GAS_WIN:g} 3) 바로 뒤가 캔 가운데 + 둘레 틈 {math.pi * ZE_GAS_WIN * can_gap:.0f} mm² → 그대로")
     # SEN6x 브레이크아웃·SHT45 ↔ SCD41 (정면 Y 거리, 깊이)
@@ -3154,8 +3217,8 @@ def draw_wiring(tft_colors=False):
     sv.text(tx0 + tw / 2, ty0 + th / 2 - 50, "2.4\" SPI TFT", 15, "#cfd8dc", 700, "middle")
     sv.text(tx0 + tw / 2, ty0 + th / 2 - 30, "+ XPT2046 터치", 11, "#90a4ae", 400, "middle")
     sv.text(tx0 + tw / 2, ty0 + th / 2 - 12, "앞벽 (판 아님)", 11, "#90a4ae", 400, "middle")
-    sv.text(tx0 + tw / 2, ty0 + th / 2 + 6, "180° 장착, 핀헤더 위", 11, "#90a4ae", 400, "middle")
-    sv.text(tx0, ty0 - 20, "TFT 핀헤더 → 보드 핀 (선은 판1 앞 ↔ TFT)", 12, "#263238", 700)
+    sv.text(tx0 + tw / 2, ty0 + th / 2 + 6, "180° 장착, 핀 구멍 위 (핀헤더 뽑음)", 11, "#90a4ae", 400, "middle")
+    sv.text(tx0, ty0 - 20, "TFT 구멍 → 보드 핀 (연선, 양 끝 납땜)", 12, "#263238", 700)
     # 핀 목록은 TFT 아래에 표로
     ly0 = ty0 + th + 30
     for i, (pn, net, row, mp) in enumerate(TFT_NETS):
@@ -3184,6 +3247,16 @@ def draw_wiring(tft_colors=False):
             is_pin = t == labs[0]
             sv.text(x, ty_ + (j if row == "J1" or not tft_colors else j - len(labs) + 1) * 10, t, 9 if is_pin else 8, ({"GND": "#cfd8dc"} if tft_colors else {"SCL": "#9ccc65", "TIRQ": "#9ccc65", "GND": "#cfd8dc"}).get(net, tcol(net)), 700, "middle",
                     'stroke="#1c1c1e" stroke-width="3" paint-order="stroke"')
+    if TFT_SOLDER:   # TFT 선 다발: 격벽 왼쪽 통로 + 판1 고정 자리 (천 테이프)
+        tx_ = (TFT_TIE_P1[0] + TFT_TIE_P1[1]) / 2
+        bx_, by_, bw_, bh_ = R("P1", tx_ - 2.2, tx_ + 2.2, TFT_TIE_P1[2] - 1, P12_NOTCH[2])
+        sv.rect(bx_, by_, bw_, bh_, "#80cbc455", "#00796b", 1.4, 4, 'stroke-dasharray="5 3"')
+        cx_, cy_, cw_, ch_ = R("P1", *TFT_TIE_P1)
+        sv.rect(cx_, cy_, cw_, ch_, "#212121cc", "#000", 1, 2)
+        for j_, t_ in enumerate(("TFT 선 고정", "(천 테이프)")):
+            sv.text(cx_ + cw_ / 2, cy_ + ch_ / 2 - 2 + 13 * j_, t_, 10, "#fff", 700, "middle")
+        for j_, t_ in enumerate(("TFT", "선 다발", "14가닥")):
+            sv.text(bx_ + bw_ / 2, by_ + bh_ / 2 - 24 + 13 * j_, t_, 10, "#004d40", 700, "middle", lab_halo)
     # 양면 폼 테이프 1T 자리 (2026-12-12 사용자): 부품 아래 (판 쪽), 노랑 점선
     tape_pnl = {"SEN68": "P3", "SHT45": "P3", "SCD41 받침 ↔ 판2": "P2"}
     for nm_, x0_, x1_, y0_, y1_, _za, _zb in foam_tapes():
@@ -3230,6 +3303,7 @@ def draw_wiring(tft_colors=False):
         f"{ZE_CUT_TXT}. 빨간 × = 제거한 핀, 노란 테 = 테이프 감는 핀. 핀 쪽에서 보면 좌우가 바뀜 → ze07-pin-cut.svg",
         "ZE07: 캔 쪽 핀 땜 자리 15 Vin · 14 GND · 8 TXD → 테이프 힌지 1 컷아웃 위쪽 → 판1: Vin·GND 듀폰 → 레인 칸 2, TXD → 보드 IO16 납땜. QT② 끝 듀폰 4가닥 (3.3V·GND·SCL·SDA) → 레인 칸 3, QT① 끝 → 칸 4. TFT VCC·GND는 레인 안 거침: 보드 5V 핀 (W01과 같은 패드)·J3 7번 GND에 납땜 (2026-12-23, ~~칸 4~~), 칸 5 빔. RXD 미연결 (DEC-HW-09)",
         f"노랑 점선 = 양면 폼 테이프 {TAPE_T:g}T 자리 (부품 ↔ 판): 판1 NodeMCU·{CAP_UF}µF ×2·레인·분압 (AMS1117은 레인에 꽂음), 판2 SCD41 받침 (받침 ↔ SCD41도 1T), 판3 SEN68 면 A·SHT45, SEN6x 보드는 SEN68 옆면. ZE07은 핀을 판2에 박음 → 테이프 없음. TFT PCB 양 끝 띠 ↔ 앞벽도 1T",
+        f"TFT T01~T14 = 핀헤더를 뽑고 연선 직접 납땜 (2026-12-26 사용자, ~~듀폰 점퍼~~: 선이 뻣뻣해 장력으로 땜이 떨어짐). 통로 아래에서 판1 + 격벽에 천 테이프로 고정 (검은 네모), TFT 쪽도 PCB 뒷면에 고정. 두 고정 사이 {TFT_FREE:g} mm, 남는 선은 통로 (초록 점선)에",
         "TFT는 앞벽에 붙어 판에 없음: 보드 핀 꼬리 이름표 = TFT 선 (SCK·MOSI·MISO는 터치 T_CLK·T_DIN·T_DO와 공유). TFT VCC = 보드 5V 핀 (선 두 가닥), TFT GND = J3 7번 GND (W02 J1 GND와 다른 패드)",
         "▲ 확인 필요: NodeMCU-32S 핀 순서·방향, TFT 핀 순서, 레인에서 QT①이 꽂힌 칸, 레인 띠·핀헤더 치수 3), AMS1117 앵글 핀 위치 3), 분압 패드 배치 3), 1000µF 다리 방향 3), QT 플러그 길이 3), QT③ 케이블 종류·길이, SEN68 케이블 길이",
     ]
@@ -3402,11 +3476,11 @@ def draw_ze_pin_cut():
     yy = 170 + ZE_W * S + 50
     lines = (
         ("1. 6번 핀 (NC, 빨간 ×)만 제거. 플라스틱 뿌리 (약 2.1)는 남아도 됨. 나머지 핀은 자르지 않음", "#d50000", 700),
-        ("2. 5번·7번 핀 끝을 절연 테이프로 한 겹 감음 (주황 고리). 감은 끝이 점퍼 쪽 (6번 있던 쪽)으로 서지 않게", "#e65100", 700),
+        ("2. 5번·7번 핀 끝을 절연 테이프로 한 겹 감음 (주황 고리). 느슨한 TFT 선이 닿을 때를 대비", "#e65100", 700),
         (f"3. 아랫면 쇠 막대 2개 (높이 {ZE_EL_H:g})가 판2에 닿을 때까지 눌러 박음: 핀이 판2에 약 {ZE_PIN_IN:g} 박힘", "#263238", 700),
         ("4. 캔·칩이 아니라 PCB 가장자리 핀 줄을 양쪽 고르게 누름. 마지막은 막대 높이 = 13번 핀과 맞은편 빈 구멍 자리를 누름", "#263238", 700),
         ("5. 다 박은 뒤 PCB ↔ 판2 틈을 두 긴 변에서 비교. 6번 핀 쪽이 0.5 넘게 좁으면 기운 것 → 15번 핀 쪽을 눌러 맞춤", "#c62828", 700),
-        ("6. TFT 점퍼는 USB를 뺀 채 꽂음. 꽂는 동안 5·7번 앞 점퍼의 선을 아래로 꺾지 않음 (뒤·위·옆은 됨)", "#263238", 400),
+        ("6. TFT 선은 핀헤더를 뽑고 직접 납땜 (2026-12-26 사용자, ~~점퍼~~) → 핀 앞에 하우징이 없음. 남는 TFT 선은 격벽 왼쪽 통로에", "#263238", 400),
         ("찾는 법: 네모 패드가 1번과 6번. 핀 10개 줄에서 네모가 6, 바로 옆이 7, 핀 5개 줄에서 네모 (1)의 반대쪽 끝이 5. 실물과 다르면 멈추고 확인", "#555", 400),
         ("초록 = 선을 납땜하는 핀 (캔 쪽 땜 자리). 노란 원 = 쇠 막대, 회색 네모 = 칩. 자리는 판매처 사진에서 잼 2) (±0.3, 실물 실측 전)", "#555", 400),
         ("결정: 사용자 2026-12-25 \"6번은 제거할게\" (~~하나도 안 자름~~, ~~5·6·7번 바짝~~, ~~나머지 2.8~~). 번호는 매뉴얼 v1.7 Fig2", "#777", 400))
@@ -3422,7 +3496,7 @@ def draw_assembly():
     DY2 = 270   # 2026-12-12: C 측면 단면 아래 깊이 치수 사슬 전부 → 아래 줄 그림을 내림
     sv = Svg(2720, 2500 + DY2)
     sv.text(40, 40, "케이스 + 접은 Z접기 판 끼움 — 폴드 판 초안 5 (뒷벽 없음: 판 3이 뒷면, 바닥 평평, USB-C는 왼쪽 옆벽)", 22, weight=700)
-    sv.text(40, 66, f"앞벽·옆벽·바닥은 포맥스 접착제로 붙인 통. 뚜껑을 떼고 TFT 유리를 앞벽 개구부에 넣어 PCB 양 끝을 양면 테이프 {TFT_TAPE_T:g}로 붙임 (유리 앞면 = 앞벽 바깥면) → 지지판: 핀 끝 뒤에서 걸림 탭을 옆벽 위 끝에 걸침 → 앞으로 당김 (핀이 깊은 홈 안으로) → {PLATE_DROP:g} 내림 (걸림 탭 → 옆벽 노치, SD 슬롯 뒷면 받침) → 접은 패널 어셈블리를 위에서 (지지판 뒤에만) → "
+    sv.text(40, 66, f"앞벽·옆벽·바닥은 포맥스 접착제로 붙인 통. 뚜껑을 떼고 TFT 유리를 앞벽 개구부에 넣어 PCB 양 끝을 양면 테이프 {TFT_TAPE_T:g}로 붙임 (유리 앞면 = 앞벽 바깥면) (TFT 선은 판1에 납땜한 채, 패널 어셈블리는 상자 위에 둠) → 지지판: 열린 뒷면에서 들어서 앞으로 (선은 홈 안에서 위로) → {PLATE_DROP:g} 내림 (걸림 탭 → 옆벽 노치, SD 슬롯 뒷면 받침) → 접은 패널 어셈블리를 위에서 (지지판 뒤에만) → "
                     f"탭이 바닥·뚜껑 슬롯에 → 뚜껑 덮음 (뚜껑·패널 어셈블리·지지판은 끼움, 뺄 수 있음) → USB-C 플러그를 왼쪽 옆벽 구멍으로. 포맥스 {TW:g}T", 13, "#555")
     sv.text(40, 88, NOTE, 12, "#333")
     uw, ut = USB_HOLE
@@ -3583,7 +3657,10 @@ def draw_assembly():
         RZ(Z_TFT_PCB, Z_TFT_PCB + PCB_T, Yc(TFT_R[3]), TFT_L * S, "#43a047" + "55", "#2e7d32", 1)
         for y0, y1 in plate_spans_at(XC):
             RZ(Z_PLATE_F, Z_PLATE_F + TP, Yc(y1), (y1 - y0) * S, "#b39ddb", UI, 1)
-        RZ(Z_TFT_BACK, Z_PIN_B, Yc(PIN_ZONE[3]), (PIN_ZONE[3] - PIN_ZONE[2]) * S, "#ffcc80", "#e65100", 1)
+        if TFT_SOLDER:   # 연선 다발 (PCB 뒷면 위 가장자리)
+            RZ(Z_TFT_BACK, Z_TFT_BACK + TFT_BUNDLE[2], Yc(TFT_BUNDLE[1]), (TFT_BUNDLE[1] - TFT_BUNDLE[0]) * S, "#ffcc80", "#e65100", 1)
+        else:
+            RZ(Z_TFT_BACK, Z_PIN_B, Yc(PIN_ZONE[3]), (PIN_ZONE[3] - PIN_ZONE[2]) * S, "#ffcc80", "#e65100", 1)
         if SD_ZONE[0] <= XC <= SD_ZONE[1]:
             RZ(Z_TFT_BACK, Z_SD_B, Yc(SD_ZONE[3]), (SD_ZONE[3] - SD_ZONE[2]) * S, "#b0bec5", "#546e7a", 1)
             sv.text(Zc(Z_SD_B) + 3 * dn, Yc((SD_ZONE[2] + SD_ZONE[3]) / 2) + 3, "SD", 9, "#546e7a", 700, anc("start"))
@@ -3703,9 +3780,9 @@ def draw_assembly():
                 else:
                     kb += 1
             dz += 18 * (max(kf, kb) + 1) + 10
-            for za, zb, t, ef in ((Z_TFT_BACK, Z_PIN_B, f"핀 {Z_PIN_B - Z_TFT_BACK:g} (실측)", Yc(_pin_row)),
+            for za, zb, t, ef in ((Z_TFT_BACK, Z_TFT_BACK + TFT_BUNDLE[2], f"TFT 선 다발 {TFT_BUNDLE[2]:g} 3)", Yc(_pin_row)) if TFT_SOLDER else (Z_TFT_BACK, Z_PIN_B, f"핀 {Z_PIN_B - Z_TFT_BACK:g} (실측)", Yc(_pin_row)),
                                   (Z_P1 - LANE_TAPE_T - LANE_STACK_H, Z_P1, f"레인 {LANE_STACK_H:g} + 테이프 {LANE_TAPE_T:g} = {LANE_TAPE_T + LANE_STACK_H:g}", Yc(LANE_YR['레인'][0])),
-                                  (Z_P1 - WALL_H, Z_P1, f"격벽 {WALL_H:g} (X {WALL_R[0]:g}~{WALL_R[1]:g}, 앞 끝 = 핀 끝 + 0.5, 지지판 뒤 {Z_P1 - WALL_H - Z_PLATE_B:.1f})", Yc(-TW))):
+                                  (Z_P1 - WALL_H, Z_P1, f"격벽 {WALL_H:g} (X {WALL_R[0]:g}~{WALL_R[1]:g}, 앞 끝 = 옛 핀 끝 + 0.5, 지지판 뒤 {Z_P1 - WALL_H - Z_PLATE_B:.1f})", Yc(-TW))):
                 sv.dim_h(Zc(za), Zc(zb), dz, t, ext_from=ef, size=9)
                 dz += 22
             dz -= 26
@@ -3937,11 +4014,11 @@ def draw_assembly():
         (f"· USB-C 구멍: 일반 플러그 몸통 {PLUG_W:g} × {PLUG_T:g} 3) + 0.2/쪽. 앵글 케이블 사면 몸통 실측 후 고침. 리셉터클 높이·PCB 두께 3) → 중심 Z", False),
         ("· TFT: 핀헤더 " + ("위 (180° 장착, 2026-12-04 유지)" if TFT_HEADER_UP else "아래 (정방향)") + " = 생성기 TFT_HEADER_UP 하나로 바꿈. 보이는 영역 2)·액정 가운데 3), 두께 8.5 = 액정 3.5 + PCB·SD 5 (실측, PCB 1.6 3)), "
          "지지판은 SD 슬롯 윗면을 받침 (PCB 뒷면 소자 < SD 높이 3)). TFT는 볼트 대신 양면 테이프로 앞벽에 (2026-12-12). 인서트 구멍·보강판은 남겨 둠 (볼트로 바꿀 여지, 머리 자리 1.0뿐), ~~M3 볼트 + 인서트~~", False),
-        (f"· TFT 선: 핀헤더({'위' if TFT_HEADER_UP else '아래'}) → 지지판 핀헤더 개구부로 뒤로 → " +
+        (f"· TFT 선: 핀헤더를 뽑고 연선 직접 납땜 (2026-12-26 사용자: 점퍼 선이 뻣뻣해 장력으로 땜이 떨어짐, ~~듀폰 점퍼~~) → PCB 뒷면에 천 테이프로 고정 → 지지판 홈 → 격벽 왼쪽 통로 → 판1에 천 테이프로 고정 → " +
          ("판1 앞면을 따라 아래 NodeMCU로 (여유 길이: 지지판·패널 어셈블리를 따로 뺄 수 있게). " if TFT_HEADER_UP else "판1 NodeMCU 아래 핀 줄 (바로 뒤). ") +
-         f"핀 끝 Z {Z_PIN_B:g} ↔ 판1 앞면 {Z_P1:g}, 판1 부품 윗면과 최소 클리어런스 {WIRE_CLR:g} (선은 핀 옆으로 눕혀 납땜)", False),
+         f"두 고정 사이 {TFT_FREE:g}, 판1 부품 윗면과 최소 클리어런스 {WIRE_CLR:g}", False),
         (f"· 레인: 눕힌 6핀 암 핀헤더 5단 + PCB 띠 3) (~~20 × 20 레인 기판~~, ~~전원·신호 두 덩어리 3단~~), AMS1117 세움 (폭 8.3 실측, 핀 가운데 3)), 470µF {CAP_D:g} × {CAP_LEN:g} 실측. ZE07은 아랫면 쇠 막대 {ZE_EL_H:g}만큼 떠서 안 자른 핀 {ZE_PIN_L:g} 5)이 판2에 {ZE_PIN_IN:g} 박힘 (막대 자리 = 사진에서 잼 2), 실측 전), 선은 캔 쪽 핀 땜 자리 납땜", False),
-        ("· SEN68 커넥터 길이 방향 위치 확인 중 (거울로 그림, SEN_CONN_MIRROR). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 클리어런스만 확인. 방향은 SEN_FLIP 하나로", False),
+        ("· SEN68 커넥터 길이 방향 위치 = 2026-12-26 사용자 사진으로 확인 (~~거울로 그림~~). 플러그는 몸체 안 → 케이블이 Ø6 쪽 긴 변 옆으로 꺾일 클리어런스만 확인. 방향은 SEN_FLIP 하나로", False),
         (f"· 고정 (2026-12-05 사용자): 앞벽·옆벽·바닥 = 핑거 조인트 + 포맥스 접착제 (~~접착 여부 미정~~), 뚜껑·Z패널 어셈블리·TFT 지지판 = 끼움 (뺄 수 있음, 뚜껑은 뒤가 열려 밀어 올림). 끼움은 시험 조각 실측으로 정한 보정 규칙 (2026-12-12). A·B·C 단면은 톱니 생략", False),
         (f"· 제작성 (2026-12-05): 공구 지름 TOOL_D {TOOL_D:g} ({TOOL_NOTE}) 하나에서 판 간격·도그본 R {DOGBONE_R:g}. 도그본은 자를 선(case-sheet-layout.svg·.dxf)에만, 이 조립도는 생략. "
          f"살 최소 {MIN_RIB:g} (케이스 판 가장자리 {MIN_EDGE:g}), 실제 공구 Ø{TOOL_REAL:g}로 검사", False),
