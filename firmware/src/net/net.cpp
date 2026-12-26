@@ -253,6 +253,8 @@ void handleAll() {
     q.now_ms = millis();
     const String since = g_server.arg("since");  // GET /api/i2c_log?since=N
     if (g_server.hasArg("since")) q.since = since.c_str();
+    const String from = g_server.arg("from");  // GET /api/log?from=N
+    if (g_server.hasArg("from")) q.from = from.c_str();
     sendApiResponse(g_api->handle(q));
     return;
   }

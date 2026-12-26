@@ -2,6 +2,7 @@
   python soak_log.py collect <IP> <기록.jsonl> [--hours 24] [--every 30]   이어 쓰기, 끝나면 분석 출력
   python soak_log.py report <기록.jsonl>
   python soak_log.py i2c <기록-i2c.jsonl>     I2C 사건 분석 (collect가 GET /api/i2c_log를 이어 읽어 옆 파일에 저장)
+  python soak_log.py pull <IP> <파일.jsonl>    기기 안 점검 기록(GET /api/log)을 모두 받아 저장
 """
 import argparse, json, os, sys, time, urllib.request
 from collections import defaultdict
@@ -116,6 +117,25 @@ def i2c_report(path):
         print("  오류 시점: " + ", ".join(f"{k} {v}" for k, v in sorted(ph.items(), key=lambda q: -q[1])[:12]))
 
 
+def pull(a):
+    """기기 안 점검 기록 전체. 한 줄 = [seq, 회차, 부팅, uptime_ms, epoch(0=모름), 종류, arg, data, 횟수, 마지막 ms]"""
+    import collections
+    rows, seq = [], 0
+    while True:
+        d = fetch(a.ip, f"/api/log?from={seq}")
+        new = [r for r in d["records"] if r[0] >= seq]
+        if d["records"] and not new:
+            sys.exit("from이 무시됨 (0.4.1-ba96 이하 펌웨어)")
+        rows += new
+        if not d["more"]:
+            break
+        seq = d["next"]
+    with open(a.file, "w", encoding="utf-8") as f:
+        f.write(json.dumps({"state": d["state"], "session": d["session"], "last_alive": d["last_alive"], "pulled": int(time.time())}) + "\n")
+        f.writelines(json.dumps(r) + "\n" for r in rows)
+    print(f"{len(rows)}건 (번호 {d['first']}~{d['end']}), 상태 {d['state']}", dict(collections.Counter(r[5] for r in rows)))
+
+
 def collect(a):
     tail = I2cTail(i2c_path(a.file))
     end = time.time() + a.hours * 3600
@@ -203,11 +223,16 @@ if __name__ == "__main__":
     c.add_argument("ip"); c.add_argument("file")
     c.add_argument("--hours", type=float, default=24); c.add_argument("--every", type=float, default=30)
     sp.add_parser("report").add_argument("file")
+    q = sp.add_parser("pull")
+    q.add_argument("ip")
+    q.add_argument("file")
     sp.add_parser("i2c").add_argument("file")
     a = p.parse_args()
     if a.cmd == "collect":
         collect(a)
-    if a.cmd == "i2c":
+    if a.cmd == "pull":
+        pull(a)
+    elif a.cmd == "i2c":
         i2c_report(a.file)
     else:
         report(a.file)
