@@ -82,7 +82,8 @@ void EvlogCtl::tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up
 
 void EvlogCtl::onClockSet(uint32_t before, uint32_t after, net::ClockSource src, uint32_t now_ms) {
   lg_.tick(now_ms, after);  // 줄의 epoch = 맞춘 뒤 (Logger는 tick으로 받은 시각에서 셈)
-  lg_.add(now_ms, evlog::Kind::Clock, src == net::ClockSource::Hub ? 0 : 1, before);
+  const uint8_t arg = src == net::ClockSource::Hub ? 0 : (src == net::ClockSource::Estimated ? 2 : 1);  // 2 = 추정 복원
+  lg_.add(now_ms, evlog::Kind::Clock, arg, before);
 }
 
 bool EvlogCtl::erase(uint32_t now_ms) {

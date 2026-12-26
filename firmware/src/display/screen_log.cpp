@@ -27,7 +27,11 @@ void drawClock(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   // 지금 시계의 상태 한 줄 + 저장 안내 한 줄
   const bool known = s.time_synced && s.epoch != 0;
-  const char* now = !known ? "지금 시각 모름" : s.time_from_hub ? "지금은 허브 시각 (허브가 우선)" : "지금은 직접 맞춘 시각";
+  const bool est = !known && s.time_estimated && s.epoch != 0;  // 전원 켤 때 저장된 마지막 시각 (사용자 2026-12-26)
+  const char* now = est     ? "추정 (꺼져 있던 시간만큼 늦음)"
+                    : !known ? "지금 시각 모름"
+                    : s.time_from_hub ? "지금은 허브 시각 (허브가 우선)"
+                                      : "지금은 직접 맞춘 시각";
   text(c, fontLabel(), known ? kDim : kWarn, middle_center, kWidth / 2, 228, now);
   text(c, fontLabel(), kDim, middle_center, kWidth / 2, 247, "[저장]을 누를 때가 0초");
   drawButton(c, L::kFooterLeft, "취소", ctx.touch);

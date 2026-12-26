@@ -583,6 +583,43 @@ void test_save_png() {
     d.drawSnap();
     shot(d, "i2c_variant");
   }
+  // 추정 시각 (사용자 2026-12-26): 전원 켤 때 저장된 마지막 시각. 메인 시계 흐리게, 메뉴 "~26.12.26/…" 더 흐리게,
+  // 시각 설정 "추정 (꺼져 있던 시간만큼 늦음)", 기기 정보 "~14:05 (UTC+9)" + "추정"
+  {
+    auto estimate = [&normal](Device& d) {
+      d.makeScene(normal);
+      d.snap.time_synced = false;
+      d.snap.time_estimated = true;
+      d.snap.time_from_hub = false;
+      d.drawSnap();
+    };
+    {
+      Device d;
+      estimate(d);
+      shot(d, "time_est_main");
+    }
+    {
+      Device d;
+      d.openMenu();
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+      estimate(d);
+      shot(d, "time_est_menu");
+    }
+    {
+      Device d;
+      estimate(d);  // 들어갈 때 처음 값 = 추정 시각
+      d.open(ui::MenuItem::Clock);
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Clock);
+      estimate(d);
+      shot(d, "time_est_clock");
+    }
+    {
+      Device d;
+      d.open(ui::MenuItem::Info);
+      estimate(d);
+      shot(d, "time_est_info");
+    }
+  }
   {
     Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
     d.open(ui::MenuItem::Sensors);

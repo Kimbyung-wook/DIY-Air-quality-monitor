@@ -332,10 +332,30 @@ bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever) {
   return ok;
 }
 
+uint32_t loadLastEpoch() {
+  Preferences p;
+  if (!p.begin("aqclock", true)) return 0;  // 한 번도 안 썼으면 이름공간이 없어 실패 → 0
+  const uint32_t e = p.getUInt("last", 0);
+  p.end();
+  return e;
+}
+
+bool saveLastEpoch(uint32_t epoch) {
+  Preferences p;
+  if (!p.begin("aqclock", false)) return false;
+  const bool ok = p.putUInt("last", epoch) == 4;
+  p.end();
+  return ok;
+}
+
 bool factoryReset(float v5_scale, float v33_scale) {
   bool ok = true;
   Preferences p;
   if (p.begin("aqcfg", false)) {
+    ok = p.clear() && ok;
+    p.end();
+  }
+  if (p.begin("aqclock", false)) {  // 마지막 시각 (추정 시작용)
     ok = p.clear() && ok;
     p.end();
   }

@@ -266,6 +266,30 @@ void test_clock_jump_backwards_adds_no_gap() {
   TEST_ASSERT_EQUAL(2, r.size(k24h));
 }
 
+// 추정 시각 (사용자 2026-12-26): main은 추정 동안 epoch 0을 넘김 (netio::epochConfirmed). 전원 켬 뒤 경계 하나,
+// 뒤에 허브 시각으로 몇 시간 앞으로 건너뛰어도 빈 칸이 끼지 않음
+void test_estimated_time_then_hub_jump_adds_no_gap() {
+  Recorder r;
+  Record a;
+  for (int i = 0; i < kItems; ++i) a.p[i] = Point{1, 1, 1};
+  a.epoch = kEpoch0;
+  a.boot_first = true;
+  r.restore(k24h, a);
+  r.finishRestore();
+  uint32_t t = 0;
+  feed(r, &t, 1801, 2);  // 추정 동안 30분 (epoch 0): 이번 부팅 첫 점에 경계 하나 + 3점
+  const int n = r.size(k24h);
+  TEST_ASSERT_EQUAL(1 + 1 + 3, n);
+  // 허브 시각이 와서 시계가 5시간 앞으로: 이어지는 점, 빈 칸 없음
+  const uint32_t base = kEpoch0 + 5 * 3600 - t / 1000;  // epoch = base + t초
+  feed(r, &t, 600, 4, base);
+  TEST_ASSERT_EQUAL(n + 1, r.size(k24h));
+  TEST_ASSERT_TRUE(r.at(k24h, 0, n - 1).valid());
+  // 그 뒤로는 시각을 알아 간격을 셈 (같은 부팅 안 연속)
+  feed(r, &t, 600, 5, base);
+  TEST_ASSERT_EQUAL(n + 2, r.size(k24h));
+}
+
 // --- RAM 양자화 (uint16) ---
 
 void test_quantize_round_trip_within_half_step() {
@@ -691,6 +715,7 @@ int main(int, char**) {
   RUN_TEST(test_restore_without_time_marks_boot_boundary_once);
   RUN_TEST(test_long_off_time_caps_gap_at_capacity);
   RUN_TEST(test_clock_jump_backwards_adds_no_gap);
+  RUN_TEST(test_estimated_time_then_hub_jump_adds_no_gap);
   RUN_TEST(test_quantize_round_trip_within_half_step);
   RUN_TEST(test_quantize_nan_and_infinities);
   RUN_TEST(test_quantize_ranges_cover_sensor_ranges_and_clamp);

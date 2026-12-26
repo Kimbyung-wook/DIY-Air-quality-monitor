@@ -189,6 +189,7 @@ ui::Snapshot collect(uint32_t now) {
   s.ap_secret_seconds = ns.ap_secret_seconds;
   s.ap_seconds_left = ns.ap_seconds_left;
   s.time_synced = ns.time_synced;
+  s.time_estimated = ns.time_estimated;
   s.epoch = ns.epoch;
   s.time_from_hub = ns.epoch != 0 && netio::clockSource() == net::ClockSource::Hub;  // 시각 설정 화면 안내
   g_evlog.fill(&s, now);  // 점검 기록 log_*
@@ -305,6 +306,8 @@ app::NetHost g_net_host(g_settings);
 
 // OTA 안내 상자 (B10, 0.3.4): OTA 동안 loop가 막히므로 net의 OTA 콜백 안에서 g_lcd에 바로 그림 (screen::drawOtaBox).
 // 인증 실패(틀린 토큰)는 net이 알리지 않음 (화면 안 깜빡이게)
+void saveClockNow();  // 마지막 시각 저장 (아래 pollClockSave 옆)
+
 void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
@@ -318,6 +321,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       screen::drawOtaBox(g_lcd, screen::OtaPhase::Progress, percent);  // 10% 거르기는 함수 안
       break;
     case netio::OtaEvent::Done:
+      saveClockNow();  // 재부팅 직전 마지막 시각
       screen::drawOtaBox(g_lcd, screen::OtaPhase::Done, 100);  // 곧 재부팅
       break;
     case netio::OtaEvent::Failed:
@@ -451,6 +455,7 @@ void reboot() {
   g_lcd.drawString("재부팅 중...", screen::kWidth / 2, screen::kHeight / 2);
   g_settings.saveNow();
   g_evlog.flush(millis());
+  saveClockNow();
   delay(300);
   ESP.restart();
 }
@@ -476,7 +481,26 @@ void logAction(const char* what, bool ok) {
   refreshSnapshot(millis(), true);
 }
 
-void onClockSet(uint32_t before, uint32_t after, net::ClockSource src) { g_evlog.onClockSet(before, after, src, millis()); }
+// 마지막 시각 저장 (사용자 2026-12-26): 시각을 알면(허브·화면·추정) 10분마다, 맞춘 직후·계획된 재시작 직전.
+// 점검 기록이 꺼져 있어도 저장. 전원을 껐다 켜면 netio::restoreClock이 이 값으로 추정 시작
+net::ClockSaver g_clock_saver;
+
+void pollClockSave(uint32_t now) {
+  const uint32_t e = netio::epochNow();
+  if (!g_clock_saver.due(e, now)) return;
+  if (!storage::saveLastEpoch(e)) Serial.println("[time] 마지막 시각 저장 실패");
+  g_clock_saver.wrote(e, now);  // 실패해도 10분 뒤 다시 (매 loop 쓰기 시도 막기)
+}
+
+void saveClockNow() {  // 메뉴 재부팅·OTA 끝·포털 저장 재시작 직전
+  g_clock_saver.force();
+  pollClockSave(millis());
+}
+
+void onClockSet(uint32_t before, uint32_t after, net::ClockSource src) {
+  g_evlog.onClockSet(before, after, src, millis());
+  if (src != net::ClockSource::Estimated) g_clock_saver.force();  // 맞춘 직후 저장 (복원한 추정값은 이미 저장된 값)
+}
 
 void handleAction(const ui::Action& a) {
   const uint32_t now = millis();
@@ -615,7 +639,8 @@ void sampleHistory(uint32_t now) {
   float vals[ui::kItemCount];
   for (int i = 0; i < ui::kItemCount; ++i) vals[i] = ui::itemValue(real, i);
   if (g_rec != nullptr) {
-    const uint8_t closed = g_rec->add(vals, now, netio::epochNow());
+    // 추정 시각은 넘기지 않음 (0 = 모름): 꺼져 있던 길이를 모르고, 뒤의 허브 시각으로 건너뛸 때 빈 칸이 끼지 않게
+    const uint8_t closed = g_rec->add(vals, now, netio::epochConfirmed());
     if (closed & (1u << hist::k1h)) {  // 1분 점 10개를 10분마다 한 번에 (DEC-DATA-02)
       int n = 0;
       const hist::Record* recs = g_rec->minuteBatch(&n);
@@ -906,6 +931,13 @@ void setup() {
   api_backend.ev_logger = &g_evlog.logger();  // GET /api/log
   netio::setOtaListener(onOtaEvent);  // B10: OTA 안내 상자
   netio::setClockListener(onClockSet);  // 점검 기록 '시각 맞춤'
+  {
+    // 전원을 껐다 켜서 시계가 없으면 저장된 마지막 시각으로 추정 시작 (점검 기록 '추정 시각으로 시작')
+    const uint32_t saved = storage::loadLastEpoch();
+    if (saved != 0) g_clock_saver.wrote(saved, millis());  // 같은 값을 다시 쓰지 않게
+    netio::restoreClock(saved, net::buildDateEpoch(__DATE__));
+  }
+  netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
@@ -921,6 +953,7 @@ void loop() {
     const netio::Status& ns = netio::status();
     g_evlog.tick(now, hub(), ns.connected, ns.rssi, g_settings.config().ui.hub_enabled && g_hub_link.online(now));
   }
+  pollClockSave(now);
   pollTouch(now);
   pollBootButton(now);
   pollSerial();

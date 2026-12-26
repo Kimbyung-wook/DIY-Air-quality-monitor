@@ -37,6 +37,9 @@ void historyErase();                      // 기록 지우기 (공장 초기화,
 // 값은 last_epoch·since_s·ever. 없으면 false (*r는 기본값 = 기록 없음)
 bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever);
 bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever);
+// 마지막 시각 (NVS "aqclock"/"last", UTC epoch, 없으면 0). 전원 켤 때 추정 시각 (사용자 2026-12-26). 공장 초기화 때 지움
+uint32_t loadLastEpoch();
+bool saveLastEpoch(uint32_t epoch);
 
 // --- 공장 초기화 (REQ-UI-37, DEC-UI-24) ---
 // 지움: 설정·경고 기준·토큰·Wi-Fi·허브 구독(aqcfg), 그래프 기록(LittleFS), 팬 세정 기록(aqfan), 점검 기록(/ev0·/ev1.bin, aqevlog)

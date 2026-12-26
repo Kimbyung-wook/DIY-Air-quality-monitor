@@ -88,7 +88,8 @@ struct Snapshot {
   char ap_name[12] = "";        // "AQMON-1A2B"
   int ap_seconds_left = -1;     // 설정 모드가 닫히기까지 (-1 = 닫히지 않음)
   uint32_t uptime_s = 0;
-  bool time_synced = false;     // 허브 시각을 받았는지 (DEC-NET-02)
+  bool time_synced = false;     // 확정 시각 (허브·화면, DEC-NET-02). 추정이면 false
+  bool time_estimated = false;  // 저장된 마지막 시각으로 시작한 추정 (꺼져 있던 시간만큼 늦음, 사용자 2026-12-26). epoch는 채움
   uint32_t epoch = 0;           // UTC 초 (모르면 0)
   bool time_from_hub = false;   // 지금 시각을 허브가 맞춤 (false = 시각 설정 화면에서 직접 맞췄거나 모름). 안내 문구용
 

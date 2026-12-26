@@ -33,8 +33,9 @@ struct Status {
   bool ap_secret_visible = false; // 비밀번호·QR 표시 중
   int ap_secret_seconds = 0;
   int ap_seconds_left = -1;
-  bool time_synced = false;
-  uint32_t epoch = 0;
+  bool time_synced = false;      // 확정 시각 (허브·화면). 추정이면 false
+  bool time_estimated = false;   // 저장된 마지막 시각으로 시작한 추정 (꺼져 있던 시간만큼 늦음)
+  uint32_t epoch = 0;            // 추정이어도 채움
   net::ClockSource clock_source = net::ClockSource::None;  // 화면 [시각 설정] 안내
   // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06): 남은 초 (닫혀 있으면 0), 방금 토큰을 건넴 (30초)
   int pair_seconds_left = 0;
@@ -74,13 +75,19 @@ const Status& status();
 // HTTP 응답·허브 푸시 송신 통계 (0.3.2, /api/info "net")
 const net::SendStats& httpStats();
 const net::SendStats& pushStats();
-uint32_t epochNow();  // 허브가 시각을 주기 전이면 0 (DEC-NET-02)
+uint32_t epochNow();  // 허브가 시각을 주기 전이면 0 (DEC-NET-02). 추정 시각이어도 그 값
+uint32_t epochConfirmed();  // 추정이면 0 (그래프 기록: 추정 시각으로 빈 칸을 세지 않게)
 // 허브 시각 (UTC epoch). 장치 시각이 없거나 5초 넘게 어긋날 때만 맞춤. 맞췄으면 true
 bool setClockFromHub(uint32_t hub_epoch);
 // 화면 [시각 설정] 저장 (UTC epoch). epochValid면 settimeofday → 내부 타이머로 이어 감. 맞췄으면 true.
 // 다음 허브 시각이 5초 넘게 다르면 허브로 덮음 (허브 우선, DEC-NET-02). 인터넷 NTP 안 씀
 bool setClockManual(uint32_t utc_epoch);
 net::ClockSource clockSource();
+// 부팅 때 한 번 (setClockListener 뒤): 시계가 없으면(전원 껐다 켬) 저장된 마지막 시각으로 추정 시작 → true.
+// 시계가 살아 있으면(소프트 재시작) RTC 메모리의 출처를 이어 감. 저장값이 빌드 날짜 앞이면 안 씀
+bool restoreClock(uint32_t saved_epoch, uint32_t build_epoch);
+using RestartHook = void (*)();
+void setBeforeRestart(RestartHook fn);  // 포털 저장 뒤 재시작 직전 (마지막 시각 저장)
 // 시각을 맞출 때마다 (점검 기록 '시각 맞춤' 사건: 전·후 epoch, 출처). nullptr = 알림 없음
 using ClockListener = void (*)(uint32_t before, uint32_t after, net::ClockSource src);
 void setClockListener(ClockListener fn);

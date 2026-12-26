@@ -1054,6 +1054,7 @@ void test_log_row_text() {
   sameText("여유 메모리 최저 81 KB", LogKind::Heap, 0, 83000);
   sameText("시각 맞춤 (허브), 전 모름", LogKind::Clock, 0, 0);
   sameText("시각 맞춤 (화면), 전 12-26 14:05", LogKind::Clock, 1, 1798261533u);
+  sameText("추정 시각으로 시작", LogKind::Clock, 2, 0);
   sameText("기록 중지", LogKind::Pause, 0, 0);
   sameText("기록 재시작", LogKind::Resume, 0, 0);
   sameText("못 읽은 사건 40개", LogKind::Lost, 0, 40);

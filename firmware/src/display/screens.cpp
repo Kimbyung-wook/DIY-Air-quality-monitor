@@ -78,9 +78,12 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
     } else if (item == ui::MenuItem::Clock) {
       char now[20];
-      ui::formatDateClock(now, sizeof now, s.time_synced, s.epoch, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
+      ui::formatDateClock(now, sizeof now, s.time_synced || s.time_estimated, s.epoch,
+                          ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
       if (now[0] != '\0') {
-        snprintf(right, sizeof right, "%s >", now);
+        // 추정 (전원 켤 때 저장된 마지막 시각, 사용자 2026-12-26): 앞에 "~", 더 흐리게
+        snprintf(right, sizeof right, "%s%s >", s.time_synced ? "" : "~", now);
+        if (!s.time_synced) rc = kFaint;
       } else {
         snprintf(right, sizeof right, "설정 필요 >");
         rc = kDanger;

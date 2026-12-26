@@ -168,6 +168,10 @@ void formatLogText(char* buf, size_t n, const LogRow& r, int tz_offset_min) {
     case LogKind::Hub: snprintf(buf, n, r.arg ? "허브 연결" : "허브 끊김"); break;
     case LogKind::Heap: snprintf(buf, n, "여유 메모리 최저 %lu KB", d / 1024); break;
     case LogKind::Clock: {
+      if (r.arg == 2) {  // 전원 켤 때 저장된 마지막 시각으로 (사용자 2026-12-26)
+        snprintf(buf, n, "추정 시각으로 시작");
+        break;
+      }
       char before[16];
       formatLocalDateTime(before, sizeof before, r.data, tz_offset_min);
       snprintf(buf, n, "시각 맞춤 (%s), 전 %s", r.arg ? "화면" : "허브", before);

@@ -446,7 +446,8 @@ function hubIcon(x, y, st) {
 }
 const p2 = n => String(n).padStart(2, '0');
 // 지금 시각 (모르면 null). 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로, 시각 설정에서 저장하면 그 시각 (CLK.offset). CLK.fixed = 그림용 고정 시각
-const CLK = { offset: null, fixed: null, edit: null };
+const CLK = { offset: null, fixed: null, edit: null, est: false };  // est: 전원 켤 때 저장된 마지막 시각 (추정, 사용자 2026-12-26)
+const clockEst = () => CLK.est && nowDate() !== null;  // 허브·화면 시각이 오면 확정 (펌웨어 ClockKeeper)
 function nowDate() {
   if (CLK.fixed) return CLK.fixed;
   if (sys.wifi) return new Date();  // 허브 시각이 우선
@@ -467,7 +468,7 @@ function statusBar() {
   hit('hubIcon', 30, 0, 30, 22, { tap: () => { go('token'); S.backMain = true; } });
   if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
   const ck = clockText();
-  txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' ? C.dim : C.text });
+  txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
   hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
   const bad = sys.v5 < 4.75 || sys.v33 < 3.2 || sys.v33 > 3.4;
   txt(`${sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : C.text });
@@ -716,7 +717,7 @@ function drawMenu() {
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
       if (page === 'i2c') right = `${settings.i2cKhz} kHz >`;  // 지금 I2C 속도 (회색)
-      if (page === 'clock') { const d = nowDate(); right = d ? `${p2(d.getFullYear() % 100)}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}/${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} >` : '설정 필요 >'; if (!d) rc = C.danger; }
+      if (page === 'clock') { const d = nowDate(); right = d ? `${clockEst() ? '~' : ''}${p2(d.getFullYear() % 100)}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}/${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} >` : '설정 필요 >'; if (!d) rc = C.danger; else if (clockEst()) rc = C.faint; }
       if (page === 'eventLog') { right = LOG_STATE[LOG.state][0] + ' >'; rc = LOG_STATE[LOG.state][1](); }
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
       const vy = Math.max(top, y), vh = Math.min(y + ROW, H) - vy;
@@ -1248,10 +1249,12 @@ function drawClock() {
     button('ck+' + i, 192, y, 36, 26, '+', { s: 16, tap: f(1), repeat: f(1) });
   });
   const known = nowDate() !== null;
-  txt(!known ? '지금 시각 모름' : sys.wifi ? '지금은 허브 시각 (허브가 우선)' : '지금은 직접 맞춘 시각', W / 2, 228, { s: 14, a: 'center', c: known ? C.dim : C.warn });
+  const est = clockEst();
+  txt(est ? '추정 (꺼져 있던 시간만큼 늦음)' : !known ? '지금 시각 모름' : sys.wifi ? '지금은 허브 시각 (허브가 우선)' : '지금은 직접 맞춘 시각', W / 2, 228,
+    { s: 14, a: 'center', c: known && !est ? C.dim : C.warn });
   txt('[저장]을 누를 때가 0초', W / 2, 247, { s: 14, a: 'center', c: C.dim });
   button('ckCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
-  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); toast('저장됨'); go('menu'); } });
+  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); CLK.est = false; toast('저장됨'); go('menu'); } });
 }
 function uptimeText(s) {  // ui::formatUptime
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -1460,10 +1463,15 @@ function drawInfo() {
   const up = Math.floor((performance.now() - bootMs) / 1000);
   [['펌웨어', '0.4.1-2b97'], ['가동', `${Math.floor(up / 86400)}일 ${String(Math.floor(up / 3600) % 24).padStart(2, '0')}:${String(Math.floor(up / 60) % 60).padStart(2, '0')}`],
     ['화면', 'ILI9341'], ['가용/전체', ['65 KB', '266 KB']], ['Min/Max', ['47 KB', '77 KB'], up >= 86400 ? '24시간' : '켠 뒤'], ['IP', '192.168.0.25'], ['리셋', 'poweron·저전압 0'], ['부팅', '12번째'],
-    ['시각', '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b, note], i) => {
+    ['시각', clockEst() ? '~' + clockText().slice(0, 5) + ' (UTC+9)' : '16:39 (UTC+9)'], ['팬 세정', '3일 전 · 7일 주기']].forEach(([a, b, note], i) => {
     const y = 98 + i * 17;
     txt(a, 10, y, { s: 14, c: C.dim });  // 10줄 17px
-    if (!Array.isArray(b)) { txt(b, 82, y, { s: 14 }); return; }
+    if (!Array.isArray(b)) {
+      const est = a === '시각' && clockEst();  // 추정: 흐리게 + 오른쪽 끝 작게 "추정" (펌웨어 screen_info)
+      txt(b, 82, y, { s: 14, c: est ? C.dim : C.text });
+      if (est) txt('추정', 236, y, { s: 12, a: 'right', c: C.warn });
+      return;
+    }
     // RAM 두 줄 (0.3.3, 8비트 힙): "/"를 x 133에 맞춤, 앞 값 오른쪽·뒤 값 왼쪽 맞춤 (펌웨어 kSlashX)
     txt(b[0], 124, y, { s: 14, a: 'right' }); txt('/', 133, y, { s: 14, a: 'center', c: C.dim }); txt(b[1], 142, y, { s: 14 });
     if (note) txt(note, 236, y, { s: 12, a: 'right', c: C.dim });
@@ -1733,6 +1741,11 @@ const SHOTS = {
   i2c_variant: () => { go('i2c'); S.i2cStart = performance.now() - 1500; settings.i2cKhz = 100; S.i2cScdModel = 'SCD40'; },  // SCD41 자리 다른 변종
   i2c_bad: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.i2cRecov = 123; S.i2cLines = ['끊김', 'GND']; sensOk.scd41 = false; },
   // 섞어 보기: SEN68 방금 새 값, SCD41 없음(X), SHT45 기다림, ZE07 값 멈춤(!)
+  // 추정 시각 (사용자 2026-12-26): 허브 시각 전, 저장된 마지막 시각으로 시작
+  time_est_main: () => { sys.wifi = false; CLK.fixed = new Date(2026, 11, 25, 9, 53, 20); CLK.est = true; },
+  time_est_menu: () => { sys.wifi = false; CLK.fixed = new Date(2026, 11, 25, 9, 53, 20); CLK.est = true; go('menu'); S.menuScroll = 1000; },
+  time_est_clock: () => { sys.wifi = false; CLK.fixed = new Date(2026, 11, 25, 9, 53, 20); CLK.est = true; openClock(); go('clock'); },
+  time_est_info: () => { sys.wifi = false; CLK.fixed = new Date(2026, 11, 25, 9, 53, 20); CLK.est = true; go('info'); },
   main_beat: () => { sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },
   main_select_beat: () => { settings.mainLayout = 'select'; settings.mainRows = ['co2', 'pm25', 'voc', 'co'];
     sensOk.scd41 = false; Object.assign(beat, { sen68: 'flash', sht45: 'idle', ze07: 'fault' }); },

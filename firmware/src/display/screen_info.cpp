@@ -68,7 +68,14 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const InfoView& f = *ctx.info;  // 팬 세정 (REQ-UI-26)
     ui::formatFanClean(fan, sizeof fan, f.fan_known, f.fan_running, f.fan_ever, f.fan_since_s, f.fan_days);
   }
-  ui::formatLocalClockTz(clock, sizeof clock, s.time_synced, s.epoch, tz);
+  // 추정 (사용자 2026-12-26): "~14:05 (UTC+9)" 흐리게 + 오른쪽 끝 작게 "추정" (값 칸 158px에 긴 안내는 안 들어감)
+  if (s.time_estimated && !s.time_synced) {
+    char t[28];
+    ui::formatLocalClockTz(t, sizeof t, true, s.epoch, tz);
+    snprintf(clock, sizeof clock, "~%s", t);
+  } else {
+    ui::formatLocalClockTz(clock, sizeof clock, s.time_synced, s.epoch, tz);
+  }
   const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up}, {"화면", s.panel}, {"가용/전체", nullptr},
                             {"Min/Max", nullptr},      {"IP", s.ip}, {"리셋", reason}, {"부팅", boot},
                             {"시각", clock},           {"팬 세정", fan}};
@@ -78,7 +85,9 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     const int y = 98 + i * 17;
     text(c, fontLabel(), kDim, middle_left, 10, y, rows2[i][0]);
     if (rows2[i][1] != nullptr) {
-      text(c, fontLabel(), kText, middle_left, 82, y, rows2[i][1]);
+      const bool est = i == 8 && s.time_estimated && !s.time_synced;  // "시각" 줄
+      text(c, fontLabel(), est ? kDim : kText, middle_left, 82, y, rows2[i][1]);
+      if (est) text(c, fontSmall(), kWarn, middle_right, kWidth - 4, y, "추정");
       continue;
     }
     const int r = i == 3 ? 0 : 1;  // RAM 줄

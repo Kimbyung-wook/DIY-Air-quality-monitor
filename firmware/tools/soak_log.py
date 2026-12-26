@@ -11,7 +11,7 @@ SENS = ("sen68", "scd41", "sht45", "ze07")
 ERRS = ("nack", "crc", "timeout", "restarts")
 VALS = ("pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm", "temp_c", "rh", "wifi_rssi")
 INFO = ("fw", "uptime_s", "sensors", "reset_reason", "boot_count", "brownout_count", "watchdog_count", "hub_online",
-        "time_synced", "fan_clean", "link", "free_heap", "free_heap_min_boot", "heap_max_block", "net",
+        "time_synced", "time_estimated", "fan_clean", "link", "free_heap", "free_heap_min_boot", "heap_max_block", "net",
         "i2c_scan", "voc_debug")  # i2c_scan: 60초 주기 주소 점검, voc_debug: SEN68 원시값·VOC 학습 상태 (없는 펌웨어면 None)
 
 
@@ -117,6 +117,30 @@ def i2c_report(path):
         print("  오류 시점: " + ", ".join(f"{k} {v}" for k, v in sorted(ph.items(), key=lambda q: -q[1])[:12]))
 
 
+def estimated_spans(rows):
+    """추정 시각 구간 (펌웨어 evlog.h Kind::Clock arg 2 "추정 시각으로 시작", 사용자 2026-12-26).
+    arg 2 줄부터 다음 허브·화면 맞춤 줄(arg 0·1) 앞까지의 epoch는 꺼져 있던 시간만큼 늦음.
+    그 맞춤 줄의 (epoch − data) = late_s → 구간 epoch에 더하면 보정. 맞춤이 없으면 late_s None
+    돌려줌: [{"from": seq, "to": seq(포함), "boot":, "late_s":}]"""
+    spans, cur = [], None
+    for r in sorted(rows, key=lambda q: q[0]):
+        if r[5] != "clock":
+            if cur is not None:
+                cur["to"] = r[0]
+            continue
+        if r[6] == 2:  # 새 추정 시작 (앞 구간이 안 닫혔으면 보정 값 모름)
+            if cur is not None:
+                spans.append(cur)
+            cur = {"from": r[0], "to": r[0], "boot": r[2], "late_s": None}
+        elif cur is not None:
+            cur["late_s"] = r[4] - r[7] if r[4] and r[7] else None
+            spans.append(cur)
+            cur = None
+    if cur is not None:
+        spans.append(cur)
+    return spans
+
+
 def pull(a):
     """기기 안 점검 기록 전체. 한 줄 = [seq, 회차, 부팅, uptime_ms, epoch(0=모름), 종류, arg, data, 횟수, 마지막 ms]"""
     import collections
@@ -130,10 +154,15 @@ def pull(a):
         if not d["more"]:
             break
         seq = d["next"]
+    spans = estimated_spans(rows)
     with open(a.file, "w", encoding="utf-8") as f:
-        f.write(json.dumps({"state": d["state"], "session": d["session"], "last_alive": d["last_alive"], "pulled": int(time.time())}) + "\n")
+        f.write(json.dumps({"state": d["state"], "session": d["session"], "last_alive": d["last_alive"], "pulled": int(time.time()),
+                            "estimated": spans}) + "\n")
         f.writelines(json.dumps(r) + "\n" for r in rows)
     print(f"{len(rows)}건 (번호 {d['first']}~{d['end']}), 상태 {d['state']}", dict(collections.Counter(r[5] for r in rows)))
+    for sp in spans:  # 추정 시각 구간: epoch가 꺼져 있던 시간만큼 늦음
+        late = "보정 값 모름 (맞춤 전)" if sp["late_s"] is None else f"{sp['late_s']}초 늦음 → epoch에 더해 보정"
+        print(f"  추정 시각 구간: 번호 {sp['from']}~{sp['to']} (부팅 {sp['boot']}), {late}")
 
 
 def collect(a):

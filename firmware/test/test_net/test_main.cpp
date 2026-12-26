@@ -353,6 +353,68 @@ void test_clock_keeper_manual_then_hub() {
   TEST_ASSERT_EQUAL_STRING("none", clockSourceKey(ClockSource::None));
 }
 
+// 마지막 시각 저장 → 전원 켤 때 추정 시각 (사용자 2026-12-26)
+void test_clock_estimated_restore_and_override() {
+  const uint32_t build = buildDateEpoch("Dec 26 2026");
+  TEST_ASSERT_EQUAL_UINT32(1798243200u, build);  // 2026-12-26 00:00 UTC
+  TEST_ASSERT_EQUAL_UINT32(0u, buildDateEpoch("Xyz 26 2026"));
+  TEST_ASSERT_EQUAL_UINT32(951782400u, buildDateEpoch("Feb 29 2000"));
+  TEST_ASSERT_EQUAL_UINT32(1704067200u, buildDateEpoch("Jan  1 2024"));  // __DATE__ 한 자리 날은 빈칸
+  ClockKeeper k;
+  uint32_t b = 1, a = 1;
+  // 빌드 날짜 앞·쓸 수 없는 저장값은 안 씀
+  TEST_ASSERT_FALSE(k.fromSaved(0, build - 1, build, &a));
+  TEST_ASSERT_FALSE(k.fromSaved(0, 0, build, &a));
+  TEST_ASSERT_EQUAL(ClockSource::None, k.source());
+  // 시계가 살아 있으면 (소프트 재시작) 복원 안 함
+  TEST_ASSERT_FALSE(k.fromSaved(build + 500, build + 100, build, &a));
+  TEST_ASSERT_TRUE(k.fromSaved(0, build + 100, build, &a));
+  TEST_ASSERT_EQUAL_UINT32(build + 100, a);
+  TEST_ASSERT_TRUE(k.estimated());
+  TEST_ASSERT_EQUAL_STRING("estimated", clockSourceKey(k.source()));
+  // 추정 중 허브 시각: 차이가 5초 안이어도 맞춤 → 확정
+  TEST_ASSERT_TRUE(k.fromHub(build + 200, build + 202, &b, &a));
+  TEST_ASSERT_EQUAL_UINT32(build + 200, b);
+  TEST_ASSERT_EQUAL_UINT32(build + 202, a);
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+  // 확정 뒤에는 5초 규칙 그대로
+  TEST_ASSERT_FALSE(k.fromHub(build + 300, build + 302, &b, &a));
+  // 화면 시각도 추정을 덮음 (과거로 맞춤 포함)
+  ClockKeeper m;
+  TEST_ASSERT_TRUE(m.fromSaved(0, build + 9000, build, &a));
+  TEST_ASSERT_TRUE(m.fromManual(build + 9000, build + 10, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Manual, m.source());
+  TEST_ASSERT_FALSE(m.estimated());
+}
+
+// 소프트 재시작 뒤 RTC에 남긴 출처를 이어 감: 추정이 확정으로 바뀌지 않음
+void test_clock_resume_keeps_estimated() {
+  ClockKeeper k;
+  k.resume(ClockSource::Estimated);
+  uint32_t a = 0, b = 0;
+  TEST_ASSERT_FALSE(k.fromSaved(1798243300u, 1798243200u, 1798243200u, &a));  // 시계 살아 있음
+  TEST_ASSERT_TRUE(k.estimated());
+  TEST_ASSERT_TRUE(k.fromHub(1798243300u, 1798243301u, &b, &a));  // 다음 허브 시각은 바로
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+}
+
+void test_clock_saver() {
+  ClockSaver s;
+  TEST_ASSERT_FALSE(s.due(0, 0));  // 시각 모름
+  TEST_ASSERT_TRUE(s.due(1798243200u, 0));  // 처음
+  s.wrote(1798243200u, 0);
+  TEST_ASSERT_FALSE(s.due(1798243260u, 60000));    // 10분 안
+  TEST_ASSERT_TRUE(s.due(1798243800u, kClockSaveMs));  // 10분
+  s.force();
+  TEST_ASSERT_TRUE(s.due(1798243201u, 1000));  // 맞춘 직후·재시작 전
+  TEST_ASSERT_FALSE(s.due(1798243200u, 1000));  // 같은 값이면 안 씀
+  s.wrote(1798243201u, 1000);
+  TEST_ASSERT_FALSE(s.due(1798243202u, 2000));  // force는 한 번
+  TEST_ASSERT_TRUE(s.due(1798240000u, 1000 + kClockSaveMs));  // 과거로 맞춘 값도 저장
+  TEST_ASSERT_FALSE(savedEpochUsable(1798243199u, 1798243200u));
+  TEST_ASSERT_TRUE(savedEpochUsable(1798243200u, 1798243200u));
+}
+
 void test_edge_watch_wifi_hub() {
   EdgeWatch w;
   TEST_ASSERT_EQUAL(Edge::None, w.update(false));
@@ -530,6 +592,9 @@ int main(int, char**) {
   RUN_TEST(test_secret_reveal_one_minute_and_tap_again);
   RUN_TEST(test_should_set_clock_from_hub);
   RUN_TEST(test_clock_keeper_manual_then_hub);
+  RUN_TEST(test_clock_estimated_restore_and_override);
+  RUN_TEST(test_clock_resume_keeps_estimated);
+  RUN_TEST(test_clock_saver);
   RUN_TEST(test_edge_watch_wifi_hub);
   RUN_TEST(test_pair_window_two_minutes_single_use);
   return UNITY_END();

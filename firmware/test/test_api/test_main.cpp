@@ -175,9 +175,9 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
                         "temp_c", "rh", "temp_source", "wifi_rssi", "status", "warmup_s", "learning", "uptime_s",
-                        "hub_registered", "time_synced"};
+                        "hub_registered", "time_synced", "time_estimated"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(19, o.size());
+  TEST_ASSERT_EQUAL(20, o.size());
   TEST_ASSERT_EQUAL(0, d["warmup_s"].as<JsonObject>().size());  // 예열 없으면 빈 객체·빈 배열
   TEST_ASSERT_EQUAL(0, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("sht45", d["temp_source"]);
@@ -185,6 +185,7 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_TRUE(d["hub_registered"].is<bool>());
   TEST_ASSERT_FALSE(d["hub_registered"].as<bool>());
   TEST_ASSERT_FALSE(d["time_synced"].as<bool>());
+  TEST_ASSERT_FALSE(d["time_estimated"].as<bool>());
   for (const char* k : keys) {
     bool found = false;
     for (JsonPair kv : o) found |= strcmp(kv.key().c_str(), k) == 0;
@@ -243,8 +244,28 @@ void test_info_has_supply_and_reset_reason() {
   TEST_ASSERT_EQUAL_STRING("aqmon-1a2b", d["hostname"]);
   TEST_ASSERT_EQUAL_STRING("SCD41", d["scd41_variant"]);
   TEST_ASSERT_TRUE(d["epoch"].isNull());
+  TEST_ASSERT_FALSE(d["time_estimated"].as<bool>());
   TEST_ASSERT_EQUAL_STRING("done", d["frc"]["status"]);
   TEST_ASSERT_EQUAL(-12, d["frc"]["correction_ppm"].as<int>());
+}
+
+// 추정 시각 (사용자 2026-12-26): time_synced는 확정만 (드라이버가 시각을 다시 주게), epoch는 넣고 time_estimated로 구별
+void test_estimated_time_in_status_and_info() {
+  ui::Snapshot s;
+  s.time_estimated = true;
+  s.epoch = 1798243300u;
+  char out[4096];
+  JsonDocument d;
+  TEST_ASSERT_TRUE(buildStatus(s, false, out, sizeof out) > 0);
+  deserializeJson(d, out);
+  TEST_ASSERT_FALSE(d["time_synced"].as<bool>());
+  TEST_ASSERT_TRUE(d["time_estimated"].as<bool>());
+  InfoExtra x;
+  TEST_ASSERT_TRUE(buildInfo(s, x, out, sizeof out) > 0);
+  deserializeJson(d, out);
+  TEST_ASSERT_FALSE(d["time_synced"].as<bool>());
+  TEST_ASSERT_TRUE(d["time_estimated"].as<bool>());
+  TEST_ASSERT_EQUAL_UINT32(1798243300u, d["epoch"].as<uint32_t>());
 }
 
 void test_protected_routes_need_token() {
@@ -1270,5 +1291,6 @@ int main(int, char**) {
   RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);
+  RUN_TEST(test_estimated_time_in_status_and_info);
   return UNITY_END();
 }

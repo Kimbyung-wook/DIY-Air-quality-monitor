@@ -7,6 +7,7 @@
 #include <WebServer.h>
 #include <WiFi.h>
 #include <errno.h>
+#include <esp_attr.h>  // RTC_NOINIT_ATTR
 #include <esp_heap_caps.h>
 #include <esp_random.h>
 #include <lwip/sockets.h>  // send·select (제한 시간 송신, 0.3.2)
@@ -15,6 +16,10 @@
 
 #include "board.h"          // AQ_HAS_OTA: 본 보드 NodeMCU-32S는 partitions_aq_4mb.csv 앱 칸 두 개로 1 (DEC-NET-07)
 #include "aq_util.h"  // epochValid
+
+// 시각 출처를 소프트 재시작 뒤에도 이어 가려고 RTC 메모리에 (전원을 끄면 지워짐 = 시계도 없어짐). 위 24비트 표시 + 출처
+RTC_NOINIT_ATTR static uint32_t g_rtc_clock_src;
+constexpr uint32_t kRtcClockMagic = 0xC10C4B00u;
 
 namespace netio {
 
@@ -41,6 +46,7 @@ ArduinoOTAClass* g_ota = nullptr;
 bool g_ota_wdt_off = false;
 net::ClockKeeper g_clock;  // 시각 출처 (허브 우선)
 ClockListener g_clock_listener = nullptr;
+RestartHook g_before_restart = nullptr;  // 포털 저장 재시작 직전 (마지막 시각 저장)
 OtaListener g_ota_listener = nullptr;  // B10 (0.3.4): 화면 안내 상자 (main.cpp가 이어 줌)
 // 8비트 힙 = malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM (IRAM 32비트 전용 힙 제외, 0.3.2)
 constexpr uint32_t kHeap8 = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
@@ -485,7 +491,10 @@ void begin(Host* host, api::Backend* backend, const char* fw_version) {
 }
 
 void loop(uint32_t now_ms) {
-  if (g_restart_pending && static_cast<int32_t>(now_ms - g_restart_at) >= 0) ESP.restart();
+  if (g_restart_pending && static_cast<int32_t>(now_ms - g_restart_at) >= 0) {
+    if (g_before_restart != nullptr) g_before_restart();
+    ESP.restart();
+  }
 
   // Wi-Fi 켬·끔 (B11): 설정(메뉴·API)이 바뀌면 따라감
   const cfg::Config& conf = g_host->config();
@@ -520,7 +529,8 @@ void loop(uint32_t now_ms) {
   g_st.ap_secret_visible = g_st.ap_active && g_reveal.visible(now_ms);
   g_st.ap_secret_seconds = g_st.ap_secret_visible ? g_reveal.secondsLeft(now_ms) : 0;
   g_st.epoch = epochNow();
-  g_st.time_synced = g_st.epoch != 0;
+  g_st.time_synced = g_st.epoch != 0 && !g_clock.estimated();  // 추정은 확정 아님 (API: 드라이버가 시각을 다시 줌)
+  g_st.time_estimated = g_st.epoch != 0 && g_clock.estimated();
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
@@ -577,14 +587,20 @@ const char* deviceId() { return g_id; }
 const char* hostname() { return g_host_name; }
 
 namespace {
+void noteSource() {
+  g_st.clock_source = g_clock.source();
+  g_rtc_clock_src = kRtcClockMagic | static_cast<uint32_t>(g_clock.source());
+}
+
 void applyClock(uint32_t before, uint32_t after, const char* why) {
   timeval tv;
   tv.tv_sec = static_cast<time_t>(after);
   tv.tv_usec = 0;
   settimeofday(&tv, nullptr);
   g_st.epoch = after;
-  g_st.time_synced = true;
-  g_st.clock_source = g_clock.source();
+  g_st.time_synced = !g_clock.estimated();
+  g_st.time_estimated = g_clock.estimated();
+  noteSource();
   Serial.printf("[time] %s 시각으로 맞춤: %lu → %lu\n", why, static_cast<unsigned long>(before),
                 static_cast<unsigned long>(after));
   if (g_clock_listener != nullptr) g_clock_listener(before, after, g_clock.source());
@@ -594,7 +610,7 @@ void applyClock(uint32_t before, uint32_t after, const char* why) {
 bool setClockFromHub(uint32_t hub_epoch) {
   uint32_t before = 0, after = 0;
   const bool set = g_clock.fromHub(epochNow(), hub_epoch, &before, &after);
-  g_st.clock_source = g_clock.source();
+  noteSource();
   if (set) applyClock(before, after, "허브");
   return set;
 }
@@ -606,8 +622,29 @@ bool setClockManual(uint32_t utc_epoch) {
   return true;
 }
 
+bool restoreClock(uint32_t saved_epoch, uint32_t build_epoch) {
+  if (epochNow() != 0) {  // 소프트 재시작: 시계가 살아 있음 → 출처만 이어 감 (추정이면 추정 그대로)
+    const uint32_t r = g_rtc_clock_src;
+    if ((r & 0xFFFFFF00u) == kRtcClockMagic && (r & 0xFFu) <= static_cast<uint32_t>(net::ClockSource::Estimated))
+      g_clock.resume(static_cast<net::ClockSource>(r & 0xFFu));
+    noteSource();
+    Serial.printf("[time] 재시작 뒤 시계 이어 감 (%s)\n", net::clockSourceKey(g_clock.source()));
+    return false;
+  }
+  uint32_t after = 0;
+  if (!g_clock.fromSaved(0, saved_epoch, build_epoch, &after)) {
+    if (saved_epoch != 0) Serial.printf("[time] 저장된 시각 %lu 안 씀 (빌드 날짜 앞)\n", static_cast<unsigned long>(saved_epoch));
+    noteSource();
+    return false;
+  }
+  applyClock(0, after, "저장된 마지막 (추정)");
+  return true;
+}
+
 net::ClockSource clockSource() { return g_clock.source(); }
 void setClockListener(ClockListener fn) { g_clock_listener = fn; }
+void setBeforeRestart(RestartHook fn) { g_before_restart = fn; }
+uint32_t epochConfirmed() { return g_clock.estimated() ? 0 : epochNow(); }
 
 uint32_t epochNow() {
   const time_t t = time(nullptr);

@@ -122,22 +122,59 @@ constexpr uint32_t kClockToleranceS = 5;
 // 장치 시각을 허브 시각으로 맞출지: 장치 시각이 없거나(0) 5초 넘게 어긋날 때만
 bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
 
-// 시각 출처 (점검 기록·화면 안내). 전원을 뺐다 켜면 None (꺼진 시간을 모름, 저장된 시각으로 이어 가지 않음)
-enum class ClockSource : uint8_t { None, Manual, Hub };
-const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"
+// 시각 출처 (점검 기록·화면 안내). 값은 RTC 메모리에 남겨 소프트 재시작 뒤 이어 감 (바꾸지 말 것, 끝에 더함)
+//   Estimated (사용자 2026-12-26 "마지막 시간을 저장해뒀다가 사용할래? 업데이트 받으면 다시 엎어씌우고."):
+//   전원을 껐다 켜서 시계가 없을 때 NVS에 저장해 둔 마지막 시각으로 시작. 꺼져 있던 시간만큼 늦음
+//   → API time_synced는 false (허브 드라이버가 시각을 다시 주게), 화면은 흐리게, 그래프 기록에는 시각 없음으로
+enum class ClockSource : uint8_t { None, Manual, Hub, Estimated };
+const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"·"estimated"
+
+// 저장된 마지막 시각을 쓸 수 있는지: epochValid이고 빌드 날짜(00:00 UTC) 이후 (그 앞이면 깨진 값)
+bool savedEpochUsable(uint32_t saved_epoch, uint32_t build_epoch);
+// __DATE__ ("Dec 26 2026") → 그날 00:00 UTC epoch. 못 읽으면 0
+uint32_t buildDateEpoch(const char* date);
 
 // 시각을 맞출지 판단 (settimeofday는 부르는 쪽). 허브가 우선:
 //   - 허브: shouldSetClock 그대로 (없거나 5초 넘게 어긋날 때만 맞춤). 쓸 만한 허브 시각이 오면 출처 = Hub
 //   - 화면 [시각 설정] 저장: epochValid면 항상 맞춤, 출처 = Manual (다음 허브 시각이 다르면 허브로 덮음)
+//   - 추정(Estimated) 중이면 허브·화면 시각은 차이와 상관없이 (5초 규칙 없이) 바로 맞춤 → 확정
+//   - fromSaved: 부팅 때 시계가 없으면(device 0) 저장값(savedEpochUsable)으로, 출처 = Estimated
+//   - resume: 소프트 재시작으로 시계가 살아 있을 때 RTC 메모리에 남긴 출처를 이어 감 (추정이 확정으로 바뀌지 않게)
 // 맞춰야 하면 true, before·after에 전·후 epoch (점검 기록 '시각 맞춤' 사건)
 class ClockKeeper {
  public:
   bool fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* before, uint32_t* after);
   bool fromManual(uint32_t device_epoch, uint32_t utc_epoch, uint32_t* before, uint32_t* after);
+  bool fromSaved(uint32_t device_epoch, uint32_t saved_epoch, uint32_t build_epoch, uint32_t* after);
+  void resume(ClockSource s) { src_ = s; }
   ClockSource source() const { return src_; }
+  bool estimated() const { return src_ == ClockSource::Estimated; }
 
  private:
   ClockSource src_ = ClockSource::None;
+};
+
+// 마지막 시각 저장 판단 (NVS 쓰기는 부르는 쪽). 시각을 알면(허브·화면·추정) 10분마다, 시각을 맞춘 직후와
+// 계획된 재시작 직전은 force. 같은 값이면 안 씀.
+// 플래시 마모: NVS 항목 32바이트 × 하루 144번 ≈ 4.6KB/일 ≈ 4KB 페이지 지우기 1.1번/일. nvs 칸 20KB (5페이지, 1장은
+// 옮기기용)를 돌려 쓰므로 페이지마다 약 0.3번/일 → 지우기 수명 10만 번이면 약 900년 (다른 설정 쓰기는 드묾)
+constexpr uint32_t kClockSaveMs = 600000;
+class ClockSaver {
+ public:
+  bool due(uint32_t epoch, uint32_t now_ms) const;
+  void force() { force_ = true; }
+  void wrote(uint32_t epoch, uint32_t now_ms) {
+    last_epoch_ = epoch;
+    last_ms_ = now_ms;
+    any_ = true;
+    force_ = false;
+  }
+
+ private:
+  uint32_t last_epoch_ = 0;
+  uint32_t last_ms_ = 0;
+  bool any_ = false;
+  bool force_ = false;
 };
 
 // 켬/끔 바뀜 감지 (Wi-Fi 연결·허브 연결 사건). 처음은 끔에서 시작 → 첫 연결도 사건

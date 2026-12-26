@@ -232,7 +232,8 @@ size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t
   }
   o["uptime_s"] = s.uptime_s;
   o["hub_registered"] = hub_registered;
-  o["time_synced"] = s.time_synced;
+  o["time_synced"] = s.time_synced;  // 확정만 (false면 드라이버가 구독으로 시각을 다시 줌, REQ-ST-18)
+  o["time_estimated"] = s.time_estimated;
   return finish(doc, out, cap);
 }
 
@@ -260,7 +261,9 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["brownout_count"] = x.brownout_count;
   o["watchdog_count"] = x.watchdog_count;
   o["time_synced"] = s.time_synced;
-  if (s.time_synced) o["epoch"] = s.epoch;
+  o["time_estimated"] = s.time_estimated;
+  // 추정이어도 epoch를 넣음 (드라이버는 epoch를 안 읽고 time_synced만 봄, edge-driver init.lua). time_estimated로 구별
+  if ((s.time_synced || s.time_estimated) && s.epoch != 0) o["epoch"] = s.epoch;
   else o["epoch"] = nullptr;
   o["hub_registered"] = x.hub_registered;
   JsonObject frc = o["frc"].to<JsonObject>();
