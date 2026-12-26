@@ -6,6 +6,7 @@
 #include "api.h"
 #include "evlog.h"
 #include "i2c_log.h"
+#include "readings.h"
 
 namespace bridge {
 
@@ -51,6 +52,15 @@ inline uint32_t pumpI2c(const sensors::I2cEventLog& log, I2cPump* st, evlog::Log
     lg.add(e.ms, static_cast<evlog::Kind>(e.kind), e.arg, e.data);
   }
   return lost;
+}
+
+// 지금 센서 상태를 한 줄씩 (사용자 2026-12-26 "부팅 후 초기에 센서 연동 정상도 기록되도록 되어있어?").
+// 상태는 바뀔 때만 사건이 생기므로 [시작]·[재시작] 때, 그리고 부팅 뒤 끝내 응답 없는 센서(only_missing)를 채움
+inline void addSensorStates(const sensors::State* st, evlog::Logger& lg, uint32_t now_ms, bool only_missing) {
+  for (int i = 0; i < sensors::kCount; ++i) {
+    if (only_missing && st[i] != sensors::State::Missing) continue;
+    lg.add(now_ms, evlog::Kind::State, static_cast<uint8_t>(i), static_cast<uint32_t>(st[i]));
+  }
 }
 
 // GET /api/log 한 쪽

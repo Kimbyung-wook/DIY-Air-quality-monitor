@@ -58,6 +58,14 @@ void EvlogCtl::begin(uint32_t boot_count) {
 void EvlogCtl::tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up, int rssi, bool hub_online) {
   // I2C 사건은 꺼짐이어도 읽은 자리를 따라감 (켤 때 옛 사건이 한꺼번에 들어오지 않게. Logger가 버림)
   bridge::pumpI2c(hub.i2cLog(), &pump_, lg_, now_ms);
+  if (want_states_) {
+    bridge::addSensorStates(hub.readings().state, lg_, now_ms, false);
+    want_states_ = false;
+  }
+  if (!boot_checked_ && now_ms >= kBootCheckMs) {
+    boot_checked_ = true;
+    bridge::addSensorStates(hub.readings().state, lg_, now_ms, true);
+  }
   if (now_ms - watch_ms_ >= kWatchMs) {
     watch_ms_ = now_ms;
     const net::Edge w = wifi_.update(wifi_up);

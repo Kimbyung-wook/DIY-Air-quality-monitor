@@ -278,6 +278,18 @@ void test_format_clock() {
   TEST_ASSERT_EQUAL_STRING("12:13:20", b);
 }
 
+void test_format_date_clock() {
+  char b[20];
+  formatDateClock(b, sizeof b, false, 1700000000u, 540);
+  TEST_ASSERT_EQUAL_STRING("", b);
+  formatDateClock(b, sizeof b, true, 0, 540);
+  TEST_ASSERT_EQUAL_STRING("", b);
+  formatDateClock(b, sizeof b, true, 1700000000u, 540);  // 2023-11-15 07:13:20 KST
+  TEST_ASSERT_EQUAL_STRING("23.11.15/07:13:20", b);
+  formatDateClock(b, sizeof b, true, 1798729445u, 540);  // 한 자리 0 채움, 해 넘김 (UTC 2026-12-31 15:04:05)
+  TEST_ASSERT_EQUAL_STRING("27.01.01/00:04:05", b);
+}
+
 void test_wifi_bars() {
   TEST_ASSERT_EQUAL(-1, wifiBars(false, -40));
   TEST_ASSERT_EQUAL(3, wifiBars(true, -55));
@@ -1099,6 +1111,7 @@ int main(int, char**) {
   RUN_TEST(test_link_wait);
   RUN_TEST(test_index_level_word);
   RUN_TEST(test_format_clock);
+  RUN_TEST(test_format_date_clock);
   RUN_TEST(test_wifi_bars);
   RUN_TEST(test_hub_online);
   RUN_TEST(test_hub_link_adaptive_window);

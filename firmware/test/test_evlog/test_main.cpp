@@ -649,6 +649,28 @@ void test_no_fs() {
   TEST_ASSERT_EQUAL_UINT32(kPending, lg.view(0).records);
 }
 
+void test_sensor_states_at_start() {
+  MemIo io;
+  MemStore st;
+  Logger lg;
+  lg.begin(&io, &st, true, 1);
+  const sensors::State now[sensors::kCount] = {sensors::State::Ok, sensors::State::Missing, sensors::State::Ok, sensors::State::Warmup};
+  bridge::addSensorStates(now, lg, 5, false);  // 꺼짐이면 안 남음
+  TEST_ASSERT_EQUAL_UINT32(0, lg.end());
+  TEST_ASSERT_TRUE(lg.start(1000));
+  bridge::addSensorStates(now, lg, 1001, false);
+  TEST_ASSERT_EQUAL_UINT32(1 + 4, lg.end());
+  bridge::addSensorStates(now, lg, 30000, true);  // 응답 없는 SCD41만
+  TEST_ASSERT_EQUAL_UINT32(1 + 4 + 1, lg.end());
+  lg.flush(30000);
+  Record r[8];
+  uint32_t first = 0, end = 0;
+  TEST_ASSERT_EQUAL(6, lg.read(0, r, 8, &first, &end));
+  TEST_ASSERT_EQUAL(static_cast<int>(Kind::State), static_cast<int>(r[5].kind));
+  TEST_ASSERT_EQUAL_UINT8(sensors::kScd41, r[5].arg);
+  TEST_ASSERT_EQUAL_UINT32(static_cast<uint32_t>(sensors::State::Missing), r[5].data);
+}
+
 void test_heap_watch() {
   HeapWatch w;
   TEST_ASSERT_FALSE(w.note(70000));  // 처음 = 기준
@@ -700,6 +722,7 @@ int main(int, char**) {
   RUN_TEST(test_query_read_cost);
   RUN_TEST(test_factory_wipe);
   RUN_TEST(test_no_fs);
+  RUN_TEST(test_sensor_states_at_start);
   RUN_TEST(test_heap_watch);
   RUN_TEST(test_fill_page);
   return UNITY_END();

@@ -700,7 +700,7 @@ function drawMenu() {
       if (page === 'wifi' || page === 'token') { const st = page === 'wifi' ? wifiLink() : hubLink(); right = LINK_SHORT[st] + ' >'; rc = linkColor(st); }
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
-      if (page === 'clock') { const d = nowDate(); right = d ? `${p2(d.getHours())}:${p2(d.getMinutes())} >` : '설정 필요 >'; if (!d) rc = C.danger; }
+      if (page === 'clock') { const d = nowDate(); right = d ? `${p2(d.getFullYear() % 100)}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}/${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} >` : '설정 필요 >'; if (!d) rc = C.danger; }
       if (page === 'eventLog') { right = LOG_STATE[LOG.state][0] + ' >'; rc = LOG_STATE[LOG.state][1](); }
       txt(right, W - 12, y + ROW / 2, { s: 14, a: 'right', c: rc });
       const vy = Math.max(top, y), vh = Math.min(y + ROW, H) - vy;

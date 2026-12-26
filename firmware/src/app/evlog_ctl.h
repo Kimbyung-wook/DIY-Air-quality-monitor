@@ -28,9 +28,9 @@ class EvlogCtl {
   // 시각을 맞춘 직후 (netio 시각 알림)
   void onClockSet(uint32_t before, uint32_t after, net::ClockSource src, uint32_t now_ms);
   // 메뉴 동작. 안 되는 상태면 false
-  bool start(uint32_t now_ms) { return lg_.start(now_ms); }
+  bool start(uint32_t now_ms) { return want_states_ = lg_.start(now_ms); }  // 다음 tick에 센서 상태 네 줄
   bool pause(uint32_t now_ms) { return lg_.pause(now_ms); }
-  bool resume(uint32_t now_ms) { return lg_.resume(now_ms); }
+  bool resume(uint32_t now_ms) { return want_states_ = lg_.resume(now_ms); }
   bool stop(uint32_t now_ms) { return lg_.stop(now_ms); }
   bool erase(uint32_t now_ms);
   void flush(uint32_t now_ms) { lg_.flush(now_ms); }  // 재부팅·OTA 시작 전
@@ -46,6 +46,7 @@ class EvlogCtl {
   static constexpr int kCacheRows = 96;   // 약 3KB, 기록 보기 동안만 잡음 (화면 요청 24줄의 4배)
   static constexpr int kPrefetchEdge = 8; // 캐시 가장자리에서 이만큼 안쪽까지 오면 (손을 뗐을 때) 미리 읽음
   static constexpr uint32_t kWatchMs = 1000;
+  static constexpr uint32_t kBootCheckMs = 15000;  // 네 센서의 첫 응답(약 4초)보다 넉넉히
   bool load(const ui::LogRowsRequest& req, uint32_t start);
   bool covers(const ui::LogRowsRequest& req) const;
 
@@ -54,6 +55,8 @@ class EvlogCtl {
   evlog::HeapWatch heap_;
   net::EdgeWatch wifi_, hub_;
   uint32_t watch_ms_ = 0;
+  bool want_states_ = false;  // [시작]·[재시작] 뒤 지금 센서 상태를 남김
+  bool boot_checked_ = false; // 부팅 kBootCheckMs 뒤 응답 없는 센서를 남겼는지
   // 기록 보기 캐시: generation·filter·정렬이 같은 동안 end_seq를 고정 (새 줄이 와도 자리가 안 튐)
   evlog::Record* cache_ = nullptr;
   bool cache_ok_ = false;

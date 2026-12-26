@@ -1,5 +1,7 @@
 #include "ui_logic.h"
 
+#include "clock_edit.h"
+
 #include <math.h>
 #include <stdio.h>
 
@@ -105,6 +107,14 @@ void formatClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset
   const int64_t day = ((local % 86400) + 86400) % 86400;
   snprintf(buf, n, "%02d:%02d:%02d", static_cast<int>(day / 3600), static_cast<int>(day % 3600 / 60),
            static_cast<int>(day % 60));
+}
+
+void formatDateClock(char* buf, size_t n, bool synced, uint32_t epoch, int tz_offset_min) {
+  if (n == 0) return;
+  buf[0] = '\0';
+  if (!synced || epoch == 0) return;
+  const LocalDateTime t = localDateTime(epoch, tz_offset_min);
+  snprintf(buf, n, "%02d.%02d.%02d/%02d:%02d:%02d", t.year % 100, t.month, t.day, t.hour, t.minute, static_cast<int>(epoch % 60));
 }
 
 int logUsedPct(uint32_t bytes, uint32_t cap_bytes) {

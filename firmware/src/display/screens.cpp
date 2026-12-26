@@ -54,9 +54,10 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     } else if (item == ui::MenuItem::TempSource) {
       snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
     } else if (item == ui::MenuItem::Clock) {
-      const int lm = ui::localMinuteOfDay(s.time_synced ? s.epoch : 0, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
-      if (lm >= 0) {
-        snprintf(right, sizeof right, "%02d:%02d >", lm / 60, lm % 60);
+      char now[20];
+      ui::formatDateClock(now, sizeof now, s.time_synced, s.epoch, ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
+      if (now[0] != '\0') {
+        snprintf(right, sizeof right, "%s >", now);
       } else {
         snprintf(right, sizeof right, "설정 필요 >");
         rc = kDanger;
