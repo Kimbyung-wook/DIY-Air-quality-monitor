@@ -175,7 +175,7 @@
 | REQ-HW-21 | DES-HW-01, DES-HW-11 | DEC-HW-08, DEC-PCB-10, DEC-PCB-09, DEC-PCB-15, DEC-PCB-16, DEC-PCB-17, DEC-PCB-18, DEC-PCB-19 | — | R | VER-HW-21 (R) | 설계 (v2가 기준 크기, 다음 판부터) |
 | REQ-HW-22 | DES-HW-09 | DEC-HW-23, DEC-PCB-06, DEC-PCB-14 | docs/build-manual.md, docs/pcb/solder.md | R (직접 납땜하는 선 수: v2 약 25 → PCB판 0) | VER-HW-22 (R) | 설계 (PCB판이 설계에서 충족, 실물 미확인) |
 | REQ-HW-23 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-28, DEC-HW-11, DEC-HW-23 | tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A, H | VER-HW-23 (A, H) | 설계 (도면 계산, 실물 확인 전) |
-| REQ-HW-24 | DES-HW-01 | DEC-HW-29 | 케이스 생성기·도면 v3 (반영 예정, 케이스 세션) | H | VER-HW-24 (H) | 설계 (도면 계산, v3 반영·실물 확인 전) |
+| REQ-HW-24 | DES-HW-01 | DEC-HW-29 | gen_fold_case_draft.py `pen_check()`, docs/draft/v3 뚜껑 구멍 Ø3.6·pen-slot.svg·pen-hole-template-1to1.pdf (0dd6a2a·8c0a1f0) | A, H | VER-HW-24 (A, H): 펜 꽂고 빼기, 돌기 걸림, 뚜껑 닫힘 — 미확인 | 설계 (도면 v3, 실물 확인 전) |
 | REQ-HW-90 | — | — | — | — | — | 폐기 → REQ-HW-02 |
 | REQ-HW-91 | — | — | — (lux·동작 로직과 시험 삭제 2026-12-03) | — | — | 폐기 → REQ-HW-02, REQ-UI-30 |
 
