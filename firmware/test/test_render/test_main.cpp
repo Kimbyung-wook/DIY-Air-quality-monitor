@@ -164,9 +164,10 @@ struct Device {
   }
   // makeScene 뒤 snap을 고쳤을 때 (시각·점검 기록 화면)
   const ui::LogRows* log_rows = nullptr;  // 기록 보기에 줄 쪽
+  screen::TouchView touch_view;           // 누르는 중 표시
   void drawSnap() {
     menu.setDeviceStatus(snap, info.tz_offset_min);
-    screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, screen::TouchView()};
+    screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, touch_view};
     ctx.pair_seconds = 0;
     ctx.pair_done = false;
     ctx.hub_registered = true;
@@ -191,12 +192,12 @@ struct Device {
     e.first = true;
     menu.onTouch(e);
   }
-  void openMenu(int scroll = 0) {
+  void openMenu(bool dev = false) {
     tap(L::kMenuButton.x + 60, 10);
-    if (scroll) event(touch::EventType::Drag, 120, 200, -scroll);
+    if (dev) tap(L::kMenuTitle.x + 50, 10);  // 제목 = 일반 ↔ 개발자
   }
   void open(ui::MenuItem item) {
-    openMenu();
+    openMenu(L::menuRowDev(static_cast<int>(item)));
     const ui::Rect r = L::menuRow(static_cast<int>(item));
     if (r.y + r.h > H) event(touch::EventType::Drag, 120, 200, H - r.y - r.h - 4);
     tap(120, r.y + r.h / 2 - menu.scroll());
@@ -494,6 +495,20 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, "menu_scrolled");
   }
+  for (const bool dev : {false, true}) {  // 개발자 메뉴, 제목을 누르는 중 (사용자 2026-12-26)
+    Device d;
+    d.openMenu(dev);
+    TEST_ASSERT_EQUAL(dev, d.menu.devMenu());
+    d.drawFull(normal);
+    const auto before = d.pixels();
+    if (dev) shot(d, "menu_dev");
+    d.touch_view.down = true;
+    d.touch_view.x = L::kMenuTitle.x + 50;
+    d.touch_view.y = 10;
+    d.drawFull(normal);
+    shot(d, dev ? "menu_dev_title_pressed" : "menu_title_pressed");
+    TEST_ASSERT_TRUE(before != d.pixels());
+  }
   {
     Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
     d.open(ui::MenuItem::Sensors);
@@ -540,7 +555,7 @@ void test_save_png() {
   const auto logShot = [&](const char* name, ui::MenuItem item, int time, LogState st, uint32_t records, bool fs_ok) {
     Device d;
     logScene(d, time, st, records, fs_ok);
-    if (item == ui::MenuItem::kCount) d.openMenu(1000);
+    if (item == ui::MenuItem::kCount) d.openMenu(true);
     else d.open(item);
     d.drawSnap();
     shot(d, name);
@@ -553,9 +568,9 @@ void test_save_png() {
   logShot("log_paused", ui::MenuItem::EventLog, kKnown, LogState::Paused, 1284, true);
   logShot("log_running_time_unknown", ui::MenuItem::EventLog, kUnknown, LogState::Running, 7, true);
   logShot("log_no_storage", ui::MenuItem::EventLog, kKnown, LogState::Off, 0, false);
-  logShot("menu_end_log_running", ui::MenuItem::kCount, kKnown, LogState::Running, 1284, true);
-  logShot("menu_end_log_paused", ui::MenuItem::kCount, kKnown, LogState::Paused, 1284, true);
-  logShot("menu_end_time_unknown", ui::MenuItem::kCount, kUnknown, LogState::Off, 0, true);
+  logShot("menu_dev_log_running", ui::MenuItem::kCount, kKnown, LogState::Running, 1284, true);
+  logShot("menu_dev_log_paused", ui::MenuItem::kCount, kKnown, LogState::Paused, 1284, true);
+  logShot("menu_dev_time_unknown", ui::MenuItem::kCount, kUnknown, LogState::Off, 0, true);
 
   // 기록 보기: 짧은 가짜 기록 (오래된 것부터). 필터는 여기서 흉내 (실제 분류는 lib/evlog)
   using K = ui::LogKind;

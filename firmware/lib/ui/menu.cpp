@@ -112,7 +112,7 @@ const char* menuLabel(MenuItem item) {
 }
 
 const char* menuGroupLabel(int group) {
-  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타"};
+  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "센서", "기타"};
   return (group >= 0 && group < layout::kMenuGroupCount) ? kNames[group] : "?";
 }
 
@@ -145,7 +145,8 @@ void Menu::clampScroll() {
   const int max = content > view ? content - view : 0;
   scroll_ = clampi(scroll_, 0, max);
   const int mview = layout::kHeight - layout::kMenuTop;
-  menu_scroll_ = clampi(menu_scroll_, 0, layout::kMenuContentH > mview ? layout::kMenuContentH - mview : 0);
+  const int mcontent = layout::menuContentH(menu_dev_);
+  menu_scroll_ = clampi(menu_scroll_, 0, mcontent > mview ? mcontent - mview : 0);
 }
 
 bool Menu::isHoldButton(int x, int y) const {
@@ -232,7 +233,8 @@ Action Menu::onTap(int x, int y) {
       }
       if (layout::kMenuButton.contains(x, y)) {
         go(Page::Menu);
-        menu_scroll_ = 0;  // 메인에서 열면 맨 위부터
+        menu_dev_ = false;  // 메인에서 열면 늘 일반 메뉴, 맨 위부터
+        menu_scroll_ = 0;
       } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
         // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
         go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : Page::Token);
@@ -250,8 +252,14 @@ Action Menu::onTap(int x, int y) {
       break;
 
     case Page::Menu:
+      if (layout::kMenuTitle.contains(x, y)) {  // 제목: 일반 ↔ 개발자, 맨 위부터
+        menu_dev_ = !menu_dev_;
+        menu_scroll_ = 0;
+        break;
+      }
       if (y < layout::kMenuTop) break;  // 제목줄 (뒤로는 위에서 처리)
       for (int i = 0; i < kMenuCount; ++i) {
+        if (layout::menuRowDev(i) != menu_dev_) continue;  // 두 메뉴의 줄은 같은 자리를 씀
         if (!layout::menuRow(i).contains(x, y + menu_scroll_)) continue;  // 줄 좌표는 내용 좌표
         switch (static_cast<MenuItem>(i)) {
           case MenuItem::Sensors: go(Page::Sensors); break;
@@ -767,6 +775,7 @@ void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
 void Menu::onScreenOff() {
   go(Page::Main);
   main_page_ = 0;
+  menu_dev_ = false;
   menu_scroll_ = 0;
   frc_ppm_ = kFrcDefaultPpm;
   altitude_edit_ = settings_.altitude_m;

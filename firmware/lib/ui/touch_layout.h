@@ -44,24 +44,37 @@ inline Rect periodButton(int i) { return Rect{4 + i * 78, 24, 74, 22}; }
 constexpr int kGraphX0 = 36, kGraphX1 = 236, kGraphY0 = 62, kGraphY1 = 296;
 constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
-// 메뉴 목록 (UI_DESIGN §3.3): 분류 머리줄 4개(통신·화면·센서·기타, 16px, 누름 없음) + 줄 17개 (28px, 30px 간격).
-// 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수). 좌표는 스크롤 0 기준 (내용 좌표).
-// 내용(576px)이 제목줄 아래 칸(298px)보다 길어 위아래로 끌어 스크롤 (Menu::scroll(), 센서 값 화면과 같은 방식)
+// 메뉴 목록 (UI_DESIGN §3.3): 일반 메뉴와 개발자 메뉴 (사용자 2026-12-26), 제목을 누르면 서로 바뀜 (kMenuTitle).
+// 분류 머리줄 (16px, 누름 없음) + 줄 (28px, 30px 간격). 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수).
+// 분류 0~2 (통신·화면·센서) = 일반 9줄, 3~4 (센서·기타) = 개발자 8줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
+// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 320px, 개발자 274px (스크롤 없음)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
-constexpr int kMenuGroupCount = 4;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 12, 17};
+constexpr int kMenuGroupCount = 5;
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 12, 17};
+constexpr int kMenuDevGroup = 3;  // 이 분류부터 개발자 메뉴
+// 메뉴 제목: 탭 = 일반 ↔ 개발자. 왼쪽 [< 메인](x 0~69)과 겹치지 않게 그 오른쪽 끝부터
+constexpr Rect kMenuTitle{70, 0, kWidth - 70, 22};
+constexpr int menuFirstGroup(bool dev) { return dev ? kMenuDevGroup : 0; }
+constexpr int menuEndGroup(bool dev) { return dev ? kMenuGroupCount : kMenuDevGroup; }  // 마지막 분류 다음
+constexpr bool menuRowDev(int i) { return i >= kMenuGroupFirst[kMenuDevGroup]; }
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
   return g;
 }
-inline int menuHeadY(int g) { return kMenuTop + g * kMenuHeadH + kMenuGroupFirst[g] * kMenuPitch; }
+inline int menuHeadY(int g) {
+  const int g0 = menuFirstGroup(g >= kMenuDevGroup);
+  return kMenuTop + (g - g0) * kMenuHeadH + (kMenuGroupFirst[g] - kMenuGroupFirst[g0]) * kMenuPitch;
+}
 inline Rect menuRow(int i) {
-  return Rect{4, kMenuTop + (menuGroupOfRow(i) + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+  const int g = menuGroupOfRow(i);
+  return Rect{4, menuHeadY(g) + kMenuHeadH + (i - kMenuGroupFirst[g]) * kMenuPitch, kWidth - 8, kMenuRowH};
 }
 // 스크롤 한계 계산용: 목록 내용 높이 (제목줄 아래부터 마지막 줄 끝 + 여백 4)
-constexpr int kMenuContentH =
-    kMenuGroupCount * kMenuHeadH + kMenuGroupFirst[kMenuGroupCount] * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
+constexpr int menuContentH(bool dev) {
+  return (menuEndGroup(dev) - menuFirstGroup(dev)) * kMenuHeadH +
+         (kMenuGroupFirst[menuEndGroup(dev)] - kMenuGroupFirst[menuFirstGroup(dev)]) * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
+}
 
 // 글자 크기 보기 (REQ-UI-47): 크기마다 한 덩어리 (설명 14px 한 줄 + 예시 글자), 센서 값처럼 위아래 끌어 스크롤.
 // 순서: 12 (메뉴 밖만) · 14 · 16 · 숫자 12pt · 숫자 18pt · 숫자 24pt (굵게 없음, DEC-UI-41). 높이 = 설명 18 + 예시 칸 + 여백

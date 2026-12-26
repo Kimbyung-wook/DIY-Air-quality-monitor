@@ -24,17 +24,40 @@ const char* tempModeName(int m) {
   return ui::tempModeValid(m) ? k[m] : "자동";
 }
 
+// 메뉴 제목줄: 제목을 누르면 일반 ↔ 개발자 (사용자 2026-12-26). 개발자 메뉴는 제목줄이 진한 파랑.
+// 바꿀 수 있다는 표시(양쪽 화살표)는 글꼴에 없어 선으로 그림
+void drawMenuHeader(lgfx::LGFX_Sprite& c, bool dev, const TouchView& t) {
+  drawHeader(c, "", "메인", t);
+  if (dev) {
+    c.fillRect(0, 0, kWidth, L::kBarH, kSelFill);
+    text(c, fontLabel(), t.on(L::kBack) ? kAccent : kText, middle_left, 5, 10, "< 메인");
+  }
+  const char* title = dev ? "개발자 메뉴" : "메뉴";
+  c.setFont(fontMid());
+  const int half = c.textWidth(title) / 2, ax = kWidth / 2 + half + 8;  // 화살표 왼쪽 끝
+  if (t.on(L::kMenuTitle)) c.fillRoundRect(kWidth / 2 - half - 6, 1, 2 * half + 32, L::kBarH - 2, 4, kAccent);
+  text(c, fontMid(), kText, middle_center, kWidth / 2, 10, title);
+  c.drawFastHLine(ax, 7, 12, kText);  // 위 → , 아래 ←
+  c.drawFastHLine(ax, 13, 12, kText);
+  for (int i = 1; i <= 3; ++i) {
+    c.drawFastVLine(ax + 11 - i, 7 - i, 2 * i + 1, kText);
+    c.drawFastVLine(ax + i, 13 - i, 2 * i + 1, kText);
+  }
+}
+
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  // 목록은 분류 머리줄(14, 회색) + 줄(14), 위아래로 끌어 스크롤 (17줄 + 머리줄 4 = 576px > 298px)
+  const bool dev = ctx.menu->devMenu();
+  // 목록은 분류 머리줄(14, 회색) + 줄(14), 한 화면(298px)을 넘으면 위아래로 끌어 스크롤
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
-  for (int g = 0; g < L::kMenuGroupCount; ++g) {
+  for (int g = L::menuFirstGroup(dev); g < L::menuEndGroup(dev); ++g) {
     const int y = L::menuHeadY(g) - scroll;
     text(c, fontLabel(), kDim, middle_left, 8, y + L::kMenuHeadH / 2, ui::menuGroupLabel(g));
     c.drawFastHLine(38, y + L::kMenuHeadH / 2, kWidth - 46, kGrid);
   }
   for (int i = 0; i < static_cast<int>(ui::MenuItem::kCount); ++i) {
+    if (L::menuRowDev(i) != dev) continue;
     const auto item = static_cast<ui::MenuItem>(i);
     ui::Rect r = L::menuRow(i);
     r.y -= scroll;  // 화면 좌표 (누름 표시도 화면 좌표)
@@ -69,8 +92,8 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
   c.clearClipRect();
-  drawHeader(c, "메뉴", "메인", ctx.touch);  // 목록 위에 (스크롤된 줄이 제목줄을 덮지 않게)
-  const int total = L::kMenuContentH;
+  drawMenuHeader(c, dev, ctx.touch);  // 목록 위에 (스크롤된 줄이 제목줄을 덮지 않게)
+  const int total = L::menuContentH(dev);
   if (total > view) {  // 스크롤 막대
     const int bh = view * view / total < 20 ? 20 : view * view / total;
     c.fillRect(kWidth - 3, top + (view - bh) * scroll / (total - view), 3, bh, kFaint);
