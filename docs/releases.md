@@ -72,10 +72,12 @@
 - REQ-SEN-01·02·05·13 보완 (SCD41 5초 간격, 메뉴 청소·재부팅, ASC 끌 수 있음, 팬 주기 끔·화면 설정), REQ-SYS-05 대상에 SCD41 공장 초기화
 - API: `/api/info` `fan_state`·`i2c_scan`, `GET /api/i2c_log`, `/api/settings` `scd41_fast`·`scd41_asc`·`fan_clean_days` 0 허용, 설정 태그 26·27
 - 버전 표시 규칙 (DEC-SYS-04)
+- 2026-12-26 점검 기록 고침·바꿈 (0.4.1-0638 OTA): 기록 시간 49d17h 053dcca, `/api/log?from=` 0638db0, 시각 설정 줄 `YY.MM.DD/HH:MM:SS`·시작 때 센서 상태 ba9629c. 실물 부분 확인 REQ-UI-69·70·DATA-13 (사용자 "순서 1,2,3,4 잘 됨.")
 - 2026-12-26 점검 기록·기록 보기·시각 설정 (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a, 0.4.1-3cd0 OTA, 메뉴 동작 확인 전): API `GET /api/log`, REQ-NET-16 보충 (화면 시각)
 - 전압 측정: 118e31d에서 이번 화면 빌드에 켰다가 9825bca로 다시 끔 (사용자 "분압기는 지금 못 달아서")
 
 **시험**
+- 2026-12-26 ba9629c 뒤: native 434 (SW PM 전달)
 - 2026-12-26 3cd096a: native 432 + render 5 통과 (점검 기록·시각 설정 포함, SW PM 전달)
 - native 391 + render 5 통과 (PM 확인, c41a114 기준). 기기에 올라간 것은 `0.4.1-3d5f` (정식 배포·태그 `fw-v0.4.1`은 아직). 그 전 af5a957 기준 native 388·esp32_st7789_ota 빌드, `0.4.1-af5a`. 그 전 cd07fcc 기준 native 342, `0.4.1-cd07`. 44fa969 기준 st7789_ota 플래시 66.1%, RAM 18.2%
 - 실물 (2026-12-25, `aqmon-2d70` 0.4.1-955b, ST7789, SCD41 미연결)

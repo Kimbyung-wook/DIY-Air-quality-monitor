@@ -82,7 +82,7 @@
 | [DES-ST-05](#des-st-05-capability-매핑--구현) | capability 매핑 | 측정값 → 표준·커스텀 capability, 같은 값 5분 갱신, 오래된 값 숨김 | 구현 |
 | [DES-DATA-01](#des-data-01-그래프-기록--구현-실물-미확인) | 그래프 기록 | 10분·1시간·24시간 3단 (30일은 0.3.2에서 삭제) | 구현 (실물 미확인) |
 | [DES-DATA-02](#des-data-02-설정-저장--구현) | 설정 저장 | TLV + CRC, 쓰기 지연 | 구현 |
-| [DES-DATA-03](#des-data-03-점검-기록--구현-실물-미확인) | 점검 기록 | 특이사항만 32바이트 줄, 파일 2개 96KB, 상태 셋, `/api/log` | 구현 (실물 미확인) |
+| [DES-DATA-03](#des-data-03-점검-기록--구현-실물-부분-확인) | 점검 기록 | 특이사항만 32바이트 줄, 파일 2개 96KB (최대 3,072줄), 상태 셋, `/api/log` | 구현 (실물 부분 확인) |
 
 ## 1. 시스템 (SYS)
 
@@ -1638,7 +1638,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 포함: 터치 보정·전압 보정·구독 주소·취침·시간대·세정 주기·메인 복귀 시간 (태그 23 `menu_timeout_s`, 2026-12-06 fw 0.3.0. 태그가 없는 옛 저장값·범위 밖은 30초, 형식 버전 1 그대로)·연결 끄기 (태그 24 `wifi_enabled`·25 `hub_enabled`, 0.4.0-dev, 태그 없으면 켬)
 - 마지막 세정 기록은 NVS `aqfan`에 따로 (DES-SEN-05)
 
-### DES-DATA-03 점검 기록 — 구현 (실물 미확인)
+### DES-DATA-03 점검 기록 — 구현 (실물 부분 확인)
 
 `lib/evlog` (하드웨어 무관) + `src/storage/evlog_store` (LittleFS·NVS 어댑터) + `app::EvlogCtl` (사건 모으기·메뉴 동작·기록 보기 캐시). 0.4.1-3cd0 (0d11b23·14c05af·560f274·6b5ae58·26024b9·916b0ce·3cd096a).
 
@@ -1650,16 +1650,18 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 한 줄 = 고정 **32바이트** (버전 2·CRC): seq u32, session u16, boot u16, uptime_ms u32, epoch u32 (0 = 모름), kind u8, arg u8, data u32, count u16, last_ms u32
   - 같은 (kind, arg, data)가 10초 안에 되풀이되면 한 줄로 묶음 (count·last_ms)
   - 전원이 끊겨 반쪽으로 남은 줄은 다음 첫 쓰기 때 0으로 채워 칸을 맞춤 (CRC가 틀려 읽을 때 건너뜀)
-- 파일: `/ev0.bin`·`/ev1.bin` 번갈아, 각 48KB (1,536줄), 합 **96KB (약 3,000줄)**. 가득 차면 오래된 파일을 비움. 그래프 기록과 합쳐 LittleFS 384KB 안
+- 파일: `/ev0.bin`·`/ev1.bin` 번갈아, 각 48KB (1,536줄), 합 **96KB, 최대 3,072줄** (~~약 3,000줄~~). 가득 차면 오래된 파일 하나 (1,536줄)를 한꺼번에 비움 → 최근 1,536줄은 늘 남음. 그래프 기록과 합쳐 LittleFS 384KB 안
 - 쓰기: RAM에 16줄까지 모아 10초에 한 번 이하, 평균 시간당 60번 이하 (몫 통). 묶는 중인 줄도 60초 지나면 씀. 부팅·전환 줄은 바로. 재부팅·OTA 전 flush
   - 플래시 수명 계산은 `lib/evlog/evlog.cpp` 머리 주석 (REQ-DATA-05: 사건이 끊이지 않아도 약 4.7년, 평소 수백 년)
+- 시작·재시작 때 센서 상태 네 줄, 부팅 15초 뒤 응답 없는 센서도 한 줄 (ba9629c, 사용자 "부팅 후 초기에 센서 연동 정상도 기록되도록 되어있어?")
 - 상태 셋 Off·Running·Paused + 회차 (session)·시작 시각·기록 시간은 NVS `aqevlog`. 전원을 껐다 켜도 유지. Running이 아니면 플래시에 안 씀
   - 시작 Off → Running (새 회차, 앞 회차 남김) · 중지 Running → Paused · 재시작 Paused → Running (같은 회차) · 종료 → Off · 삭제 Off에서만 (모든 회차, 번호 0부터)
 - 마지막 동작 시각: 기록 중 10분마다 NVS에 하나만 덮어씀 (epoch·uptime_s·boot). 기록이 비었을 때 정상이었는지, 언제 꺼졌는지 앎
 - 기록 보기: `Logger::query(filter, newest_first, offset, end_seq)` → 16줄 버퍼로 파일을 차례로 읽어 한 쪽만. 종류 필터 셋 (센서 통신 / I2C 선 / 기기, 분류는 `evlog::category` 한 곳), 정렬 seq 기준. 들어올 때의 end로 고정해 새 줄이 와도 자리가 안 튐. `EvlogCtl` 쪽 캐시 96줄
 - API: `GET /api/log?from=<seq>` (DES-NET-03)
 - 공장 초기화는 파일·상태 모두 지움 (`wipe`)
-- 검증: `test_evlog`, `test_api` (`/api/log`), `test_menu`·`test_render` (화면), 실물 확인 전
+- 고침: 시작·재시작 직후 기록 시간 49d17h로 보임 (053dcca, 사용자 "재시작 누르면 잠깐 기록 시간이 49d17h 가 나와."), `from=` 무시돼 24건 뒤를 못 받음 (0638db0, 내려받기 `tools/soak_log.py pull`)
+- 검증: `test_evlog`, `test_api` (`/api/log`), `test_menu`·`test_render` (화면), native 434. 실물 부분 확인 (0.4.1-0638, 2026-12-26: 메뉴 순서 1~4, OTA를 넘어 같은 회차, 43건 두 쪽)
 
 ---
 
