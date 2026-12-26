@@ -130,6 +130,7 @@ class Logger {
   bool writeOut(uint32_t now_ms, bool all);
   uint32_t epochAt(uint32_t ms) const;
   void saveState(uint32_t now_ms);
+  void refill(uint32_t now_ms);
 
   FileIo* io_ = nullptr;
   StateStore* store_ = nullptr;
@@ -147,6 +148,7 @@ class Logger {
   bool flushed_once_ = false;
   uint32_t alive_ms_ = 0;
   uint32_t clock_epoch_ = 0, clock_ms_ = 0;
+  uint32_t credit_ms_ = 0, credit_at_ms_ = 0;  // 쓰기 몫 (평균 시간당 횟수 제한)
 };
 
 // 여유 힙 새 최저 (kHeapStep 이상 내려갈 때만 true → Kind::Heap)

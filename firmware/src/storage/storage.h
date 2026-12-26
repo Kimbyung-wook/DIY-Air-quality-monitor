@@ -39,7 +39,7 @@ bool loadFanClean(uint32_t* last_epoch, uint32_t* since_s, bool* ever);
 bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever);
 
 // --- 공장 초기화 (REQ-UI-37, DEC-UI-24) ---
-// 지움: 설정·경고 기준·토큰·Wi-Fi·허브 구독(aqcfg), 그래프 기록(LittleFS), 팬 세정 기록(aqfan)
+// 지움: 설정·경고 기준·토큰·Wi-Fi·허브 구독(aqcfg), 그래프 기록(LittleFS), 팬 세정 기록(aqfan), 점검 기록(/ev0·/ev1.bin, aqevlog)
 // 남김: 터치 보정(aqtouch), 전압 보정 배율(v5_scale·v33_scale), 부팅 횟수(aqboot)
 // 끝나면 호출한 쪽이 재부팅 → Wi-Fi 없음 → 설정 모드, 토큰은 설정 저장 때 새로 생성
 bool factoryReset(float v5_scale, float v33_scale);

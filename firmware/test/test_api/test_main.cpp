@@ -93,6 +93,22 @@ class FakeBackend : public Backend {
   }
   bool log_has = false;
   uint32_t log_since = 0;
+  bool evLog(bool has, uint32_t from, EvLogPage* p) override {
+    ev_has = has;
+    ev_from = from;
+    p->on = true;
+    p->first = 5;
+    p->end = 9;
+    p->alive_epoch = 1800000000u;
+    p->alive_uptime_s = 600;
+    p->alive_boot = 42;
+    p->n = 2;
+    p->rec[0] = {5, 1000, 1800000001u, 3, 2000, 42, 2, 7, "err"};
+    p->rec[1] = {6, 3000, 0, 0, 3000, 42, 1, 0, "log_start"};
+    return true;
+  }
+  bool ev_has = false;
+  uint32_t ev_from = 0;
   void onPaired(const char* ip) override {
     ++paired;
     strcpy(paired_by, ip);
@@ -1061,6 +1077,72 @@ void test_i2c_log_route() {
   TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/i2c_log")).status);
 }
 
+// GET /api/log (점검 기록, 2026-12-26): 토큰 없음, 읽기만, from 검사, 줄 형식
+void test_ev_log_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/log");
+  Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_FALSE(b.ev_has);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_TRUE(d["on"].as<bool>());
+  TEST_ASSERT_EQUAL(5, d["first"].as<int>());
+  TEST_ASSERT_EQUAL(9, d["end"].as<int>());
+  TEST_ASSERT_EQUAL(7, d["next"].as<int>());
+  TEST_ASSERT_TRUE(d["more"].as<bool>());
+  TEST_ASSERT_EQUAL_UINT32(1800000000u, d["last_alive"]["epoch"].as<uint32_t>());
+  TEST_ASSERT_EQUAL(600, d["last_alive"]["uptime_s"].as<int>());
+  TEST_ASSERT_EQUAL(42, d["last_alive"]["boot"].as<int>());
+  TEST_ASSERT_EQUAL(2, d["records"].size());
+  JsonArray e = d["records"][0];
+  TEST_ASSERT_EQUAL(5, e[0].as<int>());          // seq
+  TEST_ASSERT_EQUAL(42, e[1].as<int>());         // boot
+  TEST_ASSERT_EQUAL(1000, e[2].as<int>());       // uptime_ms
+  TEST_ASSERT_EQUAL_UINT32(1800000001u, e[3].as<uint32_t>());
+  TEST_ASSERT_EQUAL_STRING("err", e[4].as<const char*>());
+  TEST_ASSERT_EQUAL(7, e[5].as<int>());          // arg
+  TEST_ASSERT_EQUAL(3, e[6].as<int>());          // data
+  TEST_ASSERT_EQUAL(2, e[7].as<int>());          // count
+  TEST_ASSERT_EQUAL(2000, e[8].as<int>());       // last_ms
+  q.from = "6";
+  TEST_ASSERT_EQUAL(200, svc.handle(q).status);
+  TEST_ASSERT_TRUE(b.ev_has);
+  TEST_ASSERT_EQUAL_UINT32(6, b.ev_from);
+  for (const char* bad : {"", "-1", "x", "4294967296"}) {
+    q.from = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+  // 삭제·시작·종료는 API에 없음 (메뉴에서만)
+  TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/log")).status);
+  TEST_ASSERT_EQUAL(405, svc.handle(req("DELETE", "/api/log")).status);
+}
+
+// 최악 길이 24줄도 버퍼에 들어감, 작은 버퍼면 앞쪽만 + next
+void test_ev_log_worst_case() {
+  static EvLogPage p;
+  p.on = true;
+  p.first = p.end = p.alive_epoch = p.alive_uptime_s = p.alive_boot = UINT32_MAX;
+  p.n = EvLogPage::kMax;
+  for (int i = 0; i < p.n; ++i)
+    p.rec[i] = {static_cast<uint32_t>(i), UINT32_MAX, UINT32_MAX, UINT32_MAX, UINT32_MAX, 65535, 65535, 255, "log_start"};
+  static char buf[Service::kBufSize];
+  const size_t n = buildEvLog(p, buf, sizeof buf);
+  TEST_ASSERT_TRUE(n > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(EvLogPage::kMax, d["records"].size());
+  static char small[500];
+  TEST_ASSERT_TRUE(buildEvLog(p, small, sizeof small) > 0);
+  JsonDocument e;
+  TEST_ASSERT_TRUE(deserializeJson(e, small) == DeserializationError::Ok);
+  const int k = e["records"].size();
+  TEST_ASSERT_TRUE(k > 0 && k < EvLogPage::kMax);
+  TEST_ASSERT_EQUAL(k, e["next"].as<int>());
+  TEST_ASSERT_TRUE(e["more"].as<bool>());
+}
+
 // 64개 최악 길이 줄이 버퍼에 들어가거나, 안 들어가면 앞쪽만 쓰고 next로 이어 읽음
 void test_i2c_log_worst_case_fits_buffer() {
   static I2cLogPage p;
@@ -1176,6 +1258,8 @@ int main(int, char**) {
   RUN_TEST(test_i2c_log_route);
   RUN_TEST(test_i2c_log_worst_case_fits_buffer);
   RUN_TEST(test_i2c_log_kinds);
+  RUN_TEST(test_ev_log_route);
+  RUN_TEST(test_ev_log_worst_case);
   RUN_TEST(test_status_warmup_fields);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);
