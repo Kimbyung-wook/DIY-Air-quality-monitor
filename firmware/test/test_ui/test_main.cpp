@@ -14,6 +14,7 @@
 #include "graph_scale.h"
 #include "heartbeat.h"
 #include "i2c_log.h"
+#include "i2c_text.h"
 #include "log_view.h"
 #include "panel_id.h"
 #include "readings.h"
@@ -1077,6 +1078,45 @@ void test_clock_range_ends() {
   sameTime(dt(2025, 1, 1), clampClock(dt(2024, 5, 5, 5, 5)));
 }
 
+// I2C 상태/설정 문구 (사용자 2026-12-26): 이름 뒤 괄호 ID, 시리얼 통일, 장치 연결·복구 한 줄
+void test_i2c_status_text() {
+  char b[80];
+  ui::formatI2cName(b, sizeof b, "SHT45", 0x44);
+  TEST_ASSERT_EQUAL_STRING("SHT45 (ID 0x44)", b);
+  const uint8_t ex[] = {0x3C, 0x50};
+  ui::formatI2cUnknown(b, sizeof b, ex, 1);
+  TEST_ASSERT_EQUAL_STRING("알 수 없음 (ID 0x3C)", b);
+  ui::formatI2cUnknown(b, sizeof b, ex, 2);
+  TEST_ASSERT_EQUAL_STRING("알 수 없음 (ID 0x3C·0x50)", b);
+  char small[12];
+  ui::formatI2cUnknown(small, sizeof small, ex, 2);  // 잘려도 끝 0
+  TEST_ASSERT_TRUE(strlen(small) < sizeof small);
+  // 시리얼: 세 센서 같은 꼴, 기대와 다른 이름만 붉게
+  TEST_ASSERT_FALSE(ui::formatI2cSerial(b, sizeof b, "SHT45", "", "1A2B3C4D"));
+  TEST_ASSERT_EQUAL_STRING("시리얼 1A2B3C4D", b);
+  TEST_ASSERT_FALSE(ui::formatI2cSerial(b, sizeof b, "SCD41", "SCD41", "586DD9073BA9"));
+  TEST_ASSERT_EQUAL_STRING("시리얼 586DD9073BA9", b);
+  TEST_ASSERT_TRUE(ui::formatI2cSerial(b, sizeof b, "SCD41", "SCD40", "586DD9073BA9"));
+  TEST_ASSERT_EQUAL_STRING("SCD40 감지, 시리얼 586DD9073BA9", b);
+  TEST_ASSERT_FALSE(ui::formatI2cSerial(b, sizeof b, "SEN68", "SEN68", ""));
+  TEST_ASSERT_EQUAL_STRING("시리얼 못 읽음", b);
+  TEST_ASSERT_FALSE(ui::formatI2cSerial(b, sizeof b, "SHT45", nullptr, nullptr));
+  TEST_ASSERT_EQUAL_STRING("시리얼 못 읽음", b);
+  // 장치 연결·복구
+  ui::formatI2cCount(b, sizeof b, 2, 3, 0);
+  TEST_ASSERT_EQUAL_STRING("장치 연결(예상) : 2(3) 개", b);
+  ui::formatI2cCount(b, sizeof b, 2, 3, 2);
+  TEST_ASSERT_EQUAL_STRING("장치 연결(예상):2(3)개", b);
+  ui::formatI2cCount(b, sizeof b, 2, 3, 9);  // 범위 밖 → 가장 짧은 꼴
+  TEST_ASSERT_EQUAL_STRING("장치 연결(예상):2(3)개", b);
+  ui::formatI2cRecover(b, sizeof b, 0);
+  TEST_ASSERT_EQUAL_STRING("복구 0회", b);
+  ui::formatI2cRecover(b, sizeof b, 999);
+  TEST_ASSERT_EQUAL_STRING("복구 999회", b);
+  ui::formatI2cRecover(b, sizeof b, 1000);
+  TEST_ASSERT_EQUAL_STRING("복구 999+", b);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_backlight_ramp);
@@ -1140,5 +1180,6 @@ int main(int, char**) {
   RUN_TEST(test_log_used_pct);
   RUN_TEST(test_log_time_text);
   RUN_TEST(test_log_row_text);
+  RUN_TEST(test_i2c_status_text);
   return UNITY_END();
 }

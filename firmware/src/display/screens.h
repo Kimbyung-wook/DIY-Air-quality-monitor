@@ -22,7 +22,8 @@ struct I2cView {
     uint8_t addr = 0;
     const char* name = "";
     bool found = false;
-    char id[48] = "";
+    char model[16] = "";   // 센서가 알려 준 변종·제품명 (SHT45 없음)
+    char serial[33] = "";  // 못 읽었으면 ""
   } dev[3];
   uint8_t extra[8] = {};        // 예상 밖 주소
   int n_extra = 0;

@@ -487,15 +487,18 @@ I2cScanResult SensorHub::scanI2c() {
   // 식별 결과는 드라이버가 초기화 때 읽은 값 (새 명령을 보내지 않음)
   I2cDeviceInfo& sht = res.expected[0];
   if (r_.sht45_serial)
-    snprintf(sht.id, sizeof sht.id, "시리얼 %08lX", static_cast<unsigned long>(r_.sht45_serial & 0xFFFFFFFFul));
+    snprintf(sht.serial, sizeof sht.serial, "%08lX", static_cast<unsigned long>(r_.sht45_serial & 0xFFFFFFFFul));
   I2cDeviceInfo& scd = res.expected[1];
-  if (r_.scd41_serial)
-    snprintf(scd.id, sizeof scd.id, "%s 시리얼 %04X%08lX", r_.scd41_variant,
-             static_cast<unsigned>((r_.scd41_serial >> 32) & 0xFFFF),
+  if (r_.scd41_serial) {
+    snprintf(scd.model, sizeof scd.model, "%s", r_.scd41_variant);
+    snprintf(scd.serial, sizeof scd.serial, "%04X%08lX", static_cast<unsigned>((r_.scd41_serial >> 32) & 0xFFFF),
              static_cast<unsigned long>(r_.scd41_serial & 0xFFFFFFFFul));
+  }
   I2cDeviceInfo& sen = res.expected[2];
-  if (r_.sen68_product[0])
-    snprintf(sen.id, sizeof sen.id, "%.15s 시리얼 %.20s", r_.sen68_product, r_.sen68_serial);
+  if (r_.sen68_product[0]) {
+    snprintf(sen.model, sizeof sen.model, "%.15s", r_.sen68_product);
+    snprintf(sen.serial, sizeof sen.serial, "%.32s", r_.sen68_serial);
+  }
   res.recoveries = recoveries_;
   return res;
 }

@@ -412,7 +412,8 @@ void runI2cScan() {
     g_i2c.dev[i].addr = r.expected[i].addr;
     g_i2c.dev[i].name = r.expected[i].name;
     g_i2c.dev[i].found = r.expected[i].found;
-    snprintf(g_i2c.dev[i].id, sizeof g_i2c.dev[i].id, "%s", r.expected[i].id);
+    snprintf(g_i2c.dev[i].model, sizeof g_i2c.dev[i].model, "%s", r.expected[i].model);
+    snprintf(g_i2c.dev[i].serial, sizeof g_i2c.dev[i].serial, "%s", r.expected[i].serial);
   }
   g_i2c.n_extra = 0;
   const int n = r.n_found < sensors::I2cScanResult::kMaxFound ? r.n_found : sensors::I2cScanResult::kMaxFound;
