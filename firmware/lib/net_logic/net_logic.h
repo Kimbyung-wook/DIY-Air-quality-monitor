@@ -5,6 +5,7 @@
 //   - PairWindow: 허브 연결(페어링) 2분 창, 한 번만 (REQ-SEC-11·12, DES-SEC-05)
 //   - makeToken, resetReasonKey, buildPortalPage, apName
 //   - hubRequestBlocked: 허브 연결 끔 때 거부할 요청 (B11)
+//   - ClockKeeper: 시각 맞춤 출처 (허브·화면, 허브 우선), EdgeWatch: 점검 기록 연결 사건 감지 (힙 최저는 evlog::HeapWatch)
 #pragma once
 
 #include <stddef.h>
@@ -120,6 +121,39 @@ void formatMinSec(char* out, size_t cap, int32_t seconds);
 constexpr uint32_t kClockToleranceS = 5;
 // 장치 시각을 허브 시각으로 맞출지: 장치 시각이 없거나(0) 5초 넘게 어긋날 때만
 bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
+
+// 시각 출처 (점검 기록·화면 안내). 전원을 뺐다 켜면 None (꺼진 시간을 모름, 저장된 시각으로 이어 가지 않음)
+enum class ClockSource : uint8_t { None, Manual, Hub };
+const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"
+
+// 시각을 맞출지 판단 (settimeofday는 부르는 쪽). 허브가 우선:
+//   - 허브: shouldSetClock 그대로 (없거나 5초 넘게 어긋날 때만 맞춤). 쓸 만한 허브 시각이 오면 출처 = Hub
+//   - 화면 [시각 설정] 저장: epochValid면 항상 맞춤, 출처 = Manual (다음 허브 시각이 다르면 허브로 덮음)
+// 맞춰야 하면 true, before·after에 전·후 epoch (점검 기록 '시각 맞춤' 사건)
+class ClockKeeper {
+ public:
+  bool fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* before, uint32_t* after);
+  bool fromManual(uint32_t device_epoch, uint32_t utc_epoch, uint32_t* before, uint32_t* after);
+  ClockSource source() const { return src_; }
+
+ private:
+  ClockSource src_ = ClockSource::None;
+};
+
+// 켬/끔 바뀜 감지 (Wi-Fi 연결·허브 연결 사건). 처음은 끔에서 시작 → 첫 연결도 사건
+enum class Edge : int8_t { None = 0, Up = 1, Down = -1 };
+class EdgeWatch {
+ public:
+  Edge update(bool now_on) {
+    if (now_on == on_) return Edge::None;
+    on_ = now_on;
+    return now_on ? Edge::Up : Edge::Down;
+  }
+  bool on() const { return on_; }
+
+ private:
+  bool on_ = false;
+};
 
 // --- 허브 연결 끔 (B11) -----------------------------------------------------------------
 // 허브 연결 끔이면 거부할 요청: 구독(/api/subscribe)·허브 연결(/api/pair)은 누가 보내든, 그 밖의 API는 구독 주소(hub_host)에서

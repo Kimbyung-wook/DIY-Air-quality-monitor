@@ -325,6 +325,43 @@ void test_should_set_clock_from_hub() {
   TEST_ASSERT_TRUE(shouldSetClock(1796255994u, 1796256000u));
 }
 
+// 시각 맞춤 출처: 허브 우선, 화면 [시각 설정]은 저장할 때마다 (점검 기록 약속)
+void test_clock_keeper_manual_then_hub() {
+  ClockKeeper k;
+  uint32_t b = 1, a = 1;
+  TEST_ASSERT_EQUAL(ClockSource::None, k.source());
+  TEST_ASSERT_FALSE(k.fromManual(0, 100u, &b, &a));  // 쓸 수 없는 시각
+  TEST_ASSERT_EQUAL(ClockSource::None, k.source());
+  TEST_ASSERT_TRUE(k.fromManual(0, 1796256000u, &b, &a));
+  TEST_ASSERT_EQUAL_UINT32(0, b);
+  TEST_ASSERT_EQUAL_UINT32(1796256000u, a);
+  TEST_ASSERT_EQUAL(ClockSource::Manual, k.source());
+  TEST_ASSERT_EQUAL_STRING("manual", clockSourceKey(k.source()));
+  // 허브 시각이 3초 차이: 맞추지 않지만 출처는 허브
+  TEST_ASSERT_FALSE(k.fromHub(1796256003u, 1796256000u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+  // 화면에서 다시 맞추면 화면, 다음 허브 시각이 크게 다르면 허브로 덮음
+  TEST_ASSERT_TRUE(k.fromManual(1796256100u, 1796300000u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Manual, k.source());
+  TEST_ASSERT_TRUE(k.fromHub(1796300010u, 1796256200u, &b, &a));
+  TEST_ASSERT_EQUAL_UINT32(1796300010u, b);
+  TEST_ASSERT_EQUAL_UINT32(1796256200u, a);
+  TEST_ASSERT_EQUAL_STRING("hub", clockSourceKey(k.source()));
+  // 허브가 0·쓸 수 없는 값을 주면 출처 그대로
+  TEST_ASSERT_FALSE(k.fromHub(1796256200u, 0, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+  TEST_ASSERT_EQUAL_STRING("none", clockSourceKey(ClockSource::None));
+}
+
+void test_edge_watch_wifi_hub() {
+  EdgeWatch w;
+  TEST_ASSERT_EQUAL(Edge::None, w.update(false));
+  TEST_ASSERT_EQUAL(Edge::Up, w.update(true));  // 첫 연결도 사건
+  TEST_ASSERT_EQUAL(Edge::None, w.update(true));
+  TEST_ASSERT_EQUAL(Edge::Down, w.update(false));
+  TEST_ASSERT_FALSE(w.on());
+}
+
 // --- 제한 시간 송신 (0.3.2) ---
 void test_bounded_send_done_in_pieces() {
   net::BoundedSend b;
@@ -492,6 +529,8 @@ int main(int, char**) {
   RUN_TEST(test_wifi_qr_string_escapes);
   RUN_TEST(test_secret_reveal_one_minute_and_tap_again);
   RUN_TEST(test_should_set_clock_from_hub);
+  RUN_TEST(test_clock_keeper_manual_then_hub);
+  RUN_TEST(test_edge_watch_wifi_hub);
   RUN_TEST(test_pair_window_two_minutes_single_use);
   return UNITY_END();
 }

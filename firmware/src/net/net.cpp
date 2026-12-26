@@ -39,6 +39,8 @@ ArduinoOTAClass* g_ota = nullptr;
 // OTA 중 loop 워치독을 우리가 껐는지 (0.3.2). ArduinoOTA는 Update.begin 실패(메모리 부족 등) 때 onStart 없이
 // onError를 부름 → 끄지 않은 워치독을 다시 켜면 esp_task_wdt_add 실패 ("Failed to add loop task to WDT")
 bool g_ota_wdt_off = false;
+net::ClockKeeper g_clock;  // 시각 출처 (허브 우선)
+ClockListener g_clock_listener = nullptr;
 OtaListener g_ota_listener = nullptr;  // B10 (0.3.4): 화면 안내 상자 (main.cpp가 이어 줌)
 // 8비트 힙 = malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM (IRAM 32비트 전용 힙 제외, 0.3.2)
 constexpr uint32_t kHeap8 = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
@@ -572,15 +574,38 @@ const net::SendStats& pushStats() { return g_push_stats; }
 const char* deviceId() { return g_id; }
 const char* hostname() { return g_host_name; }
 
-bool setClockFromHub(uint32_t hub_epoch) {
-  if (!net::shouldSetClock(epochNow(), hub_epoch)) return false;
+namespace {
+void applyClock(uint32_t before, uint32_t after, const char* why) {
   timeval tv;
-  tv.tv_sec = static_cast<time_t>(hub_epoch);
+  tv.tv_sec = static_cast<time_t>(after);
   tv.tv_usec = 0;
   settimeofday(&tv, nullptr);
-  Serial.printf("[time] 허브 시각으로 맞춤: %lu\n", static_cast<unsigned long>(hub_epoch));
+  g_st.epoch = after;
+  g_st.time_synced = true;
+  g_st.clock_source = g_clock.source();
+  Serial.printf("[time] %s 시각으로 맞춤: %lu → %lu\n", why, static_cast<unsigned long>(before),
+                static_cast<unsigned long>(after));
+  if (g_clock_listener != nullptr) g_clock_listener(before, after, g_clock.source());
+}
+}  // namespace
+
+bool setClockFromHub(uint32_t hub_epoch) {
+  uint32_t before = 0, after = 0;
+  const bool set = g_clock.fromHub(epochNow(), hub_epoch, &before, &after);
+  g_st.clock_source = g_clock.source();
+  if (set) applyClock(before, after, "허브");
+  return set;
+}
+
+bool setClockManual(uint32_t utc_epoch) {
+  uint32_t before = 0, after = 0;
+  if (!g_clock.fromManual(epochNow(), utc_epoch, &before, &after)) return false;
+  applyClock(before, after, "화면");
   return true;
 }
+
+net::ClockSource clockSource() { return g_clock.source(); }
+void setClockListener(ClockListener fn) { g_clock_listener = fn; }
 
 uint32_t epochNow() {
   const time_t t = time(nullptr);

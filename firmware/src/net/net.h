@@ -35,6 +35,7 @@ struct Status {
   int ap_seconds_left = -1;
   bool time_synced = false;
   uint32_t epoch = 0;
+  net::ClockSource clock_source = net::ClockSource::None;  // 화면 [시각 설정] 안내
   // 허브 연결 창 (REQ-SEC-11·12, DEC-SEC-06): 남은 초 (닫혀 있으면 0), 방금 토큰을 건넴 (30초)
   int pair_seconds_left = 0;
   bool pair_done = false;
@@ -76,6 +77,13 @@ const net::SendStats& pushStats();
 uint32_t epochNow();  // 허브가 시각을 주기 전이면 0 (DEC-NET-02)
 // 허브 시각 (UTC epoch). 장치 시각이 없거나 5초 넘게 어긋날 때만 맞춤. 맞췄으면 true
 bool setClockFromHub(uint32_t hub_epoch);
+// 화면 [시각 설정] 저장 (UTC epoch). epochValid면 settimeofday → 내부 타이머로 이어 감. 맞췄으면 true.
+// 다음 허브 시각이 5초 넘게 다르면 허브로 덮음 (허브 우선, DEC-NET-02). 인터넷 NTP 안 씀
+bool setClockManual(uint32_t utc_epoch);
+net::ClockSource clockSource();
+// 시각을 맞출 때마다 (점검 기록 '시각 맞춤' 사건: 전·후 epoch, 출처). nullptr = 알림 없음
+using ClockListener = void (*)(uint32_t before, uint32_t after, net::ClockSource src);
+void setClockListener(ClockListener fn);
 const char* deviceId();   // "1a2b" (DEC-NET-04)
 const char* hostname();   // "aqmon-1a2b"
 

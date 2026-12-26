@@ -4,6 +4,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "aq_util.h"  // epochValid
+
 namespace net {
 
 // --- WifiLogic ---------------------------------------------------------------------
@@ -264,6 +266,31 @@ bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch) {
   if (device_epoch == 0) return true;
   const uint32_t d = device_epoch > hub_epoch ? device_epoch - hub_epoch : hub_epoch - device_epoch;
   return d > kClockToleranceS;
+}
+
+const char* clockSourceKey(ClockSource s) {
+  switch (s) {
+    case ClockSource::Manual: return "manual";
+    case ClockSource::Hub: return "hub";
+    default: return "none";
+  }
+}
+
+bool ClockKeeper::fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* before, uint32_t* after) {
+  if (!util::epochValid(hub_epoch)) return false;
+  src_ = ClockSource::Hub;  // 맞추지 않아도 (5초 안) 허브가 확인한 시각
+  if (!shouldSetClock(device_epoch, hub_epoch)) return false;
+  if (before) *before = device_epoch;
+  if (after) *after = hub_epoch;
+  return true;
+}
+
+bool ClockKeeper::fromManual(uint32_t device_epoch, uint32_t utc_epoch, uint32_t* before, uint32_t* after) {
+  if (!util::epochValid(utc_epoch)) return false;
+  src_ = ClockSource::Manual;
+  if (before) *before = device_epoch;
+  if (after) *after = utc_epoch;
+  return true;
 }
 
 void apName(const uint8_t mac[6], char out[12]) { snprintf(out, 12, "AQMON-%02X%02X", mac[4], mac[5]); }
