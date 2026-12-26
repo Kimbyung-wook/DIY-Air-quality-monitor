@@ -269,9 +269,11 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - state 8바이트의 뜻은 데이터시트에 없음 (gas-index-algorithm `get_states`와 같은지 미확인)
 - 시험: `test_sen68_raw_and_voc_state`, `test_sen68_raw_failure_harmless`, `test_info_voc_debug`, `test_fill_voc_debug`
 
-**VOC 평균 해석** (REQ-UI-65, 0.4.0-dev a01bbf7, 기기 확인 전)
+**VOC 기준선 해석** (~~VOC 평균 해석~~, REQ-UI-65, 0.4.0-dev a01bbf7, 2026-12-26 이름 바꿈 사용자 2026-12-26 "VOC 기준선으로 바꿔줘", 기기 확인 전)
 
-- `sensirion_data::vocStateMean`: 알고리즘 상태 8바이트 → 평균·표준편차
+- 뜻: SEN68 VOC 알고리즘이 학습한 "평소 수준" (지수 가중 평균, 기본 시간 상수 12시간, 큰 VOC 사건 때는 학습을 늦춤). 단순 이동평균도 TVOC 농도도 아님. 화면 줄 이름 "VOC 기준선" (~~"VOC 평균"~~). 코드 이름 (`vocStateMean`·`voc_raw_mean`)은 그대로
+
+- `sensirion_data::vocStateMean`: 알고리즘 상태 8바이트 → 평균 (= 기준선)·표준편차
 - 형식은 **추정**[^voc-state-fmt]: 빅엔디언 부호 있는 16.16 고정소수점 두 개 (평균, 표준편차), 평균 + 20000 (`VOC_SRAW_MINIMUM`)
 - 0~65535 밖이면 버림. `/api/info` `voc_debug` 원본은 그대로
 - `bridge::applyVocMean` → 스냅샷 `voc_raw_mean`·`voc_raw_now`. 상태 없음·3분 넘게 갱신 없음 → "--"

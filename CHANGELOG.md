@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-26 센서 값 화면 줄 이름 "VOC 평균" → "VOC 기준선" (사용자 2026-12-26 "VOC 기준선으로 바꿔줘"): SEN68 VOC 알고리즘이 학습한 "평소 수준" (지수 가중 평균, 기본 시간 상수 12시간, 큰 VOC 사건 때는 학습을 늦춤). 단순 이동평균도 TVOC 농도도 아님. REQ-UI-65 문장·그림 이름, DES-SEN-05 해석 절, DEC-UI-52, releases 0.4.1. 기기 확인 전 (SW PM 전달) — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/releases.md — 반영: ☑
 - [확인] 2026-12-26 손으로 만든 측정기 사진 반영 (도면 b75cc98): QT 레인 → SHT45 위 (QT②)·SEN6x 보드 위 (QT①, 칸 4 확인 필요), SHT45 아래 → SCD41 (QT③), 보드 아래 QT 빔, 레인 17/30, SEN68 커넥터 Y 18.2~30.2, 남는 SEN68 선 면 B (접을 때 확인)·ZE07 캔 둘레 1바퀴, SCD41 글자 GND·VDD·SCL·SDA, QT③ 케이블 종류 확인 필요 (값 그대로), PCB 33d2f15·bd52aea (HW PM 전달) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md, docs/VERIFY_LOG.md, docs/project-log.md, docs/cost.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 DEC-UI-52 보충: TVOC 환산은 계속 안 씀, 화면은 지수만 (사용자 "지금처럼 지수만"). 장기 VOC 수준 (이동평균을 TVOC로) 검토는 부적합으로 끝냄 (Sensirion 식은 학습 720시간·실험실 전제, 지금 12시간, 평소 = 지수 100 = 245µg/m³). VOC 평균 줄은 유지 (SW PM 전달, 근거 docs/measurements/2026-12-26-voc-analysis.md) — 문서 영향: docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-26 연속 전원 시험 aqmon-2d70 0.4.1-3d5f: SEN68·SHT45·ZE07 20시간 14분 오류 0, SCD41 빼고 24시간 못 채움 → REQ-SYS-07 부분. 다시 켤 때 워치독 재시작 1회 (부팅 79) 원인 미확인. DES-PWR-03: `env:esp32_st7789*`는 118e31d부터 `AQ_HAS_VSENSE=1` (기기 업로드 전) (SW PM 전달) — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/spec/design.md, docs/project-log.md — 반영: ☑
