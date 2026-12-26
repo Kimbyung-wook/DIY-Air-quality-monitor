@@ -974,7 +974,7 @@
 (property "Value" "SCD41_MOD_1x04" (at -8.89 -8.89 0) (effects (font (size 1.27 1.27)) (justify left)))
 (property "Footprint" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
 (property "Datasheet" "" (at 0 0 0) (hide yes) (effects (font (size 1.27 1.27))))
-(property "Description" "보유 SCD41 모듈 소켓. 괄호 = 사진에서 읽은 순서, 실물 확인 필요" (at 0 0 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
+(property "Description" "보유 SCD41 모듈 소켓. 괄호 = 모듈 글자 (사용자 실물 사진에서 확인 2026-12-26)" (at 0 0 0) (hide yes) (effects (font (face "Malgun Gothic") (size 1.27 1.27))))
 (symbol "SCD41_MOD_1x04_0_1" (rectangle (start -8.89 5.08) (end 8.89 -7.62) (stroke (width 0.254) (type default)) (fill (type background))))
 (symbol "SCD41_MOD_1x04_1_1"
 (pin passive line (at -11.43 2.54 0) (length 2.54) (name "1 (GND)" (effects (font (size 1.27 1.27)))) (number "1" (effects (font (size 1.27 1.27)))))

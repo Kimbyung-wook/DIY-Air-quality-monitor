@@ -60,7 +60,7 @@ L.box("QT_1x04", "J", ps((2, "V+"), (3, "SDA"), (4, "SCL"), (1, "GND"), ("MP", "
 L.box("GH_SEN6x_1x06", "J", ps((1, "VDD"), (6, "VDD"), (3, "SDA"), (4, "SCL"), (2, "GND"), (5, "GND"), ("MP", "MP")), w=15.24,
       desc="JST GH 1x6, SEN6x 핀 순서 (데이터시트 표 17)")
 L.box("SCD41_MOD_1x04", "J", ps((1, "1 (GND)"), (2, "2 (VDD)"), (3, "3 (SCL)"), (4, "4 (SDA)")), w=17.78,
-      desc="보유 SCD41 모듈 소켓. 괄호 = 사진에서 읽은 순서, 실물 확인 필요")
+      desc="보유 SCD41 모듈 소켓. 괄호 = 모듈 글자 (사용자 실물 사진에서 확인 2026-12-26)")
 L.box("SGP40", "U", [(1, "VDD", "power_in"), None, (3, "SDA", "bidirectional"), (6, "SCL", "input")], [(5, "VDDH", "power_in")],
       [(2, "VSS", "power_in"), (4, "n/a", "passive"), (7, "EP", "passive")], w=20.32, desc="SGP40-D-R4, DFN-6 (데이터시트 v1.2 표 6)")
 L.box("ZE07-CO", "J", ps((15, "Vin"), (8, "TXD"), (7, "RXD"), (5, "GND"), (14, "GND")),
