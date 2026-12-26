@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="296mm" viewBox="0 0 210 296" font-family="Malgun Gothic, sans-serif"><rect width="210" height="296" fill="#fff"/><text x="20.00" y="20.00" font-size="7" fill="#000" text-anchor="start" font-weight="700">터치펜 구멍 본 (뚜껑, 1:1)</text>
+<text x="20.00" y="28.00" font-size="4" fill="#000" text-anchor="start" font-weight="400">인쇄: "실제 크기" 또는 100% ("페이지에 맞춤" 끄기). 아래 자가 정확히 50 mm인지 먼저 잴 것.</text>
+<path d="M20,40 h50 M20,37 v6 M70,37 v6 M30,38.5 v3 M40,38.5 v3 M50,38.5 v3 M60,38.5 v3" fill="none" stroke="#000" stroke-width="0.2" />
+<text x="73.00" y="41.50" font-size="4" fill="#000" text-anchor="start" font-weight="400">50 mm</text>
+<path d="M70.000,130.000 L80.436,130.000 L80.436,127.000 L87.421,127.000 L87.421,130.000 L95.007,130.000 L95.007,127.000 L101.993,127.000 L101.993,130.000 L109.579,130.000 L109.579,127.000 L116.564,127.000 L116.564,130.000 L127.000,130.000 L127.000,112.350 L124.000,112.350 L124.000,105.700 L127.000,105.700 L127.000,94.700 L124.000,94.700 L124.000,88.800 L127.000,88.800 L127.000,82.300 L124.000,82.300 L124.000,76.400 L127.000,76.400 L127.000,67.400 L70.000,67.400 L70.000,76.400 L73.000,76.400 L73.000,82.300 L70.000,82.300 L70.000,88.800 L73.000,88.800 L73.000,94.700 L70.000,94.700 L70.000,105.700 L73.000,105.700 L73.000,112.350 L70.000,112.350 Z" fill="none" stroke="#222" stroke-width="0.2" />
+<rect x="77.95" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="84.35" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="90.75" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="97.15" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="103.55" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="109.95" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="116.35" y="107.10" width="2.70" height="7.40" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="77.95" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="84.35" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="90.75" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="97.15" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="103.55" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="109.95" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="116.35" y="78.05" width="2.70" height="15.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<rect x="88.50" y="70.90" width="20.00" height="3.00" fill="none" stroke="#999" stroke-width="0.13999999999999999" />
+<circle cx="122.00" cy="124.00" r="1.80" fill="none" stroke="#c62828" stroke-width="0.2" />
+<path d="M118.00,124.00 h8 M122.00,120.00 v8" fill="none" stroke="#c62828" stroke-width="0.12" />
+<text x="98.50" y="63.00" font-size="4" fill="#000" text-anchor="middle" font-weight="400">뒤 (긴 홈 하나가 있는 쪽)</text>
+<text x="98.50" y="138.00" font-size="4" fill="#000" text-anchor="middle" font-weight="700">앞 (화면 쪽, 노치 3개)</text>
+<text x="131.00" y="123.00" font-size="4" fill="#c62828" text-anchor="start" font-weight="700">구멍 Ø3.6</text>
+<text x="131.00" y="128.50" font-size="3.6" fill="#c62828" text-anchor="start" font-weight="400">중심: 오른쪽 변에서 5, 앞 변에서 6</text>
+<text x="20.00" y="152.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">1. USB를 빼고 뚜껑을 뺀다. 화면 오른쪽 옆 틈에 펜을 세워 끝까지 넣어 본다.</text>
+<text x="20.00" y="159.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">   뻑뻑하거나 안 들어가면 뚫지 않는다. 테이프·선이 틈으로 나와 있으면 그것부터 정리.</text>
+<text x="20.00" y="166.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">2. 바깥선을 따라 오려 뚜껑 윗면에 붙인다. 앞 (노치 3개)과 오른쪽 앞 모서리를 맞춘다.</text>
+<text x="20.00" y="173.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">3. 빨간 십자 가운데에 송곳 자국 → 드릴 Ø2 → Ø3.5 (밑에 나무를 받치고 천천히).</text>
+<text x="20.00" y="180.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">4. 펜을 대 보며 둥근 줄이나 사포로 조금씩 넓혀 부드럽게 지나면 멈춘다 (약 Ø3.6).</text>
+<text x="20.00" y="187.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">   Ø3.75보다 넓으면 작은 돌기가 안 걸린다. 그래도 머리가 받쳐 안으로는 안 빠진다.</text>
+<text x="20.00" y="194.00" font-size="3.7" fill="#000" text-anchor="start" font-weight="400">5. 가루를 털고 뚜껑을 덮은 뒤 펜을 꽂는다. 뚜껑을 열 때는 펜을 먼저 뺀다.</text>
+<text x="20.00" y="206.00" font-size="3.4" fill="#555" text-anchor="start" font-weight="400">펜 둥근 Ø3.5 × 75.5 (사용자 실측). 도면 계산값 (2026-12-26), 실물 확인 전. 뚜껑 바깥 모양은 v2 = v3.</text></svg>

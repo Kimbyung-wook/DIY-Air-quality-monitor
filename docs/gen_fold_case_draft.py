@@ -55,7 +55,7 @@ OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: �
 VERSION = "v3"                           # 2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3": v2 = 주문본 (d9d49f7, docs/draft/v2/ 동결)
 V1_COMMIT = "4a98b63"
 CASE_DIR = os.path.join(OUT_DIR, VERSION)
-VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움, SEN6x 보드 세움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
+VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움, SEN6x 보드 세움, 2026-12-26 터치펜 구멍 → 판3 가스 개구부와 뚜껑 구멍만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
 DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
 
 
@@ -1489,6 +1489,42 @@ TFT_TIE_P1 = (0.5, 12.5, 40.0, 50.0)  # 판1 쪽 고정: 격벽 왼쪽 통로 �
 TFT_FREE = 100.0                      # 두 고정 자리 사이 선 길이 (14가닥 모두, TFT 구멍 → 판1 고정 위 끝)
 
 
+# 터치펜 자리 (2026-12-26 사용자 "터치 팬을 넣을만한 공간이 좀 필요해"): 뚜껑 구멍 → 화면 오른쪽 PCB ↔ 옆벽 틈에 세움. 실물 확인 전
+PEN_D = 3.5              # 몸통, 둥긂 (사용자 실측, 90° 돌려 재도 3.5. ~~사진 4.1~~)
+PEN_L = 75.5             # 전체 길이 (사용자 실측)
+PEN_BUMP = (68.0, 0.25)  # 촉에서 돌기까지 (사용자 실측), 돌기 높이 (사진 ±0.3)
+PEN_HEAD = (6.2, 72.4)   # 머리 폭, 촉에서 머리 밑면까지 (사진 ±0.3)
+PEN_XZ = (IW + TW - 5.0, 6.0 - TW)   # 구멍 중심: 오른쪽 바깥 변에서 5, 앞 바깥 변에서 6 → X 49, Z 3
+PEN_HOLE = 3.6           # 완성 지름 = 펜 + 0.1. 빡빡하면 펜을 대 보며 넓힘 (줄이지는 못하므로 작은 쪽)
+PEN_CUT = PEN_HOLE - POCKET_GROW     # 자를 선 지름
+
+
+def pen_check():
+    """펜 (둥근 기둥) ↔ 화면 PCB·옆벽·앞벽·지지판·SD 슬롯·납땜, 뚜껑 살, 머리가 걸리는지. [(통과, 글)]"""
+    x, z = PEN_XZ
+    r, rh = PEN_D / 2, PEN_HOLE / 2
+    tip = IH + TW - PEN_HEAD[1]
+    gap = {"화면 PCB": x - r - TFT_R[1], "옆벽": IW - x - r, "앞벽": z - r, "지지판": Z_PLATE_F - z - r,
+           "SD 슬롯": x - r - SD_ZONE[1], "TFT 납땜 줄": x - r - (TFT_X0 + TFT_W / 2 + 6.5 * 2.54 + 1.0),
+           "바닥": tip}
+    lid = lid_outline()
+    nx = max(px for px, pz in lid if pz == 0.0 and px < x)                       # 앞 노치 오른쪽 끝
+    nz = min(pz for px, pz in lid if px == IW)                                   # 옆 노치 앞 끝
+    vx, vz = VENT_X[-1] + VENT_W / 2, VENT_ZS[0][0]
+    rib = {"옆 변": IW + TW - x - rh, "앞 변": z + TW - rh, "앞 노치": math.hypot(x - nx, z) - rh, "옆 노치": nz - z - rh,
+           "통기구": math.hypot(max(0.0, x - vx), vz - z) - rh}
+    lip = (PEN_HEAD[0] - PEN_HOLE) / 2
+    between = PEN_HEAD[1] - PEN_BUMP[0]
+    head = {"옆 변": IW + TW - x - PEN_HEAD[0] / 2, "앞 변": z + TW - PEN_HEAD[0] / 2}
+    good = (min(gap.values()) >= 0.2 and min(rib.values()) >= MIN_EDGE and lip >= 0.5 and between >= TW and min(head.values()) >= 0)
+    f = lambda d: ", ".join(f"{k} {v:.2f}" for k, v in d.items())
+    return [(good, f"터치펜 자리 (2026-12-26 사용자, 실물 확인 전): 둥근 Ø{PEN_D:g} × {PEN_L:g}, 화면 오른쪽 옆 X {x:g} · Z {z:g}에 위에서 꽂음, 촉 Y {tip:.1f}. "
+             f"틈 (화면이 가운데일 때): {f(gap)}. 화면이 오른쪽으로 {gap['화면 PCB'] + gap['옆벽']:.2f} 치우치면 안 들어감. "
+             f"뚜껑 구멍 완성 Ø{PEN_HOLE:g} (자를 선 Ø{PEN_CUT:g} ≥ 공구 {TOOL_D:g}, +{POCKET_GROW:g}), 살: {f(rib)}. "
+             f"머리 (폭 {PEN_HEAD[0]:g}, 사진)가 구멍 밖으로 {lip:.1f}씩 걸쳐 멈춤 (뚜껑 위로 {PEN_L - PEN_HEAD[1]:.1f} 나옴, 머리 ↔ {f(head)}), "
+             f"돌기 (머리 밑 {between:.1f} ≥ 뚜껑 {TW:g})는 구멍을 {PEN_D + PEN_BUMP[1] - PEN_HOLE:.2f} 넘게 지나 살짝 걸림. 뚜껑을 열 때는 펜을 먼저 뺌")]
+
+
 def tft_solder_check():
     """핀헤더를 뽑고 연선을 직접 납땜한 TFT: 지지판·패널 어셈블리 넣는 길, 선 길이, 남는 선 자리, ZE07 핀. [(통과, 글)]"""
     out = []
@@ -1821,6 +1857,8 @@ def check():
         pv = plate_path_check()
         for good, msg in (pv[3:] if TFT_SOLDER else pv):   # 직접 납땜: 끼우는 길 ①~③은 tft_solder_check (핀 없음), 홈 크기만
             (ok if good else warn).append(msg)
+    for good, msg in pen_check():
+        (ok if good else warn).append(msg)
     for good, msg in (tft_solder_check() if TFT_SOLDER else tft_jumper_check() + bundle_pin_check()):
         (ok if good else warn).append(msg)
     if P12_NOTCH:   # 점퍼 안 B: 판1+판2 위 따냄
@@ -3857,6 +3895,9 @@ def draw_assembly():
             e_ = seat_ext(cut_w(zb - za))
             sv.rect(Xf(TOP_TX[0] - e_), Zf(zb), (TONGUE_L + 2 * e_) * F, (zb - za) * F,
                     "#ffffff", "#37474f", 1.2)
+        if i == 1:
+            sv.circle(Xf(PEN_XZ[0]), Zf(PEN_XZ[1]), PEN_HOLE / 2 * F, "#ffffff", "#c62828", 1.5)
+            sv.text(Xf(PEN_XZ[0]) + 24, Zf(PEN_XZ[1]) + 4, f"터치펜 Ø{PEN_HOLE:g}", 10, "#c62828", 700)
         sv.text(Xf(IW / 2), Zf(-TW) + 20, lab, 11, "#263238", 700, "middle")
         sv.text(Xf(IW / 2), Zf(-TW) + 36, f"{x1 - x0:g} × {ID - zf:.1f} 5)" + (f" (탭 포함 {OW:g} × {ID + TW:.1f})" if i == 0 else ""), 11, "#0d47a1", 700, "middle")
     sv.text(fx - 20, fy + ID * F + 62, f"슬롯 실제 {TONGUE_L:g} × {2 * TW_REAL:g} (판1+2, 자를 선 {l1:.1f} × {w1:g} + 네 모서리 도그본), {TONGUE_L + 2 * SEAT_OVER:g} × {TW_REAL:g} (판3·지지판, 자를 선 {l3:.1f} × {w3:g} 공구 한 번), 관통.", 11, "#0d47a1", 700)
@@ -3980,7 +4021,7 @@ def draw_assembly():
     _key = {"옆벽 (왼)": "옆벽 왼 (USB)", "옆벽 (오른)": "옆벽 오른", "Z판 ×3": "판1"}
     rows = [
         ("바닥", f"{IW:g} × {ID:.1f}", f"옆벽 사이 (탭 포함 {OW:g} × {ID + TW:.1f}): 탭 옆 {len(FJ_FLOOR_SIDE)} × 2 → 옆벽 구멍, 앞 {len(FJ_FLOOR_FRONT)} → 앞벽. 슬롯 {len(FLOOR_SLOTS)} (가운데), 통기구 {len(VENT_X)}. 평평 (스탠드는 벽에)"),
-        ("뚜껑", f"{OW:g} × {OD:.1f}", f"노치 앞 {len(FJ_FRONT_LID)}·옆 {len(FJ_SIDE_LID)} × 2 (벽 탭이 들어옴, 위로 빠짐). 슬롯 {len(LID_SLOTS)} (관통, 가운데), 통기구 {len(VENT_X)}"),
+        ("뚜껑", f"{OW:g} × {OD:.1f}", f"노치 앞 {len(FJ_FRONT_LID)}·옆 {len(FJ_SIDE_LID)} × 2 (벽 탭이 들어옴, 위로 빠짐). 슬롯 {len(LID_SLOTS)} (관통, 가운데), 통기구 {len(VENT_X)}, 터치펜 구멍 Ø{PEN_HOLE:g} (오른쪽 앞)"),
         ("앞벽", f"{OW:g} × {IH + TW + FOOT_H:g}", f"위 탭 {len(FJ_FRONT_LID)}, 옆 노치 {len(FJ_SIDE_FRONT)} × 2, 아래 노치 {len(FJ_FLOOR_FRONT)}. 바닥 아래 스탠드 {FOOT_H:g} ({FOOT_NAME} 컷아웃). TFT 개구부 {ah + 2 * TFT_WIN_M:.2f} × {aw + 2 * TFT_WIN_M:.2f} 2) (볼트 구멍 없음)"),
         ("옆벽 (왼)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"앞 탭 {len(FJ_SIDE_FRONT)}, 위 탭 {len(FJ_SIDE_LID)}, 바닥 탭 구멍 {len(SIDE_MORTISES)}. 스탠드 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}, 판1+2 {EAR_H_P12:g}), USB-C 구멍 {ut:g} × {uw:g} 3)"),
         ("옆벽 (오른)", f"{ID:.1f} × {IH + TW + FOOT_H:g}", f"왼쪽과 같은 톱니·구멍. 스탠드 {FOOT_H:g} (평평), 위 노치 {len(SLOTS)} (깊이 {EAR_H:g}, 판1+2 {EAR_H_P12:g})"),
@@ -4127,7 +4168,8 @@ def sheet_pieces():
                 [("c", hx, hy, INS_HOLE / 2) for hx, hy in PLATE_HOLES] + [("c", *TEST_HOLE)],
                 [("핀헤더 개구부", PIN_WIN_H), ("인서트 구멍", INS_HOLE)]))
     pcs += [("바닥", dogbone_path(floor_outline(), tag="바닥"), vents + slots(FLOOR_SLOTS, "바닥"), vent_w + slot_w(FLOOR_SLOTS)),
-            ("뚜껑", dogbone_path(lid_outline(), tag="뚜껑"), vents + slots(LID_SLOTS, "뚜껑"), vent_w + slot_w(LID_SLOTS))]
+            ("뚜껑", dogbone_path(lid_outline(), tag="뚜껑"), vents + slots(LID_SLOTS, "뚜껑") + [("c", *PEN_XZ, PEN_CUT / 2)],
+             vent_w + slot_w(LID_SLOTS) + [("터치펜 구멍", PEN_CUT)])]
     return pcs
 
 
@@ -4779,6 +4821,8 @@ def write_dxf(name="case-sheet-layout.dxf"):
                 g(0, "CIRCLE"); g(8, "CUT"); g(10, float(x)); g(20, float(y)); g(30, 0.0); g(40, float(h[3]))
                 if h[3] < TOOL_D / 2:   # Ø2 시험 구멍 (2026-12-13): 안 자르는 글 작게
                     dxf_text(g, x + h[3] + 0.8, y - 0.6, 1.2, "Ø2 시험 구멍 (공구 지름 확인용)")
+                elif n == "뚜껑":
+                    dxf_text(g, x - 10.0, y, 1.2, f"터치펜 완성 Ø{PEN_HOLE:g}", center=True)
         if n.startswith("보강판"):      # 10 × 10 조각: "왼위 1" 처럼 위치·벌만 (덧판은 한 덩어리라 구별됨)
             x, y = fy(bb[0] + 0.8, bb[3] - 0.8)
             dxf_text(g, x, y, 1.2, n.replace("보강판 ", ""))
