@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-26 새 결정 DEC-SYS-05: 수작업 안 (v2)과 PCB 보드 안을 함께 진행, 두 안의 도면·문서를 모두 최신으로, 거버·주문·업체 연락은 사용자 승인 뒤 (사용자 "수제작과 PCB 모두 병행할꺼니까 물어보지 않아도 되.", HW PM 전달) — 문서 영향: docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-26 PCB SCD41 보유 모듈을 핀헤더 (J11)·STEMMA QT (QT3) 둘 다로 (c7f18cc, 사용자 "SCD41 장착에 대해서는 핀헤더, STEMMA QT 모두 사용 가능하도록 해줘."): DEC-PCB-20 보충 (방식 A/B, 받침 11.0·선 약 50 실물 확인 전), PCB 보드 안 219,242원 (+789, 수작업 안보다 18,529 비쌈), 선택지·BOM 비교 줄 (219,242 · 68,264, Adafruit +48,637), README (HW PM 전달) — 문서 영향: docs/spec/decisions.md, docs/cost.md, README.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 센서 값 화면 줄 이름 "VOC 평균" → "VOC 기준선" (사용자 2026-12-26 "VOC 기준선으로 바꿔줘"): SEN68 VOC 알고리즘이 학습한 "평소 수준" (지수 가중 평균, 기본 시간 상수 12시간, 큰 VOC 사건 때는 학습을 늦춤). 단순 이동평균도 TVOC 농도도 아님. REQ-UI-65 문장·그림 이름, DES-SEN-05 해석 절, DEC-UI-52, releases 0.4.1. 기기 확인 전 (SW PM 전달) — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/releases.md — 반영: ☑
 - [확인] 2026-12-26 손으로 만든 측정기 사진 반영 (도면 b75cc98): QT 레인 → SHT45 위 (QT②)·SEN6x 보드 위 (QT①, 칸 4 확인 필요), SHT45 아래 → SCD41 (QT③), 보드 아래 QT 빔, 레인 17/30, SEN68 커넥터 Y 18.2~30.2, 남는 SEN68 선 면 B (접을 때 확인)·ZE07 캔 둘레 1바퀴, SCD41 글자 GND·VDD·SCL·SDA, QT③ 케이블 종류 확인 필요 (값 그대로), PCB 33d2f15·bd52aea (HW PM 전달) — 문서 영향: docs/spec/design.md, docs/spec/decisions.md, docs/VERIFY_LOG.md, docs/project-log.md, docs/cost.md, docs/spec/traceability.md — 반영: ☑
