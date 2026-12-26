@@ -55,7 +55,7 @@ OUT_DIR = os.path.join(HERE, "draft")   # 도면 출력 (2026-12-08 사용자: �
 VERSION = "v3"                           # 2026-12-14 사용자 "만약 문제가 있다면 다음 도면의 버전은 v3": v2 = 주문본 (d9d49f7, docs/draft/v2/ 동결)
 V1_COMMIT = "4a98b63"
 CASE_DIR = os.path.join(OUT_DIR, VERSION)
-VERSION_NOTE = f"{VERSION} (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움, SEN6x 보드 세움, 2026-12-26 터치펜 구멍 → 판3 가스 개구부와 뚜껑 구멍만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 {V1_COMMIT} 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)"
+VERSION_NOTE = f"{VERSION} (v2 주문본 d9d49f7과 자를 선이 다른 곳: 판3 ZE07 개구부, 뚜껑 터치펜 구멍) · v1 = 커밋 {V1_COMMIT} (보정 전)"   # 부품 배치·배선 차이는 draft/README.md
 DWG_VERSION = "R2018"                    # DXF → DWG 변환 판 (ODA File Converter가 있을 때만)
 
 
