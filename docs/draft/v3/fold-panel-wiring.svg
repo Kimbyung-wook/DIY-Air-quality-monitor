@@ -384,8 +384,8 @@
 <text x="1887.9" y="772.8" font-size="9" font-weight="700" fill="#263238" text-anchor="middle" >QT③</text>
 <rect x="1954.0" y="762.5" width="30.0" height="42.5" rx="1" fill="#f5f5f5" stroke="#616161" stroke-width="1.2" />
 <rect x="1923.0" y="820.0" width="77.0" height="230.0" rx="6" fill="#e8f5e9" stroke="#1b5e20" stroke-width="1.6" stroke-dasharray="6 4" opacity="0.85"/>
-<text x="1961.5" y="962.6" font-size="10" font-weight="700" fill="#1b5e20" text-anchor="middle" >SEN68</text>
-<text x="1961.5" y="975.6" font-size="10" font-weight="700" fill="#1b5e20" text-anchor="middle" >남는 선</text>
+<text x="1961.5" y="962.6" font-size="10" font-weight="700" fill="#1b5e20" text-anchor="middle" >남는 선</text>
+<text x="1961.5" y="975.6" font-size="10" font-weight="700" fill="#1b5e20" text-anchor="middle" >예비</text>
 <text x="1961.5" y="988.6" font-size="10" font-weight="700" fill="#1b5e20" text-anchor="middle" >자리</text>
 <circle cx="1275.3" cy="388.8" r="116.5" fill="none" stroke="#e65100" stroke-width="33.0" stroke-opacity="0.25"/>
 <text x="1275.3" y="250.8" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">QT①·② 남는 길이 (PCB 쪽에 모음)</text>
@@ -697,9 +697,9 @@
 <text x="420.0" y="1340.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판1 I2C·TXD: IO21·IO22(아래 줄) 점퍼 → 안테나 위 빗금 칸 왼쪽 길(X 34.9·36.2)로 보드 위를 건너 → 빗금 칸 위 (Y 47~48.5)로 오른쪽 → 레인 칸 1 SCL·SDA 단 (GND·5V와 같은 칸). ZE07 TXD → IO16 납땜 (레인 안 거침, X 37.6 길)</text>
 <text x="420.0" y="1362.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ② 암-점퍼 200 mm (경로 약 112, 판1 팬 → 칸 약 5 더함): SHT45 위 QT② → 판3 가장자리 → 테이프 힌지 2 (Y 54) → 판2 SEN68 그림자 위 끝 ~ ZE07 사이 (Y 57.3) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 3에 점퍼 핀 4개 꽂음 (3.3V·GND·SCL·SDA)</text>
 <text x="420.0" y="1384.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ① 암-점퍼 200 mm (경로 약 131, 2026-12-26 사진대로, ~~→ SCD41~~): SEN6x 보드 위 QT① → SHT45 위로 떠서 → 테이프 힌지 2 (Y 52) → 판2 ZE07 PCB 아래 끝 (Y 59.6) → 테이프 힌지 1 컷아웃 → 판1 레인 칸 4 (실물 칸 번호 확인 필요, 같은 단이면 어느 칸이나 전기적으로 같음)</text>
-<text x="420.0" y="1406.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ③ (경로 약 67, 케이블 종류 확인 필요): SHT45 아래 → 테이프 힌지 2 (Y 32) → 판2 SCD41 4핀에 납땜 (받침 3T × 4 위, 흰 점선). 모듈 인쇄 글자 GND·VDD·SCL·SDA (□ 패드 = GND, 2026-12-26 사진으로 확인). SEN6x 보드 아래 QT는 빔 (~~SHT45 ↔ SEN6x 보드 50 mm~~)</text>
+<text x="420.0" y="1406.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· STEMMA QT ③ (경로 약 67, 케이블 종류 확인 필요): SHT45 아래 → 테이프 힌지 2 (Y 32) → 판2 SCD41 4핀에 납땜 (받침 3T × 4 위, 흰 점선). 모듈 인쇄 글자 GND·VDD·SCL·SDA (□ 패드 = GND, 2026-12-26 사진으로 확인). SCD41을 SHT45에서 잇는 까닭 = 레인으로 가는 선을 줄이려고 (사용자). SEN6x 보드 아래 QT는 빔 (~~SHT45 ↔ SEN6x 보드 50 mm~~)</text>
 <text x="420.0" y="1428.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ⚠ QT 케이블은 제품마다 선 색이 다름 (사진: SCD41 쪽 노랑 = SDA·파랑 = SCL, 레인 쪽 초록 = SDA·노랑 = SCL) → 색 말고 커넥터 자리·모듈 글자로 확인. 커넥터 자리 = GND·V+·SDA·SCL 순서</text>
-<text x="420.0" y="1450.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 남는 선: SEN68 선은 SEN6x 보드 아래 초록 점선 자리 (면 B ↔ 판2는 1.0뿐). QT①·②는 ZE07 캔 둘레에 PCB 쪽으로 모아 1바퀴 (3 × 3가닥, 캔 밖 3.3 이내), 캔 밖 3.9를 넘으면 SEN68 위 끝에 걸림</text>
+<text x="420.0" y="1450.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 남는 선: SEN68 선은 몸체에 감아 정리 (한 겹 + 천 테이프 1.4 ↔ 면 B–판2 도면 1.0 · 실물 1~2, 접을 때 확인). 초록 점선 = 안 접힐 때 쓸 예비 자리. QT①·②는 ZE07 캔 둘레에 PCB 쪽으로 모아 1바퀴 (3 × 3가닥, 캔 밖 3.3 이내), 캔 밖 3.9를 넘으면 SEN68 위 끝에 걸림</text>
 <text x="420.0" y="1472.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 이미 만든 측정기는 자리와 배선 모두 그대로 둠 (2026-12-26 사진과 같은 연결). 흰 네모 = QT 플러그 + 입구 앞 여유 5 3)</text>
 <text x="420.0" y="1494.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· 판3 순서 (새로 붙일 때): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH (초록 점선, 판2까지 3.3)·QT① → ③ SEN68을 곧게 내려 붙임 → ④ 남는 선 정리 → ⑤ 접기. 자리·단면 = panel3-sen6x-upright.svg</text>
 <text x="420.0" y="1516.0" font-size="12" font-weight="400" fill="#333" text-anchor="start" >· ZE07 6번 (NC)만 제거, 나머지 핀은 자르지 않음. 판2 위 컷아웃에 드러나는 5·7번 끝은 절연 테이프로 감쌈. 빨간 × = 제거한 핀, 노란 테 = 테이프 감는 핀. 핀 쪽에서 보면 좌우가 바뀜 → ze07-pin-cut.svg</text>
