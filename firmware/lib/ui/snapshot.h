@@ -5,6 +5,8 @@
 #include <math.h>
 #include <stdint.h>
 
+#include "log_view.h"
+
 namespace ui {
 
 enum class SensorState : uint8_t { Missing, Warmup, Ok, Error };
@@ -91,8 +93,9 @@ struct Snapshot {
   bool time_from_hub = false;   // 지금 시각을 허브가 맞춤 (false = 시각 설정 화면에서 직접 맞췄거나 모름). 안내 문구용
 
   // 점검 기록 (메뉴 기타 › 점검 기록, 사용자 2026-12-26). evlog::View와 같은 뜻, main이 옮겨 담음 (ui는 lib/evlog를 모름)
-  bool log_on = false;             // 기록 중
-  bool log_fs_ok = false;          // 저장 공간을 쓸 수 있음 (false면 "저장 불가", 시작·삭제 막힘)
+  LogState log_state = LogState::Off;  // 꺼짐 / 기록 중 / 중지됨 (전원을 껐다 켜도 이어짐)
+  uint16_t log_session = 0;        // 지금(꺼짐이면 마지막) 회차
+  bool log_fs_ok = false;          // 저장 공간을 쓸 수 있음 (false면 "저장 불가", 시작·기록 보기·삭제 없음)
   uint32_t log_records = 0;        // 저장된 건수
   uint32_t log_bytes = 0, log_cap_bytes = 0;  // 쓴 크기·한도 (용량 %)
   uint32_t log_started_epoch = 0;  // 기록 시작 시각 (UTC, 모르면 0)

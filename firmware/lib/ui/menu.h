@@ -45,7 +45,8 @@ enum class Page : uint8_t {
   FontSizes,   // 글자 크기 보기 (읽기 전용, 스크롤, REQ-UI-47)
   Reboot,      // 재부팅 확인 ([재부팅] 2초, 사용자 2026-12-25). 설정·기록은 그대로
   Clock,       // 시각 설정: 연·월·일·시·분 편집, [저장]에서만 적용 (사용자 2026-12-26)
-  EventLog,    // 점검 기록: 상태, [시작]/[종료] 탭, [삭제] 2초 (사용자 2026-12-26)
+  EventLog,    // 점검 기록: 상태, 시작·중지·재시작·종료 탭, [삭제] 2초 (사용자 2026-12-26)
+  EventLogView,  // 기록 보기: 종류 필터·정렬·스크롤. 뒤로 → 점검 기록
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -134,8 +135,10 @@ enum class ActionType : uint8_t {
   FactoryReset,     // 기기 정보 [공장 초기화] 2초 → 설정·기록 지우고 재부팅 (REQ-UI-37)
   Reboot,           // 메뉴 재부팅 [재부팅] 2초 → 저장 뒤 다시 시작 (설정·기록 유지, 사용자 2026-12-25)
   LogStart,         // 점검 기록 [시작] 탭
-  LogStop,          // 점검 기록 [종료] 탭
-  LogErase,         // 점검 기록 [삭제] 2초 누름에서만 (REQ-SYS-05)
+  LogPause,         // [중지] 탭: 기록 중 → 중지됨 (같은 회차)
+  LogResume,        // [재시작] 탭: 중지됨 → 기록 중 (같은 회차)
+  LogStop,          // [종료] 탭: 회차 끝
+  LogErase,         // [삭제] 꺼짐에서 2초 누름만 (REQ-SYS-05), 모든 회차
   SetClock,         // 시각 설정 [저장]: Action::epoch로 시계를 맞춤
   RunSensorAction,  // 센서 기능 화면의 2초 누름: Action::sensor를 시작해 달라 (0.4.1)
 };
@@ -191,13 +194,24 @@ class Menu {
   void setHeatFallback(TempSource source, bool usable) { heat_source_ = source; heat_usable_ = usable; }
   HeatNote heatNote() const { return heatDryNote(settings_.temp_source_mode, heat_source_, heat_usable_); }
 
-  // 시각·점검 기록 상태: main이 Snapshot을 채울 때마다 부름 (LogStart·LogStop·LogErase·SetClock을 처리한 뒤에도 바로).
-  // 쓰는 값: epoch, log_on·log_fs_ok·log_records·log_bytes·log_last_epoch. tz = 현지 시간대 (분)
+  // 시각·점검 기록 상태: main이 Snapshot을 채울 때마다 부름 (Log… 동작·SetClock을 처리한 뒤에도 바로).
+  // 쓰는 값: epoch, log_state·log_fs_ok·log_records·log_bytes·log_last_epoch. tz = 현지 시간대 (분)
   void setDeviceStatus(const Snapshot& s, int tz_offset_min);
   // 시각 설정 화면에서 편집 중인 현지 시각 (열 때 정함: 지금 시각 → 마지막 저장 시각 → 2026-01-01 00:00)
   const LocalDateTime& clockEdit() const { return clock_edit_; }
-  bool logCanStart() const { return log_fs_ok_; }                   // [시작]을 누를 수 있음 ([종료]는 늘 됨)
-  bool logCanErase() const { return log_fs_ok_ && log_has_data_; }  // 지울 것이 있음
+  // 점검 기록 버튼: 안 되는 것은 안 보임. 저장 공간을 못 써도 [중지]·[종료]는 됨
+  LogState logState() const { return log_state_; }
+  bool logCanStart() const { return log_state_ == LogState::Off && log_fs_ok_; }
+  bool logCanView() const { return log_fs_ok_; }
+  bool logCanErase() const { return log_state_ == LogState::Off && log_fs_ok_ && log_has_data_; }
+
+  // 기록 보기 (log_view.h 머리말): 지금 필요한 쪽, 받은 쪽이 이것과 다른지, 받은 쪽 알려 주기 (전체 건수 → 스크롤 한계).
+  // setLogRows는 전체 건수가 달라져 다시 그려야 하면 true
+  const LogRowsRequest& logRequest() const { return log_req_; }
+  bool logRowsWanted(const LogRows& r) const {
+    return page_ == Page::EventLogView && (r.generation != log_req_.generation || r.offset != log_req_.offset);
+  }
+  bool setLogRows(const LogRows& r);
 
   // 바깥(API 등)에서 설정을 바꿨을 때. 편집 중인 값은 그대로
   void replaceSettings(const Settings& s) { settings_ = s; }
@@ -285,7 +299,12 @@ class Menu {
   LocalDateTime clock_edit_;
   uint32_t epoch_ = 0, log_last_epoch_ = 0;
   int tz_offset_min_ = 540;  // main이 setDeviceStatus로 알려 줌
-  bool log_on_ = false, log_fs_ok_ = false, log_has_data_ = false;
+  LogState log_state_ = LogState::Off;
+  bool log_fs_ok_ = false, log_has_data_ = false;
+  LogRowsRequest log_req_;
+  uint32_t log_total_ = 0;
+  void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
+  void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
   int thr_item_ = 0;
   Threshold thr_edit_ = defaultThreshold(0);
   int thr_box_ = 0;

@@ -13,7 +13,11 @@
 #include "font_text.h"
 #include "graph_scale.h"
 #include "heartbeat.h"
+#include "i2c_log.h"
+#include "log_view.h"
 #include "panel_id.h"
+#include "readings.h"
+#include "sensor_actions.h"
 #include "settings_model.h"
 #include "ui_logic.h"
 
@@ -978,6 +982,71 @@ void test_clock_month_end_and_leap_year() {
   sameTime(dt(2028, 2, 29, 0, 5), stepClock(dt(2028, 2, 28, 23, 55), ClockField::Minute, 10));
 }
 
+static LogRow logRow(LogKind k, uint8_t arg, uint32_t data) {
+  LogRow r;
+  r.kind = k;
+  r.arg = arg;
+  r.data = data;
+  r.epoch = 1798261533u;  // 2026-12-26 14:05:33 KST
+  return r;
+}
+static void sameText(const char* want, LogKind k, uint32_t arg, uint32_t data) {
+  char buf[96];
+  formatLogText(buf, sizeof buf, logRow(k, static_cast<uint8_t>(arg), data), 540);
+  TEST_ASSERT_EQUAL_STRING(want, buf);
+}
+
+void test_log_time_text() {
+  char buf[32];
+  LogRow r = logRow(LogKind::Start, 0, 0);
+  formatLogTime(buf, sizeof buf, r, 540);
+  TEST_ASSERT_EQUAL_STRING("12-26 14:05:33", buf);
+  formatLogTime(buf, sizeof buf, r, 600);
+  TEST_ASSERT_EQUAL_STRING("12-26 15:05:33", buf);
+  r.epoch = 0;
+  r.boot = 12;
+  r.uptime_ms = 3723900;
+  formatLogTime(buf, sizeof buf, r, 540);
+  TEST_ASSERT_EQUAL_STRING("부팅 12 +01:02:03", buf);
+}
+
+void test_log_row_text() {
+  using namespace sensors;
+  const uint32_t lines = kScanSdaHigh | kScanSclHigh;
+  sameText("응답 없음: SCD41", LogKind::Scan, 5, lines);
+  sameText("응답 없음: SHT45·SCD41·SEN68", LogKind::Scan, 0, kScanLinesUnknown);
+  sameText("응답 없음: SCD41", LogKind::Scan, 1, lines | kScanSen68Busy);
+  sameText("점검: SDA LOW", LogKind::Scan, 0, kScanSclHigh | kScanSkipped);
+  sameText("점검: SDA·SCL LOW", LogKind::Scan, 0, kScanSkipped);
+  sameText("SCD41 통신 오류: 응답 없음", LogKind::Err, ui::kScd41, kErrNack);
+  sameText("SEN68 통신 오류: CRC", LogKind::Err, ui::kSen68, kErrCrc);
+  sameText("SHT45 통신 오류: 시간 초과", LogKind::Err, ui::kSht45, kErrTimeout);
+  sameText("버스 복구: SCD41, SDA 풀림", LogKind::Recover, 2, kRecProblem | kRecReleased | kRecSdaAfter);
+  sameText("버스 복구: SCD41, SDA 안 풀림", LogKind::Recover, 2, kRecProblem);
+  sameText("부팅 때 버스 복구: SDA 정상", LogKind::Recover, 0, kRecBoot | kRecSdaBefore | kRecSdaAfter);
+  sameText("SEN68 팬 청소 끝남", LogKind::Fan, 0, kFanDone);
+  sameText("SEN68 상태 정상", LogKind::Status, 0, 0);
+  sameText("SEN68 이상: 팬 속도·PM", LogKind::Status, 0, 0x8800);
+  sameText("점검 간격 0.5초 (문제)", LogKind::Mode, 1, 500);
+  sameText("점검 간격 60초", LogKind::Mode, 0, 60000);
+  sameText("SCD41 다시 초기화", LogKind::Restart, ui::kScd41, 0);
+  sameText("ZE07 상태: 정상", LogKind::State, ui::kZe07, static_cast<uint32_t>(sensors::State::Ok));
+  sameText("SDA LOW 시작", LogKind::Line, 0, 1);
+  sameText("SCL LOW 풀림", LogKind::Line, 1, 0);
+  sameText("부팅 57번째: 저전압", LogKind::Boot, 9, 57);
+  sameText("SHT45 가열 건조 시작", LogKind::Action, static_cast<uint32_t>(sensors::Action::Sht45Heat), kActStart);
+  sameText("Wi-Fi 연결 (-58 dBm)", LogKind::Wifi, 1, static_cast<uint32_t>(-58));
+  sameText("Wi-Fi 끊김 (이유 8)", LogKind::Wifi, 0, 8);
+  sameText("허브 끊김", LogKind::Hub, 0, 0);
+  sameText("여유 메모리 최저 81 KB", LogKind::Heap, 0, 83000);
+  sameText("시각 맞춤 (허브), 전 모름", LogKind::Clock, 0, 0);
+  sameText("시각 맞춤 (화면), 전 12-26 14:05", LogKind::Clock, 1, 1798261533u);
+  sameText("기록 중지", LogKind::Pause, 0, 0);
+  sameText("기록 재시작", LogKind::Resume, 0, 0);
+  sameText("못 읽은 사건 40개", LogKind::Lost, 0, 40);
+  sameText("사건 200 (1, 2)", static_cast<LogKind>(200), 1, 2);
+}
+
 void test_log_used_pct() {
   TEST_ASSERT_EQUAL(0, logUsedPct(0, 98304));
   TEST_ASSERT_EQUAL(0, logUsedPct(500, 0));
@@ -1055,5 +1124,7 @@ int main(int, char**) {
   RUN_TEST(test_clock_month_end_and_leap_year);
   RUN_TEST(test_clock_range_ends);
   RUN_TEST(test_log_used_pct);
+  RUN_TEST(test_log_time_text);
+  RUN_TEST(test_log_row_text);
   return UNITY_END();
 }

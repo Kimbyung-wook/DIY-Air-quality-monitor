@@ -16,6 +16,7 @@
 #include <string.h>
 
 #include <string>
+#include <algorithm>
 #include <vector>
 
 #include "../../src/display/screens.h"
@@ -162,12 +163,14 @@ struct Device {
     drawSnap();
   }
   // makeScene 뒤 snap을 고쳤을 때 (시각·점검 기록 화면)
+  const ui::LogRows* log_rows = nullptr;  // 기록 보기에 줄 쪽
   void drawSnap() {
     menu.setDeviceStatus(snap, info.tz_offset_min);
     screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, screen::TouchView()};
     ctx.pair_seconds = 0;
     ctx.pair_done = false;
     ctx.hub_registered = true;
+    ctx.log_rows = log_rows;
     ctx.beat = beat();
     screen::drawPage(canvas, ctx);
     canvas.pushSprite(&lcd, 0, 0);
@@ -515,15 +518,16 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, fn[i]);
   }
-  // 시각 설정·점검 기록 (사용자 2026-12-26)
+  // 시각 설정·점검 기록·기록 보기 (사용자 2026-12-26). 그림 이름 = 화면_상태
   enum { kKnown, kUnknown };
-  const auto logShot = [&](const char* name, ui::MenuItem item, int time, bool on, uint32_t records, bool fs_ok) {
-    Device d;
+  using ui::LogState;
+  const auto logScene = [&](Device& d, int time, LogState st, uint32_t records, bool fs_ok) {
     d.makeScene(normal);
-    d.snap.log_on = on;
+    d.snap.log_state = st;
+    d.snap.log_session = 3;
     d.snap.log_fs_ok = fs_ok;
     d.snap.log_records = records;
-    d.snap.log_bytes = records * 36;
+    d.snap.log_bytes = records * 32;
     d.snap.log_run_s = records ? 3 * 3600 + 12 * 60 : 0;
     d.snap.log_started_epoch = time == kKnown && records ? d.snap.epoch - d.snap.log_run_s : 0;
     if (time == kUnknown) {
@@ -532,20 +536,83 @@ void test_save_png() {
       d.snap.log_last_epoch = 1798160000 - 86400;
     }
     d.menu.setDeviceStatus(d.snap, d.info.tz_offset_min);
+  };
+  const auto logShot = [&](const char* name, ui::MenuItem item, int time, LogState st, uint32_t records, bool fs_ok) {
+    Device d;
+    logScene(d, time, st, records, fs_ok);
     if (item == ui::MenuItem::kCount) d.openMenu(1000);
     else d.open(item);
     d.drawSnap();
     shot(d, name);
   };
-  logShot("clock", ui::MenuItem::Clock, kKnown, false, 0, true);
-  logShot("clock_unknown", ui::MenuItem::Clock, kUnknown, false, 0, true);
-  logShot("log_off", ui::MenuItem::EventLog, kKnown, false, 0, true);
-  logShot("log_on", ui::MenuItem::EventLog, kKnown, true, 1284, true);
-  logShot("log_on_unknown", ui::MenuItem::EventLog, kUnknown, true, 7, true);
-  logShot("log_stopped", ui::MenuItem::EventLog, kKnown, false, 1284, true);
-  logShot("log_no_fs", ui::MenuItem::EventLog, kKnown, false, 0, false);
-  logShot("menu_end_log_on", ui::MenuItem::kCount, kKnown, true, 1284, true);
-  logShot("menu_end_unknown", ui::MenuItem::kCount, kUnknown, false, 0, true);
+  logShot("clock", ui::MenuItem::Clock, kKnown, LogState::Off, 0, true);
+  logShot("clock_unknown", ui::MenuItem::Clock, kUnknown, LogState::Off, 0, true);
+  logShot("log_off", ui::MenuItem::EventLog, kKnown, LogState::Off, 1284, true);
+  logShot("log_off_empty", ui::MenuItem::EventLog, kKnown, LogState::Off, 0, true);
+  logShot("log_running", ui::MenuItem::EventLog, kKnown, LogState::Running, 1284, true);
+  logShot("log_paused", ui::MenuItem::EventLog, kKnown, LogState::Paused, 1284, true);
+  logShot("log_running_time_unknown", ui::MenuItem::EventLog, kUnknown, LogState::Running, 7, true);
+  logShot("log_no_storage", ui::MenuItem::EventLog, kKnown, LogState::Off, 0, false);
+  logShot("menu_end_log_running", ui::MenuItem::kCount, kKnown, LogState::Running, 1284, true);
+  logShot("menu_end_log_paused", ui::MenuItem::kCount, kKnown, LogState::Paused, 1284, true);
+  logShot("menu_end_time_unknown", ui::MenuItem::kCount, kUnknown, LogState::Off, 0, true);
+
+  // 기록 보기: 짧은 가짜 기록 (오래된 것부터). 필터는 여기서 흉내 (실제 분류는 lib/evlog)
+  using K = ui::LogKind;
+  struct Ev { K kind; uint8_t arg; uint32_t data; uint16_t session, count; uint32_t at; ui::LogFilter group; };
+  const ui::LogFilter gS = ui::LogFilter::Sensor, gI = ui::LogFilter::I2c, gD = ui::LogFilter::Device;
+  const Ev evs[] = {{K::Start, 0, 0, 2, 1, 0, gD}, {K::Wifi, 1, static_cast<uint32_t>(-58), 2, 1, 6, gD}, {K::Line, 0, 1, 2, 1, 400, gI},
+                    {K::Recover, 2, 1 + 2 + 16, 2, 3, 402, gI}, {K::Stop, 0, 0, 2, 1, 900, gD}, {K::Start, 0, 0, 3, 1, 5000, gD},
+                    {K::Err, ui::kScd41, 0, 3, 12, 5210, gS}, {K::Scan, 5, 3, 3, 4, 5211, gI}, {K::Mode, 1, 500, 3, 1, 5211, gI},
+                    {K::State, ui::kScd41, 3, 3, 1, 5230, gS}, {K::Line, 0, 1, 3, 1, 5241, gI}, {K::Recover, 2, 1, 3, 65535, 5242, gI},
+                    {K::Line, 0, 0, 3, 1, 5260, gI}, {K::Restart, ui::kScd41, 0, 3, 1, 5262, gS}, {K::Boot, 9, 57, 3, 1, 6000, gD},
+                    {K::Clock, 0, 0, 3, 1, 6012, gD}, {K::Heap, 0, 83000, 3, 1, 6100, gD}};
+  const auto viewShot = [&](const char* name, int time, int filter, bool oldest, bool empty, int drag) {
+    Device d;
+    logScene(d, time, LogState::Running, 1284, true);
+    d.open(ui::MenuItem::EventLog);
+    const auto tapRect = [&](ui::Rect r) { d.tap(r.x + r.w / 2, r.y + r.h / 2); };
+    tapRect(L::kLogOpen);
+    if (filter) tapRect(L::kLogFilterBtn[filter]);
+    if (oldest) tapRect(L::kLogOldest);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::EventLogView);
+    std::vector<ui::LogRow> all;
+    uint32_t seq = 100;
+    for (const Ev& e : evs) {
+      ui::LogRow r;
+      r.seq = seq++;
+      r.kind = e.kind; r.arg = e.arg; r.data = e.data; r.session = e.session; r.count = e.count;
+      r.boot = e.session == 2 ? 56 : 57;
+      r.uptime_ms = e.at * 1000;
+      r.epoch = time == kKnown ? 1798160000 - 7000 + e.at : 0;
+      if (!empty && (filter == 0 || static_cast<int>(e.group) == filter)) all.push_back(r);
+    }
+    if (!oldest) std::reverse(all.begin(), all.end());
+    ui::LogRows rows;
+    const auto fill = [&] {
+      rows.generation = d.menu.logRequest().generation;
+      rows.offset = d.menu.logRequest().offset;
+      rows.total = static_cast<uint32_t>(all.size());
+      rows.n = 0;
+      for (size_t i = rows.offset; i < all.size() && rows.n < ui::kLogRowsMax; ++i) rows.rows[rows.n++] = all[i];
+      d.menu.setLogRows(rows);
+    };
+    fill();
+    if (drag) d.event(touch::EventType::Drag, 120, 200, -drag);
+    if (d.menu.logRowsWanted(rows)) fill();
+    d.log_rows = &rows;
+    d.drawSnap();
+    d.log_rows = nullptr;
+    shot(d, name);
+  };
+  viewShot("logview_all_newest", kKnown, 0, false, false, 0);
+  viewShot("logview_all_scrolled", kKnown, 0, false, false, 250);
+  viewShot("logview_all_oldest", kKnown, 0, true, false, 0);
+  viewShot("logview_i2c_only", kKnown, 2, false, false, 0);
+  viewShot("logview_sensor_only", kKnown, 1, false, false, 0);
+  viewShot("logview_device_only", kKnown, 3, false, false, 0);
+  viewShot("logview_none", kKnown, 1, false, true, 0);
+  viewShot("logview_time_unknown", kUnknown, 0, false, false, 0);
   // 한 장 모음 (한 줄 5장, 1배)
   const int cols = 5, gap = 6, n = static_cast<int>(g_shots.size()), rows = (n + cols - 1) / cols;
   lgfx::LGFX_Sprite sheet;

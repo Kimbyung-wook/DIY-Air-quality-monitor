@@ -145,9 +145,21 @@ constexpr Rect kRebootRun{40, 200, 160, 44};
 inline Rect clockMinus(int i) { return Rect{84, 28 + i * 40, 36, 26}; }
 inline Rect clockPlus(int i) { return Rect{192, 28 + i * 40, 36, 26}; }
 
-// 점검 기록 (사용자 2026-12-26): [시작]/[종료] 탭 하나, [삭제] 2초 (기기 정보 [공장 초기화]와 같은 자리)
-constexpr Rect kLogToggle{40, 196, 160, 44};
-constexpr Rect kLogErase{40, 266, 160, 34};
+// 점검 기록 (사용자 2026-12-26). 꺼짐: [시작][기록 보기][삭제 2초], 기록 중: [중지][종료][기록 보기], 중지됨: [재시작][종료][기록 보기]
+constexpr Rect kLogStart{16, 184, 208, 38};
+constexpr Rect kLogPause{16, 184, 100, 38};  // [중지] / [재시작]
+constexpr Rect kLogStop{124, 184, 100, 38};
+constexpr Rect kLogOpen{16, 230, 208, 38};
+constexpr Rect kLogErase{40, 280, 160, 34};
+
+// 기록 보기: 종류 4칸, 그 아래 정렬 2칸·건수·한 쪽 위/아래, 목록은 끌어 스크롤 (한 건 두 줄 36px)
+constexpr Rect kLogFilterBtn[4] = {{4, 24, 42, 24}, {50, 24, 72, 24}, {126, 24, 60, 24}, {190, 24, 46, 24}};
+constexpr Rect kLogNewest{4, 52, 50, 24};
+constexpr Rect kLogOldest{58, 52, 62, 24};
+constexpr Rect kLogPageUp{172, 52, 30, 24};
+constexpr Rect kLogPageDown{206, 52, 30, 24};
+constexpr int kLogTop = 80, kLogRowH = 36;
+constexpr int kLogPageRows = (kHeight - kLogTop) / kLogRowH;  // 6
 
 // Wi-Fi [다시 연결], [설정 모드] 2초. 설정 모드(AP) 화면은 [설정 모드 끝내기]
 constexpr Rect kWifiReconnect{12, 262, 100, 36};

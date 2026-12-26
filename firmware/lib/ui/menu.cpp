@@ -83,6 +83,7 @@ Page parentOf(Page p) {
     case Page::Menu: return Page::Main;
     case Page::ThrEdit: return Page::Thresholds;
     case Page::Sleep: return Page::Display;
+    case Page::EventLogView: return Page::EventLog;
     default: return Page::Menu;  // 메뉴의 하위 화면
   }
 }
@@ -200,6 +201,9 @@ Action Menu::onTouch(const touch::Event& ev) {
       } else if (page_ == Page::Sensors || page_ == Page::FontSizes) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
+      } else if (page_ == Page::EventLogView) {
+        scroll_ -= ev.dy;
+        moveLogWindow();
       } else if (page_ == Page::Menu) {
         menu_scroll_ -= ev.dy;
         clampScroll();
@@ -418,10 +422,33 @@ Action Menu::onTap(int x, int y) {
       break;
 
     case Page::EventLog:  // [삭제]는 탭으로 실행 안 함 (2초 누름만)
-      if (!layout::kLogToggle.contains(x, y)) break;
-      if (log_on_) a.type = ActionType::LogStop;
-      else if (logCanStart()) a.type = ActionType::LogStart;
+      if (logCanView() && layout::kLogOpen.contains(x, y)) {
+        go(Page::EventLogView);
+        log_req_.filter = LogFilter::All;
+        log_req_.newest_first = true;
+        reloadLog();
+      } else if (log_state_ == LogState::Off) {
+        if (logCanStart() && layout::kLogStart.contains(x, y)) a.type = ActionType::LogStart;
+      } else if (layout::kLogPause.contains(x, y)) {
+        a.type = log_state_ == LogState::Running ? ActionType::LogPause : ActionType::LogResume;
+      } else if (layout::kLogStop.contains(x, y)) {
+        a.type = ActionType::LogStop;
+      }
       break;
+
+    case Page::EventLogView:
+      for (int i = 0; i < kLogFilterCount; ++i)
+        if (layout::kLogFilterBtn[i].contains(x, y)) {
+          log_req_.filter = static_cast<LogFilter>(i);
+          reloadLog();  // 같은 것을 다시 눌러도 새로 읽음
+          return a;
+        }
+      if (layout::kLogNewest.contains(x, y) || layout::kLogOldest.contains(x, y)) {
+        log_req_.newest_first = layout::kLogNewest.contains(x, y);
+        reloadLog();
+        return a;
+      }
+      return onAdjust(x, y, 1);
 
     case Page::Wifi:
       if (wifi_setup_active_) {
@@ -527,6 +554,13 @@ Action Menu::onAdjust(int x, int y, int mult) {
         break;
       }
       break;
+    case Page::EventLogView: {  // 한 쪽씩, 빠른 반복은 10쪽씩 (기록이 많을 때)
+      const int dir = layout::kLogPageUp.contains(x, y) ? -1 : (layout::kLogPageDown.contains(x, y) ? 1 : 0);
+      if (dir == 0) break;
+      scroll_ += dir * mult * layout::kLogPageRows * layout::kLogRowH;
+      moveLogWindow();
+      break;
+    }
     case Page::ThrEdit:
       if (layout::kThrMinus.contains(x, y)) adjustThreshold(-1, mult);
       else if (layout::kThrPlus.contains(x, y)) adjustThreshold(1, mult);
@@ -661,9 +695,36 @@ void Menu::setDeviceStatus(const Snapshot& s, int tz_offset_min) {
   epoch_ = s.epoch;
   log_last_epoch_ = s.log_last_epoch;
   tz_offset_min_ = tz_offset_min;
-  log_on_ = s.log_on;
+  log_state_ = s.log_state;
   log_fs_ok_ = s.log_fs_ok;
   log_has_data_ = s.log_records > 0 || s.log_bytes > 0;
+}
+
+void Menu::reloadLog() {
+  ++log_req_.generation;
+  log_req_.offset = 0;
+  log_total_ = 0;  // 새로 읽을 때까지 모름
+  scroll_ = 0;
+}
+
+void Menu::moveLogWindow() {
+  const int view = layout::kHeight - layout::kLogTop;
+  const int content = static_cast<int>(log_total_) * layout::kLogRowH;
+  scroll_ = clampi(scroll_, 0, content > view ? content - view : 0);
+  // 보이는 줄 [first, last)와 바로 앞줄 하나(회차 경계 판정)가 읽은 쪽 안에 있으면 그대로
+  const int total = static_cast<int>(log_total_);
+  const int first = clampi(scroll_ / layout::kLogRowH - 1, 0, total);
+  const int last = clampi((scroll_ + view + layout::kLogRowH - 1) / layout::kLogRowH, 0, total);
+  const int off = static_cast<int>(log_req_.offset);
+  if (first >= off && last <= off + kLogRowsMax) return;
+  log_req_.offset = static_cast<uint32_t>(clampi((first + last - kLogRowsMax) / 2, 0, total > kLogRowsMax ? total - kLogRowsMax : 0));
+}
+
+bool Menu::setLogRows(const LogRows& r) {
+  if (page_ != Page::EventLogView || r.generation != log_req_.generation || r.total == log_total_) return false;
+  log_total_ = r.total;
+  moveLogWindow();
+  return true;
 }
 
 bool Menu::menuTimeoutExempt() const {
