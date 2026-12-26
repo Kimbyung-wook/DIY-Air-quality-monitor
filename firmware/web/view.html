@@ -49,6 +49,7 @@ dl{display:grid;grid-template-columns:1fr 1fr;gap:0 24px;margin:14px 0 0;padding
 dl div{display:flex;justify-content:space-between;gap:8px;padding:6px 0;min-width:0}
 dt{color:var(--dim)}dd{margin:0;text-align:right;overflow-wrap:anywhere}
 @media(max-width:479px){dl{grid-template-columns:1fr}}
+@media(max-width:359px){.n i{margin-left:4px;font-size:12px}.n b{margin-right:4px}.t{padding:5px 6px 3px}.v{font-size:40px}}
 @media(min-width:720px){#grid{grid-template-columns:repeat(4,minmax(0,1fr))}canvas{height:300px}}
 </style>
 </head>
@@ -83,7 +84,7 @@ const ITEMS=[
 {k:'hcho',n:'HCHO',u:'ppb',d:0,s:20,j:'hcho_ppb',w:'hcho'},
 {k:'pm4',n:'PM4',u:'ug/m³',d:1,s:10,j:'pm4',w:'pm'}];
 const SENS=[['sen68','SEN68'],['scd41','SCD41'],['sht45','SHT45'],['ze07','ZE07-CO']];
-const STATE={ok:['정상','ok'],warmup:['예열 중','accent'],error:['오류','danger'],missing:['없음','faint']};
+const STATE={ok:['정상','ok'],warmup:['예열 중','accent'],error:['오류','danger'],missing:['없음','danger']};
 const FAULT={nack:'응답 없음',crc:'CRC 오류',timeout:'시간 초과',status:'상태 오류',no_signal:'신호 없음',bad_data:'수신 오류'};
 const WORD=['평소','높음','매우 높음'],LV=['','warn','danger'];
 const POLL=2000,INFO=30000,CONF=300000,STALE=8000,GAP=15000,KEEP=43200;
@@ -216,13 +217,12 @@ function render(){
   clock();dots(Date.now()-lastOk<300);
   if(st)for(const it of ITEMS){
     const o=tile[it.k],v=st[it.j],lv=level[it.k],warm=warmLeft(it),idx=it.k==='voc'||it.k==='nox',ok=isNum(v);
-    let tag='',tc='accent',unit=true;
+    let tag='',tc='accent';
     if(it.w&&learning(it))tag='학습';
-    else if(ok&&!warm&&idx&&thr&&thr[it.k]){tag=WORD[lv];tc=LV[lv]||'ok';unit=false}
+    else if(ok&&!warm&&idx&&thr&&thr[it.k]){tag=WORD[lv];tc=LV[lv]||'ok'}
     else if(ok&&lv){tag=lv>1?'위험':'경고';tc=LV[lv]}
     else if((it.k==='temp'||it.k==='rh')&&(st.temp_source==='sen68'||st.temp_source==='scd41'))tag=st.temp_source.toUpperCase();
     set(o.tag,tag,tc);
-    set(o.u,unit?it.u:'');
     if(warm)set(o.v,'예열 '+Math.floor(warm/60)+':'+p2(warm%60),'v w accent');
     else set(o.v,ok?v.toFixed(it.d):'--','v '+(ok?LV[lv]:'faint'));
   }

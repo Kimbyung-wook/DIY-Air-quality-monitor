@@ -35,19 +35,18 @@ const char* g_fw = "?";
 
 // WebServer는 연결을 하나씩만 잡고, 요청을 안 보내는 연결을 5초(HTTP_MAX_DATA_WAIT) 기다림. 브라우저는 안 쓸 연결을 미리
 // 여는 일이 있어 그동안 허브(제한 시간 5초)와 다른 휴대폰이 밀림 → 기다리는 연결이 또 있으면 1초 뒤 놓아 줌.
-// 요청은 연결하자마자 오므로 (모뎀 절전 지연도 0.3초쯤) 정상 요청은 걸리지 않음
+// 판정과 허브 폴링·구독에 영향 없는 근거는 net::dropIdleConn (test_net). OTA는 다른 소켓(UDP 3232 + 기기가 여는 TCP)이라 무관
 class Server : public WebServer {
  public:
   explicit Server(int port) : WebServer(port) {}
   void dropIdle() {
-    if (_currentStatus != HC_WAIT_READ || millis() - _statusChange < kIdleMs || _currentClient.available() > 0) return;
-    if (!_server.hasClient()) return;
+    if (_currentStatus != HC_WAIT_READ) return;
+    const uint32_t waited = millis() - _statusChange;
+    if (waited < net::kIdleConnMs) return;  // 대부분 여기서 끝남 (소켓 호출 없음)
+    if (!net::dropIdleConn(waited, _currentClient.available() > 0, _server.hasClient())) return;
     _currentClient = WiFiClient();  // 닫힘
     _currentStatus = HC_NONE;
   }
-
- private:
-  static constexpr uint32_t kIdleMs = 1000;
 };
 Server g_server(80);
 DNSServer g_dns;

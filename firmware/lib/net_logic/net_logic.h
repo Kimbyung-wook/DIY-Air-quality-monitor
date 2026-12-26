@@ -278,6 +278,15 @@ Page pageFor(bool ap_active, bool is_get, bool is_post, const char* path);
 // 측정값 화면 응답 머리 (gzip, CSP·nosniff, 캐시 안 함). 길이, cap이 모자라면 0
 size_t buildViewHead(size_t body_len, const char* csp, char* out, size_t cap);
 
+// 쉬는 HTTP 연결 놓기 (0.4.1): 브라우저가 미리 열고 요청을 안 보내는 연결이 WebServer를 5초 붙잡는 것을 막음.
+// 한 바이트도 안 보낸 채 kIdleConnMs가 지났고, 뒤에 기다리는 연결이 있을 때만 놓음.
+// 허브(edge-driver client.lua)는 연결하자마자 머리+본문을 한 번에 보내므로 폴링·구독은 걸리지 않고, 앞의 빈 연결 때문에
+// 기다리는 시간만 5초(허브 제한 시간과 같음) → 1초로 줄어듦. 요청이 일부라도 왔으면 놓지 않음
+constexpr uint32_t kIdleConnMs = 1000;
+inline bool dropIdleConn(uint32_t waited_ms, bool has_data, bool other_waiting) {
+  return waited_ms >= kIdleConnMs && !has_data && other_waiting;
+}
+
 // --- 제한 시간 송신 (0.3.2) --------------------------------------------------------------
 // 메모리가 모자라 lwIP가 송신 버퍼를 못 주면 send()가 EAGAIN을 돌려줌. Arduino WiFiClient::write는 그때
 // select 1초 × 최대 10번을 기다려 loop를 막고, 쌓이면 loop 워치독(5초)으로 재부팅됨 (0.3.1 기기).

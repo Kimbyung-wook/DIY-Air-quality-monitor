@@ -172,6 +172,14 @@ void test_html_escape_and_portal_page() {
 }
 
 // 긴 SSID 30개 (32자, 이스케이프로 늘어나는 글자 포함): 기기 버퍼 6KB를 넘으면 목록만 줄고 꼬리는 남음 (D5)
+void test_drop_idle_conn_only_when_silent_and_others_wait() {
+  TEST_ASSERT_FALSE(dropIdleConn(0, false, true));
+  TEST_ASSERT_FALSE(dropIdleConn(999, false, true));      // 모뎀 절전으로 늦은 요청 (0.3초쯤)
+  TEST_ASSERT_TRUE(dropIdleConn(1000, false, true));      // 브라우저가 미리 연 빈 연결
+  TEST_ASSERT_FALSE(dropIdleConn(4000, false, false));    // 기다리는 연결이 없으면 원래대로 5초
+  TEST_ASSERT_FALSE(dropIdleConn(4000, true, true));      // 허브 폴링·구독: 요청이 조금이라도 왔으면 안 놓음
+}
+
 void test_portal_page_many_long_ssids_keeps_tail() {
   static char names[30][33];
   ScanEntry nets[30];
@@ -586,6 +594,7 @@ int main(int, char**) {
   RUN_TEST(test_sensor_error_watcher_reports_transitions_only);
   RUN_TEST(test_token_reset_reason_ap_name);
   RUN_TEST(test_html_escape_and_portal_page);
+  RUN_TEST(test_drop_idle_conn_only_when_silent_and_others_wait);
   RUN_TEST(test_portal_page_many_long_ssids_keeps_tail);
   RUN_TEST(test_ap_password_digits_and_rejects_biased_tail);
   RUN_TEST(test_ap_password_each_digit_reachable);

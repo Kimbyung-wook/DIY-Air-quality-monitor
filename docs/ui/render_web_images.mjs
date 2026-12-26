@@ -81,6 +81,13 @@ try {
     await mode(m); await open(); t = await text();
     check(`${m}: ${words.join(', ')}`, words.every(x => t.includes(x))); await shot('phone_' + m);
   }
+  const units = () => js("[...document.querySelectorAll('.t')].filter(b=>/VOC|NOx/.test(b.innerText)).every(b=>b.children[1].textContent==='지수')");
+  for (const m of ['normal', 'alert', 'warmup', 'null']) { await mode(m); await open(); check(`${m}: VOC·NOx 단위 지수`, await units()); }
+  await mode('missing'); await open();
+  check('없음 = 붉은 글자와 붉은 X', await js("document.querySelectorAll('#sens .danger').length===2&&document.querySelectorAll('.n b.x').length===1"));
+  await size(320, 640);
+  await mode('alert'); await open(); check('320px 경고: 칸 안에 들어감', await js("[...document.querySelectorAll('.t')].every(b=>b.scrollWidth<=b.clientWidth)"));
+  await size(390, 844);
   await mode('null'); await pick('CO2'); check('null 그래프: 오류 없음', errors.length === 0);
   await mode('down'); await open(); await sleep(3000);
   t = await text(); check('처음부터 끊김', t.includes('연결 끊김') && t.includes('값을 받지 못함')); await shot('phone_never');
