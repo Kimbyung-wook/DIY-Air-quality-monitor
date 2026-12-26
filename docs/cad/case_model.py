@@ -167,6 +167,15 @@ def extrude_poly(poly, thickness, plane):
     return bd.Location(plane) * part
 
 
+SOLDER_BUMP = 0.7   # TFT 구멍 앞면 납땜 돌기 높이 (생성기 문구 "돌기를 0.7 이하로 다듬고", 가정)
+
+
+def tft_riser(g, top):
+    """직접 납땜 TFT 선이 지지판을 넣는 동안 위로 나가 있는 자리 (선 다발 X·Z 그대로, 다발 아래 끝 ~ top). 검사용, 조립 모델에는 없음."""
+    by0, _by1, bh = g.TFT_BUNDLE
+    return box(g._hc - 6.5 * 2.54 - g.WIRE_D / 2, g._hc + 6.5 * 2.54 + g.WIRE_D / 2, by0, top, g.Z_TFT_BACK, g.Z_TFT_BACK + bh)
+
+
 def box(x0, x1, y0, y1, z0, z1):
     return bd.Pos((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2) * bd.Box(x1 - x0, y1 - y0, z1 - z0)
 
@@ -244,9 +253,20 @@ def build(g, mode="real", jumper=False):
     hx = g.TFT_X0 + g.TFT_W / 2
     half = 14 * 2.54 / 2
     pr = g._pin_row
-    add("TFT 핀헤더", box(hx - half, hx + half, pr - 1.27, pr + 1.27, g.Z_TFT_BACK, g.Z_TFT_BACK + g.TFT_HDR_H), "tft", "#212121")
     z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
-    if jumper:   # 핀 자르지 않음 (PIN_FULL), 점퍼 하우징이 덮음
+    if getattr(g, "TFT_SOLDER", False):
+        # 생성기 238e0d6 (사용자 2026-12-26 "핀헤더 다 뽑고 연선으로 다 땜해서 연결"): 핀헤더 없음. 구멍 앞면 납땜 돌기 (0.7 이하로 다듬음, 생성기 문구)
+        # + PCB 뒷면 위 선 다발 TFT_BUNDLE (14가닥 4 × 4, 첫 굽힘 1.1 + 다발 4.4). 두 고정 사이 남는 선 (TFT_FREE)은 모양 없음 (늘어지는 선)
+        for k in range(14):
+            x = g._hc + (k - 6.5) * 2.54
+            add(f"TFT 납땜 돌기 {k + 1:02d}", cyl(x, pr, g.Z_TFT_PCB - SOLDER_BUMP / 2, 0.8, SOLDER_BUMP, "z"), "tft", "#b0bec5")
+        by0, by1, bh = g.TFT_BUNDLE
+        add("TFT 선 다발", box(g._hc - 6.5 * 2.54 - g.WIRE_D / 2, g._hc + 6.5 * 2.54 + g.WIRE_D / 2, by0, by1, g.Z_TFT_BACK, g.Z_TFT_BACK + bh), "tft", "#455a64")
+    elif True:
+        add("TFT 핀헤더", box(hx - half, hx + half, pr - 1.27, pr + 1.27, g.Z_TFT_BACK, g.Z_TFT_BACK + g.TFT_HDR_H), "tft", "#212121")
+    if getattr(g, "TFT_SOLDER", False):
+        pass
+    elif jumper:   # 핀 자르지 않음 (PIN_FULL), 점퍼 하우징이 덮음
         add("TFT 핀 (긴 핀)", box(hx - half + 0.95, hx + half - 0.95, pr - 0.32, pr + 0.32, z_hdr, z_hdr + g.PIN_FULL), "tft", "#ffd54f")
         for k in range(14):   # 하우징 하나씩 (T01~T14, ▲ 핀 1 = 왼쪽 가정): 뷰어가 차례로 꽂음 (사용자 2026-12-12)
             x0 = hx - 7 * g.DUPONT_W + k * g.DUPONT_W
@@ -355,6 +375,8 @@ def intended(a, b):
     s = {a.name, b.name}
     if "USB-C 플러그 몸통" in s and "NodeMCU-32S" in s:
         return "플러그 ↔ 리셉터클 (꽂힘)"
+    if any(n.startswith("TFT 납땜 돌기") for n in s) and any(n.startswith("테이프 TFT ↔ 앞벽") for n in s):
+        return "허용: 생성기 238e0d6 문구대로 테이프는 구멍 줄을 비우고 붙임 (foam_tapes 자리는 구멍 줄을 안 비움 → 도면 쪽 확인)"
     if any(n.startswith("TFT 점퍼") for n in s) and any(n.startswith("TFT 핀") for n in s):
         return "점퍼 ↔ 핀 (꽂힘)"
     if any(n.startswith("ZE07 핀") for n in s) and "판2" in s:

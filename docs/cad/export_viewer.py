@@ -176,7 +176,8 @@ def wires3d(g):
     yfan = (g.WALL_R[2] + ymcu) / 2                # 통로 아래 끝에서 갈라지는 높이 (격벽 아래 ↔ NodeMCU 위)
     P = 1.2                                        # 다발 피치 (선 지름 1.1)
     zfront = zmcu - 1.0                            # NodeMCU 앞을 지나는 높이
-    park = ca.jumper_park(g)
+    solder = getattr(g, "TFT_SOLDER", False)
+    park = None if solder else ca.jumper_park(g)
     zcap = g.Z_P1 - g.TAPE_T - max(c[3] - c[2] for c in g.CAPS_P1)   # 1000µF 앞 끝 (가로로 누운 캡 지름)
     j1 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J1"]
     j3 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J3"]
@@ -189,7 +190,12 @@ def wires3d(g):
         yh = ynot + 1.0
         zh = zje + 1.5 + l * P                     # 컷아웃 안 가로 구간 (층마다 Z 다름)
         pts = [[x, pr, zje], [x, pr, zh], [x, yh, zh], [gx, yh, zh], [gx, yh, gz], [gx, yfan, gz]]
-        pk = park[k]
+        if solder:   # 생성기 238e0d6: 구멍 → PCB 뒷면 위 선 다발 (4 × 4, 층마다 Y·Z) → 뒤로 → 컷아웃 → 통로 (남는 선 TFT_FREE의 접힘은 안 그림)
+            by0, by1, bh = g.TFT_BUNDLE
+            yb = by0 + 0.55 + (k // 4) * 1.1
+            zb = g.Z_TFT_BACK + 1.1 + 0.55 + (k % 4) * 1.1
+            pts = [[x, pr, g.Z_TFT_BACK], [x, yb, zb], [x, yb, zh], [x, yh, zh], [gx, yh, zh], [gx, yh, gz], [gx, yfan, gz]]
+        pk = park[k] if park else (0, 0, 0)
         p0 = [x + pk[0], pr + pk[1], zje + pk[2]]    # 늘어진 하우징 뒤 끝 (단계 4, 단계 5 꽂기 전)
         head_park = [p0, [gx, g.IH + 1.0, zh], [gx, yh + 0.5, zh]]   # 앞 3점만 다름 (뷰어가 꽂는 동안 바꿈)
         if row == "LANE":                           # 격벽 아래 → 5V 캡 앞을 지나 오른쪽 선 컷아웃 → 레인 칸 4 (오른쪽에서 꽂음)
@@ -213,7 +219,7 @@ def wires3d(g):
             pts += [[gx, yfan, zfront], [xv, yfan, zfront], [xv, yv, zfront], [px, yv, zfront], [px, py, zfront], [px, py, pad1]]
         W.append(dict(id=f"T{k + 1:02d}", name=f"TFT {pn} → " + ("레인 칸 4 " + mp if row == "LANE" else f"NodeMCU IO{mp}" if mp.isdigit() else f"NodeMCU {mp.split('@')[0]}"),
                       net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=pts,
-                      park=head_park + pts[3:], hid=f"TFT 점퍼 하우징 T{k + 1:02d}"))
+                      **(dict(solder=True) if solder else dict(park=head_park + pts[3:], hid=f"TFT 점퍼 하우징 T{k + 1:02d}"))))
     for w in W:
         w["len"] = round(plen(w["pts"]), 1)
     return W
@@ -366,7 +372,7 @@ def main():
         print(f"캐시에서 HTML {os.path.getsize(a.out) / 1e6:.2f} MB")
         return
     g = cm.load_gen(a.rev, a.gen)
-    jumper = g.TFT_JUMPER
+    jumper = g.TFT_JUMPER and not getattr(g, "TFT_SOLDER", False)
     mode = "master" if a.master else "real"
     items = cm.build(g, mode=mode, jumper=jumper)
     groups = {}
@@ -391,7 +397,7 @@ def main():
                        **({"shape": panel_json(it)} if it.poly is not None else {})) for k, it in enumerate(vitems)],
         "steps": [dict(title=t, group=gr, path=p if not isinstance(p, dict) else None, paths=p if isinstance(p, dict) else None,
                        memo=m, hold=ca.HOLDS.get(gr, []) if gr else []) for t, gr, p, m in steps],
-        "park": dict(zip([f"TFT 점퍼 하우징 T{k + 1:02d}" for k in range(14)], ca.jumper_park(g))),
+        "park": {} if getattr(g, "TFT_SOLDER", False) else dict(zip([f"TFT 점퍼 하우징 T{k + 1:02d}" for k in range(14)], ca.jumper_park(g))),
         "wires": W,
     }
     if has_jig:   # 테이프 붙이기 단계: 패널 어셈블리 단계 바로 앞 (사용자 2026-12-13 "문서와 애니메이션도 업데이트")

@@ -80,6 +80,12 @@ def results_md(report, render_prefix="render/", tag=""):
             d = report["fold_min"]
             a(f"- 테이프 힌지 2를 접는 동안 (0~90°) 판3 부품 ↔ 판2 부품 가장 가까운 거리: {d[0]:.2f} ({d[1]} ↔ {d[2]}, {d[3]}°, 근사 회전축)")
         a("")
+    if "solder" in report:
+        a("### 직접 납땜 TFT 거리 (생성기 238e0d6 tft_solder_check와 비교)")
+        a("")
+        for k, v in report["solder"].items():
+            a(f"- {k}: {v[0]:.2f} ({v[1]})")
+        a("")
     fh = report["fold"]
     a("### (b') 테이프 힌지 2 (판2–판3) 접기, 근사")
     a("")

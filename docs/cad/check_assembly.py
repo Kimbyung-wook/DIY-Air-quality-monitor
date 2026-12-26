@@ -148,6 +148,35 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     return hits
 
 
+def solder_clear(items, g):
+    """직접 납땜 TFT 거리: 지지판 홈 ↔ 위로 나간 선 (PLATE_DROP 높이로 지날 때), 판1 ↔ 선 다발 (최종), 납땜 돌기 ↔ 앞벽."""
+    by = {i.name: i for i in items}
+    plate = by["TFT"] if "TFT" in by else next(i for i in items if i.group == "plate" and i.kind == "panel")
+    pth, _up, dz_low = solder_plate_path(g)
+    riser = cm.tft_riser(g, g.IH + 30)
+    out = {}
+    # 지지판을 PLATE_DROP 높이로 앞으로 미는 구간 (dz_low → 0): 홈 바닥·옆 ↔ 위로 나간 선
+    best = (99.0, "")
+    for t in [k / 10 for k in range(11)]:
+        d = bd.Pos(0, g.PLATE_DROP, dz_low * (1 - t)) * plate.shape
+        dd = d.distance_to(riser)
+        best = min(best, (dd, f"앞으로 미는 중 {t:.1f}"))
+    out["지지판 홈 ↔ 위로 나간 선 (PLATE_DROP 높이로 미는 동안)"] = best
+    d = bd.Pos(0, g.PLATE_DROP, 0) * plate.shape
+    out["지지판 다 민 뒤 (내리기 전) 홈 ↔ 선 다발"] = (d.distance_to(by["TFT 선 다발"].shape), "PLATE_DROP 높이")
+    x0s, x1s = g.PIN_SLOT[0], g.PIN_SLOT[1]
+    xs0, xs1 = g._hc - 6.5 * 2.54, g._hc + 6.5 * 2.54
+    out["지지판 홈 옆 ↔ 끝 선 (홈 도면 폭 기준)"] = (min(xs0 - g.WIRE_D / 2 - x0s, x1s - xs1 - g.WIRE_D / 2), f"홈 X {x0s:.2f}~{x1s:.2f}")
+    out["지지판 홈 바닥 (PLATE_DROP 높이) ↔ 선 다발 아래 (도면 값)"] = (g.TFT_BUNDLE[0] - (g.PIN_SLOT[2] + g.PLATE_DROP), "도면 홈 바닥")
+    out["최종 지지판 ↔ 선 다발"] = (plate.shape.distance_to(by["TFT 선 다발"].shape), "최종")
+    p1 = [i for i in items if i.group == "bundle" and i.kind not in ("tape",)]
+    out["판1 부품·판 ↔ 선 다발 (최종)"] = min((i.shape.distance_to(by["TFT 선 다발"].shape), i.name) for i in p1)
+    fw = [i for i in items if i.name == "앞벽"]
+    out["납땜 돌기 ↔ 앞벽"] = min((b.shape.distance_to(fw[0].shape), b.name) for b in items if b.name.startswith("TFT 납땜 돌기"))
+    out["TFT PCB 앞면 ↔ 앞벽"] = (by["TFT PCB"].shape.distance_to(fw[0].shape), "테이프 두께")
+    return out
+
+
 def fold_min(items, g, angles=range(0, 91, 5)):
     """접는 동안 판3 부품 (판·테이프 빼고) ↔ 판2 부품 (판·테이프 빼고) 최소 거리. 0° = 접힌 상태, fold_check와 같은 근사 회전축."""
     p3 = [i for i in items if cm.on_p3(i.name) and i.kind not in ("panel", "tape")]
@@ -211,7 +240,7 @@ def wire_path_check(g, static, path, jumper):
     sb = [(s, np.array(bbox(s.shape)[:3]), np.array(bbox(s.shape)[3:])) for s in static]
     hits = {}
     for w in W:
-        if w.get("hid") and not jumper:
+        if (w.get("hid") and not jumper) or w.get("solder"):   # 직접 납땜 TFT 선은 TFT ↔ 판1 사이 늘어지는 선 → 패널 어셈블리와 같이 못 옮김
             continue
         P = np.array(_resample(w.get("park") or w["pts"]))     # (N, 3)
         r = w["r"]
@@ -232,6 +261,30 @@ def wire_path_check(g, static, path, jumper):
     return hits
 
 
+def solder_plate_path(g):
+    """직접 납땜 TFT의 지지판 경로 (생성기 tft_solder_check ①): 열린 뒷면 뒤에서 up 들고 앞으로 → 첫 옆벽 뚜껑 탭 앞에서 PLATE_DROP 높이 → 끝까지 앞으로 → 내림."""
+    up = g.TW + 0.2 + g.PLATE_DROP
+    lid_tab = min(z0 for z0, _z1 in g.FJ_SIDE_LID if z0 > g.Z_PLATE_F)
+    dz_low = lid_tab - 0.1 - g.TP - g.Z_PLATE_F           # 이 앞에서만 낮춤 (지지판 앞면 Z = z_low)
+    dz0 = g.Z_P3 + g.TP + 5.0 - g.Z_PLATE_F               # 시작: 지지판 앞면이 뒷면 (판3 자리) 밖 5
+    return [(0, up, dz0), (0, up, dz_low), (0, g.PLATE_DROP, dz_low), (0, g.PLATE_DROP, 0), (0, 0, 0)], up, dz_low
+
+
+def solder_steps(g):
+    """생성기 238e0d6 (사용자 2026-12-26 TFT 핀헤더 뽑고 연선 직접 납땜): TFT와 판1이 선으로 이어진 채 조립."""
+    pth, up, dz_low = solder_plate_path(g)
+    return [
+        ("1 상자 (앞벽·옆벽·바닥 접착)", "box", None, "핑거 조인트 끼워 접착. 경로 검사 없음 (최종 겹침만)"),
+        ("2 TFT (선이 판1과 이어진 채): 위에서 내려 유리를 개구부에 (앞으로 3.5)", "tft",
+         [(0, 100, g.GLASS_IN + 0.5), (0, 0, g.GLASS_IN + 0.5), (0, 0, 0)], f"패널 어셈블리는 상자 위에 들고 있음. 유리 앞면을 앞벽 안쪽 0.5 뒤에서 내림 → 앞으로 {g.GLASS_IN + 0.5:g}"),
+        (f"3 지지판: 열린 뒷면에서 {up:.1f} 들고 앞으로 → {g.PLATE_DROP:g} 높이로 끝까지 → 내림", "plate", pth,
+         f"선 다발이 TFT에서 위로 나가 있어 위에서 못 내림 → 뒤에서. 지지판 앞면 Z {g.Z_PLATE_F + dz_low:.1f}부터 {g.PLATE_DROP:g} 높이 (생성기 tft_solder_check ①). 위로 나간 선은 홈 안"),
+        ("4 패널 어셈블리: 위에서 곧게 내림", "bundle", [(0, 110, 0), (0, 0, 0)], "핀이 없어 띄우지 않고 곧게 (~~뒤로 띄워 내리다가 앞으로~~)"),
+        ("5 남는 TFT 선을 격벽 왼쪽 통로에 접어 넣음", None, None, "두 고정 사이 남는 선 (생성기 TFT_FREE) — 늘어지는 선이라 모양 없음, 검사 없음"),
+        ("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
+        ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)")]
+
+
 def assembly_steps(g, groups, jumper):
     """조립 순서 단계 → ([(제목, 그룹, 경로 [(dx, dy, dz) …] | None, 메모)], 패널 어셈블리 뒤로 물리는 거리).
     경로 = 움직이는 그룹의 최종 자리에서 떨어진 거리, 마지막은 (0, 0, 0). 그룹 끝 '*' = 참고 경로 (조립 순서 아님)."""
@@ -239,6 +292,8 @@ def assembly_steps(g, groups, jumper):
     z_hdr = g.Z_TFT_BACK + g.TFT_HDR_H
     if jumper:
         dz_plate = z_hdr + g.PIN_FULL + 0.5 - g.Z_PLATE_F
+    if getattr(g, "TFT_SOLDER", False):
+        return solder_steps(g), 0.0
     steps = [
         ("1 상자 (앞벽·옆벽·바닥 접착)", "box", None, "핑거 조인트 끼워 접착. 경로 검사 없음 (최종 겹침만)"),
         ("2 TFT: 위에서 내려 유리를 개구부에 (앞으로 3.5)", "tft",
@@ -297,7 +352,7 @@ def assembly_steps(g, groups, jumper):
 def run(args):
     t0 = time.time()
     g = cm.load_gen(args.rev, args.gen)
-    jumper = g.TFT_JUMPER if args.jumper is None else args.jumper
+    jumper = (g.TFT_JUMPER and not getattr(g, "TFT_SOLDER", False)) if args.jumper is None else args.jumper
     mode = "master" if args.master else ("drawn" if args.drawn else "real")
     items = cm.build(g, mode=mode, jumper=jumper)
     print(f"생성기 {g.CAD_SOURCE}, 모양 {mode}, 점퍼 {jumper}, 부품 {len(items)}개, {time.time() - t0:.1f} s")
@@ -329,6 +384,8 @@ def run(args):
             continue
         mov = groups.get(grp.rstrip("*"), [])
         stat = [i for i in placed if i.group != grp.rstrip("*")]
+        if grp == "plate" and getattr(g, "TFT_SOLDER", False):   # 위로 나간 TFT 선 (판1은 상자 위) — 다발 X·Z 그대로 상자 위 끝 + 30까지
+            stat = stat + [cm.Item("TFT 선 (위로 나감)", cm.tft_riser(g, g.IH + 30), "tft", "#455a64")]
         if isinstance(path, dict):          # 부품마다 경로 (단계 5 점퍼 하우징)
             hits = {}
             for m in mov:
@@ -425,6 +482,10 @@ def run(args):
             print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
             for (m, s_), h in h3.items():
                 print(f"     [{path_verdict(h, finmap.get((m, s_)))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+    if getattr(g, "TFT_SOLDER", False):
+        report["solder"] = solder_clear(items, g)
+        for k, v in report["solder"].items():
+            print(f"     직접 납땜 {k}: {v[0]:.2f} ({v[1]})")
     # 접기 (근사)
     fh = fold_check(items, g)
     report["fold"] = fh
