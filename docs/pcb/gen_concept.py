@@ -194,8 +194,9 @@ SMT_SCD = [(*c, "solid") for c in (SCD_CHIP_SITE, SCD_0R)]
 GH_ITEM = (*GH_SITE, "solid")
 # 변형 이름 → (채우는 것, 그 변형에서 비우는 자리)
 VARIANTS = {
-    "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), STACK_BO, SIDE_BO, SCD_BO, ZE07, QT1, QT2, QT3],       # 안 A2: QT1 ← SHT45, QT2 ← SEN6x 보드. SEN68은 SEN6x 보드 GH로 (PCB GH J10은 비움)
-               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SCD_SOCK, SWAP, SGP[:5], GH_SITE[:5]]),
+    "ALT_BO": ([("SEN68 (뒷벽)", *SEN_AREA), STACK_BO, SIDE_BO, SCD_MOD, (*SCD_SOCK, "solid"), ZE07, QT1, QT2, QT3],       # 안 A2: QT1 ← SHT45, QT2 ← SEN6x 보드. SEN68은 SEN6x 보드 GH로 (PCB GH J10은 비움)
+               # SCD41 = 보유 모듈, J11 소켓 (핀헤더)·QT3 (붙은 QT 선) 둘 다 실장, 하나만 꽂음 (2026-12-26). ~~SCD_BO (Adafruit 5190)~~는 바꿔 쓸 때
+               [SHT_CHIP_SITE, SHT_0R, SCD_CHIP_SITE, SCD_0R, SWAP, SGP[:5], GH_SITE[:5]]),
     "ALT_SMT": ([("SEN68 (뒷벽)", *SEN_AREA), ZE07] + SMT + SMT_SCD + [(*c, "solid") for c in CHIP_C[:2]], [SCD_SOCK, SWAP, QT1[:5], QT2[:5], QT3[:5]]),
     "BASE_BO": ([("SEN63C (뒷벽)", *SEN_AREA), SHT_SGP_BO, ZE07, QT1, QT2, ZE08, ZE08_CN, GH_ITEM],
                 [SHT_CHIP_SITE, SHT_0R, SGP[:5]]),
@@ -294,6 +295,9 @@ def overlaps():
         out += [q for q in pairs(k, items) if not (under and q.endswith(f"{SCD_BO[0]} × QT3"))]
         # 바꿈 자리는 뒷벽만 열면 손이 닿아야 함 (뒷벽에 붙은 SEN6x는 같이 빠짐)
         out += [f"{k}: {w[0]} 가려짐 ({i[0]})" for w in SWS + UART_SW for i in items if "뒷벽" not in i[0] and hit(w, i)]
+    # 보유 SCD41 모듈 (2026-12-26 기본): 소켓 위에 얹는 것이 정상. ⇄QT3 (JP6·JP7, 기본 이어짐)은 모듈 오른쪽 끝과 0.2 겹치나
+    # 모듈은 빼거나 (A) 테이프를 떼면 (B) 손이 닿음 → 겹침에서 뺌
+    out = [o for o in out if o not in (f"ALT_BO: {SCD_MOD[0]} × {SCD_SOCK[0]}", f"ALT_BO: ⇄QT3 가려짐 ({SCD_MOD[0]})")]
     if hit(SCD_MOD, ("SEN68", *SEN_AREA)):
         out.append("SCD41 모듈 × SEN68")
     return out
@@ -634,7 +638,7 @@ def back(kind, title):
     for i, t in enumerate(("앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리",
                            "QT1~3 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). 모두 3.3V",
                            "GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)",
-                           "1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리")):
+                           "1×4 소켓 = 보유 SCD41 모듈 (핀헤더, QT3과 하나만)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리")):
         o.append(text(0, IN_H + 5 + i * 4, t, 10, "start", 30, 60))
     o.append("</svg>")
     return zoom("\n".join(o), 1.8)

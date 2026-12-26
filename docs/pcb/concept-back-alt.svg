@@ -12,8 +12,10 @@
 <text x='76.0' y='439.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(뒷벽)</text>
 <rect x='138.0' y='358.5' width='13.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='144.5' y='426.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드 (뒷벽 SEN68 옆면에 세움)</text>
-<rect x='32.5' y='61.1' width='127.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
-<text x='96.0' y='98.1' font-size='8.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 보드 (Adafruit 5190)</text>
+<rect x='63.0' y='83.9' width='66.0' height='111.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='96.0' y='143.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 모듈</text>
+<rect x='70.5' y='181.1' width='51.0' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>
+<text x='96.0' y='191.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>1×4 소켓</text>
 <rect x='34.0' y='203.0' width='112.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='90.0' y='270.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>ZE07 (2.0 소켓)</text>
 <rect x='35.0' y='333.0' width='34.0' height='22.0' fill='none' stroke='black' stroke-width='1.6'/>
@@ -30,8 +32,6 @@
 <text x='96.0' y='145.7' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 칩</text>
 <rect x='50.5' y='119.5' width='18.5' height='29.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='59.8' y='137.2' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>0Ω</text>
-<rect x='70.5' y='181.1' width='51.0' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='96.0' y='190.4' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>1×4 소켓</text>
 <rect x='157.5' y='195.5' width='61.5' height='19.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='188.2' y='208.2' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>바꿈 자리</text>
 <rect x='131.0' y='415.0' width='19.0' height='30.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
@@ -124,5 +124,5 @@
 <text x='30.0' y='515.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리</text>
 <text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>QT1~3 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). 모두 3.3V</text>
 <text x='30.0' y='555.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)</text>
-<text x='30.0' y='575.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리</text>
+<text x='30.0' y='575.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (핀헤더, QT3과 하나만)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리</text>
 </svg>

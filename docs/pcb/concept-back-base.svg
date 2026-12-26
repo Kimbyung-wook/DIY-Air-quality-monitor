@@ -107,5 +107,5 @@
 <text x='30.0' y='515.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>앞에서 비춰 본 좌표 (X 방향은 앞면 그림과 같음). 파선 작은 칸 = 이 변형에서 비우는 자리</text>
 <text x='30.0' y='535.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>QT1~3 = STEMMA QT: 센서 보드를 꽂는 4핀 케이블 커넥터 (전원·GND·SDA·SCL). 모두 3.3V</text>
 <text x='30.0' y='555.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>GH = SEN68·SEN63C의 6핀 케이블을 바로 꽂는 커넥터 (늘 실장). 동그라미 = 볼트 구멍 (겹친 두 곳은 ZE08과 같이 씀)</text>
-<text x='30.0' y='575.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (2순위)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리</text>
+<text x='30.0' y='575.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>1×4 소켓 = 보유 SCD41 모듈 (핀헤더, QT3과 하나만)과 그 바꿈 자리, ⇄ = SDA↔SCL 바꿈, ⇄07·08 = TXD↔RXD, 빗금 = 격벽 자리</text>
 </svg>

@@ -33,7 +33,7 @@ def pcb(v):
     out = {}
     for p in g.P.parts:
         if p["bom"] and v in p["fit"]:
-            nm, a, m = PADS["QT" if p["val"].startswith("QT") else p["val"]]
+            nm, a, m = ("J11 전원 0Ω (R28·R29)", 2, 2) if p["ref"] in ("R28", "R29") else PADS["QT" if p["val"].startswith("QT") else p["val"]]
             q = out.setdefault(nm, [0, 0, 0])
             q[0] += 1; q[1] += a; q[2] += m
     out["화면 모듈의 1×4 핀헤더 (사용자 결정)"] = [1, 4, 2]
