@@ -159,11 +159,11 @@
 | REQ-HW-05 | DES-HW-01 | DEC-HW-10, DEC-HW-13 | docs/draft/v3/fold-panel-top.svg·docs/draft/v3/case-fold-assembly.svg (뒷벽 없이 판 3 개구부 (옛 창)) | R | VER-HW-05 (R) | 설계 초안 5[^hw-05] |
 | REQ-HW-06 | DES-HW-02 | DEC-HW-26 | src/display/lgfx_config.h | H | VER-HW-06 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, ST7789 화면 aqmon-2d70 책상 위, 케이스 장착 미확인, 2026-12-23) |
 | REQ-HW-07 | DES-HW-01, DES-HW-10 | DEC-HW-14, DEC-HW-25 | docs/draft/v3/fold-panel-top.svg | M | VER-HW-07 (M) | 설계 초안 5[^hw-07] |
-| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19 | docs/gen_fold_case_draft.py plate_path_check·tft_jumper_check·bundle_pin_check·ZE07 6번 핀 쪽 기울기 (틈 차이 0.5, a690755), 세운 SEN6x 보드 GH 자리·QT 플러그 ↔ ZE07·SEN68 선 출구·내리기·접기 (4dd5ad2), docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
+| REQ-HW-08 | DES-HW-15, DES-HW-08, DES-HW-09, DES-HW-16 | DEC-HW-24, DEC-PCB-19, DEC-HW-28 | docs/gen_fold_case_draft.py plate_path_check·tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check·ZE07 6번 핀 쪽 기울기 (틈 차이 0.5, a690755), 세운 SEN6x 보드 GH 자리·QT 플러그 ↔ ZE07·SEN68 선 출구·내리기·접기 (4dd5ad2), docs/cad/check_assembly.py (c893f4f: 부품 간섭 0, 경로 2~7 ok, 단계 4 뒤로 0.5), docs/cad/assembly-viewer.html | A | VER-HW-08 (A, H) | 설계 |
 | REQ-HW-09 | DES-HW-15 | DEC-HW-15, DEC-HW-24 | docs/build-manual.md §5.7, docs/review/assembly/, docs/cad/assembly-viewer.html | R | VER-HW-09 (R, H) | 설계 |
 | REQ-HW-10 | DES-HW-08 | DEC-HW-16 | docs/draft/v3/case-fold-assembly.svg (옆벽) | R | VER-HW-10 (R) | 설계 |
 | REQ-HW-11 | DES-HW-01, DES-HW-12 | DEC-HW-22 | docs/draft/v3/case-fold-assembly.svg (앞벽 개구부) | R | VER-HW-11 (R, H) | 설계 |
-| REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23, DEC-HW-25 | tft_jumper_check·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A | VER-HW-12 (A, H) | 설계 |
+| REQ-HW-12 | DES-HW-09, DES-HW-08, DES-HW-17 | DEC-HW-11, DEC-HW-23, DEC-HW-25, DEC-HW-28 | tft_solder_check (238e0d6 TFT 연선 직접 납땜, DEC-HW-28, ~~tft_jumper_check~~)·bundle_pin_check, docs/wiring-harness.md, docs/cad/wire-lengths.md, docs/review/assembly/04~13 | A | VER-HW-12 (A, H) | 설계 |
 | REQ-HW-13 | DES-HW-11, DES-HW-12 | DEC-HW-13 | 생성기 EXT 3.5, docs/review/clearances/12 | R | VER-HW-13 (R, H) | 설계 |
 | REQ-HW-14 | DES-HW-13, DES-HW-16, DES-FAB-11 | DEC-HW-21 | fab_check·dxf_readback, docs/cad/case_model.py real_2d (계획) | R | VER-HW-14 (R) | 설계 (계획 포함) |
 | REQ-HW-15 | DES-HW-10, DES-HW-17 | DEC-HW-13, DEC-HW-25 | wiring_check (판1 교차 4), docs/review/assembly/12·13 | R | VER-HW-15 (R, H) | 설계 |

@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-26 새 결정 DEC-HW-28: 손 케이스 TFT는 핀헤더를 뽑고 28AWG 연선 직접 납땜 (~~듀폰 점퍼~~, DEC-HW-23 일부 폐기·DEC-HW-11 표시), 컷아웃·지지판 홈·격벽 그대로, 선 고정 두 곳·다발 5.5 이내, 조립 순서 (지지판 열린 뒷면에서), 자를 길이 145~215. DES-HW-01·09·15·17, 추적표 238e0d6·tft_solder_check. 도면 계산·실물 확인 전, REQ-HW-09·12는 사용자 승인 중이라 안 고침 (사용자 "점퍼핀이 그렇게 부드럽지 않아서 … 땜이 떨어져나가더라구", HW PM 전달) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 SCD41 연결 때 I2C가 멈추던 문제의 유력한 원인 = SDA·SCL 핀 사이 간헐 접촉 (땜 자리, 확정 아님): 핀 사이를 벌린 뒤 네 센서 41분 SCD41 81회 성공, NACK·CRC·버스 복구·선 LOW 0 (REQ-SEN-10 부분). SCD41 자가 진단 1회 실패 없음 (REQ-SEN-18 부분) (SW PM 전달) — 문서 영향: docs/sensors.md, docs/VERIFY_LOG.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-26 새 결정 DEC-SYS-05: 수작업 안 (v2)과 PCB 보드 안을 함께 진행, 두 안의 도면·문서를 모두 최신으로, 거버·주문·업체 연락은 사용자 승인 뒤 (사용자 "수제작과 PCB 모두 병행할꺼니까 물어보지 않아도 되.", HW PM 전달) — 문서 영향: docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-26 PCB SCD41 보유 모듈을 핀헤더 (J11)·STEMMA QT (QT3) 둘 다로 (c7f18cc, 사용자 "SCD41 장착에 대해서는 핀헤더, STEMMA QT 모두 사용 가능하도록 해줘."): DEC-PCB-20 보충 (방식 A/B, 받침 11.0·선 약 50 실물 확인 전), PCB 보드 안 219,242원 (+789, 수작업 안보다 18,529 비쌈), 선택지·BOM 비교 줄 (219,242 · 68,264, Adafruit +48,637), README (HW PM 전달) — 문서 영향: docs/spec/decisions.md, docs/cost.md, README.md, docs/spec/traceability.md — 반영: ☑
