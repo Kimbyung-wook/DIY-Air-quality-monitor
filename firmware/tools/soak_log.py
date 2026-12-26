@@ -122,7 +122,7 @@ def pull(a):
     import collections
     rows, seq = [], 0
     while True:
-        d = fetch(a.ip, f"/api/log?from={seq}")
+        d = get(a.ip, f"/api/log?from={seq}")
         new = [r for r in d["records"] if r[0] >= seq]
         if d["records"] and not new:
             sys.exit("from이 무시됨 (0.4.1-ba96 이하 펌웨어)")
