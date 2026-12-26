@@ -555,7 +555,10 @@ void test_save_png() {
   const auto logShot = [&](const char* name, ui::MenuItem item, int time, LogState st, uint32_t records, bool fs_ok) {
     Device d;
     logScene(d, time, st, records, fs_ok);
-    if (item == ui::MenuItem::kCount) d.openMenu(true);
+    if (item == ui::MenuItem::kCount) {  // 메뉴: 시각 줄은 일반 끝, 점검 기록 줄은 개발자
+      d.openMenu(time == kKnown);
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+    }
     else d.open(item);
     d.drawSnap();
     shot(d, name);
@@ -570,7 +573,7 @@ void test_save_png() {
   logShot("log_no_storage", ui::MenuItem::EventLog, kKnown, LogState::Off, 0, false);
   logShot("menu_dev_log_running", ui::MenuItem::kCount, kKnown, LogState::Running, 1284, true);
   logShot("menu_dev_log_paused", ui::MenuItem::kCount, kKnown, LogState::Paused, 1284, true);
-  logShot("menu_dev_time_unknown", ui::MenuItem::kCount, kUnknown, LogState::Off, 0, true);
+  logShot("menu_end_time_unknown", ui::MenuItem::kCount, kUnknown, LogState::Off, 0, true);
 
   // 기록 보기: 짧은 가짜 기록 (오래된 것부터). 필터는 여기서 흉내 (실제 분류는 lib/evlog)
   using K = ui::LogKind;

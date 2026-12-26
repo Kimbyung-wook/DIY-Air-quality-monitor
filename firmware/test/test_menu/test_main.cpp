@@ -159,25 +159,25 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
   for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
   }
-  const MenuItem ends[2] = {MenuItem::TempSource, MenuItem::Reboot}, firsts[2] = {MenuItem::Wifi, MenuItem::Sensors};
+  const MenuItem ends[2] = {MenuItem::Clock, MenuItem::Reboot}, firsts[2] = {MenuItem::Wifi, MenuItem::Sensors};
   for (int dev = 0; dev < 2; ++dev) {
     const Rect last = row(ends[dev]);
     TEST_ASSERT_EQUAL(last.y + last.h + 4 - layout::kMenuTop, layout::menuContentH(dev));  // 스크롤 한계 = 마지막 줄 끝
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kMenuTitle.y + layout::kMenuTitle.h);
   }
-  TEST_ASSERT_EQUAL(320, layout::menuContentH(false));
+  TEST_ASSERT_EQUAL(336, layout::menuContentH(false));
   TEST_ASSERT_EQUAL(274, layout::menuContentH(true));
 }
 
 // 일반·개발자 메뉴 (사용자 2026-12-26): 두 목록을 합치면 전체 항목과 같고 겹침·빠짐 없음, 분류 순서와 머리줄
 void test_menu_groups_order_and_headers() {
   const MenuItem normal[] = {MenuItem::Wifi, MenuItem::Token, MenuItem::Display, MenuItem::MainLayout, MenuItem::TouchCal,
-                             MenuItem::Thresholds, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::TempSource};
-  const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 2};
-  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::I2cScan, MenuItem::SensorFn, MenuItem::Clock,
+                             MenuItem::Thresholds, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
+  const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 3};
+  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::TempSource, MenuItem::I2cScan, MenuItem::SensorFn,
                           MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::Reboot};
-  const int dev_group[] = {3, 3, 3, 4, 4, 4, 4, 4};
+  const int dev_group[] = {4, 4, 4, 4, 5, 5, 5, 5};
   const int nn = sizeof normal / sizeof normal[0], nd = sizeof dev / sizeof dev[0];
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), nn + nd);
   int seen[static_cast<int>(MenuItem::kCount)] = {};
@@ -203,7 +203,7 @@ void test_menu_groups_order_and_headers() {
     }
   }
   for (int n : seen) TEST_ASSERT_EQUAL(1, n);
-  const char* const names[layout::kMenuGroupCount] = {"통신", "화면", "센서", "센서", "기타"};
+  const char* const names[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타", "센서", "기타"};
   for (int g = 0; g < layout::kMenuGroupCount; ++g) {
     TEST_ASSERT_EQUAL_STRING(names[g], menuGroupLabel(g));
     // 머리줄을 눌러도 아무 화면도 안 열림
@@ -240,9 +240,11 @@ void test_menu_title_switches_dev_menu() {
   tap(m, layout::kBack);
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
   TEST_ASSERT_TRUE(m.devMenu());
+  // 일반 › 시각 설정에서 [취소]로 나오면 일반
   tapItem(m, MenuItem::Clock);
-  tap(m, layout::kFooterLeft);  // [취소]로 나와도
-  TEST_ASSERT_TRUE(m.devMenu());
+  tap(m, layout::kFooterLeft);
+  TEST_ASSERT_FALSE(m.devMenu());
+  tap(m, layout::kMenuTitle);
 
   // 메인에 갔다 다시 열면 일반
   tap(m, layout::kBack);
@@ -281,14 +283,14 @@ void test_menu_scrolls_and_keeps_position() {
   Menu m = inMenu();
   TEST_ASSERT_EQUAL(0, m.scroll());
   const int view = layout::kHeight - layout::kMenuTop, max = layout::menuContentH(false) - view;
-  TEST_ASSERT_EQUAL(22, max);
+  TEST_ASSERT_EQUAL(38, max);
   drag(m, -1000);  // 위로 크게 끌기
   TEST_ASSERT_EQUAL(max, m.scroll());
-  Rect last = row(MenuItem::TempSource);
+  Rect last = row(MenuItem::Clock);
   last.y -= m.scroll();
   TEST_ASSERT_EQUAL(layout::kHeight - 4, last.y + last.h);  // 맨 아래 줄이 보임
   tap(m, last);
-  TEST_ASSERT_EQUAL(Page::TempSource, m.page());
+  TEST_ASSERT_EQUAL(Page::Clock, m.page());
   TEST_ASSERT_EQUAL(0, m.scroll());  // 하위 화면은 자기 스크롤
   tap(m, layout::kBack);
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
@@ -878,7 +880,7 @@ void test_factory_reset_needs_hold_on_info() {
 // 재부팅 (사용자 2026-12-25): 기타 › 재부팅 → 확인 화면 [재부팅] 2초만 (REQ-SYS-05와 같은 방식)
 void test_reboot_needs_hold() {
   TEST_ASSERT_EQUAL_STRING("재부팅", menuLabel(MenuItem::Reboot));
-  TEST_ASSERT_EQUAL(4, layout::menuGroupOfRow(static_cast<int>(MenuItem::Reboot)));  // 개발자 메뉴 › 기타
+  TEST_ASSERT_EQUAL(5, layout::menuGroupOfRow(static_cast<int>(MenuItem::Reboot)));  // 개발자 메뉴 › 기타
   Menu m = at(MenuItem::Reboot);
   TEST_ASSERT_EQUAL(Page::Reboot, m.page());
   TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kRebootRun).type);  // 탭으로는 안 됨
@@ -922,14 +924,6 @@ void assertClock(int y, int mo, int d, int h, int mi, const LocalDateTime& t) {
 }
 
 }  // namespace
-
-void test_menu_etc_group_starts_with_clock_and_log() {
-  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::Clock), layout::kMenuGroupFirst[4]);
-  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::Clock) + 1, static_cast<int>(MenuItem::EventLog));
-  TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::EventLog) + 1, static_cast<int>(MenuItem::Info));
-  TEST_ASSERT_EQUAL(3, layout::menuGroupOfRow(static_cast<int>(MenuItem::Clock) - 1));
-  TEST_ASSERT_EQUAL(4, layout::menuGroupOfRow(static_cast<int>(MenuItem::Clock)));
-}
 
 void test_clock_initial_value() {
   assertClock(2026, 12, 26, 14, 5, openWith(MenuItem::Clock, logSnap(LogState::Off, 0)).clockEdit());        // 지금 시각
@@ -1724,7 +1718,6 @@ int main(int, char**) {
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
   RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
-  RUN_TEST(test_menu_etc_group_starts_with_clock_and_log);
   RUN_TEST(test_clock_initial_value);
   RUN_TEST(test_clock_applies_only_on_save);
   RUN_TEST(test_clock_fast_repeat_only_for_minutes);

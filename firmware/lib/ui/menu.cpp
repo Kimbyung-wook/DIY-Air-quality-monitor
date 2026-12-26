@@ -112,7 +112,7 @@ const char* menuLabel(MenuItem item) {
 }
 
 const char* menuGroupLabel(int group) {
-  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "센서", "기타"};
+  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타", "센서", "기타"};
   return (group >= 0 && group < layout::kMenuGroupCount) ? kNames[group] : "?";
 }
 

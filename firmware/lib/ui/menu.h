@@ -64,7 +64,7 @@ constexpr FnRow fnRowOf(Page p) { return static_cast<FnRow>(static_cast<int>(p) 
 static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFnGroupFirst[layout::kFnGroupCount] == kFnRowCount,
               "센서 기능 화면 순서");
 
-// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서, 개발자 = 센서 → 기타 (사용자 2026-12-26).
+// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
 enum class MenuItem : uint8_t {
   // 통신
@@ -78,14 +78,15 @@ enum class MenuItem : uint8_t {
   Thresholds,
   Co2Calibration,
   Altitude,
-  TempSource,
+  // 기타
+  Clock,
   // --- 여기부터 개발자 메뉴 (layout::kMenuDevGroup) ---
   // 센서
   Sensors,
+  TempSource,
   I2cScan,
   SensorFn,
   // 기타
-  Clock,
   EventLog,
   Info,
   FontSizes,
@@ -97,13 +98,14 @@ static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
                   layout::kMenuGroupFirst[1] == static_cast<int>(MenuItem::Display) &&
                   layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Thresholds) &&
                   layout::kMenuGroupFirst[layout::kMenuDevGroup] == static_cast<int>(MenuItem::Sensors) &&
-                  layout::kMenuGroupFirst[4] == static_cast<int>(MenuItem::Clock) &&
+                  layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Clock) &&
+                  layout::kMenuGroupFirst[5] == static_cast<int>(MenuItem::EventLog) &&
                   layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
               "메뉴 분류 경계");
 
 const char* menuLabel(MenuItem item);
 
-// 메뉴 분류 머리줄 이름 (일반: 0 통신, 1 화면, 2 센서 / 개발자: 3 센서, 4 기타)
+// 메뉴 분류 머리줄 이름 (일반: 0 통신, 1 화면, 2 센서, 3 기타 / 개발자: 4 센서, 5 기타)
 const char* menuGroupLabel(int group);
 
 // [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 센서 기능 하위 → 센서 기능, 그 밖의 하위 화면 → 메뉴.

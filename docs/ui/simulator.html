@@ -667,16 +667,17 @@ function drawGraph() {
 }
 
 // ---------------------------------------------------------------- 화면: 메뉴
-// 일반 메뉴 (통신 → 화면 → 센서)와 개발자 메뉴 (센서 → 기타), 제목을 누르면 서로 바뀜 (사용자 2026-12-26). 펌웨어 lib/ui/menu.h MenuItem·touch_layout.h menuRow와 같은 좌표
-// 머리줄 16px(14px 글자, 누름 없음) + 줄 28px (30px 간격). 일반 320px > 298px → 위아래로 끌어 스크롤, 개발자 274px는 스크롤 없음
+// 일반 메뉴 (통신 → 화면 → 센서 → 기타)와 개발자 메뉴 (센서 → 기타), 제목을 누르면 서로 바뀜 (사용자 2026-12-26). 펌웨어 lib/ui/menu.h MenuItem·touch_layout.h menuRow와 같은 좌표
+// 머리줄 16px(14px 글자, 누름 없음) + 줄 28px (30px 간격). 일반 336px > 298px → 위아래로 끌어 스크롤, 개발자 274px는 스크롤 없음
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['허브 연결', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
-  ['센서', [['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude'], ['온습도 출처', 'tempSource']]],
+  ['센서', [['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude']]],
+  ['기타', [['시각 설정', 'clock']]],
 ];
 const DEV_MENU_GROUPS = [
-  ['센서', [['센서 값 확인', 'sensors'], ['I2C ID 스캔', 'i2c'], ['센서 기능', 'fnList']]],
-  ['기타', [['시각 설정', 'clock'], ['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
+  ['센서', [['센서 값 확인', 'sensors'], ['온습도 출처', 'tempSource'], ['I2C ID 스캔', 'i2c'], ['센서 기능', 'fnList']]],
+  ['기타', [['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
@@ -1648,7 +1649,7 @@ const SHOTS = {
   token_hub_off: () => { settings.hubOn = false; go('token'); },
   wifi_down: () => { sys.wifi = false; sys.hub = false; go('wifi'); },  // 켜짐 / 연결 안 됨
   main_fallback: () => { sensOk.sht45 = false; },  // SHT45 없음 → 대표 온습도 SEN68 (REQ-SEN-03)
-  menu_scrolled: () => { go('menu'); S.menuScroll = 1000; },
+  menu_scrolled: () => { CLK.fixed = SHOT_NOW; go('menu'); S.menuScroll = 1000; },
   temp_source: () => go('tempSource'),
   graph: () => { S.gItem = 3; S.period = 1; go('graph'); },
   graph_10m: () => { S.gItem = 3; S.period = 0; go('graph'); },
@@ -1663,7 +1664,7 @@ const SHOTS = {
   i2c_warmup: () => { go('i2c'); S.i2cStart = performance.now() - 1500; S.warm = { pm1: 12, nox: 170, co2: 8 }; beat.sen68 = 'flash'; },
   graph_short: () => { S.gItem = 3; S.period = 1; go('graph'); S.gShort = { 1: 25 }; Object.assign(P, { down: true, gAxis: 'time' }); },  // 재부팅 뒤 25분만 모임, 끄는 중 (DEC-UI-44)
   menu: () => go('menu'),
-  menu_dev: () => { CLK.fixed = SHOT_NOW; Object.assign(LOG, SHOT_LOG); go('menu'); S.menuDev = true; },  // 개발자 메뉴 (제목 탭)
+  menu_dev: () => { Object.assign(LOG, SHOT_LOG); go('menu'); S.menuDev = true; },  // 개발자 메뉴 (제목 탭)
   menu_dev_title_pressed: () => { go('menu'); S.menuDev = true; Object.assign(P, { down: true, id: 'menuTitle' }); },
   menu_links: () => { sys.wifi = false; sys.wifiWait = true; settings.hubOn = false; go('menu'); },  // 통신 두 줄: Wi-Fi 켜짐(기다림) · 허브 꺼짐
   menu_links_red: () => { sys.wifi = false; sys.hubReg = false; go('menu'); },  // Wi-Fi 연결 안 됨 · 허브 설정 필요
@@ -1685,7 +1686,7 @@ const SHOTS = {
   logview_i2c_only: () => shotLogView(2, true),
   logview_none: () => { LOG_EVENTS.length = 0; shotLogView(1, true); },
   logview_time_unknown: () => { LOG_EVENTS.forEach(e => { e.t = null; }); shotLogView(0, true); },
-  menu_dev_time_unknown: () => { sys.wifi = sys.hub = false; go('menu'); S.menuDev = true; },
+  menu_end_time_unknown: () => { sys.wifi = sys.hub = false; go('menu'); S.menuScroll = 1000; },
   // 센서 기능 (0.4.1): 목록과 하위 화면 7개, 그 밖은 막힘·진행·결과·온습도 안내 문구
   fn_list: () => go('fnList'),
   fn_fan: () => go('fnFan'),
