@@ -69,6 +69,7 @@
 | [DES-NET-06](#des-net-06-ota--구현-실물-확인) | OTA | ArduinoOTA, 비밀번호 = API 토큰 | 구현 (실물 확인 2026-12-04, ~~기기 확인 필요~~) |
 | [DES-NET-07](#des-net-07-허브-연결-판정--구현) | 허브 연결 판정 | 창 = max(폴링 간격 × 2, 120초) | 구현 |
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
+| [DES-NET-09](#des-net-09-실시간-웹-화면--구현-041-실물-미확인) | 실시간 웹 화면 | 보기 전용 페이지 (gzip, 플래시), `/api/status` 2초 | 구현 (0.4.1, 실물 미확인) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
@@ -1224,7 +1225,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 **응답 송신 제한 시간** (fw 0.3.2, DEC-NET-08)
 
 - API 응답·404·429는 소켓에 직접 씀 (MSG_DONTWAIT, 쓸 수 없으면 select 최대 50ms씩), 머리+본문 0.8초 안. 넘으면 그 연결만 닫음
-- 설정 모드 포털·"/" 안내문은 WebServer 그대로
+- 설정 모드 포털·"/" 안내문은 WebServer 그대로 (~~"/" 안내문~~ → 0.4.1 STA "/"는 실시간 웹 화면, 송신 제한 시간 안에서 보냄, DES-NET-09)
 - `reasonPhrase`에 202 Accepted·204 No Content 추가
 
 **허브 연결 끔** (0.4.0-dev fc8e69c, REQ-NET-19, DES-NET-08)
@@ -1242,6 +1243,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | 메서드·경로 | 인증 | 내용 |
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
+| `GET /`·`GET /view` | | 실시간 웹 화면 (보기 전용 HTML, gzip, DES-NET-09). 설정 모드 AP에서는 `/view`만 ("/"는 설정 페이지). `/api/status?view=1`은 웹 화면이 부름 (응답 같음, 허브 폴링으로 안 셈) |
 | `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
@@ -1397,6 +1399,22 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 | `lib/ui/ui_logic` | `LinkIcon` Off·Down·Up, `wifiIconState`·`hubIconState` |
 | `lib/ui/menu`, `src/display/screen_main.cpp`·`screen_net.cpp` | 상태바 아이콘, Wi-Fi·허브 연결 (~~API 토큰~~) 화면 [켬/끔] (DEC-UI-50) |
 | `src/net/net.cpp`, `src/main.cpp` | net loop가 `wifi_enabled`를 따라감, `stopServices`, 허브 끔이면 페어링 창 닫기 |
+
+### DES-NET-09 실시간 웹 화면 — 구현 (0.4.1, 실물 미확인)
+
+같은 네트워크의 브라우저에 기기 메인 화면과 비슷한 보기 전용 페이지를 줌.
+
+만족: REQ-NET-21, REQ-SEC-01 · 결정: DEC-NET-12 · 코드 아래 표 (181a360·9fae335·791c546, 합침 3638cfa)
+
+- 주소 `net::pageFor(ap_active, …)`: STA "/"·"/view" = 웹 화면. 설정 모드 AP "/" = 설정 페이지 그대로, "/view" = 웹 화면 (설정 페이지에 링크)
+- 페이지: 원본 `firmware/web/view.html` → `tools/web_gen.py` → `lib/web_view/view_page.{h,cpp}` (gzip 약 8.2KB, 최대 15KB, 플래시 +9.5KB). 빌드 때 `tools/pio_web_gen.py`가 최신인지 확인
+- 응답 `net::buildViewHead`: gzip, CSP (인라인 `<style>`·`<script>`의 SHA-256만 허용), nosniff, 캐시 안 함. 플래시에서 소켓으로 바로 (힙 복사 없음, 송신 제한 시간 DES-NET-03)
+- 페이지 동작: `/api/status?view=1` 2초 (`view`는 허브 폴링으로 안 셈, 응답은 같음), `/api/info` 30초, `/api/settings` 5분 (경고 기준). 실패하면 간격을 늘림 (최대 30초)
+  - 8초 넘게 못 받으면 회색 + 마지막으로 받은 시각. 그래프는 브라우저 메모리에만 (2초 점 최대 43,200개 ≈ 24시간, 15초 넘게 빈 곳은 끊음)
+- 빈 연결 놓기 `Server::dropIdle`: 한 바이트도 안 온 채 1초가 지나고 다른 연결이 기다릴 때만 (WebServer는 연결 하나씩, 빈 연결을 5초 기다림)
+  - 가짜 서버로 잰 허브 요청 시간: 빈 연결 1개 4.9 → 1.0초, 2개 5초 제한 실패 → 2.0초. 허브는 연결하자마자 머리+본문을 보냄 (edge-driver client.lua). OTA는 다른 소켓
+- 설정 모드 AP 10분: 페이지를 열 때만 `onPortalActivity` (자동 갱신은 안 셈)
+- 그림 `docs/ui/web_pc.png`·`web_phone*.png` (`docs/ui/render_web_images.mjs`), 가짜 서버 `firmware/tools/web_fake.py`, 시험 test_web·test_net·test_api
 
 ## 7. 보안 (SEC)
 
