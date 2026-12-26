@@ -378,23 +378,25 @@ def run(args):
             vv = {"모서리": "모서리 눌림", "면": "끼임"}.get(o[4], "간섭")
             print(f"     [{vv}] {j} ↔ {n}: {o[0]:.2f} mm³ 두께 {o[1]:.2f}, 자리 {o[3]}")
     # 판3 붙이는 순서
-    if any(i.name == "QT③ (SEN6x) 플러그" for i in items):
+    if any(i.name in ("QT③ (SEN6x) 플러그", "SEN6x 빈 QT 커넥터") for i in items):
         # 생성기 4dd5ad2 (사용자 2026-12-25 "둘 다 세우는 배치로 해줘"): ① SHT45 + QT②·③ → ② 판 밖에서 SEN68에 SEN6x 보드 (테이프)·GH·QT①
         # → ③ QT③ 다른 끝을 보드 아래에 → ④ SEN68 묶음을 판3으로 곧게 내림 → 접기
         tp = lambda i, w: i.kind == "tape" and w in i.name
-        stay = [i for i in items if i.name in ("판3", "SHT45", "QT② 플러그", "QT③ (SHT45) 플러그") or tp(i, "SHT45")]
+        stay = [i for i in items if i.name in ("판3", "SHT45", "QT② 플러그", "QT③ (SHT45) 플러그", "QT③ 플러그") or tp(i, "SHT45")]
         sub0 = [i for i in items if i.name in ("SEN68", "SEN6x 브레이크아웃") or (tp(i, "SEN68") and "SEN6x" not in i.name)]
         btape = [i for i in items if tp(i, "SEN6x")]
         gh = [i for i in items if i.name == "GH 플러그·선"]
         q1 = [i for i in items if i.name.startswith("QT① ")]
         q3 = [i for i in items if i.name == "QT③ (SEN6x) 플러그"]
-        q3c = [i for i in items if i.name == "QT③ (SEN6x) 커넥터"]
+        q3c = [i for i in items if i.name in ("QT③ (SEN6x) 커넥터", "SEN6x 빈 QT 커넥터")]
         steps3 = [("② SEN6x 보드를 SEN68 옆면에 붙임 (옆에서, −X)", [i for i in sub0 if i.name == "SEN6x 브레이크아웃"] + btape + q1[:1] + q3c,
                    [i for i in sub0 if i.name != "SEN6x 브레이크아웃"], [(-5.0, 0, 0), (0, 0, 0)]),
                   ("② GH 플러그를 판2 쪽에서 꽂음", gh, sub0 + btape + q1 + q3c, [(0, 0, -5.0), (0, 0, 0)]),
                   ("② QT① 플러그를 위에서 꽂음", [i for i in q1 if i.name.endswith("플러그")], sub0 + btape + gh + q3c, [(0, 6.0, 0), (0, 0, 0)]),
                   ("③ QT③ 다른 끝을 보드 아래에서 꽂음", q3, sub0 + btape + gh + q1 + q3c, [(0, -6.0, 0), (0, 0, 0)]),
                   ("④ SEN68 묶음을 판3으로 곧게 내림", sub0 + btape + gh + q1 + q3 + q3c, stay, [(0, 0, -20.0), (0, 0, 0)])]
+        if not q3:   # b75cc98: SEN6x 보드 아래 QT는 빔 (사용자 사진 2026-12-26)
+            steps3 = [s3 for s3 in steps3 if not s3[0].startswith("③")]
         report["p3_order"] = {}
         for t3, mv, st, pth in steps3:
             h3 = path_check(mv, st, pth)

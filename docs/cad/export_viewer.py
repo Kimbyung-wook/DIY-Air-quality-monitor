@@ -58,9 +58,13 @@ def wire_id(g, net, segs):
                 return ZE_W[n]
         for nm, x, y in g.SCD_HDR_PINS:
             if near(p1, (x, y)):
+                if hasattr(g, "QT_EMPTY_BODY"):
+                    return f"W17 {nm}", f"QT③ 끝 → SCD41 {nm}"
                 return f"W18 {nm}", f"QT① 끝 → SCD41 {nm}"
     if near(p0, g.QT2_FAN) or abs(p0[0] - g.QT2_FAN[0]) < 1e-6:
         k = QT_KEY.get(net, net)
+        if hasattr(g, "QT1_FAN_Y") and any(abs(p0[1] - y) < 1e-6 for y in g.QT1_FAN_Y.values()):   # QT②와 X가 같음 → 팬 Y로 가름
+            return f"W18 {k}", f"QT① 끝 {k} → 레인 칸 4"
         return f"W19 {k}", f"QT② 끝 {k} → 레인 칸 3"
     raise RuntimeError(f"하네스 번호를 못 붙인 선: {net} {p0} → {p1} (export_viewer.wire_id 고치기)")
 
@@ -133,14 +137,20 @@ def wires3d(g):
     for net, segs in g.WIRES:
         wid, nm = wire_id(g, net, segs)
         last = None
-        if wid.startswith("W18"):
+        if "SCD41" in nm:   # SCD41 4핀 끝 높이 (b75cc98부터 W17, 그 전 W18)
             last = g.part_body_z([p for p in g.PARTS if p[7] == "SCD41"][0])[1]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=lift(segs, last_z=last)))
     for k, (net, segs) in enumerate(g.BACK_WIRES):
         wid, nm = back_id(g, k, net, segs)
         p1 = [[x, y, g.Z_P1 - LIFT] for x, y in segs[0][1]]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=p1))
-    if hasattr(g, "QT_PLUGS"):   # 생성기 4dd5ad2: 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41, 플러그 높이는 QT_*_Z 가운데
+    if hasattr(g, "QT_EMPTY_BODY"):   # 생성기 b75cc98 (사용자 사진 2026-12-26): 레인 ─ QT① ─ SEN6x 위, 레인 ─ QT② ─ SHT45 위, SHT45 아래 ─ QT③ ─ SCD41
+        zb_, zs_ = g.Z_P3 - sum(g.QT_BRK_Z) / 2, g.Z_P3 - sum(g.QT_SHT_Z) / 2
+        zscd = g.part_body_z([p for p in g.PARTS if p[7] == "SCD41"][0])[1]
+        qts = (("W18 QT①", "QT① 케이블 SEN6x 보드 위 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆 (칸 4)", g.QT1_ROUTE, zb_, None),
+               ("W19 QT②", "QT② 케이블 SHT45 위 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆 (칸 3)", g.QT2_ROUTE, zs_, None),
+               ("W17 QT③", "QT③ 케이블 SHT45 아래 → 테이프 힌지 2 → SCD41", g.QT3_ROUTE, zs_, zscd))
+    elif hasattr(g, "QT_PLUGS"):   # 생성기 4dd5ad2: 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41, 플러그 높이는 QT_*_Z 가운데
         zb_, zs_ = g.Z_P3 - sum(g.QT_BRK_Z) / 2, g.Z_P3 - sum(g.QT_SHT_Z) / 2
         qts = (("W18 QT①", "QT① 케이블 SEN6x 보드 → 테이프 힌지 2 → SCD41", g.QT1_ROUTE, zb_, None),
                ("W19 QT②", "QT② 케이블 SHT45 → 테이프 힌지 2 → 판2 → 테이프 힌지 1 컷아웃 → 판1 레인 옆", g.QT2_ROUTE, zs_, None),
@@ -318,9 +328,13 @@ def write_lengths(g, W, path):
     for w in W:
         L.append(f"| {w['id']} | {w['name']} | {w['signal']} | {w['len']:.0f} |")
     q = {w["id"]: w["len"] for w in W}
-    tot18 = q["W18 QT①"] + max(v for k, v in q.items() if k.startswith("W18 ") and k != "W18 QT①")
-    tot19 = q["W19 QT②"] + max(v for k, v in q.items() if k.startswith("W19 ") and k != "W19 QT②")
-    L += ["", f"- QT 케이블 (200 고정): W18 경로 약 {tot18:.0f} (케이블 + 가장 긴 끝), W19 약 {tot19:.0f}" + (f", W17 QT③ 약 {q['W17 QT③']:.0f} (암-암 50 고정)" if "W17 QT③" in q else ""),
+    tot = {}
+    for c in sorted(k for k in q if " QT" in k):
+        w_ = c.split()[0]
+        tails = [v for k, v in q.items() if k.startswith(w_ + " ") and k != c]
+        tot[c] = q[c] + (max(tails) if tails else 0.0)
+    L += ["", "- QT 케이블 (경로 + 가장 긴 끝): " + ", ".join(f"{c} 약 {v:.0f}" for c, v in tot.items())
+          + (" (200 고정, QT③ 종류는 하네스 확인 필요)" if hasattr(g, "QT_EMPTY_BODY") else " (W18·W19 200 고정, W17 암-암 50)"),
           "- 없는 선: W05 (AMS1117 꽂음), W12 (100nF 다리), W16 (GH 동봉)" + ("" if hasattr(g, "QT3_ROUTE") else ", W17 (스택)")]
     with open(path, "w", encoding="utf-8") as fh:
         fh.write("\n".join(L) + "\n")

@@ -320,6 +320,9 @@ def build(g, mode="real", jumper=False):
             if (d0, d1) == tuple(g.QT_BRK_Z):
                 add(f"{nm} 커넥터", box(*body, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#eeeeee")
             add(f"{nm} 플러그", box(*plug, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#6d4c41")
+        if hasattr(g, "QT_EMPTY_BODY"):   # 생성기 b75cc98 (사용자 사진 2026-12-26): SEN6x 보드 아래 QT는 빔 → 커넥터 몸통만
+            d0, d1 = g.QT_BRK_Z
+            add("SEN6x 빈 QT 커넥터", box(*g.QT_EMPTY_BODY, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#eeeeee")
         x0, x1, y0, y1 = g.GH_BOX   # GH 플러그 + 선: 보드 윗변 ~ + GH_ROOM (판2 쪽으로 꺾음, 생성기 MOVE_BOX와 같음)
         add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - g.BRK_TOP - g.GH_ROOM, g.Z_P3 - g.BRK_TOP), "bundle", "#6d4c41")
     zq = g.Z_P3 - getattr(g, "Z_BRK_TOP", 0.0)
