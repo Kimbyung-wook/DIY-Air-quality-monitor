@@ -751,7 +751,7 @@ function sensorSections() {
       row('sen68', 'PM10', r(vals.pm10 * 10), fmt(vals.pm10, 1), 'ug/m³', 'pm10'),
       row('sen68', 'VOC', r(vals.voc * 10), fmt(vals.voc, 0), '', 'voc'),
       // VOC 원시값 이동평균 (사용자 2026-12-25): raw = 지금 원시값, 값 = 평균 (원시 ticks, 농도 아님). 다음 줄 안내 (흐리게)
-      row('sen68', 'VOC 평균', 30043, '30039', '원시'),
+      row('sen68', 'VOC 기준선', 30043, '30039', '원시'),
       { note: '  낮을수록 VOC 많음' },
       row('sen68', 'NOx', r(vals.nox * 10), fmt(vals.nox, 0), '', 'nox'),
       row('sen68', 'HCHO', r(vals.hcho * 10), fmt(vals.hcho, 1), 'ppb', 'hcho'),

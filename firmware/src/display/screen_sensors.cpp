@@ -38,7 +38,7 @@ struct SensorRow {
   int8_t warm;          // 예열 묶음 (ui::WarmId), -1 = 없음 (REQ-SEN-17)
 };
 
-constexpr int kMaxRows = 12;  // SEN68: PM 4 + VOC·VOC 평균·안내·NOx·HCHO + 온도·습도 + 상태
+constexpr int kMaxRows = 12;  // SEN68: PM 4 + VOC·VOC 기준선·안내·NOx·HCHO + 온도·습도 + 상태
 constexpr int kSections = 5;
 
 struct Section {
@@ -72,9 +72,9 @@ int buildSections(const ui::Snapshot& s, Section* out) {
       {"PM4", rw(r0, s.raw_sen68[2]), s.pm4, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
       {"PM10", rw(r0, s.raw_sen68[3]), s.pm10, 1, kUnitPm, nullptr, false, nullptr, ui::kWarmPm},
       {"VOC", rw(r0, s.raw_sen68[6]), s.voc_index, 0, "", nullptr, false, nullptr, ui::kWarmVoc},
-      // VOC 원시값 이동평균 (사용자 2026-12-25): raw 열 = 지금 원시값(비교용), 값 = 평균 (원시 ticks, 농도 아님).
+      // VOC 기준선 = VOC 알고리즘이 학습한 원시값 평균 (이름 2026-12-26 사용자 "VOC 기준선으로 바꿔줘"): raw 열 = 지금 원시값(비교용), 값 = 기준선 (원시 ticks, 농도 아님).
       // 형식은 추정 (sensirion_data::vocStateMean). 다음 줄은 읽는 법 안내 (흐리게)
-      {"VOC 평균", s.voc_raw_now, s.voc_raw_mean, 0, "원시", nullptr, false, nullptr, -1},
+      {"VOC 기준선", s.voc_raw_now, s.voc_raw_mean, 0, "원시", nullptr, false, nullptr, -1},
       {"  낮을수록 VOC 많음", -1L, NAN, 0, "", "", false, "", -1},
       {"NOx", rw(r0, s.raw_sen68[7]), s.nox_index, 0, "", nullptr, false, nullptr, ui::kWarmNox},
       {"HCHO", rw(r0, s.raw_sen68[8]), s.hcho_ppb, 1, "ppb", nullptr, false, nullptr, ui::kWarmHcho},
