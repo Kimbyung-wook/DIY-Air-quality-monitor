@@ -22,6 +22,7 @@ struct BeatView {
   ui::SensorState state[ui::kSensorCount] = {};         // 드라이버 상태 (없음·오류면 X)
   uint8_t ignored = 0;                                  // 값 무시 (ui::IgnoreBit): 늘 회색 (X·!·깜빡임 없음)
   bool held[ui::kSensorCount] = {};                     // 일부러 멈춘 중 → 회색
+  bool remote[ui::kSensorCount] = {};                   // 원격으로 멈춘 중 (held에도 들어감): 오류·없음 글자 대신 "원격 멈춤"
   uint32_t held_end_ms[ui::kSensorCount] = {};          // 마지막 멈춤이 끝난 millis (0 = 없음)
 };
 

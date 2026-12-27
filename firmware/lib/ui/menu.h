@@ -22,6 +22,7 @@
 #include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
 #include "snapshot.h"
 #include "touch_gesture.h"
+#include "remote_view.h"
 #include "touch_layout.h"
 #include "tuning.h"
 
@@ -56,6 +57,7 @@ enum class Page : uint8_t {
   Offsets,       // 보정 목록 (스크롤). 줄 → 편집 (사용자 2026-12-27)
   OffsetEdit,    // 오프셋 편집 (offsetEditItem()): [저장]에서만 적용, 뒤로(취소) → 보정 목록
   Tuning,        // 측정 설정 (스크롤): 줄 탭 = 다음 값, 전압 기준 −/+ (바로 저장), [모두 기본값] 2초 (사용자 2026-12-27)
+  Remote,        // 원격 제어: [금지] [허용] 바로 저장, 동작 중이면 [지금 멈추기] (사용자 2026-12-27)
   PanelChip,     // 화면 칩: 고른 뒤 [재부팅해서 적용] 2초에서만 저장
   PanelConfirm,  // 화면 칩을 바꾸고 재부팅한 뒤 "잘 보이나요?" [유지]. setPanelConfirm으로만 열림, 뒤로·메인 복귀 없음
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
@@ -103,6 +105,7 @@ enum class MenuItem : uint8_t {
   TempSource,
   I2cScan,
   // 기타
+  Remote,  // 원격 제어 (사용자 2026-12-27)
   EventLog,
   Info,
   FontSizes,
@@ -116,7 +119,7 @@ static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
                   layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Thresholds) &&
                   layout::kMenuGroupFirst[layout::kMenuDevGroup] == static_cast<int>(MenuItem::Sensors) &&
                   layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Clock) &&
-                  layout::kMenuGroupFirst[5] == static_cast<int>(MenuItem::EventLog) &&
+                  layout::kMenuGroupFirst[5] == static_cast<int>(MenuItem::Remote) &&
                   layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
               "메뉴 분류 경계");
 
@@ -152,6 +155,8 @@ enum class ActionType : uint8_t {
   TuningChanged,    // tuning()과 settings().scd41_fast를 적용·저장 (측정 설정)
   ApplyPanel,       // 화면 칩 [재부팅해서 적용] 2초: Action::panel을 저장하고 재부팅 (확인 대기로)
   KeepPanel,        // 재부팅 뒤 [유지]: 지금 화면 칩 설정을 확정
+  RemoteChanged,    // remoteAllowed()를 적용·저장. 금지면 진행 중인 원격 동작도 끝남 (로직 쪽)
+  RemoteStop,       // 원격 동작 모두 끝내고 평소로 ([지금 멈추기])
   RunFrc,           // CO2 강제 보정 실행 (frc_ppm). 확인 화면 [실행] 2초 누름에서만
   RegenerateToken,  // API 토큰 재생성 ([재생성] 2초)
   OpenPairing,      // 허브 연결 창 2분 열기 ([허브 연결] 2초, REQ-SEC-11, DEC-SEC-06)
@@ -297,6 +302,15 @@ class Menu {
   bool panelLocked() const { return panel_locked_; }
   bool invertLocked() const { return invert_locked_; }
   bool panelCanApply() const { return !(panel_edit_ == panel_); }
+  // 원격 제어: 허용 여부 (설정), 진행 중인 동작 (main이 그리기 전마다, 바뀌었으면 true)
+  void replaceRemoteAllowed(bool on) { remote_allowed_ = on; }
+  bool remoteAllowed() const { return remote_allowed_; }
+  bool setRemote(const RemoteView& v) {
+    if (sameRemote(v, remote_)) return false;
+    remote_ = v;
+    return true;
+  }
+  const RemoteView& remote() const { return remote_; }
   // 화면 칩 확인 대기: 남은 초 (0 = 아님). 0보다 크면 확인 화면을 열고 붙잡음, 0이 되면 메인. 다시 그려야 하면 true.
   // main이 화면을 그리기 전마다 부름
   bool setPanelConfirm(int seconds_left);
@@ -373,6 +387,8 @@ class Menu {
   void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
   void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
   Tuning tuning_;
+  bool remote_allowed_ = false;
+  RemoteView remote_;
   PanelChoice panel_, panel_edit_;
   int panel_left_ = 0;
   bool panel_locked_ = false, invert_locked_ = false;

@@ -102,6 +102,9 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int n = ui::tuneChangedCount(ctx.menu->tuning(), ctx.menu->settings().scd41_fast);
       if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
       else snprintf(right, sizeof right, "기본 >");
+    } else if (item == ui::MenuItem::Remote) {
+      snprintf(right, sizeof right, "%s >", ui::remoteStateLabel(ctx.menu->remoteAllowed(), ctx.menu->remote()));
+      rc = remoteColor(*ctx.menu);
     } else if (item == ui::MenuItem::PanelChip) {
       snprintf(right, sizeof right, "%s >", ui::panelChoiceLabel(ctx.menu->panelChoice().panel));
     } else if (item == ui::MenuItem::EventLog) {
@@ -271,6 +274,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Offsets: drawOffsets(c, ctx); break;
     case ui::Page::OffsetEdit: drawOffsetEdit(c, ctx); break;
     case ui::Page::Tuning: drawTuning(c, ctx); break;
+    case ui::Page::Remote: drawRemote(c, ctx); break;
     case ui::Page::PanelChip: drawPanelChip(c, ctx); break;
     case ui::Page::PanelConfirm: drawPanelConfirm(c, ctx); break;
     case ui::Page::IgnoreValues: drawIgnoreValues(c, ctx); break;

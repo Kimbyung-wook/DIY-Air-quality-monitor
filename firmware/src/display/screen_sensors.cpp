@@ -139,6 +139,8 @@ void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView
   pillText(c, fontLabel(), kText, middle_left, dot ? kPillAfterBeat : 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
   if (s.sensorIgnored(sec.sensor)) {
     text(c, fontLabel(), kDim, middle_right, kWidth - 6, y + kSecH / 2, kIgnoredText);
+  } else if (sec.sensor >= 0 && beat.remote[sec.sensor]) {
+    text(c, fontLabel(), kDim, middle_right, kWidth - 6, y + kSecH / 2, "원격 멈춤");
   } else if (sec.has_state) {
     // 오류면 "오류" 대신 종류 (사용자 2026-12-25 "어떤 오류인지 확인할 수 있게"), 값 멈춤도 여기
     const char* f = sec.sensor >= 0 ? ui::faultText(sec.st, s.fault[sec.sensor], s.sen68_status, beatOf(beat, sec.sensor))
@@ -303,8 +305,8 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       ui::formatI2cName(nm, sizeof nm, d.name, d.addr);
       text(c, fontLabel(), d.found ? kText : kDim, middle_left, kI2cNameX, y + 14, nm);
       // 오른쪽: 오류 중이면 종류 (사용자 2026-12-25), 아니면 스캔 응답. 가장 긴 오류 글자와 이름이 안 겹침 (test_render)
-      // 값을 무시한 센서는 오류 종류 없이 스캔 응답만
-      const char* f = sid >= 0 && !ctx.snapshot->sensorIgnored(sid) ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
+      // 값을 무시하거나 원격으로 멈춘 센서는 오류 종류 없이 스캔 응답만
+      const char* f = sid >= 0 && !ctx.beat.remote[sid] && !ctx.snapshot->sensorIgnored(sid) ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
                                                ctx.snapshot->sen68_status, beatOf(ctx.beat, sid))
                                : nullptr;
       if (f && d.found) text(c, fontLabel(), kDanger, middle_right, kWidth - 12, y + 14, f);
