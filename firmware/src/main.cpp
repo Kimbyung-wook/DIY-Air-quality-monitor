@@ -36,6 +36,7 @@
 #include "display/screens.h"
 #include "graph_history.h"
 #include "offset_bridge.h"
+#include "offset_view.h"
 #include "minmax_window.h"
 #include "items.h"
 #include "menu.h"
@@ -877,6 +878,9 @@ void updateScreen(uint32_t now) {
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       ctx.beat = beatView(now);
       ctx.voltage = &g_volts;
+      static float offset_raw[ui::kOffsetItems];
+      bridge::offsetRawView(g_uncorrected, s, offset_raw);  // 보정 편집 화면의 센서 값
+      ctx.offset_raw = offset_raw;
       ctx.log_rows = logRowsFor(now);
       g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
       const uint32_t t0 = micros();

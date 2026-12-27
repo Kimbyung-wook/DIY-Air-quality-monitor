@@ -12,6 +12,8 @@
 #include "fake_bus.h"
 #include "info_bridge.h"
 #include "offset_bridge.h"
+#include "config_offsets.h"
+#include "offset_view.h"
 #include "items.h"
 #include "power_monitor.h"
 #include "readings_bridge.h"
@@ -21,6 +23,41 @@ void tearDown() {}
 
 // 보정 오프셋 (0.4.2): 한 번 더하면 스냅샷(화면·API·그래프·허브·경고)이 모두 같은 값. NAN 그대로, 농도 ≥ 0, 습도 0~100,
 // SEN68 온도는 센서가 이미 (더하지 않음), VOC·NOx 없음, 보정 전 값은 따로
+// 보정 편집 화면 값: 자리마다 맞는 값, 무시는 보임, 없음·오류·예열은 숨김. 화면 계산(ui::offsetApplied) = 실제 적용 값
+void test_offset_view() {
+  sensors::Readings r;
+  r.temp_c = 23; r.rh = 95; r.pm1 = 1; r.pm25 = 2; r.pm4 = 3; r.pm10 = 4;
+  r.sen68_temp_c = 24; r.sen68_rh = 41; r.hcho_ppb = 5; r.co2_ppm = 600;
+  r.scd41_temp_c = 25; r.scd41_rh = 42; r.co_ppm = 1;
+  cfg::Config c;
+  c.sht45_temp_offset_c = -0.5f; c.sht45_rh_offset = 20; c.pm_offset_ugm3 = -3; c.sen68_temp_offset_c = -1;
+  c.sen68_rh_offset = 2; c.hcho_offset_ppb = 7; c.co2_offset_ppm = -40; c.scd41_temp_offset_c = 1; c.scd41_rh_offset = -2;
+  c.co_offset_ppm = 0.5f;
+  bridge::Uncorrected u;
+  bridge::applyOffsets(&r, bridge::offsetsOf(c), &u);
+  u.v5 = 4.7f; u.v3v3_sensor = 3.3f;
+  ui::Snapshot s;
+  for (auto& st : s.sensors) st = ui::SensorState::Ok;
+  s.ignored = ui::kIgnoreAll;
+  float v[ui::kOffsetItems];
+  bridge::offsetRawView(u, s, v);
+  const float raw[ui::kOffsetItems] = {4.7f, 3.3f, 23, 95, 2, 25, 41, 5, 600, 25, 42, 1};
+  const float done[ui::kOffsetItems] = {4.7f, 3.3f, r.temp_c, r.rh, r.pm25, r.sen68_temp_c, r.sen68_rh,
+                                        r.hcho_ppb, r.co2_ppm, r.scd41_temp_c, r.scd41_rh, r.co_ppm};
+  const ui::Offsets o = cfg::offsetsOf(c);
+  for (int i = 0; i < ui::kOffsetItems; ++i) {
+    TEST_ASSERT_EQUAL_FLOAT(raw[i], v[i]);
+    TEST_ASSERT_EQUAL_FLOAT(done[i], ui::offsetApplied(i, v[i], o.v[i]));
+  }
+  s.sensors[ui::kSht45] = ui::SensorState::Missing;
+  s.sensors[ui::kScd41] = ui::SensorState::Error;
+  s.sensors[ui::kSen68] = ui::SensorState::Warmup;
+  s.warm_left_s[ui::kWarmHcho] = 30;
+  bridge::offsetRawView(u, s, v);
+  const bool shown[ui::kOffsetItems] = {true, true, false, false, true, true, true, false, false, false, false, true};
+  for (int i = 0; i < ui::kOffsetItems; ++i) TEST_ASSERT_EQUAL(shown[i], !std::isnan(v[i]));
+}
+
 void test_apply_offsets() {
   cfg::Config c;
   c.sht45_temp_offset_c = -0.5f;
@@ -746,6 +783,7 @@ int main(int, char**) {
   RUN_TEST(test_voltage_page);
   RUN_TEST(test_voltage_raw_page);
   RUN_TEST(test_heat_dry_note_follows_pick_temperature);
+  RUN_TEST(test_offset_view);
   RUN_TEST(test_apply_offsets);
   RUN_TEST(test_offsets_reach_snapshot);
   RUN_TEST(test_co_alert_uses_higher_value);
