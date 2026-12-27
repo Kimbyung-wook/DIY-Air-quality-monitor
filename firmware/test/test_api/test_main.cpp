@@ -10,6 +10,7 @@
 #include <string>
 
 #include "api.h"
+#include "readings_bridge.h"
 
 using namespace api;
 
@@ -93,6 +94,35 @@ class FakeBackend : public Backend {
   }
   bool log_has = false;
   uint32_t log_since = 0;
+  bool voltage(bool has, uint32_t since, uint32_t now_ms, VoltagePage* p) override {
+    volt_has = has;
+    volt_since = since;
+    p->boot_count = 71;
+    p->now_ms = now_ms;
+    p->cap = 160;
+    p->first = 10;
+    p->from = 10;
+    p->end = 12;
+    p->n = 2;
+    p->pt[0] = {11000, {{4704, 4650, 4720}, {3301, 3298, 3305}}};
+    p->pt[1] = {12001, {{4703, 4699, 4710}, {0, 0, 0}}};
+    return true;
+  }
+  bool voltageRaw(uint32_t since, uint32_t now_ms, VoltageRawPage* p) override {
+    volt_raw = since;
+    p->boot_count = 71;
+    p->now_ms = now_ms;
+    p->from = since;
+    p->end = since + 2;
+    p->ms0 = 9000;
+    p->n = 2;
+    p->pt[0] = {100, {4704, 3301}};
+    p->pt[1] = {131, {4650, 0}};
+    return true;
+  }
+  uint32_t volt_raw = 0;
+  bool volt_has = false;
+  uint32_t volt_since = 0;
   bool evLog(bool has, uint32_t from, EvLogPage* p) override {
     ev_has = has;
     ev_from = from;
@@ -174,10 +204,11 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL_STRING("error", d["status"]["ze07"]);
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
-                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "warmup_s", "learning", "uptime_s",
+                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "ignored", "warmup_s", "learning", "uptime_s",
                         "hub_registered", "time_synced", "time_estimated"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(20, o.size());
+  TEST_ASSERT_EQUAL(21, o.size());
+  TEST_ASSERT_EQUAL(0, d["ignored"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL(0, d["warmup_s"].as<JsonObject>().size());  // 예열 없으면 빈 객체·빈 배열
   TEST_ASSERT_EQUAL(0, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("sht45", d["temp_source"]);
@@ -218,6 +249,43 @@ void test_status_warmup_fields() {
   TEST_ASSERT_EQUAL(540, d["warmup_s"]["hcho"].as<int>());
   TEST_ASSERT_EQUAL(1, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("voc", d["learning"][0]);
+}
+
+// 센서 값 무시 (사용자 2026-12-27): 값·상태는 null (키는 있음), 이름은 ignored. info는 드라이버 상태 그대로, 전압·VOC 원시값은 null
+void test_ignored_values_are_null() {
+  sensors::Readings r;
+  r.pm25 = 5; r.co2_ppm = 700; r.co_ppm = 1;
+  for (auto& st : r.state) st = sensors::State::Error;
+  ui::Snapshot s;
+  const uint8_t mask = ui::kIgnoreSen68 | ui::kIgnoreZe07 | ui::kIgnoreDefault;
+  bridge::fillSnapshot(r, &s, ui::kTempAuto, mask);
+  s.v5 = s.v5_min = s.v5_max = 3.123f;
+  s.v3v3_sensor = s.v3v3_min = s.v3v3_max = 3.123f;
+  bridge::applyIgnore(mask, &s);
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildStatus(s, false, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_TRUE(d["pm25"].isNull() && d["co_ppm"].isNull());
+  TEST_ASSERT_EQUAL(700, d["co2_ppm"].as<int>());
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"sen68\":null"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"ze07\":null"));
+  TEST_ASSERT_EQUAL_STRING("error", d["status"]["scd41"]);
+  const char* const want[] = {"sen68", "ze07", "v5", "v3v3_sensor"};
+  TEST_ASSERT_EQUAL(4, d["ignored"].as<JsonArray>().size());
+  for (int i = 0; i < 4; ++i) TEST_ASSERT_EQUAL_STRING(want[i], d["ignored"][i]);
+  InfoExtra x;
+  x.voc_debug.has_raw = x.voc_debug.has_state = true;
+  x.voc_debug.raw_voc = 30123;
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  TEST_ASSERT_NULL(strstr(buf, "3.12"));  // 떠 있는 핀 값이 어디에도 없음
+  TEST_ASSERT_NULL(strstr(buf, "30123"));
+  JsonDocument i;
+  TEST_ASSERT_TRUE(deserializeJson(i, buf) == DeserializationError::Ok);
+  for (const char* k : {"v5", "v5_min", "v5_max", "v3v3_sensor", "v3v3_sensor_min", "v3v3_sensor_max"})
+    TEST_ASSERT_TRUE_MESSAGE(i["supply"][k].isNull(), k);
+  TEST_ASSERT_EQUAL_STRING("error", i["sensors"]["sen68"]);
+  TEST_ASSERT_EQUAL(4, i["ignored"].as<JsonArray>().size());
 }
 
 // 대표 온습도 출처 (REQ-SEN-03): 대체 센서 이름, 셋 다 못 쓰면 null
@@ -1080,6 +1148,126 @@ void test_reason_phrase_and_head() {
   TEST_ASSERT_EQUAL(0, buildResponseHead(ok, 2, tiny, sizeof tiny));
 }
 
+// GET /api/voltage (사용자 2026-12-27): 토큰 없음, 읽기만, since 검사, 값 없음은 null
+void test_voltage_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/voltage");
+  Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_FALSE(b.volt_has);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(71, d["boot_count"].as<int>());
+  TEST_ASSERT_EQUAL(12, d["next"].as<int>());
+  TEST_ASSERT_FALSE(d["more"].as<bool>());
+  TEST_ASSERT_EQUAL(7, d["fields"].size());
+  TEST_ASSERT_EQUAL_STRING("v5_min", d["fields"][2].as<const char*>());
+  TEST_ASSERT_EQUAL(2, d["points"].size());
+  const int want[7] = {11000, 4704, 4650, 4720, 3301, 3298, 3305};
+  for (int i = 0; i < 7; ++i) TEST_ASSERT_EQUAL(want[i], d["points"][0][i].as<int>());
+  TEST_ASSERT_EQUAL(4703, d["points"][1][1].as<int>());
+  for (int i = 4; i < 7; ++i) TEST_ASSERT_TRUE(d["points"][1][i].isNull());
+  q.since = "11";
+  TEST_ASSERT_EQUAL(200, svc.handle(q).status);
+  TEST_ASSERT_TRUE(b.volt_has);
+  TEST_ASSERT_EQUAL_UINT32(11, b.volt_since);
+  for (const char* bad : {"", "-1", "4294967296"}) {
+    q.since = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+  TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/voltage")).status);
+}
+
+// GET /api/voltage?raw=N: 0.1초 표본. since와 따로, 토큰 없음
+void test_voltage_raw_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/voltage");
+  q.raw = "4321";
+  const Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_EQUAL_UINT32(4321, b.volt_raw);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(9000, d["ms0"].as<int>());
+  TEST_ASSERT_EQUAL(131, d["gap"][1].as<int>());
+  TEST_ASSERT_EQUAL(4650, d["v5"][1].as<int>());
+  TEST_ASSERT_EQUAL(3301, d["v33"][0].as<int>());
+  TEST_ASSERT_TRUE(d["v33"][1].isNull());
+  TEST_ASSERT_EQUAL(4323, d["next"].as<int>());
+  TEST_ASSERT_FALSE(d["more"].as<bool>());
+  for (const char* bad : {"", "-1", "4294967296"}) {
+    q.raw = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+}
+
+// 여러 날 켜 둔 뒤의 번호로도 한 쪽에 약 200개, 최악 값에도 올바른 JSON
+void test_voltage_raw_page_fits_buffer() {
+  static VoltageRawPage p;
+  static char buf[Service::kBufSize];
+  for (int worst = 0; worst < 2; ++worst) {
+    p = VoltageRawPage();
+    p.n = VoltageRawPage::kMax;
+    p.cap = 650;
+    p.boot_count = p.lost = p.max_gap_ms = p.late = worst ? UINT32_MAX : 123;
+    p.now_ms = p.ms0 = p.first = worst ? UINT32_MAX : 604800000u;
+    p.from = worst ? UINT32_MAX - 300 : 6048000u;
+    p.end = p.from + 220;
+    p.restart = !worst;
+    for (auto& q : p.pt) q = worst ? VoltageRawPage::Point{65535, {65535, 65535}} : VoltageRawPage::Point{100, {4704, 3301}};
+    for (size_t cap = 384; cap <= sizeof buf; cap += worst ? 7 : 2688) {
+      const size_t n = buildVoltageRaw(p, buf, cap);
+      TEST_ASSERT_TRUE(n > 0 && n < cap && buf[n] == '\0');
+    }
+    const size_t n = buildVoltageRaw(p, buf, sizeof buf);
+    JsonDocument d;
+    TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+    const uint32_t got = static_cast<uint32_t>(d["gap"].size());
+    TEST_ASSERT_EQUAL(got, d["v5"].size());
+    TEST_ASSERT_EQUAL(got, d["v33"].size());
+    TEST_ASSERT_EQUAL_UINT32(p.from + got, d["next"].as<uint32_t>());
+    TEST_ASSERT_TRUE(d["more"].as<bool>());
+    TEST_ASSERT_TRUE(got >= (worst ? 140u : 190u));
+    char msg[80];
+    snprintf(msg, sizeof msg, "/api/voltage?raw %u samples %u B", static_cast<unsigned>(got), static_cast<unsigned>(n));
+    TEST_MESSAGE(msg);
+  }
+}
+
+// 다 안 들어가면 앞쪽만 + more, next로 이어 읽을 수 있음. 평소 값이면 한 쪽이 다 들어감
+void test_voltage_page_fits_buffer() {
+  static VoltagePage p;
+  static char buf[Service::kBufSize];
+  for (int worst = 0; worst < 2; ++worst) {
+    p = VoltagePage();
+    p.n = VoltagePage::kMax;
+    p.boot_count = p.now_ms = p.cap = p.first = p.lost = worst ? UINT32_MAX : 3999999999u;
+    p.from = 100;
+    p.end = 160;
+    for (auto& q : p.pt) {
+      q.ms = UINT32_MAX;
+      for (auto& ch : q.mv)
+        for (uint16_t& v : ch) v = worst ? 65535 : 4999;
+    }
+    const size_t n = buildVoltage(p, buf, sizeof buf);
+    TEST_ASSERT_TRUE(n > 0 && n < sizeof buf);
+    JsonDocument d;
+    TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+    const int got = static_cast<int>(d["points"].size());
+    TEST_ASSERT_EQUAL(100 + got, d["next"].as<int>());
+    TEST_ASSERT_EQUAL(got < 60, d["more"].as<bool>());
+    TEST_ASSERT_TRUE(got >= 50);
+    char msg[80];
+    snprintf(msg, sizeof msg, "/api/voltage %d points %u B / buffer %u B", got, static_cast<unsigned>(n),
+             static_cast<unsigned>(sizeof buf));
+    TEST_MESSAGE(msg);
+  }
+  char tiny[200];
+  TEST_ASSERT_EQUAL(0, buildVoltage(p, tiny, sizeof tiny));
+}
+
 // GET /api/i2c_log (사용자 2026-12-25): 토큰 없음, since 검사, 사건 줄 형식
 void test_i2c_log_route() {
   FakeBackend b;
@@ -1291,12 +1479,17 @@ int main(int, char**) {
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_info_voc_debug);
   RUN_TEST(test_info_i2c_scan);
+  RUN_TEST(test_voltage_route);
+  RUN_TEST(test_voltage_raw_route);
+  RUN_TEST(test_voltage_raw_page_fits_buffer);
+  RUN_TEST(test_voltage_page_fits_buffer);
   RUN_TEST(test_i2c_log_route);
   RUN_TEST(test_i2c_log_worst_case_fits_buffer);
   RUN_TEST(test_i2c_log_kinds);
   RUN_TEST(test_ev_log_route);
   RUN_TEST(test_ev_log_worst_case);
   RUN_TEST(test_status_warmup_fields);
+  RUN_TEST(test_ignored_values_are_null);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);
   RUN_TEST(test_estimated_time_in_status_and_info);

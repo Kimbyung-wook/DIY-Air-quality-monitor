@@ -59,6 +59,14 @@ void sensorStates(JsonObject o, const ui::Snapshot& s) {
   for (int i = 0; i < ui::kSensorCount; ++i) o[net::sensorKey(i)] = net::sensorStateKey(s.sensors[i]);
 }
 
+// 값을 무시하는 항목 (개발자 메뉴 › 센서 값 무시): "sen68" "scd41" "sht45" "ze07" "v5" "v3v3_sensor"
+void ignoredList(JsonArray a, const ui::Snapshot& s) {
+  for (int i = 0; i < ui::kSensorCount; ++i)
+    if (s.sensorIgnored(i)) a.add(net::sensorKey(i));
+  if (s.ignored & ui::kIgnoreV5) a.add("v5");
+  if (s.ignored & ui::kIgnoreV33) a.add("v3v3_sensor");
+}
+
 bool readFloat(JsonVariantConst v, float lo, float hi, float* out) {
   if (!v.is<float>()) return false;
   const float f = v.as<float>();
@@ -185,6 +193,7 @@ Route match(const char* method, const char* path) {
   if (strcmp(path, "/api/subscribe") == 0)
     return post ? Route::Subscribe : del ? Route::Unsubscribe : Route::MethodNotAllowed;
   if (strcmp(path, "/api/pair") == 0) return post ? Route::Pair : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/voltage") == 0) return get ? Route::Voltage : Route::MethodNotAllowed;
   if (strcmp(path, "/api/i2c_log") == 0) return get ? Route::I2cLog : Route::MethodNotAllowed;
   if (strcmp(path, "/api/log") == 0) return get ? Route::EvLog : Route::MethodNotAllowed;
   return Route::NotFound;
@@ -221,7 +230,12 @@ size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t
   else o["temp_source"] = nullptr;
   if (s.wifi_connected) o["wifi_rssi"] = s.wifi_rssi;
   else o["wifi_rssi"] = nullptr;
-  sensorStates(o["status"].to<JsonObject>(), s);
+  // 값을 무시한 센서는 상태도 null (Edge 드라이버는 모르는 글자를 이상으로 보이지만 null은 건너뜀), 이름은 "ignored"에
+  JsonObject so = o["status"].to<JsonObject>();
+  sensorStates(so, s);
+  for (int i = 0; i < ui::kSensorCount; ++i)
+    if (s.sensorIgnored(i)) so[net::sensorKey(i)] = nullptr;
+  ignoredList(o["ignored"].to<JsonArray>(), s);
   // 예열 (REQ-SEN-17, DEC-SEN-10): 예열 중인 값은 위에서 null, 남은 초는 여기 (예열 중인 것만). 학습 중 목록
   static const char* const kWarmKey[ui::kWarmCount] = {"pm", "voc", "nox", "hcho", "co2", "co"};
   JsonObject wo = o["warmup_s"].to<JsonObject>();
@@ -246,7 +260,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["hostname"] = x.hostname;
   o["mac"] = x.mac;
   o["ip"] = s.ip;
-  sensorStates(o["sensors"].to<JsonObject>(), s);
+  sensorStates(o["sensors"].to<JsonObject>(), s);  // 통신 점검용: 무시해도 드라이버 상태 그대로
+  ignoredList(o["ignored"].to<JsonArray>(), s);
   o["scd41_variant"] = s.scd41_variant;
   o["sen68_product"] = s.sen68_product;
   JsonObject sup = o["supply"].to<JsonObject>();
@@ -306,7 +321,7 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   nt["push_fail"] = x.push_fail;
   o["free_psram"] = s.free_psram;
   // SEN68 VOC 기록용 (사용자 2026-12-25): raw_voc·raw_nox ticks, VOC 알고리즘 상태 8바이트 16진수 원본, 읽은 지 초
-  const VocDebug& vd = x.voc_debug;
+  const VocDebug vd = s.sensorIgnored(ui::kSen68) ? VocDebug() : x.voc_debug;  // 무시 중이면 원시값도 null
   JsonObject vo = o["voc_debug"].to<JsonObject>();
   if (vd.has_raw && vd.raw_voc != 0xFFFF) vo["raw_voc"] = vd.raw_voc;
   else vo["raw_voc"] = nullptr;
@@ -441,6 +456,76 @@ size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
     ++written;
   }
   const uint32_t next = p.from + static_cast<uint32_t>(written);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
+// GET /api/voltage (ArduinoJson 없이 버퍼에 바로). 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
+size_t buildVoltage(const VoltagePage& p, char* out, size_t cap) {
+  static const size_t kTail = 48;
+  if (cap < 384) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap,
+      "{\"boot_count\":%lu,\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,\"from\":%lu,\"lost\":%lu,\"restart\":%s,"
+      "\"fields\":[\"ms\",\"v5_avg\",\"v5_min\",\"v5_max\",\"v33_avg\",\"v33_min\",\"v33_max\"],\"points\":[",
+      static_cast<unsigned long>(p.boot_count), static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap),
+      static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from),
+      static_cast<unsigned long>(p.lost), p.restart ? "true" : "false"));
+  int written = 0;
+  for (int i = 0; i < p.n; ++i) {
+    char line[64];
+    int k = snprintf(line, sizeof line, "%s[%lu", written ? "," : "", static_cast<unsigned long>(p.pt[i].ms));
+    for (int ch = 0; ch < VoltagePage::kChannels; ++ch) {
+      const uint16_t* v = p.pt[i].mv[ch];
+      const size_t left = sizeof line - static_cast<size_t>(k);
+      k += v[0] ? snprintf(line + k, left, ",%u,%u,%u", v[0], v[1], v[2]) : snprintf(line + k, left, ",null,null,null");
+    }
+    line[k++] = ']';  // 가장 긴 줄 48자
+    if (n + static_cast<size_t>(k) + kTail >= cap) break;
+    memcpy(out + n, line, static_cast<size_t>(k));
+    n += static_cast<size_t>(k);
+    ++written;
+  }
+  const uint32_t next = p.from + static_cast<uint32_t>(written);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
+// GET /api/voltage?raw=N. 한 쪽에 많이 담으려고 항목별 배열 셋 (표본 하나 14자쯤). 들어갈 개수를 먼저 셈
+size_t buildVoltageRaw(const VoltageRawPage& p, char* out, size_t cap) {
+  static const size_t kTail = 72;  // 배열 사이 이름 + "],"next":…,"more":false}" + 끝 0
+  if (cap < 384) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap,
+      "{\"boot_count\":%lu,\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,\"from\":%lu,\"lost\":%lu,\"restart\":%s,"
+      "\"max_gap_ms\":%lu,\"late\":%lu,\"ms0\":%lu,\"gap\":[",
+      static_cast<unsigned long>(p.boot_count), static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap),
+      static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from),
+      static_cast<unsigned long>(p.lost), p.restart ? "true" : "false", static_cast<unsigned long>(p.max_gap_ms),
+      static_cast<unsigned long>(p.late), static_cast<unsigned long>(p.ms0)));
+  auto put = [](char* b, size_t left, const VoltageRawPage::Point& q, int col) {
+    if (col > 0 && q.mv[col - 1] == 0) return static_cast<size_t>(snprintf(b, left, "null"));
+    return static_cast<size_t>(snprintf(b, left, "%u", static_cast<unsigned>(col == 0 ? q.gap : q.mv[col - 1])));
+  };
+  int fit = 0;
+  for (size_t used = n + kTail; fit < p.n; ++fit) {
+    char tmp[8];
+    for (int col = 0; col < 3; ++col) used += put(tmp, sizeof tmp, p.pt[fit], col) + 1;
+    if (used >= cap) break;
+  }
+  static const char* const kNext[3] = {"],\"v5\":[", "],\"v33\":[", ""};
+  for (int col = 0; col < 3; ++col) {
+    for (int i = 0; i < fit; ++i) {
+      if (i > 0) out[n++] = ',';
+      n += put(out + n, cap - n, p.pt[i], col);
+    }
+    n += static_cast<size_t>(snprintf(out + n, cap - n, "%s", kNext[col]));
+  }
+  const uint32_t next = p.from + static_cast<uint32_t>(fit);
   const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
                          next < p.end ? "true" : "false");
   if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
@@ -819,6 +904,20 @@ Response Service::handle(const Request& q) {
       I2cLogPage p;  // 약 1KB (루프 태스크 스택)
       if (!b_->i2cLog(has, since, q.now_ms, &p)) return error(404, "not found");
       return json(200, buildI2cLog(p, buf_, sizeof buf_));
+    }
+    case Route::Voltage: {
+      uint32_t since = 0;
+      if (q.raw != nullptr) {
+        if (!parseSince(q.raw, &since)) return error(400, "raw는 0 이상의 정수");
+        VoltageRawPage p;  // 약 1.3KB (루프 태스크 스택)
+        if (!b_->voltageRaw(since, q.now_ms, &p)) return error(404, "not found");
+        return json(200, buildVoltageRaw(p, buf_, sizeof buf_));
+      }
+      const bool has = q.since != nullptr;
+      if (has && !parseSince(q.since, &since)) return error(400, "since는 0 이상의 정수");
+      VoltagePage p;  // 약 1KB (루프 태스크 스택)
+      if (!b_->voltage(has, since, q.now_ms, &p)) return error(404, "not found");
+      return json(200, buildVoltage(p, buf_, sizeof buf_));
     }
     case Route::EvLog: {
       uint32_t from = 0;

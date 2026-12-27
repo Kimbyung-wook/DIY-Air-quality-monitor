@@ -46,11 +46,11 @@ constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
 // 메뉴 목록 (UI_DESIGN §3.3): 일반 메뉴와 개발자 메뉴 (사용자 2026-12-26), 제목을 누르면 서로 바뀜 (kMenuTitle).
 // 분류 머리줄 (16px, 누름 없음) + 줄 (28px, 30px 간격). 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수).
-// 분류 0~3 (통신·화면·센서·기타) = 일반 9줄, 4~5 (센서·기타) = 개발자 8줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
-// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 336px, 개발자 274px (스크롤 없음)
+// 분류 0~3 (통신·화면·센서·기타) = 일반 9줄, 4~5 (센서·기타) = 개발자 9줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
+// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 336px (38px 스크롤), 개발자 304px (6px)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 6;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 8, 9, 13, 17};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 8, 9, 14, 18};
 constexpr int kMenuDevGroup = 4;  // 이 분류부터 개발자 메뉴
 // 메뉴 제목: 탭 = 일반 ↔ 개발자. 왼쪽 [< 메인](x 0~69)과 겹치지 않게 그 오른쪽 끝부터
 constexpr Rect kMenuTitle{70, 0, kWidth - 70, 22};
@@ -94,6 +94,13 @@ inline int fnHeadY(int g) { return kMenuTop + g * kMenuHeadH + kFnGroupFirst[g] 
 inline Rect fnRow(int i) {
   return Rect{4, kMenuTop + (fnGroupOfRow(i) + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
 }
+// 센서 값 무시 (사용자 2026-12-27): 전압 2줄 + 센서 4줄 (ui::kIgnoreRowBit 순서). 메뉴와 같은 머리줄·줄, 끝 y 232
+constexpr int kIgnoreGroupCount = 2;
+constexpr int kIgnoreGroupFirst[kIgnoreGroupCount + 1] = {0, 2, 6};
+inline int ignoreHeadY(int g) { return kMenuTop + g * kMenuHeadH + kIgnoreGroupFirst[g] * kMenuPitch; }
+inline Rect ignoreRow(int i) {
+  return Rect{4, kMenuTop + (i >= kIgnoreGroupFirst[1] ? 2 : 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+}
 // 센서 기능 하위 화면: [실행] 2초 (재부팅 화면과 같은 자리·크기), 팬 자동 청소 −/+, 고르는 줄 2개 (측정 간격·CO2 자동 보정)
 constexpr Rect kFnRun{40, 200, 160, 44};
 constexpr Rect kFanDaysMinus{100, 31, 36, 26};
@@ -102,6 +109,12 @@ inline Rect fnChoiceRow(int i) { return tempModeRow(i); }
 
 // 센서 값 (위아래 끌어 스크롤): 제목줄 아래 열 머리줄(21~37) 고정, 목록은 38부터
 constexpr int kListTop = 38;
+// 센서 값 줄 (screen_sensors.cpp): 머리줄 22, 줄 21, 끝 여백 4. 맨 끝 구역이 전압 두 줄 (전체 5V, 센서 3.3V):
+// 누르면 전압 그래프 (사용자 2026-12-27). 내용 좌표 = 화면 y − kListTop + 스크롤
+constexpr int kSensorHeadH = 22, kSensorRowH = 21, kSensorsPad = 4, kVoltRows = 2;
+inline Rect voltRow(int i, int content_h) {
+  return Rect{0, content_h - kSensorsPad - (kVoltRows - i) * kSensorRowH, kWidth, kSensorRowH};
+}
 
 // 화면 설정: 상시 켜기 토글 + 숫자 −/+ 두 줄
 constexpr Rect kAlwaysOnToggle{160, 31, 68, 26};

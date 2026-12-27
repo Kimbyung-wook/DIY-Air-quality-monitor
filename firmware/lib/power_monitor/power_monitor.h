@@ -20,6 +20,14 @@ struct ChannelConfig {
 constexpr ChannelConfig kV5Channel{2.0f, 2.5f, 6.5f};
 constexpr ChannelConfig kV33Channel{2.0f, 1.5f, 4.5f};
 
+// 1초(또는 더 긴 구간)의 레일 전압 (mV). avg 0 = 값 없음. min·max는 0.1초 표본 기준
+struct VoltPoint {
+  uint16_t avg = 0, min = 0, max = 0;
+  VoltPoint() {}
+  VoltPoint(uint16_t a, uint16_t lo, uint16_t hi) : avg(a), min(lo), max(hi) {}
+  bool valid() const { return avg != 0; }
+};
+
 class Channel {
  public:
   explicit Channel(const ChannelConfig& c = kV5Channel) : c_(c) {}
@@ -30,12 +38,18 @@ class Channel {
   // 핀 전압 한 번 (mV, 이미 16회 평균한 값). 음수면 무시
   void addPinMv(int mv);
 
+  // 핀 mV 한 번 → 레일 mV (분압비 × 보정 배율). 유효 범위 밖·음수면 0 = 값 없음
+  uint16_t railMv(int pin_mv) const;
+
   // 1초마다. 평균을 내어 value() 갱신 (샘플이 없으면 NAN). 새 값이 나오면 true
   bool update(uint32_t now_ms);
 
   float value() const { return value_; }
   float min() const { return min_; }
   float max() const { return max_; }
+  // 마지막 1초의 평균·표본 최저·최고 (전압 그래프, voltage_history.h). value()가 NAN이면 값 없음
+  VoltPoint second() const { return second_; }
+  void resetMinMax() { min_ = max_ = NAN; }  // 무시를 풀 때: 그동안 떠 있던 핀 값이 최저·최고에 남지 않게
   float pinMv() const { return pin_mv_; }  // 마지막 1초 평균 핀 전압 (센서 값 화면 raw 열)
 
   // 보정: 멀티미터로 잰 레일 전압 → 배율. 지금 값이 없으면 false
@@ -45,14 +59,17 @@ class Channel {
   ChannelConfig c_;
   float scale_ = 1.0f;
   int64_t sum_ = 0;
+  int win_min_ = 0, win_max_ = 0;  // 지금 모으는 1초의 표본 최저·최고 (핀 mV)
+  VoltPoint second_;
   uint32_t n_ = 0;
   uint32_t last_ms_ = 0;
   bool started_ = false;
   float value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
 };
 
+constexpr float kV5LowV = 4.60f;  // 경고 기준 (전압 그래프의 선도 이 값)
 // 경고 (DES-PWR-03): 5V < 4.60V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
-inline bool v5Low(float v) { return !isnan(v) && v < 4.60f; }
+inline bool v5Low(float v) { return !isnan(v) && v < kV5LowV; }
 inline bool v33OutOfRange(float v) { return !isnan(v) && (v < 3.20f || v > 3.40f); }
 
 }  // namespace power

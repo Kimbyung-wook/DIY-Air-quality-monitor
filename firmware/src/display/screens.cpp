@@ -90,6 +90,10 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       }
     } else if (item == ui::MenuItem::I2cScan) {  // 지금 속도 (회색, 사용자 2026-12-26)
       snprintf(right, sizeof right, "%lu kHz >", static_cast<unsigned long>(sensors::i2cHzFor(ctx.menu->settings().i2c_khz) / 1000));
+    } else if (item == ui::MenuItem::IgnoreValues) {  // 무시하는 개수
+      const int n = ui::ignoreCount(ctx.menu->settings().ignore_mask);
+      if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
+      else snprintf(right, sizeof right, "없음 >");
     } else if (item == ui::MenuItem::EventLog) {
       snprintf(right, sizeof right, "%s >", ui::logStateLabel(s.log_state));
       rc = logStateColor(s.log_state);
@@ -155,6 +159,27 @@ void drawTempSource(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   text(c, fontLabel(), kDim, middle_left, 8, 292, "고정하면 센서가 없을 때 --");
 }
 
+// --- 센서 값 무시 (사용자 2026-12-27, UI_DESIGN §3.3): 메뉴와 같은 줄, 오른쪽 사용(초록)·무시(회색) -------------------
+void drawIgnoreValues(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  drawHeader(c, "센서 값 무시", "메뉴", ctx.touch);
+  static const char* const kGroup[L::kIgnoreGroupCount] = {"전압", "센서"};
+  for (int g = 0; g < L::kIgnoreGroupCount; ++g) {
+    const int y = L::ignoreHeadY(g) + L::kMenuHeadH / 2;
+    text(c, fontLabel(), kDim, middle_left, 8, y, kGroup[g]);
+    c.drawFastHLine(38, y, kWidth - 46, kGrid);
+  }
+  for (int i = 0; i < ui::kIgnoreRows; ++i) {
+    const ui::Rect r = L::ignoreRow(i);
+    const bool off = (ctx.menu->settings().ignore_mask & ui::kIgnoreRowBit[i]) != 0;
+    c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
+    text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ui::ignoreRowLabel(i));
+    text(c, fontLabel(), off ? kDim : kOk, middle_right, kWidth - 12, r.y + r.h / 2, off ? "무시" : "사용");
+  }
+  text(c, fontLabel(), kDim, middle_left, 8, 250, "줄을 누르면 바로 적용됩니다");
+  text(c, fontLabel(), kDim, middle_left, 8, 268, "무시: 값은 --, 경고·그래프 제외");
+  text(c, fontLabel(), kDim, middle_left, 8, 286, "읽기와 점검 기록은 계속합니다");
+}
+
 void drawTouchCal(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "터치 보정", "메뉴", ctx.touch);
   const char* lines[] = {"[시작]을 누르면 네 모서리에", "차례로 화살표가 나옵니다.", "화살표 끝을 펜이나 손톱으로",
@@ -211,6 +236,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   switch (ctx.menu->page()) {
     case ui::Page::Main: drawMain(c, ctx); break;
     case ui::Page::Graph: drawGraph(c, ctx); break;
+    case ui::Page::VoltageGraph: drawVoltageGraph(c, ctx); break;
     case ui::Page::Menu: drawMenu(c, ctx); break;
     case ui::Page::Sensors: drawSensors(c, ctx); break;
     case ui::Page::I2cScan: drawI2c(c, ctx); break;
@@ -232,6 +258,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Clock: drawClock(c, ctx); break;
     case ui::Page::EventLog: drawEventLog(c, ctx); break;
     case ui::Page::EventLogView: drawEventLogView(c, ctx); break;
+    case ui::Page::IgnoreValues: drawIgnoreValues(c, ctx); break;
     case ui::Page::SensorFn: drawFunctionList(c, ctx); break;
     case ui::Page::FnFanClean:
     case ui::Page::FnSen68Reset:

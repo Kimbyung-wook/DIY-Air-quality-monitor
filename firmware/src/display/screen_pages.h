@@ -16,6 +16,7 @@
 namespace screen {
 
 void drawGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawVoltageGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx);

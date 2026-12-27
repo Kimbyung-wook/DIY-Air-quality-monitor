@@ -4,6 +4,8 @@
 
 #include "api.h"
 #include "sensor_hub.h"
+#include "voltage_history.h"
+#include "voltage_raw.h"
 
 namespace bridge {
 
@@ -92,6 +94,57 @@ inline void fillI2cLogPage(const sensors::I2cEventLog& log, bool has_since, uint
     o.kind = static_cast<api::I2cLogKind>(e.kind);
     o.arg = e.arg;
     o.data = e.kind == sensors::I2cEv::Status ? sensors::unpackSen68Status(e.data) : e.data;
+  }
+}
+
+// GET /api/voltage 한 쪽: 번호 since부터 (없으면 남은 것 처음부터), 규칙은 fillI2cLogPage와 같음
+inline void fillVoltagePage(const power::VoltageHistory& h, bool has_since, uint32_t since, uint32_t now_ms,
+                            api::VoltagePage* p) {
+  static_assert(api::VoltagePage::kChannels == power::kVoltChannels, "전압 개수");
+  p->now_ms = now_ms;
+  p->cap = power::VoltageHistory::kSecCap;
+  p->first = h.first();
+  p->end = h.end();
+  uint32_t s = has_since ? since : p->first;
+  p->restart = s > p->end;
+  p->lost = 0;
+  if (p->restart) s = p->first;
+  if (s < p->first) {
+    p->lost = p->first - s;
+    s = p->first;
+  }
+  p->from = s;
+  const uint32_t avail = p->end - s;
+  p->n = static_cast<int>(avail < static_cast<uint32_t>(api::VoltagePage::kMax) ? avail : api::VoltagePage::kMax);
+  for (int i = 0; i < p->n; ++i) {
+    const uint32_t seq = s + static_cast<uint32_t>(i);
+    p->pt[i].ms = h.msOf(seq);
+    for (int ch = 0; ch < power::kVoltChannels; ++ch) {
+      const power::VoltPoint v = h.at(0, ch, static_cast<int>(seq - p->first));
+      p->pt[i].mv[ch][0] = v.avg;
+      p->pt[i].mv[ch][1] = v.min;
+      p->pt[i].mv[ch][2] = v.max;
+    }
+  }
+}
+
+// GET /api/voltage?raw=N 한 쪽 (0.1초 표본), 번호 규칙은 위와 같음
+inline void fillVoltageRawPage(const power::VoltageRaw& h, uint32_t since, uint32_t now_ms, api::VoltageRawPage* p) {
+  p->now_ms = now_ms;
+  p->cap = power::VoltageRaw::kCap;
+  p->first = h.first();
+  p->end = h.end();
+  p->max_gap_ms = h.maxGapMs();
+  p->late = h.late();
+  p->restart = since > p->end;
+  p->from = p->restart || since < p->first ? p->first : since;
+  p->lost = p->restart ? 0 : p->from - since;
+  const uint32_t avail = p->end - p->from;
+  p->n = static_cast<int>(avail < static_cast<uint32_t>(api::VoltageRawPage::kMax) ? avail : api::VoltageRawPage::kMax);
+  p->ms0 = p->n > 0 ? h.msOf(p->from) : 0;
+  for (int i = 0; i < p->n; ++i) {
+    const uint32_t seq = p->from + static_cast<uint32_t>(i);
+    p->pt[i] = {h.gapMs(seq), {h.mv(seq, 0), h.mv(seq, 1)}};
   }
 }
 

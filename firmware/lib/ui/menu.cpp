@@ -84,6 +84,7 @@ Page parentOf(Page p) {
     case Page::ThrEdit: return Page::Thresholds;
     case Page::Sleep: return Page::Display;
     case Page::EventLogView: return Page::EventLog;
+    case Page::VoltageGraph: return Page::Sensors;
     default: return Page::Menu;  // 메뉴의 하위 화면
   }
 }
@@ -102,6 +103,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C 상태/설정";  // 옛 "I2C ID 스캔" (사용자 2026-12-26)
     case MenuItem::SensorFn: return "센서 기능";
+    case MenuItem::IgnoreValues: return "센서 값 무시";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
@@ -169,7 +171,7 @@ Action Menu::onTouch(const touch::Event& ev) {
   if (ev.type != EventType::Drag) drag_axis_ = kDragNone;
   last_input_ms_ = now_ms_;  // 메인 복귀 시간은 마지막 입력부터 (B1)
   // 끌던 그래프를 떼면 (스와이프든 DragEnd든) 빠르기에 따라 관성 (B3)
-  if (page_ == Page::Graph && drag_axis == kDragTime &&
+  if (onGraphPage() && drag_axis == kDragTime &&
       (ev.type == EventType::SwipeLeft || ev.type == EventType::SwipeRight || ev.type == EventType::DragEnd)) {
     startGlide();
     return Action();
@@ -181,8 +183,8 @@ Action Menu::onTouch(const touch::Event& ev) {
     case EventType::SwipeLeft:
     case EventType::SwipeRight:
       // 그래프는 끄는 동안 이미 손가락을 따라 움직였음 (DEC-UI-43). 끌기 없이 바로 튕긴 스와이프만 반 화면씩
-      if (page_ == Page::Graph && drag_axis == kDragNone) {  // 오른쪽으로 밀면 과거, 왼쪽은 최근 쪽
-        const int step = kGraphViewPoints[graph_period_] / 2;
+      if (onGraphPage() && drag_axis == kDragNone) {  // 오른쪽으로 밀면 과거, 왼쪽은 최근 쪽
+        const int step = viewPoints() / 2;
         graph_offset_ = clampi(graph_offset_ + (ev.type == EventType::SwipeRight ? step : -step), 0, graphMaxOffset());
       } else if (page_ == Page::Main) {  // 메인 쪽 넘기기 (B2): 왼쪽으로 밀면 다음 쪽, 끝에서 멈춤 (돌지 않음)
         const int n = mainPageCount(settings_), p = mainPage();
@@ -194,10 +196,12 @@ Action Menu::onTouch(const touch::Event& ev) {
       if (page_ == Page::Graph && drag_axis != kDragTime) {  // 위로 밀면 다음 항목 (메인 순서), 아래는 이전. 시간 위치는 그대로
         const int dir = ev.type == EventType::SwipeUp ? 1 : -1;
         graph_item_ = (graph_item_ + dir + kItemCount) % kItemCount;
+      } else if (page_ == Page::VoltageGraph && drag_axis != kDragTime) {
+        volt_channel_ = 1 - volt_channel_;  // 5V ↔ 3.3V
       }
       return Action();
     case EventType::Drag:
-      if (page_ == Page::Graph) {
+      if (onGraphPage()) {
         onGraphDrag(ev);
       } else if (page_ == Page::Sensors || page_ == Page::FontSizes) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
@@ -220,7 +224,12 @@ Action Menu::onTap(int x, int y) {
   // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
+    const bool volt = page_ == Page::VoltageGraph;
     go(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
+    if (volt) {  // 누른 전압 줄이 보이던 자리로
+      scroll_ = sensors_scroll_;
+      clampScroll();
+    }
     return a;
   }
   switch (page_) {
@@ -249,6 +258,26 @@ Action Menu::onTap(int x, int y) {
           graph_period_ = i;
           graph_offset_ = 0;  // 기간 버튼 = '지금'으로 (같은 기간을 다시 눌러도)
         }
+      break;
+
+    case Page::VoltageGraph:
+      for (int i = 0; i < kVoltPeriodCount; ++i)
+        if (layout::periodButton(i).contains(x, y)) {
+          volt_period_ = i;
+          graph_offset_ = 0;
+        }
+      break;
+
+    case Page::Sensors:  // 전압 두 줄만 눌림 → 전압 그래프
+      if (y < layout::kListTop) break;
+      for (int i = 0; i < layout::kVoltRows; ++i) {
+        if (!layout::voltRow(i, content_h_).contains(x, y - layout::kListTop + scroll_)) continue;
+        const int keep = scroll_;
+        volt_channel_ = i;
+        go(Page::VoltageGraph);
+        sensors_scroll_ = keep;
+        break;
+      }
       break;
 
     case Page::Menu:
@@ -293,6 +322,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::FontSizes: go(Page::FontSizes); break;
           case MenuItem::Reboot: go(Page::Reboot); break;
           case MenuItem::SensorFn: go(Page::SensorFn); break;
+          case MenuItem::IgnoreValues: go(Page::IgnoreValues); break;
           default: break;
         }
         break;
@@ -346,6 +376,15 @@ Action Menu::onTap(int x, int y) {
         break;
       }
       return a;
+
+    case Page::IgnoreValues:  // 줄을 누르면 사용 ↔ 무시, 바로 적용·저장
+      for (int i = 0; i < kIgnoreRows; ++i) {
+        if (!layout::ignoreRow(i).contains(x, y)) continue;
+        settings_.ignore_mask ^= kIgnoreRowBit[i];
+        a.type = ActionType::SettingsChanged;
+        break;
+      }
+      break;
 
     case Page::SensorFn:  // 응답 없는 센서의 줄은 흐리게, 누름 무시
       for (int i = 0; i < kFnRowCount; ++i) {
@@ -612,7 +651,7 @@ Action Menu::onLongPress(int x, int y) {
 }
 
 int Menu::graphMaxOffset() const {
-  const int extra = graph_avail_[graph_period_] - kGraphViewPoints[graph_period_];  // 한 화면을 넘는 점
+  const int extra = graph_avail_[slot()] - viewPoints();  // 한 화면을 넘는 점
   return extra > 0 ? extra : 0;  // 가장 오래된 점이 왼쪽 끝에 닿을 때까지 (DEC-UI-43)
 }
 
@@ -647,7 +686,7 @@ void Menu::onGraphDrag(const touch::Event& ev) {
 
 // px → 점: 점 간격 = 그래프 폭 / (한 화면 점 − 1). 반올림
 int Menu::dragPoints(int px) const {
-  const int span = kGraphViewPoints[graph_period_] - 1, w = layout::kGraphPlotW;
+  const int span = viewPoints() - 1, w = layout::kGraphPlotW;
   const int num = px * span;
   return num >= 0 ? (num + w / 2) / w : -((-num + w / 2) / w);
 }
@@ -752,7 +791,7 @@ bool Menu::tick(uint32_t now_ms, bool pressed) {
     last_input_ms_ = now_ms;
     glide_v_ = 0.0f;  // 다시 누르면 관성 멈춤
   } else if (glide_v_ != 0.0f) {
-    if (page_ != Page::Graph) glide_v_ = 0.0f;
+    if (!onGraphPage()) glide_v_ = 0.0f;
     else redraw = stepGlide(now_ms) || glide_v_ == 0.0f;
   }
   const int secs = settings_.menu_timeout_s < kMenuTimeoutRange.min ? kMenuTimeoutRange.min : settings_.menu_timeout_s;
@@ -765,17 +804,24 @@ bool Menu::tick(uint32_t now_ms, bool pressed) {
 }
 
 void Menu::setGraphAvailable(int period, int n, uint32_t pushed) {
-  if (period < 0 || period >= kPeriodCount) return;
+  if (period >= 0 && period < kPeriodCount) setAvailable(period, n, pushed);
+}
+
+void Menu::setVoltAvailable(int period, int n, uint32_t pushed) {
+  if (period >= 0 && period < kVoltPeriodCount) setAvailable(kPeriodCount + period, n, pushed);
+}
+
+void Menu::setAvailable(int period, int n, uint32_t pushed) {
   graph_avail_[period] = n < 0 ? 0 : n;
   // 끄는 중(과거를 보는 중) 새 점이 들어오면 그만큼 더 옛날로: 보던 점이 손가락 밑에 그대로 (DEC-UI-43)
-  if (pushed != 0 && graph_pushed_[period] != 0 && pushed > graph_pushed_[period] && period == graph_period_ &&
+  if (pushed != 0 && graph_pushed_[period] != 0 && pushed > graph_pushed_[period] && period == slot() &&
       (drag_axis_ == kDragTime || glide_v_ != 0.0f) && graph_offset_ > 0) {
     const int d = static_cast<int>(pushed - graph_pushed_[period]);
     graph_offset_ += d;
     drag_start_off_ += d;
   }
   if (pushed != 0) graph_pushed_[period] = pushed;
-  if (period == graph_period_) graph_offset_ = clampi(graph_offset_, 0, graphMaxOffset());
+  if (period == slot()) graph_offset_ = clampi(graph_offset_, 0, graphMaxOffset());
 }
 
 void Menu::onScreenOff() {

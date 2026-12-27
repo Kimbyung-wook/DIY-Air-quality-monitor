@@ -81,6 +81,10 @@ try {
     await mode(m); await open(); t = await text();
     check(`${m}: ${words.join(', ')}`, words.every(x => t.includes(x))); await shot('phone_' + m);
   }
+  // 센서 값 무시 (사용자 2026-12-27): 회색 "무시"·"--"·회색 점, 붉은색·파란 테두리·'없음'·'오류' 없음
+  await mode('ignore'); await open(); t = await text();
+  check('ignore: 무시 2개, 없음·오류 없음', (t.match(/무시/g) || []).length === 2 && !/없음|오류/.test(t));
+  check('ignore: 점·글자에 붉은색·예열 없음', await js("!document.querySelector('.t .x,.t .e,.t .warm,.t .danger,#sens .danger')"));
   const units = () => js("[...document.querySelectorAll('.t')].filter(b=>/VOC|NOx/.test(b.innerText)).every(b=>b.children[1].textContent==='지수')");
   for (const m of ['normal', 'alert', 'warmup', 'null']) { await mode(m); await open(); check(`${m}: VOC·NOx 단위 지수`, await units()); }
   await mode('missing'); await open();

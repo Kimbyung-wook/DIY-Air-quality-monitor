@@ -11,8 +11,10 @@
 
 namespace bridge {
 
-// 측정값·센서 상태·raw만 옮긴다 (Wi-Fi·전압·가동시간은 그대로 둠). temp_mode = 온습도 출처 설정 (ui::TempSourceMode)
-inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t temp_mode = ui::kTempAuto) {
+// 측정값·센서 상태·raw만 옮긴다 (Wi-Fi·전압·가동시간은 그대로 둠). temp_mode = 온습도 출처 설정 (ui::TempSourceMode),
+// ignore_mask = 대표 온습도에서 건너뛸 센서 (다른 값은 맨 끝 applyIgnore가 가림)
+inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t temp_mode = ui::kTempAuto,
+                         uint8_t ignore_mask = 0) {
   s->pm1 = r.pm1;
   s->pm25 = r.pm25;
   s->pm4 = r.pm4;
@@ -22,7 +24,7 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t te
   s->hcho_ppb = r.hcho_ppb;
   s->co2_ppm = r.co2_ppm;
   s->co_ppm = r.co_ppm;
-  const TempPick t = pickTemperature(r, temp_mode);  // 대표 온습도 (REQ-SEN-03: SHT45, 없음·오류면 SEN68 → SCD41)
+  const TempPick t = pickTemperature(r, temp_mode, ignore_mask);  // 대표 온습도 (REQ-SEN-03: SHT45, 없음·오류면 SEN68 → SCD41)
   s->temp_c = t.temp_c;
   s->rh = t.rh;
   s->temp_source = t.source;
@@ -114,6 +116,41 @@ inline void applyVocMean(const sensors::Readings& r, ui::Snapshot* s, uint32_t n
     s->voc_raw_mean = m;
   if (r.sen68_raw_ms != 0 && now_ms - r.sen68_raw_ms <= kVocMeanStaleMs && r.sen68_raw_voc != 0xFFFF)
     s->voc_raw_now = r.sen68_raw_voc;
+}
+
+// 센서 값 무시 (사용자 2026-12-27): 스냅샷을 다 채운 뒤 맨 끝에 부름 (예열·VOC 평균·전압까지 가림).
+// 화면·경고·그래프 기록·API가 모두 이 스냅샷만 보므로 여기 한 곳에서 막음. 센서 상태는 그대로 두고 s->ignored로 표시
+inline void applyIgnore(uint8_t mask, ui::Snapshot* s) {
+  s->ignored = mask & ui::kIgnoreAll;
+  for (int i = 0; i < ui::kSensorCount; ++i)
+    if (s->sensorIgnored(i)) s->raw_valid[i] = false;  // 센서 값 화면 raw 열 "--"
+  auto unwarm = [s](int w) {
+    s->warm_left_s[w] = 0;
+    s->learning[w] = false;
+  };
+  if (mask & ui::kIgnoreSen68) {
+    s->pm1 = s->pm25 = s->pm4 = s->pm10 = s->voc_index = s->nox_index = s->hcho_ppb = NAN;
+    s->sen68_temp_c = s->sen68_rh = s->voc_raw_mean = NAN;
+    s->voc_raw_now = -1;
+    memset(s->raw_sen68, 0, sizeof s->raw_sen68);
+    for (int w : {ui::kWarmPm, ui::kWarmVoc, ui::kWarmNox, ui::kWarmHcho}) unwarm(w);
+  }
+  if (mask & ui::kIgnoreScd41) {
+    s->co2_ppm = s->scd41_temp_c = s->scd41_rh = NAN;
+    memset(s->raw_scd41, 0, sizeof s->raw_scd41);
+    unwarm(ui::kWarmCo2);
+  }
+  if (mask & ui::kIgnoreSht45) {
+    s->sht45_temp_c = s->sht45_rh = NAN;
+    memset(s->raw_sht45, 0, sizeof s->raw_sht45);
+  }
+  if (mask & ui::kIgnoreZe07) {
+    s->co_ppm = NAN;
+    s->raw_ze07 = 0;
+    unwarm(ui::kWarmCo);
+  }
+  if (mask & ui::kIgnoreV5) s->v5 = s->v5_min = s->v5_max = s->v5_pin_mv = NAN;
+  if (mask & ui::kIgnoreV33) s->v3v3_sensor = s->v3v3_min = s->v3v3_max = s->v3v3_pin_mv = NAN;
 }
 
 }  // namespace bridge

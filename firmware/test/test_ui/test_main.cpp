@@ -626,22 +626,22 @@ void test_graph_time_axis_labels() {
   TEST_ASSERT_EQUAL(12, graphTickPoints(0));  // 10초 점 × 12 = 2분
   TEST_ASSERT_EQUAL(15, graphTickPoints(1));  // 15분
   TEST_ASSERT_EQUAL(36, graphTickPoints(2));  // 10분 점 × 36 = 6시간
-  TEST_ASSERT_EQUAL(12, graphTickPoints(3));  // 30일은 0.3.2에서 뺌 → 범위 밖
+  TEST_ASSERT_EQUAL(12, graphTickPoints(4));  // 범위 밖
   TEST_ASSERT_EQUAL(12, graphTickPoints(9));  // 범위 밖은 10분
   TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(0));  // HH:MM (사용자 2026-12-06)
   TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(1));
   TEST_ASSERT_EQUAL(2, graphTickLabelEvery(0));  // 10분: 글자 4분마다
   TEST_ASSERT_EQUAL(1, graphTickLabelEvery(1));
   TEST_ASSERT_EQUAL_STRING("시간", graphTimeUnit(2));
-  TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(3));  // 범위 밖 = 10분
+  TEST_ASSERT_EQUAL_STRING("", graphTimeUnit(4));  // 범위 밖 = 10분
   char b[16];
   const struct { int p, d; const char* s; } cases[] = {
       // 10분·1시간 그래프는 "-HH:MM" 두 자리, 분은 반올림 (사용자 2026-12-06). 0은 "지금"
       {0, 0, "지금"}, {0, 12, "-00:02"}, {0, 48, "-00:08"}, {0, 30, "-00:05"}, {0, 7, "-00:01"}, {1, 15, "-00:15"},
       {1, 7, "-00:07"}, {1, 180, "-03:00"}, {1, 45, "-00:45"}, {1, 60, "-01:00"}, {1, 345, "-05:45"},
       {1, 359, "-05:59"}, {0, 354, "-00:59"}, {0, 359, "-01:00"}, {0, 360, "-01:00"}, {0, 370, "-01:02"},
-      // 24시간("시간")은 그대로. 범위 밖(3)은 10분 그래프로
-      {2, 36, "-6"}, {2, 7, "-1.2"}, {2, 288, "-48"}, {2, -3, "지금"}, {3, 12, "-00:02"},
+      // 24시간("시간")은 그대로. 범위 밖(4)은 10분 그래프로
+      {2, 36, "-6"}, {2, 7, "-1.2"}, {2, 288, "-48"}, {2, -3, "지금"}, {4, 12, "-00:02"},
   };
   for (const auto& c : cases) {
     graphAgoLabel(b, sizeof b, c.p, c.d);
@@ -649,8 +649,35 @@ void test_graph_time_axis_labels() {
   }
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(0));
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10분에 한 점)", graphWaitText(2));
-  TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(3));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(4));
   TEST_ASSERT_EQUAL_STRING("모으는 중 (10초에 한 점)", graphWaitText(-1));
+  // 전압 그래프 1분 (점 1초)·10분·1시간
+  TEST_ASSERT_EQUAL(kSpan1m, voltSpan(0));
+  TEST_ASSERT_EQUAL(0, voltSpan(1));
+  TEST_ASSERT_EQUAL(1, voltSpan(2));
+  TEST_ASSERT_EQUAL(10, graphTickPoints(kSpan1m));
+  TEST_ASSERT_EQUAL_STRING("초", graphTimeUnit(kSpan1m));
+  TEST_ASSERT_EQUAL_STRING("모으는 중 (1초에 한 점)", graphWaitText(kSpan1m));
+  graphAgoLabel(b, sizeof b, kSpan1m, 37);
+  TEST_ASSERT_EQUAL_STRING("-37", b);
+}
+
+// 전압 세로축: 데이터를 담고 최소 폭 0.1V, 눈금은 소수 2자리로 딱 떨어짐, 7칸 안쪽
+void test_volt_scale() {
+  GraphScale g = voltScale(4.690f, 4.715f);  // 25mV 변화가 축의 1/6 넘게 보임
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 0.02f, g.step);
+  TEST_ASSERT_TRUE(g.hi - g.lo <= 0.15f);
+  for (float lo = 0.0f; lo < 6.5f; lo += 0.137f)
+    for (float sp : {0.0f, 0.005f, 0.05f, 0.099f, 0.12f, 0.3f, 0.8f, 2.0f, 4.0f}) {
+      g = voltScale(lo, lo + sp);
+      TEST_ASSERT_EQUAL(2, g.decimals);
+      TEST_ASSERT_TRUE(g.lo >= 0 && g.lo <= lo + 1e-3f && g.hi >= lo + sp - 1e-3f);
+      TEST_ASSERT_TRUE(g.hi - g.lo >= 0.0999f || g.lo == 0);
+      const float n = (g.hi - g.lo) / g.step, cent = g.step * 100;
+      TEST_ASSERT_FLOAT_WITHIN(0.02f, roundf(n), n);
+      TEST_ASSERT_FLOAT_WITHIN(1e-3f, roundf(cent), cent);
+      TEST_ASSERT_TRUE(n <= 7.02f);
+    }
 }
 
 // --- 경고 기준 글자 (C4: screens.cpp → alert) -------------------------------------------------
@@ -1174,6 +1201,7 @@ int main(int, char**) {
   RUN_TEST(test_graph_scale_clamps_at_zero_except_temperature);
   RUN_TEST(test_graph_scale_invariants_over_many_ranges);
   RUN_TEST(test_graph_time_axis_labels);
+  RUN_TEST(test_volt_scale);
   RUN_TEST(test_threshold_text_and_same_values);
   RUN_TEST(test_format_hhmm);
   RUN_TEST(test_format_local_clock_with_tz);

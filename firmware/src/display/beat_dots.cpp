@@ -66,6 +66,7 @@ void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
 
 ui::Beat beatOf(const BeatView& v, int sensor) {
   if (v.updated_ms == nullptr || sensor < 0 || sensor >= ui::kSensorCount) return ui::Beat::Idle;
+  if ((v.ignored >> sensor) & 1u) return ui::Beat::Idle;
   ui::BeatIn in;
   in.updated_ms = v.updated_ms[sensor];
   in.state = v.state[sensor];

@@ -24,7 +24,7 @@ namespace {
 // 열 (사용자 2026-12-05: 값과 단위를 나눠 숫자 끝을 맞춤): 이름 x 8~ (최대 "센서 3.3V" 약 62px),
 // raw 오른쪽 끝 x 124 ("0x00000000" 70px → 54~), 값 숫자 오른쪽 끝 x 186 ("1000.0" 약 45px → 141~),
 // 단위 왼쪽 x 192 회색 ("ug/m³" 약 40px → 232). 글자 값(변종·상태)은 오른쪽 끝 x 234
-constexpr int kSecH = 22, kRowH = 21;
+constexpr int kSecH = L::kSensorHeadH, kRowH = L::kSensorRowH;
 constexpr int kRawRight = 124, kNumRight = 186, kUnitLeft = 192, kStrRight = 234;
 
 struct SensorRow {
@@ -38,6 +38,8 @@ struct SensorRow {
   const char* raw_str;  // nullptr = raw 숫자. raw 열 글자 (SEN68 상태 레지스터 16진)
   int8_t warm;          // 예열 묶음 (ui::WarmId), -1 = 없음 (REQ-SEN-17)
 };
+
+constexpr const char* kIgnoredText = "무시";  // 센서 값 무시 (사용자 2026-12-27)
 
 constexpr int kMaxRows = 12;  // SEN68: PM 4 + VOC·VOC 기준선·안내·NOx·HCHO + 온도·습도 + 상태
 constexpr int kSections = 5;
@@ -61,8 +63,9 @@ int buildSections(const ui::Snapshot& s, Section* out) {
   static char status_hex[12];
   if (r0) snprintf(status_hex, sizeof status_hex, "0x%08lX", static_cast<unsigned long>(s.sen68_status));
   else snprintf(status_hex, sizeof status_hex, "--");
+  // 무시한 센서는 raw_valid가 false라 raw·값·상태가 모두 "--" (bridge::applyIgnore)
   const char* status_text = !r0 ? "--" : (s.sen68_status == 0 ? "오류 없음" : "확인 필요");
-  const char* variant = (s.scd41_variant != nullptr && s.sensors[ui::kScd41] != ui::SensorState::Missing)
+  const char* variant = (s.scd41_variant != nullptr && !s.sensorIgnored(ui::kScd41) && s.sensors[ui::kScd41] != ui::SensorState::Missing)
                             ? s.scd41_variant
                             : "--";
   Section& sen = out[0];
@@ -102,9 +105,11 @@ int buildSections(const ui::Snapshot& s, Section* out) {
     snprintf(v5_name, sizeof v5_name, "전체 5V");  // 핀 표시는 뺌 (2026-12-05 사용자)
     snprintf(v33_name, sizeof v33_name, "센서 3.3V");
   }
+  const char* off5 = (s.ignored & ui::kIgnoreV5) ? kIgnoredText : nullptr;  // 값 자리에 "무시" (전압은 센서 머리줄이 없음)
+  const char* off33 = (s.ignored & ui::kIgnoreV33) ? kIgnoredText : nullptr;
   out[4] = {"전압 (raw = 핀 mV)", -1, ui::SensorState::Missing, false,
-            {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V", nullptr, false, nullptr, -1},
-             {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V", nullptr, false, nullptr, -1}},
+            {{v5_name, mv(s.v5_pin_mv), s.v5, 2, "V", off5, false, nullptr, -1},
+             {v33_name, mv(s.v3v3_pin_mv), s.v3v3_sensor, 2, "V", off33, false, nullptr, -1}},
             2};
   return kSections;
 }
@@ -132,7 +137,9 @@ void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView
   const bool dot = sec.sensor >= 0 && beat.updated_ms != nullptr;
   if (dot) beatDot(c, beat, kBeatX, y + kSecH / 2, kBeatR, kTile, sec.sensor);
   pillText(c, fontLabel(), kText, middle_left, dot ? kPillAfterBeat : 4, y + kSecH / 2, sec.head);  // 센서 이름 알약 (DEC-UI-42)
-  if (sec.has_state) {
+  if (s.sensorIgnored(sec.sensor)) {
+    text(c, fontLabel(), kDim, middle_right, kWidth - 6, y + kSecH / 2, kIgnoredText);
+  } else if (sec.has_state) {
     // 오류면 "오류" 대신 종류 (사용자 2026-12-25 "어떤 오류인지 확인할 수 있게"), 값 멈춤도 여기
     const char* f = sec.sensor >= 0 ? ui::faultText(sec.st, s.fault[sec.sensor], s.sen68_status, beatOf(beat, sec.sensor))
                                     : nullptr;
@@ -169,6 +176,10 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
       const SensorRow& row = sec.rows[r];
+      // 전압 두 줄은 누르면 그래프 (사용자 2026-12-27): 누름 색 + 끝에 ">" (L::voltRow와 같은 자리, test_render)
+      const bool link = sec.sensor < 0;
+      if (link && ctx.touch.on(ui::Rect{0, yy, kWidth, kRowH})) c.fillRect(0, yy, kWidth, kRowH - 1, kTilePress);
+      if (link) text(c, fontLabel(), kDim, middle_right, kStrRight, yy + kRowH / 2, ">");
       char num[16], raw[12];
       if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
       else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
@@ -182,8 +193,10 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       if (warm[0] != '\0') {  // 예열 중: 값·단위 자리에 "예열 2:30" (REQ-SEN-17)
         text(c, fontLabel(), kAccent, middle_right, kStrRight, yy + kRowH / 2, warm);
       } else if (row.str != nullptr) {
-        const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint : (row.warn ? kWarn : kText);
-        text(c, fontLabel(), col, middle_right, kStrRight, yy + kRowH / 2, row.str);
+        const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint
+                             : strcmp(row.str, kIgnoredText) == 0 ? kDim
+                                                                  : (row.warn ? kWarn : kText);
+        text(c, fontLabel(), col, middle_right, link ? kStrRight - 14 : kStrRight, yy + kRowH / 2, row.str);
       } else {
         ui::formatFixed(num, sizeof num, row.v, row.dec);
         const bool learn = row.warm >= 0 && ctx.snapshot->learning[row.warm];  // 학습 중 값은 흐리게
@@ -290,7 +303,8 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       ui::formatI2cName(nm, sizeof nm, d.name, d.addr);
       text(c, fontLabel(), d.found ? kText : kDim, middle_left, kI2cNameX, y + 14, nm);
       // 오른쪽: 오류 중이면 종류 (사용자 2026-12-25), 아니면 스캔 응답. 가장 긴 오류 글자와 이름이 안 겹침 (test_render)
-      const char* f = sid >= 0 ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
+      // 값을 무시한 센서는 오류 종류 없이 스캔 응답만
+      const char* f = sid >= 0 && !ctx.snapshot->sensorIgnored(sid) ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
                                                ctx.snapshot->sen68_status, beatOf(ctx.beat, sid))
                                : nullptr;
       if (f && d.found) text(c, fontLabel(), kDanger, middle_right, kWidth - 12, y + 14, f);
@@ -351,7 +365,7 @@ int sensorsContentHeight() {
   const int ns = buildSections(s, secs);
   int h = 0;
   for (int i = 0; i < ns; ++i) h += kSecH + secs[i].n * kRowH;
-  return h + 4;
+  return h + L::kSensorsPad;
 }
 
 }  // namespace screen

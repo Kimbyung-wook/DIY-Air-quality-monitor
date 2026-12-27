@@ -79,6 +79,7 @@ void test_page_wording_matches_device() {
   for (ui::SensorState x : st) has(s, std::string(net::sensorStateKey(x)) + ":['" + ui::sensorStateLabel(x) + "'");
   for (int i = 0; i < ui::kSensorCount; ++i)
     has(s, std::string("['") + net::sensorKey(i) + "','" + ui::sensorName(i) + "']");
+  has(s, "IGN=['무시',");  // 센서 값 화면과 같은 말
   const struct { const char* key; ui::FaultKind k; } fault[] = {
       {"nack", ui::FaultKind::Nack},       {"crc", ui::FaultKind::Crc},           {"timeout", ui::FaultKind::Timeout},
       {"status", ui::FaultKind::Status},   {"no_signal", ui::FaultKind::NoSignal}, {"bad_data", ui::FaultKind::BadData}};
