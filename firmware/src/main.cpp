@@ -294,6 +294,9 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   g_screen.setPolicy(p);
   g_v5.setOffsetMv(c.v5_offset_mv);  // 전압 보정 오프셋 (0.4.2, 옛 배율은 load에서 옮김)
   g_v33.setOffsetMv(c.v33_offset_mv);
+  // 측정 설정 (0.4.2): 전압 경고 기준 (화면·그래프 선·메인 상태 점이 power::v5Low 등으로 씀), 표본 간격
+  power::setLimits(c.v5_low_mv, c.v33_low_mv, c.v33_high_mv);
+  vsense::setSampleMs(static_cast<uint32_t>(c.volt_sample_ms), millis(), g_v5, g_v33, g_volt_raw);
   if (old != nullptr) {  // 전압 무시를 풀면 최저·최고를 그때부터 다시
     const uint8_t used_now = old->ui.ignore_mask & ~st.ignore_mask;
     if (used_now & ui::kIgnoreV5) g_v5.resetMinMax();

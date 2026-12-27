@@ -17,6 +17,9 @@ INFO = ("fw", "uptime_s", "sensors", "reset_reason", "boot_count", "brownout_cou
 OFFS = ("v5_offset_mv", "v33_offset_mv", "sen68_temp_offset_c", "sht45_temp_offset_c", "scd41_temp_offset_c",
         "sht45_rh_offset", "sen68_rh_offset", "scd41_rh_offset", "co2_offset_ppm", "pm_offset_ugm3", "hcho_offset_ppb",
         "co_offset_ppm")
+# 측정 설정 (0.4.2): 표본 간격·경고 기준·점검 주기 등. "off"와 같이 처음·바뀔 때만 "set"
+SETS = ("volt_sample_ms", "v5_low_mv", "v33_low_mv", "v33_high_mv", "sht45_period_s", "i2c_patrol_s",
+        "i2c_patrol_fast_ms", "scd41_recover", "tft_panel", "tft_invert")
 
 
 def get(ip, path):
@@ -172,7 +175,7 @@ def pull(a):
 def collect(a):
     tail = I2cTail(i2c_path(a.file))
     end = time.time() + a.hours * 3600
-    offs, offs_at = None, 0
+    offs, sets, offs_at = None, None, 0
     while time.time() < end:
         t = time.time()
         row = {"t": round(t)}
@@ -185,11 +188,15 @@ def collect(a):
                 try:
                     cfg = get(a.ip, "/api/settings")
                     now = {k: cfg[k] for k in OFFS if k in cfg}
+                    now_set = {k: cfg[k] for k in SETS if k in cfg}
                 except Exception:
                     now = offs if offs is not None else {}
+                    now_set = sets
                 if now != offs:
                     row["off"] = now
-                offs, offs_at = now, t
+                if now_set != sets:
+                    row["set"] = now_set
+                offs, sets, offs_at = now, now_set, t
         except Exception as e:  # 끊김도 기록
             row["err"] = f"{type(e).__name__}: {e}"[:120]
         with open(a.file, "a", encoding="utf-8") as f:
@@ -237,6 +244,8 @@ def report(path):
         if "off" in r:
             nz = {k: v for k, v in r["off"].items() if v}
             events.append((r["t"], "보정 오프셋 " + (", ".join(f"{k} {v}" for k, v in nz.items()) or "모두 0")))
+        if "set" in r:
+            events.append((r["t"], "측정 설정 " + ", ".join(f"{k} {v}" for k, v in r["set"].items())))
     for s in SENS:
         print(f"{s:6} 성공 {tot[s+'.ok']}, " + ", ".join(f"{k} {tot[s+'.'+k]}" for k in ERRS))
     print(", ".join(f"{k} {tot[k]}" for k in ("i2c_recoveries", "ze07_bad_frames", "http_fail", "push_fail")))

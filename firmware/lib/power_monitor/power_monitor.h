@@ -46,6 +46,9 @@ class Channel {
 
   // 1초마다. 평균을 내어 value() 갱신 (샘플이 없으면 NAN). 새 값이 나오면 true
   bool update(uint32_t now_ms);
+  // 표본 간격 (설정 volt_sample_ms, 0.4.2). 500ms 이상이면 1초 칸에 표본이 0개가 되는 때가 있으므로
+  // (loop 지연으로 칸 끝과 표본이 엇갈림) 표본이 없으면 표본 간격만큼 더 기다렸다가 칸을 닫음 → 1초 점이 비지 않음
+  void setSampleMs(uint32_t ms) { sample_ms_ = ms; }
 
   float value() const { return value_; }
   float rawValue() const { return raw_value_; }  // 보정 전 1초 평균 (V, 메뉴 '센서 값 → 보정 값'). value()가 NAN이면 NAN
@@ -62,6 +65,7 @@ class Channel {
  private:
   ChannelConfig c_;
   int offset_mv_ = 0;
+  uint32_t sample_ms_ = 100;
   float railOf(float pin_mv) const { return pin_mv * c_.divider; }  // 보정 전 레일 mV
   int64_t sum_ = 0;
   int win_min_ = 0, win_max_ = 0;  // 지금 모으는 1초의 표본 최저·최고 (핀 mV)
@@ -72,9 +76,24 @@ class Channel {
   float value_ = NAN, raw_value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
 };
 
-constexpr float kV5LowV = 4.60f;  // 경고 기준 (전압 그래프의 선도 이 값)
-// 경고 (DES-PWR-03): 5V < 4.60V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
-inline bool v5Low(float v) { return !isnan(v) && v < kV5LowV; }
-inline bool v33OutOfRange(float v) { return !isnan(v) && (v < 3.20f || v > 3.40f); }
+// 경고 (DES-PWR-03): 5V < 아래, 센서 3.3V가 아래~위 밖. NAN이면 경고 아님.
+// 기준은 설정 v5_low_mv·v33_low_mv·v33_high_mv (0.4.2 사용자 2026-12-27, 기본 4.60·3.20·3.40V): main이 setLimits로 넣음.
+// 화면·그래프 기준선·API가 모두 이 함수를 씀
+constexpr float kV5LowV = 4.60f;  // 기본값 (설정 전). 그래프 기준선은 v5LowV()
+struct Limits {
+  int v5_low_mv = 4600, v33_low_mv = 3200, v33_high_mv = 3400;
+};
+// 범위(cfg::kV5LowRange 등)는 설정이 지킴. 여기선 아래 < 위만 확인 (아니면 그대로 둠)
+void setLimits(int v5_low_mv, int v33_low_mv, int v33_high_mv);
+const Limits& limits();
+inline float v5LowV() { return static_cast<float>(limits().v5_low_mv) / 1000.0f; }
+inline float v33LowV() { return static_cast<float>(limits().v33_low_mv) / 1000.0f; }
+inline float v33HighV() { return static_cast<float>(limits().v33_high_mv) / 1000.0f; }
+// 비교는 mV 정수로 (4600/1000.0f와 4.60f가 float로 1비트 다를 수 있음)
+inline long toMv(float v) { return lroundf(v * 1000.0f); }
+inline bool v5Low(float v) { return !isnan(v) && toMv(v) < limits().v5_low_mv; }
+inline bool v33OutOfRange(float v) {
+  return !isnan(v) && (toMv(v) < limits().v33_low_mv || toMv(v) > limits().v33_high_mv);
+}
 
 }  // namespace power

@@ -136,6 +136,7 @@ inline void fillVoltageRawPage(const power::VoltageRaw& h, uint32_t since, uint3
   p->end = h.end();
   p->max_gap_ms = h.maxGapMs();
   p->late = h.late();
+  p->sample_ms = h.sampleMs();
   p->restart = since > p->end;
   p->from = p->restart || since < p->first ? p->first : since;
   p->lost = p->restart ? 0 : p->from - since;
