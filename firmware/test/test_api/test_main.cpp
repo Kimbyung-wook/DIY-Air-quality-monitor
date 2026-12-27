@@ -576,6 +576,45 @@ void test_settings_offsets() {
   TEST_ASSERT_EQUAL(-40, b.cfg_.co2_offset_ppm);
 }
 
+// 측정 설정 (0.4.2): GET 기본값, 목록 안 값만, 3.3V 아래 < 위 (하나만 바꿔도 저장된 쪽과 비교), 확인 상태 키 없음
+void test_settings_runtime() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL(100, d["volt_sample_ms"].as<int>());
+  TEST_ASSERT_EQUAL(4600, d["v5_low_mv"].as<int>());
+  TEST_ASSERT_EQUAL(3200, d["v33_low_mv"].as<int>());
+  TEST_ASSERT_EQUAL(3400, d["v33_high_mv"].as<int>());
+  TEST_ASSERT_EQUAL(2, d["sht45_period_s"].as<int>());
+  TEST_ASSERT_EQUAL(60, d["i2c_patrol_s"].as<int>());
+  TEST_ASSERT_EQUAL(500, d["i2c_patrol_fast_ms"].as<int>());
+  TEST_ASSERT_TRUE(d["scd41_recover"].as<bool>());
+  TEST_ASSERT_EQUAL(0, d["tft_panel"].as<int>());
+  TEST_ASSERT_EQUAL(0, d["tft_invert"].as<int>());
+  TEST_ASSERT_TRUE(d["tft_try"].isNull());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"volt_sample_ms\":200}")).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings",
+                                      "{\"volt_sample_ms\":1000,\"sht45_period_s\":30,\"i2c_patrol_s\":10,"
+                                      "\"i2c_patrol_fast_ms\":5000,\"scd41_recover\":false,\"v5_low_mv\":4400,"
+                                      "\"v33_low_mv\":3300,\"v33_high_mv\":3310,\"tft_panel\":2,\"tft_invert\":1}", kTok)).status);
+  TEST_ASSERT_EQUAL(1000, b.cfg_.volt_sample_ms);
+  TEST_ASSERT_EQUAL(30, b.cfg_.sht45_period_s);
+  TEST_ASSERT_EQUAL(10, b.cfg_.i2c_patrol_s);
+  TEST_ASSERT_EQUAL(5000, b.cfg_.i2c_patrol_fast_ms);
+  TEST_ASSERT_FALSE(b.cfg_.scd41_recover);
+  TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
+  TEST_ASSERT_EQUAL(2, b.cfg_.tft_panel);
+  const char* bad[] = {"{\"volt_sample_ms\":300}", "{\"sht45_period_s\":3}", "{\"i2c_patrol_s\":60.5}",
+                       "{\"i2c_patrol_fast_ms\":\"500\"}", "{\"v5_low_mv\":5010}", "{\"v5_low_mv\":4405}",
+                       "{\"v33_high_mv\":3300}",  // 저장된 아래 3300과 같음
+                       "{\"v33_low_mv\":3200,\"v33_high_mv\":3200}", "{\"tft_panel\":3}", "{\"tft_try\":1}",
+                       "{\"scd41_recover\":1}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/settings", body, kTok)).status, body);
+  TEST_ASSERT_EQUAL(1000, b.cfg_.volt_sample_ms);
+  TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
+}
+
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
 void test_settings_menu_timeout() {
   FakeBackend b;
@@ -1519,6 +1558,7 @@ int main(int, char**) {
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_menu_timeout);
   RUN_TEST(test_settings_offsets);
+  RUN_TEST(test_settings_runtime);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_free_heap_24h);

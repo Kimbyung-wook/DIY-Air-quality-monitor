@@ -55,6 +55,20 @@ enum Tag : uint8_t {
   kPmOffset = 0x48,
   kHchoOffset = 0x49,
   kCoOffset = 0x4A,
+  // 측정 설정 (0.4.2 사용자 2026-12-27, 옛 저장값엔 없음 → 기본)
+  kVoltSampleMs = 0x4B,
+  kV5LowMv = 0x4C,
+  kV33LowMv = 0x4D,
+  kV33HighMv = 0x4E,
+  kSht45Period = 0x4F,
+  kPatrolS = 0x50,
+  kPatrolFastMs = 0x51,
+  kScd41Recover = 0x52,
+  kTftPanel = 0x53,
+  kTftInvert = 0x54,
+  kTftTry = 0x55,
+  kTftPrevPanel = 0x56,
+  kTftPrevInvert = 0x57,
 };
 static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
@@ -139,6 +153,12 @@ constexpr Wire wireOf(const ui::Threshold (*)[ui::kItemCount]) { return Wire::No
         static_cast<uint16_t>(sizeof(static_cast<Config*>(nullptr)->m)), key, Json::json, range, frange, dec \
   }
 
+#define AQ_CHOICE(tag, m, key, ch)                                                                         \
+  {                                                                                                        \
+    tag, wireOf(AQ_MEMBER_PTR(m)), static_cast<uint16_t>(offsetof(Config, m)),                             \
+        static_cast<uint16_t>(sizeof(static_cast<Config*>(nullptr)->m)), key, Json::Choice, nullptr, nullptr, 0, &ch \
+  }
+
 // 표 순서 = GET /api/settings 키 순서 (DES-NET-03). 범위는 settings_model.h의 ui::k*Range·이 파일의 k*Range
 const FieldSpec kFields[] = {
     AQ_FIELD(kTimeout, ui.screen_timeout_s, "screen_timeout_s", Int, &ui::kTimeoutRange, nullptr, 0),
@@ -158,6 +178,19 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kPmOffset, pm_offset_ugm3, "pm_offset_ugm3", Float, nullptr, &kPmOffsetRange, 1),
     AQ_FIELD(kHchoOffset, hcho_offset_ppb, "hcho_offset_ppb", Int, &kHchoOffsetRange, nullptr, 0),
     AQ_FIELD(kCoOffset, co_offset_ppm, "co_offset_ppm", Float, nullptr, &kCoOffsetRange, 1),
+    AQ_CHOICE(kVoltSampleMs, volt_sample_ms, "volt_sample_ms", kVoltSampleChoices),
+    AQ_FIELD(kV5LowMv, v5_low_mv, "v5_low_mv", Int, &kV5LowRange, nullptr, 0),
+    AQ_FIELD(kV33LowMv, v33_low_mv, "v33_low_mv", Int, &kV33LowRange, nullptr, 0),
+    AQ_FIELD(kV33HighMv, v33_high_mv, "v33_high_mv", Int, &kV33HighRange, nullptr, 0),
+    AQ_CHOICE(kSht45Period, sht45_period_s, "sht45_period_s", kSht45PeriodChoices),
+    AQ_CHOICE(kPatrolS, i2c_patrol_s, "i2c_patrol_s", kPatrolChoices),
+    AQ_CHOICE(kPatrolFastMs, i2c_patrol_fast_ms, "i2c_patrol_fast_ms", kPatrolFastChoices),
+    AQ_FIELD(kScd41Recover, scd41_recover, "scd41_recover", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kTftPanel, tft_panel, "tft_panel", Int, &kTftChoiceRange, nullptr, 0),
+    AQ_FIELD(kTftInvert, tft_invert, "tft_invert", Int, &kTftChoiceRange, nullptr, 0),
+    AQ_FIELD(kTftTry, tft_try, nullptr, None, nullptr, nullptr, 0),  // 화면 칩 확인 상태 (app/tft_ctl), API에 없음
+    AQ_FIELD(kTftPrevPanel, tft_prev_panel, nullptr, None, nullptr, nullptr, 0),
+    AQ_FIELD(kTftPrevInvert, tft_prev_invert, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(0, ui.thr, "thresholds", Special, nullptr, nullptr, 0),        // 저장은 kThrBase + 항목
     AQ_FIELD(kHubHost, hub_host, "subscribe", Special, nullptr, nullptr, 0),  // GET만 {host, port}
     AQ_FIELD(kHubPort, hub_port, nullptr, None, nullptr, nullptr, 0),
@@ -184,6 +217,7 @@ const FieldSpec kFields[] = {
 };
 const size_t kFieldCount = sizeof kFields / sizeof kFields[0];
 
+#undef AQ_CHOICE
 #undef AQ_FIELD
 #undef AQ_MEMBER_PTR
 
@@ -278,6 +312,12 @@ bool sanitize(Config* c) {
     const FieldSpec& f = kFields[i];
     if (f.json == Json::Int || f.json == Json::Hhmm) {
       fixed |= fixStepped(&fieldRef<int>(*c, f), *f.range, fieldRef<int>(d, f));
+    } else if (f.json == Json::Choice) {
+      int& v = fieldRef<int>(*c, f);
+      if (!f.choices->has(v)) {
+        v = fieldRef<int>(d, f);
+        fixed = true;
+      }
     } else if (f.json == Json::Float) {
       float& v = fieldRef<float>(*c, f);
       if (!inRange(v, f.frange->min, f.frange->max)) {
@@ -286,7 +326,16 @@ bool sanitize(Config* c) {
       }
     }
   }
-  // 아래는 손으로: 옛 전압 배율·메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  // 아래는 손으로: 3.3V 경고 아래 < 위, 화면 칩 확인 상태, 옛 전압 배율·메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  if (c->v33_low_mv >= c->v33_high_mv) {
+    c->v33_low_mv = d.v33_low_mv;
+    c->v33_high_mv = d.v33_high_mv;
+    fixed = true;
+  }
+  if (c->tft_try < 0 || c->tft_try > 2) { c->tft_try = 0; fixed = true; }
+  for (int* p : {&c->tft_prev_panel, &c->tft_prev_invert}) {
+    if (*p < kTftChoiceRange.min || *p > kTftChoiceRange.max) { *p = kTftAuto; fixed = true; }
+  }
   for (float* s : {&c->v5_scale, &c->v33_scale}) {
     if (!inRange(*s, kVoltScaleRange.min, kVoltScaleRange.max)) {
       *s = 1.0f;

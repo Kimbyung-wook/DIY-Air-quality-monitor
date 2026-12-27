@@ -64,6 +64,8 @@ State SensorHub::current(Id id) const {
 
 void SensorHub::poll(uint32_t now) {
   sen68_.poll(now);
+  // 센서 기능(SHT45 가열·SEN68 재부팅 등) 중에는 SCD41 빠른 복구를 미룸 (의도된 멈춤, 0.4.2)
+  if (action_.state == ActionState::Running) scd41_.holdQuick(now);
   scd41_.poll(now);
   sht45_.poll(now);
   ze07_.poll(now);
@@ -222,7 +224,12 @@ void SensorHub::watchEvents(uint32_t now) {
     const uint32_t restarts = s.restarts - p.restarts;
     p = s;
     if (!d[i]->everOk()) continue;  // 미연결 센서의 초기화 재시도는 문제·기록 아님
-    if (restarts) log_.add(now, I2cEv::Restart, static_cast<uint8_t>(i), 0);
+    // data 1 = SCD41 빠른 복구 (새 값이 기한까지 안 나와 측정을 다시 시작, 0.4.2), 0 = 초기화부터 다시
+    if (restarts) {
+      const bool quick = i == kScd41 && scd41_.quickRestarts() != seen_quick_;
+      seen_quick_ = scd41_.quickRestarts();
+      log_.add(now, I2cEv::Restart, static_cast<uint8_t>(i), quick ? 1 : 0);
+    }
     for (int k = 0; k < 3; ++k) {
       if (n[k] == 0) continue;
       noteProblem(now);

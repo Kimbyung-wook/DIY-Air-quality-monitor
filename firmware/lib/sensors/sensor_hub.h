@@ -201,6 +201,7 @@ class SensorHub {
   // 사건 기록용 직전 값
   DriverStats seen_stats_[3];  // kSen68·kScd41·kSht45
   uint32_t seen_co2_ms_ = 0;
+  uint32_t seen_quick_ = 0;  // SCD41 빠른 복구 횟수 (restart 사건 data 1)
   bool seen_fan_ = false;
   uint16_t seen_status_ = 0;
   void patrolI2c(uint32_t now);
