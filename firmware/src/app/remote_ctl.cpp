@@ -111,7 +111,7 @@ api::ControlResult remoteControl(const remote::Request& req, uint32_t now, api::
 
 void remotePoll(uint32_t now) {
   if (g_hub == nullptr || g_ctl.activeMask() == 0) return;
-  if (g_set != nullptr && !g_set->config().remote_allowed) {  // 금지로 바뀜 → 바로 되돌림
+  if (g_set != nullptr && !cfg::remoteAllowed(g_set->config())) {  // 금지로 바뀜 → 바로 되돌림
     restore(g_ctl.releaseAll(), sensors::kRemoteRelease, now);
     return;
   }

@@ -692,8 +692,8 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
     JsonVariantConst v = kv.value();
     const cfg::FieldSpec* f = cfg::findField(k);
     bool ok = true;
-    if (strcmp(k, "remote_allowed") == 0) {  // 원격 제어 허용은 기기 메뉴에서만 (원격으로 스스로 허용하지 못하게)
-      setErr(err, cap, "remote_allowed: 기기 메뉴에서만 바꿈");
+    if (strcmp(k, "remote_mode") == 0 || strcmp(k, "remote_allowed") == 0) {  // 원격 제어 허용은 기기 메뉴에서만 (원격으로 스스로 허용하지 못하게)
+      setErr(err, cap, "remote_mode: 기기 메뉴에서만 바꿈");
       return false;
     }
     if (f != nullptr && f->json == cfg::Json::Bool) {
@@ -1019,7 +1019,7 @@ Response Service::handle(const Request& q) {
     }
     case Route::Control: {
       // 기기 메뉴 '원격 제어'가 금지면 403 (이 API만 막음. 구독·설정·페어링·OTA는 그대로)
-      if (!b_->config().remote_allowed) return error(403, "remote_disabled");
+      if (!cfg::remoteAllowed(b_->config())) return error(403, "remote_disabled");
       remote::Request rq;
       if (!parseControl(q.body, &rq, err, sizeof err)) return error(400, err);
       ControlReply rp;

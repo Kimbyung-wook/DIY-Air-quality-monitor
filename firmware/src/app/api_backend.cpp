@@ -32,7 +32,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->i2c_scan.log_end = hub_.i2cLog().end();
   x->i2c_scan.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // 메뉴 I2C 상태/설정 (읽기 전용)
   x->tz_offset_min = c.tz_offset_min;
-  x->remote_allowed = c.remote_allowed;  // 원격 제어 (0.4.2)
+  x->remote_allowed = cfg::remoteAllowed(c);  // 원격 제어 (0.4.2)
   x->remote_active = app::remoteActiveMask();
   x->remote_left_s = app::remoteLeftS(millis());
   // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)

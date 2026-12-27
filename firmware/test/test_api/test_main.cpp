@@ -632,22 +632,22 @@ void test_settings_runtime() {
   TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
 }
 
-// 원격 제어 허용 (0.4.2): GET에 보이고 POST로는 못 바꿈 (토큰이 있어도 400, 다른 키와 같이 보내도 전체 거부)
+// 원격 제어 허용 (0.4.2): GET에 remote_mode(0 안 정함·1 금지·2 허용), POST로는 못 바꿈 (토큰이 있어도 400, 다른 키와 같이 보내도 전체 거부)
 void test_settings_remote_allowed_read_only() {
   FakeBackend b;
   Service s(&b);
   JsonDocument d;
   deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
-  TEST_ASSERT_TRUE(d["remote_allowed"].is<bool>());
-  TEST_ASSERT_FALSE(d["remote_allowed"].as<bool>());
-  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_allowed\":true}", kTok)).status);
-  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"altitude_m\":100,\"remote_allowed\":true}", kTok)).status);
-  TEST_ASSERT_FALSE(b.cfg_.remote_allowed);
+  TEST_ASSERT_TRUE(d["remote_mode"].is<int>());
+  TEST_ASSERT_EQUAL(cfg::kRemoteUnset, d["remote_mode"].as<int>());
+  for (const char* body : {"{\"remote_mode\":2}", "{\"remote_allowed\":true}", "{\"altitude_m\":100,\"remote_mode\":2}"})
+    TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/settings", body, kTok)).status, body);
+  TEST_ASSERT_EQUAL(cfg::kRemoteUnset, b.cfg_.remote_mode);
   TEST_ASSERT_EQUAL(0, b.cfg_.ui.altitude_m);
-  b.cfg_.remote_allowed = true;  // 기기 메뉴에서 허용
-  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_allowed\":false}", kTok)).status);
+  b.cfg_.remote_mode = cfg::kRemoteAllow;  // 기기 메뉴에서 허용
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_mode\":1}", kTok)).status);
   deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
-  TEST_ASSERT_TRUE(d["remote_allowed"].as<bool>());
+  TEST_ASSERT_EQUAL(cfg::kRemoteAllow, d["remote_mode"].as<int>());
 }
 
 // POST /api/control (0.4.2): 토큰 없음 401 → 금지 403 → 허용 200, 범위 밖 400, busy 409, 모르는 명령·키 400, GET 405
@@ -662,7 +662,7 @@ void test_control_auth_and_permission() {
   TEST_ASSERT_NOT_NULL(strstr(r.body, "\"remote_disabled\""));
   TEST_ASSERT_EQUAL(0, b.control_calls);
   TEST_ASSERT_EQUAL(405, s.handle(req("GET", "/api/control")).status);
-  b.cfg_.remote_allowed = true;  // 기기 메뉴에서 허용
+  b.cfg_.remote_mode = cfg::kRemoteAllow;  // 기기 메뉴에서 허용
   r = s.handle(req("POST", "/api/control", stop, kTok));
   TEST_ASSERT_EQUAL_MESSAGE(200, r.status, r.body);
   JsonDocument d;
@@ -691,12 +691,12 @@ void test_control_auth_and_permission() {
   TEST_ASSERT_EQUAL(409, r.status);
   TEST_ASSERT_NOT_NULL(strstr(r.body, "\"busy\""));
   // 금지로 다시 바꾸면 이 API만 403 (설정·구독은 그대로)
-  b.cfg_.remote_allowed = false;
+  b.cfg_.remote_mode = cfg::kRemoteDeny;
   TEST_ASSERT_EQUAL(403, s.handle(req("POST", "/api/control", stop, kTok)).status);
   TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"altitude_m\":10}", kTok)).status);
   TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39500}", kTok)).status);
   // /api/info "remote"
-  b.cfg_.remote_allowed = true;
+  b.cfg_.remote_mode = cfg::kRemoteAllow;
   deserializeJson(d, s.handle(req("GET", "/api/info")).body);
   TEST_ASSERT_TRUE(d["remote"].is<JsonObject>());
   TEST_ASSERT_TRUE(d["remote"]["active"].is<JsonArray>());
@@ -1059,8 +1059,8 @@ void test_settings_get_post_roundtrip() {
   TEST_ASSERT_EQUAL_STRING("192.168.0.10", d["subscribe"]["host"]);
   TEST_ASSERT_EQUAL_STRING("home-2.4G", d["wifi_ssid"]);
   // 원격 제어 허용(0.4.2)도 GET에만 (POST는 400, test_settings_remote_allowed_read_only) → 이 왕복 시험에서는 뺌
-  TEST_ASSERT_TRUE(d["remote_allowed"].is<bool>());
-  d.remove("remote_allowed");
+  TEST_ASSERT_TRUE(d["remote_mode"].is<int>());
+  d.remove("remote_mode");
   get_body.clear();
   serializeJson(d, get_body);
 
@@ -1093,7 +1093,7 @@ void test_settings_get_post_roundtrip() {
   deserializeJson(after, p.body);
   after.remove("subscribe");
   after.remove("wifi_ssid");
-  after.remove("remote_allowed");
+  after.remove("remote_mode");
   std::string after_body;
   serializeJson(after, after_body);
   TEST_ASSERT_EQUAL_STRING(post_body.c_str(), after_body.c_str());
