@@ -29,6 +29,7 @@
 #include "app/settings_ctl.h"
 #include "board.h"
 #include "config.h"
+#include "config_offsets.h"
 #include "display/lgfx_config.h"
 #include "display/ota_box.h"
 #include "display/screens.h"
@@ -270,6 +271,7 @@ void wakeAndShowBlocking(Draw draw) {
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   const ui::Settings& st = c.ui;
   g_menu.replaceSettings(st);
+  g_menu.replaceOffsets(cfg::offsetsOf(c));
   ui::ScreenPolicy p = g_screen.policy();
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
@@ -521,6 +523,12 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::SettingsChanged: {
       cfg::Config c = g_settings.config();
       c.ui = g_menu.settings();
+      g_settings.change(c, false);
+      break;
+    }
+    case ui::ActionType::OffsetsChanged: {
+      cfg::Config c = g_settings.config();
+      cfg::setOffsets(c, g_menu.offsets());
       g_settings.change(c, false);
       break;
     }

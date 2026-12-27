@@ -4,6 +4,7 @@
 #include <cmath>
 #include <initializer_list>
 
+#include "config_offsets.h"
 #include "font_text.h"
 #include "graph_history.h"
 #include "menu.h"
@@ -257,6 +258,20 @@ void test_offset_applied_value() {
   TEST_ASSERT_EQUAL_FLOAT(100.0f, f(OffsetItem::Scd41Rh, 95.0f, 20.0f));
   TEST_ASSERT_EQUAL_FLOAT(0.0f, f(OffsetItem::Pm, 3.0f, -5.0f));
   TEST_ASSERT_TRUE(std::isnan(f(OffsetItem::Co2, NAN, 50)));
+}
+
+// 저장 필드와 짝: 화면의 범위 끝 값이 저장 범위 안이고(sanitize가 안 고침) 다시 읽으면 같음
+void test_offset_config_round_trip() {
+  for (int i = 0; i < kOffsetItems; ++i)
+    for (float v : {offsetInfo(i).limit, -offsetInfo(i).limit, offsetInfo(i).step}) {
+      Offsets o;
+      o.v[i] = v;
+      cfg::Config c;
+      cfg::setOffsets(c, o);
+      TEST_ASSERT_FALSE(cfg::sanitize(&c));
+      const Offsets back = cfg::offsetsOf(c);
+      for (int k = 0; k < kOffsetItems; ++k) TEST_ASSERT_EQUAL_FLOAT_MESSAGE(k == i ? v : 0.0f, back.v[k], offsetInfo(i).title);
+    }
 }
 
 void test_offset_layout_fits() {
@@ -1998,6 +2013,7 @@ int main(int, char**) {
   RUN_TEST(test_offset_edit_saves_only_on_save);
   RUN_TEST(test_offset_steps_and_limits);
   RUN_TEST(test_offset_applied_value);
+  RUN_TEST(test_offset_config_round_trip);
   RUN_TEST(test_offset_layout_fits);
   RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
   RUN_TEST(test_clock_initial_value);
