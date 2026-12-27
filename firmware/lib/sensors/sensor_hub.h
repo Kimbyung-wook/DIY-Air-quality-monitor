@@ -5,7 +5,7 @@
 //   loop: hub.poll(millis());   // 막지 않음. 10ms마다 불러도 됨 (I2C 거래는 poll당 장치마다 최대 1번)
 //         const sensors::Readings& r = hub.readings();
 //
-// 측정 주기: SEN68 1초, SCD41 30초(저전력, 5초마다 준비 확인), SHT45 2초, ZE07 1초(센서가 보냄)
+// 측정 주기: SEN68 1초, SCD41 30초(저전력, 5초마다 준비 확인), SHT45 2초(설정 1~30초), ZE07 1초(센서가 보냄)
 // 평균은 하지 않는다 (센서 값 그대로). 평균·이력은 통합 쪽.
 #pragma once
 
@@ -25,6 +25,11 @@ struct HubConfig {
   uint32_t ze07_preheat_ms = Ze07Driver::kDefaultPreheatMs;
   uint16_t altitude_m = 0;                              // SCD41 설치 고도
   float sen68_temp_offset_c = 0.0f;                     // SEN68 온도 오프셋 (보통 음수: 케이스 발열)
+  // 측정 설정 (0.4.2 사용자 2026-12-27, 실행 중에는 아래 set* 함수로)
+  uint32_t sht45_period_ms = Sht45Driver::kPollMs;      // 설정 sht45_period_s × 1000
+  uint32_t i2c_patrol_ms = 60000;                       // 평소 주기 점검 간격 (설정 i2c_patrol_s × 1000)
+  uint32_t i2c_patrol_fast_ms = 500;                    // 문제 때 간격 (설정 i2c_patrol_fast_ms)
+  bool scd41_recover = true;                            // SCD41 빠른 복구
   uint32_t recovery_min_interval_ms = 10000;            // 버스 9펄스 복구 최소 간격
   // SEN68 자동 팬 세정 (REQ-SEN-13·15). 둘 다 통합 쪽 NVS에서 읽어 넣음
   uint8_t fan_clean_days = FanCleanSchedule::kDefaultDays;  // 0~30, 0 = 자동 청소 끔
@@ -79,12 +84,12 @@ const char* describeI2cAddr(uint8_t addr);
 // 주기 I2C 점검 (기록용, 사용자 2026-12-25): 알려진 주소(kExpectedI2cAddrs)에 주소만 보내 ACK 확인,
 // SDA·SCL은 읽기만. 모든 드라이버가 응답을 기다리지 않을 때만 (끼어들지 않음). 결과는 센서 상태·재시도·버스 복구·
 // 통신 통계(DriverStats)에 섞지 않고 따로 셈. /api/info "i2c_scan", 사건은 i2cLog() (GET /api/i2c_log)
-// 간격: 평소 kI2cPatrolMs. 문제(점검 NACK·선 LOW·드라이버 NACK/CRC/timeout·버스 복구)가 생기면 kI2cPatrolFastMs,
+// 간격: 평소 kI2cPatrolMs (설정 i2c_patrol_s, HubConfig::i2c_patrol_ms). 문제(점검 NACK·선 LOW·드라이버 NACK/CRC/timeout·버스 복구)가 생기면 kI2cPatrolFastMs,
 // 문제 없이 kI2cPatrolCalmMs가 지나면 다시 평소. 부팅 뒤 한 번도 응답 안 한 센서(everOk false)는 문제로 안 셈.
 // SEN68 팬 세정 시작부터 측정 재개 뒤 kI2cPatrolCalmMs까지도 빠른 점검 (팬 최고 속도 때 버스 영향, 사용자 2026-12-25).
 // 세정 중 SEN68은 명령 사이에 응답을 기다리지 않으므로 나머지 주소·선은 점검하고 0x6B만 건너뜀
-constexpr uint32_t kI2cPatrolMs = 60000;
-constexpr uint32_t kI2cPatrolFastMs = 500;
+constexpr uint32_t kI2cPatrolMs = 60000;    // 기본값 (설정 전)
+constexpr uint32_t kI2cPatrolFastMs = 500;  // 기본값 (설정 i2c_patrol_fast_ms)
 constexpr uint32_t kI2cPatrolCalmMs = 30000;
 struct I2cPatrol {
   uint32_t runs = 0;
@@ -98,6 +103,7 @@ struct I2cPatrol {
   uint32_t deferred = 0;                  // 드라이버가 바빠 미룬 poll 횟수 (점검이 계속 밀리는지 보려고)
   uint32_t skipped = 0;                   // 선이 LOW라 ping을 안 한 점검 횟수 (runs에 포함)
   uint32_t interval_ms = kI2cPatrolMs;    // 지금 간격
+  bool fast = false;                      // 지금 빠른 점검 (간격 값이 아니라 이것으로 판단: 두 값은 설정)
   uint32_t fast_entries = 0;              // 빠른 점검으로 바뀐 횟수
   uint32_t problems = 0;                  // 문제로 센 사건 수
 };
@@ -141,6 +147,15 @@ class SensorHub {
   void setScd41Fast(bool fast);
   void setScd41Asc(bool on);
   bool scd41Fast() const { return !scd41_.lowPower(); }
+  // 측정 설정 (0.4.2): 바로 적용. SHT45 간격 (갱신 신호 멈춤 판정도 이 값으로: main이 화면에 넘김)
+  void setSht45PeriodMs(uint32_t ms, uint32_t now_ms);
+  uint32_t sht45PeriodMs() const { return sht45_.periodMs(); }
+  // 주기 I2C 점검 평소·빠른 간격. 다음 점검은 바꾼 때 + 새 간격 안에. 0이면 그 값은 그대로
+  void setI2cPatrol(uint32_t normal_ms, uint32_t fast_ms, uint32_t now_ms);
+  void setScd41Recover(bool on) {
+    cfg_.scd41_recover = on;
+    scd41_.setQuickRecover(on);
+  }
   // 화면용 (main이 채워 화면에 넘김)
   FunctionsView functionsView(uint32_t now_ms) const;
 

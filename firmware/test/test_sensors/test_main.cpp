@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "fake_bus.h"
+#include "heartbeat.h"
 #include "sensor_hub.h"
 #include "ze07.h"
 
@@ -530,6 +531,76 @@ void test_sht45_normal() {
   TEST_ASSERT_EQUAL_HEX16(0xFD, c[2]);
   run(d, t, 4100);
   TEST_ASSERT_EQUAL(3, bus.device(Sht45Driver::kAddr).countCommand(0xFD));  // 2초 주기
+}
+
+// 측정 간격 설정 (0.4.2): 1·2·5·10·30초 모두 그 간격으로 측정, 길게 기다리는 중 짧게 바꾸면 바로
+void test_sht45_period_setting() {
+  for (uint32_t s : {1u, 2u, 5u, 10u, 30u}) {
+    FakeI2c bus;
+    fakeSht45(bus);
+    Readings r;
+    Sht45Driver d(bus, r);
+    uint32_t t = 0;
+    d.setPeriodMs(t, s * 1000);
+    d.begin(t);
+    run(d, t, 100);
+    const int first = bus.device(Sht45Driver::kAddr).countCommand(0xFD);
+    TEST_ASSERT_EQUAL(1, first);
+    run(d, t, 100 + 120000);
+    TEST_ASSERT_EQUAL(1 + static_cast<int>(120 / s), bus.device(Sht45Driver::kAddr).countCommand(0xFD));
+    TEST_ASSERT_EQUAL(static_cast<int>(State::Ok), static_cast<int>(d.state()));
+  }
+  FakeI2c bus;
+  fakeSht45(bus);
+  Readings r;
+  Sht45Driver d(bus, r);
+  uint32_t t = 0;
+  d.setPeriodMs(t, 30000);
+  d.begin(t);
+  run(d, t, 1000);  // 첫 측정 뒤 30초 대기 중
+  const int n = bus.device(Sht45Driver::kAddr).countCommand(0xFD);
+  d.setPeriodMs(t, 1000);
+  TEST_ASSERT_EQUAL_UINT32(1000, d.periodMs());
+  run(d, t, 2100);
+  TEST_ASSERT_TRUE(bus.device(Sht45Driver::kAddr).countCommand(0xFD) >= n + 1);
+  d.setPeriodMs(t, 0);  // 0은 무시
+  TEST_ASSERT_EQUAL_UINT32(1000, d.periodMs());
+}
+
+// 멈춤 판정이 설정 간격을 따름 (0.4.2): SHT45 30초 간격이면 측정 사이에 '멈춤' 없음 (기준 = 간격 × 3).
+// 화면은 hub.sht45PeriodMs()를 ui::beatJudge에 넘김. 옛 고정 2초로 보면 멈춤으로 잘못 봄 (이 시험이 그 차이를 보임)
+void test_sht45_stale_follows_period() {
+  for (uint32_t s : {1u, 2u, 5u, 10u, 30u}) {
+    FakeI2c bus;
+    fakeSen68(bus);
+    fakeScd41(bus);
+    fakeSht45(bus);
+    HubConfig hc;
+    hc.sht45_period_ms = s * 1000;
+    SensorHub hub(bus, nullptr, hc);
+    uint32_t t = 0;
+    hub.begin(t);
+    int stale = 0, stale_fixed = 0;
+    for (; t < 300000; t += 10) {
+      hub.poll(t);
+      const uint32_t up = hub.readings().raw.updated_ms[kSht45];
+      if (t < 15000 || up == 0) continue;
+      ui::BeatIn in;
+      in.updated_ms = up;
+      stale += ui::beatStale(in, t, hub.sht45PeriodMs());
+      stale_fixed += ui::beatStale(in, t, 2000);
+    }
+    TEST_ASSERT_EQUAL_MESSAGE(0, stale, "설정 간격으로는 멈춤 없음");
+    if (s >= 10) TEST_ASSERT_TRUE(stale_fixed > 0);  // 5초는 옛 기준(최소 6초)보다 짧아 차이 없음
+    // 정말 멈추면 간격 × 3 (최소 5초) 뒤 멈춤
+    bus.device(Sht45Driver::kAddr).present = false;
+    const uint32_t up = hub.readings().raw.updated_ms[kSht45];
+    for (; t < up + ui::beatStaleMs(s * 1000) + 2000; t += 10) hub.poll(t);
+    ui::BeatIn in;
+    in.updated_ms = hub.readings().raw.updated_ms[kSht45];
+    TEST_ASSERT_EQUAL_UINT32(up, in.updated_ms);
+    TEST_ASSERT_TRUE(ui::beatStale(in, t, hub.sht45PeriodMs()));
+  }
 }
 
 void test_sht45_rh_clamped() {
@@ -1518,6 +1589,78 @@ void test_hub_i2c_patrol_failure_is_log_only() {
   TEST_ASSERT_EQUAL_UINT16(60000, last_mode);
 }
 
+// 점검 간격 설정 (0.4.2): 평소 10·30·60·300초, 빠른 0.5·1·5초. 실행 중 바꾸면 다음 점검이 새 간격 안에
+void test_hub_i2c_patrol_settings() {
+  for (uint32_t normal : {10000u, 30000u, 300000u}) {
+    PatrolBus bus;
+    fakeSen68(bus);
+    fakeScd41(bus);
+    fakeSht45(bus);
+    HubConfig hc;
+    hc.i2c_patrol_ms = normal;
+    SensorHub hub(bus, nullptr, hc);
+    uint32_t t = 0;
+    hub.begin(t);
+    for (; t <= 3 * normal + 5000; t += 10) hub.poll(t);
+    TEST_ASSERT_EQUAL_UINT32(normal, hub.i2cPatrol().interval_ms);
+    TEST_ASSERT_FALSE(hub.i2cPatrol().fast);
+    TEST_ASSERT_EQUAL_UINT32(3, hub.i2cPatrol().runs);
+    TEST_ASSERT_EQUAL(0, bus.interleaved);
+  }
+  for (uint32_t fast : {1000u, 5000u}) {
+    PatrolBus bus;
+    fakeSen68(bus);
+    fakeScd41(bus);
+    HubConfig hc;
+    hc.i2c_patrol_ms = 10000;
+    hc.i2c_patrol_fast_ms = fast;
+    SensorHub hub(bus, nullptr, hc);
+    uint32_t t = 0;
+    hub.begin(t);
+    for (; t < 15000; t += 10) hub.poll(t);
+    bus.nack_ping_addr = Sen68Driver::kAddr;  // 문제 → 빠른 점검
+    for (; t < 25000; t += 10) hub.poll(t);
+    const I2cPatrol& p = hub.i2cPatrol();
+    TEST_ASSERT_TRUE(p.fast);
+    TEST_ASSERT_EQUAL_UINT32(fast, p.interval_ms);
+    const uint32_t r0 = p.runs;
+    for (; t < 45000; t += 10) hub.poll(t);
+    const uint32_t want = 20000 / fast;
+    TEST_ASSERT_TRUE(p.runs - r0 >= want - 1 && p.runs - r0 <= want + 1);
+  }
+  // 실행 중 바꿈: 300초 → 10초면 다음 점검이 10초 안에, 사건 기록 Mode data = 새 간격
+  PatrolBus bus;
+  fakeSen68(bus);
+  fakeScd41(bus);
+  fakeSht45(bus);
+  HubConfig hc;
+  hc.i2c_patrol_ms = 300000;
+  SensorHub hub(bus, nullptr, hc);
+  uint32_t t = 0;
+  hub.begin(t);
+  for (; t < 20000; t += 10) hub.poll(t);
+  TEST_ASSERT_EQUAL_UINT32(0, hub.i2cPatrol().runs);
+  hub.setI2cPatrol(10000, 0, t);
+  for (; t < 31000; t += 10) hub.poll(t);
+  TEST_ASSERT_EQUAL_UINT32(1, hub.i2cPatrol().runs);
+  TEST_ASSERT_EQUAL_UINT32(10000, hub.i2cPatrol().interval_ms);
+  const I2cEventLog& log = hub.i2cLog();
+  uint16_t last_mode = 0;
+  for (uint32_t s = log.first(); s < log.end(); ++s)
+    if (log.at(s).kind == I2cEv::Mode) last_mode = log.at(s).data;
+  TEST_ASSERT_EQUAL_UINT16(10000, last_mode);
+  // 길게 바꾸면 다음 점검도 늦어짐 (이미 정한 때가 새 간격보다 빠르면 그대로)
+  hub.setI2cPatrol(60000, 0, t);
+  const uint32_t r1 = hub.i2cPatrol().runs;
+  for (; t < 31000 + 50000; t += 10) hub.poll(t);
+  TEST_ASSERT_TRUE(hub.i2cPatrol().runs <= r1 + 1);
+  // SHT45 간격·SCD41 빠른 복구도 허브로
+  hub.setSht45PeriodMs(30000, t);
+  TEST_ASSERT_EQUAL_UINT32(30000, hub.sht45PeriodMs());
+  hub.setScd41Recover(false);
+  TEST_ASSERT_FALSE(hub.scd41().quickRecover());
+}
+
 // 미연결 센서(부팅 뒤 응답 없음)만 있으면 계속 60초
 void test_hub_i2c_patrol_missing_sensor_not_problem() {
   PatrolBus bus;
@@ -1991,6 +2134,26 @@ void test_scd41_quick_restart_on_stall() {
   TEST_ASSERT_EQUAL_UINT32(0, r.warm_until_ms[kWarmCo2]);  // 예열로 돌아가지 않음
 }
 
+// 빠른 복구 끔 (설정 scd41_recover, 0.4.2): 값이 멈춰도 빠른 재시작 없음 (예전 규칙)
+void test_scd41_quick_recover_off() {
+  FakeI2c bus;
+  fakeScd41(bus);
+  Readings r;
+  Scd41Driver d(bus, r);
+  d.setQuickRecover(false);
+  TEST_ASSERT_FALSE(d.quickRecover());
+  Scd41Sim sim(bus, 30000);
+  uint32_t t = 0;
+  d.begin(t);
+  runSim(d, sim, t, 125000);
+  sim.hang_from = t;
+  runSim(d, sim, t, 220000);
+  TEST_ASSERT_EQUAL_UINT32(0, d.quickRestarts());
+  d.setQuickRecover(true);  // 다시 켜면 바로 기한 판정
+  runSim(d, sim, t, 240000);
+  TEST_ASSERT_EQUAL_UINT32(1, d.quickRestarts());
+}
+
 // 다시 시작해도 값이 없으면 지금처럼 Error + 버스 복구 요청
 void test_scd41_quick_restart_then_error() {
   FakeI2c bus;
@@ -2155,11 +2318,14 @@ int main(int, char**) {
   RUN_TEST(test_scd41_altitude_change_restarts);
   RUN_TEST(test_scd41_quick_no_false_restart);
   RUN_TEST(test_scd41_quick_restart_on_stall);
+  RUN_TEST(test_scd41_quick_recover_off);
   RUN_TEST(test_scd41_quick_restart_then_error);
   RUN_TEST(test_scd41_quick_restart_gap);
   RUN_TEST(test_scd41_quick_restart_not_on_intended_stops);
   RUN_TEST(test_hub_logs_scd41_quick_restart);
   RUN_TEST(test_sht45_normal);
+  RUN_TEST(test_sht45_period_setting);
+  RUN_TEST(test_sht45_stale_follows_period);
   RUN_TEST(test_sht45_rh_clamped);
   RUN_TEST(test_sht45_crc_errors);
   RUN_TEST(test_sht45_missing);
@@ -2175,6 +2341,7 @@ int main(int, char**) {
   RUN_TEST(test_hub_fan_cleaning);
   RUN_TEST(test_hub_i2c_patrol);
   RUN_TEST(test_hub_i2c_patrol_failure_is_log_only);
+  RUN_TEST(test_hub_i2c_patrol_settings);
   RUN_TEST(test_hub_i2c_patrol_missing_sensor_not_problem);
   RUN_TEST(test_hub_i2c_patrol_held_lines_skip_pings);
   RUN_TEST(test_hub_i2c_driver_error_goes_fast);

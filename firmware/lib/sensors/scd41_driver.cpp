@@ -219,7 +219,7 @@ void Scd41Driver::poll(uint32_t now) {
       x = readWords(bus_, kAddr, &w, 1);
       if (x != Xfer::Ok) return measureFail(now, x);
       if (!sensirion_data::scd4xReady(w)) {
-        if (quickLate(now)) {
+        if (quick_on_ && quickLate(now)) {
           if (quick_waiting_) {  // 다시 시작했는데도 값 없음 → 지금처럼 Error + 버스 복구
             quick_waiting_ = false;
             countTimeout();

@@ -307,6 +307,11 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   // SCD41 간격·ASC: 같은 값이면 아무 일 없음 (바뀔 때만 측정을 멈추고 다시 시작)
   if (old == nullptr || old->ui.scd41_fast != st.scd41_fast) hub().setScd41Fast(st.scd41_fast);
   if (old == nullptr || old->ui.scd41_asc != st.scd41_asc) hub().setScd41Asc(st.scd41_asc);
+  // 측정 설정 (0.4.2): 같은 값이면 아무 일 없음. 바꾸면 바로 (SHT45 다음 측정, 다음 I2C 점검이 새 간격 안에)
+  const uint32_t now_ms = millis();
+  hub().setSht45PeriodMs(static_cast<uint32_t>(c.sht45_period_s) * 1000, now_ms);
+  hub().setI2cPatrol(static_cast<uint32_t>(c.i2c_patrol_s) * 1000, static_cast<uint32_t>(c.i2c_patrol_fast_ms), now_ms);
+  hub().setScd41Recover(c.scd41_recover);
   // I2C 속도 (메뉴 I2C 상태/설정, 사용자 2026-12-26): loop 안이라 진행 중인 전송 없음 → 바로 Wire.setClock.
   // 버스 복구·선 점검 뒤 Wire를 다시 열 때도 이 값 (WireBus::hz)
   const uint32_t hz = sensors::i2cHzFor(st.i2c_khz), was = sensors::i2cHz();
@@ -956,6 +961,10 @@ void setup() {
   hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
   hc.scd41_low_power = !conf.ui.scd41_fast;
   hc.scd41_asc = conf.ui.scd41_asc;
+  hc.sht45_period_ms = static_cast<uint32_t>(conf.sht45_period_s) * 1000;  // 측정 설정 (0.4.2)
+  hc.i2c_patrol_ms = static_cast<uint32_t>(conf.i2c_patrol_s) * 1000;
+  hc.i2c_patrol_fast_ms = static_cast<uint32_t>(conf.i2c_patrol_fast_ms);
+  hc.scd41_recover = conf.scd41_recover;
   hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
   hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);

@@ -53,6 +53,10 @@ class DriverBase {
  protected:
   bool due(uint32_t now) const { return timeReached(now, due_); }
   void waitMs(uint32_t now, uint32_t ms) { due_ = now + ms; }
+  // 기다리는 시간이 ms보다 길면 지금부터 ms로 줄임 (주기 설정을 짧게 바꿨을 때 긴 대기를 다 기다리지 않게)
+  void shortenWait(uint32_t now, uint32_t ms) {
+    if (!due(now) && due_ - now > ms) due_ = now + ms;
+  }
 
   void count(Xfer x) {
     if (x == Xfer::Nack) {

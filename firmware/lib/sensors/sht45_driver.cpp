@@ -63,7 +63,7 @@ void Sht45Driver::sendHeat(uint32_t now) {
     heat_ = HeatPhase::None;
     heat_result_ = HeatResult::Failed;
     step_ = kIdle;
-    return waitMs(now, kPollMs);
+    return waitMs(now, period_ms_);
   }
   heat_ = HeatPhase::Running;
   heated_ = true;
@@ -74,6 +74,12 @@ void Sht45Driver::sendHeat(uint32_t now) {
   heat_tries_ = 0;
   step_ = kHeatRead;
   waitMs(now, kHeatMs);
+}
+
+void Sht45Driver::setPeriodMs(uint32_t now, uint32_t ms) {
+  if (ms == 0) return;
+  period_ms_ = ms;
+  if (step_ == kIdle) shortenWait(now, ms);  // 측정 중·초기화 중의 짧은 대기는 그대로
 }
 
 uint32_t Sht45Driver::holdLeftMs(uint32_t now) const {
@@ -111,6 +117,7 @@ void Sht45Driver::poll(uint32_t now) {
     }
     case kIdle:
       if (!sendByte(kCmdMeasureHigh)) return measureFail(now, Xfer::Nack);
+      meas_ms_ = now;
       step_ = kMeasureRead;
       return waitMs(now, kMeasureMs);
     case kMeasureRead: {
@@ -127,7 +134,8 @@ void Sht45Driver::poll(uint32_t now) {
       noteOk();
       enter(State::Ok);
       step_ = kIdle;
-      return waitMs(now, kPollMs);
+      // 다음 측정은 이번 측정 명령 + 간격 (측정 시간만큼 밀리지 않게: 1초 간격이면 1% 넘게 차이)
+      return waitMs(now, now - meas_ms_ < period_ms_ ? period_ms_ - (now - meas_ms_) : 0);
     }
     case kHeatRead: {
       // 가열 끝의 고정밀 측정 (뜨거운 값이라 버림). 아직 바쁘면 NACK → 잠깐 뒤 다시.
@@ -144,7 +152,7 @@ void Sht45Driver::poll(uint32_t now) {
       heat_ = HeatPhase::None;
       heat_result_ = x == Xfer::Ok ? HeatResult::Done : HeatResult::Failed;
       step_ = kIdle;
-      return waitMs(now, kPollMs);
+      return waitMs(now, period_ms_);
     }
   }
 }

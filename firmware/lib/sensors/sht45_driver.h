@@ -21,7 +21,10 @@ namespace sensors {
 class Sht45Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x44;
-  static const uint32_t kPollMs = 2000;
+  static const uint32_t kPollMs = 2000;  // 측정 간격 기본 (설정 sht45_period_s 1·2·5·10·30초, 0.4.2)
+  // 측정 간격 바꿈: 바로 적용 (기다리는 중이면 새 간격보다 길게 기다리지 않음). 0이면 무시
+  void setPeriodMs(uint32_t now, uint32_t ms);
+  uint32_t periodMs() const { return period_ms_; }
   // 보낸 명령의 응답을 기다리는 중이 아님 (측정 중이면 false: 측정 중 NACK이 정상이라 주기 점검을 미룸)
   bool quiet() const { return step_ == kIdle || step_ == kReset; }
   static const uint32_t kHeatMs = 1200;         // tHeater 최대 1.1초 + 측정 8.3ms + 여유
@@ -67,6 +70,8 @@ class Sht45Driver : public DriverBase {
   uint32_t heat_ms_ = 0;       // 마지막 가열 명령 시각
   bool holding_ = false;       // 가열 뒤 값을 내지 않는 중 (시간이 지나도 다음 측정까지 유지 → 값 빈틈 없음)
   uint8_t heat_tries_ = 0;
+  uint32_t period_ms_ = kPollMs;
+  uint32_t meas_ms_ = 0;  // 마지막 측정 명령 시각
 };
 
 }  // namespace sensors
