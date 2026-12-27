@@ -139,7 +139,7 @@
 |---|---|---|---|---|---|---|
 | REQ-PWR-01 | DES-PWR-01 | DEC-PWR-02 | — | R | VER-PWR-01 (R) | 설계 (하드웨어 미조립) |
 | REQ-PWR-02 | DES-PWR-01, DES-PWR-04 | — | — | M: 5V 최저값 | VER-PWR-02 (M) | 미검증 (실측 필요)[^pwr02-v5] |
-| REQ-PWR-03 | DES-PWR-02 | DEC-PWR-06 | — | M | VER-PWR-03 (M) | 미검증 (실측 필요) |
+| REQ-PWR-03 | DES-PWR-02 | DEC-PWR-06, DEC-PWR-10 | — | M | VER-PWR-03 (M) | 미검증 (실측 필요) |
 | REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01, DEC-PCB-17 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인[^pwr-04] |
 | REQ-PWR-05 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-05 (T) | 구현 · 실물 미확인 |
 | REQ-PWR-06 | DES-PWR-03 | DEC-PWR-09 | lib/power_monitor (5V 경고 4.60V, e056b7e) | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
