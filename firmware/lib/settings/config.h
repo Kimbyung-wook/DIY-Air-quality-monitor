@@ -28,6 +28,18 @@ struct Config {
   float v5_scale = 1.0f;              // 전압 보정 배율 kVoltScaleRange 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
   float v33_scale = 1.0f;
   int tz_offset_min = 540;            // 시간대 (분, -720 ~ 840, 15 단위). 취침 판정·화면 시각 (API로만 변경)
+  // 보정 오프셋 (0.4.2 사용자 2026-12-27: 일반 메뉴 '보정'에서 편집, 보정 값 = 센서 값 + 오프셋). 모두 기본 0
+  int v5_offset_mv = 0;               // 5V 전압 kVoltOffsetRange -500 ~ 500 mV (멀티미터 실측 − 표시값)
+  int v33_offset_mv = 0;              // 3.3V 전압
+  float sht45_temp_offset_c = 0.0f;   // kTempOffsetRange -10 ~ 10 (SEN68은 위 sen68_temp_offset_c: 센서에 명령)
+  float scd41_temp_offset_c = 0.0f;
+  float sht45_rh_offset = 0.0f;       // kRhOffsetRange -20 ~ 20 %RH
+  float sen68_rh_offset = 0.0f;
+  float scd41_rh_offset = 0.0f;
+  int co2_offset_ppm = 0;             // kCo2OffsetRange -500 ~ 500 ppm
+  float pm_offset_ugm3 = 0.0f;        // kPmOffsetRange -50 ~ 50 µg/m³ (PM1·2.5·4·10 공통)
+  int hcho_offset_ppb = 0;            // kHchoOffsetRange -100 ~ 100 ppb
+  float co_offset_ppm = 0.0f;         // kCoOffsetRange -10 ~ 10 ppm. VOC·NOx 지수는 오프셋 없음
 };
 
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range
@@ -36,6 +48,12 @@ struct FloatRange {
 };
 constexpr FloatRange kTempOffsetRange{-10.0f, 10.0f};  // sen68_temp_offset_c
 constexpr FloatRange kVoltScaleRange{0.8f, 1.2f};      // v5_scale·v33_scale
+constexpr FloatRange kRhOffsetRange{-20.0f, 20.0f};    // *_rh_offset (%RH)
+constexpr FloatRange kPmOffsetRange{-50.0f, 50.0f};    // pm_offset_ugm3
+constexpr FloatRange kCoOffsetRange{-10.0f, 10.0f};    // co_offset_ppm
+constexpr ui::NumberRange kVoltOffsetRange{-500, 500, 1};  // v5_offset_mv·v33_offset_mv
+constexpr ui::NumberRange kCo2OffsetRange{-500, 500, 1};   // co2_offset_ppm
+constexpr ui::NumberRange kHchoOffsetRange{-100, 100, 1};  // hcho_offset_ppb
 
 // 설정 필드 표 (C6): 저장(TLV)·범위 고치기(sanitize)·API GET/POST가 이 표 하나를 따른다.
 // 표 순서 = GET /api/settings JSON 키 순서. 저장은 태그 오름차순 (표 순서와 무관, NVS 형식 불변)

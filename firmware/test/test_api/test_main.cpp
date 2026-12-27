@@ -1116,6 +1116,13 @@ void test_settings_worst_case_fits_buffer() {
   for (int k = 0; k < ui::kMainRows; ++k) c.ui.main_rows[k] = ui::kPm25;
   c.sen68_temp_offset_c = -9.99f;
   c.v5_scale = c.v33_scale = 0.8001f;
+  c.v5_offset_mv = c.v33_offset_mv = -500;  // 0.4.2 보정 오프셋: 음수 끝값이 가장 김
+  c.sht45_temp_offset_c = c.scd41_temp_offset_c = -9.99f;
+  c.sht45_rh_offset = c.sen68_rh_offset = c.scd41_rh_offset = -19.9f;
+  c.co2_offset_ppm = -500;
+  c.pm_offset_ugm3 = -49.9f;
+  c.hcho_offset_ppb = -100;
+  c.co_offset_ppm = -9.9f;
   strcpy(c.hub_host, "255.255.255.255");
   c.hub_port = 65535;
   fill(c.wifi_ssid, sizeof c.wifi_ssid, '\x01');  // SSID는 길이만 검사 → 이스케이프 최악 6바이트 × 32
