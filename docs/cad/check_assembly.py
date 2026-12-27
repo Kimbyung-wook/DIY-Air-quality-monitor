@@ -561,8 +561,10 @@ def export(report, out_step, stl_dir, qs=4):
             cm.QS, cm.SIMPLIFY = old, olds
     else:
         items = report["items"]
+    # 생성기 좌표 (Z 앞 → 뒤)는 왼손 좌표 → 내보낼 때 Z 거울 (Z' = −Z, 앞이 +Z인 오른손 좌표 = 실물 방향, HW PM 2026-12-27)
+    mir = lambda s: bd.mirror(s, about=bd.Plane.XY)
     for it in items:
-        s = it.shape
+        s = mir(it.shape)
         s = s if isinstance(s, (bd.Solid, bd.Compound)) else bd.Compound([s])
         s = bd.Compound(children=[s]) if isinstance(s, bd.Solid) else s
         s.label = it.name
@@ -575,7 +577,7 @@ def export(report, out_step, stl_dir, qs=4):
         names = []
         for k, it in enumerate(items):
             safe = "".join(ch if ch.isascii() and ch.isalnum() else "_" for ch in it.name).strip("_") or it.group   # OCC 는 한글 경로를 못 씀
-            bd.export_stl(it.shape, os.path.join(stl_dir, f"{k:02d}_{safe}.stl"), tolerance=0.02)
+            bd.export_stl(mir(it.shape), os.path.join(stl_dir, f"{k:02d}_{safe}.stl"), tolerance=0.02)
             names.append(f"{k:02d}_{safe}.stl\t{it.group}\t{it.name}")
         with open(os.path.join(stl_dir, "index.tsv"), "w", encoding="utf-8") as fh:
             fh.write("\n".join(names) + "\n")

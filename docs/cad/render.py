@@ -1,5 +1,8 @@
 # -*- coding: utf-8 -*-
-"""렌더 PNG (pyvista 화면 밖 그리기 + pillow 한글 제목). check_assembly.py 가 부름."""
+"""렌더 PNG (pyvista 화면 밖 그리기 + pillow 한글 제목). check_assembly.py 가 부름.
+
+모델 좌표 = 생성기 (X 오른쪽, Y 위, Z 앞벽 → 뒤) = 왼손 좌표. 그대로 그리면 좌우가 뒤집힘 (HW PM 2026-12-27) →
+그릴 때만 Z를 뒤집어 (Z' = −Z) 오른손 좌표로, 뷰어 world.scale (1, 1, −1)과 같음. draw()의 d·offset·red는 생성기 좌표로 받음."""
 import os
 
 import numpy as np
@@ -17,8 +20,8 @@ _MESH = {}
 def mesh(it):
     if it.name not in _MESH:
         v, t = it.shape.tessellate(0.05, 0.3)
-        pts = np.array([(p.X, p.Y, p.Z) for p in v])
-        faces = np.hstack([[3, *tri] for tri in t]).astype(np.int64)
+        pts = np.array([(p.X, p.Y, -p.Z) for p in v])                       # Z 거울 (오른손 좌표)
+        faces = np.hstack([[3, tri[0], tri[2], tri[1]] for tri in t]).astype(np.int64)   # 거울이라 감는 방향도 뒤집음
         _MESH[it.name] = pv.PolyData(pts, faces)
     return _MESH[it.name]
 
@@ -50,6 +53,9 @@ def view(p, center, d=(1.0, 0.85, -1.5), dist=210.0):
 
 
 def draw(items, out, lines, *, d=(1.0, 0.85, -1.5), moving=(), offset=(0, 0, 0), ghost=("box", "lid"), hide=(), red=(), clip_x=None, dist=210.0):
+    d = (d[0], d[1], -d[2])                                   # 생성기 좌표 → 그리는 좌표 (Z 거울)
+    flip = lambda o: (o[0], o[1], -o[2])
+    offset = {k: flip(v) for k, v in offset.items()} if isinstance(offset, dict) else flip(offset)
     p = pv.Plotter(off_screen=True, window_size=SIZE)
     p.set_background("white")
     for it in items:
@@ -71,7 +77,7 @@ def draw(items, out, lines, *, d=(1.0, 0.85, -1.5), moving=(), offset=(0, 0, 0),
             p.add_mesh(m.extract_feature_edges(30), color="#333333", line_width=1)
     for r in red:
         p.add_mesh(r, color="red", opacity=1.0)
-    view(p, (25.5, 43, 30), d, dist)
+    view(p, (25.5, 43, -30), d, dist)
     p.enable_parallel_projection()
     p.camera.parallel_scale = 62
     p.screenshot(out)
@@ -93,7 +99,7 @@ def render_all(report, groups, out_dir, tag=""):
     draw(items, o("00-iso-closed"), ["조립 완료 (뚜껑 포함), 앞·오른쪽·위에서", src], ghost=())
     draw(items, o("01-iso-open-front"), ["뚜껑 뗀 상태, 앞·오른쪽·위에서 (상자 반투명)", src], hide=("lid", "usb"))
     draw(items, o("02-iso-open-back"), ["뚜껑 뗀 상태, 뒤·왼쪽·위에서 (뒷벽 없음, 판3이 뒷면)", src], d=(-1.0, 0.9, 1.4), hide=("lid", "usb"), ghost=("box",))
-    draw(items, o("03-section-x"), ["옆 단면 (X 25.5, 가운데에서 자름, 왼쪽에서 봄)", "앞 = 왼쪽 (TFT·지지판), 판1·판2 (등 맞댐), 판2–판3 사이 센서, 판3 = 뒷면", src],
+    draw(items, o("03-section-x"), ["옆 단면 (X 25.5, 가운데에서 자름, 왼쪽에서 봄)", "앞 = 오른쪽 (TFT·지지판), 판1·판2 (등 맞댐), 판2–판3 사이 센서, 판3 = 뒷면 (왼쪽)", src],
          d=(-1.0, 0.0, 0.0001), hide=("usb",), ghost=(), clip_x=25.5, dist=300)
     order = ["box"]
     for k, (title, path, memo, hits, grp) in enumerate(report["steps"]):
@@ -116,7 +122,7 @@ def render_all(report, groups, out_dir, tag=""):
             try:
                 x = (bd.Pos(*off) * mi.shape).intersect(si.shape)
                 v, t = x.tessellate(0.02, 0.2)
-                red.append(pv.PolyData(np.array([(q.X, q.Y, q.Z) for q in v]), np.hstack([[3, *tri] for tri in t]).astype(np.int64)))
+                red.append(pv.PolyData(np.array([(q.X, q.Y, -q.Z) for q in v]), np.hstack([[3, tri[0], tri[2], tri[1]] for tri in t]).astype(np.int64)))
             except Exception:
                 pass
             mid = off
