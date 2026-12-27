@@ -196,11 +196,13 @@ Route match(const char* method, const char* path) {
   if (strcmp(path, "/api/voltage") == 0) return get ? Route::Voltage : Route::MethodNotAllowed;
   if (strcmp(path, "/api/i2c_log") == 0) return get ? Route::I2cLog : Route::MethodNotAllowed;
   if (strcmp(path, "/api/log") == 0) return get ? Route::EvLog : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/control") == 0) return post ? Route::Control : Route::MethodNotAllowed;
   return Route::NotFound;
 }
 
 bool needsAuth(Route r) {
-  return r == Route::SettingsPost || r == Route::CalibrateCo2 || r == Route::Subscribe || r == Route::Unsubscribe;
+  return r == Route::SettingsPost || r == Route::CalibrateCo2 || r == Route::Subscribe || r == Route::Unsubscribe ||
+         r == Route::Control;
 }
 
 bool authorized(const char* header, const char* token) {
@@ -375,6 +377,12 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   io["problems"] = is.problems;
   io["log_end"] = is.log_end;
   io["khz"] = is.khz;
+  JsonObject ro = o["remote"].to<JsonObject>();  // 원격 제어 (0.4.2)
+  ro["allowed"] = x.remote_allowed;
+  JsonArray ra = ro["active"].to<JsonArray>();
+  for (int h = 0; h < remote::kHoldCount; ++h)
+    if (x.remote_active & (1u << h)) ra.add(remote::holdName(static_cast<remote::Hold>(h)));
+  ro["left_s"] = x.remote_left_s;
   return finish(doc, out, cap);
 }
 
@@ -392,6 +400,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
 //   boot    [ms,"boot",리셋 이유 키,부팅 횟수 하위 16비트]   첫 항목
 //   action  [ms,"action","fan_clean"|"sen68_reset"|"sht45_heat"|"scd41_test"|"scd41_reset","start"|"done"|"failed"]
 //           센서 기능 (메뉴 2초 누름). '지금 청소'는 fan 줄도 같이 남음
+//   remote  [ms,"remote","sen68_stop"|"scd41_stop"|"sht45_stop"|"screen"|"brightness"|"wifi_quiet","start"|"end"|"timeout"|"release"]
+//           원격 제어 임시 상태 (0.4.2, POST /api/control). 한 번 동작(팬 청소 등)은 action 줄
 //   scan의 b 비트: 32 SEN68 팬 세정 중(0x6B 안 함)·64 센서 기능 중인 주소 안 함
 //   recover의 b 비트: 1 문제로 셈·2 풀림(SDA HIGH)·4 전 SDA·8 전 SCL·16 뒤 SDA·32 뒤 SCL (HIGH면 1)·64 선 모름·128 부팅 때
 size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
@@ -446,6 +456,12 @@ size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
         k = snprintf(line, sizeof line, "%s[%lu,\"action\",\"%s\",\"%s\"]", sep, ms, kAction[e.arg < 6 ? e.arg : 0],
                      kFan[d < 3 ? d : 0]);
         break;
+      case I2cLogKind::Remote: {
+        static const char* const kRemote[] = {"end", "start", "timeout", "release"};
+        k = snprintf(line, sizeof line, "%s[%lu,\"remote\",\"%s\",\"%s\"]", sep, ms,
+                     remote::holdName(static_cast<remote::Hold>(e.arg)), kRemote[d < 4 ? d : 0]);
+        break;
+      }
       default:  // Boot
         k = snprintf(line, sizeof line, "%s[%lu,\"boot\",\"%s\",%lu]", sep, ms, net::resetReasonKey(e.arg), d);
         break;
@@ -757,6 +773,46 @@ bool parseSubscribe(const char* body, char host[16], uint16_t* port, uint32_t* e
   return true;
 }
 
+bool parseControl(const char* body, remote::Request* out, char* err, size_t cap) {
+  JsonDocument doc;
+  if (!parseBody(doc, body)) {
+    setErr(err, cap, "JSON 객체가 아님");
+    return false;
+  }
+  remote::Request r;
+  for (JsonPairConst kv : doc.as<JsonObjectConst>()) {
+    const char* k = kv.key().c_str();
+    JsonVariantConst v = kv.value();
+    if (strcmp(k, "cmd") == 0) {
+      if (!v.is<const char*>() || !remote::cmdFromName(v.as<const char*>(), &r.cmd)) {
+        setErr(err, cap, "cmd: 모르는 명령");
+        return false;
+      }
+    } else if (strcmp(k, "hold_s") == 0) {
+      if (!v.is<int>() || v.as<int>() < 0) {
+        setErr(err, cap, "hold_s: 0 이상의 정수");
+        return false;
+      }
+      r.hold_s = static_cast<uint32_t>(v.as<int>());
+    } else if (strcmp(k, "value") == 0) {
+      if (!v.is<int>()) {
+        setErr(err, cap, "value: 정수");
+        return false;
+      }
+      r.value = v.as<int>();
+    } else {
+      setErr(err, cap, "모르는 키 %s", k);
+      return false;
+    }
+  }
+  if (r.cmd == remote::Cmd::None) {
+    setErr(err, cap, "cmd 필요");
+    return false;
+  }
+  *out = r;
+  return true;
+}
+
 bool parseCalibrateCo2(const char* body, int* ppm, char* err, size_t cap) {
   JsonDocument doc;
   if (!parseBody(doc, body)) {
@@ -960,6 +1016,39 @@ Response Service::handle(const Request& q) {
       doc["ppm"] = ppm;
       doc["status"] = "running";
       return json(202, finish(doc, buf_, sizeof buf_));
+    }
+    case Route::Control: {
+      // 기기 메뉴 '원격 제어'가 금지면 403 (이 API만 막음. 구독·설정·페어링·OTA는 그대로)
+      if (!b_->config().remote_allowed) return error(403, "remote_disabled");
+      remote::Request rq;
+      if (!parseControl(q.body, &rq, err, sizeof err)) return error(400, err);
+      ControlReply rp;
+      switch (b_->control(rq, q.now_ms, &rp)) {
+        case ControlResult::Ok: break;
+        case ControlResult::BadValue:
+          return error(400, "hold_s (1~300, wifi_quiet 1~20) 또는 value (0~100) 범위 밖");
+        case ControlResult::Busy: {
+          JsonDocument doc;
+          doc["error"] = "busy";
+          doc["reason"] = rp.reason;
+          return json(409, finish(doc, buf_, sizeof buf_));
+        }
+        case ControlResult::Unavailable: {
+          JsonDocument doc;
+          doc["error"] = "unavailable";
+          doc["reason"] = rp.reason;
+          return json(409, finish(doc, buf_, sizeof buf_));
+        }
+        case ControlResult::NotSupported: return error(404, "not found");
+      }
+      JsonDocument doc;
+      doc["ok"] = true;
+      doc["cmd"] = remote::cmdName(rq.cmd);
+      JsonArray a = doc["active"].to<JsonArray>();
+      for (int h = 0; h < remote::kHoldCount; ++h)
+        if (rp.active & (1u << h)) a.add(remote::holdName(static_cast<remote::Hold>(h)));
+      doc["left_s"] = rp.left_s;
+      return json(200, finish(doc, buf_, sizeof buf_));
     }
     case Route::Subscribe: {
       cfg::Config c = b_->config();

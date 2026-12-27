@@ -94,6 +94,23 @@ class FakeBackend : public Backend {
   }
   bool log_has = false;
   uint32_t log_since = 0;
+  // 원격 제어 (0.4.2): 규칙은 실제 remote::plan·Controller, 하드웨어 대신 busy 흉내
+  ControlResult control(const remote::Request& r, uint32_t now_ms, ControlReply* out) override {
+    ++control_calls;
+    remote::Effect e;
+    if (remote::plan(r, rc.activeMask(), &e) != remote::Check::Ok) return ControlResult::BadValue;
+    if (control_busy) {
+      out->reason = "sensor_action_running";
+      return ControlResult::Busy;
+    }
+    rc.commit(e, now_ms);
+    out->active = rc.activeMask();
+    out->left_s = rc.leftS(now_ms);
+    return ControlResult::Ok;
+  }
+  remote::Controller rc;
+  bool control_busy = false;
+  int control_calls = 0;
   bool voltage(bool has, uint32_t since, uint32_t now_ms, VoltagePage* p) override {
     volt_has = has;
     volt_since = since;
@@ -631,6 +648,76 @@ void test_settings_remote_allowed_read_only() {
   TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_allowed\":false}", kTok)).status);
   deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
   TEST_ASSERT_TRUE(d["remote_allowed"].as<bool>());
+}
+
+// POST /api/control (0.4.2): 토큰 없음 401 → 금지 403 → 허용 200, 범위 밖 400, busy 409, 모르는 명령·키 400, GET 405
+void test_control_auth_and_permission() {
+  FakeBackend b;
+  Service s(&b);
+  const char* stop = "{\"cmd\":\"sen68_stop\",\"hold_s\":60}";
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/control", stop)).status);
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/control", stop, "wrong")).status);
+  Response r = s.handle(req("POST", "/api/control", stop, kTok));
+  TEST_ASSERT_EQUAL(403, r.status);
+  TEST_ASSERT_NOT_NULL(strstr(r.body, "\"remote_disabled\""));
+  TEST_ASSERT_EQUAL(0, b.control_calls);
+  TEST_ASSERT_EQUAL(405, s.handle(req("GET", "/api/control")).status);
+  b.cfg_.remote_allowed = true;  // 기기 메뉴에서 허용
+  r = s.handle(req("POST", "/api/control", stop, kTok));
+  TEST_ASSERT_EQUAL_MESSAGE(200, r.status, r.body);
+  JsonDocument d;
+  deserializeJson(d, r.body);
+  TEST_ASSERT_TRUE(d["ok"].as<bool>());
+  TEST_ASSERT_EQUAL_STRING("sen68_stop", d["cmd"]);
+  TEST_ASSERT_EQUAL_STRING("sen68_stop", d["active"][0]);
+  TEST_ASSERT_EQUAL(60, d["left_s"].as<int>());
+  r = s.handle(req("POST", "/api/control", "{\"cmd\":\"brightness\",\"value\":30,\"hold_s\":120}", kTok));
+  TEST_ASSERT_EQUAL(200, r.status);
+  deserializeJson(d, r.body);
+  TEST_ASSERT_EQUAL(2, d["active"].size());
+  TEST_ASSERT_EQUAL(120, d["left_s"].as<int>());
+  r = s.handle(req("POST", "/api/control", "{\"cmd\":\"release\"}", kTok));
+  deserializeJson(d, r.body);
+  TEST_ASSERT_EQUAL(0, d["active"].size());
+  TEST_ASSERT_EQUAL(0, d["left_s"].as<int>());
+  const char* bad[] = {"{\"cmd\":\"sen68_stop\",\"hold_s\":301}", "{\"cmd\":\"wifi_quiet\",\"hold_s\":21}",
+                       "{\"cmd\":\"brightness\",\"value\":101}", "{\"cmd\":\"brightness\"}",
+                       "{\"cmd\":\"scd41_frc\"}", "{\"cmd\":\"factory_reset\"}", "{\"cmd\":\"reboot\"}",
+                       "{\"hold_s\":10}", "{\"cmd\":\"sen68_stop\",\"hold_s\":-1}",
+                       "{\"cmd\":\"sen68_stop\",\"hold_s\":1.5}", "{\"cmd\":\"sen68_stop\",\"x\":1}", "[]"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/control", body, kTok)).status, body);
+  b.control_busy = true;
+  r = s.handle(req("POST", "/api/control", "{\"cmd\":\"sht45_heat\"}", kTok));
+  TEST_ASSERT_EQUAL(409, r.status);
+  TEST_ASSERT_NOT_NULL(strstr(r.body, "\"busy\""));
+  // 금지로 다시 바꾸면 이 API만 403 (설정·구독은 그대로)
+  b.cfg_.remote_allowed = false;
+  TEST_ASSERT_EQUAL(403, s.handle(req("POST", "/api/control", stop, kTok)).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"altitude_m\":10}", kTok)).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39500}", kTok)).status);
+  // /api/info "remote"
+  b.cfg_.remote_allowed = true;
+  deserializeJson(d, s.handle(req("GET", "/api/info")).body);
+  TEST_ASSERT_TRUE(d["remote"].is<JsonObject>());
+  TEST_ASSERT_TRUE(d["remote"]["active"].is<JsonArray>());
+}
+
+// i2c_log의 원격 제어 줄 (0.4.2): 시작·끝·시간 초과·해제 시각 (전압 표본과 맞춤)
+void test_i2c_log_remote_lines() {
+  static I2cLogPage p;
+  p = I2cLogPage();
+  p.n = 4;
+  p.end = 4;
+  p.ev[0] = {1000, I2cLogKind::Remote, remote::kSen68Stop, 1};
+  p.ev[1] = {61000, I2cLogKind::Remote, remote::kSen68Stop, 2};
+  p.ev[2] = {62000, I2cLogKind::Remote, remote::kWifiQuiet, 0};
+  p.ev[3] = {63000, I2cLogKind::Remote, remote::kBrightness, 3};
+  static char buf[2048];
+  TEST_ASSERT_TRUE(buildI2cLog(p, buf, sizeof buf) > 0);
+  TEST_ASSERT_NOT_NULL(strstr(buf, "[1000,\"remote\",\"sen68_stop\",\"start\"]"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "[61000,\"remote\",\"sen68_stop\",\"timeout\"]"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "[62000,\"remote\",\"wifi_quiet\",\"end\"]"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "[63000,\"remote\",\"brightness\",\"release\"]"));
 }
 
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
@@ -1190,6 +1277,9 @@ void test_info_worst_case_fits_buffer() {
   x.i2c_scan.problems = x.i2c_scan.log_end = UINT32_MAX;
   x.i2c_scan.lines_known = true;
   x.i2c_scan.sda_low = x.i2c_scan.scl_low = UINT32_MAX;
+  x.remote_allowed = true;  // 원격 제어 (0.4.2): 임시 상태 모두
+  x.remote_active = (1u << remote::kHoldCount) - 1;
+  x.remote_left_s = UINT32_MAX;
   for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
 
   static char buf[Service::kBufSize];
@@ -1584,6 +1674,8 @@ int main(int, char**) {
   RUN_TEST(test_settings_offsets);
   RUN_TEST(test_settings_runtime);
   RUN_TEST(test_settings_remote_allowed_read_only);
+  RUN_TEST(test_control_auth_and_permission);
+  RUN_TEST(test_i2c_log_remote_lines);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_free_heap_24h);

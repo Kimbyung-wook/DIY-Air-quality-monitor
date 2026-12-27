@@ -20,6 +20,13 @@ enum class I2cEv : uint8_t {
   Line,     // 쉬는 버스에서 선 LOW 시작·풀림: arg = 0 SDA / 1 SCL, data = 1 LOW 시작 / 0 풀림
   Boot,     // 첫 항목: arg = 리셋 이유(esp_reset_reason 값), data = 부팅 횟수 하위 16비트
   Action,   // 센서 기능 (메뉴, sensor_actions.h): arg = sensors::Action, data = I2cActEv
+  Remote,   // 원격 제어 임시 상태 (0.4.2, lib/remote): arg = remote::Hold, data = I2cRemoteEv (전압 표본과 맞추는 시각)
+};
+enum I2cRemoteEv : uint16_t {
+  kRemoteEnd = 0,      // *_start 명령으로 끝
+  kRemoteStart = 1,    // 시작 (같은 명령을 다시 보내 시간만 새로 하면 다시 1)
+  kRemoteTimeout = 2,  // hold_s가 지나 저절로 끝
+  kRemoteRelease = 3,  // release 또는 원격 제어 금지로 바꿔 끝
 };
 
 enum I2cScanFlag : uint16_t {

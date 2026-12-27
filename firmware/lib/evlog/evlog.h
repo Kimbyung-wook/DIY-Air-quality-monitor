@@ -25,6 +25,7 @@ namespace evlog {
 // 사건 종류. 0~11은 sensors::I2cEv와 같은 값·순서 (bridge가 static_assert), 이름은 /api/i2c_log와 같은 글자
 enum class Kind : uint8_t {
   Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action,
+  Remote,     // 원격 제어 임시 상태 (0.4.2): arg = remote::Hold, data = sensors::I2cRemoteEv. 분류 기기
   Wifi = 32,  // arg 1 연결 / 0 끊김, data = RSSI(연결, 부호 있는 값을 uint32로) 또는 끊김 이유
   Hub,        // arg 1 연결(구독 받음) / 0 끊김(push 실패·구독 만료)
   Heap,       // 여유 힙이 새 최저로 kHeapStep 이상 내려감: data = 여유 힙 바이트
@@ -47,7 +48,7 @@ enum class Filter : uint8_t {
   All,
   Sensor,  // 센서 통신: Err·Restart·State·Status·Fan·Action (Co2)
   Line,    // I2C 선: Line·Recover·Scan(저장된 것은 문제 스캔뿐)·Mode·Lost
-  Device,  // 기기: Boot·Wi-Fi·허브·힙·시각·시작·중지·재시작·종료
+  Device,  // 기기: Boot·Wi-Fi·허브·힙·시각·시작·중지·재시작·종료·원격 제어
 };
 Filter category(Kind k);  // Sensor·Line·Device 중 하나 (분류는 이 한 곳)
 inline bool matches(Filter f, Kind k) { return f == Filter::All || category(k) == f; }
