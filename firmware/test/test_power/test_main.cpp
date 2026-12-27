@@ -81,8 +81,8 @@ void test_calibration_scale() {
 }
 
 void test_warnings() {
-  TEST_ASSERT_TRUE(v5Low(4.74f));
-  TEST_ASSERT_FALSE(v5Low(4.75f));
+  TEST_ASSERT_TRUE(v5Low(4.59f));
+  TEST_ASSERT_FALSE(v5Low(4.60f));
   TEST_ASSERT_FALSE(v5Low(NAN));
   TEST_ASSERT_TRUE(v33OutOfRange(3.19f));
   TEST_ASSERT_TRUE(v33OutOfRange(3.41f));

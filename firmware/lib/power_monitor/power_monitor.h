@@ -52,8 +52,8 @@ class Channel {
   float value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
 };
 
-// 경고 (DES-PWR-03): 5V < 4.75V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
-inline bool v5Low(float v) { return !isnan(v) && v < 4.75f; }
+// 경고 (DES-PWR-03): 5V < 4.60V, 센서 3.3V가 3.20~3.40V 밖. NAN이면 경고 아님
+inline bool v5Low(float v) { return !isnan(v) && v < 4.60f; }
 inline bool v33OutOfRange(float v) { return !isnan(v) && (v < 3.20f || v > 3.40f); }
 
 }  // namespace power

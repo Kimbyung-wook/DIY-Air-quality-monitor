@@ -476,7 +476,7 @@ function statusBar() {
   const ck = clockText();
   txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
   hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
-  const bad = (!ignore.v5 && sys.v5 < 4.75) || (!ignore.v33 && (sys.v33 < 3.2 || sys.v33 > 3.4));
+  const bad = (!ignore.v5 && sys.v5 < 4.6) || (!ignore.v33 && (sys.v33 < 3.2 || sys.v33 > 3.4));
   txt(`${ignore.v5 ? '--' : sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : ignore.v5 ? C.dim : C.text });
 }
 // 메인 (DEC-UI-29): 타일 115×57, 윗줄 이름(왼쪽)·단위(오른쪽), 아래 값 오른쪽 정렬 24pt
@@ -1485,7 +1485,7 @@ function drawInfo() {
   v33Hist.min = Math.min(v33Hist.min, sys.v33); v33Hist.max = Math.max(v33Hist.max, sys.v33);
   txt('전압', 10, 34, { s: 14 });  // 보통 글씨 (2026-12-05)
   txt('현재', 120, 34, { s: 14, a: 'right', c: C.dim }); txt('최저', 175, 34, { s: 14, a: 'right', c: C.dim }); txt('최고', 230, 34, { s: 14, a: 'right', c: C.dim });
-  [['전체 5V', sys.v5, v5Hist, sys.v5 < 4.75, ignore.v5], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4, ignore.v33]].forEach(([n, v, h, bad, off], i) => {
+  [['전체 5V', sys.v5, v5Hist, sys.v5 < 4.6, ignore.v5], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4, ignore.v33]].forEach(([n, v, h, bad, off], i) => {
     const y = 54 + i * 19;
     txt(n, 10, y, { s: 14 });
     txt(off ? '--' : v.toFixed(2), 120, y, { s: 14, a: 'right', c: bad && !off ? C.warn : C.text });
