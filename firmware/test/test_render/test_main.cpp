@@ -705,6 +705,50 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, "sensors_volt_pressed");
   }
+  // 측정 설정·화면 칩 (사용자 2026-12-27)
+  {
+    ui::Tuning tn;
+    tn.sht45_period_s = 30;
+    tn.v33_low_mv = 3300;
+    for (int k = 0; k < 2; ++k) {
+      Device d;
+      if (k) d.menu.replaceTuning(tn);
+      d.openMenu(true);
+      d.drawFull(normal);
+      if (k) shot(d, "menu_dev_tuning");
+      const ui::Rect r = L::menuRow(static_cast<int>(ui::MenuItem::Tuning));
+      d.tap(120, r.y + 14);
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Tuning);
+      d.drawFull(normal);
+      shot(d, k ? "tuning_changed" : "tuning");
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.drawFull(normal);
+      shot(d, k ? "tuning_changed_end" : "tuning_end");
+    }
+    Device v;
+    power::setLimits(4600, 3300, 3400);
+    v.fillVolts(70);
+    v.openVolt(1);
+    v.drawFull(normal);
+    shot(v, "volt_33_limits");
+    power::setLimits(4600, 3200, 3400);
+    Device p;
+    p.openMenu(true);
+    p.event(touch::EventType::Drag, 120, 200, -1000);
+    p.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::PanelChip)).y + 14 - p.menu.scroll());
+    TEST_ASSERT_TRUE(p.menu.page() == ui::Page::PanelChip);
+    p.drawFull(normal);
+    shot(p, "panel_chip");
+    p.tap(L::panelButton(2).x + 5, L::panelButton(2).y + 5);
+    p.drawFull(normal);
+    shot(p, "panel_chip_changed");
+    p.menu.setPanelLocked(true, true);
+    p.drawFull(normal);
+    shot(p, "panel_chip_locked");
+    p.menu.setPanelConfirm(27);
+    p.drawFull(normal);
+    shot(p, "panel_confirm");
+  }
   // 보정 (사용자 2026-12-27): 메뉴 줄, 목록(값 없음·있음·끝), 편집
   {
     ui::Offsets of;

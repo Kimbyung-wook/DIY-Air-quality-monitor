@@ -33,6 +33,7 @@
 #include "board.h"
 #include "config.h"
 #include "config_offsets.h"
+#include "config_tuning.h"
 #include "display/lgfx_config.h"
 #include "display/ota_box.h"
 #include "display/screens.h"
@@ -290,6 +291,8 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   const ui::Settings& st = c.ui;
   g_menu.replaceSettings(st);
   g_menu.replaceOffsets(cfg::offsetsOf(c));
+  g_menu.replaceTuning(cfg::tuningOf(c));
+  g_menu.replacePanel(cfg::panelOf(c));
   ui::ScreenPolicy p = g_screen.policy();
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
@@ -558,6 +561,16 @@ void handleAction(const ui::Action& a) {
       g_settings.change(c, false);
       break;
     }
+    case ui::ActionType::TuningChanged: {  // SCD41 간격만 ui 설정에 있음
+      cfg::Config c = g_settings.config();
+      c.ui = g_menu.settings();
+      cfg::setTuning(c, g_menu.tuning());
+      g_settings.change(c, false);
+      break;
+    }
+    // 화면 칩: 저장하고 재부팅 → 확인 화면 [유지]. 30초 안에 안 누르면 app/tft_ctl이 되돌림
+    case ui::ActionType::ApplyPanel: app::tftRequestChange(a.panel.panel, a.panel.invert); break;
+    case ui::ActionType::KeepPanel: app::tftConfirm(); break;
     case ui::ActionType::RunFrc: {
       // 확인 화면 [실행] 2초 누름에서만 옴
       const sensors::FrcRequest r = hub().forceRecalibration(static_cast<uint16_t>(a.frc_ppm), now);
@@ -781,6 +794,7 @@ screen::BeatView beatView(uint32_t now) {
     v.held_end_ms[i] = hold.end_ms[i];
   }
   v.ignored = g_settings.config().ui.ignore_mask;
+  v.sht45_period_ms = static_cast<uint32_t>(g_settings.config().sht45_period_s) * 1000;  // 측정 설정
   v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
   return v;
 }
@@ -829,6 +843,11 @@ void updateScreen(uint32_t now) {
   const cfg::Config& conf = g_settings.config();
   const ui::SleepSchedule sched = ui::sleepScheduleOf(conf.ui);
   const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), conf.tz_offset_min);
+  // 화면 칩을 바꾸고 재부팅한 뒤: 확인 화면을 띄우고 [유지]나 되돌림까지 화면을 켜 둠 (0.4.2)
+  g_menu.setPanelLocked(app::tftPanelLocked(), app::tftInvertLocked());
+  const bool panel_wait = app::tftConfirmWaiting();
+  if (panel_wait) g_screen.onUserInput(now);
+  if (g_menu.setPanelConfirm(panel_wait ? static_cast<int>(app::tftConfirmLeftS(now)) : 0)) g_dirty = true;
   g_screen.update(now, sleeping);
 
   // OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐)

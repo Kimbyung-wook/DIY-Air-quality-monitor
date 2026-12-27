@@ -5,6 +5,7 @@
 #include <initializer_list>
 
 #include "config_offsets.h"
+#include "config_tuning.h"
 #include "font_text.h"
 #include "graph_history.h"
 #include "menu.h"
@@ -141,6 +142,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds}, {MenuItem::Offsets, Page::Offsets},
+      {MenuItem::Tuning, Page::Tuning}, {MenuItem::PanelChip, Page::PanelChip},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
       {MenuItem::SensorFn, Page::SensorFn}, {MenuItem::IgnoreValues, Page::IgnoreValues},
@@ -154,6 +156,167 @@ void test_menu_rows_open_pages_and_back_returns() {
   }
   Menu m = inMenu();
   tap(m, layout::kBack);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+}
+
+// --- 측정 설정·화면 칩 (사용자 2026-12-27) ---------------------------------------------------------
+
+Rect tuneShown(Menu& m, Rect r) {  // 내용 좌표 → 끌어서 보이게 한 화면 좌표
+  const int y = r.y - m.scroll();
+  if (y < layout::kMenuTop) drag(m, layout::kMenuTop - y);
+  if (y + r.h > layout::kHeight) drag(m, layout::kHeight - (y + r.h));
+  r.y -= m.scroll();
+  return r;
+}
+Action tapTune(Menu& m, TuneRow r) { return tap(m, tuneShown(m, layout::tuneRow(static_cast<int>(r)))); }
+
+void test_tuning_rows_cycle_and_save() {
+  Menu m = at(MenuItem::Tuning);
+  TEST_ASSERT_EQUAL(0, tuneChangedCount(m.tuning(), m.settings().scd41_fast));
+  TEST_ASSERT_EQUAL(ActionType::TuningChanged, tapTune(m, TuneRow::Scd41Interval).type);
+  TEST_ASSERT_TRUE(m.settings().scd41_fast);  // 센서 기능과 같은 값
+  TEST_ASSERT_EQUAL(ActionType::TuningChanged, tapTune(m, TuneRow::Scd41Recover).type);
+  TEST_ASSERT_FALSE(m.tuning().scd41_recover);
+  const struct { TuneRow r; std::initializer_list<int> next; } rows[] = {  // 기본값 다음부터 한 바퀴
+      {TuneRow::Sht45Period, {5, 10, 30, 1, 2}},
+      {TuneRow::VoltSample, {200, 500, 1000, 100}},
+      {TuneRow::Patrol, {300, 10, 30, 60}},
+      {TuneRow::PatrolFast, {1000, 5000, 500}}};
+  for (const auto& t : rows)
+    for (int want : t.next) {
+      TEST_ASSERT_EQUAL(ActionType::TuningChanged, tapTune(m, t.r).type);
+      TEST_ASSERT_EQUAL(want, m.tuning().*tuneField(t.r));
+    }
+  TEST_ASSERT_EQUAL(2, tuneChangedCount(m.tuning(), m.settings().scd41_fast));
+  // 고정 줄은 누름 없음
+  TEST_ASSERT_EQUAL(ActionType::None, tapTune(m, TuneRow::Sen68Period).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tapTune(m, TuneRow::Ze07Period).type);
+  TEST_ASSERT_EQUAL(30, nextChoice(TuneRow::Patrol, 17));  // 목록에 없는 값
+}
+
+void test_tuning_voltage_limits() {
+  Menu m = at(MenuItem::Tuning);
+  const int i5 = static_cast<int>(TuneRow::V5Low), lo = static_cast<int>(TuneRow::V33Low), hi = static_cast<int>(TuneRow::V33High);
+  TEST_ASSERT_EQUAL(ActionType::TuningChanged, tap(m, tuneShown(m, layout::tuneMinus(i5))).type);
+  TEST_ASSERT_EQUAL(4590, m.tuning().v5_low_mv);
+  TEST_ASSERT_EQUAL(ActionType::TuningChanged, rep(m, tuneShown(m, layout::tunePlus(i5)), kRepeatFastAfter + 1).type);
+  TEST_ASSERT_EQUAL(4640, m.tuning().v5_low_mv);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, tuneShown(m, Rect{20, layout::tuneRow(i5).y, 60, 28})).type);  // 이름은 안 눌림
+  for (int k = 0; k < 100; ++k) rep(m, tuneShown(m, layout::tunePlus(lo)), kRepeatFastAfter + 1);
+  for (int k = 0; k < 100; ++k) rep(m, tuneShown(m, layout::tuneMinus(hi)), kRepeatFastAfter + 1);
+  TEST_ASSERT_TRUE(m.tuning().v33_low_mv + kVoltLimitStep <= m.tuning().v33_high_mv);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, tuneShown(m, layout::tuneMinus(hi))).type);  // 끝이면 저장 안 함
+}
+
+void test_tuning_matches_config() {
+  cfg::Config c;  // 기본값이 양쪽 같음
+  TEST_ASSERT_EQUAL(0, tuneChangedCount(cfg::tuningOf(c), c.ui.scd41_fast));
+  TEST_ASSERT_TRUE(cfg::panelOf(c) == PanelChoice());
+  const struct { TuneRow r; const cfg::IntChoices* k; } lists[] = {
+      {TuneRow::Sht45Period, &cfg::kSht45PeriodChoices}, {TuneRow::VoltSample, &cfg::kVoltSampleChoices},
+      {TuneRow::Patrol, &cfg::kPatrolChoices}, {TuneRow::PatrolFast, &cfg::kPatrolFastChoices}};
+  for (const auto& l : lists) {
+    const int* k = nullptr;
+    TEST_ASSERT_EQUAL(l.k->n, tuneChoices(l.r, &k));
+    for (int i = 0; i < l.k->n; ++i) TEST_ASSERT_EQUAL(l.k->v[i], k[i]);
+  }
+  Tuning t;
+  t.scd41_recover = false;
+  t.sht45_period_s = 30;
+  t.volt_sample_ms = 500;
+  t.i2c_patrol_s = 300;
+  t.i2c_patrol_fast_ms = 5000;
+  t.v5_low_mv = 4700;
+  t.v33_low_mv = 3100;
+  t.v33_high_mv = 3500;
+  cfg::setTuning(c, t);
+  TEST_ASSERT_FALSE(cfg::sanitize(&c));
+  const Tuning b = cfg::tuningOf(c);
+  TEST_ASSERT_EQUAL(8, tuneChangedCount(b, false));
+  TEST_ASSERT_FALSE(b.scd41_recover);
+  for (int i = 0; i < kTuneRows; ++i)
+    if (int Tuning::*f = tuneField(static_cast<TuneRow>(i))) TEST_ASSERT_EQUAL(t.*f, b.*f);
+}
+
+void test_tuning_reset_only_by_hold() {
+  Menu m = at(MenuItem::Tuning);
+  tapTune(m, TuneRow::Scd41Interval);
+  tapTune(m, TuneRow::Sht45Period);
+  const Rect r = tuneShown(m, layout::kTuneReset);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, r).type);
+  TEST_ASSERT_EQUAL(2, tuneChangedCount(m.tuning(), m.settings().scd41_fast));
+  TEST_ASSERT_TRUE(m.isHoldButton(r.x + 5, r.y + 5));
+  TEST_ASSERT_EQUAL(ActionType::TuningChanged, hold(m, r).type);
+  TEST_ASSERT_EQUAL(0, tuneChangedCount(m.tuning(), m.settings().scd41_fast));
+  drag(m, 5000);
+  TEST_ASSERT_FALSE(m.isHoldButton(r.x + 5, r.y + 5));  // 스크롤하면 그 자리는 다른 줄
+}
+
+void test_tuning_layout() {
+  using namespace layout;
+  int prev = kMenuTop;
+  for (int i = 0; i < kTuneRows; ++i) {
+    const Rect r = tuneRow(i);
+    TEST_ASSERT_TRUE(r.y >= prev);
+    prev = r.y + r.h;
+    const TuneRow row = static_cast<TuneRow>(i);
+    char v[24];
+    formatTuneValue(v, sizeof v, Tuning(), false, row);
+    const int left = tuneStepper(row) ? tuneMinus(i).x : kWidth - 12 - textWidthPx(v, 14);
+    TEST_ASSERT_TRUE_MESSAGE(12 + textWidthPx(tuneRowLabel(i), 14) + 6 <= left, tuneRowLabel(i));
+    if (tuneStepper(row)) TEST_ASSERT_TRUE(tuneMinus(i).x + tuneMinus(i).w + textWidthPx("4.60V", 14) + 4 <= tunePlus(i).x);
+  }
+  for (int g = 0; g < kTuneGroupCount; ++g) TEST_ASSERT_EQUAL(tuneHeadY(g) + kMenuHeadH, tuneRow(kTuneGroupFirst[g]).y);
+  TEST_ASSERT_TRUE(kTuneReset.y >= prev);
+  const Rect chip[] = {kBack, panelButton(0), panelButton(1), panelButton(2), invertButton(0), invertButton(1), invertButton(2), kPanelApply};
+  for (const Rect& a : chip) {
+    TEST_ASSERT_TRUE(a.x + a.w <= kWidth && a.y + a.h <= kHeight);
+    for (const Rect& b : chip)
+      if (&a != &b) TEST_ASSERT_TRUE(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  }
+}
+
+void test_panel_chip_applies_only_by_hold() {
+  Menu m;
+  m.replacePanel(PanelChoice{0, 0});
+  tap(m, layout::kMenuButton);
+  tapItem(m, MenuItem::PanelChip);
+  const Rect r = layout::kPanelApply;
+  TEST_ASSERT_FALSE(m.isHoldButton(r.x + 5, r.y + 5));  // 바꾼 것 없음
+  TEST_ASSERT_EQUAL(ActionType::None, hold(m, r).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::panelButton(2)).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::invertButton(1)).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, r).type);
+  TEST_ASSERT_TRUE(m.panelChoice() == PanelChoice());  // 저장 값은 그대로
+  const Action a = hold(m, r);
+  TEST_ASSERT_EQUAL(ActionType::ApplyPanel, a.type);
+  TEST_ASSERT_EQUAL(2, a.panel.panel);
+  TEST_ASSERT_EQUAL(1, a.panel.invert);
+  tap(m, layout::kBack);  // 다시 열면 저장 값부터
+  tapItem(m, MenuItem::PanelChip);
+  TEST_ASSERT_TRUE(m.panelEdit() == PanelChoice());
+  m.setPanelLocked(true, false);  // 빌드에서 고정한 것은 안 골라짐
+  tap(m, layout::panelButton(1));
+  tap(m, layout::invertButton(2));
+  TEST_ASSERT_TRUE(m.panelEdit() == PanelChoice(0, 2));
+}
+
+void test_panel_confirm_holds_the_screen() {
+  Menu m;
+  TEST_ASSERT_FALSE(m.setPanelConfirm(0));
+  TEST_ASSERT_TRUE(m.setPanelConfirm(30));
+  TEST_ASSERT_EQUAL(Page::PanelConfirm, m.page());
+  TEST_ASSERT_FALSE(m.setPanelConfirm(30));
+  TEST_ASSERT_TRUE(m.setPanelConfirm(29));  // 초가 바뀌면 다시 그림
+  tap(m, layout::kBack);
+  m.tick(3600000u, false);
+  TEST_ASSERT_EQUAL(Page::PanelConfirm, m.page());
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{100, 80, 20, 20}).type);
+  TEST_ASSERT_EQUAL(ActionType::KeepPanel, tap(m, layout::kPanelKeep).type);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
+  TEST_ASSERT_FALSE(m.setPanelConfirm(0));
+  m.setPanelConfirm(5);
+  TEST_ASSERT_TRUE(m.setPanelConfirm(0));  // 대기가 끝나면 메인
   TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
@@ -304,7 +467,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kMenuTitle.y + layout::kMenuTitle.h);
   }
   TEST_ASSERT_EQUAL(366, layout::menuContentH(false));
-  TEST_ASSERT_EQUAL(304, layout::menuContentH(true));
+  TEST_ASSERT_EQUAL(364, layout::menuContentH(true));
 }
 
 // 일반·개발자 메뉴 (사용자 2026-12-26): 두 목록을 합치면 전체 항목과 같고 겹침·빠짐 없음, 분류 순서와 머리줄
@@ -312,9 +475,9 @@ void test_menu_groups_order_and_headers() {
   const MenuItem normal[] = {MenuItem::Wifi, MenuItem::Token, MenuItem::Display, MenuItem::MainLayout, MenuItem::TouchCal,
                              MenuItem::Thresholds, MenuItem::Offsets, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
   const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 2, 3};
-  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::SensorFn, MenuItem::IgnoreValues, MenuItem::TempSource, MenuItem::I2cScan,
-                          MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::Reboot};
-  const int dev_group[] = {4, 4, 4, 4, 4, 5, 5, 5, 5};
+  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::SensorFn, MenuItem::IgnoreValues, MenuItem::Tuning, MenuItem::TempSource, MenuItem::I2cScan,
+                          MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::PanelChip, MenuItem::Reboot};
+  const int dev_group[] = {4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5};
   const int nn = sizeof normal / sizeof normal[0], nd = sizeof dev / sizeof dev[0];
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), nn + nd);
   int seen[static_cast<int>(MenuItem::kCount)] = {};
@@ -571,13 +734,14 @@ void test_menu_scrolls_and_keeps_position() {
   TEST_ASSERT_EQUAL(0, m.scroll());
   drag(m, 500);  // 아래로 끌어도 0 밑으로 안 감
   TEST_ASSERT_EQUAL(0, m.scroll());
-  // 개발자 메뉴 (9줄, 304px)는 6px만 움직임. 맨 위에서도 끝 줄(재부팅)이 눌림
+  // 개발자 메뉴 (11줄, 364px)는 66px 움직임. 끝 줄(재부팅)이 눌림
   tap(m, layout::kMenuTitle);
   drag(m, -1000);
-  TEST_ASSERT_EQUAL(6, m.scroll());
+  TEST_ASSERT_EQUAL(66, m.scroll());
   const Rect reboot = row(MenuItem::Reboot);
   TEST_ASSERT_EQUAL(layout::kHeight - 4, reboot.y + reboot.h - m.scroll());
-  TEST_ASSERT_TRUE(reboot.y + reboot.h / 2 < layout::kHeight);
+  tap(m, Rect{reboot.x, reboot.y - m.scroll(), reboot.w, reboot.h});
+  TEST_ASSERT_EQUAL(Page::Reboot, m.page());
 }
 
 // 온습도 출처 (REQ-SEN-03): 줄을 누르면 바로 저장, 같은 줄은 동작 없음, 뒤로 → 메뉴
@@ -2009,6 +2173,13 @@ int main(int, char**) {
   RUN_TEST(test_swipe_on_main_does_nothing);
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
+  RUN_TEST(test_tuning_rows_cycle_and_save);
+  RUN_TEST(test_tuning_voltage_limits);
+  RUN_TEST(test_tuning_matches_config);
+  RUN_TEST(test_tuning_reset_only_by_hold);
+  RUN_TEST(test_tuning_layout);
+  RUN_TEST(test_panel_chip_applies_only_by_hold);
+  RUN_TEST(test_panel_confirm_holds_the_screen);
   RUN_TEST(test_offset_rows_layout_and_open);
   RUN_TEST(test_offset_edit_saves_only_on_save);
   RUN_TEST(test_offset_steps_and_limits);

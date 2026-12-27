@@ -18,6 +18,7 @@ SHOTS = ["main", "main_alert", "main_offline", "status_off", "status_down", "sta
          "clock", "clock_unknown", "log_off", "log_running", "log_paused", "log_running_time_unknown", "menu_end_time_unknown", "logview_all_newest", "logview_all_oldest", "logview_i2c_only", "logview_none", "logview_time_unknown",
          "main_beat", "main_select_beat", "sensors_beat", "i2c_bad", "main_scd41_missing", "i2c_scd41_missing", "main_fault", "sensors_fault", "sensors_fault2", "i2c_fault", "i2c_warmup", "i2c_speed_25", "i2c_speed_100", "i2c_speed_fault", "i2c_variant", "time_est_main", "time_est_menu", "time_est_clock", "time_est_info",
          "fn_list", "fn_fan", "fn_reset", "fn_heat", "fn_test", "fn_interval", "fn_asc", "fn_factory",
+         "tuning", "tuning_end", "panel_chip", "panel_confirm",
          "menu_offsets", "offsets", "offset_edit_volt", "offset_edit_temp", "offset_edit_co2", "offset_edit_co",
          "ignore", "main_ignore", "sensors_ignore", "info_voltage",
          "volt", "volt_10m", "volt_33",

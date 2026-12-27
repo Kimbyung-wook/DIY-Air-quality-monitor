@@ -23,6 +23,7 @@
 #include "snapshot.h"
 #include "touch_gesture.h"
 #include "touch_layout.h"
+#include "tuning.h"
 
 namespace ui {
 
@@ -54,6 +55,9 @@ enum class Page : uint8_t {
   VoltageGraph,  // 전압 그래프: voltChannel() 0 = 전체 5V, 1 = 센서 3.3V, voltPeriod() (사용자 2026-12-27). 뒤로 → 센서 값
   Offsets,       // 보정 목록 (스크롤). 줄 → 편집 (사용자 2026-12-27)
   OffsetEdit,    // 오프셋 편집 (offsetEditItem()): [저장]에서만 적용, 뒤로(취소) → 보정 목록
+  Tuning,        // 측정 설정 (스크롤): 줄 탭 = 다음 값, 전압 기준 −/+ (바로 저장), [모두 기본값] 2초 (사용자 2026-12-27)
+  PanelChip,     // 화면 칩: 고른 뒤 [재부팅해서 적용] 2초에서만 저장
+  PanelConfirm,  // 화면 칩을 바꾸고 재부팅한 뒤 "잘 보이나요?" [유지]. setPanelConfirm으로만 열림, 뒤로·메인 복귀 없음
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -71,6 +75,7 @@ static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFn
               "센서 기능 화면 순서");
 static_assert(layout::kIgnoreGroupFirst[layout::kIgnoreGroupCount] == kIgnoreRows, "센서 값 무시 줄 수");
 static_assert(layout::kOffsetGroupFirst[layout::kOffsetGroupCount] == kOffsetItems, "보정 줄 수");
+static_assert(layout::kTuneGroupFirst[layout::kTuneGroupCount] == kTuneRows, "측정 설정 줄 수");
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
@@ -94,12 +99,14 @@ enum class MenuItem : uint8_t {
   Sensors,
   SensorFn,      // 센서 값 셋을 위로 같이 (사용자 2026-12-27)
   IgnoreValues,
+  Tuning,  // 측정 설정 (사용자 2026-12-27)
   TempSource,
   I2cScan,
   // 기타
   EventLog,
   Info,
   FontSizes,
+  PanelChip,  // 화면 칩 (사용자 2026-12-27)
   Reboot,  // 맨 끝 (기기 정보 안 [공장 초기화]와 떨어뜨림, 색도 파랑)
   kCount
 };
@@ -142,6 +149,9 @@ enum class ActionType : uint8_t {
   None,
   SettingsChanged,  // settings()를 적용·저장
   OffsetsChanged,   // offsets()를 적용·저장 (보정 편집 [저장])
+  TuningChanged,    // tuning()과 settings().scd41_fast를 적용·저장 (측정 설정)
+  ApplyPanel,       // 화면 칩 [재부팅해서 적용] 2초: Action::panel을 저장하고 재부팅 (확인 대기로)
+  KeepPanel,        // 재부팅 뒤 [유지]: 지금 화면 칩 설정을 확정
   RunFrc,           // CO2 강제 보정 실행 (frc_ppm). 확인 화면 [실행] 2초 누름에서만
   RegenerateToken,  // API 토큰 재생성 ([재생성] 2초)
   OpenPairing,      // 허브 연결 창 2분 열기 ([허브 연결] 2초, REQ-SEC-11, DEC-SEC-06)
@@ -166,6 +176,7 @@ struct Action {
   ActionType type = ActionType::None;
   int frc_ppm = 0;
   sensors::Action sensor = sensors::Action::None;  // RunSensorAction일 때
+  PanelChoice panel;                               // ApplyPanel일 때
   uint32_t epoch = 0;                              // SetClock일 때 (UTC 초)
 };
 
@@ -275,6 +286,22 @@ class Menu {
   int offsetEditItem() const { return off_item_; }
   float offsetEdit() const { return off_edit_; }
 
+  // 측정 설정·화면 칩: 저장 값 (main이 설정에서 옮겨 줌)
+  void replaceTuning(const Tuning& t) { tuning_ = t; }
+  const Tuning& tuning() const { return tuning_; }
+  void replacePanel(const PanelChoice& p) { panel_ = p; }
+  const PanelChoice& panelChoice() const { return panel_; }
+  const PanelChoice& panelEdit() const { return panel_edit_; }  // 고르는 중 (열 때 저장 값)
+  // 빌드가 정한 칩·색 반전 (env:esp32_st7789 등)은 고를 수 없음
+  void setPanelLocked(bool panel, bool invert) { panel_locked_ = panel; invert_locked_ = invert; }
+  bool panelLocked() const { return panel_locked_; }
+  bool invertLocked() const { return invert_locked_; }
+  bool panelCanApply() const { return !(panel_edit_ == panel_); }
+  // 화면 칩 확인 대기: 남은 초 (0 = 아님). 0보다 크면 확인 화면을 열고 붙잡음, 0이 되면 메인. 다시 그려야 하면 true.
+  // main이 화면을 그리기 전마다 부름
+  bool setPanelConfirm(int seconds_left);
+  int panelConfirmSeconds() const { return panel_left_; }
+
   // 이 페이지에서 (x, y)가 2초 누름 버튼 위인지 (그리기: 진행 막대)
   bool isHoldButton(int x, int y) const;
 
@@ -345,6 +372,10 @@ class Menu {
   uint32_t log_total_ = 0;
   void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
   void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
+  Tuning tuning_;
+  PanelChoice panel_, panel_edit_;
+  int panel_left_ = 0;
+  bool panel_locked_ = false, invert_locked_ = false;
   Offsets offsets_;
   int off_item_ = 0;
   float off_edit_ = 0.0f;

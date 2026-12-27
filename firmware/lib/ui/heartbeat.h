@@ -25,12 +25,12 @@ constexpr uint32_t kBeatStaleMinMs = 5000;
 // 부팅 뒤 이 시간까지는 '없음'도 X로 안 봄 (드라이버가 첫 초기화를 시도하는 중). 센서 초기화는 2초 안팎
 constexpr uint32_t kBeatSettleMs = 10000;
 
-// 센서 정상 읽기 주기 (드라이버): SEN68 1초, SCD41 저전력 30초 (보통 측정 5초), SHT45 2초, ZE07 1초 (능동 송신)
-inline uint32_t beatPeriodMs(int sensor, bool scd41_low_power = true) {
+// 센서 정상 읽기 주기 (드라이버): SEN68 1초, SCD41 저전력 30초 (보통 측정 5초), SHT45 설정 간격 (측정 설정, 기본 2초), ZE07 1초 (능동 송신)
+inline uint32_t beatPeriodMs(int sensor, bool scd41_low_power = true, uint32_t sht45_ms = 2000) {
   switch (sensor) {
     case kSen68: return 1000;
     case kScd41: return scd41_low_power ? 30000 : 5000;
-    case kSht45: return 2000;
+    case kSht45: return sht45_ms;
     case kZe07: return 1000;
     default: return 1000;
   }

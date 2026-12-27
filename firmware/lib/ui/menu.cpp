@@ -2,6 +2,8 @@
 
 #include <math.h>
 
+#include <initializer_list>
+
 namespace ui {
 
 namespace {
@@ -106,6 +108,8 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::I2cScan: return "I2C 상태/설정";  // 옛 "I2C ID 스캔" (사용자 2026-12-26)
     case MenuItem::SensorFn: return "센서 기능";
     case MenuItem::IgnoreValues: return "센서 값 무시";
+    case MenuItem::Tuning: return "측정 설정";
+    case MenuItem::PanelChip: return "화면 칩";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
@@ -144,9 +148,10 @@ void Menu::go(Page p) {
 }
 
 void Menu::clampScroll() {
-  const int view = layout::kHeight - (page_ == Page::Offsets ? layout::kMenuTop : layout::kListTop);
+  const int view = layout::kHeight - (page_ == Page::Offsets || page_ == Page::Tuning ? layout::kMenuTop : layout::kListTop);
   const int content = page_ == Page::FontSizes ? layout::kFontContentH
                       : page_ == Page::Offsets ? layout::kOffsetContentH
+                      : page_ == Page::Tuning  ? layout::kTuneContentH
                                                : content_h_;  // 그 밖(센서 값)은 main이 알려 준 높이
   const int max = content > view ? content - view : 0;
   scroll_ = clampi(scroll_, 0, max);
@@ -163,6 +168,8 @@ bool Menu::isHoldButton(int x, int y) const {
       return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Reboot: return layout::kRebootRun.contains(x, y);
+    case Page::Tuning: return y >= layout::kMenuTop && layout::kTuneReset.contains(x, y + scroll_);
+    case Page::PanelChip: return panelCanApply() && layout::kPanelApply.contains(x, y);
     case Page::EventLog: return logCanErase() && layout::kLogErase.contains(x, y);
     case Page::Wifi: return !wifi_setup_active_ && layout::kWifiSetupMode.contains(x, y);
     default: return false;
@@ -207,7 +214,7 @@ Action Menu::onTouch(const touch::Event& ev) {
     case EventType::Drag:
       if (onGraphPage()) {
         onGraphDrag(ev);
-      } else if (page_ == Page::Sensors || page_ == Page::FontSizes || page_ == Page::Offsets) {
+      } else if (page_ == Page::Sensors || page_ == Page::FontSizes || page_ == Page::Offsets || page_ == Page::Tuning) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
       } else if (page_ == Page::EventLogView) {
@@ -227,7 +234,7 @@ Action Menu::onTap(int x, int y) {
   Action a;
   // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
-  if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
+  if (page_ != Page::Main && page_ != Page::Co2Confirm && page_ != Page::PanelConfirm && layout::kBack.contains(x, y)) {
     const bool volt = page_ == Page::VoltageGraph, offset = page_ == Page::OffsetEdit;
     go(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
     if (volt) {  // 누른 전압 줄이 보이던 자리로
@@ -323,6 +330,11 @@ Action Menu::onTap(int x, int y) {
             go(Page::Clock);
             break;
           }
+          case MenuItem::Tuning: go(Page::Tuning); break;
+          case MenuItem::PanelChip:
+            panel_edit_ = panel_;
+            go(Page::PanelChip);
+            break;
           case MenuItem::EventLog: go(Page::EventLog); break;
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
@@ -359,6 +371,36 @@ Action Menu::onTap(int x, int y) {
 
     case Page::ThrEdit:
       return onThrEditTap(x, y);
+
+    case Page::Tuning:  // 줄을 누르면 다음 값, 바로 저장. 고정 줄은 누름 없음, 전압 기준은 −/+만
+      if (y < layout::kMenuTop) break;
+      for (int i = 0; i < kTuneRows; ++i) {
+        if (!layout::tuneRow(i).contains(x, y + scroll_)) continue;
+        const TuneRow r = static_cast<TuneRow>(i);
+        if (tuneFixed(r)) break;
+        if (tuneStepper(r)) return onAdjust(x, y, 1);
+        if (r == TuneRow::Scd41Interval) settings_.scd41_fast = !settings_.scd41_fast;
+        else if (r == TuneRow::Scd41Recover) tuning_.scd41_recover = !tuning_.scd41_recover;
+        else tuning_.*tuneField(r) = nextChoice(r, tuning_.*tuneField(r));
+        a.type = ActionType::TuningChanged;
+        break;
+      }
+      break;
+
+    case Page::PanelChip:
+      for (int i = 0; i < kPanelChoices; ++i) {
+        if (!panel_locked_ && layout::panelButton(i).contains(x, y)) panel_edit_.panel = static_cast<uint8_t>(i);
+        if (!invert_locked_ && layout::invertButton(i).contains(x, y)) panel_edit_.invert = static_cast<uint8_t>(i);
+      }
+      break;
+
+    case Page::PanelConfirm:
+      if (layout::kPanelKeep.contains(x, y)) {
+        a.type = ActionType::KeepPanel;
+        panel_left_ = 0;
+        go(Page::Main);
+      }
+      break;
 
     case Page::Offsets:
       if (y < layout::kMenuTop) break;
@@ -645,6 +687,14 @@ Action Menu::onAdjust(int x, int y, int mult) {
       moveLogWindow();
       break;
     }
+    case Page::Tuning:
+      if (y < layout::kMenuTop) break;
+      for (TuneRow r : {TuneRow::V5Low, TuneRow::V33Low, TuneRow::V33High}) {
+        const int i = static_cast<int>(r), cy = y + scroll_;
+        const int dir = layout::tuneMinus(i).contains(x, cy) ? -1 : (layout::tunePlus(i).contains(x, cy) ? 1 : 0);
+        if (dir != 0 && stepVoltLimit(tuning_, r, dir, mult > 1 ? kVoltLimitFast : 1)) a.type = ActionType::TuningChanged;
+      }
+      break;
     case Page::OffsetEdit:  // 빠른 반복은 10칸씩 (전압 10mV)
       if (layout::kOffsetMinus.contains(x, y)) off_edit_ = stepOffset(off_item_, off_edit_, -1, mult);
       else if (layout::kOffsetPlus.contains(x, y)) off_edit_ = stepOffset(off_item_, off_edit_, 1, mult);
@@ -680,6 +730,15 @@ Action Menu::onLongPress(int x, int y) {
     case Page::Info: a.type = ActionType::FactoryReset; break;
     case Page::Reboot: a.type = ActionType::Reboot; break;
     case Page::EventLog: a.type = ActionType::LogErase; break;
+    case Page::Tuning:  // 모두 기본값
+      tuning_ = Tuning();
+      settings_.scd41_fast = false;
+      a.type = ActionType::TuningChanged;
+      break;
+    case Page::PanelChip:
+      a.type = ActionType::ApplyPanel;
+      a.panel = panel_edit_;
+      break;
     default: break;
   }
   return a;
@@ -816,7 +875,7 @@ bool Menu::setLogRows(const LogRows& r) {
 }
 
 bool Menu::menuTimeoutExempt() const {
-  return (page_ == Page::Wifi && wifi_setup_active_) || (page_ == Page::Token && pairing_active_);
+  return page_ == Page::PanelConfirm || (page_ == Page::Wifi && wifi_setup_active_) || (page_ == Page::Token && pairing_active_);
 }
 
 bool Menu::tick(uint32_t now_ms, bool pressed) {
@@ -857,6 +916,21 @@ void Menu::setAvailable(int period, int n, uint32_t pushed) {
   }
   if (pushed != 0) graph_pushed_[period] = pushed;
   if (period == slot()) graph_offset_ = clampi(graph_offset_, 0, graphMaxOffset());
+}
+
+bool Menu::setPanelConfirm(int seconds_left) {
+  if (seconds_left < 0) seconds_left = 0;
+  const bool changed = seconds_left != panel_left_;
+  panel_left_ = seconds_left;
+  if (seconds_left > 0 && page_ != Page::PanelConfirm) {
+    go(Page::PanelConfirm);
+    return true;
+  }
+  if (seconds_left == 0 && page_ == Page::PanelConfirm) {
+    go(Page::Main);
+    return true;
+  }
+  return changed;
 }
 
 void Menu::onScreenOff() {

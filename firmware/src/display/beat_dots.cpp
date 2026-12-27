@@ -73,7 +73,7 @@ ui::Beat beatOf(const BeatView& v, int sensor) {
   in.settled = v.settled;
   in.held = v.held[sensor];
   in.held_end_ms = v.held_end_ms[sensor];
-  return ui::beatJudge(in, v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power));
+  return ui::beatJudge(in, v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power, v.sht45_period_ms));
 }
 
 void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, uint16_t bg, int sensor) {

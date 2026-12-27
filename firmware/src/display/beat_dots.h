@@ -17,6 +17,7 @@ struct BeatView {
   const uint32_t* updated_ms = nullptr;  // [ui::kSensorCount], nullptr = 점 안 그림
   uint32_t now_ms = 0;
   bool scd41_low_power = true;
+  uint32_t sht45_period_ms = 2000;                      // SHT45 간격 (측정 설정)
   bool settled = true;                                  // 부팅 뒤 10초 지남 (전엔 '없음'도 회색)
   ui::SensorState state[ui::kSensorCount] = {};         // 드라이버 상태 (없음·오류면 X)
   uint8_t ignored = 0;                                  // 값 무시 (ui::IgnoreBit): 늘 회색 (X·!·깜빡임 없음)
