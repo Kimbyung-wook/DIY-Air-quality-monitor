@@ -455,6 +455,10 @@ void test_hub_link_millis_wrap() {
 void test_panel_st7789_by_rddid() {
   TEST_ASSERT_EQUAL(PanelKind::ST7789, classifyPanel(0x00528585u, 0));  // 85 85 52
   TEST_ASSERT_EQUAL_STRING("ST7789", panelName(PanelKind::ST7789));
+  TEST_ASSERT_TRUE(st7789NeedsInvert(0x00528585u));
+  // 손 케이스 모듈 (aqmon-2d70) 실측값
+  TEST_ASSERT_EQUAL(PanelKind::ST7789, classifyPanel(0xFFB38181u, 0x00006100u));
+  TEST_ASSERT_FALSE(st7789NeedsInvert(0xFFB38181u));
 }
 
 void test_panel_ili9341_needs_nonzero_status() {
@@ -466,6 +470,7 @@ void test_panel_unknown_when_miso_floats() {
   TEST_ASSERT_EQUAL(PanelKind::Unknown, classifyPanel(0, 0));                    // 모두 0
   TEST_ASSERT_EQUAL(PanelKind::Unknown, classifyPanel(0xFFFFFFFFu, 0xFFFFFFFFu));  // 모두 1
   TEST_ASSERT_EQUAL(PanelKind::Unknown, classifyPanel(0, 0xFFFFFFFFu));
+  TEST_ASSERT_EQUAL(PanelKind::Unknown, classifyPanel(0x81, 0x6100));             // 한 바이트만 같음
   TEST_ASSERT_EQUAL(PanelKind::Unknown, classifyPanel(0x93, 0x1234));           // 다른 컨트롤러
   TEST_ASSERT_EQUAL_STRING("unknown", panelName(PanelKind::Unknown));
 }

@@ -177,11 +177,15 @@ class AqDisplay : public lgfx::LGFX_Device {
     delay(120);  // 전원 투입 직후 패널 준비 시간
 
     if (bus_.init()) {
-      rddid_ = readId(0x04);
-      rddst_ = readId(0x09);
+      // 전원 직후 한 번 잘못 읽어도 다른 칩으로 고르지 않게 최대 3번
+      for (int i = 0; i < 3 && detected_ == ui::PanelKind::Unknown; ++i) {
+        if (i > 0) delay(20);
+        rddid_ = readId(0x04);
+        rddst_ = readId(0x09);
+        detected_ = ui::classifyPanel(rddid_, rddst_);
+      }
       bus_.release();
     }
-    detected_ = ui::classifyPanel(rddid_, rddst_);
 
 #if defined(AQ_TFT_FORCE_ST7789)
     selected_ = ui::PanelKind::ST7789;
@@ -189,6 +193,7 @@ class AqDisplay : public lgfx::LGFX_Device {
     selected_ = ui::PanelKind::ILI9341;
 #else
     selected_ = detected_ == ui::PanelKind::Unknown ? ui::PanelKind::ILI9341 : detected_;
+    if (selected_ == ui::PanelKind::ST7789) configPanel(st7789_, ui::st7789NeedsInvert(rddid_));
 #endif
     if (selected_ == ui::PanelKind::ST7789) setPanel(&st7789_);
     else setPanel(&ili9341_);
