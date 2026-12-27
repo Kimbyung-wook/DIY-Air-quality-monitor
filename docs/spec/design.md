@@ -433,7 +433,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 만족: REQ-PWR-04~07, REQ-UI-01 · 결정: DEC-PWR-01
 
-- 손 케이스 실물 (2026-12-27): 분압기 없음 → 화면 전압은 "--". HW-764 모듈에 저항을 직접 붙여 달 예정 (계획, DEC-HW-30). 값·핀은 아래 표 그대로
+- 손 케이스 실물 (2026-12-27): 분압기 없음 → 두 전압 "무시" (기본)로 둠. HW-764 모듈에 저항을 직접 붙여 달 예정 (계획, DEC-HW-30). 값·핀은 아래 표 그대로
   - 달 때 (케이스 40f2631, 도면 계산·실물 확인 전): 100kΩ 4개를 HW-764의 VIN·OUT·GND에 납땜하고, 탭 두 개만 선으로 IO34·IO35에. 100nF는 NodeMCU 쪽 (IO34·IO35–GND)
 
 | 측정 | 분압 | 핀 (NodeMCU-32S) | 핀 전압 |
@@ -447,18 +447,20 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 읽기: 감쇠 11dB, `analogReadMilliVolts()` × 2, 16회 평균, 1초마다. 부팅 후 최저·최고
 - 정확도: 클래식 ESP32 ADC는 S3보다 비선형이 큼
   - 11dB 감쇠 위쪽(약 2.5V 이상)·아래쪽 끝에서 오차가 큼
-  - 5V 분압 2.5V가 그 경계 → ±2% 기준(DEC-SYS-02)을 맞추려면 `v5_scale` 보정이 필요할 수 있음 (실측 필요)
+  - 5V 분압 2.5V가 그 경계 → ±2% 기준(DEC-SYS-02)을 맞추려면 보정이 필요할 수 있음 (~~`v5_scale`~~ → 전압 오프셋, 실측 필요)
 - 경고: 5V < 4.60V (~~4.75V~~, 2026-12-27 e056b7e, DEC-PWR-09: 보드 5V 핀 실측 4.704V), 센서 3.3V가 3.20~3.40V 밖
-- 보정 배율: `v5_scale`·`v33_scale` (멀티미터 실측)
-- 분압기 장착 빌드 플래그: `-DAQ_HAS_VSENSE=1`
-  - 본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"
+- 보정: **전압 오프셋** `v5_offset_mv`·`v33_offset_mv` (1mV 단위, −500~500, 멀티미터 실측 − 표시값, 0.4.2)[^vofs] (~~보정 배율 `v5_scale`·`v33_scale`~~)
+  - 옛 배율 값은 부팅 때 오프셋으로 옮기고 배율은 1로 (`cfg::migrateVoltScale`, 저장 태그는 남김)
+  - 범위 검사 (분압기 없음 판단)는 보정 전 값으로, 표시·기록·경고는 보정된 값으로
+- 빌드 플래그 `AQ_HAS_VSENSE`: **기본 1** (NodeMCU-32S·S3, `include/board.h`, ESP8266만 0) (~~본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"~~)
+  - 두 전압은 기본 **"무시"**: 개발자 메뉴 › 센서 값 무시 (0.4.1, 사용자 2026-12-27). 분압기를 달면 거기서 "사용"으로 바꿈. 분압기가 없으면 값이 범위 밖이라 "--"
   - ~~이번 화면 빌드 `env:esp32_st7789`·`_ota`는 118e31d부터 `AQ_HAS_VSENSE=1`~~ → 9825bca로 다시 0 (2026-12-26 사용자 "분압기는 지금 못 달아서", 달면 1). 옛 문장: (5V → IO34, 센서 3.3V → IO35, 2026-12-26 사용자 "전압 측정 켠 펌웨어 준비해줘"). 기기에는 아직 안 올림, 분압기 실물 확인 전 (`env:esp32_st7789_tfttest`·`render`는 0)
-  - 분압기를 달면 플래그를 켬
-- **PCB판** (2026-12-15 사용자, REQ-PWR-04): 5V와 센서 3.3V 분압을 PCB에 기본 실장. PCB판 빌드는 `AQ_HAS_VSENSE=1`이어야 값이 나옴
+  - ~~분압기를 달면 플래그를 켬~~ → 플래그는 늘 켜 두고 메뉴에서 "사용"으로
+- **PCB판** (2026-12-15 사용자, REQ-PWR-04): 5V와 센서 3.3V 분압을 PCB에 기본 실장. PCB판도 `AQ_HAS_VSENSE=1` (기본값)과 두 전압 "사용"이어야 값이 나옴
   - **v2와 같은 두 곳, 같은 회로** (2026-12-17 사용자, DEC-PCB-17): 5V → GPIO 34, 센서 레일 A → GPIO 35, 100kΩ 4개, 분압비 둘 다 1/2
   - 레일 B·C는 시험 핀에서 멀티미터로 잼. GPIO 36·39는 남는 핀
-  - 5V 핀 전압 2.5V의 오차는 v2와 같이 `v5_scale`로 맞춤
-  - 펌웨어 할 일: PCB판 빌드에서 `AQ_HAS_VSENSE=1`만. 채널·분압비는 안 바뀜
+  - 5V 핀 전압 2.5V의 오차는 v2와 같이 전압 오프셋으로 맞춤 (~~`v5_scale`~~)
+  - 펌웨어 할 일: ~~PCB판 빌드에서 `AQ_HAS_VSENSE=1`만~~ → 기본 1이라 빌드는 그대로, 두 전압을 "사용"으로. 채널·분압비는 안 바뀜
   - ~~5V 분압비 3.0, 레일 A·B·C → GPIO 35·36·39, 레일 B·C 채널 추가~~ (2026-12-15 안)
 - 코드: `lib/power_monitor`, `src/power/voltage.*`
 
@@ -1271,7 +1273,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
 | `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
-| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_scale`, `v33_scale`, `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_offset_mv`, `v33_offset_mv` (정수 mV −500~500, 0.4.2, ~~`v5_scale`, `v33_scale`~~), `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -1795,3 +1797,4 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 [^ze-bar]: 사용자 2026-12-25 "그리고 ze07 도면를 보고 내부 쇠 전극 위치를 다시 확인해줘 저 위치는 아니야.", "관련한 G207의 사진을 찾아서 쇠막대 위치를 너가 찾아봐." (음성 입력, G207 = ZE07, HW PM 전달). 근거 사진 (판매처 아랫면, 저장소에 안 넣음): https://ae01.alicdn.com/kf/Hcd4c1e44111a4eda91ea846756985660C/co-detectando-gas-sensor-porta-serial-0-500ppm-ze07-ze07-co-04.jpg . 절단용 DXF·v2 변화 없음 (a690755).
 [^stack-gh]: 사용자 2026-12-25 "선을 위한 초록색 박스 부분은 약 3mm 만 있어도 되더라. 선이 부드러워서 잘 휘어.", "수작업 측정기도 뒷벽에 붙어있어 참고로. / Sen68도 마찬가지로 엎어서 뒷벽에 붙여두엏고" (음성 입력, HW PM 전달). 케이스 도면 ed59bdf, 절단 DXF·v2 변화 없음, 도면 계산·새 자리 실물 확인 전.
 [^hw27d]: 사용자 2026-12-25 "둘 다 세우는 배치로 해줘", "손으로 만든 케이스에는 sht45를 판 좌측으로 딱 붙이고 sen68옆면에, sht45옆에 breakout 보드를 붙여놨어.", "Sht45도 사실은 공기구멍 홈과 sht45의 ㄷ자 홈이 잘 맞도록 붙여두었어.", "팬이 보이도록 붙였어", "내가 나중에 사진찍어서 보여줄게" (음성 입력, HW PM 전달). 케이스 도면 4dd5ad2 (절단 DXF 바이트까지 같음, v2 그대로), 도면 계산·실물 확인 전.
+[^vofs]: 펌웨어 `lib/power_monitor/power_monitor.h` 주석: 0.4.2 사용자 2026-12-27 "전압 보정은 오프셋을 추가하는 형식으로". 설정 `lib/settings/config.h` (kVoltOffsetRange −500~500, 1). 케이스 세션이 대조, 이 문서 세션이 코드에서 다시 확인 (2026-12-27).
