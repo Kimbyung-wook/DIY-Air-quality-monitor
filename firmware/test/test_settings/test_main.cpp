@@ -938,6 +938,48 @@ void test_offset_ranges() {
     TEST_ASSERT_NOT_NULL(findField(k));
 }
 
+// 옛 전압 배율 → 오프셋 (0.4.2): f9d0 저장값 0.9857·0.9642 → -72·-118 mV, 배율 1, 두 번째는 그대로
+void test_migrate_volt_scale_once() {
+  Config c;
+  c.v5_scale = 0.9857f;
+  c.v33_scale = 0.9642f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&c));
+  TEST_ASSERT_EQUAL(-72, c.v5_offset_mv);    // 5000 × -0.0143 = -71.5 → -72
+  TEST_ASSERT_EQUAL(-118, c.v33_offset_mv);  // 3300 × -0.0358 = -118.1
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v5_scale);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v33_scale);
+  c.v5_offset_mv = -60;  // 메뉴에서 고친 뒤 다시 부팅: 그대로
+  TEST_ASSERT_FALSE(migrateVoltScale(&c));
+  TEST_ASSERT_EQUAL(-60, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(-118, c.v33_offset_mv);
+  // 저장 → 읽기 → 다시 옮기기: 두 번 적용 없음
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(c, buf, sizeof buf);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &d));
+  TEST_ASSERT_FALSE(migrateVoltScale(&d));
+  TEST_ASSERT_EQUAL(-60, d.v5_offset_mv);
+  // 한 채널만, 1.02 → +100 / +66, 끝값 1.2 → 500으로 자름
+  Config e;
+  e.v33_scale = 1.02f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&e));
+  TEST_ASSERT_EQUAL(0, e.v5_offset_mv);
+  TEST_ASSERT_EQUAL(66, e.v33_offset_mv);
+  e.v5_scale = 1.2f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&e));
+  TEST_ASSERT_EQUAL(500, e.v5_offset_mv);
+  TEST_ASSERT_EQUAL(66, e.v33_offset_mv);
+  // 0.4.1 저장값(배율 1.02·0.97)도 옮겨짐
+  Config f;
+  TEST_ASSERT_TRUE(deserialize(kGoldenChangedV7, sizeof kGoldenChangedV7, &f));
+  TEST_ASSERT_TRUE(migrateVoltScale(&f));
+  TEST_ASSERT_EQUAL(100, f.v5_offset_mv);
+  TEST_ASSERT_EQUAL(-99, f.v33_offset_mv);
+  // 배율은 API에 없음
+  TEST_ASSERT_NULL(findField("v5_scale"));
+  TEST_ASSERT_NULL(findField("v33_scale"));
+}
+
 // 저장·읽기 (모두 사용 = 0 포함), 모르는 비트는 버림, API 키 없음
 void test_ignore_mask_sanitize_and_roundtrip() {
   for (int m = 0; m <= 0xFF; ++m) {
@@ -1000,6 +1042,7 @@ int main(int, char**) {
   RUN_TEST(test_ignore_mask_sanitize_and_roundtrip);
   RUN_TEST(test_v7_golden_bytes_load_with_zero_offsets);
   RUN_TEST(test_offset_ranges);
+  RUN_TEST(test_migrate_volt_scale_once);
   RUN_TEST(test_v1_golden_bytes_load_with_auto_temp_source);
   RUN_TEST(test_v2_golden_bytes_load_with_default_menu_timeout);
   RUN_TEST(test_v3_golden_bytes_load_with_wifi_hub_enabled);

@@ -22,6 +22,12 @@ void newToken(char out[33]) {
 bool SettingsCtl::load(bool force_always_on) {
   const bool loaded = storage::loadConfig(&cfg_);
   Serial.printf("[cfg] NVS 설정 %s\n", loaded ? "읽음" : "없음 → 기본값");
+  // 옛 전압 배율 → 오프셋 (0.4.2): 한 번만. 배율이 1이 되어 다음 부팅엔 그대로 → 바로 저장 (두 번 적용 없음)
+  if (cfg::migrateVoltScale(&cfg_)) {
+    const bool ok = storage::saveConfig(cfg_);
+    Serial.printf("[cfg] 전압 배율 → 오프셋 5V %+d mV, 3.3V %+d mV, 저장 %s\n", cfg_.v5_offset_mv, cfg_.v33_offset_mv,
+                  ok ? "OK" : "실패");
+  }
   if (force_always_on) cfg_.ui.always_on = true;
   return loaded;
 }

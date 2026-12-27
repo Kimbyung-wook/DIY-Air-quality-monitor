@@ -1,8 +1,10 @@
 // 전압 측정 (REQ-PWR-04, docs/spec/design.md DES-PWR-03). 하드웨어 무관, native 테스트: test/test_power
 //
 // 5V 레인 → 100k/100k → PIN_ADC_5V, 센서 3.3V → 100k/100k → PIN_ADC_3V3_SENSOR (NodeMCU-32S GPIO 34·35). 어댑터(src/power)가 ADC 핀 전압(mV,
-// analogReadMilliVolts 16회 평균)을 넣으면 1초마다 평균 → × 분압비 × 보정 배율 = 레일 전압.
-// 분압 저항이 없거나 값이 말이 안 되면 (5V 채널 2.5~6.5V, 3.3V 채널 1.5~4.5V 밖) NAN = 화면 "--".
+// analogReadMilliVolts 16회 평균)을 넣으면 1초마다 평균 → × 분압비 + 보정 오프셋(mV) = 레일 전압
+// (0.4.2 사용자 2026-12-27 "전압 보정은 오프셋을 추가하는 형식으로": 배율 v5_scale·v33_scale 대체, cfg::migrateVoltScale).
+// 분압 저항이 없거나 값이 말이 안 되면 (보정 전 값이 5V 채널 2.5~6.5V, 3.3V 채널 1.5~4.5V 밖) NAN = 화면 "--".
+// 범위 검사는 보정 전 값으로 (오프셋이 떠 있는 핀·0V를 값으로 만들지 않게). 1초 평균·0.1초 표본·경고 모두 보정된 값.
 // 최저·최고는 부팅 후 유효한 1초 평균만.
 #pragma once
 
@@ -32,19 +34,21 @@ class Channel {
  public:
   explicit Channel(const ChannelConfig& c = kV5Channel) : c_(c) {}
 
-  void setScale(float s) { scale_ = (s >= 0.8f && s <= 1.2f) ? s : 1.0f; }
-  float scale() const { return scale_; }
+  static constexpr int kMaxOffsetMv = 500;  // cfg::kVoltOffsetRange와 같음
+  void setOffsetMv(int mv) { offset_mv_ = (mv >= -kMaxOffsetMv && mv <= kMaxOffsetMv) ? mv : 0; }
+  int offsetMv() const { return offset_mv_; }
 
   // 핀 전압 한 번 (mV, 이미 16회 평균한 값). 음수면 무시
   void addPinMv(int mv);
 
-  // 핀 mV 한 번 → 레일 mV (분압비 × 보정 배율). 유효 범위 밖·음수면 0 = 값 없음
+  // 핀 mV 한 번 → 레일 mV (분압비 + 보정 오프셋). 보정 전 값이 유효 범위 밖·음수면 0 = 값 없음
   uint16_t railMv(int pin_mv) const;
 
   // 1초마다. 평균을 내어 value() 갱신 (샘플이 없으면 NAN). 새 값이 나오면 true
   bool update(uint32_t now_ms);
 
   float value() const { return value_; }
+  float rawValue() const { return raw_value_; }  // 보정 전 1초 평균 (V, 메뉴 '센서 값 → 보정 값'). value()가 NAN이면 NAN
   float min() const { return min_; }
   float max() const { return max_; }
   // 마지막 1초의 평균·표본 최저·최고 (전압 그래프, voltage_history.h). value()가 NAN이면 값 없음
@@ -52,19 +56,20 @@ class Channel {
   void resetMinMax() { min_ = max_ = NAN; }  // 무시를 풀 때: 그동안 떠 있던 핀 값이 최저·최고에 남지 않게
   float pinMv() const { return pin_mv_; }  // 마지막 1초 평균 핀 전압 (센서 값 화면 raw 열)
 
-  // 보정: 멀티미터로 잰 레일 전압 → 배율. 지금 값이 없으면 false
+  // 보정: 멀티미터로 잰 레일 전압 → 오프셋 (잰 값 − 보정 전 값, mV 반올림). 지금 값이 없거나 ±500mV 밖이면 false
   bool calibrateTo(float measured_v);
 
  private:
   ChannelConfig c_;
-  float scale_ = 1.0f;
+  int offset_mv_ = 0;
+  float railOf(float pin_mv) const { return pin_mv * c_.divider; }  // 보정 전 레일 mV
   int64_t sum_ = 0;
   int win_min_ = 0, win_max_ = 0;  // 지금 모으는 1초의 표본 최저·최고 (핀 mV)
   VoltPoint second_;
   uint32_t n_ = 0;
   uint32_t last_ms_ = 0;
   bool started_ = false;
-  float value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
+  float value_ = NAN, raw_value_ = NAN, min_ = NAN, max_ = NAN, pin_mv_ = NAN;
 };
 
 constexpr float kV5LowV = 4.60f;  // 경고 기준 (전압 그래프의 선도 이 값)
