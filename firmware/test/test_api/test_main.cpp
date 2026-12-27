@@ -615,6 +615,24 @@ void test_settings_runtime() {
   TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
 }
 
+// 원격 제어 허용 (0.4.2): GET에 보이고 POST로는 못 바꿈 (토큰이 있어도 400, 다른 키와 같이 보내도 전체 거부)
+void test_settings_remote_allowed_read_only() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_TRUE(d["remote_allowed"].is<bool>());
+  TEST_ASSERT_FALSE(d["remote_allowed"].as<bool>());
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_allowed\":true}", kTok)).status);
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"altitude_m\":100,\"remote_allowed\":true}", kTok)).status);
+  TEST_ASSERT_FALSE(b.cfg_.remote_allowed);
+  TEST_ASSERT_EQUAL(0, b.cfg_.ui.altitude_m);
+  b.cfg_.remote_allowed = true;  // 기기 메뉴에서 허용
+  TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", "{\"remote_allowed\":false}", kTok)).status);
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_TRUE(d["remote_allowed"].as<bool>());
+}
+
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
 void test_settings_menu_timeout() {
   FakeBackend b;
@@ -953,6 +971,11 @@ void test_settings_get_post_roundtrip() {
   TEST_ASSERT_TRUE(deserializeJson(d, get_body) == DeserializationError::Ok);
   TEST_ASSERT_EQUAL_STRING("192.168.0.10", d["subscribe"]["host"]);
   TEST_ASSERT_EQUAL_STRING("home-2.4G", d["wifi_ssid"]);
+  // 원격 제어 허용(0.4.2)도 GET에만 (POST는 400, test_settings_remote_allowed_read_only) → 이 왕복 시험에서는 뺌
+  TEST_ASSERT_TRUE(d["remote_allowed"].is<bool>());
+  d.remove("remote_allowed");
+  get_body.clear();
+  serializeJson(d, get_body);
 
   // 1) GET 본문 그대로: subscribe가 먼저 걸려 400, 아무것도 안 바뀜
   FakeBackend dst;
@@ -983,6 +1006,7 @@ void test_settings_get_post_roundtrip() {
   deserializeJson(after, p.body);
   after.remove("subscribe");
   after.remove("wifi_ssid");
+  after.remove("remote_allowed");
   std::string after_body;
   serializeJson(after, after_body);
   TEST_ASSERT_EQUAL_STRING(post_body.c_str(), after_body.c_str());
@@ -1559,6 +1583,7 @@ int main(int, char**) {
   RUN_TEST(test_settings_menu_timeout);
   RUN_TEST(test_settings_offsets);
   RUN_TEST(test_settings_runtime);
+  RUN_TEST(test_settings_remote_allowed_read_only);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_free_heap_24h);

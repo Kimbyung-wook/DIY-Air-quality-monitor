@@ -62,6 +62,9 @@ struct Config {
   int tft_try = 0;
   int tft_prev_panel = kTftAuto;      // 되돌릴 값
   int tft_prev_invert = kTftAuto;
+  // 원격 제어 허용 (개발자 메뉴 '원격 제어', 0.4.2 사용자 2026-12-27): POST /api/control을 받음. 기본 금지.
+  // 기기 메뉴에서만 바꿈 (GET /api/settings에는 보이지만 POST로는 못 바꿈), 공장 초기화하면 금지
+  bool remote_allowed = false;
 };
 
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range

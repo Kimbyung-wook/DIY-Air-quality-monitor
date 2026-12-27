@@ -676,6 +676,10 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
     JsonVariantConst v = kv.value();
     const cfg::FieldSpec* f = cfg::findField(k);
     bool ok = true;
+    if (strcmp(k, "remote_allowed") == 0) {  // 원격 제어 허용은 기기 메뉴에서만 (원격으로 스스로 허용하지 못하게)
+      setErr(err, cap, "remote_allowed: 기기 메뉴에서만 바꿈");
+      return false;
+    }
     if (f != nullptr && f->json == cfg::Json::Bool) {
       ok = v.is<bool>();
       if (ok) cfg::fieldRef<bool>(c, *f) = v.as<bool>();
