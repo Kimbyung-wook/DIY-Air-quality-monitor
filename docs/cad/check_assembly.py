@@ -148,21 +148,66 @@ def fold_check(items, g, angles=range(5, 176, 5)):
     return hits
 
 
+def p1_real_clear(items, g):
+    """판1 실물 (생성기 a48b5cd: 브레드보드·HW-764·470µF) 거리·겹침 부피. 브레드보드 ↔ 지지판·격벽은 0 (사용자 받아들임 / 사진 ±2)."""
+    by = {i.name: i for i in items}
+    out = {}
+    pairs = [("레인 브레드보드", n) for n in ("TFT", "보강판", "격벽", "NodeMCU-32S", "AMS1117 (세움)")] + \
+            [(f"{g.CAP_UF}µF 3.3V", n) for n in ("TFT", "보강판", "AMS1117 (세움)", "판2", "격벽")] + [("AMS1117 (세움)", "TFT"), ("AMS1117 (세움)", "보강판")]
+    for a, b in pairs:
+        A = by.get(a)
+        Bs = [i for i in items if i.name == b or (b in ("TFT", "보강판") and i.group == "plate" and i.kind == "panel" and b in i.name)]
+        for B in Bs:
+            if A is None:
+                continue
+            d = A.shape.distance_to(B.shape)
+            x = A.shape.intersect(B.shape) if d < 1e-6 else None
+            v = 0.0 if x is None else (sum(q.volume for q in x) if isinstance(x, (list, tuple)) or hasattr(x, "__iter__") and not hasattr(x, "volume") else x.volume)
+            out[f"{a} ↔ {B.name}"] = (d, f"겹침 부피 {v:.3f} mm³")
+    return out
+
+
+def pen_offsets(g):
+    """[(이름, 오른쪽 펜에서 옮길 X)]: 펜은 하나 (오른쪽 PEN_XZ에 그림), 왼쪽 구멍은 X만 옮김 (생성기 PEN_XZ_L = 거울 자리, Z 같음)."""
+    if not hasattr(g, "PEN_XZ"):
+        return []
+    spots = getattr(g, "PEN_SPOTS", (("오른쪽", g.PEN_XZ),))
+    return [(nm, xz[0] - g.PEN_XZ[0], xz[1] - g.PEN_XZ[1]) for nm, xz in spots]
+
+
+def pen_steps(g):
+    """조립 8 (왼쪽 구멍, 참고 '*') · 9 (오른쪽 구멍 = 그림의 자리). 구멍이 하나면 8만."""
+    sp = pen_offsets(g)
+    if not sp:
+        return []
+    memo = "몸통 Ø3.5가 구멍 Ø3.6을 지나 화면 {s} 틈으로, 돌기 (+0.25)는 구멍을 살짝 눌러 지남, 머리가 뚜껑 윗면에 걸림"
+    if len(sp) == 1:
+        return [("8 터치펜: 뚜껑 구멍으로 위에서 꽂음", "pen", [(0, 80, 0), (0, 0, 0)], memo.format(s="오른쪽"))]
+    out = []
+    for k, (nm, dx, dz) in enumerate(sorted(sp, key=lambda t: t[0] == "오른쪽")):
+        last = nm == "오른쪽"
+        out.append((f"{8 + k} 터치펜: {nm} 구멍으로 위에서 꽂음" + ("" if last else " (펜은 하나, 양쪽 다 꽂히는지)"), "pen" if last else "pen*",
+                    [(dx, 80, dz), (dx, 0, dz)], memo.format(s=nm)))
+    return out
+
+
 def pen_clear(items, g):
     """터치펜 몸통 ↔ 둘레 부품 거리 (최종, 생성기 pen_check 틈과 비교) + 머리 ↔ 뚜껑. {이름: (거리, 메모)}"""
     by = {i.name: i for i in items}
-    body = by["터치펜 몸통"].shape
-    near = []
-    for i in items:
-        if i.group == "pen":
-            continue
-        d = body.distance_to(i.shape)
-        if d < 3.0:
-            near.append((d, i.name))
-    out = {f"몸통 ↔ {n}": (d, "3D 최소 거리") for d, n in sorted(near)[:8]}
+    out = {}
+    for nm, dx, dz in pen_offsets(g):
+        body = bd.Pos(dx, 0, dz) * by["터치펜 몸통"].shape
+        near = []
+        for i in items:
+            if i.group == "pen":
+                continue
+            d = body.distance_to(i.shape)
+            if d < 3.0:
+                near.append((d, i.name))
+        out.update({f"{nm} 몸통 ↔ {n}": (d, "3D 최소 거리") for d, n in sorted(near)[:8]})
     out["촉 Y"] = (g.IH + g.TW - g.PEN_HEAD[1], "바닥 윗면 Y 0부터")
-    for ok, txt in (g.pen_check() if hasattr(g, "pen_check") else []):
-        out["생성기 pen_check"] = (1.0 if ok else 0.0, txt)
+    for k, (ok, txt) in enumerate(g.pen_check() if hasattr(g, "pen_check") else []):
+        out[f"생성기 pen_check {k + 1}"] = (1.0 if ok else 0.0, txt)
     out["머리 ↔ 뚜껑 윗면"] = (by["터치펜 머리"].shape.distance_to(by["뚜껑"].shape), "0 = 걸림")
     return out
 
@@ -190,6 +235,15 @@ def solder_clear(items, g):
     out["최종 지지판 ↔ 선 다발"] = (plate.shape.distance_to(by["TFT 선 다발"].shape), "최종")
     p1 = [i for i in items if i.group == "bundle" and i.kind not in ("tape",)]
     out["판1 부품·판 ↔ 선 다발 (최종)"] = min((i.shape.distance_to(by["TFT 선 다발"].shape), i.name) for i in p1)
+    # 패널 어셈블리를 곧게 내리는 동안 (단계 4, Y 110 → 0): 판1 앞쪽 부품 (브레드보드·꽂힌 듀폰·HW-764·캡·격벽) ↔ 선 다발 (생성기 a48b5cd 도면 0.5)
+    front = [i for i in p1 if i.name.startswith(("레인", "AMS", "격벽", f"{g.CAP_UF}µF"))]
+    best = (99.0, "", 0.0)
+    for dy in [k * 1.0 for k in range(0, 111, 2)]:
+        for i in front:
+            d = (bd.Pos(0, dy, 0) * i.shape).distance_to(by["TFT 선 다발"].shape)
+            if d < best[0]:
+                best = (d, i.name, dy)
+    out["패널 어셈블리 내리는 동안 판1 앞쪽 부품 ↔ 선 다발"] = (best[0], f"{best[1]}, 위 {best[2]:g}")
     fw = [i for i in items if i.name == "앞벽"]
     out["납땜 돌기 ↔ 앞벽"] = min((b.shape.distance_to(fw[0].shape), b.name) for b in items if b.name.startswith("TFT 납땜 돌기"))
     out["TFT PCB 앞면 ↔ 앞벽"] = (by["TFT PCB"].shape.distance_to(fw[0].shape), "테이프 두께")
@@ -302,7 +356,7 @@ def solder_steps(g):
         ("5 남는 TFT 선을 격벽 왼쪽 통로에 접어 넣음", None, None, "두 고정 사이 남는 선 (생성기 TFT_FREE) — 늘어지는 선이라 모양 없음, 검사 없음"),
         ("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
         ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)"),
-        ("8 터치펜: 뚜껑 구멍으로 위에서 꽂음", "pen", [(0, 80, 0), (0, 0, 0)], "몸통 Ø3.5가 구멍 Ø3.6을 지나 화면 오른쪽 틈으로, 돌기 (+0.25)는 구멍을 살짝 눌러 지남, 머리가 뚜껑 윗면에 걸림")]
+        *pen_steps(g)]
 
 
 def assembly_steps(g, groups, jumper):
@@ -366,7 +420,7 @@ def assembly_steps(g, groups, jumper):
         steps.append(("5 TFT 점퍼", None, None, "생성기 TFT_JUMPER = False → 점퍼 없음 (핀 2만 남기고 선 납땜). --jumper 로 따로 검사"))
     steps += [("6 뚜껑: 위에서 내림", "lid", [(0, 40, 0), (0, 0, 0)], "노치는 위로 열림, 판 탭·옆벽·앞벽 탭이 뚜껑 슬롯·노치로"),
               ("7 USB-C 플러그: 왼쪽 옆벽 구멍으로", "usb", [(-30, 0, 0), (0, 0, 0)], "몸통 앞 끝 = 리셉터클 입구 (리셉터클 안 금속판, 검사 뺌)"),
-        ("8 터치펜: 뚜껑 구멍으로 위에서 꽂음", "pen", [(0, 80, 0), (0, 0, 0)], "몸통 Ø3.5가 구멍 Ø3.6을 지나 화면 오른쪽 틈으로, 돌기 (+0.25)는 구멍을 살짝 눌러 지남, 머리가 뚜껑 윗면에 걸림")]
+        *pen_steps(g)]
     return steps, s_back
 
 
@@ -503,6 +557,10 @@ def run(args):
             print(f"(b'''') 판3 붙이기 {t3}: {'ok' if not bad else f'간섭 {len(bad)}쌍'} (닿음 기록 {len(h3)}쌍)")
             for (m, s_), h in h3.items():
                 print(f"     [{path_verdict(h, finmap.get((m, s_)), (m, s_))}] {m} ↔ {s_}: 최대 {h[0]:.2f} mm³ 두께 {h[1]:.2f} ({h[5]}), 자리 {h[4]}")
+    if any(i.name == "레인 브레드보드" for i in items):
+        report["p1_real"] = p1_real_clear(items, g)
+        for k, v in report["p1_real"].items():
+            print(f"     판1 실물 {k}: {v[0]:.2f} ({v[1]})")
     if any(i.name == "터치펜 몸통" for i in items):
         report["pen"] = pen_clear(items, g)
         for k, v in report["pen"].items():

@@ -82,6 +82,7 @@ class CaseParams:
     WALL_TABS: tuple = ()      # 격벽 ㄷ자 탭 Y 구간 (아래 · 위) → 판1 닫힌 슬롯 (폭 = 격벽 두께, 길이 = 탭 + SEAT_OVER 양끝)
     TEST_HOLE: tuple = None    # 지지판 Ø2 시험 구멍 (X, Y, 반지름), 생성기 e71963b: 보정 없이 자를 선 그대로 (공구 지름 확인용)
     PEN_XZ: tuple = None       # 뚜껑 터치펜 구멍 가운데 (X, Z), 생성기 0dd6a2a
+    PEN_SPOTS: tuple = None    # 터치펜 구멍 ((이름, (X, Z)), …), 생성기 e7a01e3부터 오른쪽 + 왼쪽
     PEN_HOLE: float = 3.6      # 터치펜 구멍 완성 지름 (자를 선 PEN_CUT + POCKET_GROW)
     NOFIT_OPEN: float = 0.15   # 열린 컷아웃 (테이프 힌지 컷아웃·릴리프·지지판 핀헤더 홈): 한쪽 +OUT_SHRINK (보정 모델)
 
@@ -268,8 +269,9 @@ def lid(P):
     body = sbox(-TW, -TW, IW + TW, P.ID)
     cut = [sbox(x0, -TW, x1, 0) for x0, x1 in fj_front_lid(P)]
     cut += [sbox(IW, z0, IW + TW, z1) for z0, z1 in fj_side_lid(P)] + [sbox(-TW, z0, 0, z1) for z0, z1 in fj_side_lid(P)]
-    if P.PEN_XZ:   # 터치펜 구멍 (생성기 0dd6a2a, 완성 Ø PEN_HOLE)
-        cut.append(Point(*P.PEN_XZ).buffer(P.PEN_HOLE / 2, quad_segs=QS))
+    spots = [xz for _n, xz in P.PEN_SPOTS] if P.PEN_SPOTS else ([P.PEN_XZ] if P.PEN_XZ else [])
+    for xz in spots:   # 터치펜 구멍 (생성기 0dd6a2a 오른쪽, e7a01e3 왼쪽도, 완성 Ø PEN_HOLE)
+        cut.append(Point(*xz).buffer(P.PEN_HOLE / 2, quad_segs=QS))
     return body.difference(_u(*cut, *_slots(P, P.LID_SLOTS), *_vents(P)))
 
 

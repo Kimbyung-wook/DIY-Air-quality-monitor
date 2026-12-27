@@ -293,7 +293,8 @@ def build(g, mode="real", jumper=False):
             usb = box(x0, x0 + g.USB_D, g.USB_Y - g.USB_W / 2, g.USB_Y + g.USB_W / 2, g.USB_Z - g.USB_H / 2, g.USB_Z + g.USB_H / 2)
             add(lab, pcb.fuse(comp).fuse(usb), "bundle", "#3949ab")
         elif lab.startswith(f"{g.CAP_UF}µF"):
-            add(lab, cyl((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, g.CAP_D / 2, y1 - y0, "y"), "bundle", "#c62828")
+            ax = "x" if x1 - x0 > y1 - y0 else "y"   # 가로로 누운 캡 (생성기 a48b5cd 470µF: 길이 = X), 옛 1000µF도 길이 쪽이 축
+            add(lab, cyl((x0 + x1) / 2, (y0 + y1) / 2, (za + zb) / 2, g.CAP_D / 2, max(x1 - x0, y1 - y0), ax), "bundle", "#c62828")
         elif lab == "ZE07-CO":
             # 생성기 a690755 (v3, 2026-12-25): 아랫면 쇠 막대 ZE_EL_H가 판2에 닿아 PCB가 ZE_LIFT 뜸, 칩·핀은 아랫면에서 (옛 판은 ZE_LIFT 없음 = 0)
             zl = g.Z_P2B + getattr(g, "ZE_LIFT", 0.0)
@@ -332,7 +333,7 @@ def build(g, mode="real", jumper=False):
         yc = g.LANE_COLS[blk][col]
         for r, nm in use.items():
             i = rows.index(r)
-            z1 = zp1 - g.LANE_TAPE_T - i * g.LANE_P
+            z1 = zp1 - g.LANE_TAPE_T - getattr(g, "LANE_ROW_Z0", 0.0) - i * g.LANE_P   # 브레드보드 (a48b5cd): 구멍 줄이 높이 가운데
             add(f"레인 듀폰 {nm}", box(g.LANE_ENT_X, g.LANE_X_END, yc - g.LANE_P / 2 + 0.05, yc + g.LANE_P / 2 - 0.05, z1 - g.LANE_P + 0.05, z1 - 0.05), "bundle", "#6d4c41")
     # STEMMA QT 플러그 (브레이크아웃 부품면, 판3 쪽에서 −Z)
     if hasattr(g, "QT_PLUGS"):   # 생성기 4dd5ad2: 플러그 4곳 (이름, 커넥터 몸통, 플러그 + 곧은 선, 판3에서 깊이 Z0~Z1). SHT45 쪽 몸통은 SHT45 상자 안
@@ -368,7 +369,7 @@ def build(g, mode="real", jumper=False):
     xm = g.MCU_X0
     add("USB-C 플러그 몸통", box(xm - g.PLUG_L, xm, g.USB_Y - g.PLUG_W / 2, g.USB_Y + g.PLUG_W / 2, g.USB_Z - g.PLUG_T / 2, g.USB_Z + g.PLUG_T / 2), "usb", "#424242")
     # ---------------- 터치펜 (생성기 0dd6a2a pen_check, 사용자 실측·사진): 뚜껑 구멍으로 위에서 꽂음, 머리 밑면이 뚜껑 윗면에 걸림
-    if hasattr(g, "PEN_XZ"):
+    if hasattr(g, "PEN_XZ"):   # 펜은 하나 = 오른쪽 구멍 (PEN_XZ). 왼쪽 구멍 (PEN_SPOTS, e7a01e3)은 조립 단계에서 옮겨 검사
         px, pz = g.PEN_XZ
         top = IH + TW
         tip = top - g.PEN_HEAD[1]
@@ -382,6 +383,8 @@ def build(g, mode="real", jumper=False):
 
 def path_intended(mov, stat):
     """조립 경로에서 지나가며 눌리는 것을 의도한 쌍 → 이유, 아니면 None."""
+    if mov == "터치펜 머리" and stat == "뚜껑":
+        return "머리 밑면이 뚜껑 윗면에 걸림 (생성기 pen_check)"
     if mov == "터치펜 돌기" and stat == "뚜껑":
         return "돌기 (Ø4.0)가 구멍 Ø3.6을 한쪽 0.2 눌러 지나 '살짝 걸림' (생성기 pen_check)"
     return None
@@ -402,7 +405,7 @@ def intended(a, b):
         return "핀을 판2에 눌러 박음 (구멍 없음, 생성기 ZE_PIN_IN)"
     if any(n.startswith("ZE07 핀") for n in s) and "ZE07-CO" in s:
         return "핀 ↔ ZE07 PCB (같은 모듈)"
-    if any(n.startswith("레인 듀폰") for n in s) and "레인 5단" in s:
+    if any(n.startswith("레인 듀폰") for n in s) and any(n.startswith("레인 5단") or n.startswith("레인 브레드보드") for n in s):
         return "듀폰 ↔ 레인 소켓 (꽂힘)"
     if any(n.startswith("레인 듀폰") for n in s) and any(n.startswith("테이프 힌지 1") for n in s):
         return "허용 (사용자 2026-12-12 \"그대로 둠\"): 레인 맨 아래 단 듀폰이 테이프 힌지 1 (천 테이프 0.3)을 약 0.1 누름 (레인 테이프 0.2)"

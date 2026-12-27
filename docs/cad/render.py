@@ -101,6 +101,8 @@ def render_all(report, groups, out_dir, tag=""):
     draw(items, o("02-iso-open-back"), ["뚜껑 뗀 상태, 뒤·왼쪽·위에서 (뒷벽 없음, 판3이 뒷면)", src], d=(-1.0, 0.9, 1.4), hide=("lid", "usb"), ghost=("box",))
     draw(items, o("03-section-x"), ["옆 단면 (X 25.5, 가운데에서 자름, 왼쪽에서 봄)", "앞 = 오른쪽 (TFT·지지판), 판1·판2 (등 맞댐), 판2–판3 사이 센서, 판3 = 뒷면 (왼쪽)", src],
          d=(-1.0, 0.0, 0.0001), hide=("usb",), ghost=(), clip_x=25.5, dist=300)
+    draw(items, o("04-panel1-front"), ["판1 부품면, 앞·오른쪽·위에서 (상자·TFT·지지판·뚜껑 숨김)", "브레드보드 (레인)·꽂힌 듀폰·HW-764 (세움)·470µF·격벽·NodeMCU-32S", src],
+         d=(0.7, 0.6, -1.5), hide=("lid", "usb", "box", "tft", "plate", "pen"), ghost=())
     order = ["box"]
     for k, (title, path, memo, hits, grp) in enumerate(report["steps"]):
         if path is None:

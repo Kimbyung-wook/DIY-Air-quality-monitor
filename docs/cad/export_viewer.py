@@ -70,7 +70,11 @@ def wire_id(g, net, segs):
 
 
 def back_id(g, k, net, segs):
-    """생성기 BACK_WIRES (띠 뒤·분압 입력) → (번호, 이름). 앞 4가닥 = 1000µF 2개 × (+, −), 나머지 = 분압 입력·GND."""
+    """생성기 BACK_WIRES → (번호, 이름). a48b5cd부터: 470µF 다리 2가닥 (+ → HW-764 3V3, − → GND, 하네스 W07), 분압 없음.
+    그 전: 앞 4가닥 = 1000µF 2개 × (+, −), 나머지 = 분압 입력·GND."""
+    if len(g.CAPS_P1) == 1:
+        sign = "−" if net == "GND" else "+"
+        return f"W07 {sign}", f"{g.CAP_UF}µF {sign} → HW-764 {'GND' if net == 'GND' else '3V3'} (모듈에 직접 납땜)"
     if k < 4:
         cap = g.CAPS_P1[k // 2][4]
         wid = "W06" if cap == "5V" else "W07"
@@ -97,7 +101,7 @@ def wires3d(g):
         for r in use:
             if r in g.SLOT_OFF.get((blk, col), {}):
                 i = rows.index(r)
-                ends[tuple(round(v, 6) for v in g.slot_end(blk, col, r))] = g.Z_P1 - g.LANE_TAPE_T - i * g.LANE_P - g.LANE_P / 2
+                ends[tuple(round(v, 6) for v in g.slot_end(blk, col, r))] = g.Z_P1 - g.LANE_TAPE_T - getattr(g, "LANE_ROW_Z0", 0.0) - i * g.LANE_P - g.LANE_P / 2
     mcu = {}
     for row, names in (("J1", g.MCU_J1), ("J3", g.MCU_J3)):
         for nm in names:
@@ -142,7 +146,8 @@ def wires3d(g):
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=lift(segs, last_z=last)))
     for k, (net, segs) in enumerate(g.BACK_WIRES):
         wid, nm = back_id(g, k, net, segs)
-        p1 = [[x, y, g.Z_P1 - LIFT] for x, y in segs[0][1]]
+        zl = g.Z_P1 - g.CAP_Z[0] / 2 if hasattr(g, "CAP_Z") else g.Z_P1 - LIFT   # a48b5cd: 캡이 판1에서 CAP_Z[0] 뜸 → 다리는 판1 ↔ 캡 사이
+        p1 = [[x, y, zl] for x, y in segs[0][1]]
         W.append(dict(id=wid, name=nm, net=net, signal=NET_NAME.get(net, net), color=g.WC[net], r=g.WIRE_D / 2, group="bundle", pts=p1))
     if hasattr(g, "QT_EMPTY_BODY"):   # 생성기 b75cc98 (사용자 사진 2026-12-26): 레인 ─ QT① ─ SEN6x 위, 레인 ─ QT② ─ SHT45 위, SHT45 아래 ─ QT③ ─ SCD41
         zb_, zs_ = g.Z_P3 - sum(g.QT_BRK_Z) / 2, g.Z_P3 - sum(g.QT_SHT_Z) / 2
@@ -178,7 +183,7 @@ def wires3d(g):
     zfront = zmcu - 1.0                            # NodeMCU 앞을 지나는 높이
     solder = getattr(g, "TFT_SOLDER", False)
     park = None if solder else ca.jumper_park(g)
-    zcap = g.Z_P1 - g.TAPE_T - max(c[3] - c[2] for c in g.CAPS_P1)   # 1000µF 앞 끝 (가로로 누운 캡 지름)
+    zcap = g.Z_P1 - g.CAP_Z[1] if hasattr(g, "CAP_Z") else g.Z_P1 - g.TAPE_T - max(c[3] - c[2] for c in g.CAPS_P1)   # 캡 앞 끝 (a48b5cd 470µF 떠 있음, 옛 1000µF 테이프 위)
     j1 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J1"]
     j3 = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "J3"]
     ln = [k for k, t in enumerate(g.TFT_NETS) if t[2] == "LANE"]
@@ -200,7 +205,7 @@ def wires3d(g):
         head_park = [p0, [gx, g.IH + 1.0, zh], [gx, yh + 0.5, zh]]   # 앞 3점만 다름 (뷰어가 꽂는 동안 바꿈)
         if row == "LANE":                           # 격벽 아래 → 5V 캡 앞을 지나 오른쪽 선 컷아웃 → 레인 칸 4 (오른쪽에서 꽂음)
             ex, ey = g.slot_end("레인", 3, mp)
-            ez = g.Z_P1 - g.LANE_TAPE_T - rows.index(mp) * g.LANE_P - g.LANE_P / 2
+            ez = g.Z_P1 - g.LANE_TAPE_T - getattr(g, "LANE_ROW_Z0", 0.0) - rows.index(mp) * g.LANE_P - g.LANE_P / 2
             i = ln.index(k)
             zc = zcap - g.WIRE_D / 2 - 0.3           # 5V 캡 앞 바로 앞 (핀 끝보다 뒤라 패널 어셈블리를 곧게 내려도 핀에 안 닿음), 두 가닥은 Y로 나란히
             xr = ex + 1.2 + i * P
