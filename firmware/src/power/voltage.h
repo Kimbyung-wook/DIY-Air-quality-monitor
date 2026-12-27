@@ -1,5 +1,5 @@
 // 전압 ADC 어댑터 (PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35, REQ-PWR-04). 계산·경고는 lib/power_monitor
-// AQ_HAS_VSENSE=0 (분압기 아직 없음)이면 읽지 않고 값은 NAN
+// 분압기가 없어도 늘 읽음 (AQ_HAS_VSENSE 기본 1). 떠 있는 핀 값은 '센서 값 무시' 설정이 가림 (bridge::applyIgnore, 기본 무시)
 #pragma once
 
 #include <stdint.h>

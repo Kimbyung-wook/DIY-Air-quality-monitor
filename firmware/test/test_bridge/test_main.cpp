@@ -10,6 +10,7 @@
 #include "fake_bus.h"
 #include "info_bridge.h"
 #include "items.h"
+#include "power_monitor.h"
 #include "readings_bridge.h"
 
 void setUp() {}
@@ -162,6 +163,86 @@ void test_temp_fixed_mode_uses_only_that_sensor() {
   bridge::fillSnapshot(climate(State::Ok, State::Ok, State::Ok), &s, ui::kTempScd41);
   TEST_ASSERT_EQUAL_FLOAT(24.0f, s.temp_c);
   TEST_ASSERT_EQUAL_FLOAT(22.0f, s.sht45_temp_c);
+}
+
+// 센서 값 무시 (사용자 2026-12-27): 자동은 무시한 센서를 건너뜀, 고정한 센서가 무시면 값 없음 (없음·오류와 같은 규칙)
+void test_temp_skips_ignored_sensors() {
+  const sensors::Readings r = climate(State::Ok, State::Ok, State::Ok);
+  bridge::TempPick p = bridge::pickTemperature(r, ui::kTempAuto, ui::kIgnoreSht45);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(p.source));
+  p = bridge::pickTemperature(r, ui::kTempAuto, ui::kIgnoreSht45 | ui::kIgnoreSen68);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Scd41), static_cast<int>(p.source));
+  TEST_ASSERT_EQUAL_FLOAT(24.0f, p.temp_c);
+  p = bridge::pickTemperature(r, ui::kTempAuto, ui::kIgnoreAll);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::None), static_cast<int>(p.source));
+  TEST_ASSERT_TRUE(std::isnan(p.temp_c) && std::isnan(p.rh));
+  p = bridge::pickTemperature(r, ui::kTempSen68, ui::kIgnoreSen68);
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sen68), static_cast<int>(p.source));
+  TEST_ASSERT_TRUE(std::isnan(p.temp_c) && std::isnan(p.rh));
+  // 가열 건조 안내: SHT45 없음 + SEN68 고정·무시 → "가용센서 없음."
+  TEST_ASSERT_EQUAL_STRING("가용센서 없음.", ui::heatDryNote(ui::kTempSen68, p.source, false).line1);
+  p = bridge::pickTemperature(r, ui::kTempAuto, ui::kIgnoreV5 | ui::kIgnoreV33);  // 전압 비트는 상관없음
+  TEST_ASSERT_EQUAL(static_cast<int>(TempSource::Sht45), static_cast<int>(p.source));
+}
+
+// 값이 다 있는 스냅샷을 무시 마스크 64가지로: 무시한 것은 하나도 안 남고, 무시 안 한 것은 그대로
+void test_apply_ignore_hides_every_value() {
+  sensors::Readings r = climate(State::Ok, State::Error, State::Warmup);
+  r.pm1 = r.pm25 = r.pm4 = r.pm10 = r.voc_index = r.nox_index = r.hcho_ppb = 500;
+  r.co2_ppm = 9000;
+  r.co_ppm = 99;
+  for (int i = 0; i < sensors::kCount; ++i) r.raw.updated_ms[i] = 1000;
+  for (uint16_t& v : r.raw.sen68) v = 7;
+  for (uint16_t& v : r.raw.scd41) v = 7;
+  for (uint16_t& v : r.raw.sht45) v = 7;
+  r.raw.ze07 = 7;
+  for (int m = 0; m <= ui::kIgnoreAll; ++m) {
+    ui::Snapshot s;
+    bridge::fillSnapshot(r, &s, ui::kTempAuto, static_cast<uint8_t>(m));
+    s.v5 = s.v5_min = s.v5_max = 3.1f;  // 떠 있는 핀이 우연히 유효 범위 (경고 기준 밖)
+    s.v3v3_sensor = s.v3v3_min = s.v3v3_max = 1.9f;
+    s.v5_pin_mv = s.v3v3_pin_mv = 1550;
+    s.voc_raw_mean = 30000;
+    s.voc_raw_now = 30001;
+    for (int w = 0; w < ui::kWarmCount; ++w) { s.warm_left_s[w] = 9; s.learning[w] = true; }
+    bridge::applyIgnore(static_cast<uint8_t>(m), &s);
+    TEST_ASSERT_EQUAL_HEX8(m, s.ignored);
+    const bool sen = m & ui::kIgnoreSen68, scd = m & ui::kIgnoreScd41, sht = m & ui::kIgnoreSht45, ze = m & ui::kIgnoreZe07;
+    const bool v5 = m & ui::kIgnoreV5, v33 = m & ui::kIgnoreV33;
+    for (float v : {s.pm1, s.pm25, s.pm4, s.pm10, s.voc_index, s.nox_index, s.hcho_ppb, s.sen68_temp_c, s.sen68_rh, s.voc_raw_mean})
+      TEST_ASSERT_EQUAL(sen, std::isnan(v));
+    for (float v : {s.co2_ppm, s.scd41_temp_c, s.scd41_rh}) TEST_ASSERT_EQUAL(scd, std::isnan(v));
+    for (float v : {s.sht45_temp_c, s.sht45_rh}) TEST_ASSERT_EQUAL(sht, std::isnan(v));
+    TEST_ASSERT_EQUAL(ze, std::isnan(s.co_ppm));
+    for (float v : {s.v5, s.v5_min, s.v5_max, s.v5_pin_mv}) TEST_ASSERT_EQUAL(v5, std::isnan(v));
+    for (float v : {s.v3v3_sensor, s.v3v3_min, s.v3v3_max, s.v3v3_pin_mv}) TEST_ASSERT_EQUAL(v33, std::isnan(v));
+    const bool off[ui::kSensorCount] = {sen, scd, sht, ze};
+    for (int i = 0; i < ui::kSensorCount; ++i) {
+      TEST_ASSERT_EQUAL(off[i], s.sensorIgnored(i));
+      TEST_ASSERT_EQUAL(!off[i], s.raw_valid[i]);
+    }
+    TEST_ASSERT_EQUAL(sen ? 0 : 7, s.raw_sen68[0]);
+    TEST_ASSERT_EQUAL(scd ? 0 : 7, s.raw_scd41[0]);
+    TEST_ASSERT_EQUAL(sht ? 0 : 7, s.raw_sht45[0]);
+    TEST_ASSERT_EQUAL(ze ? 0 : 7, s.raw_ze07);
+    TEST_ASSERT_EQUAL(sen ? -1 : 30001, s.voc_raw_now);
+    const bool warm_off[ui::kWarmCount] = {sen, sen, sen, sen, scd, ze};
+    for (int w = 0; w < ui::kWarmCount; ++w) {
+      TEST_ASSERT_EQUAL(warm_off[w] ? 0 : 9, s.warm_left_s[w]);
+      TEST_ASSERT_EQUAL(!warm_off[w], s.learning[w]);
+    }
+    // 대표 온습도: SHT45, 무시면 (SEN68은 오류라) SCD41, 둘 다면 없음
+    TEST_ASSERT_EQUAL(sht && scd, std::isnan(s.temp_c));
+    // 그래프 기록·경고가 쓰는 값: 무시한 항목은 NAN이라 경고 없음 (전에 위험이었어도 풀림)
+    ui::LevelTracker lv;
+    lv.update(ui::kCo2, 9000, ui::defaultThreshold(ui::kCo2));
+    lv.update(ui::kCo2, ui::itemValue(s, ui::kCo2), ui::defaultThreshold(ui::kCo2));
+    TEST_ASSERT_EQUAL(scd ? ui::kLevelNormal : ui::kLevelDanger, lv.level(ui::kCo2));
+    TEST_ASSERT_EQUAL(!v5, power::v5Low(s.v5));  // 상태바 전압 색
+    TEST_ASSERT_EQUAL(!v33, power::v33OutOfRange(s.v3v3_sensor));
+    // 센서 상태는 드라이버 그대로 (통신 점검용)
+    TEST_ASSERT_EQUAL(static_cast<int>(ui::SensorState::Error), static_cast<int>(s.sensors[ui::kSen68]));
+  }
 }
 
 void test_snapshot_gets_representative_and_per_sensor_climate() {
@@ -458,6 +539,8 @@ int main(int, char**) {
   RUN_TEST(test_temp_falls_back_to_scd41_then_none);
   RUN_TEST(test_temp_returns_to_sht45_immediately);
   RUN_TEST(test_temp_fixed_mode_uses_only_that_sensor);
+  RUN_TEST(test_temp_skips_ignored_sensors);
+  RUN_TEST(test_apply_ignore_hides_every_value);
   RUN_TEST(test_temp_sht45_hold_falls_back);
   RUN_TEST(test_fan_state_keys);
   RUN_TEST(test_snapshot_gets_representative_and_per_sensor_climate);

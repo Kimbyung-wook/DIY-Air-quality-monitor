@@ -84,7 +84,7 @@ const ITEMS=[
 {k:'hcho',n:'HCHO',u:'ppb',d:0,s:20,j:'hcho_ppb',w:'hcho'},
 {k:'pm4',n:'PM4',u:'ug/m³',d:1,s:10,j:'pm4',w:'pm'}];
 const SENS=[['sen68','SEN68'],['scd41','SCD41'],['sht45','SHT45'],['ze07','ZE07-CO']];
-const STATE={ok:['정상','ok'],warmup:['예열 중','accent'],error:['오류','danger'],missing:['없음','danger']};
+const STATE={ok:['정상','ok'],warmup:['예열 중','accent'],error:['오류','danger'],missing:['없음','danger']},IGN=['무시','faint'];
 const FAULT={nack:'응답 없음',crc:'CRC 오류',timeout:'시간 초과',status:'상태 오류',no_signal:'신호 없음',bad_data:'수신 오류'};
 const WORD=['평소','높음','매우 높음'],LV=['','warn','danger'];
 const POLL=2000,INFO=30000,CONF=300000,STALE=8000,GAP=15000,KEEP=43200;
@@ -176,6 +176,8 @@ async function tick(){
   busy=false;
   if(!document.hidden)timer=setTimeout(tick,fails?Math.min(30000,POLL*2**(fails-1)):Math.max(1000,POLL-(Date.now()-t0)));
 }
+// 개발자 메뉴 '센서 값 무시': 값과 상태는 null로 오고 이름은 ignored에. 회색 점·'--'·"무시"
+const ignored=k=>Array.isArray(st.ignored)&&st.ignored.includes(k);
 const learning=it=>Array.isArray(st.learning)&&st.learning.includes(it.w);
 const warmLeft=it=>it.w&&st.warmup_s&&isNum(st.warmup_s[it.w])?st.warmup_s[it.w]:0;
 function levels(){
@@ -210,7 +212,7 @@ const SRC={co2:'scd41',co:'ze07'};
 function dots(fresh){
   if(st)for(const it of ITEMS){
     const src=it.w?SRC[it.k]||'sen68':st.temp_source||'sht45',s=st.status[src];
-    set(tile[it.k].dot,null,s==='missing'?'x':s==='error'?'e':warmLeft(it)||!isNum(st[it.j])?fresh?'warm new':'warm':fresh?'new':'');
+    set(tile[it.k].dot,null,ignored(src)?'':s==='missing'?'x':s==='error'?'e':warmLeft(it)||!isNum(st[it.j])?fresh?'warm new':'warm':fresh?'new':'');
   }
 }
 function render(){
@@ -227,7 +229,7 @@ function render(){
     else set(o.v,ok?v.toFixed(it.d):'--','v '+(ok?LV[lv]:'faint'));
   }
   if(st)for(const[k]of SENS){
-    const s=Object.hasOwn(STATE,st.status[k])?STATE[st.status[k]]:['--','faint'];
+    const s=ignored(k)?IGN:Object.hasOwn(STATE,st.status[k])?STATE[st.status[k]]:['--','faint'];
     let txt=s[0];
     if(st.status[k]==='error'){
       const e=info&&info.link&&info.link[k]&&info.link[k].last_error;

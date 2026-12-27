@@ -18,6 +18,7 @@
 #include <string>
 
 #include "i2c_text.h"
+#include "readings_bridge.h"
 #include <algorithm>
 #include <vector>
 
@@ -55,6 +56,7 @@ struct Device {
   screen::I2cView i2c;
   screen::InfoView info;
   uint32_t updated[ui::kSensorCount];
+  float v5 = 4.97f, v33 = 3.30f;
 
   explicit Device(int depth = 8, const ui::Settings& s = ui::Settings()) : menu(s) {
     canvas.setColorDepth(depth);
@@ -113,10 +115,17 @@ struct Device {
       else s.co_ppm = 0.4f;
       s.raw_ze07 = 4;
     }
+    // 센서 값 무시: 메뉴 설정 그대로 (기본 = 전압 둘만 무시, main.cpp collect와 같은 자리에서 가림)
+    const uint8_t ignore = menu.settings().ignore_mask;
+    for (int i = 0; i < ui::kSensorCount; ++i)
+      if ((ignore >> i) & 1u) ok[i] = false;  // 대표 온습도에서 건너뜀
     if (ok[ui::kSht45]) { s.temp_source = ui::TempSource::Sht45; s.temp_c = s.sht45_temp_c; s.rh = s.sht45_rh; }
     else if (ok[ui::kSen68]) { s.temp_source = ui::TempSource::Sen68; s.temp_c = s.sen68_temp_c; s.rh = s.sen68_rh; }
     else if (ok[ui::kScd41]) { s.temp_source = ui::TempSource::Scd41; s.temp_c = s.scd41_temp_c; s.rh = s.scd41_rh; }
-    s.v5 = 4.97f; s.v3v3_sensor = 3.30f;
+    s.v5 = s.v5_min = s.v5_max = v5;
+    s.v3v3_sensor = s.v3v3_min = s.v3v3_max = v33;
+    s.v5_pin_mv = v5 * 500; s.v3v3_pin_mv = v33 * 500;
+    bridge::applyIgnore(ignore, &s);
     s.wifi_connected = s.hub_online = s.time_synced = true;
     s.wifi_rssi = -58;
     s.epoch = 1798160000;
@@ -156,6 +165,7 @@ struct Device {
     screen::BeatView v;
     v.updated_ms = updated;
     v.now_ms = stub_ms;
+    v.ignored = menu.settings().ignore_mask;
     for (int i = 0; i < ui::kSensorCount; ++i) v.state[i] = snap.sensors[i];
     return v;
   }
@@ -429,6 +439,47 @@ void test_only_changed_sensor_is_redrawn() {
   }
 }
 
+// 센서 값 무시 (사용자 2026-12-27): 없음·오류여도 점은 회색, 부분 갱신으로도 안 바뀜, 화면에 붉은색 없음
+void test_ignored_sensors_are_gray() {
+  const uint16_t red = onLcd(screen::kDanger, 8);
+  for (Screen s : beatScreens()) {
+    s.settings.ignore_mask = ui::kIgnoreAll;
+    Device d(8, s.settings);
+    openScreen(d, s);
+    for (Beat b : {Beat::Missing, Beat::Fault, Beat::WarmFlash, Beat::Flash}) {
+      d.drawFull(all(b));
+      const auto p = d.pixels();
+      checkCells(p, s, all(Beat::Idle), 8, "ignored");
+      // I2C 화면의 스캔 응답("응답 없음")은 통신 점검이라 그대로 붉음
+      if (s.page != ui::Page::I2cScan) TEST_ASSERT_TRUE_MESSAGE(std::find(p.begin(), p.end(), red) == p.end(), s.name);
+      d.refresh(all(Beat::Missing));
+      TEST_ASSERT_TRUE_MESSAGE(p == d.pixels(), s.name);
+    }
+  }
+}
+
+// 떠 있는 전압 핀 값이 무시 상태에서 화면 어디에도 안 보임: 값이 달라도 모든 화면이 같은 그림. '사용'이면 달라짐
+void test_ignored_voltage_never_shows() {
+  const ui::MenuItem items[] = {ui::MenuItem::Sensors, ui::MenuItem::Info, ui::MenuItem::TempSource, ui::MenuItem::IgnoreValues,
+                                ui::MenuItem::I2cScan, ui::MenuItem::kCount};
+  for (ui::MenuItem it : items)
+    for (uint8_t mask : {static_cast<uint8_t>(ui::kIgnoreDefault), static_cast<uint8_t>(0)}) {
+      std::vector<uint16_t> p[2];
+      for (int k = 0; k < 2; ++k) {
+        ui::Settings st;
+        st.ignore_mask = mask;
+        Device d(8, st);
+        if (k) { d.v5 = 2.61f; d.v33 = 4.4f; }  // 유효 범위 안, 경고 기준 밖
+        if (it != ui::MenuItem::kCount) d.open(it);
+        if (it == ui::MenuItem::Sensors) d.event(touch::EventType::Drag, 120, 200, -1000);
+        d.drawFull(all(Beat::Idle));
+        p[k] = d.pixels();
+      }
+      const bool shows = mask == 0 && (it == ui::MenuItem::Sensors || it == ui::MenuItem::Info || it == ui::MenuItem::kCount);
+      TEST_ASSERT_EQUAL_MESSAGE(shows, p[0] != p[1], ui::menuLabel(it));
+    }
+}
+
 // --- PNG ----------------------------------------------------------------------------------
 
 struct Shot {
@@ -542,6 +593,36 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, dev ? "menu_dev_title_pressed" : "menu_title_pressed");
     TEST_ASSERT_TRUE(before != d.pixels());
+  }
+  // 센서 값 무시 (사용자 2026-12-27): 기본, SCD41·ZE07도 무시 (SCD41 없음·ZE07 오류인데 붉은 표시 없음)
+  {
+    Device d;
+    d.open(ui::MenuItem::IgnoreValues);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::IgnoreValues);
+    d.drawFull(normal);
+    shot(d, "ignore_default");
+    const ui::Rect r = L::ignoreRow(3);
+    d.tap(120, r.y + 14);
+    d.drawFull(normal);
+    shot(d, "ignore_scd41");
+  }
+  {
+    const States bad{{Beat::Flash, Beat::Missing, Beat::Idle, Beat::Fault}};
+    ui::Settings st;
+    st.ignore_mask = ui::kIgnoreDefault | ui::kIgnoreScd41 | ui::kIgnoreZe07;
+    for (int k = 0; k < 6; ++k) {
+      static const char* const names[] = {"main_ignored", "main_select_ignored", "sensors_ignored", "sensors_ignored_end", "i2c_ignored",
+                                          "info_ignored"};
+      st.main_layout = k == 1 ? ui::kLayoutSelect : ui::kLayoutAll;
+      Device d(8, st);
+      if (k == 2 || k == 3) d.open(ui::MenuItem::Sensors);
+      if (k == 4) d.open(ui::MenuItem::I2cScan);
+      if (k == 5) d.open(ui::MenuItem::Info);
+      if (k == 2) d.event(touch::EventType::Drag, 120, 200, -200);
+      if (k == 3) d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.drawFull(bad);
+      shot(d, names[k]);
+    }
   }
   // I2C 상태/설정 (사용자 2026-12-26): 속도 세 가지, 가장 긴 경우 (복구·선 이상·예상 밖 주소·오류 종류)와 겹치지 않는지
   for (uint8_t k : {25, 50, 100}) {
@@ -764,6 +845,8 @@ int main() {
   RUN_TEST(test_sensors_scroll_refresh);
   RUN_TEST(test_only_changed_sensor_is_redrawn);
   RUN_TEST(test_i2c_rows_fit);
+  RUN_TEST(test_ignored_sensors_are_gray);
+  RUN_TEST(test_ignored_voltage_never_shows);
   RUN_TEST(test_save_png);
   return UNITY_END();
 }

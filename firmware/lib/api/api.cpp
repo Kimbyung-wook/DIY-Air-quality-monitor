@@ -59,6 +59,14 @@ void sensorStates(JsonObject o, const ui::Snapshot& s) {
   for (int i = 0; i < ui::kSensorCount; ++i) o[net::sensorKey(i)] = net::sensorStateKey(s.sensors[i]);
 }
 
+// 값을 무시하는 항목 (개발자 메뉴 › 센서 값 무시): "sen68" "scd41" "sht45" "ze07" "v5" "v3v3_sensor"
+void ignoredList(JsonArray a, const ui::Snapshot& s) {
+  for (int i = 0; i < ui::kSensorCount; ++i)
+    if (s.sensorIgnored(i)) a.add(net::sensorKey(i));
+  if (s.ignored & ui::kIgnoreV5) a.add("v5");
+  if (s.ignored & ui::kIgnoreV33) a.add("v3v3_sensor");
+}
+
 bool readFloat(JsonVariantConst v, float lo, float hi, float* out) {
   if (!v.is<float>()) return false;
   const float f = v.as<float>();
@@ -221,7 +229,12 @@ size_t buildStatus(const ui::Snapshot& s, bool hub_registered, char* out, size_t
   else o["temp_source"] = nullptr;
   if (s.wifi_connected) o["wifi_rssi"] = s.wifi_rssi;
   else o["wifi_rssi"] = nullptr;
-  sensorStates(o["status"].to<JsonObject>(), s);
+  // 값을 무시한 센서는 상태도 null (Edge 드라이버는 모르는 글자를 이상으로 보이지만 null은 건너뜀), 이름은 "ignored"에
+  JsonObject so = o["status"].to<JsonObject>();
+  sensorStates(so, s);
+  for (int i = 0; i < ui::kSensorCount; ++i)
+    if (s.sensorIgnored(i)) so[net::sensorKey(i)] = nullptr;
+  ignoredList(o["ignored"].to<JsonArray>(), s);
   // 예열 (REQ-SEN-17, DEC-SEN-10): 예열 중인 값은 위에서 null, 남은 초는 여기 (예열 중인 것만). 학습 중 목록
   static const char* const kWarmKey[ui::kWarmCount] = {"pm", "voc", "nox", "hcho", "co2", "co"};
   JsonObject wo = o["warmup_s"].to<JsonObject>();
@@ -246,7 +259,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["hostname"] = x.hostname;
   o["mac"] = x.mac;
   o["ip"] = s.ip;
-  sensorStates(o["sensors"].to<JsonObject>(), s);
+  sensorStates(o["sensors"].to<JsonObject>(), s);  // 통신 점검용: 무시해도 드라이버 상태 그대로
+  ignoredList(o["ignored"].to<JsonArray>(), s);
   o["scd41_variant"] = s.scd41_variant;
   o["sen68_product"] = s.sen68_product;
   JsonObject sup = o["supply"].to<JsonObject>();
@@ -306,7 +320,7 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   nt["push_fail"] = x.push_fail;
   o["free_psram"] = s.free_psram;
   // SEN68 VOC 기록용 (사용자 2026-12-25): raw_voc·raw_nox ticks, VOC 알고리즘 상태 8바이트 16진수 원본, 읽은 지 초
-  const VocDebug& vd = x.voc_debug;
+  const VocDebug vd = s.sensorIgnored(ui::kSen68) ? VocDebug() : x.voc_debug;  // 무시 중이면 원시값도 null
   JsonObject vo = o["voc_debug"].to<JsonObject>();
   if (vd.has_raw && vd.raw_voc != 0xFFFF) vo["raw_voc"] = vd.raw_voc;
   else vo["raw_voc"] = nullptr;

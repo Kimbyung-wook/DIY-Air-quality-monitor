@@ -102,6 +102,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TempSource: return "온습도 출처";
     case MenuItem::I2cScan: return "I2C 상태/설정";  // 옛 "I2C ID 스캔" (사용자 2026-12-26)
     case MenuItem::SensorFn: return "센서 기능";
+    case MenuItem::IgnoreValues: return "센서 값 무시";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
@@ -293,6 +294,7 @@ Action Menu::onTap(int x, int y) {
           case MenuItem::FontSizes: go(Page::FontSizes); break;
           case MenuItem::Reboot: go(Page::Reboot); break;
           case MenuItem::SensorFn: go(Page::SensorFn); break;
+          case MenuItem::IgnoreValues: go(Page::IgnoreValues); break;
           default: break;
         }
         break;
@@ -346,6 +348,15 @@ Action Menu::onTap(int x, int y) {
         break;
       }
       return a;
+
+    case Page::IgnoreValues:  // 줄을 누르면 사용 ↔ 무시, 바로 적용·저장
+      for (int i = 0; i < kIgnoreRows; ++i) {
+        if (!layout::ignoreRow(i).contains(x, y)) continue;
+        settings_.ignore_mask ^= kIgnoreRowBit[i];
+        a.type = ActionType::SettingsChanged;
+        break;
+      }
+      break;
 
     case Page::SensorFn:  // 응답 없는 센서의 줄은 흐리게, 누름 무시
       for (int i = 0; i < kFnRowCount; ++i) {

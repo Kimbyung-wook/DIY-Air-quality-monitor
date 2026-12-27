@@ -10,6 +10,7 @@
 #include <string>
 
 #include "api.h"
+#include "readings_bridge.h"
 
 using namespace api;
 
@@ -174,10 +175,11 @@ void test_status_json_matches_schema() {
   TEST_ASSERT_EQUAL_STRING("error", d["status"]["ze07"]);
   TEST_ASSERT_EQUAL(12345, d["uptime_s"].as<int>());
   const char* keys[] = {"pm1", "pm25", "pm4", "pm10", "voc_index", "nox_index", "hcho_ppb", "co2_ppm", "co_ppm",
-                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "warmup_s", "learning", "uptime_s",
+                        "temp_c", "rh", "temp_source", "wifi_rssi", "status", "ignored", "warmup_s", "learning", "uptime_s",
                         "hub_registered", "time_synced", "time_estimated"};
   JsonObject o = d.as<JsonObject>();
-  TEST_ASSERT_EQUAL(20, o.size());
+  TEST_ASSERT_EQUAL(21, o.size());
+  TEST_ASSERT_EQUAL(0, d["ignored"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL(0, d["warmup_s"].as<JsonObject>().size());  // 예열 없으면 빈 객체·빈 배열
   TEST_ASSERT_EQUAL(0, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("sht45", d["temp_source"]);
@@ -218,6 +220,43 @@ void test_status_warmup_fields() {
   TEST_ASSERT_EQUAL(540, d["warmup_s"]["hcho"].as<int>());
   TEST_ASSERT_EQUAL(1, d["learning"].as<JsonArray>().size());
   TEST_ASSERT_EQUAL_STRING("voc", d["learning"][0]);
+}
+
+// 센서 값 무시 (사용자 2026-12-27): 값·상태는 null (키는 있음), 이름은 ignored. info는 드라이버 상태 그대로, 전압·VOC 원시값은 null
+void test_ignored_values_are_null() {
+  sensors::Readings r;
+  r.pm25 = 5; r.co2_ppm = 700; r.co_ppm = 1;
+  for (auto& st : r.state) st = sensors::State::Error;
+  ui::Snapshot s;
+  const uint8_t mask = ui::kIgnoreSen68 | ui::kIgnoreZe07 | ui::kIgnoreDefault;
+  bridge::fillSnapshot(r, &s, ui::kTempAuto, mask);
+  s.v5 = s.v5_min = s.v5_max = 3.123f;
+  s.v3v3_sensor = s.v3v3_min = s.v3v3_max = 3.123f;
+  bridge::applyIgnore(mask, &s);
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildStatus(s, false, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_TRUE(d["pm25"].isNull() && d["co_ppm"].isNull());
+  TEST_ASSERT_EQUAL(700, d["co2_ppm"].as<int>());
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"sen68\":null"));
+  TEST_ASSERT_NOT_NULL(strstr(buf, "\"ze07\":null"));
+  TEST_ASSERT_EQUAL_STRING("error", d["status"]["scd41"]);
+  const char* const want[] = {"sen68", "ze07", "v5", "v3v3_sensor"};
+  TEST_ASSERT_EQUAL(4, d["ignored"].as<JsonArray>().size());
+  for (int i = 0; i < 4; ++i) TEST_ASSERT_EQUAL_STRING(want[i], d["ignored"][i]);
+  InfoExtra x;
+  x.voc_debug.has_raw = x.voc_debug.has_state = true;
+  x.voc_debug.raw_voc = 30123;
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  TEST_ASSERT_NULL(strstr(buf, "3.12"));  // 떠 있는 핀 값이 어디에도 없음
+  TEST_ASSERT_NULL(strstr(buf, "30123"));
+  JsonDocument i;
+  TEST_ASSERT_TRUE(deserializeJson(i, buf) == DeserializationError::Ok);
+  for (const char* k : {"v5", "v5_min", "v5_max", "v3v3_sensor", "v3v3_sensor_min", "v3v3_sensor_max"})
+    TEST_ASSERT_TRUE_MESSAGE(i["supply"][k].isNull(), k);
+  TEST_ASSERT_EQUAL_STRING("error", i["sensors"]["sen68"]);
+  TEST_ASSERT_EQUAL(4, i["ignored"].as<JsonArray>().size());
 }
 
 // 대표 온습도 출처 (REQ-SEN-03): 대체 센서 이름, 셋 다 못 쓰면 null
@@ -1297,6 +1336,7 @@ int main(int, char**) {
   RUN_TEST(test_ev_log_route);
   RUN_TEST(test_ev_log_worst_case);
   RUN_TEST(test_status_warmup_fields);
+  RUN_TEST(test_ignored_values_are_null);
   RUN_TEST(test_settings_worst_case_fits_buffer);
   RUN_TEST(test_reason_phrase_and_head);
   RUN_TEST(test_estimated_time_in_status_and_info);

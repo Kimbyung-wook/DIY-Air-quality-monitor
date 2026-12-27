@@ -7,6 +7,7 @@
 
 #include "alert.h"
 #include "items.h"
+#include "snapshot.h"  // SensorId
 #include "ui_logic.h"  // SleepSchedule
 
 namespace ui {
@@ -33,6 +34,30 @@ inline bool tempModeValid(int m) { return m >= kTempAuto && m < kTempModeCount; 
 inline const char* tempModeKey(int m) {
   static const char* const k[kTempModeCount] = {"auto", "sht45", "sen68", "scd41"};
   return tempModeValid(m) ? k[m] : "auto";
+}
+
+// 센서 값 무시 (개발자 메뉴 › 센서 값 무시, 사용자 2026-12-27). 읽기·통신 점검·점검 기록은 그대로 하고 값만 안 씀.
+// 비트 0~3 = SensorId 순서, 4·5 = 전압 두 개. 기본 = 전압 둘만 무시 (분압기를 달고 '사용'으로 바꿈, 떠 있는 핀 값이 안 보이게)
+enum IgnoreBit : uint8_t {
+  kIgnoreSen68 = 1u << kSen68,
+  kIgnoreScd41 = 1u << kScd41,
+  kIgnoreSht45 = 1u << kSht45,
+  kIgnoreZe07 = 1u << kZe07,
+  kIgnoreV5 = 1u << 4,
+  kIgnoreV33 = 1u << 5,
+};
+constexpr uint8_t kIgnoreAll = 0x3F, kIgnoreDefault = kIgnoreV5 | kIgnoreV33;
+// 화면 줄 순서: 전체 5V, 센서 3.3V, SEN68, SCD41, SHT45, ZE07-CO
+constexpr int kIgnoreRows = 6;
+constexpr uint8_t kIgnoreRowBit[kIgnoreRows] = {kIgnoreV5, kIgnoreV33, kIgnoreSen68, kIgnoreScd41, kIgnoreSht45, kIgnoreZe07};
+inline const char* ignoreRowLabel(int i) {
+  static const char* const k[kIgnoreRows] = {"전체 5V", "센서 3.3V", "SEN68", "SCD41", "SHT45", "ZE07-CO"};
+  return i >= 0 && i < kIgnoreRows ? k[i] : "?";
+}
+inline int ignoreCount(uint8_t mask) {
+  int n = 0;
+  for (uint8_t b : kIgnoreRowBit) n += (mask & b) ? 1 : 0;
+  return n;
 }
 
 struct Settings {
@@ -62,6 +87,7 @@ struct Settings {
   bool scd41_asc = true;       // SCD41 CO2 자동 보정(ASC) 켬
   // I2C 속도 (메뉴 › I2C 상태/설정, 사용자 2026-12-26): 25·50·100 kHz. 0 = 빌드 기본 (AQ_I2C_HZ, sensors::i2cHzFor)
   uint8_t i2c_khz = 0;
+  uint8_t ignore_mask = kIgnoreDefault;  // 센서 값 무시 (IgnoreBit)
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);

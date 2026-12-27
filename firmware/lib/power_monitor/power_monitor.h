@@ -36,6 +36,7 @@ class Channel {
   float value() const { return value_; }
   float min() const { return min_; }
   float max() const { return max_; }
+  void resetMinMax() { min_ = max_ = NAN; }  // 무시를 풀 때: 그동안 떠 있던 핀 값이 최저·최고에 남지 않게
   float pinMv() const { return pin_mv_; }  // 마지막 1초 평균 핀 전압 (센서 값 화면 raw 열)
 
   // 보정: 멀티미터로 잰 레일 전압 → 배율. 지금 값이 없으면 false

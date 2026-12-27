@@ -10,7 +10,8 @@
 //   AQ_DEMO_VALUES=1        응답 없는(Missing) 센서 자리에 예시 값을 화면에만 표시 (API·기록에는 안 들어감)
 //   AQ_BRINGUP_ALWAYS_ON=1  저장된 설정과 상관없이 '화면 상시 켜기'로 시작
 //   AQ_BACKLIGHT_PWM=0      백라이트 3.3V 고정 배선 (밝기 메뉴 숨김)
-//   AQ_HAS_VSENSE=1         전압 분압기(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)를 달았을 때
+//   AQ_HAS_VSENSE=0         전압 핀(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)을 읽지 않음. 기본 1 = 늘 읽고,
+//                           분압기가 없으면 개발자 메뉴 › 센서 값 무시로 가림 (기본 무시, 사용자 2026-12-27)
 //
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움
 #include <Arduino.h>
@@ -150,15 +151,15 @@ bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 �
 
 void fillDemo(ui::Snapshot& s) {
   // 응답 없는 센서 자리에만 (화면 배치 확인용)
-  if (s.sensors[ui::kSen68] == ui::SensorState::Missing) {
+  if (s.sensors[ui::kSen68] == ui::SensorState::Missing && !s.sensorIgnored(ui::kSen68)) {
     s.pm1 = 3.2f; s.pm25 = 5.1f; s.pm4 = 6.0f; s.pm10 = 6.8f;
     s.voc_index = 102; s.nox_index = 1; s.hcho_ppb = 12.5f;
     s.demo = true;
   }
-  if (s.sensors[ui::kScd41] == ui::SensorState::Missing) { s.co2_ppm = 612; s.demo = true; }
+  if (s.sensors[ui::kScd41] == ui::SensorState::Missing && !s.sensorIgnored(ui::kScd41)) { s.co2_ppm = 612; s.demo = true; }
   // 온습도는 대표 값이 없을 때만 (SHT45가 없어도 SEN68·SCD41 대체 값이 있으면 그것을 보임, REQ-SEN-03)
-  if (s.temp_source == ui::TempSource::None) { s.temp_c = 23.4f; s.rh = 42.3f; s.demo = true; }
-  if (s.sensors[ui::kZe07] == ui::SensorState::Missing) { s.co_ppm = 0.4f; s.demo = true; }
+  if (s.temp_source == ui::TempSource::None && !s.sensorIgnored(ui::kSht45)) { s.temp_c = 23.4f; s.rh = 42.3f; s.demo = true; }
+  if (s.sensors[ui::kZe07] == ui::SensorState::Missing && !s.sensorIgnored(ui::kZe07)) { s.co_ppm = 0.4f; s.demo = true; }
 }
 
 sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B9 0.3.1, collect에서 표본)
@@ -166,7 +167,8 @@ sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B
 // 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
-  bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode);  // 온습도 출처 (REQ-SEN-03)
+  const uint8_t ignore = g_settings.config().ui.ignore_mask;
+  bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
   bridge::applyWarmup(hub().readings(), &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
   bridge::applyVocMean(hub().readings(), &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
   s.v5 = g_v5.value();
@@ -177,6 +179,7 @@ ui::Snapshot collect(uint32_t now) {
   s.v3v3_max = g_v33.max();
   s.v5_pin_mv = g_v5.pinMv();
   s.v3v3_pin_mv = g_v33.pinMv();
+  bridge::applyIgnore(ignore, &s);  // 센서 값 무시: 측정값을 모두 채운 뒤 (화면·기록·경고·API가 이 스냅샷만 봄)
   const netio::Status& ns = netio::status();
   s.wifi_connected = ns.connected;
   s.wifi_rssi = ns.rssi;
@@ -271,6 +274,11 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   g_screen.setPolicy(p);
   g_v5.setScale(c.v5_scale);
   g_v33.setScale(c.v33_scale);
+  if (old != nullptr) {  // 전압 무시를 풀면 최저·최고를 그때부터 다시
+    const uint8_t used_now = old->ui.ignore_mask & ~st.ignore_mask;
+    if (used_now & ui::kIgnoreV5) g_v5.resetMinMax();
+    if (used_now & ui::kIgnoreV33) g_v33.resetMinMax();
+  }
   if (old == nullptr || old->ui.altitude_m != st.altitude_m) hub().setAltitude(static_cast<uint16_t>(st.altitude_m));
   if (old == nullptr || old->sen68_temp_offset_c != c.sen68_temp_offset_c)
     hub().setSen68TempOffset(c.sen68_temp_offset_c);
@@ -336,7 +344,9 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
 
 void onSensorState(sensors::Id id, sensors::State from, sensors::State to, void*) {
   Serial.printf("[sensor] %s: %d → %d\n", net::sensorKey(id), static_cast<int>(from), static_cast<int>(to));
-  if (to == sensors::State::Error && from != sensors::State::Error)
+  if ((g_settings.config().ui.ignore_mask >> id) & 1u) {
+    // 값을 무시한 센서: 허브에 오류·복구를 안 알림 (앱에 고장으로 보이지 않게). 점검 기록은 그대로 남음
+  } else if (to == sensors::State::Error && from != sensors::State::Error)
     netio::push("sensor_error", net::sensorKey(id), millis() / 1000, millis());
   else if (from == sensors::State::Error && to == sensors::State::Ok)  // 복구도 알려 허브가 바로 다시 폴링
     netio::push("sensor_ok", net::sensorKey(id), millis() / 1000, millis());
@@ -471,7 +481,8 @@ void startSensorAction(sensors::Action a) {
 void updateHeatFallback() {
   sensors::Readings r = hub().readings();
   r.state[sensors::kSht45] = sensors::State::Missing;
-  const bridge::TempPick p = bridge::pickTemperature(r, g_settings.config().ui.temp_source_mode);
+  const bridge::TempPick p =
+      bridge::pickTemperature(r, g_settings.config().ui.temp_source_mode, g_settings.config().ui.ignore_mask);
   g_menu.setHeatFallback(p.source, !isnan(p.temp_c) && !isnan(p.rh));
 }
 
@@ -726,6 +737,7 @@ screen::BeatView beatView(uint32_t now) {
     v.held[i] = held[i];
     v.held_end_ms[i] = hold.end_ms[i];
   }
+  v.ignored = g_settings.config().ui.ignore_mask;
   v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
   return v;
 }

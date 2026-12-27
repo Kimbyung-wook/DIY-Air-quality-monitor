@@ -39,6 +39,7 @@ enum Tag : uint8_t {
   kScd41Fast = 26,       // u8 SCD41 5초 간격 (0.4.1: 옛 저장값엔 없음 → 30초)
   kScd41Asc = 27,        // u8 SCD41 자동 보정 (0.4.1: 옛 저장값엔 없음 → 켬)
   kI2cKhz = 28,          // u8 I2C 속도 kHz (0.4.1 사용자 2026-12-26: 옛 저장값엔 없음 → 0 = 빌드 기본). API에 없음
+  kIgnoreMask = 29,      // u8 센서 값 무시 비트 (0.4.1 사용자 2026-12-27: 옛 저장값엔 없음 → 전압 둘만 무시). API에 없음
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
 };
 
@@ -151,6 +152,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kScd41Asc, ui.scd41_asc, "scd41_asc", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kI2cKhz, ui.i2c_khz, nullptr, None, nullptr, nullptr, 0),                  // 메뉴에서만 (API로 안 바꿈)
+    AQ_FIELD(kIgnoreMask, ui.ignore_mask, nullptr, None, nullptr, nullptr, 0),          // 메뉴에서만
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
 };
@@ -265,6 +267,10 @@ bool sanitize(Config* c) {
   }
   if (c->ui.i2c_khz != 0 && !ui::i2cKhzValid(c->ui.i2c_khz)) {  // 목록 밖 → 빌드 기본
     c->ui.i2c_khz = 0;
+    fixed = true;
+  }
+  if (c->ui.ignore_mask & ~ui::kIgnoreAll) {  // 모르는 비트는 버림
+    c->ui.ignore_mask &= ui::kIgnoreAll;
     fixed = true;
   }
   if (!ui::tempModeValid(c->ui.temp_source_mode)) {

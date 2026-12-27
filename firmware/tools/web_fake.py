@@ -7,6 +7,7 @@
     normal    정상              alert     경고·위험 값 섞임      warmup  켠 직후 (예열·학습)
     fault     센서 오류 세 종류    missing   센서 두 개 없음        null    모든 값 null
     down      연결을 바로 끊음     slow      응답을 10초 늦게       bad     JSON이 아닌 응답
+    ignore    센서 값 무시 (SEN68·ZE07, 전압 둘)
     mix       예열·오류·없음·경고가 섞임 (리뷰 그림)
     ap        설정 모드 ("/"는 설정 페이지 흉내, "/view"만 측정값)
 """
@@ -49,7 +50,7 @@ def status() -> dict:
     d = {"pm1": w(6, 2, 1), "pm25": w(9, 3, 1), "pm4": w(10, 3, 1), "pm10": w(11, 3, 1), "voc_index": w(102, 15, 0),
          "nox_index": 1, "hcho_ppb": w(24, 4, 1), "co2_ppm": w(640, 60, 0), "co_ppm": w(0.4, 0.2, 1),
          "temp_c": w(23.4, 0.4, 2), "rh": w(42, 2, 1), "temp_source": "sht45", "wifi_rssi": -58,
-         "status": {"sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok"}, "warmup_s": {}, "learning": [],
+         "status": {"sen68": "ok", "scd41": "ok", "sht45": "ok", "ze07": "ok"}, "ignored": ["v5", "v3v3_sensor"], "warmup_s": {}, "learning": [],
          "uptime_s": int(t) + 11520, "hub_registered": False, "time_synced": False, "time_estimated": True}
     if MODE == "alert":
         d.update(co2_ppm=w(1450, 60, 0), pm25=w(82, 3, 1), voc_index=w(300, 20, 0), nox_index=w(40, 5, 0), temp_c=28.6)
@@ -66,6 +67,10 @@ def status() -> dict:
     elif MODE == "fault":
         d.update({k: None for k in PM + ("voc_index", "nox_index", "hcho_ppb", "co_ppm", "co2_ppm")})
         d["status"].update(sen68="error", scd41="error", ze07="error")
+    elif MODE == "ignore":
+        d.update({k: None for k in PM + ("voc_index", "nox_index", "hcho_ppb", "co_ppm")})
+        d["status"].update(sen68=None, ze07=None)
+        d["ignored"] = ["sen68", "ze07", "v5", "v3v3_sensor"]
     elif MODE == "missing":
         d.update(co2_ppm=None, temp_source="sen68")
         d["status"].update(scd41="missing", sht45="missing")

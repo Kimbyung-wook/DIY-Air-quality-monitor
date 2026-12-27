@@ -48,6 +48,7 @@ enum class Page : uint8_t {
   Clock,       // 시각 설정: 연·월·일·시·분 편집, [저장]에서만 적용 (사용자 2026-12-26)
   EventLog,    // 점검 기록: 상태, 시작·중지·재시작·종료 탭, [삭제] 2초 (사용자 2026-12-26)
   EventLogView,  // 기록 보기: 종류 필터·정렬·스크롤. 뒤로 → 점검 기록
+  IgnoreValues,  // 센서 값 무시: 줄 탭 = 사용 ↔ 무시 (바로 저장, 사용자 2026-12-27)
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -63,6 +64,7 @@ constexpr bool isFnPage(Page p) { return p >= Page::FnFanClean && p <= Page::FnF
 constexpr FnRow fnRowOf(Page p) { return static_cast<FnRow>(static_cast<int>(p) - static_cast<int>(Page::FnFanClean)); }
 static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFnGroupFirst[layout::kFnGroupCount] == kFnRowCount,
               "센서 기능 화면 순서");
+static_assert(layout::kIgnoreGroupFirst[layout::kIgnoreGroupCount] == kIgnoreRows, "센서 값 무시 줄 수");
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
@@ -86,6 +88,7 @@ enum class MenuItem : uint8_t {
   TempSource,
   I2cScan,
   SensorFn,
+  IgnoreValues,
   // 기타
   EventLog,
   Info,

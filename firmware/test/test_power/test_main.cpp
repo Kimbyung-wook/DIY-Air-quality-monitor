@@ -50,6 +50,21 @@ void test_min_max_since_boot() {
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 3.4f, c.max());
 }
 
+// 무시를 풀 때: 떠 있던 동안의 최저·최고를 버리고 그때부터
+void test_reset_min_max() {
+  Channel c(kV5Channel);
+  c.update(0);
+  c.addPinMv(1300);  // 떠 있는 핀이 우연히 유효 범위
+  c.update(1000);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 2.6f, c.min());
+  c.resetMinMax();
+  TEST_ASSERT_TRUE(std::isnan(c.min()) && std::isnan(c.max()));
+  c.addPinMv(2500);
+  c.update(2000);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, c.min());
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, c.max());
+}
+
 void test_calibration_scale() {
   Channel c(kV5Channel);
   c.update(0);
@@ -81,6 +96,7 @@ int main(int, char**) {
   RUN_TEST(test_no_divider_reads_nan_and_keeps_minmax);
   RUN_TEST(test_min_max_since_boot);
   RUN_TEST(test_calibration_scale);
+  RUN_TEST(test_reset_min_max);
   RUN_TEST(test_warnings);
   return UNITY_END();
 }

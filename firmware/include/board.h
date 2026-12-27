@@ -11,7 +11,7 @@
 //   AQ_SPI_HOST       TFT·터치 SPI 호스트 (ESP8266은 HSPI 고정이라 정의 안 함)
 //   AQ_BACKLIGHT_PWM  1 = 백라이트 PIN_TFT_BL PWM, 0 = LED 핀 3.3V 고정 (밝기 메뉴 숨김). 배선 선택 → 덮어쓸 수 있음
 //   AQ_TFT_HAS_LIGHT  LovyanGFX Light_PWM 사용 = AQ_BACKLIGHT_PWM (ESP8266은 백라이트 핀 없음 → 0)
-//   AQ_HAS_VSENSE     전압 분압기(PIN_ADC_5V·PIN_ADC_3V3_SENSOR)를 달았으면 1. 배선 선택 → 덮어쓸 수 있음
+//   AQ_HAS_VSENSE     전압 핀(PIN_ADC_5V·PIN_ADC_3V3_SENSOR)을 읽음, 기본 1. 분압기가 없으면 '센서 값 무시' 설정으로 가림 (기본 무시)
 //   PIN_BOOT_BUTTON   보드 BOOT 버튼 (누르면 LOW, ESP32 보드만)
 // 핀 표는 pins.h가 보드에 맞는 파일을 고른다 (pins_nodemcu32s.h / pins_esp32s3.h / pins_nodemcu.h).
 #pragma once
@@ -61,7 +61,7 @@
 #endif
 #define AQ_TFT_HAS_LIGHT (AQ_BACKLIGHT_PWM != 0)
 #ifndef AQ_HAS_VSENSE
-#define AQ_HAS_VSENSE 0
+#define AQ_HAS_VSENSE 1
 #endif
 constexpr int PIN_BOOT_BUTTON = 0;  // 부팅 뒤 입력으로 읽음: 2초 누르면 터치 보정
 
@@ -80,7 +80,7 @@ constexpr int PIN_BOOT_BUTTON = 0;  // 부팅 뒤 입력으로 읽음: 2초 누�
 #endif
 #define AQ_TFT_HAS_LIGHT (AQ_BACKLIGHT_PWM != 0)
 #ifndef AQ_HAS_VSENSE
-#define AQ_HAS_VSENSE 0
+#define AQ_HAS_VSENSE 1
 #endif
 constexpr int PIN_BOOT_BUTTON = 0;
 

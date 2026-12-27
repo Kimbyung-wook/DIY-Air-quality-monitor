@@ -141,7 +141,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
-      {MenuItem::SensorFn, Page::SensorFn},
+      {MenuItem::SensorFn, Page::SensorFn}, {MenuItem::IgnoreValues, Page::IgnoreValues},
       {MenuItem::Clock, Page::Clock},     {MenuItem::EventLog, Page::EventLog},
   };
   for (const auto& c : cases) {
@@ -167,7 +167,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kMenuTitle.y + layout::kMenuTitle.h);
   }
   TEST_ASSERT_EQUAL(336, layout::menuContentH(false));
-  TEST_ASSERT_EQUAL(274, layout::menuContentH(true));
+  TEST_ASSERT_EQUAL(304, layout::menuContentH(true));
 }
 
 // 일반·개발자 메뉴 (사용자 2026-12-26): 두 목록을 합치면 전체 항목과 같고 겹침·빠짐 없음, 분류 순서와 머리줄
@@ -175,9 +175,9 @@ void test_menu_groups_order_and_headers() {
   const MenuItem normal[] = {MenuItem::Wifi, MenuItem::Token, MenuItem::Display, MenuItem::MainLayout, MenuItem::TouchCal,
                              MenuItem::Thresholds, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
   const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 3};
-  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::TempSource, MenuItem::I2cScan, MenuItem::SensorFn,
+  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::TempSource, MenuItem::I2cScan, MenuItem::SensorFn, MenuItem::IgnoreValues,
                           MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::Reboot};
-  const int dev_group[] = {4, 4, 4, 4, 5, 5, 5, 5};
+  const int dev_group[] = {4, 4, 4, 4, 4, 5, 5, 5, 5};
   const int nn = sizeof normal / sizeof normal[0], nd = sizeof dev / sizeof dev[0];
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), nn + nd);
   int seen[static_cast<int>(MenuItem::kCount)] = {};
@@ -213,6 +213,37 @@ void test_menu_groups_order_and_headers() {
     TEST_ASSERT_EQUAL(ActionType::None, tap(m, head).type);
     TEST_ASSERT_EQUAL(Page::Menu, m.page());
   }
+}
+
+// 센서 값 무시 (사용자 2026-12-27): 줄 탭 = 바로 사용 ↔ 무시·저장. 기본은 전압 둘만 무시
+void test_ignore_values_rows_toggle() {
+  TEST_ASSERT_EQUAL_STRING("센서 값 무시", menuLabel(MenuItem::IgnoreValues));
+  const char* const names[kIgnoreRows] = {"전체 5V", "센서 3.3V", "SEN68", "SCD41", "SHT45", "ZE07-CO"};
+  Menu m = at(MenuItem::IgnoreValues);
+  TEST_ASSERT_EQUAL_HEX8(kIgnoreV5 | kIgnoreV33, m.settings().ignore_mask);
+  uint8_t want = kIgnoreDefault;
+  int bottom = layout::kMenuTop;
+  for (int i = 0; i < kIgnoreRows; ++i) {
+    const Rect r = layout::ignoreRow(i);
+    TEST_ASSERT_EQUAL_STRING(names[i], ignoreRowLabel(i));
+    TEST_ASSERT_TRUE(r.y >= bottom && r.y + r.h <= 240);
+    bottom = r.y + r.h;
+    hold(m, r);  // 길게 누름은 아무 일 없음
+    TEST_ASSERT_EQUAL_HEX8(want, m.settings().ignore_mask);
+    for (int k = 0; k < 2; ++k) {
+      TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, r).type);
+      want ^= kIgnoreRowBit[i];
+      TEST_ASSERT_EQUAL_HEX8(want, m.settings().ignore_mask);
+    }
+    TEST_ASSERT_EQUAL(Page::IgnoreValues, m.page());
+  }
+  for (int g = 0; g < layout::kIgnoreGroupCount; ++g) {  // 머리줄은 안 눌림
+    TEST_ASSERT_EQUAL(layout::ignoreRow(layout::kIgnoreGroupFirst[g]).y, layout::ignoreHeadY(g) + layout::kMenuHeadH);
+    TEST_ASSERT_EQUAL(ActionType::None, tap(m, Rect{4, layout::ignoreHeadY(g), 232, layout::kMenuHeadH}).type);
+  }
+  TEST_ASSERT_EQUAL(2, ignoreCount(kIgnoreDefault));
+  TEST_ASSERT_EQUAL(0, ignoreCount(0));
+  TEST_ASSERT_EQUAL(6, ignoreCount(kIgnoreAll));
 }
 
 // 제목 탭 = 일반 ↔ 개발자. 메인에서 열면 늘 일반, 하위 화면에서 뒤로 가면 들어온 쪽
@@ -301,12 +332,13 @@ void test_menu_scrolls_and_keeps_position() {
   TEST_ASSERT_EQUAL(0, m.scroll());
   drag(m, 500);  // 아래로 끌어도 0 밑으로 안 감
   TEST_ASSERT_EQUAL(0, m.scroll());
-  // 개발자 메뉴는 한 화면에 다 들어가 안 움직임
+  // 개발자 메뉴 (9줄, 304px)는 6px만 움직임. 맨 위에서도 끝 줄(재부팅)이 눌림
   tap(m, layout::kMenuTitle);
   drag(m, -1000);
-  TEST_ASSERT_EQUAL(0, m.scroll());
+  TEST_ASSERT_EQUAL(6, m.scroll());
   const Rect reboot = row(MenuItem::Reboot);
-  TEST_ASSERT_TRUE(reboot.y + reboot.h <= layout::kHeight);
+  TEST_ASSERT_EQUAL(layout::kHeight - 4, reboot.y + reboot.h - m.scroll());
+  TEST_ASSERT_TRUE(reboot.y + reboot.h / 2 < layout::kHeight);
 }
 
 // 온습도 출처 (REQ-SEN-03): 줄을 누르면 바로 저장, 같은 줄은 동작 없음, 뒤로 → 메뉴
@@ -1752,6 +1784,7 @@ int main(int, char**) {
   RUN_TEST(test_log_view_buttons_fit);
   RUN_TEST(test_menu_groups_order_and_headers);
   RUN_TEST(test_menu_title_switches_dev_menu);
+  RUN_TEST(test_ignore_values_rows_toggle);
   RUN_TEST(test_menu_scrolls_and_keeps_position);
   RUN_TEST(test_temp_source_page);
   RUN_TEST(test_display_toggle_and_steppers_save_immediately);

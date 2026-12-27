@@ -69,7 +69,7 @@ struct Snapshot {
   float scd41_temp_c = NAN, scd41_rh = NAN;
   uint32_t sen68_status = 0;  // SEN68 장치 상태 레지스터 (0 = 이상 없음)
 
-  // 전압 (PIN_ADC_5V·PIN_ADC_3V3_SENSOR 분압, 분압기 없으면(AQ_HAS_VSENSE=0) NAN). 최저·최고는 부팅 후
+  // 전압 (PIN_ADC_5V·PIN_ADC_3V3_SENSOR 분압, 무시 중이면 NAN). 최저·최고는 부팅 후 또는 무시를 푼 뒤
   float v5 = NAN, v5_min = NAN, v5_max = NAN;
   float v3v3_sensor = NAN, v3v3_min = NAN, v3v3_max = NAN;
 
@@ -104,6 +104,10 @@ struct Snapshot {
   uint32_t log_last_epoch = 0;     // 마지막으로 저장된 시각 (UTC, 없으면 0): 시각을 모를 때 시각 설정 화면의 처음 값
 
   SensorState sensors[kSensorCount] = {};  // 기본 Missing. 값 하나라도 예열 중이면 Warmup (bridge::applyWarmup)
+  // 값을 무시하는 항목 (ui::IgnoreBit, bridge::applyIgnore가 채움). 그 값들은 NAN·raw 없음·예열 없음.
+  // sensors[]·fault[]는 드라이버 상태 그대로이므로, 화면·API는 sensorIgnored를 먼저 볼 것
+  uint8_t ignored = 0;
+  bool sensorIgnored(int id) const { return id >= 0 && id < kSensorCount && ((ignored >> id) & 1u) != 0; }
   FaultKind fault[kSensorCount] = {};      // 드라이버 상태가 Error일 때 원인 (그 밖엔 None)
   // 예열 남은 초 (0 = 끝). 그동안 그 값들은 NAN (화면 "예열 2:30", API null, 기록·경고 없음)
   uint16_t warm_left_s[kWarmCount] = {};
