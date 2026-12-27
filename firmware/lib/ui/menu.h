@@ -303,7 +303,11 @@ class Menu {
   bool invertLocked() const { return invert_locked_; }
   bool panelCanApply() const { return !(panel_edit_ == panel_); }
   // 원격 제어: 허용 여부 (설정), 진행 중인 동작 (main이 그리기 전마다, 바뀌었으면 true)
-  void replaceRemoteAllowed(bool on) { remote_allowed_ = on; }
+  // chosen: 메뉴에서 정한 적 있음. 정한 적 없으면 (빌드 기본값) 지금과 같은 쪽을 눌러도 저장
+  void replaceRemoteAllowed(bool on, bool chosen) {
+    remote_allowed_ = on;
+    remote_chosen_ = chosen;
+  }
   bool remoteAllowed() const { return remote_allowed_; }
   bool setRemote(const RemoteView& v) {
     if (sameRemote(v, remote_)) return false;
@@ -387,7 +391,7 @@ class Menu {
   void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
   void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
   Tuning tuning_;
-  bool remote_allowed_ = false;
+  bool remote_allowed_ = false, remote_chosen_ = false;
   RemoteView remote_;
   PanelChoice panel_, panel_edit_;
   int panel_left_ = 0;

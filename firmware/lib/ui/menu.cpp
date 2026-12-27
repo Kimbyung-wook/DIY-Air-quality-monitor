@@ -389,11 +389,12 @@ Action Menu::onTap(int x, int y) {
       }
       break;
 
-    case Page::Remote:  // 같은 것을 누르면 동작 없음
+    case Page::Remote:  // 이미 정한 것과 같은 쪽이면 동작 없음
       if (layout::kRemoteDeny.contains(x, y) || layout::kRemoteAllow.contains(x, y)) {
         const bool on = layout::kRemoteAllow.contains(x, y);
-        if (on == remote_allowed_) break;
+        if (remote_chosen_ && on == remote_allowed_) break;
         remote_allowed_ = on;
+        remote_chosen_ = true;
         a.type = ActionType::RemoteChanged;
       } else if (remote_.n > 0 && layout::kRemoteStop.contains(x, y)) {
         a.type = ActionType::RemoteStop;

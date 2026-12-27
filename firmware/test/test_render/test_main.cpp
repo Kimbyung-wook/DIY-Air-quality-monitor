@@ -758,7 +758,7 @@ void test_save_png() {
     const int k = more ? 2 : j;
     static const char* const names[] = {"deny", "allow", "active", "all"};
     Device d;
-    d.menu.replaceRemoteAllowed(k > 0);
+    d.menu.replaceRemoteAllowed(k > 0, true);
     if (k == 2) {
       ui::RemoteView v;
       v.n = 2;

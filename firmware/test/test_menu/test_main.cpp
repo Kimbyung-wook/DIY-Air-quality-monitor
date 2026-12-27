@@ -307,7 +307,14 @@ void test_remote_control_page() {
   Menu m = at(MenuItem::Remote);
   TEST_ASSERT_FALSE(m.remoteAllowed());
   TEST_ASSERT_EQUAL_STRING("금지", remoteStateLabel(m.remoteAllowed(), m.remote()));
+  // 정한 적 없음: 지금과 같은 쪽도 저장 (빌드 기본값이 바뀌어도 누른 대로), 정한 뒤엔 같은 쪽은 동작 없음
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteDeny).type);
+  TEST_ASSERT_FALSE(m.remoteAllowed());
   TEST_ASSERT_EQUAL(ActionType::None, tap(m, kRemoteDeny).type);
+  m.replaceRemoteAllowed(true, false);  // 시험 펌웨어 기본값 = 허용
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteAllow).type);
+  TEST_ASSERT_TRUE(m.remoteAllowed());
+  m.replaceRemoteAllowed(false, true);
   TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteAllow).type);
   TEST_ASSERT_TRUE(m.remoteAllowed());
   TEST_ASSERT_EQUAL_STRING("허용", remoteStateLabel(m.remoteAllowed(), m.remote()));

@@ -295,7 +295,7 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   g_menu.replaceOffsets(cfg::offsetsOf(c));
   g_menu.replaceTuning(cfg::tuningOf(c));
   g_menu.replacePanel(cfg::panelOf(c));
-  g_menu.replaceRemoteAllowed(c.remote_allowed);
+  g_menu.replaceRemoteAllowed(cfg::remoteAllowed(c), c.remote_mode != cfg::kRemoteUnset);
   ui::ScreenPolicy p = g_screen.policy();
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
@@ -573,7 +573,7 @@ void handleAction(const ui::Action& a) {
     }
     case ui::ActionType::RemoteChanged: {  // 원격 제어 허용/금지. 금지면 app::remotePoll이 다음 loop에 모두 되돌림
       cfg::Config c = g_settings.config();
-      c.remote_allowed = g_menu.remoteAllowed();
+      c.remote_mode = g_menu.remoteAllowed() ? cfg::kRemoteAllow : cfg::kRemoteDeny;
       g_settings.change(c, false);
       break;
     }
