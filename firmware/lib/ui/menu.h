@@ -87,10 +87,10 @@ enum class MenuItem : uint8_t {
   // --- 여기부터 개발자 메뉴 (layout::kMenuDevGroup) ---
   // 센서
   Sensors,
+  SensorFn,      // 센서 값 셋을 위로 같이 (사용자 2026-12-27)
+  IgnoreValues,
   TempSource,
   I2cScan,
-  SensorFn,
-  IgnoreValues,
   // 기타
   EventLog,
   Info,

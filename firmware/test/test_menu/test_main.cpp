@@ -176,7 +176,7 @@ void test_menu_groups_order_and_headers() {
   const MenuItem normal[] = {MenuItem::Wifi, MenuItem::Token, MenuItem::Display, MenuItem::MainLayout, MenuItem::TouchCal,
                              MenuItem::Thresholds, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
   const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 3};
-  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::TempSource, MenuItem::I2cScan, MenuItem::SensorFn, MenuItem::IgnoreValues,
+  const MenuItem dev[] = {MenuItem::Sensors, MenuItem::SensorFn, MenuItem::IgnoreValues, MenuItem::TempSource, MenuItem::I2cScan,
                           MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::Reboot};
   const int dev_group[] = {4, 4, 4, 4, 4, 5, 5, 5, 5};
   const int nn = sizeof normal / sizeof normal[0], nd = sizeof dev / sizeof dev[0];
