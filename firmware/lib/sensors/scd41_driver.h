@@ -24,6 +24,18 @@
 //   공장 초기화: stop → 500ms → perform_factory_reset 0x3632 → 1200ms (§3.10.4: EEPROM 설정과 FRC·ASC 기록 지움)
 //     → 고도·ASC 다시 보내고 측정 시작. ASC는 처음부터 다시 배움 (초기 44시간)
 //   명령 NACK은 평소처럼 초기화부터 다시 (측정은 언제나 다시 시작), 결과 Failed. 결과는 측정을 다시 시작한 뒤
+//
+// 빠른 복구 (0.4.2 사용자 2026-12-27 "SCD41 빠른 복구"): 2026-12-27 기록에서 마지막 정상 측정 뒤 측정 전류가 사라지고
+// timeout만 2번, 3분 30초 동안 재시작이 없었음 (연속 3번 실패 = 2주기 + 10초 × 3을 기다림).
+//   새 값이 예정 시각(마지막으로 읽은 때 + 간격) + 여유까지 준비되지 않으면 (get_data_ready가 '아님'일 때만 판단:
+//   loop가 멈췄다 돌아와도 준비된 값이 있으면 그냥 읽음) 첫 timeout에 바로 측정을 멈추고 초기화 순서로 다시 시작
+//   (stop → 고도·ASC → start, 값·상태·예열은 그대로, 점검 기록에 restart data 1).
+//   여유 근거: 준비 확인 간격만큼 읽기가 늦어질 수 있음 (30초 모드 5초, 5초 모드 1초) + 센서 내부 시계 오차 (데이터시트에
+//   주기 오차 값이 없음 → 간격의 몇 % 수준으로 어림, 30초면 1초 안팎) → 30초 모드 10초 / 5초 모드 5초
+//   다시 시작한 뒤에도 같은 기한까지 값이 없으면 지금처럼 Error + 버스 복구 (failInit).
+//   빠른 재시작 사이는 kQuickGapMs 이상 (그 안의 멈춤은 예전 규칙: 2주기 + 10초 timeout 3번)
+//   의도된 멈춤(FRC·자가 진단·공장 초기화·간격·고도·ASC 바꿈)은 측정 루프 밖이라 해당 없음 (다시 시작하면 기한도 새로).
+//   다른 센서 기능(SHT45 가열 등) 중에는 SensorHub가 holdQuick으로 미룸
 #pragma once
 
 #include "driver_base.h"
@@ -95,6 +107,18 @@ class Scd41Driver : public DriverBase {
   FrcRequest forceRecalibration(uint16_t ref_ppm, uint32_t now);
   const FrcResult& frcResult() const { return frc_; }
   uint32_t measuringSinceMs() const { return measure_start_ms_; }
+
+  // 빠른 복구 (위 머리말)
+  static const uint32_t kQuickMarginLowPowerMs = 10000;
+  static const uint32_t kQuickMarginFastMs = 5000;
+  static const uint32_t kQuickGapMs = 300000;  // 빠른 재시작 사이 최소 5분
+  uint32_t quickDeadlineMs() const { return intervalMs() + (low_power_ ? kQuickMarginLowPowerMs : kQuickMarginFastMs); }
+  uint32_t quickRestarts() const { return quick_restarts_; }  // 부팅 뒤 횟수 (SensorHub가 restart 사건 data 1로)
+  // 지금은 빠른 재시작하지 않음 (다른 센서 기능 중, SensorHub가 poll마다). 기한은 미룬 끝부터 다시 셈
+  void holdQuick(uint32_t now) {
+    hold_ms_ = now;
+    held_ = true;
+  }
   bool measuring() const { return step_ >= kIdle && step_ <= kMeasureRead; }
 
  private:
@@ -128,6 +152,14 @@ class Scd41Driver : public DriverBase {
   static const uint8_t kWarmReads = 2;  // 첫 값 약 30초(§3.9 p.15) + 한 주기 ≈ 응답 시간 τ63 60 s (Table 1 p.3)
   uint32_t last_data_ms_ = 0;
   FrcResult frc_;
+  // 빠른 복구
+  bool quickLate(uint32_t now) const;
+  uint32_t quick_restarts_ = 0;
+  uint32_t last_quick_ms_ = 0;
+  bool quick_restart_ = false;  // 지금 초기화 순서가 빠른 재시작 (kStarted에서 값·상태·예열 유지)
+  bool quick_waiting_ = false;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
+  bool held_ = false;
+  uint32_t hold_ms_ = 0;
 };
 
 }  // namespace sensors

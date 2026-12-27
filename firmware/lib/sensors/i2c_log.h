@@ -15,7 +15,7 @@ enum class I2cEv : uint8_t {
   Fan,      // SEN68 팬 세정: data = I2cFanEv
   Status,   // SEN68 상태 레지스터 바뀜: data = packStatus (비트 0~14 그대로, 15 = 비트 21 팬 속도 경고)
   Mode,     // 점검 간격 바뀜: arg = 빠른 이유 비트 (1 = 문제, 2 = SEN68 팬 세정 구간), data = 간격 ms (500·60000)
-  Restart,  // 드라이버가 초기화부터 다시 (응답하던 센서): arg = Id
+  Restart,  // 드라이버가 초기화부터 다시 (응답하던 센서): arg = Id, data = 1 SCD41 빠른 복구 (0.4.2) / 0 그 밖
   State,    // 센서 상태 바뀜: arg = Id (ZE07 포함), data = sensors::State (다시 정상이 된 시각 = Ok로 바뀐 줄)
   Line,     // 쉬는 버스에서 선 LOW 시작·풀림: arg = 0 SDA / 1 SCL, data = 1 LOW 시작 / 0 풀림
   Boot,     // 첫 항목: arg = 리셋 이유(esp_reset_reason 값), data = 부팅 횟수 하위 16비트
