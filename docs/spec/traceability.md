@@ -138,11 +138,11 @@
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-PWR-01 | DES-PWR-01 | DEC-PWR-02 | — | R | VER-PWR-01 (R) | 설계 (하드웨어 미조립) |
-| REQ-PWR-02 | DES-PWR-01, DES-PWR-04 | — | — | M: 5V 최저값 | VER-PWR-02 (M) | 미검증 (실측 필요) |
+| REQ-PWR-02 | DES-PWR-01, DES-PWR-04 | — | — | M: 5V 최저값 | VER-PWR-02 (M) | 미검증 (실측 필요)[^pwr02-v5] |
 | REQ-PWR-03 | DES-PWR-02 | DEC-PWR-06 | — | M | VER-PWR-03 (M) | 미검증 (실측 필요) |
 | REQ-PWR-04 | DES-PWR-03 | DEC-PWR-01, DEC-PCB-17 | lib/power_monitor, src/power/voltage | test_power | VER-PWR-04 (T·M) | 구현 · 실물 미확인[^pwr-04] |
 | REQ-PWR-05 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-05 (T) | 구현 · 실물 미확인 |
-| REQ-PWR-06 | DES-PWR-03 | — | lib/power_monitor | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
+| REQ-PWR-06 | DES-PWR-03 | DEC-PWR-09 | lib/power_monitor (5V 경고 4.60V, e056b7e) | test_power | VER-PWR-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-PWR-07 | DES-PWR-03 | — | lib/power_monitor, lib/settings, lib/api | test_power, test_api | VER-PWR-07 (T) | 구현 · 실물 미확인 |
 | REQ-PWR-08 | DES-PWR-01 | DEC-PWR-08, DEC-PWR-06, DEC-PCB-04 | — | H | VER-PWR-08 (H·R) | 설계 (v2 보드 USB-C, 조립 전) |
 | REQ-PWR-90 | — | — | — | — | — | 폐기 → REQ-PWR-01 |
@@ -445,5 +445,6 @@
 [^ui-52-rename]: 2026-12-25 통신 둘째 줄 이름 'API 토큰' → '허브 연결' (9f49a7f, REQ-UI-62)은 기기 확인 전. 분류·순서는 그대로.
 [^data-12]: 2026-12-06 NodeMCU-32S fw 0.3.3 (OTA 장입, 사용자): `fw` "0.3.3", `free_heap` 81,084 / `heap_total` 272,592 B (8비트 힙), `free_heap_min_boot` 72,288, `heap_max_block` 73,716, `watchdog_count` 36 그대로, `net.http_fail` 0. 힙 하한 40KB는 부팅 직후 충족, 24시간 최소는 미확인. 이 펌웨어 OTA 1회 성공. 보관 끝까지 끌기·1시간 기록 재부팅 유지 미확인. 0.3.2 때 근거는 [^data-11].
 [^data-11]: 2026-12-06 NodeMCU-32S fw 0.3.2 (USB 16:47): `free_heap` 65,000 (8비트 힙), `heap_max_block` 59,380, `hist_iram_bytes` 43,200 (10분·1시간 단), 5분 관찰 `watchdog_count` 36 그대로·`net.http_fail` 0, OTA 1회 성공 (사용자 16:50). 24시간 최소 40KB·10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 0.3.1 때 근거는 [^data-10].
+[^pwr02-v5]: VER-PWR-02 참고 (2026-12-27, [docs/measurements/2026-12-27-v5-drop.md](../measurements/2026-12-27-v5-drop.md)): 빵판 보드 aqmon-f9d0, **컴퓨터 USB**에서 보드 5V 핀 4.704V (USB 입력 5.057V, 사용자 멀티미터) → 수용 기준 ≥ 4.75V에 못 미침. 5V 2A 어댑터로는 아직 안 잼, 최대 부하 순간 (오실로스코프)도 안 잼. 판정은 그 뒤. 경고 기준만 4.60V로 바꿈 (DEC-PWR-09)
 [^data-10]: 2026-12-06 NodeMCU-32S fw 0.3.1: `free_heap` 59,684 / `heap_total` 301,988 B, 24시간 최소 59,684·최대 62,412 (부팅 직후). 힙 하한 40KB (사용자 2026-12-06): 24시간 최소 40KB 이상은 미확인, 0.3.1은 OTA 실패 (8비트 힙 부족, DEC-SYS-03). 10분 60분·1시간 6시간 끌기·1시간 기록 재부팅 유지는 미확인. 옛 REQ-DATA-09 때 근거는 [^data-08].
 [^ui-48-dev]: 2026-12-12 doc-sync 대조로 고침: 전에는 "실물 부분 확인 (NodeMCU-32S)"였으나 근거가 옛 REQ-UI-03 때 2026-12-03 확인뿐 ([^ui-03], 배치·글자 크기가 바뀌기 전). REQ-UI-48 배치 (2026-12-05)·굵게 → 보통 14는 기기에서 본 기록이 없음 (VERIFY_LOG).
