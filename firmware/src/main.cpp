@@ -13,7 +13,8 @@
 //   AQ_HAS_VSENSE=0         전압 핀(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)을 읽지 않음. 기본 1 = 늘 읽고,
 //                           분압기가 없으면 개발자 메뉴 › 센서 값 무시로 가림 (기본 무시, 사용자 2026-12-27)
 //
-// 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움
+// 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
+//   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -27,12 +28,18 @@
 #include "app/evlog_ctl.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
+#include "app/tft_ctl.h"
+#include "app/uncorrected.h"
 #include "board.h"
 #include "config.h"
+#include "config_offsets.h"
+#include "config_tuning.h"
 #include "display/lgfx_config.h"
 #include "display/ota_box.h"
 #include "display/screens.h"
 #include "graph_history.h"
+#include "offset_bridge.h"
+#include "offset_view.h"
 #include "minmax_window.h"
 #include "items.h"
 #include "menu.h"
@@ -166,13 +173,26 @@ void fillDemo(ui::Snapshot& s) {
 
 sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B9 0.3.1, collect에서 표본)
 
+bridge::Uncorrected g_uncorrected;  // 보정 전 값 (app::uncorrected, collect가 채움)
+
+}  // namespace
+
+const bridge::Uncorrected& app::uncorrected() { return g_uncorrected; }
+
+namespace {
+
 // 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
   const uint8_t ignore = g_settings.config().ui.ignore_mask;
-  bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
-  bridge::applyWarmup(hub().readings(), &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
-  bridge::applyVocMean(hub().readings(), &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
+  // 보정 오프셋은 여기 한 곳 (0.4.2): 이 스냅샷을 화면·API·그래프·허브·경고가 같이 씀. 드라이버 값은 보정 전 그대로
+  sensors::Readings r = hub().readings();
+  bridge::applyOffsets(&r, bridge::offsetsOf(g_settings.config()), &g_uncorrected);
+  g_uncorrected.v5 = g_v5.rawValue();
+  g_uncorrected.v3v3_sensor = g_v33.rawValue();
+  bridge::fillSnapshot(r, &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
+  bridge::applyWarmup(r, &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
+  bridge::applyVocMean(r, &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();
@@ -270,12 +290,18 @@ void wakeAndShowBlocking(Draw draw) {
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   const ui::Settings& st = c.ui;
   g_menu.replaceSettings(st);
+  g_menu.replaceOffsets(cfg::offsetsOf(c));
+  g_menu.replaceTuning(cfg::tuningOf(c));
+  g_menu.replacePanel(cfg::panelOf(c));
   ui::ScreenPolicy p = g_screen.policy();
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
   g_screen.setPolicy(p);
-  g_v5.setScale(c.v5_scale);
-  g_v33.setScale(c.v33_scale);
+  g_v5.setOffsetMv(c.v5_offset_mv);  // 전압 보정 오프셋 (0.4.2, 옛 배율은 load에서 옮김)
+  g_v33.setOffsetMv(c.v33_offset_mv);
+  // 측정 설정 (0.4.2): 전압 경고 기준 (화면·그래프 선·메인 상태 점이 power::v5Low 등으로 씀), 표본 간격
+  power::setLimits(c.v5_low_mv, c.v33_low_mv, c.v33_high_mv);
+  vsense::setSampleMs(static_cast<uint32_t>(c.volt_sample_ms), millis(), g_v5, g_v33, g_volt_raw);
   if (old != nullptr) {  // 전압 무시를 풀면 최저·최고를 그때부터 다시
     const uint8_t used_now = old->ui.ignore_mask & ~st.ignore_mask;
     if (used_now & ui::kIgnoreV5) g_v5.resetMinMax();
@@ -289,6 +315,11 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   // SCD41 간격·ASC: 같은 값이면 아무 일 없음 (바뀔 때만 측정을 멈추고 다시 시작)
   if (old == nullptr || old->ui.scd41_fast != st.scd41_fast) hub().setScd41Fast(st.scd41_fast);
   if (old == nullptr || old->ui.scd41_asc != st.scd41_asc) hub().setScd41Asc(st.scd41_asc);
+  // 측정 설정 (0.4.2): 같은 값이면 아무 일 없음. 바꾸면 바로 (SHT45 다음 측정, 다음 I2C 점검이 새 간격 안에)
+  const uint32_t now_ms = millis();
+  hub().setSht45PeriodMs(static_cast<uint32_t>(c.sht45_period_s) * 1000, now_ms);
+  hub().setI2cPatrol(static_cast<uint32_t>(c.i2c_patrol_s) * 1000, static_cast<uint32_t>(c.i2c_patrol_fast_ms), now_ms);
+  hub().setScd41Recover(c.scd41_recover);
   // I2C 속도 (메뉴 I2C 상태/설정, 사용자 2026-12-26): loop 안이라 진행 중인 전송 없음 → 바로 Wire.setClock.
   // 버스 복구·선 점검 뒤 Wire를 다시 열 때도 이 값 (WireBus::hz)
   const uint32_t hz = sensors::i2cHzFor(st.i2c_khz), was = sensors::i2cHz();
@@ -449,7 +480,7 @@ void factoryReset() {
   g_lcd.setFont(screen::fontLabel());
   g_lcd.setTextDatum(lgfx::middle_center);
   g_lcd.drawString("공장 초기화 중...", screen::kWidth / 2, screen::kHeight / 2);
-  storage::factoryReset(g_settings.config().v5_scale, g_settings.config().v33_scale);
+  storage::factoryReset(g_settings.config().v5_offset_mv, g_settings.config().v33_offset_mv);
   delay(300);
   ESP.restart();
 }
@@ -524,6 +555,22 @@ void handleAction(const ui::Action& a) {
       g_settings.change(c, false);
       break;
     }
+    case ui::ActionType::OffsetsChanged: {
+      cfg::Config c = g_settings.config();
+      cfg::setOffsets(c, g_menu.offsets());
+      g_settings.change(c, false);
+      break;
+    }
+    case ui::ActionType::TuningChanged: {  // SCD41 간격만 ui 설정에 있음
+      cfg::Config c = g_settings.config();
+      c.ui = g_menu.settings();
+      cfg::setTuning(c, g_menu.tuning());
+      g_settings.change(c, false);
+      break;
+    }
+    // 화면 칩: 저장하고 재부팅 → 확인 화면 [유지]. 30초 안에 안 누르면 app/tft_ctl이 되돌림
+    case ui::ActionType::ApplyPanel: app::tftRequestChange(a.panel.panel, a.panel.invert); break;
+    case ui::ActionType::KeepPanel: app::tftConfirm(); break;
     case ui::ActionType::RunFrc: {
       // 확인 화면 [실행] 2초 누름에서만 옴
       const sensors::FrcRequest r = hub().forceRecalibration(static_cast<uint16_t>(a.frc_ppm), now);
@@ -631,12 +678,14 @@ void pollSerial() {
       power::Channel& ch5 = five ? g_v5 : g_v33;
       if (ch5.calibrateTo(v)) {
         cfg::Config c = g_settings.config();
-        (five ? c.v5_scale : c.v33_scale) = ch5.scale();
+        (five ? c.v5_offset_mv : c.v33_offset_mv) = ch5.offsetMv();  // 잰 값 − 보정 전 값
         g_settings.change(c, true);
-        Serial.printf("[vsense] %s 보정 배율 %.4f\n", five ? "5V" : "3.3V", static_cast<double>(ch5.scale()));
+        Serial.printf("[vsense] %s 보정 오프셋 %+d mV\n", five ? "5V" : "3.3V", ch5.offsetMv());
       } else {
-        Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 20% 넘게 다름)");
+        Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
+    } else if (strcmp(line, "tft auto") == 0) {
+      app::tftResetAuto();
     } else if (strcmp(line, "hist-erase") == 0) {
       storage::historyErase();
       Serial.println("[hist] 기록 파일 지움 (재부팅하면 빈 그래프)");
@@ -670,8 +719,12 @@ void sampleHistory(uint32_t now) {
     lv = &shown;
   }
   // 학습 중(VOC·NOx)은 경고 판정 안 함 (DEC-SEN-10). 예열 중은 값이 NAN이라 저절로 빠짐
-  for (int i = 0; i < ui::kItemCount; ++i)
-    g_levels.update(i, ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i), g_settings.config().ui.thr[i]);
+  // CO는 보정 전·후 중 높은 값 (음의 오프셋이 CO 경고를 늦추지 않게, 0.4.2)
+  for (int i = 0; i < ui::kItemCount; ++i) {
+    float v = ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i);
+    if (i == ui::kCo) v = bridge::coAlertValue(v, g_uncorrected);
+    g_levels.update(i, v, g_settings.config().ui.thr[i]);
+  }
 
   // FRC 결과 기록 (메뉴·API 공통)
   const sensors::FrcResult& r = hub().frcResult();
@@ -741,6 +794,7 @@ screen::BeatView beatView(uint32_t now) {
     v.held_end_ms[i] = hold.end_ms[i];
   }
   v.ignored = g_settings.config().ui.ignore_mask;
+  v.sht45_period_ms = static_cast<uint32_t>(g_settings.config().sht45_period_s) * 1000;  // 측정 설정
   v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
   return v;
 }
@@ -789,6 +843,11 @@ void updateScreen(uint32_t now) {
   const cfg::Config& conf = g_settings.config();
   const ui::SleepSchedule sched = ui::sleepScheduleOf(conf.ui);
   const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), conf.tz_offset_min);
+  // 화면 칩을 바꾸고 재부팅한 뒤: 확인 화면을 띄우고 [유지]나 되돌림까지 화면을 켜 둠 (0.4.2)
+  g_menu.setPanelLocked(app::tftPanelLocked(), app::tftInvertLocked());
+  const bool panel_wait = app::tftConfirmWaiting();
+  if (panel_wait) g_screen.onUserInput(now);
+  if (g_menu.setPanelConfirm(panel_wait ? static_cast<int>(app::tftConfirmLeftS(now)) : 0)) g_dirty = true;
   g_screen.update(now, sleeping);
 
   // OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐)
@@ -850,6 +909,9 @@ void updateScreen(uint32_t now) {
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       ctx.beat = beatView(now);
       ctx.voltage = &g_volts;
+      static float offset_raw[ui::kOffsetItems];
+      bridge::offsetRawView(g_uncorrected, s, offset_raw);  // 보정 편집 화면의 센서 값
+      ctx.offset_raw = offset_raw;
       ctx.log_rows = logRowsFor(now);
       g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
       const uint32_t t0 = micros();
@@ -875,7 +937,11 @@ void setup() {
   // 리셋 이유 (5V 강하로 재부팅되면 brownout) → NVS 횟수, /api/info
   g_boot = storage::recordBoot(static_cast<int>(esp_reset_reason()));
 
-  g_lcd.detectPanel();
+  // 설정 (NVS): 화면 칩·색 반전 설정이 있어 화면 켜기 전에 읽음 (0.4.2)
+  g_settings.load(AQ_BRINGUP_ALWAYS_ON != 0);
+  const cfg::Config& conf = g_settings.config();
+
+  g_lcd.detectPanel(conf.tft_panel, conf.tft_invert);
   g_lcd.init();
   g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
   setBacklight(0);
@@ -902,9 +968,8 @@ void setup() {
                 static_cast<unsigned long>(g_lcd.rddid()), static_cast<unsigned long>(g_lcd.rddst()),
                 ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), AQ_TFT_ROTATION);
 
-  // 설정 (NVS)
-  g_settings.load(AQ_BRINGUP_ALWAYS_ON != 0);
-  const cfg::Config& conf = g_settings.config();
+  Serial.printf("[tft] 설정 칩 %d%s, invert %d%s\n", conf.tft_panel, app::tftPanelLocked() ? " (빌드 고정, 안 씀)" : "",
+                conf.tft_invert, app::tftInvertLocked() ? " (빌드 고정, 안 씀)" : "");
   g_menu = ui::Menu(conf.ui);
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
@@ -934,6 +999,10 @@ void setup() {
   hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
   hc.scd41_low_power = !conf.ui.scd41_fast;
   hc.scd41_asc = conf.ui.scd41_asc;
+  hc.sht45_period_ms = static_cast<uint32_t>(conf.sht45_period_s) * 1000;  // 측정 설정 (0.4.2)
+  hc.i2c_patrol_ms = static_cast<uint32_t>(conf.i2c_patrol_s) * 1000;
+  hc.i2c_patrol_fast_ms = static_cast<uint32_t>(conf.i2c_patrol_fast_ms);
+  hc.scd41_recover = conf.scd41_recover;
   hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
   hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
@@ -959,6 +1028,7 @@ void setup() {
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
+  app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
   enableLoopWDT();                 // loop가 5초 넘게 막히면 재부팅 (리셋 이유 task_wdt로 기록)
 }
 
@@ -975,6 +1045,7 @@ void loop() {
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
+  app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();

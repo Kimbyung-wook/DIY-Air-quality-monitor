@@ -53,6 +53,7 @@ void Scd41Driver::setAsc(bool on) {
 
 void Scd41Driver::restart() {
   step_ = kStop;
+  quick_restart_ = quick_waiting_ = false;  // 초기화부터 다시 = 보통 순서 (예열부터)
   if (op_ != Op::None) {  // 동작 도중 초기화부터 다시 → 실패 (초기화 순서가 측정을 다시 시작)
     op_result_ = OpResult::Failed;
     if (op_ == Op::SelfTest && !op_failed_) op_detail_ = kSelfTestNoAnswer;
@@ -95,6 +96,13 @@ FrcRequest Scd41Driver::forceRecalibration(uint16_t ref_ppm, uint32_t now) {
 void Scd41Driver::clearValues() {
   out_.co2_ppm = NAN;
   out_.scd41_temp_c = out_.scd41_rh = NAN;
+}
+
+// 기한: 마지막으로 읽은 때(다시 시작했으면 시작한 때) 또는 미룬 끝 중 늦은 쪽 + 간격 + 여유
+bool Scd41Driver::quickLate(uint32_t now) const {
+  uint32_t base = last_data_ms_;
+  if (held_ && static_cast<int32_t>(hold_ms_ - base) > 0) base = hold_ms_;
+  return timeReached(now, base + quickDeadlineMs());
 }
 
 void Scd41Driver::measureFail(uint32_t now, Xfer x) {
@@ -172,6 +180,13 @@ void Scd41Driver::poll(uint32_t now) {
         op_ = Op::None;
       }
       measure_start_ms_ = now;
+      last_data_ms_ = now;
+      if (quick_restart_) {  // 빠른 재시작: 값·상태·예열 그대로 (센서는 계속 켜져 있었음), 다음 값을 기다림
+        quick_restart_ = false;
+        step_ = kIdle;
+        return waitMs(now, low_power_ ? 5000 : 1000);
+      }
+      quick_waiting_ = false;
       reads_since_start_ = 0;
       // 예열: 두 번째 유효 값까지 (저전력 약 60초). 끝 시각은 어림, 두 번째 값이 오면 바로 끝 (DEC-SEN-10)
       out_.warm_until_ms[kWarmCo2] = warmStamp(now + kWarmReads * intervalMs() + 5000);
@@ -204,6 +219,22 @@ void Scd41Driver::poll(uint32_t now) {
       x = readWords(bus_, kAddr, &w, 1);
       if (x != Xfer::Ok) return measureFail(now, x);
       if (!sensirion_data::scd4xReady(w)) {
+        if (quick_on_ && quickLate(now)) {
+          if (quick_waiting_) {  // 다시 시작했는데도 값 없음 → 지금처럼 Error + 버스 복구
+            quick_waiting_ = false;
+            countTimeout();
+            return failInit(now);
+          }
+          if (quick_restarts_ == 0 || timeReached(now, last_quick_ms_ + kQuickGapMs)) {
+            countTimeout();
+            ++stats_.restarts;
+            ++quick_restarts_;
+            last_quick_ms_ = now;
+            quick_restart_ = quick_waiting_ = true;
+            step_ = kStop;  // stop → 고도·ASC → start (초기화 순서, NACK이면 failInit)
+            return;
+          }
+        }
         step_ = kIdle;
         return waitMs(now, low_power_ ? 5000 : 1000);
       }
@@ -223,6 +254,7 @@ void Scd41Driver::poll(uint32_t now) {
       out_.raw.updated_ms[kScd41] = now ? now : 1;
       noteOk();
       last_data_ms_ = now;
+      quick_waiting_ = false;
       if (v.co2_ppm != 0) {  // 0 = 아직 유효하지 않음 (첫 측정 직후)
         out_.co2_ppm = static_cast<float>(v.co2_ppm);
         if (reads_since_start_ < kWarmReads && ++reads_since_start_ >= kWarmReads) out_.warm_until_ms[kWarmCo2] = 0;

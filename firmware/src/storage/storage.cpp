@@ -348,7 +348,7 @@ bool saveLastEpoch(uint32_t epoch) {
   return ok;
 }
 
-bool factoryReset(float v5_scale, float v33_scale) {
+bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
   bool ok = true;
   Preferences p;
   if (p.begin("aqcfg", false)) {
@@ -367,8 +367,8 @@ bool factoryReset(float v5_scale, float v33_scale) {
   evlog::Logger::wipe(evlogIo(), evlogStore());  // 점검 기록 파일·켬 상태 (NVS "aqevlog")
   // 전압 보정만 남긴 새 설정 (Wi-Fi·토큰 없음 → 다음 부팅은 설정 모드)
   cfg::Config c;
-  c.v5_scale = v5_scale;
-  c.v33_scale = v33_scale;
+  c.v5_offset_mv = v5_offset_mv;  // 0.4.2: 옛 배율 대신 오프셋 (배율은 부팅 때 이미 옮김 → 1)
+  c.v33_offset_mv = v33_offset_mv;
   ok = saveConfig(c) && ok;
   Serial.printf("[reset] 공장 초기화 %s (터치·전압 보정은 유지)\n", ok ? "OK" : "일부 실패");
   return ok;

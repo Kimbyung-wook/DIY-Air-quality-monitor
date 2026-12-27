@@ -6,6 +6,7 @@
 #include <initializer_list>
 
 #include "config.h"
+#include "tft_choice.h"
 #include "aq_util.h"  // crc32
 
 using namespace cfg;
@@ -86,7 +87,60 @@ Config allChanged() {
   c.ui.scd41_asc = false;
   c.ui.i2c_khz = 25;  // 0.4.1 (사용자 2026-12-26)
   c.ui.ignore_mask = ui::kIgnoreScd41 | ui::kIgnoreZe07;  // 0.4.1 (사용자 2026-12-27)
+  c.v5_offset_mv = -71;  // 0.4.2 보정 오프셋 (사용자 2026-12-27)
+  c.v33_offset_mv = 118;
+  c.sht45_temp_offset_c = -0.75f;
+  c.scd41_temp_offset_c = 1.25f;
+  c.sht45_rh_offset = 2.5f;
+  c.sen68_rh_offset = -3.0f;
+  c.scd41_rh_offset = 19.5f;
+  c.co2_offset_ppm = -40;
+  c.pm_offset_ugm3 = 1.5f;
+  c.hcho_offset_ppb = 12;
+  c.co_offset_ppm = -0.5f;
+  c.volt_sample_ms = 500;  // 0.4.2 측정 설정 (사용자 2026-12-27)
+  c.v5_low_mv = 4500;
+  c.v33_low_mv = 3150;
+  c.v33_high_mv = 3450;
+  c.sht45_period_s = 30;
+  c.i2c_patrol_s = 300;
+  c.i2c_patrol_fast_ms = 5000;
+  c.scd41_recover = false;
+  c.tft_panel = kTftSt7789;
+  c.tft_invert = kTftInvertOn;
+  c.tft_try = 2;
+  c.tft_prev_panel = kTftIli9341;
+  c.tft_prev_invert = kTftInvertOff;
   return c;
+}
+
+// 옛 저장값에 없는 0.4.2 보정 오프셋을 기본 0으로
+void zeroOffsets(Config* c) {
+  const Config d;
+  c->volt_sample_ms = d.volt_sample_ms;  // 측정 설정도 0.4.2 (옛 저장값엔 없음 → 기본)
+  c->v5_low_mv = d.v5_low_mv;
+  c->v33_low_mv = d.v33_low_mv;
+  c->v33_high_mv = d.v33_high_mv;
+  c->sht45_period_s = d.sht45_period_s;
+  c->i2c_patrol_s = d.i2c_patrol_s;
+  c->i2c_patrol_fast_ms = d.i2c_patrol_fast_ms;
+  c->scd41_recover = d.scd41_recover;
+  c->tft_panel = d.tft_panel;
+  c->tft_invert = d.tft_invert;
+  c->tft_try = d.tft_try;
+  c->tft_prev_panel = d.tft_prev_panel;
+  c->tft_prev_invert = d.tft_prev_invert;
+  c->v5_offset_mv = d.v5_offset_mv;
+  c->v33_offset_mv = d.v33_offset_mv;
+  c->sht45_temp_offset_c = d.sht45_temp_offset_c;
+  c->scd41_temp_offset_c = d.scd41_temp_offset_c;
+  c->sht45_rh_offset = d.sht45_rh_offset;
+  c->sen68_rh_offset = d.sen68_rh_offset;
+  c->scd41_rh_offset = d.scd41_rh_offset;
+  c->co2_offset_ppm = d.co2_offset_ppm;
+  c->pm_offset_ugm3 = d.pm_offset_ugm3;
+  c->hcho_offset_ppb = d.hcho_offset_ppb;
+  c->co_offset_ppm = d.co_offset_ppm;
 }
 
 // 골든 바이트 (REQ-DATA-06 설정 유지: 저장 형식 고정). …V1 = 리팩토링 B 시점(커밋 8afae10)의 serialize 결과 그대로
@@ -280,8 +334,69 @@ const uint8_t kGoldenChangedV5[361] = {
 };
 
 // 0.4.1 앞의 형식 (태그 26·27 없음): 이미 기기에 저장된 값
-// 지금 형식 (0.4.1 태그 29 센서 값 무시까지)
-const uint8_t kGoldenDefault[303] = {
+// 지금 형식 (0.4.2 태그 0x40~0x4A 보정 오프셋, 0x4B~0x57 측정 설정까지. 0.4.2는 아직 배포 전이라 옛 판 없음)
+const uint8_t kGoldenDefault[412] = {
+    0x41, 0x51, 0x43, 0x46, 0x01, 0x91, 0x01, 0x01, 0x01, 0x00, 0x02, 0x02, 0x3C, 0x00, 0x03, 0x02,
+    0x1E, 0x00, 0x04, 0x02, 0x00, 0x00, 0x05, 0x04, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x08, 0x02,
+    0x00, 0x00, 0x09, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C, 0x04, 0x00, 0x00, 0x80, 0x3F, 0x0D, 0x04,
+    0x00, 0x00, 0x80, 0x3F, 0x0E, 0x01, 0x00, 0x0F, 0x02, 0x64, 0x05, 0x10, 0x02, 0xA4, 0x01, 0x11,
+    0x02, 0x0A, 0x00, 0x12, 0x02, 0x1C, 0x02, 0x13, 0x02, 0x07, 0x00, 0x14, 0x01, 0x00, 0x15, 0x04,
+    0x03, 0x04, 0x07, 0x09, 0x16, 0x01, 0x00, 0x17, 0x02, 0x1E, 0x00, 0x18, 0x01, 0x01, 0x19, 0x01,
+    0x01, 0x1A, 0x01, 0x00, 0x1B, 0x01, 0x01, 0x1C, 0x01, 0x00, 0x1D, 0x01, 0x30, 0x20, 0x11, 0x03,
+    0x00, 0x00, 0x90, 0x41, 0x00, 0x00, 0xE0, 0x41, 0x00, 0x00, 0x80, 0x41, 0x00, 0x00, 0x00, 0x42,
+    0x21, 0x11, 0x03, 0x00, 0x00, 0xF0, 0x41, 0x00, 0x00, 0x8C, 0x42, 0x00, 0x00, 0xA0, 0x41, 0x00,
+    0x00, 0xA0, 0x42, 0x22, 0x11, 0x00, 0x00, 0x00, 0x48, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x96, 0x42, 0x00, 0x00, 0x00, 0x00, 0x23, 0x11, 0x00, 0x00, 0x00, 0x7A, 0x44, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x00, 0xFA, 0x44, 0x00, 0x00, 0x00, 0x00, 0x24, 0x11, 0x00, 0x00, 0x00, 0x48, 0x42,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x96, 0x42, 0x00, 0x00, 0x00, 0x00, 0x25, 0x11, 0x00, 0x00,
+    0x00, 0x20, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xC8, 0x41, 0x00, 0x00, 0x00, 0x00, 0x26,
+    0x11, 0x00, 0x00, 0x00, 0xC8, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x16, 0x43, 0x00, 0x00,
+    0x00, 0x00, 0x27, 0x11, 0x00, 0x00, 0x00, 0x16, 0x43, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x7A,
+    0x43, 0x00, 0x00, 0x00, 0x00, 0x28, 0x11, 0x00, 0x00, 0x00, 0xA0, 0x41, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x16, 0x43, 0x00, 0x00, 0x00, 0x00, 0x29, 0x11, 0x00, 0x00, 0x00, 0xA2, 0x42, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x2B, 0x43, 0x00, 0x00, 0x00, 0x00, 0x40, 0x02, 0x00, 0x00, 0x41,
+    0x02, 0x00, 0x00, 0x42, 0x04, 0x00, 0x00, 0x00, 0x00, 0x43, 0x04, 0x00, 0x00, 0x00, 0x00, 0x44,
+    0x04, 0x00, 0x00, 0x00, 0x00, 0x45, 0x04, 0x00, 0x00, 0x00, 0x00, 0x46, 0x04, 0x00, 0x00, 0x00,
+    0x00, 0x47, 0x02, 0x00, 0x00, 0x48, 0x04, 0x00, 0x00, 0x00, 0x00, 0x49, 0x02, 0x00, 0x00, 0x4A,
+    0x04, 0x00, 0x00, 0x00, 0x00, 0x4B, 0x02, 0x64, 0x00, 0x4C, 0x02, 0xF8, 0x11, 0x4D, 0x02, 0x80,
+    0x0C, 0x4E, 0x02, 0x48, 0x0D, 0x4F, 0x02, 0x02, 0x00, 0x50, 0x02, 0x3C, 0x00, 0x51, 0x02, 0xF4,
+    0x01, 0x52, 0x01, 0x01, 0x53, 0x02, 0x00, 0x00, 0x54, 0x02, 0x00, 0x00, 0x55, 0x02, 0x00, 0x00,
+    0x56, 0x02, 0x00, 0x00, 0x57, 0x02, 0x00, 0x00, 0x9B, 0x2A, 0xB6, 0xDA,
+};
+const uint8_t kGoldenChanged[476] = {
+    0x41, 0x51, 0x43, 0x46, 0x01, 0xD1, 0x01, 0x01, 0x01, 0x01, 0x02, 0x02, 0x50, 0x00, 0x03, 0x02,
+    0x78, 0x00, 0x04, 0x02, 0x96, 0x00, 0x05, 0x04, 0x00, 0x00, 0xC0, 0xBF, 0x07, 0x0C, 0x31, 0x39,
+    0x32, 0x2E, 0x31, 0x36, 0x38, 0x2E, 0x30, 0x2E, 0x31, 0x30, 0x08, 0x02, 0x4C, 0x9A, 0x09, 0x20,
+    0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66,
+    0x30, 0x31, 0x32, 0x33, 0x34, 0x35, 0x36, 0x37, 0x38, 0x39, 0x61, 0x62, 0x63, 0x64, 0x65, 0x66,
+    0x0A, 0x09, 0x68, 0x6F, 0x6D, 0x65, 0x2D, 0x32, 0x2E, 0x34, 0x47, 0x0B, 0x0B, 0x70, 0x61, 0x73,
+    0x73, 0x77, 0x6F, 0x72, 0x64, 0x31, 0x32, 0x33, 0x0C, 0x04, 0x5C, 0x8F, 0x82, 0x3F, 0x0D, 0x04,
+    0xEC, 0x51, 0x78, 0x3F, 0x0E, 0x01, 0x01, 0x0F, 0x02, 0x46, 0x05, 0x10, 0x02, 0x9A, 0x01, 0x11,
+    0x02, 0x0F, 0x00, 0x12, 0x02, 0xD4, 0xFE, 0x13, 0x02, 0x0E, 0x00, 0x14, 0x01, 0x01, 0x15, 0x04,
+    0x02, 0x05, 0x08, 0x06, 0x16, 0x01, 0x02, 0x17, 0x02, 0x78, 0x00, 0x18, 0x01, 0x00, 0x19, 0x01,
+    0x00, 0x1A, 0x01, 0x01, 0x1B, 0x01, 0x00, 0x1C, 0x01, 0x19, 0x1D, 0x01, 0x0A, 0x20, 0x11, 0x03,
+    0x00, 0x00, 0x98, 0x41, 0x00, 0x00, 0xD8, 0x41, 0x00, 0x00, 0x70, 0x41, 0x00, 0x00, 0x04, 0x42,
+    0x21, 0x11, 0x02, 0x00, 0x00, 0x0C, 0x42, 0x00, 0x00, 0x82, 0x42, 0x00, 0x00, 0x20, 0x42, 0x00,
+    0x00, 0x70, 0x42, 0x22, 0x11, 0x00, 0x00, 0x00, 0x20, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+    0x8C, 0x42, 0x00, 0x00, 0x00, 0x00, 0x23, 0x11, 0x00, 0x00, 0x00, 0x61, 0x44, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x80, 0xBB, 0x44, 0x00, 0x00, 0x00, 0x00, 0x24, 0x11, 0x00, 0x00, 0x00, 0x0C, 0x42,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x98, 0x42, 0x00, 0x00, 0x00, 0x00, 0x25, 0x11, 0x00, 0x00,
+    0x00, 0x10, 0x41, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0xF0, 0x41, 0x00, 0x00, 0x00, 0x00, 0x26,
+    0x11, 0x00, 0x00, 0x00, 0xA0, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x17, 0x43, 0x00, 0x00,
+    0x00, 0x00, 0x27, 0x11, 0x01, 0x00, 0x00, 0xC8, 0x42, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x48,
+    0x42, 0x00, 0x00, 0x00, 0x00, 0x28, 0x11, 0x00, 0x00, 0x00, 0xC8, 0x41, 0x00, 0x00, 0x00, 0x00,
+    0x00, 0x00, 0x1B, 0x43, 0x00, 0x00, 0x00, 0x00, 0x29, 0x11, 0x00, 0x00, 0x00, 0x72, 0x42, 0x00,
+    0x00, 0x00, 0x00, 0x00, 0x00, 0xC8, 0x42, 0x00, 0x00, 0x00, 0x00, 0x40, 0x02, 0xB9, 0xFF, 0x41,
+    0x02, 0x76, 0x00, 0x42, 0x04, 0x00, 0x00, 0x40, 0xBF, 0x43, 0x04, 0x00, 0x00, 0xA0, 0x3F, 0x44,
+    0x04, 0x00, 0x00, 0x20, 0x40, 0x45, 0x04, 0x00, 0x00, 0x40, 0xC0, 0x46, 0x04, 0x00, 0x00, 0x9C,
+    0x41, 0x47, 0x02, 0xD8, 0xFF, 0x48, 0x04, 0x00, 0x00, 0xC0, 0x3F, 0x49, 0x02, 0x0C, 0x00, 0x4A,
+    0x04, 0x00, 0x00, 0x00, 0xBF, 0x4B, 0x02, 0xF4, 0x01, 0x4C, 0x02, 0x94, 0x11, 0x4D, 0x02, 0x4E,
+    0x0C, 0x4E, 0x02, 0x7A, 0x0D, 0x4F, 0x02, 0x1E, 0x00, 0x50, 0x02, 0x2C, 0x01, 0x51, 0x02, 0x88,
+    0x13, 0x52, 0x01, 0x00, 0x53, 0x02, 0x02, 0x00, 0x54, 0x02, 0x02, 0x00, 0x55, 0x02, 0x02, 0x00,
+    0x56, 0x02, 0x01, 0x00, 0x57, 0x02, 0x01, 0x00, 0xCD, 0x4E, 0xE3, 0x5C,
+};
+// …V7 = 0.4.1 형식 (태그 29 센서 값 무시까지, 보정 오프셋 0x40~ 없음 → 0)
+const uint8_t kGoldenDefaultV7[303] = {
     0x41, 0x51, 0x43, 0x46, 0x01, 0x24, 0x01, 0x01, 0x01, 0x00, 0x02, 0x02, 0x3C, 0x00, 0x03, 0x02,
     0x1E, 0x00, 0x04, 0x02, 0x00, 0x00, 0x05, 0x04, 0x00, 0x00, 0x00, 0x00, 0x07, 0x00, 0x08, 0x02,
     0x00, 0x00, 0x09, 0x00, 0x0A, 0x00, 0x0B, 0x00, 0x0C, 0x04, 0x00, 0x00, 0x80, 0x3F, 0x0D, 0x04,
@@ -302,7 +417,7 @@ const uint8_t kGoldenDefault[303] = {
     0x00, 0x00, 0x16, 0x43, 0x00, 0x00, 0x00, 0x00, 0x29, 0x11, 0x00, 0x00, 0x00, 0xA2, 0x42, 0x00,
     0x00, 0x00, 0x00, 0x00, 0x00, 0x2B, 0x43, 0x00, 0x00, 0x00, 0x00, 0xE0, 0x25, 0x55, 0x80,
 };
-const uint8_t kGoldenChanged[367] = {
+const uint8_t kGoldenChangedV7[367] = {
     0x41, 0x51, 0x43, 0x46, 0x01, 0x64, 0x01, 0x01, 0x01, 0x01, 0x02, 0x02, 0x50, 0x00, 0x03, 0x02,
     0x78, 0x00, 0x04, 0x02, 0x96, 0x00, 0x05, 0x04, 0x00, 0x00, 0xC0, 0xBF, 0x07, 0x0C, 0x31, 0x39,
     0x32, 0x2E, 0x31, 0x36, 0x38, 0x2E, 0x30, 0x2E, 0x31, 0x30, 0x08, 0x02, 0x4C, 0x9A, 0x09, 0x20,
@@ -641,6 +756,25 @@ void test_golden_bytes_deserialize_to_every_field() {
   TEST_ASSERT_FALSE(c.ui.scd41_asc);
   TEST_ASSERT_EQUAL_UINT8(25, c.ui.i2c_khz);
   TEST_ASSERT_EQUAL_HEX8(e.ui.ignore_mask, c.ui.ignore_mask);
+  TEST_ASSERT_EQUAL(e.v5_offset_mv, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(e.v33_offset_mv, c.v33_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_temp_offset_c, c.sht45_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_temp_offset_c, c.scd41_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_rh_offset, c.sht45_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.sen68_rh_offset, c.sen68_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_rh_offset, c.scd41_rh_offset);
+  TEST_ASSERT_EQUAL(e.co2_offset_ppm, c.co2_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(e.pm_offset_ugm3, c.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL(e.hcho_offset_ppb, c.hcho_offset_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(e.co_offset_ppm, c.co_offset_ppm);
+  TEST_ASSERT_EQUAL(e.volt_sample_ms, c.volt_sample_ms);
+  TEST_ASSERT_EQUAL(e.v33_high_mv, c.v33_high_mv);
+  TEST_ASSERT_EQUAL(e.sht45_period_s, c.sht45_period_s);
+  TEST_ASSERT_EQUAL(e.i2c_patrol_fast_ms, c.i2c_patrol_fast_ms);
+  TEST_ASSERT_FALSE(c.scd41_recover);
+  TEST_ASSERT_EQUAL(e.tft_panel, c.tft_panel);
+  TEST_ASSERT_EQUAL(e.tft_try, c.tft_try);
+  TEST_ASSERT_EQUAL(e.tft_prev_invert, c.tft_prev_invert);
   uint8_t buf[kMaxBlob];
   const size_t n = serialize(c, buf, sizeof buf);
   TEST_ASSERT_EQUAL(sizeof kGoldenChanged, n);
@@ -679,6 +813,7 @@ void test_v1_golden_bytes_load_with_auto_temp_source() {
   want.ui.scd41_asc = true;
   want.ui.i2c_khz = 0;  // 옛 저장값엔 I2C 속도도 없음 (빌드 기본)
   want.ui.ignore_mask = ui::kIgnoreDefault;
+  zeroOffsets(&want);  // 0x40~ 보정 오프셋도 없음 (0)
   want.ui.temp_source_mode = ui::kTempAuto;
   want.ui.menu_timeout_s = 30;  // V1에는 메인 복귀도 없음
   want.ui.wifi_enabled = want.ui.hub_enabled = true;  // V1에는 B11 칸도 없음 (켬)
@@ -706,6 +841,7 @@ void test_v2_golden_bytes_load_with_default_menu_timeout() {
   want.ui.scd41_asc = true;
   want.ui.i2c_khz = 0;  // 옛 저장값엔 I2C 속도도 없음 (빌드 기본)
   want.ui.ignore_mask = ui::kIgnoreDefault;
+  zeroOffsets(&want);  // 0x40~ 보정 오프셋도 없음 (0)
   want.ui.menu_timeout_s = 30;
   want.ui.wifi_enabled = want.ui.hub_enabled = true;  // V2에는 B11 칸 없음 (켬)
   uint8_t a[kMaxBlob], b[kMaxBlob];
@@ -733,6 +869,7 @@ void test_v3_golden_bytes_load_with_wifi_hub_enabled() {
   want.ui.scd41_asc = true;
   want.ui.i2c_khz = 0;  // 옛 저장값엔 I2C 속도도 없음 (빌드 기본)
   want.ui.ignore_mask = ui::kIgnoreDefault;
+  zeroOffsets(&want);  // 0x40~ 보정 오프셋도 없음 (0)
   want.ui.wifi_enabled = want.ui.hub_enabled = true;
   uint8_t a[kMaxBlob], b[kMaxBlob];
   const size_t na = serialize(c, a, sizeof a), nb = serialize(want, b, sizeof b);
@@ -756,6 +893,7 @@ void test_v5_golden_bytes_load_with_default_i2c_speed() {
   Config want = allChanged();
   want.ui.i2c_khz = 0;
   want.ui.ignore_mask = ui::kIgnoreDefault;
+  zeroOffsets(&want);  // 0x40~ 보정 오프셋도 없음 (0)
   uint8_t a[kMaxBlob], b[kMaxBlob];
   const size_t na = serialize(c, a, sizeof a), nb = serialize(want, b, sizeof b);
   TEST_ASSERT_EQUAL(nb, na);
@@ -777,6 +915,248 @@ void test_v6_golden_bytes_load_with_default_ignore() {
   Config d;
   TEST_ASSERT_TRUE(deserialize(kGoldenDefaultV6, sizeof kGoldenDefaultV6, &d));
   TEST_ASSERT_EQUAL_HEX8(ui::kIgnoreDefault, d.ui.ignore_mask);
+}
+
+// 0x40~ 태그가 없는 0.4.1 저장값: 오프셋은 모두 0, 나머지 그대로. 다시 쓰면 0x40~ 태그가 붙음
+void test_v7_golden_bytes_load_with_zero_offsets() {
+  Config c;
+  c.co2_offset_ppm = 7;
+  TEST_ASSERT_TRUE(deserialize(kGoldenChangedV7, sizeof kGoldenChangedV7, &c));
+  TEST_ASSERT_EQUAL(0, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(0, c.v33_offset_mv);
+  TEST_ASSERT_EQUAL(0, c.co2_offset_ppm);
+  TEST_ASSERT_EQUAL(0, c.hcho_offset_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.sht45_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.scd41_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.co_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(allChanged().v5_scale, c.v5_scale);
+  TEST_ASSERT_EQUAL_STRING(allChanged().token, c.token);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(kGoldenDefaultV7, sizeof kGoldenDefaultV7, &d));
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(d, buf, sizeof buf);
+  TEST_ASSERT_EQUAL(sizeof kGoldenDefault, n);
+  TEST_ASSERT_EQUAL_HEX8_ARRAY(kGoldenDefault, buf, n);
+}
+
+// 보정 오프셋 범위: 끝값은 그대로, 밖이면 그 필드만 0. API 키 = 필드 이름
+void test_offset_ranges() {
+  Config c;
+  c.v5_offset_mv = -500;
+  c.v33_offset_mv = 500;
+  c.sht45_temp_offset_c = 10.0f;
+  c.scd41_temp_offset_c = -10.0f;
+  c.sht45_rh_offset = 20.0f;
+  c.sen68_rh_offset = -20.0f;
+  c.co2_offset_ppm = 500;
+  c.pm_offset_ugm3 = -50.0f;
+  c.hcho_offset_ppb = 100;
+  c.co_offset_ppm = -10.0f;
+  TEST_ASSERT_FALSE(sanitize(&c));
+  c.v5_offset_mv = 501;
+  c.v33_offset_mv = -501;
+  c.sht45_temp_offset_c = 10.5f;
+  c.scd41_rh_offset = NAN;
+  c.co2_offset_ppm = -501;
+  c.pm_offset_ugm3 = 50.5f;
+  c.hcho_offset_ppb = 101;
+  c.co_offset_ppm = 11.0f;
+  TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(0, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(0, c.v33_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.sht45_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(-10.0f, c.scd41_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.scd41_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(-20.0f, c.sen68_rh_offset);
+  TEST_ASSERT_EQUAL(0, c.co2_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL(0, c.hcho_offset_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(0, c.co_offset_ppm);
+  for (const char* k : {"v5_offset_mv", "v33_offset_mv", "sht45_temp_offset_c", "scd41_temp_offset_c", "sht45_rh_offset",
+                        "sen68_rh_offset", "scd41_rh_offset", "co2_offset_ppm", "pm_offset_ugm3", "hcho_offset_ppb",
+                        "co_offset_ppm"})
+    TEST_ASSERT_NOT_NULL(findField(k));
+}
+
+// 옛 전압 배율 → 오프셋 (0.4.2): f9d0 저장값 0.9857·0.9642 → -72·-118 mV, 배율 1, 두 번째는 그대로
+void test_migrate_volt_scale_once() {
+  Config c;
+  c.v5_scale = 0.9857f;
+  c.v33_scale = 0.9642f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&c));
+  TEST_ASSERT_EQUAL(-72, c.v5_offset_mv);    // 5000 × -0.0143 = -71.5 → -72
+  TEST_ASSERT_EQUAL(-118, c.v33_offset_mv);  // 3300 × -0.0358 = -118.1
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v5_scale);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v33_scale);
+  c.v5_offset_mv = -60;  // 메뉴에서 고친 뒤 다시 부팅: 그대로
+  TEST_ASSERT_FALSE(migrateVoltScale(&c));
+  TEST_ASSERT_EQUAL(-60, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(-118, c.v33_offset_mv);
+  // 저장 → 읽기 → 다시 옮기기: 두 번 적용 없음
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(c, buf, sizeof buf);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &d));
+  TEST_ASSERT_FALSE(migrateVoltScale(&d));
+  TEST_ASSERT_EQUAL(-60, d.v5_offset_mv);
+  // 한 채널만, 1.02 → +100 / +66, 끝값 1.2 → 500으로 자름
+  Config e;
+  e.v33_scale = 1.02f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&e));
+  TEST_ASSERT_EQUAL(0, e.v5_offset_mv);
+  TEST_ASSERT_EQUAL(66, e.v33_offset_mv);
+  e.v5_scale = 1.2f;
+  TEST_ASSERT_TRUE(migrateVoltScale(&e));
+  TEST_ASSERT_EQUAL(500, e.v5_offset_mv);
+  TEST_ASSERT_EQUAL(66, e.v33_offset_mv);
+  // 0.4.1 저장값(배율 1.02·0.97)도 옮겨짐
+  Config f;
+  TEST_ASSERT_TRUE(deserialize(kGoldenChangedV7, sizeof kGoldenChangedV7, &f));
+  TEST_ASSERT_TRUE(migrateVoltScale(&f));
+  TEST_ASSERT_EQUAL(100, f.v5_offset_mv);
+  TEST_ASSERT_EQUAL(-99, f.v33_offset_mv);
+  // 배율은 API에 없음
+  TEST_ASSERT_NULL(findField("v5_scale"));
+  TEST_ASSERT_NULL(findField("v33_scale"));
+}
+
+// 측정 설정 (0.4.2): 목록 밖·범위 밖 → 기본, 3.3V 아래 ≥ 위 → 둘 다 기본, 화면 칩 확인 상태 0~2
+void test_runtime_settings_sanitize() {
+  Config c;
+  TEST_ASSERT_FALSE(sanitize(&c));
+  TEST_ASSERT_EQUAL(100, c.volt_sample_ms);
+  TEST_ASSERT_EQUAL(4600, c.v5_low_mv);
+  TEST_ASSERT_EQUAL(3200, c.v33_low_mv);
+  TEST_ASSERT_EQUAL(3400, c.v33_high_mv);
+  TEST_ASSERT_EQUAL(2, c.sht45_period_s);
+  TEST_ASSERT_EQUAL(60, c.i2c_patrol_s);
+  TEST_ASSERT_EQUAL(500, c.i2c_patrol_fast_ms);
+  TEST_ASSERT_TRUE(c.scd41_recover);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_invert);
+  for (int v : {100, 200, 500, 1000}) {
+    c.volt_sample_ms = v;
+    TEST_ASSERT_FALSE(sanitize(&c));
+  }
+  for (int v : {0, 50, 150, 300, 2000, -100}) {
+    c.volt_sample_ms = v;
+    TEST_ASSERT_TRUE(sanitize(&c));
+    TEST_ASSERT_EQUAL(100, c.volt_sample_ms);
+  }
+  c.sht45_period_s = 3;
+  c.i2c_patrol_s = 61;
+  c.i2c_patrol_fast_ms = 100;
+  c.v5_low_mv = 3990;
+  c.tft_panel = 3;
+  c.tft_invert = -1;
+  c.tft_try = 7;
+  c.tft_prev_panel = 9;
+  TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(2, c.sht45_period_s);
+  TEST_ASSERT_EQUAL(60, c.i2c_patrol_s);
+  TEST_ASSERT_EQUAL(500, c.i2c_patrol_fast_ms);
+  TEST_ASSERT_EQUAL(4600, c.v5_low_mv);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_invert);
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_prev_panel);
+  // 경계: 5V 4000·5000, 3.3V 3000~3300 / 3300~3600 (같으면 안 됨)
+  c.v5_low_mv = 4000;
+  c.v33_low_mv = 3290;
+  c.v33_high_mv = 3300;
+  TEST_ASSERT_FALSE(sanitize(&c));
+  c.v5_low_mv = 5000;
+  c.v33_low_mv = 3300;
+  c.v33_high_mv = 3300;  // 같음 → 둘 다 기본
+  TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(5000, c.v5_low_mv);
+  TEST_ASSERT_EQUAL(3200, c.v33_low_mv);
+  TEST_ASSERT_EQUAL(3400, c.v33_high_mv);
+  c.v33_high_mv = 3605;
+  TEST_ASSERT_TRUE(sanitize(&c));
+  TEST_ASSERT_EQUAL(3400, c.v33_high_mv);
+  // 이상한 저장값이 있는 blob도 읽으면 기본으로
+  Config bad = c;
+  bad.sht45_period_s = 4;
+  bad.volt_sample_ms = 333;
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(bad, buf, sizeof buf);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &d));
+  TEST_ASSERT_EQUAL(2, d.sht45_period_s);
+  TEST_ASSERT_EQUAL(100, d.volt_sample_ms);
+  // API 키: 확인 상태·되돌릴 값은 없음
+  TEST_ASSERT_NOT_NULL(findField("volt_sample_ms"));
+  TEST_ASSERT_NOT_NULL(findField("tft_panel"));
+  TEST_ASSERT_NULL(findField("tft_try"));
+  TEST_ASSERT_NULL(findField("tft_prev_panel"));
+}
+
+// 화면 칩 바꾸기 (0.4.2): 요청 → 부팅(시도) → 확인 / 시간 초과 되돌림 / 확인 없이 다시 켜지면 되돌림 / tft auto
+void test_tft_choice_flow() {
+  Config c;
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  TEST_ASSERT_FALSE(tftRequest(&c, kTftAuto, kTftAuto));  // 같은 값
+  TEST_ASSERT_FALSE(tftRequest(&c, 3, kTftAuto));         // 범위 밖
+  TEST_ASSERT_FALSE(tftRequest(&c, kTftSt7789, -1));
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  // 바꾸고 확인
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftSt7789, kTftInvertOn));
+  TEST_ASSERT_EQUAL(1, c.tft_try);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_prev_panel);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_EQUAL(2, c.tft_try);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  tftConfirm(&c);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_invert);
+  // 바꾸고 시간 초과 → 되돌림 (확인된 값으로)
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftInvertOff));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  tftRevert(&c);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_invert);
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  // 바꾸고 확인 전에 전원이 끊김 → 다음 부팅에서 바로 되돌림
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftAuto));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Reverted);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  // 확인 대기 중에 또 바꿈: 되돌릴 값은 처음 확인된 값
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftAuto));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftAuto, kTftInvertOff));
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_prev_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_prev_invert);
+  // 이상한 되돌릴 값은 자동으로
+  c.tft_prev_panel = 9;
+  tftRevert(&c);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  // 저장·읽기 뒤에도 같은 흐름 (시도 상태 2가 저장됨)
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftInvertOn));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(c, buf, sizeof buf);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &d));
+  TEST_ASSERT_EQUAL(2, d.tft_try);
+  TEST_ASSERT_TRUE(tftBoot(&d) == TftBoot::Reverted);
+  // tft auto
+  TEST_ASSERT_TRUE(tftResetAuto(&c));
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_invert);
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  TEST_ASSERT_FALSE(tftResetAuto(&c));
+  // 남은 초: 30 → 1 → 0, millis 넘침
+  const uint32_t s0 = 0xFFFFFFFFu - 1000u;
+  TEST_ASSERT_EQUAL_UINT32(30, tftConfirmLeftS(s0, s0));
+  TEST_ASSERT_EQUAL_UINT32(30, tftConfirmLeftS(s0, s0 + 1));
+  TEST_ASSERT_EQUAL_UINT32(1, tftConfirmLeftS(s0, s0 + 29999));
+  TEST_ASSERT_EQUAL_UINT32(0, tftConfirmLeftS(s0, s0 + 30000));
+  TEST_ASSERT_EQUAL_UINT32(0, tftConfirmLeftS(s0, s0 + 100000));
 }
 
 // 저장·읽기 (모두 사용 = 0 포함), 모르는 비트는 버림, API 키 없음
@@ -813,9 +1193,9 @@ void test_i2c_khz_sanitize_and_roundtrip() {
     TEST_ASSERT_TRUE(sanitize(&c));
     TEST_ASSERT_EQUAL_UINT8(0, c.ui.i2c_khz);
   }
-  // API 키 없음 (메뉴에서만 바꿈)
+  // API 키 없음 (메뉴에서만 바꿈). i2c_patrol_*은 0.4.2 측정 설정 (API에 있음)
   for (size_t i = 0; i < kFieldCount; ++i)
-    if (kFields[i].key != nullptr) TEST_ASSERT_TRUE(strstr(kFields[i].key, "i2c") == nullptr);
+    if (kFields[i].key != nullptr) TEST_ASSERT_TRUE(strstr(kFields[i].key, "khz") == nullptr);
 }
 
 // 범위 밖 저장값 → 자동
@@ -839,6 +1219,11 @@ int main(int, char**) {
   RUN_TEST(test_i2c_khz_sanitize_and_roundtrip);
   RUN_TEST(test_v6_golden_bytes_load_with_default_ignore);
   RUN_TEST(test_ignore_mask_sanitize_and_roundtrip);
+  RUN_TEST(test_v7_golden_bytes_load_with_zero_offsets);
+  RUN_TEST(test_offset_ranges);
+  RUN_TEST(test_migrate_volt_scale_once);
+  RUN_TEST(test_runtime_settings_sanitize);
+  RUN_TEST(test_tft_choice_flow);
   RUN_TEST(test_v1_golden_bytes_load_with_auto_temp_source);
   RUN_TEST(test_v2_golden_bytes_load_with_default_menu_timeout);
   RUN_TEST(test_v3_golden_bytes_load_with_wifi_hub_enabled);

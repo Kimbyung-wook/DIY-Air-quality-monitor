@@ -820,6 +820,7 @@ void test_beat_state() {
   const uint32_t scd = ui::beatPeriodMs(ui::kScd41);
   TEST_ASSERT_EQUAL(30000u, scd);
   TEST_ASSERT_EQUAL(5000u, ui::beatPeriodMs(ui::kScd41, false));
+  TEST_ASSERT_EQUAL(90000u, ui::beatStaleMs(ui::beatPeriodMs(ui::kSht45, true, 30000)));  // 측정 설정 30초
   TEST_ASSERT_EQUAL(Beat::Idle, ui::beatJudge(okIn(1000), 91000, scd));
   TEST_ASSERT_EQUAL(Beat::Fault, ui::beatJudge(okIn(1000), 91001, scd));
   TEST_ASSERT_EQUAL(6000u, ui::beatStaleMs(ui::beatPeriodMs(ui::kSht45)));  // 2초 × 3

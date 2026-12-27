@@ -60,7 +60,7 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& 
   char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
   snprintf(buf, sizeof buf, "%sV(5V)", v);  // 5V 레일 실측 (DEC-PWR-01). 예: 4.96V(5V)
-  // 경고 기준은 전압 화면과 같은 power_monitor 함수 (DES-PWR-03: 5V < 4.60 또는 3.3V 3.20~3.40 밖)
+  // 경고 기준은 측정 설정 값 (DES-PWR-03, 기본 5V < 4.60 또는 3.3V 3.20~3.40 밖)
   const bool bad = power::v5Low(s.v5) || power::v33OutOfRange(s.v3v3_sensor);
   text(c, fontLabel(), isnan(s.v5) ? kDim : (bad ? kWarn : kText), lgfx::middle_right, kWidth - 3, 10, buf);
 }

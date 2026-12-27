@@ -179,6 +179,8 @@ struct Device {
   // makeScene 뒤 snap을 고쳤을 때 (시각·점검 기록 화면)
   const ui::LogRows* log_rows = nullptr;  // 기록 보기에 줄 쪽
   screen::TouchView touch_view;           // 누르는 중 표시
+  // 보정 전 값 (ui::OffsetItem 순서)
+  float offset_raw[ui::kOffsetItems] = {4.71f, 3.31f, 23.4f, 42.3f, 12.3f, 24.6f, 38.2f, 18.5f, 612, 25.1f, 40.2f, 0.4f};
   void drawSnap() {
     menu.setDeviceStatus(snap, info.tz_offset_min);
     screen::PageContext ctx{&snap, &menu, &history, &levels, "0123456789abcdef0123456789abcdef", &i2c, &info, touch_view};
@@ -188,6 +190,7 @@ struct Device {
     ctx.log_rows = log_rows;
     ctx.beat = beat();
     ctx.voltage = &volts;
+    ctx.offset_raw = offset_raw;
     screen::drawPage(canvas, ctx);
     canvas.pushSprite(&lcd, 0, 0);
   }
@@ -701,6 +704,91 @@ void test_save_png() {
     d.touch_view.y = r.y + 10;
     d.drawFull(normal);
     shot(d, "sensors_volt_pressed");
+  }
+  // 측정 설정·화면 칩 (사용자 2026-12-27)
+  {
+    ui::Tuning tn;
+    tn.sht45_period_s = 30;
+    tn.v33_low_mv = 3300;
+    for (int k = 0; k < 2; ++k) {
+      Device d;
+      if (k) d.menu.replaceTuning(tn);
+      d.openMenu(true);
+      d.drawFull(normal);
+      if (k) shot(d, "menu_dev_tuning");
+      const ui::Rect r = L::menuRow(static_cast<int>(ui::MenuItem::Tuning));
+      d.tap(120, r.y + 14);
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Tuning);
+      d.drawFull(normal);
+      shot(d, k ? "tuning_changed" : "tuning");
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.drawFull(normal);
+      shot(d, k ? "tuning_changed_end" : "tuning_end");
+    }
+    Device v;
+    power::setLimits(4600, 3300, 3400);
+    v.fillVolts(70);
+    v.openVolt(1);
+    v.drawFull(normal);
+    shot(v, "volt_33_limits");
+    power::setLimits(4600, 3200, 3400);
+    Device p;
+    p.openMenu(true);
+    p.event(touch::EventType::Drag, 120, 200, -1000);
+    p.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::PanelChip)).y + 14 - p.menu.scroll());
+    TEST_ASSERT_TRUE(p.menu.page() == ui::Page::PanelChip);
+    p.drawFull(normal);
+    shot(p, "panel_chip");
+    p.tap(L::panelButton(2).x + 5, L::panelButton(2).y + 5);
+    p.drawFull(normal);
+    shot(p, "panel_chip_changed");
+    p.menu.setPanelLocked(true, true);
+    p.drawFull(normal);
+    shot(p, "panel_chip_locked");
+    p.menu.setPanelConfirm(27);
+    p.drawFull(normal);
+    shot(p, "panel_confirm");
+  }
+  // 보정 (사용자 2026-12-27): 메뉴 줄, 목록(값 없음·있음·끝), 편집
+  {
+    ui::Offsets of;
+    of.v[1] = -119;
+    of.v[5] = -1.5f;
+    for (int k = 0; k < 2; ++k) {
+      Device d;
+      if (k) d.menu.replaceOffsets(of);
+      d.openMenu();
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.drawFull(normal);
+      shot(d, k ? "menu_offsets" : "menu_offsets_none");
+      const ui::Rect r = L::menuRow(static_cast<int>(ui::MenuItem::Offsets));
+      d.tap(120, r.y + 14 - d.menu.scroll());
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Offsets);
+      d.drawFull(normal);
+      shot(d, k ? "offsets" : "offsets_none");
+      d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.drawFull(normal);
+      if (k) shot(d, "offsets_end");
+    }
+    static const char* const names[ui::kOffsetItems] = {"v5", "v33", "sht45_temp", "sht45_rh", "pm", "sen68_temp",
+                                                        "sen68_rh", "hcho", "co2", "scd41_temp", "scd41_rh", "co"};
+    for (int i = 0; i < ui::kOffsetItems; ++i) {
+      Device d;
+      d.menu.replaceOffsets(of);
+      d.open(ui::MenuItem::Offsets);
+      const ui::Rect r = L::offsetRow(i);
+      if (r.y + r.h > H) d.event(touch::EventType::Drag, 120, 200, -1000);
+      d.tap(120, r.y + 14 - d.menu.scroll());
+      TEST_ASSERT_EQUAL(i, d.menu.offsetEditItem());
+      d.drawFull(normal);
+      shot(d, (std::string("offset_edit_") + names[i]).c_str());
+      if (i != 5 && i != 0) continue;
+      if (i == 0) d.offset_raw[0] = NAN;  // 값 없음, 끝 값
+      for (int n = 0; n < 60; ++n) d.tap(L::kOffsetMinus.x + 5, L::kOffsetMinus.y + 5);
+      if (i == 5) for (int n = 0; n < 60; ++n) d.tap(L::kOffsetMinus.x + 5, L::kOffsetMinus.y + 5);
+      d.drawFull(normal);
+      shot(d, i == 0 ? "offset_edit_no_value" : "offset_edit_limit");
+    }
   }
   // 센서 값 무시 (사용자 2026-12-27): 기본, SCD41·ZE07도 무시 (SCD41 없음·ZE07 오류인데 붉은 표시 없음)
   {

@@ -11,12 +11,161 @@
 
 #include "fake_bus.h"
 #include "info_bridge.h"
+#include "offset_bridge.h"
+#include "config_offsets.h"
+#include "offset_view.h"
 #include "items.h"
 #include "power_monitor.h"
 #include "readings_bridge.h"
 
 void setUp() {}
 void tearDown() {}
+
+// 보정 오프셋 (0.4.2): 한 번 더하면 스냅샷(화면·API·그래프·허브·경고)이 모두 같은 값. NAN 그대로, 농도 ≥ 0, 습도 0~100,
+// SEN68 온도는 센서가 이미 (더하지 않음), VOC·NOx 없음, 보정 전 값은 따로
+// 보정 편집 화면 값: 자리마다 맞는 값, 무시는 보임, 없음·오류·예열은 숨김. 화면 계산(ui::offsetApplied) = 실제 적용 값
+void test_offset_view() {
+  sensors::Readings r;
+  r.temp_c = 23; r.rh = 95; r.pm1 = 1; r.pm25 = 2; r.pm4 = 3; r.pm10 = 4;
+  r.sen68_temp_c = 24; r.sen68_rh = 41; r.hcho_ppb = 5; r.co2_ppm = 600;
+  r.scd41_temp_c = 25; r.scd41_rh = 42; r.co_ppm = 1;
+  cfg::Config c;
+  c.sht45_temp_offset_c = -0.5f; c.sht45_rh_offset = 20; c.pm_offset_ugm3 = -3; c.sen68_temp_offset_c = -1;
+  c.sen68_rh_offset = 2; c.hcho_offset_ppb = 7; c.co2_offset_ppm = -40; c.scd41_temp_offset_c = 1; c.scd41_rh_offset = -2;
+  c.co_offset_ppm = 0.5f;
+  bridge::Uncorrected u;
+  bridge::applyOffsets(&r, bridge::offsetsOf(c), &u);
+  u.v5 = 4.7f; u.v3v3_sensor = 3.3f;
+  ui::Snapshot s;
+  for (auto& st : s.sensors) st = ui::SensorState::Ok;
+  s.ignored = ui::kIgnoreAll;
+  float v[ui::kOffsetItems];
+  bridge::offsetRawView(u, s, v);
+  const float raw[ui::kOffsetItems] = {4.7f, 3.3f, 23, 95, 2, 25, 41, 5, 600, 25, 42, 1};
+  const float done[ui::kOffsetItems] = {4.7f, 3.3f, r.temp_c, r.rh, r.pm25, r.sen68_temp_c, r.sen68_rh,
+                                        r.hcho_ppb, r.co2_ppm, r.scd41_temp_c, r.scd41_rh, r.co_ppm};
+  const ui::Offsets o = cfg::offsetsOf(c);
+  for (int i = 0; i < ui::kOffsetItems; ++i) {
+    TEST_ASSERT_EQUAL_FLOAT(raw[i], v[i]);
+    TEST_ASSERT_EQUAL_FLOAT(done[i], ui::offsetApplied(i, v[i], o.v[i]));
+  }
+  s.sensors[ui::kSht45] = ui::SensorState::Missing;
+  s.sensors[ui::kScd41] = ui::SensorState::Error;
+  s.sensors[ui::kSen68] = ui::SensorState::Warmup;
+  s.warm_left_s[ui::kWarmHcho] = 30;
+  bridge::offsetRawView(u, s, v);
+  const bool shown[ui::kOffsetItems] = {true, true, false, false, true, true, true, false, false, false, false, true};
+  for (int i = 0; i < ui::kOffsetItems; ++i) TEST_ASSERT_EQUAL(shown[i], !std::isnan(v[i]));
+}
+
+void test_apply_offsets() {
+  cfg::Config c;
+  c.sht45_temp_offset_c = -0.5f;
+  c.scd41_temp_offset_c = -2.0f;
+  c.sen68_temp_offset_c = -1.5f;
+  c.sht45_rh_offset = 3.0f;
+  c.sen68_rh_offset = 10.0f;
+  c.scd41_rh_offset = -20.0f;
+  c.co2_offset_ppm = -40;
+  c.pm_offset_ugm3 = -2.0f;
+  c.hcho_offset_ppb = 12;
+  c.co_offset_ppm = -0.5f;
+  sensors::Readings r;
+  r.pm1 = 1.0f;
+  r.pm25 = 5.0f;
+  r.pm4 = NAN;
+  r.pm10 = 8.0f;
+  r.voc_index = 100;
+  r.nox_index = 1;
+  r.hcho_ppb = 20.0f;
+  r.co2_ppm = 30.0f;  // 이상한 값이라도 0 아래로 안 나감
+  r.co_ppm = 0.3f;
+  r.temp_c = 24.0f;
+  r.rh = 98.5f;
+  r.sen68_temp_c = 25.0f;  // 센서가 이미 -1.5 넣은 값
+  r.sen68_rh = 95.0f;
+  r.scd41_temp_c = 27.0f;
+  r.scd41_rh = 15.0f;
+  bridge::Uncorrected u;
+  bridge::applyOffsets(&r, bridge::offsetsOf(c), &u);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.pm1);
+  TEST_ASSERT_EQUAL_FLOAT(3.0f, r.pm25);
+  TEST_ASSERT_TRUE(std::isnan(r.pm4));
+  TEST_ASSERT_EQUAL_FLOAT(6.0f, r.pm10);
+  TEST_ASSERT_EQUAL_FLOAT(100, r.voc_index);
+  TEST_ASSERT_EQUAL_FLOAT(1, r.nox_index);
+  TEST_ASSERT_EQUAL_FLOAT(32.0f, r.hcho_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.co2_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.co_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(23.5f, r.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, r.rh);
+  TEST_ASSERT_EQUAL_FLOAT(25.0f, r.sen68_temp_c);  // 이중 적용 없음
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, r.sen68_rh);
+  TEST_ASSERT_EQUAL_FLOAT(25.0f, r.scd41_temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, r.scd41_rh);
+  // 보정 전
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, u.pm1);
+  TEST_ASSERT_TRUE(std::isnan(u.pm4));
+  TEST_ASSERT_EQUAL_FLOAT(30.0f, u.co2_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(0.3f, u.co_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(24.0f, u.sht45_temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(26.5f, u.sen68_temp_c);  // 센서 값 − 센서에 보낸 오프셋
+  TEST_ASSERT_EQUAL_FLOAT(15.0f, u.scd41_rh);
+  // 모두 0이면 그대로 (기본)
+  sensors::Readings z;
+  z.co2_ppm = 612;
+  z.rh = 42.25f;
+  bridge::applyOffsets(&z, bridge::offsetsOf(cfg::Config()), nullptr);
+  TEST_ASSERT_EQUAL_FLOAT(612, z.co2_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(42.25f, z.rh);
+  TEST_ASSERT_TRUE(std::isnan(z.temp_c));
+}
+
+// 스냅샷까지: 대표 온습도·화면 값이 보정 값, 예열 중은 NAN 그대로
+void test_offsets_reach_snapshot() {
+  cfg::Config c;
+  c.sht45_temp_offset_c = -1.0f;
+  c.pm_offset_ugm3 = 2.0f;
+  sensors::Readings r;
+  r.state[sensors::kSht45] = sensors::State::Ok;
+  r.state[sensors::kSen68] = sensors::State::Ok;
+  r.temp_c = 24.0f;
+  r.rh = 40.0f;
+  r.pm25 = 5.0f;
+  r.warm_until_ms[sensors::kWarmPm] = 10000;  // PM 예열 중
+  bridge::applyOffsets(&r, bridge::offsetsOf(c), nullptr);
+  ui::Snapshot s;
+  bridge::fillSnapshot(r, &s);
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, s.temp_c);
+  TEST_ASSERT_EQUAL_FLOAT(23.0f, s.sht45_temp_c);
+  bridge::applyWarmup(r, &s, 5000);
+  TEST_ASSERT_TRUE(std::isnan(s.pm25));
+  bridge::applyWarmup(r, &s, 20000);
+  ui::Snapshot s2;
+  bridge::fillSnapshot(r, &s2);
+  bridge::applyWarmup(r, &s2, 20000);
+  TEST_ASSERT_EQUAL_FLOAT(7.0f, s2.pm25);
+}
+
+// CO 경고: 음의 오프셋이어도 보정 전 값으로 판정 (높은 쪽), 값 없음·예열은 NAN
+void test_co_alert_uses_higher_value() {
+  cfg::Config c;
+  c.co_offset_ppm = -5.0f;
+  sensors::Readings r;
+  r.co_ppm = 12.0f;
+  bridge::Uncorrected u;
+  bridge::applyOffsets(&r, bridge::offsetsOf(c), &u);
+  TEST_ASSERT_EQUAL_FLOAT(7.0f, r.co_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(12.0f, bridge::coAlertValue(r.co_ppm, u));
+  TEST_ASSERT_TRUE(std::isnan(bridge::coAlertValue(NAN, u)));  // 예열·무시로 스냅샷 값이 없으면 경고 없음
+  c.co_offset_ppm = 2.0f;
+  sensors::Readings p;
+  p.co_ppm = 12.0f;
+  bridge::applyOffsets(&p, bridge::offsetsOf(c), &u);
+  TEST_ASSERT_EQUAL_FLOAT(14.0f, bridge::coAlertValue(p.co_ppm, u));
+  bridge::Uncorrected none;
+  TEST_ASSERT_EQUAL_FLOAT(0.4f, bridge::coAlertValue(0.4f, none));  // 데모 값 (보정 전 없음)
+}
 
 // SEN68 VOC 기록용 (사용자 2026-12-25): 없으면 has_* false, 경과 초는 millis 차이
 void test_fill_voc_debug() {
@@ -634,5 +783,9 @@ int main(int, char**) {
   RUN_TEST(test_voltage_page);
   RUN_TEST(test_voltage_raw_page);
   RUN_TEST(test_heat_dry_note_follows_pick_temperature);
+  RUN_TEST(test_offset_view);
+  RUN_TEST(test_apply_offsets);
+  RUN_TEST(test_offsets_reach_snapshot);
+  RUN_TEST(test_co_alert_uses_higher_value);
   return UNITY_END();
 }

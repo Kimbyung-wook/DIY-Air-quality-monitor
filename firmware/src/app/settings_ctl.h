@@ -6,6 +6,7 @@
 #include <stdint.h>
 
 #include "config.h"
+#include "tft_choice.h"
 
 namespace app {
 
@@ -21,7 +22,9 @@ class SettingsCtl {
 
   // 부팅: NVS에서 읽기 (없으면 기본값). force_always_on = AQ_BRINGUP_ALWAYS_ON (저장하지 않음).
   // 적용은 센서가 준비된 뒤 applyAll()
+  // 화면 칩 확인 상태도 여기서 한 단계 (cfg::tftBoot, 화면 켜기 전이라야 해서): 바뀌면 바로 저장
   bool load(bool force_always_on);
+  cfg::TftBoot tftBoot() const { return tft_boot_; }
   void applyAll() { apply_(cfg_, nullptr); }
 
   // 설정을 바꾸고 적용, 저장 예약 (조용한 3초 뒤·30초 간격). flush = 다음 saveIfDue에서 바로
@@ -38,6 +41,7 @@ class SettingsCtl {
   ApplyFn apply_;
   cfg::Config cfg_;
   cfg::SaveScheduler save_;
+  cfg::TftBoot tft_boot_ = cfg::TftBoot::Normal;
 };
 
 }  // namespace app

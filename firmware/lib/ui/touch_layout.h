@@ -46,11 +46,11 @@ constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
 // 메뉴 목록 (UI_DESIGN §3.3): 일반 메뉴와 개발자 메뉴 (사용자 2026-12-26), 제목을 누르면 서로 바뀜 (kMenuTitle).
 // 분류 머리줄 (16px, 누름 없음) + 줄 (28px, 30px 간격). 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수).
-// 분류 0~3 (통신·화면·센서·기타) = 일반 9줄, 4~5 (센서·기타) = 개발자 9줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
-// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 336px (38px 스크롤), 개발자 304px (6px)
+// 분류 0~3 (통신·화면·센서·기타) = 일반 10줄, 4~5 (센서·기타) = 개발자 11줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
+// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 366px (68px 스크롤), 개발자 364px (66px)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 6;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 8, 9, 14, 18};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 10, 16, 21};
 constexpr int kMenuDevGroup = 4;  // 이 분류부터 개발자 메뉴
 // 메뉴 제목: 탭 = 일반 ↔ 개발자. 왼쪽 [< 메인](x 0~69)과 겹치지 않게 그 오른쪽 끝부터
 constexpr Rect kMenuTitle{70, 0, kWidth - 70, 22};
@@ -101,6 +101,45 @@ inline int ignoreHeadY(int g) { return kMenuTop + g * kMenuHeadH + kIgnoreGroupF
 inline Rect ignoreRow(int i) {
   return Rect{4, kMenuTop + (i >= kIgnoreGroupFirst[1] ? 2 : 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
 }
+// 보정 목록 (사용자 2026-12-27): 분류 5개 (전압·SHT45·SEN68·SCD41·ZE07-CO) + 줄 12개 (ui::OffsetItem 순서).
+// 메뉴와 같은 머리줄·줄, 끌어 스크롤. 좌표는 스크롤 0 기준
+constexpr int kOffsetGroupCount = 5;
+constexpr int kOffsetGroupFirst[kOffsetGroupCount + 1] = {0, 2, 4, 8, 11, 12};
+inline int offsetGroupOfRow(int i) {
+  int g = 0;
+  while (g + 1 < kOffsetGroupCount && i >= kOffsetGroupFirst[g + 1]) ++g;
+  return g;
+}
+inline int offsetHeadY(int g) { return kMenuTop + g * kMenuHeadH + kOffsetGroupFirst[g] * kMenuPitch; }
+inline Rect offsetRow(int i) {
+  return Rect{4, kMenuTop + (offsetGroupOfRow(i) + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+}
+constexpr int kOffsetContentH = kOffsetGroupCount * kMenuHeadH + kOffsetGroupFirst[kOffsetGroupCount] * kMenuPitch -
+                                (kMenuPitch - kMenuRowH) + 4;  // 442
+// 보정 편집: 센서 값 → 보정 값 칸, 그 아래 −/+ (큰 숫자 편집과 같은 크기)와 오프셋. [0으로]·[저장]은 kThrDefault·kThrSave 자리
+constexpr Rect kOffsetValues{4, 26, kWidth - 8, 76};
+constexpr Rect kOffsetMinus{12, 114, 56, 48};
+constexpr Rect kOffsetPlus{172, 114, 56, 48};
+// 측정 설정 (사용자 2026-12-27): 분류 3개 (센서·전압·I2C 점검) + 줄 11개 (ui::TuneRow 순서) + [모두 기본값] 2초.
+// 메뉴와 같은 머리줄·줄, 끌어 스크롤. 좌표는 스크롤 0 기준
+constexpr int kTuneGroupCount = 3;
+constexpr int kTuneGroupFirst[kTuneGroupCount + 1] = {0, 5, 9, 11};
+inline int tuneHeadY(int g) { return kMenuTop + g * kMenuHeadH + kTuneGroupFirst[g] * kMenuPitch; }
+inline Rect tuneRow(int i) {
+  const int g = i >= kTuneGroupFirst[2] ? 2 : (i >= kTuneGroupFirst[1] ? 1 : 0);
+  return Rect{4, kMenuTop + (g + 1) * kMenuHeadH + i * kMenuPitch, kWidth - 8, kMenuRowH};
+}
+inline Rect tuneMinus(int i) { return Rect{112, tuneRow(i).y + 1, 40, 26}; }  // 전압 경고 줄의 −/+
+inline Rect tunePlus(int i) { return Rect{196, tuneRow(i).y + 1, 40, 26}; }
+constexpr Rect kTuneReset{30, kMenuTop + kTuneGroupCount * kMenuHeadH + kTuneGroupFirst[kTuneGroupCount] * kMenuPitch + 8, 180, 40};
+constexpr int kTuneContentH = kTuneReset.y + kTuneReset.h + 8 - kMenuTop;  // 434
+
+// 화면 칩 (사용자 2026-12-27): 칩·색 반전 세 칸씩, [재부팅해서 적용] 2초. 재부팅 뒤 확인 화면 [유지]
+inline Rect panelButton(int i) { return Rect{8 + i * 76, 46, 72, 34}; }
+inline Rect invertButton(int i) { return Rect{8 + i * 76, 112, 72, 34}; }
+constexpr Rect kPanelApply{20, 250, 200, 44};
+constexpr Rect kPanelKeep{40, 196, 160, 52};
+
 // 센서 기능 하위 화면: [실행] 2초 (재부팅 화면과 같은 자리·크기), 팬 자동 청소 −/+, 고르는 줄 2개 (측정 간격·CO2 자동 보정)
 constexpr Rect kFnRun{40, 200, 160, 44};
 constexpr Rect kFanDaysMinus{100, 31, 36, 26};

@@ -4,6 +4,7 @@
 // 2.4"는 240×320이고 컨트롤러는 ILI9341 또는 ST7789 → 부팅 때 ID를 읽어 자동 선택한다.
 //   - 자동 판별은 MISO(TFT SDO → PIN_SPI_MISO, NodeMCU-32S GPIO 19)가 연결돼 있어야 함. 안 되면 기본 ILI9341
 //   - 강제 지정: build_flags에 -DAQ_TFT_FORCE_ST7789 또는 -DAQ_TFT_FORCE_ILI9341
+//   - 설정 tft_panel·tft_invert (0.4.2, 메뉴·API, 재부팅 때): detectPanel(panel, invert). 빌드 강제값이 있으면 그 항목은 무시
 // 색이 이상하면 build_flags로 고친다 (env:tfttest의 '패널' 화면에서 확인):
 //   -DAQ_TFT_INVERT_FLIP=1  검정 배경이 흰색으로 보일 때 (색 반전 뒤집기)
 //   -DAQ_TFT_BGR=1          빨강이 파랑으로 보일 때 (RGB/BGR 순서)
@@ -163,7 +164,8 @@ class AqDisplay : public lgfx::LGFX_Device {
   }
 
   // init() 전에 한 번 호출. 패널 ID를 읽어 컨트롤러를 고른다.
-  ui::PanelKind detectPanel() {
+  // want_panel: 0 자동 / 1 ILI9341 / 2 ST7789, want_invert: 0 자동 / 1 끔 / 2 켬 (cfg::kTft*, 설정 0.4.2)
+  ui::PanelKind detectPanel(int want_panel = 0, int want_invert = 0) {
     pinMode(PIN_TOUCH_CS, OUTPUT);  // 터치 칩이 MISO를 잡지 않게
     digitalWrite(PIN_TOUCH_CS, HIGH);
     pinMode(PIN_TFT_CS, OUTPUT);
@@ -192,8 +194,15 @@ class AqDisplay : public lgfx::LGFX_Device {
 #elif defined(AQ_TFT_FORCE_ILI9341)
     selected_ = ui::PanelKind::ILI9341;
 #else
-    selected_ = detected_ == ui::PanelKind::Unknown ? ui::PanelKind::ILI9341 : detected_;
+    if (want_panel == 1) selected_ = ui::PanelKind::ILI9341;
+    else if (want_panel == 2) selected_ = ui::PanelKind::ST7789;
+    else selected_ = detected_ == ui::PanelKind::Unknown ? ui::PanelKind::ILI9341 : detected_;
     if (selected_ == ui::PanelKind::ST7789) configPanel(st7789_, ui::st7789NeedsInvert(rddid_));
+#endif
+#if !AQ_TFT_INVERT_FLIP
+    if (want_invert == 1 || want_invert == 2) {  // 설정 색 반전 = 최종 값 (빌드 뒤집기가 없을 때만)
+      configPanel(selected_ == ui::PanelKind::ST7789 ? static_cast<lgfx::Panel_LCD&>(st7789_) : ili9341_, want_invert == 2);
+    }
 #endif
     if (selected_ == ui::PanelKind::ST7789) setPanel(&st7789_);
     else setPanel(&ili9341_);

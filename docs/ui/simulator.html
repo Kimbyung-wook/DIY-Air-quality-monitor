@@ -476,7 +476,7 @@ function statusBar() {
   const ck = clockText();
   txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
   hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
-  const bad = (!ignore.v5 && sys.v5 < 4.6) || (!ignore.v33 && (sys.v33 < 3.2 || sys.v33 > 3.4));
+  const bad = (!ignore.v5 && voltBad(0, sys.v5)) || (!ignore.v33 && voltBad(1, sys.v33));
   txt(`${ignore.v5 ? '--' : sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : ignore.v5 ? C.dim : C.text });
 }
 // 메인 (DEC-UI-29): 타일 115×57, 윗줄 이름(왼쪽)·단위(오른쪽), 아래 값 오른쪽 정렬 24pt
@@ -627,7 +627,7 @@ function drawGraph() {
   let dmin = Infinity, dmax = -Infinity;
   d.forEach(p => { dmin = Math.min(dmin, p.min); dmax = Math.max(dmax, p.max); });
   if (volt) {  // 지금 (마지막 1초 평균)·보이는 구간의 최저·최고. 경고 색은 '사용'일 때만
-    const now = voltHist(ch, 0)[GCAP[3] - 1].avg, bad = !vIgn && (ch === 0 ? now < 4.6 : now < 3.2 || now > 3.4);
+    const now = voltHist(ch, 0)[GCAP[3] - 1].avg, bad = !vIgn && voltBad(ch, now);
     let x = px1;
     [['최고 ', dmax], ['최저 ', dmin], ['지금 ', now]].forEach(([n, v], i) => {
       const s = fmt(v, 3);
@@ -670,10 +670,11 @@ function drawGraph() {
     else if (c === C.danger && v > hi) labels.push({ y: py0 + 6, s: fmt(v, 0) + '↑', c });
     else if (c === C.danger && v < lo) labels.push({ y: py1 - 6, s: fmt(v, 0) + '↓', c });
   };
-  if (volt && ch === 0) {  // 경고 기준 4.60V: 범위 밖이면 축 끝에 "4.60↓"
-    if (4.6 >= lo && 4.6 <= hi) { hline(px0 + 1, px1 - 1, ym(4.6), C.warn, true); labels.push({ y: ym(4.6), s: '4.60', c: C.warn }); }
-    else labels.push(4.6 > hi ? { y: py0 + 6, s: '4.60↑', c: C.warn } : { y: py1 - 6, s: '4.60↓', c: C.warn });
-  }
+  if (volt) (ch === 0 ? [tune.v5Low] : [tune.v33Low, tune.v33High]).forEach(mv => {  // 경고 기준 (측정 설정): 범위 밖이면 축 끝에 "4.60↓"
+    const v = mv / 1000, s = v.toFixed(2);
+    if (v >= lo && v <= hi) { hline(px0 + 1, px1 - 1, ym(v), C.warn, true); labels.push({ y: ym(v), s, c: C.warn }); }
+    else labels.push(v > hi ? { y: py0 + 6, s: s + '↑', c: C.warn } : { y: py1 - 6, s: s + '↓', c: C.warn });
+  });
   t.danger.forEach(v => put(v, C.danger));
   t.warn.forEach(v => put(v, C.warn));
   // 눈금 값 (회색). 기준 값 글자와 10px 안으로 겹치면 눈금 값을 뺌
@@ -724,12 +725,12 @@ function drawGraph() {
 const MENU_GROUPS = [
   ['통신', [['Wi-Fi 연결', 'wifi'], ['허브 연결', 'token']]],
   ['화면', [['화면 (밝기·유지 시간)', 'display'], ['메인 화면 구성', 'mainLayout'], ['터치 보정', 'touchcal']]],
-  ['센서', [['경고 기준', 'thresholds'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude']]],
+  ['센서', [['경고 기준', 'thresholds'], ['보정', 'offsets'], ['CO2 보정', 'co2cal'], ['설치 고도', 'altitude']]],
   ['기타', [['시각 설정', 'clock']]],
 ];
 const DEV_MENU_GROUPS = [
-  ['센서', [['센서 값 확인', 'sensors'], ['센서 기능', 'fnList'], ['센서 값 무시', 'ignore'], ['온습도 출처', 'tempSource'], ['I2C 상태/설정', 'i2c']]],
-  ['기타', [['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['재부팅', 'reboot']]],
+  ['센서', [['센서 값 확인', 'sensors'], ['센서 기능', 'fnList'], ['센서 값 무시', 'ignore'], ['측정 설정', 'tuning'], ['온습도 출처', 'tempSource'], ['I2C 상태/설정', 'i2c']]],
+  ['기타', [['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['화면 칩', 'panelChip'], ['재부팅', 'reboot']]],
 ];
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
@@ -768,6 +769,9 @@ function drawMenu() {
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
       if (page === 'ignore') { const n = Object.values(ignore).filter(Boolean).length; right = n ? `${n}개 >` : '없음 >'; }
+      if (page === 'tuning') { const n = TUNE.filter(tuneDiff).length; right = n ? `${n}개 >` : '기본 >'; }
+      if (page === 'panelChip') { right = `${PANELS[panel.chip]} >`; S.panelEdit = null; }
+      if (page === 'offsets') { const n = OFFSETS.filter(o => o.off).length; right = n ? `${n}개 >` : '없음 >'; }
       if (page === 'i2c') right = `${settings.i2cKhz} kHz >`;  // 지금 I2C 속도 (회색)
       if (page === 'clock') { const d = nowDate(); right = d ? `${clockEst() ? '~' : ''}${p2(d.getFullYear() % 100)}.${p2(d.getMonth() + 1)}.${p2(d.getDate())}/${p2(d.getHours())}:${p2(d.getMinutes())}:${p2(d.getSeconds())} >` : '설정 필요 >'; if (!d) rc = C.danger; else if (clockEst()) rc = C.faint; }
       if (page === 'eventLog') { right = LOG_STATE[LOG.state][0] + ' >'; rc = LOG_STATE[LOG.state][1](); }
@@ -836,6 +840,159 @@ function drawIgnore() {
   txt('줄을 누르면 바로 적용됩니다', 8, 250, { s: 14, c: C.dim });
   txt('무시: 값은 --, 경고·그래프 제외', 8, 268, { s: 14, c: C.dim });
   txt('읽기와 점검 기록은 계속합니다', 8, 286, { s: 14, c: C.dim });
+}
+
+// ---------------------------------------------------------------- 화면: 측정 설정·화면 칩 (사용자 2026-12-27)
+// 펌웨어 lib/ui/tuning.h와 같은 순서·값. 시뮬레이터에서는 전압 경고 기준만 다른 화면에 반영
+const TUNE_DEF = { recover: true, sht45: 2, volt: 100, v5Low: 4600, v33Low: 3200, v33High: 3400, patrol: 60, patrolFast: 500 };
+const tune = { ...TUNE_DEF }, PANELS = ['자동', 'ILI9341', 'ST7789'], INVERTS = ['자동', '끔', '켬'], panel = { chip: 0, inv: 0 };
+const voltBad = (ch, v) => (ch === 0 ? v < tune.v5Low / 1000 : v < tune.v33Low / 1000 || v > tune.v33High / 1000);
+const sec = ms => `${ms / 1000}초`;
+// [분류, 이름, 키, 고를 값, 글자]. 키 fast = 센서 기능의 SCD41 간격과 같은 값, null = 고정, 값 'mv' = −/+
+const TUNE = [
+  ['센서', 'SCD41 간격', 'fast', null, () => (fnSet.fast ? '5초' : '30초')],
+  ['센서', 'SCD41 빠른 복구', 'recover', [true, false], v => (v ? '켬' : '끔')],
+  ['센서', 'SHT45 간격', 'sht45', [1, 2, 5, 10, 30], v => `${v}초`],
+  ['센서', 'SEN68 간격', null], ['센서', 'ZE07-CO 간격', null],
+  ['전압', '전압 간격', 'volt', [100, 200, 500, 1000], sec],
+  ['전압', '5V 하한', 'v5Low', 'mv', null, () => [4000, 5000]],
+  ['전압', '3.3V 하한', 'v33Low', 'mv', null, () => [3000, Math.min(3300, tune.v33High - 10)]],
+  ['전압', '3.3V 상한', 'v33High', 'mv', null, () => [Math.max(3300, tune.v33Low + 10), 3600]],
+  ['I2C 점검', '평소', 'patrol', [10, 30, 60, 300], v => `${v}초`],
+  ['I2C 점검', '문제 때', 'patrolFast', [500, 1000, 5000], sec],
+];
+const tuneDiff = ([, , k]) => (k === 'fast' ? fnSet.fast : k !== null && tune[k] !== TUNE_DEF[k]);
+function drawTuning() {
+  const top = 22, view = H - top, total = 434, maxScroll = total - view;
+  S.sScroll = Math.min(Math.max(0, S.sScroll), maxScroll);
+  S.scrollKey = 'sScroll'; S.scrollMax = maxScroll;
+  g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
+  let y = top - S.sScroll;
+  const clipHit = (id, x, yy, w, h, o) => { const a = Math.max(top, yy), b = Math.min(H, yy + h); if (b > a) hit(id, x, a, w, b - a, o); };
+  TUNE.forEach((r, i) => {
+    const [grp, name, k, vals_, f, lim] = r, id = 'tn_' + i, col = k === null ? '#606060' : tuneDiff(r) ? C.accent : C.text;
+    if (i === 0 || TUNE[i - 1][0] !== grp) {
+      txt(grp, 8, y + 8, { s: 14, c: C.dim });
+      hline(14 + (grp === 'I2C 점검' ? 56 : 28), W - 8, y + 8, '#202020');
+      y += 16;
+    }
+    rrect(4, y, W - 8, 28, 4, k !== null && vals_ !== 'mv' && pressed(id) ? C.tilePress : C.tile);
+    txt(name, 12, y + 14, { s: 14, c: k === null ? '#606060' : C.text });
+    if (vals_ === 'mv') {
+      const adj = (d, m = 1) => () => { const [lo, hi] = lim(); tune[k] = Math.min(hi, Math.max(lo, tune[k] + d * 10 * m)); };
+      [[112, '-', -1], [196, '+', 1]].forEach(([x, s, d]) => {
+        rrect(x, y + 1, 40, 26, 5, pressed(id + s) ? C.tilePress : null, C.line);
+        txt(s, x + 20, y + 15, { s: 16, a: 'center' });
+        clipHit(id + s, x, y + 1, 40, 26, { tap: adj(d), repeat: adj(d), fast: adj(d, 5) });
+      });
+      txt(`${(tune[k] / 1000).toFixed(2)}V`, 174, y + 14, { s: 14, a: 'center', c: col });
+    } else {
+      txt(k === null ? '1초 · 고정' : f(tune[k]), W - 12, y + 14, { s: 14, a: 'right', c: col });
+      if (k !== null) clipHit(id, 4, y, W - 8, 28, { tap: () => {
+        if (k === 'fast') fnSet.fast = !fnSet.fast;
+        else tune[k] = vals_[(vals_.indexOf(tune[k]) + 1) % vals_.length];
+      } });
+    }
+    y += 30;
+  });
+  const by = y + 8;
+  button('tuneReset', 30, by, 180, 40, '모두 기본값 (2초)', { stroke: C.warn, c: C.warn, holdColor: '#6b4410',
+    hold: () => { Object.assign(tune, TUNE_DEF); fnSet.fast = false; } });
+  g.restore();
+  header('측정 설정', '메뉴', 'menu');
+  const bh = view * view / total;
+  rrect(W - 4, top + (view - bh) * (S.sScroll / maxScroll), 3, bh, 1, '#6a6a6a');
+}
+function drawPanelChip() {
+  const e = S.panelEdit || (S.panelEdit = { ...panel });
+  header('화면 칩', '메뉴', 'menu');
+  txt('칩', 8, 34, { s: 14, c: C.dim }); txt('지금 ST7789', W - 8, 34, { s: 14, a: 'right', c: C.dim });
+  txt('색 반전', 8, 100, { s: 14, c: C.dim });
+  [[PANELS, 'chip', 46], [INVERTS, 'inv', 112]].forEach(([names, k, y]) => names.forEach((n, i) =>
+    button(k + i, 8 + i * 76, y, 72, 34, n, { fill: e[k] === i ? C.accent : null, stroke: e[k] === i ? C.accent : C.line, tap: () => { e[k] = i; } })));
+  ['다시 켜진 뒤 [유지]를 누르세요', '30초 안에 안 누르면', '이전 설정으로 돌아갑니다'].forEach((s, i) => txt(s, W / 2, [172, 192, 210][i], { s: 14, a: 'center' }));
+  if (e.chip === panel.chip && e.inv === panel.inv) txt('바꾼 것 없음', W / 2, 272, { s: 14, a: 'center', c: C.dim });
+  else button('panelApply', 20, 250, 200, 44, '재부팅해서 적용 (2초)', { stroke: C.accent, c: C.accent, holdColor: '#1a4d7a',
+    hold: () => { S.panelNew = { ...e }; S.panelUntil = performance.now() + 30000; go('panelConfirm'); } });
+}
+function drawPanelConfirm() {
+  const left = Math.ceil((S.panelUntil - performance.now()) / 1000);
+  if (left <= 0) { go('main'); toast('이전 설정으로 돌아감'); return; }
+  header('화면 칩');
+  pill('이 화면이 잘 보이나요?', W / 2, 56, { s: 16, a: 'center' });
+  [['#ff0000', '빨강'], ['#00ff00', '초록'], ['#0000ff', '파랑']].forEach(([c, n], i) => { rect(24 + i * 68, 84, 56, 34, c); txt(n, 52 + i * 68, 130, { s: 14, a: 'center' }); });
+  txt('바탕은 검정이어야 합니다', W / 2, 156, { s: 14, a: 'center', c: C.dim });
+  button('panelKeep', 40, 196, 160, 52, '유지', { fill: C.accent, stroke: C.accent, tap: () => { Object.assign(panel, S.panelNew); go('main'); } });
+  txt(`${left}초 뒤 이전 설정으로 돌아갑니다`, W / 2, 276, { s: 14, a: 'center', c: C.warn });
+}
+
+// ---------------------------------------------------------------- 화면: 보정 (전압·센서 오프셋, 사용자 2026-12-27)
+// 펌웨어 lib/ui/offset_items.h와 같은 순서·값. 시뮬레이터는 보정 화면 안에서만 계산 (다른 화면의 값에는 안 더함)
+// [분류, 이름, 제목, 센서 값, 단위, 자릿수, 오프셋 단위, 자릿수, 한 칸, 범위, 안내]
+const OFFSETS = [
+  ['전압', '전체 5V', '전체 5V 보정', () => sys.v5, 'V', 3, 'mV', 0, 1, 500],
+  ['전압', '센서 3.3V', '센서 3.3V 보정', () => sys.v33, 'V', 3, 'mV', 0, 1, 500],
+  ['SHT45', '온도', 'SHT45 온도 보정', () => vals.temp, '°C', 1, '°C', 1, 0.1, 10],
+  ['SHT45', '습도', 'SHT45 습도 보정', () => vals.rh, '%RH', 1, '%RH', 1, 0.5, 20],
+  ['SEN68', 'PM (전체)', 'PM 보정', () => vals.pm25, 'ug/m³', 1, 'ug/m³', 0, 1, 50, ['위 값은 PM2.5입니다', 'PM1·PM4·PM10도 같이 바뀝니다']],
+  ['SEN68', '온도', 'SEN68 온도 보정', () => vals.temp + 0.8, '°C', 1, '°C', 1, 0.1, 10],
+  ['SEN68', '습도', 'SEN68 습도 보정', () => vals.rh - 2, '%RH', 1, '%RH', 1, 0.5, 20],
+  ['SEN68', 'HCHO', 'HCHO 보정', () => vals.hcho, 'ppb', 1, 'ppb', 0, 1, 100],
+  ['SCD41', 'CO2', 'CO2 오프셋', () => vals.co2, 'ppm', 0, 'ppm', 0, 10, 500, ['센서 자체 보정(FRC)은 따로:', '메뉴 > CO2 보정']],
+  ['SCD41', '온도', 'SCD41 온도 보정', () => vals.temp + 0.5, '°C', 1, '°C', 1, 0.1, 10],
+  ['SCD41', '습도', 'SCD41 습도 보정', () => vals.rh - 1, '%RH', 1, '%RH', 1, 0.5, 20],
+  ['ZE07-CO', 'CO', 'CO 보정', () => vals.co, 'ppm', 1, 'ppm', 1, 0.1, 10, ['경고는 보정 전 값도 함께 봄']],
+].map(([group, label, title, raw, unit, dec, offUnit, offDec, step, limit, note = []]) =>
+  ({ group, label, title, raw, unit, dec, offUnit, offDec, step, limit, note, off: 0 }));
+const offText = (o, v) => (v > 0 ? '+' : '') + v.toFixed(v ? o.offDec : 0);
+function drawOffsets() {
+  const top = 22, view = H - top, total = 5 * 16 + OFFSETS.length * 30 - 2 + 4, maxScroll = total - view;
+  S.sScroll = Math.min(Math.max(0, S.sScroll), maxScroll);
+  S.scrollKey = 'sScroll'; S.scrollMax = maxScroll;
+  g.save(); g.beginPath(); g.rect(0, top, W, view); g.clip();
+  let y = top - S.sScroll;
+  OFFSETS.forEach((o, i) => {
+    if (i === 0 || OFFSETS[i - 1].group !== o.group) {
+      txt(o.group, 8, y + 8, { s: 14, c: C.dim });
+      hline(14 + (o.group === '전압' ? 28 : o.group.length * 7), W - 8, y + 8, '#202020');
+      y += 16;
+    }
+    const id = 'of_' + i;
+    rrect(4, y, W - 8, 28, 4, pressed(id) ? C.tilePress : C.tile);
+    txt(o.label, 12, y + 14, { s: 14 });
+    txt(`${offText(o, o.off)} ${o.offUnit} >`, W - 12, y + 14, { s: 14, a: 'right', c: o.off ? C.accent : C.dim });
+    const vy = Math.max(top, y), vh = Math.min(y + 28, H) - vy;
+    if (vh > 0) hit(id, 4, vy, W - 8, vh, { tap: () => { const sc = S.sScroll; go('offsetEdit'); S.ofEdit = { i, off: o.off, scroll: sc }; } });
+    y += 30;
+  });
+  g.restore();
+  header('보정', '메뉴', 'menu');
+  const bh = view * view / total;
+  rrect(W - 4, top + (view - bh) * (S.sScroll / maxScroll), 3, bh, 1, '#6a6a6a');
+}
+function drawOffsetEdit() {
+  const e = S.ofEdit, o = OFFSETS[e.i], volt = o.offUnit === 'mV', back = () => { S.sScroll = e.scroll; };
+  header(o.title, '취소', 'offsets', back);
+  const raw = (volt ? sys[e.i ? 'v33' : 'v5'] > 0 : sensOk[o.group.slice(0, 4).toLowerCase() === 'ze07' ? 'ze07' : o.group.toLowerCase()]) ? o.raw() : null;
+  let cor = raw === null ? null : raw + (volt ? e.off / 1000 : e.off);
+  if (cor !== null && o.unit !== '°C') cor = Math.max(0, o.unit === '%RH' ? Math.min(100, cor) : cor);
+  rrect(4, 26, W - 8, 76, 5, C.tile);
+  [['센서 값', raw, 60], ['보정 값', cor, 180]].forEach(([n, v, x]) => {
+    txt(n, x, 38, { s: 14, a: 'center', c: C.dim });
+    txt(v === null ? '--' : v.toFixed(o.dec), x, 64, { s: 22, a: 'center', b: true, f: NUM, c: v === null ? C.dim : C.text });
+    txt(o.unit, x, 88, { s: 14, a: 'center', c: C.dim });
+  });
+  rect(112, 64, 16, 1, C.dim);
+  for (let k = 1; k <= 4; k++) rect(128 - k, 64 - k, 1, 2 * k + 1, C.dim);
+  const adj = (dir, mult = 1) => () => { e.off = Math.min(o.limit, Math.max(-o.limit, Math.round((e.off + dir * mult * o.step) * 10) / 10)) + 0; };
+  button('ofMinus', 12, 114, 56, 48, '-', { s: 24, tap: adj(-1), repeat: adj(-1), fast: adj(-1, 10) });
+  button('ofPlus', 172, 114, 56, 48, '+', { s: 24, tap: adj(1), repeat: adj(1), fast: adj(1, 10) });
+  txt(offText(o, e.off), W / 2, 132, { s: 28, a: 'center', b: true, f: NUM, c: e.off ? C.accent : C.text });
+  txt(o.offUnit, W / 2, 156, { s: 14, a: 'center', c: C.dim });
+  txt(`오프셋 ±${o.limit} · 한 칸 ${o.step}`, W / 2, 184, { s: 14, a: 'center', c: C.dim });
+  o.note.forEach((n, k) => txt(n, W / 2, 212 + k * 18, { s: 14, a: 'center', c: C.warn }));
+  button('dflt', 12, 270, 104, 36, '0으로', { tap: () => { e.off = 0; } });
+  button('save', 124, 270, 104, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { o.off = e.off; toast('저장됨'); go('offsets'); back(); } });
 }
 
 // ---------------------------------------------------------------- 화면: 센서 값 확인 (스크롤)
@@ -1536,7 +1693,7 @@ function drawInfo() {
   v33Hist.min = Math.min(v33Hist.min, sys.v33); v33Hist.max = Math.max(v33Hist.max, sys.v33);
   txt('전압', 10, 34, { s: 14 });  // 보통 글씨 (2026-12-05)
   txt('현재', 120, 34, { s: 14, a: 'right', c: C.dim }); txt('최저', 175, 34, { s: 14, a: 'right', c: C.dim }); txt('최고', 230, 34, { s: 14, a: 'right', c: C.dim });
-  [['전체 5V', sys.v5, v5Hist, sys.v5 < 4.6, ignore.v5], ['센서 3.3V', sys.v33, v33Hist, sys.v33 < 3.2 || sys.v33 > 3.4, ignore.v33]].forEach(([n, v, h, bad, off], i) => {
+  [['전체 5V', sys.v5, v5Hist, voltBad(0, sys.v5), ignore.v5], ['센서 3.3V', sys.v33, v33Hist, voltBad(1, sys.v33), ignore.v33]].forEach(([n, v, h, bad, off], i) => {
     const y = 54 + i * 19;
     txt(n, 10, y, { s: 14 });
     txt(off ? '--' : v.toFixed(2), 120, y, { s: 14, a: 'right', c: bad && !off ? C.warn : C.text });
@@ -1566,7 +1723,7 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, volt: drawVolt, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, clock: drawClock, eventLog: drawEventLog, logView: drawLogView, fnList: drawFnList, ignore: drawIgnore };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, clock: drawClock, eventLog: drawEventLog, logView: drawLogView, fnList: drawFnList, ignore: drawIgnore, tuning: drawTuning, panelChip: drawPanelChip, panelConfirm: drawPanelConfirm, offsets: drawOffsets, offsetEdit: drawOffsetEdit };
 FN_ROWS.forEach(r => { PAGES[r[0]] = drawFnPage; });
 // OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
 function drawOtaBox(o) {
@@ -1663,7 +1820,7 @@ function tick() {
   if (P.down && !P.swallow && !P.moved && P.id) {  // 길게 누름·반복은 손을 떼기 전에
     const h = hits.find(h => h.id === P.id);
     if (h && h.hold && !P.fired && now - P.t0 >= T_LONG) { P.fired = true; h.hold(); }
-    if (h && h.repeat && now >= P.nextRep) { P.fired = true; h.repeat(); P.nextRep = now + T_REPEAT; }
+    if (h && h.repeat && now >= P.nextRep) { P.fired = true; P.reps = (P.reps || 0) + 1; (P.reps > 15 && h.fast || h.repeat)(); P.nextRep = now + T_REPEAT; }
   }
   if (S.screenOn && !settings.alwaysOn && !P.down && now - S.lastTouch > settings.timeout * 1000) {
     S.screenOn = false; S.edit = S.page === 'thrEdit' ? null : S.edit; go('main'); S.mainPage = 0;  // 꺼지면 메인 1쪽, 편집값 버림
@@ -1798,6 +1955,18 @@ const SHOTS = {
   // 센서 기능 (0.4.1): 목록과 하위 화면 7개, 그 밖은 막힘·진행·결과·온습도 안내 문구
   // 센서 값 무시 (사용자 2026-12-27): SCD41 없음·ZE07 신호 없음인데 무시라 회색. info_voltage = 전압 둘 '사용'
   ignore: () => go('ignore'),
+  // 측정 설정·화면 칩 (사용자 2026-12-27)
+  tuning: () => { tune.sht45 = 30; go('tuning'); },
+  tuning_end: () => { tune.sht45 = 30; go('tuning'); S.sScroll = 1000; },
+  panel_chip: () => { go('panelChip'); S.panelEdit = { chip: 2, inv: 0 }; },
+  panel_confirm: () => { go('panelConfirm'); S.panelNew = { chip: 2, inv: 0 }; Object.defineProperty(S, 'panelUntil', { get: () => performance.now() + 26500 }); },
+  // 보정 (사용자 2026-12-27): 메뉴 줄, 목록, 전압 편집, 센서 편집 (안내 있는 것)
+  menu_offsets: () => { CLK.fixed = SHOT_NOW; OFFSETS[1].off = -119; OFFSETS[5].off = -1.5; go('menu'); S.menuScroll = 1000; },
+  offsets: () => { OFFSETS[1].off = -119; OFFSETS[5].off = -1.5; go('offsets'); },
+  offset_edit_volt: () => { sys.v33 = 3.31; go('offsetEdit'); S.ofEdit = { i: 1, off: -119, scroll: 0 }; },
+  offset_edit_temp: () => { go('offsetEdit'); S.ofEdit = { i: 5, off: -1.5, scroll: 0 }; },
+  offset_edit_co2: () => { go('offsetEdit'); S.ofEdit = { i: 8, off: 40, scroll: 0 }; },
+  offset_edit_co: () => { go('offsetEdit'); S.ofEdit = { i: 11, off: 0, scroll: 0 }; },
   main_ignore: () => { ignore.scd41 = ignore.ze07 = true; sensOk.scd41 = false; fault.ze07 = '신호 없음'; },
   volt: () => { S.vCh = 0; S.vPeriod = 0; go('volt'); },
   volt_10m: () => { S.vCh = 0; S.vPeriod = 1; go('volt'); },

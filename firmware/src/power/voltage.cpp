@@ -19,6 +19,13 @@ int readAvgMv(int pin) {
 
 bool fitted() { return AQ_HAS_VSENSE != 0; }
 
+void setSampleMs(uint32_t ms, uint32_t now_ms, power::Channel& v5, power::Channel& v33, power::VoltageRaw& raw) {
+  g_clock.setPeriodMs(ms, now_ms);
+  v5.setSampleMs(ms);
+  v33.setSampleMs(ms);
+  raw.setSampleMs(ms);
+}
+
 void begin() {
 #if AQ_HAS_VSENSE
   analogReadResolution(12);

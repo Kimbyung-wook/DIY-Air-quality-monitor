@@ -147,7 +147,8 @@ struct VoltageRawPage {
   uint32_t boot_count = 0, now_ms = 0;
   uint32_t cap = 0, first = 0, end = 0, from = 0, lost = 0;  // 뜻은 VoltagePage와 같음
   bool restart = false;
-  uint32_t max_gap_ms = 0, late = 0;  // 부팅 뒤 가장 긴 표본 간격, 간격이 150ms 이상인 표본 수
+  uint32_t max_gap_ms = 0, late = 0;  // 부팅 뒤 가장 긴 표본 간격, 간격이 표본 간격 × 1.5 이상인 표본 수
+  uint32_t sample_ms = 100;           // 지금 표본 간격 (설정 volt_sample_ms, 0.4.2)
   uint32_t ms0 = 0;                   // pt[0]을 잰 가동 ms
   int n = 0;
   struct Point {
@@ -155,7 +156,7 @@ struct VoltageRawPage {
     uint16_t mv[2];  // 5V, 센서 3.3V (레일 mV, 0 = 값 없음)
   } pt[kMax];
 };
-// {"boot_count":,"now_ms":,"cap":,"first":,"end":,"from":,"lost":,"restart":,"max_gap_ms":,"late":,"ms0":,
+// {"boot_count":,"now_ms":,"cap":,"first":,"end":,"from":,"lost":,"restart":,"max_gap_ms":,"late":,"sample_ms":,"ms0":,
 //  "gap":[…],"v5":[…],"v33":[…],"next":,"more":}   배열 셋은 길이가 같음. 잰 때: ms[0] = ms0, ms[i] = ms[i-1] + gap[i]
 size_t buildVoltageRaw(const VoltageRawPage& p, char* out, size_t cap);
 

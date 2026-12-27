@@ -3,6 +3,7 @@
 
 #include "font_text.h"
 
+#include <math.h>
 #include <stdio.h>
 #include <string.h>
 
@@ -126,6 +127,85 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   if (m.thresholdEditError() != ui::ThresholdError::None)
     text(c, fontLabel(), kDanger, middle_center, kWidth / 2, 256, ui::thresholdErrorText(m.thresholdEditError()));
   drawButton(c, L::kThrDefault, "기본값으로", ctx.touch);
+  drawButton(c, L::kThrSave, "저장", ctx.touch, selectedStyle(true));
+}
+
+// --- 보정 (전압·센서 오프셋, 사용자 2026-12-27) --------------------------------------------------
+
+namespace {
+void formatOffset(char* buf, size_t n, float v, int decimals) {  // "+0.5", "-119", "0"
+  char num[12];
+  ui::formatFixed(num, sizeof num, v, v == 0.0f ? 0 : decimals);
+  snprintf(buf, n, "%s%s", v > 0.0f ? "+" : "", num);
+}
+}  // namespace
+
+void drawOffsets(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
+  c.setClipRect(0, top, kWidth, view);
+  for (int g = 0; g < L::kOffsetGroupCount; ++g) {
+    const int y = L::offsetHeadY(g) - scroll + L::kMenuHeadH / 2;
+    text(c, fontLabel(), kDim, middle_left, 8, y, ui::offsetGroupLabel(g));
+    const int x = 14 + ui::textWidthPx(ui::offsetGroupLabel(g), 14);
+    c.drawFastHLine(x, y, kWidth - 8 - x, kGrid);
+  }
+  for (int i = 0; i < ui::kOffsetItems; ++i) {
+    ui::Rect r = L::offsetRow(i);
+    r.y -= scroll;
+    if (r.y + r.h <= top || r.y >= kHeight) continue;
+    const ui::OffsetInfo& o = ui::offsetInfo(i);
+    const float v = ctx.menu->offsets().v[i];
+    c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) && ctx.touch.y >= top ? kTilePress : kTile);
+    text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, o.label);
+    char num[16], right[32];
+    formatOffset(num, sizeof num, v, o.off_decimals);
+    snprintf(right, sizeof right, "%s %s >", num, o.off_unit);
+    text(c, fontLabel(), v != 0.0f ? kAccent : kDim, middle_right, kWidth - 12, r.y + r.h / 2, right);
+  }
+  c.clearClipRect();
+  drawHeader(c, "보정", "메뉴", ctx.touch);
+  const int bh = view * view / L::kOffsetContentH;
+  c.fillRect(kWidth - 3, top + (view - bh) * scroll / (L::kOffsetContentH - view), 3, bh, kFaint);
+}
+
+void drawOffsetEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  const int i = ctx.menu->offsetEditItem();
+  const ui::OffsetInfo& o = ui::offsetInfo(i);
+  const float off = ctx.menu->offsetEdit();
+  drawHeader(c, o.title, "취소", ctx.touch);
+  // 센서 값 → 보정 값 (편집 중인 오프셋으로 바로 계산). 값이 없으면 둘 다 "--"
+  const ui::Rect& box = L::kOffsetValues;
+  c.fillRoundRect(box.x, box.y, box.w, box.h, 5, kTile);
+  const float raw = ctx.offset_raw != nullptr ? ctx.offset_raw[i] : NAN;
+  const float v[2] = {raw, ui::offsetApplied(i, raw, off)};
+  static const char* const kName[2] = {"센서 값", "보정 값"};
+  for (int k = 0; k < 2; ++k) {
+    const int x = k == 0 ? 60 : 180;
+    char num[16];
+    ui::formatFixed(num, sizeof num, v[k], o.decimals);
+    text(c, fontLabel(), kDim, middle_center, x, box.y + 12, kName[k]);
+    text(c, &fonts::FreeSansBold12pt7b, isnan(v[k]) ? kFaint : kText, middle_center, x, box.y + 38, num);
+    text(c, fontLabel(), kDim, middle_center, x, box.y + 62, o.unit);
+  }
+  const int ay = box.y + 38;  // 화살표 (글꼴에 없어 선으로)
+  c.drawFastHLine(112, ay, 16, kDim);
+  for (int k = 1; k <= 4; ++k) c.drawFastVLine(128 - k, ay - k, 2 * k + 1, kDim);
+
+  ButtonStyle big;
+  big.font = &fonts::FreeSansBold18pt7b;
+  drawButton(c, L::kOffsetMinus, "-", ctx.touch, big);
+  drawButton(c, L::kOffsetPlus, "+", ctx.touch, big);
+  char num[16], buf[48], step[12], lim[12];
+  formatOffset(num, sizeof num, off, o.off_decimals);
+  text(c, &fonts::FreeSansBold18pt7b, off != 0.0f ? kAccent : kText, middle_center, kWidth / 2, 132, num);
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 156, o.off_unit);
+  ui::formatFixed(step, sizeof step, o.step, o.step < 1.0f ? 1 : 0);
+  ui::formatFixed(lim, sizeof lim, o.limit, 0);
+  snprintf(buf, sizeof buf, "오프셋 ±%s · 한 칸 %s", lim, step);
+  text(c, fontLabel(), kDim, middle_center, kWidth / 2, 184, buf);
+  for (int k = 0; k < 2; ++k)
+    if (o.note[k] != nullptr) text(c, fontLabel(), kWarn, middle_center, kWidth / 2, 212 + k * 18, o.note[k]);
+  drawButton(c, L::kThrDefault, "0으로", ctx.touch);
   drawButton(c, L::kThrSave, "저장", ctx.touch, selectedStyle(true));
 }
 

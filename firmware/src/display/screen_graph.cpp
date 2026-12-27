@@ -1,6 +1,6 @@
 // 그래프 화면 (UI_DESIGN.md §3.2, REQ-UI-17~20·40·51): 10분 / 1시간 / 24시간, 평균선 + 최소~최대 띠,
 // 가로로 끌면 손가락을 따라 시간 이동 (DEC-UI-43)
-// 전압 그래프 (사용자 2026-12-27)도 같은 칸·모양 (Plot): 1분 / 10분 / 1시간, 5V는 경고 기준 4.60V 선
+// 전압 그래프 (사용자 2026-12-27)도 같은 칸·모양 (Plot): 1분 / 10분 / 1시간, 경고 기준선 (측정 설정 값)
 #include "screen_pages.h"
 
 #include <math.h>
@@ -289,8 +289,9 @@ void drawVoltageGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     }
     return;
   }
-  const Mark low{power::kV5LowV, kWarn, true};
-  drawPlot(c, g, ui::voltScale(lo, hi), &low, ch == 0 ? 1 : 0, 2);
+  // 기준선 = 측정 설정의 전압 경고 (사용자 2026-12-27): 5V 하한 / 3.3V 하한·상한. 범위 밖이면 축 끝에 "3.20↓"
+  const Mark marks[2] = {{ch == 0 ? power::v5LowV() : power::v33LowV(), kWarn, true}, {power::v33HighV(), kWarn, true}};
+  drawPlot(c, g, ui::voltScale(lo, hi), marks, ch == 0 ? 1 : 2, 2);
 }
 
 }  // namespace screen

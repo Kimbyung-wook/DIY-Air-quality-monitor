@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include <math.h>
+#include <initializer_list>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -41,7 +42,35 @@ enum Tag : uint8_t {
   kI2cKhz = 28,          // u8 I2C 속도 kHz (0.4.1 사용자 2026-12-26: 옛 저장값엔 없음 → 0 = 빌드 기본). API에 없음
   kIgnoreMask = 29,      // u8 센서 값 무시 비트 (0.4.1 사용자 2026-12-27: 옛 저장값엔 없음 → 전압 둘만 무시). API에 없음
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
+  // 0x40부터: 경고 기준 뒤에 쓰는 태그 (0.4.2 보정 오프셋, 사용자 2026-12-27: 옛 저장값엔 없음 → 0)
+  kHighBase = 0x40,
+  kV5OffsetMv = 0x40,
+  kV33OffsetMv = 0x41,
+  kSht45TempOffset = 0x42,
+  kScd41TempOffset = 0x43,
+  kSht45RhOffset = 0x44,
+  kSen68RhOffset = 0x45,
+  kScd41RhOffset = 0x46,
+  kCo2Offset = 0x47,
+  kPmOffset = 0x48,
+  kHchoOffset = 0x49,
+  kCoOffset = 0x4A,
+  // 측정 설정 (0.4.2 사용자 2026-12-27, 옛 저장값엔 없음 → 기본)
+  kVoltSampleMs = 0x4B,
+  kV5LowMv = 0x4C,
+  kV33LowMv = 0x4D,
+  kV33HighMv = 0x4E,
+  kSht45Period = 0x4F,
+  kPatrolS = 0x50,
+  kPatrolFastMs = 0x51,
+  kScd41Recover = 0x52,
+  kTftPanel = 0x53,
+  kTftInvert = 0x54,
+  kTftTry = 0x55,
+  kTftPrevPanel = 0x56,
+  kTftPrevInvert = 0x57,
 };
+static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
 class Writer {
  public:
@@ -124,6 +153,12 @@ constexpr Wire wireOf(const ui::Threshold (*)[ui::kItemCount]) { return Wire::No
         static_cast<uint16_t>(sizeof(static_cast<Config*>(nullptr)->m)), key, Json::json, range, frange, dec \
   }
 
+#define AQ_CHOICE(tag, m, key, ch)                                                                         \
+  {                                                                                                        \
+    tag, wireOf(AQ_MEMBER_PTR(m)), static_cast<uint16_t>(offsetof(Config, m)),                             \
+        static_cast<uint16_t>(sizeof(static_cast<Config*>(nullptr)->m)), key, Json::Choice, nullptr, nullptr, 0, &ch \
+  }
+
 // 표 순서 = GET /api/settings 키 순서 (DES-NET-03). 범위는 settings_model.h의 ui::k*Range·이 파일의 k*Range
 const FieldSpec kFields[] = {
     AQ_FIELD(kTimeout, ui.screen_timeout_s, "screen_timeout_s", Int, &ui::kTimeoutRange, nullptr, 0),
@@ -132,8 +167,30 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),
     AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
-    AQ_FIELD(kV5Scale, v5_scale, "v5_scale", Float, nullptr, &kVoltScaleRange, 4),
-    AQ_FIELD(kV33Scale, v33_scale, "v33_scale", Float, nullptr, &kVoltScaleRange, 4),
+    AQ_FIELD(kV5OffsetMv, v5_offset_mv, "v5_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
+    AQ_FIELD(kV33OffsetMv, v33_offset_mv, "v33_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
+    AQ_FIELD(kSht45TempOffset, sht45_temp_offset_c, "sht45_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
+    AQ_FIELD(kScd41TempOffset, scd41_temp_offset_c, "scd41_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
+    AQ_FIELD(kSht45RhOffset, sht45_rh_offset, "sht45_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kSen68RhOffset, sen68_rh_offset, "sen68_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kScd41RhOffset, scd41_rh_offset, "scd41_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kCo2Offset, co2_offset_ppm, "co2_offset_ppm", Int, &kCo2OffsetRange, nullptr, 0),
+    AQ_FIELD(kPmOffset, pm_offset_ugm3, "pm_offset_ugm3", Float, nullptr, &kPmOffsetRange, 1),
+    AQ_FIELD(kHchoOffset, hcho_offset_ppb, "hcho_offset_ppb", Int, &kHchoOffsetRange, nullptr, 0),
+    AQ_FIELD(kCoOffset, co_offset_ppm, "co_offset_ppm", Float, nullptr, &kCoOffsetRange, 1),
+    AQ_CHOICE(kVoltSampleMs, volt_sample_ms, "volt_sample_ms", kVoltSampleChoices),
+    AQ_FIELD(kV5LowMv, v5_low_mv, "v5_low_mv", Int, &kV5LowRange, nullptr, 0),
+    AQ_FIELD(kV33LowMv, v33_low_mv, "v33_low_mv", Int, &kV33LowRange, nullptr, 0),
+    AQ_FIELD(kV33HighMv, v33_high_mv, "v33_high_mv", Int, &kV33HighRange, nullptr, 0),
+    AQ_CHOICE(kSht45Period, sht45_period_s, "sht45_period_s", kSht45PeriodChoices),
+    AQ_CHOICE(kPatrolS, i2c_patrol_s, "i2c_patrol_s", kPatrolChoices),
+    AQ_CHOICE(kPatrolFastMs, i2c_patrol_fast_ms, "i2c_patrol_fast_ms", kPatrolFastChoices),
+    AQ_FIELD(kScd41Recover, scd41_recover, "scd41_recover", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kTftPanel, tft_panel, "tft_panel", Int, &kTftChoiceRange, nullptr, 0),
+    AQ_FIELD(kTftInvert, tft_invert, "tft_invert", Int, &kTftChoiceRange, nullptr, 0),
+    AQ_FIELD(kTftTry, tft_try, nullptr, None, nullptr, nullptr, 0),  // 화면 칩 확인 상태 (app/tft_ctl), API에 없음
+    AQ_FIELD(kTftPrevPanel, tft_prev_panel, nullptr, None, nullptr, nullptr, 0),
+    AQ_FIELD(kTftPrevInvert, tft_prev_invert, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(0, ui.thr, "thresholds", Special, nullptr, nullptr, 0),        // 저장은 kThrBase + 항목
     AQ_FIELD(kHubHost, hub_host, "subscribe", Special, nullptr, nullptr, 0),  // GET만 {host, port}
     AQ_FIELD(kHubPort, hub_port, nullptr, None, nullptr, nullptr, 0),
@@ -153,11 +210,14 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kI2cKhz, ui.i2c_khz, nullptr, None, nullptr, nullptr, 0),                  // 메뉴에서만 (API로 안 바꿈)
     AQ_FIELD(kIgnoreMask, ui.ignore_mask, nullptr, None, nullptr, nullptr, 0),          // 메뉴에서만
+    AQ_FIELD(kV5Scale, v5_scale, nullptr, None, nullptr, nullptr, 0),     // 옛 배율 (migrateVoltScale), API에 없음
+    AQ_FIELD(kV33Scale, v33_scale, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
 };
 const size_t kFieldCount = sizeof kFields / sizeof kFields[0];
 
+#undef AQ_CHOICE
 #undef AQ_FIELD
 #undef AQ_MEMBER_PTR
 
@@ -252,6 +312,12 @@ bool sanitize(Config* c) {
     const FieldSpec& f = kFields[i];
     if (f.json == Json::Int || f.json == Json::Hhmm) {
       fixed |= fixStepped(&fieldRef<int>(*c, f), *f.range, fieldRef<int>(d, f));
+    } else if (f.json == Json::Choice) {
+      int& v = fieldRef<int>(*c, f);
+      if (!f.choices->has(v)) {
+        v = fieldRef<int>(d, f);
+        fixed = true;
+      }
     } else if (f.json == Json::Float) {
       float& v = fieldRef<float>(*c, f);
       if (!inRange(v, f.frange->min, f.frange->max)) {
@@ -260,7 +326,22 @@ bool sanitize(Config* c) {
       }
     }
   }
-  // 아래는 손으로: 메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  // 아래는 손으로: 3.3V 경고 아래 < 위, 화면 칩 확인 상태, 옛 전압 배율·메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  if (c->v33_low_mv >= c->v33_high_mv) {
+    c->v33_low_mv = d.v33_low_mv;
+    c->v33_high_mv = d.v33_high_mv;
+    fixed = true;
+  }
+  if (c->tft_try < 0 || c->tft_try > 2) { c->tft_try = 0; fixed = true; }
+  for (int* p : {&c->tft_prev_panel, &c->tft_prev_invert}) {
+    if (*p < kTftChoiceRange.min || *p > kTftChoiceRange.max) { *p = kTftAuto; fixed = true; }
+  }
+  for (float* s : {&c->v5_scale, &c->v33_scale}) {
+    if (!inRange(*s, kVoltScaleRange.min, kVoltScaleRange.max)) {
+      *s = 1.0f;
+      fixed = true;
+    }
+  }
   if (c->ui.main_layout != ui::kLayoutAll && c->ui.main_layout != ui::kLayoutSelect) {
     c->ui.main_layout = d.ui.main_layout;
     fixed = true;
@@ -303,6 +384,27 @@ bool sanitize(Config* c) {
   return fixed;
 }
 
+bool migrateVoltScale(Config* c) {
+  bool moved = false;
+  auto move = [&moved](float* scale, int* offset, int nominal) {
+    if (!inRange(*scale, kVoltScaleRange.min, kVoltScaleRange.max)) *scale = 1.0f;  // sanitize와 같음
+    if (*scale == 1.0f) return;
+    // 배율은 소수 4자리로 맞추고 보여 왔음 (API·시리얼 %.4f) → 정수로 계산해 float 오차 없이 반올림
+    // (0.9857f는 0.98570001이라 float로 하면 -71.49994 → -71, 정수로는 5000 × -143 / 10000 = -71.5 → -72)
+    const long s4 = lroundf(*scale * 10000.0f) - 10000;  // 배율 − 1 (× 10000)
+    const long num = static_cast<long>(nominal) * s4;    // mV × 10000
+    int mv = static_cast<int>((num >= 0 ? num + 5000 : num - 5000) / 10000);  // 0에서 먼 쪽으로 반올림
+    if (mv < kVoltOffsetRange.min) mv = kVoltOffsetRange.min;
+    if (mv > kVoltOffsetRange.max) mv = kVoltOffsetRange.max;
+    *offset = mv;  // 더하지 않고 바꿈: 배율이 1이 아니면 아직 옮기지 않은 것 (옛 펌웨어는 0x40~ 태그를 지우고 씀)
+    *scale = 1.0f;
+    moved = true;
+  };
+  move(&c->v5_scale, &c->v5_offset_mv, kV5NominalMv);
+  move(&c->v33_scale, &c->v33_offset_mv, kV33NominalMv);
+  return moved;
+}
+
 size_t serialize(const Config& c, uint8_t* out, size_t cap) {
   if (cap < 11) return 0;
   Writer w(out + 7, cap - 11);
@@ -318,6 +420,10 @@ size_t serialize(const Config& c, uint8_t* out, size_t cap) {
     memcpy(b + 1, t.warn, 8);    // ESP32·PC 모두 리틀 엔디언 IEEE754
     memcpy(b + 9, t.danger, 8);
     w.raw(static_cast<uint8_t>(kThrBase + i), b, sizeof b);
+  }
+  for (int tag = kHighBase; tag <= 0xFF; ++tag) {  // 경고 기준 뒤 태그 (오름차순 유지)
+    const FieldSpec* f = byTag(static_cast<uint8_t>(tag));
+    if (f != nullptr) writeField(w, c, *f);
   }
   if (!w.ok()) return 0;
   memcpy(out, "AQCF", 4);

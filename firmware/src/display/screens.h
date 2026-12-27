@@ -67,6 +67,7 @@ struct PageContext {
   const ui::LogRows* log_rows;  // 기록 보기에 읽어 둔 쪽 (nullptr = 아직 없음, lib/ui/log_view.h)
   BeatView beat;  // 값 갱신 점 (사용자 2026-12-25). updated_ms nullptr면 점 없음
   const power::VoltageHistory* voltage;  // 전압 그래프 기록 (nullptr = 없음)
+  const float* offset_raw;  // 보정 전 값 kOffsetItems개 (ui::OffsetItem 순서, 없는 값 NAN). nullptr = 모두 없음
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)

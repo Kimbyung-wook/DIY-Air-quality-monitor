@@ -547,6 +547,74 @@ void test_settings_sleep_tz_fan_clean() {
   TEST_ASSERT_EQUAL(14, b.cfg_.ui.fan_clean_days);
 }
 
+// 보정 오프셋 (0.4.2): GET 기본 0, POST는 토큰 필요, 범위 밖·소수 칸(정수 필드) 거부, 옛 배율 키는 없음
+void test_settings_offsets() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  for (const char* k : {"v5_offset_mv", "v33_offset_mv", "sht45_temp_offset_c", "scd41_temp_offset_c", "sht45_rh_offset",
+                        "sen68_rh_offset", "scd41_rh_offset", "co2_offset_ppm", "pm_offset_ugm3", "hcho_offset_ppb",
+                        "co_offset_ppm"}) {
+    TEST_ASSERT_TRUE_MESSAGE(d[k].is<float>() || d[k].is<int>(), k);
+    TEST_ASSERT_EQUAL_FLOAT_MESSAGE(0, d[k].as<float>(), k);
+  }
+  TEST_ASSERT_TRUE(d["v5_scale"].isNull());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"co2_offset_ppm\":-40}")).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings",
+                                      "{\"co2_offset_ppm\":-40,\"v5_offset_mv\":-72,\"pm_offset_ugm3\":1.5,"
+                                      "\"sht45_rh_offset\":-20,\"co_offset_ppm\":-0.5}", kTok)).status);
+  TEST_ASSERT_EQUAL(-40, b.cfg_.co2_offset_ppm);
+  TEST_ASSERT_EQUAL(-72, b.cfg_.v5_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(1.5f, b.cfg_.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL_FLOAT(-20.0f, b.cfg_.sht45_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(-0.5f, b.cfg_.co_offset_ppm);
+  const char* bad[] = {"{\"co2_offset_ppm\":501}", "{\"v33_offset_mv\":-501}", "{\"hcho_offset_ppb\":1.5}",
+                       "{\"scd41_rh_offset\":20.5}", "{\"sht45_temp_offset_c\":-10.5}", "{\"pm_offset_ugm3\":\"1\"}",
+                       "{\"co_offset_ppm\":11}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/settings", body, kTok)).status, body);
+  TEST_ASSERT_EQUAL(-40, b.cfg_.co2_offset_ppm);
+}
+
+// 측정 설정 (0.4.2): GET 기본값, 목록 안 값만, 3.3V 아래 < 위 (하나만 바꿔도 저장된 쪽과 비교), 확인 상태 키 없음
+void test_settings_runtime() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_EQUAL(100, d["volt_sample_ms"].as<int>());
+  TEST_ASSERT_EQUAL(4600, d["v5_low_mv"].as<int>());
+  TEST_ASSERT_EQUAL(3200, d["v33_low_mv"].as<int>());
+  TEST_ASSERT_EQUAL(3400, d["v33_high_mv"].as<int>());
+  TEST_ASSERT_EQUAL(2, d["sht45_period_s"].as<int>());
+  TEST_ASSERT_EQUAL(60, d["i2c_patrol_s"].as<int>());
+  TEST_ASSERT_EQUAL(500, d["i2c_patrol_fast_ms"].as<int>());
+  TEST_ASSERT_TRUE(d["scd41_recover"].as<bool>());
+  TEST_ASSERT_EQUAL(0, d["tft_panel"].as<int>());
+  TEST_ASSERT_EQUAL(0, d["tft_invert"].as<int>());
+  TEST_ASSERT_TRUE(d["tft_try"].isNull());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"volt_sample_ms\":200}")).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings",
+                                      "{\"volt_sample_ms\":1000,\"sht45_period_s\":30,\"i2c_patrol_s\":10,"
+                                      "\"i2c_patrol_fast_ms\":5000,\"scd41_recover\":false,\"v5_low_mv\":4400,"
+                                      "\"v33_low_mv\":3300,\"v33_high_mv\":3310,\"tft_panel\":2,\"tft_invert\":1}", kTok)).status);
+  TEST_ASSERT_EQUAL(1000, b.cfg_.volt_sample_ms);
+  TEST_ASSERT_EQUAL(30, b.cfg_.sht45_period_s);
+  TEST_ASSERT_EQUAL(10, b.cfg_.i2c_patrol_s);
+  TEST_ASSERT_EQUAL(5000, b.cfg_.i2c_patrol_fast_ms);
+  TEST_ASSERT_FALSE(b.cfg_.scd41_recover);
+  TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
+  TEST_ASSERT_EQUAL(2, b.cfg_.tft_panel);
+  const char* bad[] = {"{\"volt_sample_ms\":300}", "{\"sht45_period_s\":3}", "{\"i2c_patrol_s\":60.5}",
+                       "{\"i2c_patrol_fast_ms\":\"500\"}", "{\"v5_low_mv\":5010}", "{\"v5_low_mv\":4405}",
+                       "{\"v33_high_mv\":3300}",  // 저장된 아래 3300과 같음
+                       "{\"v33_low_mv\":3200,\"v33_high_mv\":3200}", "{\"tft_panel\":3}", "{\"tft_try\":1}",
+                       "{\"scd41_recover\":1}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/settings", body, kTok)).status, body);
+  TEST_ASSERT_EQUAL(1000, b.cfg_.volt_sample_ms);
+  TEST_ASSERT_EQUAL(3310, b.cfg_.v33_high_mv);
+}
+
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
 void test_settings_menu_timeout() {
   FakeBackend b;
@@ -793,8 +861,17 @@ cfg::Config changedConfig() {
   strcpy(c.token, kTok);
   strcpy(c.wifi_ssid, "home-2.4G");
   strcpy(c.wifi_pass, "password123");
-  c.v5_scale = 1.02f;
-  c.v33_scale = 0.97f;
+  c.v5_offset_mv = -72;  // 0.4.2 보정 오프셋 (배율 v5_scale·v33_scale은 API에서 뺌)
+  c.v33_offset_mv = 118;
+  c.sht45_temp_offset_c = -0.75f;
+  c.scd41_temp_offset_c = 1.25f;
+  c.sht45_rh_offset = 2.5f;
+  c.sen68_rh_offset = -3.0f;
+  c.scd41_rh_offset = 19.5f;
+  c.co2_offset_ppm = -40;
+  c.pm_offset_ugm3 = 1.5f;
+  c.hcho_offset_ppb = 12;
+  c.co_offset_ppm = -0.5f;
   c.tz_offset_min = -300;
   c.ui.fan_clean_days = 14;
   return c;
@@ -925,8 +1002,18 @@ void test_settings_get_post_roundtrip() {
   TEST_ASSERT_EQUAL(e.ui.main_layout, c.ui.main_layout);
   TEST_ASSERT_EQUAL_UINT8_ARRAY(e.ui.main_rows, c.ui.main_rows, ui::kMainRows);
   TEST_ASSERT_EQUAL_FLOAT(e.sen68_temp_offset_c, c.sen68_temp_offset_c);
-  TEST_ASSERT_EQUAL_FLOAT(e.v5_scale, c.v5_scale);
-  TEST_ASSERT_EQUAL_FLOAT(e.v33_scale, c.v33_scale);
+  TEST_ASSERT_EQUAL(e.v5_offset_mv, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(e.v33_offset_mv, c.v33_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_temp_offset_c, c.sht45_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_temp_offset_c, c.scd41_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_rh_offset, c.sht45_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.sen68_rh_offset, c.sen68_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_rh_offset, c.scd41_rh_offset);
+  TEST_ASSERT_EQUAL(e.co2_offset_ppm, c.co2_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(e.pm_offset_ugm3, c.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL(e.hcho_offset_ppb, c.hcho_offset_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(e.co_offset_ppm, c.co_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v5_scale);  // 배율은 API로 안 옮겨짐
   TEST_ASSERT_EQUAL(e.tz_offset_min, c.tz_offset_min);
   TEST_ASSERT_EQUAL(e.ui.fan_clean_days, c.ui.fan_clean_days);
   TEST_ASSERT_EQUAL_STRING("", c.hub_host);
@@ -1116,6 +1203,13 @@ void test_settings_worst_case_fits_buffer() {
   for (int k = 0; k < ui::kMainRows; ++k) c.ui.main_rows[k] = ui::kPm25;
   c.sen68_temp_offset_c = -9.99f;
   c.v5_scale = c.v33_scale = 0.8001f;
+  c.v5_offset_mv = c.v33_offset_mv = -500;  // 0.4.2 보정 오프셋: 음수 끝값이 가장 김
+  c.sht45_temp_offset_c = c.scd41_temp_offset_c = -9.99f;
+  c.sht45_rh_offset = c.sen68_rh_offset = c.scd41_rh_offset = -19.9f;
+  c.co2_offset_ppm = -500;
+  c.pm_offset_ugm3 = -49.9f;
+  c.hcho_offset_ppb = -100;
+  c.co_offset_ppm = -9.9f;
   strcpy(c.hub_host, "255.255.255.255");
   c.hub_port = 65535;
   fill(c.wifi_ssid, sizeof c.wifi_ssid, '\x01');  // SSID는 길이만 검사 → 이스케이프 최악 6바이트 × 32
@@ -1463,6 +1557,8 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_menu_timeout);
+  RUN_TEST(test_settings_offsets);
+  RUN_TEST(test_settings_runtime);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_free_heap_24h);
