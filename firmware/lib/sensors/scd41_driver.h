@@ -114,6 +114,12 @@ class Scd41Driver : public DriverBase {
   static const uint32_t kQuickGapMs = 300000;  // 빠른 재시작 사이 최소 5분
   uint32_t quickDeadlineMs() const { return intervalMs() + (low_power_ ? kQuickMarginLowPowerMs : kQuickMarginFastMs); }
   uint32_t quickRestarts() const { return quick_restarts_; }  // 부팅 뒤 횟수 (SensorHub가 restart 사건 data 1로)
+  // 빠른 복구 켬/끔 (설정 scd41_recover, 기본 켬, 0.4.2). 끄면 예전 규칙 (값이 멈추면 시간 초과 → Error + 버스 복구)
+  void setQuickRecover(bool on) {
+    quick_on_ = on;
+    if (!on) quick_waiting_ = false;  // 이미 시작한 빠른 재시작은 끝까지 하되 기한 판정은 예전 규칙으로
+  }
+  bool quickRecover() const { return quick_on_; }
   // 지금은 빠른 재시작하지 않음 (다른 센서 기능 중, SensorHub가 poll마다). 기한은 미룬 끝부터 다시 셈
   void holdQuick(uint32_t now) {
     hold_ms_ = now;
@@ -157,7 +163,8 @@ class Scd41Driver : public DriverBase {
   uint32_t quick_restarts_ = 0;
   uint32_t last_quick_ms_ = 0;
   bool quick_restart_ = false;  // 지금 초기화 순서가 빠른 재시작 (kStarted에서 값·상태·예열 유지)
-  bool quick_waiting_ = false;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
+  bool quick_waiting_ = false;
+  bool quick_on_ = true;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
   bool held_ = false;
   uint32_t hold_ms_ = 0;
 };

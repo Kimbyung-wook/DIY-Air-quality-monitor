@@ -13,7 +13,8 @@
 //   AQ_HAS_VSENSE=0         전압 핀(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)을 읽지 않음. 기본 1 = 늘 읽고,
 //                           분압기가 없으면 개발자 메뉴 › 센서 값 무시로 가림 (기본 무시, 사용자 2026-12-27)
 //
-// 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움
+// 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
+//   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -27,6 +28,7 @@
 #include "app/evlog_ctl.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
+#include "app/tft_ctl.h"
 #include "app/uncorrected.h"
 #include "board.h"
 #include "config.h"
@@ -310,6 +312,11 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   // SCD41 간격·ASC: 같은 값이면 아무 일 없음 (바뀔 때만 측정을 멈추고 다시 시작)
   if (old == nullptr || old->ui.scd41_fast != st.scd41_fast) hub().setScd41Fast(st.scd41_fast);
   if (old == nullptr || old->ui.scd41_asc != st.scd41_asc) hub().setScd41Asc(st.scd41_asc);
+  // 측정 설정 (0.4.2): 같은 값이면 아무 일 없음. 바꾸면 바로 (SHT45 다음 측정, 다음 I2C 점검이 새 간격 안에)
+  const uint32_t now_ms = millis();
+  hub().setSht45PeriodMs(static_cast<uint32_t>(c.sht45_period_s) * 1000, now_ms);
+  hub().setI2cPatrol(static_cast<uint32_t>(c.i2c_patrol_s) * 1000, static_cast<uint32_t>(c.i2c_patrol_fast_ms), now_ms);
+  hub().setScd41Recover(c.scd41_recover);
   // I2C 속도 (메뉴 I2C 상태/설정, 사용자 2026-12-26): loop 안이라 진행 중인 전송 없음 → 바로 Wire.setClock.
   // 버스 복구·선 점검 뒤 Wire를 다시 열 때도 이 값 (WireBus::hz)
   const uint32_t hz = sensors::i2cHzFor(st.i2c_khz), was = sensors::i2cHz();
@@ -664,6 +671,8 @@ void pollSerial() {
       } else {
         Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
+    } else if (strcmp(line, "tft auto") == 0) {
+      app::tftResetAuto();
     } else if (strcmp(line, "hist-erase") == 0) {
       storage::historyErase();
       Serial.println("[hist] 기록 파일 지움 (재부팅하면 빈 그래프)");
@@ -909,7 +918,11 @@ void setup() {
   // 리셋 이유 (5V 강하로 재부팅되면 brownout) → NVS 횟수, /api/info
   g_boot = storage::recordBoot(static_cast<int>(esp_reset_reason()));
 
-  g_lcd.detectPanel();
+  // 설정 (NVS): 화면 칩·색 반전 설정이 있어 화면 켜기 전에 읽음 (0.4.2)
+  g_settings.load(AQ_BRINGUP_ALWAYS_ON != 0);
+  const cfg::Config& conf = g_settings.config();
+
+  g_lcd.detectPanel(conf.tft_panel, conf.tft_invert);
   g_lcd.init();
   g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
   setBacklight(0);
@@ -936,9 +949,8 @@ void setup() {
                 static_cast<unsigned long>(g_lcd.rddid()), static_cast<unsigned long>(g_lcd.rddst()),
                 ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), AQ_TFT_ROTATION);
 
-  // 설정 (NVS)
-  g_settings.load(AQ_BRINGUP_ALWAYS_ON != 0);
-  const cfg::Config& conf = g_settings.config();
+  Serial.printf("[tft] 설정 칩 %d%s, invert %d%s\n", conf.tft_panel, app::tftPanelLocked() ? " (빌드 고정, 안 씀)" : "",
+                conf.tft_invert, app::tftInvertLocked() ? " (빌드 고정, 안 씀)" : "");
   g_menu = ui::Menu(conf.ui);
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
@@ -968,6 +980,10 @@ void setup() {
   hc.fan_clean_days = static_cast<uint8_t>(conf.ui.fan_clean_days);
   hc.scd41_low_power = !conf.ui.scd41_fast;
   hc.scd41_asc = conf.ui.scd41_asc;
+  hc.sht45_period_ms = static_cast<uint32_t>(conf.sht45_period_s) * 1000;  // 측정 설정 (0.4.2)
+  hc.i2c_patrol_ms = static_cast<uint32_t>(conf.i2c_patrol_s) * 1000;
+  hc.i2c_patrol_fast_ms = static_cast<uint32_t>(conf.i2c_patrol_fast_ms);
+  hc.scd41_recover = conf.scd41_recover;
   hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
   hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
@@ -993,6 +1009,7 @@ void setup() {
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
+  app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
   enableLoopWDT();                 // loop가 5초 넘게 막히면 재부팅 (리셋 이유 task_wdt로 기록)
 }
 
@@ -1009,6 +1026,7 @@ void loop() {
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
+  app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();

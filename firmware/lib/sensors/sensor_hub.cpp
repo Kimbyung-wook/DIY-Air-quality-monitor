@@ -35,11 +35,14 @@ void SensorHub::begin(uint32_t now) {
   sen68_.setTempOffset(cfg_.sen68_temp_offset_c);
   sen68_.begin(now);
   scd41_.begin(now, cfg_.scd41_low_power);
+  sht45_.setPeriodMs(now, cfg_.sht45_period_ms);
   sht45_.begin(now);
+  scd41_.setQuickRecover(cfg_.scd41_recover);
   ze07_.begin(now, cfg_.ze07_preheat_ms);
   fan_.begin(cfg_.fan_clean, cfg_.fan_clean_days, now);
   patrol_ = I2cPatrol();
-  patrol_due_ = now + kI2cPatrolMs;  // 첫 주기 점검은 켠 뒤 60초 (초기화 명령과 겹치지 않게)
+  patrol_.interval_ms = cfg_.i2c_patrol_ms;
+  patrol_due_ = now + cfg_.i2c_patrol_ms;  // 첫 주기 점검은 켠 뒤 한 간격 (초기화 명령과 겹치지 않게, 최소 10초)
   last_problem_ms_ = now;
   problem_fast_ = fan_tail_ = false;
   line_low_[0] = line_low_[1] = false;
@@ -149,15 +152,17 @@ void SensorHub::updateInterval(uint32_t now) {
   if (fan_tail_ && timeReached(now, fan_tail_until_)) fan_tail_ = false;
   const bool fan = sen68_.fanCleaning() || fan_tail_;
   const uint8_t why = static_cast<uint8_t>((problem_fast_ ? 1 : 0) | (fan ? 2 : 0));
-  const uint32_t want = why ? kI2cPatrolFastMs : kI2cPatrolMs;
-  if (want == patrol_.interval_ms) return;
+  const uint32_t want = why ? cfg_.i2c_patrol_fast_ms : cfg_.i2c_patrol_ms;
+  if ((why != 0) == patrol_.fast && want == patrol_.interval_ms) return;
+  const bool to_fast = why != 0 && !patrol_.fast;
+  patrol_.fast = why != 0;
   patrol_.interval_ms = want;
   log_.add(now, I2cEv::Mode, why, static_cast<uint16_t>(want));
-  if (why) {
+  if (to_fast) {
     ++patrol_.fast_entries;
     patrol_due_ = now;  // 바로 (드라이버가 조용해지는 첫 poll)
-  } else {
-    patrol_due_ = now + kI2cPatrolMs;
+  } else if (static_cast<int32_t>(patrol_due_ - (now + want)) > 0 || !why) {
+    patrol_due_ = now + want;  // 평소로 돌아감, 또는 설정을 짧게 바꿈
   }
 }
 
@@ -269,7 +274,7 @@ void SensorHub::patrolI2c(uint32_t now) {
   const bool sen68_busy = sen68_.fanCleaning();
   const Id ids[kExpectedI2cCount] = {kSht45, kScd41, kSen68};  // kExpectedI2cAddrs 순서
   bool skip[kExpectedI2cCount];
-  uint16_t flags = patrol_.interval_ms == kI2cPatrolFastMs ? kScanFast : 0;
+  uint16_t flags = patrol_.fast ? kScanFast : 0;
   if (sen68_busy) flags |= kScanSen68Busy;
   for (int i = 0; i < kExpectedI2cCount; ++i) {
     skip[i] = sensorBusy(ids[i]);
@@ -412,6 +417,18 @@ FanState SensorHub::fanState() const {
 void SensorHub::setScd41Fast(bool fast) {
   cfg_.scd41_low_power = !fast;
   scd41_.setLowPower(!fast);
+}
+
+void SensorHub::setSht45PeriodMs(uint32_t ms, uint32_t now) {
+  if (ms == 0) return;
+  cfg_.sht45_period_ms = ms;
+  sht45_.setPeriodMs(now, ms);
+}
+
+void SensorHub::setI2cPatrol(uint32_t normal_ms, uint32_t fast_ms, uint32_t now) {
+  if (normal_ms) cfg_.i2c_patrol_ms = normal_ms;
+  if (fast_ms) cfg_.i2c_patrol_fast_ms = fast_ms;
+  updateInterval(now);  // 간격이 바뀌면 기록 (Mode 사건) + 다음 점검을 새 간격 안으로
 }
 
 void SensorHub::setScd41Asc(bool on) {

@@ -6,6 +6,7 @@
 #include <initializer_list>
 
 #include "config.h"
+#include "tft_choice.h"
 #include "aq_util.h"  // crc32
 
 using namespace cfg;
@@ -1092,6 +1093,72 @@ void test_runtime_settings_sanitize() {
   TEST_ASSERT_NULL(findField("tft_prev_panel"));
 }
 
+// 화면 칩 바꾸기 (0.4.2): 요청 → 부팅(시도) → 확인 / 시간 초과 되돌림 / 확인 없이 다시 켜지면 되돌림 / tft auto
+void test_tft_choice_flow() {
+  Config c;
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  TEST_ASSERT_FALSE(tftRequest(&c, kTftAuto, kTftAuto));  // 같은 값
+  TEST_ASSERT_FALSE(tftRequest(&c, 3, kTftAuto));         // 범위 밖
+  TEST_ASSERT_FALSE(tftRequest(&c, kTftSt7789, -1));
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  // 바꾸고 확인
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftSt7789, kTftInvertOn));
+  TEST_ASSERT_EQUAL(1, c.tft_try);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_prev_panel);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_EQUAL(2, c.tft_try);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  tftConfirm(&c);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_invert);
+  // 바꾸고 시간 초과 → 되돌림 (확인된 값으로)
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftInvertOff));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  tftRevert(&c);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_invert);
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  // 바꾸고 확인 전에 전원이 끊김 → 다음 부팅에서 바로 되돌림
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftAuto));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Reverted);
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_panel);
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Normal);
+  // 확인 대기 중에 또 바꿈: 되돌릴 값은 처음 확인된 값
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftAuto));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftAuto, kTftInvertOff));
+  TEST_ASSERT_EQUAL(kTftSt7789, c.tft_prev_panel);
+  TEST_ASSERT_EQUAL(kTftInvertOn, c.tft_prev_invert);
+  // 이상한 되돌릴 값은 자동으로
+  c.tft_prev_panel = 9;
+  tftRevert(&c);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  // 저장·읽기 뒤에도 같은 흐름 (시도 상태 2가 저장됨)
+  TEST_ASSERT_TRUE(tftRequest(&c, kTftIli9341, kTftInvertOn));
+  TEST_ASSERT_TRUE(tftBoot(&c) == TftBoot::Trying);
+  uint8_t buf[kMaxBlob];
+  const size_t n = serialize(c, buf, sizeof buf);
+  Config d;
+  TEST_ASSERT_TRUE(deserialize(buf, n, &d));
+  TEST_ASSERT_EQUAL(2, d.tft_try);
+  TEST_ASSERT_TRUE(tftBoot(&d) == TftBoot::Reverted);
+  // tft auto
+  TEST_ASSERT_TRUE(tftResetAuto(&c));
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_panel);
+  TEST_ASSERT_EQUAL(kTftAuto, c.tft_invert);
+  TEST_ASSERT_EQUAL(0, c.tft_try);
+  TEST_ASSERT_FALSE(tftResetAuto(&c));
+  // 남은 초: 30 → 1 → 0, millis 넘침
+  const uint32_t s0 = 0xFFFFFFFFu - 1000u;
+  TEST_ASSERT_EQUAL_UINT32(30, tftConfirmLeftS(s0, s0));
+  TEST_ASSERT_EQUAL_UINT32(30, tftConfirmLeftS(s0, s0 + 1));
+  TEST_ASSERT_EQUAL_UINT32(1, tftConfirmLeftS(s0, s0 + 29999));
+  TEST_ASSERT_EQUAL_UINT32(0, tftConfirmLeftS(s0, s0 + 30000));
+  TEST_ASSERT_EQUAL_UINT32(0, tftConfirmLeftS(s0, s0 + 100000));
+}
+
 // 저장·읽기 (모두 사용 = 0 포함), 모르는 비트는 버림, API 키 없음
 void test_ignore_mask_sanitize_and_roundtrip() {
   for (int m = 0; m <= 0xFF; ++m) {
@@ -1156,6 +1223,7 @@ int main(int, char**) {
   RUN_TEST(test_offset_ranges);
   RUN_TEST(test_migrate_volt_scale_once);
   RUN_TEST(test_runtime_settings_sanitize);
+  RUN_TEST(test_tft_choice_flow);
   RUN_TEST(test_v1_golden_bytes_load_with_auto_temp_source);
   RUN_TEST(test_v2_golden_bytes_load_with_default_menu_timeout);
   RUN_TEST(test_v3_golden_bytes_load_with_wifi_hub_enabled);
