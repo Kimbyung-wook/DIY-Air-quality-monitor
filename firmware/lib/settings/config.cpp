@@ -41,7 +41,21 @@ enum Tag : uint8_t {
   kI2cKhz = 28,          // u8 I2C 속도 kHz (0.4.1 사용자 2026-12-26: 옛 저장값엔 없음 → 0 = 빌드 기본). API에 없음
   kIgnoreMask = 29,      // u8 센서 값 무시 비트 (0.4.1 사용자 2026-12-27: 옛 저장값엔 없음 → 전압 둘만 무시). API에 없음
   kThrBase = 0x20,  // + 항목 번호: 조건 u8 + float 4개 (경고 0·1, 위험 0·1)
+  // 0x40부터: 경고 기준 뒤에 쓰는 태그 (0.4.2 보정 오프셋, 사용자 2026-12-27: 옛 저장값엔 없음 → 0)
+  kHighBase = 0x40,
+  kV5OffsetMv = 0x40,
+  kV33OffsetMv = 0x41,
+  kSht45TempOffset = 0x42,
+  kScd41TempOffset = 0x43,
+  kSht45RhOffset = 0x44,
+  kSen68RhOffset = 0x45,
+  kScd41RhOffset = 0x46,
+  kCo2Offset = 0x47,
+  kPmOffset = 0x48,
+  kHchoOffset = 0x49,
+  kCoOffset = 0x4A,
 };
+static_assert(kThrBase + ui::kItemCount <= kHighBase, "경고 기준 태그가 0x40 태그와 겹침");
 
 class Writer {
  public:
@@ -134,6 +148,17 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
     AQ_FIELD(kV5Scale, v5_scale, "v5_scale", Float, nullptr, &kVoltScaleRange, 4),
     AQ_FIELD(kV33Scale, v33_scale, "v33_scale", Float, nullptr, &kVoltScaleRange, 4),
+    AQ_FIELD(kV5OffsetMv, v5_offset_mv, "v5_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
+    AQ_FIELD(kV33OffsetMv, v33_offset_mv, "v33_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
+    AQ_FIELD(kSht45TempOffset, sht45_temp_offset_c, "sht45_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
+    AQ_FIELD(kScd41TempOffset, scd41_temp_offset_c, "scd41_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
+    AQ_FIELD(kSht45RhOffset, sht45_rh_offset, "sht45_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kSen68RhOffset, sen68_rh_offset, "sen68_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kScd41RhOffset, scd41_rh_offset, "scd41_rh_offset", Float, nullptr, &kRhOffsetRange, 1),
+    AQ_FIELD(kCo2Offset, co2_offset_ppm, "co2_offset_ppm", Int, &kCo2OffsetRange, nullptr, 0),
+    AQ_FIELD(kPmOffset, pm_offset_ugm3, "pm_offset_ugm3", Float, nullptr, &kPmOffsetRange, 1),
+    AQ_FIELD(kHchoOffset, hcho_offset_ppb, "hcho_offset_ppb", Int, &kHchoOffsetRange, nullptr, 0),
+    AQ_FIELD(kCoOffset, co_offset_ppm, "co_offset_ppm", Float, nullptr, &kCoOffsetRange, 1),
     AQ_FIELD(0, ui.thr, "thresholds", Special, nullptr, nullptr, 0),        // 저장은 kThrBase + 항목
     AQ_FIELD(kHubHost, hub_host, "subscribe", Special, nullptr, nullptr, 0),  // GET만 {host, port}
     AQ_FIELD(kHubPort, hub_port, nullptr, None, nullptr, nullptr, 0),
@@ -318,6 +343,10 @@ size_t serialize(const Config& c, uint8_t* out, size_t cap) {
     memcpy(b + 1, t.warn, 8);    // ESP32·PC 모두 리틀 엔디언 IEEE754
     memcpy(b + 9, t.danger, 8);
     w.raw(static_cast<uint8_t>(kThrBase + i), b, sizeof b);
+  }
+  for (int tag = kHighBase; tag <= 0xFF; ++tag) {  // 경고 기준 뒤 태그 (오름차순 유지)
+    const FieldSpec* f = byTag(static_cast<uint8_t>(tag));
+    if (f != nullptr) writeField(w, c, *f);
   }
   if (!w.ok()) return 0;
   memcpy(out, "AQCF", 4);
