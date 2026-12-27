@@ -106,7 +106,7 @@ struct Device {
       if (s.sensors[ui::kScd41] == ui::SensorState::Warmup) s.warm_left_s[ui::kWarmCo2] = 8;
       else s.co2_ppm = 612;
       s.scd41_temp_c = 23.9f; s.scd41_rh = 41.3f;
-      s.scd41_variant = "SCD41";
+      strcpy(s.scd41_variant, "SCD41");
       s.raw_scd41[0] = 612; s.raw_scd41[1] = 25802; s.raw_scd41[2] = 27066;
     }
     if (ok[ui::kSht45]) {

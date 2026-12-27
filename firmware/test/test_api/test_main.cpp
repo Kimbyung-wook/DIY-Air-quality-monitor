@@ -36,7 +36,7 @@ class FakeBackend : public Backend {
     s->sensors[ui::kZe07] = ui::SensorState::Error;
     s->v5 = 4.97f; s->v5_min = 4.81f;
     s->fw_version = "1.0";
-    s->scd41_variant = "SCD41";
+    strcpy(s->scd41_variant, "SCD41");
     s->free_heap = 61000; s->free_heap_min_24h = 48500; s->free_heap_max_24h = 70200;
   }
   void info(InfoExtra* x) override {
@@ -1242,8 +1242,8 @@ void test_info_worst_case_fits_buffer() {
   s.epoch = UINT32_MAX;
   s.hub_online = true;
   for (int i = 0; i < ui::kSensorCount; ++i) s.sensors[i] = ui::SensorState::Missing;  // "missing"이 가장 긴 키
-  s.scd41_variant = variant;
-  s.sen68_product = product;
+  snprintf(s.scd41_variant, sizeof s.scd41_variant, "%s", variant);
+  snprintf(s.sen68_product, sizeof s.sen68_product, "%s", product);
   s.panel = "unknown";
   s.fw_version = fw;
   s.free_heap = s.free_psram = s.heap_total = UINT32_MAX;

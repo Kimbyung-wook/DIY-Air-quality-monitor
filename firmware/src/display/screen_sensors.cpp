@@ -65,7 +65,7 @@ int buildSections(const ui::Snapshot& s, Section* out) {
   else snprintf(status_hex, sizeof status_hex, "--");
   // 무시한 센서는 raw_valid가 false라 raw·값·상태가 모두 "--" (bridge::applyIgnore)
   const char* status_text = !r0 ? "--" : (s.sen68_status == 0 ? "오류 없음" : "확인 필요");
-  const char* variant = (s.scd41_variant != nullptr && !s.sensorIgnored(ui::kScd41) && s.sensors[ui::kScd41] != ui::SensorState::Missing)
+  const char* variant = (s.scd41_variant[0] != '\0' && !s.sensorIgnored(ui::kScd41) && s.sensors[ui::kScd41] != ui::SensorState::Missing)
                             ? s.scd41_variant
                             : "--";
   Section& sen = out[0];

@@ -213,6 +213,9 @@ void test_values_states_and_raw_are_copied() {
   TEST_ASSERT_EQUAL(ui::SensorState::Warmup, s.sensors[ui::kZe07]);
   TEST_ASSERT_EQUAL(ui::SensorState::Missing, s.sensors[ui::kSen68]);
   TEST_ASSERT_EQUAL_STRING("SCD41", s.scd41_variant);
+  // 원본을 지워도 스냅샷의 이름은 그대로 (main collect는 지역 복사본을 넘김, 0.4.1 2026-12-27)
+  memset(r.scd41_variant, 0xFB, sizeof r.scd41_variant);
+  TEST_ASSERT_EQUAL_STRING("SCD41", s.scd41_variant);
   TEST_ASSERT_EQUAL(51, s.raw_sen68[1]);
   TEST_ASSERT_EQUAL(612, s.raw_scd41[0]);
   TEST_ASSERT_EQUAL(4, s.raw_ze07);
