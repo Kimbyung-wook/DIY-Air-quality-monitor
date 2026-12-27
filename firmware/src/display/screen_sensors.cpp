@@ -24,7 +24,7 @@ namespace {
 // 열 (사용자 2026-12-05: 값과 단위를 나눠 숫자 끝을 맞춤): 이름 x 8~ (최대 "센서 3.3V" 약 62px),
 // raw 오른쪽 끝 x 124 ("0x00000000" 70px → 54~), 값 숫자 오른쪽 끝 x 186 ("1000.0" 약 45px → 141~),
 // 단위 왼쪽 x 192 회색 ("ug/m³" 약 40px → 232). 글자 값(변종·상태)은 오른쪽 끝 x 234
-constexpr int kSecH = 22, kRowH = 21;
+constexpr int kSecH = L::kSensorHeadH, kRowH = L::kSensorRowH;
 constexpr int kRawRight = 124, kNumRight = 186, kUnitLeft = 192, kStrRight = 234;
 
 struct SensorRow {
@@ -176,6 +176,10 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
       const SensorRow& row = sec.rows[r];
+      // 전압 두 줄은 누르면 그래프 (사용자 2026-12-27): 누름 색 + 끝에 ">" (L::voltRow와 같은 자리, test_render)
+      const bool link = sec.sensor < 0;
+      if (link && ctx.touch.on(ui::Rect{0, yy, kWidth, kRowH})) c.fillRect(0, yy, kWidth, kRowH - 1, kTilePress);
+      if (link) text(c, fontLabel(), kDim, middle_right, kStrRight, yy + kRowH / 2, ">");
       char num[16], raw[12];
       if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
       else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
@@ -192,7 +196,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint
                              : strcmp(row.str, kIgnoredText) == 0 ? kDim
                                                                   : (row.warn ? kWarn : kText);
-        text(c, fontLabel(), col, middle_right, kStrRight, yy + kRowH / 2, row.str);
+        text(c, fontLabel(), col, middle_right, link ? kStrRight - 14 : kStrRight, yy + kRowH / 2, row.str);
       } else {
         ui::formatFixed(num, sizeof num, row.v, row.dec);
         const bool learn = row.warm >= 0 && ctx.snapshot->learning[row.warm];  // 학습 중 값은 흐리게
@@ -361,7 +365,7 @@ int sensorsContentHeight() {
   const int ns = buildSections(s, secs);
   int h = 0;
   for (int i = 0; i < ns; ++i) h += kSecH + secs[i].n * kRowH;
-  return h + 4;
+  return h + L::kSensorsPad;
 }
 
 }  // namespace screen

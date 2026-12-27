@@ -5,6 +5,7 @@
 // 그래프: 가로로 끌면 손가락을 따라 시간 이동, 오른쪽 = 과거 (REQ-UI-51, DEC-UI-43), 위로 밀면 다음·아래로 이전 항목 (REQ-UI-46),
 //        위 버튼으로 10분/1시간/24시간 (누르면 '지금'으로), [< 뒤로] = 메인
 // 메뉴: 줄을 누르면 하위 화면, [< 메인]. 하위 화면의 [< 메뉴]는 메뉴로 (기준 편집의 [< 취소]는 기준 표로)
+// 센서 값 확인의 전압 줄 → 전압 그래프: 조작은 그래프와 같음 (1분/10분/1시간, 위아래로 밀면 5V ↔ 3.3V), 뒤로 → 센서 값 (보던 자리)
 //      제목을 누르면 일반 메뉴 ↔ 개발자 메뉴 (사용자 2026-12-26). 메인에서 열면 늘 일반, 하위 화면에서는 들어온 쪽·스크롤 자리로
 // 숫자 −/+: 탭 = 한 칸, 누르고 있으면 0.5초 뒤 0.12초마다 반복, 15번 넘으면 10칸씩
 // 되돌리기 어려운 동작 (CO2 보정 실행, API 토큰 재생성·허브 연결, Wi-Fi 설정 모드, 점검 기록 삭제)은 버튼을 2초 누름(LongPress)으로만
@@ -49,6 +50,7 @@ enum class Page : uint8_t {
   EventLog,    // 점검 기록: 상태, 시작·중지·재시작·종료 탭, [삭제] 2초 (사용자 2026-12-26)
   EventLogView,  // 기록 보기: 종류 필터·정렬·스크롤. 뒤로 → 점검 기록
   IgnoreValues,  // 센서 값 무시: 줄 탭 = 사용 ↔ 무시 (바로 저장, 사용자 2026-12-27)
+  VoltageGraph,  // 전압 그래프: voltChannel() 0 = 전체 5V, 1 = 센서 3.3V, voltPeriod() (사용자 2026-12-27). 뒤로 → 센서 값
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -122,6 +124,8 @@ constexpr int kRepeatFastAfter = 15; // 반복이 이보다 많으면 10칸씩
 constexpr int kPeriodCount = 3;      // 그래프 10분 / 1시간 / 24시간 (hist::Period 순서, DEC-UI-31). 30일은 0.3.2에서 뺌
 // 그래프 한 화면 점 수 (hist::periodInfo().points와 같음, test_menu가 확인)
 constexpr int kGraphViewPoints[kPeriodCount] = {60, 60, 144};
+// 전압 그래프 1분 / 10분 / 1시간, 모두 60점 (power::VoltageHistory와 같음, test_menu가 확인)
+constexpr int kVoltPeriodCount = 3, kVoltView = 60;
 // 그래프 가로 끌기 (DEC-UI-43): 방향을 바꿀 때 이만큼(px) 넘게 움직여야 따라감 (저항막 좌표 떨림이 그래프 흔들림이 되지 않게)
 constexpr int kGraphJitterPx = 4;
 // 그래프 끌기 관성 (B3): 떼기 직전 kGlideWindowMs 동안의 속도가 kGlideMinV(px/ms) 넘으면 더 미끄러지다
@@ -232,6 +236,10 @@ class Menu {
   bool backToMain() const { return back_to_main_; }
   int graphItem() const { return graph_item_; }
   int graphPeriod() const { return graph_period_; }
+  // 전압 그래프 (Page::VoltageGraph). 시간 이동·끌기·관성은 아래 graph… 함수를 그대로 씀
+  int voltChannel() const { return volt_channel_; }
+  int voltPeriod() const { return volt_period_; }
+  bool onGraphPage() const { return page_ == Page::Graph || page_ == Page::VoltageGraph; }
   // 시간 이동 (REQ-UI-51): 오른쪽 끝이 지금보다 몇 점 전인지 (0 = 지금). 화면을 떠나거나 기간 버튼을 누르면 0
   int graphOffset() const { return graph_offset_; }
   // 더 갈 수 있는 가장 옛날 (가장 오래된 점이 왼쪽 끝에 닿는 곳). offset == max > 0이면 기록 처음
@@ -243,6 +251,7 @@ class Menu {
   // 기간마다 지금 모인 점 수 (hist::Recorder::size)와 지금까지 넣은 점 수 (Recorder::pushed, 0 = 모름).
   // main이 터치를 읽을 때마다 알려 줌. 끄는 중 새 점이 들어오면 그만큼 offset을 늘려 그래프가 손가락 밑에서 안 튐
   void setGraphAvailable(int period, int n, uint32_t pushed = 0);
+  void setVoltAvailable(int period, int n, uint32_t pushed);  // 같은 것, 전압 그래프 기간
   int scroll() const { return page_ == Page::Menu ? menu_scroll_ : scroll_; }  // 센서 값·메뉴 목록
   int frcPpm() const { return frc_ppm_; }
   int altitudeEdit() const { return altitude_edit_; }
@@ -275,8 +284,15 @@ class Menu {
   int graph_item_ = 0;
   int graph_period_ = 0;
   int graph_offset_ = 0;
-  int graph_avail_[kPeriodCount] = {};
-  uint32_t graph_pushed_[kPeriodCount] = {};
+  int volt_channel_ = 0, volt_period_ = 0;
+  int sensors_scroll_ = 0;  // 전압 그래프에서 돌아올 때 센서 값 스크롤 자리
+  // 기간 번호: 0~2 = 그래프, 3~5 = 전압 그래프
+  static constexpr int kSlots = kPeriodCount + kVoltPeriodCount;
+  int slot() const { return page_ == Page::VoltageGraph ? kPeriodCount + volt_period_ : graph_period_; }
+  int viewPoints() const { return page_ == Page::VoltageGraph ? kVoltView : kGraphViewPoints[graph_period_]; }
+  void setAvailable(int slot, int n, uint32_t pushed);
+  int graph_avail_[kSlots] = {};
+  uint32_t graph_pushed_[kSlots] = {};
   // 그래프 끌기 (DEC-UI-43): 첫 Drag에서 방향을 정함. 가로면 시간, 세로면 뗄 때 항목 (SwipeUp/Down)
   static constexpr int kDragNone = 0, kDragTime = 1, kDragItem = 2;
   int drag_axis_ = kDragNone;

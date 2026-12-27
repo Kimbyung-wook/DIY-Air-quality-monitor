@@ -236,6 +236,7 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   switch (ctx.menu->page()) {
     case ui::Page::Main: drawMain(c, ctx); break;
     case ui::Page::Graph: drawGraph(c, ctx); break;
+    case ui::Page::VoltageGraph: drawVoltageGraph(c, ctx); break;
     case ui::Page::Menu: drawMenu(c, ctx); break;
     case ui::Page::Sensors: drawSensors(c, ctx); break;
     case ui::Page::I2cScan: drawI2c(c, ctx); break;

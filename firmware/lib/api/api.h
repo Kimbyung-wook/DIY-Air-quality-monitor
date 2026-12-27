@@ -5,6 +5,7 @@
 //
 //   GET    /api/status          상태 (토큰 없음)
 //   GET    /api/info            기기 정보·전압·리셋 이유 (토큰 없음)
+//   GET    /api/voltage?since=N 전압 1초 점 (토큰 없음, 읽기 전용, 0.4.1)
 //   GET    /api/settings        설정 (토큰 없음, 토큰·Wi-Fi 비밀번호는 내보내지 않음)
 //   POST   /api/settings     🔒 일부 키만 보내도 됨. 하나라도 틀리면 아무것도 안 바꾸고 400
 //                               GET에만 있는 읽기 전용 키 "subscribe"(→ /api/subscribe)·"wifi_ssid"(→ 설정 모드)는
@@ -40,6 +41,7 @@ enum class Route : uint8_t {
   Unsubscribe,
   Pair,
   I2cLog,  // GET /api/i2c_log?since=N (토큰 없음, 읽기 전용)
+  Voltage,  // GET /api/voltage?since=N 전압 1초 점 (토큰 없음, 읽기 전용)
   EvLog,   // GET /api/log?from=N 점검 기록 (토큰 없음, 읽기 전용. 삭제·시작·종료는 메뉴에서만)
 };
 
@@ -120,6 +122,23 @@ struct I2cLogPage {
 };
 size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap);
 
+// GET /api/voltage 한 쪽 (사용자 2026-12-27, 센서 동작별 전압 변화 분석). 1초 점 번호 since부터 최대 kMax개.
+// 기기에 160초쯤 남음 → 1분에 한 번 next로 이어 읽으면 안 빠짐
+struct VoltagePage {
+  static const int kMax = 60, kChannels = 2;
+  uint32_t boot_count = 0, now_ms = 0;
+  uint32_t cap = 0, first = 0, end = 0, from = 0, lost = 0;  // 뜻은 I2cLogPage와 같음
+  bool restart = false;
+  int n = 0;
+  struct Point {
+    uint32_t ms;                  // 그 1초가 끝난 가동 ms
+    uint16_t mv[kChannels][3];    // [5V, 센서 3.3V][평균, 최저, 최고] 레일 mV. 평균 0 = 값 없음 (null)
+  } pt[kMax];
+};
+// {"boot_count":,"now_ms":,"cap":,"first":,"end":,"from":,"lost":,"restart":,
+//  "fields":["ms","v5_avg","v5_min","v5_max","v33_avg","v33_min","v33_max"],"points":[[…]…],"next":,"more":}
+size_t buildVoltage(const VoltagePage& p, char* out, size_t cap);
+
 // GET /api/log 한 쪽 (점검 기록, lib/evlog). 번호 from부터 최대 kMax개. kind는 이름 글자 (bridge가 evlog::kindName으로)
 struct EvLogRecord {
   uint32_t seq, uptime_ms, epoch, data, last_ms;
@@ -195,7 +214,7 @@ struct Request {
   const char* token = nullptr;      // X-Auth-Token 헤더 (없으면 nullptr)
   const char* remote_ip = "";
   uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
-  const char* since = nullptr;      // GET /api/i2c_log?since= 값 (없으면 nullptr)
+  const char* since = nullptr;      // GET /api/i2c_log?since=, /api/voltage?since= 값 (없으면 nullptr)
   const char* from = nullptr;       // GET /api/log?from= 값 (없으면 nullptr = 처음부터)
   bool viewer = false;              // 웹 화면이 부름 (?view=1): 응답은 같고 허브 폴링으로 세지 않음
 };
@@ -254,6 +273,14 @@ class Backend {
   virtual void onPaired(const char* remote_ip) { (void)remote_ip; }
   // GET /api/i2c_log: has_since false면 남은 것 처음부터. 지원 안 하면 false (404)
   virtual bool i2cLog(bool has_since, uint32_t since, uint32_t now_ms, I2cLogPage* p) {
+    (void)has_since;
+    (void)since;
+    (void)now_ms;
+    (void)p;
+    return false;
+  }
+  // GET /api/voltage: has_since false면 남은 것 처음부터. 지원 안 하면 false (404)
+  virtual bool voltage(bool has_since, uint32_t since, uint32_t now_ms, VoltagePage* p) {
     (void)has_since;
     (void)since;
     (void)now_ms;

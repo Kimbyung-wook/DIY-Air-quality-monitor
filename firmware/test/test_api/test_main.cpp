@@ -94,6 +94,22 @@ class FakeBackend : public Backend {
   }
   bool log_has = false;
   uint32_t log_since = 0;
+  bool voltage(bool has, uint32_t since, uint32_t now_ms, VoltagePage* p) override {
+    volt_has = has;
+    volt_since = since;
+    p->boot_count = 71;
+    p->now_ms = now_ms;
+    p->cap = 160;
+    p->first = 10;
+    p->from = 10;
+    p->end = 12;
+    p->n = 2;
+    p->pt[0] = {11000, {{4704, 4650, 4720}, {3301, 3298, 3305}}};
+    p->pt[1] = {12001, {{4703, 4699, 4710}, {0, 0, 0}}};
+    return true;
+  }
+  bool volt_has = false;
+  uint32_t volt_since = 0;
   bool evLog(bool has, uint32_t from, EvLogPage* p) override {
     ev_has = has;
     ev_from = from;
@@ -1119,6 +1135,69 @@ void test_reason_phrase_and_head() {
   TEST_ASSERT_EQUAL(0, buildResponseHead(ok, 2, tiny, sizeof tiny));
 }
 
+// GET /api/voltage (사용자 2026-12-27): 토큰 없음, 읽기만, since 검사, 값 없음은 null
+void test_voltage_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/voltage");
+  Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_FALSE(b.volt_has);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(71, d["boot_count"].as<int>());
+  TEST_ASSERT_EQUAL(12, d["next"].as<int>());
+  TEST_ASSERT_FALSE(d["more"].as<bool>());
+  TEST_ASSERT_EQUAL(7, d["fields"].size());
+  TEST_ASSERT_EQUAL_STRING("v5_min", d["fields"][2].as<const char*>());
+  TEST_ASSERT_EQUAL(2, d["points"].size());
+  const int want[7] = {11000, 4704, 4650, 4720, 3301, 3298, 3305};
+  for (int i = 0; i < 7; ++i) TEST_ASSERT_EQUAL(want[i], d["points"][0][i].as<int>());
+  TEST_ASSERT_EQUAL(4703, d["points"][1][1].as<int>());
+  for (int i = 4; i < 7; ++i) TEST_ASSERT_TRUE(d["points"][1][i].isNull());
+  q.since = "11";
+  TEST_ASSERT_EQUAL(200, svc.handle(q).status);
+  TEST_ASSERT_TRUE(b.volt_has);
+  TEST_ASSERT_EQUAL_UINT32(11, b.volt_since);
+  for (const char* bad : {"", "-1", "4294967296"}) {
+    q.since = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+  TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/voltage")).status);
+}
+
+// 다 안 들어가면 앞쪽만 + more, next로 이어 읽을 수 있음. 평소 값이면 한 쪽이 다 들어감
+void test_voltage_page_fits_buffer() {
+  static VoltagePage p;
+  static char buf[Service::kBufSize];
+  for (int worst = 0; worst < 2; ++worst) {
+    p = VoltagePage();
+    p.n = VoltagePage::kMax;
+    p.boot_count = p.now_ms = p.cap = p.first = p.lost = worst ? UINT32_MAX : 3999999999u;
+    p.from = 100;
+    p.end = 160;
+    for (auto& q : p.pt) {
+      q.ms = UINT32_MAX;
+      for (auto& ch : q.mv)
+        for (uint16_t& v : ch) v = worst ? 65535 : 4999;
+    }
+    const size_t n = buildVoltage(p, buf, sizeof buf);
+    TEST_ASSERT_TRUE(n > 0 && n < sizeof buf);
+    JsonDocument d;
+    TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+    const int got = static_cast<int>(d["points"].size());
+    TEST_ASSERT_EQUAL(100 + got, d["next"].as<int>());
+    TEST_ASSERT_EQUAL(got < 60, d["more"].as<bool>());
+    TEST_ASSERT_TRUE(got >= 50);
+    char msg[80];
+    snprintf(msg, sizeof msg, "/api/voltage %d points %u B / buffer %u B", got, static_cast<unsigned>(n),
+             static_cast<unsigned>(sizeof buf));
+    TEST_MESSAGE(msg);
+  }
+  char tiny[200];
+  TEST_ASSERT_EQUAL(0, buildVoltage(p, tiny, sizeof tiny));
+}
+
 // GET /api/i2c_log (사용자 2026-12-25): 토큰 없음, since 검사, 사건 줄 형식
 void test_i2c_log_route() {
   FakeBackend b;
@@ -1330,6 +1409,8 @@ int main(int, char**) {
   RUN_TEST(test_info_worst_case_fits_buffer);
   RUN_TEST(test_info_voc_debug);
   RUN_TEST(test_info_i2c_scan);
+  RUN_TEST(test_voltage_route);
+  RUN_TEST(test_voltage_page_fits_buffer);
   RUN_TEST(test_i2c_log_route);
   RUN_TEST(test_i2c_log_worst_case_fits_buffer);
   RUN_TEST(test_i2c_log_kinds);

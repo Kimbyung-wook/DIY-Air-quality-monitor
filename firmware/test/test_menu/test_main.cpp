@@ -7,6 +7,7 @@
 #include "font_text.h"
 #include "graph_history.h"
 #include "menu.h"
+#include "voltage_history.h"
 
 using namespace ui;
 using touch::Event;
@@ -213,6 +214,108 @@ void test_menu_groups_order_and_headers() {
     TEST_ASSERT_EQUAL(ActionType::None, tap(m, head).type);
     TEST_ASSERT_EQUAL(Page::Menu, m.page());
   }
+}
+
+// 전압 그래프 (사용자 2026-12-27): 센서 값 확인의 전압 두 줄 → 그래프, 뒤로 → 보던 자리
+Menu atSensorsEnd(int content = 560) {
+  Menu m;
+  m.setScrollContentHeight(content);
+  tap(m, layout::kMenuButton);
+  tapItem(m, MenuItem::Sensors);
+  drag(m, -2000);
+  return m;
+}
+Rect voltOnScreen(const Menu& m, int i, int content = 560) {
+  Rect r = layout::voltRow(i, content);
+  r.y += layout::kListTop - m.scroll();
+  return r;
+}
+
+void test_voltage_rows_open_graph_and_back() {
+  TEST_ASSERT_EQUAL(static_cast<int>(Page::Sensors), static_cast<int>(parentOf(Page::VoltageGraph)));
+  for (int ch = 0; ch < 2; ++ch) {
+    Menu m = atSensorsEnd();
+    drag(m, 10);  // 맨 끝에서 조금 올라간 자리
+    const int scroll = m.scroll();
+    TEST_ASSERT_EQUAL(560 - (layout::kHeight - layout::kListTop) - 10, scroll);
+    const Rect r = voltOnScreen(m, ch);
+    TEST_ASSERT_TRUE(r.y > layout::kListTop && r.y + r.h <= layout::kHeight + 10);
+    TEST_ASSERT_EQUAL(ActionType::None, tap(m, r).type);
+    TEST_ASSERT_EQUAL(Page::VoltageGraph, m.page());
+    TEST_ASSERT_EQUAL(ch, m.voltChannel());
+    TEST_ASSERT_EQUAL(0, m.voltPeriod());
+    TEST_ASSERT_EQUAL(0, m.graphOffset());
+    tap(m, layout::kBack);
+    TEST_ASSERT_EQUAL(Page::Sensors, m.page());
+    TEST_ASSERT_EQUAL(scroll, m.scroll());
+    tap(m, layout::kBack);
+    TEST_ASSERT_EQUAL(Page::Menu, m.page());
+    TEST_ASSERT_TRUE(m.devMenu());
+  }
+  // 다른 줄, 열 머리줄, 스크롤 안 한 자리는 그대로
+  Menu m = atSensorsEnd();
+  Rect r = voltOnScreen(m, 0);
+  r.y -= layout::kSensorRowH;  // "전압" 머리줄
+  tap(m, r);
+  TEST_ASSERT_EQUAL(Page::Sensors, m.page());
+  tap(m, Rect{100, 24, 20, 10});
+  TEST_ASSERT_EQUAL(Page::Sensors, m.page());
+  drag(m, 2000);
+  tap(m, voltOnScreen(atSensorsEnd(), 0));
+  TEST_ASSERT_EQUAL(Page::Sensors, m.page());
+  // 화면이 꺼지면 메인, 다시 열면 맨 위
+  Menu off = atSensorsEnd();
+  tap(off, voltOnScreen(off, 1));
+  off.onScreenOff();
+  TEST_ASSERT_EQUAL(Page::Main, off.page());
+}
+
+void test_voltage_graph_controls() {
+  TEST_ASSERT_EQUAL(power::kVoltPeriods, kVoltPeriodCount);
+  TEST_ASSERT_EQUAL(power::kVoltViewPoints, kVoltView);
+  TEST_ASSERT_EQUAL(power::kVoltChannels, layout::kVoltRows);
+  Menu m = atSensorsEnd();
+  tap(m, voltOnScreen(m, 0));
+  m.setGraphAvailable(0, 432, 500);  // 다른 그래프의 점 수는 상관없음
+  m.setVoltAvailable(0, 160, 1000);
+  m.setVoltAvailable(1, 40, 40);
+  TEST_ASSERT_EQUAL(100, m.graphMaxOffset());
+  Event e;
+  e.type = EventType::SwipeRight;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(30, m.graphOffset());
+  // 끄는 중 새 1초 점이 들어와도 보던 자리 그대로
+  e.type = EventType::Drag;
+  e.first = true;
+  e.dx = 25;
+  m.onTouch(e);
+  e.first = false;
+  e.dx = 34;  // 198px = 59점
+  m.onTouch(e);
+  TEST_ASSERT_TRUE(m.graphDragging());
+  TEST_ASSERT_EQUAL(40, m.graphOffset());
+  m.setVoltAvailable(0, 160, 1001);
+  TEST_ASSERT_EQUAL(41, m.graphOffset());
+  e.type = EventType::DragEnd;
+  m.onTouch(e);
+  // 위아래로 밀면 5V ↔ 3.3V, 시간 자리는 그대로
+  e.type = EventType::SwipeUp;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(1, m.voltChannel());
+  TEST_ASSERT_EQUAL(41, m.graphOffset());
+  e.type = EventType::SwipeDown;
+  m.onTouch(e);
+  TEST_ASSERT_EQUAL(0, m.voltChannel());
+  // 기간 버튼 = 지금으로. 기록이 짧으면 안 움직임
+  tap(m, layout::periodButton(1));
+  TEST_ASSERT_EQUAL(1, m.voltPeriod());
+  TEST_ASSERT_EQUAL(0, m.graphOffset());
+  TEST_ASSERT_EQUAL(0, m.graphMaxOffset());
+  TEST_ASSERT_EQUAL(0, m.graphPeriod());  // 항목 그래프의 기간은 따로
+  // 안 만지면 메인으로 (B1)
+  m.tick(1000, true);
+  m.tick(1000 + static_cast<uint32_t>(m.settings().menu_timeout_s) * 1000u, false);
+  TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
 // 센서 값 무시 (사용자 2026-12-27): 줄 탭 = 바로 사용 ↔ 무시·저장. 기본은 전압 둘만 무시
@@ -1843,6 +1946,8 @@ int main(int, char**) {
   RUN_TEST(test_main_pages_in_select_layout);
   RUN_TEST(test_main_page_swipe_tap_and_reset);
   RUN_TEST(test_graph_glide_after_fast_flick);
+  RUN_TEST(test_voltage_rows_open_graph_and_back);
+  RUN_TEST(test_voltage_graph_controls);
   RUN_TEST(test_graph_no_glide_when_finger_stopped);
   return UNITY_END();
 }

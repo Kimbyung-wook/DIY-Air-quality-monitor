@@ -6,7 +6,7 @@
 namespace ui {
 
 namespace {
-constexpr int kPeriods = 3;  // 10분 / 1시간 / 24시간 (menu.h kPeriodCount, hist::Period). 30일은 0.3.2에서 뺌
+constexpr int kPeriods = 4;  // 10분 / 1시간 / 24시간 (menu.h kPeriodCount, hist::Period) + 1분 (kSpan1m, 전압만)
 int periodIndex(int p) { return (p >= 0 && p < kPeriods) ? p : 0; }
 }  // namespace
 
@@ -47,21 +47,40 @@ GraphScale graphScale(float data_lo, float data_hi, const float* marks, int n_ma
   return g;
 }
 
+GraphScale voltScale(float lo, float hi) {
+  constexpr float kMinSpan = 0.1f, kSteps[] = {0.02f, 0.05f, 0.1f, 0.2f, 0.5f, 1.0f};
+  if (hi - lo < kMinSpan) {
+    const float mid = (hi + lo) / 2;
+    lo = mid - kMinSpan / 2;
+    hi = mid + kMinSpan / 2;
+  }
+  const float pad = (hi - lo) * 0.05f;
+  lo = lo - pad > 0 ? lo - pad : 0;
+  hi += pad;
+  float step = kSteps[5];
+  for (float s : kSteps)
+    if (hi - lo <= 6 * s) {
+      step = s;
+      break;
+    }
+  return {floorf(lo / step + 1e-3f) * step, ceilf(hi / step - 1e-3f) * step, step, 2};
+}
+
 int graphTickPoints(int period) {
-  static const int kTick[kPeriods] = {12, 15, 36};  // 2분 · 15분 · 6시간 (DEC-UI-31)
+  static const int kTick[kPeriods] = {12, 15, 36, 10};  // 2분 · 15분 · 6시간 (DEC-UI-31) · 10초
   return kTick[periodIndex(period)];
 }
 
 int graphTickLabelEvery(int period) { return periodIndex(period) == 0 ? 2 : 1; }
 
 const char* graphTimeUnit(int period) {
-  static const char* const kXUnit[kPeriods] = {"", "", "시간"};  // 10분·1시간은 HH:MM이라 단위 글자 없음
+  static const char* const kXUnit[kPeriods] = {"", "", "시간", "초"};  // 10분·1시간은 HH:MM이라 단위 글자 없음
   return kXUnit[periodIndex(period)];
 }
 
 void graphAgoLabel(char* buf, size_t n, int period, int d_points) {
-  static const long kPointS[kPeriods] = {10, 60, 600};  // 한 점 길이 (hist::periodInfo와 같음)
-  static const long kUnitS[kPeriods] = {60, 60, 3600};  // 글자 단위 길이
+  static const long kPointS[kPeriods] = {10, 60, 600, 1};  // 한 점 길이 (hist::periodInfo와 같음)
+  static const long kUnitS[kPeriods] = {60, 60, 3600, 1};  // 글자 단위 길이
   const int p = periodIndex(period);
   if (d_points <= 0) {
     snprintf(buf, n, "지금");
@@ -81,7 +100,7 @@ void graphAgoLabel(char* buf, size_t n, int period, int d_points) {
 
 const char* graphWaitText(int period) {
   static const char* const kWait[kPeriods] = {"모으는 중 (10초에 한 점)", "모으는 중 (1분에 한 점)",
-                                              "모으는 중 (10분에 한 점)"};
+                                              "모으는 중 (10분에 한 점)", "모으는 중 (1초에 한 점)"};
   return kWait[periodIndex(period)];
 }
 

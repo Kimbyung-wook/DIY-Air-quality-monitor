@@ -57,6 +57,7 @@ struct Device {
   screen::InfoView info;
   uint32_t updated[ui::kSensorCount];
   float v5 = 4.97f, v33 = 3.30f;
+  power::VoltageHistory volts;
 
   explicit Device(int depth = 8, const ui::Settings& s = ui::Settings()) : menu(s) {
     canvas.setColorDepth(depth);
@@ -186,6 +187,7 @@ struct Device {
     ctx.hub_registered = true;
     ctx.log_rows = log_rows;
     ctx.beat = beat();
+    ctx.voltage = &volts;
     screen::drawPage(canvas, ctx);
     canvas.pushSprite(&lcd, 0, 0);
   }
@@ -204,6 +206,28 @@ struct Device {
     e.dy = dy;
     e.first = true;
     menu.onTouch(e);
+  }
+  // 전압 기록 채우기: 5V는 base 둘레 수십 mV + 가끔 처짐 (팬·Wi-Fi), 3.3V는 거의 그대로
+  void fillVolts(int seconds, int base = 4710, bool has33 = true) {
+    for (int i = 0; i < seconds; ++i) {
+      const int dip = i % 23 < 4 ? 30 : 0, v = base - dip + (i * 7) % 9;
+      const auto u = [](int x) { return static_cast<uint16_t>(x); };
+      volts.addSecond(1000u * (i + 1), {u(v), u(v - 12 - dip), u(v + 9)},
+                      has33 ? power::VoltPoint(u(3302 + i % 3), u(3297), u(3308)) : power::VoltPoint());
+    }
+    for (int p = 0; p < 3; ++p) menu.setVoltAvailable(p, volts.size(p), volts.pushed(p));
+  }
+  ui::Rect voltRowOnScreen(int ch) const {
+    ui::Rect r = L::voltRow(ch, screen::sensorsContentHeight());
+    r.y += L::kListTop - menu.scroll();
+    return r;
+  }
+  void openVolt(int ch) {
+    open(ui::MenuItem::Sensors);
+    event(touch::EventType::Drag, 120, 200, -2000);
+    const ui::Rect r = voltRowOnScreen(ch);
+    tap(120, r.y + r.h / 2);
+    TEST_ASSERT_TRUE(menu.page() == ui::Page::VoltageGraph);
   }
   void openMenu(bool dev = false) {
     tap(L::kMenuButton.x + 60, 10);
@@ -480,6 +504,45 @@ void test_ignored_voltage_never_shows() {
     }
 }
 
+// 전압 줄 누름 자리 = 그린 자리: 누르는 중 색이 그 줄 안에서만 바뀜
+void test_voltage_row_press_matches_drawing() {
+  for (int ch = 0; ch < 2; ++ch) {
+    Device d;
+    d.open(ui::MenuItem::Sensors);
+    d.event(touch::EventType::Drag, 120, 200, -2000);
+    d.drawFull(all(Beat::Idle));
+    const auto a = d.pixels();
+    const ui::Rect r = d.voltRowOnScreen(ch);
+    d.touch_view.down = true;
+    d.touch_view.x = 120;
+    d.touch_view.y = r.y + r.h / 2;
+    d.drawFull(all(Beat::Idle));
+    const auto b = d.pixels();
+    int y0 = H, y1 = -1;
+    for (int i = 0; i < W * H; ++i)
+      if (a[i] != b[i]) { y0 = std::min(y0, i / W); y1 = std::max(y1, i / W); }
+    TEST_ASSERT_EQUAL(r.y, y0);
+    TEST_ASSERT_EQUAL(r.y + r.h - 2, y1);  // 맨 아래는 줄 사이 선
+  }
+}
+
+// 무시로 두어도 그래프에 값·선이 나오고, 기준 밑이면 '사용'일 때만 숫자가 주황
+void test_voltage_graph_shows_when_ignored() {
+  const uint16_t warn = onLcd(screen::kWarn, 8), avg = onLcd(screen::kAvg, 8);
+  for (int used = 0; used < 2; ++used) {
+    ui::Settings st;
+    st.ignore_mask = used ? 0 : ui::kIgnoreDefault;
+    Device d(8, st);
+    d.fillVolts(70, 4540);
+    d.openVolt(0);
+    d.drawFull(all(Beat::Idle));
+    const auto p = d.pixels();
+    TEST_ASSERT_TRUE(std::count(p.begin(), p.end(), avg) > 100);
+    // 숫자 줄 (y 47~60)
+    TEST_ASSERT_EQUAL(used == 1, std::find(p.begin() + 47 * W, p.begin() + 60 * W, warn) != p.begin() + 60 * W);
+  }
+}
+
 // --- PNG ----------------------------------------------------------------------------------
 
 struct Shot {
@@ -593,6 +656,51 @@ void test_save_png() {
     d.drawFull(normal);
     shot(d, dev ? "menu_dev_title_pressed" : "menu_title_pressed");
     TEST_ASSERT_TRUE(before != d.pixels());
+  }
+  // 전압 그래프 (사용자 2026-12-27): 세 기간, 3.3V, 기준선이 범위 안, 과거, 값 없음, 기록 없음, 전압 줄 누르는 중
+  {
+    Device d;
+    d.fillVolts(5000, 4710, false);
+    d.openVolt(0);
+    static const char* const names[] = {"volt_5v_1m", "volt_5v_10m", "volt_5v_1h"};
+    for (int p = 0; p < 3; ++p) {
+      const ui::Rect r = L::periodButton(p);
+      d.tap(r.x + 10, r.y + 10);
+      d.drawFull(normal);
+      shot(d, names[p]);
+    }
+    d.tap(10, 30);
+    d.event(touch::EventType::SwipeRight, 120, 200, 0);
+    d.drawFull(normal);
+    shot(d, "volt_5v_past");
+    d.event(touch::EventType::SwipeUp, 120, 200, 0);
+    d.drawFull(normal);
+    shot(d, "volt_33_none");
+  }
+  {
+    ui::Settings st;
+    st.ignore_mask = 0;
+    Device d(8, st);
+    d.fillVolts(95, 4625);
+    d.openVolt(0);
+    d.drawFull(normal);
+    shot(d, "volt_5v_low");
+    d.event(touch::EventType::SwipeUp, 120, 200, 0);
+    d.drawFull(normal);
+    shot(d, "volt_33");
+  }
+  {
+    Device d;
+    d.openVolt(0);
+    d.drawFull(normal);
+    shot(d, "volt_empty");
+    d.tap(L::kBack.x + 5, 10);
+    const ui::Rect r = d.voltRowOnScreen(0);
+    d.touch_view.down = true;
+    d.touch_view.x = 120;
+    d.touch_view.y = r.y + 10;
+    d.drawFull(normal);
+    shot(d, "sensors_volt_pressed");
   }
   // 센서 값 무시 (사용자 2026-12-27): 기본, SCD41·ZE07도 무시 (SCD41 없음·ZE07 오류인데 붉은 표시 없음)
   {
@@ -847,6 +955,8 @@ int main() {
   RUN_TEST(test_i2c_rows_fit);
   RUN_TEST(test_ignored_sensors_are_gray);
   RUN_TEST(test_ignored_voltage_never_shows);
+  RUN_TEST(test_voltage_row_press_matches_drawing);
+  RUN_TEST(test_voltage_graph_shows_when_ignored);
   RUN_TEST(test_save_png);
   return UNITY_END();
 }

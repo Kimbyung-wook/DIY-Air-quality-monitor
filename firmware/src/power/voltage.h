@@ -4,13 +4,13 @@
 
 #include <stdint.h>
 
-#include "power_monitor.h"
+#include "voltage_history.h"
 
 namespace vsense {
 
 void begin();
-// 100ms마다 핀마다 16번 읽어 평균 → 채널에 넣고, 1초마다 채널 갱신
-void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33);
+// 100ms마다 핀마다 16번 읽어 평균 → 채널에 넣고, 1초마다 채널 갱신 + 전압 그래프 기록에 1초 점
+void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33, power::VoltageHistory& history);
 bool fitted();
 
 }  // namespace vsense

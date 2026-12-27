@@ -69,6 +69,14 @@ bool ApiBackend::i2cLog(bool has_since, uint32_t since, uint32_t now_ms, api::I2
   return true;
 }
 
+// GET /api/voltage (전압 1초 점, 토큰 없음·읽기 전용). '센서 값 무시'와 상관없이 값을 줌
+bool ApiBackend::voltage(bool has_since, uint32_t since, uint32_t now_ms, api::VoltagePage* p) {
+  if (volts == nullptr) return false;
+  bridge::fillVoltagePage(*volts, has_since, since, now_ms, p);
+  p->boot_count = boot_.boot_count;
+  return true;
+}
+
 // GET /api/log (점검 기록, 토큰 없음·읽기 전용)
 bool ApiBackend::evLog(bool has_from, uint32_t from, api::EvLogPage* p) {
   if (ev_logger == nullptr) return false;

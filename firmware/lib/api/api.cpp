@@ -193,6 +193,7 @@ Route match(const char* method, const char* path) {
   if (strcmp(path, "/api/subscribe") == 0)
     return post ? Route::Subscribe : del ? Route::Unsubscribe : Route::MethodNotAllowed;
   if (strcmp(path, "/api/pair") == 0) return post ? Route::Pair : Route::MethodNotAllowed;
+  if (strcmp(path, "/api/voltage") == 0) return get ? Route::Voltage : Route::MethodNotAllowed;
   if (strcmp(path, "/api/i2c_log") == 0) return get ? Route::I2cLog : Route::MethodNotAllowed;
   if (strcmp(path, "/api/log") == 0) return get ? Route::EvLog : Route::MethodNotAllowed;
   return Route::NotFound;
@@ -450,6 +451,39 @@ size_t buildI2cLog(const I2cLogPage& p, char* out, size_t cap) {
         break;
     }
     if (k <= 0 || n + static_cast<size_t>(k) + kTail >= cap) break;
+    memcpy(out + n, line, static_cast<size_t>(k));
+    n += static_cast<size_t>(k);
+    ++written;
+  }
+  const uint32_t next = p.from + static_cast<uint32_t>(written);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
+// GET /api/voltage (ArduinoJson 없이 버퍼에 바로). 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
+size_t buildVoltage(const VoltagePage& p, char* out, size_t cap) {
+  static const size_t kTail = 48;
+  if (cap < 384) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap,
+      "{\"boot_count\":%lu,\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,\"from\":%lu,\"lost\":%lu,\"restart\":%s,"
+      "\"fields\":[\"ms\",\"v5_avg\",\"v5_min\",\"v5_max\",\"v33_avg\",\"v33_min\",\"v33_max\"],\"points\":[",
+      static_cast<unsigned long>(p.boot_count), static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap),
+      static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from),
+      static_cast<unsigned long>(p.lost), p.restart ? "true" : "false"));
+  int written = 0;
+  for (int i = 0; i < p.n; ++i) {
+    char line[64];
+    int k = snprintf(line, sizeof line, "%s[%lu", written ? "," : "", static_cast<unsigned long>(p.pt[i].ms));
+    for (int ch = 0; ch < VoltagePage::kChannels; ++ch) {
+      const uint16_t* v = p.pt[i].mv[ch];
+      const size_t left = sizeof line - static_cast<size_t>(k);
+      k += v[0] ? snprintf(line + k, left, ",%u,%u,%u", v[0], v[1], v[2]) : snprintf(line + k, left, ",null,null,null");
+    }
+    line[k++] = ']';  // 가장 긴 줄 48자
+    if (n + static_cast<size_t>(k) + kTail >= cap) break;
     memcpy(out + n, line, static_cast<size_t>(k));
     n += static_cast<size_t>(k);
     ++written;
@@ -833,6 +867,14 @@ Response Service::handle(const Request& q) {
       I2cLogPage p;  // 약 1KB (루프 태스크 스택)
       if (!b_->i2cLog(has, since, q.now_ms, &p)) return error(404, "not found");
       return json(200, buildI2cLog(p, buf_, sizeof buf_));
+    }
+    case Route::Voltage: {
+      uint32_t since = 0;
+      const bool has = q.since != nullptr;
+      if (has && !parseSince(q.since, &since)) return error(400, "since는 0 이상의 정수");
+      VoltagePage p;  // 약 1KB (루프 태스크 스택)
+      if (!b_->voltage(has, since, q.now_ms, &p)) return error(404, "not found");
+      return json(200, buildVoltage(p, buf_, sizeof buf_));
     }
     case Route::EvLog: {
       uint32_t from = 0;

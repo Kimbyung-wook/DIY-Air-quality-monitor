@@ -109,6 +109,12 @@ inline Rect fnChoiceRow(int i) { return tempModeRow(i); }
 
 // 센서 값 (위아래 끌어 스크롤): 제목줄 아래 열 머리줄(21~37) 고정, 목록은 38부터
 constexpr int kListTop = 38;
+// 센서 값 줄 (screen_sensors.cpp): 머리줄 22, 줄 21, 끝 여백 4. 맨 끝 구역이 전압 두 줄 (전체 5V, 센서 3.3V):
+// 누르면 전압 그래프 (사용자 2026-12-27). 내용 좌표 = 화면 y − kListTop + 스크롤
+constexpr int kSensorHeadH = 22, kSensorRowH = 21, kSensorsPad = 4, kVoltRows = 2;
+inline Rect voltRow(int i, int content_h) {
+  return Rect{0, content_h - kSensorsPad - (kVoltRows - i) * kSensorRowH, kWidth, kSensorRowH};
+}
 
 // 화면 설정: 상시 켜기 토글 + 숫자 −/+ 두 줄
 constexpr Rect kAlwaysOnToggle{160, 31, 68, 26};

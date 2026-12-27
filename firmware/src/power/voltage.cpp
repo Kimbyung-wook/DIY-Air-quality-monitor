@@ -27,7 +27,7 @@ void begin() {
 #endif
 }
 
-void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33) {
+void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33, power::VoltageHistory& history) {
 #if AQ_HAS_VSENSE
   if (now_ms - g_last_ms >= 100) {
     g_last_ms = now_ms;
@@ -37,8 +37,9 @@ void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33) {
 #else
   (void)g_last_ms;
 #endif
-  v5.update(now_ms);
-  v33.update(now_ms);
+  // 두 채널은 늘 같은 now로 부르므로 같은 때 1초가 참
+  const bool a = v5.update(now_ms), b = v33.update(now_ms);
+  if (a && b) history.addSecond(now_ms, v5.second(), v33.second());
 }
 
 }  // namespace vsense

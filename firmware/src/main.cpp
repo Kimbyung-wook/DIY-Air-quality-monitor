@@ -125,6 +125,7 @@ void* tierAllocIramFirst(size_t bytes) {
 uint32_t g_last_sample_ms = 0;
 
 power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
+power::VoltageHistory g_volts;  // 전압 그래프 (약 4.1KB, RAM만). 무시 설정과 상관없이 모음
 
 screen::I2cView g_i2c;
 screen::InfoView g_info;
@@ -582,10 +583,11 @@ void pollTouch(uint32_t now) {
   if (g_rec != nullptr)
     for (int p = 0; p < ui::kPeriodCount; ++p)
       g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)), g_rec->pushed(p));
+  for (int p = 0; p < ui::kVoltPeriodCount; ++p) g_menu.setVoltAvailable(p, g_volts.size(p), g_volts.pushed(p));
   if (ev.type != touch::EventType::None) {
     // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게).
     // 첫 Drag는 다시 그림: 기록이 짧아 못 움직이면 안내를 띄움 (DEC-UI-44)
-    const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.page() == ui::Page::Graph;
+    const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.onGraphPage();
     const int off_before = g_menu.graphOffset();
     handleAction(g_menu.onTouch(ev));
     if (!graph_drag || g_menu.graphOffset() != off_before) g_dirty = true;
@@ -846,13 +848,14 @@ void updateScreen(uint32_t now) {
       ctx.pair_done = netio::status().pair_done;
       ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
       ctx.beat = beatView(now);
+      ctx.voltage = &g_volts;
       ctx.log_rows = logRowsFor(now);
       g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
       const uint32_t t1 = micros();
       g_canvas.pushSprite(0, 0);
-      if (g_menu.page() == ui::Page::Graph) logGraphFrame(now, t1 - t0, micros() - t1);
+      if (g_menu.onGraphPage()) logGraphFrame(now, t1 - t0, micros() - t1);
     }
     g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
   } else if (g_canvas_ok) {
@@ -940,6 +943,7 @@ void setup() {
   g_settings.applyAll();
   static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
   api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
+  api_backend.volts = &g_volts;               // GET /api/voltage
   api_backend.ev_logger = &g_evlog.logger();  // GET /api/log
   netio::setOtaListener(onOtaEvent);  // B10: OTA 안내 상자
   netio::setClockListener(onClockSet);  // 점검 기록 '시각 맞춤'
@@ -959,7 +963,7 @@ void setup() {
 void loop() {
   const uint32_t now = millis();
   hub().poll(now);
-  vsense::poll(now, g_v5, g_v33);
+  vsense::poll(now, g_v5, g_v33, g_volts);
   netio::loop(now);
   {
     const netio::Status& ns = netio::status();

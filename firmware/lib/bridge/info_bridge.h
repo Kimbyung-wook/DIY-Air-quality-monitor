@@ -4,6 +4,7 @@
 
 #include "api.h"
 #include "sensor_hub.h"
+#include "voltage_history.h"
 
 namespace bridge {
 
@@ -92,6 +93,37 @@ inline void fillI2cLogPage(const sensors::I2cEventLog& log, bool has_since, uint
     o.kind = static_cast<api::I2cLogKind>(e.kind);
     o.arg = e.arg;
     o.data = e.kind == sensors::I2cEv::Status ? sensors::unpackSen68Status(e.data) : e.data;
+  }
+}
+
+// GET /api/voltage 한 쪽: 번호 since부터 (없으면 남은 것 처음부터), 규칙은 fillI2cLogPage와 같음
+inline void fillVoltagePage(const power::VoltageHistory& h, bool has_since, uint32_t since, uint32_t now_ms,
+                            api::VoltagePage* p) {
+  static_assert(api::VoltagePage::kChannels == power::kVoltChannels, "전압 개수");
+  p->now_ms = now_ms;
+  p->cap = power::VoltageHistory::kSecCap;
+  p->first = h.first();
+  p->end = h.end();
+  uint32_t s = has_since ? since : p->first;
+  p->restart = s > p->end;
+  p->lost = 0;
+  if (p->restart) s = p->first;
+  if (s < p->first) {
+    p->lost = p->first - s;
+    s = p->first;
+  }
+  p->from = s;
+  const uint32_t avail = p->end - s;
+  p->n = static_cast<int>(avail < static_cast<uint32_t>(api::VoltagePage::kMax) ? avail : api::VoltagePage::kMax);
+  for (int i = 0; i < p->n; ++i) {
+    const uint32_t seq = s + static_cast<uint32_t>(i);
+    p->pt[i].ms = h.msOf(seq);
+    for (int ch = 0; ch < power::kVoltChannels; ++ch) {
+      const power::VoltPoint v = h.at(0, ch, static_cast<int>(seq - p->first));
+      p->pt[i].mv[ch][0] = v.avg;
+      p->pt[i].mv[ch][1] = v.min;
+      p->pt[i].mv[ch][2] = v.max;
+    }
   }
 }
 

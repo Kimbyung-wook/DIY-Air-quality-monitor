@@ -8,6 +8,7 @@
 #include "graph_history.h"
 #include "items.h"
 #include "menu.h"
+#include "voltage_history.h"
 
 // 그래프 기록은 메인 항목 순서 그대로 10개 (lib/history는 lib/ui를 모름 → 여기서 맞춤 확인)
 static_assert(hist::kItems == ui::kItemCount, "graph_history 항목 수 = ui::kItemCount");
@@ -65,6 +66,7 @@ struct PageContext {
   bool hub_registered;
   const ui::LogRows* log_rows;  // 기록 보기에 읽어 둔 쪽 (nullptr = 아직 없음, lib/ui/log_view.h)
   BeatView beat;  // 값 갱신 점 (사용자 2026-12-25). updated_ms nullptr면 점 없음
+  const power::VoltageHistory* voltage;  // 전압 그래프 기록 (nullptr = 없음)
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)

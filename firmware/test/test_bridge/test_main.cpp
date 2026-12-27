@@ -530,6 +530,40 @@ void test_heat_dry_note_follows_pick_temperature() {
   }
 }
 
+// GET /api/voltage 쪽: since 이어 읽기, 덮어쓴 개수, 기기 재시작
+void test_voltage_page() {
+  static power::VoltageHistory h;
+  static api::VoltagePage p;
+  bridge::fillVoltagePage(h, false, 0, 50, &p);
+  TEST_ASSERT_EQUAL(0, p.n);
+  TEST_ASSERT_EQUAL_UINT32(0, p.end);
+  for (int i = 0; i < 200; ++i)
+    h.addSecond(1000u * (i + 1), {static_cast<uint16_t>(4600 + i), 4500, 4900}, power::VoltPoint());
+  uint32_t next = 0, seen = 0;
+  for (int k = 0; k < 3; ++k) {  // 처음부터 세 번이면 끝까지
+    bridge::fillVoltagePage(h, k > 0, next, 200500, &p);
+    TEST_ASSERT_EQUAL_UINT32(40, p.first);
+    TEST_ASSERT_EQUAL_UINT32(0, p.lost);
+    for (int i = 0; i < p.n; ++i, ++seen) {
+      TEST_ASSERT_EQUAL_UINT32(1000u * (41 + seen), p.pt[i].ms);
+      TEST_ASSERT_EQUAL(4640 + seen, p.pt[i].mv[0][0]);
+      TEST_ASSERT_EQUAL(4500, p.pt[i].mv[0][1]);
+      TEST_ASSERT_EQUAL(4900, p.pt[i].mv[0][2]);
+      TEST_ASSERT_EQUAL(0, p.pt[i].mv[1][0]);
+    }
+    next = p.from + p.n;
+  }
+  TEST_ASSERT_EQUAL_UINT32(200, next);
+  bridge::fillVoltagePage(h, true, 200, 0, &p);  // 새 점 없음
+  TEST_ASSERT_EQUAL(0, p.n);
+  TEST_ASSERT_FALSE(p.restart);
+  bridge::fillVoltagePage(h, true, 10, 0, &p);
+  TEST_ASSERT_EQUAL_UINT32(30, p.lost);
+  bridge::fillVoltagePage(h, true, 201, 0, &p);
+  TEST_ASSERT_TRUE(p.restart);
+  TEST_ASSERT_EQUAL_UINT32(40, p.from);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -550,6 +584,7 @@ int main(int, char**) {
   RUN_TEST(test_apply_voc_mean);
   RUN_TEST(test_fill_i2c_scan_log);
   RUN_TEST(test_fill_i2c_log_page);
+  RUN_TEST(test_voltage_page);
   RUN_TEST(test_heat_dry_note_follows_pick_temperature);
   return UNITY_END();
 }
