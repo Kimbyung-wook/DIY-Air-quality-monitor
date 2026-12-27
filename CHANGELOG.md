@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-27 손 케이스 분압기 자리 (40f2631, 도면 계산): DES-PWR-03 100kΩ 4개를 HW-764 VIN·OUT·GND에 납땜·탭 두 개만 IO34·IO35·100nF는 NodeMCU 쪽, DES-HW-01 모듈·470µF 앞 한 겹 지지판까지 2.8 (두 겹 0.3) — 문서 영향: docs/spec/design.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 보충: 모듈 이름 HW-764 (~~HW-754~~), 분압기 지금 없음·HW-764에 저항 붙일 예정 (값·핀 그대로), 빵판 꽉 낌 받아들임 (버린 안 지지판 따내기·판1에 묻기·깊이 +1), 빵판 측정기 SEN6x VIN–3V3 묶음 (손 케이스 미확인) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 실물 전원: 새 DEC-PWR-10 (1000µF 둘 대신 HW-764 3V3–GND 470µF 하나, 5V 큰 캡 없음), DEC-PWR-05 일부 폐기, DEC-PWR-06 빵판에 꽂음, DEC-PWR-07 실물 일치, DEC-HW-30 GND 5곳 꼭 맞음·꽉 낌, DES-PWR-01 실물 전원 그림·DES-PWR-02 캡. 전압 미측정 — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-27 케이스 세션 07159f6·d9b210d 반영: DEC-HW-30 레인 25핀 (5 × 5, ~~5×6~~) KEYES OR0184·돌기 자름·통전 확인·GND 넘침 4곳 납땜 (제안), DES-HW-01 빵판 높이 20 > 캡 사이 17.4 (도면 계산, 실측 필요), TFT 연선 30AWG·강하 9 mV, DEC-HW-21 Ø2 시험 구멍 뚫림·둥근 구멍 보정은 Ø4.2 실측 뒤, DEC-HW-29 Ø3.3 가정 — 문서 영향: docs/spec/decisions.md, docs/spec/design.md — 반영: ☑
