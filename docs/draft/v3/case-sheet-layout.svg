@@ -87,6 +87,7 @@
 <polygon points="182.85,238.65 185.55,238.65 185.55,223.65 182.85,223.65" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <polygon points="154.40,219.35 175.60,219.35 175.60,216.65 154.40,216.65" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <circle cx="188.50" cy="269.60" r="1.65" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
+<circle cx="141.50" cy="269.60" r="1.65" fill="#ffffff" stroke="#263238" stroke-width="0.25"/>
 <text x="165.00" y="245.30" font-size="3.4" font-weight="700" fill="#0d47a1" text-anchor="middle" stroke="#fff" stroke-width="0.8" paint-order="stroke">뚜껑</text>
 <text x="165.00" y="248.90" font-size="2.4" font-weight="400" fill="#455a64" text-anchor="middle" stroke="#fff" stroke-width="0.6" paint-order="stroke">57.0 × 62.6</text>
 <polygon points="136.50,289.50 146.50,289.50 146.50,279.50 136.50,279.50" fill="#cfd8dc" stroke="#263238" stroke-width="0.3"/>

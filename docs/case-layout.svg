@@ -247,5 +247,5 @@
 <text x="510.0" y="1160.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >레인 칸 배정·전선 길이: docs/draft/v3/fold-panel-wiring.svg, docs/wiring-harness.md · 판 모양·구멍: fold-panel-top.svg</text>
 <text x="510.0" y="1180.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >바깥 6면·아이소: docs/draft/v3/case-views.svg · 조립 단면·클리어런스 검사: case-fold-assembly.svg · 끼움 순서: case-isometric.svg</text>
 <text x="510.0" y="1200.0" font-size="11" font-weight="400" fill="#455a64" text-anchor="start" >이전 초안 3·4·5 (옛 S3, 3D 프린트·만능기판): docs/old/case-layout/ — 현재 기준 아님</text>
-<text x="1876.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v3 (2026-12-23 TFT 전원 NodeMCU 핀 직접, 2026-12-25 ZE07 3 위로·막대로 띄움, SEN6x 보드 세움 → 판3 가스 개구부만 v2 주문본 d9d49f7과 다름) · v1 = 커밋 4a98b63 기준 (보정 전, 시험 조각 실측 전, docs/draft/v1/)</text>
+<text x="1876.0" y="18.0" font-size="12" font-weight="700" fill="#c62828" text-anchor="end" >v3 (v2 주문본 d9d49f7과 자를 선이 다른 곳: 판3 ZE07 개구부, 뚜껑 터치펜 구멍) · v1 = 커밋 4a98b63 (보정 전)</text>
 </svg>

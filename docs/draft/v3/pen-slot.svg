@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="700" viewBox="0 0 1560 700" font-family="Malgun Gothic, sans-serif"><rect width="1560" height="700" fill="#fff"/><text x="30.00" y="42.00" font-size="26" fill="#000" text-anchor="start" font-weight="700">터치펜 자리: 둥근 Ø3.5 (2026-12-26, 도면 계산, 실물 확인 전)</text>
-<text x="30.00" y="68.00" font-size="15" fill="#000" text-anchor="start" font-weight="400">화면 오른쪽 옆 틈에 위에서 꽂음. 실측: 굵기 3.5 · 길이 75.5 · 돌기 68. 사진 ±0.3: 머리 폭 6.2 · 머리 밑면 72.4 · 돌기 높이 0.25</text>
-<text x="40.00" y="108.00" font-size="18" fill="#000" text-anchor="start" font-weight="700">A. 위에서 본 틈 (아래 = 앞)</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1560" height="700" viewBox="0 0 1560 700" font-family="Malgun Gothic, sans-serif"><rect width="1560" height="700" fill="#fff"/><text x="30.00" y="42.00" font-size="26" fill="#000" text-anchor="start" font-weight="700">터치펜 자리: 둥근 Ø3.5, 화면 양옆 (2026-12-27, 도면 계산, 실물 확인 전)</text>
+<text x="30.00" y="68.00" font-size="15" fill="#000" text-anchor="start" font-weight="400">화면 양옆 틈에 위에서 꽂음. 실측: 굵기 3.5 · 길이 75.5 · 돌기 68. 사진 ±0.3: 머리 폭 6.2 · 머리 밑면 72.4 · 돌기 높이 0.25</text>
+<text x="40.00" y="108.00" font-size="18" fill="#000" text-anchor="start" font-weight="700">A. 위에서 본 오른쪽 틈 (아래 = 앞)</text>
 <rect x="191.20" y="470.40" width="244.80" height="108.00" fill="#d5dde2" stroke="#455a64" stroke-width="1.0" />
 <text x="313.60" y="529.40" font-size="15" fill="#000" text-anchor="middle" font-weight="400">앞벽</text>
 <rect x="328.00" y="160.80" width="108.00" height="309.60" fill="#d5dde2" stroke="#455a64" stroke-width="1.0" />
@@ -20,8 +20,8 @@
 <text x="256.00" y="601.80" font-size="14" fill="#1a4b8c" text-anchor="middle" font-weight="700">4.0</text>
 <path d="M450.0,268.8 V470.4 M445.0,268.8 h10 M445.0,470.4 h10" fill="none" stroke="#1a4b8c" stroke-width="1.3" />
 <text x="459.00" y="374.60" font-size="14" fill="#1a4b8c" text-anchor="start" font-weight="700">5.6</text>
-<text x="40.00" y="650.00" font-size="15" fill="#444" text-anchor="start" font-weight="400">남는 틈: 좌우 0.25씩 · 앞 1.25 · 뒤 0.85 (점선 = 뚜껑 구멍)</text>
-<text x="40.00" y="672.00" font-size="15" fill="#c62828" text-anchor="start" font-weight="400">화면이 오른쪽으로 0.5 넘게 치우쳐 붙었으면 안 들어감 → 뚫기 전에 펜을 넣어 볼 것</text>
+<text x="40.00" y="650.00" font-size="15" fill="#444" text-anchor="start" font-weight="400">남는 틈: 좌우 0.25씩 · 앞 1.25 · 뒤 0.85 (점선 = 뚜껑 구멍). 왼쪽은 거울, SD 슬롯 없음</text>
+<text x="40.00" y="672.00" font-size="15" fill="#c62828" text-anchor="start" font-weight="400">화면이 한쪽으로 0.5 넘게 치우쳐 붙었으면 그쪽엔 안 들어감 → 뚫기 전에 펜을 넣어 볼 것</text>
 <text x="560.00" y="108.00" font-size="18" fill="#000" text-anchor="start" font-weight="700">B. 옆 단면 (왼쪽 = 앞)</text>
 <rect x="640.00" y="173.90" width="14.70" height="436.10" fill="#d5dde2" stroke="#455a64" stroke-width="1.0" />
 <rect x="654.70" y="595.30" width="98.00" height="14.70" fill="#d5dde2" stroke="#455a64" stroke-width="1.0" />
@@ -59,9 +59,12 @@
 <rect x="1315.91" y="217.13" width="17.82" height="99.00" fill="#fff" stroke="#999" stroke-width="0.9099999999999999" />
 <rect x="1132.10" y="169.94" width="132.00" height="19.80" fill="#fff" stroke="#999" stroke-width="0.9099999999999999" />
 <circle cx="1353.20" cy="520.40" r="11.88" fill="#fff" stroke="#c62828" stroke-width="2.5" />
+<circle cx="1043.00" cy="520.40" r="11.88" fill="#fff" stroke="#c62828" stroke-width="2.5" />
+<path d="M1010.0,590.0 H1043.0 M1010.0,585.0 v10 M1043.0,585.0 v10" fill="none" stroke="#1a4b8c" stroke-width="1.3" />
+<text x="1026.50" y="583.00" font-size="14" fill="#1a4b8c" text-anchor="middle" font-weight="700">5</text>
 <path d="M1353.2,590.0 H1386.2 M1353.2,585.0 v10 M1386.2,585.0 v10" fill="none" stroke="#1a4b8c" stroke-width="1.3" />
 <text x="1369.70" y="583.00" font-size="14" fill="#1a4b8c" text-anchor="middle" font-weight="700">5</text>
 <path d="M1400.2,520.4 V560.0 M1395.2,520.4 h10 M1395.2,560.0 h10" fill="none" stroke="#1a4b8c" stroke-width="1.3" />
 <text x="1409.20" y="545.20" font-size="14" fill="#1a4b8c" text-anchor="start" font-weight="700">6</text>
-<text x="1010.00" y="622.00" font-size="15" fill="#c62828" text-anchor="start" font-weight="700">구멍 완성 Ø3.6 (CNC 자를 선 Ø3.3), 오른쪽 변에서 5 · 앞 변에서 6</text>
+<text x="1010.00" y="622.00" font-size="15" fill="#c62828" text-anchor="start" font-weight="700">구멍 완성 Ø3.6 (CNC 자를 선 Ø3.3) 두 개, 옆 변에서 5 · 앞 변에서 6</text>
 <text x="1010.00" y="644.00" font-size="14" fill="#444" text-anchor="start" font-weight="400">남는 살: 옆 3.2 · 앞 4.2</text></svg>
