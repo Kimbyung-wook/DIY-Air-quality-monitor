@@ -328,6 +328,35 @@ void SensorHub::patrolI2c(uint32_t now) {
 
 // ---- 센서 기능 (sensor_actions.h) ----
 
+bool SensorHub::pauseSensor(Id id, uint32_t now) {
+  if (action_.state == ActionState::Running || sen68_.fanCleaning()) return false;
+  if (scd41_.frcResult().status == FrcResult::Running) return false;
+  switch (id) {
+    case kSen68: return sen68_.startPause(now);
+    case kScd41: return scd41_.startPause(now);
+    case kSht45: return sht45_.startPause(now);
+    default: return false;
+  }
+}
+
+void SensorHub::resumeSensor(Id id, uint32_t now) {
+  switch (id) {
+    case kSen68: sen68_.resume(now); break;
+    case kScd41: scd41_.resume(now); break;
+    case kSht45: sht45_.resume(now); break;
+    default: break;
+  }
+}
+
+bool SensorHub::sensorPaused(Id id) const {
+  switch (id) {
+    case kSen68: return sen68_.paused();
+    case kScd41: return scd41_.paused();
+    case kSht45: return sht45_.paused();
+    default: return false;
+  }
+}
+
 bool SensorHub::actionAvailable(Action a) const {
   if (action_.state == ActionState::Running) return false;
   if (sen68_.fanCleaning()) return false;  // 자동 팬 청소 중

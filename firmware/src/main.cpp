@@ -26,6 +26,7 @@
 #include "backlight_ramp.h"
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
+#include "app/remote_ctl.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
 #include "app/tft_ctl.h"
@@ -783,8 +784,9 @@ screen::BeatView beatView(uint32_t now) {
   // 일부러 멈춘 동안 회색, 끝난 때부터 멈춤 기준을 다시 셈:
   //   SEN68 팬 청소·재부팅, SHT45 가열·가열 뒤 5분, SCD41 측정 루프 밖(자가 진단·공장 초기화·FRC·간격 바꿈·초기화)
   bool held[ui::kSensorCount] = {};
-  held[ui::kSen68] = hub().fanClean().running || hub().sen68().resetting();
-  held[ui::kSht45] = hub().sht45().heating() || hub().sht45HoldLeftMs(now) > 0;
+  // 원격 제어 멈춤 (0.4.2)도 일부러 멈춘 것 (SCD41은 측정 루프 밖으로 잡힘)
+  held[ui::kSen68] = hub().fanClean().running || hub().sen68().resetting() || hub().sensorPaused(sensors::kSen68);
+  held[ui::kSht45] = hub().sht45().heating() || hub().sht45HoldLeftMs(now) > 0 || hub().sensorPaused(sensors::kSht45);
   held[ui::kScd41] = r.state[sensors::kScd41] != sensors::State::Missing &&
                      r.state[sensors::kScd41] != sensors::State::Error && !hub().scd41().measuring();
   static ui::BeatHold hold;
@@ -832,6 +834,16 @@ const ui::LogRows* logRowsFor(uint32_t now) {
   return &g_log_rows;
 }
 
+// 원격 제어 화면 (0.4.2): screen_on 동안 꺼지지 않게, screen_off 동안 화면을 누르면 끝 (눌림은 메뉴에 안 감)
+void pollRemoteScreen(uint32_t now) {
+  const int s = app::remoteScreen();
+  if (s == 1) g_screen.onUserInput(now);
+  if (s == 0 && g_gesture.isPressed()) {
+    app::remoteEnd(remote::kScreen, now);
+    g_swallow = true;
+  }
+}
+
 void updateScreen(uint32_t now) {
   g_menu.setWifiSetupActive(netio::status().ap_active);
   if (g_menu.setFunctions(hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
@@ -858,7 +870,8 @@ void updateScreen(uint32_t now) {
     g_dirty = true;
   }
 
-  if (!g_screen.isOn()) {
+  // 원격 제어 screen_off (0.4.2): 정해진 시간 동안 패널·백라이트 끔 (화면을 누르면 끝)
+  if (!g_screen.isOn() || app::remoteScreen() == 0) {
     if (g_panel_awake) {
       g_menu.onScreenOff();
       setBacklight(0);  // 끌 때는 백라이트 먼저
@@ -878,7 +891,8 @@ void updateScreen(uint32_t now) {
   }
 
   // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
-  const int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
+  int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
+  if (app::remoteBrightnessPct() >= 0) pct = app::remoteBrightnessPct();  // 원격 제어 brightness (0.4.2, 저장 안 함)
   const uint8_t duty = static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8));
   setBacklight(g_ramp.level(now, duty));  // 켜는 중이면 0 → 서서히, 다 켜졌으면 설정 밝기
   g_ramp.settle(now);
@@ -1029,6 +1043,7 @@ void setup() {
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
   app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
+  app::remoteBegin(&g_settings, &hub());         // 원격 제어 (0.4.2, POST /api/control)
   enableLoopWDT();                 // loop가 5초 넘게 막히면 재부팅 (리셋 이유 task_wdt로 기록)
 }
 
@@ -1050,6 +1065,8 @@ void loop() {
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();
   logSensorAction();
+  app::remotePoll(now);  // 원격 제어: 시간 지난 것·금지로 바뀐 것 되돌림, wifi_quiet 시작
+  pollRemoteScreen(now);
   updateScreen(now);
   delay(2);
 }

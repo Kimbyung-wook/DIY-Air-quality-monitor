@@ -49,6 +49,11 @@ void requestSetup(uint32_t now_ms);
 void stopSetup();
 void showSecret(uint32_t now_ms);  // 설정 모드 화면 탭 → 비밀번호·QR 다시 1분
 void reconnect(uint32_t now_ms);  // Wi-Fi 끔(B11)이면 아무것도 안 함
+// 원격 제어 wifi_quiet (0.4.2, 전원 시험): 무선을 잠깐 완전히 끔 (mDNS·OTA·STA 멈춤, 설정은 그대로) → false로 다시 켜고 연결.
+// 켤 수 없으면 false (Wi-Fi 끔 설정·설정 모드 AP 중). 끈 동안 loop는 재시작 대기만 (푸시는 쌓아 둠)
+bool canRadioQuiet();
+bool setRadioQuiet(bool on);
+bool radioQuiet();
 // Wi-Fi 켬·끔·허브 연결 켬·끔 (B11)은 config().ui.wifi_enabled·hub_enabled를 loop가 보고 따라감 (따로 부를 것 없음).
 // Wi-Fi 끔: 무선 끔, 재연결 없음, mDNS·OTA 멈춤. 설정 모드는 열 수 있음 (그동안만 AP).
 // 허브 연결 끔: push 안 함 (대기 중인 것도 버림), 허브 요청은 API가 503 hub_disabled (net::hubRequestBlocked)

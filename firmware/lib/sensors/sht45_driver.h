@@ -11,6 +11,8 @@
 //     그 뒤 kSht45HoldMs(5분) 동안 온습도를 내지 않음 (Readings temp_c·rh NAN, sht45_held) → 대표 온습도는 자동이면
 //     SEN68 → SCD41로 넘어가고, SHT45 고정이면 값 없음 (bridge::pickTemperature). 상태는 그대로 (오류 아님).
 //     최대 듀티 10% (§4.9) → 가열 시작끼리 kHeatMinGapMs 이상
+//   원격 제어 멈춤 (0.4.2, POST /api/control sht45_stop/start, 최대 300초): 측정 명령을 안 보냄 (SHT45는 명령 사이 idle =
+//     측정 전류 없음). 그동안 온습도는 가열 보류와 같이 내지 않음 (sht45_held → 대표 온습도는 다른 센서), 상태는 그대로
 #pragma once
 
 #include "driver_base.h"
@@ -40,6 +42,10 @@ class Sht45Driver : public DriverBase {
   bool canHeat(uint32_t now) const;
   bool startHeat(uint32_t now);
   bool heating() const { return heat_ != HeatPhase::None; }
+  // 원격 제어 멈춤. 측정 순서 안이고 가열 중이 아닐 때만 true. resume은 멈춘 중이면 다음 poll에 측정
+  bool startPause(uint32_t now);
+  void resume(uint32_t now);
+  bool paused() const { return paused_; }
   // 가열 뒤 값을 쓰지 않는 남은 시간 (0 = 써도 됨)
   uint32_t holdLeftMs(uint32_t now) const;
   enum class HeatResult : uint8_t { None, Done, Failed };
@@ -72,6 +78,7 @@ class Sht45Driver : public DriverBase {
   uint8_t heat_tries_ = 0;
   uint32_t period_ms_ = kPollMs;
   uint32_t meas_ms_ = 0;  // 마지막 측정 명령 시각
+  bool paused_ = false;
 };
 
 }  // namespace sensors

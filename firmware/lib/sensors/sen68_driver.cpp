@@ -12,7 +12,7 @@ const uint16_t kCmdTempOffset = 0x60B2;
 const uint16_t kCmdStart = 0x0021;
 const uint16_t kCmdDataReady = 0x0202;
 const uint16_t kCmdReadValues = 0x0467;
-const uint16_t kCmdStop = 0x0104;        // 자동 팬 세정 때만
+const uint16_t kCmdStop = 0x0104;        // 자동 팬 세정·재부팅·원격 제어 멈춤 때만
 const uint16_t kCmdFanCleaning = 0x5607;  // idle에서만
 const uint16_t kCmdReadRaw = 0x0455;      // 기록용 (Raw VOC·NOx)
 const uint16_t kCmdGetVocState = 0x6181;  // 기록용, 인자 없이 = Get (인자 8바이트를 붙이면 Set → 보내지 않음)
@@ -34,8 +34,29 @@ void Sen68Driver::restart() {
   // 동작 도중 초기화부터 다시 (실패·reinit) → 초기화 순서가 측정을 다시 시작함, 동작은 실패로
   if (op_ == Op::Clean) clean_result_ = CleanResult::Failed;
   if (op_ == Op::Reset) reset_result_ = CleanResult::Failed;
-  op_ = Op::None;
+  op_ = Op::None;  // 멈춘 중이면 초기화 순서가 측정을 다시 시작 (원격 제어 멈춤은 끝)
   op_pending_ = false;
+  resume_ = false;
+}
+
+bool Sen68Driver::startPause(uint32_t now) {
+  if (!canStartOp()) return false;
+  op_ = Op::Pause;
+  op_pending_ = true;
+  resume_ = false;
+  if (step_ == kIdle) beginOp(now);
+  return true;
+}
+
+void Sen68Driver::resume(uint32_t now) {
+  if (op_ != Op::Pause) return;
+  if (op_pending_) {  // 아직 멈추기 전: 취소
+    op_ = Op::None;
+    op_pending_ = false;
+    return;
+  }
+  resume_ = true;
+  if (step_ == kPaused) due_ = now;
 }
 
 bool Sen68Driver::startFanCleaning(uint32_t now, bool manual) {
@@ -63,6 +84,11 @@ void Sen68Driver::beginOp(uint32_t now) {
     out_.warm_until_ms[kWarmPm] = warmStamp(now + kStopWaitMs + kFanCleanWaitMs + kStartWaitMs + kPmWarmMs);
     enter(State::Warmup);
     step_ = kCleanStop;
+  } else if (op_ == Op::Pause) {
+    // 멈춘 동안 PM은 예열로 가림 (다시 시작하면 kStarted가 30초로 다시 정함), 가스 값은 마지막 값
+    out_.warm_until_ms[kWarmPm] = warmStamp(now + 24ul * 3600 * 1000);
+    enter(State::Warmup);
+    step_ = kPauseStop;
   } else {
     // 재부팅 동안: 값 유지, 다시 시작하면 새로 켠 것과 같은 예열 (kProbe가 '측정 중 아님'을 봄)
     enter(State::Warmup);
@@ -343,6 +369,23 @@ void Sen68Driver::poll(uint32_t now) {
     case kResetWait:
       step_ = kName;  // 초기화 순서 처음부터 (op_ = Reset 유지 → kStarted에서 Done)
       return;
+    case kPauseStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      step_ = kPaused;
+      return waitMs(now, kStopWaitMs);  // 실행 1400ms (그 전에는 시작 명령을 보내지 않음)
+    case kPaused:
+      if (!resume_) return waitMs(now, 100);
+      resume_ = false;
+      step_ = kPauseStart;
+      return;
+    case kPauseStart:
+      if (!sendCommand(bus_, kAddr, kCmdStart)) return cleanFail(now, Xfer::Nack);
+      fails_ = 0;
+      op_ = Op::None;
+      after_clean_ = true;  // 팬 세정 뒤와 같은 예열 (PM 30초, 가스 알고리즘 상태 유지)
+      step_ = kStarted;
+      return waitMs(now, kStartWaitMs);
     case kStatusRead: {
       uint16_t w[2];
       x = readWords(bus_, kAddr, w, 2);

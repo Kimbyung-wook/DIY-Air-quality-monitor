@@ -60,6 +60,25 @@ void Scd41Driver::restart() {
   }
   op_ = Op::None;
   op_pending_ = false;
+  pause_req_ = resume_req_ = false;  // 초기화 순서가 측정을 다시 시작 (원격 제어 멈춤은 끝)
+}
+
+bool Scd41Driver::startPause(uint32_t now) {
+  if (!canStartOp() || pause_req_) return false;
+  pause_req_ = true;
+  resume_req_ = false;
+  if (step_ == kIdle) due_ = now;  // 측정 순서 한가운데(읽기 중)면 끝난 뒤
+  return true;
+}
+
+void Scd41Driver::resume(uint32_t now) {
+  if (pause_req_) {  // 아직 멈추기 전: 취소
+    pause_req_ = false;
+    return;
+  }
+  if (step_ != kPauseStop && step_ != kPaused) return;
+  resume_req_ = true;
+  if (step_ == kPaused) due_ = now;
 }
 
 bool Scd41Driver::startOp(Op op, uint32_t now) {
@@ -196,6 +215,11 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kIdle;
       return waitMs(now, low_power_ ? 5000 : 1000);
     case kIdle:
+      if (pause_req_) {
+        pause_req_ = false;
+        step_ = kPauseStop;
+        return;
+      }
       if (frc_pending_) {
         frc_pending_ = false;
         step_ = kFrcStop;
@@ -323,6 +347,17 @@ void Scd41Driver::poll(uint32_t now) {
     case kOpResume:
       // 고도·ASC 다시 보내고 (공장 초기화가 지움) 시리얼·변종 확인 뒤 측정 시작. 센서는 이미 idle
       step_ = kAltitude;
+      return;
+    case kPauseStop:
+      if (!sendCommand(bus_, kAddr, kCmdStop)) return opFail(now);  // NACK → 초기화부터 (측정은 다시 시작)
+      out_.warm_until_ms[kWarmCo2] = warmStamp(now + 24ul * 3600 * 1000);  // 멈춘 동안 CO2 가림, 다시 시작하면 kStarted가 정함
+      enter(State::Warmup, /*clear_values=*/false);
+      step_ = kPaused;
+      return waitMs(now, kStopMs);  // 실행 500ms
+    case kPaused:
+      if (!resume_req_) return waitMs(now, 100);
+      resume_req_ = false;
+      step_ = kAltitude;  // 센서는 idle: 고도·ASC → 시작 → 예열 (kStarted)
       return;
   }
 }

@@ -159,6 +159,14 @@ class SensorHub {
   // 화면용 (main이 채워 화면에 넘김)
   FunctionsView functionsView(uint32_t now_ms) const;
 
+  // 원격 제어 멈춤 (0.4.2, lib/remote·src/app/remote_ctl): id = kSen68·kScd41·kSht45. 측정을 실제로 멈춤 (전류 비교용).
+  // 센서 기능·자동 팬 청소·FRC 중이거나 센서가 측정 순서 밖(없음·초기화 중)이면 false. resume은 멈춘 중일 때만 다시 시작
+  bool pauseSensor(Id id, uint32_t now_ms);
+  void resumeSensor(Id id, uint32_t now_ms);
+  bool sensorPaused(Id id) const;
+  // 원격 제어 임시 상태 시작·끝을 I2C 사건 기록에 (arg = remote::Hold, ev = I2cRemoteEv)
+  void noteRemote(uint32_t now_ms, uint8_t hold, uint16_t ev) { log_.add(now_ms, I2cEv::Remote, hold, ev); }
+
   // 주소 스캔 (막음: 최대 112번 ping, 100kHz에서 수십 ms). 동작 중인 센서 주소는 ping하지 않음
   I2cScanResult scanI2c();
 
