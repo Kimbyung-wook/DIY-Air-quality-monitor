@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-27 터치펜 구멍 두 개 (도면 e7a01e3, 사용자 "펜은 양 쪽 다 넣을 수 있으니"): 뚜껑 X 49·X 2, 둘 다 Z 3, 완성 Ø3.6·자를 선 Ø3.3, 틈 양쪽 같음 (PCB·옆벽 0.25, 앞벽 1.25, 지지판 0.85), 왼쪽은 선 다발 테이프 실물 확인, REQ-HW-24 그대로 — 문서 영향: docs/spec/decisions.md#dec-hw-29, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-27 DES-PWR-03 옛 내용 고침 (코드 대조): 보정 배율 v5_scale·v33_scale → 전압 오프셋 v5_offset_mv·v33_offset_mv (1mV, 0.4.2, 옛 배율은 옮김), AQ_HAS_VSENSE 기본 1, 두 전압 기본 무시 → 분압기 달면 개발자 메뉴 › 센서 값 무시에서 사용 — 문서 영향: docs/spec/design.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 분압기 자리 (40f2631, 도면 계산): DES-PWR-03 100kΩ 4개를 HW-764 VIN·OUT·GND에 납땜·탭 두 개만 IO34·IO35·100nF는 NodeMCU 쪽, DES-HW-01 모듈·470µF 앞 한 겹 지지판까지 2.8 (두 겹 0.3) — 문서 영향: docs/spec/design.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 보충: 모듈 이름 HW-764 (~~HW-754~~), 분압기 지금 없음·HW-764에 저항 붙일 예정 (값·핀 그대로), 빵판 꽉 낌 받아들임 (버린 안 지지판 따내기·판1에 묻기·깊이 +1), 빵판 측정기 SEN6x VIN–3V3 묶음 (손 케이스 미확인) — 문서 영향: docs/spec/decisions.md, docs/spec/design.md — 반영: ☑
