@@ -139,7 +139,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::MainLayout, Page::MainLayout},
       {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
-      {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds},
+      {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds}, {MenuItem::Offsets, Page::Offsets},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
       {MenuItem::SensorFn, Page::SensorFn}, {MenuItem::IgnoreValues, Page::IgnoreValues},
@@ -156,6 +156,127 @@ void test_menu_rows_open_pages_and_back_returns() {
   TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
+// --- 보정 (전압·센서 오프셋, 사용자 2026-12-27) ---------------------------------------------------
+
+Rect offsetRowShown(Menu& m, OffsetItem it) {
+  Rect r = layout::offsetRow(static_cast<int>(it));
+  const int y = r.y - m.scroll();
+  if (y < layout::kMenuTop) drag(m, layout::kMenuTop - y);
+  if (y + r.h > layout::kHeight) drag(m, layout::kHeight - (y + r.h));
+  r.y -= m.scroll();
+  return r;
+}
+Menu offsetEditor(OffsetItem it) {
+  Menu m = at(MenuItem::Offsets);
+  tap(m, offsetRowShown(m, it));
+  TEST_ASSERT_EQUAL(Page::OffsetEdit, m.page());
+  TEST_ASSERT_EQUAL(static_cast<int>(it), m.offsetEditItem());
+  return m;
+}
+
+void test_offset_rows_layout_and_open() {
+  int prev = layout::kMenuTop;
+  for (int i = 0; i < kOffsetItems; ++i) {
+    const int g = layout::offsetGroupOfRow(i);
+    const Rect r = layout::offsetRow(i);
+    TEST_ASSERT_TRUE(r.y >= prev);
+    if (i == layout::kOffsetGroupFirst[g]) TEST_ASSERT_EQUAL(r.y, layout::offsetHeadY(g) + layout::kMenuHeadH);
+    prev = r.y + r.h;
+    offsetEditor(static_cast<OffsetItem>(i));  // 모든 줄이 끌어서 보이고 눌림
+  }
+  TEST_ASSERT_EQUAL(prev + 4 - layout::kMenuTop, layout::kOffsetContentH);
+  // 머리줄은 안 눌림, 스크롤은 끝에서 멈춤
+  Menu m = at(MenuItem::Offsets);
+  tap(m, Rect{4, layout::offsetHeadY(1), 200, layout::kMenuHeadH});
+  TEST_ASSERT_EQUAL(Page::Offsets, m.page());
+  drag(m, -5000);
+  TEST_ASSERT_EQUAL(layout::kOffsetContentH - (layout::kHeight - layout::kMenuTop), m.scroll());
+  drag(m, 5000);
+  TEST_ASSERT_EQUAL(0, m.scroll());
+}
+
+void test_offset_edit_saves_only_on_save() {
+  Menu m = offsetEditor(OffsetItem::Co);
+  const int scroll = [&] { tap(m, layout::kBack); return m.scroll(); }();
+  TEST_ASSERT_TRUE(scroll > 0);  // 취소하면 보던 자리로
+  TEST_ASSERT_EQUAL(Page::Offsets, m.page());
+  tap(m, offsetRowShown(m, OffsetItem::Co));
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, layout::kOffsetMinus).type);
+  TEST_ASSERT_EQUAL_FLOAT(-0.1f, m.offsetEdit());
+  TEST_ASSERT_EQUAL(0, offsetCount(m.offsets()));  // 아직 저장 안 됨
+  m.replaceOffsets(Offsets());                      // 바깥에서 설정이 바뀌어도 편집 값은 그대로
+  TEST_ASSERT_EQUAL_FLOAT(-0.1f, m.offsetEdit());
+  TEST_ASSERT_EQUAL(ActionType::OffsetsChanged, tap(m, layout::kThrSave).type);
+  TEST_ASSERT_EQUAL(Page::Offsets, m.page());
+  TEST_ASSERT_EQUAL(scroll, m.scroll());
+  TEST_ASSERT_EQUAL_FLOAT(-0.1f, m.offsets().v[static_cast<int>(OffsetItem::Co)]);
+  TEST_ASSERT_EQUAL(1, offsetCount(m.offsets()));
+  // [0으로]도 [저장]해야 적용
+  tap(m, offsetRowShown(m, OffsetItem::Co));
+  tap(m, layout::kThrDefault);
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, m.offsetEdit());
+  TEST_ASSERT_EQUAL(1, offsetCount(m.offsets()));
+  tap(m, layout::kThrSave);
+  TEST_ASSERT_EQUAL(0, offsetCount(m.offsets()));
+  // 화면 꺼짐·메인 복귀 시간: 버림
+  for (int how = 0; how < 2; ++how) {
+    Menu n = offsetEditor(OffsetItem::V5);
+    tap(n, layout::kOffsetPlus);
+    if (how == 0) n.onScreenOff();
+    else n.tick(3600000u, false);
+    TEST_ASSERT_EQUAL(Page::Main, n.page());
+    TEST_ASSERT_EQUAL(0, offsetCount(n.offsets()));
+  }
+}
+
+void test_offset_steps_and_limits() {
+  const float step[kOffsetItems] = {1, 1, 0.1f, 0.5f, 1, 0.1f, 0.5f, 1, 10, 0.1f, 0.5f, 0.1f};
+  const float limit[kOffsetItems] = {500, 500, 10, 20, 50, 10, 20, 100, 500, 10, 20, 10};
+  for (int i = 0; i < kOffsetItems; ++i) {
+    Menu m = offsetEditor(static_cast<OffsetItem>(i));
+    tap(m, layout::kOffsetPlus);
+    TEST_ASSERT_EQUAL_FLOAT(step[i], m.offsetEdit());
+    rep(m, layout::kOffsetPlus, kRepeatFastAfter + 1);  // 누르고 있으면 10칸씩 (전압 10mV)
+    TEST_ASSERT_EQUAL_FLOAT(11 * step[i], m.offsetEdit());
+    for (int k = 0; k < 200; ++k) rep(m, layout::kOffsetPlus, kRepeatFastAfter + 1);
+    TEST_ASSERT_EQUAL_FLOAT(limit[i], m.offsetEdit());
+    for (int k = 0; k < 200; ++k) rep(m, layout::kOffsetMinus, kRepeatFastAfter + 1);
+    TEST_ASSERT_EQUAL_FLOAT(-limit[i], m.offsetEdit());
+  }
+  // 0.1씩 오가도 정확히 0으로 돌아옴 (개수에 안 남음)
+  float v = 0;
+  for (int k = 0; k < 37; ++k) v = stepOffset(static_cast<int>(OffsetItem::Sht45Temp), v, 1, 1);
+  for (int k = 0; k < 37; ++k) v = stepOffset(static_cast<int>(OffsetItem::Sht45Temp), v, -1, 1);
+  TEST_ASSERT_TRUE(v == 0.0f && !std::signbit(v));
+}
+
+void test_offset_applied_value() {
+  const auto f = [](OffsetItem it, float raw, float off) { return offsetApplied(static_cast<int>(it), raw, off); };
+  TEST_ASSERT_FLOAT_WITHIN(0.0005f, 3.191f, f(OffsetItem::V33, 3.310f, -119));
+  TEST_ASSERT_FLOAT_WITHIN(0.001f, -1.5f, f(OffsetItem::Sht45Temp, 0.5f, -2.0f));
+  TEST_ASSERT_EQUAL_FLOAT(100.0f, f(OffsetItem::Scd41Rh, 95.0f, 20.0f));
+  TEST_ASSERT_EQUAL_FLOAT(0.0f, f(OffsetItem::Pm, 3.0f, -5.0f));
+  TEST_ASSERT_TRUE(std::isnan(f(OffsetItem::Co2, NAN, 50)));
+}
+
+void test_offset_layout_fits() {
+  using namespace layout;
+  const Rect all[] = {kBack, kOffsetValues, kOffsetMinus, kOffsetPlus, kThrDefault, kThrSave};
+  for (const Rect& a : all) {
+    TEST_ASSERT_TRUE(a.x >= 0 && a.x + a.w <= kWidth && a.y + a.h <= kHeight);
+    for (const Rect& b : all)
+      if (&a != &b) TEST_ASSERT_TRUE(a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y);
+  }
+  for (int i = 0; i < kOffsetItems; ++i) {
+    const OffsetInfo& o = offsetInfo(i);
+    // 제목(16, 가운데)이 [< 취소](14, x 5~)와 안 겹침, 안내는 화면 안, 목록 이름과 가장 긴 값이 안 겹침
+    TEST_ASSERT_TRUE_MESSAGE(kWidth / 2 - textWidthPx(o.title, 16) / 2 >= 5 + textWidthPx("< 취소", 14) + 4, o.title);
+    for (const char* n : o.note)
+      if (n != nullptr) TEST_ASSERT_TRUE_MESSAGE(textWidthPx(n, 14) <= kWidth - 8, n);
+    TEST_ASSERT_TRUE_MESSAGE(12 + textWidthPx(o.label, 14) + 8 <= kWidth - 12 - textWidthPx("+10.0 ug/m³ >", 14), o.label);
+  }
+}
+
 void test_all_menu_items_have_labels_and_fit_one_screen() {
   for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
     TEST_ASSERT_NOT_NULL(menuLabel(static_cast<MenuItem>(i)));
@@ -167,15 +288,15 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kBack.y + layout::kBack.h);  // 첫 줄이 [< 메인]과 안 겹침
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kMenuTitle.y + layout::kMenuTitle.h);
   }
-  TEST_ASSERT_EQUAL(336, layout::menuContentH(false));
+  TEST_ASSERT_EQUAL(366, layout::menuContentH(false));
   TEST_ASSERT_EQUAL(304, layout::menuContentH(true));
 }
 
 // 일반·개발자 메뉴 (사용자 2026-12-26): 두 목록을 합치면 전체 항목과 같고 겹침·빠짐 없음, 분류 순서와 머리줄
 void test_menu_groups_order_and_headers() {
   const MenuItem normal[] = {MenuItem::Wifi, MenuItem::Token, MenuItem::Display, MenuItem::MainLayout, MenuItem::TouchCal,
-                             MenuItem::Thresholds, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
-  const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 3};
+                             MenuItem::Thresholds, MenuItem::Offsets, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
+  const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 2, 3};
   const MenuItem dev[] = {MenuItem::Sensors, MenuItem::SensorFn, MenuItem::IgnoreValues, MenuItem::TempSource, MenuItem::I2cScan,
                           MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::Reboot};
   const int dev_group[] = {4, 4, 4, 4, 4, 5, 5, 5, 5};
@@ -417,7 +538,7 @@ void test_menu_scrolls_and_keeps_position() {
   Menu m = inMenu();
   TEST_ASSERT_EQUAL(0, m.scroll());
   const int view = layout::kHeight - layout::kMenuTop, max = layout::menuContentH(false) - view;
-  TEST_ASSERT_EQUAL(38, max);
+  TEST_ASSERT_EQUAL(68, max);
   drag(m, -1000);  // 위로 크게 끌기
   TEST_ASSERT_EQUAL(max, m.scroll());
   Rect last = row(MenuItem::Clock);
@@ -1873,6 +1994,11 @@ int main(int, char**) {
   RUN_TEST(test_swipe_on_main_does_nothing);
   RUN_TEST(test_main_ignores_long_press_and_repeat);
   RUN_TEST(test_menu_rows_open_pages_and_back_returns);
+  RUN_TEST(test_offset_rows_layout_and_open);
+  RUN_TEST(test_offset_edit_saves_only_on_save);
+  RUN_TEST(test_offset_steps_and_limits);
+  RUN_TEST(test_offset_applied_value);
+  RUN_TEST(test_offset_layout_fits);
   RUN_TEST(test_all_menu_items_have_labels_and_fit_one_screen);
   RUN_TEST(test_clock_initial_value);
   RUN_TEST(test_clock_applies_only_on_save);

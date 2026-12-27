@@ -21,6 +21,8 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawOffsets(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawOffsetEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawMainLayout(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawSleep(lgfx::LGFX_Sprite& c, const PageContext& ctx);

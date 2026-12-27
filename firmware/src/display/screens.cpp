@@ -94,6 +94,10 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       const int n = ui::ignoreCount(ctx.menu->settings().ignore_mask);
       if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
       else snprintf(right, sizeof right, "없음 >");
+    } else if (item == ui::MenuItem::Offsets) {  // 0이 아닌 오프셋 수
+      const int n = ui::offsetCount(ctx.menu->offsets());
+      if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
+      else snprintf(right, sizeof right, "없음 >");
     } else if (item == ui::MenuItem::EventLog) {
       snprintf(right, sizeof right, "%s >", ui::logStateLabel(s.log_state));
       rc = logStateColor(s.log_state);
@@ -258,6 +262,8 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Clock: drawClock(c, ctx); break;
     case ui::Page::EventLog: drawEventLog(c, ctx); break;
     case ui::Page::EventLogView: drawEventLogView(c, ctx); break;
+    case ui::Page::Offsets: drawOffsets(c, ctx); break;
+    case ui::Page::OffsetEdit: drawOffsetEdit(c, ctx); break;
     case ui::Page::IgnoreValues: drawIgnoreValues(c, ctx); break;
     case ui::Page::SensorFn: drawFunctionList(c, ctx); break;
     case ui::Page::FnFanClean:

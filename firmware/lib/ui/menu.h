@@ -17,6 +17,7 @@
 #include "alert.h"
 #include "clock_edit.h"
 #include "items.h"
+#include "offset_items.h"
 #include "sensor_functions.h"
 #include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
 #include "snapshot.h"
@@ -51,6 +52,8 @@ enum class Page : uint8_t {
   EventLogView,  // 기록 보기: 종류 필터·정렬·스크롤. 뒤로 → 점검 기록
   IgnoreValues,  // 센서 값 무시: 줄 탭 = 사용 ↔ 무시 (바로 저장, 사용자 2026-12-27)
   VoltageGraph,  // 전압 그래프: voltChannel() 0 = 전체 5V, 1 = 센서 3.3V, voltPeriod() (사용자 2026-12-27). 뒤로 → 센서 값
+  Offsets,       // 보정 목록 (스크롤). 줄 → 편집 (사용자 2026-12-27)
+  OffsetEdit,    // 오프셋 편집 (offsetEditItem()): [저장]에서만 적용, 뒤로(취소) → 보정 목록
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -67,6 +70,7 @@ constexpr FnRow fnRowOf(Page p) { return static_cast<FnRow>(static_cast<int>(p) 
 static_assert(fnPage(FnRow::FactoryReset) == Page::FnFactoryReset && layout::kFnGroupFirst[layout::kFnGroupCount] == kFnRowCount,
               "센서 기능 화면 순서");
 static_assert(layout::kIgnoreGroupFirst[layout::kIgnoreGroupCount] == kIgnoreRows, "센서 값 무시 줄 수");
+static_assert(layout::kOffsetGroupFirst[layout::kOffsetGroupCount] == kOffsetItems, "보정 줄 수");
 
 // 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
@@ -80,6 +84,7 @@ enum class MenuItem : uint8_t {
   TouchCal,
   // 센서
   Thresholds,
+  Offsets,  // 보정: 전압·센서 오프셋 (사용자 2026-12-27)
   Co2Calibration,
   Altitude,
   // 기타
@@ -136,6 +141,7 @@ constexpr uint32_t kGlideWindowMs = 120, kGlideStillMs = 80;
 enum class ActionType : uint8_t {
   None,
   SettingsChanged,  // settings()를 적용·저장
+  OffsetsChanged,   // offsets()를 적용·저장 (보정 편집 [저장])
   RunFrc,           // CO2 강제 보정 실행 (frc_ppm). 확인 화면 [실행] 2초 누름에서만
   RegenerateToken,  // API 토큰 재생성 ([재생성] 2초)
   OpenPairing,      // 허브 연결 창 2분 열기 ([허브 연결] 2초, REQ-SEC-11, DEC-SEC-06)
@@ -263,6 +269,12 @@ class Menu {
   int thresholdEditBox() const { return thr_box_; }  // touch_layout thresholdBox 번호
   ThresholdError thresholdEditError() const { return thr_err_; }
 
+  // 보정 오프셋: 저장 값 (main이 설정에서 옮겨 줌, 편집 중인 값은 그대로)과 편집 상태
+  void replaceOffsets(const Offsets& o) { offsets_ = o; }
+  const Offsets& offsets() const { return offsets_; }
+  int offsetEditItem() const { return off_item_; }
+  float offsetEdit() const { return off_edit_; }
+
   // 이 페이지에서 (x, y)가 2초 누름 버튼 위인지 (그리기: 진행 막대)
   bool isHoldButton(int x, int y) const;
 
@@ -333,6 +345,10 @@ class Menu {
   uint32_t log_total_ = 0;
   void reloadLog();     // 맨 위부터 새로 읽기 (들어올 때, 필터·정렬을 누를 때)
   void moveLogWindow(); // 스크롤에 맞춰 읽을 쪽을 옮김
+  Offsets offsets_;
+  int off_item_ = 0;
+  float off_edit_ = 0.0f;
+  int offsets_scroll_ = 0;  // 편집에서 돌아올 때 보정 목록 스크롤 자리
   int thr_item_ = 0;
   Threshold thr_edit_ = defaultThreshold(0);
   int thr_box_ = 0;

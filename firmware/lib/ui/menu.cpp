@@ -82,6 +82,7 @@ Page parentOf(Page p) {
     case Page::Graph:
     case Page::Menu: return Page::Main;
     case Page::ThrEdit: return Page::Thresholds;
+    case Page::OffsetEdit: return Page::Offsets;
     case Page::Sleep: return Page::Display;
     case Page::EventLogView: return Page::EventLog;
     case Page::VoltageGraph: return Page::Sensors;
@@ -98,6 +99,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::TouchCal: return "터치 보정";
     case MenuItem::Sensors: return "센서 값 확인";
     case MenuItem::Thresholds: return "경고 기준";
+    case MenuItem::Offsets: return "보정";
     case MenuItem::Co2Calibration: return "CO2 보정";
     case MenuItem::Altitude: return "설치 고도";
     case MenuItem::TempSource: return "온습도 출처";
@@ -142,8 +144,10 @@ void Menu::go(Page p) {
 }
 
 void Menu::clampScroll() {
-  const int view = layout::kHeight - layout::kListTop;
-  const int content = page_ == Page::FontSizes ? layout::kFontContentH : content_h_;  // 그 밖(센서 값)은 main이 알려 준 높이
+  const int view = layout::kHeight - (page_ == Page::Offsets ? layout::kMenuTop : layout::kListTop);
+  const int content = page_ == Page::FontSizes ? layout::kFontContentH
+                      : page_ == Page::Offsets ? layout::kOffsetContentH
+                                               : content_h_;  // 그 밖(센서 값)은 main이 알려 준 높이
   const int max = content > view ? content - view : 0;
   scroll_ = clampi(scroll_, 0, max);
   const int mview = layout::kHeight - layout::kMenuTop;
@@ -203,7 +207,7 @@ Action Menu::onTouch(const touch::Event& ev) {
     case EventType::Drag:
       if (onGraphPage()) {
         onGraphDrag(ev);
-      } else if (page_ == Page::Sensors || page_ == Page::FontSizes) {
+      } else if (page_ == Page::Sensors || page_ == Page::FontSizes || page_ == Page::Offsets) {
         scroll_ -= ev.dy;  // 손가락을 따라감: 위로 끌면 내용이 위로 (아래 내용이 보임)
         clampScroll();
       } else if (page_ == Page::EventLogView) {
@@ -224,12 +228,13 @@ Action Menu::onTap(int x, int y) {
   // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && layout::kBack.contains(x, y)) {
-    const bool volt = page_ == Page::VoltageGraph;
+    const bool volt = page_ == Page::VoltageGraph, offset = page_ == Page::OffsetEdit;
     go(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
     if (volt) {  // 누른 전압 줄이 보이던 자리로
       scroll_ = sensors_scroll_;
       clampScroll();
     }
+    if (offset) scroll_ = offsets_scroll_;  // 누른 줄이 보이던 자리로
     return a;
   }
   switch (page_) {
@@ -298,6 +303,7 @@ Action Menu::onTap(int x, int y) {
             break;
           case MenuItem::Wifi: go(Page::Wifi); break;
           case MenuItem::Thresholds: go(Page::Thresholds); break;
+          case MenuItem::Offsets: go(Page::Offsets); break;
           case MenuItem::Display: go(Page::Display); break;
           case MenuItem::MainLayout: go(Page::MainLayout); break;
           case MenuItem::Co2Calibration:
@@ -353,6 +359,31 @@ Action Menu::onTap(int x, int y) {
 
     case Page::ThrEdit:
       return onThrEditTap(x, y);
+
+    case Page::Offsets:
+      if (y < layout::kMenuTop) break;
+      for (int i = 0; i < kOffsetItems; ++i) {
+        if (!layout::offsetRow(i).contains(x, y + scroll_)) continue;
+        offsets_scroll_ = scroll_;
+        off_item_ = i;
+        off_edit_ = offsets_.v[i];
+        go(Page::OffsetEdit);
+        break;
+      }
+      break;
+
+    case Page::OffsetEdit:  // 저장 방식은 경고 기준 편집과 같음
+      if (layout::kThrDefault.contains(x, y)) {
+        off_edit_ = 0.0f;
+      } else if (layout::kThrSave.contains(x, y)) {
+        offsets_.v[off_item_] = off_edit_;
+        a.type = ActionType::OffsetsChanged;
+        go(Page::Offsets);
+        scroll_ = offsets_scroll_;
+      } else {
+        return onAdjust(x, y, 1);
+      }
+      break;
 
     case Page::Display:
       if (layout::kAlwaysOnToggle.contains(x, y)) {
@@ -614,6 +645,10 @@ Action Menu::onAdjust(int x, int y, int mult) {
       moveLogWindow();
       break;
     }
+    case Page::OffsetEdit:  // 빠른 반복은 10칸씩 (전압 10mV)
+      if (layout::kOffsetMinus.contains(x, y)) off_edit_ = stepOffset(off_item_, off_edit_, -1, mult);
+      else if (layout::kOffsetPlus.contains(x, y)) off_edit_ = stepOffset(off_item_, off_edit_, 1, mult);
+      break;
     case Page::ThrEdit:
       if (layout::kThrMinus.contains(x, y)) adjustThreshold(-1, mult);
       else if (layout::kThrPlus.contains(x, y)) adjustThreshold(1, mult);
