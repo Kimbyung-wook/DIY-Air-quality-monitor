@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-27 교훈 정리 문서 새로 씀 (3단계: 한눈에·핵심·상세, 근거는 git log·결정·측정, 전원 시험 P0~P10은 분석 중) — 문서 영향: docs/lessons-learned.md, README.md — 반영: ☑
 - [확인] 2026-12-27 5V 경고 기준 4.75V → 4.60V (e056b7e, 사용자 "5V 경고 기준만 바꿔주고,"): 새 DEC-PWR-09, REQ-PWR-06·DES-PWR-03·제작 매뉴얼 전압 경고·S0 고침, DEC-PWR-08 보충 (보드 5V 핀 4.704V, USB 입력 5.057V, 다이오드 추정). 수용 기준 REQ-PWR-02·DEC-SYS-02 ≥ 4.75V는 그대로, 컴퓨터 USB 실측이 못 미친다는 사실만 VER-PWR-02 각주 (5V 2A 어댑터 미측정) — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/build-manual.md — 반영: ☑
 - [확인] 2026-12-26 실시간 웹 화면 문서화 (181a360·9fae335·791c546, 합침 3638cfa, 기기 업로드 전): 새 REQ-NET-21·DEC-NET-12·DES-NET-09 (보기 전용, STA "/"·"/view", AP "/view", 페이지 하나·인터넷 요청 없음, gzip 약 8.2KB, `/api/status` 2초·`/api/info` 30초, 끊기면 회색 + 마지막 시각, 그래프는 브라우저 메모리만, 빈 연결 1초 뒤 놓기, AP 10분은 페이지 열 때만), REQ-SEC-01 보충, 백로그 B12 (허브 없는 곳 SmartThings 연동 검토만) (사용자 "만들어줘" / 초안 리뷰 "좋아") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/releases.md, docs/backlog.md — 반영: ☑
 - [확인] 2026-12-26 마지막 시각 저장·추정 시각 문서화 (adc216c, 기기 업로드 전): 새 REQ-NET-20·DEC-NET-11 (NVS `aqclock/last` 10분마다·맞춘 직후·계획된 재시작 직전, 전원을 켜서 시계가 없을 때만 복원, 빌드 날짜 앞이면 안 씀, 공장 초기화 때 지움, 추정 중 허브·화면 시각은 바로 덮어씀, 그래프·팬 세정은 확정만), DEC-NET-02·10 보충, API `time_estimated`·`time_synced` 확정만, 점검 기록 `clock` arg 2 (사용자 "마지막 시간을 저장해뒀다가 사용할래? 업데이트 받으면 다시 엎어씌우고.") — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/releases.md — 반영: ☑

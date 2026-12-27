@@ -111,6 +111,7 @@ flowchart LR
 | 펌웨어 버전별 변경 | [releases.md](docs/releases.md) |
 | 부품·구매·진행 이력 | [project-log.md](docs/project-log.md) |
 | 실물 확인 기록·측정 | [VERIFY_LOG.md](docs/VERIFY_LOG.md) · [measurements/](docs/measurements/) |
+| 교훈 정리 (목표·시행착오·오래 걸린 일·개선 제안) | [lessons-learned.md](docs/lessons-learned.md) |
 
 ## 각주
 
