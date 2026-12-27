@@ -17,6 +17,11 @@ namespace cfg {
 constexpr uint8_t kFormatVersion = 1;
 constexpr size_t kMaxBlob = 640;
 
+// 화면 칩 설정 값 번호 (tft_panel·tft_invert 공통 0 = 자동)
+constexpr int kTftAuto = 0;
+constexpr int kTftIli9341 = 1, kTftSt7789 = 2;        // tft_panel
+constexpr int kTftInvertOff = 1, kTftInvertOn = 2;    // tft_invert
+
 struct Config {
   ui::Settings ui;                    // 화면·고도·경고 기준 (메뉴에서 편집)
   float sen68_temp_offset_c = 0.0f;   // kTempOffsetRange -10 ~ 10 (케이스 발열 보정, 실측 필요)
@@ -42,6 +47,21 @@ struct Config {
   float pm_offset_ugm3 = 0.0f;        // kPmOffsetRange -50 ~ 50 µg/m³ (PM1·2.5·4·10 공통)
   int hcho_offset_ppb = 0;            // kHchoOffsetRange -100 ~ 100 ppb
   float co_offset_ppm = 0.0f;         // kCoOffsetRange -10 ~ 10 ppm. VOC·NOx 지수는 오프셋 없음
+  // 측정 설정 (0.4.2 사용자 2026-12-27 "설정 가능한 것들은 런타임 때에 설정 가능하도록"): 바꾸면 바로 적용 (TFT만 재부팅)
+  int volt_sample_ms = 100;           // 전압 표본 간격 kVoltSampleChoices 100·200·500·1000
+  int v5_low_mv = 4600;               // 5V 낮음 경고 kV5LowRange 4000 ~ 5000 (10 단위)
+  int v33_low_mv = 3200;              // 3.3V 범위 경고 아래 kV33LowRange 3000 ~ 3300
+  int v33_high_mv = 3400;             //               위 kV33HighRange 3300 ~ 3600. 늘 v33_low_mv < v33_high_mv (sanitize·API)
+  int sht45_period_s = 2;             // SHT45 측정 간격 kSht45PeriodChoices 1·2·5·10·30
+  int i2c_patrol_s = 60;              // 주기 I2C 점검 kPatrolChoices 10·30·60·300
+  int i2c_patrol_fast_ms = 500;       // 문제 때 빠른 점검 kPatrolFastChoices 500·1000·5000
+  bool scd41_recover = true;          // SCD41 빠른 복구 켬
+  int tft_panel = kTftAuto;           // 화면 칩 kTftAuto·kTftIli9341·kTftSt7789 (재부팅 때, 빌드 강제값 우선)
+  int tft_invert = kTftAuto;          // 색 반전 kTftAuto·kTftInvertOff·kTftInvertOn
+  // 화면 칩 바꾼 뒤 확인 (API에 없음, app/tft_ctl): 0 없음 / 1 바꿈 요청 (다음 부팅이 첫 시도) / 2 시도 중 (확인 대기)
+  int tft_try = 0;
+  int tft_prev_panel = kTftAuto;      // 되돌릴 값
+  int tft_prev_invert = kTftAuto;
 };
 
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range
@@ -56,6 +76,29 @@ constexpr FloatRange kCoOffsetRange{-10.0f, 10.0f};    // co_offset_ppm
 constexpr ui::NumberRange kVoltOffsetRange{-500, 500, 1};  // v5_offset_mv·v33_offset_mv
 constexpr ui::NumberRange kCo2OffsetRange{-500, 500, 1};   // co2_offset_ppm
 constexpr ui::NumberRange kHchoOffsetRange{-100, 100, 1};  // hcho_offset_ppb
+constexpr ui::NumberRange kV5LowRange{4000, 5000, 10};     // v5_low_mv
+constexpr ui::NumberRange kV33LowRange{3000, 3300, 10};    // v33_low_mv
+constexpr ui::NumberRange kV33HighRange{3300, 3600, 10};   // v33_high_mv
+constexpr ui::NumberRange kTftChoiceRange{0, 2, 1};        // tft_panel·tft_invert
+
+// 고를 수 있는 값 목록 (목록 밖이면 기본값)
+struct IntChoices {
+  const int* v;
+  uint8_t n;
+  bool has(int x) const {
+    for (uint8_t i = 0; i < n; ++i)
+      if (v[i] == x) return true;
+    return false;
+  }
+};
+constexpr int kVoltSampleList[] = {100, 200, 500, 1000};
+constexpr int kSht45PeriodList[] = {1, 2, 5, 10, 30};
+constexpr int kPatrolList[] = {10, 30, 60, 300};
+constexpr int kPatrolFastList[] = {500, 1000, 5000};
+constexpr IntChoices kVoltSampleChoices{kVoltSampleList, 4};
+constexpr IntChoices kSht45PeriodChoices{kSht45PeriodList, 5};
+constexpr IntChoices kPatrolChoices{kPatrolList, 4};
+constexpr IntChoices kPatrolFastChoices{kPatrolFastList, 3};
 
 // 설정 필드 표 (C6): 저장(TLV)·범위 고치기(sanitize)·API GET/POST가 이 표 하나를 따른다.
 // 표 순서 = GET /api/settings JSON 키 순서. 저장은 태그 오름차순 (표 순서와 무관, NVS 형식 불변)
@@ -65,7 +108,7 @@ constexpr ui::NumberRange kHchoOffsetRange{-100, 100, 1};  // hcho_offset_ppb
 //         Special은 api.cpp가 손으로 (thresholds·subscribe·main_layout·main_rows·temp_source_mode·wifi_ssid), None은 API에 없음
 // 경고 기준(태그 0x20+)은 표 밖에서 손으로
 enum class Wire : uint8_t { None, Bool8, U8, I16, U16, F32, Str, Bytes };
-enum class Json : uint8_t { None, Bool, Int, Hhmm, Float, Special };
+enum class Json : uint8_t { None, Bool, Int, Hhmm, Float, Special, Choice };  // Choice = int, choices 목록 안의 값만
 
 struct FieldSpec {
   uint8_t tag;                    // TLV 태그 (0 = 저장 안 함: 표 밖에서 손으로)
@@ -77,6 +120,7 @@ struct FieldSpec {
   const ui::NumberRange* range;   // Int·Hhmm
   const FloatRange* frange;       // Float
   uint8_t decimals;               // Float GET 소수 자릿수
+  const IntChoices* choices;      // Choice
 };
 
 extern const FieldSpec kFields[];

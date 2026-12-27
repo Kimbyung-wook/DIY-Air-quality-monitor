@@ -616,7 +616,8 @@ size_t buildSettings(const cfg::Config& c, char* out, size_t cap) {
     const cfg::FieldSpec& f = cfg::kFields[i];
     switch (f.json) {
       case cfg::Json::Bool: o[f.key] = cfg::fieldRef<bool>(c, f); break;
-      case cfg::Json::Int: o[f.key] = cfg::fieldRef<int>(c, f); break;
+      case cfg::Json::Int:
+      case cfg::Json::Choice: o[f.key] = cfg::fieldRef<int>(c, f); break;
       case cfg::Json::Hhmm: {
         const int m = cfg::fieldRef<int>(c, f);
         char hm[6];
@@ -680,6 +681,9 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
       if (ok) cfg::fieldRef<bool>(c, *f) = v.as<bool>();
     } else if (f != nullptr && f->json == cfg::Json::Int) {
       ok = readSteppedInt(v, *f->range, &cfg::fieldRef<int>(c, *f));
+    } else if (f != nullptr && f->json == cfg::Json::Choice) {
+      ok = v.is<int>() && f->choices->has(v.as<int>());
+      if (ok) cfg::fieldRef<int>(c, *f) = v.as<int>();
     } else if (f != nullptr && f->json == cfg::Json::Hhmm) {
       ok = readHhmm(v, *f->range, &cfg::fieldRef<int>(c, *f));
     } else if (f != nullptr && f->json == cfg::Json::Float) {
@@ -711,6 +715,10 @@ bool applySettings(const char* body, cfg::Config* io, char* err, size_t cap) {
       setErr(err, cap, "%s: 범위 밖이거나 형식이 틀림", k);
       return false;
     }
+  }
+  if (c.v33_low_mv >= c.v33_high_mv) {  // 둘을 함께 보거나 하나만 바꿔도 (저장된 다른 쪽과)
+    setErr(err, cap, "v33_low_mv < v33_high_mv 이어야 함");
+    return false;
   }
   return true;
 }
