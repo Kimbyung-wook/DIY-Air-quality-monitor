@@ -36,6 +36,7 @@ class ApiBackend : public api::Backend {
   bool voltage(bool has_since, uint32_t since, uint32_t now_ms, api::VoltagePage* p) override;
   bool voltageRaw(uint32_t since, uint32_t now_ms, api::VoltageRawPage* p) override;
   bool evLog(bool has_from, uint32_t from, api::EvLogPage* p) override;
+  api::ControlResult control(const remote::Request& req, uint32_t now_ms, api::ControlReply* out) override;
 
   const evlog::Logger* ev_logger = nullptr;  // 점검 기록 (main이 부팅 때 이어 줌, 없으면 /api/log 404)
   const power::VoltageHistory* volts = nullptr;  // 전압 그래프 기록 (main이 이어 줌, 없으면 /api/voltage 404)

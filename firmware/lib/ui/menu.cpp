@@ -110,6 +110,7 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::IgnoreValues: return "센서 값 무시";
     case MenuItem::Tuning: return "측정 설정";
     case MenuItem::PanelChip: return "화면 칩";
+    case MenuItem::Remote: return "원격 제어";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
@@ -335,6 +336,7 @@ Action Menu::onTap(int x, int y) {
             panel_edit_ = panel_;
             go(Page::PanelChip);
             break;
+          case MenuItem::Remote: go(Page::Remote); break;
           case MenuItem::EventLog: go(Page::EventLog); break;
           case MenuItem::Info: go(Page::Info); break;
           case MenuItem::FontSizes: go(Page::FontSizes); break;
@@ -384,6 +386,18 @@ Action Menu::onTap(int x, int y) {
         else tuning_.*tuneField(r) = nextChoice(r, tuning_.*tuneField(r));
         a.type = ActionType::TuningChanged;
         break;
+      }
+      break;
+
+    case Page::Remote:  // 이미 정한 것과 같은 쪽이면 동작 없음
+      if (layout::kRemoteDeny.contains(x, y) || layout::kRemoteAllow.contains(x, y)) {
+        const bool on = layout::kRemoteAllow.contains(x, y);
+        if (remote_chosen_ && on == remote_allowed_) break;
+        remote_allowed_ = on;
+        remote_chosen_ = true;
+        a.type = ActionType::RemoteChanged;
+      } else if (remote_.n > 0 && layout::kRemoteStop.contains(x, y)) {
+        a.type = ActionType::RemoteStop;
       }
       break;
 

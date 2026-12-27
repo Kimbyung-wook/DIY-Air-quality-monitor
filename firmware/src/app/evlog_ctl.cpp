@@ -31,6 +31,7 @@ AQ_KIND_SAME(State, State);
 AQ_KIND_SAME(Line, Line);
 AQ_KIND_SAME(Boot, Boot);
 AQ_KIND_SAME(Action, Action);
+AQ_KIND_SAME(Remote, Remote);
 AQ_KIND_SAME(Wifi, Wifi);
 AQ_KIND_SAME(Hub, Hub);
 AQ_KIND_SAME(Heap, Heap);

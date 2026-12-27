@@ -142,7 +142,7 @@ void test_menu_rows_open_pages_and_back_returns() {
       {MenuItem::Co2Calibration, Page::Co2Set}, {MenuItem::Altitude, Page::Altitude},
       {MenuItem::Token, Page::Token},     {MenuItem::Info, Page::Info},
       {MenuItem::I2cScan, Page::I2cScan}, {MenuItem::Thresholds, Page::Thresholds}, {MenuItem::Offsets, Page::Offsets},
-      {MenuItem::Tuning, Page::Tuning}, {MenuItem::PanelChip, Page::PanelChip},
+      {MenuItem::Tuning, Page::Tuning}, {MenuItem::PanelChip, Page::PanelChip}, {MenuItem::Remote, Page::Remote},
       {MenuItem::TouchCal, Page::TouchCal}, {MenuItem::TempSource, Page::TempSource},
       {MenuItem::FontSizes, Page::FontSizes}, {MenuItem::Reboot, Page::Reboot},
       {MenuItem::SensorFn, Page::SensorFn}, {MenuItem::IgnoreValues, Page::IgnoreValues},
@@ -299,6 +299,50 @@ void test_panel_chip_applies_only_by_hold() {
   tap(m, layout::panelButton(1));
   tap(m, layout::invertButton(2));
   TEST_ASSERT_TRUE(m.panelEdit() == PanelChoice(0, 2));
+}
+
+// 원격 제어 (사용자 2026-12-27): 기본 금지, 바로 저장, [지금 멈추기]는 동작 중일 때만
+void test_remote_control_page() {
+  using namespace layout;
+  Menu m = at(MenuItem::Remote);
+  TEST_ASSERT_FALSE(m.remoteAllowed());
+  TEST_ASSERT_EQUAL_STRING("금지", remoteStateLabel(m.remoteAllowed(), m.remote()));
+  // 정한 적 없음: 지금과 같은 쪽도 저장 (빌드 기본값이 바뀌어도 누른 대로), 정한 뒤엔 같은 쪽은 동작 없음
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteDeny).type);
+  TEST_ASSERT_FALSE(m.remoteAllowed());
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, kRemoteDeny).type);
+  m.replaceRemoteAllowed(true, false);  // 시험 펌웨어 기본값 = 허용
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteAllow).type);
+  TEST_ASSERT_TRUE(m.remoteAllowed());
+  m.replaceRemoteAllowed(false, true);
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteAllow).type);
+  TEST_ASSERT_TRUE(m.remoteAllowed());
+  TEST_ASSERT_EQUAL_STRING("허용", remoteStateLabel(m.remoteAllowed(), m.remote()));
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, kRemoteAllow).type);
+  TEST_ASSERT_EQUAL(ActionType::None, tap(m, kRemoteStop).type);  // 동작 없음
+  RemoteView v;
+  v.n = 1;
+  v.item[0].name = "SEN68 멈춤";
+  v.item[0].left_s = 125;
+  TEST_ASSERT_TRUE(m.setRemote(v));
+  TEST_ASSERT_FALSE(m.setRemote(v));
+  v.item[0].left_s = 124;
+  TEST_ASSERT_TRUE(m.setRemote(v));  // 초가 바뀌면 다시 그림
+  TEST_ASSERT_EQUAL_STRING("제어 중", remoteStateLabel(m.remoteAllowed(), m.remote()));
+  TEST_ASSERT_EQUAL(ActionType::RemoteStop, tap(m, kRemoteStop).type);
+  TEST_ASSERT_TRUE(m.remoteAllowed());  // 멈추기는 허용을 그대로 둠
+  TEST_ASSERT_EQUAL(ActionType::RemoteChanged, tap(m, kRemoteDeny).type);
+  TEST_ASSERT_FALSE(m.remoteAllowed());
+  char b[24];
+  const struct { int s; const char* want; } left[] = {{0, "0초"}, {59, "59초"}, {60, "1분"}, {125, "2분 5초"}, {-3, "0초"}};
+  for (const auto& t : left) {
+    formatRemoteLeft(b, sizeof b, t.s);
+    TEST_ASSERT_EQUAL_STRING(t.want, b);
+  }
+  // 겹침: 버튼·안내·동작 줄
+  TEST_ASSERT_TRUE(kRemoteDeny.x + kRemoteDeny.w <= kRemoteAllow.x && kRemoteDeny.y >= kBack.y + kBack.h);
+  TEST_ASSERT_TRUE(kRemoteListY + kRemoteItems * kRemoteListH <= kRemoteStop.y && kRemoteStop.y + kRemoteStop.h <= kHeight);
+  for (const char* s : kRemoteNote) TEST_ASSERT_TRUE_MESSAGE(8 + textWidthPx(s, 14) <= kWidth, s);
 }
 
 void test_panel_confirm_holds_the_screen() {
@@ -467,7 +511,7 @@ void test_all_menu_items_have_labels_and_fit_one_screen() {
     TEST_ASSERT_TRUE(row(firsts[dev]).y >= layout::kMenuTitle.y + layout::kMenuTitle.h);
   }
   TEST_ASSERT_EQUAL(366, layout::menuContentH(false));
-  TEST_ASSERT_EQUAL(364, layout::menuContentH(true));
+  TEST_ASSERT_EQUAL(394, layout::menuContentH(true));
 }
 
 // 일반·개발자 메뉴 (사용자 2026-12-26): 두 목록을 합치면 전체 항목과 같고 겹침·빠짐 없음, 분류 순서와 머리줄
@@ -476,8 +520,8 @@ void test_menu_groups_order_and_headers() {
                              MenuItem::Thresholds, MenuItem::Offsets, MenuItem::Co2Calibration, MenuItem::Altitude, MenuItem::Clock};
   const int normal_group[] = {0, 0, 1, 1, 1, 2, 2, 2, 2, 3};
   const MenuItem dev[] = {MenuItem::Sensors, MenuItem::SensorFn, MenuItem::IgnoreValues, MenuItem::Tuning, MenuItem::TempSource, MenuItem::I2cScan,
-                          MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::PanelChip, MenuItem::Reboot};
-  const int dev_group[] = {4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5};
+                          MenuItem::Remote, MenuItem::EventLog, MenuItem::Info, MenuItem::FontSizes, MenuItem::PanelChip, MenuItem::Reboot};
+  const int dev_group[] = {4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 5};
   const int nn = sizeof normal / sizeof normal[0], nd = sizeof dev / sizeof dev[0];
   TEST_ASSERT_EQUAL(static_cast<int>(MenuItem::kCount), nn + nd);
   int seen[static_cast<int>(MenuItem::kCount)] = {};
@@ -734,10 +778,10 @@ void test_menu_scrolls_and_keeps_position() {
   TEST_ASSERT_EQUAL(0, m.scroll());
   drag(m, 500);  // 아래로 끌어도 0 밑으로 안 감
   TEST_ASSERT_EQUAL(0, m.scroll());
-  // 개발자 메뉴 (11줄, 364px)는 66px 움직임. 끝 줄(재부팅)이 눌림
+  // 개발자 메뉴 (12줄, 394px)는 96px 움직임. 끝 줄(재부팅)이 눌림
   tap(m, layout::kMenuTitle);
   drag(m, -1000);
-  TEST_ASSERT_EQUAL(66, m.scroll());
+  TEST_ASSERT_EQUAL(96, m.scroll());
   const Rect reboot = row(MenuItem::Reboot);
   TEST_ASSERT_EQUAL(layout::kHeight - 4, reboot.y + reboot.h - m.scroll());
   tap(m, Rect{reboot.x, reboot.y - m.scroll(), reboot.w, reboot.h});
@@ -2179,6 +2223,7 @@ int main(int, char**) {
   RUN_TEST(test_tuning_reset_only_by_hold);
   RUN_TEST(test_tuning_layout);
   RUN_TEST(test_panel_chip_applies_only_by_hold);
+  RUN_TEST(test_remote_control_page);
   RUN_TEST(test_panel_confirm_holds_the_screen);
   RUN_TEST(test_offset_rows_layout_and_open);
   RUN_TEST(test_offset_edit_saves_only_on_save);

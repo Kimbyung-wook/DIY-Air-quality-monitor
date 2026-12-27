@@ -36,6 +36,11 @@
 //   빠른 재시작 사이는 kQuickGapMs 이상 (그 안의 멈춤은 예전 규칙: 2주기 + 10초 timeout 3번)
 //   의도된 멈춤(FRC·자가 진단·공장 초기화·간격·고도·ASC 바꿈)은 측정 루프 밖이라 해당 없음 (다시 시작하면 기한도 새로).
 //   다른 센서 기능(SHT45 가열 등) 중에는 SensorHub가 holdQuick으로 미룸
+//
+// 원격 제어 멈춤 (0.4.2 사용자 2026-12-27, 전원 변동 시험, POST /api/control scd41_stop/start, 최대 300초):
+//   측정 순서 안(kIdle)에서 stop_periodic_measurement 0x3F86 → 대기 (센서 idle, 측정 전류 없음)
+//   → 다시 시작은 초기화 순서 처음부터 (stop → 고도·ASC → start → 예열 두 값). 멈춘 동안 상태 Warmup(의도된 멈춤),
+//   CO2는 예열로 가림. 빠른 복구·timeout은 측정 루프 밖이라 해당 없음
 #pragma once
 
 #include "driver_base.h"
@@ -61,7 +66,7 @@ class Scd41Driver : public DriverBase {
  public:
   static const uint8_t kAddr = 0x62;
   // 보낸 명령의 응답·대기 중이 아님 (주기 I2C 점검이 끼어들지 않게)
-  bool quiet() const { return step_ == kIdle || step_ == kStop; }
+  bool quiet() const { return step_ == kIdle || step_ == kStop || step_ == kPaused; }
   static const uint32_t kSelfTestMs = 10000;     // §3.10.3 최대 실행 시간
   static const uint32_t kFactoryResetMs = 1200;  // §3.10.4
   static const uint16_t kSelfTestNoAnswer = 0xFFFF;  // 자가 진단 결과를 못 읽음 (detail)
@@ -91,7 +96,7 @@ class Scd41Driver : public DriverBase {
   enum class Op : uint8_t { None, SelfTest, FactoryReset };
   // 측정 중이고 FRC·다른 동작이 없을 때만
   bool canStartOp() const {
-    return op_ == Op::None && measuring() && !frc_pending_ && frc_.status != FrcResult::Running;
+    return op_ == Op::None && measuring() && !frc_pending_ && frc_.status != FrcResult::Running && !pause_req_;
   }
   bool startOp(Op op, uint32_t now);
   Op op() const { return op_; }
@@ -126,13 +131,19 @@ class Scd41Driver : public DriverBase {
     held_ = true;
   }
   bool measuring() const { return step_ >= kIdle && step_ <= kMeasureRead; }
+  // 원격 제어 멈춤: 측정 중이고 FRC·다른 동작이 없을 때만 true. resume = 멈춘 중이면 다시 시작 (아니면 아무 일 없음)
+  bool startPause(uint32_t now);
+  void resume(uint32_t now);
+  bool paused() const { return pause_req_ || step_ == kPauseStop || step_ == kPaused; }
+  bool stopped() const { return step_ == kPaused; }  // stop 명령을 보냄
 
  private:
   enum Step : uint8_t {
     kStop, kAltitude, kAsc, kSerial, kSerialRead, kVariant, kVariantRead, kStart, kStarted,
     kIdle, kReadyRead, kMeasure, kMeasureRead,
     kFrcStop, kFrcCmd, kFrcRead,
-    kOpStop, kSelfTestCmd, kSelfTestRead, kFactoryResetCmd, kOpResume
+    kOpStop, kSelfTestCmd, kSelfTestRead, kFactoryResetCmd, kOpResume,
+    kPauseStop, kPaused
   };
   void clearValues() override;
   void restart() override;
@@ -167,6 +178,7 @@ class Scd41Driver : public DriverBase {
   bool quick_on_ = true;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
   bool held_ = false;
   uint32_t hold_ms_ = 0;
+  bool pause_req_ = false, resume_req_ = false;
 };
 
 }  // namespace sensors

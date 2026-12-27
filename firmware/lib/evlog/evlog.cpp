@@ -53,6 +53,7 @@ const char* kindName(Kind k) {
     case Kind::Line: return "line";
     case Kind::Boot: return "boot";
     case Kind::Action: return "action";
+    case Kind::Remote: return "remote";
     case Kind::Wifi: return "wifi";
     case Kind::Hub: return "hub";
     case Kind::Heap: return "heap";

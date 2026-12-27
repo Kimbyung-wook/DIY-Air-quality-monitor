@@ -18,6 +18,7 @@
 #include <string>
 
 #include "i2c_text.h"
+#include "remote_view_bridge.h"
 #include "readings_bridge.h"
 #include <algorithm>
 #include <vector>
@@ -58,6 +59,7 @@ struct Device {
   uint32_t updated[ui::kSensorCount];
   float v5 = 4.97f, v33 = 3.30f;
   power::VoltageHistory volts;
+  bool remote_stop[ui::kSensorCount] = {};  // 원격으로 멈춘 센서
 
   explicit Device(int depth = 8, const ui::Settings& s = ui::Settings()) : menu(s) {
     canvas.setColorDepth(depth);
@@ -104,7 +106,7 @@ struct Device {
       if (s.sensors[ui::kScd41] == ui::SensorState::Warmup) s.warm_left_s[ui::kWarmCo2] = 8;
       else s.co2_ppm = 612;
       s.scd41_temp_c = 23.9f; s.scd41_rh = 41.3f;
-      s.scd41_variant = "SCD41";
+      strcpy(s.scd41_variant, "SCD41");
       s.raw_scd41[0] = 612; s.raw_scd41[1] = 25802; s.raw_scd41[2] = 27066;
     }
     if (ok[ui::kSht45]) {
@@ -167,6 +169,7 @@ struct Device {
     v.updated_ms = updated;
     v.now_ms = stub_ms;
     v.ignored = menu.settings().ignore_mask;
+    for (int i = 0; i < ui::kSensorCount; ++i) v.held[i] = v.remote[i] = remote_stop[i];
     for (int i = 0; i < ui::kSensorCount; ++i) v.state[i] = snap.sensors[i];
     return v;
   }
@@ -749,6 +752,36 @@ void test_save_png() {
     p.drawFull(normal);
     shot(p, "panel_confirm");
   }
+  // 원격 제어 (사용자 2026-12-27): 메뉴 줄 세 상태, 화면 세 상태
+  for (int j = 0; j < 4; ++j) {
+    const bool more = j == 3;  // 여섯 줄 모두
+    const int k = more ? 2 : j;
+    static const char* const names[] = {"deny", "allow", "active", "all"};
+    Device d;
+    d.menu.replaceRemoteAllowed(k > 0, true);
+    if (k == 2) {
+      ui::RemoteView v;
+      v.n = 2;
+      v.item[0] = ui::RemoteItem();
+      v.item[0].name = "SEN68 멈춤";
+      v.item[0].left_s = 125;
+      v.item[1].name = "화면 켬";
+      v.item[1].left_s = 40;
+      if (more) {
+        const uint32_t left[remote::kHoldCount] = {300, 299, 61, 60, 9, 1};
+        v = bridge::remoteViewOf(0x3F, left, false);
+      }
+      d.menu.setRemote(v);
+    }
+    d.openMenu(true);
+    d.event(touch::EventType::Drag, 120, 200, -1000);
+    d.drawFull(normal);
+    shot(d, (std::string("menu_dev_remote_") + names[j]).c_str());
+    d.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::Remote)).y + 14 - d.menu.scroll());
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Remote);
+    d.drawFull(normal);
+    shot(d, (std::string("remote_") + names[j]).c_str());
+  }
   // 보정 (사용자 2026-12-27): 메뉴 줄, 목록(값 없음·있음·끝), 편집
   {
     ui::Offsets of;
@@ -818,6 +851,22 @@ void test_save_png() {
       if (k == 3) d.event(touch::EventType::Drag, 120, 200, -1000);
       d.drawFull(bad);
       shot(d, names[k]);
+    }
+  }
+  // 원격으로 멈춘 센서 (사용자 2026-12-27): 없음·오류 상태여도 회색, "원격 멈춤"
+  for (int k = 0; k < 4; ++k) {
+    static const char* const names[] = {"main_remote_stop", "sensors_remote_stop", "sensors_remote_stop_end", "i2c_remote_stop"};
+    const States bad{{Beat::Fault, Beat::Missing, Beat::Fault, Beat::Flash}};
+    Device d;
+    for (int i : {ui::kSen68, ui::kScd41, ui::kSht45}) d.remote_stop[i] = true;
+    if (k == 1 || k == 2) d.open(ui::MenuItem::Sensors);
+    if (k == 2) d.event(touch::EventType::Drag, 120, 200, -1000);
+    if (k == 3) d.open(ui::MenuItem::I2cScan);
+    d.drawFull(bad);
+    shot(d, names[k]);
+    for (int i : {ui::kSen68, ui::kScd41, ui::kSht45}) {
+      const Beat b = screen::beatOf(d.beat(), i);
+      TEST_ASSERT_TRUE(b == Beat::Idle || b == Beat::Flash);
     }
   }
   // I2C 상태/설정 (사용자 2026-12-26): 속도 세 가지, 가장 긴 경우 (복구·선 이상·예상 밖 주소·오류 종류)와 겹치지 않는지

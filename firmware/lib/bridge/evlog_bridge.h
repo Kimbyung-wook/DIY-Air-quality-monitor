@@ -14,6 +14,7 @@ static_assert(static_cast<int>(evlog::Kind::Scan) == static_cast<int>(sensors::I
 static_assert(static_cast<int>(evlog::Kind::Co2) == static_cast<int>(sensors::I2cEv::Co2), "evlog Kind = I2cEv");
 static_assert(static_cast<int>(evlog::Kind::Boot) == static_cast<int>(sensors::I2cEv::Boot), "evlog Kind = I2cEv");
 static_assert(static_cast<int>(evlog::Kind::Action) == static_cast<int>(sensors::I2cEv::Action), "evlog Kind = I2cEv");
+static_assert(static_cast<int>(evlog::Kind::Remote) == static_cast<int>(sensors::I2cEv::Remote), "evlog Kind = I2cEv");
 
 struct I2cPump {
   uint32_t since = 0;     // 다음에 읽을 I2C 사건 번호

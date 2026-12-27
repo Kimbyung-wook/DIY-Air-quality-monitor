@@ -26,6 +26,7 @@
 
 #include "config.h"
 #include "net_logic.h"
+#include "remote.h"
 #include "snapshot.h"
 
 namespace api {
@@ -44,6 +45,7 @@ enum class Route : uint8_t {
   I2cLog,  // GET /api/i2c_log?since=N (토큰 없음, 읽기 전용)
   Voltage,  // GET /api/voltage?since=N 전압 1초 점 (토큰 없음, 읽기 전용)
   EvLog,   // GET /api/log?from=N 점검 기록 (토큰 없음, 읽기 전용. 삭제·시작·종료는 메뉴에서만)
+  Control,  // POST /api/control 원격 제어 (토큰 + 기기 메뉴 허용, 0.4.2 사용자 2026-12-27, lib/remote)
 };
 
 Route match(const char* method, const char* path);
@@ -100,7 +102,7 @@ struct I2cScanLog {
 
 // GET /api/i2c_log 한 쪽 (사용자 2026-12-25, 버스 이상 주기 분석). 번호 since부터 최대 kMax개.
 // kind는 sensors::I2cEv 순서 (bridge가 static_assert). 응답이 버퍼에 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
-enum class I2cLogKind : uint8_t { Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action };
+enum class I2cLogKind : uint8_t { Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action, Remote };
 struct I2cLogEvent {
   uint32_t ms;
   I2cLogKind kind;
@@ -206,7 +208,28 @@ struct InfoExtra {
   uint32_t http_ok = 0, http_fail = 0, push_ok = 0, push_fail = 0;
   VocDebug voc_debug;
   I2cScanLog i2c_scan;
+  // 원격 제어 (0.4.2): "remote":{"allowed":,"active":["sen68_stop",…],"left_s":} (remote::holdName 이름)
+  bool remote_allowed = false;
+  uint8_t remote_active = 0;  // 1 << remote::Hold
+  uint32_t remote_left_s = 0;
 };
+
+// POST /api/control 결과 (Backend::control)
+enum class ControlResult : uint8_t {
+  Ok,
+  BadValue,     // 400: hold_s·value 범위 밖 (remote::plan)
+  Busy,         // 409 busy: 센서 기능 진행 중·멈춘 센서에 한 번 동작·센서가 측정 순서 밖 (없음·초기화 중)
+  Unavailable,  // 409: 이 기기에서 못 함 (예: Wi-Fi 설정 모드 중 wifi_quiet), reason에 이유
+  NotSupported, // 404
+};
+struct ControlReply {
+  const char* reason = "";    // Busy·Unavailable 이유 (영문 짧게)
+  uint8_t active = 0;         // 처리 뒤 켜진 임시 상태 (1 << remote::Hold)
+  uint32_t left_s = 0;
+};
+// {"cmd":"sen68_stop","hold_s":60} / {"cmd":"brightness","value":30,"hold_s":120} / {"cmd":"release"}.
+// 모르는 키·명령, hold_s가 0 이상의 정수가 아님, value가 정수가 아님 → false (400). 범위는 remote::plan이 봄
+bool parseControl(const char* body, remote::Request* out, char* err, size_t cap);
 
 enum class FrcStart : uint8_t { Accepted, NotRunning, TooSoon, Busy, BadValue };
 
@@ -322,6 +345,13 @@ class Backend {
     (void)from;
     (void)p;
     return false;
+  }
+  // POST /api/control (토큰·허용은 Service가 먼저 봄). 범위 검사 remote::plan → 실제 동작. 지원 안 하면 NotSupported
+  virtual ControlResult control(const remote::Request& r, uint32_t now_ms, ControlReply* out) {
+    (void)r;
+    (void)now_ms;
+    (void)out;
+    return ControlResult::NotSupported;
   }
 };
 

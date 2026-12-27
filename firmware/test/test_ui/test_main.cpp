@@ -1080,6 +1080,11 @@ void test_log_row_text() {
   sameText("SDA LOW 시작", LogKind::Line, 0, 1);
   sameText("SCL LOW 풀림", LogKind::Line, 1, 0);
   sameText("부팅 57번째: 저전압", LogKind::Boot, 9, 57);
+  TEST_ASSERT_EQUAL(static_cast<int>(sensors::I2cEv::Remote), static_cast<int>(LogKind::Remote));
+  sameText("원격: SEN68 멈춤 시작", LogKind::Remote, 0, sensors::kRemoteStart);
+  sameText("원격: Wi-Fi 멈춤 끝 (시간)", LogKind::Remote, 5, sensors::kRemoteTimeout);
+  sameText("원격: 화면 끝 (해제)", LogKind::Remote, 3, sensors::kRemoteRelease);
+  sameText("원격: 밝기 끝", LogKind::Remote, 4, sensors::kRemoteEnd);
   sameText("SHT45 가열 건조 시작", LogKind::Action, static_cast<uint32_t>(sensors::Action::Sht45Heat), kActStart);
   sameText("Wi-Fi 연결 (-58 dBm)", LogKind::Wifi, 1, static_cast<uint32_t>(-58));
   sameText("Wi-Fi 끊김 (이유 8)", LogKind::Wifi, 0, 8);

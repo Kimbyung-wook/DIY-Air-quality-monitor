@@ -113,6 +113,16 @@ void actionText(char* buf, size_t n, const LogRow& r) {
   snprintf(buf, n, "센서 기능 %u %s", r.arg, phase(r.data));
 }
 
+// "원격: SEN68 멈춤 시작" (0.4.2). 켬/끔·밝기 값은 기록에 없음
+void remoteText(char* buf, size_t n, const LogRow& r) {
+  static const char* const what[] = {"SEN68 멈춤", "SCD41 멈춤", "SHT45 멈춤", "화면", "밝기", "Wi-Fi 멈춤"};  // remote::Hold 순서
+  const char* ev = r.data == sensors::kRemoteStart     ? "시작"
+                   : r.data == sensors::kRemoteTimeout ? "끝 (시간)"
+                   : r.data == sensors::kRemoteRelease ? "끝 (해제)"
+                                                       : "끝";
+  snprintf(buf, n, "원격: %s %s", r.arg < sizeof what / sizeof what[0] ? what[r.arg] : "?", ev);
+}
+
 }  // namespace
 
 const char* logStateLabel(LogState s) {
@@ -161,6 +171,7 @@ void formatLogText(char* buf, size_t n, const LogRow& r, int tz_offset_min) {
     case LogKind::Line: snprintf(buf, n, "%s LOW %s", r.arg == 0 ? "SDA" : "SCL", d ? "시작" : "풀림"); break;
     case LogKind::Boot: snprintf(buf, n, "부팅 %lu번째: %s", d, resetName(r.arg)); break;
     case LogKind::Action: actionText(buf, n, r); break;
+    case LogKind::Remote: remoteText(buf, n, r); break;
     case LogKind::Wifi:
       if (r.arg) snprintf(buf, n, "Wi-Fi 연결 (%ld dBm)", static_cast<long>(static_cast<int32_t>(r.data)));
       else snprintf(buf, n, "Wi-Fi 끊김 (이유 %lu)", d);

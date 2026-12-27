@@ -14,6 +14,7 @@
 #include "offset_bridge.h"
 #include "config_offsets.h"
 #include "offset_view.h"
+#include "remote_view_bridge.h"
 #include "items.h"
 #include "power_monitor.h"
 #include "readings_bridge.h"
@@ -211,6 +212,9 @@ void test_values_states_and_raw_are_copied() {
   TEST_ASSERT_EQUAL(ui::SensorState::Ok, s.sensors[ui::kScd41]);
   TEST_ASSERT_EQUAL(ui::SensorState::Warmup, s.sensors[ui::kZe07]);
   TEST_ASSERT_EQUAL(ui::SensorState::Missing, s.sensors[ui::kSen68]);
+  TEST_ASSERT_EQUAL_STRING("SCD41", s.scd41_variant);
+  // 원본을 지워도 스냅샷의 이름은 그대로 (main collect는 지역 복사본을 넘김, 0.4.1 2026-12-27)
+  memset(r.scd41_variant, 0xFB, sizeof r.scd41_variant);
   TEST_ASSERT_EQUAL_STRING("SCD41", s.scd41_variant);
   TEST_ASSERT_EQUAL(51, s.raw_sen68[1]);
   TEST_ASSERT_EQUAL(612, s.raw_scd41[0]);
@@ -760,6 +764,22 @@ void test_voltage_raw_page() {
   TEST_ASSERT_EQUAL_UINT32(0, p.lost);
 }
 
+void test_remote_view_names_and_left() {
+  const uint32_t left[remote::kHoldCount] = {300, 0, 0, 40, 0, 7};
+  const uint8_t mask = remote::holdBit(remote::kSen68Stop) | remote::holdBit(remote::kScreen) | remote::holdBit(remote::kWifiQuiet);
+  const ui::RemoteView v = bridge::remoteViewOf(mask, left, false);
+  TEST_ASSERT_EQUAL(3, v.n);
+  TEST_ASSERT_EQUAL_STRING("SEN68 멈춤", v.item[0].name);
+  TEST_ASSERT_EQUAL(300, v.item[0].left_s);
+  TEST_ASSERT_EQUAL_STRING("화면 끔", v.item[1].name);
+  TEST_ASSERT_EQUAL(40, v.item[1].left_s);
+  TEST_ASSERT_EQUAL_STRING("Wi-Fi 멈춤", v.item[2].name);
+  TEST_ASSERT_EQUAL_STRING("화면 켬", bridge::remoteViewOf(mask, left, true).item[1].name);
+  TEST_ASSERT_EQUAL(0, bridge::remoteViewOf(0, left, true).n);
+  for (int i = 0; i < remote::kHoldCount; ++i)
+    TEST_ASSERT_TRUE(strcmp("?", bridge::remoteHoldLabel(static_cast<remote::Hold>(i), true)) != 0);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -784,6 +804,7 @@ int main(int, char**) {
   RUN_TEST(test_voltage_raw_page);
   RUN_TEST(test_heat_dry_note_follows_pick_temperature);
   RUN_TEST(test_offset_view);
+  RUN_TEST(test_remote_view_names_and_left);
   RUN_TEST(test_apply_offsets);
   RUN_TEST(test_offsets_reach_snapshot);
   RUN_TEST(test_co_alert_uses_higher_value);

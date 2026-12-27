@@ -113,8 +113,9 @@ struct Snapshot {
   uint16_t warm_left_s[kWarmCount] = {};
   // 학습 중 (VOC 1시간·NOx 6시간): 값은 내지만 흐리게, 경고 판정 안 함
   bool learning[kWarmCount] = {};
-  const char* scd41_variant = "?";         // "SCD41" 등 (get_sensor_variant)
-  const char* sen68_product = "";
+  // 복사본을 가짐: 원본 Readings가 사라져도 안전 (0.4.1 2026-12-27, 가리키기만 해서 /api/info가 깨졌음)
+  char scd41_variant[8] = "?";             // "SCD41" 등 (get_sensor_variant)
+  char sen68_product[16] = "";
 
   // 센서가 보낸 정수 그대로 (센서 값 화면 raw 열, REQ-UI-23). sensors::Raw와 같은 배치
   uint16_t raw_sen68[9] = {};  // PM1 PM2.5 PM4 PM10 RH T VOC NOx HCHO (read_measured_values 순서)

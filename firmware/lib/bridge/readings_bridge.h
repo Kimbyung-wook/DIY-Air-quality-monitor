@@ -2,6 +2,7 @@
 // 하드웨어 무관, native 테스트: test/test_bridge
 #pragma once
 
+#include <stdio.h>
 #include <string.h>
 
 #include "readings.h"
@@ -41,8 +42,8 @@ inline void fillSnapshot(const sensors::Readings& r, ui::Snapshot* s, uint8_t te
     static_assert(static_cast<int>(ui::FaultKind::BadData) == static_cast<int>(sensors::FailKind::BadData), "오류 원인 순서");
     s->raw_valid[i] = r.raw.updated_ms[i] != 0;
   }
-  s->scd41_variant = r.scd41_variant;
-  s->sen68_product = r.sen68_product;
+  snprintf(s->scd41_variant, sizeof s->scd41_variant, "%s", r.scd41_variant);
+  snprintf(s->sen68_product, sizeof s->sen68_product, "%s", r.sen68_product);
   memcpy(s->raw_sen68, r.raw.sen68, sizeof s->raw_sen68);
   memcpy(s->raw_scd41, r.raw.scd41, sizeof s->raw_scd41);
   memcpy(s->raw_sht45, r.raw.sht45, sizeof s->raw_sht45);

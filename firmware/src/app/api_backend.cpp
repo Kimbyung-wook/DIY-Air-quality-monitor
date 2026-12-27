@@ -1,5 +1,6 @@
 #include "app/api_backend.h"
 
+#include "app/remote_ctl.h"
 #include <Arduino.h>
 #include <esp_heap_caps.h>
 #include <string.h>
@@ -31,6 +32,9 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->i2c_scan.log_end = hub_.i2cLog().end();
   x->i2c_scan.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // 메뉴 I2C 상태/설정 (읽기 전용)
   x->tz_offset_min = c.tz_offset_min;
+  x->remote_allowed = cfg::remoteAllowed(c);  // 원격 제어 (0.4.2)
+  x->remote_active = app::remoteActiveMask();
+  x->remote_left_s = app::remoteLeftS(millis());
   // 8비트 힙 (0.3.2, OTA·lwIP가 실제로 쓰는 힙. free_heap·heap_total과 같은 기준)
   x->free_heap_min_boot = heap_caps_get_minimum_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
   x->heap_max_block = heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
@@ -41,6 +45,10 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->http_fail = hs.failures();
   x->push_ok = ps.ok;
   x->push_fail = ps.failures();
+}
+
+api::ControlResult ApiBackend::control(const remote::Request& req, uint32_t now_ms, api::ControlReply* out) {
+  return app::remoteControl(req, now_ms, out);
 }
 
 api::FrcStart ApiBackend::runFrc(int ppm) {

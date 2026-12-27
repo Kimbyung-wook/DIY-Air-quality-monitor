@@ -69,6 +69,8 @@ enum Tag : uint8_t {
   kTftTry = 0x55,
   kTftPrevPanel = 0x56,
   kTftPrevInvert = 0x57,
+  // 0x58: 원격 제어 허용 bool (개발 중 0.4.2에만, 배포 없음) → 0x59로 대체, 쓰지 않음
+  kRemoteMode = 0x59,  // 원격 제어 안 정함·금지·허용 (옛 저장값엔 없음 → 안 정함)
 };
 static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
@@ -191,6 +193,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kTftTry, tft_try, nullptr, None, nullptr, nullptr, 0),  // 화면 칩 확인 상태 (app/tft_ctl), API에 없음
     AQ_FIELD(kTftPrevPanel, tft_prev_panel, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(kTftPrevInvert, tft_prev_invert, nullptr, None, nullptr, nullptr, 0),
+    AQ_FIELD(kRemoteMode, remote_mode, "remote_mode", Int, &kRemoteModeRange, nullptr, 0),  // GET만 (api.cpp가 POST 거부)
     AQ_FIELD(0, ui.thr, "thresholds", Special, nullptr, nullptr, 0),        // 저장은 kThrBase + 항목
     AQ_FIELD(kHubHost, hub_host, "subscribe", Special, nullptr, nullptr, 0),  // GET만 {host, port}
     AQ_FIELD(kHubPort, hub_port, nullptr, None, nullptr, nullptr, 0),

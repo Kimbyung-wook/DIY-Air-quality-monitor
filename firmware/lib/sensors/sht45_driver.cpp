@@ -44,8 +44,24 @@ void Sht45Driver::restart() {
   heat_ = HeatPhase::None;
 }
 
+bool Sht45Driver::startPause(uint32_t now) {
+  (void)now;
+  if (paused_ || heat_ != HeatPhase::None || !(step_ == kIdle || step_ == kMeasureRead)) return false;
+  paused_ = true;
+  out_.sht45_held = true;  // 대표 온습도는 다른 센서로 (가열 보류와 같은 길)
+  out_.temp_c = out_.rh = NAN;
+  return true;
+}
+
+void Sht45Driver::resume(uint32_t now) {
+  if (!paused_) return;
+  paused_ = false;
+  out_.sht45_held = holding_;
+  if (step_ == kIdle) due_ = now;  // 바로 측정 (값은 그 측정에서)
+}
+
 bool Sht45Driver::canHeat(uint32_t now) const {
-  if (heat_ != HeatPhase::None) return false;
+  if (heat_ != HeatPhase::None || paused_) return false;
   if (!(step_ == kIdle || step_ == kMeasureRead)) return false;  // 측정 순서 안 (초기화·실패 대기 중이 아님)
   return !heated_ || timeReached(now, heat_ms_ + kHeatMinGapMs);
 }
@@ -116,6 +132,7 @@ void Sht45Driver::poll(uint32_t now) {
       return;
     }
     case kIdle:
+      if (paused_) return waitMs(now, 100);  // 원격 제어 멈춤: 측정 명령 안 보냄
       if (!sendByte(kCmdMeasureHigh)) return measureFail(now, Xfer::Nack);
       meas_ms_ = now;
       step_ = kMeasureRead;
@@ -125,9 +142,9 @@ void Sht45Driver::poll(uint32_t now) {
       const Xfer x = read2(bus_, w);
       if (x != Xfer::Ok) return measureFail(now, x);
       if (holding_ && timeReached(now, heat_ms_ + kSht45HoldMs)) holding_ = false;
-      out_.sht45_held = holding_;
-      out_.temp_c = holding_ ? NAN : tempC(w[0]);  // 가열 뒤 5분: 읽기는 계속 (raw·통계), 값은 안 냄
-      out_.rh = holding_ ? NAN : rhPct(w[1]);
+      out_.sht45_held = holding_ || paused_;  // 멈추기 직전에 보낸 측정은 raw만
+      out_.temp_c = out_.sht45_held ? NAN : tempC(w[0]);  // 가열 뒤 5분: 읽기는 계속 (raw·통계), 값은 안 냄
+      out_.rh = out_.sht45_held ? NAN : rhPct(w[1]);
       out_.raw.sht45[0] = w[0];
       out_.raw.sht45[1] = w[1];
       out_.raw.updated_ms[kSht45] = now ? now : 1;

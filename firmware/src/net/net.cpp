@@ -71,6 +71,7 @@ constexpr uint32_t kHeap8 = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
 net::SendStats g_http_stats, g_push_stats;
 net::LogThrottle g_http_log, g_push_log;
 bool g_restart_pending = false;
+bool g_quiet = false;  // 원격 제어 wifi_quiet (무선 잠깐 끔)
 uint32_t g_restart_at = 0;
 uint32_t g_last_scan_ms = 0;
 char g_portal_msg[96] = "";
@@ -520,11 +521,36 @@ void begin(Host* host, api::Backend* backend, const char* fw_version) {
   apply(g_logic.begin(hasCreds(), millis(), host->config().ui.wifi_enabled));
 }
 
+bool canRadioQuiet() { return g_logic.enabled() && !g_st.ap_active; }
+bool radioQuiet() { return g_quiet; }
+
+bool setRadioQuiet(bool on) {
+  if (on == g_quiet) return true;
+  if (on) {
+    if (!canRadioQuiet()) return false;
+    stopServices();
+    WiFi.disconnect(false, false);
+    WiFi.mode(WIFI_OFF);
+    g_quiet = true;
+    g_st.connected = false;
+    g_st.rssi = 0;
+    snprintf(g_st.ip, sizeof g_st.ip, "--");
+    Serial.println("[wifi] 원격 제어: 무선 잠깐 끔");
+    return true;
+  }
+  g_quiet = false;
+  WiFi.mode(WIFI_STA);
+  connectSta();  // 연결되면 loop가 startServices
+  Serial.println("[wifi] 원격 제어: 무선 다시 켬");
+  return true;
+}
+
 void loop(uint32_t now_ms) {
   if (g_restart_pending && static_cast<int32_t>(now_ms - g_restart_at) >= 0) {
     if (g_before_restart != nullptr) g_before_restart();
     ESP.restart();
   }
+  if (g_quiet) return;  // 원격 제어 wifi_quiet: 무선이 꺼진 동안 연결 재시도·푸시·서버 안 함 (Status는 끌 때 정함)
 
   // Wi-Fi 켬·끔 (B11): 설정(메뉴·API)이 바뀌면 따라감
   const cfg::Config& conf = g_host->config();

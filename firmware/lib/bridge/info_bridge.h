@@ -71,6 +71,7 @@ inline void fillI2cLogPage(const sensors::I2cEventLog& log, bool has_since, uint
   static_assert(static_cast<int>(api::I2cLogKind::Mode) == static_cast<int>(sensors::I2cEv::Mode), "사건 종류 순서");
   static_assert(static_cast<int>(api::I2cLogKind::Boot) == static_cast<int>(sensors::I2cEv::Boot), "사건 종류 순서");
   static_assert(static_cast<int>(api::I2cLogKind::Action) == static_cast<int>(sensors::I2cEv::Action), "사건 종류 순서");
+  static_assert(static_cast<int>(api::I2cLogKind::Remote) == static_cast<int>(sensors::I2cEv::Remote), "사건 종류 순서");
   static_assert(static_cast<int>(sensors::Action::Scd41FactoryReset) == 5, "api.cpp kAction 순서");
   p->now_ms = now_ms;
   p->cap = sensors::I2cEventLog::kCap;

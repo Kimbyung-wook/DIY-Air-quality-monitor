@@ -46,11 +46,11 @@ constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
 // 메뉴 목록 (UI_DESIGN §3.3): 일반 메뉴와 개발자 메뉴 (사용자 2026-12-26), 제목을 누르면 서로 바뀜 (kMenuTitle).
 // 분류 머리줄 (16px, 누름 없음) + 줄 (28px, 30px 간격). 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수).
-// 분류 0~3 (통신·화면·센서·기타) = 일반 10줄, 4~5 (센서·기타) = 개발자 11줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
-// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 366px (68px 스크롤), 개발자 364px (66px)
+// 분류 0~3 (통신·화면·센서·기타) = 일반 10줄, 4~5 (센서·기타) = 개발자 12줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
+// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 366px (68px 스크롤), 개발자 394px (96px)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
 constexpr int kMenuGroupCount = 6;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 10, 16, 21};
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 10, 16, 22};
 constexpr int kMenuDevGroup = 4;  // 이 분류부터 개발자 메뉴
 // 메뉴 제목: 탭 = 일반 ↔ 개발자. 왼쪽 [< 메인](x 0~69)과 겹치지 않게 그 오른쪽 끝부터
 constexpr Rect kMenuTitle{70, 0, kWidth - 70, 22};
@@ -139,6 +139,11 @@ inline Rect panelButton(int i) { return Rect{8 + i * 76, 46, 72, 34}; }
 inline Rect invertButton(int i) { return Rect{8 + i * 76, 112, 72, 34}; }
 constexpr Rect kPanelApply{20, 250, 200, 44};
 constexpr Rect kPanelKeep{40, 196, 160, 52};
+
+// 원격 제어 (사용자 2026-12-27): [금지] [허용] 바로 저장, 진행 중인 동작 줄, [지금 멈추기] (동작이 있을 때만)
+constexpr Rect kRemoteDeny{8, 32, 108, 38}, kRemoteAllow{124, 32, 108, 38};
+constexpr int kRemoteListY = 180, kRemoteListH = 16;
+constexpr Rect kRemoteStop{30, 280, 180, 36};
 
 // 센서 기능 하위 화면: [실행] 2초 (재부팅 화면과 같은 자리·크기), 팬 자동 청소 −/+, 고르는 줄 2개 (측정 간격·CO2 자동 보정)
 constexpr Rect kFnRun{40, 200, 160, 44};
