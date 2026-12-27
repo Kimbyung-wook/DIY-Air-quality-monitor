@@ -275,6 +275,75 @@ void test_raw_ring_keeps_real_ms() {
   TEST_ASSERT_EQUAL_UINT32(70000, h.maxGapMs());
 }
 
+// 표본 간격 설정 (0.4.2): 100·200·500·1000ms 모두 1초 점이 비지 않고, 평균·최저·최고·링 간격·늦은 표본이 맞음
+// (loop 한 바퀴 7~23ms로 흔들림)
+void test_sample_period_settings() {
+  for (uint32_t period : {100u, 200u, 500u, 1000u}) {
+    SampleClock clk;
+    Channel ch(kV5Channel);
+    static VoltageRaw raw;
+    raw = VoltageRaw();
+    clk.setPeriodMs(period, 0);
+    ch.setSampleMs(period);
+    raw.setSampleMs(period);
+    TEST_ASSERT_EQUAL_UINT32(period, raw.sampleMs());
+    uint32_t t = 1000, seconds = 0, empty = 0, samples = 0, last = 0;
+    ch.update(t);
+    for (int i = 0; i < 20000; ++i) {
+      t += 7 + (i * 13) % 17;
+      if (clk.due(t)) {
+        const int pin = 2400 + static_cast<int>(samples % 3) * 10;  // 4.80·4.82·4.84V
+        ch.addPinMv(pin);
+        raw.add(t, ch.railMv(pin), 0);
+        if (samples > 0) TEST_ASSERT_TRUE(t - last >= period / 2);
+        last = t;
+        ++samples;
+      }
+      if (ch.update(t)) {
+        ++seconds;
+        if (!ch.second().valid()) ++empty;
+        else {
+          TEST_ASSERT_TRUE(ch.second().min >= 4800 && ch.second().max <= 4840);
+          TEST_ASSERT_TRUE(ch.second().avg >= ch.second().min && ch.second().avg <= ch.second().max);
+        }
+      }
+    }
+    const uint32_t span = t - 1000;
+    TEST_ASSERT_EQUAL_UINT32_MESSAGE(0, empty, "1초 점이 비면 안 됨");
+    TEST_ASSERT_TRUE(seconds >= span / 1000 * 9 / 10);           // 1초 점은 대략 1초마다
+    TEST_ASSERT_TRUE(samples >= span / period * 9 / 10 && samples <= span / period + 2);  // 평균 간격 = 설정값
+    TEST_ASSERT_EQUAL_UINT32(0, raw.late());                      // 늦은 표본 기준도 간격에 맞춤
+    TEST_ASSERT_TRUE(raw.maxGapMs() < lateMsFor(period));
+    // 링의 간격(gap)은 실제 ms → 시각을 그대로 되살림
+    const uint32_t e = raw.end() - 1;
+    TEST_ASSERT_EQUAL_UINT32(last, raw.msOf(e));
+  }
+  // 간격을 실행 중에 바꿈: 다음 표본은 바꾼 때 + 새 간격 안에
+  SampleClock c;
+  TEST_ASSERT_TRUE(c.due(0));
+  c.setPeriodMs(1000, 10);
+  TEST_ASSERT_FALSE(c.due(50));
+  TEST_ASSERT_TRUE(c.due(100));  // 예전 100ms 눈금이 더 빠름 → 그대로
+  TEST_ASSERT_FALSE(c.due(900));
+  TEST_ASSERT_TRUE(c.due(1100));
+  c.setPeriodMs(100, 1150);
+  TEST_ASSERT_TRUE(c.due(1250));  // 1000ms 눈금(2100) 대신 바꾼 때 + 100
+}
+
+// 경고 기준 설정 (0.4.2): 아래 < 위가 아니면 무시, 기본으로 되돌리면 예전과 같음
+void test_limits_from_settings() {
+  setLimits(4400, 3100, 3500);
+  TEST_ASSERT_FALSE(v5Low(4.45f));
+  TEST_ASSERT_TRUE(v5Low(4.39f));
+  TEST_ASSERT_FALSE(v33OutOfRange(3.15f));
+  TEST_ASSERT_TRUE(v33OutOfRange(3.51f));
+  TEST_ASSERT_FLOAT_WITHIN(1e-6f, 4.4f, v5LowV());
+  setLimits(4600, 3400, 3400);  // 아래 = 위 → 무시
+  TEST_ASSERT_EQUAL(4400, limits().v5_low_mv);
+  TEST_ASSERT_EQUAL(3100, limits().v33_low_mv);
+  setLimits(4600, 3200, 3400);
+}
+
 void test_warnings() {
   TEST_ASSERT_TRUE(v5Low(4.59f));
   TEST_ASSERT_FALSE(v5Low(4.60f));
@@ -297,6 +366,8 @@ int main(int, char**) {
   RUN_TEST(test_history_aggregates);
   RUN_TEST(test_history_ring_wraps_and_keeps_ms);
   RUN_TEST(test_sample_clock_no_burst);
+  RUN_TEST(test_sample_period_settings);
+  RUN_TEST(test_limits_from_settings);
   RUN_TEST(test_rail_mv);
   RUN_TEST(test_raw_ring_keeps_real_ms);
   RUN_TEST(test_warnings);

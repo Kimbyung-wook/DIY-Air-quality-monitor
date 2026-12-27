@@ -502,11 +502,11 @@ size_t buildVoltageRaw(const VoltageRawPage& p, char* out, size_t cap) {
   size_t n = static_cast<size_t>(snprintf(
       out, cap,
       "{\"boot_count\":%lu,\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,\"from\":%lu,\"lost\":%lu,\"restart\":%s,"
-      "\"max_gap_ms\":%lu,\"late\":%lu,\"ms0\":%lu,\"gap\":[",
+      "\"max_gap_ms\":%lu,\"late\":%lu,\"sample_ms\":%lu,\"ms0\":%lu,\"gap\":[",
       static_cast<unsigned long>(p.boot_count), static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap),
       static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from),
       static_cast<unsigned long>(p.lost), p.restart ? "true" : "false", static_cast<unsigned long>(p.max_gap_ms),
-      static_cast<unsigned long>(p.late), static_cast<unsigned long>(p.ms0)));
+      static_cast<unsigned long>(p.late), static_cast<unsigned long>(p.sample_ms), static_cast<unsigned long>(p.ms0)));
   auto put = [](char* b, size_t left, const VoltageRawPage::Point& q, int col) {
     if (col > 0 && q.mv[col - 1] == 0) return static_cast<size_t>(snprintf(b, left, "null"));
     return static_cast<size_t>(snprintf(b, left, "%u", static_cast<unsigned>(col == 0 ? q.gap : q.mv[col - 1])));

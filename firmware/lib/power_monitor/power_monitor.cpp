@@ -2,6 +2,19 @@
 
 namespace power {
 
+namespace {
+Limits g_limits;
+}  // namespace
+
+void setLimits(int v5_low_mv, int v33_low_mv, int v33_high_mv) {
+  if (v33_low_mv >= v33_high_mv || v5_low_mv <= 0) return;
+  g_limits.v5_low_mv = v5_low_mv;
+  g_limits.v33_low_mv = v33_low_mv;
+  g_limits.v33_high_mv = v33_high_mv;
+}
+
+const Limits& limits() { return g_limits; }
+
 void Channel::addPinMv(int mv) {
   if (mv < 0) return;
   if (n_ == 0 || mv < win_min_) win_min_ = mv;
@@ -24,6 +37,7 @@ bool Channel::update(uint32_t now_ms) {
     return false;
   }
   if (now_ms - last_ms_ < 1000) return false;
+  if (n_ == 0 && sample_ms_ >= 500 && now_ms - last_ms_ < 1000 + sample_ms_) return false;  // 곧 올 표본을 기다림
   last_ms_ = now_ms;
   second_ = VoltPoint();
   if (n_ == 0) {
