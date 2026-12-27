@@ -6,6 +6,7 @@
 //   GET    /api/status          상태 (토큰 없음)
 //   GET    /api/info            기기 정보·전압·리셋 이유 (토큰 없음)
 //   GET    /api/voltage?since=N 전압 1초 점 (토큰 없음, 읽기 전용, 0.4.1)
+//   GET    /api/voltage?raw=N   전압 0.1초 표본 (토큰 없음, 읽기 전용, 0.4.1)
 //   GET    /api/settings        설정 (토큰 없음, 토큰·Wi-Fi 비밀번호는 내보내지 않음)
 //   POST   /api/settings     🔒 일부 키만 보내도 됨. 하나라도 틀리면 아무것도 안 바꾸고 400
 //                               GET에만 있는 읽기 전용 키 "subscribe"(→ /api/subscribe)·"wifi_ssid"(→ 설정 모드)는
@@ -139,6 +140,25 @@ struct VoltagePage {
 //  "fields":["ms","v5_avg","v5_min","v5_max","v33_avg","v33_min","v33_max"],"points":[[…]…],"next":,"more":}
 size_t buildVoltage(const VoltagePage& p, char* out, size_t cap);
 
+// GET /api/voltage?raw=N 한 쪽 (사용자 2026-12-27): 0.1초 표본 번호 N부터 최대 kMax개.
+// 기기에 약 65초 남음 → 20초에 한 번, more가 true면 바로 이어 읽으면 안 빠짐
+struct VoltageRawPage {
+  static const int kMax = 210;
+  uint32_t boot_count = 0, now_ms = 0;
+  uint32_t cap = 0, first = 0, end = 0, from = 0, lost = 0;  // 뜻은 VoltagePage와 같음
+  bool restart = false;
+  uint32_t max_gap_ms = 0, late = 0;  // 부팅 뒤 가장 긴 표본 간격, 간격이 150ms 이상인 표본 수
+  uint32_t ms0 = 0;                   // pt[0]을 잰 가동 ms
+  int n = 0;
+  struct Point {
+    uint16_t gap;    // 앞 표본과의 간격 ms
+    uint16_t mv[2];  // 5V, 센서 3.3V (레일 mV, 0 = 값 없음)
+  } pt[kMax];
+};
+// {"boot_count":,"now_ms":,"cap":,"first":,"end":,"from":,"lost":,"restart":,"max_gap_ms":,"late":,"ms0":,
+//  "gap":[…],"v5":[…],"v33":[…],"next":,"more":}   배열 셋은 길이가 같음. 잰 때: ms[0] = ms0, ms[i] = ms[i-1] + gap[i]
+size_t buildVoltageRaw(const VoltageRawPage& p, char* out, size_t cap);
+
 // GET /api/log 한 쪽 (점검 기록, lib/evlog). 번호 from부터 최대 kMax개. kind는 이름 글자 (bridge가 evlog::kindName으로)
 struct EvLogRecord {
   uint32_t seq, uptime_ms, epoch, data, last_ms;
@@ -215,6 +235,7 @@ struct Request {
   const char* remote_ip = "";
   uint32_t now_ms = 0;              // 토큰 오답 제한용 (millis)
   const char* since = nullptr;      // GET /api/i2c_log?since=, /api/voltage?since= 값 (없으면 nullptr)
+  const char* raw = nullptr;        // GET /api/voltage?raw= 값 (있으면 since보다 먼저)
   const char* from = nullptr;       // GET /api/log?from= 값 (없으면 nullptr = 처음부터)
   bool viewer = false;              // 웹 화면이 부름 (?view=1): 응답은 같고 허브 폴링으로 세지 않음
 };
@@ -282,6 +303,13 @@ class Backend {
   // GET /api/voltage: has_since false면 남은 것 처음부터. 지원 안 하면 false (404)
   virtual bool voltage(bool has_since, uint32_t since, uint32_t now_ms, VoltagePage* p) {
     (void)has_since;
+    (void)since;
+    (void)now_ms;
+    (void)p;
+    return false;
+  }
+  // GET /api/voltage?raw=N. 지원 안 하면 false (404)
+  virtual bool voltageRaw(uint32_t since, uint32_t now_ms, VoltageRawPage* p) {
     (void)since;
     (void)now_ms;
     (void)p;

@@ -77,6 +77,13 @@ bool ApiBackend::voltage(bool has_since, uint32_t since, uint32_t now_ms, api::V
   return true;
 }
 
+bool ApiBackend::voltageRaw(uint32_t since, uint32_t now_ms, api::VoltageRawPage* p) {
+  if (volt_raw == nullptr) return false;
+  bridge::fillVoltageRawPage(*volt_raw, since, now_ms, p);
+  p->boot_count = boot_.boot_count;
+  return true;
+}
+
 // GET /api/log (점검 기록, 토큰 없음·읽기 전용)
 bool ApiBackend::evLog(bool has_from, uint32_t from, api::EvLogPage* p) {
   if (ev_logger == nullptr) return false;

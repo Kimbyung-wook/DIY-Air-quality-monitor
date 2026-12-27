@@ -10,6 +10,12 @@ void Channel::addPinMv(int mv) {
   ++n_;
 }
 
+uint16_t Channel::railMv(int pin_mv) const {
+  const float v = static_cast<float>(pin_mv) * c_.divider * scale_;
+  if (v < c_.valid_min * 1000.0f || v > c_.valid_max * 1000.0f) return 0;
+  return static_cast<uint16_t>(v + 0.5f);
+}
+
 bool Channel::update(uint32_t now_ms) {
   if (!started_) {
     started_ = true;

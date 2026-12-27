@@ -38,6 +38,9 @@ class Channel {
   // 핀 전압 한 번 (mV, 이미 16회 평균한 값). 음수면 무시
   void addPinMv(int mv);
 
+  // 핀 mV 한 번 → 레일 mV (분압비 × 보정 배율). 유효 범위 밖·음수면 0 = 값 없음
+  uint16_t railMv(int pin_mv) const;
+
   // 1초마다. 평균을 내어 value() 갱신 (샘플이 없으면 NAN). 새 값이 나오면 true
   bool update(uint32_t now_ms);
 

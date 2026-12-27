@@ -566,6 +566,7 @@
 - '센서 값 무시'여도 값·선이 보임: 제목 "전체 5V · 무시", 경고 색만 없음
 - 분압기가 없으면 "--". 떠 있는 핀 값이 우연히 유효 범위 (5V 2.5~6.5V, 3.3V 1.5~4.5V)에 들면 그 값이 보임
 - 같은 1초 점을 `GET /api/voltage?since=N`으로 읽음 (토큰 없음, 읽기 전용)
+- 0.1초 표본 그대로는 `GET /api/voltage?raw=N` (최근 65초, 잰 간격 `gap` 포함, 20초에 한 번 이어 읽기, 0.4.1)
 
 <table><tr><td align="center"><img src="docs/ui/volt.png" width="240" alt="전체 5V 1분 (무시 상태)"><br><sub>전체 5V 1분 (무시 상태)</sub></td><td align="center"><img src="docs/ui/volt_10m.png" width="240" alt="전체 5V 10분"><br><sub>전체 5V 10분</sub></td><td align="center"><img src="docs/ui/volt_33.png" width="240" alt="센서 3.3V 1분 (사용)"><br><sub>센서 3.3V 1분 (사용)</sub></td></tr></table>
 

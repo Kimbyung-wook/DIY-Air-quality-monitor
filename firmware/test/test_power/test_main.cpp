@@ -2,9 +2,11 @@
 #include <unity.h>
 
 #include <cmath>
+#include <initializer_list>
 
 #include "power_monitor.h"
 #include "voltage_history.h"
+#include "voltage_raw.h"
 
 using namespace power;
 
@@ -164,6 +166,72 @@ void test_history_ring_wraps_and_keeps_ms() {
   TEST_ASSERT_EQUAL(VoltageHistory::kTenCap, h.size(1));
 }
 
+// --- 0.1초 표본 (사용자 2026-12-27) ---
+void test_sample_clock_no_burst() {
+  SampleClock c;
+  uint32_t t = 0xFFFFFFFFu - 5000u;  // 32비트를 넘어 돌아가는 때도
+  TEST_ASSERT_TRUE(c.due(t));
+  uint32_t last = t, n = 0;
+  for (int i = 0; i < 1000; ++i) {  // loop 한 바퀴 7ms: 평균 간격이 100ms 그대로 (밀림이 쌓이지 않음)
+    t += 7;
+    if (!c.due(t)) continue;
+    TEST_ASSERT_TRUE(t - last >= 93 && t - last <= 107);
+    last = t;
+    ++n;
+  }
+  TEST_ASSERT_EQUAL(70, n);
+  for (uint32_t block : {30u, 60u, 199u, 250u, 5000u}) {  // 오래 막힌 뒤 한 번만 재고 다음은 50ms 넘게 뒤
+    t = last + 100 + block;
+    TEST_ASSERT_TRUE(c.due(t));
+    last = t;
+    TEST_ASSERT_FALSE(c.due(t));
+    TEST_ASSERT_FALSE(c.due(t + 50));
+    TEST_ASSERT_TRUE(c.due(t + 100));
+    last = t + 100;
+    while (!c.due(++t)) {}
+    last = t;
+  }
+}
+
+void test_rail_mv() {
+  Channel c(kV5Channel);
+  TEST_ASSERT_EQUAL(4704, c.railMv(2352));
+  c.setScale(1.01f);
+  TEST_ASSERT_EQUAL(4751, c.railMv(2352));
+  TEST_ASSERT_EQUAL(0, c.railMv(140));   // 분압기 없음
+  TEST_ASSERT_EQUAL(0, c.railMv(3300));  // 범위 위
+  TEST_ASSERT_EQUAL(0, c.railMv(-1));
+}
+
+void test_raw_ring_keeps_real_ms() {
+  static VoltageRaw h;
+  h = VoltageRaw();
+  TEST_ASSERT_TRUE(sizeof(VoltageRaw) <= 4000 && VoltageRaw::kCap >= 600);
+  TEST_ASSERT_EQUAL_UINT32(0, h.end() - h.first());
+  uint32_t ms = 0xFFFFFFFFu - 100000u, late = 0;
+  static uint32_t want[3000];
+  for (int i = 0; i < 3000; ++i) {
+    const uint32_t gap = i % 211 == 210 ? 900 : i % 50 == 49 ? 150 : 95 + i % 10;
+    if (i > 0) { ms += gap; late += gap >= 150; }
+    want[i] = ms;
+    h.add(ms, static_cast<uint16_t>(i + 1), i % 2 ? 3300 : 0);
+  }
+  TEST_ASSERT_EQUAL_UINT32(3000, h.end());
+  TEST_ASSERT_EQUAL_UINT32(3000 - VoltageRaw::kCap, h.first());
+  for (uint32_t s = h.first(); s < h.end(); ++s) {
+    TEST_ASSERT_EQUAL_UINT32(want[s], h.msOf(s));
+    TEST_ASSERT_EQUAL(s + 1, h.mv(s, 0));
+    TEST_ASSERT_EQUAL(s % 2 ? 3300 : 0, h.mv(s, 1));
+  }
+  TEST_ASSERT_EQUAL_UINT32(900, h.maxGapMs());
+  TEST_ASSERT_EQUAL_UINT32(late, h.late());
+  h.add(ms + 70000, 5000, 3300);  // 16비트를 넘게 멈춤: 번호는 이어지고 앞 표본은 버림
+  TEST_ASSERT_EQUAL_UINT32(3000, h.first());
+  TEST_ASSERT_EQUAL_UINT32(3001, h.end());
+  TEST_ASSERT_EQUAL_UINT32(ms + 70000, h.msOf(3000));
+  TEST_ASSERT_EQUAL_UINT32(70000, h.maxGapMs());
+}
+
 void test_warnings() {
   TEST_ASSERT_TRUE(v5Low(4.59f));
   TEST_ASSERT_FALSE(v5Low(4.60f));
@@ -184,6 +252,9 @@ int main(int, char**) {
   RUN_TEST(test_second_point_keeps_sample_extremes);
   RUN_TEST(test_history_aggregates);
   RUN_TEST(test_history_ring_wraps_and_keeps_ms);
+  RUN_TEST(test_sample_clock_no_burst);
+  RUN_TEST(test_rail_mv);
+  RUN_TEST(test_raw_ring_keeps_real_ms);
   RUN_TEST(test_warnings);
   return UNITY_END();
 }

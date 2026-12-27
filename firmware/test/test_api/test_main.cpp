@@ -108,6 +108,19 @@ class FakeBackend : public Backend {
     p->pt[1] = {12001, {{4703, 4699, 4710}, {0, 0, 0}}};
     return true;
   }
+  bool voltageRaw(uint32_t since, uint32_t now_ms, VoltageRawPage* p) override {
+    volt_raw = since;
+    p->boot_count = 71;
+    p->now_ms = now_ms;
+    p->from = since;
+    p->end = since + 2;
+    p->ms0 = 9000;
+    p->n = 2;
+    p->pt[0] = {100, {4704, 3301}};
+    p->pt[1] = {131, {4650, 0}};
+    return true;
+  }
+  uint32_t volt_raw = 0;
   bool volt_has = false;
   uint32_t volt_since = 0;
   bool evLog(bool has, uint32_t from, EvLogPage* p) override {
@@ -1166,6 +1179,63 @@ void test_voltage_route() {
   TEST_ASSERT_EQUAL(405, svc.handle(req("POST", "/api/voltage")).status);
 }
 
+// GET /api/voltage?raw=N: 0.1초 표본. since와 따로, 토큰 없음
+void test_voltage_raw_route() {
+  FakeBackend b;
+  Service svc(&b);
+  Request q = req("GET", "/api/voltage");
+  q.raw = "4321";
+  const Response r = svc.handle(q);
+  TEST_ASSERT_EQUAL(200, r.status);
+  TEST_ASSERT_EQUAL_UINT32(4321, b.volt_raw);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL(9000, d["ms0"].as<int>());
+  TEST_ASSERT_EQUAL(131, d["gap"][1].as<int>());
+  TEST_ASSERT_EQUAL(4650, d["v5"][1].as<int>());
+  TEST_ASSERT_EQUAL(3301, d["v33"][0].as<int>());
+  TEST_ASSERT_TRUE(d["v33"][1].isNull());
+  TEST_ASSERT_EQUAL(4323, d["next"].as<int>());
+  TEST_ASSERT_FALSE(d["more"].as<bool>());
+  for (const char* bad : {"", "-1", "4294967296"}) {
+    q.raw = bad;
+    TEST_ASSERT_EQUAL(400, svc.handle(q).status);
+  }
+}
+
+// 여러 날 켜 둔 뒤의 번호로도 한 쪽에 약 200개, 최악 값에도 올바른 JSON
+void test_voltage_raw_page_fits_buffer() {
+  static VoltageRawPage p;
+  static char buf[Service::kBufSize];
+  for (int worst = 0; worst < 2; ++worst) {
+    p = VoltageRawPage();
+    p.n = VoltageRawPage::kMax;
+    p.cap = 650;
+    p.boot_count = p.lost = p.max_gap_ms = p.late = worst ? UINT32_MAX : 123;
+    p.now_ms = p.ms0 = p.first = worst ? UINT32_MAX : 604800000u;
+    p.from = worst ? UINT32_MAX - 300 : 6048000u;
+    p.end = p.from + 220;
+    p.restart = !worst;
+    for (auto& q : p.pt) q = worst ? VoltageRawPage::Point{65535, {65535, 65535}} : VoltageRawPage::Point{100, {4704, 3301}};
+    for (size_t cap = 384; cap <= sizeof buf; cap += worst ? 7 : 2688) {
+      const size_t n = buildVoltageRaw(p, buf, cap);
+      TEST_ASSERT_TRUE(n > 0 && n < cap && buf[n] == '\0');
+    }
+    const size_t n = buildVoltageRaw(p, buf, sizeof buf);
+    JsonDocument d;
+    TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+    const uint32_t got = static_cast<uint32_t>(d["gap"].size());
+    TEST_ASSERT_EQUAL(got, d["v5"].size());
+    TEST_ASSERT_EQUAL(got, d["v33"].size());
+    TEST_ASSERT_EQUAL_UINT32(p.from + got, d["next"].as<uint32_t>());
+    TEST_ASSERT_TRUE(d["more"].as<bool>());
+    TEST_ASSERT_TRUE(got >= (worst ? 140u : 190u));
+    char msg[80];
+    snprintf(msg, sizeof msg, "/api/voltage?raw %u samples %u B", static_cast<unsigned>(got), static_cast<unsigned>(n));
+    TEST_MESSAGE(msg);
+  }
+}
+
 // 다 안 들어가면 앞쪽만 + more, next로 이어 읽을 수 있음. 평소 값이면 한 쪽이 다 들어감
 void test_voltage_page_fits_buffer() {
   static VoltagePage p;
@@ -1410,6 +1480,8 @@ int main(int, char**) {
   RUN_TEST(test_info_voc_debug);
   RUN_TEST(test_info_i2c_scan);
   RUN_TEST(test_voltage_route);
+  RUN_TEST(test_voltage_raw_route);
+  RUN_TEST(test_voltage_raw_page_fits_buffer);
   RUN_TEST(test_voltage_page_fits_buffer);
   RUN_TEST(test_i2c_log_route);
   RUN_TEST(test_i2c_log_worst_case_fits_buffer);

@@ -1,6 +1,8 @@
 // sensors::Readings → ui::Snapshot, 센서 허브 → /api/info·FRC 응답 (native): pio test -e native -f test_bridge
 #include <unity.h>
 
+#include <ArduinoJson.h>
+
 #include "font_text.h"
 #include "sensor_functions.h"
 
@@ -564,6 +566,51 @@ void test_voltage_page() {
   TEST_ASSERT_EQUAL_UINT32(40, p.from);
 }
 
+// GET /api/voltage?raw=N: 응답 JSON의 next로 20초마다 이어 읽으면 빠짐·겹침 없이 잰 때까지 되살아남
+void test_voltage_raw_page() {
+  static power::VoltageRaw h;
+  static api::VoltageRawPage p;
+  static char buf[3072];
+  uint32_t ms = 5000, next = 0, seen = 0, made = 0;
+  static uint32_t when[3000];
+  for (int poll = 0; poll < 12; ++poll) {
+    for (int i = 0; i < 200; ++i) {
+      ms += made % 90 == 89 ? 430 : 100;
+      when[made++] = ms;
+      h.add(ms, static_cast<uint16_t>(4000 + made % 900), 0);
+    }
+    for (bool more = true; more;) {
+      bridge::fillVoltageRawPage(h, next, ms, &p);
+      TEST_ASSERT_EQUAL_UINT32(0, p.lost);
+      TEST_ASSERT_TRUE(api::buildVoltageRaw(p, buf, sizeof buf) > 0);
+      JsonDocument d;
+      TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+      const size_t n = d["gap"].size();
+      TEST_ASSERT_TRUE(n > 0 && n == d["v5"].size() && n == d["v33"].size());
+      uint32_t t = d["ms0"].as<uint32_t>();
+      for (size_t i = 0; i < n; ++i, ++seen) {
+        if (i > 0) t += d["gap"][i].as<uint32_t>();
+        TEST_ASSERT_EQUAL_UINT32(when[seen], t);
+        TEST_ASSERT_EQUAL(4000 + (seen + 1) % 900, d["v5"][i].as<int>());
+        TEST_ASSERT_TRUE(d["v33"][i].isNull());
+      }
+      next = d["next"].as<uint32_t>();
+      more = d["more"].as<bool>();
+    }
+    TEST_ASSERT_EQUAL_UINT32(made, next);
+  }
+  TEST_ASSERT_EQUAL_UINT32(430, p.max_gap_ms);
+  bridge::fillVoltageRawPage(h, next, ms, &p);  // 새 표본 없음
+  TEST_ASSERT_EQUAL(0, p.n);
+  TEST_ASSERT_TRUE(api::buildVoltageRaw(p, buf, sizeof buf) > 0);
+  bridge::fillVoltageRawPage(h, 0, ms, &p);  // 덮어쓴 표본
+  TEST_ASSERT_EQUAL_UINT32(made - power::VoltageRaw::kCap, p.lost);
+  bridge::fillVoltageRawPage(h, made + 1, ms, &p);  // 재부팅
+  TEST_ASSERT_TRUE(p.restart);
+  TEST_ASSERT_EQUAL_UINT32(p.first, p.from);
+  TEST_ASSERT_EQUAL_UINT32(0, p.lost);
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_fill_voc_debug);
@@ -585,6 +632,7 @@ int main(int, char**) {
   RUN_TEST(test_fill_i2c_scan_log);
   RUN_TEST(test_fill_i2c_log_page);
   RUN_TEST(test_voltage_page);
+  RUN_TEST(test_voltage_raw_page);
   RUN_TEST(test_heat_dry_note_follows_pick_temperature);
   return UNITY_END();
 }

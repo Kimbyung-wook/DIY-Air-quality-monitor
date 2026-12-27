@@ -5,6 +5,7 @@
 #include "api.h"
 #include "sensor_hub.h"
 #include "voltage_history.h"
+#include "voltage_raw.h"
 
 namespace bridge {
 
@@ -124,6 +125,26 @@ inline void fillVoltagePage(const power::VoltageHistory& h, bool has_since, uint
       p->pt[i].mv[ch][1] = v.min;
       p->pt[i].mv[ch][2] = v.max;
     }
+  }
+}
+
+// GET /api/voltage?raw=N 한 쪽 (0.1초 표본), 번호 규칙은 위와 같음
+inline void fillVoltageRawPage(const power::VoltageRaw& h, uint32_t since, uint32_t now_ms, api::VoltageRawPage* p) {
+  p->now_ms = now_ms;
+  p->cap = power::VoltageRaw::kCap;
+  p->first = h.first();
+  p->end = h.end();
+  p->max_gap_ms = h.maxGapMs();
+  p->late = h.late();
+  p->restart = since > p->end;
+  p->from = p->restart || since < p->first ? p->first : since;
+  p->lost = p->restart ? 0 : p->from - since;
+  const uint32_t avail = p->end - p->from;
+  p->n = static_cast<int>(avail < static_cast<uint32_t>(api::VoltageRawPage::kMax) ? avail : api::VoltageRawPage::kMax);
+  p->ms0 = p->n > 0 ? h.msOf(p->from) : 0;
+  for (int i = 0; i < p->n; ++i) {
+    const uint32_t seq = p->from + static_cast<uint32_t>(i);
+    p->pt[i] = {h.gapMs(seq), {h.mv(seq, 0), h.mv(seq, 1)}};
   }
 }
 

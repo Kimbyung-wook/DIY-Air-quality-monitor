@@ -126,6 +126,7 @@ uint32_t g_last_sample_ms = 0;
 
 power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
 power::VoltageHistory g_volts;  // 전압 그래프 (약 4.1KB, RAM만). 무시 설정과 상관없이 모음
+power::VoltageRaw g_volt_raw;   // 0.1초 표본 최근 65초 (약 3.9KB, RAM만), GET /api/voltage?raw=N
 
 screen::I2cView g_i2c;
 screen::InfoView g_info;
@@ -944,6 +945,7 @@ void setup() {
   static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
   api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
   api_backend.volts = &g_volts;               // GET /api/voltage
+  api_backend.volt_raw = &g_volt_raw;         // GET /api/voltage?raw=N
   api_backend.ev_logger = &g_evlog.logger();  // GET /api/log
   netio::setOtaListener(onOtaEvent);  // B10: OTA 안내 상자
   netio::setClockListener(onClockSet);  // 점검 기록 '시각 맞춤'
@@ -963,7 +965,7 @@ void setup() {
 void loop() {
   const uint32_t now = millis();
   hub().poll(now);
-  vsense::poll(now, g_v5, g_v33, g_volts);
+  vsense::poll(now, g_v5, g_v33, g_volts, g_volt_raw);
   netio::loop(now);
   {
     const netio::Status& ns = netio::status();

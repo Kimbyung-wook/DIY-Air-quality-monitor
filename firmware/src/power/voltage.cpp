@@ -8,7 +8,7 @@
 namespace vsense {
 
 namespace {
-uint32_t g_last_ms = 0;
+power::SampleClock g_clock;
 
 int readAvgMv(int pin) {
   uint32_t sum = 0;
@@ -27,15 +27,19 @@ void begin() {
 #endif
 }
 
-void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33, power::VoltageHistory& history) {
+void poll(uint32_t now_ms, power::Channel& v5, power::Channel& v33, power::VoltageHistory& history,
+          power::VoltageRaw& raw) {
 #if AQ_HAS_VSENSE
-  if (now_ms - g_last_ms >= 100) {
-    g_last_ms = now_ms;
-    v5.addPinMv(readAvgMv(PIN_ADC_5V));
-    v33.addPinMv(readAvgMv(PIN_ADC_3V3_SENSOR));
+  const uint32_t t = millis();  // now_ms는 loop 시작 때 값이라 센서 통신만큼 늦을 수 있음 → 재기 바로 전 시각
+  if (g_clock.due(t)) {
+    const int a = readAvgMv(PIN_ADC_5V), b = readAvgMv(PIN_ADC_3V3_SENSOR);
+    v5.addPinMv(a);
+    v33.addPinMv(b);
+    raw.add(t, v5.railMv(a), v33.railMv(b));
   }
 #else
-  (void)g_last_ms;
+  (void)g_clock;
+  (void)raw;
 #endif
   // 두 채널은 늘 같은 now로 부르므로 같은 때 1초가 참
   const bool a = v5.update(now_ms), b = v33.update(now_ms);

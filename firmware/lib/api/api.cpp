@@ -495,6 +495,43 @@ size_t buildVoltage(const VoltagePage& p, char* out, size_t cap) {
   return n + static_cast<size_t>(t);
 }
 
+// GET /api/voltage?raw=N. 한 쪽에 많이 담으려고 항목별 배열 셋 (표본 하나 14자쯤). 들어갈 개수를 먼저 셈
+size_t buildVoltageRaw(const VoltageRawPage& p, char* out, size_t cap) {
+  static const size_t kTail = 72;  // 배열 사이 이름 + "],"next":…,"more":false}" + 끝 0
+  if (cap < 384) return 0;
+  size_t n = static_cast<size_t>(snprintf(
+      out, cap,
+      "{\"boot_count\":%lu,\"now_ms\":%lu,\"cap\":%lu,\"first\":%lu,\"end\":%lu,\"from\":%lu,\"lost\":%lu,\"restart\":%s,"
+      "\"max_gap_ms\":%lu,\"late\":%lu,\"ms0\":%lu,\"gap\":[",
+      static_cast<unsigned long>(p.boot_count), static_cast<unsigned long>(p.now_ms), static_cast<unsigned long>(p.cap),
+      static_cast<unsigned long>(p.first), static_cast<unsigned long>(p.end), static_cast<unsigned long>(p.from),
+      static_cast<unsigned long>(p.lost), p.restart ? "true" : "false", static_cast<unsigned long>(p.max_gap_ms),
+      static_cast<unsigned long>(p.late), static_cast<unsigned long>(p.ms0)));
+  auto put = [](char* b, size_t left, const VoltageRawPage::Point& q, int col) {
+    if (col > 0 && q.mv[col - 1] == 0) return static_cast<size_t>(snprintf(b, left, "null"));
+    return static_cast<size_t>(snprintf(b, left, "%u", static_cast<unsigned>(col == 0 ? q.gap : q.mv[col - 1])));
+  };
+  int fit = 0;
+  for (size_t used = n + kTail; fit < p.n; ++fit) {
+    char tmp[8];
+    for (int col = 0; col < 3; ++col) used += put(tmp, sizeof tmp, p.pt[fit], col) + 1;
+    if (used >= cap) break;
+  }
+  static const char* const kNext[3] = {"],\"v5\":[", "],\"v33\":[", ""};
+  for (int col = 0; col < 3; ++col) {
+    for (int i = 0; i < fit; ++i) {
+      if (i > 0) out[n++] = ',';
+      n += put(out + n, cap - n, p.pt[i], col);
+    }
+    n += static_cast<size_t>(snprintf(out + n, cap - n, "%s", kNext[col]));
+  }
+  const uint32_t next = p.from + static_cast<uint32_t>(fit);
+  const int t = snprintf(out + n, cap - n, "],\"next\":%lu,\"more\":%s}", static_cast<unsigned long>(next),
+                         next < p.end ? "true" : "false");
+  if (t <= 0 || n + static_cast<size_t>(t) >= cap) return 0;
+  return n + static_cast<size_t>(t);
+}
+
 // GET /api/log (ArduinoJson 없이 버퍼에 바로). 다 안 들어가면 앞쪽만 쓰고 next로 이어 읽게 함
 size_t buildEvLog(const EvLogPage& p, char* out, size_t cap) {
   static const size_t kTail = 64;
@@ -870,6 +907,12 @@ Response Service::handle(const Request& q) {
     }
     case Route::Voltage: {
       uint32_t since = 0;
+      if (q.raw != nullptr) {
+        if (!parseSince(q.raw, &since)) return error(400, "raw는 0 이상의 정수");
+        VoltageRawPage p;  // 약 1.3KB (루프 태스크 스택)
+        if (!b_->voltageRaw(since, q.now_ms, &p)) return error(404, "not found");
+        return json(200, buildVoltageRaw(p, buf_, sizeof buf_));
+      }
       const bool has = q.since != nullptr;
       if (has && !parseSince(q.since, &since)) return error(400, "since는 0 이상의 정수");
       VoltagePage p;  // 약 1KB (루프 태스크 스택)
