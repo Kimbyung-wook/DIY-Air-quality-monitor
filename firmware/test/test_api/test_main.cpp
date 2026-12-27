@@ -547,6 +547,35 @@ void test_settings_sleep_tz_fan_clean() {
   TEST_ASSERT_EQUAL(14, b.cfg_.ui.fan_clean_days);
 }
 
+// 보정 오프셋 (0.4.2): GET 기본 0, POST는 토큰 필요, 범위 밖·소수 칸(정수 필드) 거부, 옛 배율 키는 없음
+void test_settings_offsets() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  for (const char* k : {"v5_offset_mv", "v33_offset_mv", "sht45_temp_offset_c", "scd41_temp_offset_c", "sht45_rh_offset",
+                        "sen68_rh_offset", "scd41_rh_offset", "co2_offset_ppm", "pm_offset_ugm3", "hcho_offset_ppb",
+                        "co_offset_ppm"}) {
+    TEST_ASSERT_TRUE_MESSAGE(d[k].is<float>() || d[k].is<int>(), k);
+    TEST_ASSERT_EQUAL_FLOAT_MESSAGE(0, d[k].as<float>(), k);
+  }
+  TEST_ASSERT_TRUE(d["v5_scale"].isNull());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"co2_offset_ppm\":-40}")).status);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings",
+                                      "{\"co2_offset_ppm\":-40,\"v5_offset_mv\":-72,\"pm_offset_ugm3\":1.5,"
+                                      "\"sht45_rh_offset\":-20,\"co_offset_ppm\":-0.5}", kTok)).status);
+  TEST_ASSERT_EQUAL(-40, b.cfg_.co2_offset_ppm);
+  TEST_ASSERT_EQUAL(-72, b.cfg_.v5_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(1.5f, b.cfg_.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL_FLOAT(-20.0f, b.cfg_.sht45_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(-0.5f, b.cfg_.co_offset_ppm);
+  const char* bad[] = {"{\"co2_offset_ppm\":501}", "{\"v33_offset_mv\":-501}", "{\"hcho_offset_ppb\":1.5}",
+                       "{\"scd41_rh_offset\":20.5}", "{\"sht45_temp_offset_c\":-10.5}", "{\"pm_offset_ugm3\":\"1\"}",
+                       "{\"co_offset_ppm\":11}"};
+  for (const char* body : bad) TEST_ASSERT_EQUAL_MESSAGE(400, s.handle(req("POST", "/api/settings", body, kTok)).status, body);
+  TEST_ASSERT_EQUAL(-40, b.cfg_.co2_offset_ppm);
+}
+
 // 메인 복귀 시간 (B1): 10~300초, 10초 단위, 토큰 필요
 void test_settings_menu_timeout() {
   FakeBackend b;
@@ -793,8 +822,17 @@ cfg::Config changedConfig() {
   strcpy(c.token, kTok);
   strcpy(c.wifi_ssid, "home-2.4G");
   strcpy(c.wifi_pass, "password123");
-  c.v5_scale = 1.02f;
-  c.v33_scale = 0.97f;
+  c.v5_offset_mv = -72;  // 0.4.2 보정 오프셋 (배율 v5_scale·v33_scale은 API에서 뺌)
+  c.v33_offset_mv = 118;
+  c.sht45_temp_offset_c = -0.75f;
+  c.scd41_temp_offset_c = 1.25f;
+  c.sht45_rh_offset = 2.5f;
+  c.sen68_rh_offset = -3.0f;
+  c.scd41_rh_offset = 19.5f;
+  c.co2_offset_ppm = -40;
+  c.pm_offset_ugm3 = 1.5f;
+  c.hcho_offset_ppb = 12;
+  c.co_offset_ppm = -0.5f;
   c.tz_offset_min = -300;
   c.ui.fan_clean_days = 14;
   return c;
@@ -925,8 +963,18 @@ void test_settings_get_post_roundtrip() {
   TEST_ASSERT_EQUAL(e.ui.main_layout, c.ui.main_layout);
   TEST_ASSERT_EQUAL_UINT8_ARRAY(e.ui.main_rows, c.ui.main_rows, ui::kMainRows);
   TEST_ASSERT_EQUAL_FLOAT(e.sen68_temp_offset_c, c.sen68_temp_offset_c);
-  TEST_ASSERT_EQUAL_FLOAT(e.v5_scale, c.v5_scale);
-  TEST_ASSERT_EQUAL_FLOAT(e.v33_scale, c.v33_scale);
+  TEST_ASSERT_EQUAL(e.v5_offset_mv, c.v5_offset_mv);
+  TEST_ASSERT_EQUAL(e.v33_offset_mv, c.v33_offset_mv);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_temp_offset_c, c.sht45_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_temp_offset_c, c.scd41_temp_offset_c);
+  TEST_ASSERT_EQUAL_FLOAT(e.sht45_rh_offset, c.sht45_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.sen68_rh_offset, c.sen68_rh_offset);
+  TEST_ASSERT_EQUAL_FLOAT(e.scd41_rh_offset, c.scd41_rh_offset);
+  TEST_ASSERT_EQUAL(e.co2_offset_ppm, c.co2_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(e.pm_offset_ugm3, c.pm_offset_ugm3);
+  TEST_ASSERT_EQUAL(e.hcho_offset_ppb, c.hcho_offset_ppb);
+  TEST_ASSERT_EQUAL_FLOAT(e.co_offset_ppm, c.co_offset_ppm);
+  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.v5_scale);  // 배율은 API로 안 옮겨짐
   TEST_ASSERT_EQUAL(e.tz_offset_min, c.tz_offset_min);
   TEST_ASSERT_EQUAL(e.ui.fan_clean_days, c.ui.fan_clean_days);
   TEST_ASSERT_EQUAL_STRING("", c.hub_host);
@@ -1470,6 +1518,7 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_menu_timeout);
+  RUN_TEST(test_settings_offsets);
   RUN_TEST(test_settings_main_layout);
   RUN_TEST(test_settings_temp_source_mode);
   RUN_TEST(test_info_free_heap_24h);

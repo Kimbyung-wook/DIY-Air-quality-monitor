@@ -25,7 +25,9 @@ struct Config {
   char token[33] = "";                // API 토큰 (16진수 32자), "" = 아직 없음
   char wifi_ssid[33] = "";            // "" = Wi-Fi 설정 없음 → 설정 모드
   char wifi_pass[65] = "";
-  float v5_scale = 1.0f;              // 전압 보정 배율 kVoltScaleRange 0.8 ~ 1.2 (멀티미터 실측 / 표시값)
+  // 옛 전압 보정 배율 kVoltScaleRange 0.8 ~ 1.2 (0.4.1까지). 0.4.2부터 쓰지 않음: 부팅 때 migrateVoltScale이 한 번
+  // v5_offset_mv·v33_offset_mv로 옮기고 1로 (저장 태그 12·13은 남김: 옛 펌웨어로 내려가도 읽히게). API에 없음
+  float v5_scale = 1.0f;
   float v33_scale = 1.0f;
   int tz_offset_min = 540;            // 시간대 (분, -720 ~ 840, 15 단위). 취침 판정·화면 시각 (API로만 변경)
   // 보정 오프셋 (0.4.2 사용자 2026-12-27: 일반 메뉴 '보정'에서 편집, 보정 값 = 센서 값 + 오프셋). 모두 기본 0
@@ -96,6 +98,13 @@ inline const T& fieldRef(const Config& c, const FieldSpec& f) {
 
 // 범위 밖 필드를 기본값으로 고친다. 고친 것이 있으면 true
 bool sanitize(Config* c);
+
+// 옛 전압 배율 → 오프셋 (0.4.2, 부팅 때 설정을 읽은 직후 한 번). 배율이 1이 아닌 채널만:
+//   5V = 5000 × (배율 − 1), 3.3V = 3300 × (배율 − 1) mV 반올림 (±500으로 자름), 옮긴 뒤 배율 1.
+//   배율이 1이 되므로 다시 불러도 바뀌지 않음 (두 번 적용 없음). 옮긴 것이 있으면 true (저장할 것)
+constexpr int kV5NominalMv = 5000;
+constexpr int kV33NominalMv = 3300;
+bool migrateVoltScale(Config* c);
 
 // 직렬화. 길이 (cap이 모자라면 0)
 size_t serialize(const Config& c, uint8_t* out, size_t cap);

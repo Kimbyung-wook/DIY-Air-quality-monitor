@@ -1,6 +1,7 @@
 #include "config.h"
 
 #include <math.h>
+#include <initializer_list>
 #include <stddef.h>
 #include <stdlib.h>
 #include <string.h>
@@ -55,7 +56,7 @@ enum Tag : uint8_t {
   kHchoOffset = 0x49,
   kCoOffset = 0x4A,
 };
-static_assert(kThrBase + ui::kItemCount <= kHighBase, "경고 기준 태그가 0x40 태그와 겹침");
+static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
 class Writer {
  public:
@@ -146,8 +147,6 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),
     AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
-    AQ_FIELD(kV5Scale, v5_scale, "v5_scale", Float, nullptr, &kVoltScaleRange, 4),
-    AQ_FIELD(kV33Scale, v33_scale, "v33_scale", Float, nullptr, &kVoltScaleRange, 4),
     AQ_FIELD(kV5OffsetMv, v5_offset_mv, "v5_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
     AQ_FIELD(kV33OffsetMv, v33_offset_mv, "v33_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),
     AQ_FIELD(kSht45TempOffset, sht45_temp_offset_c, "sht45_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
@@ -178,6 +177,8 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kI2cKhz, ui.i2c_khz, nullptr, None, nullptr, nullptr, 0),                  // 메뉴에서만 (API로 안 바꿈)
     AQ_FIELD(kIgnoreMask, ui.ignore_mask, nullptr, None, nullptr, nullptr, 0),          // 메뉴에서만
+    AQ_FIELD(kV5Scale, v5_scale, nullptr, None, nullptr, nullptr, 0),     // 옛 배율 (migrateVoltScale), API에 없음
+    AQ_FIELD(kV33Scale, v33_scale, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
     AQ_FIELD(kPass, wifi_pass, nullptr, None, nullptr, nullptr, 0),
 };
@@ -285,7 +286,13 @@ bool sanitize(Config* c) {
       }
     }
   }
-  // 아래는 손으로: 메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  // 아래는 손으로: 옛 전압 배율·메인 구성·경고 기준·허브 주소·토큰·Wi-Fi
+  for (float* s : {&c->v5_scale, &c->v33_scale}) {
+    if (!inRange(*s, kVoltScaleRange.min, kVoltScaleRange.max)) {
+      *s = 1.0f;
+      fixed = true;
+    }
+  }
   if (c->ui.main_layout != ui::kLayoutAll && c->ui.main_layout != ui::kLayoutSelect) {
     c->ui.main_layout = d.ui.main_layout;
     fixed = true;
@@ -326,6 +333,27 @@ bool sanitize(Config* c) {
     fixed = true;
   }
   return fixed;
+}
+
+bool migrateVoltScale(Config* c) {
+  bool moved = false;
+  auto move = [&moved](float* scale, int* offset, int nominal) {
+    if (!inRange(*scale, kVoltScaleRange.min, kVoltScaleRange.max)) *scale = 1.0f;  // sanitize와 같음
+    if (*scale == 1.0f) return;
+    // 배율은 소수 4자리로 맞추고 보여 왔음 (API·시리얼 %.4f) → 정수로 계산해 float 오차 없이 반올림
+    // (0.9857f는 0.98570001이라 float로 하면 -71.49994 → -71, 정수로는 5000 × -143 / 10000 = -71.5 → -72)
+    const long s4 = lroundf(*scale * 10000.0f) - 10000;  // 배율 − 1 (× 10000)
+    const long num = static_cast<long>(nominal) * s4;    // mV × 10000
+    int mv = static_cast<int>((num >= 0 ? num + 5000 : num - 5000) / 10000);  // 0에서 먼 쪽으로 반올림
+    if (mv < kVoltOffsetRange.min) mv = kVoltOffsetRange.min;
+    if (mv > kVoltOffsetRange.max) mv = kVoltOffsetRange.max;
+    *offset = mv;  // 더하지 않고 바꿈: 배율이 1이 아니면 아직 옮기지 않은 것 (옛 펌웨어는 0x40~ 태그를 지우고 씀)
+    *scale = 1.0f;
+    moved = true;
+  };
+  move(&c->v5_scale, &c->v5_offset_mv, kV5NominalMv);
+  move(&c->v33_scale, &c->v33_offset_mv, kV33NominalMv);
+  return moved;
 }
 
 size_t serialize(const Config& c, uint8_t* out, size_t cap) {

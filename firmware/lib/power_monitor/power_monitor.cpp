@@ -11,9 +11,10 @@ void Channel::addPinMv(int mv) {
 }
 
 uint16_t Channel::railMv(int pin_mv) const {
-  const float v = static_cast<float>(pin_mv) * c_.divider * scale_;
-  if (v < c_.valid_min * 1000.0f || v > c_.valid_max * 1000.0f) return 0;
-  return static_cast<uint16_t>(v + 0.5f);
+  const float raw = railOf(static_cast<float>(pin_mv));
+  if (raw < c_.valid_min * 1000.0f || raw > c_.valid_max * 1000.0f) return 0;
+  const float v = raw + static_cast<float>(offset_mv_) + 0.5f;
+  return static_cast<uint16_t>(v < 1.0f ? 1.0f : v > 65535.0f ? 65535.0f : v);  // 유효하면 0(값 없음)이 되지 않게
 }
 
 bool Channel::update(uint32_t now_ms) {
@@ -26,21 +27,23 @@ bool Channel::update(uint32_t now_ms) {
   last_ms_ = now_ms;
   second_ = VoltPoint();
   if (n_ == 0) {
-    value_ = pin_mv_ = NAN;
+    value_ = raw_value_ = pin_mv_ = NAN;
     return true;
   }
   pin_mv_ = static_cast<float>(sum_) / n_;
   sum_ = 0;
   n_ = 0;
-  const float v = pin_mv_ / 1000.0f * c_.divider * scale_;
-  if (v < c_.valid_min || v > c_.valid_max) {
-    value_ = NAN;
+  const float raw = railOf(pin_mv_) / 1000.0f;
+  if (raw < c_.valid_min || raw > c_.valid_max) {
+    value_ = raw_value_ = NAN;
     return true;
   }
+  raw_value_ = raw;
+  const float v = raw + static_cast<float>(offset_mv_) / 1000.0f;
   value_ = v;
   auto rail = [this](float pin_mv) {
-    const float mv = pin_mv * c_.divider * scale_ + 0.5f;
-    return static_cast<uint16_t>(mv > 65535.0f ? 65535.0f : mv);
+    const float mv = railOf(pin_mv) + static_cast<float>(offset_mv_) + 0.5f;
+    return static_cast<uint16_t>(mv < 1.0f ? 1.0f : mv > 65535.0f ? 65535.0f : mv);
   };
   second_ = VoltPoint(rail(pin_mv_), rail(static_cast<float>(win_min_)), rail(static_cast<float>(win_max_)));
   if (isnan(min_) || v < min_) min_ = v;
@@ -50,9 +53,10 @@ bool Channel::update(uint32_t now_ms) {
 
 bool Channel::calibrateTo(float measured_v) {
   if (isnan(pin_mv_) || pin_mv_ <= 0 || !(measured_v > 0)) return false;
-  const float s = measured_v / (pin_mv_ / 1000.0f * c_.divider);
-  if (s < 0.8f || s > 1.2f) return false;
-  scale_ = s;
+  const float d = measured_v * 1000.0f - railOf(pin_mv_);
+  const int mv = static_cast<int>(d < 0 ? d - 0.5f : d + 0.5f);
+  if (mv < -kMaxOffsetMv || mv > kMaxOffsetMv) return false;
+  offset_mv_ = mv;
   return true;
 }
 

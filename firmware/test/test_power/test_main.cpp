@@ -68,19 +68,61 @@ void test_reset_min_max() {
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, c.max());
 }
 
-void test_calibration_scale() {
+// 보정 오프셋 (0.4.2): 잰 값 − 보정 전 값 (mV 반올림), ±500 밖은 거부
+void test_calibration_offset() {
   Channel c(kV5Channel);
   c.update(0);
   c.addPinMv(2450);  // 4.90V로 보임
   c.update(1000);
-  TEST_ASSERT_TRUE(c.calibrateTo(5.00f));  // 멀티미터 5.00V
-  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f / 4.9f, c.scale());
+  TEST_ASSERT_TRUE(c.calibrateTo(5.0004f));  // 멀티미터 5.00V
+  TEST_ASSERT_EQUAL(100, c.offsetMv());
   c.addPinMv(2450);
   c.update(2000);
   TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.0f, c.value());
-  TEST_ASSERT_FALSE(c.calibrateTo(9.0f));  // 20% 넘게 다르면 거부
-  c.setScale(3.0f);
-  TEST_ASSERT_EQUAL_FLOAT(1.0f, c.scale());
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 4.9f, c.rawValue());
+  TEST_ASSERT_TRUE(c.calibrateTo(4.8996f));  // 다시 맞추면 보정 전 값 기준 (두 번 더하지 않음)
+  TEST_ASSERT_EQUAL(0, c.offsetMv());
+  TEST_ASSERT_TRUE(c.calibrateTo(4.40f));
+  TEST_ASSERT_EQUAL(-500, c.offsetMv());
+  TEST_ASSERT_FALSE(c.calibrateTo(4.39f));  // 500mV 넘게 다르면 거부
+  TEST_ASSERT_FALSE(c.calibrateTo(9.0f));
+  TEST_ASSERT_EQUAL(-500, c.offsetMv());
+  c.setOffsetMv(501);
+  TEST_ASSERT_EQUAL(0, c.offsetMv());
+  c.setOffsetMv(-120);
+  TEST_ASSERT_EQUAL(-120, c.offsetMv());
+}
+
+// 값 없는 채널(분압기 없음·0V·표본 없음)에는 오프셋을 더하지 않음: 보정 전 값으로 범위 검사
+void test_offset_not_added_to_missing() {
+  Channel c(kV5Channel);
+  c.setOffsetMv(500);
+  c.update(0);
+  c.addPinMv(1200);  // 2.4V: 오프셋을 더하면 2.9V로 범위 안이 되지만 값 없음
+  c.update(1000);
+  TEST_ASSERT_TRUE(std::isnan(c.value()));
+  TEST_ASSERT_TRUE(std::isnan(c.rawValue()));
+  TEST_ASSERT_FALSE(c.second().valid());
+  TEST_ASSERT_EQUAL(0, c.railMv(1200));
+  c.addPinMv(0);
+  c.update(2000);
+  TEST_ASSERT_TRUE(std::isnan(c.value()));
+  TEST_ASSERT_EQUAL(0, c.railMv(0));
+  c.update(3000);  // 표본 없음
+  TEST_ASSERT_TRUE(std::isnan(c.value()));
+  c.setOffsetMv(-500);
+  c.addPinMv(3240);  // 6.48V → 5.98V
+  c.update(4000);
+  TEST_ASSERT_FLOAT_WITHIN(1e-4f, 5.98f, c.value());
+  TEST_ASSERT_EQUAL(5980, c.second().avg);
+  TEST_ASSERT_TRUE(power::v5Low(4.5f));
+  Channel d(kV5Channel);
+  d.setOffsetMv(-200);
+  d.update(0);
+  d.addPinMv(2350);  // 4.70V → 보정 4.50V: 경고는 보정된 값
+  d.update(1000);
+  TEST_ASSERT_TRUE(power::v5Low(d.value()));
+  TEST_ASSERT_FALSE(power::v5Low(d.rawValue()));
 }
 
 // --- 전압 그래프 기록 (사용자 2026-12-27) ---
@@ -101,10 +143,11 @@ void test_second_point_keeps_sample_extremes() {
   c.addPinMv(2350);
   c.update(2000);
   assertPt(4700, 4700, 4700, c.second());  // 최저·최고는 1초마다 다시
-  c.setScale(1.1f);
+  c.setOffsetMv(-300);
   c.addPinMv(2000);
+  c.addPinMv(2100);
   c.update(3000);
-  assertPt(4400, 4400, 4400, c.second());  // 보정 배율
+  assertPt(3800, 3700, 3900, c.second());  // 보정 오프셋: 평균·최저·최고 모두
   c.addPinMv(140);  // 분압기 없음 (범위 밖)
   c.update(4000);
   TEST_ASSERT_FALSE(c.second().valid());
@@ -196,7 +239,7 @@ void test_sample_clock_no_burst() {
 void test_rail_mv() {
   Channel c(kV5Channel);
   TEST_ASSERT_EQUAL(4704, c.railMv(2352));
-  c.setScale(1.01f);
+  c.setOffsetMv(47);
   TEST_ASSERT_EQUAL(4751, c.railMv(2352));
   TEST_ASSERT_EQUAL(0, c.railMv(140));   // 분압기 없음
   TEST_ASSERT_EQUAL(0, c.railMv(3300));  // 범위 위
@@ -247,7 +290,8 @@ int main(int, char**) {
   RUN_TEST(test_one_second_average_times_divider);
   RUN_TEST(test_no_divider_reads_nan_and_keeps_minmax);
   RUN_TEST(test_min_max_since_boot);
-  RUN_TEST(test_calibration_scale);
+  RUN_TEST(test_calibration_offset);
+  RUN_TEST(test_offset_not_added_to_missing);
   RUN_TEST(test_reset_min_max);
   RUN_TEST(test_second_point_keeps_sample_extremes);
   RUN_TEST(test_history_aggregates);

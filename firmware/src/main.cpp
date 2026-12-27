@@ -27,12 +27,14 @@
 #include "app/evlog_ctl.h"
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
+#include "app/uncorrected.h"
 #include "board.h"
 #include "config.h"
 #include "display/lgfx_config.h"
 #include "display/ota_box.h"
 #include "display/screens.h"
 #include "graph_history.h"
+#include "offset_bridge.h"
 #include "minmax_window.h"
 #include "items.h"
 #include "menu.h"
@@ -166,13 +168,26 @@ void fillDemo(ui::Snapshot& s) {
 
 sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B9 0.3.1, collect에서 표본)
 
+bridge::Uncorrected g_uncorrected;  // 보정 전 값 (app::uncorrected, collect가 채움)
+
+}  // namespace
+
+const bridge::Uncorrected& app::uncorrected() { return g_uncorrected; }
+
+namespace {
+
 // 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
 ui::Snapshot collect(uint32_t now) {
   ui::Snapshot s;
   const uint8_t ignore = g_settings.config().ui.ignore_mask;
-  bridge::fillSnapshot(hub().readings(), &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
-  bridge::applyWarmup(hub().readings(), &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
-  bridge::applyVocMean(hub().readings(), &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
+  // 보정 오프셋은 여기 한 곳 (0.4.2): 이 스냅샷을 화면·API·그래프·허브·경고가 같이 씀. 드라이버 값은 보정 전 그대로
+  sensors::Readings r = hub().readings();
+  bridge::applyOffsets(&r, bridge::offsetsOf(g_settings.config()), &g_uncorrected);
+  g_uncorrected.v5 = g_v5.rawValue();
+  g_uncorrected.v3v3_sensor = g_v33.rawValue();
+  bridge::fillSnapshot(r, &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
+  bridge::applyWarmup(r, &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
+  bridge::applyVocMean(r, &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
   s.v5 = g_v5.value();
   s.v5_min = g_v5.min();
   s.v5_max = g_v5.max();
@@ -274,8 +289,8 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
   g_screen.setPolicy(p);
-  g_v5.setScale(c.v5_scale);
-  g_v33.setScale(c.v33_scale);
+  g_v5.setOffsetMv(c.v5_offset_mv);  // 전압 보정 오프셋 (0.4.2, 옛 배율은 load에서 옮김)
+  g_v33.setOffsetMv(c.v33_offset_mv);
   if (old != nullptr) {  // 전압 무시를 풀면 최저·최고를 그때부터 다시
     const uint8_t used_now = old->ui.ignore_mask & ~st.ignore_mask;
     if (used_now & ui::kIgnoreV5) g_v5.resetMinMax();
@@ -449,7 +464,7 @@ void factoryReset() {
   g_lcd.setFont(screen::fontLabel());
   g_lcd.setTextDatum(lgfx::middle_center);
   g_lcd.drawString("공장 초기화 중...", screen::kWidth / 2, screen::kHeight / 2);
-  storage::factoryReset(g_settings.config().v5_scale, g_settings.config().v33_scale);
+  storage::factoryReset(g_settings.config().v5_offset_mv, g_settings.config().v33_offset_mv);
   delay(300);
   ESP.restart();
 }
@@ -631,11 +646,11 @@ void pollSerial() {
       power::Channel& ch5 = five ? g_v5 : g_v33;
       if (ch5.calibrateTo(v)) {
         cfg::Config c = g_settings.config();
-        (five ? c.v5_scale : c.v33_scale) = ch5.scale();
+        (five ? c.v5_offset_mv : c.v33_offset_mv) = ch5.offsetMv();  // 잰 값 − 보정 전 값
         g_settings.change(c, true);
-        Serial.printf("[vsense] %s 보정 배율 %.4f\n", five ? "5V" : "3.3V", static_cast<double>(ch5.scale()));
+        Serial.printf("[vsense] %s 보정 오프셋 %+d mV\n", five ? "5V" : "3.3V", ch5.offsetMv());
       } else {
-        Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 20% 넘게 다름)");
+        Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
     } else if (strcmp(line, "hist-erase") == 0) {
       storage::historyErase();
@@ -670,8 +685,12 @@ void sampleHistory(uint32_t now) {
     lv = &shown;
   }
   // 학습 중(VOC·NOx)은 경고 판정 안 함 (DEC-SEN-10). 예열 중은 값이 NAN이라 저절로 빠짐
-  for (int i = 0; i < ui::kItemCount; ++i)
-    g_levels.update(i, ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i), g_settings.config().ui.thr[i]);
+  // CO는 보정 전·후 중 높은 값 (음의 오프셋이 CO 경고를 늦추지 않게, 0.4.2)
+  for (int i = 0; i < ui::kItemCount; ++i) {
+    float v = ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i);
+    if (i == ui::kCo) v = bridge::coAlertValue(v, g_uncorrected);
+    g_levels.update(i, v, g_settings.config().ui.thr[i]);
+  }
 
   // FRC 결과 기록 (메뉴·API 공통)
   const sensors::FrcResult& r = hub().frcResult();
