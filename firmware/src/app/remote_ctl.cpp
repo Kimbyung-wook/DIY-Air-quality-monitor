@@ -137,6 +137,13 @@ void remoteEnd(remote::Hold h, uint32_t now) {
   restore(remote::holdBit(h), sensors::kRemoteRelease, now);
 }
 
+void remoteReleaseAll(uint32_t now) {
+  if (g_hub == nullptr) return;
+  restore(g_ctl.releaseAll(), sensors::kRemoteRelease, now);
+}
+
+uint32_t remoteHoldLeftS(remote::Hold h, uint32_t now) { return (g_ctl.leftMs(h, now) + 999) / 1000; }
+
 uint8_t remoteActiveMask() { return g_ctl.activeMask(); }
 uint32_t remoteLeftS(uint32_t now) { return g_ctl.leftS(now); }
 size_t remoteActiveNames(char* out, size_t cap) { return g_ctl.activeNames(out, cap); }

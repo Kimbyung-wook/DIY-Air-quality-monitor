@@ -31,6 +31,10 @@ api::ControlResult remoteControl(const remote::Request& req, uint32_t now_ms, ap
 void remotePoll(uint32_t now_ms);
 // 하나 끝 (release와 같게 기록)
 void remoteEnd(remote::Hold h, uint32_t now_ms);
+// 모두 평소로 (메뉴 [지금 멈추기], release와 같게 기록)
+void remoteReleaseAll(uint32_t now_ms);
+// 임시 상태 하나의 남은 초 (올림, 켜져 있지 않으면 0). 화면 목록: kHoldCount개를 돌며 remoteActiveMask()의 비트로 거름
+uint32_t remoteHoldLeftS(remote::Hold h, uint32_t now_ms);
 
 uint8_t remoteActiveMask();
 uint32_t remoteLeftS(uint32_t now_ms);
