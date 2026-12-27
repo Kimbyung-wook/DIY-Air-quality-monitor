@@ -310,7 +310,7 @@ def main():
     draw(doc, strip, *o1, exploded=True)
     U = unfold_pt
     labels(doc, *o1, [
-        ((G.MCU_X0 + 10, G.MCU_Y0 + G.MCU_W * 0.5, G.Z_P1 - 6), "판1 앞면: NodeMCU-32S\n레인 5단 · 1000µF ×2 · AMS1117", "L"),
+        ((G.MCU_X0 + 10, G.MCU_Y0 + G.MCU_W * 0.5, G.Z_P1 - 6), "판1 앞면: NodeMCU-32S\n브레드보드 · HW-764 · 470µF", "L"),
         ((IW - C + GAP / 2, sum(T1) / 2, G.Z_P1 - 0.4), "테이프 힌지 1 (천 테이프)\n조립: 판1·판2 등을 맞댐", "L"),
         (U("P2", (17.3, 70.7, G.Z_P2B + G.ZE_H)), f"판2 뒷면: ZE07-CO · SCD41\n(SCD41은 받침 {G.TP:g}T × {G.RISER_N} 위)", "L"),
         (U("P3", (36, 30, G.Z_P3 - 22)), "판3 앞면: SEN68\n(판3 = 장치 뒷면, 센서 개구부)", "R"),
