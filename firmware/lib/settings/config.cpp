@@ -71,6 +71,7 @@ enum Tag : uint8_t {
   kTftPrevInvert = 0x57,
   // 0x58: 원격 제어 허용 bool (개발 중 0.4.2에만, 배포 없음) → 0x59로 대체, 쓰지 않음
   kRemoteMode = 0x59,  // 원격 제어 안 정함·금지·허용 (옛 저장값엔 없음 → 안 정함)
+  kStMode = 0x5A,      // u8 SmartThings 연결 방식 0 자동 / 1 허브 / 2 직결 (사용자 2026-12-28, 옛 저장값엔 없음 → 자동). API에 없음
 };
 static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
@@ -213,6 +214,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kSsid, wifi_ssid, "wifi_ssid", Special, nullptr, nullptr, 0),               // GET만
     AQ_FIELD(kI2cKhz, ui.i2c_khz, nullptr, None, nullptr, nullptr, 0),                  // 메뉴에서만 (API로 안 바꿈)
     AQ_FIELD(kIgnoreMask, ui.ignore_mask, nullptr, None, nullptr, nullptr, 0),          // 메뉴에서만
+    AQ_FIELD(kStMode, ui.st_mode, nullptr, None, nullptr, nullptr, 0),                  // 개발자 메뉴에서만
     AQ_FIELD(kV5Scale, v5_scale, nullptr, None, nullptr, nullptr, 0),     // 옛 배율 (migrateVoltScale), API에 없음
     AQ_FIELD(kV33Scale, v33_scale, nullptr, None, nullptr, nullptr, 0),
     AQ_FIELD(kToken, token, nullptr, None, nullptr, nullptr, 0),                         // 비밀값: API에 없음
@@ -351,6 +353,10 @@ bool sanitize(Config* c) {
   }
   if (c->ui.i2c_khz != 0 && !ui::i2cKhzValid(c->ui.i2c_khz)) {  // 목록 밖 → 빌드 기본
     c->ui.i2c_khz = 0;
+    fixed = true;
+  }
+  if (!ui::stModeValid(c->ui.st_mode)) {  // 모르는 방식 → 자동
+    c->ui.st_mode = ui::kStModeAuto;
     fixed = true;
   }
   if (c->ui.ignore_mask & ~ui::kIgnoreAll) {  // 모르는 비트는 버림

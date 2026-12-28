@@ -79,6 +79,17 @@ inline bool remoteAllowed(const Config& c, bool build_default = AQ_REMOTE_DEFAUL
   return c.remote_mode == kRemoteUnset ? build_default : c.remote_mode == kRemoteAllow;
 }
 
+// 허브 길을 쓰는지 (push·구독·허브 요청): 메뉴의 '허브 연결'(hub_enabled)이 켜져 있고, SmartThings 직결만 고른 게 아닐 때.
+// 직결은 SDK 붙인 빌드에서만 → SDK 없는 펌웨어는 직결을 골라 저장했어도 허브로 동작 (저장값 hub_enabled는 안 바꿈)
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+constexpr bool kStSdkBuilt = true;
+#else
+constexpr bool kStSdkBuilt = false;
+#endif
+inline bool hubActive(const Config& c, bool sdk_built = kStSdkBuilt) {
+  return c.ui.hub_enabled && !(sdk_built && c.ui.st_mode == ui::kStModeDirect);
+}
+
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range
 struct FloatRange {
   float min, max;

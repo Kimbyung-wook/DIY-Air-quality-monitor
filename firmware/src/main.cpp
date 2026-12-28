@@ -29,6 +29,7 @@
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
 #include "app/ota_guard.h"  // 실험 펌웨어: OTA 뒤 문제가 있으면 이전 앱으로
+#include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
 #include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
@@ -1107,6 +1108,14 @@ void loop() {
   {
     const netio::Status& ns = netio::status();
     g_evlog.tick(now, hub(), ns.connected, ns.rssi, g_settings.config().ui.hub_enabled && g_hub_link.online(now));
+  }
+  {  // SmartThings 연결 방식 상태 (화면이 app::stStatus()로 읽음)
+    const cfg::Config& c = g_settings.config();
+    st_mode::Status st;
+    st.mode = c.ui.st_mode;
+    st.path = cfg::hubActive(c) && g_hub_link.online(now) ? st_mode::Path::Hub : st_mode::Path::None;
+    st.direct = cfg::kStSdkBuilt ? st_mode::Direct::Off : st_mode::Direct::NoSdk;
+    app::stSetStatus(st);
   }
   pollClockSave(now);
   pollTouch(now);
