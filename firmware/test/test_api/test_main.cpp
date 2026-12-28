@@ -41,6 +41,9 @@ class FakeBackend : public Backend {
   }
   void info(InfoExtra* x) override {
     x->reset_reason = "brownout";
+    x->ota_slot = "app1";
+    x->ota_pending = true;
+    x->ota_previous = "0.4.1-b130";
     x->boot_count = 3;
     x->brownout_count = 1;
     x->frc_status = "done";
@@ -333,6 +336,10 @@ void test_info_has_supply_and_reset_reason() {
   TEST_ASSERT_EQUAL_FLOAT(4.81f, d["supply"]["v5_min"].as<float>());
   TEST_ASSERT_TRUE(d["supply"]["v3v3_sensor"].isNull());
   TEST_ASSERT_EQUAL_STRING("brownout", d["reset_reason"]);
+  TEST_ASSERT_EQUAL_STRING("app1", d["ota"]["slot"]);
+  TEST_ASSERT_TRUE(d["ota"]["pending"].as<bool>());
+  TEST_ASSERT_EQUAL_STRING("0.4.1-b130", d["ota"]["previous"]);
+  TEST_ASSERT_EQUAL_STRING("", d["ota"]["reverted"]);
   TEST_ASSERT_EQUAL_STRING("1a2b", d["device_id"]);
   TEST_ASSERT_EQUAL_STRING("aqmon-1a2b", d["hostname"]);
   TEST_ASSERT_EQUAL_STRING("SCD41", d["scd41_variant"]);
@@ -1280,6 +1287,8 @@ void test_info_worst_case_fits_buffer() {
   x.remote_allowed = true;  // 원격 제어 (0.4.2): 임시 상태 모두
   x.remote_active = (1u << remote::kHoldCount) - 1;
   x.remote_left_s = UINT32_MAX;
+  x.ota_slot = "app0";
+  x.ota_previous = x.ota_reverted = "12345678901234567890123";
   for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
 
   static char buf[Service::kBufSize];

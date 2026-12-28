@@ -24,6 +24,7 @@
 
 #include "alert.h"
 #include "backlight_ramp.h"
+#include "app/ota_guard_ctl.h"
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
@@ -358,6 +359,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       // 화면이 꺼져 있으면 깨움 (상자를 그린 뒤 백라이트). 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
       g_ota_fail_hold = false;
       g_ota_running = true;
+      app::otaGuardConfirm();  // 이전 칸을 덮어쓰기 시작함 → 되돌릴 곳이 없으므로 지금 펌웨어를 확정
       g_evlog.flush(millis());  // 끝나면 바로 재부팅 → 모아 둔 줄을 먼저 씀
       wakeAndShowBlocking([] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0); });
       break;
@@ -959,6 +961,7 @@ void updateScreen(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
+  app::otaGuardBegin(AQ_FW_VERSION);  // OTA 자동 복구 (사용자 2026-12-28)
   pinMode(PIN_TOUCH_IRQ, INPUT_PULLUP);  // PENIRQ 풀업이 없는 모듈 대비
   pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);  // BOOT 버튼
 
@@ -1074,6 +1077,7 @@ void loop() {
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
+  app::otaGuardPoll(now, g_settings.config().ui.wifi_enabled, netio::status().connected);
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
   g_settings.saveIfDue(now);
