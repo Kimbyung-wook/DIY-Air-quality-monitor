@@ -61,6 +61,7 @@ void statusCb(st_device_status status, void*) {
     g_state = State::Connected;
 #if defined(AQ_ST_PORT) && AQ_ST_PORT
     aq_st_port_arm_server_time();  // 접속 성공: 다음 끊김 뒤 재접속은 새 시도 → 서버 시각을 다시 한 번 받을 수 있음
+    aq_st_port_clear_fake_time();  // 일부러 오래된 시각(exp/st-ntp)이 거절 없이 접속됨 → 끝, 추정 그대로
 #endif
   } else if (status == ST_DEVICE_STATUS_CLOUD_DISCONNECTED) {
     if (g_state != State::Deleted) g_state = State::Disconnected;

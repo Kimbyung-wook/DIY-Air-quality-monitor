@@ -87,6 +87,7 @@ void EvlogCtl::onClockSet(uint32_t before, uint32_t after, net::ClockSource src,
   const uint8_t arg = src == net::ClockSource::Hub         ? 0
                       : src == net::ClockSource::Estimated ? 2   // 추정 복원
                       : src == net::ClockSource::Cloud     ? 3   // SmartThings 서버 (exp/st-server-time)
+                      : src == net::ClockSource::Ntp       ? 4   // NTP (exp/st-ntp)
                                                            : 1;
   lg_.add(now_ms, evlog::Kind::Clock, arg, before);
 }

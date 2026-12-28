@@ -37,6 +37,7 @@ struct Inputs {
   bool wifi_up = false;      // 공유기 연결됨 (무선 켬, wifi_quiet 아님, 설정 모드 아님)
   Time time = Time::Unknown;   // 우리 시계 (시작 조건 아님: 서버가 시각을 줌, exp/st-server-time)
   bool time_from_server = false;
+  TimeFrom time_from = TimeFrom::None;
   bool time_error = false;     // lib/st_port: 같은 접속 시도에서 서버 시각을 또 받으려 함 → '오류', SDK 재시도 간격을 따름
   bool cred_ok = false;      // 등록 값 다 있음
   bool direct_enabled = true;  // 설정 ui.st_direct_enabled (끔 = 시작 안 함·보내기 멈춤, 자동은 허브만)
@@ -58,6 +59,8 @@ class Selector {
   void onStartResult(uint32_t now_ms, StartResult r);
   const Status& status() const { return st_; }
   bool autoEngaged() const { return engaged_; }  // 자동에서 직결 쪽인지 (시험·로그)
+  // 직결을 쓰는 중: 직결 기능·직결 켬이고 방식이 직결이거나 자동에서 직결 쪽 (NTP는 이때만, exp/st-ntp)
+  bool directWanted() const { return want_; }
 
  private:
   void trackHub(uint32_t now_ms, const Inputs& in);
@@ -66,6 +69,7 @@ class Selector {
   Status st_;
   // 자동 판단
   bool engaged_ = false;
+  bool want_ = false;
   bool wifi_was_up_ = false;
   uint32_t wifi_up_ms_ = 0;
   bool seen_poll_ = false;      // 이 Selector가 본 폴링 (Wi-Fi 이어진 뒤)

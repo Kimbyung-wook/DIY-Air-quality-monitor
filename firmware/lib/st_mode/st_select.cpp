@@ -51,10 +51,12 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
   st_.retry_in_s = 0;
   st_.time = in.time;
   st_.time_from_server = in.time_from_server;
+  st_.time_from = in.time_from;
   st_.time_error = in.time_error;
 
   const bool want =
       in.sdk_built && in.direct_enabled && (in.mode == kDirect || (in.mode == kAuto && engaged_));
+  want_ = want;
   const bool started = in.run != Run::NotStarted;
 
   if (!in.sdk_built) {

@@ -20,7 +20,6 @@ enum class Direct : uint8_t {
   Off,         // 꺼짐: 허브만 고름, 또는 자동에서 허브가 잘 되어 시작 안 함
   NoSdk,       // 이 펌웨어엔 직결 기능 없음 (SDK 없는 빌드)
   NeedCred,    // 등록 필요: 등록 값 없음·빠짐 (PC 도구로 등록 → 시리얼 st set)
-  NeedTime,    // (exp/st-server-time부터 안 씀: 시각이 없어도 접속하고 서버 시각을 받음. 번호는 남김)
   NoWifi,      // Wi-Fi 없음 (무선 끔·연결 전·설정 모드·wifi_quiet)
   NoMemory,    // 메모리 부족: 8비트 힙이 모자라 시작 안 함 (기준 kMinHeap*, 실측 전)
   Connecting,  // 연결 중 (시작함, 서버 접속 기다림)
@@ -30,14 +29,26 @@ enum class Direct : uint8_t {
   Disabled,    // 직결 끔 (설정 ui.st_direct_enabled = false): 시작 안 함·보내기 멈춤
   OtaPending,  // 새 펌웨어 확인 전 (OTA 자동 복구): 확인될 때까지 시작 안 함
 };
-constexpr int kDirectCount = 12;
+constexpr int kDirectCount = 11;  // NeedTime은 exp/st-ntp에서 지움 (시각이 없어도 접속, 값은 저장·전송 안 함)
 
 // 우리 시계 상태 (화면용)
 enum class Time : uint8_t {
   Unknown,    // 모름
   Estimated,  // 추정 (저장해 둔 마지막 시각으로 시작)
-  Confirmed,  // 확정 (허브·화면·SmartThings 서버)
+  Confirmed,  // 확정 (허브·화면·SmartThings 서버·NTP)
 };
+// 지금 시각을 어디서 받았나 (화면용, net::ClockSource를 줄인 것)
+enum class TimeFrom : uint8_t { None, Hub, Manual, Saved, Server, Ntp };
+inline const char* timeFromLabel(TimeFrom f) {
+  switch (f) {
+    case TimeFrom::Hub: return "허브";
+    case TimeFrom::Manual: return "화면";
+    case TimeFrom::Saved: return "저장값";
+    case TimeFrom::Server: return "서버";
+    case TimeFrom::Ntp: return "NTP";
+    default: return "없음";
+  }
+}
 inline const char* timeLabel(Time t) {
   switch (t) {
     case Time::Confirmed: return "확정";
@@ -53,6 +64,7 @@ struct Status {
   uint32_t retry_in_s = 0;    // Error·NoMemory: 다음 시도까지 초 (0 = 없음)
   Time time = Time::Unknown;  // 우리 시계
   bool time_from_server = false;  // 지금 시각이 SmartThings 서버에서 받은 것 (출처 Cloud, 허브가 오면 false)
+  TimeFrom time_from = TimeFrom::None;  // 출처 (exp/st-ntp: NTP 구별)
   bool time_error = false;    // 같은 접속 시도에서 서버가 또 시각 문제로 거절 (다시 맞추지 않음 → direct = Error)
 };
 
@@ -75,7 +87,6 @@ inline const char* directLabel(Direct d) {
   switch (d) {
     case Direct::NoSdk: return "기능 없음";
     case Direct::NeedCred: return "등록 필요";
-    case Direct::NeedTime: return "시각 필요";
     case Direct::NoWifi: return "Wi-Fi 없음";
     case Direct::NoMemory: return "메모리 적음";  // "부족"의 "족"은 글꼴에 없음
     case Direct::Connecting: return "연결 중";
@@ -89,7 +100,7 @@ inline const char* directLabel(Direct d) {
 }
 // 로그·API용 영문 키
 inline const char* directKey(Direct d) {
-  static const char* const k[kDirectCount] = {"off",       "no_sdk",     "need_cred", "need_time", "no_wifi",  "no_memory",
+  static const char* const k[kDirectCount] = {"off",       "no_sdk",     "need_cred", "no_wifi",  "no_memory",
                                               "connecting", "connected", "paused",    "error",     "disabled", "ota_pending"};
   const int i = static_cast<int>(d);
   return i >= 0 && i < kDirectCount ? k[i] : "off";

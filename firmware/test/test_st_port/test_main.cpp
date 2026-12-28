@@ -123,6 +123,36 @@ static void test_server_time_once_per_attempt() {
   TEST_ASSERT_EQUAL_UINT32(2, aq_st_port_server_time_taken());
 }
 
+// 일부러 오래된 시각 (exp/st-ntp): SDK만 봄, 서버가 답하거나(offer) 접속되면(arm) 끝 → 다음 시도는 아는 시각
+static void test_fake_time() {
+  const uint32_t fake = kBuild - 7 * 86400;
+  TEST_ASSERT_EQUAL(0, aq_st_port_fake_time_active());
+  aq_st_port_set_fake_time(fake);
+  TEST_ASSERT_EQUAL(1, aq_st_port_fake_time_active());
+  TEST_ASSERT_EQUAL_UINT32(fake, aq_st_port_sdk_time(kBuild + 500, kBuild, 1000));  // 우리 시계보다 앞섬
+  // 서버가 거절하며 시각을 줌 → 받은 시각, 가짜는 끝
+  TEST_ASSERT_EQUAL(AQ_ST_SRV_TAKEN, aq_st_port_offer_server_time(kBuild + 900, kBuild, 2000));
+  TEST_ASSERT_EQUAL(0, aq_st_port_fake_time_active());
+  TEST_ASSERT_EQUAL_UINT32(kBuild + 901, aq_st_port_sdk_time(kBuild + 500, kBuild, 3000));
+  aq_st_port_clear_server_time();
+  TEST_ASSERT_EQUAL_UINT32(kBuild + 500, aq_st_port_sdk_time(kBuild + 500, kBuild, 3000));
+  // 직결 시작(arm)은 가짜를 그대로 둠, 거절 없이 접속(CLOUD_CONNECTED → clear) → 끝 (추정 그대로)
+  aq_st_port_set_fake_time(fake);
+  aq_st_port_arm_server_time();
+  TEST_ASSERT_EQUAL(1, aq_st_port_fake_time_active());
+  aq_st_port_clear_fake_time();
+  TEST_ASSERT_EQUAL(0, aq_st_port_fake_time_active());
+  // 이상한 값으로 답해도 가짜는 끝
+  aq_st_port_set_fake_time(fake);
+  TEST_ASSERT_EQUAL(AQ_ST_SRV_INVALID, aq_st_port_offer_server_time(5, kBuild, 0));
+  TEST_ASSERT_EQUAL(0, aq_st_port_fake_time_active());
+  // loop가 시간 초과로 거둠
+  aq_st_port_set_fake_time(fake);
+  aq_st_port_clear_fake_time();
+  TEST_ASSERT_EQUAL_UINT32(kBuild + 500, aq_st_port_sdk_time(kBuild + 500, kBuild, 3000));
+  TEST_ASSERT_EQUAL(AQ_ST_TIME_OK, aq_st_judge_time(AQ_ST_CLOCK_NTP, kBuild + 1, kBuild));
+}
+
 // SDK가 보는 시각: 우리 시계(빌드 날짜 이후) > 빌드 날짜 + 켠 뒤 초. 시스템 시계는 바꾸지 않음
 static void test_sdk_time_fallback() {
   TEST_ASSERT_EQUAL_UINT32(kBuild + 777, aq_st_port_sdk_time(kBuild + 777, kBuild, 1000));  // 확정·추정 그대로
@@ -217,6 +247,7 @@ int main(int, char**) {
   RUN_TEST(test_server_time_valid);
   RUN_TEST(test_server_time_once_per_attempt);
   RUN_TEST(test_sdk_time_fallback);
+  RUN_TEST(test_fake_time);
   RUN_TEST(test_reboot_request);
   RUN_TEST(test_crypto_hooks);
   return UNITY_END();

@@ -89,6 +89,8 @@ bool setClockFromHub(uint32_t hub_epoch);
 bool setClockManual(uint32_t utc_epoch);
 // SmartThings 서버 시각 (exp/st-server-time, 직결 접속이 expired.jwt로 거절될 때 한 번). 맞췄으면 true
 bool setClockFromCloud(uint32_t cloud_epoch);
+// NTP 시각 (exp/st-ntp, 직결을 쓰는 동안만 app/st_ntp가 부름). 허브 출처면 안 바꿈. 맞췄으면 true
+bool setClockFromNtp(uint32_t ntp_epoch);
 net::ClockSource clockSource();
 // 부팅 때 한 번 (setClockListener 뒤): 시계가 없으면(전원 껐다 켬) 저장된 마지막 시각으로 추정 시작 → true.
 // 시계가 살아 있으면(소프트 재시작) RTC 메모리의 출처를 이어 감. 저장값이 빌드 날짜 앞이면 안 씀

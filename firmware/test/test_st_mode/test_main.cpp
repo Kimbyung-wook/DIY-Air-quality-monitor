@@ -386,14 +386,14 @@ void test_server_time_status() {
   TEST_ASSERT_TRUE(a.send);
   TEST_ASSERT_EQUAL(Direct::Connected, s.status().direct);
   TEST_ASSERT_TRUE(s.status().time_from_server);
-  // 직결이 아닌 쪽에선 NeedTime을 더 만들지 않음
+  // 시각을 몰라도 어느 방식에서든 시작을 막지 않음 (NeedTime 없앰)
   for (uint8_t m : {ui::kStModeAuto, ui::kStModeHub, ui::kStModeDirect}) {
     Selector t;
     Inputs x = ready(m);
     x.time = Time::Unknown;
     for (uint32_t ms = 0; ms < 30 * kMin; ms += 10000) {
       t.tick(ms, x);
-      TEST_ASSERT_TRUE(t.status().direct != Direct::NeedTime);
+      TEST_ASSERT_TRUE(t.status().direct != Direct::Error || t.status().time_error);
     }
   }
 }

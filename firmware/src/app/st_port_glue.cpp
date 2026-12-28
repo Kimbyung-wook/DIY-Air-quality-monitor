@@ -15,7 +15,8 @@
 static_assert(static_cast<uint8_t>(net::ClockSource::Manual) == AQ_ST_CLOCK_MANUAL &&
                   static_cast<uint8_t>(net::ClockSource::Hub) == AQ_ST_CLOCK_HUB &&
                   static_cast<uint8_t>(net::ClockSource::Estimated) == AQ_ST_CLOCK_ESTIMATED &&
-                  static_cast<uint8_t>(net::ClockSource::Cloud) == AQ_ST_CLOCK_CLOUD,
+                  static_cast<uint8_t>(net::ClockSource::Cloud) == AQ_ST_CLOCK_CLOUD &&
+                  static_cast<uint8_t>(net::ClockSource::Ntp) == AQ_ST_CLOCK_NTP,
               "net::ClockSource and aq_st_clock_src order");
 
 namespace app {

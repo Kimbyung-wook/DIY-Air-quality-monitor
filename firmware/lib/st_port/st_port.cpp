@@ -20,7 +20,8 @@ extern "C" {
 aq_st_time aq_st_judge_time(uint8_t clock_src, uint32_t epoch, uint32_t build_epoch) {
   if (clock_src == AQ_ST_CLOCK_NONE || epoch == 0) return AQ_ST_TIME_UNKNOWN;
   if (clock_src == AQ_ST_CLOCK_ESTIMATED) return AQ_ST_TIME_ESTIMATED;
-  if (clock_src != AQ_ST_CLOCK_HUB && clock_src != AQ_ST_CLOCK_MANUAL && clock_src != AQ_ST_CLOCK_CLOUD)
+  if (clock_src != AQ_ST_CLOCK_HUB && clock_src != AQ_ST_CLOCK_MANUAL && clock_src != AQ_ST_CLOCK_CLOUD &&
+      clock_src != AQ_ST_CLOCK_NTP)
     return AQ_ST_TIME_UNKNOWN;
   if (build_epoch != 0 && epoch < build_epoch) return AQ_ST_TIME_BAD;
   return AQ_ST_TIME_OK;
@@ -151,7 +152,29 @@ bool g_srv_pending = false;   // 받았고 loop가 아직 우리 시계에 안 �
 uint32_t g_srv_epoch = 0;
 uint32_t g_srv_at_ms = 0;
 uint32_t g_srv_taken = 0;
+bool g_fake = false;          // 일부러 오래된 시각을 SDK에 보여 주는 중
+uint32_t g_fake_epoch = 0;
 }  // namespace
+
+void aq_st_port_set_fake_time(uint32_t fake_epoch) {
+  AQ_LOCK();
+  g_fake = true;
+  g_fake_epoch = fake_epoch;
+  AQ_UNLOCK();
+}
+
+void aq_st_port_clear_fake_time(void) {
+  AQ_LOCK();
+  g_fake = false;
+  AQ_UNLOCK();
+}
+
+int aq_st_port_fake_time_active(void) {
+  AQ_LOCK();
+  const bool v = g_fake;
+  AQ_UNLOCK();
+  return v ? 1 : 0;
+}
 
 int aq_st_server_time_valid(int64_t server_epoch, uint32_t build_epoch) {
   const int64_t lo = build_epoch != 0 ? build_epoch : kFallbackFloor;
@@ -160,6 +183,9 @@ int aq_st_server_time_valid(int64_t server_epoch, uint32_t build_epoch) {
 }
 
 aq_st_srv_result aq_st_port_offer_server_time(int64_t server_epoch, uint32_t build_epoch, uint32_t now_ms) {
+  AQ_LOCK();
+  g_fake = false;  // 서버가 답함 → 일부러 틀린 시각은 끝 (값이 이상해도)
+  AQ_UNLOCK();
   if (!aq_st_server_time_valid(server_epoch, build_epoch)) return AQ_ST_SRV_INVALID;
   AQ_LOCK();
   aq_st_srv_result r;
@@ -217,6 +243,11 @@ uint32_t aq_st_port_server_time_taken(void) {
 uint32_t aq_st_port_sdk_time(uint32_t our_epoch, uint32_t build_epoch, uint32_t now_ms) {
   uint32_t e = 0;
   if (aq_st_port_peek_server_time(now_ms, &e)) return e;  // 받은 서버 시각 (loop가 아직 안 넣음)
+  AQ_LOCK();
+  const bool fake = g_fake;
+  const uint32_t fe = g_fake_epoch;
+  AQ_UNLOCK();
+  if (fake) return fe;                                    // 일부러 오래된 시각 (한 번만)
   const uint32_t floor = build_epoch != 0 ? build_epoch : kFallbackFloor;
   if (our_epoch >= floor) return our_epoch;               // 우리 시계 (확정·추정)
   return floor + now_ms / 1000u;                          // 모름: 빌드 날짜 + 켠 뒤 초 (JWT 시각이 앞으로 가게)
@@ -272,6 +303,8 @@ void aq_st_port_reset(void) {
   g_srv_epoch = 0;
   g_srv_at_ms = 0;
   g_srv_taken = 0;
+  g_fake = false;
+  g_fake_epoch = 0;
   AQ_UNLOCK();
 }
 

@@ -18,13 +18,14 @@
 extern "C" {
 #endif
 
-// net::ClockSource와 같은 순서 (None, Manual, Hub, Estimated, Cloud)
+// net::ClockSource와 같은 순서 (None, Manual, Hub, Estimated, Cloud, Ntp)
 typedef enum {
   AQ_ST_CLOCK_NONE = 0,
   AQ_ST_CLOCK_MANUAL = 1,
   AQ_ST_CLOCK_HUB = 2,
   AQ_ST_CLOCK_ESTIMATED = 3,
   AQ_ST_CLOCK_CLOUD = 4,
+  AQ_ST_CLOCK_NTP = 5,
 } aq_st_clock_src;
 
 // loop가 매번 채워 넘기는 우리 쪽 상태 (SDK 태스크가 복사본을 읽음)
@@ -117,7 +118,14 @@ int aq_st_port_peek_server_time(uint32_t now_ms, uint32_t* epoch_now);
 void aq_st_port_clear_server_time(void);
 int aq_st_port_server_time_again(void);      // 같은 시도에서 또 거절됨 (오류)
 uint32_t aq_st_port_server_time_taken(void);  // 받은 횟수 (부팅 뒤)
-// SDK가 보는 시각 (iot_bsp_system_get_time_in_sec): 받은 서버 시각 > 우리 시계(빌드 날짜 이후일 때) > 빌드 날짜 + 켠 뒤 초
+// 일부러 오래된 시각 (exp/st-ntp 규칙 3): NTP가 안 되고 우리 시각이 확정이 아닐 때 그 직결 시작에서 한 번만.
+// SDK에 이 시각을 보여 줘 서버가 expired.jwt + currentTime을 주게 함. 우리 시계·화면은 안 바꿈.
+// 서버 시각을 받거나(offer), 접속되거나(src/st CLOUD_CONNECTED가 clear), 시작 실패·시간 초과로 loop가 지우면 끝
+// → 두 번째부터는 아는 시각. arm(직결 시작)은 건드리지 않음 (시작 직전에 켜 둔 것)
+void aq_st_port_set_fake_time(uint32_t fake_epoch);
+void aq_st_port_clear_fake_time(void);
+int aq_st_port_fake_time_active(void);
+// SDK가 보는 시각 (iot_bsp_system_get_time_in_sec): 받은 서버 시각 > 일부러 오래된 시각 > 우리 시계(빌드 날짜 이후일 때) > 빌드 날짜 + 켠 뒤 초
 uint32_t aq_st_port_sdk_time(uint32_t our_epoch, uint32_t build_epoch, uint32_t now_ms);
 int32_t aq_st_port_server_skew_s(void);  // 기록 없으면 0
 uint32_t aq_st_port_server_time_count(void);
