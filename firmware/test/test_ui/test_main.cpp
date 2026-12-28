@@ -1093,6 +1093,7 @@ void test_log_row_text() {
   sameText("시각 맞춤 (허브), 전 모름", LogKind::Clock, 0, 0);
   sameText("시각 맞춤 (화면), 전 12-26 14:05", LogKind::Clock, 1, 1798261533u);
   sameText("시각 맞춤 (서버), 전 모름", LogKind::Clock, 3, 0);  // SmartThings 서버 (직결)
+  sameText("시각 맞춤 (NTP), 전 12-26 14:05", LogKind::Clock, 4, 1798261533u);
   sameText("추정 시각으로 시작", LogKind::Clock, 2, 0);
   sameText("기록 중지", LogKind::Pause, 0, 0);
   sameText("기록 재시작", LogKind::Resume, 0, 0);
