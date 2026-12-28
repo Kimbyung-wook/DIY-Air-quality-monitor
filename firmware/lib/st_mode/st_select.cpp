@@ -60,6 +60,8 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
                      ? Direct::Paused
                      : Direct::Off;
     if (started && (in.run == Run::Deleted || in.run == Run::Failed)) st_.direct = Direct::Error;
+    // 자동에서 허브를 쓰며 쉬는 중: 등록 값이 없으면 '등록 필요' (화면이 '준비됨'과 구별, Off는 등록 값이 있을 때만)
+    if (!started && in.mode == kAuto && !in.cred_ok) st_.direct = Direct::NeedCred;
   } else if (started) {
     switch (in.run) {
       case Run::Connected: st_.direct = in.wifi_up ? Direct::Connected : Direct::NoWifi; break;

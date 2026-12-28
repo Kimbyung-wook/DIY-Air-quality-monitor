@@ -171,6 +171,26 @@ void test_auto_hub_ok_stays_hub() {
   TEST_ASSERT_EQUAL(Direct::Off, s.status().direct);
 }
 
+// 자동에서 허브를 쓰며 쉴 때: 등록 값 없으면 NeedCred, 있으면 Off. 허브만 고르면 늘 Off
+void test_auto_idle_shows_cred() {
+  Selector s;
+  Inputs in = ready(ui::kStModeAuto);
+  Hub h;
+  h.poll(0);
+  h.into(in, 1000);
+  in.cred_ok = false;
+  TEST_ASSERT_FALSE(s.tick(1000, in).start);
+  TEST_ASSERT_EQUAL(Direct::NeedCred, s.status().direct);
+  TEST_ASSERT_EQUAL(Path::Hub, s.status().path);
+  in.cred_ok = true;
+  s.tick(2000, in);
+  TEST_ASSERT_EQUAL(Direct::Off, s.status().direct);
+  in.mode = ui::kStModeHub;
+  in.cred_ok = false;
+  s.tick(3000, in);
+  TEST_ASSERT_EQUAL(Direct::Off, s.status().direct);
+}
+
 // 자동: Wi-Fi가 이어진 채 10분 폴링 없음 → 직결. Wi-Fi 없을 땐 세지 않음
 void test_auto_engages_after_quiet() {
   Selector s;
@@ -350,6 +370,7 @@ int main(int, char**) {
   RUN_TEST(test_retry_backoff);
   RUN_TEST(test_heap_threshold);
   RUN_TEST(test_auto_hub_ok_stays_hub);
+  RUN_TEST(test_auto_idle_shows_cred);
   RUN_TEST(test_auto_engages_after_quiet);
   RUN_TEST(test_auto_quiet_counts_from_last_poll);
   RUN_TEST(test_auto_returns_to_hub_and_pauses);
