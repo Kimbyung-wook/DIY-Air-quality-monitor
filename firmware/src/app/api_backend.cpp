@@ -7,6 +7,7 @@
 
 #include "evlog_bridge.h"
 #include "info_bridge.h"
+#include "app/clock_drift_ctl.h"
 #include "app/ota_guard_ctl.h"
 #include "net/net.h"
 #include "net_logic.h"  // resetReasonKey
@@ -22,6 +23,7 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->boot_count = boot_.boot_count;
   x->brownout_count = boot_.brownout_count;
   x->watchdog_count = boot_.watchdog_count;
+  clockDriftInfo(x);
   x->ota_slot = otaSlot();
   x->ota_pending = otaPending();
   x->ota_previous = otaRecord().previous;
@@ -64,6 +66,7 @@ api::FrcStart ApiBackend::runFrc(int ppm) {
 
 bool ApiBackend::onHubTime(uint32_t epoch) {
   const bool set = netio::setClockFromHub(epoch);
+  app::clockDriftHubSample(epoch);  // 맞추지 않은 표본(5초 안)도 시계 밀림 학습에 씀
   // 시계가 이미 맞아도 세정 기록 쪽에는 알림 (시각 전 세정의 일시를 거꾸로 채움, DES-SEN-05)
   hub_.setClock(netio::epochNow(), millis());
   return set;

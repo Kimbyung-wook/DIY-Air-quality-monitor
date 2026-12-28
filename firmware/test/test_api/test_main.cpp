@@ -326,6 +326,25 @@ void test_status_temp_source_values() {
   }
 }
 
+// 시계 밀림 학습 (사용자 2026-12-28): "clock":{"drift_ppm","learned_h","segment_h","samples"}
+void test_info_clock_drift() {
+  ui::Snapshot s;
+  InfoExtra x;
+  x.clock_drift_valid = true;
+  x.clock_drift_ppm = -12.84f;
+  x.clock_learned_h = 96.04f;
+  x.clock_segment_h = 5.26f;
+  x.clock_samples = 6;
+  static char buf[Service::kBufSize];
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  JsonDocument d;
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_FLOAT(-12.8f, d["clock"]["drift_ppm"].as<float>());
+  TEST_ASSERT_EQUAL_FLOAT(96.0f, d["clock"]["learned_h"].as<float>());
+  TEST_ASSERT_EQUAL_FLOAT(5.3f, d["clock"]["segment_h"].as<float>());
+  TEST_ASSERT_EQUAL(6, d["clock"]["samples"].as<int>());
+}
+
 void test_info_has_supply_and_reset_reason() {
   FakeBackend b;
   Service s(&b);
@@ -340,6 +359,8 @@ void test_info_has_supply_and_reset_reason() {
   TEST_ASSERT_TRUE(d["ota"]["pending"].as<bool>());
   TEST_ASSERT_EQUAL_STRING("0.4.1-b130", d["ota"]["previous"]);
   TEST_ASSERT_EQUAL_STRING("", d["ota"]["reverted"]);
+  TEST_ASSERT_TRUE(d["clock"]["drift_ppm"].isNull());  // 배운 값 없음
+  TEST_ASSERT_EQUAL_FLOAT(0, d["clock"]["learned_h"].as<float>());
   TEST_ASSERT_EQUAL_STRING("1a2b", d["device_id"]);
   TEST_ASSERT_EQUAL_STRING("aqmon-1a2b", d["hostname"]);
   TEST_ASSERT_EQUAL_STRING("SCD41", d["scd41_variant"]);
@@ -1289,6 +1310,10 @@ void test_info_worst_case_fits_buffer() {
   x.remote_left_s = UINT32_MAX;
   x.ota_slot = "app0";
   x.ota_previous = x.ota_reverted = "12345678901234567890123";
+  x.clock_drift_valid = true;  // 시계 밀림 학습: 가장 긴 숫자
+  x.clock_drift_ppm = -99.95f;
+  x.clock_learned_h = x.clock_segment_h = 3.4e7f;
+  x.clock_samples = UINT16_MAX;
   for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
 
   static char buf[Service::kBufSize];
@@ -1671,6 +1696,7 @@ int main(int, char**) {
   RUN_TEST(test_status_json_matches_schema);
   RUN_TEST(test_status_temp_source_values);
   RUN_TEST(test_info_has_supply_and_reset_reason);
+  RUN_TEST(test_info_clock_drift);
   RUN_TEST(test_protected_routes_need_token);
   RUN_TEST(test_settings_partial_update);
   RUN_TEST(test_settings_wifi_hub_enabled);

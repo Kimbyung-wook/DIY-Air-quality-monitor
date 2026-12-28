@@ -282,6 +282,11 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   ota["pending"] = x.ota_pending;
   ota["previous"] = x.ota_previous;
   ota["reverted"] = x.ota_reverted;
+  JsonObject ck = o["clock"].to<JsonObject>();  // 시계 밀림 학습 (사용자 2026-12-28)
+  num(ck, "drift_ppm", x.clock_drift_valid ? x.clock_drift_ppm : NAN, 1);
+  num(ck, "learned_h", x.clock_learned_h, 1);
+  num(ck, "segment_h", x.clock_segment_h, 1);
+  ck["samples"] = x.clock_samples;
   o["time_synced"] = s.time_synced;
   o["time_estimated"] = s.time_estimated;
   // 추정이어도 epoch를 넣음 (드라이버는 epoch를 안 읽고 time_synced만 봄, edge-driver init.lua). time_estimated로 구별

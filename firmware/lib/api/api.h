@@ -212,6 +212,12 @@ struct InfoExtra {
   bool remote_allowed = false;
   uint8_t remote_active = 0;  // 1 << remote::Hold
   uint32_t remote_left_s = 0;
+  // 시계 밀림 학습 (사용자 2026-12-28): "clock":{"drift_ppm" (배운 값 없으면 null),"learned_h","segment_h","samples"}
+  bool clock_drift_valid = false;
+  float clock_drift_ppm = 0;    // 단조 시계 오차 (+ 빠름 / − 느림), 이만큼 보정 중
+  float clock_learned_h = 0;    // 배운 구간 시간 합
+  float clock_segment_h = 0;    // 지금 모으는 구간 길이
+  uint16_t clock_samples = 0;   // 지금 구간 표본 수
   // OTA 자동 복구 (사용자 2026-12-28): "ota":{"slot","pending","previous","reverted"}
   const char* ota_slot = "";      // 지금 도는 앱 칸 "app0"/"app1"
   bool ota_pending = false;       // 새 펌웨어 확인 전 (문제가 있으면 이전으로 돌아감)
