@@ -212,12 +212,16 @@ struct InfoExtra {
   bool remote_allowed = false;
   uint8_t remote_active = 0;  // 1 << remote::Hold
   uint32_t remote_left_s = 0;
-  // 시계 밀림 학습 (사용자 2026-12-28): "clock":{"drift_ppm" (배운 값 없으면 null),"learned_h","segment_h","samples"}
+  // 시계 밀림 학습 (사용자 2026-12-28): "clock":{"drift_ppm" (배운 값 없으면 null),"learned_h","segment_h","samples",
+  //   "segment_ppm","segment_err_ppm" (지금 구간, 모르면 null)}
   bool clock_drift_valid = false;
   float clock_drift_ppm = 0;    // 단조 시계 오차 (+ 빠름 / − 느림), 이만큼 보정 중
   float clock_learned_h = 0;    // 배운 구간 시간 합
   float clock_segment_h = 0;    // 지금 모으는 구간 길이
   uint16_t clock_samples = 0;   // 지금 구간 표본 수
+  bool clock_segment_known = false;  // 지금 구간 기울기·불확도를 앎 (표본 3개 이상)
+  float clock_segment_ppm = 0;       // 지금 구간만의 ppm (NTP 실측과 비교용)
+  float clock_segment_err_ppm = 0;   // 그 불확도 (1σ)
   // OTA 자동 복구 (사용자 2026-12-28): "ota":{"slot","pending","previous","reverted"}
   const char* ota_slot = "";      // 지금 도는 앱 칸 "app0"/"app1"
   bool ota_pending = false;       // 새 펌웨어 확인 전 (문제가 있으면 이전으로 돌아감)
@@ -320,6 +324,9 @@ class Backend {
   virtual FrcStart runFrc(int ppm) = 0;
   // /api/status를 누가 읽었는지 (허브 연결 표시)
   virtual void onStatusPolled(const char* remote_ip) { (void)remote_ip; }
+  // 시계 밀림 빨리 배우기 (사용자 2026-12-28): true면 이 주소의 GET /api/status에 hub_registered=false
+  //   → 드라이버가 약 60초 간격으로 다시 구독하며 허브 시각을 줌. 구독한 허브 주소에만 (웹 화면·PC는 사실대로)
+  virtual bool wantHubTime(const char* remote_ip) { (void)remote_ip; return false; }
   // 허브가 /api/subscribe로 준 시각 (DEC-NET-02). 맞췄으면 true
   virtual bool onHubTime(uint32_t epoch) {
     (void)epoch;

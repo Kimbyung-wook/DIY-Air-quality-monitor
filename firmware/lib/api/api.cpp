@@ -287,6 +287,8 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   num(ck, "learned_h", x.clock_learned_h, 1);
   num(ck, "segment_h", x.clock_segment_h, 1);
   ck["samples"] = x.clock_samples;
+  num(ck, "segment_ppm", x.clock_segment_known ? x.clock_segment_ppm : NAN, 1);
+  num(ck, "segment_err_ppm", x.clock_segment_known ? x.clock_segment_err_ppm : NAN, 1);
   o["time_synced"] = s.time_synced;
   o["time_estimated"] = s.time_estimated;
   // 추정이어도 epoch를 넣음 (드라이버는 epoch를 안 읽고 time_synced만 봄, edge-driver init.lua). time_estimated로 구별
@@ -965,7 +967,9 @@ Response Service::handle(const Request& q) {
       ui::Snapshot s;
       b_->snapshot(&s);
       if (!q.viewer) b_->onStatusPolled(q.remote_ip);
-      return json(200, buildStatus(s, b_->config().hub_host[0] != '\0', buf_, sizeof buf_));
+      // 구독은 그대로, 허브에게만 '구독 없음'이라 답해 시각을 자주 받음 (시계 밀림 빨리 배우기)
+      const bool registered = b_->config().hub_host[0] != '\0' && !(!q.viewer && b_->wantHubTime(q.remote_ip));
+      return json(200, buildStatus(s, registered, buf_, sizeof buf_));
     }
     case Route::Info: {
       ui::Snapshot s;
@@ -1064,7 +1068,9 @@ Response Service::handle(const Request& q) {
       cfg::Config c = b_->config();
       uint32_t epoch = 0;
       if (!parseSubscribe(q.body, c.hub_host, &c.hub_port, &epoch, err, sizeof err)) return error(400, err);
-      b_->applyConfig(c, true);
+      // 같은 주소로 다시 구독이면 설정을 안 건드림 (NVS 쓰기 없음: 빨리 배우기 동안 약 60초마다 옴)
+      const cfg::Config& old = b_->config();
+      if (strcmp(old.hub_host, c.hub_host) != 0 || old.hub_port != c.hub_port) b_->applyConfig(c, true);
       const bool set = epoch != 0 && b_->onHubTime(epoch);
       JsonDocument doc;
       doc["ok"] = true;

@@ -107,6 +107,11 @@ bool ApiBackend::evLog(bool has_from, uint32_t from, api::EvLogPage* p) {
   return true;
 }
 
+bool ApiBackend::wantHubTime(const char* ip) {
+  const cfg::Config& c = settings_.config();
+  return c.hub_host[0] != '\0' && strcmp(ip, c.hub_host) == 0 && app::clockDriftWantHubTime();
+}
+
 void ApiBackend::onStatusPolled(const char* ip) {
   const cfg::Config& c = settings_.config();
   if (c.hub_host[0] == '\0' || strcmp(ip, c.hub_host) == 0) hub_link_.onPoll(millis());

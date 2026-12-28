@@ -15,12 +15,13 @@ drift::Learner g_learn;
 int64_t g_last_us = 0;     // 마지막 보정 때 단조 시계
 double g_pending_s = 0;    // 아직 안 넘긴 보정 (1ms 미만)
 uint32_t g_last_ms = 0;
+bool g_fast = true;  // 빨리 배우기 끝 알림 한 번
 constexpr uint32_t kPollMs = 60000;
 
 double monoS() { return esp_timer_get_time() / 1e6; }
 
 void save() {
-  const drift::Learned& l = g_learn.learned();
+  const drift::Learned l = g_learn.learned();  // 확정 + 진행 중 구간 (다음 부팅은 새 구간만 더함)
   Preferences p;
   if (!p.begin("aqdrift", false)) return;
   p.putBool("valid", l.valid);
@@ -53,9 +54,13 @@ void clockDriftBegin() {
 void clockDriftHubSample(uint32_t epoch) {
   if (!util::epochValid(epoch)) return;
   // 허브 os.time()은 내림한 정수 초 → 가운데 +0.5 (기울기에는 상관없음)
-  if (g_learn.add(drift::Source::Hub, monoS(), epoch + 0.5, drift::kHubPrecisionS)) {
-    const drift::Learned& l = g_learn.learned();
-    Serial.printf("[time] 시계 밀림 배움: %.1f ppm (배운 %.0f시간)\n", l.ppm, l.learned_h);
+  const bool was = g_learn.learned().valid;
+  g_learn.add(drift::Source::Hub, monoS(), epoch + 0.5, drift::kHubPrecisionS);
+  const drift::Learned l = g_learn.learned();
+  if (l.valid && !was) Serial.printf("[time] 시계 밀림 처음 배움: %.1f ppm\n", l.ppm);  // 표본마다 줄을 쌓지 않음
+  if (g_fast && !g_learn.fastWanted(monoS())) {
+    g_fast = false;
+    Serial.printf("[time] 시계 밀림 빨리 배우기 끝: %.1f ppm\n", l.ppm);
   }
 }
 
@@ -65,7 +70,7 @@ void clockDriftPoll(uint32_t now_ms) {
   const int64_t us = esp_timer_get_time();
   const double dt = (us - g_last_us) / 1e6;
   g_last_us = us;
-  const drift::Learned& l = g_learn.learned();
+  const drift::Learned l = g_learn.learned();
   if (l.valid && netio::epochNow() != 0) {  // 시각을 모르면 고칠 것도 없음 (꺼져 있던 시간은 대상 아님)
     g_pending_s += drift::correctionS(l.ppm, dt);
     if (g_pending_s >= 0.001 || g_pending_s <= -0.001) {
@@ -85,9 +90,18 @@ void clockDriftPoll(uint32_t now_ms) {
   if (g_learn.saveDue(us / 1e6)) save();
 }
 
+bool clockDriftWantHubTime() { return g_learn.fastWanted(monoS()); }
+
+void clockDriftSaveNow() {
+  if (g_learn.changedSinceSave()) save();
+}
+
 void clockDriftInfo(api::InfoExtra* x) {
-  const drift::Learned& l = g_learn.learned();
+  const drift::Learned l = g_learn.learned();
   const drift::SegmentView v = g_learn.segment();
+  x->clock_segment_known = v.n >= 3;  // 불확도는 표본 3개부터
+  x->clock_segment_ppm = static_cast<float>(v.ppm);
+  x->clock_segment_err_ppm = static_cast<float>(v.sigma_ppm);
   x->clock_drift_valid = l.valid;
   x->clock_drift_ppm = l.ppm;
   x->clock_learned_h = l.learned_h;

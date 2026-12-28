@@ -28,6 +28,7 @@ class ApiBackend : public api::Backend {
   void info(api::InfoExtra* x) override;
   const cfg::Config& config() override { return settings_.config(); }
   void applyConfig(const cfg::Config& c, bool flush) override { settings_.change(c, flush); }
+  bool wantHubTime(const char* remote_ip) override;
   api::FrcStart runFrc(int ppm) override;
   bool onHubTime(uint32_t epoch) override;
   void onPaired(const char* ip) override;

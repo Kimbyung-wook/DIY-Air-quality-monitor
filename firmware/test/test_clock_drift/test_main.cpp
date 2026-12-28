@@ -48,6 +48,28 @@ struct Sim {
     advance(30);
     mono = 0.5;
   }
+  // 기기 흉내 (clock_drift_ctl): 표본마다 saveDue면 NVS에 씀, 전원 끊김 = 저장 값으로 새 Learner
+  Learned nvs;
+  int writes = 0;
+  void deviceRun(double hours) {
+    const double end = t + hours * 3600;
+    while (t < end) {
+      advance(3600 + (rnd() - 0.5) * 120);
+      hubSample();
+      if (L.saveDue(mono)) {
+        nvs = L.learned();
+        L.saved(mono);
+        ++writes;
+      }
+    }
+  }
+  void powerCut() {
+    advance(600);
+    mono = 0.5;
+    L = Learner();
+    L.begin(nvs);
+    L.saved(mono);
+  }
 };
 }  // namespace
 
@@ -64,7 +86,7 @@ void test_learns_from_one_second_samples() {
   TEST_ASSERT_TRUE(s.L.learned().valid);
   TEST_ASSERT_FLOAT_WITHIN(2.0, -12.8, s.L.learned().ppm);
   s.run(24 * 6);
-  TEST_ASSERT_FLOAT_WITHIN(1.0, -12.8, s.L.learned().ppm);
+  TEST_ASSERT_FLOAT_WITHIN(1.5, -12.8, s.L.learned().ppm);  // 진행 중 구간도 들어가 ±1ppm 안팎 흔들림
   TEST_ASSERT_TRUE(s.L.learned().learned_h > 140);
 }
 
@@ -200,6 +222,169 @@ void test_error_over_seeds() {
   TEST_ASSERT_TRUE(worst[2] < 1.5);
 }
 
+// 진행 중 구간도 바로 씀: 20시간 켜 두고 전원을 빼도 값이 남음 (PM 검토 2026-12-28)
+void test_power_cut_after_20h_keeps_value() {
+  Sim s;
+  s.deviceRun(20);
+  TEST_ASSERT_TRUE(s.L.learned().valid);
+  TEST_ASSERT_FALSE(s.L.committed().valid);  // 아직 닫힌 구간은 없음
+  TEST_ASSERT_TRUE(s.nvs.valid);             // 그래도 저장됨
+  s.powerCut();
+  TEST_ASSERT_TRUE(s.L.learned().valid);     // 다음 부팅에 바로 보정
+  TEST_ASSERT_FLOAT_WITHIN(5.0, -12.8, s.L.learned().ppm);
+  TEST_ASSERT_TRUE(s.writes <= 3);
+}
+
+void test_power_cut_after_47h() {
+  Sim s;
+  s.deviceRun(47);
+  s.powerCut();
+  TEST_ASSERT_TRUE(s.L.learned().valid);
+  TEST_ASSERT_FLOAT_WITHIN(2.5, -12.8, s.L.learned().ppm);
+  TEST_ASSERT_TRUE(s.L.learned().learned_h > 30);
+}
+
+// 48시간에 구간을 닫아도 쓰는 값이 튀지 않음
+void test_no_jump_at_commit() {
+  Sim s;
+  s.run(47);
+  double prev = s.L.learned().ppm;
+  double worst = 0;
+  for (int i = 0; i < 4; ++i) {
+    s.run(1);
+    const double now = s.L.learned().ppm;
+    if (fabs(now - prev) > worst) worst = fabs(now - prev);
+    prev = now;
+  }
+  TEST_ASSERT_TRUE(s.L.committed().valid);  // 닫힘
+  TEST_ASSERT_TRUE(worst < 0.5);
+}
+
+// 같은 구간을 두 번 세지 않음: 표본을 더해도 확정 값은 그대로, 쓰는 값은 매번 확정 + 진행 중으로 다시 계산
+void test_no_double_count() {
+  Sim s;
+  s.run(20);
+  const Learned a = s.L.learned();
+  const Learned c = s.L.committed();
+  TEST_ASSERT_FALSE(c.valid);
+  for (int i = 0; i < 5; ++i) TEST_ASSERT_EQUAL_FLOAT(a.ppm, s.L.learned().ppm);  // 같은 상태면 같은 값
+  // 재부팅 뒤: 저장 값(20시간 포함) + 새 구간만. learned_h가 두 번 더해지지 않음
+  s.nvs = a;
+  s.powerCut();
+  TEST_ASSERT_EQUAL_FLOAT(a.learned_h, s.L.learned().learned_h);
+  s.run(20);
+  TEST_ASSERT_FLOAT_WITHIN(1.5, a.learned_h + 20, s.L.learned().learned_h);
+}
+
+// 쓰기 횟수: 30일 연속, 30일 동안 20시간마다 전원 끊김
+void test_write_count_limits() {
+  Sim s;
+  s.deviceRun(24 * 30);
+  char msg[64];
+  snprintf(msg, sizeof msg, "30일 연속 쓰기 %d번", s.writes);
+  TEST_MESSAGE(msg);
+  TEST_ASSERT_TRUE(s.writes <= 6 + 30);  // 불확도 좋아짐 몇 번 + 하루 한 번 이하
+  Sim c;
+  for (int d = 0; d < 36; ++d) {
+    c.deviceRun(20);
+    c.powerCut();
+  }
+  snprintf(msg, sizeof msg, "20시간마다 끊김 36번 쓰기 %d번", c.writes);
+  TEST_MESSAGE(msg);
+  TEST_ASSERT_TRUE(c.writes <= 36 * 3);
+  TEST_ASSERT_FLOAT_WITHIN(2.0, -12.8, c.L.learned().ppm);
+}
+
+// 빨리 배우기 (60~90초 표본, 지연 평균 약 70ms): 불확도가 실제 오차보다 작게 나오지 않음, 약 8~10시간에 그만
+namespace {
+struct Fast {
+  Learner L;
+  double t = 1.8e9, mono = 0, ppm = 0;
+  int samples = 0;
+  void adv(double dt) { t += dt; mono += dt * (1 + ppm * 1e-6); }
+  void sample() {
+    adv(60 + rnd() * 30);
+    const double ref = floor(t);
+    adv(0.02 - log(1 - rnd()) * 0.05);
+    L.add(Source::Hub, mono, ref + 0.5, kHubPrecisionS);
+    ++samples;
+  }
+  void runHours(double h) {
+    const double end = t + h * 3600;
+    while (t < end) sample();
+  }
+};
+}  // namespace
+
+void test_fast_sigma_is_honest() {
+  const double hours[3] = {4, 6, 8};
+  for (int k = 0; k < 3; ++k) {
+    double se = 0, ss = 0;
+    int over3 = 0;
+    const int N = 120;
+    for (int seed = 1; seed <= N; ++seed) {
+      g_rng = seed * 104729u;
+      Fast f;
+      f.ppm = -40 + 80 * rnd();
+      f.t += rnd() * 1000;
+      f.runHours(hours[k]);
+      const SegmentView v = f.L.segment();
+      const double e = v.ppm - f.ppm;
+      se += e * e;
+      ss += v.sigma_ppm;
+      if (fabs(e) > 3 * v.sigma_ppm) ++over3;
+    }
+    const double rms = sqrt(se / N), sig = ss / N;
+    char msg[96];
+    snprintf(msg, sizeof msg, "60초 표본 %.0f시간: 실제 RMS %.2f ppm, 알린 σ 평균 %.2f ppm, 3σ 밖 %d/%d", hours[k], rms, sig, over3, N);
+    TEST_MESSAGE(msg);
+    TEST_ASSERT_TRUE(sig >= rms * 0.9);  // 낙관하지 않음
+    TEST_ASSERT_TRUE(over3 <= N / 20);
+  }
+}
+
+void test_fast_mode_stops_and_skips_next_boot() {
+  g_rng = 4242;
+  Fast f;
+  f.ppm = -12.8;
+  TEST_ASSERT_TRUE(f.L.fastWanted(f.mono));
+  double stop_h = -1;
+  while (f.t - 1.8e9 < 24 * 3600 && stop_h < 0) {
+    f.sample();
+    if (!f.L.fastWanted(f.mono)) stop_h = (f.t - 1.8e9) / 3600;
+  }
+  char msg[64];
+  snprintf(msg, sizeof msg, "빨리 배우기 끝 %.1f시간, %.1f ppm", stop_h, f.L.learned().ppm);
+  TEST_MESSAGE(msg);
+  TEST_ASSERT_TRUE(stop_h > 4 && stop_h < 12);
+  TEST_ASSERT_FLOAT_WITHIN(4.0, -12.8, f.L.learned().ppm);
+  // 저장 → 다음 부팅: 이미 좋은 값이면 요청 안 함
+  Learner n;
+  n.begin(f.L.learned());
+  TEST_ASSERT_FALSE(n.fastWanted(1));
+  // 상한: 24시간
+  Learner m;
+  TEST_ASSERT_TRUE(m.fastWanted(kFastMaxS - 1));
+  TEST_ASSERT_FALSE(m.fastWanted(kFastMaxS));
+}
+
+// 60초 표본 3000개 (약 62시간): 뜀 판정이 잘못 걸리지 않고, double 누적 정밀도로 값이 맞음
+void test_many_samples_no_false_jump() {
+  g_rng = 777;
+  Fast f;
+  f.ppm = 31.7;
+  for (int i = 0; i < 3000; ++i) {
+    f.sample();
+    if (f.L.segment().n == 1 && i > 0) {
+      // 48시간에 닫힌 것만 새 구간 (그 밖이면 뜀 판정이 잘못 걸림)
+      TEST_ASSERT_TRUE(f.mono > 47.9 * 3600);
+    }
+  }
+  TEST_ASSERT_TRUE(f.L.committed().valid);
+  TEST_ASSERT_FLOAT_WITHIN(1.0, 31.7, f.L.learned().ppm);
+  TEST_ASSERT_FLOAT_WITHIN(1.0, 48, f.L.committed().learned_h);
+}
+
 void test_correction_sign() {
   // 단조 시계가 −12.8ppm (느림) → 하루에 약 +1.106초 더해야 함
   TEST_ASSERT_FLOAT_WITHIN(0.001, 1.106, correctionS(-12.8, 86400));
@@ -221,6 +406,14 @@ int main() {
   RUN_TEST(test_saved_value_mixes_slowly);
   RUN_TEST(test_save_rules);
   RUN_TEST(test_error_over_seeds);
+  RUN_TEST(test_power_cut_after_20h_keeps_value);
+  RUN_TEST(test_power_cut_after_47h);
+  RUN_TEST(test_no_jump_at_commit);
+  RUN_TEST(test_no_double_count);
+  RUN_TEST(test_write_count_limits);
+  RUN_TEST(test_fast_sigma_is_honest);
+  RUN_TEST(test_fast_mode_stops_and_skips_next_boot);
+  RUN_TEST(test_many_samples_no_false_jump);
   RUN_TEST(test_correction_sign);
   return UNITY_END();
 }

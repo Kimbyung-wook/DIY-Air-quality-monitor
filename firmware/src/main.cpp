@@ -547,6 +547,7 @@ void pollClockSave(uint32_t now) {
 void saveClockNow() {  // 메뉴 재부팅·OTA 끝·포털 저장 재시작 직전
   g_clock_saver.force();
   pollClockSave(millis());
+  app::clockDriftSaveNow();  // 시계 밀림 학습 값도 (바뀌었으면)
 }
 
 void onClockSet(uint32_t before, uint32_t after, net::ClockSource src) {

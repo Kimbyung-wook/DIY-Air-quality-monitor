@@ -42,43 +42,64 @@ SegmentView Learner::segment() const {
     v.ppm = -b / (1 + b) * 1e6;
     v.sigma_ppm = n_ > 2 ? sb * 1e6 : 0;
   }
+  double p, sp;
+  v.usable = usable(&p, &sp);
   return v;
 }
 
-bool Learner::learnFrom(double ppm, double sigma_ppm, double span_s) {
+bool Learner::merge(Learned* l, double ppm, double sigma_ppm, double span_s) {
   if (fabs(ppm) > kMaxPpm) return false;
   const double s = sigma_ppm < kFloorSigmaPpm ? kFloorSigmaPpm : sigma_ppm;
   const double w = 1.0 / (s * s);
-  if (!l_.valid) {
-    l_.valid = true;
-    l_.ppm = static_cast<float>(ppm);
-    l_.weight = static_cast<float>(w > kMaxWeight ? kMaxWeight : w);
+  if (!l->valid) {
+    l->valid = true;
+    l->ppm = static_cast<float>(ppm);
+    l->weight = static_cast<float>(w > kMaxWeight ? kMaxWeight : w);
   } else {
-    double wo = l_.weight;
+    double wo = l->weight;
     const double k = w / (wo + w);
-    l_.ppm = static_cast<float>(l_.ppm + k * (ppm - l_.ppm));
+    l->ppm = static_cast<float>(l->ppm + k * (ppm - l->ppm));
     wo += w;
-    l_.weight = static_cast<float>(wo > kMaxWeight ? kMaxWeight : wo);
+    l->weight = static_cast<float>(wo > kMaxWeight ? kMaxWeight : wo);
   }
-  l_.learned_h += static_cast<float>(span_s / 3600.0);
+  l->learned_h += static_cast<float>(span_s / 3600.0);
   return true;
 }
 
-bool Learner::close() {
-  bool changed = false;
+bool Learner::usable(double* ppm, double* sigma_ppm) const {
   double b = 0, sb = 0;
-  if (n_ >= kMinSamples && last_x_ >= kMinSpanS && fit(&b, &sb)) {
-    const double ppm = -b / (1 + b) * 1e6, sp = sb * 1e6;
-    if (sp <= kMaxSigmaPpm) changed = learnFrom(ppm, sp, last_x_);
-  }
+  if (n_ < kMinSamples || last_x_ < kMinSpanS || !fit(&b, &sb)) return false;
+  *ppm = -b / (1 + b) * 1e6;
+  *sigma_ppm = sb * 1e6;
+  return *sigma_ppm <= kMaxSigmaPpm && fabs(*ppm) <= kMaxPpm;
+}
+
+Learned Learner::learned() const {
+  Learned e = l_;
+  double p, sp;
+  if (usable(&p, &sp)) merge(&e, p, sp, last_x_);
+  return e;
+}
+
+bool Learner::close() {
+  const Learned before = learned();
+  double p, sp;
+  if (usable(&p, &sp)) merge(&l_, p, sp, last_x_);
   reset();
-  return changed;
+  // 닫기 전과 뒤의 쓰는 값은 같음 (진행 중 구간이 이미 들어 있었음) → 확정만 바뀜
+  return before.valid != l_.valid || before.ppm != l_.ppm;
 }
 
 bool Learner::add(Source src, double mono_s, double ref_s, double precision_s) {
   if (src == Source::None || precision_s <= 0) return false;
-  bool changed = false;
-  if (n_ > 0 && (src != src_ || mono_s < x0_ + last_x_)) changed = close();  // 출처 바뀜·단조 시계가 뒤로 (부팅)
+  const Learned before = learned();
+  addSample(src, mono_s, ref_s, precision_s);
+  const Learned after = learned();
+  return before.valid != after.valid || before.ppm != after.ppm;
+}
+
+void Learner::addSample(Source src, double mono_s, double ref_s, double precision_s) {
+  if (n_ > 0 && (src != src_ || mono_s < x0_ + last_x_)) close();  // 출처 바뀜·단조 시계가 뒤로 (부팅)
   const double yv = ref_s - mono_s;
   if (n_ > 0) {
     const double x = mono_s - x0_;
@@ -95,7 +116,7 @@ bool Learner::add(Source src, double mono_s, double ref_s, double precision_s) {
     const double gap = x - last_x_;
     const double allow = kJumpS + kMaxPpm * 1e-6 * gap + 2 * precision_s;
     if (fabs((yv - y0_) - pred) > allow) {
-      changed = close() || changed;  // 시각이 뜀: 앞 구간까지만, 이 표본부터 새 구간
+      close();  // 시각이 뜀: 앞 구간까지만, 이 표본부터 새 구간
     }
   }
   if (n_ == 0) {
@@ -116,8 +137,7 @@ bool Learner::add(Source src, double mono_s, double ref_s, double precision_s) {
   if (precision_s > prec_) prec_ = precision_s;
   if (last_x_ >= kCommitSpanS) {
     // 길게 이어진 구간: 배우고 이 표본에서 새로 시작 (끝 표본을 새 구간 첫 표본으로)
-    const bool c = close();
-    changed = c || changed;
+    close();
     src_ = src;
     prec_ = precision_s;
     x0_ = mono_s;
@@ -125,14 +145,32 @@ bool Learner::add(Source src, double mono_s, double ref_s, double precision_s) {
     n_ = 1;
     last_x_ = 0;
   }
-  return changed;
 }
 
 bool Learner::saveDue(double mono_s) const {
-  if (!l_.valid) return false;
+  const Learned e = learned();
+  if (!e.valid) return false;
   if (!saved_any_ || !saved_.valid) return true;  // 처음 배운 값은 바로 (부르는 쪽이 begin 때 saved()로 불러온 값을 알려 줌)
-  if (mono_s - saved_at_s_ < kSaveGapS) return false;
-  return fabs(l_.ppm - saved_.ppm) >= kSaveChangePpm;
+  const double gap = mono_s - saved_at_s_;
+  if (gap >= kSaveBetterGapS && e.weight >= saved_.weight * kSaveBetterWeight) return true;  // σ가 크게 좋아짐
+  if (boot_saves_ <= 1 && segment().usable &&  // 이 부팅에서 아직 안 씀 (하루 안에 전원을 빼도 남게)
+      (fabs(e.ppm - saved_.ppm) >= kSaveChangePpm || e.weight >= saved_.weight * kSaveBootWeight))
+    return true;
+  return gap >= kSaveGapS && fabs(e.ppm - saved_.ppm) >= kSaveChangePpm;
+}
+
+bool Learner::fastWanted(double mono_s) const {
+  const double good_w = 1.0 / (kFastStopSigmaPpm * kFastStopSigmaPpm);
+  if (mono_s >= kFastMaxS) return false;
+  if (boot_.valid && boot_.weight >= good_w) return false;  // 이미 배운 보드: 평소대로 1시간 간격
+  const Learned e = learned();
+  return !(e.valid && e.weight >= good_w);
+}
+
+bool Learner::changedSinceSave() const {
+  const Learned e = learned();
+  if (!e.valid) return false;
+  return !saved_any_ || !saved_.valid || e.ppm != saved_.ppm || e.weight != saved_.weight;
 }
 
 }  // namespace drift

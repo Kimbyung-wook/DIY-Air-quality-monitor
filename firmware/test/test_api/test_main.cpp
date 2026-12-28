@@ -76,6 +76,8 @@ class FakeBackend : public Backend {
     return frc;
   }
   void onStatusPolled(const char* ip) override { strcpy(polled_by, ip); }
+  bool want_time = false;  // 시계 밀림 빨리 배우기
+  bool wantHubTime(const char* ip) override { return want_time && strcmp(ip, cfg_.hub_host) == 0; }
   bool onHubTime(uint32_t e) override {
     hub_time = e;
     return true;
@@ -343,6 +345,14 @@ void test_info_clock_drift() {
   TEST_ASSERT_EQUAL_FLOAT(96.0f, d["clock"]["learned_h"].as<float>());
   TEST_ASSERT_EQUAL_FLOAT(5.3f, d["clock"]["segment_h"].as<float>());
   TEST_ASSERT_EQUAL(6, d["clock"]["samples"].as<int>());
+  TEST_ASSERT_TRUE(d["clock"]["segment_ppm"].isNull());  // 표본 3개 전
+  x.clock_segment_known = true;
+  x.clock_segment_ppm = -12.66f;
+  x.clock_segment_err_ppm = 2.04f;
+  TEST_ASSERT_TRUE(buildInfo(s, x, buf, sizeof buf) > 0);
+  TEST_ASSERT_TRUE(deserializeJson(d, buf) == DeserializationError::Ok);
+  TEST_ASSERT_EQUAL_FLOAT(-12.7f, d["clock"]["segment_ppm"].as<float>());
+  TEST_ASSERT_EQUAL_FLOAT(2.0f, d["clock"]["segment_err_ppm"].as<float>());
 }
 
 void test_info_has_supply_and_reset_reason() {
@@ -361,6 +371,7 @@ void test_info_has_supply_and_reset_reason() {
   TEST_ASSERT_EQUAL_STRING("", d["ota"]["reverted"]);
   TEST_ASSERT_TRUE(d["clock"]["drift_ppm"].isNull());  // 배운 값 없음
   TEST_ASSERT_EQUAL_FLOAT(0, d["clock"]["learned_h"].as<float>());
+  TEST_ASSERT_TRUE(d["clock"]["segment_err_ppm"].isNull());
   TEST_ASSERT_EQUAL_STRING("1a2b", d["device_id"]);
   TEST_ASSERT_EQUAL_STRING("aqmon-1a2b", d["hostname"]);
   TEST_ASSERT_EQUAL_STRING("SCD41", d["scd41_variant"]);
@@ -479,6 +490,36 @@ void test_subscribe_and_unsubscribe_flush_immediately() {
   TEST_ASSERT_EQUAL(200, s.handle(req("DELETE", "/api/subscribe", "", kTok)).status);
   TEST_ASSERT_EQUAL_STRING("", b.cfg_.hub_host);
   TEST_ASSERT_EQUAL(0, b.cfg_.hub_port);
+}
+
+// 시계 밀림 빨리 배우기 (사용자 2026-12-28): 허브 주소에만 hub_registered=false, 같은 주소 다시 구독은 설정을 안 건드림
+void test_fast_hub_time_status_and_resubscribe() {
+  FakeBackend b;
+  Service s(&b);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39500,\"time\":1798160000}", kTok)).status);
+  TEST_ASSERT_EQUAL(1, b.applied);
+  b.want_time = true;
+  JsonDocument d;
+  Response r = s.handle(req("GET", "/api/status"));
+  TEST_ASSERT_TRUE(deserializeJson(d, r.body) == DeserializationError::Ok);
+  TEST_ASSERT_FALSE(d["hub_registered"].as<bool>());  // 허브에게만
+  Request other = req("GET", "/api/status");
+  other.remote_ip = "192.168.0.77";  // PC
+  r = s.handle(other);
+  deserializeJson(d, r.body);
+  TEST_ASSERT_TRUE(d["hub_registered"].as<bool>());
+  // 드라이버가 같은 주소로 다시 구독: 시각은 받고 설정(NVS)은 그대로
+  for (int i = 0; i < 3; ++i) {
+    TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39500,\"time\":1798160060}", kTok)).status);
+  }
+  TEST_ASSERT_EQUAL(1, b.applied);
+  TEST_ASSERT_EQUAL_UINT32(1798160060, b.hub_time);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/subscribe", "{\"host\":\"192.168.0.10\",\"port\":39501}", kTok)).status);
+  TEST_ASSERT_EQUAL(2, b.applied);  // 주소가 바뀌면 저장
+  b.want_time = false;
+  r = s.handle(req("GET", "/api/status"));
+  deserializeJson(d, r.body);
+  TEST_ASSERT_TRUE(d["hub_registered"].as<bool>());  // 다 배우면 사실대로
 }
 
 // B11: 허브 연결 끔 → 허브(구독 주소)의 요청·구독·허브 연결은 503 hub_disabled, 다른 주소는 그대로
@@ -1314,6 +1355,9 @@ void test_info_worst_case_fits_buffer() {
   x.clock_drift_ppm = -99.95f;
   x.clock_learned_h = x.clock_segment_h = 3.4e7f;
   x.clock_samples = UINT16_MAX;
+  x.clock_segment_known = true;
+  x.clock_segment_ppm = -3.4e7f;  // 구간이 짧으면 기울기가 클 수 있음
+  x.clock_segment_err_ppm = 3.4e7f;
   for (int i = 0; i < I2cScanLog::kAddrs; ++i) x.i2c_scan.ack[i] = x.i2c_scan.nack[i] = UINT32_MAX;
 
   static char buf[Service::kBufSize];
@@ -1697,6 +1741,7 @@ int main(int, char**) {
   RUN_TEST(test_status_temp_source_values);
   RUN_TEST(test_info_has_supply_and_reset_reason);
   RUN_TEST(test_info_clock_drift);
+  RUN_TEST(test_fast_hub_time_status_and_resubscribe);
   RUN_TEST(test_protected_routes_need_token);
   RUN_TEST(test_settings_partial_update);
   RUN_TEST(test_settings_wifi_hub_enabled);
