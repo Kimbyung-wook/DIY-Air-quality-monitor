@@ -202,7 +202,10 @@ void cmdStart() {
 }
 
 void printTask(const char* name) {
-  TaskHandle_t h = xTaskGetHandle(name);
+  // FreeRTOS 이름은 15자까지. 더 길면 xTaskGetHandle이 assert로 멈춤 ("MQTTSocketListen" 16자, 기기에서 확인 2026-12-28)
+  char key[configMAX_TASK_NAME_LEN];
+  strlcpy(key, name, sizeof key);
+  TaskHandle_t h = xTaskGetHandle(key);
   if (!h) {
     Serial.printf("  스택 여유 %-16s (없음)\n", name);
     return;
