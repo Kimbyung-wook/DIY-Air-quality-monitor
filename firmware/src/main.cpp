@@ -15,6 +15,7 @@
 //
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
 //   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
+#include "st/st_direct.h"  // exp/st-sdk24: AQ_ST_SDK 빌드에서만 내용 있음
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -1054,6 +1055,9 @@ void setup() {
   }
   netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
+#endif
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
   app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
@@ -1076,6 +1080,9 @@ void loop() {
   pollSerial();
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  st_direct::publish(g_snap, now);  // 시작 안 했으면 바로 돌아옴
+#endif
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();
   logSensorAction();

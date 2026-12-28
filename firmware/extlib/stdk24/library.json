@@ -1,0 +1,46 @@
+{
+  "name": "stdk24",
+  "version": "2.4.2",
+  "description": "SmartThings Device SDK (st-device-sdk-c) 2.4.2 subset for capacity experiment (exp/st-sdk24). Upstream 4f713f9, Apache-2.0",
+  "license": "Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": ".",
+    "includeDir": "src/include",
+    "srcFilter": [
+      "-<*>",
+      "+<src/*.c>",
+      "+<src/easysetup/iot_easysetup_st_mqtt.c>",
+      "+<src/easysetup/ble/*.c>",
+      "+<src/easysetup/discovery/advertiser/*.c>",
+      "+<src/mqtt/client/*.c>",
+      "+<src/mqtt/packet/*.c>",
+      "+<src/security/*.c>",
+      "+<src/security/backend/software/*.c>",
+      "+<src/port/bsp/esp32/*.c>",
+      "+<src/port/os/freertos/*.c>",
+      "+<src/port/net/mbedtls/*.c>",
+      "+<src/port/crypto/reference/*.c>",
+      "+<port_aq/*.c>"
+    ],
+    "flags": [
+      "-Iport_aq",
+      "-Iport_aq/cbor_shim/port/include",
+      "-Iport_aq/cbor_shim/tinycbor/src",
+      "-Isrc/include",
+      "-Isrc/include/bsp",
+      "-Isrc/include/os",
+      "-Isrc/include/mqtt/client",
+      "-Isrc/include/mqtt/packet",
+      "-Isrc/include/external",
+      "-Isrc/include/port",
+      "-Isrc/port/net",
+      "-Isrc/port/crypto/reference",
+      "-include iot_common.h",
+      "-Wno-unused-variable",
+      "-Wno-unused-but-set-variable",
+      "-Wno-format"
+    ]
+  }
+}
