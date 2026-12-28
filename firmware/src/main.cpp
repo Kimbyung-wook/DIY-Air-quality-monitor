@@ -997,6 +997,16 @@ void setup() {
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
+#if defined(AQ_NO_CANVAS) && AQ_NO_CANVAS
+  // 실험 (사용자 2026-12-28 "기능시험에 불필요한 것은 제외해볼까?"): 화면 버퍼 76.8KB를 잡지 않음 → 안내 문구만
+  g_lcd.setTextColor(TFT_WHITE);
+  g_lcd.setFont(screen::fontLabel());
+  g_lcd.setTextDatum(lgfx::middle_center);
+  g_lcd.drawString("SmartThings SDK", screen::kWidth / 2, screen::kHeight / 2 - 24);
+  g_lcd.drawString("시험 중", screen::kWidth / 2, screen::kHeight / 2);
+  g_lcd.drawString("웹 화면에서 확인", screen::kWidth / 2, screen::kHeight / 2 + 24);
+  Serial.println("[tft] 화면 버퍼 안 씀 (AQ_NO_CANVAS)");
+#else
   // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 16비트 색(240×320×2 = 150KB)은 PSRAM 있는 보드(옛 S3)만
   g_canvas.setPsram(true);
   g_canvas.setColorDepth(16);
@@ -1008,6 +1018,7 @@ void setup() {
     g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
     Serial.printf("[tft] PSRAM 화면 버퍼 실패 → 8비트 버퍼 %s\n", g_canvas_ok ? "사용" : "도 실패 (화면 안 그림)");
   }
+#endif
 
   delay(300);
   Serial.printf("[aqmon] %s, 리셋 %s (%lu번째 부팅, 저전압 %lu, 워치독 %lu)\n", AQ_FW_VERSION,
