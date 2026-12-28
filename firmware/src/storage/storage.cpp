@@ -361,6 +361,53 @@ size_t openSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
 }
 #endif
 
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+// --- exp/st-sdk24: SmartThings 등록 값 (NVS "aqst"/"cred_e", AES-256-GCM, 설정과 다른 AAD) ---
+namespace {
+const uint8_t kStAad[] = {'a', 'q', 's', 't'};
+}  // namespace
+
+size_t loadStCred(char* out, size_t cap) {
+  Preferences p;
+  if (!p.begin("aqst", true)) return 0;  // 한 번도 안 썼으면 이름공간이 없음
+  uint8_t enc[kStCredMax + kHead];
+  const size_t ne = p.getBytesLength("cred_e");
+  size_t m = 0;
+  if (ne > 0 && ne <= sizeof enc && p.getBytes("cred_e", enc, ne) == ne)
+    m = secure::open(g_aead, g_key, kStAad, sizeof kStAad, enc, ne, reinterpret_cast<uint8_t*>(out), cap);
+  p.end();
+  memset(enc, 0, sizeof enc);
+  return m;
+}
+
+bool saveStCred(const char* in, size_t n) {
+  uint8_t enc[kStCredMax + kHead];
+  if (n == 0 || n > kStCredMax) return false;
+  const size_t e = secure::seal(g_aead, g_key, hwRandom, kStAad, sizeof kStAad, reinterpret_cast<const uint8_t*>(in), n,
+                                enc, sizeof enc);
+  if (e == 0) return false;
+  Preferences p;
+  if (!p.begin("aqst", false)) return false;
+  const bool ok = p.putBytes("cred_e", enc, e) == e;
+  p.end();
+  return ok;
+}
+
+bool eraseStCred() {
+  bool ok = true;
+  Preferences p;
+  if (p.begin("aqst", false)) {
+    ok = p.clear() && ok;
+    p.end();
+  }
+  if (p.begin("stdk", false)) {  // SDK가 기본 NVS에 쓰는 이름공간 (iot_bsp_fs_esp32.c STDK_NV_DATA_NAMESPACE)
+    ok = p.clear() && ok;
+    p.end();
+  }
+  return ok;
+}
+#endif
+
 bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
   bool ok = true;
   Preferences p;
@@ -376,11 +423,8 @@ bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
     ok = p.clear() && ok;
     p.end();
   }
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
-  if (p.begin("aqst", false)) {  // exp/st24-port: SmartThings SDK 저장 (클라우드 등록 상태·서버 주소·기기 ID)
-    ok = p.clear() && ok;
-    p.end();
-  }
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  ok = eraseStCred() && ok;  // exp/st-sdk24: SmartThings 등록 값
 #endif
   historyErase();
   evlog::Logger::wipe(evlogIo(), evlogStore());  // 점검 기록 파일·켬 상태 (NVS "aqevlog")

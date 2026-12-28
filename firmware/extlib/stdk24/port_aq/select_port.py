@@ -17,12 +17,14 @@ def _defined(name):
 if _defined("AQ_ST_PORT"):
     build = pio_lib_builder._manifest.setdefault("build", {})
     filt = list(build.get("srcFilter", ["+<*>"]))
+    # stdk24_nobt는 srcDir이 extlib/라 경로 앞에 stdk24/가 붙음
+    pre = "stdk24/" if any("<stdk24/" in f for f in filt) else ""
     filt += [
-        "-<src/port/bsp/esp32/iot_bsp_wifi_esp32.c>",
-        "-<src/port/bsp/esp32/iot_bsp_system_esp32.c>",
-        "-<src/port/bsp/esp32/iot_bsp_fs_esp32.c>",
-        "-<src/iot_sntp.c>",
-        "+<port_aq/bsp/*.c>",
+        "-<" + pre + "src/port/bsp/esp32/iot_bsp_wifi_esp32.c>",
+        "-<" + pre + "src/port/bsp/esp32/iot_bsp_system_esp32.c>",
+        "-<" + pre + "src/port/bsp/esp32/iot_bsp_fs_esp32.c>",
+        "-<" + pre + "src/iot_sntp.c>",
+        "+<" + pre + "port_aq/bsp/*.c>",
     ]
     build["srcFilter"] = filt
     print("stdk24: AQ_ST_PORT=1 -> port_aq/bsp (wifi, system, fs, sntp)")

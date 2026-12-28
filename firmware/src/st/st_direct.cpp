@@ -1,26 +1,254 @@
-// exp/st-sdk24: SmartThings Device SDK 2.4.2 직접 연결 (용량 실측용)
-// device_info·onboarding_config는 가짜 자리표시자 (진짜 키·MNID 아님, 삼성 서버 접속 시험 안 함)
+// exp/st-sdk24: SmartThings Device SDK 2.4.2 직접 연결 (실험)
+// 블루투스 뺀 판 (AQ_ST_NOBT, 사용자 2026-12-28 "블루투스 뺀 2.4로 실험 브랜치에 만들어줘"):
+//   등록은 PC 도구 (SDK tools/manual_onboarding) → 결과 값을 시리얼 'st set'으로 넣음 (AES-GCM으로 NVS "aqst"에 저장)
+//   → 'st start'에서 st_device_init으로 바로 MQTT(TLS, 인증서 검증 켜짐) 접속. 값이 없으면 시작 안 함
+// 개인키는 화면·로그·API·시리얼로 내보내지 않음 ('st show'는 "있음"만)
 #include "st_direct.h"
 
 #if defined(AQ_ST_SDK) && AQ_ST_SDK
+#include <Arduino.h>
+#include <WiFi.h>
+#include <esp_heap_caps.h>
 #include <math.h>
 #include <string.h>
 
 #include "snapshot.h"
+#include "st_cloud.h"
+#include "storage/storage.h"
 extern "C" {
 #include "st_dev.h"
 }
 
+#if !defined(AQ_ST_NOBT) || !AQ_ST_NOBT
 // Arduino initArduino()는 btInUse()가 false면 BT 컨트롤러 DRAM(0xdb5c = 56,156 B)을 힙에 돌려줌 → SDK의 BLE 시작이 실패.
-// SDK를 쓰려면 true여야 함 = 그 56KB를 부팅부터 힙에서 뺌 (지금 펌웨어는 false라 힙에 들어가 있음)
+// BLE 판은 true여야 함 = 그 56KB를 부팅부터 힙에서 뺌. 블루투스 뺀 판은 정의하지 않음 (Arduino 기본 false → 힙으로 돌아옴)
 extern "C" bool btInUse() { return true; }
+#endif
 
 namespace st_direct {
 
+namespace {
+
+enum class State : uint8_t { Idle, Starting, Connecting, Connected, Disconnected, Deleted, Failed };
+const char* stateName(State s) {
+  switch (s) {
+    case State::Idle: return "시작 안 함";
+    case State::Starting: return "시작 중";
+    case State::Connecting: return "접속 중";
+    case State::Connected: return "연결됨";
+    case State::Disconnected: return "끊김 (SDK가 다시 접속)";
+    case State::Deleted: return "앱에서 기기 삭제됨";
+    default: return "실패";
+  }
+}
+
+IOT_CTX* g_ctx = nullptr;
+volatile State g_state = State::Idle;
+bool g_paused = false;        // 'st stop' (SDK엔 연결만 끊는 함수가 없음 → 보내기만 멈춤)
+stc::Cred g_cred;             // 실행 중엔 SDK가 가리킴 (st_device_init이 일부만 복사) → 시작한 뒤엔 지우지 않음
+stc::Publisher g_pub;
+IOT_CAP_HANDLE* g_caps[stc::kItemCount] = {};
+uint32_t g_sent = 0, g_failed = 0, g_rate_limited = 0;
+int g_last_err = 0;
+
+void statusCb(st_device_status status, void*) {
+  if (status == ST_DEVICE_STATUS_CLOUD_CONNECTED) {
+    g_state = State::Connected;
+  } else if (status == ST_DEVICE_STATUS_CLOUD_DISCONNECTED) {
+    if (g_state != State::Deleted) g_state = State::Disconnected;
+  }
+}
+
+void notiCb(iot_noti_data_t* noti, void*) {
+  if (!noti) return;
+  if (noti->type == IOT_NOTI_TYPE_DEV_DELETED) g_state = State::Deleted;
+  if (noti->type == IOT_NOTI_TYPE_RATE_LIMIT) ++g_rate_limited;
+}
+
+bool loadCred(stc::Cred* c) {
+  char buf[storage::kStCredMax];
+  const size_t n = storage::loadStCred(buf, sizeof buf);
+  const bool ok = n > 0 && stc::parse(buf, n, c);
+  memset(buf, 0, sizeof buf);
+  if (!ok) *c = stc::Cred();
+  return ok;
+}
+
+bool saveCred(const stc::Cred& c) {
+  char buf[storage::kStCredMax];
+  const size_t n = stc::serialize(c, buf, sizeof buf);
+  const bool ok = n > 0 && storage::saveStCred(buf, n);
+  memset(buf, 0, sizeof buf);
+  return ok;
+}
+
+void cmdSet(const char* rest) {
+  char name[16];
+  const char* sp = strchr(rest, ' ');
+  if (!sp || sp == rest || static_cast<size_t>(sp - rest) >= sizeof name) {
+    Serial.println("[st] 사용법: st set <이름> <값>  (이름: device_id server_url sn pubkey prikey mnid dip_id dip_major dip_minor)");
+    return;
+  }
+  memcpy(name, rest, sp - rest);
+  name[sp - rest] = '\0';
+  const int f = stc::fieldByName(name);
+  stc::Cred c;
+  loadCred(&c);
+  const stc::SetResult r = f < 0 ? stc::SetResult::UnknownField : stc::setField(c, f, sp + 1);
+  if (r == stc::SetResult::UnknownField) {
+    Serial.printf("[st] 모르는 이름: %s\n", name);
+  } else if (r == stc::SetResult::BadValue) {
+    Serial.printf("[st] %s 값 형식이 틀림 (저장 안 함)\n", name);
+  } else if (!saveCred(c)) {
+    Serial.println("[st] 저장 실패");
+  } else if (stc::isSecret(f)) {
+    Serial.printf("[st] %s 저장 (값은 표시 안 함)\n", name);
+  } else {
+    Serial.printf("[st] %s 저장\n", name);
+  }
+  stc::wipe(&c);
+  if (g_ctx) Serial.println("[st] 실행 중인 연결엔 재부팅 뒤 적용");
+}
+
+void cmdShow() {
+  stc::Cred c;
+  const bool any = loadCred(&c);
+  Serial.printf("[st] 등록 값 (%s)\n", any ? "저장됨" : "없음");
+  for (int f = 0; f < stc::kFieldCount; ++f) {
+    if (!stc::hasField(c, f)) {
+      Serial.printf("  %-10s 없음\n", stc::fieldName(f));
+    } else if (stc::isSecret(f)) {
+      Serial.printf("  %-10s 있음 (표시 안 함)\n", stc::fieldName(f));
+    } else if (f == stc::kDipMajor || f == stc::kDipMinor) {
+      Serial.printf("  %-10s %d\n", stc::fieldName(f), f == stc::kDipMajor ? c.dip_major : c.dip_minor);
+    } else {
+      char buf[storage::kStCredMax];
+      const size_t n = stc::serialize(c, buf, sizeof buf);
+      // 그 칸 줄만 찾아 보여 줌
+      const char* key = stc::fieldName(f);
+      const size_t kl = strlen(key);
+      for (size_t i = 0; i < n;) {
+        size_t e = i;
+        while (e < n && buf[e] != '\n') ++e;
+        if (e - i > kl && strncmp(buf + i, key, kl) == 0 && buf[i + kl] == '=')
+          Serial.printf("  %-10s %.*s\n", key, static_cast<int>(e - i - kl - 1), buf + i + kl + 1);
+        i = e + 1;
+      }
+      memset(buf, 0, sizeof buf);
+    }
+  }
+  stc::wipe(&c);
+}
+
+void cmdClear(const char* rest) {
+  if (strcmp(rest, "confirm") != 0) {
+    Serial.println("[st] 등록 값을 지우려면: st clear confirm  (SmartThings 앱의 기기는 그대로, 다시 쓰려면 PC 도구로 새로 등록)");
+    return;
+  }
+  const bool ok = storage::eraseStCred();
+  Serial.printf("[st] 등록 값 지움 %s\n", ok ? "OK" : "일부 실패");
+  if (g_ctx) Serial.println("[st] 실행 중인 연결은 재부팅해야 끝남");
+}
+
+void cmdStart() {
+  if (g_ctx) {
+    g_paused = false;
+    Serial.printf("[st] 이미 시작함 (%s), 보내기 다시 켬\n", stateName(g_state));
+    return;
+  }
+  if (WiFi.status() != WL_CONNECTED) {
+    Serial.println("[st] Wi-Fi 연결 뒤에 시작");
+    return;
+  }
+  if (!loadCred(&g_cred)) {
+    Serial.println("[st] 등록 값 없음 → 시작 안 함 (st set ...)");
+    return;
+  }
+  const int miss = stc::firstMissing(g_cred);
+  if (miss >= 0) {
+    Serial.printf("[st] 등록 값 빠짐: %s → 시작 안 함\n", stc::fieldName(miss));
+    stc::wipe(&g_cred);
+    return;
+  }
+  g_state = State::Starting;
+  st_device_config_t cfg;
+  memset(&cfg, 0, sizeof cfg);
+  cfg.device_id = g_cred.device_id;
+  cfg.server_url = g_cred.server_url;
+  cfg.id_method = ST_IDENTITY_METHOD_MANUAL_ED25519;
+  cfg.identity.ed25519.sn = g_cred.sn;
+  cfg.identity.ed25519.pubkey = g_cred.pubkey;
+  cfg.identity.ed25519.prikey = g_cred.prikey;
+  cfg.mnId = g_cred.mnid;
+  cfg.dip_id = g_cred.dip_id;
+  cfg.dip_major_version = g_cred.dip_major;
+  cfg.dip_minor_version = g_cred.dip_minor;
+  g_ctx = st_device_init(&cfg);
+  if (!g_ctx) {
+    g_state = State::Failed;
+    stc::wipe(&g_cred);
+    Serial.println("[st] st_device_init 실패 (등록 값 확인)");
+    return;
+  }
+  st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
+  for (int i = 0; i < stc::kItemCount; ++i)
+    g_caps[i] = st_cap_handle_init(g_ctx, "main", stc::itemCapability(i), nullptr, nullptr);
+  g_pub.reset();
+  g_paused = false;
+  const int err = st_conn_start(g_ctx, statusCb, nullptr, nullptr);
+  g_last_err = err;
+  g_state = err == 0 ? State::Connecting : State::Failed;
+  Serial.printf("[st] st_conn_start %s (%d)\n", err == 0 ? "OK" : "실패", err);
+}
+
+void printTask(const char* name) {
+  TaskHandle_t h = xTaskGetHandle(name);
+  if (!h) {
+    Serial.printf("  스택 여유 %-16s (없음)\n", name);
+    return;
+  }
+  Serial.printf("  스택 여유 %-16s %u B\n", name, static_cast<unsigned>(uxTaskGetStackHighWaterMark(h)));
+}
+
+void cmdStatus() {
+  stc::Cred c;
+  const bool have = loadCred(&c);
+  const int miss = have ? stc::firstMissing(c) : 0;
+  stc::wipe(&c);
+  Serial.printf("[st] 상태 %s%s, 등록 값 %s\n", stateName(g_state), g_paused ? " (보내기 멈춤)" : "",
+                !have ? "없음" : (miss < 0 ? "다 있음" : stc::fieldName(miss)));
+  const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
+  Serial.printf("  힙 남음 %u B, 최대 블록 %u B, 부팅 뒤 최소 %u B\n", static_cast<unsigned>(heap_caps_get_free_size(caps)),
+                static_cast<unsigned>(heap_caps_get_largest_free_block(caps)),
+                static_cast<unsigned>(heap_caps_get_minimum_free_size(caps)));
+  printTask("loopTask");
+  printTask("iot-task");
+  printTask("MQTTSocketListen");
+  Serial.printf("  보냄 %u, 실패 %u, 전송 제한 알림 %u, 마지막 오류 %d\n", static_cast<unsigned>(g_sent),
+                static_cast<unsigned>(g_failed), static_cast<unsigned>(g_rate_limited), g_last_err);
+}
+
+// 값 → 보내도 되는지 (없음·무시·예열·오류 센서 값은 안 보냄)
+bool sensorOk(const ui::Snapshot& s, int id) {
+  if (id < 0 || id >= ui::kSensorCount || s.sensorIgnored(id)) return false;
+  const ui::SensorState st = s.sensors[id];
+  return st == ui::SensorState::Ok || st == ui::SensorState::Warmup;  // Warmup은 값마다 warm_left로 거름
+}
+int tempSensor(ui::TempSource t) {
+  switch (t) {
+    case ui::TempSource::Sht45: return ui::kSht45;
+    case ui::TempSource::Sen68: return ui::kSen68;
+    case ui::TempSource::Scd41: return ui::kScd41;
+    default: return -1;
+  }
+}
+}  // namespace
+
+#if !defined(AQ_ST_NOBT) || !AQ_ST_NOBT
 volatile bool g_enable = false;
 
 namespace {
-// 예제 switch_example의 자리표시자 그대로 (가짜). 실제 기기에는 Developer Workspace에서 만든 값이 필요
+// 예제 switch_example의 자리표시자 그대로 (가짜). BLE 온보딩 판은 용량 측정용, 실제로 시작하지 않음
 const char kOnboarding[] =
     "{\"onboardingConfig\":{\"deviceOnboardingId\":\"NAME\",\"mnId\":\"MNID\",\"setupId\":\"999\","
     "\"vid\":\"VID\",\"deviceTypeId\":\"TYPE\",\"ownershipValidationTypes\":[\"JUSTWORKS\",\"BUTTON\",\"PIN\",\"QR\"],"
@@ -29,46 +257,6 @@ const char kOnboarding[] =
 const char kDeviceInfo[] =
     "{\"deviceInfo\":{\"firmwareVersion\":\"firmwareVersion_here\",\"privateKey\":\"privateKey_here\","
     "\"publicKey\":\"publicKey_here\",\"serialNumber\":\"serialNumber_here\"}}";
-
-IOT_CTX* g_ctx = nullptr;
-volatile bool g_connected = false;
-uint32_t g_last_ms = 0;
-constexpr uint32_t kPublishMs = 60000;
-
-struct Cap {
-  const char* capability;
-  const char* attribute;
-  const char* unit;
-  IOT_CAP_HANDLE* handle;
-};
-// 우리 값 → 표준 capability (Edge 드라이버 profiles/aq-monitor.yml과 같은 짝)
-Cap g_caps[] = {
-    {"carbonDioxideMeasurement", "carbonDioxide", "ppm", nullptr},
-    {"temperatureMeasurement", "temperature", "C", nullptr},
-    {"relativeHumidityMeasurement", "humidity", "%", nullptr},
-    {"fineDustSensor", "fineDustLevel", "\xCE\xBCg/m^3", nullptr},
-    {"dustSensor", "dustLevel", "\xCE\xBCg/m^3", nullptr},
-    {"veryFineDustSensor", "veryFineDustLevel", "\xCE\xBCg/m^3", nullptr},
-    {"carbonMonoxideMeasurement", "carbonMonoxideLevel", "ppm", nullptr},
-    {"formaldehydeMeasurement", "formaldehydeLevel", "ppb", nullptr},
-};
-constexpr int kCapCount = sizeof(g_caps) / sizeof(g_caps[0]);
-
-void statusCb(st_device_status status, void*) {
-  g_connected = (status == ST_DEVICE_STATUS_CLOUD_CONNECTED);
-}
-
-void notiCb(iot_noti_data_t* noti, void*) {
-  if (noti && noti->type == IOT_NOTI_TYPE_DEV_DELETED) g_connected = false;
-}
-
-IOT_EVENT* makeNumber(const Cap& c, float v) {
-  iot_cap_val_t val;
-  memset(&val, 0, sizeof(val));
-  val.type = IOT_CAP_VAL_TYPE_NUMBER;
-  val.number = v;
-  return st_cap_create_attr(c.handle, c.attribute, &val, c.unit, nullptr);
-}
 }  // namespace
 
 bool begin() {
@@ -77,26 +265,74 @@ bool begin() {
                        sizeof(kDeviceInfo) - 1);
   if (!g_ctx) return false;
   st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
-  for (int i = 0; i < kCapCount; ++i) g_caps[i].handle = st_cap_handle_init(g_ctx, "main", g_caps[i].capability, nullptr, nullptr);
+  for (int i = 0; i < stc::kItemCount; ++i)
+    g_caps[i] = st_cap_handle_init(g_ctx, "main", stc::itemCapability(i), nullptr, nullptr);
   static iot_pin_t pin;
   memcpy(pin.pin, "12345678", sizeof(pin.pin));
   return st_conn_start(g_ctx, statusCb, nullptr, &pin) == 0;
 }
+#endif
+
+void command(const char* args) {
+  if (strncmp(args, "set ", 4) == 0) {
+    cmdSet(args + 4);
+  } else if (strcmp(args, "show") == 0) {
+    cmdShow();
+  } else if (strncmp(args, "clear", 5) == 0) {
+    cmdClear(args[5] == ' ' ? args + 6 : "");
+  } else if (strcmp(args, "start") == 0) {
+    cmdStart();
+  } else if (strcmp(args, "stop") == 0) {
+    g_paused = true;
+    Serial.println("[st] 보내기 멈춤. SDK에 연결만 끊는 함수가 없어 (st_conn_cleanup은 서버의 기기까지 지움) 연결은 재부팅해야 끝남");
+  } else if (strcmp(args, "status") == 0) {
+    cmdStatus();
+  } else {
+    Serial.println("[st] 명령: st set <이름> <값> | st show | st clear confirm | st start | st stop | st status");
+  }
+}
 
 void publish(const ui::Snapshot& s, uint32_t now) {
-  if (!g_ctx || !g_connected) return;
-  if (g_last_ms != 0 && now - g_last_ms < kPublishMs) return;
-  g_last_ms = now;
-  const float v[kCapCount] = {s.co2_ppm, s.temp_c, s.rh, s.pm25, s.pm10, s.pm1, s.co_ppm, s.hcho_ppb};
-  IOT_EVENT* ev[kCapCount];
+  if (!g_ctx || g_paused || g_state != State::Connected) return;
+  const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10, s.hcho_ppb, s.temp_c, s.rh};
+  const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
+                                    tempSensor(s.temp_source), tempSensor(s.temp_source)};
+  const int warm[stc::kItemCount] = {ui::kWarmCo2, ui::kWarmCo, ui::kWarmPm, ui::kWarmPm, ui::kWarmPm,
+                                     ui::kWarmHcho, -1, -1};
+  bool ok[stc::kItemCount];
+  for (int i = 0; i < stc::kItemCount; ++i)
+    ok[i] = g_caps[i] != nullptr && sensorOk(s, src[i]) && (warm[i] < 0 || s.warm_left_s[warm[i]] == 0);
+  bool pick[stc::kItemCount];
+  float r[stc::kItemCount];
+  if (g_pub.pick(v, ok, now, pick, r) == 0) return;
+  IOT_EVENT* ev[stc::kItemCount];
+  int idx[stc::kItemCount];
   uint8_t n = 0;
-  for (int i = 0; i < kCapCount; ++i) {
-    if (!g_caps[i].handle || isnan(v[i])) continue;
-    IOT_EVENT* e = makeNumber(g_caps[i], v[i]);
-    if (e) ev[n++] = e;
+  for (int i = 0; i < stc::kItemCount; ++i) {
+    if (!pick[i]) continue;
+    iot_cap_val_t val;
+    memset(&val, 0, sizeof val);
+    val.type = IOT_CAP_VAL_TYPE_NUMBER;
+    val.number = r[i];
+    IOT_EVENT* e = st_cap_create_attr(g_caps[i], stc::itemAttribute(i), &val, stc::itemUnit(i), nullptr);
+    if (e) {
+      ev[n] = e;
+      idx[n] = i;
+      ++n;
+    }
   }
-  if (n) st_cap_send_attr(ev, n);
-  for (uint8_t i = 0; i < n; ++i) st_cap_free_attr(ev[i]);
+  if (n == 0) return;
+  const int seq = st_cap_send_attr(ev, n);
+  for (uint8_t k = 0; k < n; ++k) st_cap_free_attr(ev[k]);
+  if (seq < 0) {
+    g_failed += n;
+    g_last_err = seq;
+    return;  // 기록 안 함 → 다음에 다시
+  }
+  bool done[stc::kItemCount] = {};
+  for (uint8_t k = 0; k < n; ++k) done[idx[k]] = true;
+  g_pub.sent(done, r, now);
+  g_sent += n;
 }
 
 }  // namespace st_direct

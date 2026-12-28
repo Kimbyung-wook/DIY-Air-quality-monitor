@@ -28,6 +28,7 @@
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
+#include "app/ota_guard.h"  // 실험 펌웨어: OTA 뒤 문제가 있으면 이전 앱으로
 #include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
@@ -674,7 +675,11 @@ void pollBootButton(uint32_t now) {
 }
 
 void pollSerial() {
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  static char line[160];  // exp/st-sdk24: 'st set server_url ssl://...' 한 줄
+#else
   static char line[32];
+#endif
   static size_t n = 0;
   while (Serial.available() > 0) {
     const char ch = static_cast<char>(Serial.read());
@@ -684,6 +689,13 @@ void pollSerial() {
     }
     line[n] = '\0';
     n = 0;
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+    if (strncmp(line, "st ", 3) == 0) {  // exp/st-sdk24: SmartThings 직접 연결 (st set·show·clear·start·stop·status)
+      st_direct::command(line + 3);
+      memset(line, 0, sizeof line);  // 개인키 줄이 남지 않게
+      continue;
+    }
+#endif
     float v = 0;
     if (sscanf(line, "v5 %f", &v) == 1 || sscanf(line, "v33 %f", &v) == 1) {
       const bool five = line[1] == '5';
@@ -696,6 +708,10 @@ void pollSerial() {
       } else {
         Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
+#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
+    } else if (strcmp(line, "reboot") == 0) {  // 실험: SDK는 자동 시작하지 않으므로 재부팅하면 평소 상태로
+      reboot();
+#endif
     } else if (strcmp(line, "tft auto") == 0) {
       app::tftResetAuto();
     } else if (strcmp(line, "hist-erase") == 0) {
@@ -961,6 +977,9 @@ void updateScreen(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
+#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
+  app::otaGuardBegin();
+#endif
   pinMode(PIN_TOUCH_IRQ, INPUT_PULLUP);  // PENIRQ 풀업이 없는 모듈 대비
   pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);  // BOOT 버튼
 
@@ -1059,7 +1078,7 @@ void setup() {
 #if defined(AQ_ST_PORT) && AQ_ST_PORT
   app::stPortBegin();  // SDK 시작 전에: 비밀 항목 감싸기 훅
 #endif
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_SDK) && AQ_ST_SDK && !(defined(AQ_ST_NOBT) && AQ_ST_NOBT)
   if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
 #endif
 
@@ -1082,6 +1101,9 @@ void loop() {
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
+#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
+  app::otaGuardPoll(now, netio::status().connected);
+#endif
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
 #if defined(AQ_ST_PORT) && AQ_ST_PORT
