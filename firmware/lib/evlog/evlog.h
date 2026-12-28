@@ -39,9 +39,10 @@ enum class Kind : uint8_t {
   LogPause,   // 중지
   LogResume,  // 재시작
   I2cSpeed,   // I2C 속도 바꿈 (메뉴, 사용자 2026-12-26): arg = 전 kHz, data = 새 kHz. 분류 I2C 선
+  Ota,        // OTA 자동 복구 (사용자 2026-12-28): arg 0 = 새 펌웨어를 확정 못 해 이전 펌웨어로 돌아옴 (그 부팅에 한 줄). 분류 기기
 };
 const char* kindName(Kind k);  // "scan" … "action", "wifi" "hub" "heap" "clock" "log_start" "log_stop" "lost"
-                               // "log_pause" "log_resume" "i2c_speed", 모르면 "?"
+                               // "log_pause" "log_resume" "i2c_speed" "ota", 모르면 "?"
 
 // 기록 보기 종류 필터 (하나 선택)
 enum class Filter : uint8_t {
