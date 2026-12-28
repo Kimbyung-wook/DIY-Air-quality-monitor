@@ -277,6 +277,11 @@ size_t buildInfo(const ui::Snapshot& s, const InfoExtra& x, char* out, size_t ca
   o["boot_count"] = x.boot_count;
   o["brownout_count"] = x.brownout_count;
   o["watchdog_count"] = x.watchdog_count;
+  JsonObject ota = o["ota"].to<JsonObject>();
+  ota["slot"] = x.ota_slot;
+  ota["pending"] = x.ota_pending;
+  ota["previous"] = x.ota_previous;
+  ota["reverted"] = x.ota_reverted;
   o["time_synced"] = s.time_synced;
   o["time_estimated"] = s.time_estimated;
   // 추정이어도 epoch를 넣음 (드라이버는 epoch를 안 읽고 time_synced만 봄, edge-driver init.lua). time_estimated로 구별

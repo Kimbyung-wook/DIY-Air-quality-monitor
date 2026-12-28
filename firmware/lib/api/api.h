@@ -212,6 +212,11 @@ struct InfoExtra {
   bool remote_allowed = false;
   uint8_t remote_active = 0;  // 1 << remote::Hold
   uint32_t remote_left_s = 0;
+  // OTA 자동 복구 (사용자 2026-12-28): "ota":{"slot","pending","previous","reverted"}
+  const char* ota_slot = "";      // 지금 도는 앱 칸 "app0"/"app1"
+  bool ota_pending = false;       // 새 펌웨어 확인 전 (문제가 있으면 이전으로 돌아감)
+  const char* ota_previous = "";  // 바로 앞에 확정됐던 버전
+  const char* ota_reverted = "";  // 확정 못 하고 되돌아온 버전 (다음 확정 때 지움)
 };
 
 // POST /api/control 결과 (Backend::control)

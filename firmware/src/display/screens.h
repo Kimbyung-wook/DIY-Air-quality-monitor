@@ -48,6 +48,9 @@ struct InfoView {
   uint32_t fan_since_s = 0;   // 세정 뒤 누적 가동 초
   int fan_days = 7;
   int tz_offset_min = 540;    // 현지 시각 표시 (REQ-SYS-10)
+  // OTA 자동 복구 (사용자 2026-12-28): 바로 앞에 확정됐던 버전, 확정 못 하고 되돌아온 버전 (빈 글자 = 없음)
+  const char* ota_previous = "";
+  const char* ota_reverted = "";
 };
 
 struct PageContext {
@@ -68,6 +71,8 @@ struct PageContext {
   BeatView beat;  // 값 갱신 점 (사용자 2026-12-25). updated_ms nullptr면 점 없음
   const power::VoltageHistory* voltage;  // 전압 그래프 기록 (nullptr = 없음)
   const float* offset_raw;  // 보정 전 값 kOffsetItems개 (ui::OffsetItem 순서, 없는 값 NAN). nullptr = 모두 없음
+  // OTA 되돌림 안내 (사용자 2026-12-28): 되돌린 버전. nullptr = 안내 없음. 있으면 어느 화면 위에든 상자, 누르면 닫힘 (main)
+  const char* revert_notice;
 };
 
 // 센서 값 화면 내용 높이 (스크롤 한계, Menu::setScrollContentHeight)

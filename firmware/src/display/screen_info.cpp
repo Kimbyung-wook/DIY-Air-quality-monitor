@@ -76,17 +76,27 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   } else {
     ui::formatLocalClockTz(clock, sizeof clock, s.time_synced, s.epoch, tz);
   }
+  // OTA 자동 복구 (사용자 2026-12-28): 평소 "이전" = 바로 앞에 확정됐던 버전, 되돌아왔으면 "되돌림" = 확정 못 한 새 버전 (주황).
+  // 되돌림은 다음 새 펌웨어가 확정될 때까지 남음. 버전은 값 칸 154px에 맞게 자름
+  const bool reverted = ctx.info != nullptr && ctx.info->ota_reverted[0] != '\0';
+  char ota[32] = "-";
+  if (ctx.info != nullptr) {
+    const char* v = reverted ? ctx.info->ota_reverted : ctx.info->ota_previous;
+    if (v[0] != '\0') ui::fitText(ota, sizeof ota, v, 14, kWidth - 86);
+  }
   const char* rows2[][2] = {{"펌웨어", s.fw_version}, {"가동", up}, {"화면", s.panel}, {"가용/전체", nullptr},
                             {"Min/Max", nullptr},      {"IP", s.ip}, {"리셋", reason}, {"부팅", boot},
-                            {"시각", clock},           {"팬 세정", fan}};
-  // 10줄, 17px 간격 (y 98~251): 공장 초기화 버튼(y 266~)과 겹치지 않게 (B9로 한 줄 늘어 18 → 17)
+                            {"시각", clock},           {"팬 세정", fan}, {reverted ? "되돌림" : "이전", ota}};
+  // 11줄, 16px 간격 (y 92~252): 공장 초기화 버튼(y 266~)과 겹치지 않게 (B9로 10줄 17px, OTA 줄로 11줄 16px)
+  constexpr int kRows = 11;
   constexpr int kSlashX = 133;  // "/" 가운데. 앞 값 최장 "999 KB" 42px가 x 82~124에 들어감, "/" 양옆 9px
-  for (int i = 0; i < 10; ++i) {
-    const int y = 98 + i * 17;
+  for (int i = 0; i < kRows; ++i) {
+    const int y = 92 + i * 16;
     text(c, fontLabel(), kDim, middle_left, 10, y, rows2[i][0]);
     if (rows2[i][1] != nullptr) {
       const bool est = i == 8 && s.time_estimated && !s.time_synced;  // "시각" 줄
-      text(c, fontLabel(), est ? kDim : kText, middle_left, 82, y, rows2[i][1]);
+      const uint16_t col = est ? kDim : (i == kRows - 1 && reverted) ? kWarn : kText;
+      text(c, fontLabel(), col, middle_left, 82, y, rows2[i][1]);
       if (est) text(c, fontSmall(), kWarn, middle_right, kWidth - 4, y, "추정");
       continue;
     }
@@ -100,6 +110,22 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   // 공장 초기화 (REQ-UI-37, DEC-UI-24): 2초 누름
   drawButton(c, L::kFactoryReset, "공장 초기화 (2초)", ctx.touch, holdStyle(kDanger, kDanger));
+}
+
+// OTA 되돌림 안내 (사용자 2026-12-28): 되돌아온 뒤 첫 부팅에 한 번, 어느 화면 위에든. 누르면 닫힘 (main.cpp pollTouch)
+void drawRevertNotice(lgfx::LGFX_Sprite& c, const char* version) {
+  constexpr int kX = 14, kY = 92, kW = kWidth - 2 * kX, kH = 150;
+  c.fillRoundRect(kX, kY, kW, kH, 8, kTile);
+  c.drawRoundRect(kX, kY, kW, kH, 8, kWarn);
+  const int cx = kWidth / 2;
+  text(c, fontMid(), kWarn, middle_center, cx, kY + 22, "펌웨어 되돌림");
+  text(c, fontLabel(), kText, middle_center, cx, kY + 50, "새 펌웨어에 문제가 있어");
+  text(c, fontLabel(), kText, middle_center, cx, kY + 68, "이전 버전으로 돌아왔습니다");
+  char v[32];
+  ui::fitText(v, sizeof v, version, 14, kW - 16);
+  text(c, fontLabel(), kDim, middle_center, cx, kY + 94, "되돌린 버전");
+  text(c, fontLabel(), kText, middle_center, cx, kY + 112, v);
+  text(c, fontSmall(), kDim, middle_center, cx, kY + 136, "누르면 닫힘");
 }
 
 // 재부팅 확인 (사용자 2026-12-25): 바로 실행하지 않고 [재부팅] 2초 누름 (REQ-SYS-05와 같은 방식).

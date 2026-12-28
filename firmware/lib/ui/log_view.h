@@ -24,6 +24,7 @@ enum class LogKind : uint8_t {
   Scan, Err, Recover, Co2, Fan, Status, Mode, Restart, State, Line, Boot, Action,
   Remote,  // 원격 제어 (arg = remote::Hold, data = sensors::I2cRemoteEv)
   Wifi = 32, Hub, Heap, Clock, Start, Stop, Lost, Pause, Resume, I2cSpeed,
+  Ota,  // OTA 자동 복구: arg 0 = 이전 펌웨어로 돌아옴 (사용자 2026-12-28)
 };
 
 struct LogRow {

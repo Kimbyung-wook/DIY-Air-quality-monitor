@@ -37,6 +37,8 @@ class EvlogCtl {
   void noteI2cSpeed(uint32_t from_khz, uint32_t to_khz, uint32_t now_ms) {
     lg_.add(now_ms, evlog::Kind::I2cSpeed, static_cast<uint8_t>(from_khz), to_khz);
   }
+  // OTA 자동 복구로 이전 펌웨어에 돌아온 부팅 (사용자 2026-12-28): 한 줄
+  void noteOtaRevert(uint32_t now_ms) { lg_.add(now_ms, evlog::Kind::Ota, 0, 0); }
   void flush(uint32_t now_ms) { lg_.flush(now_ms); }  // 재부팅·OTA 시작 전
 
   void fill(ui::Snapshot* s, uint32_t now_ms) const;

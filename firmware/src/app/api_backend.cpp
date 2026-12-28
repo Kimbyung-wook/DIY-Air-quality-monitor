@@ -7,6 +7,7 @@
 
 #include "evlog_bridge.h"
 #include "info_bridge.h"
+#include "app/ota_guard_ctl.h"
 #include "net/net.h"
 #include "net_logic.h"  // resetReasonKey
 #include "sensors/arduino_sensors.h"  // i2cHz
@@ -21,6 +22,10 @@ void ApiBackend::info(api::InfoExtra* x) {
   x->boot_count = boot_.boot_count;
   x->brownout_count = boot_.brownout_count;
   x->watchdog_count = boot_.watchdog_count;
+  x->ota_slot = otaSlot();
+  x->ota_pending = otaPending();
+  x->ota_previous = otaRecord().previous;
+  x->ota_reverted = otaRecord().reverted;
   x->mac = netio::status().mac;  // netio::begin에서 한 번 만든 "48:AF:…" (D7, WiFi.macAddress() String 안 만듦)
   x->device_id = netio::deviceId();
   x->hostname = netio::hostname();
