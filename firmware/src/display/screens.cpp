@@ -299,6 +299,10 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::FnAsc:
     case ui::Page::FnFactoryReset: drawFunctionPage(c, ctx); break;
   }
+  if (ctx.revert_notice != nullptr) {
+    beatReset();  // 상자 밑 값 갱신 점을 LCD에 바로 칠하지 않게 (beatRefresh)
+    drawRevertNotice(c, ctx.revert_notice);
+  }
 }
 
 }  // namespace screen

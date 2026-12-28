@@ -9,12 +9,12 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
-| 실물 부분 확인 | 28 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 14 |
+| 실물 부분 확인 | 29 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 15 |
 | 실물 미확인 | 108 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 14 |
 | 설계 | 36 | 설계 초안 5: 4, 설계 17, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
@@ -32,7 +32,7 @@
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 19 | 0 | 0 | 3 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 43 | 0 | 0 | 0 | 14 |
-| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 3 | 16 | 0 | 0 | 0 | 0 |
+| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 4 | 16 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 2 | 7 | 0 | 0 | 0 | 4 |
@@ -294,6 +294,7 @@
 | REQ-NET-19 | DES-NET-08, DES-NET-03, DES-NET-04, DES-SEC-05 | DEC-NET-09 | lib/settings/config.cpp (태그 25), lib/net_logic (`hubRequestBlocked`), lib/api/api.cpp (503 `hub_disabled`, 토큰 검사 전), src/net/net.cpp (push 막기·페어링 창 닫기) (fc8e69c·eb3ef4e) | test_net (`test_hub_request_blocked`), test_api (`test_hub_disabled_blocks_hub_requests`), test_settings | VER-NET-19 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
 | REQ-NET-20 | DES-NET-05, DES-NET-03, DES-DATA-03 | DEC-NET-11 | lib/net_logic (`ClockKeeper::fromSaved`·`resume`, `ClockSaver`, `savedEpochUsable`, `buildDateEpoch`, `ClockSource::Estimated`), lib/api (`time_estimated`), lib/evlog (`clock` arg 2), src/net (NVS `aqclock/last`, RTC 메모리 출처), src/display (흐린 색·"~"), lib/history (`epochConfirmed`) (adc216c) | test_net, test_api, test_ui, test_history, test_render (`time_est_*`) | VER-NET-20 (T·H) | 구현 · 시험 통과 · 실물 미확인 (adc216c, 기기 업로드 전) |
 | REQ-NET-21 | DES-NET-09, DES-NET-03 | DEC-NET-12 | firmware/web/view.html (원본), tools/web_gen.py·pio_web_gen.py, lib/web_view (생성), lib/net_logic (`pageFor`, `buildViewHead`, 빈 연결 판정), lib/api (`viewer`), src/net/net.cpp (`sendView`, `Server::dropIdle`) (181a360·9fae335·791c546, 합침 3638cfa) | test_web, test_net, test_api, 그림 docs/ui/web_*.png (가짜 서버 tools/web_fake.py) | VER-NET-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 (기기 업로드 전) |
+| REQ-NET-22 | DES-NET-10, DES-NET-03 | DEC-NET-13 | lib/ota_guard (`Gate`, `wifiEvidence`, `memoryOk`, `Record`·`onBoot`·`onConfirm`), src/app/ota_guard_ctl (`verifyRollbackLater`, esp_timer, NVS `aqota`), lib/api (`ota`), lib/evlog (`Kind::Ota`), src/display/screen_info·screens (안내 상자) (f145248, 합침 b829bbd) | test_ota_guard, test_api, test_evlog, test_render | VER-NET-22 (T·H): OTA 뒤 60초 확정·3분 복귀·`reverted` 기록 — 확인 (2026-12-28 aqmon-f9d0). 화면 안내 상자·한 번만·공유기 없는 곳에서 확정·ST7789 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 0.4.1-f145, [측정](../measurements/2026-12-28-ota-guard-device.md), ~~실물 미확인~~) |
 
 ## 7. 보안 (SEC)
 

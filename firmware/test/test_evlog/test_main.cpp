@@ -115,6 +115,9 @@ void test_encode_decode() {
   TEST_ASSERT_EQUAL_STRING("log_start", kindName(Kind::LogStart));
   TEST_ASSERT_EQUAL_STRING("i2c_speed", kindName(Kind::I2cSpeed));
   TEST_ASSERT_EQUAL(41, static_cast<int>(Kind::I2cSpeed));  // 기기에 쌓인 기록과 번호가 같아야 함 (끝에만 더함)
+  TEST_ASSERT_EQUAL_STRING("ota", kindName(Kind::Ota));
+  TEST_ASSERT_EQUAL(42, static_cast<int>(Kind::Ota));
+  TEST_ASSERT_TRUE(category(Kind::Ota) == Filter::Device);
   TEST_ASSERT_EQUAL(40, static_cast<int>(Kind::LogResume));
 }
 

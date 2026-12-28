@@ -12,6 +12,8 @@
 
 ## 미출시
 
+- [확인] 2026-12-28 REQ-NET-22 OTA 자동 복구 기기 부분 확인 (aqmon-f9d0 0.4.1-f145, OTA): 60초 확정, 시험판 3분 뒤 이전 펌웨어, /api/info reverted 기록. 남은 것 안내 상자·한 번만·Wi-Fi 없는 곳·ST7789 — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/spec/requirements.md, docs/spec/decisions.md#dec-net-13, docs/spec/design.md — 반영: ☑
+- [확인] 2026-12-28 OTA 자동 복구 문서화 (코드 f145248·합침 b829bbd, 사용자 "응 둘 다 그대로 확정하고 진행해줘"): REQ-NET-22·DEC-NET-13·DES-NET-10, 확정 = 메모리 (40KB·16KB)·Wi-Fi 기능 (연결 아님) 60초, 3분 넘으면 이전 펌웨어, /api/info ota, aqota 공장 초기화 때 안 지움, main 판 기기 확인 전 — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-net-13, docs/spec/design.md, docs/spec/traceability.md, docs/firmware-upload.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 HW-764 모듈 위에 눕힌 부품은 470µF 캡 맞음 (사용자 "470uF 캡 맞아", SW PM 전달), 자리 치수 ±2는 사진 판독 그대로 — 문서 영향: docs/spec/design.md#des-hw-01 — 반영: ☑
 - [확인] 2026-12-27 손 케이스 판1 실물 배치 (도면 a48b5cd, 사진 판독 ±2): 빵판 X 15.5~27.5·Y 44.5~64.5, 하우징 끝 X 41.5, 레인 앞 끝 Z 8.6, HW-764 칸 5, 470µF 모듈 위 가로 X 28.6~40.9·Y 66.88~75.08 (470µF는 HW PM 해석), 틈 지지판 0·격벽 0·선 다발 0.5·위 컷아웃 0.92, 선 교차 4 → 9 — 문서 영향: docs/spec/design.md#des-hw-01 — 반영: ☑
 - [확인] 2026-12-27 터치펜 구멍 두 개 (도면 e7a01e3, 사용자 "펜은 양 쪽 다 넣을 수 있으니"): 뚜껑 X 49·X 2, 둘 다 Z 3, 완성 Ø3.6·자를 선 Ø3.3, 틈 양쪽 같음 (PCB·옆벽 0.25, 앞벽 1.25, 지지판 0.85), 왼쪽은 선 다발 테이프 실물 확인, REQ-HW-24 그대로 — 문서 영향: docs/spec/decisions.md#dec-hw-29, docs/spec/design.md, docs/spec/traceability.md — 반영: ☑

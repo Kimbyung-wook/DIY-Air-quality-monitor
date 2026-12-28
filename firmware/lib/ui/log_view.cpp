@@ -194,6 +194,7 @@ void formatLogText(char* buf, size_t n, const LogRow& r, int tz_offset_min) {
     case LogKind::Resume: snprintf(buf, n, "기록 재시작"); break;
     case LogKind::I2cSpeed: snprintf(buf, n, "I2C 속도 %u → %lu kHz", r.arg, d); break;
     case LogKind::Lost: snprintf(buf, n, "못 읽은 사건 %lu개", d); break;
+    case LogKind::Ota: snprintf(buf, n, "새 펌웨어 확정 못 함 → 이전 펌웨어"); break;
     default: snprintf(buf, n, "사건 %u (%u, %lu)", static_cast<unsigned>(r.kind), r.arg, d); break;
   }
 }

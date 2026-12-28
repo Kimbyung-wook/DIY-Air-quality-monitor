@@ -64,6 +64,7 @@ const char* kindName(Kind k) {
     case Kind::LogPause: return "log_pause";
     case Kind::LogResume: return "log_resume";
     case Kind::I2cSpeed: return "i2c_speed";
+    case Kind::Ota: return "ota";
   }
   return "?";
 }
@@ -83,7 +84,7 @@ Filter category(Kind k) {
     case Kind::Mode:
     case Kind::I2cSpeed:
     case Kind::Lost: return Filter::Line;
-    default: return Filter::Device;  // Boot·Wifi·Hub·Heap·Clock·LogStart·LogStop·LogPause·LogResume
+    default: return Filter::Device;  // Boot·Wifi·Hub·Heap·Clock·LogStart·LogStop·LogPause·LogResume·Ota
   }
 }
 

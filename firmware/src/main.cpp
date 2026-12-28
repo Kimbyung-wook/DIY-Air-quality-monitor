@@ -25,10 +25,10 @@
 
 #include "alert.h"
 #include "backlight_ramp.h"
+#include "app/ota_guard_ctl.h"
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
-#include "app/ota_guard.h"  // 실험 펌웨어: OTA 뒤 문제가 있으면 이전 앱으로
 #include "app/st_mode_glue.h"
 #include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
 #include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
@@ -100,6 +100,8 @@ constexpr uint32_t kSnapshotMs = 1000;  // 스냅샷을 새로 만드는 주기 
 AqDisplay g_lcd;
 lgfx::LGFX_Sprite g_canvas(&g_lcd);
 bool g_canvas_ok = false;
+// OTA 되돌림 안내 (사용자 2026-12-28): 되돌아온 뒤 첫 부팅에 한 번, 누르면 닫힘. nullptr = 없음
+const char* g_revert_notice = nullptr;
 
 // 센서 허브: setup()이 맨 먼저 만든다 (sensors::setupSensors의 정적 객체, 다시 바뀌지 않음).
 // loop·API·화면 그리기는 모두 setup 뒤에만 돌므로 hub()는 항상 유효 → null 검사 없음
@@ -363,6 +365,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       // 화면이 꺼져 있으면 깨움 (상자를 그린 뒤 백라이트). 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
       g_ota_fail_hold = false;
       g_ota_running = true;
+      app::otaGuardConfirm();  // 이전 칸을 덮어쓰기 시작함 → 되돌릴 곳이 없으므로 지금 펌웨어를 확정
       g_evlog.flush(millis());  // 끝나면 바로 재부팅 → 모아 둔 줄을 먼저 씀
       wakeAndShowBlocking([] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0); });
       break;
@@ -642,6 +645,13 @@ void pollTouch(uint32_t now) {
     if (!pressed) g_swallow = false;  // 뗄 때 나온 Tap도 버림
     return;
   }
+  if (g_revert_notice != nullptr) {  // 되돌림 안내가 떠 있으면 누름은 닫기에만 (아래 화면은 안 건드림)
+    if (ev.type == touch::EventType::Tap) {
+      g_revert_notice = nullptr;
+      g_dirty = true;
+    }
+    return;
+  }
   // 그래프 시간 이동 한계와 새 점 (REQ-UI-51). 끄는 중 새 점이 들어와도 그래프가 안 튀게 터치를 읽을 때마다 (DEC-UI-43)
   if (g_rec != nullptr)
     for (int p = 0; p < ui::kPeriodCount; ++p)
@@ -710,7 +720,7 @@ void pollSerial() {
       } else {
         Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
-#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
     } else if (strcmp(line, "reboot") == 0) {  // 실험: SDK는 자동 시작하지 않으므로 재부팅하면 평소 상태로
       reboot();
 #endif
@@ -950,6 +960,8 @@ void updateScreen(uint32_t now) {
     g_info.fan_running = f.running;
     g_info.fan_since_s = f.since_s;
     g_info.fan_days = f.days;
+    g_info.ota_previous = app::otaRecord().previous;
+    g_info.ota_reverted = app::otaRecord().reverted;
     if (g_canvas_ok && g_rec != nullptr) {
       screen::PageContext ctx{&s,     &g_menu, g_rec, &g_levels, conf.token[0] ? conf.token : nullptr,
                               &g_i2c, &g_info, touchView(now)};
@@ -962,6 +974,7 @@ void updateScreen(uint32_t now) {
       bridge::offsetRawView(g_uncorrected, s, offset_raw);  // 보정 편집 화면의 센서 값
       ctx.offset_raw = offset_raw;
       ctx.log_rows = logRowsFor(now);
+      ctx.revert_notice = g_revert_notice;
       g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
       const uint32_t t0 = micros();
       screen::drawPage(g_canvas, ctx);
@@ -980,9 +993,7 @@ void updateScreen(uint32_t now) {
 
 void setup() {
   Serial.begin(115200);
-#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
-  app::otaGuardBegin();
-#endif
+  app::otaGuardBegin(AQ_FW_VERSION);  // OTA 자동 복구 (사용자 2026-12-28)
   pinMode(PIN_TOUCH_IRQ, INPUT_PULLUP);  // PENIRQ 풀업이 없는 모듈 대비
   pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);  // BOOT 버튼
 
@@ -1054,6 +1065,8 @@ void setup() {
                 static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
   if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
   g_evlog.begin(g_boot.boot_count);  // LittleFS 마운트 뒤. 켬 상태면 이어서 기록
+  if (app::otaRevertedThisBoot()) g_evlog.noteOtaRevert(millis());  // 새 펌웨어를 확정 못 해 이전으로 돌아옴
+  g_revert_notice = app::otaTakeRevertNotice();  // 보였다고 저장 → 다시 켜도 안 나옴
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값
   sensors::HubConfig hc;
@@ -1117,9 +1130,8 @@ void loop() {
   pollTouch(now);
   pollBootButton(now);
   pollSerial();
-#if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
-  app::otaGuardPoll(now, netio::status().connected);
-#endif
+  app::otaGuardPoll(now, g_settings.config().ui.wifi_enabled, netio::status().connected, netio::radioQuiet(),
+                    netio::status().ap_active);
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
 #if defined(AQ_ST_PORT) && AQ_ST_PORT

@@ -3,7 +3,7 @@
 
 #include <Arduino.h>
 
-#include "app/ota_guard.h"
+#include "app/ota_guard_ctl.h"
 #include "net/net.h"
 #include "st_select.h"
 #if defined(AQ_ST_PORT) && AQ_ST_PORT

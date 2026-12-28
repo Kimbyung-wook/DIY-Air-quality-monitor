@@ -43,6 +43,7 @@ void drawApiToken(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawFontSizes(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawReboot(lgfx::LGFX_Sprite& c, const PageContext& ctx);
+void drawRevertNotice(lgfx::LGFX_Sprite& c, const char* version);  // OTA 되돌림 안내 상자 (drawPage 마지막)
 void drawClock(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawEventLog(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawEventLogView(lgfx::LGFX_Sprite& c, const PageContext& ctx);

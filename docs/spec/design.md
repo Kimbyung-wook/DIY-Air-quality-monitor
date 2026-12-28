@@ -70,6 +70,7 @@
 | [DES-NET-07](#des-net-07-허브-연결-판정--구현) | 허브 연결 판정 | 창 = max(폴링 간격 × 2, 120초) | 구현 |
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
 | [DES-NET-09](#des-net-09-실시간-웹-화면--구현-041-실물-미확인) | 실시간 웹 화면 | 보기 전용 페이지 (gzip, 플래시), `/api/status` 2초 | 구현 (0.4.1, 실물 미확인) |
+| [DES-NET-10](#des-net-10-ota-자동-복구--구현-041-실물-부분-확인) | OTA 자동 복구 | 확인 전 부팅 → 메모리·Wi-Fi 기능 60초면 확정, 3분 넘으면 재시작 → 이전 칸 | 구현 (0.4.1, 실물 부분 확인 2026-12-28, ~~실물 미확인~~) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
@@ -1276,7 +1277,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /`·`GET /view` | | 실시간 웹 화면 (보기 전용 HTML, gzip, DES-NET-09). 설정 모드 AP에서는 `/view`만 ("/"는 설정 페이지). `/api/status?view=1`은 웹 화면이 부름 (응답 같음, 허브 폴링으로 안 셈) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram` |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram`, `ota` {`slot` (지금 앱 칸), `pending` (확인 전), `previous` (이전 펌웨어 버전), `reverted` (되돌아온 펌웨어 버전, 없으면 빈 값)} (0.4.1, DES-NET-10) |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
 | `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
@@ -1382,6 +1383,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
   - app0·app1 각 1.75MB, LittleFS 384KB, nvs·otadata·coredump는 huge_app과 같은 자리
   - `AQ_HAS_OTA=1` (`include/board.h`). 2026-12-04 리팩토링 4단계, DEC-NET-07
   - 그 전(huge_app 앱 3MB 한 칸)에는 OTA 없음
+- 자동 복구 (0.4.1): 새 펌웨어는 정상 확인 뒤 확정, 아니면 이전 칸 → DES-NET-10
 - 코드: `src/net/net.cpp` `startOta()`
   - Wi-Fi 처음 연결 때(`startServices`)와 토큰이 바뀔 때(`tokenChanged`) ArduinoOTA 객체를 새로 만들어 비밀번호 = 토큰으로 엶 (ArduinoOTA는 begin 뒤 setPassword를 무시하므로)
   - mDNS `_arduino._tcp` 광고, 포트 3232
@@ -1447,6 +1449,25 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
   - 가짜 서버로 잰 허브 요청 시간: 빈 연결 1개 4.9 → 1.0초, 2개 5초 제한 실패 → 2.0초. 허브는 연결하자마자 머리+본문을 보냄 (edge-driver client.lua). OTA는 다른 소켓
 - 설정 모드 AP 10분: 페이지를 열 때만 `onPortalActivity` (자동 갱신은 안 셈)
 - 그림 `docs/ui/web_pc.png`·`web_phone*.png` (`docs/ui/render_web_images.mjs`), 가짜 서버 `firmware/tools/web_fake.py`, 시험 test_web·test_net·test_api
+
+### DES-NET-10 OTA 자동 복구 — 구현 (0.4.1, 실물 부분 확인)
+
+OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 앱 칸으로 돌아감.
+
+만족: REQ-NET-22 · 결정: DEC-NET-13 · 코드 `lib/ota_guard` (판단·기록), `src/app/ota_guard_ctl` (esp_ota·NVS·Wi-Fi 이벤트·타이머) (f145248, 합침 b829bbd)
+
+- 켜기: `verifyRollbackLater()` = true → OTA로 받은 앱은 `ESP_OTA_IMG_PENDING_VERIFY`로 켜짐. 확정 `esp_ota_mark_app_valid_cancel_rollback()`
+- 판단 `otag::Gate::ready` (loop마다): 메모리 `memoryOk` (`kMinFreeHeap` 40KB·`kMinLargestBlock` 16KB)와 Wi-Fi 증거가 함께 `kHoldMs` 60초
+  - Wi-Fi 증거 `wifiEvidence`: 연결·IP 받음, 검색 성공 (AP 0개 포함), 끊김 이유 201 NO_AP_FOUND·202 AUTH_FAIL·203 ASSOC_FAIL·204 HANDSHAKE_TIMEOUT·15 4WAY_HANDSHAKE_TIMEOUT. 그 밖 이유 (8 ASSOC_LEAVE 등)는 증거 아님
+  - 증거가 없으면 켠 뒤 20초부터 15초마다 비동기 검색 (설정 모드·Wi-Fi 끔·연결됨·검색 중이면 안 함 → net.cpp 검색·재접속과 안 부딪힘)
+  - Wi-Fi 끔 (`wifi_enabled` false, DES-NET-08)이면 Wi-Fi 생략
+- 포기: 켠 뒤 `kGiveUpMs` 3분 → esp_timer가 재시작 → 이전 칸. 타이머를 두 번 못 만들면 바로 재시작 (지킴 없이 안 돌림)
+- OTA 받기 시작 (`onStart`) → 바로 확정
+- 기록 NVS `aqota` (`otag::Record`: current·previous·trial·reverted·notice, 버전 이름 24자). 공장 초기화 (DES-UI-07) 때 안 지움
+- 되돌아온 첫 부팅: 안내 상자 한 번 (누르면 닫힘, 보이면 notice 끔 → 다시 켜도 안 나옴), 점검 기록 `Kind::Ota` (42, "ota"), 기기 정보 마지막 줄 "이전"/"되돌림" (주황, 10줄 17px → 11줄 16px)
+- `/api/info` `ota` {`slot`, `pending`, `previous`, `reverted`} (DES-NET-03)
+- 시험: test_ota_guard, test_api (최악 크기에 `ota`), test_evlog, test_render (안내 상자·닫으면 원래 화면·값 갱신 점이 상자를 안 덮음). 크기 플래시 약 +5.9KB, 정적 RAM +184 B
+- 기기 부분 확인 (2026-12-28, aqmon-f9d0 0.4.1-f145 = main 코드, ~~기기 확인 전~~): 60초 뒤 확정 (힙 64~66KB·최대 블록 34.8KB), 확정 못 하는 시험판은 3분 뒤 이전 칸, `ota.reverted` 기록 ([측정](../measurements/2026-12-28-ota-guard-device.md)). 남은 것: 안내 상자·한 번만·Wi-Fi 없는 곳·ST7789. 같은 원리의 실험판은 재부팅·panic 복귀도 확인 (실험 브랜치)
 
 ## 7. 보안 (SEC)
 

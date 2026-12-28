@@ -181,6 +181,7 @@ struct Device {
   }
   // makeScene 뒤 snap을 고쳤을 때 (시각·점검 기록 화면)
   const ui::LogRows* log_rows = nullptr;  // 기록 보기에 줄 쪽
+  const char* revert_notice = nullptr;    // OTA 되돌림 안내 (사용자 2026-12-28)
   screen::TouchView touch_view;           // 누르는 중 표시
   // 보정 전 값 (ui::OffsetItem 순서)
   float offset_raw[ui::kOffsetItems] = {4.71f, 3.31f, 23.4f, 42.3f, 12.3f, 24.6f, 38.2f, 18.5f, 612, 25.1f, 40.2f, 0.4f};
@@ -191,6 +192,7 @@ struct Device {
     ctx.pair_done = false;
     ctx.hub_registered = true;
     ctx.log_rows = log_rows;
+    ctx.revert_notice = revert_notice;
     ctx.beat = beat();
     ctx.voltage = &volts;
     ctx.offset_raw = offset_raw;
@@ -618,6 +620,28 @@ void test_i2c_rows_fit() {
     }
 }
 
+// OTA 되돌림 안내 (사용자 2026-12-28): 상자가 화면 위에 그려지고 닫으면 원래 화면과 같음
+void test_revert_notice_overlay() {
+  const States normal{{Beat::Idle, Beat::Idle, Beat::Flash, Beat::Idle}};
+  Device d;
+  d.drawFull(normal);
+  const auto plain = d.pixels();
+  d.revert_notice = "0.4.2-1a2b";
+  d.drawFull(normal);
+  const auto boxed = d.pixels();
+  TEST_ASSERT_FALSE(plain == boxed);
+  // 왼쪽 테두리 (x 14, 상자 가운데 높이) = 경고 주황
+  TEST_ASSERT_EQUAL_HEX16(onLcd(screen::kWarn, 8), d.lcd.readPixel(14, 92 + 75));
+  // 상자가 있으면 값 갱신 점을 LCD에 바로 칠하지 않음 (beatRefresh가 상자를 덮지 않게)
+  const States now{{Beat::Flash, Beat::Missing, Beat::Idle, Beat::Idle}};
+  d.makeScene(now);
+  d.refresh(now);
+  TEST_ASSERT_TRUE(boxed == d.pixels());
+  d.revert_notice = nullptr;
+  d.drawFull(normal);
+  TEST_ASSERT_TRUE(plain == d.pixels());
+}
+
 void test_save_png() {
   makeDir(".pio");
   makeDir(".pio/render");
@@ -1019,6 +1043,24 @@ void test_save_png() {
       shot(d, "time_est_info");
     }
   }
+  // OTA 자동 복구 (사용자 2026-12-28): 되돌림 안내 상자 (메인·메뉴 위), 기기 정보 "이전"·"되돌림" 줄
+  {
+    Device d;
+    d.revert_notice = "0.4.2-1a2b";
+    d.drawFull(normal);
+    shot(d, "ota_revert_notice");
+    d.openMenu();
+    d.drawFull(normal);
+    shot(d, "ota_revert_notice_menu");
+  }
+  for (const bool rev : {false, true}) {
+    Device d;
+    d.info.ota_previous = "0.4.1-3d5f";
+    d.info.ota_reverted = rev ? "0.4.2-very-long-dev-name" : "";
+    d.open(ui::MenuItem::Info);
+    d.drawFull(normal);
+    shot(d, rev ? "ota_info_reverted" : "ota_info_previous");
+  }
   {
     Device d;  // 맨 위: SEN68 PM·VOC·VOC 기준선 줄
     d.open(ui::MenuItem::Sensors);
@@ -1167,6 +1209,7 @@ int main() {
   RUN_TEST(test_ignored_voltage_never_shows);
   RUN_TEST(test_voltage_row_press_matches_drawing);
   RUN_TEST(test_voltage_graph_shows_when_ignored);
+  RUN_TEST(test_revert_notice_overlay);
   RUN_TEST(test_save_png);
   return UNITY_END();
 }
