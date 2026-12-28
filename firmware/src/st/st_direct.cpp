@@ -45,6 +45,8 @@ const char* stateName(State s) {
 IOT_CTX* g_ctx = nullptr;
 volatile State g_state = State::Idle;
 bool g_paused = false;        // 'st stop' (SDK엔 연결만 끊는 함수가 없음 → 보내기만 멈춤)
+bool g_auto_send = false;     // 연결 방식 판단 (app/st_mode_ctl): 허브로 돌아가면 false
+int8_t g_cred_ready = -1;     // credReady() 기억 (-1 = 아직 안 읽음)
 stc::Cred g_cred;             // 실행 중엔 SDK가 가리킴 (st_device_init이 일부만 복사) → 시작한 뒤엔 지우지 않음
 stc::Publisher g_pub;
 IOT_CAP_HANDLE* g_caps[stc::kItemCount] = {};
@@ -107,6 +109,7 @@ void cmdSet(const char* rest) {
     Serial.printf("[st] %s 저장\n", name);
   }
   stc::wipe(&c);
+  g_cred_ready = -1;
   if (g_ctx) Serial.println("[st] 실행 중인 연결엔 재부팅 뒤 적용");
 }
 
@@ -146,29 +149,28 @@ void cmdClear(const char* rest) {
     return;
   }
   const bool ok = storage::eraseStCred();
+  g_cred_ready = -1;
   Serial.printf("[st] 등록 값 지움 %s\n", ok ? "OK" : "일부 실패");
   if (g_ctx) Serial.println("[st] 실행 중인 연결은 재부팅해야 끝남");
 }
 
-void cmdStart() {
-  if (g_ctx) {
-    g_paused = false;
-    Serial.printf("[st] 이미 시작함 (%s), 보내기 다시 켬\n", stateName(g_state));
-    return;
-  }
+st_mode::StartResult startDevice() {
+  if (g_ctx) return st_mode::StartResult::Ok;
   if (WiFi.status() != WL_CONNECTED) {
     Serial.println("[st] Wi-Fi 연결 뒤에 시작");
-    return;
+    return st_mode::StartResult::Fail;
   }
   if (!loadCred(&g_cred)) {
     Serial.println("[st] 등록 값 없음 → 시작 안 함 (st set ...)");
-    return;
+    g_cred_ready = 0;
+    return st_mode::StartResult::NoCred;
   }
   const int miss = stc::firstMissing(g_cred);
   if (miss >= 0) {
     Serial.printf("[st] 등록 값 빠짐: %s → 시작 안 함\n", stc::fieldName(miss));
     stc::wipe(&g_cred);
-    return;
+    g_cred_ready = 0;
+    return st_mode::StartResult::NoCred;
   }
   g_state = State::Starting;
   st_device_config_t cfg;
@@ -188,7 +190,7 @@ void cmdStart() {
     g_state = State::Failed;
     stc::wipe(&g_cred);
     Serial.println("[st] st_device_init 실패 (등록 값 확인)");
-    return;
+    return st_mode::StartResult::Fail;
   }
   st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
   for (int i = 0; i < stc::kItemCount; ++i)
@@ -199,6 +201,17 @@ void cmdStart() {
   g_last_err = err;
   g_state = err == 0 ? State::Connecting : State::Failed;
   Serial.printf("[st] st_conn_start %s (%d)\n", err == 0 ? "OK" : "실패", err);
+  return st_mode::StartResult::Ok;  // st_conn_start 실패는 g_ctx가 남아 run()이 Failed (다시 쓰려면 재부팅)
+}
+
+void cmdStart() {
+  if (g_ctx) {
+    g_paused = false;
+    Serial.printf("[st] 이미 시작함 (%s), 보내기 다시 켬%s\n", stateName(g_state),
+                  g_auto_send ? "" : " (연결 방식 판단이 허브 쪽이라 지금은 안 보냄)");
+    return;
+  }
+  startDevice();  // 수동 시작: 연결 방식과 관계없이 (보내기는 연결 방식 판단이 정함)
 }
 
 void printTask(const char* name) {
@@ -218,7 +231,8 @@ void cmdStatus() {
   const bool have = loadCred(&c);
   const int miss = have ? stc::firstMissing(c) : 0;
   stc::wipe(&c);
-  Serial.printf("[st] 상태 %s%s, 등록 값 %s\n", stateName(g_state), g_paused ? " (보내기 멈춤)" : "",
+  Serial.printf("[st] 상태 %s%s%s, 등록 값 %s\n", stateName(g_state), g_paused ? " (st stop)" : "",
+                g_auto_send ? "" : " (연결 방식: 보내기 꺼짐)",
                 !have ? "없음" : (miss < 0 ? "다 있음" : stc::fieldName(miss)));
   const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
   Serial.printf("  힙 남음 %u B, 최대 블록 %u B, 부팅 뒤 최소 %u B\n", static_cast<unsigned>(heap_caps_get_free_size(caps)),
@@ -296,7 +310,7 @@ void command(const char* args) {
 }
 
 void publish(const ui::Snapshot& s, uint32_t now) {
-  if (!g_ctx || g_paused || g_state != State::Connected) return;
+  if (!g_ctx || g_paused || !g_auto_send || g_state != State::Connected) return;
   const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10, s.hcho_ppb, s.temp_c, s.rh};
   const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
                                     tempSensor(s.temp_source), tempSensor(s.temp_source)};
@@ -337,6 +351,30 @@ void publish(const ui::Snapshot& s, uint32_t now) {
   g_pub.sent(done, r, now);
   g_sent += n;
 }
+
+bool credReady() {
+  if (g_cred_ready < 0) {
+    stc::Cred c;
+    g_cred_ready = loadCred(&c) && stc::firstMissing(c) < 0 ? 1 : 0;
+    stc::wipe(&c);
+  }
+  return g_cred_ready == 1;
+}
+
+st_mode::StartResult start() { return startDevice(); }
+
+st_mode::Run run() {
+  if (!g_ctx) return st_mode::Run::NotStarted;
+  switch (g_state) {
+    case State::Connected: return st_mode::Run::Connected;
+    case State::Disconnected: return st_mode::Run::Disconnected;
+    case State::Deleted: return st_mode::Run::Deleted;
+    case State::Failed: return st_mode::Run::Failed;
+    default: return st_mode::Run::Connecting;
+  }
+}
+
+void setAutoSend(bool on) { g_auto_send = on; }
 
 }  // namespace st_direct
 #endif  // AQ_ST_SDK

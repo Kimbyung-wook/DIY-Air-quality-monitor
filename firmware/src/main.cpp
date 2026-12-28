@@ -225,7 +225,7 @@ ui::Snapshot collect(uint32_t now) {
   s.time_from_hub = ns.epoch != 0 && netio::clockSource() == net::ClockSource::Hub;  // 시각 설정 화면 안내
   g_evlog.fill(&s, now);  // 점검 기록 log_*
   // 허브 연결 끔(B11)이면 오프라인 (허브 요청은 API가 거부하지만 마지막 폴링 뒤 120초 동안 online으로 남지 않게)
-  s.hub_online = g_settings.config().ui.hub_enabled && g_hub_link.online(now);
+  s.hub_online = cfg::hubActive(g_settings.config()) && g_hub_link.online(now);
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
@@ -1107,16 +1107,10 @@ void loop() {
   netio::loop(now);
   {
     const netio::Status& ns = netio::status();
-    g_evlog.tick(now, hub(), ns.connected, ns.rssi, g_settings.config().ui.hub_enabled && g_hub_link.online(now));
+    g_evlog.tick(now, hub(), ns.connected, ns.rssi, cfg::hubActive(g_settings.config()) && g_hub_link.online(now));
   }
-  {  // SmartThings 연결 방식 상태 (화면이 app::stStatus()로 읽음)
-    const cfg::Config& c = g_settings.config();
-    st_mode::Status st;
-    st.mode = c.ui.st_mode;
-    st.path = cfg::hubActive(c) && g_hub_link.online(now) ? st_mode::Path::Hub : st_mode::Path::None;
-    st.direct = cfg::kStSdkBuilt ? st_mode::Direct::Off : st_mode::Direct::NoSdk;
-    app::stSetStatus(st);
-  }
+  // SmartThings 연결 방식: 직결 시작·보내기 켬·끔, 화면 상태 (app::stStatus()). 자동 재부팅은 안 함
+  app::stModePoll(now, g_settings.config(), g_hub_link);
   pollClockSave(now);
   pollTouch(now);
   pollBootButton(now);

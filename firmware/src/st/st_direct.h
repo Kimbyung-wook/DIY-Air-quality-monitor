@@ -3,6 +3,8 @@
 #pragma once
 #include <stdint.h>
 
+#include "st_select.h"  // st_mode::Run·StartResult
+
 namespace ui { struct Snapshot; }
 
 namespace st_direct {
@@ -16,5 +18,10 @@ bool begin();  // st_conn_init → capability 핸들 → st_conn_start (BLE 온�
 void command(const char* args);
 // 연결돼 있으면 바뀐 값만 보냄 (항목마다 최소 60초, 분당 40개 안, lib/st_cloud)
 void publish(const ui::Snapshot& s, uint32_t now);
+// 연결 방식 고르기 (app/st_mode_ctl, 사용자 2026-12-28)
+bool credReady();                    // 등록 값이 다 있는지 (저장값을 한 번 읽어 기억, st set·clear 때 다시)
+st_mode::StartResult start();        // 시작 시도 (Wi-Fi·등록 값 확인 → st_device_init → st_conn_start). 이미 시작했으면 Ok
+st_mode::Run run();                  // SDK 실행 상태
+void setAutoSend(bool on);           // 연결 방식 판단이 보내기를 켬·끔 ('st stop'은 따로: 둘 다 켜져야 보냄)
 #endif
 }  // namespace st_direct

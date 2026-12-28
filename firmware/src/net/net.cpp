@@ -591,7 +591,7 @@ void loop(uint32_t now_ms) {
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
-  if (!conf.ui.hub_enabled) {  // 허브 연결 끔 (B11): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
+  if (!cfg::hubActive(conf)) {  // 허브 연결 끔 (B11) 또는 SmartThings 직결만 (2026-12-28): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
     if (g_push.size() > 0) g_push.clear();
     closePairing();
   } else if (const net::PushEvent* e = g_push.due(now_ms)) {
@@ -617,7 +617,7 @@ void tokenChanged() {
 void setOtaListener(OtaListener fn) { g_ota_listener = fn; }
 
 void openPairing(uint32_t now_ms) {
-  if (!g_host->config().ui.hub_enabled) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
+  if (!cfg::hubActive(g_host->config())) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
   g_api->pairing().open(now_ms);
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = false;
@@ -633,7 +633,7 @@ void closePairing() {
 
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {
   const cfg::Config& c = g_host->config();
-  if (c.hub_host[0] == '\0' || !c.ui.hub_enabled) return;  // 허브 연결 끔이면 보내지 않음 (B11)
+  if (c.hub_host[0] == '\0' || !cfg::hubActive(c)) return;  // 허브 연결 끔이면 보내지 않음 (B11)
   g_push.push(event, value, ts_s, now_ms);
 }
 

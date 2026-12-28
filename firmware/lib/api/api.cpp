@@ -932,7 +932,7 @@ Response Service::handle(const Request& q) {
   // 토큰 검사 전 (허브가 계속 두드려도 토큰 오답 잠금에 안 걸리게). 구독 주소는 지우지 않음 (허브 구분용)
   {
     const cfg::Config& c = b_->config();
-    if (net::hubRequestBlocked(c.ui.hub_enabled, c.hub_host, q.remote_ip, q.path)) return error(503, "hub_disabled");
+    if (net::hubRequestBlocked(cfg::hubActive(c), c.hub_host, q.remote_ip, q.path)) return error(503, "hub_disabled");
   }
   // 본문 크기 제한 (D6): kMaxBody보다 길면 JSON을 읽지 않고 413 (긴 본문은 kMaxBody+1 바이트까지만 셈)
   if (q.body != nullptr) {

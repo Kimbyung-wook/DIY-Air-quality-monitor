@@ -1,0 +1,109 @@
+// st_select.h 설명
+#include "st_select.h"
+
+namespace st_mode {
+
+namespace {
+constexpr uint8_t kAuto = 0, kHub = 1, kDirect = 2;  // ui::kStModeAuto·Hub·Direct (settings_model.h와 같음, 시험이 확인)
+}  // namespace
+
+void Selector::trackHub(uint32_t now_ms, const Inputs& in) {
+  if (in.wifi_up && !wifi_was_up_) {  // Wi-Fi가 새로 이어짐: 조용한 시간을 여기부터 셈
+    wifi_up_ms_ = now_ms;
+    streak_ = false;
+  }
+  wifi_was_up_ = in.wifi_up;
+  // 새 폴링 = HubLink의 마지막 폴링 시각이 바뀜
+  if (in.hub_ever_polled && (!seen_poll_ || in.hub_last_poll_ms != last_poll_ms_)) {
+    const uint32_t t = in.hub_last_poll_ms;
+    if (!streak_ || !seen_poll_ || t - last_poll_ms_ > kPollGapMs) {
+      streak_ = true;
+      streak_start_ms_ = t;
+    }
+    seen_poll_ = true;
+    last_poll_ms_ = t;
+  }
+  if (streak_ && seen_poll_ && now_ms - last_poll_ms_ > kPollGapMs) streak_ = false;  // 폴링이 끊김
+
+  if (in.mode != kAuto || !in.sdk_built) {
+    engaged_ = false;
+    return;
+  }
+  if (!engaged_) {
+    if (!in.wifi_up) return;
+    const uint32_t since_wifi = now_ms - wifi_up_ms_;
+    const uint32_t since_poll = seen_poll_ ? now_ms - last_poll_ms_ : since_wifi;
+    const uint32_t quiet = since_poll < since_wifi ? since_poll : since_wifi;
+    if (quiet >= kAutoQuietMs) engaged_ = true;
+  } else if (streak_ && last_poll_ms_ - streak_start_ms_ >= kAutoBackMs) {
+    engaged_ = false;  // 허브가 5분 넘게 이어서 폴링 → 허브로 (직결은 보내기만 멈춤)
+  }
+}
+
+bool Selector::retryWaiting(uint32_t now_ms) const {
+  return retry_ && static_cast<int32_t>(retry_at_ms_ - now_ms) > 0;
+}
+
+Action Selector::tick(uint32_t now_ms, const Inputs& in) {
+  trackHub(now_ms, in);
+  Action a;
+  st_.mode = in.mode;
+  st_.retry_in_s = 0;
+
+  const bool want = in.sdk_built && (in.mode == kDirect || (in.mode == kAuto && engaged_));
+  const bool started = in.run != Run::NotStarted;
+
+  if (!in.sdk_built) {
+    st_.direct = Direct::NoSdk;
+  } else if (!want) {
+    st_.direct = started && (in.run == Run::Connected || in.run == Run::Connecting || in.run == Run::Disconnected)
+                     ? Direct::Paused
+                     : Direct::Off;
+    if (started && (in.run == Run::Deleted || in.run == Run::Failed)) st_.direct = Direct::Error;
+  } else if (started) {
+    switch (in.run) {
+      case Run::Connected: st_.direct = in.wifi_up ? Direct::Connected : Direct::NoWifi; break;
+      case Run::Connecting:
+      case Run::Disconnected: st_.direct = in.wifi_up ? Direct::Connecting : Direct::NoWifi; break;
+      default: st_.direct = Direct::Error; break;  // 앱에서 삭제·시작 실패: 다시 쓰려면 재부팅 (자동 재부팅 안 함)
+    }
+    a.send = in.run == Run::Connected && in.wifi_up;
+  } else if (!in.cred_ok) {
+    st_.direct = Direct::NeedCred;  // 등록 값이 없으면 시도 안 함
+  } else if (!in.wifi_up) {
+    st_.direct = Direct::NoWifi;
+  } else if (!in.time_ok) {
+    st_.direct = Direct::NeedTime;
+  } else if (retryWaiting(now_ms)) {
+    st_.direct = retry_reason_;
+    st_.retry_in_s = (retry_at_ms_ - now_ms + 999) / 1000;
+  } else {
+    st_.direct = retry_ ? retry_reason_ : Direct::Connecting;
+    a.start = true;
+  }
+
+  // hub_online은 허브 길이 켜져 있을 때만 참 (부르는 쪽: cfg::hubActive && HubLink::online)
+  st_.path = a.send ? Path::Direct : in.hub_online ? Path::Hub : Path::None;
+  return a;
+}
+
+void Selector::onStartResult(uint32_t now_ms, StartResult r) {
+  if (r == StartResult::Ok) {
+    retry_ = false;
+    retry_gap_ms_ = 0;
+    st_.direct = Direct::Connecting;
+    return;
+  }
+  if (r == StartResult::NoCred) {  // 다음 tick에 cred_ok가 false로 들어오면 '등록 필요'
+    st_.direct = Direct::NeedCred;
+    return;
+  }
+  retry_gap_ms_ = retry_gap_ms_ == 0 ? kRetryFirstMs : (retry_gap_ms_ >= kRetryMaxMs / 2 ? kRetryMaxMs : retry_gap_ms_ * 2);
+  retry_ = true;
+  retry_at_ms_ = now_ms + retry_gap_ms_;
+  retry_reason_ = r == StartResult::NoMemory ? Direct::NoMemory : Direct::Error;
+  st_.direct = retry_reason_;
+  st_.retry_in_s = (retry_gap_ms_ + 999) / 1000;
+}
+
+}  // namespace st_mode
