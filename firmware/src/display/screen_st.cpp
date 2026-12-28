@@ -55,12 +55,12 @@ void drawStDirect(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const bool cred_unknown = (d.direct == ui::StDirect::Off && !ui::stStandby(d)) || d.direct == ui::StDirect::NoSdk || d.direct == ui::StDirect::Disabled || d.direct == ui::StDirect::OtaPending, need_cred = d.direct == ui::StDirect::NeedCred;
   const struct { const char* k; const char* v; bool ok; } rows[] = {
       {"등록", cred_unknown ? "--" : (need_cred ? "필요" : "됨"), !cred_unknown && !need_cred},
-      {"시각", s.time_synced ? "맞음" : (s.time_estimated ? "추정 (맞추기 필요)" : "모름"), s.time_synced},
+      {"시각", ui::stTimeText(s.time_synced, s.time_estimated, d), s.time_synced && !ui::stTimeRejected(d)},
       {"Wi-Fi", s.wifi_connected ? "연결됨" : (wifi_on ? "연결 안 됨" : "꺼짐"), s.wifi_connected},
   };
   for (int i = 0; i < 3; ++i) {
     text(c, fontLabel(), kDim, middle_left, 12, 110 + i * 22, rows[i].k);
-    text(c, fontLabel(), rows[i].ok ? kOk : (i == 0 && (cred_unknown || !d.enabled || ui::stHubCarries(d)) ? kDim : kDanger), middle_right, kWidth - 12, 110 + i * 22, rows[i].v);
+    text(c, fontLabel(), rows[i].ok ? kOk : ((i == 1 && !ui::stTimeRejected(d)) || (i == 0 && (cred_unknown || !d.enabled || ui::stHubCarries(d))) ? kDim : kDanger), middle_right, kWidth - 12, 110 + i * 22, rows[i].v);
   }
   c.drawFastHLine(8, 172, kWidth - 16, kGrid);
   ui::StTodo todo = ui::stTodo(d);

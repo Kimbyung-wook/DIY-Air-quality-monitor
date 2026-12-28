@@ -36,7 +36,7 @@ inline const char* stDirectText(const StView& s) {
 }
 // 자동에서 허브로 잘 보내는 중: 직결에 모자란 것이 있어도 당장 문제는 아님 → 빨강 대신 회색
 inline bool stHubCarries(const StView& s) { return s.mode == kStModeAuto && s.path == StPath::Hub; }
-// 색은 허브·Wi-Fi와 같은 규칙 (screen::linkColor): 연결됨 초록, 연결 중 파랑, 쉬는 중·꺼짐 회색, 나머지 빨강 (stHubCarries면 등록·시각 필요도 회색)
+// 색은 허브·Wi-Fi와 같은 규칙 (screen::linkColor): 연결됨 초록, 연결 중 파랑, 쉬는 중·꺼짐 회색, 나머지 빨강 (stHubCarries면 등록 필요도 회색)
 inline LinkStatus stDirectStatus(const StView& s) {
   if (!s.enabled) return LinkStatus::Off;
   switch (s.direct) {
@@ -47,8 +47,7 @@ inline LinkStatus stDirectStatus(const StView& s) {
     case StDirect::NoSdk:
     case StDirect::Disabled:
     case StDirect::Paused: return LinkStatus::Off;
-    case StDirect::NeedCred:
-    case StDirect::NeedTime: return stHubCarries(s) ? LinkStatus::Off : LinkStatus::NeedsSetup;
+    case StDirect::NeedCred: return stHubCarries(s) ? LinkStatus::Off : LinkStatus::NeedsSetup;
     default: return LinkStatus::Disconnected;
   }
 }
@@ -65,8 +64,21 @@ inline StAutoText stAutoText(LinkStatus hub, const StView& s) {
   if (hub == LinkStatus::On || direct == LinkStatus::On) return {"켜짐", LinkStatus::On};
   if (hub == LinkStatus::Disconnected || direct == LinkStatus::Disconnected) return {"연결 안 됨", LinkStatus::Disconnected};
   if (hub == LinkStatus::Off && direct == LinkStatus::Off) return {stDirectText(s), LinkStatus::Off};  // 허브 끔: 직결이 쉬거나 꺼짐
-  if (s.enabled && s.direct == StDirect::NeedTime) return {"시각 필요", LinkStatus::NeedsSetup};
   return {"설정 필요", LinkStatus::NeedsSetup};
+}
+
+// 시각 (사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록"): 확정이 아니어도 직결은 시작하고, 접속 때 서버가 틀렸다고 하면
+// 한 번 받아 확정 → 회색. 거절 없이 연결되면 추정 그대로. 오류일 때만 손으로 맞춰 볼 만함 → [시각 설정]
+inline bool stTimeRejected(const StView& s) { return s.enabled && s.direct == StDirect::Error && s.time_error; }
+inline const char* stTimeText(bool synced, bool estimated, const StView& s) {
+  if (stTimeRejected(s)) return "서버와 다름";
+  if (synced) return "맞음";
+  if (!s.enabled || s.direct == StDirect::Connected) return estimated ? "추정" : "모름";
+  return estimated ? "추정 (연결되면 맞춤)" : "모름 (연결되면 맞춤)";
+}
+// 서버가 시각으로 거절(time_error)했으면 손으로 맞춘 시각을 SDK가 다음 재접속에 씀. 다시 시도하지 않는 오류(삭제 등)는 재부팅만 도움
+inline bool stClockMayHelp(const StView& s, bool synced) {
+  return s.enabled && (stTimeRejected(s) || (s.direct == StDirect::Error && !synced && s.retry_in_s > 0));
 }
 
 // 직결 상태 화면의 할 일 두 줄. 다시 시도할 때까지 초를 알면 둘째 줄은 stRetryText
@@ -84,13 +96,13 @@ inline StTodo stTodo(const StView& s) {
   }
   switch (s.direct) {
     case StDirect::NeedCred: return {{"PC에 USB로 연결해", "이 기기를 등록하세요"}};
-    case StDirect::NeedTime: return {{"정확한 시각이 필요합니다", "시각을 맞추면 연결합니다"}};
     case StDirect::NoWifi: return {{"Wi-Fi가 연결되지 않았습니다", "메뉴의 Wi-Fi 연결을 확인하세요"}};
     case StDirect::NoMemory: return {{"메모리가 적어 시작하지 못함", "자동으로 다시 시도합니다"}};
     case StDirect::OtaPending: return {{"새 펌웨어를 확인하고 있습니다", "확인되면 연결을 시작합니다"}};
     case StDirect::Connecting: return {{"삼성 서버에 연결하고 있습니다", "잠시 기다려 주세요"}};
     case StDirect::Connected: return {{"할 일이 없습니다", "허브 없이 값을 보내고 있습니다"}};
-    case StDirect::Error:  // 남은 초 0 = 앱에서 삭제·시작 실패: 다시 시도 안 함 (st_select.cpp)
+    case StDirect::Error:  // 남은 초 0 = 앱에서 삭제·시작 실패: 다시 시도 안 함 (st_select.cpp). time_error는 SDK가 스스로 다시 접속
+      if (s.time_error) return {{"서버가 시각이 틀렸다고 합니다", "시각을 맞추면 다시 연결합니다"}};
       return {{"삼성 서버에 연결하지 못했습니다", s.retry_in_s ? "자동으로 다시 시도합니다" : "기기를 재부팅해 보세요"}};
     default: return {{"직결을 쓰지 않고 있습니다", ""}};
   }

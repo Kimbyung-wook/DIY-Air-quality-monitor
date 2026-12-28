@@ -329,8 +329,8 @@ class Menu {
   bool stAvailable() const { return st_available_; }
   StView stDirect() const { return StView(st_, settings_.st_direct_enabled, st_lingering_); }
   uint8_t stMode() const { return !st_available_ ? kStModeHub : stModeValid(settings_.st_mode) ? settings_.st_mode : kStModeAuto; }
-  // 직결 상태 화면에 [시각 설정]이 보이는지
-  bool stNeedsClock() const { return settings_.st_direct_enabled && st_.direct == StDirect::NeedTime; }
+  // 직결 상태 화면에 [시각 설정]이 보이는지: 손으로 맞추면 나을 수 있는 오류일 때 (stClockMayHelp)
+  bool stNeedsClock() const { return stClockMayHelp(stDirect(), time_synced_); }
   // 메뉴 줄 이름: 허브 연결 줄은 방식에 따라 바뀜, 나머지는 menuLabel
   const char* itemLabel(MenuItem item) const;
   // 제목줄 왼쪽 "< …"에 쓸 이름: 상태바에서 열었으면 메인, 다른 하위 화면에서 열었으면 그 화면
@@ -362,6 +362,7 @@ class Menu {
   int ret_n_ = 0;
   bool st_available_ = false;
   st_mode::Status st_;
+  bool time_synced_ = false;  // setDeviceStatus
   bool st_lingering_ = false;  // 연결된 채 직결을 껐음 (저장 안 함: 재부팅하면 연결도 끊김)
   void startClockEdit();
   void clampScroll();

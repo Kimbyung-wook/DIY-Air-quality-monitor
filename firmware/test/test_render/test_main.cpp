@@ -797,6 +797,7 @@ void test_save_png() {
         {"auto_none", ui::kStModeAuto, false, true, true, P::None, D::NeedCred, 0, true},
         {"direct_ok", ui::kStModeDirect, false, true, true, P::Direct, D::Connected, 0, true},
         {"direct_wait", ui::kStModeDirect, false, true, true, P::None, D::Connecting, 0, true},
+        {"direct_wait_est", ui::kStModeDirect, false, false, true, P::None, D::Connecting, 0, true},
         {"direct_error", ui::kStModeDirect, false, true, true, P::None, D::Error, 95, true},
         {"direct_deleted", ui::kStModeDirect, false, true, true, P::None, D::Error, 0, true},
         {"direct_memory", ui::kStModeDirect, false, true, true, P::None, D::NoMemory, 30, true},
@@ -805,7 +806,7 @@ void test_save_png() {
         {"direct_off", ui::kStModeDirect, false, true, true, P::None, D::Disabled, 0, false},
         {"direct_off_open", ui::kStModeDirect, false, true, true, P::Direct, D::Connected, 0, true},
         {"auto_off", ui::kStModeAuto, true, true, true, P::Hub, D::Disabled, 0, false},
-        {"direct_time", ui::kStModeDirect, false, false, true, P::None, D::NeedTime, 0, true},
+        {"direct_time", ui::kStModeDirect, false, true, true, P::None, D::Error, 0, true},
     };
     stub_ms += ui::kHubWaitMs * 2;  // 허브 "켜짐"(기다림)이 아니게
     for (const St& k : cases) {
@@ -818,6 +819,7 @@ void test_save_png() {
       v.path = k.path;
       v.direct = k.direct;
       v.retry_in_s = k.retry;
+      v.time_error = std::string(k.name) == "direct_time";  // 서버가 시각으로 거절
       TEST_ASSERT_TRUE(d.menu.setStDirect(true, v));
       const auto draw = [&](const std::string& name) {
         d.makeScene(normal);

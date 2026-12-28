@@ -351,6 +351,7 @@ st_mode::Status stStatus(uint8_t mode, StDirect d = StDirect::Off, StPath p = St
   v.mode = mode;
   v.direct = d;
   v.path = p;
+  if (d == StDirect::Error) v.retry_in_s = 30;
   return v;
 }
 Menu withSt(uint8_t mode, StDirect d = StDirect::Off) {
@@ -443,7 +444,7 @@ void test_st_mode_hub_row_and_return() {
     TEST_ASSERT_EQUAL(k.mode == kStModeHub ? Page::Token : Page::StDirect, m.page());
   }
   // 상태바 → 허브 연결(자동) → 직결 상태 → 시각 설정 → 되돌아오기
-  Menu m = withSt(kStModeAuto, StDirect::NeedTime);
+  Menu m = withSt(kStModeAuto, StDirect::Error);
   Snapshot now;
   now.epoch = 1798160000;
   m.setDeviceStatus(now, 540);
@@ -476,7 +477,7 @@ void test_st_mode_hub_row_and_return() {
   TEST_ASSERT_EQUAL(Page::Menu, m.page());
 }
 
-// [시각 설정]은 시각이 필요할 때만. 직결 화면엔 2초 버튼(페어링·재생성)이 없음, 토큰 재생성은 API 토큰 화면에
+// [시각 설정]은 손으로 맞추면 나을 수 있는 오류일 때만. 직결 화면엔 2초 버튼(페어링·재생성)이 없음, 토큰 재생성은 API 토큰 화면에
 void test_st_direct_and_token_buttons() {
   for (int k = 0; k < st_mode::kDirectCount; ++k) {
     const StDirect d = static_cast<StDirect>(k);
@@ -485,7 +486,12 @@ void test_st_direct_and_token_buttons() {
     for (int y = 0; y < layout::kHeight; y += 4)
       for (int x = 0; x < layout::kWidth; x += 4) TEST_ASSERT_FALSE(m.isHoldButton(x, y));
     tap(m, layout::kStClock);
-    TEST_ASSERT_EQUAL(d == StDirect::NeedTime ? Page::Clock : Page::StDirect, m.page());
+    TEST_ASSERT_EQUAL(d == StDirect::Error ? Page::Clock : Page::StDirect, m.page());
+    Snapshot synced;
+    synced.time_synced = true;
+    Menu t = withSt(kStModeDirect, d);
+    t.setDeviceStatus(synced, 540);
+    TEST_ASSERT_FALSE(t.stNeedsClock());
   }
   for (uint8_t mode : {kStModeAuto, kStModeHub, kStModeDirect}) {
     Menu m = withSt(mode);
@@ -505,6 +511,9 @@ void test_st_direct_view_change_redraws() {
   TEST_ASSERT_FALSE(m.setStDirect(true, stStatus(kStModeAuto)));
   TEST_ASSERT_TRUE(m.setStDirect(true, stStatus(kStModeAuto, StDirect::Error)));
   TEST_ASSERT_TRUE(m.setStDirect(true, stStatus(kStModeAuto, StDirect::Error, StPath::Hub)));
+  st_mode::Status te = stStatus(kStModeAuto, StDirect::Error, StPath::Hub);
+  te.time_error = true;
+  TEST_ASSERT_TRUE(m.setStDirect(true, te));
   // 남은 초는 직결 상태 화면에서만 다시 그림
   st_mode::Status v = stStatus(kStModeDirect, StDirect::Error);
   Menu d = withSt(kStModeDirect, StDirect::Error);
@@ -521,7 +530,7 @@ void test_st_direct_status_rules() {
       {kStModeAuto, StDirect::Off, "준비됨", LinkStatus::Off},         {kStModeAuto, StDirect::Paused, "멈춤", LinkStatus::Off},
       {kStModeHub, StDirect::Off, "꺼짐", LinkStatus::Off},            {kStModeDirect, StDirect::Connected, "연결됨", LinkStatus::Connected},
       {kStModeDirect, StDirect::Connecting, "연결 중", LinkStatus::On}, {kStModeDirect, StDirect::NeedCred, "등록 필요", LinkStatus::NeedsSetup},
-      {kStModeDirect, StDirect::NeedTime, "시각 필요", LinkStatus::NeedsSetup}, {kStModeDirect, StDirect::Error, "오류", LinkStatus::Disconnected},
+      {kStModeDirect, StDirect::Error, "오류", LinkStatus::Disconnected},
       {kStModeDirect, StDirect::NoWifi, "Wi-Fi 없음", LinkStatus::Disconnected}, {kStModeDirect, StDirect::NoMemory, "메모리 적음", LinkStatus::Disconnected},
       {kStModeDirect, StDirect::OtaPending, "확인 중", LinkStatus::On}, {kStModeDirect, StDirect::Disabled, "꺼짐", LinkStatus::Off}};
   for (const auto& k : r) {
@@ -529,10 +538,28 @@ void test_st_direct_status_rules() {
     TEST_ASSERT_TRUE_MESSAGE(stDirectStatus(stStatus(k.mode, k.d)) == k.color, k.text);
   }
   // 자동에서 허브를 쓰는 중이면 모자란 것도 회색, 허브도 없으면 빨강 (PM 2026-12-28)
-  for (StDirect d : {StDirect::NeedCred, StDirect::NeedTime}) {
-    TEST_ASSERT_TRUE(stDirectStatus(stStatus(kStModeAuto, d, StPath::Hub)) == LinkStatus::Off);
-    TEST_ASSERT_TRUE(stDirectStatus(stStatus(kStModeAuto, d)) == LinkStatus::NeedsSetup);
-  }
+  TEST_ASSERT_TRUE(stDirectStatus(stStatus(kStModeAuto, StDirect::NeedCred, StPath::Hub)) == LinkStatus::Off);
+  TEST_ASSERT_TRUE(stDirectStatus(stStatus(kStModeAuto, StDirect::NeedCred)) == LinkStatus::NeedsSetup);
+  // 시각 줄: 직결이 켜져 있으면 연결된 뒤 맞춰짐
+  const StView on(stStatus(kStModeDirect, StDirect::Connecting)), off(stStatus(kStModeDirect, StDirect::Disabled), false);
+  TEST_ASSERT_EQUAL_STRING("맞음", stTimeText(true, false, on));
+  TEST_ASSERT_EQUAL_STRING("추정 (연결되면 맞춤)", stTimeText(false, true, on));
+  TEST_ASSERT_EQUAL_STRING("모름 (연결되면 맞춤)", stTimeText(false, false, on));
+  TEST_ASSERT_EQUAL_STRING("추정", stTimeText(false, true, off));
+  TEST_ASSERT_EQUAL_STRING("추정", stTimeText(false, true, stStatus(kStModeDirect, StDirect::Connected)));  // 거절 없이 연결됨
+  st_mode::Status te = stStatus(kStModeDirect, StDirect::Error);
+  te.retry_in_s = 0;
+  te.time_error = true;  // SDK가 다시 접속하므로 재부팅 안내가 아님
+  TEST_ASSERT_EQUAL_STRING("시각을 맞추면 다시 연결합니다", stTodo(te).line[1]);
+  // [시각 설정]: 서버가 시각으로 거절했거나, 확정이 아닌 채 다시 시도할 오류. 삭제·시작 실패(재부팅해야 풀림)는 아님
+  TEST_ASSERT_TRUE(stClockMayHelp(te, true));
+  TEST_ASSERT_EQUAL_STRING("서버와 다름", stTimeText(true, false, te));
+  TEST_ASSERT_FALSE(stClockMayHelp(StView(te, false), false));
+  te.time_error = false;
+  TEST_ASSERT_FALSE(stClockMayHelp(te, false));
+  te.retry_in_s = 30;
+  TEST_ASSERT_TRUE(stClockMayHelp(te, false));
+  TEST_ASSERT_FALSE(stClockMayHelp(te, true));
   TEST_ASSERT_EQUAL_STRING("등록 필요", stDirectText(stStatus(kStModeAuto, StDirect::NeedCred, StPath::Hub)));
   const struct { LinkStatus hub; StDirect d; StPath path; const char* want; LinkStatus color; } a[] = {
       {LinkStatus::Connected, StDirect::Off, StPath::Hub, "허브 연결됨", LinkStatus::Connected},
@@ -541,7 +568,6 @@ void test_st_direct_status_rules() {
       {LinkStatus::On, StDirect::NeedCred, StPath::None, "켜짐", LinkStatus::On},
       {LinkStatus::NeedsSetup, StDirect::Connecting, StPath::None, "켜짐", LinkStatus::On},
       {LinkStatus::NeedsSetup, StDirect::Error, StPath::None, "연결 안 됨", LinkStatus::Disconnected},
-      {LinkStatus::NeedsSetup, StDirect::NeedTime, StPath::None, "시각 필요", LinkStatus::NeedsSetup},
       {LinkStatus::NeedsSetup, StDirect::NeedCred, StPath::None, "설정 필요", LinkStatus::NeedsSetup},
   };
   for (const auto& k : a) {
@@ -551,6 +577,7 @@ void test_st_direct_status_rules() {
   }
   char b[48];
   st_mode::Status v = stStatus(kStModeDirect, StDirect::Error);
+  v.retry_in_s = 0;
   TEST_ASSERT_FALSE(stRetryText(b, sizeof b, v));
   TEST_ASSERT_EQUAL_STRING("기기를 재부팅해 보세요", stTodo(v).line[1]);  // 다시 시도하지 않는 오류
   v.retry_in_s = 59;
@@ -565,7 +592,7 @@ void test_st_direct_status_rules() {
 
 // 직결 [켬/끔] (사용자 2026-12-28): 바로 저장, 끄면 모든 상태가 회색 "꺼짐", [시각 설정] 없음
 void test_st_direct_toggle() {
-  Menu m = withSt(kStModeDirect, StDirect::NeedTime);
+  Menu m = withSt(kStModeDirect, StDirect::Error);
   TEST_ASSERT_TRUE(m.settings().st_direct_enabled);
   tap(m, layout::kHubIconButton);
   TEST_ASSERT_TRUE(m.stNeedsClock());
@@ -605,7 +632,7 @@ void test_st_direct_toggle() {
 // 글자·버튼 겹침: 메뉴 줄 이름과 가장 긴 상태, 자동 화면의 직결 줄, 제목, 고르기 줄, 할 일
 void test_st_text_and_touch_fit() {
   using namespace layout;
-  const char* right[] = {"허브 연결됨 >", "직결 연결됨 >", "연결 안 됨 >", "등록 필요 >", "시각 필요 >"};
+  const char* right[] = {"허브 연결됨 >", "직결 연결됨 >", "연결 안 됨 >", "등록 필요 >", "메모리 적음 >"};
   for (const char* l : {"스마트싱스 연결", "스마트싱스 직결"}) {
     for (const char* r : right) TEST_ASSERT_TRUE_MESSAGE(12 + textWidthPx(l, 14) + 8 <= kWidth - 12 - textWidthPx(r, 14), r);
     TEST_ASSERT_TRUE(kWidth / 2 - textWidthPx(l, 16) / 2 >= 5 + textWidthPx("< 메뉴", 14) + 4);
@@ -631,6 +658,10 @@ void test_st_text_and_touch_fit() {
         for (LinkStatus h : {LinkStatus::Off, LinkStatus::On, LinkStatus::NeedsSetup, LinkStatus::Disconnected, LinkStatus::Connected})
           TEST_ASSERT_TRUE(12 + textWidthPx("스마트싱스 연결", 14) + 8 + textWidthPx(stAutoText(h, v).text, 14) + 20 <= kWidth - 12);
       }
+  st_mode::Status te = stStatus(kStModeDirect, StDirect::Error);
+  te.time_error = true;
+  for (const char* l : stTodo(te).line) TEST_ASSERT_TRUE_MESSAGE(12 + textWidthPx(l, 14) <= kWidth - 4, l);
+  TEST_ASSERT_TRUE(12 + textWidthPx("시각", 14) + 8 + textWidthPx("추정 (연결되면 맞춤)", 14) <= kWidth - 12);
   TEST_ASSERT_TRUE(kTokenDirect.y >= 106 + 32 && kTokenDirect.y + kTokenDirect.h <= 152 + kTokenAutoShift - 7);  // 상태 상자 ~ 안내 첫 줄
   TEST_ASSERT_TRUE(234 + kTokenAutoShift / 2 + 7 <= kTokenPair.y);
   TEST_ASSERT_TRUE(kHubToggle.y + kHubToggle.h <= kTokenDirect.y);

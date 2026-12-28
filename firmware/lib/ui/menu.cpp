@@ -174,6 +174,7 @@ void Menu::leave(Page otherwise) {
 bool Menu::setStDirect(bool available, const st_mode::Status& v) {
   // 다시 시도까지 남은 초는 직결 상태 화면에서만 보임
   const bool changed = available != st_available_ || v.mode != st_.mode || v.path != st_.path || v.direct != st_.direct ||
+                       v.time_error != st_.time_error ||
                        (page_ == Page::StDirect && v.retry_in_s != st_.retry_in_s);
   st_available_ = available;
   st_ = v;
@@ -922,6 +923,7 @@ bool Menu::setFunctions(const sensors::FunctionsView& v) {
 
 void Menu::setDeviceStatus(const Snapshot& s, int tz_offset_min) {
   epoch_ = s.epoch;
+  time_synced_ = s.time_synced;
   log_last_epoch_ = s.log_last_epoch;
   tz_offset_min_ = tz_offset_min;
   log_state_ = s.log_state;

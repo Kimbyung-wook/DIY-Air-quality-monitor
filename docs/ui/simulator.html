@@ -68,7 +68,7 @@
       <select id="stSdk" title="스마트싱스 직결 SDK가 든 빌드 흉내">
         <option value="">직결 SDK 없음</option>
         <option value="enroll">직결 SDK: 등록 안 됨</option>
-        <option value="time">직결 SDK: 시각 필요</option>
+        <option value="time">직결 SDK: 서버가 시각 거절</option>
         <option value="ok">직결 SDK: 등록·시각 됨</option>
       </select>
       <select id="jump">
@@ -438,20 +438,19 @@ const LINK_SHORT = { off: '꺼짐', on: '켜짐', setup: '설정 필요', down: 
 const LINK_TEXT = { off: '꺼짐', on: '켜짐', setup: '켜짐 / 설정 필요', down: '켜짐 / 연결 안 됨', up: '켜짐 / 연결됨' };
 function linkColor(st) { return st === 'on' ? C.accent : st === 'setup' || st === 'down' ? C.danger : st === 'up' ? C.ok : C.dim; }
 // 스마트싱스 연결 방식 (사용자 2026-12-28, 펌웨어 lib/ui/st_view.h). sdk = 직결 SDK가 든 빌드 (끔이면 예전 메뉴 그대로)
-const ST = { sdk: false, mode: 0, on: true, enrolled: true, connected: false, path: 'none', time: null };
+const ST = { sdk: false, mode: 0, on: true, enrolled: true, connected: false, path: 'none', time: null, reject: false };
 const ST_MODES = [['자동', '허브 먼저, 없으면 직결'], ['허브', '허브로만 보냄'], ['직결', '삼성 서버로 직접 보냄']];
 const stMode = () => (ST.sdk ? ST.mode : 1);
 const stTimeOk = () => (ST.time === null ? nowDate() !== null && !clockEst() : ST.time);
-const stPath = () => (stMode() !== 2 && hubState() === 'up' ? 'hub' : stMode() !== 1 && ST.on && ST.connected && ST.enrolled && stTimeOk() && sys.wifi ? 'direct' : 'none');
+const stPath = () => (stMode() !== 2 && hubState() === 'up' ? 'hub' : stMode() !== 1 && ST.on && ST.connected && ST.enrolled && sys.wifi ? 'direct' : 'none');
 function stLink() {
   if (stMode() === 1 || !ST.on) return 'off';
   if (stMode() === 0 && stPath() === 'hub') return ST.enrolled ? 'ready' : 'enroll';
   if (!ST.enrolled) return 'enroll';
-  if (!stTimeOk()) return 'time';
   if (!sys.wifi) return 'wifi';
   return stPath() === 'direct' ? 'up' : 'down';
 }
-const ST_LABEL = { enroll: '등록 필요', time: '시각 필요', wifi: 'Wi-Fi 없음', down: '오류', up: '연결됨', ready: '준비됨', off: '꺼짐' };
+const ST_LABEL = { enroll: '등록 필요', wifi: 'Wi-Fi 없음', down: '오류', up: '연결됨', ready: '준비됨', off: '꺼짐' };
 const stColor = l => (l === 'up' ? C.ok : l === 'ready' || l === 'off' || (stMode() === 0 && stPath() === 'hub') ? C.dim : C.danger);
 function stAuto() {
   const h = hubLink(), d = stLink();
@@ -459,7 +458,7 @@ function stAuto() {
   if (h === 'up') return ['허브 연결됨', C.ok];
   if (h === 'on') return ['켜짐', C.accent];
   if (h === 'off' && (d === 'off' || d === 'ready')) return [ST_LABEL[d], C.dim];
-  return [h === 'down' || d === 'down' || d === 'wifi' ? '연결 안 됨' : d === 'time' ? '시각 필요' : '설정 필요', C.danger];
+  return [h === 'down' || d === 'down' || d === 'wifi' ? '연결 안 됨' : '설정 필요', C.danger];
 }
 function downSlash(x0, y0, x1, y1) {  // 바탕색 테두리 + 빨간 사선 (작은 아이콘에서도 보이게)
   g.lineCap = 'round';
@@ -1540,7 +1539,7 @@ function drawStMode() {
   txt('줄을 누르면 바로 적용됩니다', 8, 234, { s: 14, c: C.dim });
   txt('직결은 먼저 등록해야 합니다', 8, 252, { s: 14, c: C.dim });
 }
-const ST_TODO = { enroll: ['PC에 USB로 연결해', '이 기기를 등록하세요'], time: ['정확한 시각이 필요합니다', '시각을 맞추면 연결합니다'],
+const ST_TODO = { enroll: ['PC에 USB로 연결해', '이 기기를 등록하세요'],
   ready: ['지금은 허브로 보내고 있습니다', '허브가 끊기면 직결로 바꿉니다'], up: ['할 일이 없습니다', '허브 없이 값을 보내고 있습니다'] };
 function drawStDirect() {
   header('스마트싱스 직결', backLabel(), backPage());
@@ -1548,14 +1547,14 @@ function drawStDirect() {
   txt('직결', 12, 38, { s: 14, c: C.dim });
   button('stToggle', 168, 26, 60, 24, ST.on ? '켬' : '끔', { s: 13, fill: ST.on ? C.accent : null, stroke: ST.on ? C.accent : C.line, tap: () => { ST.wasUp = stLink() === 'up'; ST.on = !ST.on; } });
   rrect(8, 58, W - 16, 34, 5, null, ST.on ? c : C.line); txt(ST_LABEL[l], W / 2, 76, { s: 16, a: 'center', c });
-  [['등록', l === 'off' ? '--' : ST.enrolled ? '됨' : '필요', ST.enrolled && l !== 'off', l === 'off' || (stMode() === 0 && stPath() === 'hub')], ['시각', t ? '맞음' : ST.time === false || clockEst() ? '추정 (맞추기 필요)' : '모름', t],
+  [['등록', l === 'off' ? '--' : ST.enrolled ? '됨' : '필요', ST.enrolled && l !== 'off', l === 'off' || (stMode() === 0 && stPath() === 'hub')], ['시각', l === 'down' && ST.reject ? '서버와 다름' : t ? '맞음' : (ST.time === false || clockEst() ? '추정' : '모름') + (ST.on && l !== 'up' ? ' (연결되면 맞춤)' : ''), t && !(l === 'down' && ST.reject), !(l === 'down' && ST.reject)],
     ['Wi-Fi', sys.wifi ? '연결됨' : settings.wifiOn ? '연결 안 됨' : '꺼짐', sys.wifi]].forEach(([k, v, ok, dim], i) => {
     txt(k, 12, 110 + i * 22, { s: 14, c: C.dim }); txt(v, W - 12, 110 + i * 22, { s: 14, a: 'right', c: ok ? C.ok : dim ? C.dim : C.danger });
   });
   hline(8, W - 8, 172, '#202020');
-  ((!ST.on && (ST.wasUp ? ['보내기는 바로 멈췄습니다', '서버 연결은 재부팅 뒤 끊깁니다'] : ['직결이 꺼져 있습니다', stMode() === 0 ? '허브로만 보냅니다' : '스마트싱스로 보내지 않습니다'])) || ST_TODO[l] || (sys.wifi ? ['삼성 서버에 연결하지 못했습니다', '자동으로 다시 시도합니다'] : ['Wi-Fi가 연결되지 않았습니다', '메뉴의 Wi-Fi 연결을 확인하세요']))
+  ((!ST.on && (ST.wasUp ? ['보내기는 바로 멈췄습니다', '서버 연결은 재부팅 뒤 끊깁니다'] : ['직결이 꺼져 있습니다', stMode() === 0 ? '허브로만 보냅니다' : '스마트싱스로 보내지 않습니다'])) || ST_TODO[l] || (l === 'down' && ST.reject && ['서버가 시각이 틀렸다고 합니다', '시각을 맞추면 다시 연결합니다']) || (sys.wifi ? ['삼성 서버에 연결하지 못했습니다', '자동으로 다시 시도합니다'] : ['Wi-Fi가 연결되지 않았습니다', '메뉴의 Wi-Fi 연결을 확인하세요']))
     .forEach((s, i) => txt(s, 12, 190 + i * 20, { s: 14 }));
-  if (l === 'time') button('stClock', 40, 224, 160, 40, '시각 설정', { s: 16, fill: C.accent, stroke: C.accent, tap: () => { openClock(); pushPage('clock'); } });
+  if (l === 'down' && (ST.reject || !t)) button('stClock', 40, 224, 160, 40, '시각 설정', { s: 16, fill: C.accent, stroke: C.accent, tap: () => { openClock(); pushPage('clock'); } });
   txt('연결 방식과 API 토큰은', 12, 284, { s: 14, c: C.dim }); txt('개발자 메뉴에 있습니다', 12, 302, { s: 14, c: C.dim });
 }
 function drawApiToken() {
@@ -1613,7 +1612,7 @@ function drawClock() {
     { s: 14, a: 'center', c: known && !est ? C.dim : C.warn });
   txt('[저장]을 누를 때가 0초', W / 2, 247, { s: 14, a: 'center', c: C.dim });
   button('ckCancel', 16, 262, 96, 36, '취소', { tap: () => leavePage('menu') });
-  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); CLK.est = false; if (ST.time === false) ST.time = null; toast('저장됨'); leavePage('menu'); } });
+  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); CLK.est = false; if (ST.time === false) ST.time = null; if (ST.reject) { ST.reject = false; ST.connected = true; } toast('저장됨'); leavePage('menu'); } });
 }
 function uptimeText(s) {  // ui::formatUptime
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -1999,7 +1998,7 @@ $('btnPair').addEventListener('click', () => {
   if (performance.now() < S.pairUntil) { S.pairUntil = 0; S.pairedAt = performance.now(); toast('허브에 연결됨'); }
   else toast('허브 연결 대기 중이 아님 (403)');
 });
-$('stSdk').addEventListener('change', e => { const v = e.target.value; Object.assign(ST, { sdk: v !== '', enrolled: v !== 'enroll', connected: v === 'ok', time: v === 'time' ? false : null }); go('main'); });
+$('stSdk').addEventListener('change', e => { const v = e.target.value; Object.assign(ST, { sdk: v !== '', enrolled: v !== 'enroll', connected: v === 'ok', reject: v === 'time', time: null }); go('main'); });
 Object.keys(PAGES).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; $('jump').appendChild(o); });
 $('jump').addEventListener('change', e => {
   const p = e.target.value; if (!p) return;
@@ -2090,7 +2089,7 @@ const SHOTS = {
   st_auto: () => { shotSt(0, true); go('token'); },
   st_direct: () => { shotSt(2, false); go('stDirect'); },
   st_direct_enroll: () => { shotSt(2, false); ST.enrolled = false; go('stDirect'); },
-  st_direct_time: () => { shotSt(2, false); ST.time = false; go('stDirect'); },
+  st_direct_time: () => { shotSt(2, false); ST.reject = true; ST.connected = false; go('stDirect'); },
   st_direct_off: () => { shotSt(2, false); ST.on = false; ST.wasUp = true; go('stDirect'); },
   st_main_direct_off: () => { shotSt(2, false); ST.on = false; },
   st_token: () => { shotSt(0, true); go('apiToken'); },

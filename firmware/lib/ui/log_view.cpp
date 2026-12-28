@@ -185,7 +185,7 @@ void formatLogText(char* buf, size_t n, const LogRow& r, int tz_offset_min) {
       }
       char before[16];
       formatLocalDateTime(before, sizeof before, r.data, tz_offset_min);
-      snprintf(buf, n, "시각 맞춤 (%s), 전 %s", r.arg ? "화면" : "허브", before);
+      snprintf(buf, n, "시각 맞춤 (%s), 전 %s", r.arg == 0 ? "허브" : (r.arg == 3 ? "서버" : "화면"), before);
       break;
     }
     case LogKind::Start: snprintf(buf, n, "기록 시작"); break;

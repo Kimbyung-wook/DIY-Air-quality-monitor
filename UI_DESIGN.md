@@ -408,19 +408,20 @@
 | 방식 | 줄 이름 | 오른쪽 | 누르면 |
 |---|---|---|---|
 | 허브 | 허브 연결 | 예전 그대로 | 허브 연결 화면 그대로 |
-| 자동 | 스마트싱스 연결 | "허브 연결됨"·"직결 연결됨" (초록), 둘 다 아니면 켜짐·연결 안 됨·시각 필요·설정 필요 | 허브 연결 화면 + "직결" 상태 줄 (y 142, 누르면 직결 상태) |
-| 직결 | 스마트싱스 직결 | 연결됨 (초록)·연결 중 (파랑)·등록 필요·시각 필요·Wi-Fi 없음·메모리 적음·오류 (빨강) | 직결 상태 화면 |
+| 자동 | 스마트싱스 연결 | "허브 연결됨"·"직결 연결됨" (초록), 둘 다 아니면 켜짐·연결 안 됨·설정 필요 | 허브 연결 화면 + "직결" 상태 줄 (y 142, 누르면 직결 상태) |
+| 직결 | 스마트싱스 직결 | 연결됨 (초록)·연결 중 (파랑)·등록 필요·Wi-Fi 없음·메모리 적음·오류 (빨강) | 직결 상태 화면 |
 
 - 직결 상태 화면 맨 위 **직결 [켬/끔]** (x 168, y 26, 60×24, 기본 켬, 바로 저장, `ui.st_direct_enabled`, 사용자 2026-12-28)
   - 끔: 상태·메뉴 줄·자동 화면의 직결 줄이 회색 "꺼짐". 자동이면 허브만 쓰고, 직결 방식이면 아무 데도 안 보냄
   - 연결된 채 끄면 "보내기는 바로 멈췄습니다 / 서버 연결은 재부팅 뒤 끊깁니다"
-- 직결 상태 화면: 상태 상자, 등록·시각·Wi-Fi, 할 일 두 줄. 시각이 모자라면 (모름·추정) [시각 설정], 저장·취소하면 이 화면으로. 토큰·페어링·재생성 없음, 등록 비밀 값도 안 보임
+- 직결 상태 화면: 상태 상자, 등록·시각·Wi-Fi, 할 일 두 줄. 저장·취소하면 이 화면으로 돌아오는 [시각 설정]은 손으로 맞추면 나을 수 있는 오류일 때만 (서버가 시각으로 거절, 또는 확정이 아닌 채 다시 시도하는 오류). 토큰·페어링·재생성 없음, 등록 비밀 값도 안 보임
+- 시각 줄: 확정이면 초록 "맞음", 아니면 회색 "추정 (연결되면 맞춤)"·"모름 (연결되면 맞춤)". 시각이 없어도 직결은 시작하고, 삼성 서버가 시각이 틀렸다고 하면 접속 때 한 번 받아 확정. 거절 없이 연결되면 "추정" 그대로, 같은 접속에서 또 거절하면 빨간 "서버와 다름" (사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘", "직결 연결 직후 일회성으로만 받아오게 해줘")
 - 자동에서 허브를 쓰는 중 (고장이 아니므로 회색): 등록돼 있으면 "준비됨", 아니면 "등록 필요", 직결을 쓰다 허브로 돌아왔으면 "멈춤"
 - 오류·메모리 적음: 할 일 둘째 줄에 다음 시도까지 남은 시간. 다시 시도하지 않는 오류(앱에서 삭제, 시작 실패)는 "기기를 재부팅해 보세요"
 - 상태바: 직결을 쓰는 동안 (직결 방식이면 늘) 집 대신 구름. 초록 = 연결됨, 회색 + 빨간 빗금 = 켬인데 연결 안 됨, 회색 = 직결 끔 또는 Wi-Fi 끔. 누르면 그 방식의 화면
 - 상태 `lib/st_mode/st_mode.h` (로직), 화면 판정·문구 `lib/ui/st_view.h`
 
-<table><tr><td align="center"><img src="docs/ui/st_dev.png" width="240" alt="개발자 메뉴"><br><sub>개발자 메뉴</sub></td><td align="center"><img src="docs/ui/st_mode.png" width="240" alt="연결 방식"><br><sub>연결 방식</sub></td><td align="center"><img src="docs/ui/st_token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td></tr><tr><td align="center"><img src="docs/ui/st_menu_auto.png" width="240" alt="메뉴: 자동, 허브 사용 중"><br><sub>메뉴: 자동, 허브 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_auto_direct.png" width="240" alt="메뉴: 자동, 직결 사용 중"><br><sub>메뉴: 자동, 직결 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_direct.png" width="240" alt="메뉴: 직결"><br><sub>메뉴: 직결</sub></td></tr><tr><td align="center"><img src="docs/ui/st_auto.png" width="240" alt="자동: 허브 연결 화면"><br><sub>자동: 허브 연결 화면</sub></td><td align="center"><img src="docs/ui/st_direct.png" width="240" alt="직결 연결됨"><br><sub>직결 연결됨</sub></td><td align="center"><img src="docs/ui/st_direct_enroll.png" width="240" alt="직결 등록 필요"><br><sub>직결 등록 필요</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_time.png" width="240" alt="직결 시각 필요"><br><sub>직결 시각 필요</sub></td><td align="center"><img src="docs/ui/st_main_direct.png" width="240" alt="상태바 구름 아이콘"><br><sub>상태바 구름 아이콘</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_off.png" width="240" alt="직결 끔"><br><sub>직결 끔</sub></td><td align="center"><img src="docs/ui/st_main_direct_off.png" width="240" alt="직결 끔: 회색 구름"><br><sub>직결 끔: 회색 구름</sub></td></tr></table>
+<table><tr><td align="center"><img src="docs/ui/st_dev.png" width="240" alt="개발자 메뉴"><br><sub>개발자 메뉴</sub></td><td align="center"><img src="docs/ui/st_mode.png" width="240" alt="연결 방식"><br><sub>연결 방식</sub></td><td align="center"><img src="docs/ui/st_token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td></tr><tr><td align="center"><img src="docs/ui/st_menu_auto.png" width="240" alt="메뉴: 자동, 허브 사용 중"><br><sub>메뉴: 자동, 허브 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_auto_direct.png" width="240" alt="메뉴: 자동, 직결 사용 중"><br><sub>메뉴: 자동, 직결 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_direct.png" width="240" alt="메뉴: 직결"><br><sub>메뉴: 직결</sub></td></tr><tr><td align="center"><img src="docs/ui/st_auto.png" width="240" alt="자동: 허브 연결 화면"><br><sub>자동: 허브 연결 화면</sub></td><td align="center"><img src="docs/ui/st_direct.png" width="240" alt="직결 연결됨"><br><sub>직결 연결됨</sub></td><td align="center"><img src="docs/ui/st_direct_enroll.png" width="240" alt="직결 등록 필요"><br><sub>직결 등록 필요</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_time.png" width="240" alt="직결 오류, 서버가 시각 거절"><br><sub>직결 오류, 서버가 시각 거절</sub></td><td align="center"><img src="docs/ui/st_main_direct.png" width="240" alt="상태바 구름 아이콘"><br><sub>상태바 구름 아이콘</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_off.png" width="240" alt="직결 끔"><br><sub>직결 끔</sub></td><td align="center"><img src="docs/ui/st_main_direct_off.png" width="240" alt="직결 끔: 회색 구름"><br><sub>직결 끔: 회색 구름</sub></td></tr></table>
 
 **원격 제어** (0.4.2, 사용자 2026-12-27 "'원격 제어' (허용/금지) 메뉴를 만들어서 이후에 원격제어가 런타임에서 막는 기능도 추가해줘", 기기 확인 전)
 - [금지] [허용]: 누르면 바로 저장. 기본 금지 (시험 펌웨어 `env:esp32_ota_remote`만 허용). 누른 적이 없으면 저장값은 "안 정함"이라 펌웨어의 기본값을 따름, 한 번 누르면 누른 대로. 금지로 바꾸면 진행 중인 원격 동작도 바로 끝남
@@ -524,7 +525,7 @@
   - 허브·화면 시각이 오면 차이와 상관없이 (5초 규칙 없이) 바로 맞춤 → 확정
 - 보임: 메인 상태바 시계 흐리게 (모를 때 색), 메뉴 '시각 설정' 오른쪽 "~26.12.25/09:53:20" 더 흐리게, 시각 설정 아랫줄 "추정 (꺼져 있던 시간만큼 늦음)", 기기 정보 시각 "~09:53 (UTC+9)" 흐리게 + 오른쪽 끝 작게 "추정" (값 칸 158px라 긴 안내 대신)
 - API: `time_synced`는 확정만 (false면 허브 드라이버가 구독으로 시각을 다시 줌), `time_estimated` 더함 (`/api/status`·`/api/info`). `/api/info` `epoch`는 추정이어도 넣음 (드라이버는 epoch를 안 읽음)
-- 점검 기록: '시각 맞춤' arg 2 = "추정 시각으로 시작". 다음 허브·화면 맞춤 줄까지의 epoch는 추정, 그 줄의 (epoch − 전 epoch)만큼 늦음 → `tools/soak_log.py pull`이 구간·늦은 초 표시
+- 점검 기록: '시각 맞춤' arg 2 = "추정 시각으로 시작", arg 3 = "시각 맞춤 (서버)" (직결에서 SmartThings 서버 시각). 다음 허브·화면 맞춤 줄까지의 epoch는 추정, 그 줄의 (epoch − 전 epoch)만큼 늦음 → `tools/soak_log.py pull`이 구간·늦은 초 표시
 - 그래프 기록에는 추정 시각을 넘기지 않음 (시각 모름 = 부팅 경계 한 칸). 허브 시각으로 몇 시간 앞으로 건너뛰어도 빈 칸이 끼지 않음. 팬 세정 일시도 확정 시각에서만
 
 <table><tr><td align="center"><img src="docs/ui/time_est_main.png" width="240" alt="메인: 시계 흐리게"><br><sub>메인</sub></td><td align="center"><img src="docs/ui/time_est_menu.png" width="240" alt="메뉴: ~26.12.25/09:53:20"><br><sub>메뉴</sub></td><td align="center"><img src="docs/ui/time_est_clock.png" width="240" alt="시각 설정: 추정 안내"><br><sub>시각 설정</sub></td><td align="center"><img src="docs/ui/time_est_info.png" width="240" alt="기기 정보: ~09:53 추정"><br><sub>기기 정보</sub></td></tr></table>
