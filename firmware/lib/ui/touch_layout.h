@@ -46,34 +46,39 @@ constexpr int kGraphPlotW = kGraphX1 - kGraphX0 - 2;  // 198
 
 // 메뉴 목록 (UI_DESIGN §3.3): 일반 메뉴와 개발자 메뉴 (사용자 2026-12-26), 제목을 누르면 서로 바뀜 (kMenuTitle).
 // 분류 머리줄 (16px, 누름 없음) + 줄 (28px, 30px 간격). 분류마다 첫 줄 번호 kMenuGroupFirst (마지막 칸 = 줄 수).
-// 분류 0~3 (통신·화면·센서·기타) = 일반 10줄, 4~5 (센서·기타) = 개발자 12줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
-// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 366px (68px 스크롤), 개발자 394px (96px)
+// 분류 0~3 (통신·화면·센서·기타) = 일반 10줄, 4~6 (통신·센서·기타) = 개발자 14줄. 좌표는 스크롤 0 기준 (내용 좌표)이고 두 메뉴가 같은 자리를 씀.
+// 개발자 통신 분류(연결 방식·API 토큰)는 직결 SDK가 든 빌드(st = true)에만 있고, 없으면 그 아래 분류가 맨 위부터 (예전 자리 그대로).
+// 내용이 제목줄 아래 칸(298px)보다 길면 위아래로 끌어 스크롤 (Menu::scroll()): 일반 366px (68px 스크롤), 개발자 394px (96px), st면 470px (172px)
 constexpr int kMenuTop = 22, kMenuHeadH = 16, kMenuPitch = 30, kMenuRowH = 28;
-constexpr int kMenuGroupCount = 6;
-constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 10, 16, 22};
+constexpr int kMenuGroupCount = 7;
+constexpr int kMenuGroupFirst[kMenuGroupCount + 1] = {0, 2, 5, 9, 10, 12, 18, 24};
 constexpr int kMenuDevGroup = 4;  // 이 분류부터 개발자 메뉴
 // 메뉴 제목: 탭 = 일반 ↔ 개발자. 왼쪽 [< 메인](x 0~69)과 겹치지 않게 그 오른쪽 끝부터
 constexpr Rect kMenuTitle{70, 0, kWidth - 70, 22};
-constexpr int menuFirstGroup(bool dev) { return dev ? kMenuDevGroup : 0; }
+constexpr int menuFirstGroup(bool dev, bool st = false) { return dev ? (st ? kMenuDevGroup : kMenuDevGroup + 1) : 0; }
 constexpr int menuEndGroup(bool dev) { return dev ? kMenuGroupCount : kMenuDevGroup; }  // 마지막 분류 다음
 constexpr bool menuRowDev(int i) { return i >= kMenuGroupFirst[kMenuDevGroup]; }
+// 지금 메뉴에 보이는 줄인지
+constexpr bool menuRowShown(int i, bool dev, bool st) {
+  return menuRowDev(i) == dev && i >= kMenuGroupFirst[menuFirstGroup(dev, st)];
+}
 inline int menuGroupOfRow(int i) {
   int g = 0;
   while (g + 1 < kMenuGroupCount && i >= kMenuGroupFirst[g + 1]) ++g;
   return g;
 }
-inline int menuHeadY(int g) {
-  const int g0 = menuFirstGroup(g >= kMenuDevGroup);
+inline int menuHeadY(int g, bool st = false) {
+  const int g0 = menuFirstGroup(g >= kMenuDevGroup, st);
   return kMenuTop + (g - g0) * kMenuHeadH + (kMenuGroupFirst[g] - kMenuGroupFirst[g0]) * kMenuPitch;
 }
-inline Rect menuRow(int i) {
+inline Rect menuRow(int i, bool st = false) {
   const int g = menuGroupOfRow(i);
-  return Rect{4, menuHeadY(g) + kMenuHeadH + (i - kMenuGroupFirst[g]) * kMenuPitch, kWidth - 8, kMenuRowH};
+  return Rect{4, menuHeadY(g, st) + kMenuHeadH + (i - kMenuGroupFirst[g]) * kMenuPitch, kWidth - 8, kMenuRowH};
 }
 // 스크롤 한계 계산용: 목록 내용 높이 (제목줄 아래부터 마지막 줄 끝 + 여백 4)
-constexpr int menuContentH(bool dev) {
-  return (menuEndGroup(dev) - menuFirstGroup(dev)) * kMenuHeadH +
-         (kMenuGroupFirst[menuEndGroup(dev)] - kMenuGroupFirst[menuFirstGroup(dev)]) * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
+constexpr int menuContentH(bool dev, bool st = false) {
+  return (menuEndGroup(dev) - menuFirstGroup(dev, st)) * kMenuHeadH +
+         (kMenuGroupFirst[menuEndGroup(dev)] - kMenuGroupFirst[menuFirstGroup(dev, st)]) * kMenuPitch - (kMenuPitch - kMenuRowH) + 4;
 }
 
 // 글자 크기 보기 (REQ-UI-47): 크기마다 한 덩어리 (설명 14px 한 줄 + 예시 글자), 센서 값처럼 위아래 끌어 스크롤.
@@ -205,6 +210,17 @@ constexpr Rect kTokenPair{12, 262, 120, 44};
 constexpr Rect kTokenRegen{140, 262, 88, 44};
 // 허브 [켬/끔] (B11, 0.4.0): 토큰 화면 맨 위 줄 오른쪽 (취침 모드 켬/끔과 같은 모양). 탭으로 바뀜 (되돌릴 수 있음)
 constexpr Rect kHubToggle{168, 26, 60, 24};
+
+// 스마트싱스 연결 방식 (사용자 2026-12-28): 자동·허브·직결 세 줄 (온습도 출처와 같은 줄)
+inline Rect stModeRow(int i) { return tempModeRow(i); }
+// 자동일 때 허브 연결 화면의 직결 상태 줄 (누르면 직결 상태 화면). 그 아래 안내는 kTokenAutoShift만큼 내려감
+constexpr Rect kTokenDirect{8, 142, 224, 24};
+constexpr int kTokenAutoShift = 24;
+// 직결 상태 화면: 시각이 모자랄 때만 [시각 설정]
+constexpr Rect kStToggle = kHubToggle;  // 직결 [켬/끔]: 허브 연결 화면과 같은 자리
+constexpr Rect kStClock{40, 224, 160, 40};
+// API 토큰 화면: [재생성] 2초
+constexpr Rect kApiTokenRegen{40, 200, 160, 44};
 
 // 기기 정보 [공장 초기화] 2초 (REQ-UI-37, DEC-UI-24)
 constexpr Rect kFactoryReset{40, 266, 160, 34};

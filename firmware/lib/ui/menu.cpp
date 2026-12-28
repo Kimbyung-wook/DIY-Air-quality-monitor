@@ -111,6 +111,8 @@ const char* menuLabel(MenuItem item) {
     case MenuItem::Tuning: return "측정 설정";
     case MenuItem::PanelChip: return "화면 칩";
     case MenuItem::Remote: return "원격 제어";
+    case MenuItem::StMode: return "연결 방식";
+    case MenuItem::ApiToken: return "API 토큰";
     case MenuItem::Clock: return "시각 설정";
     case MenuItem::EventLog: return "점검 기록";
     case MenuItem::Info: return "기기 정보 (전압·버전)";
@@ -121,7 +123,7 @@ const char* menuLabel(MenuItem item) {
 }
 
 const char* menuGroupLabel(int group) {
-  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타", "센서", "기타"};
+  static const char* const kNames[layout::kMenuGroupCount] = {"통신", "화면", "센서", "기타", "통신", "센서", "기타"};
   return (group >= 0 && group < layout::kMenuGroupCount) ? kNames[group] : "?";
 }
 
@@ -146,6 +148,47 @@ void Menu::go(Page p) {
   drag_axis_ = kDragNone;
   back_to_main_ = false;
   glide_v_ = 0.0f;
+  ret_n_ = 0;
+}
+
+void Menu::push(Page p) {
+  const Return from{page_, back_to_main_};
+  const int n = ret_n_;
+  go(p);
+  if (n >= kReturns) return;  // 안 생김 (가장 깊은 길 = 허브 연결 → 직결 상태 → 시각 설정)
+  ret_[n] = from;
+  ret_n_ = n + 1;
+}
+
+void Menu::leave(Page otherwise) {
+  if (ret_n_ == 0) {
+    go(otherwise);
+    return;
+  }
+  const int n = ret_n_ - 1;
+  go(ret_[n].page);
+  back_to_main_ = ret_[n].to_main;
+  ret_n_ = n;
+}
+
+bool Menu::setStDirect(bool available, const st_mode::Status& v) {
+  // 다시 시도까지 남은 초는 직결 상태 화면에서만 보임
+  const bool changed = available != st_available_ || v.mode != st_.mode || v.path != st_.path || v.direct != st_.direct ||
+                       (page_ == Page::StDirect && v.retry_in_s != st_.retry_in_s);
+  st_available_ = available;
+  st_ = v;
+  return changed;
+}
+
+const char* Menu::itemLabel(MenuItem item) const {
+  if (item == MenuItem::Token && stMode() == kStModeDirect) return "스마트싱스 직결";
+  if (item == MenuItem::Token && stMode() == kStModeAuto) return "스마트싱스 연결";
+  return menuLabel(item);
+}
+
+const char* Menu::backLabel() const {
+  if (ret_n_ > 0) return ret_[ret_n_ - 1].page == Page::StDirect ? "직결" : "연결";
+  return back_to_main_ ? "메인" : "메뉴";
 }
 
 void Menu::clampScroll() {
@@ -157,7 +200,7 @@ void Menu::clampScroll() {
   const int max = content > view ? content - view : 0;
   scroll_ = clampi(scroll_, 0, max);
   const int mview = layout::kHeight - layout::kMenuTop;
-  const int mcontent = layout::menuContentH(menu_dev_);
+  const int mcontent = layout::menuContentH(menu_dev_, st_available_);
   menu_scroll_ = clampi(menu_scroll_, 0, mcontent > mview ? mcontent - mview : 0);
 }
 
@@ -167,6 +210,7 @@ bool Menu::isHoldButton(int x, int y) const {
     case Page::Co2Confirm: return layout::kConfirmRun.contains(x, y);
     case Page::Token:  // 허브 끔이면 [허브 연결]은 막음 (B11)
       return layout::kTokenRegen.contains(x, y) || (settings_.hub_enabled && layout::kTokenPair.contains(x, y));
+    case Page::ApiToken: return layout::kApiTokenRegen.contains(x, y);
     case Page::Info: return layout::kFactoryReset.contains(x, y);
     case Page::Reboot: return layout::kRebootRun.contains(x, y);
     case Page::Tuning: return y >= layout::kMenuTop && layout::kTuneReset.contains(x, y + scroll_);
@@ -237,7 +281,7 @@ Action Menu::onTap(int x, int y) {
   // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
   if (page_ != Page::Main && page_ != Page::Co2Confirm && page_ != Page::PanelConfirm && layout::kBack.contains(x, y)) {
     const bool volt = page_ == Page::VoltageGraph, offset = page_ == Page::OffsetEdit;
-    go(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
+    leave(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
     if (volt) {  // 누른 전압 줄이 보이던 자리로
       scroll_ = sensors_scroll_;
       clampScroll();
@@ -259,7 +303,7 @@ Action Menu::onTap(int x, int y) {
         menu_scroll_ = 0;
       } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
         // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
-        go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : Page::Token);
+        go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : (stMode() == kStModeDirect ? Page::StDirect : Page::Token));
         back_to_main_ = true;
       }
       break;
@@ -301,8 +345,8 @@ Action Menu::onTap(int x, int y) {
       }
       if (y < layout::kMenuTop) break;  // 제목줄 (뒤로는 위에서 처리)
       for (int i = 0; i < kMenuCount; ++i) {
-        if (layout::menuRowDev(i) != menu_dev_) continue;  // 두 메뉴의 줄은 같은 자리를 씀
-        if (!layout::menuRow(i).contains(x, y + menu_scroll_)) continue;  // 줄 좌표는 내용 좌표
+        if (!layout::menuRowShown(i, menu_dev_, st_available_)) continue;  // 두 메뉴의 줄은 같은 자리를 씀
+        if (!layout::menuRow(i, st_available_).contains(x, y + menu_scroll_)) continue;  // 줄 좌표는 내용 좌표
         switch (static_cast<MenuItem>(i)) {
           case MenuItem::Sensors: go(Page::Sensors); break;
           case MenuItem::I2cScan:
@@ -322,15 +366,15 @@ Action Menu::onTap(int x, int y) {
             altitude_edit_ = settings_.altitude_m;
             go(Page::Altitude);
             break;
-          case MenuItem::Token: go(Page::Token); break;
+          case MenuItem::Token: go(stMode() == kStModeDirect ? Page::StDirect : Page::Token); break;
+          case MenuItem::StMode: go(Page::StMode); break;
+          case MenuItem::ApiToken: go(Page::ApiToken); break;
           case MenuItem::TempSource: go(Page::TempSource); break;
           case MenuItem::TouchCal: go(Page::TouchCal); break;
-          case MenuItem::Clock: {
-            const uint32_t from = epoch_ != 0 ? epoch_ : log_last_epoch_;
-            clock_edit_ = from != 0 ? clampClock(localDateTime(from, tz_offset_min_)) : LocalDateTime();
+          case MenuItem::Clock:
+            startClockEdit();
             go(Page::Clock);
             break;
-          }
           case MenuItem::Tuning: go(Page::Tuning); break;
           case MenuItem::PanelChip:
             panel_edit_ = panel_;
@@ -551,11 +595,11 @@ Action Menu::onTap(int x, int y) {
 
     case Page::Clock:
       if (layout::kFooterLeft.contains(x, y)) {
-        go(Page::Menu);  // 취소: 시계 그대로
+        leave(Page::Menu);  // 취소: 시계 그대로
       } else if (layout::kFooterRight.contains(x, y)) {
         a.type = ActionType::SetClock;
         a.epoch = utcEpoch(clock_edit_, tz_offset_min_);
-        go(Page::Menu);
+        leave(Page::Menu);
       } else {
         return onAdjust(x, y, 1);
       }
@@ -605,6 +649,29 @@ Action Menu::onTap(int x, int y) {
       if (layout::kHubToggle.contains(x, y)) {  // 허브 켬/끔 (B11): 탭, 바로 저장
         settings_.hub_enabled = !settings_.hub_enabled;
         a.type = ActionType::SettingsChanged;
+      } else if (stMode() == kStModeAuto && layout::kTokenDirect.contains(x, y)) {
+        push(Page::StDirect);
+      }
+      break;
+
+    case Page::StMode:  // 줄을 누르면 바로 저장
+      for (int m = 0; m < kStModeCount; ++m) {
+        if (!layout::stModeRow(m).contains(x, y) || settings_.st_mode == m) continue;
+        settings_.st_mode = static_cast<uint8_t>(m);
+        a.type = ActionType::SettingsChanged;
+        break;
+      }
+      break;
+
+    case Page::StDirect:
+      if (layout::kStToggle.contains(x, y)) {  // 직결 켬/끔: 탭, 바로 저장
+        settings_.st_direct_enabled = !settings_.st_direct_enabled;
+        if (!settings_.st_direct_enabled)
+          st_lingering_ |= st_.direct == StDirect::Connected || st_.direct == StDirect::Connecting || st_.direct == StDirect::Paused;
+        a.type = ActionType::SettingsChanged;
+      } else if (stNeedsClock() && layout::kStClock.contains(x, y)) {
+        startClockEdit();
+        push(Page::Clock);
       }
       break;
 
@@ -740,6 +807,7 @@ Action Menu::onLongPress(int x, int y) {
     case Page::Token:
       a.type = layout::kTokenPair.contains(x, y) ? ActionType::OpenPairing : ActionType::RegenerateToken;
       break;
+    case Page::ApiToken: a.type = ActionType::RegenerateToken; break;
     case Page::Wifi: a.type = ActionType::WifiSetupMode; break;
     case Page::Info: a.type = ActionType::FactoryReset; break;
     case Page::Reboot: a.type = ActionType::Reboot; break;
@@ -859,6 +927,11 @@ void Menu::setDeviceStatus(const Snapshot& s, int tz_offset_min) {
   log_state_ = s.log_state;
   log_fs_ok_ = s.log_fs_ok;
   log_has_data_ = s.log_records > 0 || s.log_bytes > 0;
+}
+
+void Menu::startClockEdit() {
+  const uint32_t from = epoch_ != 0 ? epoch_ : log_last_epoch_;
+  clock_edit_ = from != 0 ? clampClock(localDateTime(from, tz_offset_min_)) : LocalDateTime();
 }
 
 void Menu::reloadLog() {

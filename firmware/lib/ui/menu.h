@@ -19,6 +19,7 @@
 #include "items.h"
 #include "offset_items.h"
 #include "sensor_functions.h"
+#include "st_view.h"
 #include "settings_model.h"  // Settings·MainLayout·NumberRange·k*Range
 #include "snapshot.h"
 #include "touch_gesture.h"
@@ -60,6 +61,9 @@ enum class Page : uint8_t {
   Remote,        // 원격 제어: [금지] [허용] 바로 저장, 동작 중이면 [지금 멈추기] (사용자 2026-12-27)
   PanelChip,     // 화면 칩: 고른 뒤 [재부팅해서 적용] 2초에서만 저장
   PanelConfirm,  // 화면 칩을 바꾸고 재부팅한 뒤 "잘 보이나요?" [유지]. setPanelConfirm으로만 열림, 뒤로·메인 복귀 없음
+  StMode,        // 스마트싱스 연결 방식: 자동·허브·직결 (바로 저장, 사용자 2026-12-28). 아래 둘과 함께 직결 SDK 빌드에서만
+  StDirect,      // 직결 상태: 모자란 것과 할 일. 메뉴·상태바 아이콘·자동의 허브 연결 화면에서 열리고 연 곳으로 돌아감
+  ApiToken,      // API 토큰 보기·재생성 2초 (직결이면 허브 연결 화면이 없어 개발자 메뉴에)
   SensorFn,    // 센서 기능 목록 (0.4.1). 아래 일곱 화면은 FnRow 순서 그대로 (fnPage), 뒤로 → 이 목록
   FnFanClean,      // SEN68 팬 청소: 자동 주기 (바로 저장), [지금 청소] 2초
   FnSen68Reset,    // SEN68 재부팅 2초
@@ -79,7 +83,7 @@ static_assert(layout::kIgnoreGroupFirst[layout::kIgnoreGroupCount] == kIgnoreRow
 static_assert(layout::kOffsetGroupFirst[layout::kOffsetGroupCount] == kOffsetItems, "보정 줄 수");
 static_assert(layout::kTuneGroupFirst[layout::kTuneGroupCount] == kTuneRows, "측정 설정 줄 수");
 
-// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = 센서 → 기타 (사용자 2026-12-26).
+// 메뉴 목록 순서 (UI_DESIGN §3.3, REQ-UI-22): 일반 = 통신 → 화면 → 센서 → 기타, 개발자 = (통신) → 센서 → 기타 (사용자 2026-12-26).
 // 분류 경계는 touch_layout.h kMenuGroupFirst와 같아야 함 (아래 static_assert)
 enum class MenuItem : uint8_t {
   // 통신
@@ -97,6 +101,9 @@ enum class MenuItem : uint8_t {
   // 기타
   Clock,
   // --- 여기부터 개발자 메뉴 (layout::kMenuDevGroup) ---
+  // 통신: 직결 SDK가 든 빌드에만 보임 (사용자 2026-12-28)
+  StMode,
+  ApiToken,
   // 센서
   Sensors,
   SensorFn,      // 센서 값 셋을 위로 같이 (사용자 2026-12-27)
@@ -117,15 +124,16 @@ enum class MenuItem : uint8_t {
 static_assert(layout::kMenuGroupFirst[0] == static_cast<int>(MenuItem::Wifi) &&
                   layout::kMenuGroupFirst[1] == static_cast<int>(MenuItem::Display) &&
                   layout::kMenuGroupFirst[2] == static_cast<int>(MenuItem::Thresholds) &&
-                  layout::kMenuGroupFirst[layout::kMenuDevGroup] == static_cast<int>(MenuItem::Sensors) &&
+                  layout::kMenuGroupFirst[layout::kMenuDevGroup] == static_cast<int>(MenuItem::StMode) &&
+                  layout::kMenuGroupFirst[layout::kMenuDevGroup + 1] == static_cast<int>(MenuItem::Sensors) &&
                   layout::kMenuGroupFirst[3] == static_cast<int>(MenuItem::Clock) &&
-                  layout::kMenuGroupFirst[5] == static_cast<int>(MenuItem::Remote) &&
+                  layout::kMenuGroupFirst[6] == static_cast<int>(MenuItem::Remote) &&
                   layout::kMenuGroupFirst[layout::kMenuGroupCount] == static_cast<int>(MenuItem::kCount),
               "메뉴 분류 경계");
 
 const char* menuLabel(MenuItem item);
 
-// 메뉴 분류 머리줄 이름 (일반: 0 통신, 1 화면, 2 센서, 3 기타 / 개발자: 4 센서, 5 기타)
+// 메뉴 분류 머리줄 이름 (일반: 0 통신, 1 화면, 2 센서, 3 기타 / 개발자: 4 통신, 5 센서, 6 기타)
 const char* menuGroupLabel(int group);
 
 // [< 뒤로]로 갈 화면: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 취침·메인 구성 → 화면, 센서 기능 하위 → 센서 기능, 그 밖의 하위 화면 → 메뉴.
@@ -315,6 +323,18 @@ class Menu {
     return true;
   }
   const RemoteView& remote() const { return remote_; }
+  // 스마트싱스 연결 방식 (st_view.h). available = 직결 SDK가 든 빌드. 부르지 않으면 늘 허브 방식, 메뉴도 예전 그대로.
+  // main이 그리기 전마다, 바뀌었으면 true
+  bool setStDirect(bool available, const st_mode::Status& v);
+  bool stAvailable() const { return st_available_; }
+  StView stDirect() const { return StView(st_, settings_.st_direct_enabled, st_lingering_); }
+  uint8_t stMode() const { return !st_available_ ? kStModeHub : stModeValid(settings_.st_mode) ? settings_.st_mode : kStModeAuto; }
+  // 직결 상태 화면에 [시각 설정]이 보이는지
+  bool stNeedsClock() const { return settings_.st_direct_enabled && st_.direct == StDirect::NeedTime; }
+  // 메뉴 줄 이름: 허브 연결 줄은 방식에 따라 바뀜, 나머지는 menuLabel
+  const char* itemLabel(MenuItem item) const;
+  // 제목줄 왼쪽 "< …"에 쓸 이름: 상태바에서 열었으면 메인, 다른 하위 화면에서 열었으면 그 화면
+  const char* backLabel() const;
   // 화면 칩 확인 대기: 남은 초 (0 = 아님). 0보다 크면 확인 화면을 열고 붙잡음, 0이 되면 메인. 다시 그려야 하면 true.
   // main이 화면을 그리기 전마다 부름
   bool setPanelConfirm(int seconds_left);
@@ -330,6 +350,20 @@ class Menu {
   Action onThrEditTap(int x, int y);
   void adjustThreshold(int dir, int mult);
   void go(Page p);
+  // 하위 화면에서 다른 하위 화면으로 (허브 연결 → 직결 상태 → 시각 설정). 뒤로는 연 곳으로
+  void push(Page p);
+  void leave(Page otherwise);  // 연 곳이 있으면 거기로, 없으면 otherwise
+  struct Return {
+    Page page;
+    bool to_main;
+  };
+  static constexpr int kReturns = 2;
+  Return ret_[kReturns] = {};
+  int ret_n_ = 0;
+  bool st_available_ = false;
+  st_mode::Status st_;
+  bool st_lingering_ = false;  // 연결된 채 직결을 껐음 (저장 안 함: 재부팅하면 연결도 끊김)
+  void startClockEdit();
   void clampScroll();
   bool menuTimeoutExempt() const;
   void startGlide();

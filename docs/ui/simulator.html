@@ -65,6 +65,12 @@
       </select>
       <button id="btnOff">화면 끄기</button>
       <button id="btnPair" title="허브 연결 창이 열려 있을 때 POST /api/pair 흉내">허브가 토큰 받음</button>
+      <select id="stSdk" title="스마트싱스 직결 SDK가 든 빌드 흉내">
+        <option value="">직결 SDK 없음</option>
+        <option value="enroll">직결 SDK: 등록 안 됨</option>
+        <option value="time">직결 SDK: 시각 필요</option>
+        <option value="ok">직결 SDK: 등록·시각 됨</option>
+      </select>
       <select id="jump">
         <option value="">화면 바로 가기…</option>
       </select>
@@ -394,13 +400,16 @@ function header(title, backLabel, backTo, after) {
   rect(0, 0, W, 20, C.bar);
   if (backLabel) {
     txt('< ' + backLabel, 5, 10, { s: 14, c: pressed('back') ? C.accent : C.text });
-    hit('back', 0, 0, 70, 22, { tap: () => { go(backTo); if (after) after(); } });
+    hit('back', 0, 0, 70, 22, { tap: () => { if ((S.ret || []).length) leavePage(); else { go(backTo); if (after) after(); } } });
   }
   txt(title, W / 2, 10, { s: 16, a: 'center' });  // 제목 16 (2026-12-05)
 }
-function go(page) { if (page === 'menu' && S.page === 'main') { S.menuScroll = 0; S.menuDev = false; } S.page = page; S.sScroll = 0; S.gOff = 0; S.backMain = false; S.glide = null; }  // 메뉴 스크롤·일반/개발자는 하위 화면에서 돌아와도 유지, 메인에서 열면 일반·맨 위
+function go(page) { if (page === 'menu' && S.page === 'main') { S.menuScroll = 0; S.menuDev = false; } S.page = page; S.sScroll = 0; S.gOff = 0; S.backMain = false; S.ret = []; S.glide = null; }  // 메뉴 스크롤·일반/개발자는 하위 화면에서 돌아와도 유지, 메인에서 열면 일반·맨 위
 // 상태바 아이콘으로 연 Wi-Fi·허브 연결 화면은 [< 메인]으로 메인에 (REQ-UI-42, DEC-UI-33)
-const backLabel = () => (S.backMain ? '메인' : '메뉴'), backPage = () => (S.backMain ? 'main' : 'menu');
+const backLabel = () => ((S.ret || []).length ? (S.ret[S.ret.length - 1][0] === 'stDirect' ? '직결' : '연결') : S.backMain ? '메인' : '메뉴'), backPage = () => (S.backMain ? 'main' : 'menu');
+// 하위 화면 → 다른 하위 화면 → 연 곳으로 (펌웨어 Menu::push·leave)
+function pushPage(page) { const ret = [...(S.ret || []), [S.page, S.backMain]]; go(page); S.ret = ret; }
+function leavePage(otherwise) { const ret = [...(S.ret || [])], r = ret.pop(); if (!r) { go(otherwise); return; } go(r[0]); S.backMain = r[1]; S.ret = ret; }
 function toast(msg) { S.toast = { msg, until: performance.now() + 2200 }; }
 
 // ---------------------------------------------------------------- 화면: 메인
@@ -428,6 +437,30 @@ function hubLink() {
 const LINK_SHORT = { off: '꺼짐', on: '켜짐', setup: '설정 필요', down: '연결 안 됨', up: '연결됨' };
 const LINK_TEXT = { off: '꺼짐', on: '켜짐', setup: '켜짐 / 설정 필요', down: '켜짐 / 연결 안 됨', up: '켜짐 / 연결됨' };
 function linkColor(st) { return st === 'on' ? C.accent : st === 'setup' || st === 'down' ? C.danger : st === 'up' ? C.ok : C.dim; }
+// 스마트싱스 연결 방식 (사용자 2026-12-28, 펌웨어 lib/ui/st_view.h). sdk = 직결 SDK가 든 빌드 (끔이면 예전 메뉴 그대로)
+const ST = { sdk: false, mode: 0, on: true, enrolled: true, connected: false, path: 'none', time: null };
+const ST_MODES = [['자동', '허브 먼저, 없으면 직결'], ['허브', '허브로만 보냄'], ['직결', '삼성 서버로 직접 보냄']];
+const stMode = () => (ST.sdk ? ST.mode : 1);
+const stTimeOk = () => (ST.time === null ? nowDate() !== null && !clockEst() : ST.time);
+const stPath = () => (stMode() !== 2 && hubState() === 'up' ? 'hub' : stMode() !== 1 && ST.on && ST.connected && ST.enrolled && stTimeOk() && sys.wifi ? 'direct' : 'none');
+function stLink() {
+  if (stMode() === 1 || !ST.on) return 'off';
+  if (stMode() === 0 && stPath() === 'hub') return ST.enrolled ? 'ready' : 'enroll';
+  if (!ST.enrolled) return 'enroll';
+  if (!stTimeOk()) return 'time';
+  if (!sys.wifi) return 'wifi';
+  return stPath() === 'direct' ? 'up' : 'down';
+}
+const ST_LABEL = { enroll: '등록 필요', time: '시각 필요', wifi: 'Wi-Fi 없음', down: '오류', up: '연결됨', ready: '준비됨', off: '꺼짐' };
+const stColor = l => (l === 'up' ? C.ok : l === 'ready' || l === 'off' || (stMode() === 0 && stPath() === 'hub') ? C.dim : C.danger);
+function stAuto() {
+  const h = hubLink(), d = stLink();
+  if (d === 'up') return ['직결 연결됨', C.ok];
+  if (h === 'up') return ['허브 연결됨', C.ok];
+  if (h === 'on') return ['켜짐', C.accent];
+  if (h === 'off' && (d === 'off' || d === 'ready')) return [ST_LABEL[d], C.dim];
+  return [h === 'down' || d === 'down' || d === 'wifi' ? '연결 안 됨' : d === 'time' ? '시각 필요' : '설정 필요', C.danger];
+}
 function downSlash(x0, y0, x1, y1) {  // 바탕색 테두리 + 빨간 사선 (작은 아이콘에서도 보이게)
   g.lineCap = 'round';
   g.strokeStyle = C.bar; g.lineWidth = 5; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
@@ -450,6 +483,13 @@ function hubIcon(x, y, st) {
   rect(x + 2, y + 8, 11, 8, c); rect(x + 6, y + 11, 3, 5, C.bar);
   if (st === 'down') downSlash(x, y + 17, x + 15, y + 1);
 }
+function cloudIcon(x, y, st) {  // 직결 (펌웨어 drawCloudIcon)
+  const c = st === 'up' ? C.ok : C.faint;
+  g.fillStyle = c;
+  [[3, 11, 3], [7, 7, 4], [12, 10, 4]].forEach(([dx, dy, r]) => { g.beginPath(); g.arc(x + dx + 0.5, y + dy + 0.5, r + 0.3, 0, 2 * Math.PI); g.fill(); });
+  rect(x + 3, y + 9, 10, 6, c);
+  if (st === 'down') downSlash(x, y + 17, x + 15, y + 1);
+}
 const p2 = n => String(n).padStart(2, '0');
 // 지금 시각 (모르면 null). 시뮬레이터: Wi-Fi가 끊기면 허브 시각을 못 받은 것으로, 시각 설정에서 저장하면 그 시각 (CLK.offset). CLK.fixed = 그림용 고정 시각
 const CLK = { offset: null, fixed: null, edit: null, est: false };  // est: 전원 켤 때 저장된 마지막 시각 (추정, 사용자 2026-12-26)
@@ -469,9 +509,10 @@ function statusBar() {
   if (pressed('wifiIcon')) rrect(1, 1, 28, 18, 4, C.tilePress);
   if (pressed('hubIcon')) rrect(31, 1, 28, 18, 4, C.tilePress);
   wifiIcon(3, 2, wifiState(), wifiBars());
-  hubIcon(38, 2, hubState());
+  if (stMode() === 2 || (stMode() === 0 && stPath() === 'direct')) cloudIcon(38, 2, !settings.wifiOn || !ST.on ? 'off' : stLink() === 'up' ? 'up' : 'down');
+  else hubIcon(38, 2, hubState());
   hit('wifiIcon', 0, 0, 30, 22, { tap: () => { go('wifi'); S.backMain = true; } });
-  hit('hubIcon', 30, 0, 30, 22, { tap: () => { go('token'); S.backMain = true; } });
+  hit('hubIcon', 30, 0, 30, 22, { tap: () => { go(stMode() === 2 ? 'stDirect' : 'token'); S.backMain = true; } });
   if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
   const ck = clockText();
   txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
@@ -732,6 +773,7 @@ const DEV_MENU_GROUPS = [
   ['센서', [['센서 값 확인', 'sensors'], ['센서 기능', 'fnList'], ['센서 값 무시', 'ignore'], ['측정 설정', 'tuning'], ['온습도 출처', 'tempSource'], ['I2C 상태/설정', 'i2c']]],
   ['기타', [['원격 제어', 'remote'], ['점검 기록', 'eventLog'], ['기기 정보 (전압·버전)', 'info'], ['글자 크기 보기', 'fontSizes'], ['화면 칩', 'panelChip'], ['재부팅', 'reboot']]],
 ];
+const ST_MENU_GROUP = ['통신', [['연결 방식', 'stMode'], ['API 토큰', 'apiToken']]];  // 직결 SDK 빌드의 개발자 메뉴 맨 위
 const TEMP_MODES = ['auto', 'sht45', 'sen68', 'scd41'];
 const TEMP_MODE_NAME = { auto: '자동', sht45: 'SHT45', sen68: 'SEN68', scd41: 'SCD41' };
 // 메뉴 제목줄 (펌웨어 drawMenuHeader): 제목 탭 = 일반 ↔ 개발자, 개발자는 제목줄이 진한 파랑
@@ -747,7 +789,7 @@ function menuHeader() {
   hit('menuTitle', 70, 0, W - 70, 22, { tap: () => { S.menuDev = !S.menuDev; S.menuScroll = 0; } });
 }
 function drawMenu() {
-  const HEAD = 16, PITCH = 30, ROW = 28, top = 22, view = H - top, groups = S.menuDev ? DEV_MENU_GROUPS : MENU_GROUPS;
+  const HEAD = 16, PITCH = 30, ROW = 28, top = 22, view = H - top, groups = !S.menuDev ? MENU_GROUPS : ST.sdk ? [ST_MENU_GROUP, ...DEV_MENU_GROUPS] : DEV_MENU_GROUPS;
   const total = groups.length * HEAD + groups.reduce((n, g) => n + g[1].length, 0) * PITCH - (PITCH - ROW) + 4;
   const maxScroll = Math.max(0, total - view);
   S.menuScroll = Math.min(Math.max(0, S.menuScroll), maxScroll);
@@ -762,10 +804,12 @@ function drawMenu() {
     items.forEach(([label, page]) => {
       const y = top + (gi + 1) * HEAD + i * PITCH - sc, id = 'm_' + page;
       rrect(4, y, W - 8, ROW, 4, pressed(id) ? C.tilePress : C.tile);
-      txt(label, 12, y + ROW / 2, { s: 14 });
+      txt(page === 'token' && stMode() !== 1 ? (stMode() === 2 ? '스마트싱스 직결' : '스마트싱스 연결') : label, 12, y + ROW / 2, { s: 14 });
       let right = '>', rc = C.dim;
       // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨
       if (page === 'wifi' || page === 'token') { const st = page === 'wifi' ? wifiLink() : hubLink(); right = LINK_SHORT[st] + ' >'; rc = linkColor(st); }
+      if (page === 'token' && stMode() !== 1) { const [t, c] = stMode() === 0 ? stAuto() : [ST_LABEL[stLink()], stColor(stLink())]; right = t + ' >'; rc = c; }
+      if (page === 'stMode') right = ST_MODES[stMode()][0] + ' >';
       if (page === 'altitude') right = `${settings.altitude} m >`;
       if (page === 'tempSource') right = `${TEMP_MODE_NAME[settings.tempMode]} >`;
       if (page === 'ignore') { const n = Object.values(ignore).filter(Boolean).length; right = n ? `${n}개 >` : '없음 >'; }
@@ -784,7 +828,7 @@ function drawMenu() {
         if (page === 'co2cal') S.frc = 420;
         if (page === 'altitude') S.alt = settings.altitude;
         if (page === 'clock') openClock();
-        go(page);
+        go(page === 'token' && stMode() === 2 ? 'stDirect' : page);
       } });
       i++;
     });
@@ -1436,7 +1480,8 @@ function drawAltitude() {
 }
 // 허브 연결 (메뉴 이름, 사용자 2026-12-25. UI_DESIGN §3.3): 'API 토큰' 이름 + 토큰 두 줄 (오른쪽 맞춤), 허브 연결 상태, [허브 연결] 2초 · [재생성] 2초 (REQ-SEC-11·12, DEC-SEC-06)
 function drawToken() {
-  header('허브 연결', backLabel(), backPage());
+  const auto = stMode() === 0, dy = auto ? 24 : 0;
+  header(auto ? '스마트싱스 연결' : '허브 연결', backLabel(), backPage());
   // 허브 켬/끔 (B11): 맨 위 줄. 끔이면 허브 요청 거부 → 앱에서 오프라인, [허브 연결] 흐림
   const hubOn = settings.hubOn;
   txt('허브 연결', 12, 38, { s: 14, c: C.dim });
@@ -1459,11 +1504,17 @@ function drawToken() {
     rrect(8, 106, W - 16, 32, 5, null, C.ok);
     txt('허브에 연결됨', W / 2, 122, { s: 13, a: 'center', c: C.ok });
   }
-  txt('1. SmartThings 앱: 기기 추가', 12, 152, { s: 14, c: C.dim });  // 14 (DEC-UI-41), 넘치던 문구는 줄 나눔
-  txt('2. [허브 연결] 2초 누르기', 12, 170, { s: 14, c: C.dim });
-  txt('   2분 안에 허브가 연결함', 12, 188, { s: 14, c: C.dim });
-  txt('안 되면 드라이버에 토큰 입력', 12, 206, { s: 14, c: C.dim });
-  txt('재생성하면 허브 연결 다시', 12, 234, { s: 14, c: C.warn });
+  if (auto) {  // 직결 상태 한 줄 (누르면 직결 상태 화면)
+    rrect(8, 142, 224, 24, 4, pressed('tkDirect') ? C.tilePress : C.tile);
+    txt('직결', 16, 154, { s: 14 });
+    txt(ST_LABEL[stLink()] + ' >', 224, 154, { s: 14, a: 'right', c: stColor(stLink()) });
+    hit('tkDirect', 8, 142, 224, 24, { tap: () => pushPage('stDirect') });
+  }
+  txt('1. SmartThings 앱: 기기 추가', 12, 152 + dy, { s: 14, c: C.dim });  // 14 (DEC-UI-41), 넘치던 문구는 줄 나눔
+  txt('2. [허브 연결] 2초 누르기', 12, 170 + dy, { s: 14, c: C.dim });
+  txt('   2분 안에 허브가 연결함', 12, 188 + dy, { s: 14, c: C.dim });
+  txt('안 되면 드라이버에 토큰 입력', 12, 206 + dy, { s: 14, c: C.dim });
+  txt('재생성하면 허브 연결 다시', 12, 234 + dy / 2, { s: 14, c: C.warn });
   button('pair', 12, 262, 120, 44, '허브 연결 (2초)', hubOn ? { s: 14, stroke: C.accent, fill: left > 0 ? '#1a4d7a' : null, holdColor: '#1a4d7a',
     hold: () => { S.pairUntil = performance.now() + 120000; S.pairedAt = -1e9; } } : { s: 14, c: C.faint });
   button('regen', 140, 262, 88, 44, '재생성 2초', { s: 14, stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
@@ -1471,6 +1522,50 @@ function drawToken() {
     S.pairUntil = 0; toast('새 토큰 생성됨');
   } });
   // 시뮬레이터: 대기 중 오른쪽 패널 [허브가 토큰 받음]으로 /api/pair 흉내
+}
+// 스마트싱스 연결 방식·직결 상태·API 토큰 (사용자 2026-12-28, 펌웨어 screen_st.cpp와 같은 좌표)
+function drawStMode() {
+  header('연결 방식', '메뉴', 'menu');
+  ST_MODES.forEach(([name, note], i) => {
+    const y = 26 + i * 56, sel = stMode() === i, id = 'st_' + i;
+    rrect(4, y, W - 8, 52, 5, pressed(id) ? C.tilePress : sel ? C.sel : C.tile, sel ? C.accent : null);
+    txt(i ? name : '자동 (기본)', 14, y + 16, { s: 14, c: sel ? C.text : C.dim });
+    txt(note, 14, y + 37, { s: 14, c: C.dim });
+    const h = hubLink(), idle = stMode() === 2 && h === 'down';
+    if (i === 1) txt(idle ? '꺼짐' : LINK_SHORT[h], W - 14, y + 16, { s: 14, a: 'right', c: idle ? C.dim : linkColor(h) });
+    if (i === 2) txt(ST_LABEL[stLink()], W - 14, y + 16, { s: 14, a: 'right', c: stColor(stLink()) });
+    hit(id, 4, y, W - 8, 52, { tap: () => { ST.mode = i; } });
+  });
+  txt(`지금 쓰는 길: ${{ none: '없음', hub: '허브', direct: '직결' }[stPath()]}`, 8, 210, { s: 14 });
+  txt('줄을 누르면 바로 적용됩니다', 8, 234, { s: 14, c: C.dim });
+  txt('직결은 먼저 등록해야 합니다', 8, 252, { s: 14, c: C.dim });
+}
+const ST_TODO = { enroll: ['PC에 USB로 연결해', '이 기기를 등록하세요'], time: ['정확한 시각이 필요합니다', '시각을 맞추면 연결합니다'],
+  ready: ['지금은 허브로 보내고 있습니다', '허브가 끊기면 직결로 바꿉니다'], up: ['할 일이 없습니다', '허브 없이 값을 보내고 있습니다'] };
+function drawStDirect() {
+  header('스마트싱스 직결', backLabel(), backPage());
+  const l = stLink(), c = stColor(l), t = stTimeOk();
+  txt('직결', 12, 38, { s: 14, c: C.dim });
+  button('stToggle', 168, 26, 60, 24, ST.on ? '켬' : '끔', { s: 13, fill: ST.on ? C.accent : null, stroke: ST.on ? C.accent : C.line, tap: () => { ST.wasUp = stLink() === 'up'; ST.on = !ST.on; } });
+  rrect(8, 58, W - 16, 34, 5, null, ST.on ? c : C.line); txt(ST_LABEL[l], W / 2, 76, { s: 16, a: 'center', c });
+  [['등록', l === 'off' ? '--' : ST.enrolled ? '됨' : '필요', ST.enrolled && l !== 'off', l === 'off' || (stMode() === 0 && stPath() === 'hub')], ['시각', t ? '맞음' : ST.time === false || clockEst() ? '추정 (맞추기 필요)' : '모름', t],
+    ['Wi-Fi', sys.wifi ? '연결됨' : settings.wifiOn ? '연결 안 됨' : '꺼짐', sys.wifi]].forEach(([k, v, ok, dim], i) => {
+    txt(k, 12, 110 + i * 22, { s: 14, c: C.dim }); txt(v, W - 12, 110 + i * 22, { s: 14, a: 'right', c: ok ? C.ok : dim ? C.dim : C.danger });
+  });
+  hline(8, W - 8, 172, '#202020');
+  ((!ST.on && (ST.wasUp ? ['보내기는 바로 멈췄습니다', '서버 연결은 재부팅 뒤 끊깁니다'] : ['직결이 꺼져 있습니다', stMode() === 0 ? '허브로만 보냅니다' : '스마트싱스로 보내지 않습니다'])) || ST_TODO[l] || (sys.wifi ? ['삼성 서버에 연결하지 못했습니다', '자동으로 다시 시도합니다'] : ['Wi-Fi가 연결되지 않았습니다', '메뉴의 Wi-Fi 연결을 확인하세요']))
+    .forEach((s, i) => txt(s, 12, 190 + i * 20, { s: 14 }));
+  if (l === 'time') button('stClock', 40, 224, 160, 40, '시각 설정', { s: 16, fill: C.accent, stroke: C.accent, tap: () => { openClock(); pushPage('clock'); } });
+  txt('연결 방식과 API 토큰은', 12, 284, { s: 14, c: C.dim }); txt('개발자 메뉴에 있습니다', 12, 302, { s: 14, c: C.dim });
+}
+function drawApiToken() {
+  header('API 토큰', '메뉴', 'menu');
+  [0, 16].forEach((o, i) => txt(token.slice(o, o + 16), W / 2, 46 + i * 24, { s: 17, a: 'center', f: 'Consolas,monospace' }));
+  txt('허브, API, 펌웨어 업데이트에', 12, 102, { s: 14, c: C.dim }); txt('쓰는 비밀번호입니다', 12, 120, { s: 14, c: C.dim });
+  txt('재생성하면 허브 연결과', 12, 150, { s: 14, c: C.warn }); txt('업데이트 설정을 다시 해야 함', 12, 168, { s: 14, c: C.warn });
+  button('regen2', 40, 200, 160, 44, '재생성 (2초)', { s: 16, stroke: C.warn, c: C.warn, holdColor: '#6b4310', hold: () => {
+    token = Array.from({ length: 32 }, () => '0123456789abcdef'[Math.floor(Math.random() * 16)]).join(''); toast('새 토큰 생성됨');
+  } });
 }
 // 재부팅 확인 (사용자 2026-12-25): [재부팅] 2초 누름, 공장 초기화(빨강)와 다르게 파랑
 function drawReboot() {
@@ -1517,8 +1612,8 @@ function drawClock() {
   txt(est ? '추정 (꺼져 있던 시간만큼 늦음)' : !known ? '지금 시각 모름' : sys.wifi ? '지금은 허브 시각 (허브가 우선)' : '지금은 직접 맞춘 시각', W / 2, 228,
     { s: 14, a: 'center', c: known && !est ? C.dim : C.warn });
   txt('[저장]을 누를 때가 0초', W / 2, 247, { s: 14, a: 'center', c: C.dim });
-  button('ckCancel', 16, 262, 96, 36, '취소', { tap: () => go('menu') });
-  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); CLK.est = false; toast('저장됨'); go('menu'); } });
+  button('ckCancel', 16, 262, 96, 36, '취소', { tap: () => leavePage('menu') });
+  button('ckSave', 128, 262, 96, 36, '저장', { fill: C.accent, stroke: C.accent, tap: () => { CLK.offset = CLK.edit - Date.now(); CLK.est = false; if (ST.time === false) ST.time = null; toast('저장됨'); leavePage('menu'); } });
 }
 function uptimeText(s) {  // ui::formatUptime
   const d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
@@ -1746,7 +1841,7 @@ function drawInfo() {
 // ---------------------------------------------------------------- 그리기 루프
 const PAGES = { main: drawMain, graph: drawGraph, volt: drawVolt, menu: drawMenu, sensors: drawSensors, i2c: drawI2c, wifi: drawWifi,
   thresholds: drawThresholds, thrEdit: drawThrEdit, display: drawDisplay, mainLayout: drawMainLayout, co2cal: drawCo2Cal, co2confirm: drawCo2Confirm,
-  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, clock: drawClock, eventLog: drawEventLog, logView: drawLogView, fnList: drawFnList, ignore: drawIgnore, tuning: drawTuning, remote: drawRemote, panelChip: drawPanelChip, panelConfirm: drawPanelConfirm, offsets: drawOffsets, offsetEdit: drawOffsetEdit };
+  altitude: drawAltitude, token: drawToken, info: drawInfo, tempSource: drawTempSource, fontSizes: drawFontSizes, reboot: drawReboot, clock: drawClock, eventLog: drawEventLog, logView: drawLogView, fnList: drawFnList, ignore: drawIgnore, tuning: drawTuning, remote: drawRemote, panelChip: drawPanelChip, panelConfirm: drawPanelConfirm, offsets: drawOffsets, offsetEdit: drawOffsetEdit, stMode: drawStMode, stDirect: drawStDirect, apiToken: drawApiToken };
 FN_ROWS.forEach(r => { PAGES[r[0]] = drawFnPage; });
 // OTA 안내 상자 (B10, 0.3.4): 펌웨어 ota_box.cpp와 같은 좌표. 콜백에서 화면 위에 바로 그림 (S.ota = {phase, pct})
 function drawOtaBox(o) {
@@ -1904,6 +1999,7 @@ $('btnPair').addEventListener('click', () => {
   if (performance.now() < S.pairUntil) { S.pairUntil = 0; S.pairedAt = performance.now(); toast('허브에 연결됨'); }
   else toast('허브 연결 대기 중이 아님 (403)');
 });
+$('stSdk').addEventListener('change', e => { const v = e.target.value; Object.assign(ST, { sdk: v !== '', enrolled: v !== 'enroll', connected: v === 'ok', time: v === 'time' ? false : null }); go('main'); });
 Object.keys(PAGES).forEach(p => { const o = document.createElement('option'); o.value = p; o.textContent = p; $('jump').appendChild(o); });
 $('jump').addEventListener('change', e => {
   const p = e.target.value; if (!p) return;
@@ -1925,6 +2021,7 @@ function updatePanel() {
 // ---------------------------------------------------------------- 스크린샷 모드 (?shot=이름)
 const SHOT_NOW = new Date(2026, 11, 26, 14, 5), SHOT_LOG = { state: 1, session: 3, records: 1284, bytes: 41088, start: new Date(2026, 11, 26, 10, 53), run: 11520 };
 const shotLogView = (f, newest) => { Object.assign(LV, { f, newest }); go('logView'); logReload(); };
+const shotSt = (mode, hub) => { Object.assign(ST, { sdk: true, mode, connected: true }); sys.hub = hub; };
 const SHOTS = {
   main: () => {},
   main_alert: () => { Object.assign(vals, { temp: 27.1, rh: 74.0, pm1: 31, pm25: 58.5, pm10: 72, nox: 1, co2: 1240, co: 0.4, voc: 102, hcho: 185 }); },
@@ -1984,6 +2081,20 @@ const SHOTS = {
   menu_remote_deny: () => { go('menu'); S.menuDev = true; S.menuScroll = 96; },
   menu_remote_allow: () => { remote.on = true; go('menu'); S.menuDev = true; S.menuScroll = 96; },
   menu_remote_active: () => { remoteDemo(); go('menu'); S.menuDev = true; S.menuScroll = 96; },
+  // 스마트싱스 연결 방식 (사용자 2026-12-28, 직결 SDK 빌드)
+  st_dev: () => { shotSt(0, true); go('menu'); S.menuDev = true; },
+  st_mode: () => { shotSt(0, true); go('stMode'); },
+  st_menu_auto: () => { shotSt(0, true); go('menu'); },
+  st_menu_auto_direct: () => { shotSt(0, false); go('menu'); },
+  st_menu_direct: () => { shotSt(2, false); go('menu'); },
+  st_auto: () => { shotSt(0, true); go('token'); },
+  st_direct: () => { shotSt(2, false); go('stDirect'); },
+  st_direct_enroll: () => { shotSt(2, false); ST.enrolled = false; go('stDirect'); },
+  st_direct_time: () => { shotSt(2, false); ST.time = false; go('stDirect'); },
+  st_direct_off: () => { shotSt(2, false); ST.on = false; ST.wasUp = true; go('stDirect'); },
+  st_main_direct_off: () => { shotSt(2, false); ST.on = false; },
+  st_token: () => { shotSt(0, true); go('apiToken'); },
+  st_main_direct: () => shotSt(2, false),
   remote_deny: () => go('remote'),
   remote_allow: () => { remote.on = true; go('remote'); },
   remote_active: () => { remoteDemo(); go('remote'); },

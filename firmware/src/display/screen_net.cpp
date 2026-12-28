@@ -95,7 +95,8 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 // --- 허브 연결 (API 토큰) · 기기 정보 ---------------------------------------------------------------
 
 void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  drawHeader(c, "허브 연결", ctx.menu->backToMain() ? "메인" : "메뉴", ctx.touch);
+  const bool automatic = ctx.menu->stMode() == ui::kStModeAuto;  // 자동: 제목이 다르고 직결 상태 줄이 더 있음 (사용자 2026-12-28)
+  drawHeader(c, automatic ? "스마트싱스 연결" : "허브 연결", ctx.menu->backLabel(), ctx.touch);
   // 허브 켬/끔 (B11): 맨 위 줄. 끔이면 허브 push·구독·API 요청 거부 → 앱에서 오프라인
   const bool hub_on = ctx.menu->settings().hub_enabled;
   text(c, fontLabel(), kDim, middle_left, 12, 38, "허브 연결");
@@ -138,12 +139,22 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.drawRoundRect(box.x, box.y, box.w, box.h, 5, kOk);
     text(c, fontLabel(), kOk, middle_center, kWidth / 2, box.y + box.h / 2, "허브에 연결됨");
   }
+  if (automatic) {  // 직결 상태 한 줄 (누르면 직결 상태 화면)
+    const ui::Rect r = L::kTokenDirect;
+    const ui::StView d = ctx.menu->stDirect();
+    char buf[32];
+    snprintf(buf, sizeof buf, "%s >", ui::stDirectText(d));
+    c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
+    text(c, fontLabel(), kText, middle_left, r.x + 8, r.y + r.h / 2, "직결");
+    text(c, fontLabel(), linkColor(ui::stDirectStatus(d)), middle_right, r.x + r.w - 8, r.y + r.h / 2, buf);
+  }
   // 안내 14 (DEC-UI-41): x 12부터 216px 안. 넘치던 문구는 줄을 나눔
-  text(c, fontLabel(), kDim, middle_left, 12, 152, "1. SmartThings 앱: 기기 추가");
-  text(c, fontLabel(), kDim, middle_left, 12, 170, "2. [허브 연결] 2초 누르기");
-  text(c, fontLabel(), kDim, middle_left, 12, 188, "   2분 안에 허브가 연결함");
-  text(c, fontLabel(), kDim, middle_left, 12, 206, "안 되면 드라이버에 토큰 입력");
-  text(c, fontLabel(), kWarn, middle_left, 12, 234, "재생성하면 허브 연결 다시");
+  const int dy = automatic ? L::kTokenAutoShift : 0;  // 자동: 직결 줄만큼 내리고 재생성 경고와의 틈을 줄임
+  text(c, fontLabel(), kDim, middle_left, 12, 152 + dy, "1. SmartThings 앱: 기기 추가");
+  text(c, fontLabel(), kDim, middle_left, 12, 170 + dy, "2. [허브 연결] 2초 누르기");
+  text(c, fontLabel(), kDim, middle_left, 12, 188 + dy, "   2분 안에 허브가 연결함");
+  text(c, fontLabel(), kDim, middle_left, 12, 206 + dy, "안 되면 드라이버에 토큰 입력");
+  text(c, fontLabel(), kWarn, middle_left, 12, 234 + dy / 2, "재생성하면 허브 연결 다시");
   // [허브 연결] 2초 (왼쪽, 파랑) · [재생성] 2초 (오른쪽, 주황). 대기 중이면 [허브 연결]을 채움
   ButtonStyle pair;
   pair.stroke = kAccent;

@@ -39,6 +39,16 @@ void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
   if (st == ui::LinkIcon::Down) drawDownSlash(c, x, y + 17, x + 15, y + 1);
 }
 
+// 직결 아이콘: 구름 (허브를 거치지 않고 서버로, 사용자 2026-12-28). 허브 집과 같은 자리·세 상태
+void drawCloudIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
+  const uint16_t col = st == ui::LinkIcon::Up ? kOk : kFaint;
+  c.fillCircle(x + 3, y + 11, 3, col);
+  c.fillCircle(x + 7, y + 7, 4, col);
+  c.fillCircle(x + 12, y + 10, 4, col);
+  c.fillRect(x + 3, y + 9, 10, 6, col);
+  if (st == ui::LinkIcon::Down) drawDownSlash(c, x, y + 17, x + 15, y + 1);
+}
+
 // 상태바 (REQ-UI-01, DEC-UI-28·30): 왼쪽 Wi-Fi·허브 아이콘, 가운데 시계 HH:MM:SS (누르면 메뉴), 오른쪽 "4.96V(5V)"
 void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& m, int tz_offset_min, const TouchView& t) {
   c.fillRect(0, 0, kWidth, L::kBarH, kBar);
@@ -48,7 +58,14 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& 
   const ui::Settings& st = m.settings();
   drawWifiIcon(c, L::kWifiIconX, 2, ui::wifiIconState(st.wifi_enabled, s.wifi_connected, m.wifiSetupActive()),
                ui::wifiBars(s.wifi_connected, s.wifi_rssi));
-  drawHubIcon(c, L::kHubIconX, 2, ui::hubIconState(st.hub_enabled, st.wifi_enabled, s.hub_online));
+  // 직결이거나 자동에서 직결을 쓰는 중이면 구름, 아니면 집
+  const ui::StView d = m.stDirect();
+  if (m.stMode() == ui::kStModeDirect || (m.stMode() == ui::kStModeAuto && d.enabled && d.path == ui::StPath::Direct)) {
+    const bool up = d.direct == ui::StDirect::Connected;
+    drawCloudIcon(c, L::kHubIconX, 2, !st.wifi_enabled || !d.enabled ? ui::LinkIcon::Off : (up ? ui::LinkIcon::Up : ui::LinkIcon::Down));
+  } else {
+    drawHubIcon(c, L::kHubIconX, 2, ui::hubIconState(st.hub_enabled, st.wifi_enabled, s.hub_online));
+  }
   if (s.demo) text(c, fontSmall(), kWarn, lgfx::middle_left, 56, 10, "데모");
 
   char clock[12];

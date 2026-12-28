@@ -241,7 +241,7 @@ struct Device {
   }
   void open(ui::MenuItem item) {
     openMenu(L::menuRowDev(static_cast<int>(item)));
-    const ui::Rect r = L::menuRow(static_cast<int>(item));
+    const ui::Rect r = L::menuRow(static_cast<int>(item), menu.stAvailable());
     if (r.y + r.h > H) event(touch::EventType::Drag, 120, 200, H - r.y - r.h - 4);
     tap(120, r.y + r.h / 2 - menu.scroll());
   }
@@ -781,6 +781,77 @@ void test_save_png() {
     TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Remote);
     d.drawFull(normal);
     shot(d, (std::string("remote_") + names[j]).c_str());
+  }
+  // 스마트싱스 연결 방식 (사용자 2026-12-28): 메뉴 줄, 고르기, 직결 상태, 상태바 아이콘
+  {
+    using P = st_mode::Path;
+    using D = st_mode::Direct;
+    struct St { const char* name; uint8_t mode; bool hub, time, wifi; P path; D direct; uint32_t retry; bool on; };
+    const St cases[] = {
+        {"hub", ui::kStModeHub, true, true, true, P::Hub, D::Off, 0, true},
+        {"auto_hub", ui::kStModeAuto, true, true, true, P::Hub, D::Off, 0, true},
+        {"auto_hub_enroll", ui::kStModeAuto, true, true, true, P::Hub, D::NeedCred, 0, true},
+        {"auto_paused", ui::kStModeAuto, true, true, true, P::Hub, D::Paused, 0, true},
+        {"auto_direct", ui::kStModeAuto, false, true, true, P::Direct, D::Connected, 0, true},
+        {"auto_wait", ui::kStModeAuto, false, true, true, P::None, D::Off, 0, true},
+        {"auto_none", ui::kStModeAuto, false, true, true, P::None, D::NeedCred, 0, true},
+        {"direct_ok", ui::kStModeDirect, false, true, true, P::Direct, D::Connected, 0, true},
+        {"direct_wait", ui::kStModeDirect, false, true, true, P::None, D::Connecting, 0, true},
+        {"direct_error", ui::kStModeDirect, false, true, true, P::None, D::Error, 95, true},
+        {"direct_deleted", ui::kStModeDirect, false, true, true, P::None, D::Error, 0, true},
+        {"direct_memory", ui::kStModeDirect, false, true, true, P::None, D::NoMemory, 30, true},
+        {"direct_wifi", ui::kStModeDirect, false, true, false, P::None, D::NoWifi, 0, true},
+        {"direct_enroll", ui::kStModeDirect, false, true, true, P::None, D::NeedCred, 0, true},
+        {"direct_off", ui::kStModeDirect, false, true, true, P::None, D::Disabled, 0, false},
+        {"direct_off_open", ui::kStModeDirect, false, true, true, P::Direct, D::Connected, 0, true},
+        {"auto_off", ui::kStModeAuto, true, true, true, P::Hub, D::Disabled, 0, false},
+        {"direct_time", ui::kStModeDirect, false, false, true, P::None, D::NeedTime, 0, true},
+    };
+    stub_ms += ui::kHubWaitMs * 2;  // 허브 "켜짐"(기다림)이 아니게
+    for (const St& k : cases) {
+      ui::Settings st;
+      st.st_mode = k.mode;
+      st.st_direct_enabled = k.on;
+      Device d(8, st);
+      st_mode::Status v;
+      v.mode = k.mode;
+      v.path = k.path;
+      v.direct = k.direct;
+      v.retry_in_s = k.retry;
+      TEST_ASSERT_TRUE(d.menu.setStDirect(true, v));
+      const auto draw = [&](const std::string& name) {
+        d.makeScene(normal);
+        d.snap.hub_online = k.hub;
+        d.snap.wifi_connected = k.wifi;
+        d.snap.time_synced = k.time;
+        d.snap.time_estimated = !k.time;
+        d.drawSnap();
+        shot(d, name.c_str());
+      };
+      const std::string n = k.name;
+      draw("st_main_" + n);
+      d.openMenu();
+      draw("st_menu_" + n);
+      d.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::Token)).y + 14);
+      TEST_ASSERT_TRUE(d.menu.page() == (k.mode == ui::kStModeDirect ? ui::Page::StDirect : ui::Page::Token));
+      if (n == "direct_off_open") {  // 연결된 채 끔
+        d.tap(L::kStToggle.x + 10, L::kStToggle.y + 10);
+        v.path = P::None;
+        v.direct = D::Disabled;
+        d.menu.setStDirect(true, v);
+      }
+      draw("st_page_" + n);
+      d.tap(5, 10);
+      d.tap(L::kMenuTitle.x + 50, 10);
+      draw("st_dev_" + n);
+      d.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::StMode), true).y + 14);
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::StMode);
+      draw("st_mode_" + n);
+      d.tap(5, 10);
+      d.tap(120, L::menuRow(static_cast<int>(ui::MenuItem::ApiToken), true).y + 14);
+      TEST_ASSERT_TRUE(d.menu.page() == ui::Page::ApiToken);
+      if (k.mode == ui::kStModeHub) draw("st_token");
+    }
   }
   // 보정 (사용자 2026-12-27): 메뉴 줄, 목록(값 없음·있음·끝), 편집
   {

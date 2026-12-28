@@ -29,6 +29,7 @@
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
 #include "app/ota_guard.h"  // 실험 펌웨어: OTA 뒤 문제가 있으면 이전 앱으로
+#include "app/st_mode_glue.h"
 #include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
 #include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
 #include "app/net_host.h"
@@ -878,6 +879,7 @@ void updateScreen(uint32_t now) {
   uint32_t remote_left[remote::kHoldCount] = {};
   for (int i = 0; i < remote::kHoldCount; ++i) remote_left[i] = app::remoteHoldLeftS(static_cast<remote::Hold>(i), now);
   if (g_menu.setRemote(bridge::remoteViewOf(app::remoteActiveMask(), remote_left, app::remoteScreen() == 1))) g_dirty = true;
+  if (g_menu.setStDirect(cfg::kStSdkBuilt, app::stStatus())) g_dirty = true;  // 스마트싱스 연결 방식 (사용자 2026-12-28)
   g_menu.setWifiSetupActive(netio::status().ap_active);
   if (g_menu.setFunctions(hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
   if (g_menu.page() == ui::Page::FnSht45Heat) updateHeatFallback();
