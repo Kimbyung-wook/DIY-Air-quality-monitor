@@ -50,11 +50,14 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
   st_.mode = in.mode;
   st_.retry_in_s = 0;
 
-  const bool want = in.sdk_built && (in.mode == kDirect || (in.mode == kAuto && engaged_));
+  const bool want =
+      in.sdk_built && in.direct_enabled && (in.mode == kDirect || (in.mode == kAuto && engaged_));
   const bool started = in.run != Run::NotStarted;
 
   if (!in.sdk_built) {
     st_.direct = Direct::NoSdk;
+  } else if (!in.direct_enabled && in.mode != kHub) {
+    st_.direct = Direct::Disabled;  // 자동 = 허브만, 직결 = 아무 데도 안 보냄 (허브로 안 넘어감, cfg::hubActive)
   } else if (!want) {
     st_.direct = started && (in.run == Run::Connected || in.run == Run::Connecting || in.run == Run::Disconnected)
                      ? Direct::Paused
@@ -76,6 +79,8 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
     st_.direct = Direct::NoWifi;
   } else if (!in.time_ok) {
     st_.direct = Direct::NeedTime;
+  } else if (in.ota_pending) {
+    st_.direct = Direct::OtaPending;  // 메모리를 많이 써서 새 펌웨어 확인 판단을 흐리지 않게
   } else if (retryWaiting(now_ms)) {
     st_.direct = retry_reason_;
     st_.retry_in_s = (retry_at_ms_ - now_ms + 999) / 1000;

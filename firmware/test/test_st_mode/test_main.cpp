@@ -191,6 +191,50 @@ void test_auto_idle_shows_cred() {
   TEST_ASSERT_EQUAL(Direct::Off, s.status().direct);
 }
 
+// 직결 끔 (사용자 2026-12-28): 시작 안 함·보내기 바로 멈춤. 자동 = 허브만, 직결 = 아무 데도 안 보냄. 허브만 고르면 Off
+void test_direct_disabled() {
+  Selector s;
+  Inputs in = ready(ui::kStModeDirect);
+  in.direct_enabled = false;
+  for (uint32_t t = 0; t < 30 * kMin; t += 10000) TEST_ASSERT_FALSE(s.tick(t, in).start);
+  TEST_ASSERT_EQUAL(Direct::Disabled, s.status().direct);
+  TEST_ASSERT_EQUAL(Path::None, s.status().path);  // 허브로 넘어가지 않음 (hub_online은 hubActive가 false라 거짓)
+  // 켜면 시작 → 연결 → 끄면 바로 멈춤
+  in.direct_enabled = true;
+  TEST_ASSERT_TRUE(s.tick(30 * kMin, in).start);
+  s.onStartResult(30 * kMin, StartResult::Ok);
+  in.run = Run::Connected;
+  TEST_ASSERT_TRUE(s.tick(30 * kMin + 1000, in).send);
+  in.direct_enabled = false;
+  const Action a = s.tick(30 * kMin + 2000, in);
+  TEST_ASSERT_FALSE(a.send);
+  TEST_ASSERT_FALSE(a.start);
+  TEST_ASSERT_EQUAL(Direct::Disabled, s.status().direct);
+  // 자동 + 끔: 허브가 10분 넘게 없어도 직결 안 감
+  Selector s2;
+  Inputs au = ready(ui::kStModeAuto);
+  au.direct_enabled = false;
+  for (uint32_t t = 0; t < 60 * kMin; t += 10000) TEST_ASSERT_FALSE(s2.tick(t, au).start);
+  TEST_ASSERT_EQUAL(Direct::Disabled, s2.status().direct);
+  // 허브만 + 끔: 꺼짐
+  Selector s3;
+  Inputs hb = ready(ui::kStModeHub);
+  hb.direct_enabled = false;
+  s3.tick(0, hb);
+  TEST_ASSERT_EQUAL(Direct::Off, s3.status().direct);
+}
+
+// 새 펌웨어 확인 전: 다른 조건이 다 갖춰져도 시작 안 함, 확인되면 시작
+void test_ota_pending_blocks_start() {
+  Selector s;
+  Inputs in = ready(ui::kStModeDirect);
+  in.ota_pending = true;
+  for (uint32_t t = 0; t < 5 * kMin; t += 10000) TEST_ASSERT_FALSE(s.tick(t, in).start);
+  TEST_ASSERT_EQUAL(Direct::OtaPending, s.status().direct);
+  in.ota_pending = false;
+  TEST_ASSERT_TRUE(s.tick(5 * kMin, in).start);
+}
+
 // 자동: Wi-Fi가 이어진 채 10분 폴링 없음 → 직결. Wi-Fi 없을 땐 세지 않음
 void test_auto_engages_after_quiet() {
   Selector s;
@@ -371,6 +415,8 @@ int main(int, char**) {
   RUN_TEST(test_heap_threshold);
   RUN_TEST(test_auto_hub_ok_stays_hub);
   RUN_TEST(test_auto_idle_shows_cred);
+  RUN_TEST(test_direct_disabled);
+  RUN_TEST(test_ota_pending_blocks_start);
   RUN_TEST(test_auto_engages_after_quiet);
   RUN_TEST(test_auto_quiet_counts_from_last_poll);
   RUN_TEST(test_auto_returns_to_hub_and_pauses);

@@ -10,5 +10,8 @@ namespace app {
 #if defined(AQ_OTA_GUARD) && AQ_OTA_GUARD
 void otaGuardBegin();  // setup 맨 앞
 void otaGuardPoll(uint32_t now_ms, bool wifi_connected);
+bool otaPending();     // OTA로 올린 새 앱이 아직 '확인 전'인지 (claude/ota-guard의 app::otaPending과 같은 이름)
+#else
+inline bool otaPending() { return false; }  // 자동 복구 없는 빌드: 늘 확인됨
 #endif
 }  // namespace app

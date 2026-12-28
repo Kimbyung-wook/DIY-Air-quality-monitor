@@ -34,6 +34,8 @@ void otaGuardBegin() {
   if (esp_timer_create(&a, &g_timer) == ESP_OK) esp_timer_start_once(g_timer, kGiveUpUs);
 }
 
+bool otaPending() { return g_pending; }
+
 void otaGuardPoll(uint32_t now_ms, bool wifi_connected) {
   if (!g_pending) return;
   if (!wifi_connected) {

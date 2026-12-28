@@ -91,6 +91,8 @@ struct Settings {
   // SmartThings 연결 방식 (개발자 메뉴, 사용자 2026-12-28 "자동이면 허브 연결을 기본으로 하고, 직결은 차순위로"):
   // kStModeAuto 자동 (허브 우선, 허브가 10분 없으면 직결) / kStModeHub 허브만 / kStModeDirect 직결만. 상태는 lib/st_mode
   uint8_t st_mode = 0;  // kStModeAuto
+  // 직결 켬 (개발자 메뉴, 사용자 2026-12-28): 끔이면 직결 시작 안 함·보내기 멈춤. 자동 + 끔 = 허브만, 직결 + 끔 = 아무 데도 안 보냄
+  bool st_direct_enabled = true;
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);

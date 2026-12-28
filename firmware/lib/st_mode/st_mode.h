@@ -27,8 +27,10 @@ enum class Direct : uint8_t {
   Connected,   // 연결됨 (보내는 중)
   Paused,      // 연결됐지만 보내기 멈춤 (자동에서 허브로 돌아감. 실제 끊김은 다음 재부팅)
   Error,       // 오류: 시작 실패·앱에서 기기 삭제 등 (간격을 늘리며 다시 시도)
+  Disabled,    // 직결 끔 (설정 ui.st_direct_enabled = false): 시작 안 함·보내기 멈춤
+  OtaPending,  // 새 펌웨어 확인 전 (OTA 자동 복구): 확인될 때까지 시작 안 함
 };
-constexpr int kDirectCount = 10;
+constexpr int kDirectCount = 12;
 
 struct Status {
   uint8_t mode = 0;           // 고른 방식 (ui::kStModeAuto·Hub·Direct)
@@ -63,13 +65,15 @@ inline const char* directLabel(Direct d) {
     case Direct::Connected: return "연결됨";
     case Direct::Paused: return "멈춤";
     case Direct::Error: return "오류";
+    case Direct::Disabled: return "직결 끔";
+    case Direct::OtaPending: return "업데이트 확인 중";
     default: return "꺼짐";
   }
 }
 // 로그·API용 영문 키
 inline const char* directKey(Direct d) {
-  static const char* const k[kDirectCount] = {"off",       "no_sdk",     "need_cred", "need_time", "no_wifi",
-                                              "no_memory", "connecting", "connected", "paused",    "error"};
+  static const char* const k[kDirectCount] = {"off",       "no_sdk",     "need_cred", "need_time", "no_wifi",  "no_memory",
+                                              "connecting", "connected", "paused",    "error",     "disabled", "ota_pending"};
   const int i = static_cast<int>(d);
   return i >= 0 && i < kDirectCount ? k[i] : "off";
 }

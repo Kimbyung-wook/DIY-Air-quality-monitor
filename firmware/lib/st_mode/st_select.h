@@ -37,6 +37,8 @@ struct Inputs {
   bool wifi_up = false;      // 공유기 연결됨 (무선 켬, wifi_quiet 아님, 설정 모드 아님)
   bool time_ok = false;      // 허브·화면에서 맞춘 시각 (추정·모름 아님)
   bool cred_ok = false;      // 등록 값 다 있음
+  bool direct_enabled = true;  // 설정 ui.st_direct_enabled (끔 = 시작 안 함·보내기 멈춤, 자동은 허브만)
+  bool ota_pending = false;    // 새 펌웨어 확인 전 (app::otaPending): 시작 안 함
   bool hub_ever_polled = false;  // ui::HubLink
   uint32_t hub_last_poll_ms = 0;
   bool hub_online = false;       // ui::HubLink::online (허브 길이 켜져 있을 때만 의미)

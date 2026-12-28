@@ -87,7 +87,7 @@ constexpr bool kStSdkBuilt = true;
 constexpr bool kStSdkBuilt = false;
 #endif
 inline bool hubActive(const Config& c, bool sdk_built = kStSdkBuilt) {
-  return c.ui.hub_enabled && !(sdk_built && c.ui.st_mode == ui::kStModeDirect);
+  return c.ui.hub_enabled && !(sdk_built && c.ui.st_mode == ui::kStModeDirect);  // 직결 + 직결 끔도 허브로 안 넘어감
 }
 
 // 소수 설정 범위 (sanitize·API 검사가 같이 씀). 정수 범위는 settings_model.h의 ui::k*Range

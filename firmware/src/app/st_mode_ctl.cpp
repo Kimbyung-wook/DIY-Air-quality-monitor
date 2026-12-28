@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 
+#include "app/ota_guard.h"
 #include "net/net.h"
 #include "st_select.h"
 
@@ -26,6 +27,8 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
   in.wifi_up = c.ui.wifi_enabled && ns.connected && !ns.ap_active && !netio::radioQuiet();
   // 확정 시각 = 허브·화면에서 맞춤 (저장해 둔 마지막 시각으로 추정한 것은 아님, TLS·서명이 시각에 의존)
   in.time_ok = ns.clock_source == net::ClockSource::Hub || ns.clock_source == net::ClockSource::Manual;
+  in.direct_enabled = c.ui.st_direct_enabled;
+  in.ota_pending = otaPending();
   in.hub_ever_polled = hub.everPolled();
   in.hub_last_poll_ms = hub.lastPollMs();
   in.hub_online = cfg::hubActive(c) && hub.online(now_ms);
