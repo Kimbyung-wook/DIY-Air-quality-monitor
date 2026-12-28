@@ -41,6 +41,14 @@ bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever);
 uint32_t loadLastEpoch();
 bool saveLastEpoch(uint32_t epoch);
 
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+// --- exp/st-sdk24: SmartThings 등록 값 (NVS "aqst", AES-256-GCM. 형식은 lib/st_cloud serialize). 공장 초기화 때 지움 ---
+constexpr size_t kStCredMax = 512;
+size_t loadStCred(char* out, size_t cap);  // 평문 길이, 없거나 복호화 실패면 0
+bool saveStCred(const char* in, size_t n);
+bool eraseStCred();                        // "aqst"와 SDK의 "stdk" 이름공간을 지움
+#endif
+
 // --- 공장 초기화 (REQ-UI-37, DEC-UI-24) ---
 // 지움: 설정·경고 기준·토큰·Wi-Fi·허브 구독(aqcfg), 그래프 기록(LittleFS), 팬 세정 기록(aqfan), 점검 기록(/ev0·/ev1.bin, aqevlog)
 // 남김: 터치 보정(aqtouch), 전압 보정 오프셋(v5_offset_mv·v33_offset_mv, 0.4.1까지는 배율), 부팅 횟수(aqboot)

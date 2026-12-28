@@ -673,7 +673,11 @@ void pollBootButton(uint32_t now) {
 }
 
 void pollSerial() {
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  static char line[160];  // exp/st-sdk24: 'st set server_url ssl://...' 한 줄
+#else
   static char line[32];
+#endif
   static size_t n = 0;
   while (Serial.available() > 0) {
     const char ch = static_cast<char>(Serial.read());
@@ -683,6 +687,13 @@ void pollSerial() {
     }
     line[n] = '\0';
     n = 0;
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+    if (strncmp(line, "st ", 3) == 0) {  // exp/st-sdk24: SmartThings 직접 연결 (st set·show·clear·start·stop·status)
+      st_direct::command(line + 3);
+      memset(line, 0, sizeof line);  // 개인키 줄이 남지 않게
+      continue;
+    }
+#endif
     float v = 0;
     if (sscanf(line, "v5 %f", &v) == 1 || sscanf(line, "v33 %f", &v) == 1) {
       const bool five = line[1] == '5';
@@ -1055,7 +1066,7 @@ void setup() {
   }
   netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_SDK) && AQ_ST_SDK && !(defined(AQ_ST_NOBT) && AQ_ST_NOBT)
   if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
 #endif
 

@@ -1,0 +1,47 @@
+{
+  "name": "stdk24_nobt",
+  "version": "2.4.2",
+  "description": "SmartThings Device SDK 2.4.2 without Bluetooth (exp/st-sdk24): same sources as ../stdk24 minus BLE easysetup, advertiser and BLE BSP; registration by PC tool + st_device_init. Apache-2.0",
+  "license": "Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "..",
+    "includeDir": "../stdk24/src/include",
+    "srcFilter": [
+      "-<*>",
+      "+<stdk24/src/*.c>",
+      "+<stdk24/src/easysetup/iot_easysetup_st_mqtt.c>",
+      "+<stdk24/src/mqtt/client/*.c>",
+      "+<stdk24/src/mqtt/packet/*.c>",
+      "+<stdk24/src/security/*.c>",
+      "+<stdk24/src/security/backend/software/*.c>",
+      "+<stdk24/src/port/bsp/esp32/*.c>",
+      "-<stdk24/src/port/bsp/esp32/iot_bsp_ble_esp32.c>",
+      "+<stdk24/src/port/os/freertos/*.c>",
+      "+<stdk24/src/port/net/mbedtls/*.c>",
+      "+<stdk24/src/port/crypto/reference/*.c>",
+      "+<stdk24_nobt/stub/*.c>"
+    ],
+    "flags": [
+      "-Istub",
+      "-I../stdk24/port_aq",
+      "-I../stdk24/port_aq/cbor_shim/port/include",
+      "-I../stdk24/port_aq/cbor_shim/tinycbor/src",
+      "-I../stdk24/src/include",
+      "-I../stdk24/src/include/bsp",
+      "-I../stdk24/src/include/os",
+      "-I../stdk24/src/include/mqtt/client",
+      "-I../stdk24/src/include/mqtt/packet",
+      "-I../stdk24/src/include/external",
+      "-I../stdk24/src/include/port",
+      "-I../stdk24/src/port/net",
+      "-I../stdk24/src/port/crypto/reference",
+      "-include iot_common.h",
+      "-Wno-unused-variable",
+      "-Wno-unused-but-set-variable",
+      "-Wno-format",
+      "-DAQ_ST_NOBT=1"
+    ]
+  }
+}

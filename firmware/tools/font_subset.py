@@ -34,7 +34,8 @@ FW = os.path.dirname(HERE)
 # 서브셋으로 만드는 글꼴 (원본 이름 접미사 → 생성 이름). 펌웨어가 쓰는 것만 (draw_util.h, screens.cpp, main.cpp)
 FONTS = ["12", "14", "16"]  # 10은 2026-12-05 뺌, 굵게(12_b·14_b)도 같은 날 뺌 (DEC-UI-41)
 SCAN_DIRS = ["src", "lib"]
-SCAN_EXCLUDE = [os.path.join("src", "bringup"), os.path.join("src", "display", "fonts"),
+# src/st: exp/st-sdk24 SmartThings 직접 연결의 시리얼 전용 문구 (화면에 안 나옴 → 글꼴에 넣지 않음, 기존 env 크기 그대로)
+SCAN_EXCLUDE = [os.path.join("src", "bringup"), os.path.join("src", "st"), os.path.join("src", "display", "fonts"),
                 os.path.join("lib", "ui", "font_charset.h")]
 SCAN_EXT = (".cpp", ".h", ".c", ".hpp", ".inl")
 OUT_H = os.path.join(FW, "src", "display", "fonts", "aq_font_kr.h")
