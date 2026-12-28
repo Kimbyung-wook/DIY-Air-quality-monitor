@@ -28,6 +28,7 @@
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
+#include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
 #include "app/tft_ctl.h"
@@ -1055,6 +1056,9 @@ void setup() {
   }
   netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  app::stPortBegin();  // SDK 시작 전에: 비밀 항목 감싸기 훅
+#endif
 #if defined(AQ_ST_SDK) && AQ_ST_SDK
   if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
 #endif
@@ -1080,6 +1084,10 @@ void loop() {
   pollSerial();
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  // SDK에 우리 Wi-Fi·시계 상태를 넘김. SDK가 재부팅을 요청했으면 우리 경로로 (저장 뒤 재시작)
+  if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) reboot();
+#endif
 #if defined(AQ_ST_SDK) && AQ_ST_SDK
   st_direct::publish(g_snap, now);  // 시작 안 했으면 바로 돌아옴
 #endif

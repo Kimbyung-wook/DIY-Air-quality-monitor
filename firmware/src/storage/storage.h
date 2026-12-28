@@ -1,6 +1,7 @@
 // NVS(Preferences)·LittleFS 어댑터. 형식·검사는 lib/settings, lib/history (native 테스트)
 #pragma once
 
+#include <stddef.h>
 #include <stdint.h>
 
 #include "config.h"
@@ -46,5 +47,12 @@ bool saveLastEpoch(uint32_t epoch);
 // 남김: 터치 보정(aqtouch), 전압 보정 오프셋(v5_offset_mv·v33_offset_mv, 0.4.1까지는 배율), 부팅 횟수(aqboot)
 // 끝나면 호출한 쪽이 재부팅 → Wi-Fi 없음 → 설정 모드, 토큰은 설정 저장 때 새로 생성
 bool factoryReset(int v5_offset_mv, int v33_offset_mv);
+
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+// exp/st24-port: SmartThings SDK 저장의 비밀 항목 감싸기·풀기 (lib/st_port aq_st_crypt_fn 모양, 실패면 0).
+// 공장 초기화는 NVS "aqst"도 지움
+size_t sealSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap);
+size_t openSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap);
+#endif
 
 }  // namespace storage

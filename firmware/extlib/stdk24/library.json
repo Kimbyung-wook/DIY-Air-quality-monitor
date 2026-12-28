@@ -8,6 +8,7 @@
   "build": {
     "srcDir": ".",
     "includeDir": "src/include",
+    "extraScript": "port_aq/select_port.py",
     "srcFilter": [
       "-<*>",
       "+<src/*.c>",

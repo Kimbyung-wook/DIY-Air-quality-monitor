@@ -348,6 +348,19 @@ bool saveLastEpoch(uint32_t epoch) {
   return ok;
 }
 
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+// exp/st24-port: SmartThings SDK 저장 항목 감싸기 (설정과 같은 AES-256-GCM·키, AAD만 "aqst"로 달리 함)
+namespace {
+const uint8_t kAadSt[] = {'a', 'q', 's', 't'};
+}  // namespace
+size_t sealSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
+  return secure::seal(g_aead, g_key, hwRandom, kAadSt, sizeof kAadSt, in, n, out, cap);
+}
+size_t openSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
+  return secure::open(g_aead, g_key, kAadSt, sizeof kAadSt, in, n, out, cap);
+}
+#endif
+
 bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
   bool ok = true;
   Preferences p;
@@ -363,6 +376,12 @@ bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
     ok = p.clear() && ok;
     p.end();
   }
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  if (p.begin("aqst", false)) {  // exp/st24-port: SmartThings SDK 저장 (클라우드 등록 상태·서버 주소·기기 ID)
+    ok = p.clear() && ok;
+    p.end();
+  }
+#endif
   historyErase();
   evlog::Logger::wipe(evlogIo(), evlogStore());  // 점검 기록 파일·켬 상태 (NVS "aqevlog")
   // 전압 보정만 남긴 새 설정 (Wi-Fi·토큰 없음 → 다음 부팅은 설정 모드)
