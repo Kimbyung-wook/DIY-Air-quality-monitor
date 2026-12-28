@@ -49,6 +49,9 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
   Action a;
   st_.mode = in.mode;
   st_.retry_in_s = 0;
+  st_.time = in.time;
+  st_.time_from_server = in.time_from_server;
+  st_.time_error = in.time_error;
 
   const bool want =
       in.sdk_built && in.direct_enabled && (in.mode == kDirect || (in.mode == kAuto && engaged_));
@@ -69,7 +72,9 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
     switch (in.run) {
       case Run::Connected: st_.direct = in.wifi_up ? Direct::Connected : Direct::NoWifi; break;
       case Run::Connecting:
-      case Run::Disconnected: st_.direct = in.wifi_up ? Direct::Connecting : Direct::NoWifi; break;
+      case Run::Disconnected:
+        st_.direct = !in.wifi_up ? Direct::NoWifi : in.time_error ? Direct::Error : Direct::Connecting;
+        break;
       default: st_.direct = Direct::Error; break;  // 앱에서 삭제·시작 실패: 다시 쓰려면 재부팅 (자동 재부팅 안 함)
     }
     a.send = in.run == Run::Connected && in.wifi_up;
@@ -77,8 +82,6 @@ Action Selector::tick(uint32_t now_ms, const Inputs& in) {
     st_.direct = Direct::NeedCred;  // 등록 값이 없으면 시도 안 함
   } else if (!in.wifi_up) {
     st_.direct = Direct::NoWifi;
-  } else if (!in.time_ok) {
-    st_.direct = Direct::NeedTime;
   } else if (in.ota_pending) {
     st_.direct = Direct::OtaPending;  // 메모리를 많이 써서 새 펌웨어 확인 판단을 흐리지 않게
   } else if (retryWaiting(now_ms)) {

@@ -126,8 +126,10 @@ bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
 //   Estimated (사용자 2026-12-26 "마지막 시간을 저장해뒀다가 사용할래? 업데이트 받으면 다시 엎어씌우고."):
 //   전원을 껐다 켜서 시계가 없을 때 NVS에 저장해 둔 마지막 시각으로 시작. 꺼져 있던 시간만큼 늦음
 //   → API time_synced는 false (허브 드라이버가 시각을 다시 주게), 화면은 흐리게, 그래프 기록에는 시각 없음으로
-enum class ClockSource : uint8_t { None, Manual, Hub, Estimated };
-const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"·"estimated"
+//   Cloud (exp/st-server-time, 사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만"):
+//   SmartThings 서버가 접속을 expired.jwt로 거절하며 준 currentTime. 확정 시각으로 침, 다음 허브 시각이 오면 허브가 덮음
+enum class ClockSource : uint8_t { None, Manual, Hub, Estimated, Cloud };
+const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"·"estimated"·"cloud"
 
 // 저장된 마지막 시각을 쓸 수 있는지: epochValid이고 빌드 날짜(00:00 UTC) 이후 (그 앞이면 깨진 값)
 bool savedEpochUsable(uint32_t saved_epoch, uint32_t build_epoch);
@@ -145,6 +147,8 @@ class ClockKeeper {
  public:
   bool fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* before, uint32_t* after);
   bool fromManual(uint32_t device_epoch, uint32_t utc_epoch, uint32_t* before, uint32_t* after);
+  // SmartThings 서버 시각 (한 번 규칙·값 검사는 lib/st_port가 먼저 함): 없음·추정이면 바로, 아니면 5초 넘게 어긋날 때만. 출처 = Cloud
+  bool fromCloud(uint32_t device_epoch, uint32_t cloud_epoch, uint32_t* before, uint32_t* after);
   bool fromSaved(uint32_t device_epoch, uint32_t saved_epoch, uint32_t build_epoch, uint32_t* after);
   void resume(ClockSource s) { src_ = s; }
   ClockSource source() const { return src_; }

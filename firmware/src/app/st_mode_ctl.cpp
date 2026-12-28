@@ -6,6 +6,9 @@
 #include "app/ota_guard.h"
 #include "net/net.h"
 #include "st_select.h"
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#include "st_port.h"
+#endif
 
 #if defined(AQ_ST_SDK) && AQ_ST_SDK
 #include <esp_heap_caps.h>
@@ -25,8 +28,14 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
   in.mode = c.ui.st_mode;
   in.sdk_built = cfg::kStSdkBuilt;
   in.wifi_up = c.ui.wifi_enabled && ns.connected && !ns.ap_active && !netio::radioQuiet();
-  // 확정 시각 = 허브·화면에서 맞춤 (저장해 둔 마지막 시각으로 추정한 것은 아님, TLS·서명이 시각에 의존)
-  in.time_ok = ns.clock_source == net::ClockSource::Hub || ns.clock_source == net::ClockSource::Manual;
+  // 시각은 시작 조건이 아님 (exp/st-server-time): 추정·모름이어도 시작, 틀리면 서버가 시각을 줌 (접속 시도마다 한 번)
+  in.time = ns.epoch == 0 ? st_mode::Time::Unknown
+            : ns.time_estimated ? st_mode::Time::Estimated
+                                : st_mode::Time::Confirmed;
+  in.time_from_server = ns.epoch != 0 && ns.clock_source == net::ClockSource::Cloud;
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  in.time_error = aq_st_port_server_time_again() != 0;
+#endif
   in.direct_enabled = c.ui.st_direct_enabled;
   in.ota_pending = otaPending();
   in.hub_ever_polled = hub.everPolled();

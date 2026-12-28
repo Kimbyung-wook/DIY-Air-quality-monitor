@@ -29,7 +29,7 @@ enum class Kind : uint8_t {
   Wifi = 32,  // arg 1 연결 / 0 끊김, data = RSSI(연결, 부호 있는 값을 uint32로) 또는 끊김 이유
   Hub,        // arg 1 연결(구독 받음) / 0 끊김(push 실패·구독 만료)
   Heap,       // 여유 힙이 새 최저로 kHeapStep 이상 내려감: data = 여유 힙 바이트
-  Clock,      // 시각 맞춤: arg 0 허브 / 1 화면 / 2 추정 복원, data = 맞추기 전 epoch (0 = 모름), 줄의 epoch = 맞춘 뒤
+  Clock,      // 시각 맞춤: arg 0 허브 / 1 화면 / 2 추정 복원 / 3 SmartThings 서버, data = 맞추기 전 epoch (0 = 모름), 줄의 epoch = 맞춘 뒤
               //   arg 2 "추정 시각으로 시작" (사용자 2026-12-26): 전원을 껐다 켜서 NVS의 마지막 시각으로 시작. 이 줄부터
               //   다음 허브·화면 맞춤 줄(arg 0·1)까지의 epoch는 추정 (꺼져 있던 시간만큼 늦음). 그 줄의 (줄 epoch − data)
               //   = 늦은 만큼 → PC에서 추정 구간 epoch에 더해 보정 (tools/soak_log.py pull이 구간 표시)

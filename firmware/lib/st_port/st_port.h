@@ -1,7 +1,10 @@
 // SmartThings SDK 2.4 port 층의 하드웨어 무관 부분 (exp/st24-port, AQ_ST_PORT=1)
 // 우리 Arduino 쪽이 주인이고 SDK는 읽기만 한다:
 //   - Wi-Fi: 우리 net이 켜고 끄고 잇는다. SDK에는 연결 상태·MAC·RSSI만 (aq_st_snapshot)
-//   - 시각: 우리 시계 (허브·화면 [시각 설정], DEC-NET-02). 모르거나 추정이면 SDK가 접속하지 않게 (TLS 인증서·JWT가 시각에 의존)
+//   - 시각: 우리 시계 (허브·화면 [시각 설정], DEC-NET-02). 모르거나 추정이어도 접속은 함 (exp/st-server-time, 사용자 2026-12-28
+//     "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만 받아오게 해줘"):
+//     SDK에는 추정 시각, 없으면 빌드 날짜 + 켠 뒤 초를 줌 → 서버가 expired.jwt로 거절하며 currentTime을 주면
+//     접속 시도마다 한 번만 받아 우리 시계(출처 Cloud)로. SDK가 시스템 시계를 직접 바꾸지 않음. SNTP는 계속 없음
 //   - 저장: SDK 이름공간은 따로, 비밀값은 평문으로 두지 않음 (버리거나 암호화 훅으로)
 //   - 재부팅: SDK는 요청만, 실제 재부팅은 loop가 우리 경로(저장 뒤 재시작)로
 // 이 파일은 C (extlib/stdk24/port_aq/bsp/*.c)와 C++ (src/app/st_port_glue.cpp, native 시험) 둘 다에서 씀
@@ -15,12 +18,13 @@
 extern "C" {
 #endif
 
-// net::ClockSource와 같은 순서 (None, Manual, Hub, Estimated)
+// net::ClockSource와 같은 순서 (None, Manual, Hub, Estimated, Cloud)
 typedef enum {
   AQ_ST_CLOCK_NONE = 0,
   AQ_ST_CLOCK_MANUAL = 1,
   AQ_ST_CLOCK_HUB = 2,
   AQ_ST_CLOCK_ESTIMATED = 3,
+  AQ_ST_CLOCK_CLOUD = 4,
 } aq_st_clock_src;
 
 // loop가 매번 채워 넘기는 우리 쪽 상태 (SDK 태스크가 복사본을 읽음)
@@ -48,9 +52,10 @@ typedef enum {
   AQ_ST_WAIT_RADIO_QUIET,      // 원격 제어 wifi_quiet
   AQ_ST_WAIT_SETUP_AP,         // 설정 모드 AP 중 (Wi-Fi 설정이 바뀔 수 있고 AP가 힙을 씀)
   AQ_ST_WAIT_STA,              // 공유기에 아직 안 붙음
-  AQ_ST_WAIT_TIME_UNKNOWN,     // 시각 모름
-  AQ_ST_WAIT_TIME_ESTIMATED,   // 저장해 둔 마지막 시각으로 추정 중 (꺼져 있던 만큼 늦음)
-  AQ_ST_WAIT_TIME_BAD,         // 빌드 날짜보다 앞 (깨진 시각)
+  // 아래 셋은 exp/st-server-time부터 쓰지 않음 (시각이 없어도 접속, 서버 시각으로 맞춤). 번호·키는 남김
+  AQ_ST_WAIT_TIME_UNKNOWN,
+  AQ_ST_WAIT_TIME_ESTIMATED,
+  AQ_ST_WAIT_TIME_BAD,
 } aq_st_reason;
 
 // SDK에 보여 줄 연결 모양
@@ -91,8 +96,29 @@ void aq_st_port_get(aq_st_snapshot* out);  // 없으면 valid = 0
 aq_st_reason aq_st_port_last_reason(void);
 void aq_st_port_set_last_reason(aq_st_reason r);
 
-// SDK가 서버 시각으로 시계를 맞추려 할 때: 맞추지 않고 차이만 기록 (우리 시계 − 서버 시각, 초)
+// SDK가 서버 시각으로 시계를 맞추려 할 때 차이 기록 (우리 시계 − 서버 시각, 초). 받을지는 아래 offer가 정함
 void aq_st_port_note_server_time(int64_t server_epoch, uint32_t our_epoch);
+
+// ---- 서버 시각 한 번 규칙 (exp/st-server-time) ----
+// 값 검사: 빌드 날짜(없으면 2023-11-15) 이후이고 빌드 날짜 + 20년 안
+#define AQ_ST_SERVER_TIME_SPAN_S 631152000u  // 20년
+int aq_st_server_time_valid(int64_t server_epoch, uint32_t build_epoch);
+typedef enum {
+  AQ_ST_SRV_TAKEN = 0,   // 받음: loop가 우리 시계에 넣을 때까지 SDK에 이 값(+ 지난 시간)을 보여 줌
+  AQ_ST_SRV_INVALID,     // 값이 이상해 버림 (한 번은 그대로 남음)
+  AQ_ST_SRV_AGAIN,       // 이번 접속 시도에서 이미 한 번 받음 → 다시 맞추지 않음, '시각 오류'로 둠 (거절·재접속 무한 반복 방지)
+} aq_st_srv_result;
+// SDK 태스크 (iot_bsp_system_set_time_in_sec)에서. now_ms = 켠 뒤 ms
+aq_st_srv_result aq_st_port_offer_server_time(int64_t server_epoch, uint32_t build_epoch, uint32_t now_ms);
+// 접속 시도를 새로 시작할 때 (직결 시작, 접속 성공 = 다음 끊김 뒤 재접속이 새 시도): 한 번 다시 허용, 오류 지움
+void aq_st_port_arm_server_time(void);
+// loop: 받은 서버 시각이 있으면 지금 값(받은 값 + 지난 초)을 주고 1. 우리 시계에 넣은 뒤 clear
+int aq_st_port_peek_server_time(uint32_t now_ms, uint32_t* epoch_now);
+void aq_st_port_clear_server_time(void);
+int aq_st_port_server_time_again(void);      // 같은 시도에서 또 거절됨 (오류)
+uint32_t aq_st_port_server_time_taken(void);  // 받은 횟수 (부팅 뒤)
+// SDK가 보는 시각 (iot_bsp_system_get_time_in_sec): 받은 서버 시각 > 우리 시계(빌드 날짜 이후일 때) > 빌드 날짜 + 켠 뒤 초
+uint32_t aq_st_port_sdk_time(uint32_t our_epoch, uint32_t build_epoch, uint32_t now_ms);
 int32_t aq_st_port_server_skew_s(void);  // 기록 없으면 0
 uint32_t aq_st_port_server_time_count(void);
 

@@ -274,6 +274,7 @@ const char* clockSourceKey(ClockSource s) {
     case ClockSource::Manual: return "manual";
     case ClockSource::Hub: return "hub";
     case ClockSource::Estimated: return "estimated";
+    case ClockSource::Cloud: return "cloud";
     default: return "none";
   }
 }
@@ -320,6 +321,16 @@ bool ClockKeeper::fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* b
   if (!was_estimated && !shouldSetClock(device_epoch, hub_epoch)) return false;  // 추정이면 차이와 상관없이
   if (before) *before = device_epoch;
   if (after) *after = hub_epoch;
+  return true;
+}
+
+bool ClockKeeper::fromCloud(uint32_t device_epoch, uint32_t cloud_epoch, uint32_t* before, uint32_t* after) {
+  if (!util::epochValid(cloud_epoch)) return false;
+  const bool loose = src_ == ClockSource::None || src_ == ClockSource::Estimated;
+  src_ = ClockSource::Cloud;
+  if (!loose && !shouldSetClock(device_epoch, cloud_epoch)) return false;
+  if (before) *before = device_epoch;
+  if (after) *after = cloud_epoch;
   return true;
 }
 

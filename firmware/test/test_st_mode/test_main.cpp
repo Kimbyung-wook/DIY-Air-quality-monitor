@@ -1,6 +1,8 @@
 // SmartThings 연결 방식 판단 (lib/st_mode, 사용자 2026-12-28 "자동이면 허브 연결을 기본으로 하고, 직결은 차순위로")
 #include <unity.h>
 
+#include <initializer_list>
+
 #include <cstring>
 
 #include "settings_model.h"
@@ -20,7 +22,7 @@ Inputs ready(uint8_t mode) {
   in.mode = mode;
   in.sdk_built = true;
   in.wifi_up = true;
-  in.time_ok = true;
+  in.time = Time::Confirmed;
   in.cred_ok = true;
   return in;
 }
@@ -93,11 +95,9 @@ void test_direct_waits_for_cred_wifi_time() {
   TEST_ASSERT_FALSE(s.tick(1000, in).start);
   TEST_ASSERT_EQUAL(Direct::NoWifi, s.status().direct);
   in.wifi_up = true;
-  in.time_ok = false;
-  TEST_ASSERT_FALSE(s.tick(2000, in).start);
-  TEST_ASSERT_EQUAL(Direct::NeedTime, s.status().direct);
-  in.time_ok = true;
+  in.time = Time::Unknown;  // exp/st-server-time: 시각을 몰라도 시작 (서버가 시각을 줌)
   TEST_ASSERT_TRUE(s.tick(3000, in).start);
+  TEST_ASSERT_EQUAL(Time::Unknown, s.status().time);
   s.onStartResult(3000, StartResult::Ok);
   in.run = Run::Connecting;
   Action a = s.tick(4000, in);
@@ -360,6 +360,44 @@ void test_auto_no_flapping() {
   }
 }
 
+// 서버 시각 (exp/st-server-time): 시각은 시작 조건이 아님, 같은 시도에서 또 거절되면 '오류' (보내지 않음),
+// 접속 성공하면 풀림. 시각 상태·서버에서 받았는지는 그대로 화면에
+void test_server_time_status() {
+  Selector s;
+  Inputs in = ready(ui::kStModeDirect);
+  in.time = Time::Estimated;
+  TEST_ASSERT_TRUE(s.tick(0, in).start);
+  s.onStartResult(0, StartResult::Ok);
+  in.run = Run::Connecting;
+  s.tick(1000, in);
+  TEST_ASSERT_EQUAL(Direct::Connecting, s.status().direct);
+  TEST_ASSERT_EQUAL(Time::Estimated, s.status().time);
+  in.time_error = true;  // 같은 시도에서 또 시각으로 거절
+  Action a = s.tick(2000, in);
+  TEST_ASSERT_FALSE(a.start);  // 우리가 다시 시작하지 않음 (SDK 재시도 간격)
+  TEST_ASSERT_FALSE(a.send);
+  TEST_ASSERT_EQUAL(Direct::Error, s.status().direct);
+  TEST_ASSERT_TRUE(s.status().time_error);
+  in.time_error = false;  // 접속 성공 (port가 다시 한 번 허용)
+  in.run = Run::Connected;
+  in.time = Time::Confirmed;
+  in.time_from_server = true;
+  a = s.tick(3000, in);
+  TEST_ASSERT_TRUE(a.send);
+  TEST_ASSERT_EQUAL(Direct::Connected, s.status().direct);
+  TEST_ASSERT_TRUE(s.status().time_from_server);
+  // 직결이 아닌 쪽에선 NeedTime을 더 만들지 않음
+  for (uint8_t m : {ui::kStModeAuto, ui::kStModeHub, ui::kStModeDirect}) {
+    Selector t;
+    Inputs x = ready(m);
+    x.time = Time::Unknown;
+    for (uint32_t ms = 0; ms < 30 * kMin; ms += 10000) {
+      t.tick(ms, x);
+      TEST_ASSERT_TRUE(t.status().direct != Direct::NeedTime);
+    }
+  }
+}
+
 // 직결 → 허브로 설정을 바꾸면 보내기 멈춤 (재부팅 전까지 연결은 남음), 다시 직결이면 보내기만 다시
 void test_mode_change_pauses() {
   Selector s;
@@ -421,6 +459,7 @@ int main(int, char**) {
   RUN_TEST(test_auto_quiet_counts_from_last_poll);
   RUN_TEST(test_auto_returns_to_hub_and_pauses);
   RUN_TEST(test_auto_no_flapping);
+  RUN_TEST(test_server_time_status);
   RUN_TEST(test_mode_change_pauses);
   RUN_TEST(test_wraparound);
   return UNITY_END();

@@ -672,6 +672,14 @@ bool setClockFromHub(uint32_t hub_epoch) {
   return set;
 }
 
+bool setClockFromCloud(uint32_t cloud_epoch) {
+  uint32_t before = 0, after = 0;
+  const bool set = g_clock.fromCloud(epochNow(), cloud_epoch, &before, &after);
+  noteSource();
+  if (set) applyClock(before, after, "SmartThings 서버");
+  return set;
+}
+
 bool setClockManual(uint32_t utc_epoch) {
   uint32_t before = 0, after = 0;
   if (!g_clock.fromManual(epochNow(), utc_epoch, &before, &after)) return false;
@@ -682,7 +690,7 @@ bool setClockManual(uint32_t utc_epoch) {
 bool restoreClock(uint32_t saved_epoch, uint32_t build_epoch) {
   if (epochNow() != 0) {  // 소프트 재시작: 시계가 살아 있음 → 출처만 이어 감 (추정이면 추정 그대로)
     const uint32_t r = g_rtc_clock_src;
-    if ((r & 0xFFFFFF00u) == kRtcClockMagic && (r & 0xFFu) <= static_cast<uint32_t>(net::ClockSource::Estimated))
+    if ((r & 0xFFFFFF00u) == kRtcClockMagic && (r & 0xFFu) <= static_cast<uint32_t>(net::ClockSource::Cloud))
       g_clock.resume(static_cast<net::ClockSource>(r & 0xFFu));
     noteSource();
     Serial.printf("[time] 재시작 뒤 시계 이어 감 (%s)\n", net::clockSourceKey(g_clock.source()));

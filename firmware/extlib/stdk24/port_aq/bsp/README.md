@@ -18,7 +18,7 @@
 | 파일 | 대신하는 원본 | 하는 일 |
 |---|---|---|
 | `iot_bsp_wifi_aq.c` | `iot_bsp_wifi_esp32.c` | esp_wifi·esp_netif·이벤트 루프를 부르지 않음. loop가 넘긴 상태만 SDK에 줌 |
-| `iot_bsp_system_aq.c` | `iot_bsp_system_esp32.c` | 재부팅은 요청만 하고 loop가 우리 `reboot()`로 처리. 시각 읽기는 우리 시계, 시각 쓰기는 무시 (차이만 기록) |
+| `iot_bsp_system_aq.c` | `iot_bsp_system_esp32.c` | 재부팅은 요청만 하고 loop가 우리 `reboot()`로 처리. 시각 읽기는 받은 서버 시각 > 우리 시계 > 빌드 날짜 + 켠 뒤 초. 서버 시각은 접속 시도마다 한 번만 받아 우리 시계로 |
 | `iot_bsp_fs_aq.c` | `iot_bsp_fs_esp32.c` | NVS 이름공간 `aqst`. `nvs_flash_init`·`nvs_flash_erase` 안 씀. 비밀값은 버리거나 AES-GCM으로 감쌈 |
 | `iot_sntp_aq.c` | `src/iot_sntp.c` | 망에 아무것도 보내지 않음 (pool.ntp.org·time.google.com 없음) |
 
@@ -38,13 +38,18 @@
    - `get_status`가 SDK에 주는 모양
      - 공유기 연결 전, 무선 끔, wifi_quiet → `DISCONNECTED`
        - SDK는 연결 재시도 타이머로 다시 확인함 (`iot_main.c` `_check_network_status` → 재시도)
-     - 공유기엔 붙었지만 설정 모드 AP 중이거나 시각이 확정이 아님 → `CONNECTED` + IP `NOT_ASSIGNED`
+     - 공유기엔 붙었지만 설정 모드 AP 중 → `CONNECTED` + IP `NOT_ASSIGNED`
        - SDK는 `IOT_ERROR_CONN_STA_DHCP_FAIL`로 보고 접속하지 않은 채 다시 시도함
      - 실제 이유는 `aq_st_port_last_reason()`에 있음 (`time_estimated` 등)
 2. **시각**
-   - 우리 시계(허브 또는 화면 [시각 설정])가 확정일 때만 접속함
-   - 모름·추정(저장해 둔 마지막 시각)·빌드 날짜보다 앞이면 접속하지 않음
-   - SDK가 서버 시각으로 맞추려 하면(easysetup·capability) 바꾸지 않고 차이만 기록함
+   - exp/st-server-time (사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만 받아오게 해줘")
+   - 시각이 없어도 접속함. SDK에는 추정 시각, 없으면 빌드 날짜 + 켠 뒤 초를 줌 (`aq_st_port_sdk_time`)
+   - 서버가 `expired.jwt`로 거절하며 `currentTime`을 주면(easysetup·capability) 접속 시도마다 한 번만 받음
+     - 값 검사: 빌드 날짜 이후, 20년 안
+     - 받은 값은 SDK 재접속에 바로 쓰고, loop가 우리 시계(출처 Cloud, 확정)로 넣음. 시스템 시계를 SDK가 직접 바꾸지 않음
+     - 같은 시도에서 또 오면 안 받고 '오류'로 둠 → SDK의 기존 재시도 간격 (거절·재접속 무한 반복 없음)
+     - 접속 성공(`CLOUD_CONNECTED`)이나 직결 시작 때 다시 한 번 허용
+   - 허브 시각이 오면 허브 우선. 거절 없이 접속되면 서버가 시각을 안 주므로 추정은 추정 그대로
    - SNTP는 파일을 통째로 바꿔서 막음
      - SDK 줄을 고치지 않는 가장 작은 방법
      - 부르는 곳은 `iot_main.c` 한 곳뿐 (시계가 `FIRMWARE_BUILD_EPOCH`보다 앞일 때)

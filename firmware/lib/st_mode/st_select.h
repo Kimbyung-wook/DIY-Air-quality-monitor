@@ -35,7 +35,9 @@ struct Inputs {
   uint8_t mode = 0;          // 설정 ui.st_mode
   bool sdk_built = false;    // 직결 기능이 있는 펌웨어
   bool wifi_up = false;      // 공유기 연결됨 (무선 켬, wifi_quiet 아님, 설정 모드 아님)
-  bool time_ok = false;      // 허브·화면에서 맞춘 시각 (추정·모름 아님)
+  Time time = Time::Unknown;   // 우리 시계 (시작 조건 아님: 서버가 시각을 줌, exp/st-server-time)
+  bool time_from_server = false;
+  bool time_error = false;     // lib/st_port: 같은 접속 시도에서 서버 시각을 또 받으려 함 → '오류', SDK 재시도 간격을 따름
   bool cred_ok = false;      // 등록 값 다 있음
   bool direct_enabled = true;  // 설정 ui.st_direct_enabled (끔 = 시작 안 함·보내기 멈춤, 자동은 허브만)
   bool ota_pending = false;    // 새 펌웨어 확인 전 (app::otaPending): 시작 안 함

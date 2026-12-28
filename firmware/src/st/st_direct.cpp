@@ -15,6 +15,9 @@
 #include "snapshot.h"
 #include "st_cloud.h"
 #include "storage/storage.h"
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#include "st_port.h"  // 서버 시각 한 번 규칙 (exp/st-server-time)
+#endif
 extern "C" {
 #include "st_dev.h"
 }
@@ -56,6 +59,9 @@ int g_last_err = 0;
 void statusCb(st_device_status status, void*) {
   if (status == ST_DEVICE_STATUS_CLOUD_CONNECTED) {
     g_state = State::Connected;
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+    aq_st_port_arm_server_time();  // 접속 성공: 다음 끊김 뒤 재접속은 새 시도 → 서버 시각을 다시 한 번 받을 수 있음
+#endif
   } else if (status == ST_DEVICE_STATUS_CLOUD_DISCONNECTED) {
     if (g_state != State::Deleted) g_state = State::Disconnected;
   }
@@ -173,6 +179,9 @@ st_mode::StartResult startDevice() {
     return st_mode::StartResult::NoCred;
   }
   g_state = State::Starting;
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  aq_st_port_arm_server_time();  // 새 접속 시도: 서버 시각 한 번 허용
+#endif
   st_device_config_t cfg;
   memset(&cfg, 0, sizeof cfg);
   cfg.device_id = g_cred.device_id;

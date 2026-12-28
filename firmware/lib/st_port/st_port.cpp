@@ -1,6 +1,7 @@
 // st_port.h 설명. 판정은 순수 함수, 공유 상태는 기기에서 FreeRTOS 임계 구역 (native는 그냥 변수)
 #include "st_port.h"
 
+#include <stdint.h>
 #include <string.h>
 
 #if defined(ARDUINO)
@@ -19,7 +20,8 @@ extern "C" {
 aq_st_time aq_st_judge_time(uint8_t clock_src, uint32_t epoch, uint32_t build_epoch) {
   if (clock_src == AQ_ST_CLOCK_NONE || epoch == 0) return AQ_ST_TIME_UNKNOWN;
   if (clock_src == AQ_ST_CLOCK_ESTIMATED) return AQ_ST_TIME_ESTIMATED;
-  if (clock_src != AQ_ST_CLOCK_HUB && clock_src != AQ_ST_CLOCK_MANUAL) return AQ_ST_TIME_UNKNOWN;
+  if (clock_src != AQ_ST_CLOCK_HUB && clock_src != AQ_ST_CLOCK_MANUAL && clock_src != AQ_ST_CLOCK_CLOUD)
+    return AQ_ST_TIME_UNKNOWN;
   if (build_epoch != 0 && epoch < build_epoch) return AQ_ST_TIME_BAD;
   return AQ_ST_TIME_OK;
 }
@@ -30,12 +32,7 @@ aq_st_reason aq_st_judge(const aq_st_snapshot* s) {
   if (s->radio_quiet) return AQ_ST_WAIT_RADIO_QUIET;
   if (s->setup_ap) return AQ_ST_WAIT_SETUP_AP;
   if (!s->sta_connected) return AQ_ST_WAIT_STA;
-  switch (aq_st_judge_time(s->clock_src, s->epoch, s->build_epoch)) {
-    case AQ_ST_TIME_OK: return AQ_ST_READY;
-    case AQ_ST_TIME_ESTIMATED: return AQ_ST_WAIT_TIME_ESTIMATED;
-    case AQ_ST_TIME_BAD: return AQ_ST_WAIT_TIME_BAD;
-    default: return AQ_ST_WAIT_TIME_UNKNOWN;
-  }
+  return AQ_ST_READY;  // 시각은 막지 않음: SDK에는 aq_st_port_sdk_time, 틀리면 서버가 시각을 줌 (한 번 규칙)
 }
 
 aq_st_link aq_st_link_of(const aq_st_snapshot* s, aq_st_reason r) {
@@ -145,6 +142,86 @@ uint32_t aq_st_port_server_time_count(void) {
   return v;
 }
 
+// ---- 서버 시각 한 번 규칙 ----
+namespace {
+constexpr uint32_t kFallbackFloor = 1700000000u;  // 2023-11-15 (빌드 날짜를 모를 때 아래 한계)
+bool g_srv_armed = true;      // 이번 접속 시도에서 아직 안 받음
+bool g_srv_again = false;     // 같은 시도에서 또 거절됨
+bool g_srv_pending = false;   // 받았고 loop가 아직 우리 시계에 안 넣음
+uint32_t g_srv_epoch = 0;
+uint32_t g_srv_at_ms = 0;
+uint32_t g_srv_taken = 0;
+}  // namespace
+
+int aq_st_server_time_valid(int64_t server_epoch, uint32_t build_epoch) {
+  const int64_t lo = build_epoch != 0 ? build_epoch : kFallbackFloor;
+  return server_epoch >= lo && server_epoch <= lo + static_cast<int64_t>(AQ_ST_SERVER_TIME_SPAN_S) &&
+         server_epoch <= static_cast<int64_t>(UINT32_MAX);
+}
+
+aq_st_srv_result aq_st_port_offer_server_time(int64_t server_epoch, uint32_t build_epoch, uint32_t now_ms) {
+  if (!aq_st_server_time_valid(server_epoch, build_epoch)) return AQ_ST_SRV_INVALID;
+  AQ_LOCK();
+  aq_st_srv_result r;
+  if (!g_srv_armed) {
+    g_srv_again = true;
+    r = AQ_ST_SRV_AGAIN;
+  } else {
+    g_srv_armed = false;
+    g_srv_pending = true;
+    g_srv_epoch = static_cast<uint32_t>(server_epoch);
+    g_srv_at_ms = now_ms;
+    ++g_srv_taken;
+    r = AQ_ST_SRV_TAKEN;
+  }
+  AQ_UNLOCK();
+  return r;
+}
+
+void aq_st_port_arm_server_time(void) {
+  AQ_LOCK();
+  g_srv_armed = true;
+  g_srv_again = false;
+  AQ_UNLOCK();
+}
+
+int aq_st_port_peek_server_time(uint32_t now_ms, uint32_t* epoch_now) {
+  AQ_LOCK();
+  const bool p = g_srv_pending;
+  const uint32_t e = g_srv_epoch + (now_ms - g_srv_at_ms) / 1000u;
+  AQ_UNLOCK();
+  if (p && epoch_now != nullptr) *epoch_now = e;
+  return p ? 1 : 0;
+}
+
+void aq_st_port_clear_server_time(void) {
+  AQ_LOCK();
+  g_srv_pending = false;
+  AQ_UNLOCK();
+}
+
+int aq_st_port_server_time_again(void) {
+  AQ_LOCK();
+  const bool v = g_srv_again;
+  AQ_UNLOCK();
+  return v ? 1 : 0;
+}
+
+uint32_t aq_st_port_server_time_taken(void) {
+  AQ_LOCK();
+  const uint32_t v = g_srv_taken;
+  AQ_UNLOCK();
+  return v;
+}
+
+uint32_t aq_st_port_sdk_time(uint32_t our_epoch, uint32_t build_epoch, uint32_t now_ms) {
+  uint32_t e = 0;
+  if (aq_st_port_peek_server_time(now_ms, &e)) return e;  // 받은 서버 시각 (loop가 아직 안 넣음)
+  const uint32_t floor = build_epoch != 0 ? build_epoch : kFallbackFloor;
+  if (our_epoch >= floor) return our_epoch;               // 우리 시계 (확정·추정)
+  return floor + now_ms / 1000u;                          // 모름: 빌드 날짜 + 켠 뒤 초 (JWT 시각이 앞으로 가게)
+}
+
 void aq_st_port_request_reboot(int kind) {
   AQ_LOCK();
   if (g_reboot == 0) g_reboot = kind;
@@ -189,6 +266,12 @@ void aq_st_port_reset(void) {
   g_reboot = 0;
   g_seal = nullptr;
   g_open = nullptr;
+  g_srv_armed = true;
+  g_srv_again = false;
+  g_srv_pending = false;
+  g_srv_epoch = 0;
+  g_srv_at_ms = 0;
+  g_srv_taken = 0;
   AQ_UNLOCK();
 }
 

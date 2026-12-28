@@ -20,7 +20,7 @@ enum class Direct : uint8_t {
   Off,         // 꺼짐: 허브만 고름, 또는 자동에서 허브가 잘 되어 시작 안 함
   NoSdk,       // 이 펌웨어엔 직결 기능 없음 (SDK 없는 빌드)
   NeedCred,    // 등록 필요: 등록 값 없음·빠짐 (PC 도구로 등록 → 시리얼 st set)
-  NeedTime,    // 시각 필요: 허브·화면에서 맞춘 시각이 아님 (TLS·서명이 시각에 의존)
+  NeedTime,    // (exp/st-server-time부터 안 씀: 시각이 없어도 접속하고 서버 시각을 받음. 번호는 남김)
   NoWifi,      // Wi-Fi 없음 (무선 끔·연결 전·설정 모드·wifi_quiet)
   NoMemory,    // 메모리 부족: 8비트 힙이 모자라 시작 안 함 (기준 kMinHeap*, 실측 전)
   Connecting,  // 연결 중 (시작함, 서버 접속 기다림)
@@ -32,11 +32,28 @@ enum class Direct : uint8_t {
 };
 constexpr int kDirectCount = 12;
 
+// 우리 시계 상태 (화면용)
+enum class Time : uint8_t {
+  Unknown,    // 모름
+  Estimated,  // 추정 (저장해 둔 마지막 시각으로 시작)
+  Confirmed,  // 확정 (허브·화면·SmartThings 서버)
+};
+inline const char* timeLabel(Time t) {
+  switch (t) {
+    case Time::Confirmed: return "확정";
+    case Time::Estimated: return "추정";
+    default: return "모름";
+  }
+}
+
 struct Status {
   uint8_t mode = 0;           // 고른 방식 (ui::kStModeAuto·Hub·Direct)
   Path path = Path::None;     // 지금 쓰는 길
   Direct direct = Direct::Off;
   uint32_t retry_in_s = 0;    // Error·NoMemory: 다음 시도까지 초 (0 = 없음)
+  Time time = Time::Unknown;  // 우리 시계
+  bool time_from_server = false;  // 지금 시각이 SmartThings 서버에서 받은 것 (출처 Cloud, 허브가 오면 false)
+  bool time_error = false;    // 같은 접속 시도에서 서버가 또 시각 문제로 거절 (다시 맞추지 않음 → direct = Error)
 };
 
 // 화면 문구 (짧게, 한글)

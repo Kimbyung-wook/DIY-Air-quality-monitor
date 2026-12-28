@@ -362,6 +362,33 @@ void test_clock_keeper_manual_then_hub() {
   TEST_ASSERT_EQUAL_STRING("none", clockSourceKey(ClockSource::None));
 }
 
+// SmartThings 서버 시각 (exp/st-server-time, 사용자 2026-12-28): 모름·추정이면 바로 확정(Cloud), 확정 중이면 5초 넘게 다를 때만.
+// 다음 허브 시각은 허브 우선 (출처 Hub). 값 검사·한 번 규칙은 lib/st_port
+void test_clock_keeper_cloud() {
+  ClockKeeper k;
+  uint32_t b = 1, a = 1;
+  TEST_ASSERT_FALSE(k.fromCloud(0, 100u, &b, &a));  // 쓸 수 없는 값
+  TEST_ASSERT_EQUAL(ClockSource::None, k.source());
+  TEST_ASSERT_TRUE(k.fromCloud(0, 1796256000u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Cloud, k.source());
+  TEST_ASSERT_FALSE(k.estimated());
+  TEST_ASSERT_EQUAL_STRING("cloud", clockSourceKey(k.source()));
+  // 추정 중이면 차이가 작아도 바로
+  ClockKeeper e;
+  TEST_ASSERT_TRUE(e.fromSaved(0, 1796256000u, 1796000000u, &a));
+  TEST_ASSERT_TRUE(e.fromCloud(1796256001u, 1796256003u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Cloud, e.source());
+  // 허브가 오면 허브 우선
+  TEST_ASSERT_TRUE(k.fromHub(1796256000u, 1796256100u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+  // 허브 확정 중 서버가 거절하며 시각을 주면 받음 (5초 넘게 다를 때만 맞춤), 다음 허브가 다시 덮음
+  TEST_ASSERT_FALSE(k.fromCloud(1796256100u, 1796256103u, &b, &a));
+  TEST_ASSERT_TRUE(k.fromCloud(1796256100u, 1796256200u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Cloud, k.source());
+  TEST_ASSERT_TRUE(k.fromHub(1796256200u, 1796256300u, &b, &a));
+  TEST_ASSERT_EQUAL(ClockSource::Hub, k.source());
+}
+
 // 마지막 시각 저장 → 전원 켤 때 추정 시각 (사용자 2026-12-26)
 void test_clock_estimated_restore_and_override() {
   const uint32_t build = buildDateEpoch("Dec 26 2026");
@@ -602,6 +629,7 @@ int main(int, char**) {
   RUN_TEST(test_secret_reveal_one_minute_and_tap_again);
   RUN_TEST(test_should_set_clock_from_hub);
   RUN_TEST(test_clock_keeper_manual_then_hub);
+  RUN_TEST(test_clock_keeper_cloud);
   RUN_TEST(test_clock_estimated_restore_and_override);
   RUN_TEST(test_clock_resume_keeps_estimated);
   RUN_TEST(test_clock_saver);
