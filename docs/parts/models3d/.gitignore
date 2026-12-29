@@ -1,0 +1,6 @@
+# 제조사 STEP (재배포하지 않음, fetch_vendor.py로 받음)과 거기서 만든 STEP
+vendor/
+step/
+__pycache__/
+.cache/
+pages/
