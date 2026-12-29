@@ -15,12 +15,12 @@
 <rect x='36.0' y='176.1' width='253.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='156.0' y='200.1' width='128.0' height='106.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='220.0' y='260.0' font-size='11' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN68</text>
-<rect x='36.5' y='298.6' width='88.9' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='143.0' y='210.0' width='8.0' height='88.9' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='121.5' y='210.0' width='21.5' height='22.5' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='121.5' y='195.0' width='21.5' height='15.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='81.0' y='293.6' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 (뒷벽)</text>
-<text x='138.0' y='255.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>SEN6x</text>
+<rect x='36.5' y='298.8' width='88.9' height='7.9' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='143.1' y='210.0' width='7.9' height='88.9' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='121.9' y='210.0' width='21.2' height='22.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='121.9' y='195.0' width='21.2' height='15.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='81.0' y='293.8' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 (뒷벽)</text>
+<text x='138.1' y='255.0' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>SEN6x</text>
 <line x1='162.5' y1='35.0' x2='162.5' y2='53.0' stroke='black' stroke-width='1.2' marker-end='url(#arr)'/>
 <text x='170.0' y='47.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>누름</text>
 <text x='450.0' y='27.5' font-size='13' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>위 변 (뚜껑 바로 아래, Y 84)</text>
@@ -33,7 +33,7 @@
 <rect x='655.5' y='184.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='655.5' y='159.1' width='34.0' height='15.0' fill='url(#hatch)' stroke='black' stroke-width='1.0'/>
 <rect x='466.0' y='176.1' width='253.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='467.5' y='244.1' width='127.0' height='8.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='467.5' y='244.1' width='127.0' height='7.9' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='531.0' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'></text>
 <rect x='596.0' y='184.1' width='66.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='629.0' y='200.1' font-size='8' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>7핀</text>

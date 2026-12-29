@@ -2,27 +2,27 @@
 
 실행: python docs/pcb/gen_side_mount.py → concept-side-mount.svg (PNG는 pymupdf로)
 값은 gen_concept.py에서 가져옴 (PCB b600f21 그대로). 좌표: 앞에서 본 X 오른쪽, Y 위, Z 앞벽 안쪽에서 뒤로.
-SEN6x 보드 (docs/parts/sen6x_breakout): 25.4 × 17.78, GH = 긴 변 가운데 (11 × 4.5, 높이 4.3), QT = 짧은 변 가운데 (4.25 × 7, 높이 2.95),
-핀 줄 = GH 변에서 14.4. 세우면 긴 변 = Y, 짧은 변 = Z (GH 변이 PCB 쪽), 부품면은 SHT45 쪽 (−X).
+SEN6x 보드 (공식 STEP 6331, docs/parts/models3d): 25.4 × 17.78 × 판 1.57, GH = 긴 변 가운데 (폭 10.75, 높이 4.25), QT = 짧은 변 가운데에서 0.7 안쪽
+(변 방향 6.0 × 안쪽 4.95, 높이 2.96), 핀 줄 = GH 변에서 15.24. ~~GH 11 × 4.3, QT 4.25 × 7 변에 붙음, 핀 줄 14.4~~ (옛 도면). 세우면 긴 변 = Y, 짧은 변 = Z (GH 변이 PCB 쪽), 부품면은 SHT45 쪽 (−X).
 """
 import gen_concept as g
 
 PLUG = g.PLUG
 BT = g.BO_T
-GH_H, QT_H = 4.3, g.QT_H
+GH_H, GH_W, QT_H = g.SIDE_GH_H, g.SIDE_GH_W, g.QT_H
 # SHT45 보드: A1과 같은 자리 (뒷벽 왼쪽, 옆벽과 0.3)
 SX0, SY0 = g.STACK_XY
 SX1, SY1 = SX0 + g.BO_W, SY0 + g.BO_H
-S_PCB = g.STACK_SHT_Z                    # 부품면 45.73
+S_PCB = g.STACK_SHT_Z                    # 부품면 45.76
 S_COMP = S_PCB - QT_H                    # QT 끝 42.78
 # SEN6x 보드: SEN68 왼쪽 면에 테이프 1.0
 SEN_X = g.SEN_AREA[0]                    # 24.2
 B_PCB = SEN_X - g.TAPE - BT              # 부품면 X 21.6
 B_Z0 = g.SIDE_Z0                         # GH 변 (PCB 쪽 끝) 28.0. 범위는 gen_concept.SIDE_Z0 주석
-B_Z1 = B_Z0 + g.BO_W                     # 44.28
+B_Z1 = B_Z0 + g.BO_W                     # 45.78
 BY0, BY1 = SY0, SY1                      # SHT45 보드와 같은 높이 (Y 0.9~26.3)
 BYC = (BY0 + BY1) / 2
-PIN_Z = B_Z0 + 14.4                      # 핀 줄
+PIN_Z = g.SIDE_PIN_Z                     # 핀 줄 (GH 변에서 15.24)
 CAP = (B_PCB - 8.5, B_PCB, BYC + 2.54 * 1.5 - 2.55, BYC + 2.54 * 1.5 + 2.55, PIN_Z - 1.3, PIN_Z + 1.3)  # 핀헤더 2.5 + 점퍼 캡 6 (VIN·3Vo)
 
 
@@ -35,17 +35,17 @@ def boxes():
         "SHT45 부품": (SX0 + g.BO_W / 2 - 3, SX0 + g.BO_W / 2 + 3, SY0, SY1, S_COMP, S_PCB),
         "SEN6x 보드": (B_PCB, B_PCB + BT, BY0, BY1, B_Z0, B_Z1),
         "SEN6x 테이프": (B_PCB + BT, SEN_X, BY0, BY1, B_Z0, B_Z1),
-        "SEN6x GH": (B_PCB - GH_H, B_PCB, BYC - 5.5, BYC + 5.5, B_Z0, B_Z0 + 4.5),
-        "SEN6x QT 위": (B_PCB - QT_H, B_PCB, BY1 - 4.25, BY1, qz - 3.5, qz + 3.5),
-        "SEN6x QT 아래 (안 씀)": (B_PCB - QT_H, B_PCB, BY0, BY0 + 4.25, qz - 3.5, qz + 3.5),
+        "SEN6x GH": (B_PCB - GH_H, B_PCB, BYC - GH_W / 2, BYC + GH_W / 2, B_Z0, B_Z0 + 4.5),
+        "SEN6x QT 위": (B_PCB - QT_H, B_PCB, BY1 - g.QT_IN - g.QT_D, BY1 - g.QT_IN, qz - g.QT_W / 2, qz + g.QT_W / 2),
+        "SEN6x QT 아래 (안 씀)": (B_PCB - QT_H, B_PCB, BY0 + g.QT_IN, BY0 + g.QT_IN + g.QT_D, qz - g.QT_W / 2, qz + g.QT_W / 2),
         "점퍼 캡 VIN–3Vo": CAP,
     }
     up = lambda q: (q[1] + 0.9, q[1] + 5.9, q[2] + 1, q[2] + 3.4, g.PCB_BACK + g.BM_H, g.PCB_BACK + g.BM_H + PLUG)  # noqa: E731
     cab = {
-        "GH 플러그 (SEN68 선)": (B_PCB - GH_H, B_PCB, BYC - 5.5, BYC + 5.5, B_Z0 - PLUG, B_Z0),
+        "GH 플러그 (SEN68 선)": (B_PCB - GH_H, B_PCB, BYC - GH_W / 2, BYC + GH_W / 2, B_Z0 - PLUG, B_Z0),
         "SEN68 선 (PCB 쪽 틈)": (B_PCB - 2.0, 32.5, BYC + 1.0, 22.0, g.PCB_BACK + g.SEN68_GAP - 1.4, g.PCB_BACK + g.SEN68_GAP),
-        "SEN6x QT 플러그 → QT2": (B_PCB - QT_H, B_PCB, BY1, BY1 + PLUG, qz - 2.5, qz + 2.5),
-        "SHT45 QT 플러그 → QT1": (SX0 + g.BO_W / 2 - 2.5, SX0 + g.BO_W / 2 + 2.5, SY1, SY1 + PLUG, S_COMP, S_PCB),
+        "SEN6x QT 플러그 → QT2": (B_PCB - QT_H, B_PCB, BY1, BY1 + PLUG, qz - g.QT_W / 2, qz + g.QT_W / 2),
+        "SHT45 QT 플러그 → QT1": (SX0 + g.BO_W / 2 - g.QT_W / 2, SX0 + g.BO_W / 2 + g.QT_W / 2, SY1, SY1 + PLUG, S_COMP, S_PCB),
         "QT1 플러그": up(g.QT1), "QT2 플러그": up(g.QT2), "QT3 플러그": up(g.QT3),
     }
     return part, cab
@@ -96,7 +96,7 @@ def check():
              if cut(mine[a], mine[b]) > 1e-6 and (a, b) not in own and (b, a) not in own]
     near = {
         "SHT45 보드 끝 ↔ SEN6x 보드 (옆, 공기 길)": B_PCB - SX1,
-        "SHT45 부품 ↔ SEN6x 부품 (옆)": B_PCB - QT_H - (SX0 + g.BO_W / 2 + 3),
+        "SHT45 부품 ↔ SEN6x 부품 (옆)": B_PCB - QT_H - (SX0 + g.BO_W / 2 + g.QT_W / 2),
         "점퍼 캡 ↔ SHT45 QT (3D)": gap(CAP, part["SHT45 부품"]),
         "점퍼 캡 ↔ SHT45 보드 부품면 (깊이)": S_PCB - CAP[5],
         "GH 플러그 ↔ 케이블 타이 띠": gap(cab["GH 플러그 (SEN68 선)"], oth["케이블 타이 띠 (뒷면, 1000µF 묶음)"]),
@@ -209,7 +209,7 @@ def svg():
     o.append(f"<path d='M{XX(20.1):.1f},{YY(BY1):.1f} C{XX(20.1):.1f},{YY(31):.1f} {XX(17.4):.1f},{YY(31):.1f} {XX(17.4):.1f},{YY(29.2):.1f}' fill='none' stroke='#1d7a1d' stroke-width='3'/>")
     t(ox, Z(g.WALL_IN + g.WALL_T) + 154, "초록 선: SHT45 QT → PCB QT1, SEN6x 보드 QT → PCB QT2 (둘 다 레일 B 3.3V, 보유 QT 케이블)", 12)
     t(ox, Z(g.WALL_IN + g.WALL_T) + 174, "PCB QT 커넥터 3개 (QT1·QT2·QT3) 그대로, A2는 QT1도 실장. SEN68 ↔ SEN6x 보드 GH, PCB GH J10은 비움", 12)
-    t(ox, Z(g.WALL_IN + g.WALL_T) + 194, "두 보드 사이 핀헤더 없음 (연선 커넥터만). 보드 아래 QT는 바닥과 0.9라 안 씀", 12)
+    t(ox, Z(g.WALL_IN + g.WALL_T) + 194, "두 보드 사이 핀헤더 없음 (연선 커넥터만). 보드 아래 QT는 바닥과 1.6이라 안 씀", 12)
     o.append("</svg>")
     return "\n".join(o)
 

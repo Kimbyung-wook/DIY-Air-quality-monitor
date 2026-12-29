@@ -10,8 +10,8 @@
 <rect x='31.5' y='358.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='76.0' y='426.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SHT45 보드</text>
 <text x='76.0' y='439.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>(뒷벽)</text>
-<rect x='138.0' y='358.5' width='13.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<text x='144.5' y='426.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드 (뒷벽 SEN68 옆면에 세움)</text>
+<rect x='138.1' y='358.5' width='12.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<text x='144.6' y='426.0' font-size='7.5' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x 보드 (뒷벽 SEN68 옆면에 세움)</text>
 <rect x='63.0' y='83.9' width='66.0' height='111.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='96.0' y='143.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SCD41 모듈</text>
 <rect x='70.5' y='181.1' width='51.0' height='12.5' fill='none' stroke='black' stroke-width='1.6'/>

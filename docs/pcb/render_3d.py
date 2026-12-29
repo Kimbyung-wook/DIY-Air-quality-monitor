@@ -232,8 +232,8 @@ def adafruit(s, z, kind, xy=None, bolts=None):
     s.add(b, {"sht": C["bo"], "sgp": "#2f6b4f"}.get(kind, "#7a2454"))
     zt = z + g.BO_T
     mx = x + g.BO_W - 8.89
-    for yy in (y, y + g.BO_H - 4.25):
-        s.add(box(mx - 3, yy, zt, 6, 4.25, g.QT_H), C["white"])
+    for yy in (y + g.QT_IN, y + g.BO_H - g.QT_IN - g.QT_D):                                # QT: 짧은 변에서 0.7 안쪽, 6.0 × 4.95 (공식 STEP)
+        s.add(box(mx - g.QT_W / 2, yy, zt, g.QT_W, g.QT_D, g.QT_H), C["white"])
     if kind == "sht":
         s.add(box(mx - 0.75, y + 11.95, zt, 1.5, 1.5, 0.54), C["chip"])
         s.add(box(mx - 4.2, y + 16, zt, 2.9, 1.6, 1.1), C["chip"])
@@ -323,18 +323,18 @@ def stack_wall(s, lab=True, off=0.0):
     s.add(b, C["bo"])
     mx = x + g.BO_W / 2
     s.add(box(mx - 0.75, y + g.BO_H / 2 - 0.75, zs - 0.54, 1.5, 1.5, 0.54), C["chip"])        # SHT45 칩 (PCB 쪽)
-    for yy in (y, y + g.BO_H - 4.25):
-        s.add(box(mx - 3, yy, zs - g.QT_H, 6, 4.25, g.QT_H), C["white"])                    # SHT45 QT (위만 씀)
+    for yy in (y + g.QT_IN, y + g.BO_H - g.QT_IN - g.QT_D):
+        s.add(box(mx - g.QT_W / 2, yy, zs - g.QT_H, g.QT_W, g.QT_D, g.QT_H), C["white"])     # SHT45 QT (위만 씀)
     # SEN6x 보드 (세움): 판 X 21.6~23.2, 테이프 23.2~24.2
     px, z0, z1 = g.SIDE_PCB, g.SIDE_Z0 + off, g.SIDE_Z1 + off
     y0, y1 = g.SIDE_Y
     yc = (y0 + y1) / 2
     s.add(box(px + g.BO_T, y0 + 1, z0 + 1, g.TAPE, g.BO_H - 2, g.BO_W - 2), "#e8e2c8")
     s.add(box(px, y0, z0, g.BO_T, g.BO_H, g.BO_W), "#7a2454")
-    s.add(box(px - g.SIDE_GH_H, yc - 5.5, z0, g.SIDE_GH_H, 11, 4.5), C["white"])           # GH (PCB 쪽 변)
+    s.add(box(px - g.SIDE_GH_H, yc - g.SIDE_GH_W / 2, z0, g.SIDE_GH_H, g.SIDE_GH_W, 4.5), C["white"])           # GH (PCB 쪽 변)
     zc = (z0 + z1) / 2
-    for yy in (y0, y1 - 4.25):
-        s.add(box(px - g.QT_H, yy, zc - 3.5, g.QT_H, 4.25, 7), C["white"])                 # QT (위만 씀)
+    for yy in (y0 + g.QT_IN, y1 - g.QT_IN - g.QT_D):
+        s.add(box(px - g.QT_H, yy, zc - g.QT_W / 2, g.QT_H, g.QT_D, g.QT_W), C["white"])                 # QT (위만 씀)
     pz = g.SIDE_PIN_Z + off
     for i in range(5):                                                                      # 핀 줄 (VIN·3Vo·GND·SCL·SDA)
         s.add(box(px - 0.3, yc + (2 - i) * 2.54 - 0.32, pz - 0.32, 0.3, 0.64, 0.64), C["metal"])

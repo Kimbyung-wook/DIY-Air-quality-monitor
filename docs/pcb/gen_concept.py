@@ -69,12 +69,14 @@ SPACER_ZE08 = 15.0
 
 # ── 보유 브레이크아웃: 볼트 + STEMMA QT 케이블 (2026-12-15 사용자) ─────
 # 외곽·구멍은 Adafruit 보드 파일 (SEN6x 6331·SHT45 5665: 25.4 × 17.78, 구멍 20.32 × 12.70 Ø2.5 / SCD-41 5190: 25.4 × 22.86, 구멍 20.32 × 17.78 Ø3.0)
-BO_W, BO_H, BO_T = 17.78, 25.4, 1.6   # 세로로 돌려 닮
+BO_W, BO_H, BO_T = 17.78, 25.4, 1.57  # 세로로 돌려 닮. 판 1.57 (공식 STEP 5665·6331, docs/parts/models3d, ~~1.6~~)
 BO_EDGE = 2.54                  # 구멍 중심 ↔ 변
 SPACER_SEN, SPACER_SHT = 6.0, 8.0     # PCB ↔ SGP40 보드 (또는 SEN6x 보드), SGP40 보드 ↔ SHT45 보드 (나일론 M2.5 서포트)
 BOLT_HOLE = 2.7                 # PCB 구멍 (비도금). M2.5용, 가정
 HEAD_D = 5.0                    # 볼트 머리·서포트 바깥 지름 (가정)
-QT_H = 2.95                     # 브레이크아웃의 QT 커넥터 높이 (docs/parts/sht45, 가정)
+QT_H = 2.96                     # 브레이크아웃의 QT 커넥터 높이 (공식 STEP, SHT45 보드 전체 4.53 = 판 1.57 + 2.96)
+QT_W, QT_D, QT_IN = 6.0, 4.95, 0.7   # QT 커넥터: 변 방향 6.0 × 안쪽 4.95, 짧은 변에서 0.7 안쪽, 짧은 변 가운데 (공식 STEP. ~~4.25 × 7, 변에 붙음~~ 옛 도면)
+PIN_EDGE = 2.54                 # 핀 구멍 줄 ↔ GH 반대 변 (= GH 변에서 15.24, 공식 STEP. ~~GH 변에서 14.4~~ 옛 도면)
 BM_H = 4.25                     # PCB의 QT 커넥터 (BM04B-SRSS-TB 위 입구) 높이 (DigiKey)
 SEN_BO_Z = PCB_BACK + SPACER_SEN
 SEN_BO_TOP = SEN_BO_Z + 5.9
@@ -88,10 +90,10 @@ SHT_CHIP = SHT_BO_Z + BO_T + 0.54
 STACK_XY = (0.3, 0.9)             # SHT45 보드 (뒷벽). 옆벽과 0.3, 오른쪽으로 가면 옆 공기 길이 줄어듦
 STACK_SHT_Z = WALL_IN - TAPE - BO_T                # SHT45 판 부품면 (PCB 쪽)
 STACK_SHT_CHIP = STACK_SHT_Z - 0.54
-SIDE_Z0 = 28.0                    # SEN6x 보드 GH 변 (PCB 쪽 끝). 둘 수 있는 범위 26.0 (PCB 뒷면 + 케이블 타이 띠 1.1 가정 + GH 플러그 3) ~ 약 29.5 (점퍼 캡 ↔ SHT45 보드 부품면)
+SIDE_Z0 = 28.0                    # SEN6x 보드 GH 변 (PCB 쪽 끝). 둘 수 있는 범위 26.0 (PCB 뒷면 + 케이블 타이 띠 1.1 가정 + GH 플러그 3) ~ 약 29.2 (점퍼 캡 ↔ SHT45 보드 부품면. 핀 줄 15.24로 고친 뒤, ~~29.5~~). 가운데쯤이라 그대로
 SIDE_Z1 = SIDE_Z0 + BO_W          # 짧은 변 17.78이 깊이 방향, 긴 변 25.4는 Y (SHT45 보드와 같은 Y)
-SIDE_PIN_Z = SIDE_Z0 + 14.4       # 핀 줄 (GH 변에서 14.4, docs/parts/sen6x_breakout): VIN–3Vo 점퍼 캡
-SIDE_GH_H, SIDE_CAP = 4.3, 8.5    # GH 높이, 핀헤더 2.5 + 점퍼 캡 6 (가정)
+SIDE_PIN_Z = SIDE_Z1 - PIN_EDGE   # 핀 줄 (GH 변에서 15.24): VIN–3Vo 점퍼 캡
+SIDE_GH_H, SIDE_GH_W, SIDE_CAP = 4.25, 10.75, 8.5    # GH 높이 (보드 전체 5.82 = 판 1.57 + 4.25)·폭 (공식 STEP, ~~4.3 · 11~~), 핀헤더 2.5 + 점퍼 캡 6 (가정)
 # SCD41 (DEC-PCB-08): 1순위 = QT 달린 보드 (Adafruit SCD-41 5190)를 사서 볼트, 2순위 = 보유 4핀 모듈을 1×4 소켓에
 SPACER_SCD = 12.0       # SEN6x 보드의 케이블 위로
 SCD_BZ = PCB_BACK + SPACER_SCD
@@ -160,7 +162,7 @@ SHT_BO = ("SHT45 보드|(볼트)", *SHT_XY, BO_W, BO_H, "solid")
 SIDE_PCB = SEN_AREA[0] - TAPE - BO_T     # SEN6x 보드 부품면 X 21.6
 SIDE_Y = (STACK_XY[1], STACK_XY[1] + BO_H)
 STACK_BO = ("SHT45 보드|(뒷벽)", *STACK_XY, BO_W, BO_H, "dash")
-SIDE_BO = ("SEN6x 보드 (뒷벽 SEN68 옆면에 세움)", SIDE_PCB, SIDE_Y[0], SEN_AREA[0] - SIDE_PCB, BO_H, "dash")     # 판 + 테이프 (부품은 SHT45 쪽으로 4.3, SHT45 부품보다 PCB 쪽 깊이)
+SIDE_BO = ("SEN6x 보드 (뒷벽 SEN68 옆면에 세움)", SIDE_PCB, SIDE_Y[0], SEN_AREA[0] - SIDE_PCB, BO_H, "dash")     # 판 + 테이프 (부품은 SHT45 쪽으로 4.25, SHT45 부품보다 PCB 쪽 깊이)
 # 기본안: SEN63C는 GH에 바로 잇고, SHT45 보드 아래에 SGP40 보드 (Adafruit 4829, 외곽·구멍이 SHT45 보드와 같음)를 QT1로
 SHT_SGP_BO = ("SHT45 보드|+ SGP40 보드|(겹쳐 볼트)", *SHT_XY, BO_W, BO_H, "solid")
 SCD_BO = ("SCD41 보드 (Adafruit 5190)", *AD_SCD, "solid")
@@ -370,10 +372,10 @@ def wall_parts():
     yc = (sy0 + sy1) / 2
     return {
         "SHT45 보드": (x0, x0 + BO_W, y0, y0 + BO_H, STACK_SHT_Z, WALL_IN),                  # 판 + 테이프
-        "SHT45 QT·칩": (cx - 3, cx + 3, y0, y0 + BO_H, STACK_SHT_Z - QT_H, STACK_SHT_Z),
+        "SHT45 QT·칩": (cx - QT_W / 2, cx + QT_W / 2, y0, y0 + BO_H, STACK_SHT_Z - QT_H, STACK_SHT_Z),
         "SEN6x 보드": (SIDE_PCB, SEN_AREA[0], sy0, sy1, SIDE_Z0, SIDE_Z1),                    # 판 + 테이프
         "SEN6x QT·부품": (SIDE_PCB - QT_H, SIDE_PCB, sy0, sy1, SIDE_Z0, SIDE_Z1),
-        "SEN6x GH": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - 5.5, yc + 5.5, SIDE_Z0, SIDE_Z0 + 4.5),
+        "SEN6x GH": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - SIDE_GH_W / 2, yc + SIDE_GH_W / 2, SIDE_Z0, SIDE_Z0 + 4.5),
         "SEN6x 점퍼 캡": (SIDE_PCB - SIDE_CAP, SIDE_PCB - QT_H, yc + 3.81 - 2.55, yc + 3.81 + 2.55, SIDE_PIN_Z - 1.3, SIDE_PIN_Z + 1.3),
     }
 
@@ -402,7 +404,7 @@ def solids():
 
 
 def cables():
-    """플러그 + 굽힘이 차지하는 상자. QT 플러그 폭 5, GH 폭 11."""
+    """플러그 + 굽힘이 차지하는 상자. 폭은 커넥터 폭: QT 6.0, GH 10.75 (~~플러그 5 · 11~~)."""
     mx, top = SHT_XY[0] + BO_W - 8.89, SHT_XY[1] + BO_H
     up = lambda q: (q[1] + 0.9, q[1] + 5.9, q[2] + 1, q[2] + 3.4, PCB_BACK + BM_H, PCB_BACK + BM_H + PLUG)  # noqa: E731
     qy = AD_SCD[1] + 11.43
@@ -410,15 +412,15 @@ def cables():
     zc, yc = (SIDE_Z0 + SIDE_Z1) / 2, (SIDE_Y[0] + SIDE_Y[1]) / 2
     alt = {
         "QT1": up(QT1), "QT2": up(QT2), "QT3": up(QT3),
-        "벽 SHT45 QT → QT1": (sx + BO_W / 2 - 2.5, sx + BO_W / 2 + 2.5, sy + BO_H, sy + BO_H + PLUG, STACK_SHT_Z - QT_H, STACK_SHT_Z),
-        "벽 SEN6x QT → QT2": (SIDE_PCB - QT_H, SIDE_PCB, SIDE_Y[1], SIDE_Y[1] + PLUG, zc - 2.5, zc + 2.5),
-        "벽 SEN6x GH 플러그": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - 5.5, yc + 5.5, SIDE_Z0 - PLUG, SIDE_Z0),     # SEN68 케이블, PCB 쪽으로
+        "벽 SHT45 QT → QT1": (sx + BO_W / 2 - QT_W / 2, sx + BO_W / 2 + QT_W / 2, sy + BO_H, sy + BO_H + PLUG, STACK_SHT_Z - QT_H, STACK_SHT_Z),
+        "벽 SEN6x QT → QT2": (SIDE_PCB - QT_H, SIDE_PCB, SIDE_Y[1], SIDE_Y[1] + PLUG, zc - QT_W / 2, zc + QT_W / 2),
+        "벽 SEN6x GH 플러그": (SIDE_PCB - SIDE_GH_H, SIDE_PCB, yc - SIDE_GH_W / 2, yc + SIDE_GH_W / 2, SIDE_Z0 - PLUG, SIDE_Z0),     # SEN68 케이블, PCB 쪽으로
         "벽 SEN68 케이블 (PCB 쪽 틈)": (SIDE_PCB, 32.5, yc + 1.0, 22.0, PCB_BACK + SEN68_GAP - 1.4, PCB_BACK + SEN68_GAP),   # 면 B 커넥터 → 틈 3.2 → GH. 옆은 SEN6x 보드가 막음 (사용자: 둘 중 한쪽만 비면 됨)
         "SCD41 보드 QT": (AD_SCD[0] + AD_SCD[2], AD_SCD[0] + AD_SCD[2] + PLUG, qy - 2.5, qy + 2.5, SCD_BZ + BO_T, SCD_BZ + BO_T + QT_H),
     }
     base = {
-        "QT1": up(QT1), "QT2": up(QT2), "SHT45 보드 QT": (mx - 2.5, mx + 2.5, top, top + PLUG, SHT_BO_Z + BO_T, SHT_TOP),
-        "SGP40 보드 QT": (mx - 2.5, mx + 2.5, top, top + PLUG, SEN_BO_Z + BO_T, SEN_BO_Z + BO_T + QT_H),
+        "QT1": up(QT1), "QT2": up(QT2), "SHT45 보드 QT": (mx - QT_W / 2, mx + QT_W / 2, top, top + PLUG, SHT_BO_Z + BO_T, SHT_TOP),
+        "SGP40 보드 QT": (mx - QT_W / 2, mx + QT_W / 2, top, top + PLUG, SEN_BO_Z + BO_T, SEN_BO_Z + BO_T + QT_H),
         "PCB GH": (GH_SITE[1], GH_SITE[1] + GH_SITE[3], GH_SITE[2], GH_SITE[2] + GH_SITE[4], PCB_BACK + 4.3, PCB_BACK + 4.3 + PLUG),
     }
     base["ZE08 케이블"] = (ZE08_XY[0] + ZE08_W, ZE08_XY[0] + ZE08_W + PLUG, ZE08_C[1] - 5.3, ZE08_C[1] + 5.3, ZE08_Z + ZE08_PCB, ZE08_Z + ZE08_PCB + 3.4)
@@ -521,7 +523,7 @@ def section():
     o.append(rect(STACK_SHT_Z, fy(y0 + BO_H), BO_T, BO_H, "solid", ox, oy))
     o.append(rect(STACK_SHT_Z - 0.54, fy(y0 + BO_H / 2 + 0.75), 0.54, 1.5, "solid", ox, oy))
     o.append(rect(SIDE_Z0, fy(SIDE_Y[1]), BO_W, BO_H, "solid", ox, oy))
-    o.append(rect(SIDE_Z0 - PLUG, fy(SIDE_Y[0] + BO_H / 2 + 5.5), PLUG, 11, "dash", ox, oy))
+    o.append(rect(SIDE_Z0 - PLUG, fy(SIDE_Y[0] + BO_H / 2 + SIDE_GH_W / 2), PLUG, SIDE_GH_W, "dash", ox, oy))
     o.append(text(SIDE_Z0 + BO_W / 2, fy(SIDE_Y[0] + BO_H / 2), "SEN6x", 9, "middle", ox, oy))
     xt = WALL_IN + WALL_T + 1
     o.append(text(xt, fy(y0 + BO_H / 2 + 4), f"← SHT45 (뒷벽, 칩 Z {STACK_SHT_CHIP:.1f}) · SEN6x 보드 (SEN68 옆면)", 10, "start", ox, oy))

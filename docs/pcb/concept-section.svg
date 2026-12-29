@@ -27,21 +27,21 @@
 <rect x='195.5' y='462.4' width='80.6' height='12.5' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='150.0' y='470.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>화면 받침 1×4 소켓 16.13 →</text>
 <text x='150.0' y='105.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='end'>TFT 긴 암 소켓 16.13 →</text>
-<rect x='284.1' y='470.3' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='284.1' y='368.7' width='78.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='314.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='362.1' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='398.6' y='368.5' width='8.0' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='395.9' y='428.2' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='284.1' y='470.3' width='77.8' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='284.1' y='368.7' width='77.8' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='314.1' y='368.5' width='7.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='362.0' y='368.5' width='7.9' height='127.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='398.8' y='368.5' width='7.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='396.1' y='428.2' width='2.7' height='7.5' fill='none' stroke='black' stroke-width='1.6'/>
 <rect x='310.0' y='368.5' width='88.9' height='127.0' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='295.0' y='404.5' width='15.0' height='55.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
+<rect x='295.0' y='405.1' width='15.0' height='53.8' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='354.4' y='432.0' font-size='9' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='middle'>SEN6x</text>
 <text x='431.6' y='412.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SHT45 (뒷벽, 칩 Z 45.2) · SEN6x 보드 (SEN68 옆면)</text>
 <text x='431.6' y='475.5' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← 파선: PCB에 볼트 (선택, 기본안)</text>
 <rect x='284.1' y='160.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <rect x='284.1' y='71.2' width='60.0' height='25.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
-<rect x='344.1' y='71.1' width='8.0' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
-<rect x='352.1' y='99.1' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='344.1' y='71.1' width='7.9' height='114.3' fill='none' stroke='black' stroke-width='1.6'/>
+<rect x='352.0' y='99.1' width='32.5' height='50.5' fill='none' stroke='black' stroke-width='1.6'/>
 <text x='431.6' y='124.4' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← SCD41 보드 (끝 Z 42.9)</text>
 <rect x='359.1' y='73.5' width='26.5' height='115.0' fill='none' stroke='black' stroke-width='1.6' stroke-dasharray='6 4'/>
 <text x='431.6' y='110.0' font-size='10' font-family='Malgun Gothic, Noto Sans KR, sans-serif' text-anchor='start'>← ZE08 (파선, 기본안)</text>
