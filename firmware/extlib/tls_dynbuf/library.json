@@ -1,0 +1,11 @@
+{
+  "name": "tls_dynbuf",
+  "version": "0.1.0",
+  "description": "mbedTLS 2.28 TLS record buffers on demand for client connections (from ESP-IDF v4.4.7 CONFIG_MBEDTLS_DYNAMIC_BUFFER, modified). Needs the -Wl,--wrap list in README.md. Apache-2.0",
+  "license": "Apache-2.0",
+  "frameworks": "arduino",
+  "platforms": "espressif32",
+  "build": {
+    "srcDir": "src"
+  }
+}
