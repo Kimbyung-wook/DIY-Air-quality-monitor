@@ -316,8 +316,13 @@ def build(g, mode="real", jumper=False):
             # 부품 외곽 X BRK_X0은 SHT45 위로 걸치지만 판3에서 QT·GH 높이부터라 생성기처럼 PCB·GH·QT만 둠 (다른 작은 부품은 모름)
             zt, zbt = g.Z_P3 - g.BRK_TOP, g.Z_P3 - g.BRK_ZB
             pcb = box(g.BRK_PCB_X, g.BRK_X1, y0, y1, zt, zbt)
-            ghb = box(g.BRK_X0, g.BRK_PCB_X, g.GH_BOX[2], g.GH_BOX[3], zt, zt + g.BRK_GH_D)
+            gi = getattr(g, "BRK_GH_IN", 0.0)   # 생성기 60ead8e (공식 STEP): GH 몸통은 보드 윗변에서 0.7 안쪽 ~ 4.75 (~~변에 붙음 ~ 4.5~~)
+            ghb = box(g.BRK_X0, g.BRK_PCB_X, g.GH_BOX[2], g.GH_BOX[3], zt + gi, zt + g.BRK_GH_D)
             add(lab, pcb.fuse(ghb), "bundle", "#283593")
+        elif lab == "SEN68" and hasattr(g, "SEN_STEP"):
+            # 생성기 60ead8e (공식 STEP 2026-12-29): 커넥터 면 B (판2 쪽 = −Z) 쪽 단 두께 SEN_STEP[0], 둘레 SEN_STEP[1] 들어감. 옆면 홈은 모양 없음
+            st, si = g.SEN_STEP
+            add(lab, box(x0, x1, y0, y1, za + st, zb).fuse(box(x0 + si, x1 - si, y0 + si, y1 - si, za, za + st)), "bundle", "#2e7d32")
         elif lab == "SCD41":
             rx0, rx1, ry0, ry1 = g.RISER_R
             add("SCD41 받침 (3T × 4)", box(rx0, rx1, ry0, ry1, g.Z_P2B + g.TAPE_T, g.Z_P2B + g.TAPE_T + g.RISER_H), "bundle", FOREX, kind="panel")
@@ -345,7 +350,7 @@ def build(g, mode="real", jumper=False):
             d0, d1 = g.QT_BRK_Z
             add("SEN6x 빈 QT 커넥터", box(*g.QT_EMPTY_BODY, g.Z_P3 - d1, g.Z_P3 - d0), "bundle", "#eeeeee")
         x0, x1, y0, y1 = g.GH_BOX   # GH 플러그 + 선: 보드 윗변 ~ + GH_ROOM (판2 쪽으로 꺾음, 생성기 MOVE_BOX와 같음)
-        add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - g.BRK_TOP - g.GH_ROOM, g.Z_P3 - g.BRK_TOP), "bundle", "#6d4c41")
+        add("GH 플러그·선", box(x0, x1, y0, y1, g.Z_P3 - g.BRK_TOP - g.GH_ROOM, g.Z_P3 - g.BRK_TOP + getattr(g, "BRK_GH_IN", 0.0)), "bundle", "#6d4c41")   # 60ead8e: 입구 0.7 안쪽부터
     zq = g.Z_P3 - getattr(g, "Z_BRK_TOP", 0.0)
     if hasattr(g, "QT_PLUGS"):
         pass
@@ -401,6 +406,8 @@ def intended(a, b):
         return "허용: 생성기 238e0d6 문구대로 테이프는 구멍 줄을 비우고 붙임 (foam_tapes 자리는 구멍 줄을 안 비움 → 도면 쪽 확인)"
     if any(n.startswith("TFT 점퍼") for n in s) and any(n.startswith("TFT 핀") for n in s):
         return "점퍼 ↔ 핀 (꽂힘)"
+    if "SHT45" in s and any(n.startswith("QT") and n.endswith("플러그") for n in s):
+        return "플러그 ↔ QT 커넥터 (꽂힘): 생성기 60ead8e 입구가 보드 변에서 0.7 안쪽 (공식 STEP), SHT45 상자는 커넥터 포함 외곽"
     if any(n.startswith("ZE07 핀") for n in s) and "판2" in s:
         return "핀을 판2에 눌러 박음 (구멍 없음, 생성기 ZE_PIN_IN)"
     if any(n.startswith("ZE07 핀") for n in s) and "ZE07-CO" in s:
