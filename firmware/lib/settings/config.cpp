@@ -73,6 +73,7 @@ enum Tag : uint8_t {
   kRemoteMode = 0x59,  // 원격 제어 안 정함·금지·허용 (옛 저장값엔 없음 → 안 정함)
   kStMode = 0x5A,      // u8 SmartThings 연결 방식 0 자동 / 1 허브 / 2 직결 (사용자 2026-12-28, 옛 저장값엔 없음 → 자동). API에 없음
   kStDirectEnabled = 0x5B,  // u8 SmartThings 직결 켬 (사용자 2026-12-28, 옛 저장값엔 없음 → 켬). API에 없음
+  kScreenFlip = 0x5C,  // 화면 180° 돌리기 (사용자 2026-12-29, 옛 저장값엔 없음 → 끔)
 };
 static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
@@ -169,6 +170,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kMenuTimeout, ui.menu_timeout_s, "menu_timeout_s", Int, &ui::kMenuTimeoutRange, nullptr, 0),
     AQ_FIELD(kBrightness, ui.brightness_pct, "brightness_pct", Int, &ui::kBrightnessRange, nullptr, 0),
     AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kScreenFlip, ui.screen_flip, "screen_flip", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),
     AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
     AQ_FIELD(kV5OffsetMv, v5_offset_mv, "v5_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),

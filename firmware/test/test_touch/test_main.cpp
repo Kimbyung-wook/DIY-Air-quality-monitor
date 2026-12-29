@@ -251,6 +251,33 @@ void test_swipe_up_and_down() {
   TEST_ASSERT_EQUAL(0, count(r3, EventType::SwipeUp) + count(r3, EventType::SwipeDown));
 }
 
+// 화면을 돌릴 때 (사용자 2026-12-29): 누르고 있던 손가락은 좌표가 뒤집혀도 뗄 때까지 아무 이벤트 없음, 다음 누름부터 정상
+void test_ignore_until_release() {
+  GestureDetector g;
+  Run r;
+  feed(g, r, true, 200, 264, 0, 100);  // 누르는 중에 API로 돌아감
+  TEST_ASSERT_TRUE(g.isPressed());
+  g.ignoreUntilRelease(100);
+  TEST_ASSERT_FALSE(g.isPressed());
+  feed(g, r, true, 39, 55, 100, 3000);  // 계속 누름: 반복·길게 누름·끌기 없음
+  feed(g, r, false, 0, 0, 3000, 3030);  // 짧게 끊긴 표본은 뗌이 아님
+  feed(g, r, true, 39, 55, 3030, 3200);
+  feed(g, r, false, 0, 0, 3200, 3400);
+  TEST_ASSERT_EQUAL(0, r.n);
+  feed(g, r, true, 50, 60, 3400, 3500);
+  feed(g, r, false, 0, 0, 3500, 3650);
+  TEST_ASSERT_EQUAL(1, r.n);
+  TEST_ASSERT_EQUAL(1, count(r, EventType::Tap));
+  TEST_ASSERT_EQUAL(50, r.ev[0].x);
+  // 이미 뗀 뒤 (메뉴 버튼 Tap으로 돌림): 60ms만 쉬고 다음 누름을 받음
+  Run q;
+  g.ignoreUntilRelease(4000);
+  feed(g, q, false, 0, 0, 4000, 4070);
+  feed(g, q, true, 10, 20, 4070, 4170);
+  feed(g, q, false, 0, 0, 4170, 4300);
+  TEST_ASSERT_EQUAL(1, count(q, EventType::Tap));
+}
+
 int main(int, char**) {
   UNITY_BEGIN();
   RUN_TEST(test_short_tap);
@@ -269,5 +296,6 @@ int main(int, char**) {
   RUN_TEST(test_millis_wrap);
   RUN_TEST(test_swipe_up_and_down);
   RUN_TEST(test_first_drag_flag_and_drag_end);
+  RUN_TEST(test_ignore_until_release);
   return UNITY_END();
 }

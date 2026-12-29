@@ -178,6 +178,8 @@ constexpr Rect kMenuTimeoutMinus{100, 169, 36, 26};
 constexpr Rect kMenuTimeoutPlus{192, 169, 36, 26};
 // 화면 › [취침 모드] 줄 → 취침 화면 (DES-UI-06)
 constexpr Rect kSleepEntry{0, 206, 240, 36};
+// 화면 › "화면 돌리기 (180°)" 켬/끔 (사용자 2026-12-29)
+constexpr Rect kFlipToggle{168, 251, 60, 26};
 
 // 메인 화면 구성: [전체]/[선택] 두 버튼, 1줄~4줄 항목 </> (−/+와 같은 36×26)
 constexpr Rect kLayoutAllBtn{100, 31, 62, 26};

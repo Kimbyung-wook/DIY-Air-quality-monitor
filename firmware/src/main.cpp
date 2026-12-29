@@ -296,6 +296,16 @@ void wakeAndShowBlocking(Draw draw) {
 
 // --- 설정 ------------------------------------------------------------------------------
 
+// 화면 돌리기 (사용자 2026-12-29): 재부팅 없이 바로. LCD에 바로 그리는 곳(값 갱신 점·OTA 상자·재부팅 안내)과 터치 좌표도 같이 돌아감.
+// 화면에 남은 옛 그림은 onConfigChanged의 g_dirty로 다시 그림. 누르고 있던 손가락은 좌표 기준이 바뀌므로 뗄 때까지 무시
+void applyScreenFlip(bool flip) {
+  const uint8_t rot = ui::screenRotation(AQ_TFT_ROTATION, flip);
+  if (g_lcd.getRotation() == rot) return;
+  g_lcd.setRotation(rot);
+  g_gesture.ignoreUntilRelease(millis());
+  Serial.printf("[tft] 화면 돌리기 %s (회전 %u)\n", flip ? "켬" : "끔", rot);
+}
+
 // 설정이 바뀌면 (SettingsCtl이 부름): 메뉴 사본·화면 정책·전압 배율·센서, 화면 다시 그리기
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   const ui::Settings& st = c.ui;
@@ -308,6 +318,7 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
   g_screen.setPolicy(p);
+  if (old != nullptr) applyScreenFlip(st.screen_flip);  // 부팅 때는 화면을 켠 뒤 setup이
   g_v5.setOffsetMv(c.v5_offset_mv);  // 전압 보정 오프셋 (0.4.2, 옛 배율은 load에서 옮김)
   g_v33.setOffsetMv(c.v33_offset_mv);
   // 측정 설정 (0.4.2): 전압 경고 기준 (화면·그래프 선·메인 상태 점이 power::v5Low 등으로 씀), 표본 간격
@@ -1009,7 +1020,7 @@ void setup() {
 
   g_lcd.detectPanel(conf.tft_panel, conf.tft_invert);
   g_lcd.init();
-  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
+  g_lcd.setRotation(ui::screenRotation(AQ_TFT_ROTATION, conf.ui.screen_flip));  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
   setBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
@@ -1025,7 +1036,7 @@ void setup() {
                 static_cast<unsigned long>(g_boot.brownout_count), static_cast<unsigned long>(g_boot.watchdog_count));
   Serial.printf("[tft] RDDID 0x%08lX, RDDST 0x%08lX → 판별 %s, 사용 %s, 회전 %d\n",
                 static_cast<unsigned long>(g_lcd.rddid()), static_cast<unsigned long>(g_lcd.rddst()),
-                ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), AQ_TFT_ROTATION);
+                ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), g_lcd.getRotation());
 
   Serial.printf("[tft] 설정 칩 %d%s, invert %d%s\n", conf.tft_panel, app::tftPanelLocked() ? " (빌드 고정, 안 씀)" : "",
                 conf.tft_invert, app::tftInvertLocked() ? " (빌드 고정, 안 씀)" : "");
