@@ -23,7 +23,7 @@ void drawThresholds(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawTuning(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawRemote(lgfx::LGFX_Sprite& c, const PageContext& ctx);
-uint16_t remoteColor(const ui::Menu& m);  // 메뉴 줄: 금지 회색 / 허용 파랑 / 제어 중 초록
+Ink remoteColor(const ui::Menu& m);  // 메뉴 줄: 금지 회색 / 허용 파랑 / 제어 중 초록
 void drawPanelChip(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawPanelConfirm(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawOffsets(lgfx::LGFX_Sprite& c, const PageContext& ctx);
@@ -43,7 +43,7 @@ void drawRevertNotice(lgfx::LGFX_Sprite& c, const char* version);  // OTA 되돌
 void drawClock(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawEventLog(lgfx::LGFX_Sprite& c, const PageContext& ctx);
 void drawEventLogView(lgfx::LGFX_Sprite& c, const PageContext& ctx);
-uint16_t logStateColor(ui::LogState s);  // 꺼짐 회색 · 기록 중 초록 · 중지됨 파랑
+Ink logStateColor(ui::LogState s);  // 꺼짐 회색 · 기록 중 초록 · 중지됨 파랑
 void drawFunctionList(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 센서 기능 목록
 void drawFunctionPage(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 그 아래 화면 7개 (ui::isFnPage)
 
@@ -51,6 +51,6 @@ void drawFunctionPage(lgfx::LGFX_Sprite& c, const PageContext& ctx);  // 그 아
 ui::LinkStatus wifiLink(const PageContext& ctx);
 ui::LinkStatus hubLink(const PageContext& ctx);
 // 상태 색: 꺼짐 회색(kDim) · 켜짐 파랑(kAccent) · 설정 필요·연결 안 됨 빨강(kDanger) · 연결됨 초록(kOk)
-uint16_t linkColor(ui::LinkStatus st);
+Ink linkColor(ui::LinkStatus st);
 
 }  // namespace screen

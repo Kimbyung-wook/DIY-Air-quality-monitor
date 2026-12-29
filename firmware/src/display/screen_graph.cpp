@@ -19,7 +19,7 @@ using lgfx::middle_right;
 
 namespace {
 
-void hline(lgfx::LGFX_Sprite& c, int x0, int x1, int y, uint16_t col, bool dash) {
+void hline(lgfx::LGFX_Sprite& c, int x0, int x1, int y, Ink col, bool dash) {
   if (!dash) {
     c.drawFastHLine(x0, y, x1 - x0 + 1, col);
     return;
@@ -71,7 +71,7 @@ void drawPeriods(lgfx::LGFX_Sprite& c, const PageContext& ctx, const char* const
 // 가로 기준선. edge: 범위 밖이면 축 끝에 "2000↑"·"4.60↓"
 struct Mark {
   float v;
-  uint16_t col;
+  Ink col;
   bool edge;
 };
 
@@ -140,11 +140,11 @@ void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, con
   if (g.blocked) text(c, fontLabel(), kAccent, middle_left, px0 + 4, py0 + 10, kShortText);
 
   // 기준선: 축 왼쪽에 값만
-  struct Label { int y; char s[16]; uint16_t col; } labels[4];
+  struct Label { int y; char s[16]; Ink col; } labels[4];
   int nl = 0;
   for (int m = 0; m < n_marks; ++m) {
     const float v = marks[m].v;
-    const uint16_t col = marks[m].col;
+    const Ink col = marks[m].col;
     char num[12];
     ui::formatFixed(num, sizeof num, v, mark_dec);
     if (v >= lo && v <= hi) {
@@ -270,7 +270,7 @@ void drawVoltageGraph(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const power::VoltPoint last = ns > 0 ? ctx.voltage->at(0, ch, ns - 1) : power::VoltPoint();
   const float now_v = last.valid() ? last.avg / 1000.0f : NAN;
   const bool warn = !ignored && (ch == 0 ? power::v5Low(now_v) : power::v33OutOfRange(now_v));
-  const struct { const char* name; float v; uint16_t col; } nums[3] = {
+  const struct { const char* name; float v; Ink col; } nums[3] = {
       {"최고 ", hi, kText}, {"최저 ", lo, kText}, {"지금 ", now_v, warn ? kWarn : kText}};
   int x = px1;
   for (const auto& m : nums) {

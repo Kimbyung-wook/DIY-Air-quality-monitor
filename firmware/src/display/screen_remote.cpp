@@ -10,7 +10,7 @@ using lgfx::middle_center;
 using lgfx::middle_left;
 using lgfx::middle_right;
 
-uint16_t remoteColor(const ui::Menu& m) { return m.remote().n > 0 ? kOk : (m.remoteAllowed() ? kAccent : kDim); }
+Ink remoteColor(const ui::Menu& m) { return m.remote().n > 0 ? kOk : (m.remoteAllowed() ? kAccent : kDim); }
 
 void drawRemote(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Menu& m = *ctx.menu;

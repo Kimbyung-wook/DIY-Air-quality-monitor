@@ -66,7 +66,7 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ui::menuLabel(item));
 
     char right[24] = ">";
-    uint16_t rc = kDim;
+    Ink rc = kDim;
     if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
       // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨, 같은 모양·색
       const ui::LinkStatus st = item == ui::MenuItem::Wifi ? wifiLink(ctx) : hubLink(ctx);
@@ -232,7 +232,7 @@ ui::LinkStatus hubLink(const PageContext& ctx) {
   return ui::hubLinkStatus(st.hub_enabled, ctx.hub_registered, st.wifi_enabled, ctx.snapshot->hub_online, g_hub_waiting);
 }
 
-uint16_t linkColor(ui::LinkStatus st) {
+Ink linkColor(ui::LinkStatus st) {
   switch (st) {
     case ui::LinkStatus::On: return kAccent;
     case ui::LinkStatus::NeedsSetup:
@@ -243,6 +243,7 @@ uint16_t linkColor(ui::LinkStatus st) {
 }
 
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  setPalette(c, ctx.menu->page() == ui::Page::PanelConfirm);  // 다른 화면으로 가면 저절로 원래 색
   updateLinkWait(ctx);
   beatReset();  // 값 갱신 점 자리 (이 그리기에서 다시 적음)
   if (ctx.menu->page() != ui::Page::Main) c.fillScreen(kBg);

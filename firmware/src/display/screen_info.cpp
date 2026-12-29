@@ -95,7 +95,7 @@ void drawInfo(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), kDim, middle_left, 10, y, rows2[i][0]);
     if (rows2[i][1] != nullptr) {
       const bool est = i == 8 && s.time_estimated && !s.time_synced;  // "시각" 줄
-      const uint16_t col = est ? kDim : (i == kRows - 1 && reverted) ? kWarn : kText;
+      const Ink col = est ? kDim : (i == kRows - 1 && reverted) ? kWarn : kText;
       text(c, fontLabel(), col, middle_left, 82, y, rows2[i][1]);
       if (est) text(c, fontSmall(), kWarn, middle_right, kWidth - 4, y, "추정");
       continue;

@@ -38,7 +38,7 @@ void drawClock(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawButton(c, L::kFooterRight, "저장", ctx.touch, selectedStyle(true));
 }
 
-uint16_t logStateColor(ui::LogState s) {
+Ink logStateColor(ui::LogState s) {
   return s == ui::LogState::Running ? kOk : (s == ui::LogState::Paused ? kAccent : kDim);
 }
 
@@ -58,7 +58,7 @@ void drawEventLog(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   snprintf(count, sizeof count, "%lu건", static_cast<unsigned long>(s.log_records));
   snprintf(used, sizeof used, "%d%%", ui::logUsedPct(s.log_bytes, s.log_cap_bytes));
-  const struct { const char* name; const char* value; uint16_t color; } rows[] = {
+  const struct { const char* name; const char* value; Ink color; } rows[] = {
       {"상태", state, s.log_fs_ok ? logStateColor(st) : kDanger},
       {"시작 시각", start, kText},
       {"기록 시간", run, kText},

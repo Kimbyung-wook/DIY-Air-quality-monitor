@@ -19,11 +19,11 @@ namespace {
 // 뒤로 이름: "센서 기능"은 82px라 가운데 제목 "공장 초기화"(x 76~)와 겹쳐 짧게
 constexpr const char* kBackLabel = "기능";
 
-void line(lgfx::LGFX_Sprite& c, uint16_t color, int y, const char* s) {
+void line(lgfx::LGFX_Sprite& c, Ink color, int y, const char* s) {
   text(c, fontLabel(), color, middle_center, kWidth / 2, y, s);
 }
 
-uint16_t toneColor(ui::FnTone t) {
+Ink toneColor(ui::FnTone t) {
   switch (t) {
     case ui::FnTone::Good: return kOk;
     case ui::FnTone::Bad: return kDanger;
@@ -31,7 +31,7 @@ uint16_t toneColor(ui::FnTone t) {
   }
 }
 
-uint16_t fanColor(sensors::FanState s) {
+Ink fanColor(sensors::FanState s) {
   switch (s) {
     case sensors::FanState::Ok: return kOk;
     case sensors::FanState::SpeedWarn: return kWarn;
@@ -117,7 +117,7 @@ void drawFunctionList(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.fillRoundRect(r.x, r.y, r.w, r.h, 4, on && ctx.touch.on(r) ? kTilePress : kTile);
     text(c, fontLabel(), on ? kText : kFaint, middle_left, 12, r.y + r.h / 2, ui::fnRowLabel(row));
     char right[24] = ">";
-    uint16_t rc = kDim;
+    Ink rc = kDim;
     if (!on) {
       snprintf(right, sizeof right, "응답 없음");
       rc = kFaint;
