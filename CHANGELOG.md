@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-29 시계 밀림 학습·자동 보정 (621daa8) REQ-NET-23·DEC-NET-14·DES-NET-11, aqmon-f9d0 배운 값 −7.9 / NTP −7.89 ppm (부분). 손 케이스 네 센서 65.7시간 센서 통신 오류 0 → I2C 멈춤은 하드웨어로 해결 (사용자), REQ-SYS-07은 메모리 추세 미확인이라 부분 유지. 통합 env:esp32 ST7789 판별 시리얼 확인 (화면 눈 확인 전). 손 케이스 USB 업로드는 버튼 없이 (COM14) — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-net-14, docs/spec/design.md, docs/spec/traceability.md, docs/VERIFY_LOG.md, docs/firmware-upload.md — 반영: ☑
 - [확인] 2026-12-28 REQ-NET-22 OTA 자동 복구 기기 부분 확인 (aqmon-f9d0 0.4.1-f145, OTA): 60초 확정, 시험판 3분 뒤 이전 펌웨어, /api/info reverted 기록. 남은 것 안내 상자·한 번만·Wi-Fi 없는 곳·ST7789 — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/spec/requirements.md, docs/spec/decisions.md#dec-net-13, docs/spec/design.md — 반영: ☑
 - [확인] 2026-12-28 OTA 자동 복구 문서화 (코드 f145248·합침 b829bbd, 사용자 "응 둘 다 그대로 확정하고 진행해줘"): REQ-NET-22·DEC-NET-13·DES-NET-10, 확정 = 메모리 (40KB·16KB)·Wi-Fi 기능 (연결 아님) 60초, 3분 넘으면 이전 펌웨어, /api/info ota, aqota 공장 초기화 때 안 지움, main 판 기기 확인 전 — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-net-13, docs/spec/design.md, docs/spec/traceability.md, docs/firmware-upload.md — 반영: ☑
 - [확인] 2026-12-27 손 케이스 HW-764 모듈 위에 눕힌 부품은 470µF 캡 맞음 (사용자 "470uF 캡 맞아", SW PM 전달), 자리 치수 ±2는 사진 판독 그대로 — 문서 영향: docs/spec/design.md#des-hw-01 — 반영: ☑

@@ -71,6 +71,7 @@
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
 | [DES-NET-09](#des-net-09-실시간-웹-화면--구현-041-실물-미확인) | 실시간 웹 화면 | 보기 전용 페이지 (gzip, 플래시), `/api/status` 2초 | 구현 (0.4.1, 실물 미확인) |
 | [DES-NET-10](#des-net-10-ota-자동-복구--구현-041-실물-부분-확인) | OTA 자동 복구 | 확인 전 부팅 → 메모리·Wi-Fi 기능 60초면 확정, 3분 넘으면 재시작 → 이전 칸 | 구현 (0.4.1, 실물 부분 확인 2026-12-28, ~~실물 미확인~~) |
+| [DES-NET-11](#des-net-11-시계-밀림-학습자동-보정--구현-041-실물-부분-확인) | 시계 밀림 학습·자동 보정 | 단조 시계 ↔ 허브 시각 기울기로 ppm, 1분마다 adjtime | 구현 (0.4.1, 실물 부분 확인 2026-12-29) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
@@ -820,6 +821,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - 강제: `-DAQ_TFT_FORCE_*`
   - 색 보정: `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`
   - 화면 칩별 빌드 환경 (DEC-HW-26, 2026-12-23): `env:esp32*` = ILI9341 자동 판별, `env:esp32_st7789*` = ST7789 고정 + 반전 뒤집기 (칩 ID를 못 읽는 모듈, aqmon-2d70)
+  - 0.4.1 (0b3419a): RDDID 끝 두 바이트 0x8181 → ST7789, 색 반전 안 켬 (`lib/ui/panel_id` `isId8181`) → `env:esp32` 하나로 두 화면 판별. aqmon-2d70 시리얼 "판별 ST7789" 확인 (2026-12-29, 0.4.1-ac9b), 화면 눈 확인 전
 - 방향: `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`)
   - 거꾸로면 `-DAQ_TFT_ROTATION=0`
   - 시리얼 `[tft]` 로그
@@ -1277,7 +1279,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 |---|---|---|
 | `GET /api/status` | | 측정값·센서 상태·RSSI·가동시간 (아래 예시, 키 이름 고정, 값 없으면 null) |
 | `GET /`·`GET /view` | | 실시간 웹 화면 (보기 전용 HTML, gzip, DES-NET-09). 설정 모드 AP에서는 `/view`만 ("/"는 설정 페이지). `/api/status?view=1`은 웹 화면이 부름 (응답 같음, 허브 폴링으로 안 셈) |
-| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram`, `ota` {`slot` (지금 앱 칸), `pending` (확인 전), `previous` (이전 펌웨어 버전), `reverted` (되돌아온 펌웨어 버전, 없으면 빈 값)} (0.4.1, DES-NET-10) |
+| `GET /api/info` | | `fw`, `uptime_s`, `device_id`, `hostname`, `mac`, `ip`, `sensors`, `scd41_variant`, `supply` {`v5`, `v5_min`, `v5_max`, `v3v3_sensor`, `v3v3_sensor_min`, `v3v3_sensor_max`} (분압기 없으면 null), `reset_reason`, `boot_count`, `brownout_count`, `watchdog_count`, `time_synced`, `time_estimated` (0.4.1 adc216c), `epoch` (추정이어도), `hub_registered`, `hub_online`, `frc` {`status`: none·running·done·failed, `correction_ppm`}, `fan_clean` {`last_epoch`(모르면 null), `since_s`, `days`, `running`}, `link` {센서별 {`ok`, `nack`, `crc`, `timeout`, `restarts`, `last_error` (마지막으로 오류로 넘어가게 한 실패 "nack"·"crc"·"timeout"·"status"(SEN68 상태 비트)·"no_signal"·"bad_data"(ZE07, 지금 오류일 때만), 없으면 null, 0.4.1)}, `i2c_recoveries`, `ze07_frames`, `ze07_bad_frames`}, `voc_debug` {`raw_voc`, `raw_nox` (0xFFFF·없으면 null), `raw_age_s`, `state` (16진수 16자 원본, 해석 안 함), `state_age_s`} (SEN68 기록용, 뜻 미확정, 0.4.0-dev c786b5c, DES-SEN-05), `fan_state` ("unknown"·"ok"·"speed_warning"·"stopped"·"cleaning", 0.4.1 023487a), `i2c_scan` {`runs`, `age_s`, `deferred`, `skipped`, `addr` {"0x44"…: {`ack`, `nack`, `last`}}, `sda_low`, `scl_low`, `sda_last`, `scl_last`, `interval_ms`, `fast_entries`, `problems`, `log_end`} (없으면 null, 0.4.1 af9b395·8758839, DES-SEN-07), `panel`, `free_heap`, `heap_total` (힙 전체, 2026-12-06), `free_heap_min_24h`·`free_heap_max_24h` (정수 바이트, 가동시간 1시간 칸 24개 기준 최근 24시간, 켠 지 24시간 전이면 켠 뒤, 0 = 아직 없음, 1초 표본, 2026-12-06 fw 0.3.1) — 이 네 키는 fw 0.3.2부터 8비트 힙 기준 (DEC-SYS-03, 전에는 IRAM 포함), `free_heap_min_boot` (부팅 뒤 최저)·`heap_max_block` (가장 큰 빈 블록)·`hist_iram_bytes` (그래프 점 버퍼 중 IRAM 몫) (정수 바이트, fw 0.3.2), `net` {`http_ok`, `http_fail`, `push_ok`, `push_fail`} (fail = 시간 초과 + 소켓 오류·연결 실패, DEC-NET-08, fw 0.3.2), `free_psram`, `ota` {`slot` (지금 앱 칸), `pending` (확인 전), `previous` (이전 펌웨어 버전), `reverted` (되돌아온 펌웨어 버전, 없으면 빈 값)} (0.4.1, DES-NET-10), `clock` {`drift_ppm`, `learned_h`, `segment_h`, `samples`, `segment_ppm`, `segment_err_ppm`} (0.4.1, DES-NET-11) |
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
 | `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
@@ -1371,6 +1373,7 @@ RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
   - 추정 중 허브·화면 시각은 5초 규칙 없이 바로 맞춤 → 확정
   - 그래프 기록은 `netio::epochConfirmed` (추정이면 0 = 모름), 팬 세정 일시는 확정 시각에서만
   - 화면 표시는 UI_DESIGN '추정 시각'. API `time_estimated` (DES-NET-03)
+- 보충 (2026-12-28, DEC-NET-14): 켜져 있는 동안의 시계 밀림은 허브 시각으로 배운 ppm으로 고침 → DES-NET-11
 
 ### DES-NET-06 OTA — 구현 (실물 확인)
 
@@ -1468,6 +1471,22 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 - `/api/info` `ota` {`slot`, `pending`, `previous`, `reverted`} (DES-NET-03)
 - 시험: test_ota_guard, test_api (최악 크기에 `ota`), test_evlog, test_render (안내 상자·닫으면 원래 화면·값 갱신 점이 상자를 안 덮음). 크기 플래시 약 +5.9KB, 정적 RAM +184 B
 - 기기 부분 확인 (2026-12-28, aqmon-f9d0 0.4.1-f145 = main 코드, ~~기기 확인 전~~): 60초 뒤 확정 (힙 64~66KB·최대 블록 34.8KB), 확정 못 하는 시험판은 3분 뒤 이전 칸, `ota.reverted` 기록 ([측정](../measurements/2026-12-28-ota-guard-device.md)). 남은 것: 안내 상자·한 번만·Wi-Fi 없는 곳·ST7789. 같은 원리의 실험판은 재부팅·panic 복귀도 확인 (실험 브랜치)
+
+### DES-NET-11 시계 밀림 학습·자동 보정 — 구현 (0.4.1, 실물 부분 확인)
+
+허브 시각으로 진동자 오차를 배워 오프라인에서도 시계를 고침. 동작 설명의 기준은 `firmware/lib/clock_drift/clock_drift.h` 머리 설명.
+
+만족: REQ-NET-23 · 결정: DEC-NET-14 · 코드 `lib/clock_drift` (판단), `src/app/clock_drift_ctl` (NVS·adjtime), `ApiBackend::onHubTime` (ca8977e·ac9b665, 합침 621daa8)
+
+- 표본: 허브 시각 (1초 단위 + 지연 → 흔들림 `kHubPrecisionS` 0.35초). 맞추지 않은 표본 (5초 안)도 씀, 화면에서 맞춘 시각은 안 씀
+- 구간: 부팅·출처 바뀜·시각 뜀 (예측과 2초 + 100 ppm × 간격 넘게)·48시간 (`kCommitSpanS`)마다 끊음. 배우는 조건 불확도 `kMaxSigmaPpm` 5·`kMinSpanS` 6시간·표본 4개, ±100 ppm 밖은 버림
+- 쓰는 값 = 닫힌 구간 값 (NVS) + 진행 중 구간 (조건을 넘었으면)을 매번 합침 → 전원을 갑자기 빼도 남고 같은 구간을 두 번 안 셈. 무게 1/σ², 상한 `kMaxWeight` (σ 0.7 ppm 상당)
+- 저장 NVS `aqdrift`: 처음 바로 / 무게 2배 + 1시간 / 하루 + 0.5 ppm / 부팅마다 한 번 / 계획된 재시작 직전 바뀌었으면. 공장 초기화 때 안 지움
+- 빨리 배우기: 쓰는 값 σ 2 ppm 넘고 켠 지 24시간 안 → 구독한 허브 주소의 `GET /api/status`에만 `hub_registered=false` → 드라이버가 60초 간격으로 다시 구독하며 `time`을 줌 (웹 화면·PC 요청은 사실대로)
+- 보정: 1분마다 배운 ppm만큼 `adjtime`. 값이 없거나 시각을 모르면 안 함, 추정 시각 (DES-NET-05)은 계속 추정
+- `/api/info` `clock` {`drift_ppm` (없으면 null), `learned_h`, `segment_h`, `samples`, `segment_ppm`, `segment_err_ppm` (표본 3개 전 null)} (DES-NET-03). 메뉴 없음
+- 시험: test_clock_drift 21개, test_api. 크기 플래시 약 +5.8KB, 정적 RAM +192 B
+- 기기 부분 확인 (2026-12-29, aqmon-f9d0 0.4.1-ac9b): 배운 값 −7.9 / NTP 실측 −7.89 ppm ([측정](../measurements/2026-12-29-clock-drift.md)). 남은 것: 오프라인 여러 날, 전원을 껐다 켠 뒤
 
 ## 7. 보안 (SEC)
 
