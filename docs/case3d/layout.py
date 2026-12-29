@@ -24,6 +24,7 @@ X0, X1 = -5.4, 56.4                       # 바깥 폭 61.8
 Z0, Z1 = -6.0, C.WALL_IN + T              # 앞면, 뒷면
 Y0, Y1 = -6.4, 91.0                       # 몸통 아래·위 (발 제외)
 FOOT = 5.0                                # 발: 바닥 통기구와 책상 사이
+FOOT_W, FOOT_D = 10.0, 16.0               # 발 폭 (X), 깊이 (Z)
 RF, RB, RT, RD = 12.0, 10.0, 10.0, 5.0    # 앞·뒤 세로 모서리, 위·아래 모서리 둥글기
 SPLIT = C.PCB_FRONT                       # 앞 껍데기 / 뒤 껍데기를 나누는 면 (PCB 앞면)
 # ── 화면 (TFT 모델: 14핀이 위) ───────────────────────
@@ -76,6 +77,18 @@ def body(o=0.0):
     b = fillet(top.edges(), min(RT - o, RB - o - 0.05))
     bot = b.faces().sort_by(Axis.Y)[0]
     return fillet(bot.edges(), RD - o)
+
+
+def feet():
+    """네 모서리 발: 바깥면이 몸통 벽면과 한 면 (사용자 2026-12-29). 통기구와 안 겹치게 폭 10."""
+    b = bx(X0, X1, Y0 - FOOT, Y0 + RD, Z0, Z1)
+    b = fillet([x for x in b.edges().filter_by(Axis.Y) if x.center().Z > -20], RF)
+    b = fillet([x for x in b.edges().filter_by(Axis.Y) if x.center().Z < -Z1 + 1], RB)
+    out = []
+    for xa, xb in ((X0, X0 + FOOT_W), (X1 - FOOT_W, X1)):
+        for za, zb in ((Z0, Z0 + FOOT_D), (Z1 - FOOT_D, Z1)):
+            out.append((b & bx(xa, xb, Y0 - FOOT, Y0 + RD, za, zb)) - body(T))
+    return out
 
 
 def parts():
@@ -171,13 +184,12 @@ def shells():
     for x in SCREW_X:
         add.append(cz(x, SCREW_Y, SPLIT - 10, w_in + 0.5, 6.2))
         cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 8, Z1 + 1, 5.4), cz(x, SCREW_Y, SPLIT - 8, SPLIT + 0.01, 3.4)]
-    feet = [cy(x, z, Y0 - FOOT, Y0 + 2.5, 9.0) for x in (4.5, 46.5) for z in (4.0, 41.0)]
     keep = [a for a in add if a is not None]
     s = sh
     for a in keep:
         s = s + a
     s = s & solid
-    for a in out + feet:
+    for a in out + feet():
         s = s + a
     for c in cut:
         s = s - c
@@ -251,6 +263,10 @@ if __name__ == "__main__":
                 bad += 1
                 print("  조립 길에 걸림", dz, round(v, 2))
     print("조립 길 걸림", bad, "곳")
+    ft = feet()
+    fb = [f.bounding_box() for f in ft]
+    print("발 바깥면 ↔ 벽면 차이", [round(v, 3) for v in (min(b.min.X for b in fb) - X0, X1 - max(b.max.X for b in fb), -Z0 - max(b.max.Z for b in fb), min(b.min.Z for b in fb) + Z1)],
+          "바닥에 닿는 넓이", round(sum(f.faces().sort_by(Axis.Y)[0].area for f in ft)), "mm2")
     print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 Ø21.5 =", round(3.1416 * 10.75 ** 2), "mm2 (148 이상)")
     print("앞 칸 통기구 아래/위", round(9 * 2.4 * 16.5), round(9 * 2.4 * 12.5), "뒤 칸", round(4 * 2.4 * 15), round(4 * 2.4 * 13), "mm2")
     for n, s in (("front", fr), ("rear", re)):
