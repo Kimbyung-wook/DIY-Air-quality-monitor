@@ -379,11 +379,12 @@ void publish(const ui::Snapshot& s, uint32_t now) {
   if (!g_ctx || g_paused || !g_auto_send || g_state != State::Connected) return;
   const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10,
                                     s.hcho_ppb / 1000.0f /* 표준 capability는 ppm만 (ppb 없음) */, s.temp_c, s.rh,
-                                    s.voc_index, s.nox_index};
+                                    s.voc_index, s.nox_index, s.pm25};
   const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
-                                    tempSensor(s.temp_source), tempSensor(s.temp_source), ui::kSen68, ui::kSen68};
+                                    tempSensor(s.temp_source), tempSensor(s.temp_source), ui::kSen68, ui::kSen68,
+                                    ui::kSen68};
   const int warm[stc::kItemCount] = {ui::kWarmCo2, ui::kWarmCo, ui::kWarmPm, ui::kWarmPm, ui::kWarmPm,
-                                     ui::kWarmHcho, -1, -1, ui::kWarmVoc, ui::kWarmNox};
+                                     ui::kWarmHcho, -1, -1, ui::kWarmVoc, ui::kWarmNox, ui::kWarmPm};
   bool ok[stc::kItemCount];
   for (int i = 0; i < stc::kItemCount; ++i)
     ok[i] = g_caps[i] != nullptr && sensorOk(s, src[i]) && (warm[i] < 0 || s.warm_left_s[warm[i]] == 0);

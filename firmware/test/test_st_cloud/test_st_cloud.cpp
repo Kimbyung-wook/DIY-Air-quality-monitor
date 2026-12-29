@@ -37,6 +37,10 @@ void test_custom_items() {
   TEST_ASSERT_EQUAL_STRING("vocIndex", itemAttribute(kVoc));
   TEST_ASSERT_EQUAL_STRING("towerbrook05775.noxIndex", itemCapability(kNox));
   TEST_ASSERT_NULL(itemUnit(kNox));
+  // dustSensor는 칸이 둘 (dustLevel, fineDustLevel): 하나라도 안 보내면 앱에 빈 값
+  TEST_ASSERT_EQUAL_STRING("dustSensor", itemCapability(kPm25Dust));
+  TEST_ASSERT_EQUAL_STRING("fineDustLevel", itemAttribute(kPm25Dust));
+  TEST_ASSERT_FALSE(itemCustom(kPm25Dust));
   int custom = 0;
   for (int i = 0; i < kItemCount; ++i) custom += itemCustom(i);
   TEST_ASSERT_EQUAL(2, custom);

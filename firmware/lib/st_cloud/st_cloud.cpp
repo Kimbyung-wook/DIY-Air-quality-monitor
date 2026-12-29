@@ -236,6 +236,7 @@ const ItemInfo kItems[kItemCount] = {
     {"relativeHumidityMeasurement", "humidity", "%", 1.0f},
     {"towerbrook05775.vocIndex", "vocIndex", nullptr, 1.0f},
     {"towerbrook05775.noxIndex", "noxIndex", nullptr, 1.0f},
+    {"dustSensor", "fineDustLevel", "\xCE\xBCg/m^3", 1.0f},
 };
 }  // namespace
 
