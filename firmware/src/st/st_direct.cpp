@@ -421,4 +421,24 @@ st_mode::Run run() {
 void setAutoSend(bool on) { g_auto_send = on; }
 
 }  // namespace st_direct
+
+#if defined(AQ_ST_NOBT) && AQ_ST_NOBT
+// 서버가 값을 거절하면 알림(event: error)으로 이유를 보내지만 SDK는 버림 → 로그에만 남기고 그대로 넘김
+// (링커 --wrap=iot_noti_sub_cb, platformio.ini env:esp32_st24_nobt)
+extern "C" {
+struct iot_context;
+void __real_iot_noti_sub_cb(struct iot_context* ctx, char* payload);
+void __wrap_iot_noti_sub_cb(struct iot_context* ctx, char* payload) {
+  static uint32_t last_ms = 0;
+  static bool any = false;
+  if (payload && strstr(payload, "\"error\"") && (!any || millis() - last_ms >= 10000)) {
+    any = true;
+    last_ms = millis();
+    const char* d = strstr(payload, "\"details\"");  // 있으면 거절한 항목부터
+    Serial.printf("[st] 서버가 거절: %.400s\n", d ? d : payload);
+  }
+  __real_iot_noti_sub_cb(ctx, payload);
+}
+}
+#endif
 #endif  // AQ_ST_SDK
