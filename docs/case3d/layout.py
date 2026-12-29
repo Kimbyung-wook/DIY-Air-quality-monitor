@@ -40,9 +40,9 @@ FAN = (SEN_X + 12.8, SEN_Y + 42.4)
 IN_SQ = (SEN_X + 19.3, SEN_Y + 6.7)       # □7
 IN_RD = (SEN_X + 7.4, SEN_Y + 6.7)        # Ø6
 SHT_X, SHT_Y = 0.3, 0.9
-SHT_FACE = C.WALL_IN - 3.2                # SHT45 보드 부품면 (칩이 뒷벽을 봄)
+SHT_FACE = C.WALL_IN - 2.2                # SHT45 보드 부품면 (칩이 뒷벽을 봄). QT 커넥터 2.96은 뒷벽을 1.0 파낸 자리에
 SHT_C = (SHT_X + 8.89, SHT_Y + 12.7)
-BRK_Z = 26.3                              # SEN6x 보드 GH 변
+BRK_Z = 27.5                              # SEN6x 보드 GH 변
 SCD_C = C.SCD_C
 SCD_TOP = C.WALL_IN - 0.5                 # SCD41 센서 면 (폼 0.5)
 ZE_C = (C.ZE_XY[0] + 11.48, C.ZE_XY[1] + 12.77)
@@ -143,6 +143,8 @@ def shells():
     # SHT45: 칩 둘레 고리가 보드에 닿아 안쪽 공기를 막음
     add.append(bx(SHT_C[0] - 6, SHT_C[0] + 6, SHT_C[1] - 6.4, SHT_C[1] + 6.4, SHT_FACE + 0.5, w_in + 0.5))
     cut.append(bx(SHT_C[0] - 4.5, SHT_C[0] + 4.5, SHT_C[1] - 4.9, SHT_C[1] + 4.9, *zb))
+    for a in (SHT_Y, SHT_Y + 19.0):
+        cut.append(bx(SHT_C[0] - 3.4, SHT_C[0] + 3.4, a - 2.6, a + 9.0 if a > 5 else a + 6.0, w_in - 1, w_in + 1.0))
     # ZE07: 고리 없이 두꺼운 폼 (핀이 소켓보다 길어 캔이 최대 1.9 더 뒤로 올 수 있음)
     cut.append(cz(*ZE_C, *zb, 12.0))
     cut.append(cz(*SCD_C, *zb, 10.0))
@@ -203,6 +205,10 @@ def proxies():
         *[bx(xb - 4.53, xb - 1.57, a, b, BRK_Z + 5.89, BRK_Z + 11.89) for a, b in ((SHT_Y - 1.2, SHT_Y + 5.65), (SHT_Y + 19.75, SHT_Y + 26.6))]])
     x, y = SCD_C[0] - 6.6, SCD_C[1] - 15.6
     q["SCD41"] = Compound(children=[bx(x, x + 13.2, y, y + 22.2, SCD_TOP - 7.86, SCD_TOP - 6.3), bx(SCD_C[0] - 5.05, SCD_C[0] + 5.05, SCD_C[1] - 5.05, SCD_C[1] + 5.05, SCD_TOP - 6.3, SCD_TOP)])
+    # 그림에 없는 것: PCB 뒷면 케이블 타이 띠 (1.1), VIN-3Vo 점퍼 캡
+    pz = BRK_Z + 15.24
+    q["타이 띠"] = bx(16.5, 19.5, C.TIES[0][1] - 1.5, C.TIES[1][1] + 1.5, C.PCB_BACK, C.PCB_BACK + 1.1)
+    q["점퍼 캡"] = bx(xb - 1.57 - 8.5, xb - 1.57, SHT_C[1] + 3.81 - 2.55, SHT_C[1] + 3.81 + 2.55, pz - 1.3, pz + 1.3)
     return q
 
 
