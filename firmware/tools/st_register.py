@@ -38,9 +38,9 @@ TOPIC_REGISTER = "/v1/registrations"
 EVENT_TIMEOUT_S = 60   # connect.success 기다림 (삼성 도구와 같음)
 RESULT_TIMEOUT_S = 60  # deviceId 기다림
 
-DEFAULT_PORT = "COM8"
 FORBIDDEN_PORTS = {7}
-EXPECT_ID = "f9d0"
+EXPECT_ID = "f9d0"  # --device로 바꿈. 기기마다 키·등록 상태를 따로 보관
+DEVICE_PORTS = {"f9d0": "COM8", "2d70": "COM14"}
 BOOT_TIMEOUT_S = 90
 REPLY_TIMEOUT_S = 5
 
@@ -96,7 +96,8 @@ def choose(title, names):
 
 # --- 저장소 밖 보관 (사용자 홈) ---
 def home_dir():
-    return Path.home() / ".aqmon-st"
+    base = Path.home() / ".aqmon-st"
+    return base if EXPECT_ID == "f9d0" else base / f"aqmon-{EXPECT_ID}"
 
 
 def _write(path, data):
@@ -711,11 +712,21 @@ def cmd_status(args):
     say(f"다음: {SELF} {todo}" if todo else "모두 끝났습니다.")
 
 
+def select_device(ident):
+    global EXPECT_ID, SELF
+    if ident not in DEVICE_PORTS:
+        raise Stop(f"모르는 기기: {ident} (쓸 수 있는 것: {', '.join(DEVICE_PORTS)})")
+    if ident != EXPECT_ID:
+        SELF = SELF.split(" --device")[0] + ("" if ident == "f9d0" else f" --device {ident}")
+    EXPECT_ID = ident
+
+
 def main(argv=None):
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(errors="replace")
     ap = argparse.ArgumentParser(description="SmartThings 직결 등록 도구 (안내서 docs/st-direct-setup.md)")
     ap.set_defaults(run=cmd_status)
+    ap.add_argument("--device", default="f9d0", help="기기 이름 끝 4자리: f9d0(빵판, 기본) 또는 2d70(손 케이스)")
     sub = ap.add_subparsers()
     p = sub.add_parser("keys", help="1) 시리얼 번호와 키 쌍 만들기")
     p.add_argument("--new", action="store_true", help="있는 키 대신 새로 만들기")
@@ -725,10 +736,13 @@ def main(argv=None):
     p.add_argument("--again", action="store_true", help="앱에서 기기를 지운 뒤 다시 등록")
     p.set_defaults(run=cmd_register)
     p = sub.add_parser("install", help="3) 기기에 등록 값 넣기")
-    p.add_argument("--port", default=DEFAULT_PORT, help=f"시리얼 포트 (기본 {DEFAULT_PORT}, COM7은 거부)")
+    p.add_argument("--port", help="시리얼 포트 (기본 f9d0 COM8, 2d70 COM14. COM7은 거부)")
     p.set_defaults(run=cmd_install)
     args = ap.parse_args(argv)
     try:
+        select_device(args.device)
+        if getattr(args, "port", "") is None:
+            args.port = DEVICE_PORTS[EXPECT_ID]
         args.run(args)
         return 0
     except Stop as e:

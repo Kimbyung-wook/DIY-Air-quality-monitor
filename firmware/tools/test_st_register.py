@@ -524,6 +524,32 @@ class Flow(unittest.TestCase):
         self.assertIn("st_register.py install", self.run_tool()[1])
 
 
+class Devices(unittest.TestCase):
+    def tearDown(self):
+        sr.select_device("f9d0")
+
+    def test_each_device_has_own_folder_and_command(self):
+        a = sr.home_dir()
+        sr.select_device("2d70")
+        b = sr.home_dir()
+        self.assertNotEqual(a, b)
+        self.assertEqual(b, a / "aqmon-2d70")
+        self.assertTrue(sr.SELF.endswith("--device 2d70"))
+        self.assertEqual(sr.EXPECT_ID, "2d70")
+        sr.select_device("f9d0")
+        self.assertEqual(sr.home_dir(), a)
+        self.assertNotIn("--device", sr.SELF)
+
+    def test_unknown_device_refused(self):
+        with self.assertRaises(sr.Stop):
+            sr.select_device("abcd")
+
+    def test_ports(self):
+        self.assertEqual(sr.DEVICE_PORTS, {"f9d0": "COM8", "2d70": "COM14"})
+        for v in sr.DEVICE_PORTS.values():
+            sr.check_port(v)
+
+
 class Source(unittest.TestCase):
     def test_context_checks_certificates(self):
         c = sr.ssl_context()

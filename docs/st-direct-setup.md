@@ -84,6 +84,11 @@ python firmware/tools/st_register.py install
 - 다른 포트면 `--port COM5`처럼 직접 적기 (COM7은 거부)
 - 끝나면 기기 재부팅 → 개발자 메뉴 › 통신 › **연결 방식** → **직결**
 
+## 손 케이스 (aqmon-2d70)
+- 같은 순서, 명령마다 `--device 2d70`을 붙임: `python firmware/tools/st_register.py --device 2d70 keys` → `register` → `install` (기본 포트 `COM14`)
+- 키와 등록 상태는 빵판과 따로 보관 (`.aqmon-st/aqmon-2d70`)
+- 개발자 사이트에서는 새 제품을 만들지 않고 **같은 제품에 시험 기기만 하나 더** 등록. 설정 파일도 그대로 씀
+
 ## 막히면
 - 같은 명령을 다시 실행하면 이어서 함. 지금 단계 보기: `python firmware/tools/st_register.py`
 - `401`: PAT가 틀렸거나 24시간이 지남 → 새로 만들기
