@@ -27,9 +27,9 @@ TOL = "±0.2"         # 일반 공차 (실물 편차 반영)
 # Adafruit SEN6x 브레이크아웃 #6331 / SHT45 #5665 — Adafruit EAGLE 원본 + 판매 사진
 BO_L, BO_W, BO_R = 25.4, 17.78, 2.54
 BO_HOLE_EDGE, BO_HOLE_D = 2.54, 2.5
-BO_QT = (4.25, 7.0, 2.95)                 # STEMMA QT 깊이 × 폭 2) × 높이 3), 변에 붙음
-BO_GH = (11.0, 4.5)                       # GH 6핀 폭 × 깊이 2), 위 긴 변에 붙음
-BO_HDR_Y, BO_HDR_NAMES = 14.4, ("VIN", "3Vo", "GND", "SCL", "SDA")   # 핀 구멍 줄 y 2)
+BO_QT, BO_QT_IN = (4.95, 6.0, 2.96), 0.7   # STEMMA QT 깊이 × 폭 × 높이, 짧은 변에서 안쪽 (공식 STEP 2026-12-29, ~~4.25 × 7.0, 변에 붙음~~)
+BO_GH, BO_GH_IN = (10.75, 4.05), 0.7      # GH 6핀 폭 × 깊이, 긴 변에서 안쪽 (공식 STEP, ~~11 × 4.5, 변에 붙음~~)
+BO_HDR_Y, BO_HDR_NAMES = 15.24, ("VIN", "3Vo", "GND", "SCL", "SDA")   # 핀 구멍 줄 y = 반대쪽 변에서 2.54 (공식 STEP 2026-12-29, ~~14.4~~)
 SEN6X_T, SHT45_T = 5.9, 4.8
 SHT_CHIP, SHT_CHIP_T, SHT_HOLE = 1.5, 0.54, 0.6   # SHT4x DFN (SHT4x 데이터시트 v7.3 p15)
 SHT_KEEP = (4.6, 4.4)                     # 열차단 홈 (EAGLE)
@@ -546,28 +546,30 @@ def part_breakout(sht):
             feats.append(hole(x, y, BO_HOLE_D / 2, 0, PCB_T, "자료"))
     qd, qw, qh = BO_QT
     cy = BO_W / 2
-    feats.append(box(0, cy - qw / 2, PCB_T, qd, cy + qw / 2, PCB_T + qh, "사진"))
-    feats.append(box(BO_L - qd, cy - qw / 2, PCB_T, BO_L, cy + qw / 2, PCB_T + qh, "사진"))
+    qi = BO_QT_IN
+    feats.append(box(qi, cy - qw / 2, PCB_T, qi + qd, cy + qw / 2, PCB_T + qh, "자료"))
+    feats.append(box(BO_L - qi - qd, cy - qw / 2, PCB_T, BO_L - qi, cy + qw / 2, PCB_T + qh, "자료"))
     hx0 = BO_L / 2 - 2 * 2.54
     for k in range(5):
-        feats.append(hole(hx0 + k * 2.54, BO_HDR_Y, 0.5, 0, PCB_T, "사진", side=False, cl=False))
+        feats.append(hole(hx0 + k * 2.54, BO_HDR_Y, 0.5, 0, PCB_T, "자료", side=False, cl=False))
     gw, gd = BO_GH
+    gi = BO_GH_IN
     if sht:
         feats.append(box(BO_L / 2 - SHT_CHIP / 2, cy - SHT_CHIP / 2, PCB_T, BO_L / 2 + SHT_CHIP / 2, cy + SHT_CHIP / 2,
                          PCB_T + SHT_CHIP_T, "자료"))
     else:
-        feats.append(box(BO_L / 2 - gw / 2, 0, PCB_T, BO_L / 2 + gw / 2, gd, T, "사진"))
+        feats.append(box(BO_L / 2 - gw / 2, gi, PCB_T, BO_L / 2 + gw / 2, gi + gd, T, "자료"))
 
     def extra(sv, V):
         t = V["top"]
         for side_ in (0, 1):
             x_out = 0 if side_ == 0 else BO_L
             sg = 1 if side_ == 0 else -1
-            t.rc(sv, (x_out + sg * 0.3, cy - qw / 2 + 0.9), (x_out + sg * 1.3, cy + qw / 2 - 0.9), LW_THIN)
+            t.rc(sv, (x_out + sg * (qi + 0.3), cy - qw / 2 + 0.9), (x_out + sg * (qi + 1.3), cy + qw / 2 - 0.9), LW_THIN)
             for k in range(4):
                 yy = cy - 1.5 + k * 1.0
-                t.ln(sv, (x_out + sg * qd, yy), (x_out + sg * (qd + 0.9), yy), LW_THIN)
-            t.tx(sv, (x_out + sg * qd / 2 + sg * 0.6, cy), "QT", 9)
+                t.ln(sv, (x_out + sg * (qi + qd), yy), (x_out + sg * (qi + qd + 0.9), yy), LW_THIN)
+            t.tx(sv, (x_out + sg * (qi + qd / 2 + 0.6), cy), "QT", 9)
             t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 3.5, cy), LW_THIN)   # 케이블 꽂는 방향: 입구가 짧은 변 바깥을 봄
             t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 1.3, cy + 0.6), LW_THIN)
             t.ln(sv, (x_out - sg * 0.5, cy), (x_out - sg * 1.3, cy - 0.6), LW_THIN)
@@ -586,9 +588,9 @@ def part_breakout(sht):
         else:
             for k in range(6):
                 x = BO_L / 2 - 2.5 * 1.25 + k * 1.25
-                t.ln(sv, (x, gd), (x, gd + 0.9), LW_THIN)
-            t.rc(sv, (BO_L / 2 - gw / 2 + 0.8, 0.3), (BO_L / 2 + gw / 2 - 0.8, 1.4), LW_THIN)
-            t.tx(sv, (BO_L / 2, gd / 2 + 0.6), "GH 6핀", 9)
+                t.ln(sv, (x, gi + gd), (x, gi + gd + 0.9), LW_THIN)
+            t.rc(sv, (BO_L / 2 - gw / 2 + 0.8, gi + 0.3), (BO_L / 2 + gw / 2 - 0.8, gi + 1.4), LW_THIN)
+            t.tx(sv, (BO_L / 2, gi + gd / 2 + 0.9), "GH 6핀", 9)
             t.tx(sv, (BO_L / 2, cy + 0.8), "레귤레이터·레벨 변환", 8)
 
     def dims(sv, V):
@@ -599,21 +601,21 @@ def part_breakout(sht):
         vdim(sv, t, (BO_L, 0, 0), (BO_L, BO_W, 0), 110, f"{BO_W:g}\n(0.7\")", "자료")
         vdim(sv, t, (BO_L, BO_HOLE_EDGE, 0), (BO_L, BO_W - BO_HOLE_EDGE, 0), 24, f"{BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산")
         leader(sv, t, (BO_L - BO_HOLE_EDGE + 0.9, BO_W - BO_HOLE_EDGE + 0.9, 0), 50, 84, f"Ø{BO_HOLE_D:g} × 4 (자료, 부품 이름에서 추정)\n모서리 R{BO_R:g}")
-        hdim(sv, t, (0, BO_W, 0), (qd, BO_W, 0), 26, f"QT {qd:g}", "사진", out="l")
-        hdim(sv, t, (hx0, BO_W, 0), (hx0 + 4 * 2.54, BO_W, 0), 26, "5핀 × 2.54 = 10.16", "사진")
-        hdim(sv, t, (0, BO_W, 0), (hx0, BO_W, 0), 52, f"{hx0:.2f}", "계산", out="l")
+        hdim(sv, t, (qi, BO_W, 0), (qi + qd, BO_W, 0), 26, f"변에서 {qi:g}, QT {qd:g}", "자료", out="l")
+        hdim(sv, t, (hx0, BO_W, 0), (hx0 + 4 * 2.54, BO_W, 0), 26, "5핀 × 2.54 = 10.16", "자료")
+        hdim(sv, t, (0, BO_W, 0), (hx0, BO_W, 0), 52, f"{hx0:.2f}", "자료", out="l")
         vdim(sv, t, (0, 0, 0), (0, cy, 0), -160, f"{cy:g}", "자료")
-        vdim(sv, t, (0, cy - qw / 2, 0), (0, cy + qw / 2, 0), -14, f"{qw:g}", "사진")
-        vdim(sv, t, (0, BO_HDR_Y, 0), (0, BO_W, 0), -110, f"핀 줄\n{BO_W - BO_HDR_Y:.1f}", "사진")
+        vdim(sv, t, (0, cy - qw / 2, 0), (0, cy + qw / 2, 0), -14, f"{qw:g}", "자료")
+        vdim(sv, t, (0, BO_HDR_Y, 0), (0, BO_W, 0), -110, f"핀 줄\n{BO_W - BO_HDR_Y:.2f}", "자료")
         if sht:
             leader(sv, t, (BO_L / 2 + SHT_KEEP[0] / 2, cy - SHT_KEEP[1] / 2 + 0.6, 0), 110, -120,
                    f"칩 {SHT_CHIP:g} × {SHT_CHIP:g} × {SHT_CHIP_T:g}, 구멍 Ø{SHT_HOLE:g}\n정가운데 ({BO_L / 2:g}, {cy:g})\nㄷ자 열차단 홈 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g}")
         else:
-            hdim(sv, t, (BO_L / 2 - gw / 2, 0, 0), (BO_L / 2 + gw / 2, 0, 0), -94, f"GH {gw:g} (가운데)", "사진")
-            vdim(sv, t, (BO_L / 2 + gw / 2, 0, 0), (BO_L / 2 + gw / 2, gd, 0), (BO_L / 2 - gw / 2) * t.S + 50, f"GH 깊이 {gd:g}", "사진")
+            hdim(sv, t, (BO_L / 2 - gw / 2, 0, 0), (BO_L / 2 + gw / 2, 0, 0), -94, f"GH {gw:g} (가운데)", "자료")
+            vdim(sv, t, (BO_L / 2 + gw / 2, gi, 0), (BO_L / 2 + gw / 2, gi + gd, 0), (BO_L / 2 - gw / 2) * t.S + 50, f"GH 깊이 {gd:g}", "자료")
         vdim(sv, f, (BO_L, 0, 0), (BO_L, 0, T), 26, f"두께 {T:g}", "자료")
         vdim(sv, f, (0, 0, 0), (0, 0, PCB_T), -22, f"PCB {PCB_T:g}", "가정")
-        vdim(sv, f, (0, 0, PCB_T), (0, 0, PCB_T + qh), -22, f"QT {qh:g}", "가정")
+        vdim(sv, f, (0, 0, PCB_T), (0, 0, PCB_T + qh), -22, f"QT {qh:g}", "자료")
         hdim(sv, s, (0, BO_W, 0), (0, 0, 0), 30, f"{BO_W:g}", "자료")
         vdim(sv, s, (0, 0, 0), (0, 0, T), 26, f"{T:g}", "자료")
 
@@ -623,27 +625,27 @@ def part_breakout(sht):
         ("두께 (부품 포함)", f"{T:g} (판매처)", "자료"),
         ("고정 구멍", f"Ø{BO_HOLE_D:g} × 4 (부품 이름에서 추정), 중심 ↔ 변 {BO_HOLE_EDGE:g}", "자료"),
         ("구멍 간격", f"{BO_L - 2 * BO_HOLE_EDGE:.2f} × {BO_W - 2 * BO_HOLE_EDGE:.2f}", "계산"),
-        ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에 붙음, {qd:g} × {qw:g}. 입구가 짧은 변 바깥을 봄 (케이블은 보드 면과 나란히 바깥에서 꽂음, 그림 화살표)", "자료·사진 (Adafruit 안내서 Pinouts: GH = 위 긴 변, STEMMA = 왼쪽 위 LED 아래 → 좌우 짧은 변 + 판매 사진)"),
+        ("STEMMA QT × 2", f"좌우 짧은 변 가운데, 변에서 {qi:g} 안쪽, {qd:g} × {qw:g}, 입구는 바깥쪽", "공식 STEP"),
         ("STEMMA QT 사용", "2개 다 씀 (2026-12-25 세운 배치, ~~안 씀~~): 위 QT② ← 레인, 아래 QT③ → SCD41 (2026-12-26 실물 사진, ~~SEN6x 보드~~)", "해석"),
         ("브레이크아웃과 잇기", "직접 안 이음, 둘 다 레인에 따로 꽂음 (2026-12-26 실물 사진). ~~QT③ 50 mm~~, ~~핀헤더로 쌓음~~", "해석"),
-        ("QT 높이 / PCB 두께", f"{qh:g} / {PCB_T:g}", "가정"),
-        ("핀 구멍 5개", " · ".join(BO_HDR_NAMES) + f", 2.54, 줄 y {BO_HDR_Y:g}", "사진 추정"),
+        ("QT 높이 / PCB 두께", f"{qh:g} / {PCB_T:g} (공식 STEP은 1.57)", "자료 / 가정"),
+        ("핀 구멍 5개", " · ".join(BO_HDR_NAMES) + f", 2.54, 줄 y {BO_HDR_Y:g} (아래 변에서 {BO_W - BO_HDR_Y:.2f})", "공식 STEP"),
     ]
     if sht:
         rows += [("SHT45 칩 (DFN)", f"{SHT_CHIP:g} × {SHT_CHIP:g} × {SHT_CHIP_T:g}, 구멍 Ø{SHT_HOLE:g} (SHT4x v7.3 p15)", "자료"),
                  ("칩 위치·열차단 홈", f"정가운데, ㄷ자 ≈{SHT_KEEP[0]:g} × {SHT_KEEP[1]:g} (EAGLE)", "자료"),
                  ("보드 공기구멍 (칩 둘레)", f"약 {SHT_AIR_HOLE:g} → 케이스 판3 창 □7 (2026-12-05)", "실측")]
         checks = ["실물 두께·구멍 지름 (자료값 4.8 / Ø2.5 추정)",
-                  "QT 커넥터 몸통 크기와 케이블 꽂는 여유",
+                  "QT 케이블 꽂는 여유",
                   "칩 쪽 면을 케이스 통풍구로 (열원에서 멀리)"]
         sub = "원점(○) = 왼쪽 위 모서리, PCB 아랫면. 외형·구멍·QT는 SEN6x 브레이크아웃과 같음. Adafruit EAGLE (SHT45.brd) + 판매 사진 + SHT4x 데이터시트."
         photo = PHOTO["sht45"]
     else:
-        rows += [("JST GH 6핀 (SEN6x 케이블)", f"위 긴 변 가운데, 변에 붙음, {gw:g} × {gd:g}", "사진 추정"),
+        rows += [("JST GH 6핀 (SEN6x 케이블)", f"위 긴 변 가운데, 변에서 {gi:g} 안쪽, {gw:g} × {gd:g}", "공식 STEP"),
                  ("GH 중심 (EAGLE 기준점)", "변에서 3.175", "자료")]
         checks = ["실물 두께·구멍 지름 (자료값 5.9 / Ø2.5 추정)",
-                  "GH 6핀 커넥터 몸통 크기, 케이블 꽂는 방향 (바깥 변 쪽)",
-                  "QT 커넥터 몸통 크기와 케이블 여유"]
+                  "GH 케이블 꽂는 방향 (바깥 변 쪽)",
+                  "QT 케이블 여유"]
         sub = "원점(○) = 왼쪽 위 모서리(GH 커넥터 쪽 긴 변), PCB 아랫면. Adafruit EAGLE (Adafruit-SEN6x-Breakout-PCB) + 판매 사진."
         photo = PHOTO["sen6x"]
     return dict(
@@ -651,7 +653,10 @@ def part_breakout(sht):
         title=f"{name} 부품 도면", sub=sub, feats=feats, dims=dims, extra=extra,
         pad=dict(left=260, top=170, mid=160, gap=240, gap2=170),
         table=rows, checks=checks,
-        notes=["치수는 공개 PCB 원본(EAGLE) 값 + 사진. 실물 받으면 두께·구멍만 재 보면 됨.",
+        notes=["2026-12-29 고침 (공식 STEP): 핀 줄 y ~~14.4~~ → 15.24, QT ~~4.25 × 7, 변에 붙음~~ → 4.95 × 6, 변에서 0.7 안쪽"
+               + ("." if sht else ", GH ~~11 × 4.5, 변에 붙음~~ → 10.75 × 4.05, 변에서 0.7 안쪽."),
+               "QT 방향: 입구가 짧은 변 바깥을 봄, 케이블은 보드 면과 나란히 꽂음 (Adafruit 안내서 Pinouts: GH = 위 긴 변, STEMMA = 왼쪽 위 LED 아래 + 판매 사진).",
+               "치수는 공개 PCB 원본(EAGLE) + 공식 STEP (docs/parts/models3d, 2026-12-29). 실물 받으면 두께·구멍만 재 보면 됨.",
                f"참고 사진: {photo}"],
     )
 

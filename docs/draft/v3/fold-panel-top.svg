@@ -103,13 +103,13 @@
 <circle cx="816.0" cy="499.7" r="5.8" fill="#2e7d3255" stroke="#2e7d32" stroke-width="1.0" />
 <text x="813.1" y="529.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">○ 부품 홀</text>
 <text x="813.1" y="540.5" font-size="8" font-weight="700" fill="#2e7d32" text-anchor="middle" stroke="#fff" stroke-width="3" paint-order="stroke">(판 구멍 아님)</text>
-<circle cx="819.9" cy="429.6" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="819.9" cy="441.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="819.9" cy="453.0" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="819.9" cy="464.7" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<circle cx="819.9" cy="476.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
-<text x="813.9" y="432.6" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
-<text x="813.9" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
+<circle cx="816.0" cy="429.6" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="816.0" cy="441.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="816.0" cy="453.0" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="816.0" cy="464.7" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<circle cx="816.0" cy="476.3" r="2.3" fill="#ffd54f" stroke="#5d4037" stroke-width="0.8" />
+<text x="810.0" y="432.6" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >VIN</text>
+<text x="810.0" y="479.3" font-size="8" font-weight="700" fill="#5d4037" text-anchor="end" >SDA</text>
 <text x="822.3" y="587.4" font-size="9" font-weight="700" fill="#546e7a" text-anchor="middle" >SCD41 □10</text>
 <polyline points="511.3,300.7 511.3,365.1 511.3,370.2 457.5,370.2" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="409.2,362.4 410.1,362.4 410.1,412.2 374.7,412.2" fill="none" stroke="#e65100" stroke-width="5.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -117,7 +117,7 @@
 <circle cx="511.3" cy="355.9" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <circle cx="511.3" cy="365.1" r="3.2" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="918.4" y="510.5" width="21.2" height="55.2" rx="0" fill="none" stroke="#e65100" stroke-width="1.2" />
-<rect x="869.7" y="434.6" width="19.8" height="50.6" rx="0" fill="#66bb6a88" stroke="#1b5e20" stroke-width="1.2" />
+<rect x="869.7" y="435.2" width="19.8" height="49.4" rx="0" fill="#66bb6a88" stroke="#1b5e20" stroke-width="1.2" />
 <polyline points="929.0,538.1 901.4,538.1 879.5,459.9" fill="none" stroke="#e65100" stroke-width="3"/>
 <circle cx="879.5" cy="459.9" r="4.6" fill="#e65100" stroke="none" stroke-width="0" />
 <rect x="861.4" y="525.2" width="35.4" height="105.8" rx="3" fill="none" stroke="#1b5e20" stroke-width="1.2" stroke-dasharray="4 3"/>
@@ -131,12 +131,12 @@
 <text x="736.5" y="395.0" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT② → 레인</text>
 <polyline points="845.2,511.4 845.2,536.2 797.4,536.2 797.4,502.2 790.1,502.2 682.9,502.2 650.7,502.2 650.7,539.0" fill="none" stroke="#e65100" stroke-width="3" stroke-linejoin="round"/>
 <text x="736.5" y="496.2" font-size="9" font-weight="700" fill="#e65100" text-anchor="middle" >QT③ → SCD41</text>
-<rect x="875.6" y="401.5" width="13.8" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
-<rect x="875.6" y="378.5" width="13.8" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
-<rect x="829.1" y="394.6" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
-<rect x="831.4" y="371.6" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
-<rect x="829.1" y="491.9" width="32.2" height="19.5" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
-<rect x="831.4" y="511.4" width="27.6" height="23.0" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<rect x="875.6" y="404.7" width="13.8" height="22.8" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
+<rect x="875.6" y="378.5" width="13.8" height="26.2" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<rect x="831.4" y="397.8" width="27.6" height="22.8" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
+<rect x="831.4" y="371.6" width="27.6" height="26.2" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
+<rect x="831.4" y="485.4" width="27.6" height="22.8" rx="1" fill="#fafafa" stroke="#e65100" stroke-width="1.2" />
+<rect x="831.4" y="508.2" width="27.6" height="26.2" rx="1" fill="none" stroke="#e65100" stroke-width="0.8" />
 <circle cx="585.4" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
 <circle cx="542.1" cy="348.6" r="6.4" fill="#cfd8dc" stroke="#455a64" stroke-width="1.2" />
 <circle cx="616.2" cy="326.8" r="2.1" fill="#263238" stroke="none" stroke-width="0" />

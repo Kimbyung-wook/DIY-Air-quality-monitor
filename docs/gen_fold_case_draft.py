@@ -398,25 +398,28 @@ SEN_SQ = (3.2, 2.8, 10.2, 9.8)
 # 커넥터: 면 B, Ø6 쪽 긴 변 (y = 25.6) 옆의 홈 안. 길이 방향 = 데이터시트 p15 그림 1 (팬 중심 42.4를 자로 잼) x ≈17.2~29.2.
 # 2026-12-26 사용자 사진: Y 약 19.5~30 → 그림 1과 맞음 (~~길이 방향 거울 x 23.2~38.2~~)
 SEN_CONN = (17.2, SEN_W - 8.3, 29.2, SEN_W - 3.7)
+SEN_STEP = (2.0, 1.2)                        # 커넥터 면 B 쪽 단: 두께, 둘레 들어감 (공식 STEP 2026-12-29, ~~면 A 쪽~~). 면 A에서 19.3까지 온 크기
+SEN_GROOVE = ((10.6, 19.3), (13.5, 17.3), (16.1, 10.0), (19.0, 8.0), (29.9, 8.0), (32.1, 9.1), (39.8, 18.2), (42.1, 19.3))   # 긴 옆면 홈 (x, 면 A에서), 면 B 쪽으로 열림, 두 면 같음 (공식 STEP)
 SEN_NOTCH = (19.0, 29.9, 8.0)                # Ø6 쪽 옆면이 열린 곳: x 구간, 면 A에서 이 높이부터 면 B까지 (데이터시트 p56 그림 8)
 CABLE_BEND = 2.0                             # SEN68 케이블이 몸체 옆에서 꺾여 나갈 최소 틈 3)
 # SEN6x 보드 GH에 꽂은 플러그 + 선 자리: 보드 긴 변 끝에서 (사용자 2026-12-25 "약 3mm 만 있어도 되더라. 선이 부드러워서 잘 휘어.", ~~7 가정~~)
-GH_ROOM, GH_W = 3.0, 11.0                    # 돌출 + 굽힘 (실물), 플러그 폭 (긴 변 방향) 2)
+GH_ROOM, GH_W = 3.0, 10.75                   # 돌출 + 굽힘 (실물), GH 커넥터 폭 (긴 변 방향, 공식 STEP 2026-12-29, ~~11.0~~)
 MOUNT_TOL = 0.3                              # 손으로 붙이는 오차 3)
 SHT_AIR = 5.5                                # SHT45 보드 공기구멍 약 (실측)
 # sen6x_breakout (Adafruit EAGLE): 25.4 × 17.78, 두께 5.9, Ø2.5 × 4 변에서 2.54
 BRK_L, BRK_W, BRK_T = 25.4, 17.78, 5.9
 # sht45 (Adafruit EAGLE + SHT4x v7.3): 25.4 × 17.78, 두께 4.8, Ø2.5 × 4 변에서 2.54, 칩 정가운데
 SHT_L, SHT_W, SHT_T, SHT_HOLE_D, SHT_HOLE_E = 25.4, 17.78, 4.8, 2.5, 2.54
-SHT_QT_H = 2.95                              # QT 커넥터 높이 3)
+SHT_QT_H = 2.96                              # QT 커넥터 높이 (공식 STEP, ~~2.95~~)
 # SEN6x 보드 = SEN68 옆면 (SHT45 쪽 긴 변)에 세워 테이프 (2026-12-25 사용자 "둘 다 세우는 배치로 해줘"): 긴 변이 위아래, GH 긴 변이 판2 쪽, 부품면이 SHT45 쪽.
 # ~~SHT45 위에 핀헤더 4핀 (VIN·GND·SCL·SDA, 3Vo 뺌)으로 약 5 띄워 쌓음 (스택, 2026-12-04 사용자, 판3에서 13.5)~~ = 이전 안 (v2 주문 때), 기록만
 BRK_ZB = 2.2                                 # 판3 면 ↔ 보드 아래 변 → 윗변 19.98, GH 플러그 자리 3.32 = GH_ROOM + MOUNT_TOL + 0.02
 BRK_TOP = BRK_ZB + BRK_W                     # 판3 면 ↔ 보드 윗변 (GH가 있는 긴 변)
 BRK_GAP = TAPE_T                             # SEN68 옆면 ↔ 보드 뒷면 = 양면 테이프 1.0
-BRK_TAPE_W = 5.0                             # 그 테이프 폭: 보드 윗변 쪽 띠 (SEN68 옆면 홈 = 판3에서 1~14.3을 안 막음)
+BRK_TAPE_W = 5.0                             # 그 테이프 폭: 보드 윗변 쪽 띠 (~~SEN68 옆면 홈 = 판3에서 1~14.3을 안 막음~~ → 홈은 판3에서 9~20.3이라 띠가 홈 일부에 걸침, 2026-12-29 STEP)
 BRK_GH = (BRK_L / 2, 0.0)                    # GH (SEN68 케이블) = 긴 변 y = 0 가운데 4)
-BRK_GH_D = 4.5                               # GH 커넥터 몸통이 보드 면을 따라 안쪽으로 2)
+BRK_GH_D = 4.75                              # 보드 윗변 ↔ GH 커넥터 몸통 안쪽 끝 = 0.7 + 4.05 (공식 STEP 2026-12-29, ~~4.5~~)
+BRK_GH_IN = 0.7                              # 보드 윗변 ↔ GH 몸통 바깥 끝 (공식 STEP)
 # SHT45·SEN6x 브레이크아웃: 판에 구멍 없이 양면 테이프 (2026-12-04 사용자). 보드 고정 홀 Ø2.5는 외형으로만 그림.
 # SHT45는 뒤집지 않음 (2026-12-04 사용자): 부품면(칩·QT)이 판2 쪽, 뒷면을 판3 벽에 테이프 1.0으로 바로 붙임.
 # SHT4x v7.3 §5.1: 습도 구멍은 칩 윗면 가운데 (open-cavity DFN) → 공기는 부품면으로. PCB ㄷ자 홈은 열 차단용 →
@@ -426,7 +429,7 @@ BRK_GH_D = 4.5                               # GH 커넥터 몸통이 보드 면
 SHT_KEEP = (4.6, 4.4)
 # 선은 부품면에서 핀 구멍에 납땜, 뒷면 납땜 끝은 테이프 두께 1.0보다 짧게 자름 3)
 PIN_TAIL_MAX = TAPE_T - 0.2
-HDR_Y, HDR_N = 14.4, 5                       # 핀 구멍 줄 (긴 변에서 y 14.4, 2.54 × 5, VIN·3Vo·GND·SCL·SDA) 2)
+HDR_Y, HDR_N = 15.24, 5                      # 핀 구멍 줄 (GH 쪽 긴 변에서 y 15.24 = 반대쪽 변에서 2.54, 2.54 × 5, VIN·3Vo·GND·SCL·SDA. 공식 STEP 2026-12-29, ~~14.4~~)
 HDR_NAMES = ("VIN", "3Vo", "GND", "SCL", "SDA")
 # scd41_module (PCB 실측 + SCD4x v1.7): PCB 22.2 × 13.2, 전체 7.85, 덮개 윗면 7.8, 센서 중심 ↔ 짧은 변 = ↔ 긴 변 6.6 4)
 SCD_L, SCD_W, SCD_T, SCD_CAP1, SCD_S_EDGE = 22.2, 13.2, 7.85, 7.8, 6.6
@@ -837,9 +840,9 @@ WINDOWS += SHT_SLOT
 SCD_WIN = 10.0  # 2026-12-05 사용자: 그대로
 WINDOWS.append(("r", SCD_C[0] - SCD_WIN / 2, SCD_C[0] + SCD_WIN / 2, SCD_C[1] - SCD_WIN / 2, SCD_C[1] + SCD_WIN / 2, f"SCD41 □{SCD_WIN:g}", ""))
 OWN_WIN = {f"SHT45 □{SHT_WIN:g}": "SHT45", f"SEN68 팬 Ø{SEN_FAN[0] + WIN_EXTRA:g}": "SEN68", f"Ø{SEN_CIRC[0] + WIN_EXTRA:g}": "SEN68", SEN_SQ_NAME: "SEN68"}   # 센서 자기 창 (부품이 창 위에 붙음)
-# 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 방향, y = GH 쪽 긴 변(y = 0)에서, 핀 줄 y 14.4, VIN이 x 작은 쪽) → 정면 (앞에서 봄).
+# 보드 좌표 (부품면에서 봄: x = 긴 변 25.4 방향, y = GH 쪽 긴 변(y = 0)에서, 핀 줄 y 15.24, VIN이 x 작은 쪽) → 정면 (앞에서 봄).
 # SHT45는 부품면이 판2 쪽 (~~스택: 브레이크아웃도 같은 방향~~, 2026-12-25 브레이크아웃은 세움). 2026-12-05 사용자 "경첩 방향으로 선이 나가도록 … JST-GH 핀도 SEN68 방향으로"
-# → 판 안에서 180° 돌림 (뒤집지 않음): 핀 줄(y 14.4)이 왼쪽 = 경첩 2 쪽, GH 긴 변(y = 0)이 오른쪽 = SEN68 쪽, VIN이 위.
+# → 판 안에서 180° 돌림 (뒤집지 않음): 핀 줄(y 15.24)이 왼쪽 = 경첩 2 쪽, GH 긴 변(y = 0)이 오른쪽 = SEN68 쪽, VIN이 위.
 # (~~X = X0 + y, Y = Y0 + x: 핀 줄이 SEN68 쪽, GH가 왼쪽 옆벽 쪽~~)
 STACK_ROT = 180
 
@@ -860,8 +863,8 @@ GH_BOX = (BRK_X0, BRK_PCB_X, BRK_GH_XY[1] - GH_W / 2, BRK_GH_XY[1] + GH_W / 2)  
 # STEMMA QT (2026-12-05 사용자 "되도록이면 STEMMA QT 핀을 활용"): 두 보드 모두 짧은 변 양쪽 가운데에 1개씩, 입구가 바깥 변을 봄 (Adafruit 안내서·사진) → 정면 위·아래.
 # 사용자 2026-12-26 "케이블 연결은 원래는 모두 3.3V 레인으로 보내려했는데, 선이 너무 많아서 정리했어." → 확정. 손으로 만든 측정기 사진대로: 레인 ─ QT① ─ SEN6x 보드 위, 레인 ─ QT② ─ SHT45 위, SHT45 아래 ─ QT③ ─ SCD41. SEN6x 보드 아래 QT는 빔
 # (~~2026-12-25 한 줄: 레인 ─ QT② ─ SHT45 ─ QT③ ─ SEN6x 보드 ─ QT① ─ SCD41~~). 전기적으로는 같은 I2C 버스·같은 3.3V
-QT_W, QT_D = 7.0, 4.25                       # QT 커넥터 몸통 (변 방향 × 안쪽) 2)
-QT_PLUG_L, QT_PLUG_W, QT_PLUG_H = 5.0, 6.0, 3.0   # 꽂을 플러그 + 곧은 선 (입구 앞 여유) 3), 폭·높이 3)
+QT_W, QT_D, QT_IN = 6.0, 4.95, 0.7           # QT 커넥터 몸통 (변 방향 × 안쪽), 짧은 변 ↔ 입구 (공식 STEP 2026-12-29, ~~7.0 × 4.25, 변에 붙음~~)
+QT_PLUG_L, QT_PLUG_W, QT_PLUG_H = 5.0, 6.0, 3.0   # 꽂을 플러그 + 곧은 선 (보드 변 밖 여유, 입구가 0.7 안쪽이어도 그대로) 3), 폭·높이 3)
 QT_SHT_X = SHT_X0 + SHT_W / 2                     # SHT45 QT 가운데 X (눕힘, 부품면 = 판3에서 2.6)
 QT_SHT_Z = (TAPE_T + PCB_T, TAPE_T + PCB_T + QT_PLUG_H)
 QT_BRK_X = BRK_PCB_X - QT_PLUG_H / 2              # SEN6x 보드 QT 가운데 X (세움, 부품면이 왼쪽)
@@ -870,8 +873,8 @@ SHT_Y1, BRK_Y1 = SHT_Y0 + SHT_L, BRK_Y0 + BRK_L
 
 
 def _qt(xc, w, h_body, y, up):   # 커넥터 몸통·플러그 (정면 X0, X1, Y0, Y1)
-    a, b = (y - QT_D, y) if up else (y, y + QT_D)
-    c, d = (y, y + QT_PLUG_L) if up else (y - QT_PLUG_L, y)
+    a, b = (y - QT_IN - QT_D, y - QT_IN) if up else (y + QT_IN, y + QT_IN + QT_D)
+    c, d = (y - QT_IN, y + QT_PLUG_L) if up else (y - QT_PLUG_L, y + QT_IN)
     return (xc - h_body / 2, xc + h_body / 2, a, b), (xc - w / 2, xc + w / 2, c, d)
 
 
@@ -2054,7 +2057,7 @@ def check():
     for i, (nm, _bd, pl, pz) in enumerate(QT_PLUGS):
         hits += [f"{nm} ↔ {lab}" for lab, rr, z in obst if overlap(pl, rr) and zpair(pz, z)]
         hits += [f"{nm} ↔ {n2}" for n2, _b2, p2, z2 in QT_PLUGS[i + 1:] if overlap(pl, p2) and zpair(pz, z2)]
-    (warn if hits else ok).append(f"QT 플러그 3곳 (입구 앞 {QT_PLUG_L:g}, SHT45 쪽 판3에서 Z {QT_SHT_Z[0]:.1f}~{QT_SHT_Z[1]:.1f}, SEN6x 보드 쪽 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) ↔ SEN68·SCD41·받침·ZE07 PCB·GH·두 보드·서로: "
+    (warn if hits else ok).append(f"QT 플러그 3곳 (보드 변 밖 {QT_PLUG_L:g}, SHT45 쪽 판3에서 Z {QT_SHT_Z[0]:.1f}~{QT_SHT_Z[1]:.1f}, SEN6x 보드 쪽 {QT_BRK_Z[0]:.1f}~{QT_BRK_Z[1]:.1f}) ↔ SEN68·SCD41·받침·ZE07 PCB·GH·두 보드·서로: "
                                   + (", ".join(hits) or f"겹침 없음 (QT③ 앞 끝 Y {QT3A_PLUG[2]:.1f} ↔ SCD41 위 끝 {SCD_Y0 + SCD_FH:g} = {QT3A_PLUG[2] - SCD_Y0 - SCD_FH:.1f}, QT①이 QT② 플러그 위를 {QT_BRK_Z[0] - QT_SHT_Z[1]:.1f} 떠서 건넘)"))
     # ZE07 캔 (판2 위 원기둥): 플러그 X 폭에서 캔 아래 끝까지 거리
     can_z = zr(ZE_H)
@@ -2152,8 +2155,14 @@ def check():
         f"SEN6x 보드를 SEN68 옆면에 세움 (2026-12-25 사용자 \"둘 다 세우는 배치로 해줘\", ~~SHT45 위 스택~~): 보드 (부품 포함) X {BRK_X0:g}~{BRK_X1:g}, Y {BRK_Y0:g}~{BRK_Y1:g}, 판3에서 {BRK_ZB:g}~{BRK_TOP:.2f}. "
         f"뒷면을 SEN68 옆면에 테이프 {BRK_GAP:g}, 긴 변 위아래, GH가 판2 쪽. PCB (X {BRK_PCB_X:g}~{BRK_X1:g})는 SHT45 오른쪽 변 {sht_r:.2f}과 {side_gap:.2f} 떨어짐, "
         f"QT·GH는 SHT45 위로 {sht_r - BRK_X0:.1f} 걸치지만 판3에서 {QT_BRK_Z[0]:.1f}·{BRK_TOP - BRK_GH_D:.1f}부터라 SHT45 (부품 포함 {sht_z:.1f})와 {QT_BRK_Z[0] - sht_z:.1f} 이상 뜸. SCD41 위 끝 Y {scd_top:g}과 {BRK_Y0 - scd_top:.1f}")
-    grv = sen_rect(10.1, 41.2, 0.0, 1.0)[2:]
-    ok.append(f"SEN6x 보드 테이프: 보드 윗변 쪽 폭 {BRK_TAPE_W:g} 띠만 (판3에서 {BRK_TOP - BRK_TAPE_W:.1f}~{BRK_TOP:.1f}) → SEN68 옆면 홈 (Y {grv[0]:.0f}~{grv[1]:.0f}, 판3에서 약 1~14.3)을 테이프로 안 막고 보드와 {BRK_GAP:g} 뜸. 홈이 공기 길인지는 데이터시트에서 확인 못 함")
+    grv = sen_rect(SEN_GROOVE[0][0], SEN_GROOVE[-1][0], 0.0, 1.0)[2:]
+    # 띠 (판3에서 d0~d1)가 홈 위에 걸치는 Y: 홈 가장자리 (면 A에서 h = d − 테이프)의 x를 두 높이에서 찾음 (홈 뒤쪽 비탈)
+    gx = [next(a[0] + (b[0] - a[0]) * (h - a[1]) / (b[1] - a[1]) for a, b in zip(SEN_GROOVE[4:], SEN_GROOVE[5:]) if a[1] <= h <= b[1])
+          for h in (BRK_TOP - BRK_TAPE_W - TAPE_T, min(BRK_TOP - TAPE_T, SEN_GROOVE[-1][1]))]
+    ty = [SEN_Y0 + x for x in gx]                     # 이 Y보다 위에서만 SEN68에 붙음 (띠 아래 변 · 윗변)
+    tape_a = BRK_TAPE_W * (BRK_Y1 - sum(ty) / 2)
+    ok.append(f"SEN6x 보드 테이프: 보드 윗변 쪽 폭 {BRK_TAPE_W:g} 띠만 (판3에서 {BRK_TOP - BRK_TAPE_W:.1f}~{BRK_TOP:.1f}) → SEN68 옆면 홈은 Y {grv[0]:.0f}~{grv[1]:.0f}, 판3에서 {TAPE_T + SEN_NOTCH[2]:g}~{TAPE_T + SEN_H - SEN_STEP[0]:.1f}이고 면 B 쪽으로 열림 (공식 STEP 2026-12-29, ~~약 1~14.3, 안 막음~~) → 띠가 Y {BRK_Y0:g}~{ty[0]:.1f} (아래 변) · ~{ty[1]:.1f} (윗변)에서 홈 위에 걸침, "
+              f"실제로 붙는 곳은 그 위 Y {BRK_Y1:g}까지 약 {tape_a:.0f} mm² (띠 전체 {BRK_TAPE_W * BRK_L:.0f}). 띠 윗변 ↔ 단 시작 {TAPE_T + SEN_H - SEN_STEP[0] - BRK_TOP:.2f} (단에는 안 걸침). 홈이 공기 길인지는 데이터시트에서 확인 못 함")
     gh_gap = GAP2 - BRK_TOP
     gh_hit = [p[7] for p in pp["P3"] if p[7] not in ("SHT45", "SEN6x 브레이크아웃") and overlap(p[2:6], GH_BOX)]
     gh_hit += [f"판2 {p[7]}" for p in pp["P2"] if overlap(p[2:6], GH_BOX)]
@@ -3416,9 +3425,10 @@ def draw_panel3_upright():
     C(CLR_SIDE, IW, -TP, 0, FOREX, "#455a64", 1.5)
     C(SHT_SLOT[0][1], SHT_SLOT[0][2], -TP, 0, "#ffffff", "#c62828", 1.8)
     sv.text(XX(2), ZZ(-TP) - 10, "판3", 11, "#263238", 700)
-    C(SEN_X0, SEN_X0 + SEN_W, 3.0, TAPE_T + SEN_H, "#a5c9ae", GRN, 1.4)
-    C(SEN_X0 + 1.2, SEN_X0 + SEN_W - 1.2, TAPE_T, 3.0, "#a5c9ae", GRN, 1.2)
-    C(SEN_X0 + 1.2, SEN_X0 + SEN_W - 1.2, 0, TAPE_T, FOAM_COL, FOAM_EDGE, 0.8)
+    zs_ = TAPE_T + SEN_H - SEN_STEP[0]                # 단 시작 (판3에서 20.3). 단은 커넥터 면 B 쪽 (2026-12-29, ~~면 A 쪽 1~3~~)
+    C(SEN_X0, SEN_X0 + SEN_W, TAPE_T, zs_, "#a5c9ae", GRN, 1.4)
+    C(SEN_X0 + SEN_STEP[1], SEN_X0 + SEN_W - SEN_STEP[1], zs_, TAPE_T + SEN_H, "#a5c9ae", GRN, 1.2)
+    C(SEN_X0, SEN_X0 + SEN_W, 0, TAPE_T, FOAM_COL, FOAM_EDGE, 0.8)
     sv.text(XX(39), ZZ(11), "SEN68", 16, "#1b5e20", 700, "middle")
     sv.text(XX(39), ZZ(4.4), "면 A (팬·공기 구멍) → 판3", 10, "#1b5e20", 400, "middle")
     C(SHT_X0, SHT_X0 + SHT_W, TAPE_T, TAPE_T + PCB_T, "#ab47bc", PUR, 1.2)
@@ -3429,8 +3439,8 @@ def draw_panel3_upright():
     C(BRK_PCB_X, BRK_X1, BRK_ZB, BRK_TOP, IND, "#1a237e", 1.2)
     C(BRK_X1, SEN_X0, BRK_TOP - BRK_TAPE_W, BRK_TOP, FOAM_COL, FOAM_EDGE, 0.8)
     C(QT_BRK_X - QT_PLUG_H / 2, QT_BRK_X + QT_PLUG_H / 2, *(sum(QT_BRK_Z) / 2 + d for d in (-QT_W / 2, QT_W / 2)), "#fafafa", IND, 1, 0, 'stroke-dasharray="4 3"')
-    C(BRK_X0, BRK_PCB_X, BRK_TOP - BRK_GH_D, BRK_TOP, "#fafafa", IND, 1.4)
-    C(BRK_X0, BRK_PCB_X, BRK_TOP, GAP2, "#66bb6a", "#1b5e20", 1.2)
+    C(BRK_X0, BRK_PCB_X, BRK_TOP - BRK_GH_D, BRK_TOP - BRK_GH_IN, "#fafafa", IND, 1.4)
+    C(BRK_X0, BRK_PCB_X, BRK_TOP - BRK_GH_IN, GAP2, "#66bb6a", "#1b5e20", 1.2)
     sv.e(f'<polyline points="{XX(30):.1f},{ZZ(22.3):.1f} {XX(30):.1f},{ZZ(22.8):.1f} {XX(19.5):.1f},{ZZ(22.8):.1f} {XX(19.5):.1f},{ZZ(BRK_TOP):.1f}" fill="none" stroke="#1b5e20" stroke-width="3.5" stroke-linejoin="round"/>')
     for t, x, z, c in (("GH 플러그·선", 16.6, 21.2, "#1b5e20"), ("GH 커넥터", 16.6, 17.4, IND), ("QT 커넥터", 17.9, 10.7, IND)):
         sv.text(XX(x), ZZ(z), t, 11, c, 700, "end", halo)
@@ -3461,7 +3471,7 @@ def draw_panel3_upright():
         f"SEN68 선: 보드 아래의 열린 옆쪽 (Y {SEN_CONN_R[2]:.0f}~{BRK_Y0:g})으로 나와 GH에 꽂음. 남는 선은 몸체에 감아 천 테이프로 정리 (사용자)",
         f"   접을 때 확인: 한 겹 + 테이프 {WIRE_D + CLOTH_T:.1f} ↔ 틈 도면 {GAP2 - TAPE_T - SEN_H:.1f}·실물 1~2. 안 접히면 예비 자리 (초록 점선, 깊이 {GH_SLACK[4]:g}~{GH_SLACK[5]:g})",
         "QT③을 SHT45에서 잇는 까닭: 모두 레인으로 보내면 선이 너무 많아서 (사용자)",
-        f"테이프: 보드 윗변 쪽 {BRK_TAPE_W:g} 폭 띠만 → SEN68 옆면 홈 (Y 11~42)을 테이프로 안 막음",
+        f"테이프: 보드 윗변 쪽 {BRK_TAPE_W:g} 폭 띠만. 옆면 홈 (Y 12~43, 판3에서 9~20.3)에 일부 걸침 (2026-12-29)",
         f"보드 위 끝은 Y {BRK_Y_MAX:g} 이하 (지금 {BRK_Y1:g}): 더 높으면 접을 때 QT① 플러그가 ZE07 캔에 닿음",
         "순서: ① SHT45 + QT②·③ → ② 판 밖에서 SEN68 옆면에 SEN6x 보드 + GH·QT① → ③ SEN68을 곧게 내려 붙임 → ④ 남는 선 정리 → ⑤ 접기",
     ]
