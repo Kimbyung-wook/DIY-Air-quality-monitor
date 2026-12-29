@@ -35,7 +35,7 @@ python firmware/tools/st_register.py keys
    - 지역(Distribution regions)에 한국 포함. 기본은 전 세계 [문서]
    - 브랜드는 인증 신청 전에 필요 [문서]. 시험만 할 때도 요구하는지는 [추측]
    - 등록 안내 화면(Setup & Support Profile)도 만들어야 함 [문서]. 우리는 PC로 등록하므로 내용은 기본값이면 될 것 [추측]
-3. **기기 프로필(Device Profile)**: `main`에 아래 8개. 펌웨어가 보내는 것과 같음
+3. **기기 프로필(Device Profile)**: `main`에 아래 표준 8개와 커스텀 3개. 펌웨어가 보내는 것과 같음
 
    | 값 | capability (모두 표준) |
    |---|---|
@@ -49,8 +49,11 @@ python firmware/tools/st_register.py keys
    | 습도 | `relativeHumidityMeasurement` |
 
    - `healthCheck`는 자동으로 들어감. **지우지 말 것** [문서]
-   - 커스텀(`towerbrook05775`의 VOC·NOx·센서 상태)은 **이번엔 넣지 않음**: 지금 펌웨어가 보내지 않음
-     - 나중에 넣는 것은 특별한 권한 없이 가능 [문서]. 네임스페이스를 만든 계정으로 로그인해야 목록에 보임 [문서]
+   - 커스텀 3개도 넣음 (2026-12-29부터 펌웨어가 보냄): `towerbrook05775.vocIndex`, `towerbrook05775.noxIndex`, `towerbrook05775.sensorStatus`
+     - 네임스페이스를 만든 계정으로 로그인해야 목록에 보임 [문서]
+     - 프로필에 없으면 서버가 이 셋만 거절. 표준 8개는 따로 보내 영향 없음 (SDK 문서 기준, 기기 확인 전)
+     - 커스텀이 있으면 정식 인증(WWST) 대상이 아님 [문서]. 시험 기기로 쓰는 데는 상관없음
+     - 등록한 뒤 프로필을 고치면 기기에 바로 반영되는지, 다시 등록해야 하는지는 문서에 없음
 4. **시험 기기 등록**: 제품의 Actions → Manage Test Devices → Register Test Devices → Manually input [문서]
    - 1에서 나온 Serial Number, Public Key 붙여 넣기
 5. **설정 파일 받기**: 제품 상태가 ready가 되면 Actions → **Download Onboarding Config** [문서]

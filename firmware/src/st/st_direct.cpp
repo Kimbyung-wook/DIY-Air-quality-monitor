@@ -12,6 +12,7 @@
 #include <math.h>
 #include <string.h>
 
+#include "net_logic.h"
 #include "snapshot.h"
 #include "st_cloud.h"
 #include "storage/storage.h"
@@ -53,6 +54,8 @@ int8_t g_cred_ready = -1;     // credReady() 기억 (-1 = 아직 안 읽음)
 stc::Cred g_cred;             // 실행 중엔 SDK가 가리킴 (st_device_init이 일부만 복사) → 시작한 뒤엔 지우지 않음
 stc::Publisher g_pub;
 IOT_CAP_HANDLE* g_caps[stc::kItemCount] = {};
+stc::TextPublisher g_status_pub;  // 센서 상태 글
+IOT_CAP_HANDLE* g_status_cap = nullptr;
 uint32_t g_sent = 0, g_failed = 0, g_rate_limited = 0;
 int g_last_err = 0;
 
@@ -205,7 +208,9 @@ st_mode::StartResult startDevice() {
   st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
   for (int i = 0; i < stc::kItemCount; ++i)
     g_caps[i] = st_cap_handle_init(g_ctx, "main", stc::itemCapability(i), nullptr, nullptr);
+  g_status_cap = st_cap_handle_init(g_ctx, "main", stc::kStatusCap, nullptr, nullptr);
   g_pub.reset();
+  g_status_pub.reset();
   g_paused = false;
   const int err = st_conn_start(g_ctx, statusCb, nullptr, nullptr);
   g_last_err = err;
@@ -294,6 +299,7 @@ bool begin() {
   st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
   for (int i = 0; i < stc::kItemCount; ++i)
     g_caps[i] = st_cap_handle_init(g_ctx, "main", stc::itemCapability(i), nullptr, nullptr);
+  g_status_cap = st_cap_handle_init(g_ctx, "main", stc::kStatusCap, nullptr, nullptr);
   static iot_pin_t pin;
   memcpy(pin.pin, "12345678", sizeof(pin.pin));
   return st_conn_start(g_ctx, statusCb, nullptr, &pin) == 0;
@@ -319,48 +325,75 @@ void command(const char* args) {
   }
 }
 
-void publish(const ui::Snapshot& s, uint32_t now) {
-  if (!g_ctx || g_paused || !g_auto_send || g_state != State::Connected) return;
-  const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10,
-                                    s.hcho_ppb / 1000.0f /* 표준 capability는 ppm만 (ppb 없음) */, s.temp_c, s.rh};
-  const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
-                                    tempSensor(s.temp_source), tempSensor(s.temp_source)};
-  const int warm[stc::kItemCount] = {ui::kWarmCo2, ui::kWarmCo, ui::kWarmPm, ui::kWarmPm, ui::kWarmPm,
-                                     ui::kWarmHcho, -1, -1};
-  bool ok[stc::kItemCount];
-  for (int i = 0; i < stc::kItemCount; ++i)
-    ok[i] = g_caps[i] != nullptr && sensorOk(s, src[i]) && (warm[i] < 0 || s.warm_left_s[warm[i]] == 0);
-  bool pick[stc::kItemCount];
-  float r[stc::kItemCount];
-  if (g_pub.pick(v, ok, now, pick, r) == 0) return;
-  IOT_EVENT* ev[stc::kItemCount];
-  int idx[stc::kItemCount];
-  uint8_t n = 0;
-  for (int i = 0; i < stc::kItemCount; ++i) {
-    if (!pick[i]) continue;
-    iot_cap_val_t val;
-    memset(&val, 0, sizeof val);
-    val.type = IOT_CAP_VAL_TYPE_NUMBER;
-    val.number = round(static_cast<double>(r[i]) * 1000.0) / 1000.0;  // float 꼬리(24.100000381) 없이
-    IOT_EVENT* e = st_cap_create_attr(g_caps[i], stc::itemAttribute(i), &val, stc::itemUnit(i), nullptr);
-    if (e) {
-      ev[n] = e;
-      idx[n] = i;
-      ++n;
-    }
-  }
-  if (n == 0) return;
+namespace {
+bool sendEvents(IOT_EVENT** ev, uint8_t n) {
   const int seq = st_cap_send_attr(ev, n);
   for (uint8_t k = 0; k < n; ++k) st_cap_free_attr(ev[k]);
   if (seq < 0) {
     g_failed += n;
     g_last_err = seq;
-    return;  // 기록 안 함 → 다음에 다시
+    return false;  // 기록 안 함 → 다음에 다시
   }
-  bool done[stc::kItemCount] = {};
-  for (uint8_t k = 0; k < n; ++k) done[idx[k]] = true;
-  g_pub.sent(done, r, now);
   g_sent += n;
+  return true;
+}
+
+// pick 중 표준(custom = false) 또는 커스텀 항목만 한 메시지로
+void sendItems(const bool pick[stc::kItemCount], const float r[stc::kItemCount], bool custom, uint32_t now) {
+  IOT_EVENT* ev[stc::kItemCount];
+  bool done[stc::kItemCount] = {};
+  uint8_t n = 0;
+  for (int i = 0; i < stc::kItemCount; ++i) {
+    if (!pick[i] || stc::itemCustom(i) != custom) continue;
+    iot_cap_val_t val;
+    memset(&val, 0, sizeof val);
+    val.type = IOT_CAP_VAL_TYPE_NUMBER;
+    val.number = round(static_cast<double>(r[i]) * 1000.0) / 1000.0;  // float 꼬리(24.100000381) 없이
+    IOT_EVENT* e = st_cap_create_attr(g_caps[i], stc::itemAttribute(i), &val, stc::itemUnit(i), nullptr);
+    if (!e) continue;
+    ev[n++] = e;
+    done[i] = true;
+  }
+  if (n > 0 && sendEvents(ev, n)) g_pub.sent(done, r, now);
+}
+
+void sendStatus(const ui::Snapshot& s, uint32_t now) {
+  static_assert(stc::kStatusSensors == ui::kSensorCount, "센서 수가 다름");
+  if (!g_status_cap) return;
+  const char* st[ui::kSensorCount];
+  for (int i = 0; i < ui::kSensorCount; ++i) st[i] = s.sensorIgnored(i) ? nullptr : net::sensorStateKey(s.sensors[i]);
+  char text[stc::kStatusCap_B];
+  stc::sensorSummary(st, text, sizeof text);
+  if (!g_status_pub.due(text, now)) return;
+  iot_cap_val_t val;
+  memset(&val, 0, sizeof val);
+  val.type = IOT_CAP_VAL_TYPE_STRING;
+  val.string = text;
+  IOT_EVENT* e = st_cap_create_attr(g_status_cap, stc::kStatusAttr, &val, nullptr, nullptr);
+  if (e && sendEvents(&e, 1)) g_status_pub.sent(text, now);
+}
+
+}  // namespace
+
+void publish(const ui::Snapshot& s, uint32_t now) {
+  if (!g_ctx || g_paused || !g_auto_send || g_state != State::Connected) return;
+  const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10,
+                                    s.hcho_ppb / 1000.0f /* 표준 capability는 ppm만 (ppb 없음) */, s.temp_c, s.rh,
+                                    s.voc_index, s.nox_index};
+  const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
+                                    tempSensor(s.temp_source), tempSensor(s.temp_source), ui::kSen68, ui::kSen68};
+  const int warm[stc::kItemCount] = {ui::kWarmCo2, ui::kWarmCo, ui::kWarmPm, ui::kWarmPm, ui::kWarmPm,
+                                     ui::kWarmHcho, -1, -1, ui::kWarmVoc, ui::kWarmNox};
+  bool ok[stc::kItemCount];
+  for (int i = 0; i < stc::kItemCount; ++i)
+    ok[i] = g_caps[i] != nullptr && sensorOk(s, src[i]) && (warm[i] < 0 || s.warm_left_s[warm[i]] == 0);
+  bool pick[stc::kItemCount];
+  float r[stc::kItemCount];
+  if (g_pub.pick(v, ok, now, pick, r) > 0) {
+    sendItems(pick, r, false, now);
+    sendItems(pick, r, true, now);
+  }
+  sendStatus(s, now);
 }
 
 bool credReady() {

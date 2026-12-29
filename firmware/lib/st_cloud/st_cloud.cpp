@@ -234,12 +234,15 @@ const ItemInfo kItems[kItemCount] = {
     {"formaldehydeMeasurement", "formaldehydeLevel", "ppm", 0.001f},
     {"temperatureMeasurement", "temperature", "C", 0.1f},
     {"relativeHumidityMeasurement", "humidity", "%", 1.0f},
+    {"towerbrook05775.vocIndex", "vocIndex", nullptr, 1.0f},
+    {"towerbrook05775.noxIndex", "noxIndex", nullptr, 1.0f},
 };
 }  // namespace
 
 const char* itemCapability(int i) { return (i >= 0 && i < kItemCount) ? kItems[i].cap : "?"; }
 const char* itemAttribute(int i) { return (i >= 0 && i < kItemCount) ? kItems[i].attr : "?"; }
-const char* itemUnit(int i) { return (i >= 0 && i < kItemCount) ? kItems[i].unit : ""; }
+const char* itemUnit(int i) { return (i >= 0 && i < kItemCount) ? kItems[i].unit : nullptr; }
+bool itemCustom(int i) { return i == kVoc || i == kNox; }
 float itemStep(int i) { return (i >= 0 && i < kItemCount) ? kItems[i].step : 1.0f; }
 
 int Publisher::pick(const float v[kItemCount], const bool ok[kItemCount], uint32_t now, bool out[kItemCount],
@@ -277,5 +280,34 @@ void Publisher::sent(const bool which[kItemCount], const float rounded[kItemCoun
 }
 
 void Publisher::reset() { *this = Publisher(); }
+
+void sensorSummary(const char* const state[kStatusSensors], char* out, size_t cap) {
+  static const char* const kName[kStatusSensors] = {"sen68", "scd41", "sht45", "ze07"};
+  if (cap == 0) return;
+  out[0] = '\0';
+  size_t n = 0;
+  for (int i = 0; i < kStatusSensors; ++i) {
+    const char* s = state[i];
+    if (!s || strcmp(s, "ok") == 0) continue;
+    const char* t = strcmp(s, "missing") == 0 ? "없음" : strcmp(s, "warmup") == 0 ? "예열 중" : strcmp(s, "error") == 0 ? "오류" : s;
+    const int w = snprintf(out + n, cap - n, "%s%s: %s", n ? ", " : "", kName[i], t);
+    if (w < 0 || static_cast<size_t>(w) >= cap - n) {
+      out[n] = '\0';  // 안 들어가는 센서는 통째로 뺌 (글자가 중간에 잘리지 않게)
+      break;
+    }
+    n += static_cast<size_t>(w);
+  }
+  if (n == 0) snprintf(out, cap, "%s", "정상");
+}
+
+bool TextPublisher::due(const char* text, uint32_t now) const {
+  return !have_ || (strcmp(text, last_) != 0 && now - last_ms_ >= kMinIntervalMs);
+}
+
+void TextPublisher::sent(const char* text, uint32_t now) {
+  snprintf(last_, sizeof last_, "%s", text);
+  last_ms_ = now;
+  have_ = true;
+}
 
 }  // namespace stc

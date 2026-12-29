@@ -39,10 +39,12 @@ bool parse(const char* in, size_t n, Cred* c);
 void wipe(Cred* c);  // 비밀값이 메모리에 남지 않게 0으로
 
 // --- 보내기 규칙 ---
-enum Item : uint8_t { kCo2, kCo, kPm1, kPm25, kPm10, kHcho, kTemp, kRh, kItemCount };
-const char* itemCapability(int i);  // SmartThings 표준 capability
+enum Item : uint8_t { kCo2, kCo, kPm1, kPm25, kPm10, kHcho, kTemp, kRh, kVoc, kNox, kItemCount };
+const char* itemCapability(int i);  // SmartThings 표준 또는 커스텀 capability (edge-driver/capabilities와 같음)
+// 커스텀 항목 (VOC·NOx). 개발자 사이트 프로필에 없으면 서버가 메시지를 통째로 거절할 수 있어 표준 항목과 따로 보냄
+bool itemCustom(int i);
 const char* itemAttribute(int i);
-const char* itemUnit(int i);
+const char* itemUnit(int i);  // 단위가 없으면 nullptr
 float itemStep(int i);  // 보낼 때 반올림하는 단위 (이만큼 바뀌어야 "바뀐 값")
 
 constexpr uint32_t kMinIntervalMs = 60000;
@@ -65,6 +67,27 @@ class Publisher {
   uint32_t window_start_ = 0;
   int window_count_ = 0;
   bool window_valid_ = false;
+};
+
+// --- 센서 상태 글 (커스텀 sensorStatus.summary, Edge 드라이버 convert.lua sensor_summary와 같은 글) ---
+constexpr char kStatusCap[] = "towerbrook05775.sensorStatus";
+constexpr char kStatusAttr[] = "summary";
+constexpr int kStatusSensors = 4;  // sen68, scd41, sht45, ze07
+constexpr size_t kStatusCap_B = 128;
+// state[i] = "ok" "missing" "warmup" "error", nullptr = 무시한 센서 (건너뜀). 모두 정상이면 "정상"
+void sensorSummary(const char* const state[kStatusSensors], char* out, size_t cap);
+
+// 바뀐 글만, 최소 kMinIntervalMs 간격
+class TextPublisher {
+ public:
+  bool due(const char* text, uint32_t now) const;
+  void sent(const char* text, uint32_t now);  // 보냈을 때만
+  void reset() { *this = TextPublisher(); }
+
+ private:
+  char last_[kStatusCap_B] = "";
+  uint32_t last_ms_ = 0;
+  bool have_ = false;
 };
 
 }  // namespace stc

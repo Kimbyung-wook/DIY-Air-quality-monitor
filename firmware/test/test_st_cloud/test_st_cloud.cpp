@@ -32,6 +32,47 @@ Cred full() {
 void setUp() {}
 void tearDown() {}
 
+void test_custom_items() {
+  TEST_ASSERT_EQUAL_STRING("towerbrook05775.vocIndex", itemCapability(kVoc));
+  TEST_ASSERT_EQUAL_STRING("vocIndex", itemAttribute(kVoc));
+  TEST_ASSERT_EQUAL_STRING("towerbrook05775.noxIndex", itemCapability(kNox));
+  TEST_ASSERT_NULL(itemUnit(kNox));
+  int custom = 0;
+  for (int i = 0; i < kItemCount; ++i) custom += itemCustom(i);
+  TEST_ASSERT_EQUAL(2, custom);
+}
+
+void test_sensor_summary() {
+  char b[kStatusCap_B];
+  const char* ok[4] = {"ok", "ok", "ok", "ok"};
+  sensorSummary(ok, b, sizeof b);
+  TEST_ASSERT_EQUAL_STRING("정상", b);
+  const char* bad[4] = {"warmup", "ok", "error", "missing"};
+  sensorSummary(bad, b, sizeof b);
+  TEST_ASSERT_EQUAL_STRING("sen68: 예열 중, sht45: 오류, ze07: 없음", b);
+  const char* ign[4] = {"ok", "ok", "ok", nullptr};  // 무시한 센서는 이상으로 안 봄
+  sensorSummary(ign, b, sizeof b);
+  TEST_ASSERT_EQUAL_STRING("정상", b);
+  const char* all[4] = {"warmup", "warmup", "warmup", "warmup"};
+  sensorSummary(all, b, sizeof b);
+  TEST_ASSERT_NOT_NULL(strstr(b, "ze07: 예열 중"));  // 가장 긴 글도 다 들어감
+  char small[20];
+  sensorSummary(bad, small, sizeof small);
+  TEST_ASSERT_EQUAL_STRING("sen68: 예열 중", small);
+}
+
+void test_status_text_rate() {
+  TextPublisher p;
+  TEST_ASSERT_TRUE(p.due("정상", 0));
+  TEST_ASSERT_TRUE(p.due("정상", 10));  // 못 보냈으면 다시
+  p.sent("정상", 1000);
+  TEST_ASSERT_FALSE(p.due("정상", 900000));
+  TEST_ASSERT_FALSE(p.due("ze07: 없음", 2000));
+  TEST_ASSERT_TRUE(p.due("ze07: 없음", 61000));
+  p.reset();
+  TEST_ASSERT_TRUE(p.due("정상", 61001));
+}
+
 void test_field_names() {
   TEST_ASSERT_EQUAL(kPrikey, fieldByName("prikey"));
   TEST_ASSERT_EQUAL(-1, fieldByName("password"));
@@ -175,6 +216,9 @@ void test_window_cap_below_sdk_limit() {
 
 int main(int, char**) {
   UNITY_BEGIN();
+  RUN_TEST(test_custom_items);
+  RUN_TEST(test_sensor_summary);
+  RUN_TEST(test_status_text_rate);
   RUN_TEST(test_field_names);
   RUN_TEST(test_validation);
   RUN_TEST(test_roundtrip_and_wipe);
