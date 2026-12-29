@@ -5,6 +5,12 @@ namespace st_mode {
 
 namespace {
 constexpr uint8_t kAuto = 0, kHub = 1, kDirect = 2;  // ui::kStModeAuto·Hub·Direct (settings_model.h와 같음, 시험이 확인)
+// 지난 시간. 폴링 시각(콜백의 millis())이 이번 loop의 now보다 몇 ms 늦을 수 있음 → 0으로
+// (전에는 거꾸로 빼서 49일이 되어, 허브가 정상인데 자동이 부팅 10분 뒤 직결로 넘어감. aqmon-f9d0 2026-12-29)
+uint32_t elapsed(uint32_t now_ms, uint32_t then_ms) {
+  const uint32_t d = now_ms - then_ms;
+  return static_cast<int32_t>(d) < 0 ? 0 : d;
+}
 }  // namespace
 
 void Selector::trackHub(uint32_t now_ms, const Inputs& in) {
@@ -23,7 +29,7 @@ void Selector::trackHub(uint32_t now_ms, const Inputs& in) {
     seen_poll_ = true;
     last_poll_ms_ = t;
   }
-  if (streak_ && seen_poll_ && now_ms - last_poll_ms_ > kPollGapMs) streak_ = false;  // 폴링이 끊김
+  if (streak_ && seen_poll_ && elapsed(now_ms, last_poll_ms_) > kPollGapMs) streak_ = false;  // 폴링이 끊김
 
   if (in.mode != kAuto || !in.sdk_built) {
     engaged_ = false;
@@ -31,8 +37,8 @@ void Selector::trackHub(uint32_t now_ms, const Inputs& in) {
   }
   if (!engaged_) {
     if (!in.wifi_up) return;
-    const uint32_t since_wifi = now_ms - wifi_up_ms_;
-    const uint32_t since_poll = seen_poll_ ? now_ms - last_poll_ms_ : since_wifi;
+    const uint32_t since_wifi = elapsed(now_ms, wifi_up_ms_);
+    const uint32_t since_poll = seen_poll_ ? elapsed(now_ms, last_poll_ms_) : since_wifi;
     const uint32_t quiet = since_poll < since_wifi ? since_poll : since_wifi;
     if (quiet >= kAutoQuietMs) engaged_ = true;
   } else if (streak_ && last_poll_ms_ - streak_start_ms_ >= kAutoBackMs) {

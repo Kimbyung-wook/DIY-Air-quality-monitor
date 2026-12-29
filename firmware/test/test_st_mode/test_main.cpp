@@ -6,6 +6,7 @@
 #include <cstring>
 
 #include "settings_model.h"
+#include "ui_logic.h"
 #include "st_mode.h"
 #include "st_select.h"
 
@@ -172,6 +173,23 @@ void test_auto_hub_ok_stays_hub() {
 }
 
 // 자동에서 허브를 쓰며 쉴 때: 등록 값 없으면 NeedCred, 있으면 Off. 허브만 고르면 늘 Off
+// 폴링 콜백의 millis()가 이번 loop의 now보다 몇 ms 늦어도 허브에 남음 (aqmon-f9d0에서 부팅 10분 뒤 직결로 넘어간 버그)
+void test_auto_poll_slightly_ahead_stays_hub() {
+  Selector s;
+  Inputs in = ready(ui::kStModeAuto);
+  Hub h;
+  for (uint32_t t = 0; t < 30 * kMin; t += 1000) {
+    if (t % 30000 == 0) h.poll(t + 5);
+    h.into(in, t);
+    in.hub_online = true;
+    const Action a = s.tick(t, in);
+    TEST_ASSERT_FALSE(a.start);
+    TEST_ASSERT_FALSE(s.autoEngaged());
+  }
+  TEST_ASSERT_TRUE(ui::hubOnline(1000, true, 1005, 120000));
+  TEST_ASSERT_FALSE(ui::hubOnline(200000, true, 1000, 120000));
+}
+
 void test_auto_idle_shows_cred() {
   Selector s;
   Inputs in = ready(ui::kStModeAuto);
@@ -461,6 +479,7 @@ int main(int, char**) {
   RUN_TEST(test_auto_no_flapping);
   RUN_TEST(test_server_time_status);
   RUN_TEST(test_mode_change_pauses);
+  RUN_TEST(test_auto_poll_slightly_ahead_stays_hub);
   RUN_TEST(test_wraparound);
   return UNITY_END();
 }
