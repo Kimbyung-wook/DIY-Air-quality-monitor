@@ -24,6 +24,7 @@
 
 #include "alert.h"
 #include "backlight_ramp.h"
+#include "app/clock_drift_ctl.h"
 #include "app/ota_guard_ctl.h"
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
@@ -546,6 +547,7 @@ void pollClockSave(uint32_t now) {
 void saveClockNow() {  // 메뉴 재부팅·OTA 끝·포털 저장 재시작 직전
   g_clock_saver.force();
   pollClockSave(millis());
+  app::clockDriftSaveNow();  // 시계 밀림 학습 값도 (바뀌었으면)
 }
 
 void onClockSet(uint32_t before, uint32_t after, net::ClockSource src) {
@@ -974,6 +976,7 @@ void updateScreen(uint32_t now) {
 void setup() {
   Serial.begin(115200);
   app::otaGuardBegin(AQ_FW_VERSION);  // OTA 자동 복구 (사용자 2026-12-28)
+  app::clockDriftBegin();  // 시계 밀림 보정 값 (사용자 2026-12-28)
   pinMode(PIN_TOUCH_IRQ, INPUT_PULLUP);  // PENIRQ 풀업이 없는 모듈 대비
   pinMode(PIN_BOOT_BUTTON, INPUT_PULLUP);  // BOOT 버튼
 
@@ -1093,6 +1096,7 @@ void loop() {
   pollSerial();
   app::otaGuardPoll(now, g_settings.config().ui.wifi_enabled, netio::status().connected, netio::radioQuiet(),
                     netio::status().ap_active);
+  app::clockDriftPoll(now);  // 배운 ppm만큼 시계를 천천히 고침, 하루 한 번 이하 저장
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
   g_settings.saveIfDue(now);
