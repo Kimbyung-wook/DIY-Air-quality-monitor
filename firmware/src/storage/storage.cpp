@@ -427,6 +427,7 @@ bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
   ok = eraseStCred() && ok;  // exp/st-sdk24: SmartThings 등록 값
 #endif
   // OTA 버전 기록(NVS "aqota")은 지우지 않음: 펌웨어 칸 상태와 짝이라 지우면 되돌림을 못 알아봄 (사용자 2026-12-28)
+  // 시계 밀림 학습 값(NVS "aqdrift")은 보드 고유 값이라 남김 (전압 보정처럼, 사용자 2026-12-28)
   historyErase();
   evlog::Logger::wipe(evlogIo(), evlogStore());  // 점검 기록 파일·켬 상태 (NVS "aqevlog")
   // 전압 보정만 남긴 새 설정 (Wi-Fi·토큰 없음 → 다음 부팅은 설정 모드)
