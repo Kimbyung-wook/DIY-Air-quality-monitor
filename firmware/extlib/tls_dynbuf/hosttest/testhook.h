@@ -1,0 +1,1 @@
+#define mbedtls_calloc dyn_test_calloc

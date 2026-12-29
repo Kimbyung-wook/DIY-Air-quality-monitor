@@ -390,6 +390,19 @@ port_net_connect_result port_net_connect(PORT_NET_CONTEXT ctx, char *address, ch
             IOT_INFO("%s\n", buf);
         }
 #endif
+#if defined(AQ_TLS_DYNBUF)
+        /* aqmon (exp/st-tls-buf): the handshake is over and the server certificate has
+         * passed verification (VERIFY_REQUIRED + verify_result 0 above). Renegotiation is
+         * off and every reconnect parses the CA again (above), so this connection needs
+         * neither the CA chain nor the server's certificate chain any more. */
+        mbedtls_ssl_conf_ca_chain(&new_net_context->conf, NULL, NULL);
+        mbedtls_x509_crt_free(&new_net_context->cacert);
+        if (new_net_context->ssl.session != NULL && new_net_context->ssl.session->peer_cert != NULL) {
+            mbedtls_x509_crt_free(new_net_context->ssl.session->peer_cert);
+            mbedtls_free(new_net_context->ssl.session->peer_cert);
+            new_net_context->ssl.session->peer_cert = NULL;
+        }
+#endif
         new_net_context->is_tls_connection = true;
     } else {
         int ret;
