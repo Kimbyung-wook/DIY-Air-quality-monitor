@@ -51,6 +51,7 @@ if __name__ == "__main__":
     sh = [(fr, SHELL, 1.0, (0, 0, 0)), (re, SHELL, 1.0, (0, 0, 0))]
     shot("v-front", (-0.55, 0.35, 1), sh + parts())
     shot("v-back", (0.55, 0.35, -1), sh + parts())
+    shot("v-back0", (0, 0, -1), sh + parts(), half=60)
     shot("v-bottom", (-0.4, -0.8, 0.9), sh + parts())
     # 뒤 껍데기를 떼고 뒤에서
     shot("v-open", (0.45, 0.3, -1), [(fr, SHELL, 1.0, (0, 0, 0))] + parts())

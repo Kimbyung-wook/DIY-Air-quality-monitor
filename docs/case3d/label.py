@@ -34,7 +34,7 @@ def section():
             arrow(d, P(34, 90), P(34, 97.5), RED)
             arrow(d, P(66, 7), P(52, 7), BLUE)
             arrow(d, P(49, 43), P(65, 43), RED)
-            L = [("공기 들어감", (68, 13), BLUE), ("팬으로 나감", (68, 49), RED), ("칸막이 턱", (68, 27), INK), ("PCB", (21, 71), "#ffffff")]
+            L = [("공기 들어감", (68, 13), BLUE), ("팬으로 나감", (68, 49), RED), ("무늬 (벽에서 3)", (68, 27), INK), ("PCB", (21, 71), "#ffffff")]
         else:
             for y in (75, 44.7, 13.6):
                 arrow(d, P(66, y), P(53, y), BLUE)
@@ -53,7 +53,7 @@ def outside():
         a = Image.open(D / "out" / f"{n}.png").convert("RGB").resize((1115, 1200))
         im.paste(a, (20 + i * 1140, 130))
     d.text((40, 24), "3D 프린터 케이스 배치안 (PCB판)", font=F(46, True), fill=INK)
-    d.text((40, 1330), "앞: 터치 되는 곳만 보임. 왼쪽 옆 = USB-C, 위 양쪽 = 터치펜.   뒤: 센서마다 구멍을 따로, 사이에 턱", font=F(30), fill=INK)
+    d.text((40, 1330), "앞: 터치 되는 곳만 보임. 왼쪽 옆 = USB-C, 위 양쪽 = 터치펜.   뒤: 센서마다 구멍을 따로, 잎맥 무늬가 벽에서 3 mm 띄움", font=F(30), fill=INK)
     im.save(D / "layout-outside.png")
 
 
@@ -65,4 +65,14 @@ def explode():
     im.save(D / "layout-explode.png")
 
 
-section(); outside(); explode()
+def back():
+    im = Image.new("RGB", (2300, 1450), "white")
+    d = ImageDraw.Draw(im)
+    d.text((40, 24), "뒷면 무늬와 다리", font=F(46, True), fill=INK)
+    for i, n in enumerate(("v-back0", "v-bottom")):
+        im.paste(Image.open(D / "out" / f"{n}.png").convert("RGB").resize((1115, 1200)), (20 + i * 1140, 120))
+    d.text((40, 1360), "가운데 줄기와 이어진 줄 하나가 SEN68의 입구·출구·다른 센서를 나눔. 나머지 짧은 줄 사이로 공기가 지나감", font=F(30), fill=INK)
+    im.save(D / "layout-back.png")
+
+
+back(); section(); outside(); explode()
