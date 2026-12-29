@@ -240,9 +240,9 @@ void drawDisplay(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   drawEntryRow(c, L::kSleepEntry, "취침 모드", buf, st.sleep_enabled ? kAccent : kDim, ctx.touch);
   // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
-  text(c, fontMid(), kDim, middle_left, 12, 262, "복귀: 터치 없으면 메인으로");
-  text(c, fontMid(), kDim, middle_left, 12, 284, "조도 센서 없음: 밝기 고정");
-  text(c, fontMid(), kDim, middle_left, 12, 306, "바로 적용, 몇 초 뒤 저장");
+  text(c, fontMid(), kText, middle_left, 12, 264, "화면 돌리기 (180°)");  // 사용자 2026-12-29
+  drawButton(c, L::kFlipToggle, st.screen_flip ? "켬" : "끔", ctx.touch, selectedStyle(st.screen_flip));
+  text(c, fontMid(), kDim, middle_left, 12, 300, "복귀: 터치 없으면 메인으로");
 }
 
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32): [전체]/[선택], 선택 구성의 1줄~4줄 항목 </> (전체면 흐리게)

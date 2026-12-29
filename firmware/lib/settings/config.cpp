@@ -71,6 +71,8 @@ enum Tag : uint8_t {
   kTftPrevInvert = 0x57,
   // 0x58: 원격 제어 허용 bool (개발 중 0.4.2에만, 배포 없음) → 0x59로 대체, 쓰지 않음
   kRemoteMode = 0x59,  // 원격 제어 안 정함·금지·허용 (옛 저장값엔 없음 → 안 정함)
+  // 0x5A·0x5B: SmartThings 직결 (실험 브랜치 exp/st-mode-logic)이 씀
+  kScreenFlip = 0x5C,  // 화면 180° 돌리기 (사용자 2026-12-29, 옛 저장값엔 없음 → 끔)
 };
 static_assert(kThrBase + ui::kItemCount <= kHighBase, "kThrBase + kItemCount > kHighBase");
 
@@ -167,6 +169,7 @@ const FieldSpec kFields[] = {
     AQ_FIELD(kMenuTimeout, ui.menu_timeout_s, "menu_timeout_s", Int, &ui::kMenuTimeoutRange, nullptr, 0),
     AQ_FIELD(kBrightness, ui.brightness_pct, "brightness_pct", Int, &ui::kBrightnessRange, nullptr, 0),
     AQ_FIELD(kAlwaysOn, ui.always_on, "always_on", Bool, nullptr, nullptr, 0),
+    AQ_FIELD(kScreenFlip, ui.screen_flip, "screen_flip", Bool, nullptr, nullptr, 0),
     AQ_FIELD(kAltitude, ui.altitude_m, "altitude_m", Int, &ui::kAltitudeRange, nullptr, 0),
     AQ_FIELD(kSen68Offset, sen68_temp_offset_c, "sen68_temp_offset_c", Float, nullptr, &kTempOffsetRange, 2),
     AQ_FIELD(kV5OffsetMv, v5_offset_mv, "v5_offset_mv", Int, &kVoltOffsetRange, nullptr, 0),

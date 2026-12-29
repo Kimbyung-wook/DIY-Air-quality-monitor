@@ -18,6 +18,7 @@
 #include <string>
 
 #include "i2c_text.h"
+#include "panel_id.h"
 #include "remote_view_bridge.h"
 #include "readings_bridge.h"
 #include <algorithm>
@@ -627,6 +628,51 @@ void test_pure_rgb_only_on_panel_confirm() {
   }
 }
 
+// --- 화면 돌리기 (사용자 2026-12-29) ---------------------------------------------------------
+
+// LovyanGFX 1.3.0의 진짜 좌표 변환(setCalibrate·setRotation·convertRawXY)에 가짜 터치 칩만 끼움
+struct FakeTouch : lgfx::ITouch {
+  bool init() override { return true; }
+  void wakeup() override {}
+  void sleep() override {}
+  uint_fast8_t getTouchRaw(lgfx::touch_point_t*, uint_fast8_t) override { return 0; }
+};
+
+// 저장된 보정값 하나로 두 방향 모두: 화면 버튼을 그린 자리의 유리를 누르면 그 버튼 좌표가 나옴
+void test_flip_touch_uses_same_calibration() {
+  TEST_ASSERT_EQUAL(2, ui::screenRotation(2, false));
+  TEST_ASSERT_EQUAL(0, ui::screenRotation(2, true));
+  TEST_ASSERT_EQUAL(0, ui::screenRotation(0, false));
+  TEST_ASSERT_EQUAL(2, ui::screenRotation(0, true));
+  // 보정값 순서 = calibrate_touch: 회전 0의 (0,0) (0,319) (239,0) (239,319)에서 읽은 raw x, y. 비뚤어진 값, 축이 뒤집힌 값
+  uint16_t cals[2][8] = {{310, 220, 330, 3790, 3880, 200, 3900, 3770}, {3850, 3700, 3830, 260, 350, 3720, 330, 280}};
+  for (auto& cal : cals) {
+    lgfx::Panel_ILI9341 panel;
+    FakeTouch touch;
+    panel.setTouch(&touch);
+    panel.setCalibrate(cal);
+    for (const bool flip : {false, true}) {
+      const uint8_t rot = ui::screenRotation(2, flip);
+      panel.setRotation(rot);  // 보정 뒤에 돌림 (다시 보정하지 않음)
+      for (const ui::Rect& r : {L::kFlipToggle, L::kBack, L::kAlwaysOnToggle, L::kSleepEntry, L::kThrSave, L::kBrightMinus}) {
+        const int x = r.x + r.w / 2, y = r.y + r.h / 2;
+        // 논리 좌표 → 유리의 자리 (회전 0 기준): 회전 2면 점대칭
+        const float gx = (rot == 2 ? W - 1 - x : x) / float(W - 1), gy = (rot == 2 ? H - 1 - y : y) / float(H - 1);
+        const auto raw = [&](int k) {
+          return cal[k] * (1 - gx) * (1 - gy) + cal[2 + k] * (1 - gx) * gy + cal[4 + k] * gx * (1 - gy) + cal[6 + k] * gx * gy;
+        };
+        lgfx::touch_point_t tp;
+        tp.x = static_cast<int16_t>(lroundf(raw(0)));
+        tp.y = static_cast<int16_t>(lroundf(raw(1)));
+        panel.convertRawXY(&tp, 1);
+        TEST_ASSERT_INT_WITHIN(2, x, tp.x);
+        TEST_ASSERT_INT_WITHIN(2, y, tp.y);
+        TEST_ASSERT_TRUE(r.contains(tp.x, tp.y));
+      }
+    }
+  }
+}
+
 // --- PNG ----------------------------------------------------------------------------------
 
 struct Shot {
@@ -807,6 +853,15 @@ void test_save_png() {
     d.touch_view.y = r.y + 10;
     d.drawFull(normal);
     shot(d, "sensors_volt_pressed");
+  }
+  for (const bool flip : {false, true}) {  // 메뉴 › 화면: 화면 돌리기 끔·켬 (사용자 2026-12-29)
+    ui::Settings st;
+    st.screen_flip = flip;
+    Device d(st);
+    d.open(ui::MenuItem::Display);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Display);
+    d.drawFull(normal);
+    shot(d, flip ? "display_flip_on" : "display");
   }
   // 항목 그래프 (평균선·띠·기준선), 경고 기준 목록·편집
   {
@@ -1258,6 +1313,7 @@ void test_save_png() {
 
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_flip_touch_uses_same_calibration);
   RUN_TEST(test_palette_fits_16);
   RUN_TEST(test_pure_rgb_only_on_panel_confirm);
   RUN_TEST(test_full_draw_colors);

@@ -809,6 +809,25 @@ void test_settings_menu_timeout() {
   TEST_ASSERT_EQUAL(10, b.cfg_.ui.menu_timeout_s);
 }
 
+// 화면 돌리기 (사용자 2026-12-29): 기본 끔, bool만, 토큰 필요
+void test_settings_screen_flip() {
+  FakeBackend b;
+  Service s(&b);
+  JsonDocument d;
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_TRUE(d["screen_flip"].is<bool>());
+  TEST_ASSERT_FALSE(d["screen_flip"].as<bool>());
+  TEST_ASSERT_EQUAL(401, s.handle(req("POST", "/api/settings", "{\"screen_flip\":true}")).status);
+  TEST_ASSERT_FALSE(b.cfg_.ui.screen_flip);
+  TEST_ASSERT_EQUAL(200, s.handle(req("POST", "/api/settings", "{\"screen_flip\":true}", kTok)).status);
+  TEST_ASSERT_TRUE(b.cfg_.ui.screen_flip);
+  deserializeJson(d, s.handle(req("GET", "/api/settings")).body);
+  TEST_ASSERT_TRUE(d["screen_flip"].as<bool>());
+  for (const char* body : {"{\"screen_flip\":1}", "{\"screen_flip\":\"on\"}", "{\"screen_flip\":null}"})
+    TEST_ASSERT_EQUAL(400, s.handle(req("POST", "/api/settings", body, kTok)).status);
+  TEST_ASSERT_TRUE(b.cfg_.ui.screen_flip);
+}
+
 // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 void test_settings_main_layout() {
   FakeBackend b;
@@ -1011,6 +1030,7 @@ namespace {
 // 모든 설정을 기본값과 다르게 (API 범위 안, 소수는 GET 반올림 자릿수 안)
 cfg::Config changedConfig() {
   cfg::Config c;
+  c.ui.screen_flip = true;
   c.ui.always_on = true;
   c.ui.brightness_pct = 80;
   c.ui.screen_timeout_s = 120;
@@ -1171,6 +1191,7 @@ void test_settings_get_post_roundtrip() {
   const cfg::Config& e = src.cfg_;
   const cfg::Config& c = dst.cfg_;
   TEST_ASSERT_EQUAL(e.ui.always_on, c.ui.always_on);
+  TEST_ASSERT_EQUAL(e.ui.screen_flip, c.ui.screen_flip);
   TEST_ASSERT_EQUAL(e.ui.brightness_pct, c.ui.brightness_pct);
   TEST_ASSERT_EQUAL(e.ui.screen_timeout_s, c.ui.screen_timeout_s);
   TEST_ASSERT_EQUAL(e.ui.altitude_m, c.ui.altitude_m);
@@ -1751,6 +1772,7 @@ int main(int, char**) {
   RUN_TEST(test_subscribe_carries_hub_time);
   RUN_TEST(test_settings_sleep_tz_fan_clean);
   RUN_TEST(test_settings_menu_timeout);
+  RUN_TEST(test_settings_screen_flip);
   RUN_TEST(test_settings_offsets);
   RUN_TEST(test_settings_runtime);
   RUN_TEST(test_settings_remote_allowed_read_only);

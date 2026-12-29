@@ -62,6 +62,7 @@ inline int ignoreCount(uint8_t mask) {
 
 struct Settings {
   bool always_on = false;
+  bool screen_flip = false;    // 화면 180° 돌리기 (사용자 2026-12-29 "빵판 테스트베드 화면을 180 도 돌려줄래?"): 빌드 방향 AQ_TFT_ROTATION의 반대
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
   int screen_timeout_s = 30;   // 10 ~ 300, 10 단위
   int menu_timeout_s = 30;     // 메인 복귀: 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로 (B1, kMenuTimeoutRange)

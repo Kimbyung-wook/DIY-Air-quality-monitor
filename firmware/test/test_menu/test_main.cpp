@@ -2090,6 +2090,19 @@ void test_menu_timeout_exemptions() {
   TEST_ASSERT_EQUAL(Page::Main, m.page());
 }
 
+// 화면 돌리기 (사용자 2026-12-29): 켬/끔 바로 저장, 다른 버튼과 안 겹침, 돌린 자리(점대칭)에 다른 버튼이 있어도 메뉴는 그대로
+void test_display_flip_toggle() {
+  Menu m = at(MenuItem::Display);
+  TEST_ASSERT_FALSE(m.settings().screen_flip);
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kFlipToggle).type);
+  TEST_ASSERT_TRUE(m.settings().screen_flip);
+  TEST_ASSERT_EQUAL(Page::Display, m.page());
+  TEST_ASSERT_EQUAL(ActionType::SettingsChanged, tap(m, layout::kFlipToggle).type);
+  TEST_ASSERT_FALSE(m.settings().screen_flip);
+  TEST_ASSERT_TRUE(layout::kFlipToggle.y >= layout::kSleepEntry.y + layout::kSleepEntry.h);
+  TEST_ASSERT_TRUE(layout::kFlipToggle.y + layout::kFlipToggle.h <= layout::kHeight);
+}
+
 // 화면 설정 "복귀 (초)" −/+ : 10~300, 10 단위, 바로 저장
 void test_display_menu_timeout_stepper() {
   Menu m = at(MenuItem::Display);
@@ -2301,6 +2314,7 @@ int main(int, char**) {
   RUN_TEST(test_menu_timeout_returns_to_main_and_cancels_edit);
   RUN_TEST(test_menu_timeout_exemptions);
   RUN_TEST(test_display_menu_timeout_stepper);
+  RUN_TEST(test_display_flip_toggle);
   RUN_TEST(test_main_pages_in_select_layout);
   RUN_TEST(test_main_page_swipe_tap_and_reset);
   RUN_TEST(test_graph_glide_after_fast_flick);

@@ -174,7 +174,7 @@ const itemSensor = k => (k === 'temp' || k === 'rh') ? (tempSource() || 'sht45')
 const sys = { v5: 4.97, v33: 3.30, rssi: -58, wifi: true, hub: true,
   ssidSet: true, hubReg: true, wifiWait: false, hubWait: false };  // 공유기 저장됨, 허브 등록됨(구독 주소), 켠 뒤 기다리는 중
 const v5Hist = { min: 4.81, max: 5.03 }, v33Hist = { min: 3.28, max: 3.31 };
-const settings = { alwaysOn: false, brightness: 70, timeout: 30, menuTimeout: 30, altitude: 0,  // menuTimeout: 메인 복귀 (B1)
+const settings = { alwaysOn: false, screenFlip: false, brightness: 70, timeout: 30, menuTimeout: 30, altitude: 0,  // menuTimeout: 메인 복귀 (B1)
   mainLayout: 'all', mainRows: ['co2', 'pm25', 'voc', 'hcho'], tempMode: 'auto',
   wifiOn: true, hubOn: true, i2cKhz: 50 };  // i2cKhz: I2C 속도 25·50·100 (메뉴 I2C 상태/설정, 사용자 2026-12-26, 기본 = 이번 기기 빌드 50)  // B11 (0.4.0): Wi-Fi·허브 연결 켬/끔 (ui::Settings wifi_enabled·hub_enabled)  // tempMode: 온습도 출처 (REQ-SEN-03)  // 메인 화면 구성 (REQ-UI-41, DEC-UI-32)
 const ROW_ITEMS = GRID.slice(2);  // 선택 줄에 고를 수 있는 8개 (온도·습도 제외, 중복 허용)
@@ -1367,9 +1367,10 @@ function drawDisplay() {
   stepper('mto', 100, 169, () => settings.menuTimeout, v => { settings.menuTimeout = v; }, 10, 10, 300);
   entryRow('sleepE', 206, '취침 모드', '끔  >', C.dim, () => toast('취침 모드 화면은 시뮬레이터에 없음'));
   // 메인 화면 구성은 메뉴 첫 단계로 옮김 (B6, 2026-12-06)
-  txt('복귀: 터치 없으면 메인으로', 12, 262, { s: 16, c: C.dim });
-  txt('조도 센서 없음: 밝기 고정', 12, 284, { s: 16, c: C.dim });
-  txt('바로 적용, 몇 초 뒤 저장', 12, 306, { s: 16, c: C.dim });
+  txt('화면 돌리기 (180°)', 12, 264, { s: 16 });  // 사용자 2026-12-29. 시뮬레이터 화면은 안 돌림 (버튼만)
+  button('flip', 168, 251, 60, 26, settings.screenFlip ? '켬' : '끔', { fill: settings.screenFlip ? C.accent : null,
+    tap: () => { settings.screenFlip = !settings.screenFlip; } });
+  txt('복귀: 터치 없으면 메인으로', 12, 300, { s: 16, c: C.dim });
 }
 function entryRow(id, y, label, right, rc, tap) {
   rrect(4, y + 2, 232, 32, 4, pressed(id) ? C.tilePress : C.tile);

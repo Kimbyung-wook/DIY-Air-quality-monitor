@@ -8,8 +8,20 @@ int absi(int v) { return v < 0 ? -v : v; }
 
 void GestureDetector::reset() { *this = GestureDetector(); }
 
+void GestureDetector::ignoreUntilRelease(uint32_t now) {
+  reset();
+  ignoring_ = true;
+  last_touch_ms_ = now;
+}
+
 Event GestureDetector::update(bool touched, int x, int y, uint32_t now) {
   Event ev;
+
+  if (ignoring_) {
+    if (touched) last_touch_ms_ = now;
+    else if (now - last_touch_ms_ >= kReleaseMs) ignoring_ = false;
+    return ev;
+  }
 
   if (!pressed_) {
     if (!touched) {

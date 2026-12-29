@@ -447,6 +447,11 @@ Action Menu::onTap(int x, int y) {
         a.type = ActionType::SettingsChanged;
         return a;
       }
+      if (layout::kFlipToggle.contains(x, y)) {  // main이 바로 돌리고, 손을 뗄 때까지 누름을 버림
+        settings_.screen_flip = !settings_.screen_flip;
+        a.type = ActionType::SettingsChanged;
+        return a;
+      }
       if (layout::kSleepEntry.contains(x, y)) {
         go(Page::Sleep);
         return a;
