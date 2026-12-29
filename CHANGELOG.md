@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2026-12-29 버전 올리는 때 다시 고침: 기능 하나의 설계·검증 (시험, 필요하면 기기 확인)이 끝나면 바로 끝자리 +1 (~~main에 합칠 때마다~~, 사용자 "버전은 기능 설계 및 검증 후에 바로 올려줘."), 나머지 규칙 그대로 — 문서 영향: docs/spec/decisions.md#dec-sys-04, docs/releases.md#버전-규칙 — 반영: ☑
 - [확인] 2026-12-29 버전 규칙: 기능을 main에 합칠 때마다 끝자리 +1, 고침만은 그대로, 큰 기능 (직결 완료 때) 가운데, 실험 브랜치 안 올림, 태그는 사용자 승인 뒤 (사용자 "버전 업은 기능 추가 시에 자주자주 해줄래?"). firmware/VERSION 0.4.2 (fad0a6c, 태그 없음 → 이 미출시 절에 둠). 0.4.2에 든 기능 (0.4.1 8be64d1 뒤 main): 센서 기능 메뉴·주기 I2C 점검·I2C 상태/설정·속도, 갱신 신호, 켤 때 번쩍임 없음, PC 화면 검사, 일반/개발자 메뉴, 점검 기록·시각 설정, 마지막 시각 → 추정 시각, 실시간 웹 화면, 화면 칩 0x8181 판별, 전압 측정·5V 경고 4.60V, 센서 값 무시·전압 그래프, 보정·측정 설정·화면 칩 선택·SCD41 빠른 복구, 원격 제어 (기본 금지), OTA 자동 복구, 시계 밀림 학습 — 문서 영향: docs/spec/decisions.md#dec-sys-04, docs/releases.md#버전-규칙 — 반영: ☑
 - [확인] 2026-12-29 시계 밀림 학습·자동 보정 (621daa8) REQ-NET-23·DEC-NET-14·DES-NET-11, aqmon-f9d0 배운 값 −7.9 / NTP −7.89 ppm (부분). 손 케이스 네 센서 65.7시간 센서 통신 오류 0 → I2C 멈춤은 하드웨어로 해결 (사용자), REQ-SYS-07은 메모리 추세 미확인이라 부분 유지. 통합 env:esp32 ST7789 판별 시리얼 확인 (화면 눈 확인 전). 손 케이스 USB 업로드는 버튼 없이 (COM14) — 문서 영향: docs/spec/requirements.md, docs/spec/decisions.md#dec-net-14, docs/spec/design.md, docs/spec/traceability.md, docs/VERIFY_LOG.md, docs/firmware-upload.md — 반영: ☑
 - [확인] 2026-12-28 REQ-NET-22 OTA 자동 복구 기기 부분 확인 (aqmon-f9d0 0.4.1-f145, OTA): 60초 확정, 시험판 3분 뒤 이전 펌웨어, /api/info reverted 기록. 남은 것 안내 상자·한 번만·Wi-Fi 없는 곳·ST7789 — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/spec/requirements.md, docs/spec/decisions.md#dec-net-13, docs/spec/design.md — 반영: ☑
