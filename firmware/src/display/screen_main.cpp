@@ -76,7 +76,7 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& 
   // 추정 시각 (사용자 2026-12-26)도 보이되 흐린 색 (모를 때 "--:--:--"와 같은 색)
   ui::formatClock(clock, sizeof clock, s.time_synced || s.time_estimated, s.epoch, tz_offset_min);
   if (t.on(L::kMenuButton)) c.fillRoundRect(L::kMenuButton.x + 8, 1, L::kMenuButton.w - 16, L::kBarH - 2, 4, kTilePress);
-  text(c, fontLabel(), s.time_synced ? kText : kDim, lgfx::middle_center, kWidth / 2, 10, clock);
+  text(c, fontMid(), s.time_synced ? kText : kDim, lgfx::middle_center, kWidth / 2, 10, clock);
 
   char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
