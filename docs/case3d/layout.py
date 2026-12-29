@@ -7,7 +7,7 @@ import math
 import pathlib
 import sys
 
-from build123d import Align, Axis, Box, Compound, Cylinder, Location, Plane, Pos, Rot, chamfer, export_step, export_stl, fillet
+from build123d import Align, Axis, Box, Compound, Cylinder, Location, Plane, Polyline, Pos, Rot, chamfer, export_step, export_stl, extrude, fillet, make_face
 
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 sys.dont_write_bytecode = True
@@ -26,7 +26,8 @@ Z0, Z1 = -6.0, C.WALL_IN + T              # 앞면, 뒷면
 Y0, Y1 = -6.4, 91.0                       # 몸통 아래·위 (발 제외)
 FOOT = 5.0                                # 발: 바닥 통기구와 책상 사이
 FOOT_W, FOOT_D, FOOT_R = 10.0, 16.0, 1.2    # 다리 폭 (X), 깊이 (Z), 끝 모서리 둥글기
-RF, RB, RT, RD = 12.0, 10.0, 10.0, 5.0    # 앞·뒤 세로 모서리, 위·아래 모서리 둥글기
+RT, RD = 10.0, 5.0                        # 앞에서 본 위·아래 모서리 둥글기 (출력 때는 세로 벽이라 커도 됨)
+FR = 1.5                                  # 앞면·뒷면 둘레 (출력 바닥에 닿는 모서리)는 작게 (사용자 2026-12-29)
 SPLIT = C.PCB_FRONT                       # 앞 껍데기 / 뒤 껍데기를 나누는 면 (PCB 앞면)
 # ── 화면 (TFT 모델: 14핀이 위) ───────────────────────
 GLASS_F = C.TFT_PCB_BACK - 1.6 - 4.0      # 유리 앞면 Z
@@ -67,24 +68,38 @@ def cy(x, z, y0, y1, d):
     return Pos(x, (y0 + y1) / 2, -z) * (Rot(90, 0, 0) * Cylinder(d / 2, y1 - y0, align=CEN))
 
 
+def rim(b):
+    """앞면·뒷면 둘레 모서리를 FR 만큼만 둥글게. 두 면은 평면 (출력 바닥)."""
+    f = b.faces().sort_by(Axis.Z)
+    return fillet(f[0].edges() + f[-1].edges(), FR)
+
+
 def body(o=0.0):
-    """겉모양을 안으로 o 만큼 줄인 덩어리."""
+    """겉모양을 안으로 o 만큼 줄인 덩어리. 앞뒤가 평면인 둥근 네모 기둥."""
     b = bx(X0 + o, X1 - o, Y0 + o, Y1 - o, Z0 + o, Z1 - o)
-    e = b.edges().filter_by(Axis.Y)
-    f = [x for x in e if x.center().Z > -20]
-    b = fillet(f, RF - o)
-    b = fillet([x for x in b.edges().filter_by(Axis.Y) if x.center().Z < -Z1 + o + 1], RB - o)
-    top = b.faces().sort_by(Axis.Y)[-1]
-    b = fillet(top.edges(), min(RT - o, RB - o - 0.05))
-    bot = b.faces().sort_by(Axis.Y)[0]
-    return fillet(bot.edges(), RD - o)
+    e = b.edges().filter_by(Axis.Z)
+    b = fillet([x for x in e if x.center().Y > 40], RT - o)
+    b = fillet([x for x in b.edges().filter_by(Axis.Z) if x.center().Y < Y0 + o + 0.1], RD - o)
+    return rim(b) if o == 0 else b
 
 
 def outline(y0, y1):
-    """몸통과 같은 평면 윤곽 (모서리 RF·RB)의 기둥."""
+    """몸통과 같은 평면 윤곽의 기둥 (다리)."""
     b = bx(X0, X1, y0, y1, Z0, Z1)
-    b = fillet([x for x in b.edges().filter_by(Axis.Y) if x.center().Z > -20], RF)
-    return fillet([x for x in b.edges().filter_by(Axis.Y) if x.center().Z < -Z1 + 1], RB)
+    return fillet(b.edges().filter_by(Axis.Y), FR)
+
+
+def prof(axis, pts, a0, a1):
+    """(가로, 케이스 Z) 다각형을 a0~a1로 민 기둥. axis: 'x' = 가로가 X, 'y' = 가로가 Y."""
+    pl = Plane(origin=(0, a1, 0), x_dir=(1, 0, 0), z_dir=(0, -1, 0)) if axis == "x" else Plane(origin=(a0, 0, 0), x_dir=(0, 1, 0), z_dir=(1, 0, 0))
+    f = pl * make_face(Polyline(*[(u, -z) for u, z in pts], close=True))
+    return extrude(f, a1 - a0)
+
+
+def bracket(axis, w, tip, z, d, thick, a0, a1):
+    """벽 w에서 tip까지 나온 턱. z = PCB에 닿는 면, d = 출력 바닥 쪽 (+1 뒤, -1 앞), 밑은 45도라 받침 없이 뽑힘."""
+    n = abs(tip - w)
+    return prof(axis, [(w, z), (tip, z), (tip, z + d * thick), (w, z + d * (thick + n))], a0, a1)
 
 
 def feet():
@@ -101,54 +116,59 @@ def feet():
 
 
 # ── 뒷면 무늬: 잎맥 (줄기 + 비스듬한 짧은 줄). 벽에 붙여도 LEAF_H 만큼 떠서 공기가 통함 ──
-LEAF_H, LEAF_W = 3.0, 2.2
+LEAF_H, LEAF_W, LEAF_IN, LEAF_C = 3.0, 2.4, 0.6, 0.15    # 벽에서 띄우는 높이, 줄 폭, 뒷면 홈 깊이, 홈 한쪽 틈
+VEIN = 14.0                               # SEN68 쪽 다른 줄의 길이 (팬에서 나온 공기가 옆으로 빠지게 짧게)
 STEM_X, SLOPE, PITCH, SOLID_Y0 = 22.4, 30.0, 10.0, 12.0    # 줄기 X, 기울기, 세로 간격, 이어진 줄 (SEN68 입구 ↔ 출구)
 HOLES = [(*FAN, 10.75), (*IN_RD, 3.7), (*IN_SQ, 5.4), (*SHT_C, 6.2), (*ZE_C, 6.0), (*SCD_C, 5.0)]
 
 
+def on_back(x, y, m=1.8):
+    """뒷면 평면 안 (둘레에서 m 안쪽)인지."""
+    if not (X0 + m < x < X1 - m and Y0 + m < y < Y1 - m):
+        return False
+    for cx, s in ((X0 + RT, -1), (X1 - RT, 1)):
+        if s * (x - cx) > 0 and y > Y1 - RT and math.hypot(x - cx, y - Y1 + RT) > RT - m:
+            return False
+    return True
+
+
 def leaf_lines():
-    """무늬 선 (x0, y0, x1, y1). 줄기와 SOLID_Y0 줄만 이어지고 나머지는 짧게 끊음."""
+    """무늬 선 (x0, y0, x1, y1). 모두 줄기에서 뻗어 한 조각으로 이어짐."""
     c, sn = math.cos(math.radians(SLOPE)), math.sin(math.radians(SLOPE))
-    ls = [(STEM_X, Y0 - 2, STEM_X, Y1 + 2), (STEM_X, SOLID_Y0, X1 + 2, SOLID_Y0 + (X1 + 2 - STEM_X) * sn / c)]
-    for side, xe in ((1, X1 - RB - 0.6), (-1, X0 + RB + 0.6)):      # 둥근 모서리에는 줄을 안 넣음
-        full = abs(xe - STEM_X) / c
+    ls = [(STEM_X, Y0 + 1.8, STEM_X, Y1 - 1.8)]
+    avoid = HOLES + [(x, SCREW_Y, 2.7) for x in SCREW_X]
+    for side in (1, -1):
         for k in range(-3, 9):
             y0 = SOLID_Y0 + k * PITCH
+            u = 0.0
+            while on_back(STEM_X + side * u * c, y0 + u * sn, 1.8 + LEAF_W / 2) and all(
+                    math.hypot(STEM_X + side * u * c - hx, y0 + u * sn - hy) > hr + LEAF_W / 2 + 1.4 for hx, hy, hr in avoid):
+                u += 0.25
             if side == 1 and k == 0:
-                continue
-            ok = [i * 0.25 for i in range(int(full * 4) + 1)]
-            ok = [u for u in ok if u > 3.6 and Y0 + RD + 1.2 < y0 + u * sn < Y1 - RT - 1.2
-                  and all(math.hypot(STEM_X + side * u * c - hx, y0 + u * sn - hy) > hr + LEAF_W / 2 + 1.4 for hx, hy, hr in HOLES + [(x, SCREW_Y, 2.7) for x in SCREW_X])]
-            runs = []
-            for u in ok:
-                if runs and u - runs[-1][1] < 0.3:
-                    runs[-1][1] = u
-                else:
-                    runs.append([u, u])
-            for a, b in runs:
-                if b - a < 2.5:
-                    continue
-                n = max(1, round((b - a + 5) / 14))
-                L = (b - a - 5 * (n - 1)) / n
-                for i in range(n):
-                    u, v = a + i * (L + 5), a + i * (L + 5) + L
-                    ls.append((STEM_X + side * u * c, y0 + u * sn, STEM_X + side * v * c, y0 + v * sn))
+                print("  입구와 출구를 나누는 줄 끝 X", round(STEM_X + u * c, 1), "(바깥 끝", X1, ")")
+            elif u > 14 and side == 1:
+                u = min(u, VEIN)
+            if u > 4:
+                ls.append((STEM_X, y0, STEM_X + side * u * c, y0 + u * sn))
     return ls
 
 
-def leaf():
-    """무늬 입체: 몸통을 뒤로 LEAF_H 민 모양 안쪽만 → 둥근 모서리에서 높이가 0으로 줄어 옆면과 이어짐."""
-    lim = (Pos(0, 0, -LEAF_H) * body()) - body(1.0)                      # 벽 안쪽으로 1.0만 물림 (케이스 안으로 안 나옴)
+def leaf(groove=False):
+    """무늬 조각 (따로 출력, 뒷면 홈에 양면 테이프). groove = 뒷면에 파는 홈."""
     out = []
+    w, r0 = LEAF_W + (2 * LEAF_C if groove else 0), None
+    za, zb = (Z1 - LEAF_IN - 0.1, Z1 + 1) if groove else (Z1 - LEAF_IN, Z1 + LEAF_H)
     for x0, y0, x1, y1 in leaf_lines():
         L, a = math.hypot(x1 - x0, y1 - y0), math.degrees(math.atan2(y1 - y0, x1 - x0))
-        long = len(out) < 2                                               # 줄기·이어진 줄만 둥근 모서리까지 감김
-        s = Box(L + LEAF_W, LEAF_W, 14 if long else LEAF_H + 1, align=CEN)
-        s = fillet(s.edges().filter_by(Axis.Z), LEAF_W / 2 - 0.01)
-        s = Pos((x0 + x1) / 2, (y0 + y1) / 2, -(Z1 + LEAF_H - (7 if long else (LEAF_H + 1) / 2))) * (Rot(0, 0, a) * s)
-        s = fillet(s.faces().sort_by(Axis.Z)[0].edges(), 0.7)
-        out.append(s & lim if long else s)
-    return out
+        s = Box(L + w, w, zb - za, align=CEN)
+        s = fillet(s.edges().filter_by(Axis.Z), w / 2 - 0.01)
+        out.append(Pos((x0 + x1) / 2, (y0 + y1) / 2, -(za + zb) / 2) * (Rot(0, 0, a) * s))
+    if groove:
+        return out
+    b = out[0]
+    for s in out[1:]:
+        b = b + s
+    return b
 
 
 def wall_air():
@@ -222,12 +242,14 @@ def shells():
     # 칸막이: PCB 둘레와 벽 사이를 막음 (앞 = 열 칸, 뒤 = 센서 칸)
     ring = bx(X0, X1, Y0, Y1, SPLIT, C.PCB_BACK) & cav
     add.append(ring - bx(C.PCB_X[0] - 0.2, C.PCB_X[1] + 0.2, -0.0, 86.3, SPLIT - 1, C.PCB_BACK + 1))
+    g = 0.2
+    for ax, w, tip, a0, a1 in (("x", X0 + T, C.PCB_X[0] - g, Y0, Y1), ("x", X1 - T, C.PCB_X[1] + g, Y0, Y1), ("y", Y0 + T, 0.0, X0, X1), ("y", Y1 - T, 86.3, X0, X1)):
+        add.append(bracket(ax, w, tip, SPLIT, 1, C.PCB_BACK - SPLIT, a0, a1) & cav)
     # PCB를 잡는 네 곳 (PCB의 부품 금지 자리)
     for (_n, a, b, y0, y1), wall in zip(C.RIBS, ("l", "r", "t", "t")):
-        xa, xb = (X0 if wall == "l" else a), (X1 if wall == "r" else b)
-        ya, yb = (Y0 if wall != "t" else y0), (y1 if wall != "t" else Y1)
-        add.append(bx(xa, xb, ya, yb, SPLIT - 0.2 - 4, SPLIT - 0.2) & cav)
-        add.append(bx(xa, xb, ya, yb, C.PCB_BACK, C.PCB_BACK + 2.8) & cav)
+        ax, w, tip, a0, a1 = {"l": ("x", X0 + T, b, y0, y1), "r": ("x", X1 - T, a, y0, y1), "t": ("y", Y1 - T, y0, a, b)}[wall]
+        add.append(bracket(ax, w, tip, SPLIT - 0.2, -1, 1.5, a0, a1) & cav)
+        add.append(bracket(ax, w, tip, C.PCB_BACK, 1, 1.0, a0, a1) & cav)
     # 화면 자리: 기판 구멍 네 곳에 받침 + 위치 핀
     pcb_f = GLASS_F + 4.0
     for x, y in TFT_HOLES:
@@ -276,10 +298,11 @@ def shells():
     # 펜 구멍과 통
     for x, z in PEN:
         add.append((cy(x, z, Y1 - 76, Y1 - 1, 5.9) - bx(x - 9, x + 9, usb_y - 7.5, usb_y + 7.5, z + 1.8, z + 9)) & solid)
+        add.append(bx(x - 2.95, x + 2.95, Y1 - 76, Y1 - 1, Z0 + 1, z) & solid)      # 통 밑을 앞벽까지 채움 (받침 없이)
         cut.append(cy(x, z, Y1 - 74, Y1 + 5, 4.0))
     # 나사 (아래 두 곳, 뒤에서) — 위는 걸침 턱
     for x in SCREW_X:
-        add.append(cz(x, SCREW_Y, SPLIT - 10, w_in + 0.5, 6.2))
+        add.append(cz(x, SCREW_Y, Z0 + 1, w_in + 0.5, 6.2))
         cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 8, Z1 + 1, 5.4), cz(x, SCREW_Y, SPLIT - 8, SPLIT + 0.01, 3.4)]
     keep = [a for a in add if a is not None]
     s = sh
@@ -287,6 +310,7 @@ def shells():
         s = s + a
     s = s & solid
     s = s + feet()
+    cut += leaf(True)
     for c in cut:
         s = s - c
     big = 200
@@ -323,6 +347,9 @@ def proxies():
 if __name__ == "__main__":
     import itertools
     import time
+    if sys.argv[1:] == ["air"]:            # 벽에 붙였을 때 공기 길만 (따로 돌려 시간을 줄임)
+        wall_air()
+        sys.exit()
     t = time.time()
     OUT.mkdir(exist_ok=True)
     fr, re = shells()
@@ -361,14 +388,14 @@ if __name__ == "__main__":
     print("조립 길 걸림", bad, "곳")
     print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 Ø21.5 =", round(3.1416 * 10.75 ** 2), "mm2 (148 이상)")
     print("앞 칸 통기구 아래/위", round(9 * 2.4 * 16.5), round(9 * 2.4 * 12.5), "뒤 칸", round(4 * 2.4 * 15), round(4 * 2.4 * 13), "mm2")
-    wall_air()
     lf = leaf()
-    re = re + lf
-    hit = [(k, round(i.volume, 2)) for k, v in q.items() for i in [re & v] if i and i.volume > 0.01]
-    blocked = [i for i, a in enumerate(lf) for x in SCREW_X if a.distance_to(cz(x, SCREW_Y, Z1 - 2, Z1 + 9, 5.4)) < 0.5]
-    inside = [i for i, a in enumerate(lf) if a.distance_to(body(T)) < 1.0]
-    print("무늬 넣은 뒤 부품과 겹침", hit, "나사 구멍을 가리는 줄", blocked, "케이스 안으로 나온 줄", inside)
-    print("무늬", len(lf), "줄, 뒤 껍데기", len(re.solids()), "덩어리, 깊이", round((fr + re).bounding_box().size.Z, 1))
+    hit = [k for k, v in list(q.items()) + [("뒤 껍데기", re)] for i in [lf & v] if i and i.volume > 0.01]
+    b = lf.bounding_box()
+    print("무늬 조각", len(lf.solids()), "덩어리", [round(v, 1) for v in b.size], "겹침", hit, "나사 자리와 틈", [round(lf.distance_to(cz(x, SCREW_Y, Z1 - 2, Z1 + 9, 5.4)), 1) for x in SCREW_X])
+    for nm, s, side in (("앞", fr, -1), ("뒤", re, 0)):
+        f = s.faces().filter_by(Axis.Z).sort_by(Axis.Z)[side]
+        print(f"출력 바닥 {nm}: 평면 {f.area:.0f} mm2, Z {-f.center().Z:.2f}")
+    export_stl(lf, str(OUT / "leaf.stl"), tolerance=0.05, angular_tolerance=0.15)
     for n, s in (("front", fr), ("rear", re)):
         export_stl(s, str(OUT / f"{n}.stl"), tolerance=0.05, angular_tolerance=0.15)
         export_step(s, str(OUT / f"{n}.step"))

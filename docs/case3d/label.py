@@ -53,7 +53,7 @@ def outside():
         a = Image.open(D / "out" / f"{n}.png").convert("RGB").resize((1115, 1200))
         im.paste(a, (20 + i * 1140, 130))
     d.text((40, 24), "3D 프린터 케이스 배치안 (PCB판)", font=F(46, True), fill=INK)
-    d.text((40, 1330), "앞: 터치 되는 곳만 보임. 왼쪽 옆 = USB-C, 위 양쪽 = 터치펜.   뒤: 센서마다 구멍을 따로, 잎맥 무늬가 벽에서 3 mm 띄움", font=F(30), fill=INK)
+    d.text((40, 1330), "앞: 터치 되는 곳만 보임. 왼쪽 옆 = USB-C, 위 양쪽 = 터치펜.   뒤: 센서마다 구멍을 따로, 초록 = 따로 뽑는 무늬 조각", font=F(30), fill=INK)
     im.save(D / "layout-outside.png")
 
 
@@ -68,11 +68,21 @@ def explode():
 def back():
     im = Image.new("RGB", (2300, 1450), "white")
     d = ImageDraw.Draw(im)
-    d.text((40, 24), "뒷면 무늬와 다리", font=F(46, True), fill=INK)
-    for i, n in enumerate(("v-back0", "v-bottom")):
+    d.text((40, 24), "뒷면은 평면, 무늬는 따로 뽑아 붙이는 조각 (초록)", font=F(46, True), fill=INK)
+    for i, n in enumerate(("v-plain", "v-back0")):
         im.paste(Image.open(D / "out" / f"{n}.png").convert("RGB").resize((1115, 1200)), (20 + i * 1140, 120))
-    d.text((40, 1360), "가운데 줄기와 이어진 줄 하나가 SEN68의 입구·출구·다른 센서를 나눔. 나머지 짧은 줄 사이로 공기가 지나감", font=F(30), fill=INK)
+    d.text((40, 1360), "왼쪽: 조각 없이 (얕은 홈만). 오른쪽: 조각을 붙임, 벽에서 3 mm 떠서 공기가 통함", font=F(30), fill=INK)
     im.save(D / "layout-back.png")
 
 
-back(); section(); outside(); explode()
+def printing():
+    a = Image.open(D / "out" / "v-print.png").convert("RGB")
+    im = Image.new("RGB", (2000, 1360), "white")
+    im.paste(a, (0, 90))
+    d = ImageDraw.Draw(im)
+    d.text((40, 24), "출력할 때 놓는 모습: 앞면과 뒷면이 바닥", font=F(42, True), fill=INK)
+    d.text((40, 1300), "왼쪽 앞 껍데기 (앞면이 아래) · 가운데 뒤 껍데기 (뒷면이 아래) · 오른쪽 무늬 조각", font=F(30), fill=INK)
+    im.save(D / "layout-print.png")
+
+
+printing(); back(); section(); outside(); explode()

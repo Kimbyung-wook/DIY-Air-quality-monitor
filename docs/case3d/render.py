@@ -48,18 +48,31 @@ def parts(off=None, skip=()):
 
 if __name__ == "__main__":
     fr, re = MESH["front"], MESH["rear"]
-    sh = [(fr, SHELL, 1.0, (0, 0, 0)), (re, SHELL, 1.0, (0, 0, 0))]
+    LEAF = "#7a9a6b"
+    lf = MESH["leaf"]
+    sh = [(fr, SHELL, 1.0, (0, 0, 0)), (re, SHELL, 1.0, (0, 0, 0)), (lf, LEAF, 1.0, (0, 0, 0))]
     shot("v-front", (-0.55, 0.35, 1), sh + parts())
     shot("v-back", (0.55, 0.35, -1), sh + parts())
     shot("v-back0", (0, 0, -1), sh + parts(), half=60)
+    shot("v-plain", (0.55, 0.35, -1), sh[:2] + parts())
+    # 출력할 때 놓는 모습: 앞 껍데기는 앞면, 뒤 껍데기는 뒷면이 바닥 (Y축이 위로 가게 돌림)
+    def lay(m, up, dx):
+        m = m.copy()
+        x, y, z = m.points.T.copy()
+        h = z * up - (z * up).min()
+        m.points = np.c_[(x if up > 0 else -x) + dx, h, -y]
+        return m if up > 0 else m
+    its = [(lay(fr, -1, 0), SHELL), (lay(re, 1, 25), SHELL), (lay(lf, 1, 95), LEAF)]
+    bed = pv.Plane(center=(48, -0.3, -40), direction=(0, 1, 0), i_size=125, j_size=235).triangulate()
+    shot("v-print", (0.0, 1.0, 1.1), [(bed, "#cfd8dc", 1.0, (0, 0, 0))] + [(m, c, 1.0, (0, 0, 0)) for m, c in its], center=(45, 8, -40), dist=430, size=(2000, 1200))
     shot("v-bottom", (-0.4, -0.8, 0.9), sh + parts())
     # 뒤 껍데기를 떼고 뒤에서
     shot("v-open", (0.45, 0.3, -1), [(fr, SHELL, 1.0, (0, 0, 0))] + parts())
     # 펼친 그림
     z = {"화면": 42, "NodeMCU": 22, "소켓": 8, "PCB 부품": 8, "PCB": 0, "ZE07": -22, "SCD41": -45, "SEN68": -45, "SHT45": -45, "SEN6x 보드": -45, "펜": 70}
-    shot("v-explode", (-1, 0.45, 0.75), [(fr, SHELL, 1.0, (0, 0, 75)), (re, SHELL, 1.0, (0, 0, -85))] + parts({k: (0, 0, v) for k, v in z.items()}),
+    shot("v-explode", (-1, 0.45, 0.75), [(fr, SHELL, 1.0, (0, 0, 75)), (re, SHELL, 1.0, (0, 0, -85)), (lf, LEAF, 1.0, (0, 0, -105))] + parts({k: (0, 0, v) for k, v in z.items()}),
          dist=520, size=(2000, 1300), center=(25.5, 40, -25))
     # 옆 단면: SEN68 가운데 (X 37), 왼쪽 센서 (X 9.2~13)
     for nm, x in (("v-cut-sen68", 37.0), ("v-cut-left", 12.0)):
-        it = [(m.clip((1, 0, 0), (x, 0, 0), invert=False), c, 1.0, (0, 0, 0)) for m, c in [(fr, SHELL), (re, SHELL)] + [(MESH[f"part-{FILE[k]}"], c) for k, c in COL.items()]]
+        it = [(m.clip((1, 0, 0), (x, 0, 0), invert=False), c, 1.0, (0, 0, 0)) for m, c in [(fr, SHELL), (re, SHELL), (lf, LEAF)] + [(MESH[f"part-{FILE[k]}"], c) for k, c in COL.items()]]
         shot(nm, (-1, 0, 0), it, size=(1000, 1500), half=60)
