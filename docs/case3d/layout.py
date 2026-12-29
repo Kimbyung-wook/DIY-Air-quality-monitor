@@ -51,8 +51,9 @@ SCD_TOP = C.WALL_IN - 0.5                 # SCD41 센서 면 (폼 0.5)
 ZE_C = (C.ZE_XY[0] + 11.48, C.ZE_XY[1] + 12.77)
 FILE = {"화면": "tft", "NodeMCU": "mcu", "PCB": "pcb", "소켓": "sockets", "PCB 부품": "tall", "SEN68": "sen68", "SHT45": "sht45", "SEN6x 보드": "sen6x",
         "SCD41": "scd41", "ZE07": "ze07", "펜": "pen"}
-SCREW_X, SCREW_Y = (4.2, 48.6), -3.3       # M2.5 나사 두 개 (뒤에서). 위쪽은 걸침 턱
-PEN = [(0.4, 2.0), (50.6, 2.0)]           # 터치펜 (X, Z)
+SCREW_X, SCREW_Y = (2.2, 48.8), -3.7       # M2.5 나사 두 개 (뒤에서). 위쪽은 걸침 턱
+PEN_D = 5.0                               # 펜 3.5 + 한쪽 0.75 (펜 굵기 오차·출력 찌꺼기, 사용자 2026-12-29)
+PEN = [(0.0, 2.0), (51.0, 2.0)]           # 터치펜 (X, Z)
 
 
 def bx(x0, x1, y0, y1, z0, z1):
@@ -242,18 +243,18 @@ def shells():
     # 칸막이: PCB 둘레와 벽 사이를 막음 (앞 = 열 칸, 뒤 = 센서 칸)
     ring = bx(X0, X1, Y0, Y1, SPLIT, C.PCB_BACK) & cav
     add.append(ring - bx(C.PCB_X[0] - 0.2, C.PCB_X[1] + 0.2, -0.0, 86.3, SPLIT - 1, C.PCB_BACK + 1))
-    g = 0.2
+    g = 0.3
     for ax, w, tip, a0, a1 in (("x", X0 + T, C.PCB_X[0] - g, Y0, Y1), ("x", X1 - T, C.PCB_X[1] + g, Y0, Y1), ("y", Y0 + T, 0.0, X0, X1), ("y", Y1 - T, 86.3, X0, X1)):
         add.append(bracket(ax, w, tip, SPLIT, 1, C.PCB_BACK - SPLIT, a0, a1) & cav)
     # PCB를 잡는 네 곳 (PCB의 부품 금지 자리)
     for (_n, a, b, y0, y1), wall in zip(C.RIBS, ("l", "r", "t", "t")):
         ax, w, tip, a0, a1 = {"l": ("x", X0 + T, b, y0, y1), "r": ("x", X1 - T, a, y0, y1), "t": ("y", Y1 - T, y0, a, b)}[wall]
-        add.append(bracket(ax, w, tip, SPLIT - 0.2, -1, 1.5, a0, a1) & cav)
-        add.append(bracket(ax, w, tip, C.PCB_BACK, 1, 1.0, a0, a1) & cav)
+        add.append(bracket(ax, w, tip, SPLIT - 0.3, -1, 1.5, a0, a1) & cav)
+        add.append(bracket(ax, w, tip, C.PCB_BACK, 1, 0.8, a0, a1) & cav)
     # 화면 자리: 기판 구멍 네 곳에 받침 + 위치 핀
     pcb_f = GLASS_F + 4.0
     for x, y in TFT_HOLES:
-        add += [cz(x, y, Z0 + 1, pcb_f, 4.6), cz(x, y, pcb_f, pcb_f + 1.4, 2.8)]
+        add += [cz(x, y, Z0 + 1, pcb_f, 4.6), cz(x, y, pcb_f, pcb_f + 1.4, 2.6)]
     # 앞면 안쪽: 유리에서 LIP_GAP 떨어진 막 (창 둘레만 두껍게)
     lip = bx(LCD_X - 23.2, LCD_X + 23.2, ACT[1] - 5, ACT[3] + 11, Z0 + 1, GLASS_F - LIP_GAP) & solid
     add.append(lip)
@@ -279,31 +280,34 @@ def shells():
     add.append(bx(SHT_C[0] - 6, SHT_C[0] + 6, SHT_C[1] - 6.4, SHT_C[1] + 6.4, SHT_FACE + 0.5, w_in + 0.5))
     cut.append(bx(SHT_C[0] - 4.5, SHT_C[0] + 4.5, SHT_C[1] - 4.9, SHT_C[1] + 4.9, *zb))
     for a in (SHT_Y, SHT_Y + 19.0):
-        cut.append(bx(SHT_C[0] - 3.4, SHT_C[0] + 3.4, a - 2.6, a + 9.0 if a > 5 else a + 6.0, w_in - 1, w_in + 1.0))
+        cut.append(bx(SHT_C[0] - 3.4, SHT_C[0] + 3.4, a - 2.6, a + 9.0 if a > 5 else a + 6.0, w_in - 1, w_in + 1.2))
     # ZE07: 고리 없이 두꺼운 폼 (핀이 소켓보다 길어 캔이 최대 1.9 더 뒤로 올 수 있음)
     cut.append(cz(*ZE_C, *zb, 12.0))
     cut.append(cz(*SCD_C, *zb, 10.0))
     # SCD41 기판을 잡는 양옆 레일
     zs = SCD_TOP - 7.86
     for s in (-1, 1):
-        xa = SCD_C[0] + s * 6.8
+        xa = SCD_C[0] + s * 6.9
         lo, hi = sorted((xa, xa + s * 1.6))
-        add.append(bx(lo, hi, SCD_C[1] - 8, SCD_C[1] + 5, zs - 1.2, w_in + 0.5) & solid)
-        lo, hi = sorted((xa - s * 0.9, xa + s * 0.1))
-        add.append(bx(lo, hi, SCD_C[1] - 8, SCD_C[1] + 5, zs - 1.2, zs - 0.1))
+        add.append(bx(lo, hi, SCD_C[1] - 8, SCD_C[1] + 5, zs - 1.4, w_in + 0.5) & solid)
+        lo, hi = sorted((xa - s * 1.0, xa + s * 0.1))
+        add.append(bx(lo, hi, SCD_C[1] - 8, SCD_C[1] + 5, zs - 1.4, zs - 0.3))
     # USB-C (왼쪽): 케이블 플러그 몸통이 들어가는 구멍
     usb_z = C.PCB_FRONT - C.MCU_SOCKET - C.HDR_PLASTIC - 1.6 - 1.6
     usb_y = C.MOD_XY[1] + 13
     cut.append(bx(X0 - 1, 0, usb_y - 6.7, usb_y + 6.7, usb_z - 3.7, usb_z + 3.7))
     # 펜 구멍과 통
     for x, z in PEN:
-        add.append((cy(x, z, Y1 - 76, Y1 - 1, 5.9) - bx(x - 9, x + 9, usb_y - 7.5, usb_y + 7.5, z + 1.8, z + 9)) & solid)
-        add.append(bx(x - 2.95, x + 2.95, Y1 - 76, Y1 - 1, Z0 + 1, z) & solid)      # 통 밑을 앞벽까지 채움 (받침 없이)
-        cut.append(cy(x, z, Y1 - 74, Y1 + 5, 4.0))
+        ro = PEN_D / 2 + 1.0
+        add.append((cy(x, z, Y1 - 76, Y1 - 1, 2 * ro) - bx(x - 9, x + 9, usb_y - 7.5, usb_y + 7.5, z + 1.8, z + 9)) & solid)
+        add.append(bx(x - ro, x + ro, Y1 - 76, Y1 - 1, Z0 + 1, z) & solid)      # 통 밑을 앞벽까지 채움 (받침 없이)
+        cut.append(cy(x, z, Y1 - 74, Y1 + 5, PEN_D))
+        # 통 뒤쪽 (출력 때 천장) 을 길게 틔움: 처짐·찌꺼기가 안에 안 남고 청소 가능. 폭 2.6 < 펜이라 안 빠짐
+        cut.append(bx(x - 1.3, x + 1.3, Y1 - 75, Y1 - T - 3, z, z + ro + 1))
     # 나사 (아래 두 곳, 뒤에서) — 위는 걸침 턱
     for x in SCREW_X:
-        add.append(cz(x, SCREW_Y, Z0 + 1, w_in + 0.5, 6.2))
-        cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 8, Z1 + 1, 5.4), cz(x, SCREW_Y, SPLIT - 8, SPLIT + 0.01, 3.4)]
+        add.append(cz(x, SCREW_Y, Z0 + 1, w_in + 0.5, 6.6))
+        cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 14, Z1 + 1, 5.0), cz(x, SCREW_Y, SPLIT - 8, SPLIT + 0.01, 3.4)]
     keep = [a for a in add if a is not None]
     s = sh
     for a in keep:
@@ -386,6 +390,9 @@ if __name__ == "__main__":
                 bad += 1
                 print("  조립 길에 걸림", dz, round(v, 2))
     print("조립 길 걸림", bad, "곳")
+    for dp in (3.5, 4.0, 4.5):
+        pen = [cy(x, z, Y1 - 73, Y1 - 0.6, dp) for x, z in PEN]
+        print(f"펜 Ø{dp}: 껍데기와 틈", [round(fr.distance_to(v), 2) for v in pen], "부품과", [round(min(v.distance_to(q[k]) for k in ("화면", "NodeMCU", "PCB 부품", "소켓")), 2) for v in pen])
     print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 Ø21.5 =", round(3.1416 * 10.75 ** 2), "mm2 (148 이상)")
     print("앞 칸 통기구 아래/위", round(9 * 2.4 * 16.5), round(9 * 2.4 * 12.5), "뒤 칸", round(4 * 2.4 * 15), round(4 * 2.4 * 13), "mm2")
     lf = leaf()
