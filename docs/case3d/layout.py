@@ -236,6 +236,43 @@ def parts():
     return p
 
 
+# ── 위쪽 걸림: 뒤 껍데기의 휘는 팔 끝 턱이 앞 껍데기 옆벽 홈에 딸깍 걸림 ──
+ARM_Y, ARM_T, ARM_L, ARM_GAP, HOOK = (72.8, 80.0), 1.3, 14.0, 0.3, 0.9    # 턱 0.9 - 틈 0.3 = 걸리는 깊이 0.6
+
+
+def snaps():
+    """(팔 두 개, 앞 껍데기 옆벽에 팔 홈 두 개). 팔은 PCB 옆 틈, 턱은 양쪽 45도라 당기면 풀림."""
+    arms, cuts = [], []
+    for s, wall in ((1, X0 + T), (-1, X1 - T)):
+        a = wall + s * ARM_GAP
+        zt = SPLIT - ARM_L
+        arm = [(a, SPLIT + 3), (a + s * ARM_T, SPLIT + 1.6), (a + s * ARM_T, zt), (a + s * 0.4, zt), (a, zt + 0.6),
+               (a, zt + 0.8), (a - s * HOOK, zt + 0.8 + HOOK), (a - s * HOOK, zt + 1.2 + HOOK), (a, zt + 1.2 + 2 * HOOK), (a, SPLIT + 1)]
+        arms.append(prof("x", arm, *ARM_Y))
+        h = HOOK - ARM_GAP + 0.35
+        z0, z1 = zt + 0.8 + ARM_GAP - 0.35, zt + 1.2 + 2 * HOOK - ARM_GAP + 0.35
+        cuts.append(prof("x", [(wall + s * 0.01, z0), (wall - s * h, z0 + h), (wall - s * h, z1 - h), (wall + s * 0.01, z1)], ARM_Y[0] - 0.4, ARM_Y[1] + 0.4))
+    return arms, cuts
+
+
+def holders():
+    """뒤 껍데기 안쪽 센서 고정부. 뒷벽에서 바로 올라와 받침 없이 뽑힘."""
+    w = C.WALL_IN + 0.5
+    out = []
+    # SEN68: 네 모서리 울타리 (높이 4, 틈 0.4). 왼쪽 아래는 SEN6x 보드 자리라 비움
+    x0, x1, y0, y1, g, h = SEN_X, SEN_X + 25.6, SEN_Y, SEN_Y + 55.2, 0.4, 4.0
+    out += [bx(x0 + 4, x0 + 10, y0 - g - 1.6, y0 - g, w - h, w), bx(x1 - 8, x1 - 2, y0 - g - 1.6, y0 - g, w - h, w),
+            bx(x0 + 3, x0 + 11, y1 + g, y1 + g + 1.6, w - h, w), bx(x1 - 10, x1 - 2, y1 + g, y1 + g + 1.6, w - h, w),
+            bx(x1 + g, x1 + g + 1.6, y0 + 3, y0 + 11, w - h, w), bx(x1 + g, x1 + g + 1.6, y1 - 12, y1 - 3, w - h, w)]
+    # SHT45: 보드 구멍 (Ø2.5, 12.70 x 20.32) 네 곳에 받침 + 핀 Ø2.0
+    for x in (SHT_X + 2.54, SHT_X + 15.24):
+        for y in (SHT_Y + 2.54, SHT_Y + 22.86):
+            out += [cz(x, y, SHT_FACE, w, 4.0), cz(x, y, SHT_FACE - 2.6, SHT_FACE + 0.5, 2.0)]
+    # SCD41: 아래에서 밀어 올리면 닿는 멈춤 턱
+    out.append(bx(SCD_C[0] - 6.0, SCD_C[0] + 6.0, SCD_C[1] - 15.6 + 22.2 + 0.4, SCD_C[1] + 8.6, SCD_TOP - 8.2, w))
+    return out
+
+
 def shells():
     solid, cav = body(), body(T)
     sh = solid - cav
@@ -307,7 +344,10 @@ def shells():
     # 나사 (아래 두 곳, 뒤에서) — 위는 걸침 턱
     for x in SCREW_X:
         add.append(cz(x, SCREW_Y, Z0 + 1, w_in + 0.5, 6.6))
-        cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 14, Z1 + 1, 5.0), cz(x, SCREW_Y, SPLIT - 8, SPLIT + 0.01, 3.4)]
+        cut += [cz(x, SCREW_Y, SPLIT, Z1 + 1, 2.8), cz(x, SCREW_Y, SPLIT + 14, Z1 + 1, 5.0), cz(x, SCREW_Y, SPLIT - 9, SPLIT + 0.01, 2.1)]
+    arms, notch = snaps()
+    cut += notch
+    add += holders()
     keep = [a for a in add if a is not None]
     s = sh
     for a in keep:
@@ -320,6 +360,8 @@ def shells():
     big = 200
     front = s & bx(-big, big, -big, big, -big, SPLIT)
     rear = s & bx(-big, big, -big, big, SPLIT, big)
+    for a in arms:
+        rear = rear + a
     return front, rear
 
 
@@ -348,6 +390,24 @@ def proxies():
     return q
 
 
+_BB = {}
+
+
+def bb(s):
+    if id(s) not in _BB:
+        _BB[id(s)] = (s, s.bounding_box())
+    return _BB[id(s)][1]
+
+
+def vol(a, b):
+    """겹친 부피. 둘레 상자가 안 겹치면 바로 0 (시간 줄임)."""
+    p, q = bb(a), bb(b)
+    if any(getattr(p.max, k) < getattr(q.min, k) or getattr(q.max, k) < getattr(p.min, k) for k in "XYZ"):
+        return 0.0
+    i = a & b
+    return i.volume if i else 0.0
+
+
 if __name__ == "__main__":
     import itertools
     import time
@@ -367,36 +427,43 @@ if __name__ == "__main__":
         d = [round(max(c.min.X - a.min.X, a.max.X - c.max.X, c.min.Y - a.min.Y, a.max.Y - c.max.Y, c.min.Z - a.min.Z, a.max.Z - c.max.Z), 2)]
         if d[0] > 0.1:
             print("  자리 다름", k, d, [round(v, 1) for v in (*a.min, *a.max)], [round(v, 1) for v in (*c.min, *c.max)])
+    if sys.argv[1:] == ["path"]:           # 조립 길만
+        # 조립 길: PCB 묶음을 앞 껍데기에 뒤에서 앞으로, 센서를 붙인 뒤 껍데기를 PCB 묶음에 뒤에서 앞으로
+        fg = [q[k] for k in ("화면", "NodeMCU", "PCB", "PCB 부품")]
+        rg = [re] + [q[k] for k in ("SEN68", "SHT45", "SEN6x 보드", "SCD41")]
+        bad = 0
+        # 걸림 팔: 끝이 안쪽으로 0.75 휜 채 앞 껍데기로 들어가는 길 (팔을 통째로 0.75 옮겨 봄 = 실제보다 불리)
+        arms, _n = snaps()
+        for s, arm in zip((1, -1), arms):
+            a = arm.moved(Location((s * 0.75, 0, 0))) & bx(-99, 99, -99, 99, -99, SPLIT - 0.2)
+            hits = [(k, dz) for dz in (0, 2, 4, 6, 8, 10, 12, 14) for k, v in list(q.items()) + [("앞 껍데기", fr)]
+                    if vol(a.moved(Location((0, 0, -dz))), v) > 0.02]
+            print("걸림 팔 들어가는 길에 닿음", hits, "닫은 뒤 앞 껍데기와 겹침", round(vol(arm, fr), 3), "부품과 틈", round(min(arm.distance_to(v) for v in q.values()), 2))
+        for dz in range(3, 46, 3):
+            for a, mv in [(fr, v.moved(Location((0, 0, -dz)))) for v in fg] + [(u, v.moved(Location((0, 0, -dz)))) for u in (q["PCB"], q["ZE07"]) for v in rg]:
+                v = vol(a, mv)
+                if v > 0.05:
+                    bad += 1
+                    print("  조립 길에 걸림", dz, round(v, 2))
+        print("조립 길 걸림", bad, "곳")
+        print(round(time.time() - t), "초")
+        sys.exit()
     for n, s in (("앞", fr), ("뒤", re)):
         for k, v in q.items():
-            i = s & v
-            vol = i.volume if i else 0
-            print(f"  {n} 껍데기 ↔ {k}: 겹침 {vol:.2f} mm3, 틈 {s.distance_to(v):.2f}")
+            ov = vol(s, v)
+            print(f"  {n} 껍데기 ↔ {k}: 겹침 {ov:.2f} mm3, 틈 {s.distance_to(v):.2f}")
     for (a, u), (c, v) in itertools.combinations(q.items(), 2):
-        i = u & v
-        vol = i.volume if i else 0
+        ov = vol(u, v)
         d = u.distance_to(v)
-        if vol > 0.01 or d < 0.8:
-            print(f"  {a} ↔ {c}: 겹침 {vol:.2f}, 틈 {d:.2f}")
-    # 조립 길: PCB 묶음을 앞 껍데기에 뒤에서 앞으로, 센서를 붙인 뒤 껍데기를 PCB 묶음에 뒤에서 앞으로
-    fg = [q[k] for k in ("화면", "NodeMCU", "PCB", "PCB 부품")]
-    rg = [re] + [q[k] for k in ("SEN68", "SHT45", "SEN6x 보드", "SCD41")]
-    bad = 0
-    for dz in range(3, 46, 3):
-        for a, bb in [(fr, v.moved(Location((0, 0, -dz)))) for v in fg] + [(u, v.moved(Location((0, 0, -dz)))) for u in (q["PCB"], q["ZE07"]) for v in rg]:
-            i = a & bb
-            v = i.volume if i else 0
-            if v > 0.05:
-                bad += 1
-                print("  조립 길에 걸림", dz, round(v, 2))
-    print("조립 길 걸림", bad, "곳")
+        if ov > 0.01 or d < 0.8:
+            print(f"  {a} ↔ {c}: 겹침 {ov:.2f}, 틈 {d:.2f}")
     for dp in (3.5, 4.0, 4.5):
         pen = [cy(x, z, Y1 - 73, Y1 - 0.6, dp) for x, z in PEN]
         print(f"펜 Ø{dp}: 껍데기와 틈", [round(fr.distance_to(v), 2) for v in pen], "부품과", [round(min(v.distance_to(q[k]) for k in ("화면", "NodeMCU", "PCB 부품", "소켓")), 2) for v in pen])
     print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 Ø21.5 =", round(3.1416 * 10.75 ** 2), "mm2 (148 이상)")
     print("앞 칸 통기구 아래/위", round(9 * 2.4 * 16.5), round(9 * 2.4 * 12.5), "뒤 칸", round(4 * 2.4 * 15), round(4 * 2.4 * 13), "mm2")
     lf = leaf()
-    hit = [k for k, v in list(q.items()) + [("뒤 껍데기", re)] for i in [lf & v] if i and i.volume > 0.01]
+    hit = [k for k, v in list(q.items()) + [("뒤 껍데기", re)] if vol(lf, v) > 0.01]
     b = lf.bounding_box()
     print("무늬 조각", len(lf.solids()), "덩어리", [round(v, 1) for v in b.size], "겹침", hit, "나사 자리와 틈", [round(lf.distance_to(cz(x, SCREW_Y, Z1 - 2, Z1 + 9, 5.4)), 1) for x in SCREW_X])
     for nm, s, side in (("앞", fr, -1), ("뒤", re, 0)):

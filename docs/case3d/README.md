@@ -39,3 +39,10 @@
 
 ## 다시 만들기
 `docs/cad/.venv/Scripts/python.exe docs/case3d/layout.py` → 같은 파이썬으로 `layout.py air`·`printcheck.py`·`render.py` → 시스템 파이썬으로 `label.py`. 먼저 `docs/parts/models3d/fetch_vendor.py`. 부품 자리는 `docs/pcb/gen_concept.py`에서 읽음.
+
+## 출력용 모델링 진행 (사용자 2026-12-29 "이대로 진행", 다음에 이어서)
+- 그림: 02b5ad6까지의 모양. 아래는 `layout.py`에 그렸지만 **검사 전**
+  - 위쪽 걸림: 뒤 껍데기의 휘는 팔 2개 (`snaps`), 앞 껍데기 옆벽 홈에 걸림
+  - 센서 고정부 (`holders`): SEN68 울타리, SHT45 받침·핀 Ø2.0, SCD41 멈춤 턱
+  - 나사: M2.5 × 20이 앞 껍데기 구멍 Ø2.1에 바로 물림 (보유한 M3 인서트는 자리가 안 됨)
+- 남은 일: 간섭 (`layout.py`)·조립 길 (`layout.py path`)·받침 (`printcheck.py`) 검사 → 시험 조각 (펜 구멍·걸림 팔 모서리, 나사 자리 모서리) → 출력 파일
