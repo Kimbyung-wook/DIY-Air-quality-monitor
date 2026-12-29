@@ -474,7 +474,7 @@ function statusBar() {
   hit('hubIcon', 30, 0, 30, 22, { tap: () => { go('token'); S.backMain = true; } });
   if (pressed('menu')) rrect(68, 1, 104, 18, 4, C.tilePress);
   const ck = clockText();
-  txt(ck, W / 2, 10, { s: 14, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
+  txt(ck, W / 2, 10, { s: 16, a: 'center', c: ck[0] === '-' || clockEst() ? C.dim : C.text });  // 추정은 흐리게
   hit('menu', 60, 0, 120, 22, { tap: () => go('menu') });
   const bad = (!ignore.v5 && voltBad(0, sys.v5)) || (!ignore.v33 && voltBad(1, sys.v33));
   txt(`${ignore.v5 ? '--' : sys.v5.toFixed(2)}V(5V)`, 237, 10, { s: 14, a: 'right', c: bad ? C.warn : ignore.v5 ? C.dim : C.text });
