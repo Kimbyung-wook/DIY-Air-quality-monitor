@@ -28,11 +28,18 @@ uint32_t g_epoch = 0;
 uint32_t g_at_ms = 0;
 int g_server = -1;
 uint32_t g_build = 0;
+double g_mono_s = 0, g_ref_s = 0;  // 밀림 학습 표본
+bool g_sample = false;
+
+struct Sample {
+  bool ok = false;
+  double mono_s = 0, ref_s = 0;
+};
 
 uint32_t nowMs() { return static_cast<uint32_t>(esp_timer_get_time() / 1000); }
 
 // 서버 하나: DNS → UDP 보냄 → kReplyTimeoutMs 안에 같은 주소·포트에서 온 48바이트 검사
-bool askOne(const char* host, uint32_t build, uint32_t* epoch) {
+bool askOne(const char* host, uint32_t build, uint32_t* epoch, Sample* sample) {
   struct addrinfo hints;
   memset(&hints, 0, sizeof hints);
   hints.ai_family = AF_INET;
@@ -55,17 +62,22 @@ bool askOne(const char* host, uint32_t build, uint32_t* epoch) {
   uint8_t pkt[stntp::kPacketLen];
   stntp::buildRequest(pkt, hi, lo);
   bool ok = false;
+  const int64_t sent_us = esp_timer_get_time();
   if (lwip_sendto(s, pkt, sizeof pkt, 0, reinterpret_cast<struct sockaddr*>(&to), sizeof to) == sizeof pkt) {
     const uint32_t t0 = nowMs();
     while (nowMs() - t0 < stntp::kReplyTimeoutMs) {
       struct sockaddr_in from;
       socklen_t fl = sizeof from;
       const int n = lwip_recvfrom(s, pkt, sizeof pkt, 0, reinterpret_cast<struct sockaddr*>(&from), &fl);
+      const int64_t got_us = esp_timer_get_time();
       if (n < 0) break;  // 시간 초과
       if (from.sin_addr.s_addr != to.sin_addr.s_addr || from.sin_port != to.sin_port) continue;  // 다른 곳에서 온 것
-      const stntp::Check c = stntp::parse(pkt, static_cast<size_t>(n), hi, lo, build, epoch);
+      double frac = 0;
+      const stntp::Check c = stntp::parse(pkt, static_cast<size_t>(n), hi, lo, build, epoch, &frac);
       if (c == stntp::Check::Ok) {
         ok = true;
+        sample->mono_s = got_us / 1e6;
+        sample->ok = stntp::driftRef(*epoch, frac, static_cast<uint32_t>(got_us - sent_us), &sample->ref_s);
       } else {
         Serial.printf("[ntp] %s 응답 버림: %s\n", host, stntp::checkKey(c));
       }
@@ -84,8 +96,9 @@ void task(void*) {
   portEXIT_CRITICAL(&g_mux);
   int result = -1, server = -1;
   uint32_t epoch = 0, at = 0;
+  Sample sample;
   for (int i = 0; i < static_cast<int>(sizeof kServers / sizeof kServers[0]); ++i) {
-    if (askOne(kServers[i], build, &epoch)) {
+    if (askOne(kServers[i], build, &epoch, &sample)) {
       at = nowMs();
       result = 1;
       server = i;
@@ -97,6 +110,9 @@ void task(void*) {
   g_epoch = epoch;
   g_at_ms = at;
   g_server = server;
+  g_sample = result > 0 && sample.ok;
+  g_mono_s = sample.mono_s;
+  g_ref_s = sample.ref_s;
   g_busy = false;
   portEXIT_CRITICAL(&g_mux);
   vTaskDelete(nullptr);
@@ -133,6 +149,16 @@ int poll(uint32_t now_ms, uint32_t* epoch_now) {
   if (busy || r == 0) return 0;
   if (r > 0 && epoch_now != nullptr) *epoch_now = e + (nowMs() - at) / 1000u;
   return r;
+}
+
+bool driftSample(double* mono_s, double* ref_s) {
+  portENTER_CRITICAL(&g_mux);
+  const bool ok = g_sample;
+  g_sample = false;  // 한 번만
+  *mono_s = g_mono_s;
+  *ref_s = g_ref_s;
+  portEXIT_CRITICAL(&g_mux);
+  return ok;
 }
 
 const char* lastServer() { return g_server >= 0 ? kServers[g_server] : ""; }

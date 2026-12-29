@@ -23,6 +23,8 @@ namespace stntpio {
 bool begin(uint32_t build_epoch);
 // 결과: 0 = 아직(또는 요청 없음), 1 = 성공 (*epoch_now = 받은 시각 + 받은 뒤 지난 초), -1 = 실패 (두 서버 다)
 int poll(uint32_t now_ms, uint32_t* epoch_now);
+// 방금 성공한 답의 밀림 학습 표본 (답을 받은 순간의 단조 시계 ↔ 실제 시각). 왕복이 길었으면 false
+bool driftSample(double* mono_s, double* ref_s);
 const char* lastServer();  // 성공한 서버 이름 (점검·로그)
 }  // namespace stntpio
 }  // namespace app

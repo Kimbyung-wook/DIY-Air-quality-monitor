@@ -1,6 +1,6 @@
 // 직결 시각 받기 순서 (exp/st-ntp, 사용자 2026-12-28 "정 안되면 아예 틀린 시간을 삼성 서버에 던져서 얻어오는 것도 좋을 것 같은데."
 // → "응 그 순서대로 만들어줘 / NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자."). 하드웨어 무관, native 시험 test/test_st_ntp
-//   1. NTP: 직결을 쓰는 동안만. 직결 시작 직전 한 번 + 그 뒤 24시간마다 (연결은 그대로, 시계만). 실패하면 간격을 늘려 다시
+//   1. NTP: 직결을 쓰는 동안만. 직결 시작 직전 한 번 + 그 뒤 12시간마다 (시계 밀림을 배우는 동안은 1시간마다, 사용자 2026-12-29) (연결은 그대로, 시계만). 실패하면 간격을 늘려 다시
 //      서버 time.kriss.re.kr → pool.ntp.org (src/app/st_ntp_ctl, AQ_ST_NTP 빌드에서만)
 //   2. NTP가 안 되고 우리 시각이 확정이 아니면, 부팅마다 한 번만 일부러 오래된 시각을 SDK에 보여 줘 서버가 expired.jwt +
 //      currentTime을 주게 함 (lib/st_port aq_st_port_set_fake_time). 우리 시계·화면은 안 바꿈
@@ -19,7 +19,10 @@ constexpr uint32_t kUnixFromNtp = 2208988800u;  // 1900-01-01 → 1970-01-01
 constexpr uint32_t kFallbackFloor = 1700000000u;  // 빌드 날짜를 모를 때 아래 한계 (2023-11-15)
 constexpr uint32_t kSpanS = 631152000u;           // 20년 (lib/st_port AQ_ST_SERVER_TIME_SPAN_S와 같음)
 constexpr uint32_t kReplyTimeoutMs = 1500;        // 서버 하나 응답 기다림
-constexpr uint32_t kPeriodMs = 24u * 60 * 60 * 1000;  // 성공 뒤 다음 요청
+constexpr uint32_t kPeriodMs = 12u * 60 * 60 * 1000;  // 성공 뒤 다음 요청 (48시간 구간에 표본 5개 → 밀림 학습의 최소 4개를 넘김)
+constexpr uint32_t kLearnPeriodMs = 60u * 60 * 1000;  // 시계 밀림을 배우는 동안 (공용 서버라 허브처럼 60초마다 묻지 않음)
+constexpr uint32_t kSampleMaxRttUs = 300000;          // 왕복이 이보다 길면 시계만 맞추고 밀림 학습에는 안 씀
+constexpr double kSamplePrecisionS = 0.05;            // 밀림 학습 표본의 흔들림 (왕복의 절반까지 치우칠 수 있음)
 constexpr uint32_t kRetryFirstMs = 5u * 60 * 1000;    // 실패 뒤 첫 재시도, 두 배씩
 constexpr uint32_t kRetryMaxMs = 6u * 60 * 60 * 1000;
 constexpr uint32_t kFakeBackS = 7u * 86400;           // 일부러 오래된 시각 = 아는 시각 − 7일
@@ -42,7 +45,9 @@ enum class Check : uint8_t {
 const char* checkKey(Check c);
 // 응답 검사. 맞으면 *unix_epoch = 서버가 보낸 시각 (transmit timestamp, 2036년 넘김 처리)
 Check parse(const uint8_t* p, size_t n, uint32_t nonce_hi, uint32_t nonce_lo, uint32_t build_epoch,
-            uint32_t* unix_epoch);
+            uint32_t* unix_epoch, double* frac_s = nullptr);  // frac_s = 초 아래 (0~1)
+// 시계 밀림 학습 표본: 답을 받은 순간의 실제 시각 = 서버 보낸 시각 + 왕복/2. 왕복이 길면 false
+bool driftRef(uint32_t unix_epoch, double frac_s, uint32_t rtt_us, double* ref_s);
 bool epochInRange(uint64_t unix_epoch, uint32_t build_epoch);
 
 // 언제 NTP를 보낼지. 직결을 쓰지 않으면(in_use false) 절대 due 아님
@@ -54,7 +59,8 @@ class Plan {
     busy_ = true;
     ++requests_;
   }
-  void finished(uint32_t now_ms, bool ok);
+  // learning = 시계 밀림을 배우는 중 → 성공 뒤 1시간, 아니면 12시간
+  void finished(uint32_t now_ms, bool ok, bool learning = false);
   bool busy() const { return busy_; }
   bool tried() const { return tried_; }
   bool lastOk() const { return last_ok_; }

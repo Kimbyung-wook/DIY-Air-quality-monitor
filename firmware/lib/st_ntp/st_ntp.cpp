@@ -31,7 +31,7 @@ bool epochInRange(uint64_t unix_epoch, uint32_t build_epoch) {
 }
 
 Check parse(const uint8_t* p, size_t n, uint32_t nonce_hi, uint32_t nonce_lo, uint32_t build_epoch,
-            uint32_t* unix_epoch) {
+            uint32_t* unix_epoch, double* frac_s) {
   if (p == nullptr || n < static_cast<size_t>(kPacketLen)) return Check::Short;
   const uint8_t li = p[0] >> 6, vn = (p[0] >> 3) & 7, mode = p[0] & 7, stratum = p[1];
   if (mode != 4) return Check::NotServer;
@@ -46,7 +46,14 @@ Check parse(const uint8_t* p, size_t n, uint32_t nonce_hi, uint32_t nonce_lo, ui
   const uint64_t unix = ntp - kUnixFromNtp;
   if (!epochInRange(unix, build_epoch)) return Check::OutOfRange;
   if (unix_epoch != nullptr) *unix_epoch = static_cast<uint32_t>(unix);
+  if (frac_s != nullptr) *frac_s = be32(p + 44) / 4294967296.0;
   return Check::Ok;
+}
+
+bool driftRef(uint32_t unix_epoch, double frac_s, uint32_t rtt_us, double* ref_s) {
+  if (rtt_us > kSampleMaxRttUs) return false;
+  *ref_s = unix_epoch + frac_s + rtt_us * 0.5e-6;
+  return true;
 }
 
 const char* checkKey(Check c) {
@@ -69,13 +76,13 @@ bool Plan::due(uint32_t now_ms, bool in_use) const {
   return static_cast<int32_t>(next_at_ms_ - now_ms) <= 0;
 }
 
-void Plan::finished(uint32_t now_ms, bool ok) {
+void Plan::finished(uint32_t now_ms, bool ok, bool learning) {
   busy_ = false;
   tried_ = true;
   last_ok_ = ok;
   if (ok) {
     gap_ms_ = 0;
-    next_at_ms_ = now_ms + kPeriodMs;
+    next_at_ms_ = now_ms + (learning ? kLearnPeriodMs : kPeriodMs);
     return;
   }
   gap_ms_ = gap_ms_ == 0 ? kRetryFirstMs : (gap_ms_ >= kRetryMaxMs / 2 ? kRetryMaxMs : gap_ms_ * 2);

@@ -3,6 +3,7 @@
 
 #include <Arduino.h>
 
+#include "app/clock_drift_ctl.h"
 #include "app/ota_guard_ctl.h"
 #include "app/st_ntp_ctl.h"
 #include "net/net.h"
@@ -74,12 +75,16 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
   static const uint32_t kBuildEpoch = net::buildDateEpoch(__DATE__);
 #endif
 #if AQ_ST_NTP
-  // NTP (직결을 쓰는 동안만: 시작 직전 한 번 + 24시간마다, 실패하면 5분부터 두 배씩). 허브 방식·자동에서 허브·직결 끔은 in_use false
+  // NTP (직결을 쓰는 동안만: 시작 직전 한 번 + 12시간마다, 시계 밀림을 배우는 동안 1시간마다, 실패하면 5분부터 두 배씩). 허브 방식·자동에서 허브·직결 끔은 in_use false
   {
     uint32_t ne = 0;
     const int r = stntpio::poll(now_ms, &ne);
     if (r != 0) {
-      g_ntp.finished(now_ms, r > 0);
+      if (r > 0) {
+        double mono_s = 0, ref_s = 0;  // 시계를 맞추지 않은 답도 밀림 학습에 씀 (허브 시각과 같게)
+        if (stntpio::driftSample(&mono_s, &ref_s)) clockDriftNtpSample(mono_s, ref_s, stntp::kSamplePrecisionS);
+      }
+      g_ntp.finished(now_ms, r > 0, clockDriftWantHubTime());
       if (r > 0) {
         const bool set = netio::setClockFromNtp(ne);
         Serial.printf("[ntp] %s 시각 %lu (%s)\n", stntpio::lastServer(), static_cast<unsigned long>(ne),

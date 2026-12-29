@@ -82,6 +82,34 @@ void test_parse_rejects() {
 }
 
 // 직결을 쓰지 않으면 (허브 방식·자동에서 허브·직결 끔) 어떤 시각에도 요청하지 않음
+// 초 아래와 왕복 절반을 더한 학습 표본, 왕복이 길면 안 씀
+void test_drift_ref() {
+  uint8_t p[kPacketLen];
+  uint32_t e = 0;
+  double f = 0, ref = 0;
+  reply(p, kBuild + 10);
+  put32(p + 44, 0x40000000u);  // 0.25초
+  TEST_ASSERT_EQUAL(Check::Ok, parse(p, sizeof p, kHi, kLo, kBuild, &e, &f));
+  TEST_ASSERT_TRUE(f == 0.25);
+  TEST_ASSERT_TRUE(driftRef(e, f, 40000, &ref));
+  TEST_ASSERT_FLOAT_WITHIN(1e-4, 10.27, ref - kBuild);
+  TEST_ASSERT_TRUE(driftRef(e, f, kSampleMaxRttUs, &ref));
+  TEST_ASSERT_FALSE(driftRef(e, f, kSampleMaxRttUs + 1, &ref));
+}
+
+// 시계 밀림을 배우는 동안은 1시간마다, 다 배우면 12시간마다. 실패 간격은 그대로
+void test_plan_learning_hourly() {
+  Plan p;
+  p.began();
+  p.finished(1000, true, true);
+  TEST_ASSERT_FALSE(p.due(1000 + kLearnPeriodMs - 1, true));
+  TEST_ASSERT_TRUE(p.due(1000 + kLearnPeriodMs, true));
+  p.finished(2000, true, false);
+  TEST_ASSERT_EQUAL_UINT32(kPeriodMs, p.nextInMs(2000));
+  p.finished(3000, false, true);
+  TEST_ASSERT_EQUAL_UINT32(kRetryFirstMs, p.nextInMs(3000));
+}
+
 void test_plan_never_without_direct() {
   Plan p;
   for (uint32_t ms = 0; ms < 3u * kPeriodMs; ms += 60000) TEST_ASSERT_FALSE(p.due(ms, false));
@@ -93,7 +121,7 @@ void test_plan_never_without_direct() {
   TEST_ASSERT_FALSE(p.due(1000 + kPeriodMs, false));
 }
 
-// 시작 직전 한 번 + 24시간마다, 요청 중엔 또 안 보냄
+// 시작 직전 한 번 + 12시간마다, 요청 중엔 또 안 보냄
 void test_plan_start_then_daily() {
   Plan p;
   TEST_ASSERT_TRUE(p.due(5000, true));
@@ -108,7 +136,7 @@ void test_plan_start_then_daily() {
   TEST_ASSERT_EQUAL_UINT32(1, p.requests());
 }
 
-// 실패하면 5분 → 10분 → … → 6시간에서 멈춤. 성공하면 다시 24시간
+// 실패하면 5분 → 10분 → … → 6시간에서 멈춤. 성공하면 다시 12시간
 void test_plan_backoff() {
   Plan p;
   uint32_t now = 0;
@@ -153,6 +181,8 @@ int main(int, char**) {
   RUN_TEST(test_request_layout);
   RUN_TEST(test_parse_ok_and_era);
   RUN_TEST(test_parse_rejects);
+  RUN_TEST(test_drift_ref);
+  RUN_TEST(test_plan_learning_hourly);
   RUN_TEST(test_plan_never_without_direct);
   RUN_TEST(test_plan_start_then_daily);
   RUN_TEST(test_plan_backoff);
