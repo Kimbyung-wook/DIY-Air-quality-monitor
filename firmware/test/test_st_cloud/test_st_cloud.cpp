@@ -123,6 +123,26 @@ void test_publish_skips_invalid() {
   TEST_ASSERT_FALSE(out[kHcho]);
 }
 
+// 단위·반올림: HCHO는 표준 capability가 ppm만 받음, CO 0.5가 1로 올라가지 않게 0.1 단위 (Edge 드라이버와 같음)
+void test_publish_units_and_steps() {
+  TEST_ASSERT_EQUAL_STRING("ppm", itemUnit(kHcho));
+  Publisher p;
+  float v[kItemCount];
+  bool ok[kItemCount];
+  for (int i = 0; i < kItemCount; ++i) { v[i] = 0.0f; ok[i] = true; }
+  v[kCo] = 0.5f;
+  v[kHcho] = 11.4f / 1000.0f;
+  bool out[kItemCount];
+  float r[kItemCount];
+  p.pick(v, ok, 0, out, r);
+  TEST_ASSERT_FLOAT_WITHIN(0.0001f, 0.5f, r[kCo]);
+  TEST_ASSERT_FLOAT_WITHIN(0.00001f, 0.011f, r[kHcho]);
+  p.sent(out, r, 0);
+  v[kHcho] = 12.0f / 1000.0f;  // 1ppb 바뀌면 보냄
+  p.pick(v, ok, 61000, out, r);
+  TEST_ASSERT_TRUE(out[kHcho]);
+}
+
 void test_publish_failed_send_retries() {
   Publisher p;
   float v[kItemCount];
@@ -161,6 +181,7 @@ int main(int, char**) {
   RUN_TEST(test_parse_rejects_bad);
   RUN_TEST(test_publish_changed_only_and_interval);
   RUN_TEST(test_publish_skips_invalid);
+  RUN_TEST(test_publish_units_and_steps);
   RUN_TEST(test_publish_failed_send_retries);
   RUN_TEST(test_window_cap_below_sdk_limit);
   return UNITY_END();

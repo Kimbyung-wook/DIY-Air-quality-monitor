@@ -321,7 +321,8 @@ void command(const char* args) {
 
 void publish(const ui::Snapshot& s, uint32_t now) {
   if (!g_ctx || g_paused || !g_auto_send || g_state != State::Connected) return;
-  const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10, s.hcho_ppb, s.temp_c, s.rh};
+  const float v[stc::kItemCount] = {s.co2_ppm, s.co_ppm, s.pm1, s.pm25, s.pm10,
+                                    s.hcho_ppb / 1000.0f /* 표준 capability는 ppm만 (ppb 없음) */, s.temp_c, s.rh};
   const int src[stc::kItemCount] = {ui::kScd41, ui::kZe07, ui::kSen68, ui::kSen68, ui::kSen68, ui::kSen68,
                                     tempSensor(s.temp_source), tempSensor(s.temp_source)};
   const int warm[stc::kItemCount] = {ui::kWarmCo2, ui::kWarmCo, ui::kWarmPm, ui::kWarmPm, ui::kWarmPm,
@@ -340,7 +341,7 @@ void publish(const ui::Snapshot& s, uint32_t now) {
     iot_cap_val_t val;
     memset(&val, 0, sizeof val);
     val.type = IOT_CAP_VAL_TYPE_NUMBER;
-    val.number = r[i];
+    val.number = round(static_cast<double>(r[i]) * 1000.0) / 1000.0;  // float 꼬리(24.100000381) 없이
     IOT_EVENT* e = st_cap_create_attr(g_caps[i], stc::itemAttribute(i), &val, stc::itemUnit(i), nullptr);
     if (e) {
       ev[n] = e;

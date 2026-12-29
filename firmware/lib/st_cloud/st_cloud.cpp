@@ -227,11 +227,11 @@ struct ItemInfo {
 // 단위 문자열은 SmartThings 표준 capability 정의 그대로 ("μg/m^3"는 UTF-8 바이트로 적음: 글꼴 검사 대상 밖)
 const ItemInfo kItems[kItemCount] = {
     {"carbonDioxideMeasurement", "carbonDioxide", "ppm", 1.0f},
-    {"carbonMonoxideMeasurement", "carbonMonoxideLevel", "ppm", 1.0f},
+    {"carbonMonoxideMeasurement", "carbonMonoxideLevel", "ppm", 0.1f},
     {"veryFineDustSensor", "veryFineDustLevel", "\xCE\xBCg/m^3", 1.0f},
     {"fineDustSensor", "fineDustLevel", "\xCE\xBCg/m^3", 1.0f},
     {"dustSensor", "dustLevel", "\xCE\xBCg/m^3", 1.0f},
-    {"formaldehydeMeasurement", "formaldehydeLevel", "ppb", 1.0f},
+    {"formaldehydeMeasurement", "formaldehydeLevel", "ppm", 0.001f},
     {"temperatureMeasurement", "temperature", "C", 0.1f},
     {"relativeHumidityMeasurement", "humidity", "%", 1.0f},
 };
