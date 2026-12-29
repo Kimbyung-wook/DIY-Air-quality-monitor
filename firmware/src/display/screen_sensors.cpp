@@ -115,13 +115,13 @@ int buildSections(const ui::Snapshot& s, Section* out) {
 }
 
 // 14px로 칸(max_w)을 넘으면 끝을 "…"로 (센서가 보낸 시리얼처럼 길이를 모르는 글자, DEC-UI-41: 12로 줄이지 않음)
-void fitLine(lgfx::LGFX_Sprite& c, uint16_t col, int x, int y, const char* s, int max_w) {
+void fitLine(lgfx::LGFX_Sprite& c, Ink col, int x, int y, const char* s, int max_w) {
   char buf[64];
   ui::fitText(buf, sizeof buf, s, 14, max_w);
   text(c, fontLabel(), col, middle_left, x, y, buf);
 }
 
-uint16_t stateColor(ui::SensorState st) {
+Ink stateColor(ui::SensorState st) {
   switch (st) {
     case ui::SensorState::Ok: return kOk;
     case ui::SensorState::Warmup: return kAccent;  // 예열은 경고 색 아님 (DEC-SEN-10)
@@ -195,7 +195,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
       if (warm[0] != '\0') {  // 예열 중: 값·단위 자리에 "예열 2:30" (REQ-SEN-17)
         text(c, fontLabel(), kAccent, middle_right, kStrRight, yy + kRowH / 2, warm);
       } else if (row.str != nullptr) {
-        const uint16_t col = strcmp(row.str, "--") == 0 ? kFaint
+        const Ink col = strcmp(row.str, "--") == 0 ? kFaint
                              : strcmp(row.str, kIgnoredText) == 0 ? kDim
                                                                   : (row.warn ? kWarn : kText);
         text(c, fontLabel(), col, middle_right, link ? kStrRight - 14 : kStrRight, yy + kRowH / 2, row.str);
@@ -286,7 +286,7 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
         return static_cast<int>(a) > static_cast<int>(b) ? a : b;
       };
       const sensors::LineState w = worst(v->sda, v->scl);
-      const uint16_t col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
+      const Ink col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
       char ln[40];
       snprintf(ln, sizeof ln, "SDA %s · SCL %s", lineWord(v->sda), lineWord(v->scl));
       text(c, fontLabel(), col, middle_left, 8, 69, ln);  // 장치 연결 줄 아래 따로, 왼쪽 x 8

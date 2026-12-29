@@ -1,6 +1,6 @@
 // 실제 펌웨어 그리기 코드(src/display)를 PC에서 그려 검사하고 PNG로 저장: pio test -e render
 //
-//  - '버퍼' = 기기와 같은 240×320 8비트 스프라이트, 'LCD' = 240×320 16비트 스프라이트 (패널 메모리 흉내)
+//  - '버퍼' = 기기와 같은 240×320 4비트 16색 팔레트 스프라이트 (screen::createCanvas), 'LCD' = 240×320 16비트 스프라이트 (패널 메모리 흉내)
 //  - 그리는 순서는 main.cpp updateScreen과 같음: drawPage(버퍼) → LCD로 전송 → 상태 바뀜 → beatRefresh(LCD에 바로)
 //  - 바로 그리는 길은 전체 그리기와 색 형식이 달라 따로 틀릴 수 있음 (abe1bef: 붉은 X가 초록, 3d5f682에서 고침)
 //  - 그림: .pio/render/<이름>.png (LCD에 보이는 색, 2배), 한 장 모음 .pio/render/all.png
@@ -23,6 +23,7 @@
 #include <algorithm>
 #include <vector>
 
+#include "../../src/display/ota_box.h"
 #include "../../src/display/screens.h"
 #include "Arduino.h"
 #include "SPI.h"
@@ -61,9 +62,8 @@ struct Device {
   power::VoltageHistory volts;
   bool remote_stop[ui::kSensorCount] = {};  // 원격으로 멈춘 센서
 
-  explicit Device(int depth = 8, const ui::Settings& s = ui::Settings()) : menu(s) {
-    canvas.setColorDepth(depth);
-    canvas.createSprite(W, H);
+  explicit Device(const ui::Settings& s = ui::Settings()) : menu(s) {
+    TEST_ASSERT_TRUE(screen::createCanvas(canvas));
     lcd.setColorDepth(16);
     lcd.createSprite(W, H);
     menu.setScrollContentHeight(screen::sensorsContentHeight());
@@ -202,7 +202,7 @@ struct Device {
   // 전체 그리기 사이: 신호만 LCD에 바로 (updateScreen: beatRefresh)
   void refresh(const States& st) {
     makeScene(st);
-    screen::beatRefresh(lcd, beat(), canvas.getColorDepth() == 8);
+    screen::beatRefresh(lcd, beat());
   }
 
   void tap(int x, int y) { event(touch::EventType::Tap, x, y, 0); }
@@ -306,19 +306,20 @@ std::vector<Screen> beatScreens() {
   return v;
 }
 
-// 팔레트 색(RGB565)이 버퍼를 거쳐 LCD에 나오는 색
-uint16_t onLcd(uint16_t c565, int depth) {
-  lgfx::LGFX_Sprite a, b;
-  a.setColorDepth(depth);
-  a.createSprite(1, 1);
-  b.setColorDepth(16);
-  b.createSprite(1, 1);
-  a.drawPixel(0, 0, c565);
+// 팔레트 번호가 버퍼를 거쳐 LCD에 나오는 색 (LCD에 바로 그리는 screen::lcd565와 따로 구함)
+uint16_t onLcd(screen::Ink ink) {
+  static lgfx::LGFX_Sprite a, b;
+  if (a.getBuffer() == nullptr) {
+    TEST_ASSERT_TRUE(screen::createCanvas(a));
+    b.setColorDepth(16);
+    b.createSprite(W, H);
+  }
+  a.fillScreen(ink);
   a.pushSprite(&b, 0, 0);
-  return static_cast<uint16_t>(b.readPixel(0, 0));
+  return static_cast<uint16_t>(b.readPixel(W - 1, H - 1));
 }
 
-uint16_t paletteOf(Beat b) {
+screen::Ink paletteOf(Beat b) {
   switch (b) {
     case Beat::Idle: return screen::kBeatIdle;
     case Beat::Flash: return screen::kOk;
@@ -354,13 +355,13 @@ int expectAt(Beat b, int dx, int dy, int r) {
   }
 }
 
-void checkCells(const std::vector<uint16_t>& p, const Screen& s, const States& st, int depth, const char* path) {
-  const uint16_t bg = onLcd(screen::kTile, depth);
+void checkCells(const std::vector<uint16_t>& p, const Screen& s, const States& st, const char* path) {
+  const uint16_t bg = onLcd(screen::kTile);
   for (const Cell& c : s.cells) {
     const Beat b = st.b[c.sensor];
-    const uint16_t want = onLcd(paletteOf(b), depth);
+    const uint16_t want = onLcd(paletteOf(b));
     char msg[160];
-    snprintf(msg, sizeof msg, "%s %s %dbit %s cell(%d,%d): palette hue 0x%04X", s.name, path, depth, kBeatNames[static_cast<int>(b)], c.x, c.y, want);
+    snprintf(msg, sizeof msg, "%s %s %s cell(%d,%d): palette hue 0x%04X", s.name, path, kBeatNames[static_cast<int>(b)], c.x, c.y, want);
     TEST_ASSERT_TRUE_MESSAGE(hueOk(b, want), msg);
     for (int dy = -c.r; dy <= c.r; ++dy)
       for (int dx = -c.r; dx <= c.r; ++dx) {
@@ -368,7 +369,7 @@ void checkCells(const std::vector<uint16_t>& p, const Screen& s, const States& s
         const int e = expectAt(b, dx, dy, c.r);
         const bool good = e == 1 ? got == want : e == 0 ? got == bg : (got == want || got == bg);
         if (good) continue;
-        snprintf(msg, sizeof msg, "%s %s %dbit %s cell(%d,%d) at (%+d,%+d): got 0x%04X, color 0x%04X, bg 0x%04X", s.name, path, depth,
+        snprintf(msg, sizeof msg, "%s %s %s cell(%d,%d) at (%+d,%+d): got 0x%04X, color 0x%04X, bg 0x%04X", s.name, path,
                  kBeatNames[static_cast<int>(b)], c.x, c.y, dx, dy, got, want, bg);
         TEST_FAIL_MESSAGE(msg);
       }
@@ -379,23 +380,21 @@ void checkCells(const std::vector<uint16_t>& p, const Screen& s, const States& s
 
 // 전체 그리기: 상태마다 칸 색·모양
 void test_full_draw_colors() {
-  for (int depth : {8, 16})
-    for (const Screen& s : beatScreens()) {
-      Device d(depth, s.settings);
+  for (const Screen& s : beatScreens()) {
+      Device d(s.settings);
       openScreen(d, s);
       for (Beat b : kBeats) {
         d.drawFull(all(b));
         // 온습도 칸은 SHT45가 없으면 다른 출처를 따름: 모두 같은 상태라 모양은 같음
-        checkCells(d.pixels(), s, all(b), depth, "full");
+        checkCells(d.pixels(), s, all(b), "full");
       }
     }
 }
 
 // 상태 a로 전체 그리기 → 상태 b로 부분 갱신: 칸 색·모양이 전체 그리기와 같고(이전 모양 안 남음), 칸 밖은 그대로
 void test_partial_refresh_matches_full_draw() {
-  for (int depth : {8, 16})
-    for (const Screen& s : beatScreens()) {
-      Device d(depth, s.settings);
+  for (const Screen& s : beatScreens()) {
+      Device d(s.settings);
       openScreen(d, s);
       std::vector<uint16_t> full[6];
       for (int b = 0; b < 6; ++b) {
@@ -410,7 +409,7 @@ void test_partial_refresh_matches_full_draw() {
           const std::vector<uint16_t> p = d.pixels();
           char path[40];
           snprintf(path, sizeof path, "refresh %s->", kBeatNames[a]);
-          checkCells(p, s, all(kBeats[b]), depth, path);
+          checkCells(p, s, all(kBeats[b]), path);
           std::vector<bool> in(W * H, false);
           for (const Cell& c : s.cells)
             for (int y = c.y - c.r; y <= c.y + c.r; ++y)
@@ -420,7 +419,7 @@ void test_partial_refresh_matches_full_draw() {
             const bool ok = in[i] ? p[i] == full[b][i] : (p[i] == full[a][i] || p[i] == full[b][i]);
             if (ok) continue;
             char msg[160];
-            snprintf(msg, sizeof msg, "%s %dbit %s->%s pixel (%d,%d): refresh 0x%04X, full draw 0x%04X", s.name, depth, kBeatNames[a],
+            snprintf(msg, sizeof msg, "%s %s->%s pixel (%d,%d): refresh 0x%04X, full draw 0x%04X", s.name, kBeatNames[a],
                      kBeatNames[b], i % W, i / W, p[i], full[b][i]);
             TEST_FAIL_MESSAGE(msg);
           }
@@ -460,28 +459,28 @@ void test_sensors_scroll_refresh() {
 // 센서마다 상태가 달라도 자기 센서 칸만 바뀜 (SCD41만 없음)
 void test_only_changed_sensor_is_redrawn() {
   for (const Screen& s : beatScreens()) {
-    Device d(8, s.settings);
+    Device d(s.settings);
     openScreen(d, s);
     States st = all(Beat::Idle);
     d.drawFull(st);
     st.b[ui::kScd41] = Beat::Missing;
     st.b[ui::kSen68] = Beat::Flash;
     d.refresh(st);
-    checkCells(d.pixels(), s, st, 8, "mixed");
+    checkCells(d.pixels(), s, st, "mixed");
   }
 }
 
 // 센서 값 무시 (사용자 2026-12-27): 없음·오류여도 점은 회색, 부분 갱신으로도 안 바뀜, 화면에 붉은색 없음
 void test_ignored_sensors_are_gray() {
-  const uint16_t red = onLcd(screen::kDanger, 8);
+  const uint16_t red = onLcd(screen::kDanger);
   for (Screen s : beatScreens()) {
     s.settings.ignore_mask = ui::kIgnoreAll;
-    Device d(8, s.settings);
+    Device d(s.settings);
     openScreen(d, s);
     for (Beat b : {Beat::Missing, Beat::Fault, Beat::WarmFlash, Beat::Flash}) {
       d.drawFull(all(b));
       const auto p = d.pixels();
-      checkCells(p, s, all(Beat::Idle), 8, "ignored");
+      checkCells(p, s, all(Beat::Idle), "ignored");
       // I2C 화면의 스캔 응답("응답 없음")은 통신 점검이라 그대로 붉음
       if (s.page != ui::Page::I2cScan) TEST_ASSERT_TRUE_MESSAGE(std::find(p.begin(), p.end(), red) == p.end(), s.name);
       d.refresh(all(Beat::Missing));
@@ -500,7 +499,7 @@ void test_ignored_voltage_never_shows() {
       for (int k = 0; k < 2; ++k) {
         ui::Settings st;
         st.ignore_mask = mask;
-        Device d(8, st);
+        Device d(st);
         if (k) { d.v5 = 2.61f; d.v33 = 4.4f; }  // 유효 범위 안, 경고 기준 밖
         if (it != ui::MenuItem::kCount) d.open(it);
         if (it == ui::MenuItem::Sensors) d.event(touch::EventType::Drag, 120, 200, -1000);
@@ -536,11 +535,11 @@ void test_voltage_row_press_matches_drawing() {
 
 // 무시로 두어도 그래프에 값·선이 나오고, 기준 밑이면 '사용'일 때만 숫자가 주황
 void test_voltage_graph_shows_when_ignored() {
-  const uint16_t warn = onLcd(screen::kWarn, 8), avg = onLcd(screen::kAvg, 8);
+  const uint16_t warn = onLcd(screen::kWarn), avg = onLcd(screen::kAvg);
   for (int used = 0; used < 2; ++used) {
     ui::Settings st;
     st.ignore_mask = used ? 0 : ui::kIgnoreDefault;
-    Device d(8, st);
+    Device d(st);
     d.fillVolts(70, 4540);
     d.openVolt(0);
     d.drawFull(all(Beat::Idle));
@@ -548,6 +547,83 @@ void test_voltage_graph_shows_when_ignored() {
     TEST_ASSERT_TRUE(std::count(p.begin(), p.end(), avg) > 100);
     // 숫자 줄 (y 47~60)
     TEST_ASSERT_EQUAL(used == 1, std::find(p.begin() + 47 * W, p.begin() + 60 * W, warn) != p.begin() + 60 * W);
+  }
+}
+
+// --- 16색 팔레트 (사용자 2026-12-29 "16색으로 제한해주고") ----------------------------------
+
+int channelDiff(uint16_t a, uint16_t b) {  // 565 두 색의 가장 큰 채널 차이 (0~255)
+  const int r = abs((a >> 11) - (b >> 11)) * 255 / 31, g = abs((a >> 5 & 63) - (b >> 5 & 63)) * 255 / 63,
+            l = abs((a & 31) - (b & 31)) * 255 / 31;
+  return std::max(r, std::max(g, l));
+}
+
+// 색 상수가 모두 16칸 안이고, 칸을 같이 쓰는 색도 원래 설계 값과 거의 같음. 버퍼를 거친 색 = LCD에 바로 그리는 색
+void test_palette_fits_16() {
+  using namespace screen;
+  const struct { const char* name; Ink ink; uint16_t design; } k[] = {
+      {"kBg", kBg, 0x0000}, {"kBar", kBar, 0x18E3}, {"kText", kText, 0xF79E}, {"kDim", kDim, 0x8C71}, {"kFaint", kFaint, 0x630C},
+      {"kLine", kLine, 0x39C7}, {"kGrid", kGrid, 0x2124}, {"kTile", kTile, 0x10A2}, {"kTilePress", kTilePress, 0x2945},
+      {"kOk", kOk, 0x5E8B}, {"kWarn", kWarn, 0xFCE3}, {"kDanger", kDanger, 0xFA07}, {"kAccent", kAccent, 0x2BFF},
+      {"kAvg", kAvg, 0x7DBF}, {"kBand", kBand, 0x11CC}, {"kTableHead", kTableHead, 0x0841}, {"kSelFill", kSelFill, 0x19EE},
+      {"kHoldWarn", kHoldWarn, 0x6A02}, {"kHoldAccent", kHoldAccent, 0x1A6F}, {"kBeatIdle", kBeatIdle, 0x4208},
+      {"kBeatWarm", kBeatWarm, 0x11F0}};
+  TEST_ASSERT_EQUAL(16, kInkCount);
+  std::vector<bool> used(kInkCount, false);
+  for (const auto& e : k) {
+    TEST_ASSERT_LESS_THAN_MESSAGE(kInkCount, static_cast<int>(e.ink), e.name);
+    used[e.ink] = true;
+    TEST_ASSERT_LESS_OR_EQUAL_MESSAGE(17, channelDiff(kPalette565[e.ink], e.design), e.name);
+    TEST_ASSERT_EQUAL_HEX16_MESSAGE(lcd565(e.ink), onLcd(e.ink), e.name);
+  }
+  for (int i = 0; i < kInkCount; ++i) {
+    TEST_ASSERT_TRUE_MESSAGE(used[i], "unused palette slot");
+    for (int j = 0; j < i; ++j) TEST_ASSERT_TRUE_MESSAGE(kPalette565[i] != kPalette565[j], "duplicate palette color");
+  }
+  Device d;
+  TEST_ASSERT_EQUAL(4, d.canvas.getColorDepth() & 0xFF);
+  TEST_ASSERT_EQUAL(16, d.canvas.getPaletteCount());
+  TEST_ASSERT_EQUAL(W * H / 2, d.canvas.bufferLength());
+}
+
+// 화면의 모든 점이 팔레트 16색 (pure: 화면 칩 확인 화면은 빌린 세 칸만 순수 빨강·초록·파랑)
+void checkPalette(const std::vector<uint16_t>& p, bool pure, const char* name) {
+  std::vector<uint16_t> ok(screen::kPalette565, screen::kPalette565 + screen::kInkCount);
+  if (pure) {
+    ok[screen::kPureRed] = 0xF800;
+    ok[screen::kPureGreen] = 0x07E0;
+    ok[screen::kPureBlue] = 0x001F;
+  }
+  for (uint16_t c : p)
+    if (std::find(ok.begin(), ok.end(), c) == ok.end()) {
+      char msg[120];
+      snprintf(msg, sizeof msg, "%s: 0x%04X is not in the palette", name, c);
+      TEST_FAIL_MESSAGE(msg);
+    }
+}
+
+// 화면 칩 확인 화면: 네모 셋이 순수 빨강·초록·파랑. 나가면 빌린 칸(평균선·띠·진행 막대)이 원래 색
+void test_pure_rgb_only_on_panel_confirm() {
+  Device d;
+  d.fillVolts(70);
+  d.openVolt(0);
+  d.drawFull(all(Beat::Idle));
+  const auto before = d.pixels();
+  TEST_ASSERT_TRUE(std::count(before.begin(), before.end(), screen::lcd565(screen::kAvg)) > 100);
+  Device p;
+  p.menu.setPanelConfirm(27);
+  TEST_ASSERT_TRUE(p.menu.page() == ui::Page::PanelConfirm);
+  p.drawFull(all(Beat::Idle));
+  const uint16_t want[3] = {0xF800, 0x07E0, 0x001F};
+  for (int i = 0; i < 3; ++i) TEST_ASSERT_EQUAL_HEX16(want[i], p.lcd.readPixel(52 + i * 68, 100));
+  p.tap(L::kPanelKeep.x + 10, L::kPanelKeep.y + 10);
+  p.menu.setPanelConfirm(0);
+  TEST_ASSERT_TRUE(p.menu.page() != ui::Page::PanelConfirm);
+  p.drawFull(all(Beat::Idle));
+  for (int i = 0; i < screen::kInkCount; ++i) {
+    p.canvas.fillScreen(static_cast<uint8_t>(i));
+    p.canvas.pushSprite(&p.lcd, 0, 0);
+    TEST_ASSERT_EQUAL_HEX16(screen::kPalette565[i], p.lcd.readPixel(5, 5));
   }
 }
 
@@ -581,6 +657,7 @@ void makeDir(const char* p) {
 
 void shot(Device& d, const char* name) {
   g_shots.push_back({name, d.pixels()});
+  checkPalette(g_shots.back().px, d.menu.page() == ui::Page::PanelConfirm, name);
   lgfx::LGFX_Sprite big;
   big.setColorDepth(16);
   TEST_ASSERT_NOT_NULL(big.createSprite(W * 2, H * 2));
@@ -592,8 +669,7 @@ void shot(Device& d, const char* name) {
 // I2C 상태/설정 글자 겹침 (사용자 2026-12-26): 장치 연결·복구 한 줄 (0·12·123·1000회), 센서 이름과 가장 긴 오른쪽 글자
 void test_i2c_rows_fit() {
   lgfx::LGFX_Sprite c;
-  c.setColorDepth(8);
-  TEST_ASSERT_NOT_NULL(c.createSprite(W, H));
+  TEST_ASSERT_TRUE(screen::createCanvas(c));
   c.setFont(screen::fontLabel());
   for (uint32_t rec : {0u, 12u, 123u, 999u, 1000u, 54321u}) {
     for (int found = 0; found <= 3; ++found) {
@@ -631,7 +707,7 @@ void test_revert_notice_overlay() {
   const auto boxed = d.pixels();
   TEST_ASSERT_FALSE(plain == boxed);
   // 왼쪽 테두리 (x 14, 상자 가운데 높이) = 경고 주황
-  TEST_ASSERT_EQUAL_HEX16(onLcd(screen::kWarn, 8), d.lcd.readPixel(14, 92 + 75));
+  TEST_ASSERT_EQUAL_HEX16(onLcd(screen::kWarn), d.lcd.readPixel(14, 92 + 75));
   // 상자가 있으면 값 갱신 점을 LCD에 바로 칠하지 않음 (beatRefresh가 상자를 덮지 않게)
   const States now{{Beat::Flash, Beat::Missing, Beat::Idle, Beat::Idle}};
   d.makeScene(now);
@@ -652,7 +728,7 @@ void test_save_png() {
   const struct { const char* suffix; const States& st; } cases[] = {{"", normal}, {"_scd41_missing", now}, {"_warm", warm}, {"_fault", crc}};
   for (const Screen& s : beatScreens())
     for (const auto& k : cases) {
-      Device d(8, s.settings);
+      Device d(s.settings);
       openScreen(d, s);
       if (s.page == ui::Page::Sensors) d.event(touch::EventType::Drag, 120, 200, -200);  // 머리줄 네 개가 다 보이는 자리
       d.drawFull(k.st);
@@ -710,7 +786,7 @@ void test_save_png() {
   {
     ui::Settings st;
     st.ignore_mask = 0;
-    Device d(8, st);
+    Device d(st);
     d.fillVolts(95, 4625);
     d.openVolt(0);
     d.drawFull(normal);
@@ -731,6 +807,50 @@ void test_save_png() {
     d.touch_view.y = r.y + 10;
     d.drawFull(normal);
     shot(d, "sensors_volt_pressed");
+  }
+  // 항목 그래프 (평균선·띠·기준선), 경고 기준 목록·편집
+  {
+    Device d;
+    d.makeScene(normal);
+    float v[hist::kItems];
+    for (int t = 0; t < 1500; ++t) {
+      for (int i = 0; i < hist::kItems; ++i) {
+        const float x = ui::itemValue(d.snap, i);
+        v[i] = i == ui::kCo2 ? 760 + 260 * sinf(t / 140.0f) + 25 * sinf(t * 1.7f) : x;
+      }
+      d.history.add(v, 1000u * (t + 1), 1798160000u + t);
+    }
+    for (int p = 0; p < hist::kPeriodCount; ++p) d.menu.setGraphAvailable(p, static_cast<int>(d.history.size(p)), d.history.pushed(p));
+    const ui::Rect r = L::tileRect(ui::kCo2);
+    d.tap(r.x + 20, r.y + 20);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Graph);
+    d.drawFull(normal);
+    shot(d, "graph_co2");
+  }
+  {
+    Device d;
+    d.open(ui::MenuItem::Thresholds);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::Thresholds);
+    d.drawFull(normal);
+    shot(d, "thresholds");
+    d.tap(120, L::thresholdRow(2).y + 10);
+    TEST_ASSERT_TRUE(d.menu.page() == ui::Page::ThrEdit);
+    d.drawFull(normal);
+    shot(d, "thr_edit");
+  }
+  {
+    Device d;  // 연결 끊김 빗금, 2초 버튼 진행 막대 (주황·파랑)
+    d.makeScene(normal);
+    d.snap.wifi_connected = d.snap.hub_online = false;
+    d.drawSnap();
+    shot(d, "main_link_down");
+    d.open(ui::MenuItem::Token);
+    d.touch_view.down = true;
+    d.touch_view.hold = 0.6f;
+    d.touch_view.x = L::kTokenRegen.x + 5;
+    d.touch_view.y = L::kTokenRegen.y + 5;
+    d.drawFull(normal);
+    shot(d, "token_hold");
   }
   // 측정 설정·화면 칩 (사용자 2026-12-27)
   {
@@ -837,7 +957,7 @@ void test_save_png() {
       ui::Settings st;
       st.st_mode = k.mode;
       st.st_direct_enabled = k.on;
-      Device d(8, st);
+      Device d(st);
       st_mode::Status v;
       v.mode = k.mode;
       v.path = k.path;
@@ -940,7 +1060,7 @@ void test_save_png() {
       static const char* const names[] = {"main_ignored", "main_select_ignored", "sensors_ignored", "sensors_ignored_end", "i2c_ignored",
                                           "info_ignored"};
       st.main_layout = k == 1 ? ui::kLayoutSelect : ui::kLayoutAll;
-      Device d(8, st);
+      Device d(st);
       if (k == 2 || k == 3) d.open(ui::MenuItem::Sensors);
       if (k == 4) d.open(ui::MenuItem::I2cScan);
       if (k == 5) d.open(ui::MenuItem::Info);
@@ -970,7 +1090,7 @@ void test_save_png() {
   for (uint8_t k : {25, 50, 100}) {
     ui::Settings st;
     st.i2c_khz = k;
-    Device d(8, st);
+    Device d(st);
     d.open(ui::MenuItem::I2cScan);
     TEST_ASSERT_TRUE(d.menu.page() == ui::Page::I2cScan);
     d.makeScene(normal);
@@ -981,7 +1101,7 @@ void test_save_png() {
   {
     ui::Settings st;
     st.i2c_khz = 25;
-    Device d(8, st);
+    Device d(st);
     d.open(ui::MenuItem::I2cScan);
     d.makeScene(crc);
     d.i2c.khz = 25;
@@ -1042,6 +1162,17 @@ void test_save_png() {
       estimate(d);
       shot(d, "time_est_info");
     }
+  }
+  // OTA 안내 상자: LCD에 바로 그림 (버퍼 안 거침) → shot이 팔레트 색인지 확인
+  {
+    Device d;
+    d.drawFull(normal);
+    TEST_ASSERT_TRUE(screen::drawOtaBox(d.lcd, screen::OtaPhase::Start, 0));
+    TEST_ASSERT_TRUE(screen::drawOtaBox(d.lcd, screen::OtaPhase::Progress, 40));
+    shot(d, "ota_box_progress");
+    TEST_ASSERT_EQUAL_HEX16(onLcd(screen::kAccent), d.lcd.readPixel(12, 150));  // 테두리
+    TEST_ASSERT_TRUE(screen::drawOtaBox(d.lcd, screen::OtaPhase::Failed, 0, 3));
+    shot(d, "ota_box_failed");
   }
   // OTA 자동 복구 (사용자 2026-12-28): 되돌림 안내 상자 (메인·메뉴 위), 기기 정보 "이전"·"되돌림" 줄
   {
@@ -1200,6 +1331,8 @@ void test_save_png() {
 
 int main() {
   UNITY_BEGIN();
+  RUN_TEST(test_palette_fits_16);
+  RUN_TEST(test_pure_rgb_only_on_panel_confirm);
   RUN_TEST(test_full_draw_colors);
   RUN_TEST(test_partial_refresh_matches_full_draw);
   RUN_TEST(test_sensors_scroll_refresh);

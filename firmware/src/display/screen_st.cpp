@@ -42,7 +42,7 @@ void drawStMode(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
 void drawStDirect(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
   const ui::StView d = ctx.menu->stDirect();
-  const uint16_t col = linkColor(ui::stDirectStatus(d));
+  const Ink col = linkColor(ui::stDirectStatus(d));
   drawHeader(c, "스마트싱스 직결", ctx.menu->backLabel(), ctx.touch);
   // 직결 켬/끔: 허브 연결 화면과 같은 자리·모양 (사용자 2026-12-28)
   text(c, fontLabel(), kDim, middle_left, 12, 38, "직결");

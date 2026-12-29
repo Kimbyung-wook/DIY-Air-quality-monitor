@@ -7,7 +7,7 @@ struct Spot {
   int16_t x, y;
   uint8_t r;
   int8_t sensor;
-  uint16_t bg;
+  Ink bg;
   ui::Beat last;
 };
 constexpr int kMaxSpots = 12;  // 메인 전체 10칸, 센서 값 화면 머리줄 4 + 붙은 머리줄 1, I2C 스캔 3
@@ -15,15 +15,10 @@ Spot g_spots[kMaxSpots];
 int g_n = 0;
 int g_clip0 = 0, g_clip1 = kHeight;
 
-uint8_t to332(uint16_t c) {
-  return static_cast<uint8_t>(((c >> 13) << 5) | (((c >> 8) & 7) << 2) | ((c >> 3) & 3));
-}
-
-// 색의 자료형이 곧 형식: LovyanGFX는 uint8_t = RGB332, uint16_t = RGB565, uint32_t = RGB888로 읽음.
-// 하나로 묶으려고 uint32_t로 넘기면 붉은색이 초록으로 나옴 (abe1bef, 사용자 2026-12-25 "초록색으로 표시")
+// col: 팔레트 번호(Ink) → 그릴 곳의 색. 버퍼는 번호 그대로, LCD는 lcd565 (uint16_t = RGB565).
+// 색의 자료형이 곧 형식이라 (LovyanGFX는 uint8_t = 332, uint16_t = 565, uint32_t = 888) LCD에 번호를 주면 엉뚱한 색 (abe1bef)
 template <typename Gfx, typename Col>
-void paintAs(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, Col col) {
-  static_assert(sizeof(col(bg)) <= sizeof(uint16_t), "색은 uint8_t(332)·uint16_t(565)로만");
+void paint(Gfx& g, int x, int y, int r, Ink bg, ui::Beat b, Col col) {
   // 칸 (2r+1)² 전체를 지움 (X 끝은 원 밖 모서리까지 감)
   g.fillRect(x - r, y - r, 2 * r + 1, 2 * r + 1, col(bg));
   switch (b) {
@@ -56,11 +51,7 @@ void paintAs(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, Col col) {
   }
 }
 
-template <typename Gfx>
-void paint(Gfx& g, int x, int y, int r, uint16_t bg, ui::Beat b, bool depth8) {
-  if (depth8) paintAs(g, x, y, r, bg, b, [](uint16_t c) -> uint8_t { return to332(c); });
-  else paintAs(g, x, y, r, bg, b, [](uint16_t c) -> uint16_t { return c; });
-}
+Ink asIs(Ink i) { return i; }
 
 }  // namespace
 
@@ -76,10 +67,10 @@ ui::Beat beatOf(const BeatView& v, int sensor) {
   return ui::beatJudge(in, v.now_ms, ui::beatPeriodMs(sensor, v.scd41_low_power, v.sht45_period_ms));
 }
 
-void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, uint16_t bg, int sensor) {
+void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, Ink bg, int sensor) {
   if (v.updated_ms == nullptr || sensor < 0) return;
   const ui::Beat b = beatOf(v, sensor);
-  paint(c, x, y, r, bg, b, false);  // 버퍼에는 RGB565로 (8비트 버퍼면 LovyanGFX가 바꿈)
+  paint(c, x, y, r, bg, b, asIs);
   if (y - r < g_clip0 || y + r >= g_clip1 || g_n >= kMaxSpots) return;  // 반쯤 가려진 점은 안 적음
   g_spots[g_n++] = {static_cast<int16_t>(x), static_cast<int16_t>(y), static_cast<uint8_t>(r), static_cast<int8_t>(sensor), bg, b};
 }
@@ -102,7 +93,7 @@ void beatForgetRows(int y0, int y1) {
   g_n = k;
 }
 
-void beatRefresh(lgfx::LovyanGFX& dst, const BeatView& v, bool depth8) {
+void beatRefresh(lgfx::LovyanGFX& dst, const BeatView& v) {
   bool started = false;
   for (int i = 0; i < g_n; ++i) {
     Spot& s = g_spots[i];
@@ -112,7 +103,7 @@ void beatRefresh(lgfx::LovyanGFX& dst, const BeatView& v, bool depth8) {
       dst.startWrite();
       started = true;
     }
-    paint(dst, s.x, s.y, s.r, s.bg, b, depth8);
+    paint(dst, s.x, s.y, s.r, s.bg, b, lcd565);
     s.last = b;
   }
   if (started) dst.endWrite();

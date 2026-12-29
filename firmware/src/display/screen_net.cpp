@@ -65,7 +65,7 @@ void drawWifi(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   text(c, fontLabel(), kDim, middle_left, 12, 38, "Wi-Fi");
   if (s.wifi_connected) snprintf(buf, sizeof buf, "%d dBm", s.wifi_rssi);
   else snprintf(buf, sizeof buf, "--");
-  const struct { const char* k; const char* v; uint16_t col; } rows[] = {
+  const struct { const char* k; const char* v; Ink col; } rows[] = {
       {"상태", ui::wifiStatusText(wifiLink(ctx)), linkColor(wifiLink(ctx))},
       {"SSID", ssid[0] ? ssid : "--", kText},
       {"IP", s.ip, kText},
@@ -126,7 +126,7 @@ void drawToken(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     char hs[48];
     const ui::LinkStatus st = hubLink(ctx);
     snprintf(hs, sizeof hs, "허브 %s", ui::hubStatusText(st, wifi_on));
-    const uint16_t col = linkColor(st);
+    const Ink col = linkColor(st);
     c.drawRoundRect(box.x, box.y, box.w, box.h, 5, st == ui::LinkStatus::Off ? kLine : col);
     text(c, fontLabel(), col, middle_center, kWidth / 2, box.y + box.h / 2, hs);
   } else if (ctx.pair_seconds > 0) {

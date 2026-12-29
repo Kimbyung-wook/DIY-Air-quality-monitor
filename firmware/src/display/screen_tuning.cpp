@@ -42,7 +42,7 @@ void drawTuning(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), fixed ? kFaint : kText, middle_left, 12, r.y + r.h / 2, ui::tuneRowLabel(i));
     char v[24];
     ui::formatTuneValue(v, sizeof v, t, fast, row);
-    const uint16_t col = fixed ? kFaint : (ui::tuneChanged(t, fast, row) ? kAccent : kText);  // 바꾼 값은 파랑
+    const Ink col = fixed ? kFaint : (ui::tuneChanged(t, fast, row) ? kAccent : kText);  // 바꾼 값은 파랑
     if (stepper) {
       const ui::Rect minus = shifted(L::tuneMinus(i), scroll), plus = shifted(L::tunePlus(i), scroll);
       drawButton(c, minus, "-", touch);
@@ -90,7 +90,7 @@ void drawPanelConfirm(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   drawHeader(c, "화면 칩", nullptr, ctx.touch);
   pillText(c, fontMid(), kText, middle_center, kWidth / 2, 56, "이 화면이 잘 보이나요?");
   // 색으로 확인: 반전이 틀리면 바탕이 희고 네모 색이 다름
-  static const struct { uint16_t col; const char* name; } k[3] = {{0xF800, "빨강"}, {0x07E0, "초록"}, {0x001F, "파랑"}};
+  static const struct { Ink col; const char* name; } k[3] = {{kPureRed, "빨강"}, {kPureGreen, "초록"}, {kPureBlue, "파랑"}};
   for (int i = 0; i < 3; ++i) {
     c.fillRect(24 + i * 68, 84, 56, 34, k[i].col);
     text(c, fontLabel(), kText, middle_center, 52 + i * 68, 130, k[i].name);

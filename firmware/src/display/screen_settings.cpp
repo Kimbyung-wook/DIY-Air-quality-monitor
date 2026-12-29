@@ -88,7 +88,7 @@ void drawThrEdit(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   for (int blk = 0; blk < 2; ++blk) {
     const bool danger = blk == 1;
     const int y = danger ? L::kThrDangerY : L::kThrWarnY;
-    const uint16_t col = danger ? kDanger : kWarn;
+    const Ink col = danger ? kDanger : kWarn;
     pillText(c, fontLabel(), col, middle_left, 8, y + 15, danger ? "위험" : "경고");  // 단계 색 알약 (DEC-UI-42)
     if (range) text(c, fontMid(), kDim, middle_center, 138, y + 15, "~");
     for (int j = 0; j < (range ? 2 : 1); ++j) {

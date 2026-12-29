@@ -987,7 +987,7 @@ void updateScreen(uint32_t now) {
     g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
   } else if (g_canvas_ok) {
     // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)
-    screen::beatRefresh(g_lcd, beatView(millis()), g_canvas.getColorDepth() == 8);
+    screen::beatRefresh(g_lcd, beatView(millis()));
   }
 }
 
@@ -1014,28 +1014,10 @@ void setup() {
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
-#if defined(AQ_NO_CANVAS) && AQ_NO_CANVAS
-  // 실험 (사용자 2026-12-28 "기능시험에 불필요한 것은 제외해볼까?"): 화면 버퍼 76.8KB를 잡지 않음 → 안내 문구만
-  g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(screen::fontLabel());
-  g_lcd.setTextDatum(lgfx::middle_center);
-  g_lcd.drawString("SmartThings SDK", screen::kWidth / 2, screen::kHeight / 2 - 24);
-  g_lcd.drawString("시험 중", screen::kWidth / 2, screen::kHeight / 2);
-  g_lcd.drawString("웹 화면에서 확인", screen::kWidth / 2, screen::kHeight / 2 + 24);
-  Serial.println("[tft] 화면 버퍼 안 씀 (AQ_NO_CANVAS)");
-#else
-  // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 16비트 색(240×320×2 = 150KB)은 PSRAM 있는 보드(옛 S3)만
-  g_canvas.setPsram(true);
-  g_canvas.setColorDepth(16);
-  g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
-  if (!g_canvas_ok) {
-    // PSRAM 없는 본 보드(NodeMCU-32S, DEC-HW-14): 내부 RAM에 150KB 연속 블록이 없음 → 8비트 색(77KB)으로
-    g_canvas.setPsram(false);
-    g_canvas.setColorDepth(8);
-    g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
-    Serial.printf("[tft] PSRAM 화면 버퍼 실패 → 8비트 버퍼 %s\n", g_canvas_ok ? "사용" : "도 실패 (화면 안 그림)");
-  }
-#endif
+  // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 4비트 16색 팔레트 38.4KB (사용자 2026-12-29 "16색으로 제한해주고",
+  // 전에는 본 보드 8비트 76.8KB, 옛 S3 16비트 PSRAM). 색 상수가 팔레트 번호라 두 보드가 같은 버퍼를 씀 (draw_util.h)
+  g_canvas_ok = screen::createCanvas(g_canvas);
+  Serial.printf("[tft] 4비트 16색 화면 버퍼 %s\n", g_canvas_ok ? "사용" : "실패 (화면 안 그림)");
 
   delay(300);
   Serial.printf("[aqmon] %s, 리셋 %s (%lu번째 부팅, 저전압 %lu, 워치독 %lu)\n", AQ_FW_VERSION,

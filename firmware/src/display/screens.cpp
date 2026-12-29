@@ -66,7 +66,7 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ctx.menu->itemLabel(item));
 
     char right[24] = ">";
-    uint16_t rc = kDim;
+    Ink rc = kDim;
     if (item == ui::MenuItem::Token && ctx.menu->stMode() != ui::kStModeHub) {
       // 자동: 지금 쓰는 길까지, 직결: 등록·시각이 모자란 것까지 (사용자 2026-12-28)
       const ui::StView d = ctx.menu->stDirect();
@@ -241,7 +241,7 @@ ui::LinkStatus hubLink(const PageContext& ctx) {
   return ui::hubLinkStatus(st.hub_enabled, ctx.hub_registered, st.wifi_enabled, ctx.snapshot->hub_online, g_hub_waiting);
 }
 
-uint16_t linkColor(ui::LinkStatus st) {
+Ink linkColor(ui::LinkStatus st) {
   switch (st) {
     case ui::LinkStatus::On: return kAccent;
     case ui::LinkStatus::NeedsSetup:
@@ -252,6 +252,7 @@ uint16_t linkColor(ui::LinkStatus st) {
 }
 
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  setPalette(c, ctx.menu->page() == ui::Page::PanelConfirm);  // 다른 화면으로 가면 저절로 원래 색
   updateLinkWait(ctx);
   beatReset();  // 값 갱신 점 자리 (이 그리기에서 다시 적음)
   if (ctx.menu->page() != ui::Page::Main) c.fillScreen(kBg);

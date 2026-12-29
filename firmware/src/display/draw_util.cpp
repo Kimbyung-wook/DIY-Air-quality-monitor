@@ -7,10 +7,29 @@ namespace screen {
 
 namespace L = ui::layout;
 
+void setPalette(lgfx::LGFX_Sprite& c, bool pure_rgb) {
+  for (int i = 0; i < kInkCount; ++i) c.setPaletteColor(i, kPalette565[i]);
+  if (!pure_rgb) return;
+  c.setPaletteColor(kPureRed, static_cast<uint16_t>(0xF800));
+  c.setPaletteColor(kPureGreen, static_cast<uint16_t>(0x07E0));
+  c.setPaletteColor(kPureBlue, static_cast<uint16_t>(0x001F));
+}
+
+bool createCanvas(lgfx::LGFX_Sprite& c) {
+  c.setColorDepth(lgfx::palette_4bit);
+  if (c.createSprite(kWidth, kHeight) == nullptr) return false;
+  if (!c.hasPalette()) {  // 팔레트 48바이트를 못 잡음: 색을 못 정하므로 버퍼도 안 씀
+    c.deleteSprite();
+    return false;
+  }
+  setPalette(c, false);
+  return true;
+}
+
 void drawButton(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const TouchView& t,
                 const ButtonStyle& st) {
   const bool on = t.on(r);
-  const uint16_t fill = on ? (st.press_fill ? st.press_fill : kTilePress) : st.fill;
+  const Ink fill = on ? (st.press_fill ? st.press_fill : kTilePress) : st.fill;
   if (fill != 0) c.fillRoundRect(r.x, r.y, r.w, r.h, 5, fill);
   c.drawRoundRect(r.x, r.y, r.w, r.h, 5, st.stroke);
   if (st.hold && on && t.hold > 0.0f) {  // 2초 누름 진행 막대 (버튼 안을 왼쪽부터 채움)
@@ -45,7 +64,7 @@ PillBox pillBox(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s) {
 
 int pillWidth(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s) { return pillBox(c, f, s).w; }
 
-int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t box, lgfx::textdatum_t d, int x, int y,
+int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, Ink box, lgfx::textdatum_t d, int x, int y,
              const char* s) {
   const PillBox b = pillBox(c, f, s);
   const int h_align = d & 3;  // 0 left, 1 center, 2 right
@@ -75,7 +94,7 @@ void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, 
 }
 
 void drawEntryRow(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const char* right,
-                  uint16_t right_color, const TouchView& t) {
+                  Ink right_color, const TouchView& t) {
   c.fillRoundRect(r.x + 4, r.y + 2, r.w - 8, r.h - 4, 4, t.on(r) ? kTilePress : kTile);
   text(c, fontMid(), kText, lgfx::middle_left, 12, r.y + r.h / 2, label);  // 16 (사용자 2026-12-05)
   text(c, fontMid(), right_color, lgfx::middle_right, kWidth - 10, r.y + r.h / 2, right);

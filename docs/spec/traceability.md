@@ -9,12 +9,12 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인, 2026-12-29 REQ-NET-23 더함 (구현 · 시험 통과 · 실물 부분 확인) → 전체 226 = 유효 201 + 폐기 25).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
-| 실물 부분 확인 | 29 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 15 |
+| 실물 부분 확인 | 30 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 16 |
 | 실물 미확인 | 108 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 14 |
 | 설계 | 36 | 설계 초안 5: 4, 설계 17, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
@@ -32,7 +32,7 @@
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 19 | 0 | 0 | 3 |
 | [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 43 | 0 | 0 | 0 | 14 |
-| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 4 | 16 | 0 | 0 | 0 | 0 |
+| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 5 | 16 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 2 | 7 | 0 | 0 | 0 | 4 |
@@ -96,7 +96,7 @@
 | REQ-SYS-04 | DES-SYS-01, DES-NET-05 | DEC-NET-02 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
-| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0 2026-12-25, SEN68·SHT45·ZE07 20시간 14분 오류 0 2026-12-26, SCD41 빠짐)[^sys-07] |
+| REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0 2026-12-25, SEN68·SHT45·ZE07 20시간 14분 오류 0 2026-12-26, SCD41 빠짐, **네 센서 손 케이스 조립 상태 65.7시간 연속·센서 통신 오류 0 2026-12-26~29** — 기준 대조: 가동시간 끊김 없음 충족, 메모리 여유 감소 없음은 최소값 68.3KB만 있고 추세 미확인 → 부분 유지)[^sys-07] |
 | REQ-SYS-08 | DES-SYS-03 | — | src/main.cpp (task_wdt) | H | VER-SYS-08 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-09 | DES-SYS-03 | — | src/main.cpp, lib/api | test_api | VER-SYS-09 (T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-10 | DES-UI-06 | DEC-NET-02 | lib/settings (`tz_offset_min`), lib/ui/ui_logic (`localMinuteOfDay`, `formatLocalClockTz`), lib/api, src/display/screen_info.cpp (기기 정보 현지 시각) | test_ui (test_local_minute_of_day_and_tz, test_format_local_clock_with_tz), test_settings, test_api (test_settings_sleep_tz_fan_clean) | VER-SYS-10 (T) | 구현 · 실물 미확인[^sys-10] |
@@ -295,6 +295,7 @@
 | REQ-NET-20 | DES-NET-05, DES-NET-03, DES-DATA-03 | DEC-NET-11 | lib/net_logic (`ClockKeeper::fromSaved`·`resume`, `ClockSaver`, `savedEpochUsable`, `buildDateEpoch`, `ClockSource::Estimated`), lib/api (`time_estimated`), lib/evlog (`clock` arg 2), src/net (NVS `aqclock/last`, RTC 메모리 출처), src/display (흐린 색·"~"), lib/history (`epochConfirmed`) (adc216c) | test_net, test_api, test_ui, test_history, test_render (`time_est_*`) | VER-NET-20 (T·H) | 구현 · 시험 통과 · 실물 미확인 (adc216c, 기기 업로드 전) |
 | REQ-NET-21 | DES-NET-09, DES-NET-03 | DEC-NET-12 | firmware/web/view.html (원본), tools/web_gen.py·pio_web_gen.py, lib/web_view (생성), lib/net_logic (`pageFor`, `buildViewHead`, 빈 연결 판정), lib/api (`viewer`), src/net/net.cpp (`sendView`, `Server::dropIdle`) (181a360·9fae335·791c546, 합침 3638cfa) | test_web, test_net, test_api, 그림 docs/ui/web_*.png (가짜 서버 tools/web_fake.py) | VER-NET-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 (기기 업로드 전) |
 | REQ-NET-22 | DES-NET-10, DES-NET-03 | DEC-NET-13 | lib/ota_guard (`Gate`, `wifiEvidence`, `memoryOk`, `Record`·`onBoot`·`onConfirm`), src/app/ota_guard_ctl (`verifyRollbackLater`, esp_timer, NVS `aqota`), lib/api (`ota`), lib/evlog (`Kind::Ota`), src/display/screen_info·screens (안내 상자) (f145248, 합침 b829bbd) | test_ota_guard, test_api, test_evlog, test_render | VER-NET-22 (T·H): OTA 뒤 60초 확정·3분 복귀·`reverted` 기록 — 확인 (2026-12-28 aqmon-f9d0). 화면 안내 상자·한 번만·공유기 없는 곳에서 확정·ST7789 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 0.4.1-f145, [측정](../measurements/2026-12-28-ota-guard-device.md), ~~실물 미확인~~) |
+| REQ-NET-23 | DES-NET-11, DES-NET-05, DES-NET-03 | DEC-NET-14 | lib/clock_drift (`Learner`, `Learned`, `SegmentView`), src/app/clock_drift_ctl (NVS `aqdrift`, adjtime), src/app/api_backend (`onHubTime`), lib/api (`clock`, 빨리 배우기 `hub_registered`) (ca8977e·ac9b665, 합침 621daa8) | test_clock_drift, test_api | VER-NET-23 (T·H): 배운 값 ↔ NTP 실측 — 확인 (2026-12-29 aqmon-f9d0). 오프라인 여러 날·전원을 껐다 켠 뒤 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 0.4.1-ac9b, [측정](../measurements/2026-12-29-clock-drift.md)) |
 
 ## 7. 보안 (SEC)
 
@@ -422,7 +423,7 @@
 [^st-19]: 2026-12-08, Hub v3, 측정기 꺼진 상태로 앱 주변 기기 검색 → 새 기기 0개, logcat `기기 추가 안 함` (VERIFY_LOG)
 [^st-20]: 2026-12-25, Hub v3·aqmon-2d70, 드라이버 8a4651b. 그대로인 CO 0.5·NOx 1이 09:20:16, 09:25:15에 다시 기록됨 (PM 확인, VERIFY_LOG)
 [^st-21]: 2026-12-25, Hub v3·aqmon-2d70 (SCD41 뺀 상태), 드라이버 0830b3d 09:25 설치 → 10:35 SmartThings CLI 조회: capability 목록에 carbonDioxideMeasurement 없음, 나머지는 남고 10:35:42까지 갱신 (PM 확인). 미확인: SCD41을 다시 연결했을 때 칸이 돌아오는지, 프로필이 바뀐 뒤 설정값·자동화 유지, 숨겨진 정확한 시각
-[^sys-07]: SCD41이 빠진 부분 시험 두 번. ① 12-24~25 SEN68·ZE07, 23시간 52분 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md) ② 12-25~26 SEN68·SHT45·ZE07, 0.4.1-3d5f, 20시간 14분 (SCD41을 끼려고 전원을 꺼 24시간 못 채움) [2026-12-26-power-soak-report.md](../measurements/2026-12-26-power-soak-report.md). 다시 켤 때 워치독 재시작 1회 (부팅 79, 원인 미확인). 네 센서 24시간 시험은 남음 (~~SHT45 더한 시험 12-25 09:40부터 진행 중~~)
+[^sys-07]: SCD41이 빠진 부분 시험 두 번. ① 12-24~25 SEN68·ZE07, 23시간 52분 [2026-12-25-soak-24h.md](../measurements/2026-12-25-soak-24h.md) ② 12-25~26 SEN68·SHT45·ZE07, 0.4.1-3d5f, 20시간 14분 (SCD41을 끼려고 전원을 꺼 24시간 못 채움) [2026-12-26-power-soak-report.md](../measurements/2026-12-26-power-soak-report.md). 다시 켤 때 워치독 재시작 1회 (부팅 79, 원인 미확인). ~~네 센서 24시간 시험은 남음~~ (~~SHT45 더한 시험 12-25 09:40부터 진행 중~~) ③ 12-26 14:57~12-29 08:37 네 센서 (SCD41 포함) 손 케이스 조립 상태 aqmon-2d70 0.4.1-5a7d, **65.7시간** 연속, 센서 통신 오류·센서 재시작·SDA/SCL 이상 0, 워치독·저전압 재시작 없음, 최소 여유 메모리 68.3KB, Wi-Fi 끊김 3번 (핫스팟 거리 추정) [2026-12-29-handcase-log.md](../measurements/2026-12-29-handcase-log.md). 기준 (가동시간 끊김 없음·메모리 여유 감소 없음) 대조: 가동시간은 충족, 메모리는 추세 기록이 없어 판단 못 함 → 통과로 바꾸려면 `free_heap` 추세 (시작 ↔ 끝) 확인 또는 사용자 판단
 [^ui-68]: 2026-12-25, `aqmon-2d70` fw 0.4.1-955b, 이번 화면 ST7789 (`env:esp32_st7789_ota`)만. 사용자 "번쩍임은 없어졌어." 이전 화면 ILI9341 (`env:esp32*`)은 미확인.
 [^ui-64]: 2026-12-25 11:57, `aqmon-2d70` fw 0.4.1-955b, 사용자가 메뉴 재부팅 2회 "재부팅 내가 2회 수행했어. 디스플레이 확인하려구" 기록 `reset_reason` software. OTA 중 막음은 기기에서 안 해 봄 (native 시험만).
 [^ui-66]: 2026-12-25, `aqmon-2d70` fw 0.4.1-3d5f (ST7789). 새 모양 (abe1bef: 없음 붉은 X, 오류 붉은 !, 예열·초기화 속 빈 파란 원, 새 값 초록 점, 대기 회색 점), 색이 뒤바뀌던 버그 (붉은 X가 초록, 초록 점이 청록) 3d5f682에서 고친 뒤 사용자 "화면 잘 되는 것을 확인했어" 붉은 !는 기기에서 아직 못 봄. ILI9341 미확인.
