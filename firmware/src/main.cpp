@@ -20,8 +20,6 @@
 #include <WiFi.h>
 #include <esp_heap_caps.h>
 #include <esp_system.h>
-#include <soc/soc_memory_layout.h>  // esp_ptr_executable (그래프 점 버퍼가 IRAM에 잡혔는지)
-#include <new>
 
 #include "alert.h"
 #include "backlight_ramp.h"
@@ -34,7 +32,9 @@
 #include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
 #include "app/st_port_glue.h"  // SDK port 층: 직결 빌드 AQ_ST_DIRECT에서만 내용 있음
 #include "app/net_host.h"
+#include "app/parts.h"
 #include "app/settings_ctl.h"
+#include "app/snapshot_ctl.h"
 #include "app/tft_ctl.h"
 #include "app/uncorrected.h"
 #include "board.h"
@@ -65,9 +65,6 @@
 #include "touch_gesture.h"
 #include "ui_logic.h"
 
-#ifndef AQ_DEMO_VALUES
-#define AQ_DEMO_VALUES 0
-#endif
 #ifndef AQ_BRINGUP_ALWAYS_ON
 #define AQ_BRINGUP_ALWAYS_ON 0
 #endif
@@ -96,18 +93,12 @@ constexpr uint32_t kRedrawMs = 1000;
 constexpr uint32_t kPressedRedrawMs = 50;  // 누르는 중: 눌림 색·2초 진행 막대
 constexpr uint32_t kTouchPollMs = 10;
 constexpr uint32_t kBootHoldMs = 2000;
-constexpr uint32_t kSnapshotMs = 1000;  // 스냅샷을 새로 만드는 주기 (기록 표본·화면 갱신과 같은 1초, D7)
 
 AqDisplay g_lcd;
 lgfx::LGFX_Sprite g_canvas(&g_lcd);
 bool g_canvas_ok = false;
 // OTA 되돌림 안내 (사용자 2026-12-28): 되돌아온 뒤 첫 부팅에 한 번, 누르면 닫힘. nullptr = 없음
 const char* g_revert_notice = nullptr;
-
-// 센서 허브: setup()이 맨 먼저 만든다 (sensors::setupSensors의 정적 객체, 다시 바뀌지 않음).
-// loop·API·화면 그리기는 모두 setup 뒤에만 돌므로 hub()는 항상 유효 → null 검사 없음
-sensors::SensorHub* g_hub_ptr = nullptr;
-sensors::SensorHub& hub() { return *g_hub_ptr; }
 
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old);
 app::SettingsCtl g_settings(onConfigChanged);  // 설정의 유일한 주인 (src/app/settings_ctl.h)
@@ -119,27 +110,6 @@ bool g_swallow = false;  // 화면을 켜는 데 쓴 누름: 손을 뗄 때까�
 
 ui::Menu g_menu;
 ui::ScreenPower g_screen;
-ui::LevelTracker g_levels;
-hist::Recorder* g_rec = nullptr;
-
-// 그래프 점 버퍼 할당 (0.3.2, OTA 실패 원인): ESP32(클래식)는 IRAM 남는 곳이 32비트 접근 전용 힙으로 잡힘.
-// ESP.getFreeHeap()(MALLOC_CAP_INTERNAL)은 이 IRAM까지 세므로 여유가 커 보이지만 malloc(8비트)은 못 씀.
-// 0.3.1은 점 버퍼 80KB가 일반 RAM에 있어 8비트 힙이 모자라 Updater 4KB malloc·lwIP 송신이 실패함
-// → 점 버퍼(Tier는 uint32 읽기·쓰기만)를 MALLOC_CAP_32BIT로 잡아 IRAM 먼저, 없으면 일반 RAM
-size_t g_tier_iram_bytes = 0, g_tier_dram_bytes = 0, g_tier_fail = 0;
-void* tierAllocIramFirst(size_t bytes) {
-  void* p = heap_caps_malloc(bytes, MALLOC_CAP_32BIT);
-  if (p == nullptr) p = heap_caps_malloc(bytes, MALLOC_CAP_8BIT);
-  if (p == nullptr) {
-    ++g_tier_fail;
-  } else if (esp_ptr_executable(p)) {  // IRAM 주소
-    g_tier_iram_bytes += bytes;
-  } else {
-    g_tier_dram_bytes += bytes;
-  }
-  return p;
-}
-uint32_t g_last_sample_ms = 0;
 
 power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
 power::VoltageHistory g_volts;  // 전압 그래프 (약 4.1KB, RAM만). 무시 설정과 상관없이 모음
@@ -150,7 +120,12 @@ screen::InfoView g_info;
 
 app::EvlogCtl g_evlog;  // 점검 기록 (src/app/evlog_ctl.h, 사용자 2026-12-26)
 ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120초) 안 (DES-NET-07, DEC-NET-05)
-bool g_frc_seen_running = false;
+
+// app 모듈이 쓰는 객체 묶음 (app/parts.h). 센서 허브는 setup이 맨 먼저 만든다 (sensors::setupSensors의 정적 객체,
+// 다시 바뀌지 않음). loop·API·화면 그리기는 모두 setup 뒤에만 돌므로 hub()는 항상 유효 → null 검사 없음
+app::Parts g_parts{&g_lcd,    &g_canvas, &g_settings, nullptr, &g_menu, &g_screen,     &g_evlog,
+                   &g_hub_link, &g_v5,  &g_v33,      &g_volts, &g_volt_raw, &g_boot, AQ_FW_VERSION};
+sensors::SensorHub& hub() { return *g_parts.hub; }
 
 bool g_panel_awake = true;
 ui::BacklightRamp g_ramp;  // 켤 때 새 화면을 보낸 뒤 백라이트 (번쩍임 없게, 사용자 2026-12-25)
@@ -165,109 +140,6 @@ uint32_t g_ota_fail_ms = 0;
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
 bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
-
-// --- 스냅샷 ------------------------------------------------------------------------
-
-void fillDemo(ui::Snapshot& s) {
-  // 응답 없는 센서 자리에만 (화면 배치 확인용)
-  if (s.sensors[ui::kSen68] == ui::SensorState::Missing && !s.sensorIgnored(ui::kSen68)) {
-    s.pm1 = 3.2f; s.pm25 = 5.1f; s.pm4 = 6.0f; s.pm10 = 6.8f;
-    s.voc_index = 102; s.nox_index = 1; s.hcho_ppb = 12.5f;
-    s.demo = true;
-  }
-  if (s.sensors[ui::kScd41] == ui::SensorState::Missing && !s.sensorIgnored(ui::kScd41)) { s.co2_ppm = 612; s.demo = true; }
-  // 온습도는 대표 값이 없을 때만 (SHT45가 없어도 SEN68·SCD41 대체 값이 있으면 그것을 보임, REQ-SEN-03)
-  if (s.temp_source == ui::TempSource::None && !s.sensorIgnored(ui::kSht45)) { s.temp_c = 23.4f; s.rh = 42.3f; s.demo = true; }
-  if (s.sensors[ui::kZe07] == ui::SensorState::Missing && !s.sensorIgnored(ui::kZe07)) { s.co_ppm = 0.4f; s.demo = true; }
-}
-
-sysstat::MinMaxWindow g_heap24;  // 여유 힙 최근 24시간 최소·최대 (B9 0.3.1, collect에서 표본)
-
-bridge::Uncorrected g_uncorrected;  // 보정 전 값 (app::uncorrected, collect가 채움)
-
-}  // namespace
-
-const bridge::Uncorrected& app::uncorrected() { return g_uncorrected; }
-
-namespace {
-
-// 실제 값 스냅샷 (데모 값·AP 비밀번호 없음 = API·기록용). 만드는 곳은 refreshSnapshot 하나뿐
-ui::Snapshot collect(uint32_t now) {
-  ui::Snapshot s;
-  const uint8_t ignore = g_settings.config().ui.ignore_mask;
-  // 보정 오프셋은 여기 한 곳 (0.4.2): 이 스냅샷을 화면·API·그래프·허브·경고가 같이 씀. 드라이버 값은 보정 전 그대로
-  sensors::Readings r = hub().readings();
-  bridge::applyOffsets(&r, bridge::offsetsOf(g_settings.config()), &g_uncorrected);
-  g_uncorrected.v5 = g_v5.rawValue();
-  g_uncorrected.v3v3_sensor = g_v33.rawValue();
-  bridge::fillSnapshot(r, &s, g_settings.config().ui.temp_source_mode, ignore);  // 온습도 출처 (REQ-SEN-03)
-  bridge::applyWarmup(r, &s, now);  // 예열 중 값은 NAN + 남은 시간 (REQ-SEN-17)
-  bridge::applyVocMean(r, &s, now);  // 센서 값 화면 VOC 원시값 이동평균 (사용자 2026-12-25)
-  s.v5 = g_v5.value();
-  s.v5_min = g_v5.min();
-  s.v5_max = g_v5.max();
-  s.v3v3_sensor = g_v33.value();
-  s.v3v3_min = g_v33.min();
-  s.v3v3_max = g_v33.max();
-  s.v5_pin_mv = g_v5.pinMv();
-  s.v3v3_pin_mv = g_v33.pinMv();
-  bridge::applyIgnore(ignore, &s);  // 센서 값 무시: 측정값을 모두 채운 뒤 (화면·기록·경고·API가 이 스냅샷만 봄)
-  const netio::Status& ns = netio::status();
-  s.wifi_connected = ns.connected;
-  s.wifi_rssi = ns.rssi;
-  snprintf(s.ip, sizeof s.ip, "%s", ns.ip);
-  snprintf(s.ssid, sizeof s.ssid, "%s", ns.ssid);
-  snprintf(s.mac, sizeof s.mac, "%s", ns.mac);
-  s.ap_active = ns.ap_active;
-  snprintf(s.ap_name, sizeof s.ap_name, "%s", ns.ap_name);
-  s.ap_secret_visible = ns.ap_secret_visible;
-  s.ap_secret_seconds = ns.ap_secret_seconds;
-  s.ap_seconds_left = ns.ap_seconds_left;
-  s.time_synced = ns.time_synced;
-  s.time_estimated = ns.time_estimated;
-  s.epoch = ns.epoch;
-  s.time_from_hub = ns.epoch != 0 && netio::clockSource() == net::ClockSource::Hub;  // 시각 설정 화면 안내
-  g_evlog.fill(&s, now);  // 점검 기록 log_*
-  // 허브 연결 끔(B11)이면 오프라인 (허브 요청은 API가 거부하지만 마지막 폴링 뒤 120초 동안 online으로 남지 않게)
-  s.hub_online = cfg::hubActive(g_settings.config()) && g_hub_link.online(now);
-  s.uptime_s = now / 1000;
-  s.panel = ui::panelName(g_lcd.selectedPanel());
-  s.fw_version = AQ_FW_VERSION;
-  // 여유 RAM = 8비트 힙 (0.3.2): malloc·Wi-Fi·lwIP·OTA가 쓰는 내부 RAM. ESP.getFreeHeap()(MALLOC_CAP_INTERNAL)은
-  // IRAM 32비트 전용 힙까지 세서 실제 여유보다 큼 (0.3.1 OTA 실패 때 free_heap 49KB인데 4KB malloc 실패)
-  s.free_heap = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  s.heap_total = heap_caps_get_total_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  // 여유 힙 24시간 최소·최대 (B9 0.3.1): 스냅샷마다(1초) 표본 → 1시간 칸 24개
-  g_heap24.add(s.free_heap, now);
-  s.free_heap_min_24h = g_heap24.min();
-  s.free_heap_max_24h = g_heap24.max();
-  s.free_psram = ESP.getFreePsram();
-  return s;
-}
-
-// 스냅샷은 1초에 한 번만 만들어 기록·경고 단계·화면·API가 같이 쓴다 (D7).
-// force = 바로 새로 (기록 표본, 누르는 중이 아닐 때 상태가 바뀌어 다시 그릴 때)
-ui::Snapshot g_snap;
-uint32_t g_snap_ms = 0;
-bool g_snap_valid = false;
-
-const ui::Snapshot& refreshSnapshot(uint32_t now, bool force) {
-  if (force || !g_snap_valid || now - g_snap_ms >= kSnapshotMs) {
-    g_snap = collect(now);
-    g_snap_ms = now;
-    g_snap_valid = true;
-    g_menu.setDeviceStatus(g_snap, g_settings.config().tz_offset_min);  // 시각·점검 기록 메뉴 상태
-  }
-  return g_snap;
-}
-
-// 화면용 = 실제 값 + 데모 값(응답 없는 센서 자리, AQ_DEMO_VALUES) + 설정 모드 AP 비밀번호 (화면에만, API에는 안 나감)
-void screenSnapshot(const ui::Snapshot& real, ui::Snapshot* out) {
-  *out = real;
-  if (AQ_DEMO_VALUES) fillDemo(*out);
-  const netio::Status& ns = netio::status();
-  if (ns.ap_secret_visible) snprintf(out->ap_pass, sizeof out->ap_pass, "%s", ns.ap_pass);
-}
 
 // 백라이트: 값이 바뀔 때만 보냄 (D7, 화면을 그릴 때마다 PWM을 다시 쓰지 않음)
 void setBacklight(uint8_t v) {
@@ -362,7 +234,6 @@ void regenerateToken() {
 
 // --- HTTP API·네트워크 (src/app/api_backend·net_host) ------------------------------------------
 
-ui::Snapshot collectForApi(uint32_t now) { return refreshSnapshot(now, false); }  // 1초 안이면 같은 스냅샷
 void markDirty() { g_dirty = true; }
 
 app::NetHost g_net_host(g_settings);
@@ -545,7 +416,7 @@ void updateHeatFallback() {
 // 점검 기록 메뉴 동작 뒤: 로그, 메뉴 상태를 바로 새로 (setDeviceStatus)
 void logAction(const char* what, bool ok) {
   Serial.printf("[evlog] %s %s\n", what, ok ? "" : "(안 됨)");
-  refreshSnapshot(millis(), true);
+  app::refreshSnapshot(millis(), true);
 }
 
 // 마지막 시각 저장 (사용자 2026-12-26): 시각을 알면(허브·화면·추정) 10분마다, 맞춘 직후·계획된 재시작 직전.
@@ -628,7 +499,7 @@ void handleAction(const ui::Action& a) {
     case ui::ActionType::SetClock:
       // 시각 설정 [저장]: settimeofday → 내부 타이머로 이어 감. 다음 허브 시각이 5초 넘게 다르면 허브로 (허브 우선)
       if (netio::setClockManual(a.epoch)) hub().setClock(netio::epochNow(), now);  // 세정 기록 일시도 (onHubTime과 같게)
-      refreshSnapshot(now, true);
+      app::refreshSnapshot(now, true);
       break;
     default: break;
   }
@@ -666,9 +537,9 @@ void pollTouch(uint32_t now) {
     return;
   }
   // 그래프 시간 이동 한계와 새 점 (REQ-UI-51). 끄는 중 새 점이 들어와도 그래프가 안 튀게 터치를 읽을 때마다 (DEC-UI-43)
-  if (g_rec != nullptr)
+  if (app::recorder() != nullptr)
     for (int p = 0; p < ui::kPeriodCount; ++p)
-      g_menu.setGraphAvailable(p, static_cast<int>(g_rec->size(p)), g_rec->pushed(p));
+      g_menu.setGraphAvailable(p, static_cast<int>(app::recorder()->size(p)), app::recorder()->pushed(p));
   for (int p = 0; p < ui::kVoltPeriodCount; ++p) g_menu.setVoltAvailable(p, g_volts.size(p), g_volts.pushed(p));
   if (ev.type != touch::EventType::None) {
     // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게).
@@ -747,54 +618,6 @@ void pollSerial() {
 }
 
 // --- 주기 작업 ----------------------------------------------------------------------------------
-
-void sampleHistory(uint32_t now) {
-  if (now - g_last_sample_ms < 1000) return;
-  g_last_sample_ms = now;
-  const ui::Snapshot& real = refreshSnapshot(now, true);
-  float vals[ui::kItemCount];
-  for (int i = 0; i < ui::kItemCount; ++i) vals[i] = ui::itemValue(real, i);
-  if (g_rec != nullptr) {
-    // 추정 시각은 넘기지 않음 (0 = 모름): 꺼져 있던 길이를 모르고, 뒤의 허브 시각으로 건너뛸 때 빈 칸이 끼지 않게
-    const uint8_t closed = g_rec->add(vals, now, netio::epochConfirmed());
-    if (closed & (1u << hist::k1h)) {  // 1분 점 10개를 10분마다 한 번에 (DEC-DATA-02)
-      int n = 0;
-      const hist::Record* recs = g_rec->minuteBatch(&n);
-      storage::historyAppendMany(hist::k1h, recs, n);
-    }
-    if (closed & (1u << hist::k24h)) storage::historyAppend(hist::k24h, g_rec->lastRecord());
-  }
-  // 경고 단계는 화면에 보이는 값 기준 (데모 값 포함). 데모가 없는 빌드면 실제 값 그대로
-  const ui::Snapshot* lv = &real;
-  ui::Snapshot shown;
-  if (AQ_DEMO_VALUES) {
-    screenSnapshot(real, &shown);
-    lv = &shown;
-  }
-  // 학습 중(VOC·NOx)은 경고 판정 안 함 (DEC-SEN-10). 예열 중은 값이 NAN이라 저절로 빠짐
-  // CO는 보정 전·후 중 높은 값 (음의 오프셋이 CO 경고를 늦추지 않게, 0.4.2)
-  for (int i = 0; i < ui::kItemCount; ++i) {
-    float v = ui::itemLearning(*lv, i) ? NAN : ui::itemValue(*lv, i);
-    if (i == ui::kCo) v = bridge::coAlertValue(v, g_uncorrected);
-    g_levels.update(i, v, g_settings.config().ui.thr[i]);
-  }
-
-  // FRC 결과 기록 (메뉴·API 공통)
-  const sensors::FrcResult& r = hub().frcResult();
-  if (r.status == sensors::FrcResult::Running) g_frc_seen_running = true;
-  if (g_frc_seen_running && r.status != sensors::FrcResult::Running) {
-    g_frc_seen_running = false;
-    Serial.printf("[frc] 끝: %s, 보정량 %d ppm\n", r.status == sensors::FrcResult::Done ? "성공" : "실패",
-                  r.correction_ppm);
-  }
-}
-
-// 팬 세정 기록 저장 (세정 직후, 일시를 거꾸로 채웠을 때, 가동 1시간마다. REQ-SEN-15)
-void saveFanCleanIfDue() {
-  sensors::FanCleanRecord r;
-  if (!hub().takeFanCleanSave(&r)) return;
-  if (!storage::saveFanClean(r.last_epoch, r.since_s, r.ever)) Serial.println("[fan] 세정 기록 NVS 저장 실패");
-}
 
 screen::TouchView touchView(uint32_t now) {
   screen::TouchView t;
@@ -962,7 +785,7 @@ void updateScreen(uint32_t now) {
     g_dirty = false;
     g_last_draw_ms = now;
     ui::Snapshot s;
-    screenSnapshot(refreshSnapshot(now, force), &s);
+    app::screenSnapshot(app::refreshSnapshot(now, force), &s);
     g_info.reset_reason = net::resetReasonKey(g_boot.reason);
     g_info.boot_count = g_boot.boot_count;
     g_info.brownout_count = g_boot.brownout_count;
@@ -975,8 +798,8 @@ void updateScreen(uint32_t now) {
     g_info.fan_days = f.days;
     g_info.ota_previous = app::otaRecord().previous;
     g_info.ota_reverted = app::otaRecord().reverted;
-    if (g_canvas_ok && g_rec != nullptr) {
-      screen::PageContext ctx{&s,     &g_menu, g_rec, &g_levels, conf.token[0] ? conf.token : nullptr,
+    if (g_canvas_ok && app::recorder() != nullptr) {
+      screen::PageContext ctx{&s,     &g_menu, app::recorder(), &app::levels(), conf.token[0] ? conf.token : nullptr,
                               &g_i2c, &g_info, touchView(now)};
       ctx.pair_seconds = netio::status().pair_seconds_left;
       ctx.pair_done = netio::status().pair_done;
@@ -984,7 +807,7 @@ void updateScreen(uint32_t now) {
       ctx.beat = beatView(now);
       ctx.voltage = &g_volts;
       static float offset_raw[ui::kOffsetItems];
-      bridge::offsetRawView(g_uncorrected, s, offset_raw);  // 보정 편집 화면의 센서 값
+      bridge::offsetRawView(app::uncorrected(), s, offset_raw);  // 보정 편집 화면의 센서 값
       ctx.offset_raw = offset_raw;
       ctx.log_rows = logRowsFor(now);
       ctx.revert_notice = g_revert_notice;
@@ -1005,6 +828,7 @@ void updateScreen(uint32_t now) {
 }  // namespace
 
 void setup() {
+  app::setParts(&g_parts);  // app 모듈보다 먼저
   Serial.begin(115200);
   app::otaGuardBegin(AQ_FW_VERSION);  // OTA 자동 복구 (사용자 2026-12-28)
   app::clockDriftBegin();  // 시계 밀림 보정 값 (사용자 2026-12-28)
@@ -1044,22 +868,7 @@ void setup() {
   g_menu.setScrollContentHeight(screen::sensorsContentHeight());
   g_menu.setBrightnessAdjustable(AQ_BACKLIGHT_PWM != 0);
 
-  // 그래프 기록 (점 버퍼 864점 × 60B = 51,840B (B8 0.3.1, 30일 없앤 0.3.2, 24시간 보관 0.3.3), DEC-UI-40) + LittleFS에서 1시간·24시간 복원.
-  // 0.3.2: 점 버퍼는 단마다 따로, IRAM(32비트 접근 전용 힙) 먼저 → 일반 RAM (Wi-Fi·lwIP·OTA가 쓰는 8비트 힙을 남김).
-  // Recorder 객체(누적기·Record 몇 KB)는 PSRAM 있으면 PSRAM, 없으면 일반 RAM
-  hist::setTierAllocator(tierAllocIramFirst, nullptr);
-  const uint32_t heap8_before = heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT);
-  void* mem = ps_malloc(sizeof(hist::Recorder));
-  if (mem == nullptr) mem = malloc(sizeof(hist::Recorder));
-  if (mem != nullptr) g_rec = new (mem) hist::Recorder();
-  // 실패하면 그 단은 비고 기록도 안 남음 (죽지는 않음)
-  Serial.printf("[hist] 기록 %s: 점 버퍼 IRAM %u B + DRAM %u B (실패 %u), 객체 %u B. 8비트 힙 %lu → %lu B, 가장 큰 블록 %lu B\n",
-                g_rec != nullptr && g_rec->tiersOk() ? "OK" : "할당 실패", static_cast<unsigned>(g_tier_iram_bytes),
-                static_cast<unsigned>(g_tier_dram_bytes), static_cast<unsigned>(g_tier_fail),
-                static_cast<unsigned>(sizeof(hist::Recorder)), static_cast<unsigned long>(heap8_before),
-                static_cast<unsigned long>(heap_caps_get_free_size(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)),
-                static_cast<unsigned long>(heap_caps_get_largest_free_block(MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT)));
-  if (storage::historyBegin() && g_rec != nullptr) storage::historyRestore(*g_rec);
+  app::recorderBegin();  // 그래프 기록 + LittleFS 복원 (app/snapshot_ctl)
   g_evlog.begin(g_boot.boot_count);  // LittleFS 마운트 뒤. 켬 상태면 이어서 기록
   if (app::otaRevertedThisBoot()) g_evlog.noteOtaRevert(millis());  // 새 펌웨어를 확정 못 해 이전으로 돌아옴
   g_revert_notice = app::otaTakeRevertNotice();  // 보였다고 저장 → 다시 켜도 안 나옴
@@ -1078,13 +887,13 @@ void setup() {
   hc.boot_reason = static_cast<uint8_t>(g_boot.reason);  // I2C 사건 기록 첫 항목 (사용자 2026-12-25)
   hc.boot_count = g_boot.boot_count;
   storage::loadFanClean(&hc.fan_clean.last_epoch, &hc.fan_clean.since_s, &hc.fan_clean.ever);
-  g_hub_ptr = &sensors::setupSensors(hc, nullptr, sensors::i2cHzFor(conf.ui.i2c_khz));  // 저장된 I2C 속도
+  g_parts.hub = &sensors::setupSensors(hc, nullptr, sensors::i2cHzFor(conf.ui.i2c_khz));  // 저장된 I2C 속도
   hub().setStateListener(onSensorState, nullptr);
 
   vsense::begin();
   g_settings.applyAll();
-  static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, collectForApi, markDirty);
-  api_backend.hist_iram_bytes = static_cast<uint32_t>(g_tier_iram_bytes);
+  static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, app::collectForApi, markDirty);
+  api_backend.hist_iram_bytes = app::recorderIramBytes();
   api_backend.volts = &g_volts;               // GET /api/voltage
   api_backend.volt_raw = &g_volt_raw;         // GET /api/voltage?raw=N
   api_backend.ev_logger = &g_evlog.logger();  // GET /api/log
@@ -1133,14 +942,14 @@ void loop() {
                     netio::status().ap_active);
   app::clockDriftPoll(now);  // 배운 ppm만큼 시계를 천천히 고침, 하루 한 번 이하 저장
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
-  sampleHistory(now);
+  app::sampleHistory(now);
 #if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   // SDK에 우리 Wi-Fi·시계 상태를 넘김. SDK가 재부팅을 요청했으면 우리 경로로 (저장 뒤 재시작)
   if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) reboot();
-  st_direct::publish(g_snap, now);  // 시작 안 했으면 바로 돌아옴
+  st_direct::publish(app::lastSnapshot(), now);  // 시작 안 했으면 바로 돌아옴
 #endif
   g_settings.saveIfDue(now);
-  saveFanCleanIfDue();
+  app::saveFanCleanIfDue();
   logSensorAction();
   app::remotePoll(now);  // 원격 제어: 시간 지난 것·금지로 바뀐 것 되돌림, wifi_quiet 시작
   pollRemoteScreen(now);
