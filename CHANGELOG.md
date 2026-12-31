@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2027-01-01 리팩토링 3단계·Edge 정리 main 합침 (49f4c77, 동작 변화 없음, 파일·함수 위치만): `lib/api`·`lib/net_logic`·`src/net`·`lib/ui` 메뉴·`sensor_hub_i2c`·`evlog_query`로 나눔, Edge `init.lua` → `src/aq/` `store`·`emit`·`subscription`·`pairing`·`poll`, Edge 시험 5개로, 새 `test_sensor_trace`. native 638·render 14·Edge 109, 플래시 88.0%. 0.5.1-533a 두 기기 OTA·센서·설정·기록 정상, 빵판 직결 연결 기록. 미확인: 8시간 시험, 화면·터치, Edge 허브 설치, 앱에서 직결 값 — 문서 영향: docs/spec/design.md, docs/spec/traceability.md, docs/architecture.md, docs/dev-split.md, docs/refactoring-plan.md — 반영: ☑
 - [확인] 2027-01-01 리팩토링 판 0.5.1-0e45 손 케이스 (aqmon-2d70) 화면·터치 전과 같음 (사용자 "네, 똑같아요", 항목별 답은 아님 → 개별 REQ는 부분). 미확인: 이 펌웨어로 직결, 8시간 기록, 빵판 — 문서 영향: docs/VERIFY_LOG.md, docs/refactoring-plan.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2027-01-01 리팩토링 0~2단계 main 합침 (d3de49b, 동작 변화 없음, DEC-SYS-06): 빌드 환경 7개 (제품 `esp32`·`esp32_ota` 하나, 직결 포함·화면 자동 판별), 직결 스위치 `AQ_ST_DIRECT` 하나, 옛 보드 (ESP32-S3·ESP8266) 코드 삭제 (되살리기 태그 `fw-v0.5.1`), 원격 제어 기본 허용 빌드 삭제, `main.cpp` → `src/app/`. 손 케이스 0.5.1-0e45 OTA·센서·허브 정상. CLAUDE.md (PM)·docs/pcb/concept.md (HW PM)는 따로 — 문서 영향: docs/spec/decisions.md, docs/spec/design.md, docs/spec/traceability.md, docs/firmware-upload.md, docs/build-manual.md, README.md, docs/architecture.md, UI_DESIGN.md, docs/sensors.md, docs/dev-split.md, docs/wiring-nodemcu32s.svg, docs/ui/gen_fonts.py, docs/refactoring-plan.md — 반영: ☑
 - [확인] 2027-01-01 0.5.1 배포 판 확정 (사용자 "배포 버전으로 픽스하고 진행하자."), 태그 `fw-v0.5.1` — 문서 영향: docs/releases.md#051 — 반영: ☑

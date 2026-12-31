@@ -25,7 +25,7 @@
 |---|---|
 | **펌웨어 통합** | `firmware/src/main.cpp` (조립만)·`firmware/src/app/` (화면·입력·메뉴 동작·스냅샷·시각 저장 등, 2027-01-01 DEC-SYS-06), `firmware/src/display/`, `firmware/src/net/`, `firmware/src/power/`, `firmware/src/storage/`, `firmware/lib/ui/`, `firmware/lib/touch/`, 새 `lib/settings/`·`lib/api/`·`lib/net_logic/`·`lib/power_monitor/` 등, 그 테스트, `platformio.ini`의 `[env]`·`[env:esp32]`[^env-esp32]·`[env:esp32_ota]`·`[env:native]`·`[env:render]` (~~`[env:esp32s3]`(옛 S3)~~ 2027-01-01 삭제), `UI_DESIGN.md`, `docs/ui/`, `README.md` |
 | **장비 드라이버** | `firmware/lib/sensors/` (단 `readings.h`는 §2 약속), `firmware/lib/sensirion_data/`, `firmware/lib/ze07/`, `firmware/lib/i2c_check/`, `firmware/src/sensors/`, `firmware/src/bringup/`, 그 테스트, `platformio.ini`의 `[env:esp32_i2cscan]`·`[env:esp32_tfttest]`·`[env:esp32_sensortest]` (~~`[env:i2cscan]`·`[env:tfttest]`·`[env:nodemcu]`~~ 2027-01-01 삭제) |
-| **SmartThings Edge 드라이버** | `edge-driver/` 전체, `docs/edge/` |
+| **SmartThings Edge 드라이버** | `edge-driver/` 전체 (`src/init.lua`는 조립만, 일은 `src/aq/`, 2027-01-01), `docs/edge/` |
 
 - 함께 쓰는 문서: `CLAUDE.md`, `docs/spec/`[^spec], `platformio.ini`, 이 문서
   - **Edit 도구로 자기 줄만** 고침 (파일 전체를 Write로 덮어쓰지 않음)

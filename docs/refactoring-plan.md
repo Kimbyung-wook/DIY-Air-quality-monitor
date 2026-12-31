@@ -1,7 +1,7 @@
 # 리팩토링 규칙과 계획
 
 - 작성: 2027-01-01, 기준 커밋 `fd704d3` (펌웨어 0.5.1)
-- 상태: **0~2단계 완료** (main에 합침 d3de49b, 2027-01-01 사용자 "2단계 끝나면 main에 합쳐줘", 문서 반영 2027-01-01, DEC-SYS-06). ~~0~2단계 승인~~ (2027-01-01 사용자 "진행해주고"). 3단계부터는 다시 판단
+- 상태: **0~2단계 완료** (main에 합침 d3de49b, 2027-01-01 사용자 "2단계 끝나면 main에 합쳐줘", 문서 반영 2027-01-01, DEC-SYS-06). ~~0~2단계 승인~~ (2027-01-01 사용자 "진행해주고"). ~~3단계부터는 다시 판단~~ → **3단계·Edge 정리 (4단계 Edge 몫) 완료** (main에 합침 49f4c77, 2027-01-01 사용자 "리팩토링 3단계 진행하자.", "리팩토링 5단계까지 쭉 진행하고 8시간 시험을 하자."). 시험 파일 나누기 진행 중, 8시간 시험 진행 중
   - 기기: 손 케이스 aqmon-2d70에 0.5.1-0e45 OTA 성공·60초 확정·센서와 허브 정상, 화면·터치 전과 같음 (사용자 2027-01-01 "네, 똑같아요" (그래프 열고 끌기, 개발자 메뉴 전환, 밝기·화면 돌리기, 꺼진 화면 터치로 켜기를 보고 "손 케이스에서 화면과 터치가 전과 똑같이 동작하나요?", SW PM 전달))
 - 돌아갈 기준: 배포 판 0.5.1 (태그 `fw-v0.5.1`)
 - 범위: `firmware/`, `edge-driver/`. PCB·케이스 생성기(`docs/*.py`)는 제외
@@ -117,6 +117,14 @@
 - PC: native 629·render 14 통과, 화면 그림 229장 차이 0, 플래시 87.6 → 87.7% (0e45334)
 - 손 케이스 aqmon-2d70 (ST7789) 0.5.1-0e45: OTA 성공·60초 확정, 센서·허브 정상, 화면·터치 전과 같음 (사용자 2027-01-01 "네, 똑같아요" (그래프 열고 끌기, 개발자 메뉴 전환, 밝기·화면 돌리기, 꺼진 화면 터치로 켜기를 보고 "손 케이스에서 화면과 터치가 전과 똑같이 동작하나요?", SW PM 전달)). 항목별로 따로 답한 것은 아님
 - 미확인: 이 펌웨어로 직결, 두 기기 8시간 기록 (2027-01-01 시작), 빵판 aqmon-f9d0
+
+### 5.2 결과 (3단계·Edge 정리 뒤, 49f4c77)
+
+- 나눈 것: `lib/api` (`api`·`api_build`·`api_pages`·`api_parse`), `lib/net_logic` (`_wifi`·`_hub`·`_clock`·`_web`·`_send`), `src/net` (`net_wifi`·`net_web`·`net_ota`·`net_clock`·`net_shared.h`), `lib/ui` 메뉴 (`menu` + `menu_graph`·`menu_sensors`·`menu_adjust`·`menu_system`), `lib/sensors/sensor_hub_i2c`, `lib/evlog/evlog_query`, Edge `init.lua` 99줄 + `src/aq/` `store`·`emit`·`subscription`·`pairing`·`poll` (이름 `emit_all` → `emit.all`, `try_pair` → `pairing.try`, `poll` → `poll.run`), Edge 시험 `test_driver_flow` → `test_driver_{discovery,pair,poll,subscribe,values}`
+- 새 시험 `test/test_sensor_trace`: 센서 명령 순서·시각을 고치기 전 코드로 만든 기준 파일과 비교 (7개)
+- PC: native 638·render 14 통과, 그림 229장 차이 0, Edge 109, 플래시 88.0% (0.5.1은 87.6%), RAM 그대로, 500줄 넘는 파일 6 → 0, 100줄 넘는 함수 8 → 0
+- 기기: 0.5.1-533a를 빵판 aqmon-f9d0 (08:29)·손 케이스 aqmon-2d70 (08:34)에 OTA, 확정·센서·설정·기록 정상, 빵판 직결 연결 기록됨 (SW PM 전달)
+- 미확인: 8시간 시험 (진행 중), 이 펌웨어의 화면·터치, 새 Edge 드라이버 허브 설치, SmartThings 앱에서 직결 값 도착
 
 ## 6. 진행 방법
 
