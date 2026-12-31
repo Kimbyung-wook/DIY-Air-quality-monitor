@@ -2,7 +2,7 @@
 -- 하드웨어·SmartThings 라이브러리에 의존하지 않는 순수 로직 (tests/에서 시험).
 --
 -- 반환 이벤트: { cap = "fineDustSensor", attr = "fineDustLevel", value = 5, unit = "μg/m^3" }
--- cap이 custom.* 이면 커스텀 capability (init.lua가 custom.lua의 실제 ID로 바꿈).
+-- cap이 custom.* 이면 커스텀 capability (aq.emit이 custom.lua의 실제 ID로 바꿈).
 --
 -- 단위는 SmartThings 공식 capability 정의 (2026-12-03 확인, docs/edge/capabilities.md):
 --   *DustLevel: 정수, "μg/m^3" (그리스 문자 mu U+03BC)
