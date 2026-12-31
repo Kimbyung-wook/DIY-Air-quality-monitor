@@ -34,7 +34,10 @@
 #include "app/net_host.h"
 #include "app/parts.h"
 #include "app/settings_ctl.h"
+#include "app/screen_ctl.h"
 #include "app/snapshot_ctl.h"
+#include "app/action_ctl.h"
+#include "app/input_ctl.h"
 #include "app/tft_ctl.h"
 #include "app/uncorrected.h"
 #include "board.h"
@@ -89,16 +92,11 @@ static_assert(ui::kFrcRange.min == sensors::Scd41Driver::kFrcMinPpm &&
 
 namespace {
 
-constexpr uint32_t kRedrawMs = 1000;
-constexpr uint32_t kPressedRedrawMs = 50;  // 누르는 중: 눌림 색·2초 진행 막대
 constexpr uint32_t kTouchPollMs = 10;
 constexpr uint32_t kBootHoldMs = 2000;
 
 AqDisplay g_lcd;
 lgfx::LGFX_Sprite g_canvas(&g_lcd);
-bool g_canvas_ok = false;
-// OTA 되돌림 안내 (사용자 2026-12-28): 되돌아온 뒤 첫 부팅에 한 번, 누르면 닫힘. nullptr = 없음
-const char* g_revert_notice = nullptr;
 
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old);
 app::SettingsCtl g_settings(onConfigChanged);  // 설정의 유일한 주인 (src/app/settings_ctl.h)
@@ -116,7 +114,6 @@ power::VoltageHistory g_volts;  // 전압 그래프 (약 4.1KB, RAM만). 무시 
 power::VoltageRaw g_volt_raw;   // 0.1초 표본 최근 65초 (약 3.9KB, RAM만), GET /api/voltage?raw=N
 
 screen::I2cView g_i2c;
-screen::InfoView g_info;
 
 app::EvlogCtl g_evlog;  // 점검 기록 (src/app/evlog_ctl.h, 사용자 2026-12-26)
 ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120초) 안 (DES-NET-07, DEC-NET-05)
@@ -127,44 +124,10 @@ app::Parts g_parts{&g_lcd,    &g_canvas, &g_settings, nullptr, &g_menu, &g_scree
                    &g_hub_link, &g_v5,  &g_v33,      &g_volts, &g_volt_raw, &g_boot, AQ_FW_VERSION};
 sensors::SensorHub& hub() { return *g_parts.hub; }
 
-bool g_panel_awake = true;
-ui::BacklightRamp g_ramp;  // 켤 때 새 화면을 보낸 뒤 백라이트 (번쩍임 없게, 사용자 2026-12-25)
-int g_backlight = -1;  // 마지막으로 보낸 백라이트 값 (-1 = 아직 없음). 같은 값이면 다시 보내지 않음 (D7)
-bool g_dirty = true;
-uint32_t g_last_draw_ms = 0;
-// OTA 실패 상자 (B10, 0.3.4): onError에서 그린 "업데이트 실패"를 이만큼 둔 뒤 원래 화면으로 (updateScreen이 기다림)
-constexpr uint32_t kOtaFailHoldMs = 1500;
-bool g_ota_fail_hold = false;
 bool g_ota_running = false;  // OTA 받는 중 (Start ~ Done/Failed): 메뉴 재부팅을 막음
-uint32_t g_ota_fail_ms = 0;
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
 bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
-
-// 백라이트: 값이 바뀔 때만 보냄 (D7, 화면을 그릴 때마다 PWM을 다시 쓰지 않음)
-void setBacklight(uint8_t v) {
-  if (g_backlight == v) return;
-  g_lcd.setBrightness(v);
-  g_backlight = v;
-}
-
-// 루프가 막히는 경로(OTA 콜백·터치 보정)에서 화면 켜기: 깨움 → draw로 그림 → 패널 안정(120ms) → 백라이트.
-// 이미 켜져 있으면 그리기만. 평소 화면은 updateScreen이 g_ramp로 같은 순서를 막지 않고 함
-template <typename Draw>
-void wakeAndShowBlocking(Draw draw) {
-  const bool was_off = !g_panel_awake;
-  if (was_off) {
-    setBacklight(0);
-    g_lcd.wakeup();
-    g_panel_awake = true;
-  }
-  draw();
-  if (was_off) delay(ui::BacklightRamp::kSettleMs);
-  setBacklight(255);
-  g_ramp.panelWoken();
-  g_ramp.framePushed(0);
-  g_ramp.settle(ui::BacklightRamp::kSettleMs + ui::BacklightRamp::kFadeMs);  // 바로 다 켜진 것으로
-}
 
 // --- 설정 ------------------------------------------------------------------------------
 
@@ -222,7 +185,7 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
     g_evlog.noteI2cSpeed(was / 1000, hz / 1000, millis());
     Serial.printf("[i2c] 속도 %lu → %lu kHz\n", static_cast<unsigned long>(was / 1000), static_cast<unsigned long>(hz / 1000));
   }
-  g_dirty = true;
+  app::screenMarkDirty();
 }
 
 void regenerateToken() {
@@ -234,39 +197,29 @@ void regenerateToken() {
 
 // --- HTTP API·네트워크 (src/app/api_backend·net_host) ------------------------------------------
 
-void markDirty() { g_dirty = true; }
-
 app::NetHost g_net_host(g_settings);
 
-// OTA 안내 상자 (B10, 0.3.4): OTA 동안 loop가 막히므로 net의 OTA 콜백 안에서 g_lcd에 바로 그림 (screen::drawOtaBox).
+// OTA 알림: 받는 중 표시·펌웨어 확정·기록·시각은 여기, 안내 상자는 app::screenOta (OTA 동안 loop가 막혀 콜백 안에서 바로 그림).
 // 인증 실패(틀린 토큰)는 net이 알리지 않음 (화면 안 깜빡이게)
 void saveClockNow();  // 마지막 시각 저장 (아래 pollClockSave 옆)
 
 void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
-      // 화면이 꺼져 있으면 깨움 (상자를 그린 뒤 백라이트). 꺼짐 시간은 평소 규칙대로 (마지막 입력 기준)
-      g_ota_fail_hold = false;
       g_ota_running = true;
       app::otaGuardConfirm();  // 이전 칸을 덮어쓰기 시작함 → 되돌릴 곳이 없으므로 지금 펌웨어를 확정
       g_evlog.flush(millis());  // 끝나면 바로 재부팅 → 모아 둔 줄을 먼저 씀
-      wakeAndShowBlocking([] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Start, 0); });
-      break;
-    case netio::OtaEvent::Progress:
-      screen::drawOtaBox(g_lcd, screen::OtaPhase::Progress, percent);  // 10% 거르기는 함수 안
       break;
     case netio::OtaEvent::Done:
       saveClockNow();  // 재부팅 직전 마지막 시각
-      screen::drawOtaBox(g_lcd, screen::OtaPhase::Done, 100);  // 곧 재부팅
       break;
     case netio::OtaEvent::Failed:
-      // Update.begin 실패는 Start 없이 옴 → 화면이 꺼져 있었으면 여기서 깨움
       g_ota_running = false;
-      wakeAndShowBlocking([error] { screen::drawOtaBox(g_lcd, screen::OtaPhase::Failed, 0, error); });  // "오류 3 · 수신" (ota_error_t)
-      g_ota_fail_hold = true;  // 1.5초 뒤 updateScreen이 원래 화면을 다시 그림
-      g_ota_fail_ms = millis();
+      break;
+    default:
       break;
   }
+  app::screenOta(ev, percent, error);
 }
 
 void onSensorState(sensors::Id id, sensors::State from, sensors::State to, void*) {
@@ -277,7 +230,7 @@ void onSensorState(sensors::Id id, sensors::State from, sensors::State to, void*
     netio::push("sensor_error", net::sensorKey(id), millis() / 1000, millis());
   else if (from == sensors::State::Error && to == sensors::State::Ok)  // 복구도 알려 허브가 바로 다시 폴링
     netio::push("sensor_ok", net::sensorKey(id), millis() / 1000, millis());
-  g_dirty = true;
+  app::screenMarkDirty();
 }
 
 // --- 터치 보정 -----------------------------------------------------------------------------
@@ -297,7 +250,7 @@ void loadTouchCalibration() {
 void runTouchCalibration() {
   Serial.println("[touch] 4점 보정 시작");
   disableLoopWDT();  // calibrateTouch는 사용자가 누를 때까지 막음
-  wakeAndShowBlocking([] {
+  app::screenWakeAndShowBlocking([] {
     g_lcd.fillScreen(TFT_BLACK);
     g_lcd.setTextColor(TFT_WHITE);
     g_lcd.setFont(screen::fontLabel());
@@ -313,7 +266,7 @@ void runTouchCalibration() {
   Serial.println();
   g_gesture = touch::GestureDetector();
   g_screen.onUserInput(millis());
-  g_dirty = true;
+  app::screenMarkDirty();
 }
 
 // --- 메뉴 동작 -------------------------------------------------------------------------------
@@ -401,7 +354,7 @@ void reboot() {
 void startSensorAction(sensors::Action a) {
   const bool ok = hub().startAction(a, millis());
   Serial.printf("[func] action %d %s\n", static_cast<int>(a), ok ? "start" : "refused");
-  g_dirty = true;
+  app::screenMarkDirty();
 }
 
 // 가열 건조 안내: SHT45를 '없음'으로 놓고 대표 온습도를 골라 봄 (REQ-SEN-03과 같은 규칙)
@@ -522,17 +475,17 @@ void pollTouch(uint32_t now) {
     // 첫 누름에서 화면이 꺼져 있었으면 켜기만 (REQ-UI-28). 누르는 동안 유지 타이머 연장
     if (g_screen.onUserInput(now) && !was_pressed) g_swallow = true;
   }
-  if (pressed != was_pressed) g_dirty = true;  // 눌림 색 표시·해제
-  if (g_menu.tick(now, pressed)) g_dirty = true;  // 메인 복귀 (B1)·끌기 관성 (B3): onTouch보다 먼저
+  if (pressed != was_pressed) app::screenMarkDirty();  // 눌림 색 표시·해제
+  if (g_menu.tick(now, pressed)) app::screenMarkDirty();  // 메인 복귀 (B1)·끌기 관성 (B3): onTouch보다 먼저
 
   if (g_swallow) {
     if (!pressed) g_swallow = false;  // 뗄 때 나온 Tap도 버림
     return;
   }
-  if (g_revert_notice != nullptr) {  // 되돌림 안내가 떠 있으면 누름은 닫기에만 (아래 화면은 안 건드림)
+  if (app::screenRevertNotice() != nullptr) {  // 되돌림 안내가 떠 있으면 누름은 닫기에만 (아래 화면은 안 건드림)
     if (ev.type == touch::EventType::Tap) {
-      g_revert_notice = nullptr;
-      g_dirty = true;
+      app::screenSetRevertNotice(nullptr);
+      app::screenMarkDirty();
     }
     return;
   }
@@ -547,7 +500,7 @@ void pollTouch(uint32_t now) {
     const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.onGraphPage();
     const int off_before = g_menu.graphOffset();
     handleAction(g_menu.onTouch(ev));
-    if (!graph_drag || g_menu.graphOffset() != off_before) g_dirty = true;
+    if (!graph_drag || g_menu.graphOffset() != off_before) app::screenMarkDirty();
   }
 }
 
@@ -629,55 +582,6 @@ screen::TouchView touchView(uint32_t now) {
   return t;
 }
 
-// 그래프 한 장 그리는 시간 (DEC-UI-43 끌기 속도 확인용): 2초마다 한 줄, 그동안 평균·최대
-// [gfx] graph frame 45 ms (그리기 9 + 전송 36), 최대 52 ms, 2초 동안 31장
-void logGraphFrame(uint32_t now, uint32_t draw_us, uint32_t push_us) {
-  static uint32_t since_ms = 0, n = 0, sum_draw = 0, sum_push = 0, max_us = 0;
-  if (n == 0) since_ms = now;
-  ++n;
-  sum_draw += draw_us;
-  sum_push += push_us;
-  if (draw_us + push_us > max_us) max_us = draw_us + push_us;
-  if (now - since_ms < 2000) return;
-  Serial.printf("[gfx] graph frame %lu ms (그리기 %lu + 전송 %lu), 최대 %lu ms, %lu초 동안 %lu장\n",
-                static_cast<unsigned long>((sum_draw + sum_push) / n / 1000), static_cast<unsigned long>(sum_draw / n / 1000),
-                static_cast<unsigned long>(sum_push / n / 1000), static_cast<unsigned long>(max_us / 1000),
-                static_cast<unsigned long>((now - since_ms + 500) / 1000), static_cast<unsigned long>(n));
-  n = sum_draw = sum_push = max_us = 0;
-}
-
-// 값 갱신 점 판정 재료: 드라이버가 새 값을 읽은 시각 (sensors::Raw::updated_ms, 실시간)
-screen::BeatView beatView(uint32_t now) {
-  screen::BeatView v;
-  const sensors::Readings& r = hub().readings();
-  v.updated_ms = r.raw.updated_ms;
-  v.now_ms = now;
-  // 붉은 X는 센서가 없음·오류일 때만, 부팅 뒤 10초까지는 '없음'도 회색 (사용자 2026-12-25, PM 전달)
-  static ui::BeatSettle settle;
-  v.settled = settle.update(now);
-  for (int i = 0; i < ui::kSensorCount; ++i) v.state[i] = static_cast<ui::SensorState>(r.state[i]);
-  // 일부러 멈춘 동안 회색, 끝난 때부터 멈춤 기준을 다시 셈:
-  //   SEN68 팬 청소·재부팅, SHT45 가열·가열 뒤 5분, SCD41 측정 루프 밖(자가 진단·공장 초기화·FRC·간격 바꿈·초기화)
-  bool held[ui::kSensorCount] = {};
-  // 원격 제어 멈춤 (0.4.2)도 일부러 멈춘 것 (SCD41은 측정 루프 밖으로 잡힘)
-  held[ui::kSen68] = hub().fanClean().running || hub().sen68().resetting() || hub().sensorPaused(sensors::kSen68);
-  held[ui::kSht45] = hub().sht45().heating() || hub().sht45HoldLeftMs(now) > 0 || hub().sensorPaused(sensors::kSht45);
-  held[ui::kScd41] = r.state[sensors::kScd41] != sensors::State::Missing &&
-                     r.state[sensors::kScd41] != sensors::State::Error && !hub().scd41().measuring();
-  static ui::BeatHold hold;
-  held[ui::kScd41] = held[ui::kScd41] || hub().sensorPaused(sensors::kScd41);  // 오류 상태에서 멈춰도
-  hold.update(held, now);
-  for (int i = 0; i < ui::kSensorCount; ++i) {
-    v.remote[i] = hub().sensorPaused(static_cast<sensors::Id>(i));
-    v.held[i] = held[i];
-    v.held_end_ms[i] = hold.end_ms[i];
-  }
-  v.ignored = g_settings.config().ui.ignore_mask;
-  v.sht45_period_ms = static_cast<uint32_t>(g_settings.config().sht45_period_s) * 1000;  // 측정 설정
-  v.scd41_low_power = !hub().scd41Fast();  // 갱신 점 주기·멈춤 기준: 지금 쓰는 SCD41 간격 (30초/5초)
-  return v;
-}
-
 // 동작 결과를 시리얼에 한 줄 (끝날 때 한 번)
 void logSensorAction() {
   static sensors::ActionState last = sensors::ActionState::Idle;
@@ -688,27 +592,8 @@ void logSensorAction() {
     Serial.printf("[func] action %d %s (%lu ms, detail 0x%04X)\n", static_cast<int>(s.action),
                   s.state == sensors::ActionState::Done ? "done" : "failed",
                   static_cast<unsigned long>(s.finished_ms - s.started_ms), static_cast<unsigned>(s.detail));
-    g_dirty = true;
+    app::screenMarkDirty();
   }
-}
-
-// 기록 보기 쪽 (lib/ui/log_view.h 머리말 순서). 캐시는 g_evlog (넓게 읽어 두고 그 안이면 플래시 안 읽음)
-ui::LogRows g_log_rows;
-bool g_log_view_open = false;
-const ui::LogRows* logRowsFor(uint32_t now) {
-  (void)now;
-  if (g_menu.page() != ui::Page::EventLogView) {
-    if (g_log_view_open) g_evlog.leaveView();  // 캐시 약 3KB 돌려줌
-    g_log_view_open = false;
-    return nullptr;
-  }
-  g_log_view_open = true;
-  const bool pressed = g_gesture.isPressed();
-  for (int i = 0; i < 2; ++i) {  // 전체 건수가 바뀌면 요청 offset이 바뀔 수 있어 한 번 더
-    if (g_menu.logRowsWanted(g_log_rows) || (i == 0 && !pressed)) g_evlog.fillRows(g_menu.logRequest(), &g_log_rows, pressed);
-    if (!g_menu.setLogRows(g_log_rows)) break;
-  }
-  return &g_log_rows;
 }
 
 // 원격 제어 화면 (0.4.2): screen_on 동안 꺼지지 않게, screen_off 동안 화면을 누르면 끝 (눌림은 메뉴에 안 감)
@@ -721,111 +606,15 @@ void pollRemoteScreen(uint32_t now) {
   }
 }
 
-void updateScreen(uint32_t now) {
-  uint32_t remote_left[remote::kHoldCount] = {};
-  for (int i = 0; i < remote::kHoldCount; ++i) remote_left[i] = app::remoteHoldLeftS(static_cast<remote::Hold>(i), now);
-  if (g_menu.setRemote(bridge::remoteViewOf(app::remoteActiveMask(), remote_left, app::remoteScreen() == 1))) g_dirty = true;
-  if (g_menu.setStDirect(cfg::kStSdkBuilt, app::stStatus())) g_dirty = true;  // 스마트싱스 연결 방식 (사용자 2026-12-28)
-  g_menu.setWifiSetupActive(netio::status().ap_active);
-  if (g_menu.setFunctions(hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
-  if (g_menu.page() == ui::Page::FnSht45Heat) updateHeatFallback();
-  g_menu.setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
-  // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
-  if (g_menu.page() != ui::Page::Token) netio::closePairing();
-  // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
-  const cfg::Config& conf = g_settings.config();
-  const ui::SleepSchedule sched = ui::sleepScheduleOf(conf.ui);
-  const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), conf.tz_offset_min);
-  // 화면 칩을 바꾸고 재부팅한 뒤: 확인 화면을 띄우고 [유지]나 되돌림까지 화면을 켜 둠 (0.4.2)
-  g_menu.setPanelLocked(app::tftPanelLocked(), app::tftInvertLocked());
-  const bool panel_wait = app::tftConfirmWaiting();
-  if (panel_wait) g_screen.onUserInput(now);
-  if (g_menu.setPanelConfirm(panel_wait ? static_cast<int>(app::tftConfirmLeftS(now)) : 0)) g_dirty = true;
-  g_screen.update(now, sleeping);
-
-  // OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐)
-  if (g_ota_fail_hold) {
-    if (now - g_ota_fail_ms < kOtaFailHoldMs) return;
-    g_ota_fail_hold = false;
-    g_backlight = -1;  // 밝기를 설정 값으로 다시 보냄
-    g_dirty = true;
-  }
-
-  // 원격 제어 screen_off (0.4.2): 정해진 시간 동안 패널·백라이트 끔 (화면을 누르면 끝)
-  if (!g_screen.isOn() || app::remoteScreen() == 0) {
-    if (g_panel_awake) {
-      g_menu.onScreenOff();
-      setBacklight(0);  // 끌 때는 백라이트 먼저
-      g_lcd.sleep();
-      g_panel_awake = false;
-      g_ramp.panelOff();
-    }
-    return;
-  }
-  if (!g_panel_awake) {
-    // 켤 때: 백라이트 0인 채로 깨우고 새 화면을 보낸 뒤 120ms 기다렸다 서서히 (g_ramp, 번쩍임 없게)
-    setBacklight(0);
-    g_lcd.wakeup();
-    g_panel_awake = true;
-    g_ramp.panelWoken();
-    g_dirty = true;  // 켜지자마자 새로 그림
-  }
-
-  // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
-  int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
-  if (app::remoteBrightnessPct() >= 0) pct = app::remoteBrightnessPct();  // 원격 제어 brightness (0.4.2, 저장 안 함)
-  const uint8_t duty = static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8));
-  setBacklight(g_ramp.level(now, duty));  // 켜는 중이면 0 → 서서히, 다 켜졌으면 설정 밝기
-  g_ramp.settle(now);
-
-  const uint32_t interval = g_gesture.isPressed() ? kPressedRedrawMs : kRedrawMs;
-  if (g_dirty || now - g_last_draw_ms >= interval) {
-    // 상태가 바뀌어 다시 그리면 스냅샷도 새로, 누르는 중(50ms마다)·1초 주기는 1초 안 스냅샷을 그대로 (D7)
-    const bool force = g_dirty && !g_gesture.isPressed();
-    g_dirty = false;
-    g_last_draw_ms = now;
-    ui::Snapshot s;
-    app::screenSnapshot(app::refreshSnapshot(now, force), &s);
-    g_info.reset_reason = net::resetReasonKey(g_boot.reason);
-    g_info.boot_count = g_boot.boot_count;
-    g_info.brownout_count = g_boot.brownout_count;
-    g_info.tz_offset_min = conf.tz_offset_min;
-    const sensors::FanCleanInfo f = hub().fanClean();
-    g_info.fan_known = true;
-    g_info.fan_ever = f.ever;
-    g_info.fan_running = f.running;
-    g_info.fan_since_s = f.since_s;
-    g_info.fan_days = f.days;
-    g_info.ota_previous = app::otaRecord().previous;
-    g_info.ota_reverted = app::otaRecord().reverted;
-    if (g_canvas_ok && app::recorder() != nullptr) {
-      screen::PageContext ctx{&s,     &g_menu, app::recorder(), &app::levels(), conf.token[0] ? conf.token : nullptr,
-                              &g_i2c, &g_info, touchView(now)};
-      ctx.pair_seconds = netio::status().pair_seconds_left;
-      ctx.pair_done = netio::status().pair_done;
-      ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
-      ctx.beat = beatView(now);
-      ctx.voltage = &g_volts;
-      static float offset_raw[ui::kOffsetItems];
-      bridge::offsetRawView(app::uncorrected(), s, offset_raw);  // 보정 편집 화면의 센서 값
-      ctx.offset_raw = offset_raw;
-      ctx.log_rows = logRowsFor(now);
-      ctx.revert_notice = g_revert_notice;
-      g_i2c.khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
-      const uint32_t t0 = micros();
-      screen::drawPage(g_canvas, ctx);
-      const uint32_t t1 = micros();
-      g_canvas.pushSprite(0, 0);
-      if (g_menu.onGraphPage()) logGraphFrame(now, t1 - t0, micros() - t1);
-    }
-    g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
-  } else if (g_canvas_ok) {
-    // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)
-    screen::beatRefresh(g_lcd, beatView(millis()));
-  }
-}
-
 }  // namespace
+
+// 리팩토링 2단계 중간: app/input_ctl·action_ctl로 옮기기 전까지 여기서 (다음 커밋에서 옮김)
+namespace app {
+bool inputPressed() { return g_gesture.isPressed(); }
+screen::TouchView inputTouchView(uint32_t now) { return touchView(now); }
+void updateHeatFallback() { ::updateHeatFallback(); }
+screen::I2cView& i2cView() { return g_i2c; }
+}  // namespace app
 
 void setup() {
   app::setParts(&g_parts);  // app 모듈보다 먼저
@@ -845,14 +634,13 @@ void setup() {
   g_lcd.detectPanel(conf.tft_panel, conf.tft_invert);
   g_lcd.init();
   g_lcd.setRotation(ui::screenRotation(AQ_TFT_ROTATION, conf.ui.screen_flip));  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
-  setBacklight(0);
+  app::screenSetBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
   // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 4비트 16색 팔레트 38.4KB (사용자 2026-12-29 "16색으로 제한해주고",
   // 전에는 본 보드 8비트 76.8KB, 옛 S3 16비트 PSRAM). 색 상수가 팔레트 번호라 두 보드가 같은 버퍼를 씀 (draw_util.h)
-  g_canvas_ok = screen::createCanvas(g_canvas);
-  Serial.printf("[tft] 4비트 16색 화면 버퍼 %s\n", g_canvas_ok ? "사용" : "실패 (화면 안 그림)");
+  app::screenBegin();
 
   delay(300);
   Serial.printf("[aqmon] %s, 리셋 %s (%lu번째 부팅, 저전압 %lu, 워치독 %lu)\n", AQ_FW_VERSION,
@@ -871,7 +659,7 @@ void setup() {
   app::recorderBegin();  // 그래프 기록 + LittleFS 복원 (app/snapshot_ctl)
   g_evlog.begin(g_boot.boot_count);  // LittleFS 마운트 뒤. 켬 상태면 이어서 기록
   if (app::otaRevertedThisBoot()) g_evlog.noteOtaRevert(millis());  // 새 펌웨어를 확정 못 해 이전으로 돌아옴
-  g_revert_notice = app::otaTakeRevertNotice();  // 보였다고 저장 → 다시 켜도 안 나옴
+  app::screenSetRevertNotice(app::otaTakeRevertNotice());  // 보였다고 저장 → 다시 켜도 안 나옴
 
   // 센서 (드라이버 세션 lib/sensors). 고도·온도 오프셋은 NVS 값
   sensors::HubConfig hc;
@@ -892,7 +680,7 @@ void setup() {
 
   vsense::begin();
   g_settings.applyAll();
-  static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, app::collectForApi, markDirty);
+  static app::ApiBackend api_backend(g_settings, hub(), g_boot, g_hub_link, app::collectForApi, app::screenMarkDirty);
   api_backend.hist_iram_bytes = app::recorderIramBytes();
   api_backend.volts = &g_volts;               // GET /api/voltage
   api_backend.volt_raw = &g_volt_raw;         // GET /api/voltage?raw=N
@@ -953,6 +741,6 @@ void loop() {
   logSensorAction();
   app::remotePoll(now);  // 원격 제어: 시간 지난 것·금지로 바뀐 것 되돌림, wifi_quiet 시작
   pollRemoteScreen(now);
-  updateScreen(now);
+  app::screenUpdate(now);
   delay(2);
 }
