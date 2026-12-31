@@ -1178,7 +1178,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 
 LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `src/display/`.
 
-만족: REQ-UI-03·06·17·18·19·20·33·34·66 · 결정: DEC-UI-14·15·16·22·23·34·54
+만족: REQ-UI-03·06·17·18·19·20·33·34·66·73 · 결정: DEC-UI-14·15·16·22·23·34·54
 
 - 스프라이트: 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM ~~8비트 색 77KB (DEC-HW-14)~~ → 4비트 16색 팔레트 38.4KB (d6af73c, DEC-UI-58). 옛 S3도 같은 버퍼 (~~PSRAM 16비트~~)
   - 색 상수 21개 = 팔레트 번호 (`screen::Ink`, `src/display/draw_util.h`), 값은 원래 565. 거의 같은 색만 한 칸을 같이 씀. 시험: 팔레트 16칸, 모든 그림이 16색 안 (test_render)
@@ -1501,7 +1501,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 
 허브 없이 SmartThings 서버 (MQTT, TLS)로 값을 보냄. 블루투스를 뺀 SmartThings Device SDK 2.4.2. 동작 설명의 기준은 `firmware/lib/st_cloud/st_cloud.h`·`lib/st_port/st_port.h` 머리 설명.
 
-만족: 새 요구사항 (사용자 확인 전) · 어긋남: REQ-SYS-04 (직결일 때만 예외, 문장 변경 사용자 확인 전) · 결정: DEC-NET-15 · 코드 `lib/st_cloud` (등록 값·보내기 규칙), `lib/st_port` (SDK port 층), `src/st/st_direct`, `src/app/st_port_glue`, `extlib/stdk24_nobt`·`extlib/tls_dynbuf` (합침 4a5a745, 0.5.0 9143334)
+만족: REQ-NET-24, REQ-SYS-04 보충 (직결일 때만 예외, 2026-12-31) · 결정: DEC-NET-15 · 코드 `lib/st_cloud` (등록 값·보내기 규칙), `lib/st_port` (SDK port 층), `src/st/st_direct`, `src/app/st_port_glue`, `extlib/stdk24_nobt`·`extlib/tls_dynbuf` (합침 4a5a745, 0.5.0 9143334)
 
 - 빌드: 직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)
   - 크기: 앱 bin +261 KB (앱 칸 86.4%, 2026-12-28 [측정](../measurements/2026-12-28-st-sdk24-capacity.md))
@@ -1525,7 +1525,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 
 허브와 직결 중 어느 길로 보낼지 고름. 기준 `firmware/lib/st_mode/st_select.h` 머리 설명.
 
-만족: 새 요구사항 (사용자 확인 전), REQ-NET-19 · 결정: DEC-NET-16 · 코드 `lib/st_mode` (`Selector`), `src/app/st_mode_ctl`·`st_mode_glue`, `lib/settings` (`ui.st_mode`·`ui.st_direct_enabled`), `lib/ui/st_view.h`, `src/display/screen_st.cpp` (8c9f281·0049ee9·08377e2·1007f2d, 고침 6d41b9a)
+만족: REQ-NET-25, REQ-NET-19 · 결정: DEC-NET-16 · 코드 `lib/st_mode` (`Selector`), `src/app/st_mode_ctl`·`st_mode_glue`, `lib/settings` (`ui.st_mode`·`ui.st_direct_enabled`), `lib/ui/st_view.h`, `src/display/screen_st.cpp` (8c9f281·0049ee9·08377e2·1007f2d, 고침 6d41b9a)
 
 - 설정: 연결 방식 `ui.st_mode` 자동 (기본)·허브·직결, 직결 켬/끔 `ui.st_direct_enabled` (기본 켬). 개발자 메뉴에서만, API 없음. SDK 없는 빌드는 무엇을 골랐든 허브만 (`cfg::hubActive`)
 - 허브: 지금과 같음, 직결 시작 안 함
@@ -1545,7 +1545,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 
 허브 시각이 없는 직결에서 시각을 얻는 순서. 기준 `firmware/lib/st_ntp/st_ntp.h` 머리 설명.
 
-만족: REQ-NET-23 · 어긋남: REQ-NET-16·REQ-SYS-04 (인터넷 NTP 안 씀 → 직결일 때만 예외, 문장 변경 사용자 확인 전) · 결정: DEC-NET-17, DEC-NET-02 보충, DEC-NET-14 보충 · 코드 `lib/st_ntp` (`Plan`, 응답 검사), `src/app/st_ntp_ctl`, `lib/st_port` (서버 시각·일부러 오래된 시각), `net::ClockKeeper` (`fromNtp`, 출처 `Cloud`·`Ntp`) (f4d5b9c·02a2470·b813b56)
+만족: REQ-NET-23, REQ-NET-16·REQ-SYS-04 보충 (직결일 때만 인터넷 시각, 2026-12-31) · 결정: DEC-NET-17, DEC-NET-02 보충, DEC-NET-14 보충 · 코드 `lib/st_ntp` (`Plan`, 응답 검사), `src/app/st_ntp_ctl`, `lib/st_port` (서버 시각·일부러 오래된 시각), `net::ClockKeeper` (`fromNtp`, 출처 `Cloud`·`Ntp`) (f4d5b9c·02a2470·b813b56)
 
 1. NTP: 직결을 쓰는 동안만 (`Selector::directWanted` + Wi-Fi)
    - 직결 시작 직전 한 번 (응답을 기다림) + 그 뒤 12시간마다, 시계 밀림을 배우는 동안은 1시간마다. 연결은 그대로 시계만. 실패하면 5분부터 두 배씩 6시간까지

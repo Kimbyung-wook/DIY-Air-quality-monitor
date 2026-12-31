@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인, 2026-12-29 REQ-NET-23 더함 (구현 · 시험 통과 · 실물 부분 확인) → 전체 226 = 유효 201 + 폐기 25).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인, 2026-12-29 REQ-NET-23 더함 (구현 · 시험 통과 · 실물 부분 확인) → 전체 226 = 유효 201 + 폐기 25, 2026-12-31 REQ-NET-24·25 더함 (구현 · 시험 통과 · 실물 부분 확인)·REQ-UI-73 더함 (구현 · 시험 통과 · 실물 미확인)·REQ-NET-05 미확인 → 부분 → 전체 229 = 유효 204 + 폐기 25, 영역 절의 "유효" 줄을 표에서 다시 셈).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
-| 실물 부분 확인 | 30 | 구현 · 실물 부분 확인 14, 구현 · 시험 통과 · 실물 부분 확인 16 |
-| 실물 미확인 | 108 | 구현 · 실물 미확인 94, 구현 · 시험 통과 · 실물 미확인 14 |
+| 실물 부분 확인 | 33 | 구현 · 실물 부분 확인 15, 구현 · 시험 통과 · 실물 부분 확인 18 |
+| 실물 미확인 | 108 | 구현 · 실물 미확인 93, 구현 · 시험 통과 · 실물 미확인 15 |
 | 설계 | 36 | 설계 초안 5: 4, 설계 17, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,8 +31,8 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 19 | 0 | 0 | 3 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 43 | 0 | 0 | 0 | 14 |
-| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 5 | 16 | 0 | 0 | 0 | 0 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 44 | 0 | 0 | 0 | 14 |
+| [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 8 | 15 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
 | [9. 데이터 (DATA)](#9-데이터-data) | 0 | 2 | 7 | 0 | 0 | 0 | 4 |
@@ -86,14 +86,14 @@
 
 ## 1. 시스템 (SYS)
 
-유효 10: 미확인 6 · 설계 1 · 미검증 1 · 검증 2.
+유효 10: 부분 1 · 미확인 6 · 설계 1 · 검증 2.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
 | REQ-SYS-01 | DES-SYS-01, DES-SEN-01 | — | lib/sensors, lib/api | test_sensors, test_api | VER-SYS-01 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-02 | DES-SYS-01 | DEC-SEN-01 | (BOM) | R: 센서 구성 | VER-SYS-02 (R) | 설계 (하드웨어 미조립) |
 | REQ-SYS-03 | DES-SYS-02 | — | firmware/platformio.ini | B: env:esp32 (본 보드 NodeMCU-32S, DEC-HW-14), env:esp32s3 (옛 S3) | VER-SYS-03 (R) | 검증 (R) |
-| REQ-SYS-04 | DES-SYS-01, DES-NET-05, DES-NET-14 | DEC-NET-02, DEC-NET-17 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효). 직결 빌드 예외: lib/st_ntp·src/app/st_ntp_ctl·src/st (0.5.0, 직결일 때만, 문장 변경 사용자 확인 전) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
+| REQ-SYS-04 | DES-SYS-01, DES-NET-05, DES-NET-14 | DEC-NET-02, DEC-NET-15, DEC-NET-17 | src/net (NTP 삭제), lib/util (`epochValid`: 2024-01-01 이후만 유효). 직결 빌드 예외: lib/st_ntp·src/app/st_ntp_ctl·src/st (0.5.0, 직결일 때만, REQ 보충 2026-12-31) | test_net, test_util (test_epoch_valid_boundary), Edge test_driver_flow | VER-SYS-04 (H) | 구현 · 실물 미확인 |
 | REQ-SYS-05 | DES-UI-02 | — | lib/ui/menu, lib/api | test_menu (2초 누름), test_api (401) | VER-SYS-05 (R·T·H) | 구현 · 실물 미확인 |
 | REQ-SYS-06 | — | — | README.md | R | VER-SYS-06 (R) | 검증 (문서) |
 | REQ-SYS-07 | DES-SYS-03 | — | 전체 | H: 24시간 시험 | VER-SYS-07 (H) | 구현 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 SEN68·ZE07만 23시간 52분 오류 0 2026-12-25, SEN68·SHT45·ZE07 20시간 14분 오류 0 2026-12-26, SCD41 빠짐, **네 센서 손 케이스 조립 상태 65.7시간 연속·센서 통신 오류 0 2026-12-26~29** — 기준 대조: 가동시간 끊김 없음 충족, 메모리 여유 감소 없음은 최소값 68.3KB만 있고 추세 미확인 → 부분 유지)[^sys-07] |
@@ -103,7 +103,7 @@
 
 ## 2. 센서 측정 (SEN)
 
-유효 17: 부분 4 · 미확인 13. 폐기 1.
+유효 22: 부분 7 · 미확인 15. 폐기 1.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -149,7 +149,7 @@
 
 ## 4. 하드웨어·케이스 (HW)
 
-유효 21: 미확인 3 · 설계 18. 폐기 2. REQ-HW-08~19는 2026-12-12 사용자 승인
+유효 22: 부분 2 · 미확인 1 · 설계 19. 폐기 3. REQ-HW-08~19는 2026-12-12 사용자 승인
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -182,7 +182,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 50: 확인 7 · 부분 6 · 미확인 37. 폐기 14.
+유효 62: 확인 9 · 부분 9 · 미확인 44. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -252,6 +252,7 @@
 | REQ-UI-70 | DES-NET-05, DES-UI-01 | DEC-NET-10 | lib/ui (`Page::Clock`, `stepClock`), lib/net_logic (`ClockKeeper`, 출처 None/Manual/Hub), src/net (`setClockManual`) (29f1e9e·6b5ae58·916b0ce·3cd096a, 메뉴 줄 "YY.MM.DD/HH:MM:SS" ba9629c) | test_menu, test_net, test_render | VER-UI-70 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 0.4.1-0638: 시각 설정 열기, 2026-12-26)[^evlog-hw] |
 | REQ-UI-71 | DES-UI-02, DES-UI-01 | DEC-UI-57, DEC-UI-35 | lib/ui/menu (일반·개발자 줄 목록, 제목 탭), lib/ui/touch_layout.h (`kMenuTitle`), src/display/screens.cpp (`drawMenu`) (ae9a368) | test_menu, test_render | VER-UI-71 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
 | REQ-UI-72 | DES-SEN-07, DES-UI-01 | DEC-SEN-13 | lib/ui/i2c_text.h, lib/sensors/sensor_hub (`I2cDeviceInfo` model·serial), src/display/screen_sensors.cpp (ea10cca·8a3040f) | test_ui (`test_i2c_status_text`), test_sensors, test_render (`test_i2c_rows_fit`) | VER-UI-72 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
+| REQ-UI-73 | DES-UI-05 | DEC-HW-03 | lib/ui/panel_id.h (회전 값), lib/settings (`screen_flip`), lib/ui/menu, src/display/screen_settings.cpp (54c9839, 0.5.0) | test_render (두 방향·터치 변환), test_settings, test_menu, test_api | VER-UI-73 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
 | REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
@@ -269,7 +270,7 @@
 
 ## 6. 네트워크·API (NET)
 
-유효 17: 확인 2 · 부분 1 · 미확인 14.
+유효 25: 확인 2 · 부분 8 · 미확인 15.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -277,7 +278,7 @@
 | REQ-NET-02 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, src/net/net.cpp | test_net | VER-NET-02 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-03 | DES-NET-01 | DEC-SEC-01 | lib/net_logic, lib/ui/menu, src/display/screen_net.cpp | test_net, test_menu | VER-NET-03 (H) | 구현 · 실물 미확인 |
 | REQ-NET-04 | DES-NET-01 | — | lib/net_logic | test_net | VER-NET-04 (T) | 구현 · 실물 미확인 |
-| REQ-NET-05 | DES-NET-01 | DEC-NET-06 | lib/net_logic | test_net | VER-NET-05 (H·T) | 구현 · 실물 미확인 |
+| REQ-NET-05 | DES-NET-01 | DEC-NET-06 | lib/net_logic | test_net | VER-NET-05 (H·T) | 구현 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0, 기기 메뉴로 Wi-Fi 끔·켬 2026-12-31: 허브 방식 약 12초 끊김 → 25초 안 허브 재연결, 직결 72초 → 약 60초에 서버, 재부팅 없음. 공유기 자체를 껐다 켠 재연결은 미확인, [측정](../measurements/2026-12-30-st-direct-overnight.md)) |
 | REQ-NET-06 | DES-NET-02 | DEC-NET-04 | lib/net_logic, src/net | test_net | VER-NET-06 (T·H) | 구현 · 실물 미확인 |
 | REQ-NET-07 | DES-NET-02 | — | src/net/net.cpp | H (장비 2대) | VER-NET-07 (H) | 구현 · 실물 미확인 |
 | REQ-NET-08 | DES-NET-03 | — | lib/api, src/net (응답 `send_P`) | test_api | VER-NET-08 (T) | 구현 · 실물 미확인 |
@@ -288,7 +289,7 @@
 | REQ-NET-13 | DES-NET-04 | — | src/net (`sendPush`: 연결 300 ms·응답 800 ms, LAN 기준), src/main.cpp | H | VER-NET-13 (T·H) | 구현 · 실물 미확인[^net-13] |
 | REQ-NET-14 | DES-NET-06 | DEC-HW-14 (영향), DEC-NET-07 | src/net/net.cpp (`startOta`, ArduinoOTA), firmware/partitions_aq_4mb.csv, include/board.h (`AQ_HAS_OTA=1`), platformio.ini `env:esp32_ota` (`--host_port=3233`, c404db7) | H | VER-NET-14 (H) | 구현 · 실물 확인 (NodeMCU-32S)[^net-14] |
 | REQ-NET-15 | DES-NET-07 | DEC-NET-05 | lib/ui/ui_logic (`HubLink`: max(간격×2, 120초)), src/main.cpp | test_ui (test_hub_link_adaptive_window, test_hub_link_millis_wrap) | VER-NET-15 (T) | 구현 · 실물 확인 (NodeMCU-32S)[^net-15] |
-| REQ-NET-16 | DES-NET-05, DES-NET-14 | DEC-NET-02, DEC-NET-10, DEC-NET-11, DEC-NET-17 | lib/net_logic, lib/api, src/net/net.cpp. 직결일 때만 NTP·서버 시각: lib/st_ntp, src/app/st_ntp_ctl, lib/st_port (0.5.0, 문장 변경 사용자 확인 전) | test_net, test_api, Edge test_driver_flow, test_st_ntp, test_st_port | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
+| REQ-NET-16 | DES-NET-05, DES-NET-14 | DEC-NET-02, DEC-NET-10, DEC-NET-11, DEC-NET-17 | lib/net_logic, lib/api, src/net/net.cpp. 직결일 때만 NTP·서버 시각: lib/st_ntp, src/app/st_ntp_ctl, lib/st_port (0.5.0, REQ 보충 2026-12-31) | test_net, test_api, Edge test_driver_flow, test_st_ntp, test_st_port | VER-NET-16 (H·T) | 구현 · 실물 미확인 |
 | REQ-NET-17 | DES-NET-03, DES-NET-04 | DEC-NET-08, DEC-SYS-03 | lib/net_logic (`BoundedSend`·`SendStats`·`LogThrottle`·`buildPushHead`·`parseHttpStatus`, 5be8eab), src/net/net.cpp (`writeBounded`, API 응답 0.8초·푸시 1초), lib/api (`/api/info` `net`), Edge edge-driver/src/aq/httpwire.lua (`read_request`, push 요청을 Content-Length만큼만 읽음, ecb1058) | test_net (`test_bounded_send_done_in_pieces`·`test_bounded_send_waits_then_gives_up_at_budget`·`test_bounded_send_error_and_millis_wrap`·`test_send_stats_and_log_throttle`·`test_push_head_and_status_line`), test_api, Edge tests/lua/test_httpwire.lua (`read_request` 9개)·run_tests.py "짧은 push 요청이 기다림 없이 바로 처리됨" | VER-NET-17 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S)[^net-17] |
 | REQ-NET-18 | DES-NET-08, DES-NET-01, DES-DATA-02 | DEC-NET-09, DEC-UI-50 | lib/settings/config.cpp (태그 24), lib/net_logic (`WifiLogic::setEnabled`·`kCmdStaOff`·`kCmdRadioOff`), src/net/net.cpp (`stopServices`), src/main.cpp, lib/ui/menu (fc8e69c·eb3ef4e·f73f3a6) | test_settings (`test_settings_wifi_hub_enabled`, `test_v3_golden_bytes_load_with_wifi_hub_enabled`), test_net (`test_wifi_disable_enable`·`test_wifi_disabled_at_boot`·`test_wifi_disabled_setup_mode`·`test_wifi_disable_during_setup_mode`) | VER-NET-18 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
 | REQ-NET-19 | DES-NET-08, DES-NET-03, DES-NET-04, DES-SEC-05 | DEC-NET-09 | lib/settings/config.cpp (태그 25), lib/net_logic (`hubRequestBlocked`), lib/api/api.cpp (503 `hub_disabled`, 토큰 검사 전), src/net/net.cpp (push 막기·페어링 창 닫기) (fc8e69c·eb3ef4e) | test_net (`test_hub_request_blocked`), test_api (`test_hub_disabled_blocks_hub_requests`), test_settings | VER-NET-19 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, 0.4.0-dev)[^ui-56] |
@@ -296,6 +297,8 @@
 | REQ-NET-21 | DES-NET-09, DES-NET-03 | DEC-NET-12 | firmware/web/view.html (원본), tools/web_gen.py·pio_web_gen.py, lib/web_view (생성), lib/net_logic (`pageFor`, `buildViewHead`, 빈 연결 판정), lib/api (`viewer`), src/net/net.cpp (`sendView`, `Server::dropIdle`) (181a360·9fae335·791c546, 합침 3638cfa) | test_web, test_net, test_api, 그림 docs/ui/web_*.png (가짜 서버 tools/web_fake.py) | VER-NET-21 (T·H) | 구현 · 시험 통과 · 실물 미확인 (기기 업로드 전) |
 | REQ-NET-22 | DES-NET-10, DES-NET-03 | DEC-NET-13 | lib/ota_guard (`Gate`, `wifiEvidence`, `memoryOk`, `Record`·`onBoot`·`onConfirm`), src/app/ota_guard_ctl (`verifyRollbackLater`, esp_timer, NVS `aqota`), lib/api (`ota`), lib/evlog (`Kind::Ota`), src/display/screen_info·screens (안내 상자) (f145248, 합침 b829bbd) | test_ota_guard, test_api, test_evlog, test_render | VER-NET-22 (T·H): OTA 뒤 60초 확정·3분 복귀·`reverted` 기록 — 확인 (2026-12-28 aqmon-f9d0). 화면 안내 상자·한 번만·공유기 없는 곳에서 확정·ST7789 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 0.4.1-f145, [측정](../measurements/2026-12-28-ota-guard-device.md), ~~실물 미확인~~) |
 | REQ-NET-23 | DES-NET-11, DES-NET-05, DES-NET-03, DES-NET-14 | DEC-NET-14, DEC-NET-17 | lib/clock_drift (`Learner`, `Learned`, `SegmentView`), src/app/clock_drift_ctl (NVS `aqdrift`, adjtime), src/app/api_backend (`onHubTime`), lib/api (`clock`, 빨리 배우기 `hub_registered`) (ca8977e·ac9b665, 합침 621daa8). 직결이면 NTP 표본도: lib/st_ntp (`driftRef`), src/app/st_ntp_ctl (b813b56) | test_clock_drift, test_api, test_st_ntp | VER-NET-23 (T·H): 배운 값 ↔ NTP 실측 — 확인 (2026-12-29 aqmon-f9d0). 오프라인 여러 날·전원을 껐다 켠 뒤 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 0.4.1-ac9b, [측정](../measurements/2026-12-29-clock-drift.md); 손 케이스 aqmon-2d70 직결 NTP로 −12.7 ppm 2026-12-30, [측정](../measurements/2026-12-30-st-direct-overnight.md)) |
+| REQ-NET-24 | DES-NET-12, DES-NET-13, DES-NET-14 | DEC-NET-15 | lib/st_cloud (`Cred`·`Publisher`·`TextPublisher`), lib/st_port, src/st/st_direct, src/app/st_port_glue, extlib/stdk24_nobt·tls_dynbuf, tools/st_register.py, env `esp32_st24_nobt_ota`·`esp32_st24_nobt_st7789_ota` (합침 4a5a745, 0.5.0 9143334) | test_st_cloud, test_st_port, tools/test_st_register.py, tls_dynbuf PC 시험 | VER-NET-24 (T·H): 밤샘 18.3시간 끊김 없음·Wi-Fi 72초 끊김 뒤 재연결 — 확인 (실험판 0.4.2-b813, 두 기기). 공유기 자체를 껐다 켠 재연결·여러 날 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-2d70·aqmon-f9d0, [측정](../measurements/2026-12-30-st-direct-overnight.md)) |
+| REQ-NET-25 | DES-NET-13 | DEC-NET-16 | lib/st_mode (`Selector`), src/app/st_mode_ctl·st_mode_glue, lib/settings (`ui.st_mode`·`ui.st_direct_enabled`), lib/ui/st_view.h, src/display/screen_st.cpp (0.5.0) | test_st_mode, test_settings, test_menu, test_render | VER-NET-25 (T·H): 자동에서 허브 유지 — 확인 (두 기기 17분 50초, 직결 시작 0, 2026-12-30). 허브가 없어졌을 때 직결로 넘어갔다 돌아오기 — 미확인 | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-2d70·aqmon-f9d0, [측정](../measurements/2026-12-30-st-direct-overnight.md)) |
 
 ## 7. 보안 (SEC)
 
@@ -318,7 +321,7 @@
 
 ## 8. SmartThings Edge 드라이버 (ST)
 
-유효 18: 확인 8 · 부분 1 · 미확인 9. 폐기 2.
+유효 20: 확인 9 · 부분 2 · 미확인 9. 폐기 2.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -347,7 +350,7 @@
 
 ## 9. 데이터 (DATA)
 
-유효 8: 부분 1 · 미확인 7. 폐기 4.
+유효 9: 부분 2 · 미확인 7. 폐기 4.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
