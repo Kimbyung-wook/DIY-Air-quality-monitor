@@ -9,5 +9,6 @@ namespace app {
 
 bool inputPressed();  // 지금 누르는 중
 screen::TouchView inputTouchView(uint32_t now);  // 눌림 색·2초 진행 막대
+void inputRunTouchCalibration();  // 4점 보정 (메뉴·BOOT 2초)
 
 }  // namespace app

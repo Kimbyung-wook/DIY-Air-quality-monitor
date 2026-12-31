@@ -114,8 +114,6 @@ power::Channel g_v5(power::kV5Channel), g_v33(power::kV33Channel);
 power::VoltageHistory g_volts;  // 전압 그래프 (약 4.1KB, RAM만). 무시 설정과 상관없이 모음
 power::VoltageRaw g_volt_raw;   // 0.1초 표본 최근 65초 (약 3.9KB, RAM만), GET /api/voltage?raw=N
 
-screen::I2cView g_i2c;
-
 app::EvlogCtl g_evlog;  // 점검 기록 (src/app/evlog_ctl.h, 사용자 2026-12-26)
 ui::HubLink g_hub_link;  // 허브 연결 = 최근 폴링이 max(간격×2, 120초) 안 (DES-NET-07, DEC-NET-05)
 
@@ -125,7 +123,6 @@ app::Parts g_parts{&g_lcd,    &g_canvas, &g_settings, nullptr, &g_menu, &g_scree
                    &g_hub_link, &g_v5,  &g_v33,      &g_volts, &g_volt_raw, &g_boot, AQ_FW_VERSION};
 sensors::SensorHub& hub() { return *g_parts.hub; }
 
-bool g_ota_running = false;  // OTA 받는 중 (Start ~ Done/Failed): 메뉴 재부팅을 막음
 uint32_t g_boot_down_ms = 0;
 bool g_boot_down = false;
 bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
@@ -189,13 +186,6 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   app::screenMarkDirty();
 }
 
-void regenerateToken() {
-  g_settings.regenerateToken();
-  netio::tokenChanged();
-  netio::closePairing();  // 열린 허브 연결 창은 옛 토큰 기준이라 닫음 (DEC-SEC-06)
-  Serial.println("[api] 토큰 재생성 → 허브 연결([허브 연결] 2초)을 다시 하거나 Edge 드라이버 설정에 다시 입력");
-}
-
 // --- HTTP API·네트워크 (src/app/api_backend·net_host) ------------------------------------------
 
 app::NetHost g_net_host(g_settings);
@@ -206,7 +196,7 @@ app::NetHost g_net_host(g_settings);
 void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
-      g_ota_running = true;
+      app::setOtaRunning(true);
       app::otaGuardConfirm();  // 이전 칸을 덮어쓰기 시작함 → 되돌릴 곳이 없으므로 지금 펌웨어를 확정
       g_evlog.flush(millis());  // 끝나면 바로 재부팅 → 모아 둔 줄을 먼저 씀
       break;
@@ -214,7 +204,7 @@ void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
       app::saveClockNow();  // 재부팅 직전 마지막 시각
       break;
     case netio::OtaEvent::Failed:
-      g_ota_running = false;
+      app::setOtaRunning(false);
       break;
     default:
       break;
@@ -269,172 +259,7 @@ void runTouchCalibration() {
   app::screenMarkDirty();
 }
 
-// --- 메뉴 동작 -------------------------------------------------------------------------------
-
-// I2C 선 점검 (스캔 직전): Wire를 잠깐 놓고 내부 풀업·풀다운으로 SDA·SCL을 읽은 뒤 Wire를 다시 시작.
-// 루프 안(센서 전송 사이)에서만 불려 진행 중인 전송은 없음. 외부 풀업(센서 보드)이 있으면 선은 HIGH 그대로
-sensors::LineState probeI2cLine(int pin) {
-  pinMode(pin, INPUT_PULLUP);
-  delay(2);
-  const bool up = digitalRead(pin) == HIGH;
-  pinMode(pin, INPUT_PULLDOWN);
-  delay(2);
-  const bool down = digitalRead(pin) == HIGH;
-  pinMode(pin, INPUT);
-  return sensors::classifyLine(up, down);
-}
-
-void checkI2cLines() {
-  Wire.end();
-  g_i2c.sda = probeI2cLine(PIN_I2C_SDA);
-  g_i2c.scl = probeI2cLine(PIN_I2C_SCL);
-  Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, sensors::i2cHz());  // 메뉴에서 고른 속도 그대로
-  static const char* kWord[] = {"?", "정상(외부 풀업)", "떠 있음(연결 없음)", "GND로 붙음"};
-  Serial.printf("[i2c] 선: SDA %s, SCL %s\n", kWord[static_cast<int>(g_i2c.sda)], kWord[static_cast<int>(g_i2c.scl)]);
-}
-
-void runI2cScan() {
-  g_i2c.driver = true;
-  checkI2cLines();
-  const sensors::I2cScanResult r = hub().scanI2c();
-  g_i2c.done = true;
-  g_i2c.recoveries = r.recoveries;
-  ++g_i2c.scans;  // 화면 "n번째 스캔 · 방금" (눌렀는데 결과가 같아도 다시 했는지 보이게)
-  g_i2c.scan_ms = millis();
-  static_assert(static_cast<int>(sizeof g_i2c.dev / sizeof g_i2c.dev[0]) == sensors::kExpectedI2cCount, "I2C 화면 칸 = 예상 장치 수");
-  for (int i = 0; i < sensors::kExpectedI2cCount; ++i) {
-    g_i2c.dev[i].addr = r.expected[i].addr;
-    g_i2c.dev[i].name = r.expected[i].name;
-    g_i2c.dev[i].found = r.expected[i].found;
-    snprintf(g_i2c.dev[i].model, sizeof g_i2c.dev[i].model, "%s", r.expected[i].model);
-    snprintf(g_i2c.dev[i].serial, sizeof g_i2c.dev[i].serial, "%s", r.expected[i].serial);
-  }
-  g_i2c.n_extra = 0;
-  const int n = r.n_found < sensors::I2cScanResult::kMaxFound ? r.n_found : sensors::I2cScanResult::kMaxFound;
-  for (int i = 0; i < n; ++i) {
-    const uint8_t a = r.found[i];
-    if (sensors::isExpectedI2cAddr(a)) continue;
-    if (g_i2c.n_extra < 8) g_i2c.extra[g_i2c.n_extra++] = a;
-  }
-  Serial.printf("[i2c] 스캔: 응답 %d개, 예상 밖 %d개\n", r.n_found, g_i2c.n_extra);
-}
-
-// 공장 초기화 (REQ-UI-37, DEC-UI-24): 기기 정보 [공장 초기화] 2초 누름에서만 옴
-void factoryReset() {
-  Serial.println("[reset] 공장 초기화 → 재부팅 후 Wi-Fi 설정 모드");
-  g_lcd.fillScreen(TFT_BLACK);
-  g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(screen::fontLabel());
-  g_lcd.setTextDatum(lgfx::middle_center);
-  g_lcd.drawString("공장 초기화 중...", screen::kWidth / 2, screen::kHeight / 2);
-  storage::factoryReset(g_settings.config().v5_offset_mv, g_settings.config().v33_offset_mv);
-  delay(300);
-  ESP.restart();
-}
-
-// 메뉴 재부팅 (사용자 2026-12-25): [재부팅] 2초 누름에서만 옴. 설정은 바로 NVS에 저장하고 다시 시작
-// (reset_reason "software" → 비정상 재시작으로 세지 않음: 워치독 수는 task_wdt·int_wdt·wdt만, storage::recordBoot).
-// 그래프 기록은 구간이 끝날 때마다 이미 저장됨 (1분 점은 10개 묶음이라 아직 안 찬 묶음은 OTA·재시작 때처럼 빠짐)
-void reboot() {
-  if (g_ota_running) return;  // OTA 중에는 막음 (OTA 동안 loop가 막혀 보통 여기 안 옴)
-  Serial.println("[reset] 메뉴 재부팅");
-  g_lcd.fillScreen(TFT_BLACK);
-  g_lcd.setTextColor(TFT_WHITE);
-  g_lcd.setFont(screen::fontLabel());
-  g_lcd.setTextDatum(lgfx::middle_center);
-  g_lcd.drawString("재부팅 중...", screen::kWidth / 2, screen::kHeight / 2);
-  g_settings.saveNow();
-  g_evlog.flush(millis());
-  app::saveClockNow();
-  delay(300);
-  ESP.restart();
-}
-
-// 센서 기능 시작: 메뉴의 2초 누름에서만 부를 것 (REQ-SYS-05). 결과는 hub().functionsView()의 status
-void startSensorAction(sensors::Action a) {
-  const bool ok = hub().startAction(a, millis());
-  Serial.printf("[func] action %d %s\n", static_cast<int>(a), ok ? "start" : "refused");
-  app::screenMarkDirty();
-}
-
 // 가열 건조 안내: SHT45를 '없음'으로 놓고 대표 온습도를 골라 봄 (REQ-SEN-03과 같은 규칙)
-void updateHeatFallback() {
-  sensors::Readings r = hub().readings();
-  r.state[sensors::kSht45] = sensors::State::Missing;
-  const bridge::TempPick p =
-      bridge::pickTemperature(r, g_settings.config().ui.temp_source_mode, g_settings.config().ui.ignore_mask);
-  g_menu.setHeatFallback(p.source, !isnan(p.temp_c) && !isnan(p.rh));
-}
-
-// 점검 기록 메뉴 동작 뒤: 로그, 메뉴 상태를 바로 새로 (setDeviceStatus)
-void logAction(const char* what, bool ok) {
-  Serial.printf("[evlog] %s %s\n", what, ok ? "" : "(안 됨)");
-  app::refreshSnapshot(millis(), true);
-}
-
-void handleAction(const ui::Action& a) {
-  const uint32_t now = millis();
-  switch (a.type) {
-    case ui::ActionType::SettingsChanged: {
-      cfg::Config c = g_settings.config();
-      c.ui = g_menu.settings();
-      g_settings.change(c, false);
-      break;
-    }
-    case ui::ActionType::OffsetsChanged: {
-      cfg::Config c = g_settings.config();
-      cfg::setOffsets(c, g_menu.offsets());
-      g_settings.change(c, false);
-      break;
-    }
-    case ui::ActionType::TuningChanged: {  // SCD41 간격만 ui 설정에 있음
-      cfg::Config c = g_settings.config();
-      c.ui = g_menu.settings();
-      cfg::setTuning(c, g_menu.tuning());
-      g_settings.change(c, false);
-      break;
-    }
-    case ui::ActionType::RemoteChanged: {  // 원격 제어 허용/금지. 금지면 app::remotePoll이 다음 loop에 모두 되돌림
-      cfg::Config c = g_settings.config();
-      c.remote_mode = g_menu.remoteAllowed() ? cfg::kRemoteAllow : cfg::kRemoteDeny;
-      g_settings.change(c, false);
-      break;
-    }
-    case ui::ActionType::RemoteStop: app::remoteReleaseAll(now); break;
-    // 화면 칩: 저장하고 재부팅 → 확인 화면 [유지]. 30초 안에 안 누르면 app/tft_ctl이 되돌림
-    case ui::ActionType::ApplyPanel: app::tftRequestChange(a.panel.panel, a.panel.invert); break;
-    case ui::ActionType::KeepPanel: app::tftConfirm(); break;
-    case ui::ActionType::RunFrc: {
-      // 확인 화면 [실행] 2초 누름에서만 옴
-      const sensors::FrcRequest r = hub().forceRecalibration(static_cast<uint16_t>(a.frc_ppm), now);
-      Serial.printf("[frc] 메뉴 요청 %d ppm → %d (0 = 시작)\n", a.frc_ppm, static_cast<int>(r));
-      break;
-    }
-    case ui::ActionType::RegenerateToken: regenerateToken(); break;
-    case ui::ActionType::OpenPairing: netio::openPairing(now); break;
-    case ui::ActionType::WifiSetupMode: netio::requestSetup(now); break;
-    case ui::ActionType::WifiSetupStop: netio::stopSetup(); break;
-    case ui::ActionType::WifiShowSecret: netio::showSecret(now); break;
-    case ui::ActionType::WifiReconnect: netio::reconnect(now); break;
-    case ui::ActionType::RunI2cScan: runI2cScan(); break;
-    case ui::ActionType::RunTouchCal: runTouchCalibration(); break;
-    case ui::ActionType::FactoryReset: factoryReset(); break;
-    case ui::ActionType::Reboot: reboot(); break;
-    case ui::ActionType::RunSensorAction: startSensorAction(a.sensor); break;
-    // 점검 기록 (사용자 2026-12-26): 안 되는 상태면 Logger가 false (화면이 버튼을 숨겨 보통 안 옴)
-    case ui::ActionType::LogStart: logAction("시작", g_evlog.start(now)); break;
-    case ui::ActionType::LogPause: logAction("중지", g_evlog.pause(now)); break;
-    case ui::ActionType::LogResume: logAction("재시작", g_evlog.resume(now)); break;
-    case ui::ActionType::LogStop: logAction("종료", g_evlog.stop(now)); break;
-    case ui::ActionType::LogErase: logAction("삭제", g_evlog.erase(now)); break;  // 꺼짐에서 2초 누름만
-    case ui::ActionType::SetClock:
-      // 시각 설정 [저장]: settimeofday → 내부 타이머로 이어 감. 다음 허브 시각이 5초 넘게 다르면 허브로 (허브 우선)
-      if (netio::setClockManual(a.epoch)) hub().setClock(netio::epochNow(), now);  // 세정 기록 일시도 (onHubTime과 같게)
-      app::refreshSnapshot(now, true);
-      break;
-    default: break;
-  }
-}
 
 // --- 입력 ------------------------------------------------------------------------------------
 
@@ -477,7 +302,7 @@ void pollTouch(uint32_t now) {
     // 첫 Drag는 다시 그림: 기록이 짧아 못 움직이면 안내를 띄움 (DEC-UI-44)
     const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.onGraphPage();
     const int off_before = g_menu.graphOffset();
-    handleAction(g_menu.onTouch(ev));
+    app::handleAction(g_menu.onTouch(ev));
     if (!graph_drag || g_menu.graphOffset() != off_before) app::screenMarkDirty();
   }
 }
@@ -537,7 +362,7 @@ void pollSerial() {
       }
 #if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
     } else if (strcmp(line, "reboot") == 0) {  // 시리얼 재부팅 (직결 등록 값을 넣은 뒤 등)
-      reboot();
+      app::reboot();
 #endif
     } else if (strcmp(line, "tft auto") == 0) {
       app::tftResetAuto();
@@ -560,20 +385,6 @@ screen::TouchView touchView(uint32_t now) {
   return t;
 }
 
-// 동작 결과를 시리얼에 한 줄 (끝날 때 한 번)
-void logSensorAction() {
-  static sensors::ActionState last = sensors::ActionState::Idle;
-  const sensors::ActionStatus& s = hub().actionStatus();
-  if (s.state == last) return;
-  last = s.state;
-  if (s.state == sensors::ActionState::Done || s.state == sensors::ActionState::Failed) {
-    Serial.printf("[func] action %d %s (%lu ms, detail 0x%04X)\n", static_cast<int>(s.action),
-                  s.state == sensors::ActionState::Done ? "done" : "failed",
-                  static_cast<unsigned long>(s.finished_ms - s.started_ms), static_cast<unsigned>(s.detail));
-    app::screenMarkDirty();
-  }
-}
-
 // 원격 제어 화면 (0.4.2): screen_on 동안 꺼지지 않게, screen_off 동안 화면을 누르면 끝 (눌림은 메뉴에 안 감)
 void pollRemoteScreen(uint32_t now) {
   const int s = app::remoteScreen();
@@ -586,12 +397,11 @@ void pollRemoteScreen(uint32_t now) {
 
 }  // namespace
 
-// 리팩토링 2단계 중간: app/input_ctl·action_ctl로 옮기기 전까지 여기서 (다음 커밋에서 옮김)
+// 리팩토링 2단계 중간: app/input_ctl로 옮기기 전까지 여기서 (다음 커밋에서 옮김)
 namespace app {
 bool inputPressed() { return g_gesture.isPressed(); }
 screen::TouchView inputTouchView(uint32_t now) { return touchView(now); }
-void updateHeatFallback() { ::updateHeatFallback(); }
-screen::I2cView& i2cView() { return g_i2c; }
+void inputRunTouchCalibration() { runTouchCalibration(); }
 }  // namespace app
 
 void setup() {
@@ -671,7 +481,7 @@ void setup() {
 #endif
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
-  app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
+  app::tftBegin(&g_settings, app::reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
   app::remoteBegin(&g_settings, &hub());         // 원격 제어 (0.4.2, POST /api/control)
   enableLoopWDT();                 // loop가 5초 넘게 막히면 재부팅 (리셋 이유 task_wdt로 기록)
 }
@@ -704,12 +514,12 @@ void loop() {
   app::sampleHistory(now);
 #if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   // SDK에 우리 Wi-Fi·시계 상태를 넘김. SDK가 재부팅을 요청했으면 우리 경로로 (저장 뒤 재시작)
-  if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) reboot();
+  if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) app::reboot();
   st_direct::publish(app::lastSnapshot(), now);  // 시작 안 했으면 바로 돌아옴
 #endif
   g_settings.saveIfDue(now);
   app::saveFanCleanIfDue();
-  logSensorAction();
+  app::logSensorAction();
   app::remotePoll(now);  // 원격 제어: 시간 지난 것·금지로 바뀐 것 되돌림, wifi_quiet 시작
   pollRemoteScreen(now);
   app::screenUpdate(now);
