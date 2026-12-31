@@ -87,58 +87,65 @@ void drawEmpty(lgfx::LGFX_Sprite& c, const Plot& g) {
   }
 }
 
-// 격자·띠·평균선·기준선(marks, 4개까지)·축 글자
-void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, const Mark* marks, int n_marks, int mark_dec) {
-  const float lo = gs.lo, hi = gs.hi, step = gs.step;
-  const int view = g.view, off = g.off, i0 = g.i0, i1 = g.i1;
-  auto ym = [&](float v) { return py1 - static_cast<int>(lroundf((v - lo) / (hi - lo) * (py1 - py0))); };
-  // 오른쪽 끝이 i1 (off = 0이면 가장 최근), 그래프 폭 = 한 화면 (점이 덜 모였으면 왼쪽이 빔)
-  const int w = L::kGraphPlotW;
-  auto xm = [&](int i) { return px1 - 1 - (i1 - i) * w / (view - 1); };
+// 값·점 번호 → 화면 좌표. 오른쪽 끝이 i1 (off = 0이면 가장 최근), 그래프 폭 = 한 화면 (점이 덜 모였으면 왼쪽이 빔)
+struct Axes {
+  float lo, hi;
+  int view, off, i1;
 
-  for (float v = lo + step; v < hi - step / 2; v += step) hline(c, px0 + 1, px1 - 1, ym(v), kGrid, false);
-  // 시간 눈금 (DEC-UI-31·43): 10분은 2분, 1시간은 15분, 24시간은 6시간 간격.
-  // 지금에서 d점 전의 d가 간격의 배수인 곳 → 시각에 붙어 끄는 동안 데이터와 같이 움직임. 세로 격자 + 아래 눈금
-  const int tick = ui::graphTickPoints(g.span);
-  const int d_first = (off + tick - 1) / tick * tick;            // 보이는 가장 최근 눈금
-  const int d_last = off + view - 1;                             // 왼쪽 끝
-  auto xd = [&](int d) { return px1 - 1 - (d - off) * w / (view - 1); };
-  for (int d = d_first; d <= d_last; d += tick)
-    if (d > off) c.drawFastVLine(xd(d), py0 + 1, py1 - py0 - 2, kGrid);
+  int y(float v) const { return py1 - static_cast<int>(lroundf((v - lo) / (hi - lo) * (py1 - py0))); }
+  int x(int i) const { return px1 - 1 - (i1 - i) * L::kGraphPlotW / (view - 1); }
+  int xAgo(int d) const { return px1 - 1 - (d - off) * L::kGraphPlotW / (view - 1); }  // 지금에서 d점 전
+};
 
-  // 최소~최대 띠
-  for (int i = i0; i <= i1; ++i) {
+// 시간 눈금 (DEC-UI-31·43): 10분은 2분, 1시간은 15분, 24시간은 6시간 간격.
+// 지금에서 d점 전의 d가 간격의 배수인 곳 → 시각에 붙어 끄는 동안 데이터와 같이 움직임. 세로 격자 + 아래 눈금
+struct Ticks {
+  int step, first, last;  // 간격, 보이는 가장 최근 눈금, 왼쪽 끝
+  explicit Ticks(const Plot& g)
+      : step(ui::graphTickPoints(g.span)), first((g.off + step - 1) / step * step), last(g.off + g.view - 1) {}
+};
+
+void plotGrid(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, const Axes& ax, const Ticks& t) {
+  for (float v = gs.lo + gs.step; v < gs.hi - gs.step / 2; v += gs.step) hline(c, px0 + 1, px1 - 1, ax.y(v), kGrid, false);
+  for (int d = t.first; d <= t.last; d += t.step)
+    if (d > g.off) c.drawFastVLine(ax.xAgo(d), py0 + 1, py1 - py0 - 2, kGrid);
+}
+
+// 최소~최대 띠
+void plotBand(lgfx::LGFX_Sprite& c, const Plot& g, const Axes& ax) {
+  for (int i = g.i0; i <= g.i1; ++i) {
     const hist::Point p = g.get(i);
     if (!p.valid()) continue;
     const float pmin = isnan(p.min) ? p.avg : p.min, pmax = isnan(p.max) ? p.avg : p.max;
-    const int xa = xm(i);
-    const hist::Point q = i + 1 <= i1 ? g.get(i + 1) : hist::Point();
+    const int xa = ax.x(i);
+    const hist::Point q = i + 1 <= g.i1 ? g.get(i + 1) : hist::Point();
     if (q.valid()) {
       const float qmin = isnan(q.min) ? q.avg : q.min, qmax = isnan(q.max) ? q.avg : q.max;
-      const int xb = xm(i + 1);
-      c.fillTriangle(xa, ym(pmax), xb, ym(qmax), xb, ym(qmin), kBand);
-      c.fillTriangle(xa, ym(pmax), xa, ym(pmin), xb, ym(qmin), kBand);
+      const int xb = ax.x(i + 1);
+      c.fillTriangle(xa, ax.y(pmax), xb, ax.y(qmax), xb, ax.y(qmin), kBand);
+      c.fillTriangle(xa, ax.y(pmax), xa, ax.y(pmin), xb, ax.y(qmin), kBand);
     } else {
-      c.drawFastVLine(xa, ym(pmax), ym(pmin) - ym(pmax) + 1, kBand);
+      c.drawFastVLine(xa, ax.y(pmax), ax.y(pmin) - ax.y(pmax) + 1, kBand);
     }
   }
-  c.drawRect(px0, py0, px1 - px0, py1 - py0, kLine);
+}
 
-  // 평균선 (빈 점에서 끊김)
-  for (int i = i0 + 1; i <= i1; ++i) {
+// 평균선 (빈 점에서 끊김)
+void plotAverage(lgfx::LGFX_Sprite& c, const Plot& g, const Axes& ax) {
+  for (int i = g.i0 + 1; i <= g.i1; ++i) {
     const hist::Point a = g.get(i - 1), b = g.get(i);
     if (!a.valid() || !b.valid()) continue;
-    c.drawLine(xm(i - 1), ym(a.avg), xm(i), ym(b.avg), kAvg);
+    c.drawLine(ax.x(i - 1), ax.y(a.avg), ax.x(i), ax.y(b.avg), kAvg);
   }
-  if (i1 == i0 || (i1 > i0 && !g.get(i1 - 1).valid())) {
-    const hist::Point last = g.get(i1);
-    if (last.valid()) c.fillCircle(xm(i1), ym(last.avg), 1, kAvg);
+  if (g.i1 == g.i0 || (g.i1 > g.i0 && !g.get(g.i1 - 1).valid())) {
+    const hist::Point last = g.get(g.i1);
+    if (last.valid()) c.fillCircle(ax.x(g.i1), ax.y(last.avg), 1, kAvg);
   }
-  // 더 옛날 기록이 없으면 그래프 안 왼쪽 위에 표시 (REQ-UI-51)
-  if (g.at_end) text(c, fontSmall(), kDim, middle_left, px0 + 4, py0 + 9, "기록 처음");
-  // 기록이 한 화면보다 짧아 끌어도 안 움직임: 끄는 동안 알림 (DEC-UI-44)
-  if (g.blocked) text(c, fontLabel(), kAccent, middle_left, px0 + 4, py0 + 10, kShortText);
+}
 
+// 기준선과 세로축 글자 (기준 값, 눈금 값)
+void plotMarks(lgfx::LGFX_Sprite& c, const ui::GraphScale& gs, const Axes& ax, const Mark* marks, int n_marks, int mark_dec) {
+  const float lo = gs.lo, hi = gs.hi, step = gs.step;
   // 기준선: 축 왼쪽에 값만
   struct Label { int y; char s[16]; Ink col; } labels[4];
   int nl = 0;
@@ -148,8 +155,8 @@ void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, con
     char num[12];
     ui::formatFixed(num, sizeof num, v, mark_dec);
     if (v >= lo && v <= hi) {
-      hline(c, px0 + 1, px1 - 1, ym(v), col, true);
-      labels[nl].y = ym(v);
+      hline(c, px0 + 1, px1 - 1, ax.y(v), col, true);
+      labels[nl].y = ax.y(v);
       snprintf(labels[nl].s, sizeof labels[nl].s, "%s", num);
     } else if (marks[m].edge && v > hi) {
       labels[nl].y = py0 + 6;
@@ -165,7 +172,7 @@ void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, con
 
   // 눈금 값 (회색). 기준 값 글자와 13px 안이면 뺌 (기준 값 우선)
   for (float v = lo; v <= hi + step / 2; v += step) {
-    int y = ym(v);
+    int y = ax.y(v);
     y = y < py0 + 5 ? py0 + 5 : (y > py1 - 5 ? py1 - 5 : y);
     bool near = false;
     for (int i = 0; i < nl; ++i) near |= abs(labels[i].y - y) < 13;  // 12px 글자 높이 + 1
@@ -173,30 +180,48 @@ void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, con
     char num[12];
     ui::formatFixed(num, sizeof num, v, gs.decimals);
     text(c, fontSmall(), kDim, middle_right, px0 - 3, y, num);
-    c.drawFastHLine(px0 - 2, ym(v), 2, kDim);
+    c.drawFastHLine(px0 - 2, ax.y(v), 2, kDim);
   }
   for (int i = 0; i < nl; ++i) text(c, fontSmall(), labels[i].col, middle_right, px0 - 3, labels[i].y, labels[i].s);
+}
 
+void plotTimeLabels(lgfx::LGFX_Sprite& c, const Plot& g, const Axes& ax, const Ticks& t) {
   // 아래 시간 글자 (12px): 맨 왼쪽 단위 ("분"), 눈금마다 숫자, 오른쪽 끝 "지금".
   // 과거를 보면 오른쪽 끝은 파랑 숫자 ("-5", 점 단위로 멈추면 "-1.2"). 서로 겹치는 눈금 글자는 뺌 (눈금선은 남김)
   char lab[16];
-  ui::graphAgoLabel(lab, sizeof lab, g.span, off);
-  text(c, fontSmall(), off > 0 ? kAccent : kDim, middle_right, px1, 309, lab);
+  ui::graphAgoLabel(lab, sizeof lab, g.span, g.off);
+  text(c, fontSmall(), g.off > 0 ? kAccent : kDim, middle_right, px1, 309, lab);
   const int right_l = px1 - c.textWidth(lab);
   c.drawFastVLine(px1 - 1, py1, 3, kDim);
   const char* unit = ui::graphTimeUnit(g.span);
   text(c, fontSmall(), kDim, middle_left, 2, 309, unit);
   const int unit_r = 2 + c.textWidth(unit);
-  for (int d = d_first; d <= d_last; d += tick) {
-    if (d == off) continue;  // 오른쪽 끝 글자가 있음
-    const int x = xd(d);
+  for (int d = t.first; d <= t.last; d += t.step) {
+    if (d == g.off) continue;  // 오른쪽 끝 글자가 있음
+    const int x = ax.xAgo(d);
     c.drawFastVLine(x, py1, 3, kDim);
-    if ((d / tick) % ui::graphTickLabelEvery(g.span) != 0) continue;  // 10분: 글자는 4분마다 (HH:MM 폭)
+    if ((d / t.step) % ui::graphTickLabelEvery(g.span) != 0) continue;  // 10분: 글자는 4분마다 (HH:MM 폭)
     ui::graphAgoLabel(lab, sizeof lab, g.span, d);
     const int tw = c.textWidth(lab);
     if (x - tw / 2 < unit_r + 4 || x + tw / 2 > right_l - 4) continue;
     text(c, fontSmall(), kDim, middle_center, x, 309, lab);
   }
+}
+
+// 격자·띠·평균선·기준선(marks, 4개까지)·축 글자
+void drawPlot(lgfx::LGFX_Sprite& c, const Plot& g, const ui::GraphScale& gs, const Mark* marks, int n_marks, int mark_dec) {
+  const Axes ax{gs.lo, gs.hi, g.view, g.off, g.i1};
+  const Ticks ticks(g);
+  plotGrid(c, g, gs, ax, ticks);
+  plotBand(c, g, ax);
+  c.drawRect(px0, py0, px1 - px0, py1 - py0, kLine);
+  plotAverage(c, g, ax);
+  // 더 옛날 기록이 없으면 그래프 안 왼쪽 위에 표시 (REQ-UI-51)
+  if (g.at_end) text(c, fontSmall(), kDim, middle_left, px0 + 4, py0 + 9, "기록 처음");
+  // 기록이 한 화면보다 짧아 끌어도 안 움직임: 끄는 동안 알림 (DEC-UI-44)
+  if (g.blocked) text(c, fontLabel(), kAccent, middle_left, px0 + 4, py0 + 10, kShortText);
+  plotMarks(c, gs, ax, marks, n_marks, mark_dec);
+  plotTimeLabels(c, g, ax, ticks);
 }
 
 }  // namespace
