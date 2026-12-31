@@ -1,9 +1,8 @@
 // 메인 펌웨어: 센서(SensorHub) + 2.4" TFT·터치 UI + 설정 NVS + 그래프 기록(LittleFS) + 전압 ADC
 // + Wi-Fi(설정 모드 AP)·mDNS·HTTP API·이벤트 푸시·허브 시각·OTA(AQ_HAS_OTA, 본 보드 NodeMCU-32S는 partitions_aq_4mb.csv로 있음 DEC-NET-07). 판단 로직은 lib/ (native 테스트), 여기는 연결만.
-// 설정 주인·API 백엔드·네트워크 Host는 src/app/ (settings_ctl, api_backend, net_host).
+// 여기는 객체 만들기·setup·loop 순서만 (R8). 일은 src/app/: 설정 settings_ctl, API api_backend·net_host,
+// 스냅샷·그래프 기록 snapshot_ctl, 화면 screen_ctl, 입력(터치·BOOT·시리얼) input_ctl, 메뉴 동작 action_ctl, 마지막 시각 clock_save_ctl.
 //
-// 입력은 터치만. 화면이 꺼져 있으면 첫 터치는 화면만 켠다 (REQ-UI-28).
-// 보드 BOOT 버튼(PIN_BOOT_BUTTON = GPIO 0)을 2초 누르면 터치 보정 (터치가 어긋나 메뉴를 못 쓸 때 복구용).
 // 되돌리기 어려운 동작(FRC, 토큰 재생성, Wi-Fi 설정 모드)은 메뉴 2초 누름 또는 🔒 API 호출로만.
 //
 // 빌드 옵션 (platformio.ini build_flags, 보드 기능 플래그·기본값은 include/board.h):
@@ -12,17 +11,12 @@
 //   AQ_BACKLIGHT_PWM=0      백라이트 3.3V 고정 배선 (밝기 메뉴 숨김)
 //   AQ_HAS_VSENSE=0         전압 핀(PIN_ADC_5V·PIN_ADC_3V3_SENSOR, NodeMCU-32S GPIO 34·35)을 읽지 않음. 기본 1 = 늘 읽고,
 //                           분압기가 없으면 개발자 메뉴 › 센서 값 무시로 가림 (기본 무시, 사용자 2026-12-27)
-//
-// 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
-//   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
+// 시리얼 명령은 app/input_ctl.h 머리말
 #include "st/st_direct.h"  // SmartThings 직결 (DEC-NET-15): 직결 빌드 AQ_ST_DIRECT에서만 내용 있음
 #include <Arduino.h>
 #include <WiFi.h>
-#include <esp_heap_caps.h>
 #include <esp_system.h>
 
-#include "alert.h"
-#include "backlight_ramp.h"
 #include "app/clock_drift_ctl.h"
 #include "app/clock_save_ctl.h"
 #include "app/ota_guard_ctl.h"
@@ -40,33 +34,20 @@
 #include "app/action_ctl.h"
 #include "app/input_ctl.h"
 #include "app/tft_ctl.h"
-#include "app/uncorrected.h"
 #include "board.h"
 #include "config.h"
 #include "config_offsets.h"
 #include "config_tuning.h"
-#include "remote_view_bridge.h"
 #include "display/lgfx_config.h"
-#include "display/ota_box.h"
 #include "display/screens.h"
-#include "graph_history.h"
-#include "offset_bridge.h"
-#include "offset_view.h"
-#include "minmax_window.h"
-#include "items.h"
 #include "menu.h"
 #include "net/net.h"
 #include "net_logic.h"
-#include "panel_id.h"
 #include "pins.h"
 #include "power/voltage.h"
 #include "power_monitor.h"
-#include "readings_bridge.h"
 #include "sensors/arduino_sensors.h"
-#include "snapshot.h"
 #include "storage/storage.h"
-#include "temp_select.h"
-#include "touch_gesture.h"
 #include "ui_logic.h"
 
 #ifndef AQ_BRINGUP_ALWAYS_ON
@@ -93,19 +74,12 @@ static_assert(ui::kFrcRange.min == sensors::Scd41Driver::kFrcMinPpm &&
 
 namespace {
 
-constexpr uint32_t kTouchPollMs = 10;
-constexpr uint32_t kBootHoldMs = 2000;
-
 AqDisplay g_lcd;
 lgfx::LGFX_Sprite g_canvas(&g_lcd);
 
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old);
 app::SettingsCtl g_settings(onConfigChanged);  // 설정의 유일한 주인 (src/app/settings_ctl.h)
 storage::BootInfo g_boot;
-
-touch::GestureDetector g_gesture;
-uint32_t g_last_touch_poll_ms = 0;
-bool g_swallow = false;  // 화면을 켜는 데 쓴 누름: 손을 뗄 때까지 메뉴에 넘기지 않음
 
 ui::Menu g_menu;
 ui::ScreenPower g_screen;
@@ -123,19 +97,15 @@ app::Parts g_parts{&g_lcd,    &g_canvas, &g_settings, nullptr, &g_menu, &g_scree
                    &g_hub_link, &g_v5,  &g_v33,      &g_volts, &g_volt_raw, &g_boot, AQ_FW_VERSION};
 sensors::SensorHub& hub() { return *g_parts.hub; }
 
-uint32_t g_boot_down_ms = 0;
-bool g_boot_down = false;
-bool g_boot_wait_release = false;  // 터치 보정 뒤 BOOT를 뗄 때까지 무시 (loop를 막지 않음)
-
 // --- 설정 ------------------------------------------------------------------------------
 
 // 화면 돌리기 (사용자 2026-12-29): 재부팅 없이 바로. LCD에 바로 그리는 곳(값 갱신 점·OTA 상자·재부팅 안내)과 터치 좌표도 같이 돌아감.
-// 화면에 남은 옛 그림은 onConfigChanged의 g_dirty로 다시 그림. 누르고 있던 손가락은 좌표 기준이 바뀌므로 뗄 때까지 무시
+// 화면에 남은 옛 그림은 onConfigChanged의 screenMarkDirty로 다시 그림. 누르고 있던 손가락은 좌표 기준이 바뀌므로 뗄 때까지 무시
 void applyScreenFlip(bool flip) {
   const uint8_t rot = ui::screenRotation(AQ_TFT_ROTATION, flip);
   if (g_lcd.getRotation() == rot) return;
   g_lcd.setRotation(rot);
-  g_gesture.ignoreUntilRelease(millis());
+  app::inputIgnoreUntilRelease(millis());
   Serial.printf("[tft] 화면 돌리기 %s (회전 %u)\n", flip ? "켬" : "끔", rot);
 }
 
@@ -192,7 +162,6 @@ app::NetHost g_net_host(g_settings);
 
 // OTA 알림: 받는 중 표시·펌웨어 확정·기록·시각은 여기, 안내 상자는 app::screenOta (OTA 동안 loop가 막혀 콜백 안에서 바로 그림).
 // 인증 실패(틀린 토큰)는 net이 알리지 않음 (화면 안 깜빡이게)
-
 void onOtaEvent(netio::OtaEvent ev, int percent, int error) {
   switch (ev) {
     case netio::OtaEvent::Start:
@@ -223,186 +192,7 @@ void onSensorState(sensors::Id id, sensors::State from, sensors::State to, void*
   app::screenMarkDirty();
 }
 
-// --- 터치 보정 -----------------------------------------------------------------------------
-
-void loadTouchCalibration() {
-  uint16_t cal[8];
-  if (storage::loadTouchCal(cal)) {
-    g_lcd.setTouchCalibrate(cal);
-    Serial.print("[touch] NVS 보정값 사용:");
-    for (uint16_t v : cal) Serial.printf(" %u", v);
-    Serial.println();
-  } else {
-    Serial.println("[touch] 저장된 보정값 없음 → 메뉴 > 터치 보정 또는 BOOT 2초 (지금은 기본 범위)");
-  }
-}
-
-void runTouchCalibration() {
-  Serial.println("[touch] 4점 보정 시작");
-  disableLoopWDT();  // calibrateTouch는 사용자가 누를 때까지 막음
-  app::screenWakeAndShowBlocking([] {
-    g_lcd.fillScreen(TFT_BLACK);
-    g_lcd.setTextColor(TFT_WHITE);
-    g_lcd.setFont(screen::fontLabel());
-    g_lcd.setTextDatum(lgfx::middle_center);
-    g_lcd.drawString("화살표 끝을 차례로 누르세요", screen::kWidth / 2, screen::kHeight / 2);
-  });
-  uint16_t cal[8];
-  g_lcd.calibrateTouch(cal, TFT_WHITE, TFT_BLACK, 20);
-  storage::saveTouchCal(cal);
-  enableLoopWDT();
-  Serial.print("[touch] 보정값 저장:");
-  for (uint16_t v : cal) Serial.printf(" %u", v);
-  Serial.println();
-  g_gesture = touch::GestureDetector();
-  g_screen.onUserInput(millis());
-  app::screenMarkDirty();
-}
-
-// 가열 건조 안내: SHT45를 '없음'으로 놓고 대표 온습도를 골라 봄 (REQ-SEN-03과 같은 규칙)
-
-// --- 입력 ------------------------------------------------------------------------------------
-
-// 터치 → 화면 켜짐, 화면이 켜져 있으면 메뉴로 (10ms마다)
-void pollTouch(uint32_t now) {
-  if (now - g_last_touch_poll_ms < kTouchPollMs) return;
-  g_last_touch_poll_ms = now;
-
-  int32_t x = 0, y = 0;
-  const bool touched = g_lcd.getTouch(&x, &y) > 0;  // T_IRQ(PIN_TOUCH_IRQ)가 HIGH면 SPI를 읽지 않음
-  const bool was_pressed = g_gesture.isPressed();
-  const touch::Event ev = g_gesture.update(touched, x, y, now);
-  const bool pressed = g_gesture.isPressed();
-
-  if (pressed) {
-    // 첫 누름에서 화면이 꺼져 있었으면 켜기만 (REQ-UI-28). 누르는 동안 유지 타이머 연장
-    if (g_screen.onUserInput(now) && !was_pressed) g_swallow = true;
-  }
-  if (pressed != was_pressed) app::screenMarkDirty();  // 눌림 색 표시·해제
-  if (g_menu.tick(now, pressed)) app::screenMarkDirty();  // 메인 복귀 (B1)·끌기 관성 (B3): onTouch보다 먼저
-
-  if (g_swallow) {
-    if (!pressed) g_swallow = false;  // 뗄 때 나온 Tap도 버림
-    return;
-  }
-  if (app::screenRevertNotice() != nullptr) {  // 되돌림 안내가 떠 있으면 누름은 닫기에만 (아래 화면은 안 건드림)
-    if (ev.type == touch::EventType::Tap) {
-      app::screenSetRevertNotice(nullptr);
-      app::screenMarkDirty();
-    }
-    return;
-  }
-  // 그래프 시간 이동 한계와 새 점 (REQ-UI-51). 끄는 중 새 점이 들어와도 그래프가 안 튀게 터치를 읽을 때마다 (DEC-UI-43)
-  if (app::recorder() != nullptr)
-    for (int p = 0; p < ui::kPeriodCount; ++p)
-      g_menu.setGraphAvailable(p, static_cast<int>(app::recorder()->size(p)), app::recorder()->pushed(p));
-  for (int p = 0; p < ui::kVoltPeriodCount; ++p) g_menu.setVoltAvailable(p, g_volts.size(p), g_volts.pushed(p));
-  if (ev.type != touch::EventType::None) {
-    // 그래프 끌기: 점 하나 못 미치게 움직인 Drag는 다시 그리지 않음 (한 장 약 45ms, 터치 읽기를 막지 않게).
-    // 첫 Drag는 다시 그림: 기록이 짧아 못 움직이면 안내를 띄움 (DEC-UI-44)
-    const bool graph_drag = ev.type == touch::EventType::Drag && !ev.first && g_menu.onGraphPage();
-    const int off_before = g_menu.graphOffset();
-    app::handleAction(g_menu.onTouch(ev));
-    if (!graph_drag || g_menu.graphOffset() != off_before) app::screenMarkDirty();
-  }
-}
-
-// BOOT(PIN_BOOT_BUTTON) 2초 → 터치 보정. 보정이 끝난 뒤에도 버튼이 눌려 있으면 뗄 때까지 무시한다.
-// 예전처럼 while로 기다리면 loop가 막혀 계속 누르고 있을 때 워치독(5초)이 재부팅시킴
-void pollBootButton(uint32_t now) {
-  const bool down = digitalRead(PIN_BOOT_BUTTON) == LOW;
-  if (g_boot_wait_release) {
-    if (!down) g_boot_wait_release = false;
-    g_boot_down = false;
-    return;
-  }
-  if (down && !g_boot_down) g_boot_down_ms = now;
-  if (down && g_boot_down && now - g_boot_down_ms >= kBootHoldMs) {
-    g_boot_down = false;
-    runTouchCalibration();
-    g_boot_wait_release = true;
-    return;
-  }
-  g_boot_down = down;
-}
-
-void pollSerial() {
-#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
-  static char line[160];  // 직결: 'st set server_url ssl://...' 한 줄
-#else
-  static char line[32];
-#endif
-  static size_t n = 0;
-  while (Serial.available() > 0) {
-    const char ch = static_cast<char>(Serial.read());
-    if (ch != '\n' && ch != '\r') {
-      if (n + 1 < sizeof line) line[n++] = ch;
-      continue;
-    }
-    line[n] = '\0';
-    n = 0;
-#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
-    if (strncmp(line, "st ", 3) == 0) {  // SmartThings 직결 (st set·show·clear·start·stop·status)
-      st_direct::command(line + 3);
-      memset(line, 0, sizeof line);  // 개인키 줄이 남지 않게
-      continue;
-    }
-#endif
-    float v = 0;
-    if (sscanf(line, "v5 %f", &v) == 1 || sscanf(line, "v33 %f", &v) == 1) {
-      const bool five = line[1] == '5';
-      power::Channel& ch5 = five ? g_v5 : g_v33;
-      if (ch5.calibrateTo(v)) {
-        cfg::Config c = g_settings.config();
-        (five ? c.v5_offset_mv : c.v33_offset_mv) = ch5.offsetMv();  // 잰 값 − 보정 전 값
-        g_settings.change(c, true);
-        Serial.printf("[vsense] %s 보정 오프셋 %+d mV\n", five ? "5V" : "3.3V", ch5.offsetMv());
-      } else {
-        Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
-      }
-#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
-    } else if (strcmp(line, "reboot") == 0) {  // 시리얼 재부팅 (직결 등록 값을 넣은 뒤 등)
-      app::reboot();
-#endif
-    } else if (strcmp(line, "tft auto") == 0) {
-      app::tftResetAuto();
-    } else if (strcmp(line, "hist-erase") == 0) {
-      storage::historyErase();
-      Serial.println("[hist] 기록 파일 지움 (재부팅하면 빈 그래프)");
-    }
-  }
-}
-
-// --- 주기 작업 ----------------------------------------------------------------------------------
-
-screen::TouchView touchView(uint32_t now) {
-  screen::TouchView t;
-  t.down = g_gesture.isPressed() && !g_gesture.moved() && !g_swallow;
-  t.x = g_gesture.pressX();
-  t.y = g_gesture.pressY();
-  if (t.down && g_gesture.holdPending() && g_menu.isHoldButton(t.x, t.y))
-    t.hold = static_cast<float>(g_gesture.heldMs(now)) / touch::kLongPressMs;
-  return t;
-}
-
-// 원격 제어 화면 (0.4.2): screen_on 동안 꺼지지 않게, screen_off 동안 화면을 누르면 끝 (눌림은 메뉴에 안 감)
-void pollRemoteScreen(uint32_t now) {
-  const int s = app::remoteScreen();
-  if (s == 1) g_screen.onUserInput(now);
-  if (s == 0 && g_gesture.isPressed()) {
-    app::remoteEnd(remote::kScreen, now);
-    g_swallow = true;
-  }
-}
-
 }  // namespace
-
-// 리팩토링 2단계 중간: app/input_ctl로 옮기기 전까지 여기서 (다음 커밋에서 옮김)
-namespace app {
-bool inputPressed() { return g_gesture.isPressed(); }
-screen::TouchView inputTouchView(uint32_t now) { return touchView(now); }
-void inputRunTouchCalibration() { runTouchCalibration(); }
-}  // namespace app
 
 void setup() {
   app::setParts(&g_parts);  // app 모듈보다 먼저
@@ -424,7 +214,7 @@ void setup() {
   g_lcd.setRotation(ui::screenRotation(AQ_TFT_ROTATION, conf.ui.screen_flip));  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
   app::screenSetBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
-  loadTouchCalibration();
+  app::inputBegin();
 
   // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 4비트 16색 팔레트 38.4KB (사용자 2026-12-29 "16색으로 제한해주고",
   // 전에는 본 보드 8비트 76.8KB, 옛 S3 16비트 PSRAM). 색 상수가 팔레트 번호라 두 보드가 같은 버퍼를 씀 (draw_util.h)
@@ -504,9 +294,9 @@ void loop() {
   // SmartThings 연결 방식: 직결 시작·보내기 켬·끔, 화면 상태 (app::stStatus()). 자동 재부팅은 안 함
   app::stModePoll(now, g_settings.config(), g_hub_link);
   app::pollClockSave(now);
-  pollTouch(now);
-  pollBootButton(now);
-  pollSerial();
+  app::pollTouch(now);
+  app::pollBootButton(now);
+  app::pollSerial();
   app::otaGuardPoll(now, g_settings.config().ui.wifi_enabled, netio::status().connected, netio::radioQuiet(),
                     netio::status().ap_active);
   app::clockDriftPoll(now);  // 배운 ppm만큼 시계를 천천히 고침, 하루 한 번 이하 저장
@@ -521,7 +311,7 @@ void loop() {
   app::saveFanCleanIfDue();
   app::logSensorAction();
   app::remotePoll(now);  // 원격 제어: 시간 지난 것·금지로 바뀐 것 되돌림, wifi_quiet 시작
-  pollRemoteScreen(now);
+  app::pollRemoteScreen(now);
   app::screenUpdate(now);
   delay(2);
 }
