@@ -45,8 +45,72 @@ void drawMenuHeader(lgfx::LGFX_Sprite& c, bool dev, const TouchView& t) {
   }
 }
 
-void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+namespace {
+
+// 메뉴 줄 오른쪽 글자 (지금 상태·값과 ">")와 색
+Ink menuRowState(char* right, size_t n_right, ui::MenuItem item, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
+  snprintf(right, n_right, ">");
+  Ink rc = kDim;
+  if (item == ui::MenuItem::Token && ctx.menu->stMode() != ui::kStModeHub) {
+    // 자동: 지금 쓰는 길까지, 직결: 등록·시각이 모자란 것까지 (사용자 2026-12-28)
+    const ui::StView d = ctx.menu->stDirect();
+    const ui::StAutoText t = ctx.menu->stMode() == ui::kStModeDirect ? ui::StAutoText{ui::stDirectText(d), ui::stDirectStatus(d)}
+                                                                     : ui::stAutoText(hubLink(ctx), d);
+    snprintf(right, n_right, "%s >", t.text);
+    rc = linkColor(t.color);
+  } else if (item == ui::MenuItem::StMode) {
+    snprintf(right, n_right, "%s >", st_mode::modeLabel(ctx.menu->stMode()));
+  } else if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
+    // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨, 같은 모양·색
+    const ui::LinkStatus st = item == ui::MenuItem::Wifi ? wifiLink(ctx) : hubLink(ctx);
+    snprintf(right, n_right, "%s >", ui::linkStatusShort(st));
+    rc = linkColor(st);
+  } else if (item == ui::MenuItem::Altitude) {
+    snprintf(right, n_right, "%d m >", ctx.menu->settings().altitude_m);
+  } else if (item == ui::MenuItem::TempSource) {
+    snprintf(right, n_right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
+  } else if (item == ui::MenuItem::Clock) {
+    char now[20];
+    ui::formatDateClock(now, sizeof now, s.time_synced || s.time_estimated, s.epoch,
+                        ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
+    if (now[0] != '\0') {
+      // 추정 (전원 켤 때 저장된 마지막 시각, 사용자 2026-12-26): 앞에 "~", 더 흐리게
+      snprintf(right, n_right, "%s%s >", s.time_synced ? "" : "~", now);
+      if (!s.time_synced) rc = kFaint;
+    } else {
+      snprintf(right, n_right, "설정 필요 >");
+      rc = kDanger;
+    }
+  } else if (item == ui::MenuItem::I2cScan) {  // 지금 속도 (회색, 사용자 2026-12-26)
+    snprintf(right, n_right, "%lu kHz >", static_cast<unsigned long>(sensors::i2cHzFor(ctx.menu->settings().i2c_khz) / 1000));
+  } else if (item == ui::MenuItem::IgnoreValues) {  // 무시하는 개수
+    const int n = ui::ignoreCount(ctx.menu->settings().ignore_mask);
+    if (n > 0) snprintf(right, n_right, "%d개 >", n);
+    else snprintf(right, n_right, "없음 >");
+  } else if (item == ui::MenuItem::Offsets) {  // 0이 아닌 오프셋 수
+    const int n = ui::offsetCount(ctx.menu->offsets());
+    if (n > 0) snprintf(right, n_right, "%d개 >", n);
+    else snprintf(right, n_right, "없음 >");
+  } else if (item == ui::MenuItem::Tuning) {  // 기본값에서 바뀐 수
+    const int n = ui::tuneChangedCount(ctx.menu->tuning(), ctx.menu->settings().scd41_fast);
+    if (n > 0) snprintf(right, n_right, "%d개 >", n);
+    else snprintf(right, n_right, "기본 >");
+  } else if (item == ui::MenuItem::Remote) {
+    snprintf(right, n_right, "%s >", ui::remoteStateLabel(ctx.menu->remoteAllowed(), ctx.menu->remote()));
+    rc = remoteColor(*ctx.menu);
+  } else if (item == ui::MenuItem::PanelChip) {
+    snprintf(right, n_right, "%s >", ui::panelChoiceLabel(ctx.menu->panelChoice().panel));
+  } else if (item == ui::MenuItem::EventLog) {
+    snprintf(right, n_right, "%s >", ui::logStateLabel(s.log_state));
+    rc = logStateColor(s.log_state);
+  }
+  return rc;
+}
+
+}  // namespace
+
+void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const bool dev = ctx.menu->devMenu(), st_build = ctx.menu->stAvailable();
   // 목록은 분류 머리줄(14, 회색) + 줄(14), 한 화면(298px)을 넘으면 위아래로 끌어 스크롤
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
@@ -65,61 +129,8 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
     text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ctx.menu->itemLabel(item));
 
-    char right[24] = ">";
-    Ink rc = kDim;
-    if (item == ui::MenuItem::Token && ctx.menu->stMode() != ui::kStModeHub) {
-      // 자동: 지금 쓰는 길까지, 직결: 등록·시각이 모자란 것까지 (사용자 2026-12-28)
-      const ui::StView d = ctx.menu->stDirect();
-      const ui::StAutoText t = ctx.menu->stMode() == ui::kStModeDirect ? ui::StAutoText{ui::stDirectText(d), ui::stDirectStatus(d)}
-                                                                       : ui::stAutoText(hubLink(ctx), d);
-      snprintf(right, sizeof right, "%s >", t.text);
-      rc = linkColor(t.color);
-    } else if (item == ui::MenuItem::StMode) {
-      snprintf(right, sizeof right, "%s >", st_mode::modeLabel(ctx.menu->stMode()));
-    } else if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
-      // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨, 같은 모양·색
-      const ui::LinkStatus st = item == ui::MenuItem::Wifi ? wifiLink(ctx) : hubLink(ctx);
-      snprintf(right, sizeof right, "%s >", ui::linkStatusShort(st));
-      rc = linkColor(st);
-    } else if (item == ui::MenuItem::Altitude) {
-      snprintf(right, sizeof right, "%d m >", ctx.menu->settings().altitude_m);
-    } else if (item == ui::MenuItem::TempSource) {
-      snprintf(right, sizeof right, "%s >", tempModeName(ctx.menu->settings().temp_source_mode));
-    } else if (item == ui::MenuItem::Clock) {
-      char now[20];
-      ui::formatDateClock(now, sizeof now, s.time_synced || s.time_estimated, s.epoch,
-                          ctx.info != nullptr ? ctx.info->tz_offset_min : ui::kTzDefaultMin);
-      if (now[0] != '\0') {
-        // 추정 (전원 켤 때 저장된 마지막 시각, 사용자 2026-12-26): 앞에 "~", 더 흐리게
-        snprintf(right, sizeof right, "%s%s >", s.time_synced ? "" : "~", now);
-        if (!s.time_synced) rc = kFaint;
-      } else {
-        snprintf(right, sizeof right, "설정 필요 >");
-        rc = kDanger;
-      }
-    } else if (item == ui::MenuItem::I2cScan) {  // 지금 속도 (회색, 사용자 2026-12-26)
-      snprintf(right, sizeof right, "%lu kHz >", static_cast<unsigned long>(sensors::i2cHzFor(ctx.menu->settings().i2c_khz) / 1000));
-    } else if (item == ui::MenuItem::IgnoreValues) {  // 무시하는 개수
-      const int n = ui::ignoreCount(ctx.menu->settings().ignore_mask);
-      if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
-      else snprintf(right, sizeof right, "없음 >");
-    } else if (item == ui::MenuItem::Offsets) {  // 0이 아닌 오프셋 수
-      const int n = ui::offsetCount(ctx.menu->offsets());
-      if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
-      else snprintf(right, sizeof right, "없음 >");
-    } else if (item == ui::MenuItem::Tuning) {  // 기본값에서 바뀐 수
-      const int n = ui::tuneChangedCount(ctx.menu->tuning(), ctx.menu->settings().scd41_fast);
-      if (n > 0) snprintf(right, sizeof right, "%d개 >", n);
-      else snprintf(right, sizeof right, "기본 >");
-    } else if (item == ui::MenuItem::Remote) {
-      snprintf(right, sizeof right, "%s >", ui::remoteStateLabel(ctx.menu->remoteAllowed(), ctx.menu->remote()));
-      rc = remoteColor(*ctx.menu);
-    } else if (item == ui::MenuItem::PanelChip) {
-      snprintf(right, sizeof right, "%s >", ui::panelChoiceLabel(ctx.menu->panelChoice().panel));
-    } else if (item == ui::MenuItem::EventLog) {
-      snprintf(right, sizeof right, "%s >", ui::logStateLabel(s.log_state));
-      rc = logStateColor(s.log_state);
-    }
+    char right[24];
+    const Ink rc = menuRowState(right, sizeof right, item, ctx);
     text(c, fontLabel(), rc, middle_right, kWidth - 12, r.y + r.h / 2, right);
   }
   c.clearClipRect();

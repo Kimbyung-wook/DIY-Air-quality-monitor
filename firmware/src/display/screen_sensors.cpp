@@ -150,6 +150,37 @@ void sectionHead(lgfx::LGFX_Sprite& c, const Section& sec, int y, const BeatView
   }
 }
 
+// 한 줄: 이름·raw·값·단위 (y = 줄 위쪽)
+void sensorRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, const SensorRow& row, bool link, int y) {
+  // link = 전압 두 줄, 누르면 그래프 (사용자 2026-12-27): 누름 색 + 끝에 ">" (L::voltRow와 같은 자리, test_render)
+  if (link && ctx.touch.on(ui::Rect{0, y, kWidth, kRowH})) c.fillRect(0, y, kWidth, kRowH - 1, kTilePress);
+  if (link) text(c, fontLabel(), kDim, middle_right, kStrRight, y + kRowH / 2, ">");
+  char num[16], raw[12];
+  if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
+  else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
+  else snprintf(raw, sizeof raw, "%ld", row.raw);
+  // 글자 값·raw 글자가 모두 ""인 줄은 안내 줄 (흐리게, 값 없음)
+  const bool note = row.str != nullptr && row.str[0] == '\0' && row.raw_str != nullptr && row.raw_str[0] == '\0';
+  text(c, fontLabel(), note ? kDim : kText, middle_left, 8, y + kRowH / 2, row.name);
+  text(c, fontLabel(), kDim, middle_right, kRawRight, y + kRowH / 2, raw);
+  char warm[20] = "";
+  if (row.warm >= 0) ui::formatWarmLeft(warm, sizeof warm, ctx.snapshot->warm_left_s[row.warm]);
+  if (warm[0] != '\0') {  // 예열 중: 값·단위 자리에 "예열 2:30" (REQ-SEN-17)
+    text(c, fontLabel(), kAccent, middle_right, kStrRight, y + kRowH / 2, warm);
+  } else if (row.str != nullptr) {
+    const Ink col = strcmp(row.str, "--") == 0 ? kFaint
+                         : strcmp(row.str, kIgnoredText) == 0 ? kDim
+                                                              : (row.warn ? kWarn : kText);
+    text(c, fontLabel(), col, middle_right, link ? kStrRight - 14 : kStrRight, y + kRowH / 2, row.str);
+  } else {
+    ui::formatFixed(num, sizeof num, row.v, row.dec);
+    const bool learn = row.warm >= 0 && ctx.snapshot->learning[row.warm];  // 학습 중 값은 흐리게
+    text(c, fontLabel(), isnan(row.v) ? kFaint : (learn ? kDim : kText), middle_right, kNumRight, y + kRowH / 2, num);
+    if (row.unit[0]) text(c, fontLabel(), kDim, middle_left, kUnitLeft, y + kRowH / 2, row.unit);
+  }
+  c.drawFastHLine(4, y + kRowH - 1, kWidth - 8, kGrid);
+}
+
 }  // namespace
 
 void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
@@ -177,35 +208,7 @@ void drawSensors(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     yy += kSecH;
     for (int r = 0; r < sec.n; ++r, yy += kRowH) {
       if (yy < top - kRowH || yy > kHeight) continue;
-      const SensorRow& row = sec.rows[r];
-      // 전압 두 줄은 누르면 그래프 (사용자 2026-12-27): 누름 색 + 끝에 ">" (L::voltRow와 같은 자리, test_render)
-      const bool link = sec.sensor < 0;
-      if (link && ctx.touch.on(ui::Rect{0, yy, kWidth, kRowH})) c.fillRect(0, yy, kWidth, kRowH - 1, kTilePress);
-      if (link) text(c, fontLabel(), kDim, middle_right, kStrRight, yy + kRowH / 2, ">");
-      char num[16], raw[12];
-      if (row.raw_str != nullptr) snprintf(raw, sizeof raw, "%s", row.raw_str);
-      else if (row.raw < 0) snprintf(raw, sizeof raw, "--");
-      else snprintf(raw, sizeof raw, "%ld", row.raw);
-      // 글자 값·raw 글자가 모두 ""인 줄은 안내 줄 (흐리게, 값 없음)
-      const bool note = row.str != nullptr && row.str[0] == '\0' && row.raw_str != nullptr && row.raw_str[0] == '\0';
-      text(c, fontLabel(), note ? kDim : kText, middle_left, 8, yy + kRowH / 2, row.name);
-      text(c, fontLabel(), kDim, middle_right, kRawRight, yy + kRowH / 2, raw);
-      char warm[20] = "";
-      if (row.warm >= 0) ui::formatWarmLeft(warm, sizeof warm, ctx.snapshot->warm_left_s[row.warm]);
-      if (warm[0] != '\0') {  // 예열 중: 값·단위 자리에 "예열 2:30" (REQ-SEN-17)
-        text(c, fontLabel(), kAccent, middle_right, kStrRight, yy + kRowH / 2, warm);
-      } else if (row.str != nullptr) {
-        const Ink col = strcmp(row.str, "--") == 0 ? kFaint
-                             : strcmp(row.str, kIgnoredText) == 0 ? kDim
-                                                                  : (row.warn ? kWarn : kText);
-        text(c, fontLabel(), col, middle_right, link ? kStrRight - 14 : kStrRight, yy + kRowH / 2, row.str);
-      } else {
-        ui::formatFixed(num, sizeof num, row.v, row.dec);
-        const bool learn = row.warm >= 0 && ctx.snapshot->learning[row.warm];  // 학습 중 값은 흐리게
-        text(c, fontLabel(), isnan(row.v) ? kFaint : (learn ? kDim : kText), middle_right, kNumRight, yy + kRowH / 2, num);
-        if (row.unit[0]) text(c, fontLabel(), kDim, middle_left, kUnitLeft, yy + kRowH / 2, row.unit);
-      }
-      c.drawFastHLine(4, yy + kRowH - 1, kWidth - 8, kGrid);
+      sensorRow(c, ctx, sec.rows[r], sec.sensor < 0, yy);
     }
   }
   // 지금 보이는 센서의 머리줄은 위에 붙임
