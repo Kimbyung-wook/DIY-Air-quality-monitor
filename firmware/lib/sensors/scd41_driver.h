@@ -184,8 +184,8 @@ class Scd41Driver : public DriverBase {
   uint32_t quick_restarts_ = 0;
   uint32_t last_quick_ms_ = 0;
   bool quick_restart_ = false;  // 지금 초기화 순서가 빠른 재시작 (kStarted에서 값·상태·예열 유지)
-  bool quick_waiting_ = false;
-  bool quick_on_ = true;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
+  bool quick_waiting_ = false;  // 빠른 재시작 뒤 아직 값 없음 (기한을 넘기면 Error)
+  bool quick_on_ = true;  // 빠른 복구 켬 (setQuickRecover)
   bool held_ = false;
   uint32_t hold_ms_ = 0;
   bool pause_req_ = false, resume_req_ = false;
