@@ -136,7 +136,18 @@ void Scd41Driver::poll(uint32_t now) {
     due_ = now;
   }
   if (!due(now)) return;
-  Xfer x;
+  if (step_ <= kAsc) return pollConfig(now);
+  if (step_ <= kVariantRead) return pollIdent(now);
+  if (step_ <= kStarted) return pollStart(now);
+  if (step_ <= kReadyRead) return pollReady(now);
+  if (step_ <= kMeasureRead) return pollRead(now);
+  if (step_ <= kFrcRead) return pollFrc(now);
+  if (step_ <= kOpResume) return pollOp(now);
+  pollPause(now);
+}
+
+// 초기화 1: stop → 고도 → ASC (부팅·재초기화·설정 바꿈 공통. 동작 뒤에는 고도부터)
+void Scd41Driver::pollConfig(uint32_t now) {
   switch (step_) {
     case kStop:
       // 이전 부팅에서 측정 중이었을 수 있음 (Table 9: stop은 측정 중·대기 모두 가능) → 멈춰야 설정 명령을 받음
@@ -156,6 +167,14 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kSerial;
       return waitMs(now, kCmdMs);
     }
+    default: return;
+  }
+}
+
+// 초기화 2: 시리얼·변종 읽기
+void Scd41Driver::pollIdent(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kSerial:
       if (!sendCommand(bus_, kAddr, kCmdSerial)) return count(Xfer::Nack), failInit(now);
       step_ = kSerialRead;
@@ -188,6 +207,13 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kStart;
       return;
     }
+    default: return;
+  }
+}
+
+// 초기화 3: 측정 시작 → 예열 (빠른 재시작이면 값·상태 그대로)
+void Scd41Driver::pollStart(uint32_t now) {
+  switch (step_) {
     case kStart:
       if (!sendCommand(bus_, kAddr, low_power_ ? kCmdStartLowPower : kCmdStartPeriodic))
         return count(Xfer::Nack), failInit(now);
@@ -214,6 +240,14 @@ void Scd41Driver::poll(uint32_t now) {
       enter(State::Warmup);
       step_ = kIdle;
       return waitMs(now, low_power_ ? 5000 : 1000);
+    default: return;
+  }
+}
+
+// 측정 1: 미뤄 둔 멈춤·FRC·설정 바꿈, data timeout, 준비 확인
+void Scd41Driver::pollReady(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kIdle:
       if (pause_req_) {
         pause_req_ = false;
@@ -243,28 +277,43 @@ void Scd41Driver::poll(uint32_t now) {
       x = readWords(bus_, kAddr, &w, 1);
       if (x != Xfer::Ok) return measureFail(now, x);
       if (!sensirion_data::scd4xReady(w)) {
-        if (quick_on_ && quickLate(now)) {
-          if (quick_waiting_) {  // 다시 시작했는데도 값 없음 → 지금처럼 Error + 버스 복구
-            quick_waiting_ = false;
-            countTimeout();
-            return failInit(now);
-          }
-          if (quick_restarts_ == 0 || timeReached(now, last_quick_ms_ + kQuickGapMs)) {
-            countTimeout();
-            ++stats_.restarts;
-            ++quick_restarts_;
-            last_quick_ms_ = now;
-            quick_restart_ = quick_waiting_ = true;
-            step_ = kStop;  // stop → 고도·ASC → start (초기화 순서, NACK이면 failInit)
-            return;
-          }
-        }
+        if (quickRestartNow(now)) return;
         step_ = kIdle;
         return waitMs(now, low_power_ ? 5000 : 1000);
       }
       step_ = kMeasure;
       return;
     }
+    default: return;
+  }
+}
+
+// 준비 안 됨이 기한을 넘김 (빠른 복구, 머리말): 빠른 재시작 또는 Error. 다음 단계를 정했으면 true
+bool Scd41Driver::quickRestartNow(uint32_t now) {
+  if (quick_on_ && quickLate(now)) {
+    if (quick_waiting_) {  // 다시 시작했는데도 값 없음 → 지금처럼 Error + 버스 복구
+      quick_waiting_ = false;
+      countTimeout();
+      failInit(now);
+      return true;
+    }
+    if (quick_restarts_ == 0 || timeReached(now, last_quick_ms_ + kQuickGapMs)) {
+      countTimeout();
+      ++stats_.restarts;
+      ++quick_restarts_;
+      last_quick_ms_ = now;
+      quick_restart_ = quick_waiting_ = true;
+      step_ = kStop;  // stop → 고도·ASC → start (초기화 순서, NACK이면 failInit)
+      return true;
+    }
+  }
+  return false;
+}
+
+// 측정 2: 값 읽기
+void Scd41Driver::pollRead(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kMeasure:
       if (!sendCommand(bus_, kAddr, kCmdRead)) return measureFail(now, Xfer::Nack);
       step_ = kMeasureRead;
@@ -289,6 +338,14 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kIdle;
       return waitMs(now, low_power_ ? 5000 : 1000);
     }
+    default: return;
+  }
+}
+
+// FRC: stop → 보정 명령 → 결과 읽기 → 측정 다시 시작
+void Scd41Driver::pollFrc(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kFrcStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) {
         frc_.status = FrcResult::Failed;
@@ -320,6 +377,14 @@ void Scd41Driver::poll(uint32_t now) {
       step_ = kStart;  // 측정 다시 시작 (고도·ASC 설정은 RAM에 그대로)
       return;
     }
+    default: return;
+  }
+}
+
+// 센서 기능: 자가 진단·공장 초기화 (stop 뒤), 끝나면 고도부터 초기화 순서로 측정 다시 시작
+void Scd41Driver::pollOp(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kOpStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) return opFail(now);
       step_ = op_ == Op::SelfTest ? kSelfTestCmd : kFactoryResetCmd;
@@ -348,6 +413,13 @@ void Scd41Driver::poll(uint32_t now) {
       // 고도·ASC 다시 보내고 (공장 초기화가 지움) 시리얼·변종 확인 뒤 측정 시작. 센서는 이미 idle
       step_ = kAltitude;
       return;
+    default: return;
+  }
+}
+
+// 원격 제어 멈춤: stop → 대기 → 다시 시작은 고도부터 초기화 순서
+void Scd41Driver::pollPause(uint32_t now) {
+  switch (step_) {
     case kPauseStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) return opFail(now);  // NACK → 초기화부터 (측정은 다시 시작)
       out_.warm_until_ms[kWarmCo2] = warmStamp(now + 24ul * 3600 * 1000);  // 멈춘 동안 CO2 가림, 다시 시작하면 kStarted가 정함
@@ -359,6 +431,7 @@ void Scd41Driver::poll(uint32_t now) {
       resume_req_ = false;
       step_ = kAltitude;  // 센서는 idle: 고도·ASC → 시작 → 예열 (kStarted)
       return;
+    default: return;
   }
 }
 
