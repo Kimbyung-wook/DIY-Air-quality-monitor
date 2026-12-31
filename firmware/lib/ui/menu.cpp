@@ -18,6 +18,39 @@ int stepped(int v, int dir, const NumberRange& r, int mult) { return clampi(v + 
 
 float* boxValue(Threshold& t, int box) { return box < 2 ? &t.warn[box] : &t.danger[box - 2]; }
 
+// 메뉴 항목 → 화면 (순서는 상관없음). 열 때 할 일이 더 있는 항목은 Menu::openItem
+struct ItemPage {
+  MenuItem item;
+  Page page;
+};
+constexpr ItemPage kItemPages[] = {
+    {MenuItem::Wifi, Page::Wifi},
+    {MenuItem::Token, Page::Token},
+    {MenuItem::Display, Page::Display},
+    {MenuItem::MainLayout, Page::MainLayout},
+    {MenuItem::TouchCal, Page::TouchCal},
+    {MenuItem::Thresholds, Page::Thresholds},
+    {MenuItem::Offsets, Page::Offsets},
+    {MenuItem::Co2Calibration, Page::Co2Set},
+    {MenuItem::Altitude, Page::Altitude},
+    {MenuItem::Clock, Page::Clock},
+    {MenuItem::StMode, Page::StMode},
+    {MenuItem::ApiToken, Page::ApiToken},
+    {MenuItem::Sensors, Page::Sensors},
+    {MenuItem::SensorFn, Page::SensorFn},
+    {MenuItem::IgnoreValues, Page::IgnoreValues},
+    {MenuItem::Tuning, Page::Tuning},
+    {MenuItem::TempSource, Page::TempSource},
+    {MenuItem::I2cScan, Page::I2cScan},
+    {MenuItem::Remote, Page::Remote},
+    {MenuItem::EventLog, Page::EventLog},
+    {MenuItem::Info, Page::Info},
+    {MenuItem::FontSizes, Page::FontSizes},
+    {MenuItem::PanelChip, Page::PanelChip},
+    {MenuItem::Reboot, Page::Reboot},
+};
+static_assert(sizeof kItemPages / sizeof kItemPages[0] == kMenuCount, "메뉴 항목마다 화면 하나");
+
 // 바로 저장되는 설정 화면(화면·취침 모드)의 −/+ 한 줄
 struct Stepper {
   const Rect* minus;
@@ -276,419 +309,221 @@ Action Menu::onTouch(const touch::Event& ev) {
   }
 }
 
+// 화면별 누름. 여기 없는 화면(재부팅·기기 정보 …)은 뒤로와 2초 누름만
 Action Menu::onTap(int x, int y) {
-  Action a;
-  // 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴
-  // (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
-  if (page_ != Page::Main && page_ != Page::Co2Confirm && page_ != Page::PanelConfirm && layout::kBack.contains(x, y)) {
-    const bool volt = page_ == Page::VoltageGraph, offset = page_ == Page::OffsetEdit;
-    leave(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
-    if (volt) {  // 누른 전압 줄이 보이던 자리로
-      scroll_ = sensors_scroll_;
-      clampScroll();
-    }
-    if (offset) scroll_ = offsets_scroll_;  // 누른 줄이 보이던 자리로
-    return a;
-  }
+  if (layout::kBack.contains(x, y) && tapBack()) return Action();
   switch (page_) {
-    case Page::Main: {
-      const int item = mainItemAt(settings_, x, y, mainPage());  // 지금 구성(전체/선택)·쪽의 타일·줄 (REQ-UI-41, B2)
-      if (item >= 0) {
-        graph_item_ = item;
-        go(Page::Graph);
-        return a;
-      }
-      if (layout::kMenuButton.contains(x, y)) {
-        go(Page::Menu);
-        menu_dev_ = false;  // 메인에서 열면 늘 일반 메뉴, 맨 위부터
-        menu_scroll_ = 0;
-      } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
-        // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
-        go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : (stMode() == kStModeDirect ? Page::StDirect : Page::Token));
-        back_to_main_ = true;
-      }
-      break;
-    }
+    case Page::Main: return tapMain(x, y);
+    case Page::Graph: return tapGraph(x, y);
+    case Page::VoltageGraph: return tapVoltageGraph(x, y);
+    case Page::Menu: return tapMenu(x, y);
+    case Page::Sensors: return tapSensors(x, y);
+    case Page::I2cScan: return tapI2c(x, y);
+    case Page::Thresholds: return tapThresholds(x, y);
+    case Page::ThrEdit: return onThrEditTap(x, y);
+    case Page::Tuning: return tapTuning(x, y);
+    case Page::Remote: return tapRemote(x, y);
+    case Page::PanelChip: return tapPanelChip(x, y);
+    case Page::PanelConfirm: return tapPanelConfirm(x, y);
+    case Page::Offsets: return tapOffsets(x, y);
+    case Page::OffsetEdit: return tapOffsetEdit(x, y);
+    case Page::Display: return tapDisplay(x, y);
+    case Page::TempSource: return tapTempSource(x, y);
+    case Page::IgnoreValues: return tapIgnore(x, y);
+    case Page::SensorFn: return tapSensorFn(x, y);
+    case Page::FnFanClean: return onAdjust(x, y, 1);
+    case Page::FnInterval:
+    case Page::FnAsc: return tapFnChoice(x, y);
+    case Page::MainLayout: return tapMainLayout(x, y);
+    case Page::Sleep: return tapSleep(x, y);
+    case Page::Co2Set: return tapCo2Set(x, y);
+    case Page::Co2Confirm: return tapCo2Confirm(x, y);
+    case Page::Altitude: return tapAltitude(x, y);
+    case Page::Clock: return tapClock(x, y);
+    case Page::EventLog: return tapEventLog(x, y);
+    case Page::EventLogView: return tapLogView(x, y);
+    case Page::Wifi: return tapWifi(x, y);
+    case Page::Token: return tapToken(x, y);
+    case Page::StMode: return tapStMode(x, y);
+    case Page::StDirect: return tapStDirect(x, y);
+    case Page::TouchCal: return tapTouchCal(x, y);
+    default: return Action();
+  }
+}
 
-    case Page::Graph:
-      for (int i = 0; i < kPeriodCount; ++i)
-        if (layout::periodButton(i).contains(x, y)) {
-          graph_period_ = i;
-          graph_offset_ = 0;  // 기간 버튼 = '지금'으로 (같은 기간을 다시 눌러도)
-        }
-      break;
+// 뒤로: 그래프·메뉴 → 메인, 기준 편집 → 기준 표, 하위 화면 → 메뉴. 뒤로가 없는 화면이면 false
+// (CO2 확인 화면은 뒤로 없음, [취소]로. Wi-Fi 설정 모드 중에도 뒤로는 됨: AP는 계속 열려 있음)
+bool Menu::tapBack() {
+  if (page_ == Page::Main || page_ == Page::Co2Confirm || page_ == Page::PanelConfirm) return false;
+  const bool volt = page_ == Page::VoltageGraph, offset = page_ == Page::OffsetEdit;
+  leave(back_to_main_ ? Page::Main : parentOf(page_));  // 상태바 바로 가기로 온 화면은 메인으로 (REQ-UI-42)
+  if (volt) {  // 누른 전압 줄이 보이던 자리로
+    scroll_ = sensors_scroll_;
+    clampScroll();
+  }
+  if (offset) scroll_ = offsets_scroll_;  // 누른 줄이 보이던 자리로
+  return true;
+}
 
-    case Page::VoltageGraph:
-      for (int i = 0; i < kVoltPeriodCount; ++i)
-        if (layout::periodButton(i).contains(x, y)) {
-          volt_period_ = i;
-          graph_offset_ = 0;
-        }
-      break;
+Action Menu::tapMenu(int x, int y) {
+  if (layout::kMenuTitle.contains(x, y)) {  // 제목: 일반 ↔ 개발자, 맨 위부터
+    menu_dev_ = !menu_dev_;
+    menu_scroll_ = 0;
+    return Action();
+  }
+  if (y < layout::kMenuTop) return Action();  // 제목줄 (뒤로는 tapBack)
+  for (int i = 0; i < kMenuCount; ++i) {
+    if (!layout::menuRowShown(i, menu_dev_, st_available_)) continue;  // 두 메뉴의 줄은 같은 자리를 씀
+    if (layout::menuRow(i, st_available_).contains(x, y + menu_scroll_)) return openItem(static_cast<MenuItem>(i));  // 줄 좌표는 내용 좌표
+  }
+  return Action();
+}
 
-    case Page::Sensors:  // 전압 두 줄만 눌림 → 전압 그래프
-      if (y < layout::kListTop) break;
-      for (int i = 0; i < layout::kVoltRows; ++i) {
-        if (!layout::voltRow(i, content_h_).contains(x, y - layout::kListTop + scroll_)) continue;
-        const int keep = scroll_;
-        volt_channel_ = i;
-        go(Page::VoltageGraph);
-        sensors_scroll_ = keep;
-        break;
-      }
-      break;
-
-    case Page::Menu:
-      if (layout::kMenuTitle.contains(x, y)) {  // 제목: 일반 ↔ 개발자, 맨 위부터
-        menu_dev_ = !menu_dev_;
-        menu_scroll_ = 0;
-        break;
-      }
-      if (y < layout::kMenuTop) break;  // 제목줄 (뒤로는 위에서 처리)
-      for (int i = 0; i < kMenuCount; ++i) {
-        if (!layout::menuRowShown(i, menu_dev_, st_available_)) continue;  // 두 메뉴의 줄은 같은 자리를 씀
-        if (!layout::menuRow(i, st_available_).contains(x, y + menu_scroll_)) continue;  // 줄 좌표는 내용 좌표
-        switch (static_cast<MenuItem>(i)) {
-          case MenuItem::Sensors: go(Page::Sensors); break;
-          case MenuItem::I2cScan:
-            go(Page::I2cScan);
-            a.type = ActionType::RunI2cScan;  // 들어갈 때 한 번 스캔 (읽기 전용)
-            break;
-          case MenuItem::Wifi: go(Page::Wifi); break;
-          case MenuItem::Thresholds: go(Page::Thresholds); break;
-          case MenuItem::Offsets: go(Page::Offsets); break;
-          case MenuItem::Display: go(Page::Display); break;
-          case MenuItem::MainLayout: go(Page::MainLayout); break;
-          case MenuItem::Co2Calibration:
-            frc_ppm_ = kFrcDefaultPpm;
-            go(Page::Co2Set);
-            break;
-          case MenuItem::Altitude:
-            altitude_edit_ = settings_.altitude_m;
-            go(Page::Altitude);
-            break;
-          case MenuItem::Token: go(stMode() == kStModeDirect ? Page::StDirect : Page::Token); break;
-          case MenuItem::StMode: go(Page::StMode); break;
-          case MenuItem::ApiToken: go(Page::ApiToken); break;
-          case MenuItem::TempSource: go(Page::TempSource); break;
-          case MenuItem::TouchCal: go(Page::TouchCal); break;
-          case MenuItem::Clock:
-            startClockEdit();
-            go(Page::Clock);
-            break;
-          case MenuItem::Tuning: go(Page::Tuning); break;
-          case MenuItem::PanelChip:
-            panel_edit_ = panel_;
-            go(Page::PanelChip);
-            break;
-          case MenuItem::Remote: go(Page::Remote); break;
-          case MenuItem::EventLog: go(Page::EventLog); break;
-          case MenuItem::Info: go(Page::Info); break;
-          case MenuItem::FontSizes: go(Page::FontSizes); break;
-          case MenuItem::Reboot: go(Page::Reboot); break;
-          case MenuItem::SensorFn: go(Page::SensorFn); break;
-          case MenuItem::IgnoreValues: go(Page::IgnoreValues); break;
-          default: break;
-        }
-        break;
-      }
-      break;
-
-    case Page::I2cScan:
-      if (layout::kRescan.contains(x, y)) a.type = ActionType::RunI2cScan;
-      // 속도 [25][50][100] kHz (사용자 2026-12-26): 바로 적용·저장. 같은 값이면 아무것도 안 함
-      for (int i = 0; i < kI2cKhzCount; ++i) {
-        if (!layout::i2cSpeedButton(i).contains(x, y) || settings_.i2c_khz == kI2cKhzChoices[i]) continue;
-        settings_.i2c_khz = kI2cKhzChoices[i];
-        a.type = ActionType::SettingsChanged;
-      }
-      break;
-
-    case Page::Thresholds:
-      for (int r = 0; r < kThresholdRows; ++r) {
-        if (!layout::thresholdRow(r).contains(x, y)) continue;
-        thr_item_ = thresholdRowItem(r);
-        thr_edit_ = settings_.thr[thr_item_];
-        thr_box_ = 0;
-        thr_err_ = ThresholdError::None;
-        go(Page::ThrEdit);
-        break;
-      }
-      break;
-
-    case Page::ThrEdit:
-      return onThrEditTap(x, y);
-
-    case Page::Tuning:  // 줄을 누르면 다음 값, 바로 저장. 고정 줄은 누름 없음, 전압 기준은 −/+만
-      if (y < layout::kMenuTop) break;
-      for (int i = 0; i < kTuneRows; ++i) {
-        if (!layout::tuneRow(i).contains(x, y + scroll_)) continue;
-        const TuneRow r = static_cast<TuneRow>(i);
-        if (tuneFixed(r)) break;
-        if (tuneStepper(r)) return onAdjust(x, y, 1);
-        if (r == TuneRow::Scd41Interval) settings_.scd41_fast = !settings_.scd41_fast;
-        else if (r == TuneRow::Scd41Recover) tuning_.scd41_recover = !tuning_.scd41_recover;
-        else tuning_.*tuneField(r) = nextChoice(r, tuning_.*tuneField(r));
-        a.type = ActionType::TuningChanged;
-        break;
-      }
-      break;
-
-    case Page::Remote:  // 이미 정한 것과 같은 쪽이면 동작 없음
-      if (layout::kRemoteDeny.contains(x, y) || layout::kRemoteAllow.contains(x, y)) {
-        const bool on = layout::kRemoteAllow.contains(x, y);
-        if (remote_chosen_ && on == remote_allowed_) break;
-        remote_allowed_ = on;
-        remote_chosen_ = true;
-        a.type = ActionType::RemoteChanged;
-      } else if (remote_.n > 0 && layout::kRemoteStop.contains(x, y)) {
-        a.type = ActionType::RemoteStop;
-      }
-      break;
-
-    case Page::PanelChip:
-      for (int i = 0; i < kPanelChoices; ++i) {
-        if (!panel_locked_ && layout::panelButton(i).contains(x, y)) panel_edit_.panel = static_cast<uint8_t>(i);
-        if (!invert_locked_ && layout::invertButton(i).contains(x, y)) panel_edit_.invert = static_cast<uint8_t>(i);
-      }
-      break;
-
-    case Page::PanelConfirm:
-      if (layout::kPanelKeep.contains(x, y)) {
-        a.type = ActionType::KeepPanel;
-        panel_left_ = 0;
-        go(Page::Main);
-      }
-      break;
-
-    case Page::Offsets:
-      if (y < layout::kMenuTop) break;
-      for (int i = 0; i < kOffsetItems; ++i) {
-        if (!layout::offsetRow(i).contains(x, y + scroll_)) continue;
-        offsets_scroll_ = scroll_;
-        off_item_ = i;
-        off_edit_ = offsets_.v[i];
-        go(Page::OffsetEdit);
-        break;
-      }
-      break;
-
-    case Page::OffsetEdit:  // 저장 방식은 경고 기준 편집과 같음
-      if (layout::kThrDefault.contains(x, y)) {
-        off_edit_ = 0.0f;
-      } else if (layout::kThrSave.contains(x, y)) {
-        offsets_.v[off_item_] = off_edit_;
-        a.type = ActionType::OffsetsChanged;
-        go(Page::Offsets);
-        scroll_ = offsets_scroll_;
-      } else {
-        return onAdjust(x, y, 1);
-      }
-      break;
-
-    case Page::Display:
-      if (layout::kAlwaysOnToggle.contains(x, y)) {
-        settings_.always_on = !settings_.always_on;
-        a.type = ActionType::SettingsChanged;
-        return a;
-      }
-      if (layout::kFlipToggle.contains(x, y)) {  // main이 바로 돌리고, 손을 뗄 때까지 누름을 버림
-        settings_.screen_flip = !settings_.screen_flip;
-        a.type = ActionType::SettingsChanged;
-        return a;
-      }
-      if (layout::kSleepEntry.contains(x, y)) {
-        go(Page::Sleep);
-        return a;
-      }
-      return onAdjust(x, y, 1);
-
-    case Page::TempSource:  // REQ-SEN-03: 줄을 누르면 바로 저장
-      for (int m = 0; m < kTempModeCount; ++m) {
-        if (!layout::tempModeRow(m).contains(x, y)) continue;
-        if (settings_.temp_source_mode != m) {
-          settings_.temp_source_mode = static_cast<uint8_t>(m);
-          a.type = ActionType::SettingsChanged;
-        }
-        break;
-      }
-      return a;
-
-    case Page::IgnoreValues:  // 줄을 누르면 사용 ↔ 무시, 바로 적용·저장
-      for (int i = 0; i < kIgnoreRows; ++i) {
-        if (!layout::ignoreRow(i).contains(x, y)) continue;
-        settings_.ignore_mask ^= kIgnoreRowBit[i];
-        a.type = ActionType::SettingsChanged;
-        break;
-      }
-      break;
-
-    case Page::SensorFn:  // 응답 없는 센서의 줄은 흐리게, 누름 무시
-      for (int i = 0; i < kFnRowCount; ++i) {
-        const FnRow r = static_cast<FnRow>(i);
-        if (!layout::fnRow(i).contains(x, y)) continue;
-        if (fnRowEnabled(fn_, r)) go(fnPage(r));
-        break;
-      }
-      break;
-
-    case Page::FnFanClean:
-      return onAdjust(x, y, 1);
-
-    case Page::FnInterval:  // 줄을 누르면 바로 저장: 0 = 기본 (30초), 1 = 5초
-    case Page::FnAsc:       // 0 = 켬 (기본), 1 = 끔
-      for (int i = 0; i < 2; ++i) {
-        if (!layout::fnChoiceRow(i).contains(x, y)) continue;
-        bool& field = page_ == Page::FnInterval ? settings_.scd41_fast : settings_.scd41_asc;
-        const bool want = page_ == Page::FnInterval ? i == 1 : i == 0;
-        if (field != want) {
-          field = want;
-          a.type = ActionType::SettingsChanged;
-        }
-        break;
-      }
-      break;
-
-    case Page::MainLayout: {  // REQ-UI-41, DEC-UI-32: 바로 저장
-      uint8_t mode = settings_.main_layout;
-      if (layout::kLayoutAllBtn.contains(x, y)) mode = kLayoutAll;
-      else if (layout::kLayoutSelBtn.contains(x, y)) mode = kLayoutSelect;
-      if (mode != settings_.main_layout) {
-        settings_.main_layout = mode;
-        a.type = ActionType::SettingsChanged;
-        return a;
-      }
-      if (settings_.main_layout != kLayoutSelect) return a;  // 전체 구성이면 줄 선택은 흐리게, 누름 무시
-      for (int k = 0; k < kMainRows; ++k) {
-        const int dir = layout::layoutRowPrev(k).contains(x, y) ? -1 : (layout::layoutRowNext(k).contains(x, y) ? 1 : 0);
-        if (dir == 0) continue;
-        settings_.main_rows[k] = static_cast<uint8_t>(cycleRowItem(settings_.main_rows[k], dir));
-        a.type = ActionType::SettingsChanged;
-        return a;
-      }
-      return a;
-    }
-
-    case Page::Sleep:
-      if (layout::kSleepToggle.contains(x, y)) {
-        settings_.sleep_enabled = !settings_.sleep_enabled;
-        a.type = ActionType::SettingsChanged;
-        return a;
-      }
-      return onAdjust(x, y, 1);
-
-    case Page::Co2Set:
-      if (layout::kFooterLeft.contains(x, y)) go(Page::Menu);
-      else if (layout::kFooterRight.contains(x, y)) go(Page::Co2Confirm);
-      else return onAdjust(x, y, 1);
-      break;
-
-    case Page::Co2Confirm:
-      if (layout::kConfirmCancel.contains(x, y)) go(Page::Menu);
-      break;  // [실행]은 탭으로 실행 안 함 (2초 누름만)
-
-    case Page::Altitude:
-      if (layout::kFooterLeft.contains(x, y)) {
-        go(Page::Menu);  // 취소: 저장 안 함
-      } else if (layout::kFooterRight.contains(x, y)) {
-        settings_.altitude_m = altitude_edit_;
-        a.type = ActionType::SettingsChanged;
-        go(Page::Menu);
-      } else {
-        return onAdjust(x, y, 1);
-      }
-      break;
-
-    case Page::Clock:
-      if (layout::kFooterLeft.contains(x, y)) {
-        leave(Page::Menu);  // 취소: 시계 그대로
-      } else if (layout::kFooterRight.contains(x, y)) {
-        a.type = ActionType::SetClock;
-        a.epoch = utcEpoch(clock_edit_, tz_offset_min_);
-        leave(Page::Menu);
-      } else {
-        return onAdjust(x, y, 1);
-      }
-      break;
-
-    case Page::EventLog:  // [삭제]는 탭으로 실행 안 함 (2초 누름만)
-      if (logCanView() && layout::kLogOpen.contains(x, y)) {
-        go(Page::EventLogView);
-        log_req_.filter = LogFilter::All;
-        log_req_.newest_first = true;
-        reloadLog();
-      } else if (log_state_ == LogState::Off) {
-        if (logCanStart() && layout::kLogStart.contains(x, y)) a.type = ActionType::LogStart;
-      } else if (layout::kLogPause.contains(x, y)) {
-        a.type = log_state_ == LogState::Running ? ActionType::LogPause : ActionType::LogResume;
-      } else if (layout::kLogStop.contains(x, y)) {
-        a.type = ActionType::LogStop;
-      }
-      break;
-
-    case Page::EventLogView:
-      for (int i = 0; i < kLogFilterCount; ++i)
-        if (layout::kLogFilterBtn[i].contains(x, y)) {
-          log_req_.filter = static_cast<LogFilter>(i);
-          reloadLog();  // 같은 것을 다시 눌러도 새로 읽음
-          return a;
-        }
-      if (layout::kLogNewest.contains(x, y) || layout::kLogOldest.contains(x, y)) {
-        log_req_.newest_first = layout::kLogNewest.contains(x, y);
-        reloadLog();
-        return a;
-      }
-      return onAdjust(x, y, 1);
-
-    case Page::Wifi:
-      if (wifi_setup_active_) {
-        a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
-      } else if (layout::kWifiToggle.contains(x, y)) {  // Wi-Fi 켬/끔 (B11): 탭, 바로 저장
-        settings_.wifi_enabled = !settings_.wifi_enabled;
-        a.type = ActionType::SettingsChanged;
-      } else if (settings_.wifi_enabled && layout::kWifiReconnect.contains(x, y)) {  // 끔이면 [다시 연결] 없음
-        a.type = ActionType::WifiReconnect;
-      }
-      break;
-
-    case Page::Token:
-      if (layout::kHubToggle.contains(x, y)) {  // 허브 켬/끔 (B11): 탭, 바로 저장
-        settings_.hub_enabled = !settings_.hub_enabled;
-        a.type = ActionType::SettingsChanged;
-      } else if (stMode() == kStModeAuto && layout::kTokenDirect.contains(x, y)) {
-        push(Page::StDirect);
-      }
-      break;
-
-    case Page::StMode:  // 줄을 누르면 바로 저장
-      for (int m = 0; m < kStModeCount; ++m) {
-        if (!layout::stModeRow(m).contains(x, y) || settings_.st_mode == m) continue;
-        settings_.st_mode = static_cast<uint8_t>(m);
-        a.type = ActionType::SettingsChanged;
-        break;
-      }
-      break;
-
-    case Page::StDirect:
-      if (layout::kStToggle.contains(x, y)) {  // 직결 켬/끔: 탭, 바로 저장
-        settings_.st_direct_enabled = !settings_.st_direct_enabled;
-        if (!settings_.st_direct_enabled)
-          st_lingering_ |= st_.direct == StDirect::Connected || st_.direct == StDirect::Connecting || st_.direct == StDirect::Paused;
-        a.type = ActionType::SettingsChanged;
-      } else if (stNeedsClock() && layout::kStClock.contains(x, y)) {
-        startClockEdit();
-        push(Page::Clock);
-      }
-      break;
-
-    case Page::TouchCal:
-      if (layout::kTouchCalStart.contains(x, y)) a.type = ActionType::RunTouchCal;
-      break;
-
-    default:
-      break;
+Action Menu::openItem(MenuItem item) {
+  Action a;
+  switch (item) {  // 화면을 열기 전에 할 일
+    case MenuItem::I2cScan: a.type = ActionType::RunI2cScan; break;  // 들어갈 때 한 번 스캔 (읽기 전용)
+    case MenuItem::Co2Calibration: frc_ppm_ = kFrcDefaultPpm; break;
+    case MenuItem::Altitude: altitude_edit_ = settings_.altitude_m; break;
+    case MenuItem::Clock: startClockEdit(); break;
+    case MenuItem::PanelChip: panel_edit_ = panel_; break;
+    default: break;
+  }
+  for (const ItemPage& p : kItemPages) {
+    if (p.item != item) continue;
+    go(item == MenuItem::Token && stMode() == kStModeDirect ? Page::StDirect : p.page);
+    break;
   }
   return a;
+}
+
+Action Menu::tapMain(int x, int y) {
+  const int item = mainItemAt(settings_, x, y, mainPage());  // 지금 구성(전체/선택)·쪽의 타일·줄 (REQ-UI-41, B2)
+  if (item >= 0) {
+    graph_item_ = item;
+    go(Page::Graph);
+    return Action();
+  }
+  if (layout::kMenuButton.contains(x, y)) {
+    go(Page::Menu);
+    menu_dev_ = false;  // 메인에서 열면 늘 일반 메뉴, 맨 위부터
+    menu_scroll_ = 0;
+  } else if (layout::kWifiIconButton.contains(x, y) || layout::kHubIconButton.contains(x, y)) {
+    // 상태바 아이콘 바로 가기 (REQ-UI-42, DEC-UI-33). 뒤로는 메인으로
+    go(layout::kWifiIconButton.contains(x, y) ? Page::Wifi : (stMode() == kStModeDirect ? Page::StDirect : Page::Token));
+    back_to_main_ = true;
+  }
+  return Action();
+}
+
+Action Menu::tapGraph(int x, int y) {
+  for (int i = 0; i < kPeriodCount; ++i)
+    if (layout::periodButton(i).contains(x, y)) {
+      graph_period_ = i;
+      graph_offset_ = 0;  // 기간 버튼 = '지금'으로 (같은 기간을 다시 눌러도)
+    }
+  return Action();
+}
+
+Action Menu::tapVoltageGraph(int x, int y) {
+  for (int i = 0; i < kVoltPeriodCount; ++i)
+    if (layout::periodButton(i).contains(x, y)) {
+      volt_period_ = i;
+      graph_offset_ = 0;
+    }
+  return Action();
+}
+
+// 전압 두 줄만 눌림 → 전압 그래프
+Action Menu::tapSensors(int x, int y) {
+  if (y < layout::kListTop) return Action();
+  for (int i = 0; i < layout::kVoltRows; ++i) {
+    if (!layout::voltRow(i, content_h_).contains(x, y - layout::kListTop + scroll_)) continue;
+    const int keep = scroll_;
+    volt_channel_ = i;
+    go(Page::VoltageGraph);
+    sensors_scroll_ = keep;
+    break;
+  }
+  return Action();
+}
+
+Action Menu::tapI2c(int x, int y) {
+  Action a;
+  if (layout::kRescan.contains(x, y)) a.type = ActionType::RunI2cScan;
+  // 속도 [25][50][100] kHz (사용자 2026-12-26): 바로 적용·저장. 같은 값이면 아무것도 안 함
+  for (int i = 0; i < kI2cKhzCount; ++i) {
+    if (!layout::i2cSpeedButton(i).contains(x, y) || settings_.i2c_khz == kI2cKhzChoices[i]) continue;
+    settings_.i2c_khz = kI2cKhzChoices[i];
+    a.type = ActionType::SettingsChanged;
+  }
+  return a;
+}
+
+// REQ-SEN-03: 줄을 누르면 바로 저장
+Action Menu::tapTempSource(int x, int y) {
+  Action a;
+  for (int m = 0; m < kTempModeCount; ++m) {
+    if (!layout::tempModeRow(m).contains(x, y)) continue;
+    if (settings_.temp_source_mode != m) {
+      settings_.temp_source_mode = static_cast<uint8_t>(m);
+      a.type = ActionType::SettingsChanged;
+    }
+    break;
+  }
+  return a;
+}
+
+// 줄을 누르면 사용 ↔ 무시, 바로 적용·저장
+Action Menu::tapIgnore(int x, int y) {
+  Action a;
+  for (int i = 0; i < kIgnoreRows; ++i) {
+    if (!layout::ignoreRow(i).contains(x, y)) continue;
+    settings_.ignore_mask ^= kIgnoreRowBit[i];
+    a.type = ActionType::SettingsChanged;
+    break;
+  }
+  return a;
+}
+
+// 응답 없는 센서의 줄은 흐리게, 누름 무시
+Action Menu::tapSensorFn(int x, int y) {
+  for (int i = 0; i < kFnRowCount; ++i) {
+    const FnRow r = static_cast<FnRow>(i);
+    if (!layout::fnRow(i).contains(x, y)) continue;
+    if (fnRowEnabled(fn_, r)) go(fnPage(r));
+    break;
+  }
+  return Action();
+}
+
+// SCD41 측정 간격 (0 = 기본 30초, 1 = 5초)·자동 보정 (0 = 켬, 1 = 끔): 줄을 누르면 바로 저장
+Action Menu::tapFnChoice(int x, int y) {
+  Action a;
+  for (int i = 0; i < 2; ++i) {
+    if (!layout::fnChoiceRow(i).contains(x, y)) continue;
+    bool& field = page_ == Page::FnInterval ? settings_.scd41_fast : settings_.scd41_asc;
+    const bool want = page_ == Page::FnInterval ? i == 1 : i == 0;
+    if (field != want) {
+      field = want;
+      a.type = ActionType::SettingsChanged;
+    }
+    break;
+  }
+  return a;
+}
+
+Action Menu::tapThresholds(int x, int y) {
+  for (int r = 0; r < kThresholdRows; ++r) {
+    if (!layout::thresholdRow(r).contains(x, y)) continue;
+    thr_item_ = thresholdRowItem(r);
+    thr_edit_ = settings_.thr[thr_item_];
+    thr_box_ = 0;
+    thr_err_ = ThresholdError::None;
+    go(Page::ThrEdit);
+    break;
+  }
+  return Action();
 }
 
 Action Menu::onThrEditTap(int x, int y) {
@@ -725,6 +560,267 @@ Action Menu::onThrEditTap(int x, int y) {
   } else {
     return onAdjust(x, y, 1);
   }
+  return a;
+}
+
+Action Menu::tapOffsets(int x, int y) {
+  if (y < layout::kMenuTop) return Action();
+  for (int i = 0; i < kOffsetItems; ++i) {
+    if (!layout::offsetRow(i).contains(x, y + scroll_)) continue;
+    offsets_scroll_ = scroll_;
+    off_item_ = i;
+    off_edit_ = offsets_.v[i];
+    go(Page::OffsetEdit);
+    break;
+  }
+  return Action();
+}
+
+// 저장 방식은 경고 기준 편집과 같음
+Action Menu::tapOffsetEdit(int x, int y) {
+  Action a;
+  if (layout::kThrDefault.contains(x, y)) {
+    off_edit_ = 0.0f;
+  } else if (layout::kThrSave.contains(x, y)) {
+    offsets_.v[off_item_] = off_edit_;
+    a.type = ActionType::OffsetsChanged;
+    go(Page::Offsets);
+    scroll_ = offsets_scroll_;
+  } else {
+    return onAdjust(x, y, 1);
+  }
+  return a;
+}
+
+// 줄을 누르면 다음 값, 바로 저장. 고정 줄은 누름 없음, 전압 기준은 −/+만
+Action Menu::tapTuning(int x, int y) {
+  Action a;
+  if (y < layout::kMenuTop) return a;
+  for (int i = 0; i < kTuneRows; ++i) {
+    if (!layout::tuneRow(i).contains(x, y + scroll_)) continue;
+    const TuneRow r = static_cast<TuneRow>(i);
+    if (tuneFixed(r)) break;
+    if (tuneStepper(r)) return onAdjust(x, y, 1);
+    if (r == TuneRow::Scd41Interval) settings_.scd41_fast = !settings_.scd41_fast;
+    else if (r == TuneRow::Scd41Recover) tuning_.scd41_recover = !tuning_.scd41_recover;
+    else tuning_.*tuneField(r) = nextChoice(r, tuning_.*tuneField(r));
+    a.type = ActionType::TuningChanged;
+    break;
+  }
+  return a;
+}
+
+Action Menu::tapCo2Set(int x, int y) {
+  if (layout::kFooterLeft.contains(x, y)) go(Page::Menu);
+  else if (layout::kFooterRight.contains(x, y)) go(Page::Co2Confirm);
+  else return onAdjust(x, y, 1);
+  return Action();
+}
+
+Action Menu::tapAltitude(int x, int y) {
+  Action a;
+  if (layout::kFooterLeft.contains(x, y)) {
+    go(Page::Menu);  // 취소: 저장 안 함
+  } else if (layout::kFooterRight.contains(x, y)) {
+    settings_.altitude_m = altitude_edit_;
+    a.type = ActionType::SettingsChanged;
+    go(Page::Menu);
+  } else {
+    return onAdjust(x, y, 1);
+  }
+  return a;
+}
+
+Action Menu::tapCo2Confirm(int x, int y) {
+  if (layout::kConfirmCancel.contains(x, y)) go(Page::Menu);
+  // [실행]은 탭으로 실행 안 함 (2초 누름만)
+  return Action();
+}
+
+Action Menu::tapWifi(int x, int y) {
+  Action a;
+  if (wifi_setup_active_) {
+    a.type = layout::kApStop.contains(x, y) ? ActionType::WifiSetupStop : ActionType::WifiShowSecret;
+  } else if (layout::kWifiToggle.contains(x, y)) {  // Wi-Fi 켬/끔 (B11): 탭, 바로 저장
+    settings_.wifi_enabled = !settings_.wifi_enabled;
+    a.type = ActionType::SettingsChanged;
+  } else if (settings_.wifi_enabled && layout::kWifiReconnect.contains(x, y)) {  // 끔이면 [다시 연결] 없음
+    a.type = ActionType::WifiReconnect;
+  }
+  return a;
+}
+
+Action Menu::tapToken(int x, int y) {
+  Action a;
+  if (layout::kHubToggle.contains(x, y)) {  // 허브 켬/끔 (B11): 탭, 바로 저장
+    settings_.hub_enabled = !settings_.hub_enabled;
+    a.type = ActionType::SettingsChanged;
+  } else if (stMode() == kStModeAuto && layout::kTokenDirect.contains(x, y)) {
+    push(Page::StDirect);
+  }
+  return a;
+}
+
+// 줄을 누르면 바로 저장
+Action Menu::tapStMode(int x, int y) {
+  Action a;
+  for (int m = 0; m < kStModeCount; ++m) {
+    if (!layout::stModeRow(m).contains(x, y) || settings_.st_mode == m) continue;
+    settings_.st_mode = static_cast<uint8_t>(m);
+    a.type = ActionType::SettingsChanged;
+    break;
+  }
+  return a;
+}
+
+Action Menu::tapStDirect(int x, int y) {
+  Action a;
+  if (layout::kStToggle.contains(x, y)) {  // 직결 켬/끔: 탭, 바로 저장
+    settings_.st_direct_enabled = !settings_.st_direct_enabled;
+    if (!settings_.st_direct_enabled)
+      st_lingering_ |= st_.direct == StDirect::Connected || st_.direct == StDirect::Connecting || st_.direct == StDirect::Paused;
+    a.type = ActionType::SettingsChanged;
+  } else if (stNeedsClock() && layout::kStClock.contains(x, y)) {
+    startClockEdit();
+    push(Page::Clock);
+  }
+  return a;
+}
+
+Action Menu::tapDisplay(int x, int y) {
+  Action a;
+  if (layout::kAlwaysOnToggle.contains(x, y)) {
+    settings_.always_on = !settings_.always_on;
+    a.type = ActionType::SettingsChanged;
+    return a;
+  }
+  if (layout::kFlipToggle.contains(x, y)) {  // main이 바로 돌리고, 손을 뗄 때까지 누름을 버림
+    settings_.screen_flip = !settings_.screen_flip;
+    a.type = ActionType::SettingsChanged;
+    return a;
+  }
+  if (layout::kSleepEntry.contains(x, y)) {
+    go(Page::Sleep);
+    return a;
+  }
+  return onAdjust(x, y, 1);
+}
+
+Action Menu::tapSleep(int x, int y) {
+  Action a;
+  if (layout::kSleepToggle.contains(x, y)) {
+    settings_.sleep_enabled = !settings_.sleep_enabled;
+    a.type = ActionType::SettingsChanged;
+    return a;
+  }
+  return onAdjust(x, y, 1);
+}
+
+// REQ-UI-41, DEC-UI-32: 바로 저장
+Action Menu::tapMainLayout(int x, int y) {
+  Action a;
+  uint8_t mode = settings_.main_layout;
+  if (layout::kLayoutAllBtn.contains(x, y)) mode = kLayoutAll;
+  else if (layout::kLayoutSelBtn.contains(x, y)) mode = kLayoutSelect;
+  if (mode != settings_.main_layout) {
+    settings_.main_layout = mode;
+    a.type = ActionType::SettingsChanged;
+    return a;
+  }
+  if (settings_.main_layout != kLayoutSelect) return a;  // 전체 구성이면 줄 선택은 흐리게, 누름 무시
+  for (int k = 0; k < kMainRows; ++k) {
+    const int dir = layout::layoutRowPrev(k).contains(x, y) ? -1 : (layout::layoutRowNext(k).contains(x, y) ? 1 : 0);
+    if (dir == 0) continue;
+    settings_.main_rows[k] = static_cast<uint8_t>(cycleRowItem(settings_.main_rows[k], dir));
+    a.type = ActionType::SettingsChanged;
+    return a;
+  }
+  return a;
+}
+
+Action Menu::tapClock(int x, int y) {
+  Action a;
+  if (layout::kFooterLeft.contains(x, y)) {
+    leave(Page::Menu);  // 취소: 시계 그대로
+  } else if (layout::kFooterRight.contains(x, y)) {
+    a.type = ActionType::SetClock;
+    a.epoch = utcEpoch(clock_edit_, tz_offset_min_);
+    leave(Page::Menu);
+  } else {
+    return onAdjust(x, y, 1);
+  }
+  return a;
+}
+
+// [삭제]는 탭으로 실행 안 함 (2초 누름만)
+Action Menu::tapEventLog(int x, int y) {
+  Action a;
+  if (logCanView() && layout::kLogOpen.contains(x, y)) {
+    go(Page::EventLogView);
+    log_req_.filter = LogFilter::All;
+    log_req_.newest_first = true;
+    reloadLog();
+  } else if (log_state_ == LogState::Off) {
+    if (logCanStart() && layout::kLogStart.contains(x, y)) a.type = ActionType::LogStart;
+  } else if (layout::kLogPause.contains(x, y)) {
+    a.type = log_state_ == LogState::Running ? ActionType::LogPause : ActionType::LogResume;
+  } else if (layout::kLogStop.contains(x, y)) {
+    a.type = ActionType::LogStop;
+  }
+  return a;
+}
+
+Action Menu::tapLogView(int x, int y) {
+  for (int i = 0; i < kLogFilterCount; ++i)
+    if (layout::kLogFilterBtn[i].contains(x, y)) {
+      log_req_.filter = static_cast<LogFilter>(i);
+      reloadLog();  // 같은 것을 다시 눌러도 새로 읽음
+      return Action();
+    }
+  if (layout::kLogNewest.contains(x, y) || layout::kLogOldest.contains(x, y)) {
+    log_req_.newest_first = layout::kLogNewest.contains(x, y);
+    reloadLog();
+    return Action();
+  }
+  return onAdjust(x, y, 1);
+}
+
+// 이미 정한 것과 같은 쪽이면 동작 없음
+Action Menu::tapRemote(int x, int y) {
+  Action a;
+  if (layout::kRemoteDeny.contains(x, y) || layout::kRemoteAllow.contains(x, y)) {
+    const bool on = layout::kRemoteAllow.contains(x, y);
+    if (remote_chosen_ && on == remote_allowed_) return a;
+    remote_allowed_ = on;
+    remote_chosen_ = true;
+    a.type = ActionType::RemoteChanged;
+  } else if (remote_.n > 0 && layout::kRemoteStop.contains(x, y)) {
+    a.type = ActionType::RemoteStop;
+  }
+  return a;
+}
+
+Action Menu::tapPanelChip(int x, int y) {
+  for (int i = 0; i < kPanelChoices; ++i) {
+    if (!panel_locked_ && layout::panelButton(i).contains(x, y)) panel_edit_.panel = static_cast<uint8_t>(i);
+    if (!invert_locked_ && layout::invertButton(i).contains(x, y)) panel_edit_.invert = static_cast<uint8_t>(i);
+  }
+  return Action();
+}
+
+Action Menu::tapPanelConfirm(int x, int y) {
+  Action a;
+  if (layout::kPanelKeep.contains(x, y)) {
+    a.type = ActionType::KeepPanel;
+    panel_left_ = 0;
+    go(Page::Main);
+  }
+  return a;
+}
+
+Action Menu::tapTouchCal(int x, int y) {
+  Action a;
+  if (layout::kTouchCalStart.contains(x, y)) a.type = ActionType::RunTouchCal;
   return a;
 }
 
