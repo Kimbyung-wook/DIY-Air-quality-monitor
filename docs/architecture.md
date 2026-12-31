@@ -279,6 +279,7 @@ flowchart TB
 ```
 
 - 위 모듈을 잇는 층은 `src/app/` (2027-01-01 리팩토링 2단계, DEC-SYS-06): `snapshot_ctl` (센서 → 스냅샷·그래프 기록), `screen_ctl` (화면·백라이트·OTA 상자), `input_ctl` (터치·BOOT·시리얼 명령), `action_ctl` (메뉴 동작·재부팅·초기화·I2C 스캔), `clock_save_ctl` (마지막 시각), `parts` (main이 만든 객체 묶음) 등. `main.cpp`는 만들기·`setup`·`loop` 순서만
+  - 큰 파일은 주제별로 나눔 (2027-01-01 리팩토링 3단계): `lib/api` (`api`·`api_build`·`api_pages`·`api_parse`), `lib/net_logic` (`_wifi`·`_hub`·`_clock`·`_web`·`_send`), `src/net` (`net_wifi`·`net_web`·`net_ota`·`net_clock`), `lib/ui` 메뉴 (`menu`·`menu_graph`·`menu_sensors`·`menu_adjust`·`menu_system`), `lib/sensors/sensor_hub_i2c`, `lib/evlog/evlog_query`. 500줄 넘는 파일 0, 100줄 넘는 함수 0
   - 의존 방향: `main` → `app` → `display`·`net`·`sensors`·`storage` → `lib` ([refactoring-plan.md](refactoring-plan.md) R7)
 - 전압 ADC 핀은 NodeMCU-32S 기준[^adc-old]
 
@@ -379,6 +380,8 @@ flowchart LR
     MAP --> CAPS["표준 capability<br/>veryFineDust · fineDust · dust<br/>carbonDioxide · carbonMonoxide<br/>formaldehyde · temperature · humidity"]
     MAP --> CUST
 ```
+
+- 파일 (2027-01-01 정리): `src/init.lua`는 조립만 (99줄). `src/aq/` `discovery`·`poll` (폴링·장비 확인·push 처리)·`subscription` (구독·push 서버)·`pairing` (허브 연결)·`store` (필드·주소·토큰)·`emit` (값 보내기·숨기기)·`convert`·`refresh`·`presence`·`client`·`httpwire`·`push_server`·`custom`. 시험 `tests/lua/test_driver_{discovery,pair,poll,subscribe,values}.lua`
 
 
 

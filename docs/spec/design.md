@@ -134,19 +134,19 @@
 
 | 모듈 | 역할 | 시험 |
 |---|---|---|
-| `lib/sensors` | 센서 드라이버·SensorHub (DES-SEN-01) | `test_sensors` |
+| `lib/sensors` | 센서 드라이버·SensorHub (DES-SEN-01). I2C 점검·복구는 `sensor_hub_i2c.cpp` (2027-01-01) | `test_sensors` |
 | `lib/ze07` | ZE07-CO UART 파서 (DES-SEN-04) | `test_ze07` |
 | `lib/sensirion_data` | SEN68·SCD41 응답 해석 (bring-up 공용) | `test_sensirion_data` |
 | `lib/i2c_check` | 풀업·버스 붙잡힘 점검, 9펄스 복구 도우미 | `test_i2c_check` |
-| `lib/evlog` | 점검 기록 (특이사항만, 32바이트 줄, 파일 2개, 상태 셋·회차, 기록 보기 query, DES-DATA-03) | `test_evlog` |
-| `lib/ui` | 등급·경고 판정, 메뉴 상태 머신, 터치 영역, 화면 로직, 패널 판별 | `test_ui`, `test_menu` |
+| `lib/evlog` | 점검 기록 (특이사항만, 32바이트 줄, 파일 2개, 상태 셋·회차, 기록 보기 query, DES-DATA-03). 저장 `evlog.cpp`, 읽기·기록 보기 `evlog_query.cpp` (2027-01-01) | `test_evlog` |
+| `lib/ui` | 등급·경고 판정, 메뉴 상태 머신, 터치 영역, 화면 로직, 패널 판별. 메뉴는 `menu.cpp` (공통·항목 → 화면 표) + 화면 묶음별 `menu_graph`·`menu_sensors`·`menu_adjust`·`menu_system` (2027-01-01) | `test_ui`, `test_menu` |
 | `lib/touch` | 터치 제스처 | `test_touch` |
 | `lib/history` | 그래프 기록 3단 (10분·1시간·24시간, DES-DATA-01), 단마다 점 버퍼 할당 (`setTierAllocator`) | `test_history` |
 | `lib/sysstat` | 여유 힙 최근 24시간 최소·최대 (`MinMaxWindow`, 1시간 칸 24개, millis 넘침 안전, 2026-12-06) | `test_sysstat` |
 | `lib/settings` | 설정 직렬화·쓰기 지연 (DES-DATA-02) | `test_settings` |
 | `lib/secure_store` | 비밀값 암호화 층 (DES-SEC-02) | `test_secure_store` |
-| `lib/api` | HTTP API 처리 (DES-NET-03) | `test_api` |
-| `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙, 제한 시간 송신 `BoundedSend`·`SendStats`·`LogThrottle` (DEC-NET-08, fw 0.3.2) | `test_net` |
+| `lib/api` | HTTP API 처리 (DES-NET-03): 요청 처리 `api.cpp`, 응답 만들기 `api_build`, 화면용 쪽 `api_pages`, 본문 읽기 `api_parse` (2027-01-01) | `test_api` |
+| `lib/net_logic` | Wi-Fi·설정 모드·재연결·장비 ID·시각 맞춤 규칙, 제한 시간 송신 `BoundedSend`·`SendStats`·`LogThrottle` (DEC-NET-08, fw 0.3.2). 파일은 주제별 `net_logic_wifi`·`_hub`·`_clock`·`_web`·`_send` (2027-01-01) | `test_net` |
 | `lib/power_monitor` | 전압 평균·최저/최고·경고 (DES-PWR-03) | `test_power` |
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
 | `lib/util` | 여러 모듈이 같이 쓰는 도구: `crc32` (설정·기록 파일 검사), `epochValid` (허브 시각, REQ-SYS-04) | `test_util` |
@@ -154,7 +154,7 @@
 | `src/main.cpp` | 조립만: 객체 만들기·`setup`·`loop` 순서, 워치독 (DEC-SYS-06) | 빌드 (제품 `env:esp32`·`esp32_ota`. ~~이번 화면 ST7789 `env:esp32_st7789`·`_ota` (DEC-HW-26), 옛 S3 `env:esp32s3`~~ 2027-01-01 삭제) |
 | `src/app/` | `main.cpp`가 부르는 일 (2027-01-01 리팩토링 2단계, DEC-SYS-06): `snapshot_ctl` (스냅샷·그래프 기록·여유 힙), `screen_ctl` (화면·백라이트·OTA 상자·갱신 점), `input_ctl` (터치·BOOT·시리얼 명령·터치 보정), `action_ctl` (메뉴 동작·재부팅·공장 초기화·I2C 스캔·센서 기능), `clock_save_ctl` (마지막 시각), `parts` (객체 묶음). 그 밖 `settings_ctl`·`api_backend`·`net_host`·`evlog_ctl`·`remote_ctl`·`ota_guard_ctl`·`clock_drift_ctl`·`tft_ctl`·`st_mode_ctl`·`st_ntp_ctl`·`st_port_glue` | 빌드 |
 | `src/display/` | LovyanGFX 그리기 (DES-UI-05) | 빌드 |
-| `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터 | 빌드 |
+| `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터: `net_wifi` (Wi-Fi·설정 모드), `net_web` (HTTP 서버·푸시·`writeBounded`), `net_ota` (OTA·mDNS·`stopServices`), `net_clock` (허브 시각), 공통 `net.cpp`·`net_shared.h` (2027-01-01) | 빌드 |
 | `src/sensors/arduino_sensors.h` | I2C·UART 실물 어댑터 | 빌드 |
 | `src/storage/` | NVS·LittleFS 어댑터 | 빌드 |
 | `src/power/voltage.*` | ADC 어댑터 | 빌드 |
@@ -1370,7 +1370,7 @@ RTC·NTP 없음 (NTP는 직결 빌드에서 직결을 쓸 때만, DES-NET-14). `
 - `settimeofday`는 장치 시각이 없거나 5초 넘게 어긋날 때만
 - 인증된 요청만
 - 받기 전에는 가동시간으로 기록, 재부팅 경계는 그래프 빈 점
-- 코드: `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net.cpp`
+- 코드: `lib/net_logic` (`setClockFromHub` 규칙), `src/net/net_clock.cpp` (~~`net.cpp`~~ 2027-01-01)
 - 보충 (2026-12-26, 916b0ce, DEC-NET-10): 화면 '시각 설정' 저장도 `settimeofday` → 내부 타이머로 이어 감 (`net::ClockKeeper`, 출처 None/Manual/Hub, `Status.clock_source`)
   - 허브는 그대로 (5초 넘게 어긋날 때만), 화면 저장은 `epochValid`면 항상. 허브가 주면 허브 우선
   - ~~전원을 빼면 다시 모름 (0). 마지막 저장 시각으로 이어 가지 않음 (꺼진 시간을 모름). [시각 설정] 화면의 처음 값으로만 씀~~ → 아래 보충 (DEC-NET-11)
@@ -1397,7 +1397,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
   - `AQ_HAS_OTA=1` (`include/board.h`). 2026-12-04 리팩토링 4단계, DEC-NET-07
   - 그 전(huge_app 앱 3MB 한 칸)에는 OTA 없음
 - 자동 복구 (0.4.1): 새 펌웨어는 정상 확인 뒤 확정, 아니면 이전 칸 → DES-NET-10
-- 코드: `src/net/net.cpp` `startOta()`
+- 코드: `src/net/net_ota.cpp` `startOta()` (~~`net.cpp`~~ 2027-01-01)
   - Wi-Fi 처음 연결 때(`startServices`)와 토큰이 바뀔 때(`tokenChanged`) ArduinoOTA 객체를 새로 만들어 비밀번호 = 토큰으로 엶 (ArduinoOTA는 begin 뒤 setPassword를 무시하므로)
   - mDNS `_arduino._tcp` 광고, 포트 3232
   - 진행은 시리얼 `[ota] n%`(10% 단위)
@@ -1445,7 +1445,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
 | `lib/api/api.cpp` | 503 `hub_disabled` |
 | `lib/ui/ui_logic` | `LinkIcon` Off·Down·Up, `wifiIconState`·`hubIconState` |
 | `lib/ui/menu`, `src/display/screen_main.cpp`·`screen_net.cpp` | 상태바 아이콘, Wi-Fi·허브 연결 (~~API 토큰~~) 화면 [켬/끔] (DEC-UI-50) |
-| `src/net/net.cpp`, `src/main.cpp` | net loop가 `wifi_enabled`를 따라감, `stopServices`, 허브 끔이면 페어링 창 닫기 |
+| `src/net/net_wifi.cpp`·`net_ota.cpp` (~~`net.cpp`~~), `src/main.cpp` | net loop가 `wifi_enabled`를 따라감, `stopServices`, 허브 끔이면 페어링 창 닫기 |
 
 ### DES-NET-09 실시간 웹 화면 — 구현 (0.4.1, 실물 미확인)
 
@@ -1635,8 +1635,8 @@ README·`docs/edge/install.md`에 평문 HTTP 위험 문구를 둠.
 | `config.yml` | LAN, fingerprints 없음 |
 | `profiles/aq-monitor.yml` | 프로필 (전부 보임). `aq-monitor-no-*.yml` 15개는 숨김용, `tools/gen_profiles.py`가 만듦 (DES-ST-05) |
 | `capabilities/` | vocIndex·noxIndex·sensorStatus + presentation |
-| `src/init.lua` | 드라이버 진입 |
-| `src/aq/` | `convert.lua`·`httpwire.lua`(순수 로직), `client.lua`(HTTP 요청), `push_server.lua`, `discovery.lua`, `custom.lua` |
+| `src/init.lua` | 드라이버 진입·조립만 (생명 주기·새로고침 연결, 99줄, 2027-01-01) |
+| `src/aq/` | `convert.lua`·`httpwire.lua`(순수 로직), `client.lua`(HTTP 요청), `push_server.lua`, `discovery.lua`, `custom.lua`, `refresh.lua`, `presence.lua`. 2027-01-01 init.lua에서 뗌: `store.lua` (필드·주소·토큰), `emit.lua` (값 보내기·숨기기), `subscription.lua` (구독·push 서버), `pairing.lua` (허브 연결), `poll.lua` (폴링·장비 확인·push 처리) |
 | `tools/fake_device.py` | 가짜 장치 |
 | `tools/set_namespace.py` | 네임스페이스 (모든 프로필) |
 | `tools/gen_profiles.py` | 숨김용 프로필 15개 만들기·`--check` |
@@ -1684,10 +1684,10 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 토큰을 preference 또는 페어링으로 얻고, 구독 유실을 감지하면 다시 구독함.
 
-만족: REQ-ST-15~18 · 결정: DEC-SEC-06, DEC-ST-05 · 코드 `init.lua`
+만족: REQ-ST-15~18 · 결정: DEC-SEC-06, DEC-ST-05 · 코드 `src/aq/store.lua`·`pairing.lua`·`poll.lua` (~~`init.lua`~~ 2027-01-01)
 
 - `token()` = preference(앞뒤 공백 제거) → 없으면 필드 `aq_paired_token`(persist)
-- `try_pair`: 폴링 성공 뒤 `subscribe` 다음에 실행, 토큰이 없을 때만, 15초 간격
+- `pairing.try` (~~`try_pair`~~): 폴링 성공 뒤 `subscribe` 다음에 실행, 토큰이 없을 때만, 15초 간격
 
 | `/api/pair` 응답 | 처리 |
 |---|---|
@@ -1699,7 +1699,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 구독 401이 받은 토큰이면 필드 지움
 - `resubscribe_reason`: `uptime_s` 감소 / `hub_registered=false` / `time_synced=false` → 강제 구독 (1분 간격, 재시작은 바로)
 - 새로고침 = 강제 구독 + 페어링 대기 초기화
-- 시험: Edge `test_driver_flow` (허브 연결 5건, 다시 구독 2건), 통합 `/api/pair` (fake_device `pair`)
+- 시험: Edge `test_driver_pair` (허브 연결 5건)·`test_driver_subscribe` (다시 구독 2건) (~~`test_driver_flow`~~ 2027-01-01 나눔), 통합 `/api/pair` (fake_device `pair`)
 
 ### DES-ST-05 capability 매핑 — 구현
 
@@ -1717,7 +1717,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 | VOC 지수, NOx 지수 | 커스텀 (0~500, 단위 없음) |
 | 센서 상태 | 커스텀 `sensorStatus` |
 
-같은 값 5분 갱신 (REQ-ST-20, DEC-ST-07, 코드 `src/aq/refresh.lua`·`init.lua` `emit_all`)
+같은 값 5분 갱신 (REQ-ST-20, DEC-ST-07, 코드 `src/aq/refresh.lua`·`emit.lua` `emit.all` (~~`init.lua` `emit_all`~~ 2027-01-01))
 
 - capability·속성별로 마지막 "변화" 전송 시각을 기억 (`REFRESH_S` 300)
 - 값·단위가 바뀜: 표시 없이 보냄 (플랫폼이 변화로 침), 시각 갱신
@@ -1725,9 +1725,9 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 - 같은 값, 300초 이상: 이벤트에 `state_change = true`, 시각 갱신 (폴링 주기가 더 길면 폴링마다)
 - 드라이버 재시작 뒤 첫 전송은 표시 없음, 시계가 뒤로 가면 지금부터 다시 셈
 - 뺌: `custom.sensorStatus` (센서 상태 문구). null 값은 이벤트를 안 만듦 (REQ-ST-08)
-- 시험: Edge `test_refresh` 8개, `test_driver_flow` "5분 갱신" 2개
+- 시험: Edge `test_refresh` 8개, `test_driver_values` "5분 갱신" 2개
 
-오래된 값 숨김 (REQ-ST-21, DEC-ST-08, 코드 `src/aq/presence.lua`·`init.lua` `update_presence`)
+오래된 값 숨김 (REQ-ST-21, DEC-ST-08, 코드 `src/aq/presence.lua`·`emit.lua` `update_presence` (~~`init.lua`~~ 2027-01-01))
 
 | 묶음 | capability |
 |---|---|
@@ -1747,7 +1747,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
   - 지금 프로필에 없는 capability 이벤트는 보내지 않음
   - `infoChanged`에서 프로필이 바뀌면 바로 한 번 폴링, 다시 보이는 첫 값은 `aq.refresh.mark_pending`으로 `state_change = true`
   - 기존 기기는 다시 추가할 필요 없음 (지금 `aq-monitor`, 드라이버가 바꿈)
-- 시험: Edge `test_presence` 9개, `test_refresh` 1개, `test_driver_flow` 3개, 연동 1개 (프로필 16개가 묶음과 맞고 최신)
+- 시험: Edge `test_presence` 9개, `test_refresh` 1개, `test_driver_values` 3개, 연동 1개 (프로필 16개가 묶음과 맞고 최신)
 
 ## 9. 데이터 (DATA)
 
