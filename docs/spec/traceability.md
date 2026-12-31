@@ -9,13 +9,13 @@
 
 ## 한눈에 보기
 
-상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인, 2026-12-29 REQ-NET-23 더함 (구현 · 시험 통과 · 실물 부분 확인) → 전체 226 = 유효 201 + 폐기 25, 2026-12-31 REQ-NET-24·25 더함 (구현 · 시험 통과 · 실물 부분 확인)·REQ-UI-73 더함 (구현 · 시험 통과 · 실물 미확인)·REQ-NET-05 미확인 → 부분 → 전체 229 = 유효 204 + 폐기 25, 영역 절의 "유효" 줄을 표에서 다시 셈).
+상태별 개수 (2026-12-08 표에서 셈, 2026-12-12 REQ-HW-08~19 더함·REQ-UI-48 부분 → 미확인 (확인 기록 대조), 2026-12-15 REQ-PWR-08·REQ-HW-21·22·REQ-PCB-01~13 더함, 2026-12-16 REQ-PCB-14 더함, 2026-12-25 표에서 다시 셈·REQ-ST-20·21 더함·REQ-SYS-07 부분·REQ-ST-20 확인·REQ-UI-62·63 더함, REQ-UI-64~66 더함·REQ-ST-21 부분, REQ-SEN-18~21·REQ-UI-67·68 더함, REQ-UI-68 실물 확인·REQ-SEN-18·21 부분 2026-12-25, REQ-UI-64 실물 확인·REQ-UI-66 부분 2026-12-25, 전체 214 = 유효 190 + 폐기 24, 2026-12-26 REQ-HW-12 폐기 → REQ-HW-23 더함 → 전체 215 = 유효 190 + 폐기 25, 2026-12-26 REQ-DATA-13·UI-69·70 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 218 = 유효 193 + 폐기 25, 같은 날 세 개 실물 부분 확인, 2026-12-26 REQ-HW-24 더함 (설계) → 전체 219 = 유효 194 + 폐기 25, 2026-12-26 REQ-SEN-22·UI-71·72 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 222 = 유효 197 + 폐기 25, 2026-12-26 REQ-NET-20 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 223 = 유효 198 + 폐기 25, 2026-12-26 REQ-NET-21 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 224 = 유효 199 + 폐기 25, 2026-12-28 REQ-NET-22 더함 (구현 · 시험 통과 · 실물 미확인) → 전체 225 = 유효 200 + 폐기 25, 2026-12-28 REQ-NET-22 실물 부분 확인, 2026-12-29 REQ-NET-23 더함 (구현 · 시험 통과 · 실물 부분 확인) → 전체 226 = 유효 201 + 폐기 25, 2026-12-31 REQ-NET-24·25 더함 (구현 · 시험 통과 · 실물 부분 확인)·REQ-UI-73 더함 (구현 · 시험 통과 · 실물 미확인)·REQ-NET-05 미확인 → 부분 → 전체 229 = 유효 204 + 폐기 25, 영역 절의 "유효" 줄을 표에서 다시 셈, 같은 날 REQ-UI-73 미확인 → 부분).
 
 | 상태 | 개수 | 상태 칸 첫머리별 |
 |---|---|---|
 | 실물 확인 | 22 | 구현 · 실물 확인 12, 구현 · 시험 통과 · 실물 확인 10 |
-| 실물 부분 확인 | 33 | 구현 · 실물 부분 확인 15, 구현 · 시험 통과 · 실물 부분 확인 18 |
-| 실물 미확인 | 108 | 구현 · 실물 미확인 93, 구현 · 시험 통과 · 실물 미확인 15 |
+| 실물 부분 확인 | 34 | 구현 · 실물 부분 확인 15, 구현 · 시험 통과 · 실물 부분 확인 19 |
+| 실물 미확인 | 107 | 구현 · 실물 미확인 93, 구현 · 시험 통과 · 실물 미확인 14 |
 | 설계 | 36 | 설계 초안 5: 4, 설계 17, 설계 · 시험 조각 확인 1, PCB판 (시험 배선, 주문 전) 14 |
 | 미검증 | 2 | 실측·장시간 시험 필요 |
 | 검증 | 3 | 검토·문서 |
@@ -31,7 +31,7 @@
 | [2. 센서 측정 (SEN)](#2-센서-측정-sen) | 0 | 7 | 15 | 0 | 0 | 0 | 1 |
 | [3. 전원 (PWR)](#3-전원-pwr) | 0 | 0 | 4 | 2 | 2 | 0 | 1 |
 | [4. 하드웨어·케이스 (HW)](#4-하드웨어케이스-hw) | 0 | 2 | 1 | 19 | 0 | 0 | 3 |
-| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 9 | 44 | 0 | 0 | 0 | 14 |
+| [5. 화면·터치 (UI)](#5-화면터치-ui) | 9 | 10 | 43 | 0 | 0 | 0 | 14 |
 | [6. 네트워크·API (NET)](#6-네트워크api-net) | 2 | 8 | 15 | 0 | 0 | 0 | 0 |
 | [7. 보안 (SEC)](#7-보안-sec) | 2 | 2 | 7 | 0 | 0 | 1 | 0 |
 | [8. SmartThings Edge 드라이버 (ST)](#8-smartthings-edge-드라이버-st) | 9 | 2 | 9 | 0 | 0 | 0 | 2 |
@@ -182,7 +182,7 @@
 
 ## 5. 화면·터치 (UI)
 
-유효 62: 확인 9 · 부분 9 · 미확인 44. 폐기 14.
+유효 62: 확인 9 · 부분 10 · 미확인 43. 폐기 14.
 
 | REQ | DES | DEC | 코드 | 시험 | VER (방법) | 상태 |
 |---|---|---|---|---|---|---|
@@ -252,7 +252,7 @@
 | REQ-UI-70 | DES-NET-05, DES-UI-01 | DEC-NET-10 | lib/ui (`Page::Clock`, `stepClock`), lib/net_logic (`ClockKeeper`, 출처 None/Manual/Hub), src/net (`setClockManual`) (29f1e9e·6b5ae58·916b0ce·3cd096a, 메뉴 줄 "YY.MM.DD/HH:MM:SS" ba9629c) | test_menu, test_net, test_render | VER-UI-70 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S, aqmon-2d70 0.4.1-0638: 시각 설정 열기, 2026-12-26)[^evlog-hw] |
 | REQ-UI-71 | DES-UI-02, DES-UI-01 | DEC-UI-57, DEC-UI-35 | lib/ui/menu (일반·개발자 줄 목록, 제목 탭), lib/ui/touch_layout.h (`kMenuTitle`), src/display/screens.cpp (`drawMenu`) (ae9a368) | test_menu, test_render | VER-UI-71 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
 | REQ-UI-72 | DES-SEN-07, DES-UI-01 | DEC-SEN-13 | lib/ui/i2c_text.h, lib/sensors/sensor_hub (`I2cDeviceInfo` model·serial), src/display/screen_sensors.cpp (ea10cca·8a3040f) | test_ui (`test_i2c_status_text`), test_sensors, test_render (`test_i2c_rows_fit`) | VER-UI-72 (T·H) | 구현 · 시험 통과 · 실물 미확인 (0.4.1-5a7d OTA, 확인 전) |
-| REQ-UI-73 | DES-UI-05 | DEC-HW-03 | lib/ui/panel_id.h (회전 값), lib/settings (`screen_flip`), lib/ui/menu, src/display/screen_settings.cpp (54c9839, 0.5.0) | test_render (두 방향·터치 변환), test_settings, test_menu, test_api | VER-UI-73 (T·H) | 구현 · 시험 통과 · 실물 미확인 |
+| REQ-UI-73 | DES-UI-05 | DEC-HW-03 | lib/ui/panel_id.h (회전 값), lib/settings (`screen_flip`), lib/ui/menu, src/display/screen_settings.cpp (54c9839, 0.5.0) | test_render (두 방향·터치 변환), test_settings, test_menu, test_api | VER-UI-73 (T·H) | 구현 · 시험 통과 · 실물 부분 확인 (NodeMCU-32S aqmon-f9d0 ILI9341, OTA 뒤 사용자 2026-12-29 "잘 되 굳굳". 손 케이스 aqmon-2d70 ST7789 미확인) |
 | REQ-UI-68 | DES-UI-06 | DEC-UI-56 | lib/ui (`BacklightRamp`), src/main.cpp (`updateScreen`·`wakeAndShowBlocking`) | test_ui (`test_backlight_ramp`) | VER-UI-68 (T·H) | 구현 · 시험 통과 · 실물 확인 (NodeMCU-32S)[^ui-68] |
 | REQ-UI-57 | — | DEC-UI-09, DEC-UI-38 | — | — | VER-UI-57 (—) | 확인 대기 (후보, 2026-12-14) |
 | REQ-UI-58 | — | — | — | — | VER-UI-58 (—) | 확인 대기 (후보, 2026-12-14) |
