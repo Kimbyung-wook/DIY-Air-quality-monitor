@@ -134,6 +134,13 @@ class Sen68Driver : public DriverBase {
   void measureFail(uint32_t now, Xfer x);
   void cleanFail(uint32_t now, Xfer x);
   bool sendOffset();
+  // poll의 단계별 몫 (명령 순서·대기는 단계 표 그대로)
+  void pollIdent(uint32_t now);
+  void pollStart(uint32_t now);
+  void pollMeasure(uint32_t now);
+  void pollExtra(uint32_t now);
+  void pollOp(uint32_t now);
+  void pollPause(uint32_t now);
 
   I2cBus& bus_;
   Readings& out_;

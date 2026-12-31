@@ -234,6 +234,7 @@ class SensorHub {
   void updateInterval(uint32_t now);
   void watchLines(uint32_t now);
   void recoverBus(uint32_t now, uint8_t who, bool problem, bool boot);
+  void serviceRecovery(uint32_t now);  // 드라이버의 복구 요청 처리 (poll마다)
   bool busIdle() const;
 };
 
