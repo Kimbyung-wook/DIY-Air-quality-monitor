@@ -12,6 +12,10 @@
 
 ## 미출시
 
+- [확인] 2027-01-01 0.5.1 배포 판 확정 (사용자 "배포 버전으로 픽스하고 진행하자."), 태그 `fw-v0.5.1` — 문서 영향: docs/releases.md#051 — 반영: ☑
+
+## 0.5.1 (2027-01-01)
+
 - [확인] 2026-12-31 요구사항 7건 승인 (사용자 "넣어 주세요"): REQ-SYS-04·NET-16·NET-23·DATA-13 보충 (DATA-13에 I2C 속도 바꿈·OTA 되돌림도), 새 REQ-NET-24 직결·NET-25 연결 방식·UI-73 화면 돌리기 (승인 표의 UI-98은 90번대 폐기 번호라 73으로). 상태: NET-24·25 실물 부분 확인, UI-73 실물 미확인, REQ-NET-05 부분 (메뉴로 Wi-Fi 끔·켬) — 문서 영향: docs/spec/requirements.md, docs/spec/traceability.md, docs/VERIFY_LOG.md, docs/spec/design.md, docs/spec/decisions.md — 반영: ☑
 - [확인] 2026-12-31 점검 기록에 직결 연결·끊김 (0.5.1, 사용자 "직결 끊김도 기록하게 추가해줘"): 종류 direct (43), 끊김·연결 (끊겨 있던 초)·앱에서 기기 삭제됨·시작 실패, 바뀔 때만 한 줄. 기기 확인 전 — 문서 영향: UI_DESIGN.md, docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md (UI_DESIGN·design·traceability·requirements REQ-DATA-13 반영) — 반영: ☑
 - [확인] 2026-12-31 스마트싱스 직결을 main에 합침, 버전 0.5.0 (사용자, 태그 전). 허브 없이 삼성 서버에 직접, 블루투스 없는 SDK 2.4.2, 개발자 메뉴 '연결 방식' (자동·허브·직결), 등록은 PC 도구. 함께: 16색 화면 버퍼, 커지는 암호화 버퍼, 화면 방향, 상태바 시각 크게, 인터넷 시각 (직결일 때만)·시계 밀림 학습. 직결은 별도 빌드 esp32_st24_nobt_ota·esp32_st24_nobt_st7789_ota — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/spec/traceability.md, README.md (design·decisions·traceability·README·UI_DESIGN·requirements 반영) — 반영: ☑
