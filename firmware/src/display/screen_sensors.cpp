@@ -246,95 +246,87 @@ static int i2cSensor(uint8_t addr) {
   }
 }
 
-void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
-  drawHeader(c, "I2C 상태/설정", "메뉴", ctx.touch);
-  const I2cView* v = ctx.i2c;
-  const unsigned khz = v != nullptr && v->khz ? v->khz : static_cast<unsigned>(sensors::kI2cHz / 1000);
-  char pins[48];
-  snprintf(pins, sizeof pins, "GPIO SDA %d · SCL %d · %ukHz", PIN_I2C_SDA, PIN_I2C_SCL, khz);
-  text(c, fontLabel(), kDim, middle_left, 8, 33, pins);
-  if (v == nullptr || !v->driver) {
-    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "센서 드라이버가 연결되지 않음");
-  } else if (!v->done) {
-    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "스캔 중…");
-  } else {
-    int ok = 0;
-    for (const I2cView::Dev& d : v->dev) ok += d.found ? 1 : 0;
-    // 한 줄 (사용자 2026-12-26 "장치 연결과 버스 복구는 같은 행으로 합쳐줘."): 왼쪽 장치 연결 수, 오른쪽 복구 횟수.
-    // 겹침은 test_render (0·12·123·999·1000회)
-    char cnt[40], rec[24];
-    ui::formatI2cRecover(rec, sizeof rec, v->recoveries);
-    c.setFont(fontLabel());
-    // 양쪽 여백 4 (장치 칸과 같은 선, PM 2026-12-26). 글자 사이 8px 넘는 가장 긴 꼴 (원문 빈칸 우선)
-    for (int form = 0; form < ui::kI2cCountForms; ++form) {
-      ui::formatI2cCount(cnt, sizeof cnt, ok, kI2cExpected, form);
-      if (kI2cRowX + c.textWidth(cnt) + 8 <= kWidth - kI2cRowX - c.textWidth(rec)) break;
-    }
-    text(c, fontLabel(), ok == kI2cExpected ? kOk : kWarn, middle_left, kI2cRowX, 51, cnt);
-    text(c, fontLabel(), v->recoveries ? kWarn : kOk, middle_right, kWidth - kI2cRowX, 51, rec);
-    // 선 상태 (스캔 직전 점검): 정상 = 외부 풀업 있음, 끊김 = 떠 있음, GND = 풀업에도 LOW
-    {
-      auto lineWord = [](sensors::LineState st) {
-        switch (st) {
-          case sensors::LineState::PulledUp: return "정상";
-          case sensors::LineState::Floating: return "끊김";
-          case sensors::LineState::Stuck: return "GND";
-          default: return "?";
-        }
-      };
-      auto worst = [](sensors::LineState a, sensors::LineState b) {
-        return static_cast<int>(a) > static_cast<int>(b) ? a : b;
-      };
-      const sensors::LineState w = worst(v->sda, v->scl);
-      const Ink col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
-      char ln[40];
-      snprintf(ln, sizeof ln, "SDA %s · SCL %s", lineWord(v->sda), lineWord(v->scl));
-      text(c, fontLabel(), col, middle_left, 8, 69, ln);  // 장치 연결 줄 아래 따로, 왼쪽 x 8
-    }
-    for (int i = 0; i < 3; ++i) {
-      const I2cView::Dev& d = v->dev[i];
-      // 칸 y 80 + 48i, 높이 44 (칸 사이 4): 마지막 칸 끝 220, 알 수 없는 주소 232, 속도 글자 261·버튼 272~와 안 겹침.
-      // 칸 안 둘째 줄 y+33 (글자 y+26~40)
-      const int y = 80 + i * 48;
-      c.fillRoundRect(4, y, kWidth - 8, 44, 4, kTile);
-      // [갱신 신호] SHT45 (ID 0x44) (사용자 2026-12-26 "장비 ID 가 앞에 나올 필요는 없어 보여"): 점 x 14, 이름 x 23 (세 줄 같게).
-      // 갱신 신호는 스캔 결과가 아니라 실제 값 읽기를 따라감 (센서 값 화면과 같은 판정)
-      const int sid = i2cSensor(d.addr);
-      beatDot(c, ctx.beat, kI2cBeatX, y + 14, kI2cBeatR, kTile, sid);
-      char nm[32];
-      ui::formatI2cName(nm, sizeof nm, d.name, d.addr);
-      text(c, fontLabel(), d.found ? kText : kDim, middle_left, kI2cNameX, y + 14, nm);
-      // 오른쪽: 오류 중이면 종류 (사용자 2026-12-25), 아니면 스캔 응답. 가장 긴 오류 글자와 이름이 안 겹침 (test_render)
-      // 값을 무시하거나 원격으로 멈춘 센서는 오류 종류 없이 스캔 응답만
-      const char* f = sid >= 0 && !ctx.beat.remote[sid] && !ctx.snapshot->sensorIgnored(sid) ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
-                                               ctx.snapshot->sen68_status, beatOf(ctx.beat, sid))
-                               : nullptr;
-      if (f && d.found) text(c, fontLabel(), kDanger, middle_right, kWidth - 12, y + 14, f);
-      else text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
-      // 둘째 줄: 세 센서 같게 "시리얼 …" (사용자 2026-12-26). 센서가 알려 준 이름이 기대와 다르면 붉게 "SCD40 감지, 시리얼 …"
-      if (d.found) {
-        char line2[80], safe[80];
-        const bool odd = ui::formatI2cSerial(line2, sizeof line2, d.name, d.model, d.serial);
-        ui::fontSafeText(safe, sizeof safe, line2);  // 센서가 보낸 글자 → 글꼴 밖 바이트는 '?'
-        // 14로 넘치면 12 (시리얼이 잘리지 않게, 시뮬레이터와 같게), 12로도 넘치면 "…"
-        c.setFont(fontLabel());
-        if (c.textWidth(safe) <= kWidth - 24) {
-          text(c, fontLabel(), odd ? kDanger : kDim, middle_left, 12, y + 33, safe);
-        } else {
-          char cut[80];
-          ui::fitText(cut, sizeof cut, safe, 12, kWidth - 24);
-          text(c, fontSmall(), odd ? kDanger : kDim, middle_left, 12, y + 33, cut);
-        }
-      } else {
-        fitLine(c, kDim, 12, y + 33, "배선·전원 확인", kWidth - 24);
-      }
-    }
-    if (v->n_extra > 0) {  // 이름 없는 주소도 같은 꼴 "알 수 없음 (ID 0x3C)"
-      char ex[64];
-      ui::formatI2cUnknown(ex, sizeof ex, v->extra, v->n_extra < 6 ? v->n_extra : 6);
-      fitLine(c, kWarn, 8, 232, ex, kWidth - 16);
-    }
+namespace {
+
+// 장치 연결 수·버스 복구 횟수 (y 51)
+void i2cCountLine(lgfx::LGFX_Sprite& c, const I2cView& v) {
+  int ok = 0;
+  for (const I2cView::Dev& d : v.dev) ok += d.found ? 1 : 0;
+  // 한 줄 (사용자 2026-12-26 "장치 연결과 버스 복구는 같은 행으로 합쳐줘."): 왼쪽 장치 연결 수, 오른쪽 복구 횟수.
+  // 겹침은 test_render (0·12·123·999·1000회)
+  char cnt[40], rec[24];
+  ui::formatI2cRecover(rec, sizeof rec, v.recoveries);
+  c.setFont(fontLabel());
+  // 양쪽 여백 4 (장치 칸과 같은 선, PM 2026-12-26). 글자 사이 8px 넘는 가장 긴 꼴 (원문 빈칸 우선)
+  for (int form = 0; form < ui::kI2cCountForms; ++form) {
+    ui::formatI2cCount(cnt, sizeof cnt, ok, kI2cExpected, form);
+    if (kI2cRowX + c.textWidth(cnt) + 8 <= kWidth - kI2cRowX - c.textWidth(rec)) break;
   }
+  text(c, fontLabel(), ok == kI2cExpected ? kOk : kWarn, middle_left, kI2cRowX, 51, cnt);
+  text(c, fontLabel(), v.recoveries ? kWarn : kOk, middle_right, kWidth - kI2cRowX, 51, rec);
+}
+
+// 선 상태 (스캔 직전 점검): 정상 = 외부 풀업 있음, 끊김 = 떠 있음, GND = 풀업에도 LOW
+void i2cLineState(lgfx::LGFX_Sprite& c, const I2cView& v) {
+  auto lineWord = [](sensors::LineState st) {
+    switch (st) {
+      case sensors::LineState::PulledUp: return "정상";
+      case sensors::LineState::Floating: return "끊김";
+      case sensors::LineState::Stuck: return "GND";
+      default: return "?";
+    }
+  };
+  auto worst = [](sensors::LineState a, sensors::LineState b) {
+    return static_cast<int>(a) > static_cast<int>(b) ? a : b;
+  };
+  const sensors::LineState w = worst(v.sda, v.scl);
+  const Ink col = w == sensors::LineState::Stuck ? kDanger : (w == sensors::LineState::PulledUp ? kOk : kWarn);
+  char ln[40];
+  snprintf(ln, sizeof ln, "SDA %s · SCL %s", lineWord(v.sda), lineWord(v.scl));
+  text(c, fontLabel(), col, middle_left, 8, 69, ln);  // 장치 연결 줄 아래 따로, 왼쪽 x 8
+}
+
+// 장치 한 칸 (i = 0~2)
+void i2cDeviceRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, const I2cView::Dev& d, int i) {
+  // 칸 y 80 + 48i, 높이 44 (칸 사이 4): 마지막 칸 끝 220, 알 수 없는 주소 232, 속도 글자 261·버튼 272~와 안 겹침.
+  // 칸 안 둘째 줄 y+33 (글자 y+26~40)
+  const int y = 80 + i * 48;
+  c.fillRoundRect(4, y, kWidth - 8, 44, 4, kTile);
+  // [갱신 신호] SHT45 (ID 0x44) (사용자 2026-12-26 "장비 ID 가 앞에 나올 필요는 없어 보여"): 점 x 14, 이름 x 23 (세 줄 같게).
+  // 갱신 신호는 스캔 결과가 아니라 실제 값 읽기를 따라감 (센서 값 화면과 같은 판정)
+  const int sid = i2cSensor(d.addr);
+  beatDot(c, ctx.beat, kI2cBeatX, y + 14, kI2cBeatR, kTile, sid);
+  char nm[32];
+  ui::formatI2cName(nm, sizeof nm, d.name, d.addr);
+  text(c, fontLabel(), d.found ? kText : kDim, middle_left, kI2cNameX, y + 14, nm);
+  // 오른쪽: 오류 중이면 종류 (사용자 2026-12-25), 아니면 스캔 응답. 가장 긴 오류 글자와 이름이 안 겹침 (test_render)
+  // 값을 무시하거나 원격으로 멈춘 센서는 오류 종류 없이 스캔 응답만
+  const char* f = sid >= 0 && !ctx.beat.remote[sid] && !ctx.snapshot->sensorIgnored(sid) ? ui::faultText(ctx.snapshot->sensors[sid], ctx.snapshot->fault[sid],
+                                           ctx.snapshot->sen68_status, beatOf(ctx.beat, sid))
+                           : nullptr;
+  if (f && d.found) text(c, fontLabel(), kDanger, middle_right, kWidth - 12, y + 14, f);
+  else text(c, fontLabel(), d.found ? kOk : kDanger, middle_right, kWidth - 12, y + 14, d.found ? "응답" : "응답 없음");
+  // 둘째 줄: 세 센서 같게 "시리얼 …" (사용자 2026-12-26). 센서가 알려 준 이름이 기대와 다르면 붉게 "SCD40 감지, 시리얼 …"
+  if (d.found) {
+    char line2[80], safe[80];
+    const bool odd = ui::formatI2cSerial(line2, sizeof line2, d.name, d.model, d.serial);
+    ui::fontSafeText(safe, sizeof safe, line2);  // 센서가 보낸 글자 → 글꼴 밖 바이트는 '?'
+    // 14로 넘치면 12 (시리얼이 잘리지 않게, 시뮬레이터와 같게), 12로도 넘치면 "…"
+    c.setFont(fontLabel());
+    if (c.textWidth(safe) <= kWidth - 24) {
+      text(c, fontLabel(), odd ? kDanger : kDim, middle_left, 12, y + 33, safe);
+    } else {
+      char cut[80];
+      ui::fitText(cut, sizeof cut, safe, 12, kWidth - 24);
+      text(c, fontSmall(), odd ? kDanger : kDim, middle_left, 12, y + 33, cut);
+    }
+  } else {
+    fitLine(c, kDim, 12, y + 33, "배선·전원 확인", kWidth - 24);
+  }
+}
+
+// 속도 버튼과 [다시 스캔]
+void i2cButtons(lgfx::LGFX_Sprite& c, const PageContext& ctx, unsigned khz) {
   // [다시 스캔]: 눌린 동안 파랑, 아래에 몇 번째·언제 (사용자 2026-12-05: 눌렀는지 모르겠음)
   ButtonStyle rescan;
   rescan.press_fill = kAccent;
@@ -347,18 +339,47 @@ void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     drawButton(c, L::i2cSpeedButton(i), k, ctx.touch, selectedStyle(ui::kI2cKhzChoices[i] == khz));
   }
   drawButton(c, L::kRescan, "다시 스캔", ctx.touch, rescan);
-  if (v != nullptr && v->driver && v->scans > 0) {
-    const uint32_t ago_s = (millis() - v->scan_ms) / 1000;
-    char when[40];
-    if (ago_s < 3) snprintf(when, sizeof when, "%lu번째 스캔 · 방금", static_cast<unsigned long>(v->scans));
-    else if (ago_s < 60)
-      snprintf(when, sizeof when, "%lu번째 스캔 · %lu초 전", static_cast<unsigned long>(v->scans),
-               static_cast<unsigned long>(ago_s));
-    else
-      snprintf(when, sizeof when, "%lu번째 스캔 · %lu분 전", static_cast<unsigned long>(v->scans),
-               static_cast<unsigned long>(ago_s / 60));
-    text(c, fontLabel(), ago_s < 3 ? kAccent : kDim, middle_right, L::kRescan.x + L::kRescan.w, 313, when);
+}
+
+// 몇 번째·언제 스캔했는지 ([다시 스캔] 아래)
+void i2cScanAge(lgfx::LGFX_Sprite& c, const I2cView& v) {
+  const uint32_t ago_s = (millis() - v.scan_ms) / 1000;
+  char when[40];
+  if (ago_s < 3) snprintf(when, sizeof when, "%lu번째 스캔 · 방금", static_cast<unsigned long>(v.scans));
+  else if (ago_s < 60)
+    snprintf(when, sizeof when, "%lu번째 스캔 · %lu초 전", static_cast<unsigned long>(v.scans),
+             static_cast<unsigned long>(ago_s));
+  else
+    snprintf(when, sizeof when, "%lu번째 스캔 · %lu분 전", static_cast<unsigned long>(v.scans),
+             static_cast<unsigned long>(ago_s / 60));
+  text(c, fontLabel(), ago_s < 3 ? kAccent : kDim, middle_right, L::kRescan.x + L::kRescan.w, 313, when);
+}
+
+}  // namespace
+
+void drawI2c(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  drawHeader(c, "I2C 상태/설정", "메뉴", ctx.touch);
+  const I2cView* v = ctx.i2c;
+  const unsigned khz = v != nullptr && v->khz ? v->khz : static_cast<unsigned>(sensors::kI2cHz / 1000);
+  char pins[48];
+  snprintf(pins, sizeof pins, "GPIO SDA %d · SCL %d · %ukHz", PIN_I2C_SDA, PIN_I2C_SCL, khz);
+  text(c, fontLabel(), kDim, middle_left, 8, 33, pins);
+  if (v == nullptr || !v->driver) {
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "센서 드라이버가 연결되지 않음");
+  } else if (!v->done) {
+    text(c, fontLabel(), kDim, middle_center, kWidth / 2, 150, "스캔 중…");
+  } else {
+    i2cCountLine(c, *v);
+    i2cLineState(c, *v);
+    for (int i = 0; i < 3; ++i) i2cDeviceRow(c, ctx, v->dev[i], i);
+    if (v->n_extra > 0) {  // 이름 없는 주소도 같은 꼴 "알 수 없음 (ID 0x3C)"
+      char ex[64];
+      ui::formatI2cUnknown(ex, sizeof ex, v->extra, v->n_extra < 6 ? v->n_extra : 6);
+      fitLine(c, kWarn, 8, 232, ex, kWidth - 16);
+    }
   }
+  i2cButtons(c, ctx, khz);
+  if (v != nullptr && v->driver && v->scans > 0) i2cScanAge(c, *v);
 }
 
 int sensorsContentHeight() {
