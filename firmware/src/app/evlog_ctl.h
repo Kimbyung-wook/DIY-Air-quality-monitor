@@ -24,7 +24,8 @@ class EvlogCtl {
   // storage::historyBegin() 뒤 (LittleFS 마운트 결과를 씀)
   void begin(uint32_t boot_count);
   // loop마다: I2C 사건 옮기기, 1초마다 연결·힙 보기, Logger tick (묶음 쓰기·마지막 동작 시각)
-  void tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up, int rssi, bool hub_online);
+  void tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up, int rssi, bool hub_online,
+            evlog::DirectRun direct);  // direct = 직결 상태 (직결 없는 빌드는 Other)
   // 시각을 맞춘 직후 (netio 시각 알림)
   void onClockSet(uint32_t before, uint32_t after, net::ClockSource src, uint32_t now_ms);
   // 메뉴 동작. 안 되는 상태면 false
@@ -59,6 +60,7 @@ class EvlogCtl {
   evlog::Logger lg_;
   bridge::I2cPump pump_;
   evlog::HeapWatch heap_;
+  evlog::DirectWatch direct_;
   net::EdgeWatch wifi_, hub_;
   uint32_t watch_ms_ = 0;
   bool want_states_ = false;  // [시작]·[재시작] 뒤 지금 센서 상태를 남김

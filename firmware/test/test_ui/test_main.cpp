@@ -1100,6 +1100,11 @@ void test_log_row_text() {
   sameText("못 읽은 사건 40개", LogKind::Lost, 0, 40);
   sameText("I2C 속도 50 → 100 kHz", LogKind::I2cSpeed, 50, 100);
   sameText("새 펌웨어 확정 못 함 → 이전 펌웨어", LogKind::Ota, 0, 0);
+  sameText("직결 끊김", LogKind::Direct, 0, 0);
+  sameText("직결 연결", LogKind::Direct, 1, 0);
+  sameText("직결 연결 (72초 끊김)", LogKind::Direct, 1, 72);
+  sameText("직결: 앱에서 기기 삭제됨", LogKind::Direct, 2, 0);
+  sameText("직결 시작 실패", LogKind::Direct, 3, 0);
   sameText("사건 200 (1, 2)", static_cast<LogKind>(200), 1, 2);
 }
 

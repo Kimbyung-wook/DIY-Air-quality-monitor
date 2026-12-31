@@ -119,6 +119,9 @@ void test_encode_decode() {
   TEST_ASSERT_EQUAL(42, static_cast<int>(Kind::Ota));
   TEST_ASSERT_TRUE(category(Kind::Ota) == Filter::Device);
   TEST_ASSERT_EQUAL(40, static_cast<int>(Kind::LogResume));
+  TEST_ASSERT_EQUAL_STRING("direct", kindName(Kind::Direct));
+  TEST_ASSERT_EQUAL(43, static_cast<int>(Kind::Direct));
+  TEST_ASSERT_TRUE(category(Kind::Direct) == Filter::Device);
 }
 
 // 끔: 사건이 와도 플래시·NVS에 아무것도 안 씀
@@ -688,6 +691,36 @@ void test_heap_watch() {
   TEST_ASSERT_EQUAL_UINT32(61808, w.min());
 }
 
+// 직결 연결·끊김 (사용자 2026-12-31): 바뀔 때만, 재시도마다 남기지 않음
+void test_direct_watch() {
+  DirectWatch w;
+  uint32_t d = 9;
+  const auto is = [&](DirectEv e, uint32_t now, DirectRun r) {
+    TEST_ASSERT_EQUAL(static_cast<int>(e), static_cast<int>(w.update(now, r, &d)));
+  };
+  is(DirectEv::None, 0, DirectRun::Other);  // 허브만 쓰거나 접속 중
+  is(DirectEv::None, 10, DirectRun::Disconnected);  // 한 번도 연결 안 됨
+  is(DirectEv::Up, 1000, DirectRun::Connected);
+  TEST_ASSERT_EQUAL_UINT32(0, d);
+  is(DirectEv::None, 2000, DirectRun::Connected);
+  is(DirectEv::Down, 5000, DirectRun::Disconnected);
+  is(DirectEv::None, 6000, DirectRun::Other);
+  is(DirectEv::None, 7000, DirectRun::Disconnected);
+  is(DirectEv::Up, 77000, DirectRun::Connected);
+  TEST_ASSERT_EQUAL_UINT32(72, d);
+  is(DirectEv::Down, 80000, DirectRun::Other);
+  is(DirectEv::Deleted, 81000, DirectRun::Deleted);
+  is(DirectEv::None, 82000, DirectRun::Deleted);
+  is(DirectEv::Up, 90000, DirectRun::Connected);
+  TEST_ASSERT_EQUAL_UINT32(10, d);
+  DirectWatch f;  // 시작 실패를 되풀이해도 한 줄
+  TEST_ASSERT_TRUE(f.update(0, DirectRun::Failed, &d) == DirectEv::Failed);
+  TEST_ASSERT_TRUE(f.update(1, DirectRun::Other, &d) == DirectEv::None);
+  TEST_ASSERT_TRUE(f.update(2, DirectRun::Failed, &d) == DirectEv::None);
+  TEST_ASSERT_TRUE(f.update(3, DirectRun::Connected, &d) == DirectEv::Up);
+  TEST_ASSERT_EQUAL_UINT32(0, d);
+}
+
 // GET /api/log 쪽 채우기
 void test_fill_page() {
   MemIo io;
@@ -730,6 +763,7 @@ int main(int, char**) {
   RUN_TEST(test_no_fs);
   RUN_TEST(test_sensor_states_at_start);
   RUN_TEST(test_heap_watch);
+  RUN_TEST(test_direct_watch);
   RUN_TEST(test_fill_page);
   return UNITY_END();
 }

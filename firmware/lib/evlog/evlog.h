@@ -40,9 +40,11 @@ enum class Kind : uint8_t {
   LogResume,  // 재시작
   I2cSpeed,   // I2C 속도 바꿈 (메뉴, 사용자 2026-12-26): arg = 전 kHz, data = 새 kHz. 분류 I2C 선
   Ota,        // OTA 자동 복구 (사용자 2026-12-28): arg 0 = 새 펌웨어를 확정 못 해 이전 펌웨어로 돌아옴 (그 부팅에 한 줄). 분류 기기
+  Direct,     // SmartThings 직결 (사용자 2026-12-31 "직결 끊김도 기록하게 추가해줘"): arg = DirectEv,
+              // data = 다시 연결까지 끊겨 있던 초 (arg 1, 처음 연결은 0). 분류 기기
 };
 const char* kindName(Kind k);  // "scan" … "action", "wifi" "hub" "heap" "clock" "log_start" "log_stop" "lost"
-                               // "log_pause" "log_resume" "i2c_speed" "ota", 모르면 "?"
+                               // "log_pause" "log_resume" "i2c_speed" "ota" "direct", 모르면 "?"
 
 // 기록 보기 종류 필터 (하나 선택)
 enum class Filter : uint8_t {
@@ -205,6 +207,34 @@ class Logger {
   uint32_t alive_ms_ = 0;
   uint32_t clock_epoch_ = 0, clock_ms_ = 0;
   uint32_t credit_ms_ = 0, credit_at_ms_ = 0;  // 쓰기 몫 (평균 시간당 횟수 제한)
+};
+
+// 직결 상태가 바뀔 때만 한 줄 (SDK 재시도마다 남기지 않음)
+enum class DirectEv : uint8_t { Down = 0, Up = 1, Deleted = 2, Failed = 3, None = 255 };
+enum class DirectRun : uint8_t { Other, Connected, Disconnected, Deleted, Failed };  // Other = 시작 안 함·접속 중
+class DirectWatch {
+ public:
+  DirectEv update(uint32_t now_ms, DirectRun r, uint32_t* data) {
+    *data = 0;
+    if (r == DirectRun::Connected) {
+      if (last_ == DirectEv::Up) return DirectEv::None;
+      if (was_up_) *data = (now_ms - down_ms_) / 1000;
+      was_up_ = true;
+      return last_ = DirectEv::Up;
+    }
+    const DirectEv e = r == DirectRun::Deleted      ? DirectEv::Deleted
+                       : r == DirectRun::Failed     ? DirectEv::Failed
+                       : last_ == DirectEv::Up      ? DirectEv::Down  // 연결돼 있다가 끊김·다시 접속 중
+                                                    : DirectEv::None;
+    if (e == DirectEv::None || e == last_) return DirectEv::None;
+    if (last_ == DirectEv::Up) down_ms_ = now_ms;
+    return last_ = e;
+  }
+
+ private:
+  DirectEv last_ = DirectEv::None;
+  bool was_up_ = false;
+  uint32_t down_ms_ = 0;
 };
 
 // 여유 힙 새 최저 (kHeapStep 이상 내려갈 때만 true → Kind::Heap)

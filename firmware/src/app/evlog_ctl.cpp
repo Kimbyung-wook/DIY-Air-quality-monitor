@@ -43,6 +43,7 @@ AQ_KIND_SAME(Pause, LogPause);
 AQ_KIND_SAME(Resume, LogResume);
 AQ_KIND_SAME(I2cSpeed, I2cSpeed);
 AQ_KIND_SAME(Ota, Ota);
+AQ_KIND_SAME(Direct, Direct);
 #undef AQ_KIND_SAME
 
 namespace {
@@ -58,7 +59,8 @@ void EvlogCtl::begin(uint32_t boot_count) {
                 static_cast<unsigned long>(v.cap_bytes), v.fs_ok ? "" : " (저장 공간 없음)");
 }
 
-void EvlogCtl::tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up, int rssi, bool hub_online) {
+void EvlogCtl::tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up, int rssi, bool hub_online,
+                    evlog::DirectRun direct) {
   // I2C 사건은 꺼짐이어도 읽은 자리를 따라감 (켤 때 옛 사건이 한꺼번에 들어오지 않게. Logger가 버림)
   bridge::pumpI2c(hub.i2cLog(), &pump_, lg_, now_ms);
   if (want_states_) {
@@ -69,6 +71,10 @@ void EvlogCtl::tick(uint32_t now_ms, const sensors::SensorHub& hub, bool wifi_up
     boot_checked_ = true;
     bridge::addSensorStates(hub.readings().state, lg_, now_ms, true);
   }
+  // 직결은 매번 봄 (1초 안에 끊겼다 붙는 것도 놓치지 않게)
+  uint32_t dd = 0;
+  const evlog::DirectEv de = direct_.update(now_ms, direct, &dd);
+  if (de != evlog::DirectEv::None) lg_.add(now_ms, evlog::Kind::Direct, static_cast<uint8_t>(de), dd);
   if (now_ms - watch_ms_ >= kWatchMs) {
     watch_ms_ = now_ms;
     const net::Edge w = wifi_.update(wifi_up);

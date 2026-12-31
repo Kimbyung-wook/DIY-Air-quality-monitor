@@ -1118,7 +1118,13 @@ void loop() {
   netio::loop(now);
   {
     const netio::Status& ns = netio::status();
-    g_evlog.tick(now, hub(), ns.connected, ns.rssi, cfg::hubActive(g_settings.config()) && g_hub_link.online(now));
+    const st_mode::Run sr = app::stRun();
+    const evlog::DirectRun dr = sr == st_mode::Run::Connected      ? evlog::DirectRun::Connected
+                                : sr == st_mode::Run::Disconnected ? evlog::DirectRun::Disconnected
+                                : sr == st_mode::Run::Deleted      ? evlog::DirectRun::Deleted
+                                : sr == st_mode::Run::Failed       ? evlog::DirectRun::Failed
+                                                                   : evlog::DirectRun::Other;
+    g_evlog.tick(now, hub(), ns.connected, ns.rssi, cfg::hubActive(g_settings.config()) && g_hub_link.online(now), dr);
   }
   // SmartThings 연결 방식: 직결 시작·보내기 켬·끔, 화면 상태 (app::stStatus()). 자동 재부팅은 안 함
   app::stModePoll(now, g_settings.config(), g_hub_link);
