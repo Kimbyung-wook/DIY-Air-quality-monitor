@@ -32,7 +32,7 @@ SPLIT = C.PCB_FRONT                       # 앞 껍데기 / 뒤 껍데기를 나
 # ── 화면 (TFT 모델: 14핀이 위) ───────────────────────
 GLASS_F = C.TFT_PCB_BACK - 1.6 - 4.0      # 유리 앞면 Z
 LCD_X = 25.5
-ACT = (LCD_X - 18.36, C.TFT_TOP - 67.74, LCD_X + 18.36, C.TFT_TOP - 18.78)      # 표시·터치 영역 (같은 계열 도면, 실측 전)
+ACT = (LCD_X - 19.0, C.TFT_TOP - 68.26, LCD_X + 19.0, C.TFT_TOP - 18.26)        # 빛나는 부분 50 x 38 (사용자 실측 2026-12-31), 가운데 자리는 같은 계열 도면
 WIN = 0.5                                 # 창 = 표시 영역 + 한쪽 0.5
 LIP_GAP = 0.5                             # 창 테두리 ↔ 유리 (닿으면 터치가 눌림)
 TFT_HOLES = [(LCD_X + s * 18.75, C.TFT_TOP - t) for s in (-1, 1) for t in (6.75, 74.25)]
@@ -273,13 +273,32 @@ def holders():
     return out
 
 
+USB_W, USB_H = 13.0, 7.8                  # USB-C 플러그 몸통 11 x 6.6 (사용자 실측 2026-12-31) + 폭 한쪽 1.0, 두께 한쪽 0.6
+
+
+def fan_open(z0, z1):
+    """팬 출구: SEN68 팬의 Y자 살과 같은 모양 (공식 STEP: 축 R5.98, 바깥 R10.27, 살 345·105도 폭 1.0, 225도는 전선이 지나 넓음)."""
+    x, y = FAN
+    p = lambda rr, a: (x + rr * math.cos(math.radians(a)), y + rr * math.sin(math.radians(a)))
+    o = cz(x, y, z0, z1, 21.5) - cz(x, y, z0 - 1, z1 + 1, 11.6)
+    spokes = []
+    for a in (345, 105):                  # 얇은 살: 폭 1.2 (0.4 노즐 세 줄)
+        dx, dy = 0.6 * math.cos(math.radians(a + 90)), 0.6 * math.sin(math.radians(a + 90))
+        (ax, ay), (bx_, by_) = p(4, a), p(12.5, a)
+        spokes.append([(ax + dx, ay + dy), (bx_ + dx, by_ + dy), (bx_ - dx, by_ - dy), (ax - dx, ay - dy)])
+    spokes.append([p(3, 225), p(5.0, 258.7), p(10.27, 240.2), p(12.5, 236.5), p(12.5, 213.5), p(10.27, 209.8), p(5.0, 191.3)])
+    for s in spokes:
+        o = o - Pos(0, 0, -z1 - 1) * extrude(make_face(Polyline(*s, close=True)), z1 - z0 + 2)
+    return o
+
+
 def shells():
     solid, cav = body(), body(T)
     sh = solid - cav
     add, cut = [], []
     # 칸막이: PCB 둘레와 벽 사이를 막음 (앞 = 열 칸, 뒤 = 센서 칸)
     ring = bx(X0, X1, Y0, Y1, SPLIT, C.PCB_BACK) & cav
-    add.append(ring - bx(C.PCB_X[0] - 0.2, C.PCB_X[1] + 0.2, -0.0, 86.3, SPLIT - 1, C.PCB_BACK + 1))
+    add.append(ring - bx(C.PCB_X[0] - 0.2, C.PCB_X[1] + 0.2, -0.1, 86.3, SPLIT - 1, C.PCB_BACK + 1))
     g = 0.3
     for ax, w, tip, a0, a1 in (("x", X0 + T, C.PCB_X[0] - g, Y0, Y1), ("x", X1 - T, C.PCB_X[1] + g, Y0, Y1), ("y", Y0 + T, 0.0, X0, X1), ("y", Y1 - T, 86.3, X0, X1)):
         add.append(bracket(ax, w, tip, SPLIT, 1, C.PCB_BACK - SPLIT, a0, a1) & cav)
@@ -287,6 +306,7 @@ def shells():
     for (_n, a, b, y0, y1), wall in zip(C.RIBS, ("l", "r", "t", "t")):
         ax, w, tip, a0, a1 = {"l": ("x", X0 + T, b, y0, y1), "r": ("x", X1 - T, a, y0, y1), "t": ("y", Y1 - T, y0, a, b)}[wall]
         add.append(bracket(ax, w, tip, SPLIT - 0.3, -1, 1.5, a0, a1) & cav)
+        a0 -= 0.5 if wall in "lr" else 0              # 아래 턱과 모서리 선만 맞닿지 않게 겹침 (메시가 막히도록)
         add.append(bracket(ax, w, tip, C.PCB_BACK, 1, 0.8, a0, a1) & cav)
     # 화면 자리: 기판 구멍 네 곳에 받침 + 위치 핀
     pcb_f = GLASS_F + 4.0
@@ -311,7 +331,7 @@ def shells():
         cut += [bx(x - 1.2, x + 1.2, Y0 - 1, Y0 + T + 1, 27.0, 42.0), bx(x - 1.2, x + 1.2, Y1 - T - 1, Y1 + 1, 27.0, 40.0)]
     # 뒷벽: SEN68 (입구 둘, 출구 하나), 센서마다 따로
     zb = (C.WALL_IN - 6, Z1 + 1)
-    cut += [cz(*FAN, *zb, 21.5), cz(*IN_RD, *zb, 7.4), bx(IN_SQ[0] - 4.1, IN_SQ[0] + 4.1, IN_SQ[1] - 4.1, IN_SQ[1] + 4.1, *zb)]
+    cut += [fan_open(*zb), cz(*IN_RD, *zb, 7.4), bx(IN_SQ[0] - 4.1, IN_SQ[0] + 4.1, IN_SQ[1] - 4.1, IN_SQ[1] + 4.1, *zb)]
     w_in = C.WALL_IN
     # SHT45: 칩 둘레 고리가 보드에 닿아 안쪽 공기를 막음
     add.append(bx(SHT_C[0] - 6, SHT_C[0] + 6, SHT_C[1] - 6.4, SHT_C[1] + 6.4, SHT_FACE + 0.5, w_in + 0.5))
@@ -332,7 +352,7 @@ def shells():
     # USB-C (왼쪽): 케이블 플러그 몸통이 들어가는 구멍
     usb_z = C.PCB_FRONT - C.MCU_SOCKET - C.HDR_PLASTIC - 1.6 - 1.6
     usb_y = C.MOD_XY[1] + 13
-    cut.append(bx(X0 - 1, 0, usb_y - 6.7, usb_y + 6.7, usb_z - 3.7, usb_z + 3.7))
+    cut.append(bx(X0 - 1, 0, usb_y - USB_W / 2, usb_y + USB_W / 2, usb_z - USB_H / 2, usb_z + USB_H / 2))
     # 펜 구멍과 통
     for x, z in PEN:
         ro = PEN_D / 2 + 1.0
@@ -375,7 +395,11 @@ def proxies():
     x, y = C.MOD_XY
     q["NodeMCU"] = Compound(children=[bx(x, x + 48.5, y, y + 26, n - 1.6, n), bx(x + 0.3, x + 48, y + 2.5, y + 23.5, n - 5, n - 1.6), bx(x - 1.5, x + 6, y + 8.5, y + 17.5, n - 5, n - 1.6)])
     q["SEN68"] = bx(SEN_X, SEN_X + 25.6, SEN_Y, SEN_Y + 55.2, SEN_FA - 21.3, SEN_FA)
-    q["SHT45"] = Compound(children=[bx(SHT_X, SHT_X + 17.78, SHT_Y, SHT_Y + 25.4, SHT_FACE - 1.57, SHT_FACE),
+    sb = bx(SHT_X, SHT_X + 17.78, SHT_Y, SHT_Y + 25.4, SHT_FACE - 1.57, SHT_FACE)
+    for hx in (SHT_X + 2.54, SHT_X + 15.24):          # 보드 구멍 네 곳 (Ø2.5)
+        for hy in (SHT_Y + 2.54, SHT_Y + 22.86):
+            sb = sb - cz(hx, hy, SHT_FACE - 2, SHT_FACE + 1, 2.5)
+    q["SHT45"] = Compound(children=[sb,
                                     *[bx(SHT_C[0] - 3, SHT_C[0] + 3, a, a + 4.95, SHT_FACE, SHT_FACE + 2.96) for a in (SHT_Y + 0.7, SHT_Y + 19.75)]])
     xb = SEN_X - 1.0
     q["SEN6x 보드"] = Compound(children=[
@@ -460,7 +484,7 @@ if __name__ == "__main__":
     for dp in (3.5, 4.0, 4.5):
         pen = [cy(x, z, Y1 - 73, Y1 - 0.6, dp) for x, z in PEN]
         print(f"펜 Ø{dp}: 껍데기와 틈", [round(fr.distance_to(v), 2) for v in pen], "부품과", [round(min(v.distance_to(q[k]) for k in ("화면", "NodeMCU", "PCB 부품", "소켓")), 2) for v in pen])
-    print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 Ø21.5 =", round(3.1416 * 10.75 ** 2), "mm2 (148 이상)")
+    print("센서 입구", round(8.2 ** 2 + 3.1416 * 3.7 ** 2), "mm2 (56 이상), 출구 (Y자 살 뺀 넓이) =", round(fan_open(0, 1).volume), "mm2 (148 이상)")
     print("앞 칸 통기구 아래/위", round(9 * 2.4 * 16.5), round(9 * 2.4 * 12.5), "뒤 칸", round(4 * 2.4 * 15), round(4 * 2.4 * 13), "mm2")
     lf = leaf()
     hit = [k for k, v in list(q.items()) + [("뒤 껍데기", re)] if vol(lf, v) > 0.01]
