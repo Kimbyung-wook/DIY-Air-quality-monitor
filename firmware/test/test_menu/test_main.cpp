@@ -1381,6 +1381,46 @@ void test_drag_elsewhere_does_not_scroll() {
   TEST_ASSERT_EQUAL(0, m.scroll());
 }
 
+// 버튼·줄이 없는 곳: 어느 화면에서도 동작·이동·설정 변경 없음 (onTap을 화면별로 나누기 전에 고정, 리팩토링 R3)
+void test_tap_on_empty_place_does_nothing() {
+  for (int i = 0; i < static_cast<int>(MenuItem::kCount); ++i) {
+    const MenuItem item = static_cast<MenuItem>(i);
+    if (item == MenuItem::StMode || item == MenuItem::ApiToken) continue;  // 직결 SDK 빌드만 (아래)
+    Menu m = at(item);
+    const Page page = m.page();
+    for (const Rect& r : {Rect{118, 8, 2, 2}, Rect{0, 318, 2, 2}}) {  // 제목 가운데, 왼쪽 아래 구석
+      const Action a = tap(m, r);
+      TEST_ASSERT_EQUAL_MESSAGE(ActionType::None, a.type, menuLabel(item));
+      TEST_ASSERT_EQUAL_MESSAGE(page, m.page(), menuLabel(item));
+    }
+  }
+  st_mode::Status st;
+  Menu s = inMenu();
+  s.setStDirect(true, st);
+  for (const MenuItem item : {MenuItem::StMode, MenuItem::ApiToken}) {
+    tapItem(s, item);
+    const Page page = s.page();
+    TEST_ASSERT_EQUAL(ActionType::None, tap(s, Rect{118, 8, 2, 2}).type);
+    TEST_ASSERT_EQUAL(page, s.page());
+    tap(s, layout::kBack);
+  }
+}
+
+// 스크롤한 목록의 줄이 제목줄 밑으로 들어가도 제목줄을 누르면 그 줄이 눌리지 않음 (리팩토링 R3)
+void test_title_bar_hides_scrolled_rows() {
+  for (const MenuItem item : {MenuItem::Tuning, MenuItem::Offsets, MenuItem::Sensors}) {
+    Menu m = at(item);
+    m.setScrollContentHeight(1000);
+    const Page page = m.page();
+    for (int k = 0; k < 40; ++k) {
+      TEST_ASSERT_EQUAL_MESSAGE(ActionType::None, tap(m, Rect{118, 8, 2, 2}).type, menuLabel(item));
+      TEST_ASSERT_EQUAL_MESSAGE(page, m.page(), menuLabel(item));
+      drag(m, -10);
+    }
+    TEST_ASSERT_TRUE(m.scroll() > 0);
+  }
+}
+
 // --- 화면 꺼짐 ------------------------------------------------------------------
 
 void test_screen_off_resets_to_main_and_drops_edit() {
@@ -2611,6 +2651,8 @@ int main(int, char**) {
   RUN_TEST(test_hold_buttons_only_on_their_pages);
   RUN_TEST(test_sensor_list_scroll_follows_finger_and_clamps);
   RUN_TEST(test_drag_elsewhere_does_not_scroll);
+  RUN_TEST(test_tap_on_empty_place_does_nothing);
+  RUN_TEST(test_title_bar_hides_scrolled_rows);
   RUN_TEST(test_screen_off_resets_to_main_and_drops_edit);
   RUN_TEST(test_graph_period_buttons);
   RUN_TEST(test_i2c_scan_runs_on_enter_and_rescan);
