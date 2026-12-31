@@ -218,8 +218,8 @@ class SensorHub {
   bool problem_fast_ = false;
   bool fan_tail_ = false;       // 세정 끝 뒤 kI2cPatrolCalmMs 동안
   uint32_t fan_tail_until_ = 0;
-  bool line_low_[2] = {};
-  uint32_t ze07_bytes_seen_ = 0, ze07_bytes_ms_ = 0;  // ZE07 바이트가 마지막으로 온 때 (오류 종류: 신호 없음/데이터 오류)       // 쉬는 버스에서 본 SDA·SCL LOW (시작·풀림 기록)
+  bool line_low_[2] = {};  // 쉬는 버스에서 본 SDA·SCL LOW (시작·풀림 기록)
+  uint32_t ze07_bytes_seen_ = 0, ze07_bytes_ms_ = 0;  // ZE07 바이트가 마지막으로 온 때 (오류 종류: 신호 없음/데이터 오류)
   I2cEventLog log_;
   // 사건 기록용 직전 값
   DriverStats seen_stats_[3];  // kSen68·kScd41·kSht45

@@ -26,8 +26,8 @@ struct DriverStats {
 class DriverBase {
  public:
   static const uint8_t kMaxFails = 3;       // 연속 실패 허용 횟수 (그 다음 Error)
-  static const uint32_t kRetryMs = 5000;
-  static const uint32_t kInitRecoveries = 3;  // 한 번도 응답 안 한 장치의 초기화 실패 때 복구 요청 횟수    // Missing·Error에서 다시 초기화하기까지
+  static const uint32_t kRetryMs = 5000;    // Missing·Error에서 다시 초기화하기까지
+  static const uint32_t kInitRecoveries = 3;  // 한 번도 응답 안 한 장치의 초기화 실패 때 복구 요청 횟수
   static const uint32_t kFailRetryMs = 100; // 한 번 실패 후 다시 시도까지
 
   State state() const { return state_; }
