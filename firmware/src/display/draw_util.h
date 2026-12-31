@@ -13,26 +13,47 @@ namespace screen {
 constexpr int kWidth = 240;
 constexpr int kHeight = 320;
 
-// 색 (RGB565). 시뮬레이터 docs/ui/simulator.html의 C.* 값을 변환
-constexpr uint16_t kBg = 0x0000;
-constexpr uint16_t kBar = 0x18E3;
-constexpr uint16_t kText = 0xF79E;
-constexpr uint16_t kDim = 0x8C71;
-constexpr uint16_t kFaint = 0x630C;
-constexpr uint16_t kLine = 0x39C7;
-constexpr uint16_t kGrid = 0x2124;
-constexpr uint16_t kTile = 0x10A2;
-constexpr uint16_t kTilePress = 0x2945;
-constexpr uint16_t kOk = 0x5E8B;
-constexpr uint16_t kWarn = 0xFCE3;    // 경고 주황
-constexpr uint16_t kDanger = 0xFA07;  // 위험 빨강
-constexpr uint16_t kAccent = 0x2BFF;  // 선택·버튼 파랑
-constexpr uint16_t kAvg = 0x7DBF;    // 그래프 평균선
-constexpr uint16_t kBand = 0x11CC;    // 그래프 최소~최대 띠
-constexpr uint16_t kTableHead = 0x0841;   // 표 머리줄 배경 (센서 값·경고 기준)
-constexpr uint16_t kSelFill = 0x19EE;     // 고른 입력 칸 배경 (경고 기준 편집)
-constexpr uint16_t kHoldWarn = 0x6A02;    // 2초 버튼 진행 막대: 어두운 주황 (설정 모드·토큰 재생성)
-constexpr uint16_t kHoldAccent = 0x1A6F;  // 2초 버튼 진행 막대·대기 채움: 진한 파랑 (허브 연결)
+// 색: 화면 버퍼는 4비트 16색 팔레트 (240×320/2 = 38.4KB, 전에는 8비트 76.8KB. 사용자 2026-12-29 "16색으로 제한해주고")
+// - 버퍼(스프라이트)에 그릴 때 색 인자 = 아래 팔레트 번호. LovyanGFX 1.3.0은 팔레트 스프라이트에서 565 값도 번호로 읽음
+//   (get_fp_convert_src → convert_uint32_to_palette4 = 아래 4비트만) → 565 값을 버퍼에 바로 쓰면 엉뚱한 색
+// - LCD(g_lcd)에 바로 그릴 때(값 갱신 점, OTA 상자)는 lcd565()로 바꿔서 씀
+// - 섞은 색(가장자리 다듬기, 투명)은 팔레트에 없음 → drawWideLine·drawSmooth… 쓰지 말 것
+// - 거의 같은 색은 한 칸을 같이 씀. 원래 설계 값(시뮬레이터 docs/ui/simulator.html의 C.*)은 오른쪽 주석
+enum Ink : uint8_t {
+  kBg = 0,                                // 0x0000. 0이라 ButtonStyle::fill의 "채우지 않음"과 같은 값
+  kTile = 1, kBar = 1, kTableHead = 1,    // 칸 0x10A2 · 상태바·제목줄 0x18E3 · 표 머리줄 0x0841
+  kTilePress = 2, kGrid = 2,              // 누른 칸 0x2945 · 그래프 눈금 0x2124
+  kLine = 3, kBeatIdle = 3,               // 테두리 0x39C7 · 기다리는 점(어두운 회색) 0x4208
+  kFaint = 4,
+  kDim = 5,
+  kText = 6,
+  kOk = 7,
+  kWarn = 8,                              // 경고 주황
+  kDanger = 9,                            // 위험 빨강
+  kAccent = 10,                           // 선택·버튼 파랑
+  kAvg = 11,                              // 그래프 평균선
+  kBand = 12, kSelFill = 12,              // 그래프 최소~최대 띠 0x11CC · 고른 입력 칸 배경 0x19EE
+  kHoldWarn = 13,                         // 2초 버튼 진행 막대: 어두운 주황 (설정 모드·토큰 재생성)
+  kHoldAccent = 14,                       // 2초 버튼 진행 막대·대기 채움: 진한 파랑 (허브 연결)
+  kBeatWarm = 15,                         // 예열 기다리는 점: 어두운 파랑 (kAccent의 절반쯤)
+};
+constexpr int kInkCount = 16;  // 4비트 버퍼의 한계
+
+constexpr uint16_t kPalette565[] = {
+    0x0000, 0x10A2, 0x2945, 0x4208, 0x630C, 0x8C71, 0xF79E, 0x5E8B,
+    0xFCE3, 0xFA07, 0x2BFF, 0x7DBF, 0x11CC, 0x6A02, 0x1A6F, 0x11F0,
+};
+static_assert(sizeof(kPalette565) / sizeof(kPalette565[0]) == kInkCount, "palette must have 16 colors (4-bit canvas)");
+
+// LCD에 바로 그릴 때의 색 (버퍼를 거쳐 나온 색과 같음)
+inline uint16_t lcd565(Ink i) { return kPalette565[i & (kInkCount - 1)]; }
+
+// 화면 칩 확인 화면의 순수 빨강·초록·파랑: 그 화면에서 안 쓰는 칸 셋을 빌림 (drawPage가 그릴 때마다 팔레트를 다시 정함)
+constexpr Ink kPureRed = kAvg, kPureGreen = kBand, kPureBlue = kHoldWarn;
+void setPalette(lgfx::LGFX_Sprite& c, bool pure_rgb);
+
+// 화면 버퍼 만들기 (240×320, 4비트 팔레트). 메모리가 모자라면 false (버퍼 없음)
+bool createCanvas(lgfx::LGFX_Sprite& c);
 
 // 한글 글꼴은 efontKR에서 쓰는 글자만 뽑은 서브셋 (DEC-UI-34, fonts/aq_font_kr.*, tools/font_subset.py로 재생성).
 // 서브셋에 없는 글자는 '?'로 그려짐. 밖에서 들어온 문자열(SSID 등)은 ui::fontSafeText로 다듬어 그림
@@ -49,7 +70,7 @@ inline const lgfx::IFont* fontBigNum() { return &fonts::FreeSansBold24pt7b; } //
 // 단위는 글꼴에 있는 글자로 (DEC-UI-15: µ 대신 u)
 constexpr const char* kUnitPm = "ug/m³";
 
-inline void text(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t color, lgfx::textdatum_t d, int x,
+inline void text(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, Ink color, lgfx::textdatum_t d, int x,
                  int y, const char* s) {
   c.setFont(f);
   c.setTextColor(color);
@@ -67,19 +88,19 @@ struct TouchView {
 };
 
 struct ButtonStyle {
-  uint16_t fill = 0;          // 0 = 채우지 않음
-  uint16_t stroke = kLine;
-  uint16_t color = kText;
+  Ink fill = kBg;             // kBg = 채우지 않음
+  Ink stroke = kLine;
+  Ink color = kText;
   const lgfx::IFont* font = nullptr;  // nullptr = fontMid (버튼 글자 16, 2026-12-05)
   bool hold = false;                  // 2초 버튼: 진행 막대
-  uint16_t hold_color = kDanger;
-  uint16_t press_fill = 0;  // 눌린 동안 채움 색. 0 = kTilePress (I2C [다시 스캔]은 파랑, 사용자 2026-12-05)
+  Ink hold_color = kDanger;
+  Ink press_fill = kBg;  // 눌린 동안 채움 색. kBg = kTilePress (I2C [다시 스캔]은 파랑, 사용자 2026-12-05)
 };
 
 // 알약 반전 글자 (DEC-UI-42): 양 끝 반원 상자를 box 색으로 채우고 글자는 검정. 옛 굵은 글자 자리
 // 높이 = 글꼴 높이 + 4 (14 → 18), 반지름 = 높이/2, 좌우 여백 = 반지름 − 2 (글자가 반원 안쪽까지 와도 안 닿음)
 // d: 상자 기준점 (left·center·right × top·middle). 반환: 상자 폭
-int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, uint16_t box, lgfx::textdatum_t d, int x, int y,
+int pillText(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, Ink box, lgfx::textdatum_t d, int x, int y,
              const char* s);
 int pillWidth(lgfx::LGFX_Sprite& c, const lgfx::IFont* f, const char* s);
 
@@ -92,7 +113,7 @@ inline ButtonStyle selectedStyle(bool selected, const lgfx::IFont* font = nullpt
 }
 
 // 2초 누름 버튼: 테두리·글자 color, 진행 막대 hold_color (되돌리기 어려운 동작, REQ-SYS-05)
-inline ButtonStyle holdStyle(uint16_t color, uint16_t hold_color, const lgfx::IFont* font = nullptr) {
+inline ButtonStyle holdStyle(Ink color, Ink hold_color, const lgfx::IFont* font = nullptr) {
   ButtonStyle st;
   st.stroke = color;
   st.color = color;
@@ -115,6 +136,6 @@ void stepper(lgfx::LGFX_Sprite& c, const ui::Rect& minus, const ui::Rect& plus, 
 
 // 누르면 하위 화면으로 가는 줄: 왼쪽 이름, 오른쪽 값 (예: "취침 모드 … 23:00~07:00  >")
 void drawEntryRow(lgfx::LGFX_Sprite& c, const ui::Rect& r, const char* label, const char* right,
-                  uint16_t right_color, const TouchView& t);
+                  Ink right_color, const TouchView& t);
 
 }  // namespace screen

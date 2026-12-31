@@ -274,6 +274,8 @@ const char* clockSourceKey(ClockSource s) {
     case ClockSource::Manual: return "manual";
     case ClockSource::Hub: return "hub";
     case ClockSource::Estimated: return "estimated";
+    case ClockSource::Cloud: return "cloud";
+    case ClockSource::Ntp: return "ntp";
     default: return "none";
   }
 }
@@ -316,10 +318,32 @@ bool ClockSaver::due(uint32_t epoch, uint32_t now_ms) const {
 bool ClockKeeper::fromHub(uint32_t device_epoch, uint32_t hub_epoch, uint32_t* before, uint32_t* after) {
   if (!util::epochValid(hub_epoch)) return false;
   const bool was_estimated = estimated();
-  src_ = ClockSource::Hub;  // 맞추지 않아도 (5초 안) 허브가 확인한 시각
+  src_ = ClockSource::Hub;
+  hub_seen_ = hub_epoch;  // 맞추지 않아도 (5초 안) 허브가 확인한 시각
   if (!was_estimated && !shouldSetClock(device_epoch, hub_epoch)) return false;  // 추정이면 차이와 상관없이
   if (before) *before = device_epoch;
   if (after) *after = hub_epoch;
+  return true;
+}
+
+bool ClockKeeper::fromCloud(uint32_t device_epoch, uint32_t cloud_epoch, uint32_t* before, uint32_t* after) {
+  if (!util::epochValid(cloud_epoch)) return false;
+  const bool loose = src_ == ClockSource::None || src_ == ClockSource::Estimated;
+  src_ = ClockSource::Cloud;
+  if (!loose && !shouldSetClock(device_epoch, cloud_epoch)) return false;
+  if (before) *before = device_epoch;
+  if (after) *after = cloud_epoch;
+  return true;
+}
+
+bool ClockKeeper::fromNtp(uint32_t device_epoch, uint32_t ntp_epoch, uint32_t* before, uint32_t* after) {
+  if (!util::epochValid(ntp_epoch)) return false;
+  if (hub_seen_ != 0 && ntp_epoch >= hub_seen_ && ntp_epoch - hub_seen_ < kNtpHubFreshS) return false;  // 허브 우선
+  const bool loose = src_ == ClockSource::None || src_ == ClockSource::Estimated;
+  src_ = ClockSource::Ntp;
+  if (!loose && !shouldSetClock(device_epoch, ntp_epoch)) return false;
+  if (before) *before = device_epoch;
+  if (after) *after = ntp_epoch;
   return true;
 }
 

@@ -32,6 +32,17 @@ void save() {
   g_learn.saved(monoS());
   Serial.printf("[time] 시계 밀림 저장: %.1f ppm (배운 %.0f시간)\n", l.ppm, l.learned_h);
 }
+
+void addSample(drift::Source src, double mono_s, double ref_s, double precision_s) {
+  const bool was = g_learn.learned().valid;
+  g_learn.add(src, mono_s, ref_s, precision_s);
+  const drift::Learned l = g_learn.learned();
+  if (l.valid && !was) Serial.printf("[time] 시계 밀림 처음 배움: %.1f ppm\n", l.ppm);  // 표본마다 줄을 쌓지 않음
+  if (g_fast && !g_learn.fastWanted(monoS())) {
+    g_fast = false;
+    Serial.printf("[time] 시계 밀림 빨리 배우기 끝: %.1f ppm\n", l.ppm);
+  }
+}
 }  // namespace
 
 void clockDriftBegin() {
@@ -54,14 +65,11 @@ void clockDriftBegin() {
 void clockDriftHubSample(uint32_t epoch) {
   if (!util::epochValid(epoch)) return;
   // 허브 os.time()은 내림한 정수 초 → 가운데 +0.5 (기울기에는 상관없음)
-  const bool was = g_learn.learned().valid;
-  g_learn.add(drift::Source::Hub, monoS(), epoch + 0.5, drift::kHubPrecisionS);
-  const drift::Learned l = g_learn.learned();
-  if (l.valid && !was) Serial.printf("[time] 시계 밀림 처음 배움: %.1f ppm\n", l.ppm);  // 표본마다 줄을 쌓지 않음
-  if (g_fast && !g_learn.fastWanted(monoS())) {
-    g_fast = false;
-    Serial.printf("[time] 시계 밀림 빨리 배우기 끝: %.1f ppm\n", l.ppm);
-  }
+  addSample(drift::Source::Hub, monoS(), epoch + 0.5, drift::kHubPrecisionS);
+}
+
+void clockDriftNtpSample(double mono_s, double ref_s, double precision_s) {
+  addSample(drift::Source::Ntp, mono_s, ref_s, precision_s);
 }
 
 void clockDriftPoll(uint32_t now_ms) {

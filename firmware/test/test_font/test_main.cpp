@@ -46,7 +46,8 @@ bool endsWith(const std::string& s, const char* e) {
 
 void listSources(const std::string& dir, const std::string& rel, std::vector<std::string>* out) {
   // tools/font_subset.py SCAN_EXCLUDE와 같게
-  if (rel == "src/bringup" || rel == "src/display/fonts") return;
+  // src/st: exp/st-sdk24 시리얼 전용 문구 (화면에 안 나옴, tools/font_subset.py SCAN_EXCLUDE와 같게)
+  if (rel == "src/bringup" || rel == "src/display/fonts" || rel == "src/st") return;
   DIR* d = opendir(dir.c_str());
   if (!d) return;
   while (dirent* e = readdir(d)) {

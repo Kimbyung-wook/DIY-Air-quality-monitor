@@ -591,7 +591,7 @@ void loop(uint32_t now_ms) {
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = g_api->pairing().recentlyPaired(now_ms);
 
-  if (!conf.ui.hub_enabled) {  // 허브 연결 끔 (B11): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
+  if (!cfg::hubActive(conf)) {  // 허브 연결 끔 (B11) 또는 SmartThings 직결만 (2026-12-28): 대기 중인 이벤트도 버림, 허브 연결 창도 닫음
     if (g_push.size() > 0) g_push.clear();
     closePairing();
   } else if (const net::PushEvent* e = g_push.due(now_ms)) {
@@ -617,7 +617,7 @@ void tokenChanged() {
 void setOtaListener(OtaListener fn) { g_ota_listener = fn; }
 
 void openPairing(uint32_t now_ms) {
-  if (!g_host->config().ui.hub_enabled) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
+  if (!cfg::hubActive(g_host->config())) return;  // 허브 연결 끔 (B11): /api/pair도 거부되므로 열지 않음
   g_api->pairing().open(now_ms);
   g_st.pair_seconds_left = g_api->pairing().secondsLeft(now_ms);
   g_st.pair_done = false;
@@ -633,7 +633,7 @@ void closePairing() {
 
 void push(const char* event, const char* value, uint32_t ts_s, uint32_t now_ms) {
   const cfg::Config& c = g_host->config();
-  if (c.hub_host[0] == '\0' || !c.ui.hub_enabled) return;  // 허브 연결 끔이면 보내지 않음 (B11)
+  if (c.hub_host[0] == '\0' || !cfg::hubActive(c)) return;  // 허브 연결 끔이면 보내지 않음 (B11)
   g_push.push(event, value, ts_s, now_ms);
 }
 
@@ -672,6 +672,22 @@ bool setClockFromHub(uint32_t hub_epoch) {
   return set;
 }
 
+bool setClockFromCloud(uint32_t cloud_epoch) {
+  uint32_t before = 0, after = 0;
+  const bool set = g_clock.fromCloud(epochNow(), cloud_epoch, &before, &after);
+  noteSource();
+  if (set) applyClock(before, after, "SmartThings 서버");
+  return set;
+}
+
+bool setClockFromNtp(uint32_t ntp_epoch) {
+  uint32_t before = 0, after = 0;
+  const bool set = g_clock.fromNtp(epochNow(), ntp_epoch, &before, &after);
+  noteSource();
+  if (set) applyClock(before, after, "NTP");
+  return set;
+}
+
 bool setClockManual(uint32_t utc_epoch) {
   uint32_t before = 0, after = 0;
   if (!g_clock.fromManual(epochNow(), utc_epoch, &before, &after)) return false;
@@ -682,7 +698,7 @@ bool setClockManual(uint32_t utc_epoch) {
 bool restoreClock(uint32_t saved_epoch, uint32_t build_epoch) {
   if (epochNow() != 0) {  // 소프트 재시작: 시계가 살아 있음 → 출처만 이어 감 (추정이면 추정 그대로)
     const uint32_t r = g_rtc_clock_src;
-    if ((r & 0xFFFFFF00u) == kRtcClockMagic && (r & 0xFFu) <= static_cast<uint32_t>(net::ClockSource::Estimated))
+    if ((r & 0xFFFFFF00u) == kRtcClockMagic && (r & 0xFFu) <= static_cast<uint32_t>(net::ClockSource::Ntp))
       g_clock.resume(static_cast<net::ClockSource>(r & 0xFFu));
     noteSource();
     Serial.printf("[time] 재시작 뒤 시계 이어 감 (%s)\n", net::clockSourceKey(g_clock.source()));

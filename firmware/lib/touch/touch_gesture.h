@@ -42,6 +42,8 @@ class GestureDetector {
   // 주기적으로 (10ms 안팎) 현재 터치 상태를 넣는다. touched가 false면 x, y는 무시.
   Event update(bool touched, int x, int y, uint32_t now);
   void reset();
+  // 지금 누름을 버리고 손을 뗄 때까지(kReleaseMs) 아무 이벤트도 안 냄. 화면을 돌려 좌표 기준이 바뀔 때 (누르고 있지 않으면 그만큼만 쉼)
+  void ignoreUntilRelease(uint32_t now);
 
   bool isPressed() const { return pressed_; }
   uint32_t heldMs(uint32_t now) const { return pressed_ ? now - press_ms_ : 0; }
@@ -53,6 +55,7 @@ class GestureDetector {
 
  private:
   bool pressed_ = false;
+  bool ignoring_ = false;        // 뗄 때까지 무시 (last_touch_ms_부터 kReleaseMs)
   bool candidate_ = false;       // 눌렸지만 아직 30ms 안 됨
   uint32_t candidate_ms_ = 0;
   uint32_t press_ms_ = 0;

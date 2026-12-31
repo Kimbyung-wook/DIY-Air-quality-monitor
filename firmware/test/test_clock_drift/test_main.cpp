@@ -149,6 +149,47 @@ void test_source_change_starts_new_segment() {
   TEST_ASSERT_EQUAL(1, s.L.segment().n);
 }
 
+// 직결 NTP (사용자 2026-12-29 "동일하게 해줘"): 배우는 동안 1시간, 그 뒤 12시간 간격. 답의 치우침은 ±왕복/2
+void test_ntp_hourly_learns_same_way() {
+  double worst = 0;
+  for (uint32_t seed = 1; seed <= 200; ++seed) {
+    g_rng = seed * 7919u;
+    Sim s;
+    s.ppm = -30 + rnd() * 60;
+    double learned_h = 0;
+    int n = 0;
+    while (s.mono < 30 * 3600) {
+      s.L.add(Source::Ntp, s.mono, s.t + (rnd() - 0.5) * 0.1, 0.05);  // 치우침 ±50ms (왕복 100ms)
+      ++n;
+      if (learned_h == 0 && s.L.learned().valid) learned_h = s.mono / 3600;
+      s.advance(s.L.fastWanted(s.mono) ? 3600 : 12 * 3600);
+    }
+    TEST_ASSERT_TRUE(s.L.learned().valid);
+    TEST_ASSERT_TRUE(learned_h <= 8.1);
+    TEST_ASSERT_TRUE(n <= 13);  // 하루 남짓에 요청 13번 이하
+    const double e = fabs(s.L.learned().ppm - s.ppm);
+    if (e > worst) worst = e;
+  }
+  printf("NTP 1시간 간격 200번: 가장 큰 오차 %.2f ppm\n", worst);
+  TEST_ASSERT_TRUE(worst < 4.0);
+}
+
+// 배운 뒤 12시간 간격이어도 48시간 구간이 닫히며 계속 배움 (표본 5개)
+void test_ntp_12h_keeps_learning() {
+  Sim s;
+  Learned old;
+  old.valid = true;
+  old.ppm = 0;
+  old.weight = 0.25f;  // 전에 배운 값 (σ 2ppm)
+  s.L.begin(old);
+  TEST_ASSERT_FALSE(s.L.fastWanted(0));
+  for (int i = 0; i < 9; ++i) {
+    s.L.add(Source::Ntp, s.mono, s.t, 0.05);
+    s.advance(12 * 3600);
+  }
+  TEST_ASSERT_FLOAT_WITHIN(1.0, -12.8, s.L.committed().ppm);
+}
+
 void test_slow_temperature_change_is_followed() {
   Sim s;
   s.ppm = -10;
@@ -402,6 +443,8 @@ int main() {
   RUN_TEST(test_hub_time_jump_is_cut_out);
   RUN_TEST(test_out_of_range_rejected);
   RUN_TEST(test_source_change_starts_new_segment);
+  RUN_TEST(test_ntp_hourly_learns_same_way);
+  RUN_TEST(test_ntp_12h_keeps_learning);
   RUN_TEST(test_slow_temperature_change_is_followed);
   RUN_TEST(test_saved_value_mixes_slowly);
   RUN_TEST(test_save_rules);

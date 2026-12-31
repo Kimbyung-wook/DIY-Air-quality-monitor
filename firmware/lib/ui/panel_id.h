@@ -22,4 +22,10 @@ bool st7789NeedsInvert(uint32_t rddid);
 
 const char* panelName(PanelKind k);
 
+// LovyanGFX setRotation 값: 빌드 방향(AQ_TFT_ROTATION, 0 또는 2)에서 '화면 돌리기'면 180° 반대.
+// 터치 보정값은 회전 0 기준으로 저장되고(calibrate_touch) 읽을 때마다 지금 회전으로 바뀜(convertRawXY) → 다시 보정하지 않음
+constexpr uint8_t screenRotation(uint8_t build_rotation, bool flip) {
+  return flip ? static_cast<uint8_t>(build_rotation ^ 2) : build_rotation;
+}
+
 }  // namespace ui

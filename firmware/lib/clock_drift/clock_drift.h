@@ -28,7 +28,7 @@
 
 namespace drift {
 
-enum class Source : uint8_t { None, Hub, Ntp, Server };  // Ntp·Server는 나중 (출처마다 정밀도를 다르게 넘김)
+enum class Source : uint8_t { None, Hub, Ntp, Server };  // Ntp = 직결 (정밀도 0.05초, lib/st_ntp). Server는 안 씀
 
 constexpr double kHubPrecisionS = 0.35;  // 허브 표본 흔들림 (1초 단위 ÷ √12 ≈ 0.29 + 지연 흔들림)
 constexpr double kMaxPpm = 100.0;        // 이 밖은 버림 (수정 진동자 ±10~50ppm)

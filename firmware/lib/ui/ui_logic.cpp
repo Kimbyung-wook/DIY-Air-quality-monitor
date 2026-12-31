@@ -235,7 +235,8 @@ const char* hubStatusText(LinkStatus st, bool wifi_enabled) {
 }
 
 bool hubOnline(uint32_t now_ms, bool ever_polled, uint32_t last_poll_ms, uint32_t window_ms) {
-  return ever_polled && now_ms - last_poll_ms <= window_ms;
+  const uint32_t d = now_ms - last_poll_ms;  // 폴링 시각이 이번 loop의 now보다 조금 늦으면 음수 → 방금 폴링
+  return ever_polled && (static_cast<int32_t>(d) < 0 || d <= window_ms);
 }
 
 void HubLink::onPoll(uint32_t now_ms) {

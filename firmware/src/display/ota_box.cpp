@@ -13,31 +13,31 @@ constexpr int kBarX = 24, kBarY = 184, kBarW = 156, kBarH = 14;
 constexpr int kPctX = kBoxX + kBoxW - 12;
 int g_last_decile = -1;  // 마지막으로 그린 10% 단위 (-1 = 상자 없음)
 
-void say(lgfx::LovyanGFX& d, const lgfx::IFont* f, uint16_t color, int y, const char* s) {
+void say(lgfx::LovyanGFX& d, const lgfx::IFont* f, Ink color, int y, const char* s) {
   d.setFont(f);
-  d.setTextColor(color, kBar);  // 배경색을 같이 줘서 지우지 않고 덮어씀
+  d.setTextColor(lcd565(color), lcd565(kBar));  // 배경색을 같이 줘서 지우지 않고 덮어씀
   d.setTextDatum(lgfx::middle_center);
   d.drawString(s, kBoxX + kBoxW / 2, y);
 }
 
 void drawBar(lgfx::LovyanGFX& d, int decile) {
   const int fill = (kBarW - 2) * decile / 10;
-  d.drawRect(kBarX, kBarY, kBarW, kBarH, kLine);
-  d.fillRect(kBarX + 1, kBarY + 1, fill, kBarH - 2, kAccent);
-  d.fillRect(kBarX + 1 + fill, kBarY + 1, kBarW - 2 - fill, kBarH - 2, kBar);
+  d.drawRect(kBarX, kBarY, kBarW, kBarH, lcd565(kLine));
+  d.fillRect(kBarX + 1, kBarY + 1, fill, kBarH - 2, lcd565(kAccent));
+  d.fillRect(kBarX + 1 + fill, kBarY + 1, kBarW - 2 - fill, kBarH - 2, lcd565(kBar));
   char pct[8];
   snprintf(pct, sizeof pct, "%d%%", decile * 10);
-  d.fillRect(kBarX + kBarW + 2, kBarY - 2, kPctX - kBarX - kBarW - 2, kBarH + 4, kBar);
+  d.fillRect(kBarX + kBarW + 2, kBarY - 2, kPctX - kBarX - kBarW - 2, kBarH + 4, lcd565(kBar));
   d.setFont(fontLabel());
-  d.setTextColor(kText, kBar);
+  d.setTextColor(lcd565(kText), lcd565(kBar));
   d.setTextDatum(lgfx::middle_right);
   d.drawString(pct, kPctX, kBarY + kBarH / 2);
 }
 
-void drawFrame(lgfx::LovyanGFX& d, uint16_t border) {
-  d.fillRect(kBoxX, kBoxY, kBoxW, kBoxH, kBar);
-  d.drawRect(kBoxX, kBoxY, kBoxW, kBoxH, border);
-  d.drawRect(kBoxX + 1, kBoxY + 1, kBoxW - 2, kBoxH - 2, border);
+void drawFrame(lgfx::LovyanGFX& d, Ink border) {
+  d.fillRect(kBoxX, kBoxY, kBoxW, kBoxH, lcd565(kBar));
+  d.drawRect(kBoxX, kBoxY, kBoxW, kBoxH, lcd565(border));
+  d.drawRect(kBoxX + 1, kBoxY + 1, kBoxW - 2, kBoxH - 2, lcd565(border));
 }
 }  // namespace
 

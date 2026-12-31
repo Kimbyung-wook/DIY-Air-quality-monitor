@@ -20,6 +20,7 @@ SHOTS = ["main", "main_alert", "main_offline", "status_off", "status_down", "sta
          "fn_list", "fn_fan", "fn_reset", "fn_heat", "fn_test", "fn_interval", "fn_asc", "fn_factory",
          "tuning", "tuning_end", "panel_chip", "panel_confirm",
          "menu_remote_deny", "menu_remote_allow", "menu_remote_active", "remote_deny", "remote_allow", "remote_active",
+         "st_dev", "st_mode", "st_menu_auto", "st_menu_auto_direct", "st_menu_direct", "st_auto", "st_direct", "st_direct_enroll", "st_direct_time", "st_direct_off", "st_main_direct_off", "st_token", "st_main_direct",
          "menu_offsets", "offsets", "offset_edit_volt", "offset_edit_temp", "offset_edit_co2", "offset_edit_co",
          "ignore", "main_ignore", "sensors_ignore", "info_voltage",
          "volt", "volt_10m", "volt_33",

@@ -9,9 +9,6 @@
 
 namespace screen {
 
-constexpr uint16_t kBeatIdle = 0x4208;  // 기다리는 중: 어두운 회색
-constexpr uint16_t kBeatWarm = 0x11F0;  // 예열 기다림: 어두운 파랑 (kAccent 0x2BFF의 절반쯤)
-
 // 전체 그리기에 쓰는 지금 읽기 상태 (main.cpp가 매번 채움). updated_ms = sensors::Raw::updated_ms
 struct BeatView {
   const uint32_t* updated_ms = nullptr;  // [ui::kSensorCount], nullptr = 점 안 그림
@@ -28,11 +25,11 @@ struct BeatView {
 
 ui::Beat beatOf(const BeatView& v, int sensor);
 // 점을 그리고 자리를 적어 둠. bg = 점 둘레 배경 (상태가 바뀔 때 지우는 색)
-void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, uint16_t bg, int sensor);
+void beatDot(lgfx::LGFX_Sprite& c, const BeatView& v, int x, int y, int r, Ink bg, int sensor);
 void beatReset();                  // drawPage 처음
 void beatForgetRows(int y0, int y1);  // y0 ≤ y < y1 자리를 버림 (센서 값 화면 붙은 머리줄이 덮은 점)
 void beatClip(int y0, int y1);     // 이 범위 밖 점은 적지 않음 (센서 값 화면 스크롤 영역). beatReset이 풂
-// 전체 그리기 사이: 상태가 바뀐 점만 dst(LCD)에 바로 그림. depth8 = 화면 버퍼가 8비트 (색을 버퍼와 같게 332로)
-void beatRefresh(lgfx::LovyanGFX& dst, const BeatView& v, bool depth8);
+// 전체 그리기 사이: 상태가 바뀐 점만 dst(LCD)에 바로 그림. 색은 버퍼를 거친 것과 같음 (lcd565)
+void beatRefresh(lgfx::LovyanGFX& dst, const BeatView& v);
 
 }  // namespace screen

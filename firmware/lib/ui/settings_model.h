@@ -62,6 +62,7 @@ inline int ignoreCount(uint8_t mask) {
 
 struct Settings {
   bool always_on = false;
+  bool screen_flip = false;    // 화면 180° 돌리기 (사용자 2026-12-29 "빵판 테스트베드 화면을 180 도 돌려줄래?"): 빌드 방향 AQ_TFT_ROTATION의 반대
   int brightness_pct = 60;     // 10 ~ 100, 10 단위 (조도 센서 없음 → 고정값)
   int screen_timeout_s = 30;   // 10 ~ 300, 10 단위
   int menu_timeout_s = 30;     // 메인 복귀: 메인 밖 화면에서 터치 없이 이 시간 뒤 메인으로 (B1, kMenuTimeoutRange)
@@ -88,6 +89,11 @@ struct Settings {
   // I2C 속도 (메뉴 › I2C 상태/설정, 사용자 2026-12-26): 25·50·100 kHz. 0 = 빌드 기본 (AQ_I2C_HZ, sensors::i2cHzFor)
   uint8_t i2c_khz = 0;
   uint8_t ignore_mask = kIgnoreDefault;  // 센서 값 무시 (IgnoreBit)
+  // SmartThings 연결 방식 (개발자 메뉴, 사용자 2026-12-28 "자동이면 허브 연결을 기본으로 하고, 직결은 차순위로"):
+  // kStModeAuto 자동 (허브 우선, 허브가 10분 없으면 직결) / kStModeHub 허브만 / kStModeDirect 직결만. 상태는 lib/st_mode
+  uint8_t st_mode = 0;  // kStModeAuto
+  // 직결 켬 (개발자 메뉴, 사용자 2026-12-28): 끔이면 직결 시작 안 함·보내기 멈춤. 자동 + 끔 = 허브만, 직결 + 끔 = 아무 데도 안 보냄
+  bool st_direct_enabled = true;
 
   Settings() {
     for (int i = 0; i < kItemCount; ++i) thr[i] = defaultThreshold(i);
@@ -129,6 +135,11 @@ inline SleepSchedule sleepScheduleOf(const Settings& s) {
   d.brightness_pct = static_cast<uint8_t>(s.sleep_brightness_pct);
   return d;
 }
+
+// SmartThings 연결 방식 (Settings::st_mode). SDK 없는 펌웨어는 무엇을 골랐든 허브만 (cfg::hubActive)
+constexpr uint8_t kStModeAuto = 0, kStModeHub = 1, kStModeDirect = 2;
+constexpr int kStModeCount = 3;
+inline bool stModeValid(int m) { return m >= 0 && m < kStModeCount; }
 
 // I2C 속도 버튼 (사용자 2026-12-26 "I2C 통신 속도 설정"). 위 100은 SEN6x 최대 100 kbit/s (docs/sensors.md),
 // 아래 제한은 세 센서 모두 없음 (SCD4x 0~400 kHz, SHT4x·SEN6x I2C 표준 모드)

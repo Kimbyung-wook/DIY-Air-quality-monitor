@@ -47,27 +47,36 @@ void drawMenuHeader(lgfx::LGFX_Sprite& c, bool dev, const TouchView& t) {
 
 void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   const ui::Snapshot& s = *ctx.snapshot;
-  const bool dev = ctx.menu->devMenu();
+  const bool dev = ctx.menu->devMenu(), st_build = ctx.menu->stAvailable();
   // 목록은 분류 머리줄(14, 회색) + 줄(14), 한 화면(298px)을 넘으면 위아래로 끌어 스크롤
   const int top = L::kMenuTop, view = kHeight - top, scroll = ctx.menu->scroll();
   c.setClipRect(0, top, kWidth, view);
-  for (int g = L::menuFirstGroup(dev); g < L::menuEndGroup(dev); ++g) {
-    const int y = L::menuHeadY(g) - scroll;
+  for (int g = L::menuFirstGroup(dev, st_build); g < L::menuEndGroup(dev); ++g) {
+    const int y = L::menuHeadY(g, st_build) - scroll;
     text(c, fontLabel(), kDim, middle_left, 8, y + L::kMenuHeadH / 2, ui::menuGroupLabel(g));
     c.drawFastHLine(38, y + L::kMenuHeadH / 2, kWidth - 46, kGrid);
   }
   for (int i = 0; i < static_cast<int>(ui::MenuItem::kCount); ++i) {
-    if (L::menuRowDev(i) != dev) continue;
+    if (!L::menuRowShown(i, dev, st_build)) continue;
     const auto item = static_cast<ui::MenuItem>(i);
-    ui::Rect r = L::menuRow(i);
+    ui::Rect r = L::menuRow(i, st_build);
     r.y -= scroll;  // 화면 좌표 (누름 표시도 화면 좌표)
     if (r.y + r.h < top || r.y > kHeight) continue;
     c.fillRoundRect(r.x, r.y, r.w, r.h, 4, ctx.touch.on(r) ? kTilePress : kTile);
-    text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ui::menuLabel(item));
+    text(c, fontLabel(), kText, middle_left, 12, r.y + r.h / 2, ctx.menu->itemLabel(item));
 
     char right[24] = ">";
-    uint16_t rc = kDim;
-    if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
+    Ink rc = kDim;
+    if (item == ui::MenuItem::Token && ctx.menu->stMode() != ui::kStModeHub) {
+      // 자동: 지금 쓰는 길까지, 직결: 등록·시각이 모자란 것까지 (사용자 2026-12-28)
+      const ui::StView d = ctx.menu->stDirect();
+      const ui::StAutoText t = ctx.menu->stMode() == ui::kStModeDirect ? ui::StAutoText{ui::stDirectText(d), ui::stDirectStatus(d)}
+                                                                       : ui::stAutoText(hubLink(ctx), d);
+      snprintf(right, sizeof right, "%s >", t.text);
+      rc = linkColor(t.color);
+    } else if (item == ui::MenuItem::StMode) {
+      snprintf(right, sizeof right, "%s >", st_mode::modeLabel(ctx.menu->stMode()));
+    } else if (item == ui::MenuItem::Wifi || item == ui::MenuItem::Token) {
       // 통신 두 줄 (사용자 2026-12-25): 꺼짐 / 켜짐 / 설정 필요 / 연결 안 됨 / 연결됨, 같은 모양·색
       const ui::LinkStatus st = item == ui::MenuItem::Wifi ? wifiLink(ctx) : hubLink(ctx);
       snprintf(right, sizeof right, "%s >", ui::linkStatusShort(st));
@@ -115,7 +124,7 @@ void drawMenu(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
   }
   c.clearClipRect();
   drawMenuHeader(c, dev, ctx.touch);  // 목록 위에 (스크롤된 줄이 제목줄을 덮지 않게)
-  const int total = L::menuContentH(dev);
+  const int total = L::menuContentH(dev, st_build);
   if (total > view) {  // 스크롤 막대
     const int bh = view * view / total < 20 ? 20 : view * view / total;
     c.fillRect(kWidth - 3, top + (view - bh) * scroll / (total - view), 3, bh, kFaint);
@@ -232,7 +241,7 @@ ui::LinkStatus hubLink(const PageContext& ctx) {
   return ui::hubLinkStatus(st.hub_enabled, ctx.hub_registered, st.wifi_enabled, ctx.snapshot->hub_online, g_hub_waiting);
 }
 
-uint16_t linkColor(ui::LinkStatus st) {
+Ink linkColor(ui::LinkStatus st) {
   switch (st) {
     case ui::LinkStatus::On: return kAccent;
     case ui::LinkStatus::NeedsSetup:
@@ -243,6 +252,7 @@ uint16_t linkColor(ui::LinkStatus st) {
 }
 
 void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
+  setPalette(c, ctx.menu->page() == ui::Page::PanelConfirm);  // 다른 화면으로 가면 저절로 원래 색
   updateLinkWait(ctx);
   beatReset();  // 값 갱신 점 자리 (이 그리기에서 다시 적음)
   if (ctx.menu->page() != ui::Page::Main) c.fillScreen(kBg);
@@ -264,6 +274,9 @@ void drawPage(lgfx::LGFX_Sprite& c, const PageContext& ctx) {
     case ui::Page::Co2Confirm: drawCo2Confirm(c, ctx); break;
     case ui::Page::Altitude: drawAltitude(c, ctx); break;
     case ui::Page::Token: drawToken(c, ctx); break;
+    case ui::Page::StMode: drawStMode(c, ctx); break;
+    case ui::Page::StDirect: drawStDirect(c, ctx); break;
+    case ui::Page::ApiToken: drawApiToken(c, ctx); break;
     case ui::Page::Info: drawInfo(c, ctx); break;
     case ui::Page::TempSource: drawTempSource(c, ctx); break;
     case ui::Page::FontSizes: drawFontSizes(c, ctx); break;

@@ -15,6 +15,7 @@
 //
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
 //   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
+#include "st/st_direct.h"  // exp/st-sdk24: AQ_ST_SDK 빌드에서만 내용 있음
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -29,6 +30,9 @@
 #include "app/api_backend.h"
 #include "app/evlog_ctl.h"
 #include "app/remote_ctl.h"
+#include "app/st_mode_glue.h"
+#include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
+#include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
 #include "app/tft_ctl.h"
@@ -225,7 +229,7 @@ ui::Snapshot collect(uint32_t now) {
   s.time_from_hub = ns.epoch != 0 && netio::clockSource() == net::ClockSource::Hub;  // 시각 설정 화면 안내
   g_evlog.fill(&s, now);  // 점검 기록 log_*
   // 허브 연결 끔(B11)이면 오프라인 (허브 요청은 API가 거부하지만 마지막 폴링 뒤 120초 동안 online으로 남지 않게)
-  s.hub_online = g_settings.config().ui.hub_enabled && g_hub_link.online(now);
+  s.hub_online = cfg::hubActive(g_settings.config()) && g_hub_link.online(now);
   s.uptime_s = now / 1000;
   s.panel = ui::panelName(g_lcd.selectedPanel());
   s.fw_version = AQ_FW_VERSION;
@@ -292,6 +296,16 @@ void wakeAndShowBlocking(Draw draw) {
 
 // --- 설정 ------------------------------------------------------------------------------
 
+// 화면 돌리기 (사용자 2026-12-29): 재부팅 없이 바로. LCD에 바로 그리는 곳(값 갱신 점·OTA 상자·재부팅 안내)과 터치 좌표도 같이 돌아감.
+// 화면에 남은 옛 그림은 onConfigChanged의 g_dirty로 다시 그림. 누르고 있던 손가락은 좌표 기준이 바뀌므로 뗄 때까지 무시
+void applyScreenFlip(bool flip) {
+  const uint8_t rot = ui::screenRotation(AQ_TFT_ROTATION, flip);
+  if (g_lcd.getRotation() == rot) return;
+  g_lcd.setRotation(rot);
+  g_gesture.ignoreUntilRelease(millis());
+  Serial.printf("[tft] 화면 돌리기 %s (회전 %u)\n", flip ? "켬" : "끔", rot);
+}
+
 // 설정이 바뀌면 (SettingsCtl이 부름): 메뉴 사본·화면 정책·전압 배율·센서, 화면 다시 그리기
 void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   const ui::Settings& st = c.ui;
@@ -304,6 +318,7 @@ void onConfigChanged(const cfg::Config& c, const cfg::Config* old) {
   p.timeout_ms = static_cast<uint32_t>(st.screen_timeout_s) * 1000;
   p.always_on = st.always_on;
   g_screen.setPolicy(p);
+  if (old != nullptr) applyScreenFlip(st.screen_flip);  // 부팅 때는 화면을 켠 뒤 setup이
   g_v5.setOffsetMv(c.v5_offset_mv);  // 전압 보정 오프셋 (0.4.2, 옛 배율은 load에서 옮김)
   g_v33.setOffsetMv(c.v33_offset_mv);
   // 측정 설정 (0.4.2): 전압 경고 기준 (화면·그래프 선·메인 상태 점이 power::v5Low 등으로 씀), 표본 간격
@@ -685,7 +700,11 @@ void pollBootButton(uint32_t now) {
 }
 
 void pollSerial() {
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  static char line[160];  // exp/st-sdk24: 'st set server_url ssl://...' 한 줄
+#else
   static char line[32];
+#endif
   static size_t n = 0;
   while (Serial.available() > 0) {
     const char ch = static_cast<char>(Serial.read());
@@ -695,6 +714,13 @@ void pollSerial() {
     }
     line[n] = '\0';
     n = 0;
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+    if (strncmp(line, "st ", 3) == 0) {  // exp/st-sdk24: SmartThings 직접 연결 (st set·show·clear·start·stop·status)
+      st_direct::command(line + 3);
+      memset(line, 0, sizeof line);  // 개인키 줄이 남지 않게
+      continue;
+    }
+#endif
     float v = 0;
     if (sscanf(line, "v5 %f", &v) == 1 || sscanf(line, "v33 %f", &v) == 1) {
       const bool five = line[1] == '5';
@@ -707,6 +733,10 @@ void pollSerial() {
       } else {
         Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+    } else if (strcmp(line, "reboot") == 0) {  // 실험: SDK는 자동 시작하지 않으므로 재부팅하면 평소 상태로
+      reboot();
+#endif
     } else if (strcmp(line, "tft auto") == 0) {
       app::tftResetAuto();
     } else if (strcmp(line, "hist-erase") == 0) {
@@ -872,6 +902,7 @@ void updateScreen(uint32_t now) {
   uint32_t remote_left[remote::kHoldCount] = {};
   for (int i = 0; i < remote::kHoldCount; ++i) remote_left[i] = app::remoteHoldLeftS(static_cast<remote::Hold>(i), now);
   if (g_menu.setRemote(bridge::remoteViewOf(app::remoteActiveMask(), remote_left, app::remoteScreen() == 1))) g_dirty = true;
+  if (g_menu.setStDirect(cfg::kStSdkBuilt, app::stStatus())) g_dirty = true;  // 스마트싱스 연결 방식 (사용자 2026-12-28)
   g_menu.setWifiSetupActive(netio::status().ap_active);
   if (g_menu.setFunctions(hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
   if (g_menu.page() == ui::Page::FnSht45Heat) updateHeatFallback();
@@ -967,7 +998,7 @@ void updateScreen(uint32_t now) {
     g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
   } else if (g_canvas_ok) {
     // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)
-    screen::beatRefresh(g_lcd, beatView(millis()), g_canvas.getColorDepth() == 8);
+    screen::beatRefresh(g_lcd, beatView(millis()));
   }
 }
 
@@ -989,22 +1020,15 @@ void setup() {
 
   g_lcd.detectPanel(conf.tft_panel, conf.tft_invert);
   g_lcd.init();
-  g_lcd.setRotation(AQ_TFT_ROTATION);  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
+  g_lcd.setRotation(ui::screenRotation(AQ_TFT_ROTATION, conf.ui.screen_flip));  // 세로 240×320, 기본 180° (lgfx_config.h). 터치도 같은 회전
   setBacklight(0);
   g_lcd.fillScreen(TFT_BLACK);
   loadTouchCalibration();
 
-  // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 16비트 색(240×320×2 = 150KB)은 PSRAM 있는 보드(옛 S3)만
-  g_canvas.setPsram(true);
-  g_canvas.setColorDepth(16);
-  g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
-  if (!g_canvas_ok) {
-    // PSRAM 없는 본 보드(NodeMCU-32S, DEC-HW-14): 내부 RAM에 150KB 연속 블록이 없음 → 8비트 색(77KB)으로
-    g_canvas.setPsram(false);
-    g_canvas.setColorDepth(8);
-    g_canvas_ok = g_canvas.createSprite(screen::kWidth, screen::kHeight) != nullptr;
-    Serial.printf("[tft] PSRAM 화면 버퍼 실패 → 8비트 버퍼 %s\n", g_canvas_ok ? "사용" : "도 실패 (화면 안 그림)");
-  }
+  // 전체 화면 버퍼로 화면 깜빡임 없이 한 번에 갱신. 4비트 16색 팔레트 38.4KB (사용자 2026-12-29 "16색으로 제한해주고",
+  // 전에는 본 보드 8비트 76.8KB, 옛 S3 16비트 PSRAM). 색 상수가 팔레트 번호라 두 보드가 같은 버퍼를 씀 (draw_util.h)
+  g_canvas_ok = screen::createCanvas(g_canvas);
+  Serial.printf("[tft] 4비트 16색 화면 버퍼 %s\n", g_canvas_ok ? "사용" : "실패 (화면 안 그림)");
 
   delay(300);
   Serial.printf("[aqmon] %s, 리셋 %s (%lu번째 부팅, 저전압 %lu, 워치독 %lu)\n", AQ_FW_VERSION,
@@ -1012,7 +1036,7 @@ void setup() {
                 static_cast<unsigned long>(g_boot.brownout_count), static_cast<unsigned long>(g_boot.watchdog_count));
   Serial.printf("[tft] RDDID 0x%08lX, RDDST 0x%08lX → 판별 %s, 사용 %s, 회전 %d\n",
                 static_cast<unsigned long>(g_lcd.rddid()), static_cast<unsigned long>(g_lcd.rddst()),
-                ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), AQ_TFT_ROTATION);
+                ui::panelName(g_lcd.detectedPanel()), ui::panelName(g_lcd.selectedPanel()), g_lcd.getRotation());
 
   Serial.printf("[tft] 설정 칩 %d%s, invert %d%s\n", conf.tft_panel, app::tftPanelLocked() ? " (빌드 고정, 안 씀)" : "",
                 conf.tft_invert, app::tftInvertLocked() ? " (빌드 고정, 안 씀)" : "");
@@ -1074,6 +1098,12 @@ void setup() {
   }
   netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  app::stPortBegin();  // SDK 시작 전에: 비밀 항목 감싸기 훅
+#endif
+#if defined(AQ_ST_SDK) && AQ_ST_SDK && !(defined(AQ_ST_NOBT) && AQ_ST_NOBT)
+  if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
+#endif
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
   app::tftBegin(&g_settings, reboot, millis());  // 화면 설정을 바꾼 뒤 첫 부팅이면 여기부터 30초 확인 창
@@ -1088,8 +1118,10 @@ void loop() {
   netio::loop(now);
   {
     const netio::Status& ns = netio::status();
-    g_evlog.tick(now, hub(), ns.connected, ns.rssi, g_settings.config().ui.hub_enabled && g_hub_link.online(now));
+    g_evlog.tick(now, hub(), ns.connected, ns.rssi, cfg::hubActive(g_settings.config()) && g_hub_link.online(now));
   }
+  // SmartThings 연결 방식: 직결 시작·보내기 켬·끔, 화면 상태 (app::stStatus()). 자동 재부팅은 안 함
+  app::stModePoll(now, g_settings.config(), g_hub_link);
   pollClockSave(now);
   pollTouch(now);
   pollBootButton(now);
@@ -1099,6 +1131,13 @@ void loop() {
   app::clockDriftPoll(now);  // 배운 ppm만큼 시계를 천천히 고침, 하루 한 번 이하 저장
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
+#if defined(AQ_ST_PORT) && AQ_ST_PORT
+  // SDK에 우리 Wi-Fi·시계 상태를 넘김. SDK가 재부팅을 요청했으면 우리 경로로 (저장 뒤 재시작)
+  if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) reboot();
+#endif
+#if defined(AQ_ST_SDK) && AQ_ST_SDK
+  st_direct::publish(g_snap, now);  // 시작 안 했으면 바로 돌아옴
+#endif
   g_settings.saveIfDue(now);
   saveFanCleanIfDue();
   logSensorAction();

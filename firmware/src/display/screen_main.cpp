@@ -12,8 +12,12 @@ namespace L = ui::layout;
 
 // 연결 불능 빗금 (B11): 아이콘 위 왼쪽 아래 → 오른쪽 위 굵은 빨간 사선. 바탕색 테두리를 먼저 그려 회색 아이콘과 갈라 보이게
 void drawDownSlash(lgfx::LGFX_Sprite& c, int x0, int y0, int x1, int y1) {
-  c.drawWideLine(x0, y0, x1, y1, 2.5f, kBar);
-  c.drawWideLine(x0, y0, x1, y1, 1.5f, kDanger);
+  // drawWideLine은 가장자리를 섞은 색으로 그려 팔레트 버퍼에 못 씀 → 원을 이어 찍음 (테두리 5px, 빨강 3px)
+  const int dx = x1 - x0, dy = y1 - y0, n = abs(dx) > abs(dy) ? abs(dx) : abs(dy);
+  for (int r = 2; r >= 1; --r)
+    for (int i = 0; i <= n; ++i)
+      c.fillCircle(x0 + lroundf(static_cast<float>(dx) * i / n), y0 + lroundf(static_cast<float>(dy) * i / n), r,
+                   r == 2 ? kBar : kDanger);
 }
 
 // Wi-Fi 아이콘: 아래 가운데 점 + 위로 퍼지는 호 3개 (B11 세 상태, 사용자 2026-12-07):
@@ -32,10 +36,20 @@ void drawWifiIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st, int bars)
 // 허브 아이콘: 작은 집 모양 (지붕 + 몸통) (REQ-UI-01, DEC-NET-05, B11):
 //   Off(허브 끔·Wi-Fi 끔) 회색 · Down(켬인데 허브가 안 가져감) 회색 + 빨간 빗금 · Up(최근 폴링) 초록
 void drawHubIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
-  const uint16_t col = st == ui::LinkIcon::Up ? kOk : kFaint;
+  const Ink col = st == ui::LinkIcon::Up ? kOk : kFaint;
   c.fillTriangle(x, y + 8, x + 7, y + 2, x + 14, y + 8, col);
   c.fillRect(x + 2, y + 8, 11, 8, col);
   c.fillRect(x + 6, y + 11, 3, 5, kBar);  // 문
+  if (st == ui::LinkIcon::Down) drawDownSlash(c, x, y + 17, x + 15, y + 1);
+}
+
+// 직결 아이콘: 구름 (허브를 거치지 않고 서버로, 사용자 2026-12-28). 허브 집과 같은 자리·세 상태
+void drawCloudIcon(lgfx::LGFX_Sprite& c, int x, int y, ui::LinkIcon st) {
+  const uint16_t col = st == ui::LinkIcon::Up ? kOk : kFaint;
+  c.fillCircle(x + 3, y + 11, 3, col);
+  c.fillCircle(x + 7, y + 7, 4, col);
+  c.fillCircle(x + 12, y + 10, 4, col);
+  c.fillRect(x + 3, y + 9, 10, 6, col);
   if (st == ui::LinkIcon::Down) drawDownSlash(c, x, y + 17, x + 15, y + 1);
 }
 
@@ -48,14 +62,21 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& 
   const ui::Settings& st = m.settings();
   drawWifiIcon(c, L::kWifiIconX, 2, ui::wifiIconState(st.wifi_enabled, s.wifi_connected, m.wifiSetupActive()),
                ui::wifiBars(s.wifi_connected, s.wifi_rssi));
-  drawHubIcon(c, L::kHubIconX, 2, ui::hubIconState(st.hub_enabled, st.wifi_enabled, s.hub_online));
+  // 직결이거나 자동에서 직결을 쓰는 중이면 구름, 아니면 집
+  const ui::StView d = m.stDirect();
+  if (m.stMode() == ui::kStModeDirect || (m.stMode() == ui::kStModeAuto && d.enabled && d.path == ui::StPath::Direct)) {
+    const bool up = d.direct == ui::StDirect::Connected;
+    drawCloudIcon(c, L::kHubIconX, 2, !st.wifi_enabled || !d.enabled ? ui::LinkIcon::Off : (up ? ui::LinkIcon::Up : ui::LinkIcon::Down));
+  } else {
+    drawHubIcon(c, L::kHubIconX, 2, ui::hubIconState(st.hub_enabled, st.wifi_enabled, s.hub_online));
+  }
   if (s.demo) text(c, fontSmall(), kWarn, lgfx::middle_left, 56, 10, "데모");
 
   char clock[12];
   // 추정 시각 (사용자 2026-12-26)도 보이되 흐린 색 (모를 때 "--:--:--"와 같은 색)
   ui::formatClock(clock, sizeof clock, s.time_synced || s.time_estimated, s.epoch, tz_offset_min);
   if (t.on(L::kMenuButton)) c.fillRoundRect(L::kMenuButton.x + 8, 1, L::kMenuButton.w - 16, L::kBarH - 2, 4, kTilePress);
-  text(c, fontLabel(), s.time_synced ? kText : kDim, lgfx::middle_center, kWidth / 2, 10, clock);
+  text(c, fontMid(), s.time_synced ? kText : kDim, lgfx::middle_center, kWidth / 2, 10, clock);
 
   char v[12], buf[24];
   ui::formatFixed(v, sizeof v, s.v5, 2);
@@ -67,7 +88,7 @@ void drawStatusBar(lgfx::LGFX_Sprite& c, const ui::Snapshot& s, const ui::Menu& 
 
 namespace {
 
-uint16_t levelColor(ui::Level l) {
+Ink levelColor(ui::Level l) {
   switch (l) {
     case ui::kLevelDanger: return kDanger;
     case ui::kLevelWarn: return kWarn;
@@ -76,7 +97,7 @@ uint16_t levelColor(ui::Level l) {
 }
 
 // VOC·NOx 단계 말 색 (사용자 2026-12-25): 정상 초록 · 경고 주황 · 위험 빨강 (선택 구성 알약과 같은 단계 색)
-uint16_t wordColor(ui::Level l) { return l == ui::kLevelNormal ? kOk : levelColor(l); }
+Ink wordColor(ui::Level l) { return l == ui::kLevelNormal ? kOk : levelColor(l); }
 
 // VOC·NOx 단계 말 (없으면 nullptr). 등급은 숫자 색과 같은 LevelTracker 값
 const char* indexWord(const PageContext& ctx, int id, float v, bool short_form) {
@@ -110,10 +131,10 @@ void drawTile(lgfx::LGFX_Sprite& c, const PageContext& ctx, int i) {
 
   char num[16];
   ui::formatFixed(num, sizeof num, v, info.decimals);
-  const uint16_t col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
+  const Ink col = isnan(v) ? kFaint : levelColor(ctx.levels->level(i));
   // 윗줄: 이름 왼쪽, 단위 오른쪽. 아랫부분: 값 (24pt, 칸을 넘으면 18pt로)
   // 값 갱신 점 (사용자 2026-12-25): 이름 앞 (지름 7), 이름은 10px 오른쪽. 모든 칸 같은 열. 온습도는 지금 출처 센서
-  const uint16_t bg = ctx.touch.on(r) ? kTilePress : kTile;
+  const Ink bg = ctx.touch.on(r) ? kTilePress : kTile;
   const int sensor = ui::itemSensor(i, ctx.snapshot->temp_source);
   const int lx = r.x + 5 + (ctx.beat.updated_ms != nullptr && sensor >= 0 ? 10 : 0);
   beatDot(c, ctx.beat, r.x + 8, r.y + 10, 3, bg, sensor);
@@ -157,7 +178,7 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
 
   const ui::Level lv = ctx.levels->level(id);
   const bool warm = ui::itemWarmLeft(*ctx.snapshot, id) > 0;
-  const uint16_t pill = warm ? kAccent : isnan(v) ? kFaint
+  const Ink pill = warm ? kAccent : isnan(v) ? kFaint
                         : lv == ui::kLevelDanger ? kDanger
                         : lv == ui::kLevelWarn   ? kWarn
                                                  : kOk;
@@ -175,7 +196,7 @@ void drawSelectRow(lgfx::LGFX_Sprite& c, const PageContext& ctx, int k) {
   if (drawWarm(c, *ctx.snapshot, id, r.x + r.w - 6, r.y + kRowValueBaseY)) return;
   char num[16];
   ui::formatFixed(num, sizeof num, v, info.decimals);
-  const uint16_t col = isnan(v) ? kFaint : levelColor(lv);
+  const Ink col = isnan(v) ? kFaint : levelColor(lv);
   const int room = r.w - 6 - (kPillX + kPillW + 8);  // 알약 오른쪽 8px부터 줄 끝 6px 안쪽까지
   c.setFont(fontBigNum());
   const lgfx::IFont* vf = c.textWidth(num) <= room ? fontBigNum() : fontNum();
