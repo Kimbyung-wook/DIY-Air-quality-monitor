@@ -391,6 +391,17 @@ class Service {
   Response error(int status, const char* msg);
   Response lockedResponse(uint32_t now_ms);
   Response pair(const Request& q);
+  // 경로별 (handle이 확인을 마친 뒤)
+  Response status(const Request& q);
+  Response info(const Request& q);
+  Response i2cLog(const Request& q);
+  Response voltage(const Request& q);
+  Response evLog(const Request& q);
+  Response settingsPost(const Request& q);
+  Response calibrateCo2(const Request& q);
+  Response control(const Request& q);
+  Response subscribe(const Request& q);
+  Response unsubscribe(const Request& q);
 
   Backend* b_;
   AuthLimiter limiter_;
