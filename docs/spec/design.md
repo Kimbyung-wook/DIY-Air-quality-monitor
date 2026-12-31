@@ -71,7 +71,10 @@
 | [DES-NET-08](#des-net-08-wi-fi허브-연결-끄기--구현-040-dev-실물-미확인) | Wi-Fi·허브 연결 끄기 | 설정 `wifi_enabled`·`hub_enabled`, 허브 끔은 허브 요청 503 | 구현 (0.4.0-dev, 실물 미확인) |
 | [DES-NET-09](#des-net-09-실시간-웹-화면--구현-041-실물-미확인) | 실시간 웹 화면 | 보기 전용 페이지 (gzip, 플래시), `/api/status` 2초 | 구현 (0.4.1, 실물 미확인) |
 | [DES-NET-10](#des-net-10-ota-자동-복구--구현-041-실물-부분-확인) | OTA 자동 복구 | 확인 전 부팅 → 메모리·Wi-Fi 기능 60초면 확정, 3분 넘으면 재시작 → 이전 칸 | 구현 (0.4.1, 실물 부분 확인 2026-12-28, ~~실물 미확인~~) |
-| [DES-NET-11](#des-net-11-시계-밀림-학습자동-보정--구현-041-실물-부분-확인) | 시계 밀림 학습·자동 보정 | 단조 시계 ↔ 허브 시각 기울기로 ppm, 1분마다 adjtime | 구현 (0.4.1, 실물 부분 확인 2026-12-29) |
+| [DES-NET-11](#des-net-11-시계-밀림-학습자동-보정--구현-041-실물-부분-확인) | 시계 밀림 학습·자동 보정 | 단조 시계 ↔ 허브 시각 (직결이면 NTP도) 기울기로 ppm, 1분마다 adjtime | 구현 (0.4.1, 실물 부분 확인 2026-12-29) |
+| [DES-NET-12](#des-net-12-스마트싱스-직결--구현-050-실물-부분-확인) | 스마트싱스 직결 | 허브 없이 SmartThings 서버로 (블루투스 뺀 SDK 2.4.2, 별도 빌드, PC 등록) | 구현 (0.5.0, 실물 부분 확인 2026-12-30) |
+| [DES-NET-13](#des-net-13-스마트싱스-연결-방식--구현-050-실물-부분-확인) | 스마트싱스 연결 방식 | 자동 (허브 우선)·허브·직결, 직결 켬/끔 | 구현 (0.5.0, 실물 부분 확인 2026-12-30) |
+| [DES-NET-14](#des-net-14-직결-시각--구현-050-실물-부분-확인) | 직결 시각 | 직결일 때만 NTP → 서버 시각 → 추정 | 구현 (0.5.0, 실물 부분 확인 2026-12-30) |
 | [DES-SEC-01](#des-sec-01-api-토큰--구현) | API 토큰 | 16진 32자, 상수 시간 비교 | 구현 |
 | [DES-SEC-02](#des-sec-02-비밀값-암호화--구현-실물-미확인) | 비밀값 암호화 | AES-256-GCM으로 NVS 저장 | 구현 (실물 미확인) |
 | [DES-SEC-03](#des-sec-03-토큰-오답-제한--구현) | 토큰 오답 제한 | 60초에 5번 넘으면 60초 잠금 | 구현 |
@@ -110,10 +113,11 @@
 - MCU: **NodeMCU-32S** (DEC-HW-14) — 상세 DES-HW-07
   - ESP-32S 모듈 = 클래식 ESP32, 4MB 플래시, PSRAM 없음, USB-C 변형 (2026-12-04)
 - 펌웨어: PlatformIO + Arduino (espressif32 7.1.3), ESPHome 안 씀
-- 클라우드·인터넷 서비스 호출 없음. 시각도 허브에서 받음 (DES-NET-05)
+- 클라우드·인터넷 서비스 호출 없음. 시각도 허브에서 받음 (DES-NET-05). 평소 빌드 기준, 직결 빌드는 아래 보충
 - UART: UART1만 씀. 로그는 UART0 → 보드 USB-UART 칩
 - SPI: TFT와 터치(XPT2046)가 VSPI 공유, CS로 구분
   - 터치 ≤2.5MHz, TFT 40MHz부터
+- 보충 (0.5.0, 2026-12-31): 직결 빌드에는 허브 없이 Wi-Fi → 인터넷 → SmartThings 서버로 가는 길이 더 있음 (DES-NET-12·13). 그 빌드에서 직결을 쓰는 동안만 인터넷 NTP를 씀 (DES-NET-14). 평소 빌드는 위 그대로
 
 <details><summary>지난 안: ESP32-S3-DevKitC-1-N8R8 (2026-12-04까지)</summary>
 
@@ -1176,7 +1180,8 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
 
 만족: REQ-UI-03·06·17·18·19·20·33·34·66 · 결정: DEC-UI-14·15·16·22·23·34·54
 
-- 스프라이트: 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM 8비트 색 77KB (DEC-HW-14). 옛 S3는 PSRAM 16비트
+- 스프라이트: 본 보드 NodeMCU-32S는 PSRAM이 없어 내부 RAM ~~8비트 색 77KB (DEC-HW-14)~~ → 4비트 16색 팔레트 38.4KB (d6af73c, DEC-UI-58). 옛 S3도 같은 버퍼 (~~PSRAM 16비트~~)
+  - 색 상수 21개 = 팔레트 번호 (`screen::Ink`, `src/display/draw_util.h`), 값은 원래 565. 거의 같은 색만 한 칸을 같이 씀. 시험: 팔레트 16칸, 모든 그림이 16색 안 (test_render)
 - 글꼴: efontKR 서브셋 (12·14·16, 굵게 없음, DEC-UI-41) + FreeSansBold 12·18·24pt (숫자)
   - 쓰는 글자만, 없는 글자는 '?' (DEC-UI-34)
   - `tools/font_subset.py`로 재생성
@@ -1184,9 +1189,11 @@ LovyanGFX 1.3.0 스프라이트로 전체 갱신해 깜빡임 없음. 코드 `sr
 - 값 갱신 점 (REQ-UI-66, DEC-UI-54, 44fa969)
   - 판정 `lib/ui/heartbeat.h` (타이머 없음, `sensors::Raw::updated_ms`만 봄): Never · Flash (읽은 뒤 0.3초) · Idle · Stale (정상 주기 × 3, 최소 5초)
   - 정상 주기: SEN68 1초 · SCD41 저전력 30초 (멈춤 90초) · SHT45 2초 (6초) · ZE07 1초. `itemSensor`: 메인 칸 → 센서 (온습도는 지금 출처)
-  - 그리기 `src/display/beat_dots`: 전체 그리기 때 점 자리·배경을 적고, 1초 사이에는 상태가 바뀐 점만 LCD에 바로 (8비트 버퍼면 332 색). 화면 꺼짐·OTA 실패 상자 동안 안 그림
+  - 그리기 `src/display/beat_dots`: 전체 그리기 때 점 자리·배경을 적고, 1초 사이에는 상태가 바뀐 점만 LCD에 바로 (~~8비트 버퍼면 332 색~~ → 버퍼와 같은 565 색 `lcd565`, DEC-UI-58). 화면 꺼짐·OTA 실패 상자 동안 안 그림
   - SEN68 팬 세정 (cd07fcc): `beatState(updated, now, period, held, held_end_ms)`. 세정 중 (`fanClean().running`) = Idle (새 값은 Flash, 못 읽었으면 Never), 끝난 순간부터 멈춤 기준을 셈. SEN68 점에만 (메인 SEN68 칸·출처가 SEN68인 온습도·센서 값 머리줄)
   - 시험 `test_beat_state`, `test_item_sensor`, `test_beat_held_fan_clean`
+- 보충 (0.5.0 54c9839, DEC-HW-03 보충): 화면 › **화면 돌리기 (180°)** `screen_flip` (기본 끔 = 빌드 방향 `AQ_TFT_ROTATION`, 켬 = 반대). 바꾸면 바로 setRotation + 전체 다시 그림, 터치 좌표도 같이 (터치 보정값은 회전 0 기준이라 다시 보정 안 함), 누르고 있던 손가락은 뗄 때까지 무시. `/api/settings` (DES-NET-03). 시험 test_render 두 방향, 기기 확인 기록 없음
+- 보충 (0.5.0 5876c57): 상태바 시계 글자 14 → 16 (사용자 2026-12-29 "시간 글씨를 조금 더 크게 키워줄 수 있어?")
 
 ### DES-UI-06 화면 켜짐·밝기·취침 모드 — 구현 (실물 미확인)
 
@@ -1283,7 +1290,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 | `GET /api/settings` | | 아래 설정 + 읽기 전용 `subscribe`, `wifi_ssid`. 토큰·비밀번호는 내보내지 않음 |
 | `GET /api/i2c_log?since=N` | | I2C 사건 기록 (0.4.1 8758839·fc746a2, REQ-SEN-21, DES-SEN-07). 형식은 아래 |
 | `GET /api/log?from=<seq>` | | 점검 기록 (0.4.1 0d11b23·14c05af, REQ-DATA-13, DES-DATA-03). 읽기만, 삭제·시작·종료 API 없음. `{"state", "session", "first", "end", "last_alive": {"epoch", "uptime_s", "boot"}, "records": [[seq, session, boot, uptime_ms, epoch, kind, arg, data, count, last_ms], …], "next", "more"}`. 버퍼에 다 안 들어가면 앞쪽만 쓰고 `next`로 이어 읽음. `kind`는 `/api/i2c_log`와 같은 글자 + `wifi`·`hub`·`heap`·`clock`·`i2c_speed`·`lost`·`log_*` |
-| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_offset_mv`, `v33_offset_mv` (정수 mV −500~500, 0.4.2, ~~`v5_scale`, `v33_scale`~~), `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
+| `POST /api/settings` | 🔒 | `wifi_enabled`·`hub_enabled` (bool, 0.4.0-dev, REQ-NET-18·19), `screen_timeout_s`, `menu_timeout_s` (int 10~300, 10 단위, 기본 30, 메인 복귀 초, REQ-UI-53, 2026-12-06), `brightness_pct`, `always_on`, `altitude_m`, `sen68_temp_offset_c`, `v5_offset_mv`, `v33_offset_mv` (정수 mV −500~500, 0.4.2, ~~`v5_scale`, `v33_scale`~~), `thresholds` {항목: {`cond`: over·under·in·out, `warn`: [n] 또는 [lo, hi], `danger`: …}} (항목 키 temp·rh·pm1·co2·pm25·co·pm10·voc·nox·hcho), `sleep_enabled`, `sleep_start`·`sleep_end` ("HH:MM"), `sleep_brightness_pct`, `tz_offset_min`, `fan_clean_days` (0 = 끔, 1~30, 0.4.1부터 0 허용), `scd41_fast` (bool, 5초 간격), `scd41_asc` (bool, 기본 true) (0.4.1, REQ-SEN-20), `main_layout` ("all"·"select"), `main_rows` (항목 키 4개, temp·rh 제외, 중복 허용, REQ-UI-41), `temp_source_mode` ("auto"·"sht45"·"sen68"·"scd41", 대표 온습도 출처, REQ-SEN-03), `screen_flip` (bool, 화면 180° 돌리기, 기본 false, 0.5.0, DES-UI-05). 보낸 키만 바꾸고, 모르는 키·범위 밖 값이 하나라도 있으면 400으로 아무것도 안 바꿈. GET의 읽기 전용 `subscribe`·`wifi_ssid`도 모르는 키로 400이라, GET 응답을 되돌려 보낼 때는 이 둘을 빼야 함 (의도된 비대칭, `test_settings_get_post_roundtrip`) |
 | `POST /api/calibrate/co2` | 🔒 | `{"ppm": 420}` (400~2000) → 202 `{"ok": true, "ppm": 420, "status": "running"}`. 측정 3분 전·진행 중·센서 없음 409. 결과는 `/api/info` `frc` |
 | `POST /api/subscribe` | 🔒 | `{"host": "192.168.0.10", "port": 39500, "time": 1796256000}` → NVS 저장(재부팅 유지, 같은 값이면 덮어씀). `time`은 DES-NET-05. 응답 `{"ok": true, "host", "port", "time_set": true|false}`, 잘못된 `time`은 400 |
 | `DELETE /api/subscribe` | 🔒 | 등록 해제 |
@@ -1353,7 +1360,7 @@ HTTP API 경로·요청·응답 키의 단일 기준. 🔒 = `X-Auth-Token` 헤�
 
 ### DES-NET-05 허브 시각 — 구현 (허브·실물 미확인)
 
-RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
+RTC·NTP 없음 (NTP는 직결 빌드에서 직결을 쓸 때만, DES-NET-14). `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
 
 만족: REQ-NET-16, REQ-SYS-04, REQ-ST-14, REQ-DATA-04, REQ-UI-70, REQ-NET-20 · 결정: DEC-NET-02, DEC-NET-10, DEC-NET-11
 
@@ -1374,6 +1381,7 @@ RTC·NTP 없음. `POST /api/subscribe`의 `time`으로 장치 시각을 맞춤.
   - 그래프 기록은 `netio::epochConfirmed` (추정이면 0 = 모름), 팬 세정 일시는 확정 시각에서만
   - 화면 표시는 UI_DESIGN '추정 시각'. API `time_estimated` (DES-NET-03)
 - 보충 (2026-12-28, DEC-NET-14): 켜져 있는 동안의 시계 밀림은 허브 시각으로 배운 ppm으로 고침 → DES-NET-11
+- 보충 (0.5.0, DEC-NET-17): 직결일 때는 NTP·SmartThings 서버 시각으로도 맞춤 (출처 `Ntp`·`Cloud`, 확정) → DES-NET-14. 허브 시각이 오면 허브 우선
 
 ### DES-NET-06 OTA — 구현 (실물 확인)
 
@@ -1487,6 +1495,72 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 - `/api/info` `clock` {`drift_ppm` (없으면 null), `learned_h`, `segment_h`, `samples`, `segment_ppm`, `segment_err_ppm` (표본 3개 전 null)} (DES-NET-03). 메뉴 없음
 - 시험: test_clock_drift 21개, test_api. 크기 플래시 약 +5.8KB, 정적 RAM +192 B
 - 기기 부분 확인 (2026-12-29, aqmon-f9d0 0.4.1-ac9b): 배운 값 −7.9 / NTP 실측 −7.89 ppm ([측정](../measurements/2026-12-29-clock-drift.md)). 남은 것: 오프라인 여러 날, 전원을 껐다 켠 뒤
+- 보충 (0.5.0 b813b56, 사용자 2026-12-29 "동일하게 해줘"): 직결이면 NTP 표본으로도 배움 (DES-NET-14). 왕복 0.3초 (`kSampleMaxRttUs`) 넘으면 시계만 맞추고 배우기에는 안 씀, 흔들림 0.05초 (`kSamplePrecisionS`). 손 케이스 aqmon-2d70: NTP로 8시간 배운 값 −12.7 ppm (하루 1.1초 느림, 앞 추정 약 −3 ppm은 틀림) ([측정](../measurements/2026-12-30-st-direct-overnight.md))
+
+### DES-NET-12 스마트싱스 직결 — 구현 (0.5.0, 실물 부분 확인)
+
+허브 없이 SmartThings 서버 (MQTT, TLS)로 값을 보냄. 블루투스를 뺀 SmartThings Device SDK 2.4.2. 동작 설명의 기준은 `firmware/lib/st_cloud/st_cloud.h`·`lib/st_port/st_port.h` 머리 설명.
+
+만족: 새 요구사항 (사용자 확인 전) · 어긋남: REQ-SYS-04 (직결일 때만 예외, 문장 변경 사용자 확인 전) · 결정: DEC-NET-15 · 코드 `lib/st_cloud` (등록 값·보내기 규칙), `lib/st_port` (SDK port 층), `src/st/st_direct`, `src/app/st_port_glue`, `extlib/stdk24_nobt`·`extlib/tls_dynbuf` (합침 4a5a745, 0.5.0 9143334)
+
+- 빌드: 직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)
+  - 크기: 앱 bin +261 KB (앱 칸 86.4%, 2026-12-28 [측정](../measurements/2026-12-28-st-sdk24-capacity.md))
+- 등록: 기기에서 BLE·SoftAP 등록 없음. PC 도구 `firmware/tools/st_register.py` (keys·register·install, 삼성 manual_onboarding과 같은 API·순서) → 시리얼 `st set`으로 기기에. 안내 [docs/st-direct-setup.md](../st-direct-setup.md)
+  - 등록 값 9칸 (`stc::Cred`): NVS `aqst`/`cred_e`에 AES-256-GCM (DES-SEC-02의 secure_store, 설정과 다른 AAD). 코드·저장소·빌드 플래그에 없음. 개인키는 화면·로그·API·`st show`에 안 나옴
+  - 지우기 `st clear confirm` (SDK 이름공간 `stdk`도), 공장 초기화 때도 지움
+- 보내는 값 (`stc::Publisher`): 허브 드라이버 (DES-ST-05)와 같은 표준 항목 CO2·CO·PM1·PM2.5 (+ dustSensor의 PM2.5 칸)·PM10·HCHO (ppm, 표준 capability에 ppb 없음)·온도·습도 + 커스텀 VOC·NOx 지수·센서 상태 글 (`sensorStatus.summary`, 드라이버와 같은 글)
+  - 커스텀은 표준 항목과 따로 보냄 (프로필에 없으면 서버가 메시지를 통째로 거절할 수 있어서)
+  - 바뀐 값만 (반올림 단위 `itemStep`), 항목마다 최소 60초, 60초 창에 최대 40개 (SDK 제한 분당 50 안)
+  - 값이 없거나 센서가 없음·무시·예열·오류면 안 보냄 (0으로 채우지 않음). 빵판의 CO 빈칸은 그대로 (사용자 2026-12-29 "그대로 두기")
+- 우리 쪽이 주인 (`lib/st_port`): Wi-Fi는 우리 net이 켜고 끔 (SDK는 상태·MAC·RSSI만 읽음), SDK 저장 이름공간은 따로·비밀값 평문 없음, 재부팅은 SDK가 요청만 하고 loop가 우리 경로로. 시각은 DES-NET-14
+- 점검 기록 (0.5.1 92ebda2, 사용자 2026-12-31 "직결 끊김도 기록하게 추가해줘"): 종류 `direct`, 바뀔 때만 한 줄 (SDK 재시도마다 남기지 않음, `evlog::DirectWatch`): 끊김 · 연결 (다시 연결이면 끊겨 있던 초) · 앱에서 기기 삭제됨 · 시작 실패. 시험 test_evlog·test_ui, 기기 확인 전
+- 끊기: SDK에 연결만 끊는 함수가 없음 (`st_conn_cleanup`은 서버의 기기 카드까지 지움) → 보내기만 멈추고 실제 끊김은 다음 재부팅
+- 메모리: TLS 레코드 버퍼를 필요할 때만 (9b66926): 평소 수신 29 B·송신 335 B, 레코드 머리로 길이를 읽어 그만큼 잡고 다 쓰면 놓음, 핸드셰이크 검증 뒤 CA·서버 인증서를 놓음. 인증서 검증 필수·호스트 이름 확인은 SDK 그대로
+  - 직결 몫 연결 뒤 65 → 22KB, 직결 중 남는 힙 75.2KB, 접속 순간 최저 44.2KB ([측정](../measurements/2026-12-29-memory-by-module.md)). 시작 조건 8비트 힙 60KB·최대 블록 20KB (`st_mode::heapEnough`, 실측 전 추정)
+- 시험: test_st_cloud, test_st_port, `extlib/tls_dynbuf` PC 시험 (mbedTLS 2.28.7 + 로컬 TLS 서버), `tools/test_st_register.py` (가짜 서버·시리얼)
+- 기기 부분 확인: 실험판 0.4.2-b813 두 기기 직결 18.3시간, 서버에 값이 안 온 가장 긴 시간 77초·67초 (PC USB 전원으로 재시작 2번씩, 스스로 재연결), 센서 통신 오류 0, 메모리 누수 없음. Wi-Fi 72초 끊김 → 돌아온 뒤 약 60초에 서버에 값, 재부팅 없음 ([측정](../measurements/2026-12-30-st-direct-overnight.md)). 0.5.0-9143 두 기기 OTA 확정 (SW PM 전달)
+  - 확인 안 함: 공유기 자체를 껐다 켠 재연결, 여러 날
+
+### DES-NET-13 스마트싱스 연결 방식 — 구현 (0.5.0, 실물 부분 확인)
+
+허브와 직결 중 어느 길로 보낼지 고름. 기준 `firmware/lib/st_mode/st_select.h` 머리 설명.
+
+만족: 새 요구사항 (사용자 확인 전), REQ-NET-19 · 결정: DEC-NET-16 · 코드 `lib/st_mode` (`Selector`), `src/app/st_mode_ctl`·`st_mode_glue`, `lib/settings` (`ui.st_mode`·`ui.st_direct_enabled`), `lib/ui/st_view.h`, `src/display/screen_st.cpp` (8c9f281·0049ee9·08377e2·1007f2d, 고침 6d41b9a)
+
+- 설정: 연결 방식 `ui.st_mode` 자동 (기본)·허브·직결, 직결 켬/끔 `ui.st_direct_enabled` (기본 켬). 개발자 메뉴에서만, API 없음. SDK 없는 빌드는 무엇을 골랐든 허브만 (`cfg::hubActive`)
+- 허브: 지금과 같음, 직결 시작 안 함
+- 직결: 허브 길 끔 (push·구독·허브 요청 거부, `hub_enabled` 저장값은 그대로). 등록 값·Wi-Fi가 있으면 시작 (시각은 시작 조건 아님, DES-NET-14)
+- 자동: 허브 우선
+  - Wi-Fi가 이어진 채 허브 폴링이 10분 (`kAutoQuietMs`) 없으면 직결 시작. 허브 API는 계속 받음
+  - 직결 중 허브 폴링이 5분 (`kAutoBackMs`, 폴링 사이 6분 `kPollGapMs` 안) 이어지면 허브로, 직결은 보내기만 멈춤
+  - 등록 값이 없으면 시도 안 함 → 허브만 쓰는 예전과 같음. 자동 재부팅 없음 (VOC 학습·기록 보호)
+- 시작 안 함: 직결 끔 (직결 + 끔 = 아무 데도 안 보냄, 자동 + 끔 = 허브만), 새 펌웨어 확인 전 (DES-NET-10), 8비트 힙 부족. 시작 실패·메모리 부족은 30초부터 두 배씩 30분까지 다시
+- 화면: 개발자 메뉴 › 통신 › 연결 방식·API 토큰, 일반 메뉴 허브 연결 줄 이름이 방식 따라 바뀜, 직결 상태 화면, 상태바 구름 아이콘 (UI_DESIGN '스마트싱스 연결 방식'). 상태는 `app::stStatus()` 한 벌
+- 시험: test_st_mode (왔다 갔다 막기, 직결 끔, 확인 전 시작 안 함 등)
+- 고침 (6d41b9a): 자동이 허브가 정상인데 직결로 넘어가던 것 (폴링 시각이 loop의 now보다 늦으면 지난 시간이 거꾸로 됨)
+- 기기 부분 확인 (2026-12-30, 두 기기, 자동으로 바꾸고 재부팅): 30초 안에 허브 연결, 17분 50초 허브 유지, 직결 시작 0번 ([측정](../measurements/2026-12-30-st-direct-overnight.md))
+  - 확인 안 함: 허브가 없어졌을 때 10분 뒤 직결로, 허브가 돌아오면 되돌아감
+
+### DES-NET-14 직결 시각 — 구현 (0.5.0, 실물 부분 확인)
+
+허브 시각이 없는 직결에서 시각을 얻는 순서. 기준 `firmware/lib/st_ntp/st_ntp.h` 머리 설명.
+
+만족: REQ-NET-23 · 어긋남: REQ-NET-16·REQ-SYS-04 (인터넷 NTP 안 씀 → 직결일 때만 예외, 문장 변경 사용자 확인 전) · 결정: DEC-NET-17, DEC-NET-02 보충, DEC-NET-14 보충 · 코드 `lib/st_ntp` (`Plan`, 응답 검사), `src/app/st_ntp_ctl`, `lib/st_port` (서버 시각·일부러 오래된 시각), `net::ClockKeeper` (`fromNtp`, 출처 `Cloud`·`Ntp`) (f4d5b9c·02a2470·b813b56)
+
+1. NTP: 직결을 쓰는 동안만 (`Selector::directWanted` + Wi-Fi)
+   - 직결 시작 직전 한 번 (응답을 기다림) + 그 뒤 12시간마다, 시계 밀림을 배우는 동안은 1시간마다. 연결은 그대로 시계만. 실패하면 5분부터 두 배씩 6시간까지
+   - 서버 time.kriss.re.kr → pool.ntp.org, 서버당 1.5초, 따로 태스크 (loop 안 멈춤)
+   - 응답 검사: 모드 4·VN 3/4·stratum 1~15·LI 3 아님·보낸 nonce와 맞음·빌드 날짜 뒤 20년 안 (2036년 넘김 처리)
+   - 직결 빌드에서만 (`AQ_ST_NTP`). 평소 빌드에는 NTP 코드·서버 이름이 없음
+2. NTP가 안 되고 시각이 확정이 아니면: 부팅마다 한 번 일부러 오래된 시각 (아는 시각 − 7일)을 SDK에만 보여 줘 서버가 `expired.jwt` + 현재 시각을 주게 함. 우리 시계·화면은 안 바꿈, 3분 안에 답이 없으면 거둠
+   - 서버 시각은 접속 시도마다 한 번만 받음 (빌드 날짜 뒤 20년 안만). 같은 시도에서 또 오면 안 받고 '오류', SDK 재시도 간격을 따름
+3. 둘 다 안 되면 저장된 추정 시각으로 접속 (화면 '추정'). 시각이 없어도 직결은 시작
+
+- 우선순위: 허브 > NTP·서버 > 추정 (`net::ClockKeeper`). 점검 기록 '시각 맞춤' arg 3 = 서버, 4 = NTP
+- 시계 밀림: NTP 표본으로도 배움 (DES-NET-11 보충)
+- 시험: test_st_ntp, test_st_port, test_clock_drift
+- 기기 부분 확인 (실험판 0.4.2-b813, 2026-12-29~30): 직결로 밤샘, 손 케이스가 NTP로 시계 밀림을 새로 배움 (−12.7 ppm), 빵판 −7.9 ppm 유지 ([측정](../measurements/2026-12-30-st-direct-overnight.md))
+  - 확인 안 함: 여러 날 시각 정확도
 
 ## 7. 보안 (SEC)
 

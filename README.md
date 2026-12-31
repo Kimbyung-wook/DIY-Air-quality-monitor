@@ -4,6 +4,7 @@ CO, CO2, PM1/2.5/4/10, VOC·NOx 지수, HCHO, 온습도를 재서 집 안 LAN으
 
 - 자체 펌웨어 (PlatformIO + Arduino, ESPHome 안 씀) + 자체 **SmartThings Edge 드라이버** (Lua, LAN)
 - 클라우드·인터넷 서비스 없음. 시각도 허브에서 받음 (NTP 안 씀)
+  - 예외: 직결 빌드 (0.5.0)는 허브 없이 SmartThings 서버로 직접 보낼 수 있고, 직결일 때만 인터넷 시각 (NTP)을 씀 ([직결 안내](docs/st-direct-setup.md))
 - 전원은 USB 5V 유선만[^power], 화면은 2.4" 터치 TFT, 입력은 터치만[^input]
 - 요구사항·설계·결정의 기준은 [docs/spec/](docs/spec/README.md). 이 문서는 입구 요약
 
@@ -76,6 +77,7 @@ flowchart LR
 | `esp32_i2cscan` | I2C 주소 확인 |
 | `esp32_tfttest` | 화면 판별·터치 확인 |
 | `esp32_st7789` · `esp32_st7789_ota` · `esp32_st7789_tfttest` | 위 셋의 이번 화면 (ST7789) 판: 칩 고정 + 색 반전 뒤집기, 기기 `aqmon-2d70`[^st7789] |
+| `esp32_st24_nobt_ota` · `esp32_st24_nobt_st7789_ota` | 스마트싱스 직결 판 (허브 없이 SmartThings 서버로, 블루투스 없는 SDK 2.4.2), 이전 화면·이번 화면. 연결 방식은 개발자 메뉴 (자동·허브·직결), 등록은 PC 도구 ([안내](docs/st-direct-setup.md)) |
 | `native` | 하드웨어 없는 단위 테스트 (`pio test -e native`) |
 | `render` | 실제 화면 코드(`src/display`)를 PC에서 그려 색·모양 검사 + PNG 저장 (`pio test -e render` → `firmware/.pio/render/`, 모음 `all.png`) |
 
@@ -86,6 +88,7 @@ flowchart LR
 
 - Edge 드라이버 시험·등록·허브 설치·앱 추가: [docs/edge/install.md](docs/edge/install.md)
 - capability 단위: [docs/edge/capabilities.md](docs/edge/capabilities.md)
+- 허브 없이 직결 (직결 빌드만): [docs/st-direct-setup.md](docs/st-direct-setup.md)
 
 ## 진행 상황 (2026-12-25)
 
