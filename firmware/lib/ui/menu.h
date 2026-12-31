@@ -347,7 +347,7 @@ class Menu {
   Action onTap(int x, int y);
   Action onAdjust(int x, int y, int mult);  // −/+ (탭 mult=1, 반복은 1 또는 10)
   Action onLongPress(int x, int y);
-  // 화면별 누름 (onTap이 page_로 고름)
+  // 화면별 누름 (onTap이 page_로 고름). 구현 파일은 menu.cpp 머리말
   bool tapBack();
   Action openItem(MenuItem item);
   Action tapMain(int x, int y);
