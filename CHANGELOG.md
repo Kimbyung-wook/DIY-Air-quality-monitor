@@ -12,7 +12,7 @@
 
 ## 미출시
 
-- [확인] 2026-12-31 점검 기록에 직결 연결·끊김 (0.5.1, 사용자 "직결 끊김도 기록하게 추가해줘"): 종류 direct (43), 끊김·연결 (끊겨 있던 초)·앱에서 기기 삭제됨·시작 실패, 바뀔 때만 한 줄. 기기 확인 전 — 문서 영향: UI_DESIGN.md, docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md (design.md DES-NET-12만 반영, 나머지 전) — 반영: ☐
+- [확인] 2026-12-31 점검 기록에 직결 연결·끊김 (0.5.1, 사용자 "직결 끊김도 기록하게 추가해줘"): 종류 direct (43), 끊김·연결 (끊겨 있던 초)·앱에서 기기 삭제됨·시작 실패, 바뀔 때만 한 줄. 기기 확인 전 — 문서 영향: UI_DESIGN.md, docs/spec/requirements.md, docs/spec/design.md, docs/spec/traceability.md (UI_DESIGN·design·traceability 반영, requirements.md REQ-DATA-13 항목은 사용자 확인 뒤) — 반영: ☐
 - [확인] 2026-12-31 스마트싱스 직결을 main에 합침, 버전 0.5.0 (사용자, 태그 전). 허브 없이 삼성 서버에 직접, 블루투스 없는 SDK 2.4.2, 개발자 메뉴 '연결 방식' (자동·허브·직결), 등록은 PC 도구. 함께: 16색 화면 버퍼, 커지는 암호화 버퍼, 화면 방향, 상태바 시각 크게, 인터넷 시각 (직결일 때만)·시계 밀림 학습. 직결은 별도 빌드 esp32_st24_nobt_ota·esp32_st24_nobt_st7789_ota — 문서 영향: docs/spec/requirements.md, docs/spec/design.md, docs/spec/decisions.md, docs/spec/traceability.md, README.md (design·decisions·traceability·README·UI_DESIGN 반영, requirements.md는 사용자 확인 뒤) — 반영: ☐
 - [확인] 2026-12-31 직결 기기 시험 (두 기기): 밤샘 18시간 끊김 없음, 자동 방식 허브 유지, Wi-Fi 72초 끊긴 뒤 약 60초에 재연결. 안 본 것: 허브가 없어졌을 때 자동 → 직결 (docs/measurements/2026-12-30-st-direct-overnight.md) — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md — 반영: ☑
 - [확인] 2026-12-29 버전 올리는 때 다시 고침: 기능 하나의 설계·검증 (시험, 필요하면 기기 확인)이 끝나면 바로 끝자리 +1 (~~main에 합칠 때마다~~, 사용자 "버전은 기능 설계 및 검증 후에 바로 올려줘."), 나머지 규칙 그대로 — 문서 영향: docs/spec/decisions.md#dec-sys-04, docs/releases.md#버전-규칙 — 반영: ☑

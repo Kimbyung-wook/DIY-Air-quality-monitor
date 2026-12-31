@@ -557,6 +557,7 @@
 - 들어올 때의 기록으로 고정해 보는 동안 자리가 튀지 않음. 다시 들어오거나 종류·정렬을 누르면 맨 위부터 새로 읽음
 - 맞는 기록이 없으면 "해당 기록 없음"
 - 화면은 24건씩만 받아 둠 (`ui::LogRowsRequest` → `ui::LogRows`, 문구는 `lib/ui/log_view`)
+- 직결 (0.5.1, 분류 기기, 사용자 2026-12-31 "직결 끊김도 기록하게 추가해줘", 기기 확인 전): "직결 끊김", "직결 연결 (N초 끊김)" (처음 연결은 "직결 연결"), "직결: 앱에서 기기 삭제됨", "직결 시작 실패". 상태가 바뀔 때만 한 줄 (SDK 재시도마다 안 남김)
 
 <table><tr><td align="center"><img src="docs/ui/clock.png" width="240" alt="시각 설정"><br><sub>시각 설정</sub></td><td align="center"><img src="docs/ui/clock_unknown.png" width="240" alt="시각 설정 (시각 모름)"><br><sub>시각 설정 (시각 모름)</sub></td><td align="center"><img src="docs/ui/menu_end_time_unknown.png" width="240" alt="메뉴 끝 (시각 모름)"><br><sub>메뉴 끝 (시각 모름)</sub></td></tr></table>
 
