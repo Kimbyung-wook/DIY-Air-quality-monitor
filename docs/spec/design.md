@@ -825,7 +825,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - 강제: `-DAQ_TFT_FORCE_*`
   - 색 보정: `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`
   - 화면 칩별 빌드 환경 (DEC-HW-26, 2026-12-23): `env:esp32*` = ILI9341 자동 판별, `env:esp32_st7789*` = ST7789 고정 + 반전 뒤집기 (칩 ID를 못 읽는 모듈, aqmon-2d70)
-  - 0.4.1 (0b3419a): RDDID 끝 두 바이트 0x8181 → ST7789, 색 반전 안 켬 (`lib/ui/panel_id` `isId8181`) → `env:esp32` 하나로 두 화면 판별. aqmon-2d70 시리얼 "판별 ST7789" 확인 (2026-12-29, 0.4.1-ac9b), 화면 눈 확인 전
+  - 0.4.1 (0b3419a): RDDID 끝 두 바이트 0x8181 → ST7789, 색 반전 안 켬 (`lib/ui/panel_id` `isId8181`) → `env:esp32` 하나로 두 화면 판별. aqmon-2d70 시리얼 "판별 ST7789" 확인 (2026-12-29, 0.4.1-ac9b), ~~화면 눈 확인 전~~ → 2026-12-31 같은 파일 `esp32_st24_nobt_ota` 0.5.1-92eb로 두 기기 `panel` ILI9341·ST7789, 화면 확인 (사용자 2026-12-31 "디스플레이 잘 나와 손케이스도  화면도 ST 칩으로 인식하네"). 앞으로 두 기기에 이 빌드 하나, `*_st7789*`는 예비 (DEC-HW-26 보충)
 - 방향: `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`)
   - 거꾸로면 `-DAQ_TFT_ROTATION=0`
   - 시리얼 `[tft]` 로그
@@ -1503,7 +1503,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 
 만족: REQ-NET-24, REQ-SYS-04 보충 (직결일 때만 예외, 2026-12-31) · 결정: DEC-NET-15 · 코드 `lib/st_cloud` (등록 값·보내기 규칙), `lib/st_port` (SDK port 층), `src/st/st_direct`, `src/app/st_port_glue`, `extlib/stdk24_nobt`·`extlib/tls_dynbuf` (합침 4a5a745, 0.5.0 9143334)
 
-- 빌드: 직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)
+- 빌드: 직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 2026-12-31부터 두 기기 모두 `esp32_st24_nobt_ota` 하나 (화면 칩 자동 판별, 손 케이스는 `--upload-port aqmon-2d70.local`), `_st7789_ota`는 예비 (DEC-HW-26 보충). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)
   - 크기: 앱 bin +261 KB (앱 칸 86.4%, 2026-12-28 [측정](../measurements/2026-12-28-st-sdk24-capacity.md))
 - 등록: 기기에서 BLE·SoftAP 등록 없음. PC 도구 `firmware/tools/st_register.py` (keys·register·install, 삼성 manual_onboarding과 같은 API·순서) → 시리얼 `st set`으로 기기에. 안내 [docs/st-direct-setup.md](../st-direct-setup.md)
   - 등록 값 9칸 (`stc::Cred`): NVS `aqst`/`cred_e`에 AES-256-GCM (DES-SEC-02의 secure_store, 설정과 다른 AAD). 코드·저장소·빌드 플래그에 없음. 개인키는 화면·로그·API·`st show`에 안 나옴
