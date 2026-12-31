@@ -194,6 +194,16 @@ void Sen68Driver::extraDone(uint32_t now) {
 void Sen68Driver::poll(uint32_t now) {
   if (op_pending_ && step_ == kIdle) beginOp(now);  // 측정 한 주기가 끝나면 바로 (kIdle의 1초 대기를 기다리지 않음)
   if (!due(now)) return;
+  if (step_ <= kSerialRead) return pollIdent(now);
+  if (step_ <= kStarted) return pollStart(now);
+  if (step_ <= kOffsetDone) return pollMeasure(now);
+  if (step_ <= kVocStateRead) return pollExtra(now);
+  if (step_ <= kResetWait) return pollOp(now);
+  pollPause(now);
+}
+
+// 초기화 1: 제품명·시리얼
+void Sen68Driver::pollIdent(uint32_t now) {
   Xfer x;
   switch (step_) {
     case kName:
@@ -214,6 +224,13 @@ void Sen68Driver::poll(uint32_t now) {
       if (x != Xfer::Ok) return count(x), failInit(now);
       step_ = kOffset;
       return;
+    default: return;
+  }
+}
+
+// 초기화 2: 온도 오프셋 → 이미 측정 중인지 묻기 → 측정 시작 → 예열
+void Sen68Driver::pollStart(uint32_t now) {
+  switch (step_) {
     case kOffset:
       if (!sendOffset()) return count(Xfer::Nack), failInit(now);
       step_ = kProbe;
@@ -261,6 +278,14 @@ void Sen68Driver::poll(uint32_t now) {
       enter(State::Warmup);
       step_ = kIdle;
       return waitMs(now, kFirstDataMs);
+    default: return;
+  }
+}
+
+// 측정: data timeout, 오프셋 바꿈, 상태 레지스터(10초마다), 준비 확인 → 값 읽기
+void Sen68Driver::pollMeasure(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     case kIdle:
       if (timeReached(now, last_data_ms_ + kDataTimeoutMs)) {
         countTimeout();
@@ -300,6 +325,30 @@ void Sen68Driver::poll(uint32_t now) {
       return waitMs(now, kCmdWaitMs);
     case kValuesRead:
       return readValues(now);
+    case kStatusRead: {
+      uint16_t w[2];
+      x = readWords(bus_, kAddr, w, 2);
+      if (x != Xfer::Ok) return measureFail(now, x);
+      out_.sen68_status = (static_cast<uint32_t>(w[0]) << 16) | w[1];
+      status_known_ = true;
+      next_status_ms_ = now + kStatusEveryMs;
+      if (out_.sen68_status & kStatusErrorMask) {
+        last_fail_ = FailKind::Status;  // 오류 원인 = 상태 레지스터
+        enter(State::Error, /*clear_values=*/false);  // 값은 유지 (센서 자체가 알린 오류)
+      } else if (state_ == State::Error) {
+        enter(State::Warmup);  // 다음 값 읽기에서 Ok로
+      }
+      step_ = kIdle;
+      return;
+    }
+    default: return;
+  }
+}
+
+// 측정값 다음 기록용 읽기 (원시값·VOC 알고리즘 상태)
+void Sen68Driver::pollExtra(uint32_t now) {
+  Xfer x;
+  switch (step_) {
     // 기록용 읽기 (사용자 2026-12-25): 실패는 count만 (통신 통계에 보이게), failRun·상태 변경·복구 요청 없음
     case kRaw:
       if (!sendCommand(bus_, kAddr, kCmdReadRaw)) return count(Xfer::Nack), extraDone(now);
@@ -338,6 +387,13 @@ void Sen68Driver::poll(uint32_t now) {
       }
       return extraDone(now);
     }
+    default: return;
+  }
+}
+
+// 동작: 팬 청소 (stop → 세정 → 시작)·재부팅 (stop → device_reset → 초기화 처음부터)
+void Sen68Driver::pollOp(uint32_t now) {
+  switch (step_) {
     case kCleanStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
       fails_ = 0;
@@ -369,6 +425,13 @@ void Sen68Driver::poll(uint32_t now) {
     case kResetWait:
       step_ = kName;  // 초기화 순서 처음부터 (op_ = Reset 유지 → kStarted에서 Done)
       return;
+    default: return;
+  }
+}
+
+// 원격 제어 멈춤: stop → 대기 → 시작 (팬 세정 뒤와 같은 예열)
+void Sen68Driver::pollPause(uint32_t now) {
+  switch (step_) {
     case kPauseStop:
       if (!sendCommand(bus_, kAddr, kCmdStop)) return cleanFail(now, Xfer::Nack);
       fails_ = 0;
@@ -386,22 +449,7 @@ void Sen68Driver::poll(uint32_t now) {
       after_clean_ = true;  // 팬 세정 뒤와 같은 예열 (PM 30초, 가스 알고리즘 상태 유지)
       step_ = kStarted;
       return waitMs(now, kStartWaitMs);
-    case kStatusRead: {
-      uint16_t w[2];
-      x = readWords(bus_, kAddr, w, 2);
-      if (x != Xfer::Ok) return measureFail(now, x);
-      out_.sen68_status = (static_cast<uint32_t>(w[0]) << 16) | w[1];
-      status_known_ = true;
-      next_status_ms_ = now + kStatusEveryMs;
-      if (out_.sen68_status & kStatusErrorMask) {
-        last_fail_ = FailKind::Status;  // 오류 원인 = 상태 레지스터
-        enter(State::Error, /*clear_values=*/false);  // 값은 유지 (센서 자체가 알린 오류)
-      } else if (state_ == State::Error) {
-        enter(State::Warmup);  // 다음 값 읽기에서 Ok로
-      }
-      step_ = kIdle;
-      return;
-    }
+    default: return;
   }
 }
 

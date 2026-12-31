@@ -117,6 +117,110 @@ const ui::LogRows* logRowsFor(uint32_t now) {
   return &g_log_rows;
 }
 
+// 그리기 전에 메뉴가 알아야 할 것: 원격 제어·직결·Wi-Fi 설정 모드·센서 기능·허브 연결 창
+void syncMenu(uint32_t now) {
+  uint32_t remote_left[remote::kHoldCount] = {};
+  for (int i = 0; i < remote::kHoldCount; ++i) remote_left[i] = remoteHoldLeftS(static_cast<remote::Hold>(i), now);
+  if (part::menu().setRemote(bridge::remoteViewOf(remoteActiveMask(), remote_left, remoteScreen() == 1))) g_dirty = true;
+  if (part::menu().setStDirect(cfg::kStSdkBuilt, stStatus())) g_dirty = true;  // 스마트싱스 연결 방식 (사용자 2026-12-28)
+  part::menu().setWifiSetupActive(netio::status().ap_active);
+  if (part::menu().setFunctions(part::hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
+  if (part::menu().page() == ui::Page::FnSht45Heat) updateHeatFallback();
+  part::menu().setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
+  // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
+  if (part::menu().page() != ui::Page::Token) netio::closePairing();
+}
+
+// 화면 칩을 바꾸고 재부팅한 뒤: 확인 화면을 띄우고 [유지]나 되돌림까지 화면을 켜 둠 (0.4.2)
+void holdPanelConfirm(uint32_t now) {
+  part::menu().setPanelLocked(tftPanelLocked(), tftInvertLocked());
+  const bool panel_wait = tftConfirmWaiting();
+  if (panel_wait) part::screenPower().onUserInput(now);
+  if (part::menu().setPanelConfirm(panel_wait ? static_cast<int>(tftConfirmLeftS(now)) : 0)) g_dirty = true;
+}
+
+// OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐). true = 아직 보여 주는 중
+bool otaFailShowing(uint32_t now) {
+  if (!g_ota_fail_hold) return false;
+  if (now - g_ota_fail_ms < kOtaFailHoldMs) return true;
+  g_ota_fail_hold = false;
+  g_backlight = -1;  // 밝기를 설정 값으로 다시 보냄
+  g_dirty = true;
+  return false;
+}
+
+void panelOff() {
+  if (g_panel_awake) {
+    part::menu().onScreenOff();
+    setBacklight(0);  // 끌 때는 백라이트 먼저
+    part::lcd().sleep();
+    g_panel_awake = false;
+    g_ramp.panelOff();
+  }
+}
+
+void panelOn() {
+  if (g_panel_awake) return;
+  // 켤 때: 백라이트 0인 채로 깨우고 새 화면을 보낸 뒤 120ms 기다렸다 서서히 (g_ramp, 번쩍임 없게)
+  setBacklight(0);
+  part::lcd().wakeup();
+  g_panel_awake = true;
+  g_ramp.panelWoken();
+  g_dirty = true;  // 켜지자마자 새로 그림
+}
+
+// 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
+void applyBrightness(const cfg::Config& conf, const ui::SleepSchedule& sched, bool sleeping, uint32_t now) {
+  int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
+  if (remoteBrightnessPct() >= 0) pct = remoteBrightnessPct();  // 원격 제어 brightness (0.4.2, 저장 안 함)
+  const uint8_t duty = static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8));
+  setBacklight(g_ramp.level(now, duty));  // 켜는 중이면 0 → 서서히, 다 켜졌으면 설정 밝기
+  g_ramp.settle(now);
+}
+
+// 기기 정보 화면의 값
+void fillInfo(const cfg::Config& conf) {
+  g_info.reset_reason = net::resetReasonKey(part::boot().reason);
+  g_info.boot_count = part::boot().boot_count;
+  g_info.brownout_count = part::boot().brownout_count;
+  g_info.tz_offset_min = conf.tz_offset_min;
+  const sensors::FanCleanInfo f = part::hub().fanClean();
+  g_info.fan_known = true;
+  g_info.fan_ever = f.ever;
+  g_info.fan_running = f.running;
+  g_info.fan_since_s = f.since_s;
+  g_info.fan_days = f.days;
+  g_info.ota_previous = otaRecord().previous;
+  g_info.ota_reverted = otaRecord().reverted;
+}
+
+// 화면 전체를 그려 LCD로 보냄. force = 스냅샷도 새로
+void drawFrame(const cfg::Config& conf, uint32_t now, bool force) {
+  ui::Snapshot s;
+  screenSnapshot(refreshSnapshot(now, force), &s);
+  fillInfo(conf);
+  if (g_canvas_ok && recorder() != nullptr) {
+    screen::PageContext ctx{&s,     &part::menu(), recorder(), &levels(), conf.token[0] ? conf.token : nullptr,
+                            &i2cView(), &g_info, inputTouchView(now)};
+    ctx.pair_seconds = netio::status().pair_seconds_left;
+    ctx.pair_done = netio::status().pair_done;
+    ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
+    ctx.beat = beatView(now);
+    ctx.voltage = &part::volts();
+    static float offset_raw[ui::kOffsetItems];
+    bridge::offsetRawView(uncorrected(), s, offset_raw);  // 보정 편집 화면의 센서 값
+    ctx.offset_raw = offset_raw;
+    ctx.log_rows = logRowsFor(now);
+    ctx.revert_notice = g_revert_notice;
+    i2cView().khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
+    const uint32_t t0 = micros();
+    screen::drawPage(part::canvas(), ctx);
+    const uint32_t t1 = micros();
+    part::canvas().pushSprite(0, 0);
+    if (part::menu().onGraphPage()) logGraphFrame(now, t1 - t0, micros() - t1);
+  }
+}
+
 }  // namespace
 
 void screenBegin() {
@@ -170,61 +274,22 @@ void screenOta(netio::OtaEvent ev, int percent, int error) {
 }
 
 void screenUpdate(uint32_t now) {
-  uint32_t remote_left[remote::kHoldCount] = {};
-  for (int i = 0; i < remote::kHoldCount; ++i) remote_left[i] = remoteHoldLeftS(static_cast<remote::Hold>(i), now);
-  if (part::menu().setRemote(bridge::remoteViewOf(remoteActiveMask(), remote_left, remoteScreen() == 1))) g_dirty = true;
-  if (part::menu().setStDirect(cfg::kStSdkBuilt, stStatus())) g_dirty = true;  // 스마트싱스 연결 방식 (사용자 2026-12-28)
-  part::menu().setWifiSetupActive(netio::status().ap_active);
-  if (part::menu().setFunctions(part::hub().functionsView(now))) g_dirty = true;  // 센서 기능 화면 (0.4.1)
-  if (part::menu().page() == ui::Page::FnSht45Heat) updateHeatFallback();
-  part::menu().setPairingActive(netio::status().pair_seconds_left > 0);  // 허브 연결 창 열린 토큰 화면은 메인 복귀 안 함 (B1)
-  // 허브 연결 창은 토큰 화면에서만 (화면이 꺼지면 메인으로 가므로 같이 닫힘, DEC-SEC-06)
-  if (part::menu().page() != ui::Page::Token) netio::closePairing();
+  syncMenu(now);
   // 취침 모드 (REQ-UI-38·39): 허브 시각을 알 때만. 취침 중에는 항상 켜기 무시, 밝기는 취침 밝기
   const cfg::Config& conf = part::settings().config();
   const ui::SleepSchedule sched = ui::sleepScheduleOf(conf.ui);
   const bool sleeping = ui::inSleepWindow(sched, netio::epochNow(), conf.tz_offset_min);
-  // 화면 칩을 바꾸고 재부팅한 뒤: 확인 화면을 띄우고 [유지]나 되돌림까지 화면을 켜 둠 (0.4.2)
-  part::menu().setPanelLocked(tftPanelLocked(), tftInvertLocked());
-  const bool panel_wait = tftConfirmWaiting();
-  if (panel_wait) part::screenPower().onUserInput(now);
-  if (part::menu().setPanelConfirm(panel_wait ? static_cast<int>(tftConfirmLeftS(now)) : 0)) g_dirty = true;
+  holdPanelConfirm(now);
   part::screenPower().update(now, sleeping);
-
-  // OTA 실패 상자를 잠깐 보여 줌 (B10). 그동안 끄기·다시 그리기 안 함, 지나면 원래 화면 (꺼질 때면 꺼짐)
-  if (g_ota_fail_hold) {
-    if (now - g_ota_fail_ms < kOtaFailHoldMs) return;
-    g_ota_fail_hold = false;
-    g_backlight = -1;  // 밝기를 설정 값으로 다시 보냄
-    g_dirty = true;
-  }
+  if (otaFailShowing(now)) return;
 
   // 원격 제어 screen_off (0.4.2): 정해진 시간 동안 패널·백라이트 끔 (화면을 누르면 끝)
   if (!part::screenPower().isOn() || remoteScreen() == 0) {
-    if (g_panel_awake) {
-      part::menu().onScreenOff();
-      setBacklight(0);  // 끌 때는 백라이트 먼저
-      part::lcd().sleep();
-      g_panel_awake = false;
-      g_ramp.panelOff();
-    }
+    panelOff();
     return;
   }
-  if (!g_panel_awake) {
-    // 켤 때: 백라이트 0인 채로 깨우고 새 화면을 보낸 뒤 120ms 기다렸다 서서히 (g_ramp, 번쩍임 없게)
-    setBacklight(0);
-    part::lcd().wakeup();
-    g_panel_awake = true;
-    g_ramp.panelWoken();
-    g_dirty = true;  // 켜지자마자 새로 그림
-  }
-
-  // 밝기: 메뉴 › 화면의 값, 취침 중이면 취침 밝기 (조도 센서 없음). 3.3V 고정 배선이면 아무 일 없음
-  int pct = ui::effectiveBrightnessPct(conf.ui.brightness_pct, sched, sleeping);
-  if (remoteBrightnessPct() >= 0) pct = remoteBrightnessPct();  // 원격 제어 brightness (0.4.2, 저장 안 함)
-  const uint8_t duty = static_cast<uint8_t>(ui::brightnessToDuty(pct / 100.0f, 8));
-  setBacklight(g_ramp.level(now, duty));  // 켜는 중이면 0 → 서서히, 다 켜졌으면 설정 밝기
-  g_ramp.settle(now);
+  panelOn();
+  applyBrightness(conf, sched, sleeping, now);
 
   const uint32_t interval = inputPressed() ? kPressedRedrawMs : kRedrawMs;
   if (g_dirty || now - g_last_draw_ms >= interval) {
@@ -232,40 +297,7 @@ void screenUpdate(uint32_t now) {
     const bool force = g_dirty && !inputPressed();
     g_dirty = false;
     g_last_draw_ms = now;
-    ui::Snapshot s;
-    screenSnapshot(refreshSnapshot(now, force), &s);
-    g_info.reset_reason = net::resetReasonKey(part::boot().reason);
-    g_info.boot_count = part::boot().boot_count;
-    g_info.brownout_count = part::boot().brownout_count;
-    g_info.tz_offset_min = conf.tz_offset_min;
-    const sensors::FanCleanInfo f = part::hub().fanClean();
-    g_info.fan_known = true;
-    g_info.fan_ever = f.ever;
-    g_info.fan_running = f.running;
-    g_info.fan_since_s = f.since_s;
-    g_info.fan_days = f.days;
-    g_info.ota_previous = otaRecord().previous;
-    g_info.ota_reverted = otaRecord().reverted;
-    if (g_canvas_ok && recorder() != nullptr) {
-      screen::PageContext ctx{&s,     &part::menu(), recorder(), &levels(), conf.token[0] ? conf.token : nullptr,
-                              &i2cView(), &g_info, inputTouchView(now)};
-      ctx.pair_seconds = netio::status().pair_seconds_left;
-      ctx.pair_done = netio::status().pair_done;
-      ctx.hub_registered = conf.hub_host[0] != '\0';  // 허브 연결 메뉴 "설정 필요" 판정 (구독 주소 저장됨)
-      ctx.beat = beatView(now);
-      ctx.voltage = &part::volts();
-      static float offset_raw[ui::kOffsetItems];
-      bridge::offsetRawView(uncorrected(), s, offset_raw);  // 보정 편집 화면의 센서 값
-      ctx.offset_raw = offset_raw;
-      ctx.log_rows = logRowsFor(now);
-      ctx.revert_notice = g_revert_notice;
-      i2cView().khz = static_cast<uint16_t>(sensors::i2cHz() / 1000);  // I2C 상태/설정 고른 속도
-      const uint32_t t0 = micros();
-      screen::drawPage(part::canvas(), ctx);
-      const uint32_t t1 = micros();
-      part::canvas().pushSprite(0, 0);
-      if (part::menu().onGraphPage()) logGraphFrame(now, t1 - t0, micros() - t1);
-    }
+    drawFrame(conf, now, force);
     g_ramp.framePushed(millis());  // 깨운 뒤 첫 화면을 보냄 → 이제부터 안정 시간 (버퍼가 없어도 백라이트는 켬)
   } else if (g_canvas_ok) {
     // 전체 그리기 사이: 값 갱신 점만 (상태가 바뀐 점만 LCD에 바로, 사용자 2026-12-25)

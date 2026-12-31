@@ -142,6 +142,7 @@ static const uint32_t kFlushGapMs = 10000;                          // 플래시
 static const uint32_t kAliveEveryMs = 10 * 60 * 1000ul;             // 마지막 동작 시각 저장 간격
 static const int kPending = 16;                                     // RAM에 모아 두는 줄 (약 0.6KB)
 static const uint32_t kHeapStep = 4096;
+static const size_t kChunk = 16;                                    // 파일 읽기 버퍼 16줄 = 512B (스택, 저장·읽기 공용)
 
 class Logger {
  public:
