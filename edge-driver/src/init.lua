@@ -1,22 +1,25 @@
--- DIY 공기질 측정기 (ESP32-S3) SmartThings Edge LAN 드라이버
+-- DIY 공기질 측정기 (ESP32) SmartThings Edge LAN 드라이버
 -- 기준: docs/spec/design.md DES-ST-01~04 (REQ-ST-01~14), docs/edge/
 --   검색: mDNS _aqmon._tcp (실패 시 preference IP)
 --   폴링: GET /api/status (기본 30초)
 --   이벤트: 허브에 TCP 서버를 열고 POST /api/subscribe {host, port} 등록 → ESP32가 POST /push
 --   허브 연결(페어링): 토큰 preference가 비었고 받은 토큰도 없으면 폴링마다(최소 15초 간격) POST /api/pair
 --     → 측정기에서 [허브 연결] 2초로 연 2분 창 안이면 토큰을 받아 저장 (REQ-ST-15~17, DEC-SEC-06)
+-- 이 파일은 이벤트 연결과 조립만. 나머지는 src/aq/ (서로 물지 않는 순서):
+--   store → emit, subscription → pairing → poll → init
 
 local capabilities = require "st.capabilities"
 local Driver = require "st.driver"
 local log = require "log"
 
 local convert = require "aq.convert"
-local custom = require "aq.custom"
 local client = require "aq.client"
 local push_server = require "aq.push_server"
 local discovery = require "aq.discovery"
-local refresh = require "aq.refresh"
-local presence = require "aq.presence"
+local store = require "aq.store"
+local emit = require "aq.emit"
+
+local F = store.F
 
 local OFFLINE_AFTER_FAILS = 3          -- 연속 실패 몇 번이면 오프라인
 local RESOLVE_AFTER_FAILS = 2          -- 연속 실패 몇 번이면 mDNS로 IP 다시 찾기
@@ -29,129 +32,6 @@ local PAIR_MIN_GAP_S = 15
 local FORCE_RESUB_GAP_S = 60
 local PAIR_BACKOFF_LOCKED_S = 60       -- 429 (오답 제한 잠김)
 local PAIR_BACKOFF_UNSUPPORTED_S = 3600 -- 404·405: /api/pair가 없는 예전 펌웨어. 1시간 뒤 다시 확인
--- 숨김 프로필 바꾸기 요청을 같은 내용으로 다시 보내는 간격 (안 바뀌었으면 실패로 보고 다시, aq.presence)
-local PROFILE_RETRY_S = 600
-
--- 필드 이름
-local F = {
-  IP = "aq_ip", PORT = "aq_port",
-  CHECKED = "aq_checked_addr",         -- /api/info로 장비 ID를 확인한 "ip:port" (바뀌면 다시 확인)
-  TIMER = "aq_timer", FAILS = "aq_fails",
-  SUB_KEY = "aq_sub_key", SUB_AT = "aq_sub_at",
-  PAIRED = "aq_paired_token",          -- /api/pair로 받은 토큰 (persist, REQ-ST-16)
-  PAIR_NEXT = "aq_pair_next",          -- 다음 허브 연결 시도 가능 시각 (os.time)
-  PAIR_NOTED = "aq_pair_noted",        -- 예전 펌웨어 안내 로그를 이미 남김
-  UPTIME = "aq_uptime",                -- 지난 폴링의 장치 uptime_s (줄면 재시작)
-  FORCE_AT = "aq_force_sub_at",        -- 마지막 강제 재구독 시각
-  LAST_EV = "aq_last_ev",              -- capability·속성별 마지막 값·변화 시각 (aq.refresh, 메모리만)
-  MISSING = "aq_missing",              -- 묶음별 null 시작 시각 (aq.presence, 바뀔 때만 persist)
-  PROFILE_REQ = "aq_profile_req",      -- 마지막 프로필 바꾸기 요청 { name, at } (메모리만)
-  PROFILE_SEEN = "aq_profile_seen",    -- 지난번 본 프로필 이름 (바뀌면 바로 폴링)
-}
-
-------------------------------------------------------------------------
--- 주소·토큰
-
--- preference IP가 있으면 그것, 없으면 mDNS로 찾은 값
-local function address(device)
-  local ip, port = convert.parse_host_port(device.preferences.deviceIp, 80)
-  if ip then return ip, port end
-  return device:get_field(F.IP), device:get_field(F.PORT) or 80
-end
-
-local function pref_token(device)
-  local t = device.preferences.apiToken
-  if type(t) == "string" then t = t:match("^%s*(.-)%s*$") end
-  if t == "" then return nil end
-  return t
-end
-
--- 실제로 쓰는 토큰 (REQ-ST-16): preference가 있으면 그것, 없으면 허브 연결로 받은 토큰.
--- 두 번째 값: "pref" / "paired" / nil
-local function token(device)
-  local t = pref_token(device)
-  if t then return t, "pref" end
-  local p = device:get_field(F.PAIRED)
-  if type(p) == "string" and p ~= "" then return p, "paired" end
-  return nil
-end
-
-------------------------------------------------------------------------
--- 이벤트 내보내기
-
-local function cap_of(id)
-  local ok, cap = pcall(function() return capabilities[custom.resolve(id)] end)
-  if ok then return cap end
-  return nil
-end
-
--- 지금 프로필에 이 capability가 있는지 (숨김 프로필이면 없음). 확인할 수 없으면 있다고 봄
-local function supports(device, cap_id)
-  if type(device.supports_capability_by_id) ~= "function" then return true end
-  local ok, yes = pcall(device.supports_capability_by_id, device, custom.resolve(cap_id))
-  return not ok or yes ~= false
-end
-
-local warned_missing = {}
--- 값이 그대로여도 5분(refresh.REFRESH_S)마다 state_change = true로 보내 앱 갱신 시각이 멈추지 않게 (2026-12-25)
-local function emit_all(device, events)
-  local last = device:get_field(F.LAST_EV)
-  if not last then
-    last = {}
-    device:set_field(F.LAST_EV, last)
-  end
-  local now = os.time()
-  for _, e in ipairs(events) do
-    local cap = cap_of(e.cap)
-    local attr = cap and cap[e.attr]
-    if attr and not supports(device, e.cap) then
-      -- 숨긴 묶음: 보내지 않고, 다시 보일 때 첫 값에 state_change를 붙이게 (aq.presence)
-      refresh.mark_pending(last, e.cap, e.attr)
-    elseif attr then
-      local arg = { value = e.value }
-      if e.unit then arg.unit = e.unit end
-      local meta = refresh.force(last, e.cap, e.attr, e.value, e.unit, now) and { state_change = true } or nil
-      local ok, err = pcall(function() device:emit_event(attr(arg, meta)) end)
-      if not ok then log.warn(string.format("[aq] %s.%s 이벤트 실패: %s", e.cap, e.attr, tostring(err))) end
-    elseif not warned_missing[e.cap] then
-      warned_missing[e.cap] = true
-      log.warn("[aq] capability 없음 (커스텀 등록·네임스페이스 확인): " .. custom.resolve(e.cap))
-    end
-  end
-end
-
-------------------------------------------------------------------------
--- 1시간 넘게 보고되지 않은 묶음 숨기기 (aq.presence, 2026-12-25)
-
--- 지금 프로필 이름: 묶음마다 첫 capability가 있는지로 판단
-local function current_profile(device)
-  local h = {}
-  for _, g in ipairs(presence.GROUPS) do
-    if not supports(device, g.caps[1]) then h[g.id] = true end
-  end
-  return presence.profile_name(h)
-end
-
--- 폴링 성공 때만 부름 (기기 전체가 응답하지 않으면 지금처럼 오프라인, 숨기지 않음)
-local function update_presence(device, doc)
-  local now = os.time()
-  local missing = device:get_field(F.MISSING)
-  if type(missing) ~= "table" then missing = {} end
-  if presence.update(missing, doc, now) then
-    device:set_field(F.MISSING, missing, { persist = true }) -- 시작·끝에만 저장
-  end
-  local want = presence.profile_name(presence.hidden(missing, now))
-  local cur = current_profile(device)
-  if not presence.should_request(cur, want, device:get_field(F.PROFILE_REQ), now, PROFILE_RETRY_S) then return end
-  device:set_field(F.PROFILE_REQ, { name = want, at = now })
-  log.info(string.format("[aq] 프로필 %s → %s (1시간 넘게 보고 없는 값 숨김/다시 보임)", cur, want))
-  local ok, err = pcall(function() device:try_update_metadata({ profile = want }) end)
-  if not ok then log.warn("[aq] 프로필 바꾸기 실패 (나중에 다시): " .. tostring(err)) end
-end
-
-local function emit_status_text(device, text)
-  emit_all(device, { { cap = "custom.sensorStatus", attr = "summary", value = text } })
-end
 
 ------------------------------------------------------------------------
 -- 이벤트 구독 (/api/subscribe)
@@ -174,12 +54,12 @@ end
 
 local function subscribe(driver, device, hub_ip, force)
   local srv = ensure_server(driver)
-  local ip, port = address(device)
+  local ip, port = store.address(device)
   if not (srv and srv.port and hub_ip and ip) then return end
-  local tok, source = token(device)
+  local tok, source = store.token(device)
   if not tok then
-    if not device:get_field("aq_warned_token") then
-      device:set_field("aq_warned_token", true)
+    if not device:get_field(F.WARNED) then
+      device:set_field(F.WARNED, true)
       log.warn("[aq] API 토큰이 없어 이벤트 구독을 건너뜀 (폴링만 동작). "
         .. "측정기 메뉴 '허브 연결' 화면에서 [허브 연결] 2초, 또는 설정에서 토큰 입력")
     end
@@ -204,7 +84,7 @@ local function subscribe(driver, device, hub_ip, force)
       -- 장치에서 토큰을 재생성함 → 받은 토큰을 지워 다시 허브 연결할 수 있게 (REQ-ST-17)
       device:set_field(F.PAIRED, nil, { persist = true })
       device:set_field(F.PAIR_NEXT, nil)
-      device:set_field("aq_warned_token", nil)
+      device:set_field(F.WARNED, nil)
       log.warn("[aq] 구독 거부(401): 허브 연결로 받은 토큰이 더는 맞지 않음 → 지움. "
         .. "측정기에서 [허브 연결] 2초를 다시 누르세요")
     else
@@ -217,8 +97,8 @@ local function subscribe(driver, device, hub_ip, force)
 end
 
 local function unsubscribe(device)
-  local ip, port = address(device)
-  local tok = token(device)
+  local ip, port = store.address(device)
+  local tok = store.token(device)
   if ip and tok then
     client.request(ip, port, "DELETE", "/api/subscribe", { token = tok })
   end
@@ -268,7 +148,7 @@ local function check_identity(driver, device, ip, port)
     for _, other in ipairs(driver:get_devices()) do
       if other ~= device and discovery.id_of(other) == id then
         log.warn(string.format("[aq] 중복: %s는 이미 '%s'(%s)로 등록된 장비", addr, tostring(other.label), id))
-        emit_status_text(device, "중복: " .. id .. " 장비는 이미 등록됨. 이 기기를 삭제하세요")
+        emit.status_text(device, "중복: " .. id .. " 장비는 이미 등록됨. 이 기기를 삭제하세요")
         device:offline()
         return false
       end
@@ -309,7 +189,7 @@ end
 -- 토큰 preference도 받은 토큰도 없을 때 한 번 POST /api/pair. 받으면 저장하고 바로 구독.
 -- 403(창 닫힘)은 정상 대기 상태라 로그를 남기지 않음. 404·405(예전 펌웨어)는 1시간 쉼, 안내 로그 한 번
 local function try_pair(driver, device, ip, port, hub_ip)
-  if token(device) then return end
+  if store.token(device) then return end
   local now = os.time()
   if now < (device:get_field(F.PAIR_NEXT) or 0) then return end
   device:set_field(F.PAIR_NEXT, now + PAIR_MIN_GAP_S)
@@ -319,7 +199,7 @@ local function try_pair(driver, device, ip, port, hub_ip)
     local t = type(res.json) == "table" and res.json.token
     if valid_token(t) then
       device:set_field(F.PAIRED, t, { persist = true })
-      device:set_field("aq_warned_token", nil)
+      device:set_field(F.WARNED, nil)
       device:set_field(F.SUB_KEY, nil)
       log.info("[aq] 허브 연결(페어링) 완료")
       subscribe(driver, device, hub_ip, true)
@@ -346,7 +226,7 @@ local function resubscribe_reason(device, status)
   local up = tonumber(status.uptime_s)
   local last = device:get_field(F.UPTIME)
   device:set_field(F.UPTIME, up)
-  if not token(device) then return nil end
+  if not store.token(device) then return nil end
   if up and last and up < last then return "장치 재시작" end
   local reason
   if status.hub_registered == false then reason = "장치에 구독 없음"
@@ -358,7 +238,7 @@ local function resubscribe_reason(device, status)
 end
 
 local function poll(driver, device)
-  local ip, port = address(device)
+  local ip, port = store.address(device)
   if not ip then
     ip, port = resolve_missing_ip(device)
   end
@@ -375,9 +255,9 @@ local function poll(driver, device)
   if not check_identity(driver, device, ip, port) then return end
   device:set_field(F.FAILS, 0)
   device:online()
-  local pok_, perr_ = pcall(update_presence, device, res.json)
+  local pok_, perr_ = pcall(emit.update_presence, device, res.json)
   if not pok_ then log.error("[aq] 숨김 판단 오류: " .. tostring(perr_)) end
-  emit_all(device, convert.status_to_events(res.json))
+  emit.all(device, convert.status_to_events(res.json))
   -- 허브 IP(연결의 로컬 주소)나 서버 포트가 바뀌었으면 다시 등록
   local why = resubscribe_reason(device, res.json)
   if why then
@@ -406,11 +286,11 @@ end
 
 function on_push(driver, peer_ip, doc)
   for _, device in ipairs(driver:get_devices()) do
-    local ip = address(device)
+    local ip = store.address(device)
     if ip == peer_ip then
       log.info(string.format("[aq] push %s: %s", peer_ip, tostring(doc.event)))
       local text = convert.push_description(doc)
-      if text then emit_status_text(device, text) end
+      if text then emit.status_text(device, text) end
       -- 값·상태는 바로 한 번 폴링해서 맞춤
       device.thread:queue_event(function() poll(driver, device) end)
       return true
@@ -432,12 +312,12 @@ local function device_init(driver, device)
     device:set_field(F.IP, pending.ip, { persist = true })
     device:set_field(F.PORT, pending.port, { persist = true })
     driver.aq_pending[device.device_network_id] = nil
-  elseif not address(device) then
+  elseif not store.address(device) then
     ok, err = pcall(resolve_missing_ip, device)
     if not ok then log.error("[aq] init IP 찾기 오류: " .. tostring(err)) end
   end
   device:set_field(F.SUB_KEY, nil) -- init 때는 항상 다시 등록
-  device:set_field(F.PROFILE_SEEN, current_profile(device))
+  device:set_field(F.PROFILE_SEEN, emit.current_profile(device))
   start_polling(driver, device)
 end
 
@@ -450,7 +330,7 @@ local function info_changed(driver, device, _, args)
   local old = args and args.old_st_store and args.old_st_store.preferences or {}
   local p = device.preferences
   -- 숨김 프로필이 바뀌어 다시 보이는 값이 있으면 바로 한 번 폴링해서 채움 (기기 설정·폴링 타이머는 그대로)
-  local prof = current_profile(device)
+  local prof = emit.current_profile(device)
   if device:get_field(F.PROFILE_SEEN) ~= prof then
     local before = device:get_field(F.PROFILE_SEEN)
     device:set_field(F.PROFILE_SEEN, prof)
@@ -462,7 +342,7 @@ local function info_changed(driver, device, _, args)
   if old.pollInterval ~= p.pollInterval then start_polling(driver, device) end
   if old.deviceIp ~= p.deviceIp or old.apiToken ~= p.apiToken then
     device:set_field(F.SUB_KEY, nil)
-    device:set_field("aq_warned_token", nil)
+    device:set_field(F.WARNED, nil)
     device:set_field(F.PAIR_NEXT, nil)
     device.thread:queue_event(function() poll(driver, device) end)
   end
