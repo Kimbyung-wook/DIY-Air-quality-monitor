@@ -727,7 +727,7 @@ I2C 주소 (DES-HW-04에 더할 것): 0x44 SHT45 · **0x59 SGP40** (기본안) �
 | 16개까지 | 그대로 | **1개 모자람** → 줄이기 1 | 깨끗한 핀 14 → 줄이기 2 (또는 LED·스트래핑 핀 씀) | **5개 모자람** → 줄이기 3 + 확장 칩 2 | 5개 모자람 (같음) |
 | ADC1 (Wi-Fi 중) | 34·35 (지금) | 1~10 → 넉넉 | 0~6 | 1~9 중 | 0·1·2 (+ 패드 4~6) |
 | USB | USB-UART 칩, BOOT+EN 눌러 업로드 | **내장 USB** (업로드·로그) | 내장 USB | 내장 USB | 내장 USB |
-| Arduino (지금 PlatformIO 7.1.3, 코어 2.0.17) | ✅ 지금 | ✅ (`env:esp32s3` 길) | ✗ 코어 3.x (pioarduino) | ✅ | ✗ 코어 3.x |
+| Arduino (지금 PlatformIO 7.1.3, 코어 2.0.17) | ✅ 지금 | ✅ (옛 `env:esp32s3`, 태그 `fw-v0.5.1`에서 되살릴 수 있음) | ✗ 코어 3.x (pioarduino) | ✅ | ✗ 코어 3.x |
 | Matter | Wi-Fi (큰 작업) | Wi-Fi (큰 작업) | **Wi-Fi + Thread** | Wi-Fi | **Wi-Fi + Thread** |
 | 헤더 | 보유 보드는 핀헤더 뺌 | 보통 헤더가 따로 옴 (확인 필요) | 〃 | **헤더 없이 옴** | **헤더 없이 옴** |
 | 출처 | [parts/nodemcu32s](../parts/nodemcu32s/README.md) | espboards·esp32.co.uk 핀 표 | espboards·esp32.co.uk | Seeed wiki | Seeed wiki |
@@ -759,7 +759,7 @@ I2C 주소 (DES-HW-04에 더할 것): 0x44 SHT45 · **0x59 SGP40** (기본안) �
 
 - 헤더 15핀 + **TFT RST를 RC 리셋**으로 → 16개 다 맞음, 잃는 것이 거의 없음
   - 핀이 남지 않음 → 여유가 필요하면 터치 IRQ도 폴링 (1개 남김)
-- 지금 펌웨어 길 그대로: Arduino 코어 2.x, 저장소에 `env:esp32s3`·`pins_esp32s3.h`가 있음
+- 지금 펌웨어 길 그대로: Arduino 코어 2.x, 옛 `env:esp32s3`·`pins_esp32s3.h`는 태그 `fw-v0.5.1`에서 되살릴 수 있음 (2027-01-01 main에서 삭제)
 - ADC1 10채널이라 전압 두 개 측정 그대로
 - 내장 USB → 보드 USB-C 하나로 전원·업로드·로그 ([1.11](#111-전원-꽂는-보드의-usb-c--33v-레일))
 - 2MB PSRAM (FH4R2) → 16비트 화면 버퍼도 가능. 4MB 플래시라 OTA 칸은 지금과 같음 (1.75MB × 2)
