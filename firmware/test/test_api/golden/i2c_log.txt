@@ -1,0 +1,2 @@
+200
+{"boot_count":0,"reset_reason":"unknown","now_ms":0,"cap":512,"first":10,"end":13,"from":10,"lost":0,"restart":false,"events":[[1000,"scan",7,3],[1200,"err","sht45","crc"],[1500,"status",0,2097168]],"next":13,"more":false}

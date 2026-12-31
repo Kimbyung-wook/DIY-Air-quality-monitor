@@ -1,0 +1,3 @@
+# 기준값 파일은 줄 끝을 바꾸지 않음 (시험이 글자 단위로 비교)
+test/test_api/golden/*.txt -text
+tools/baseline/*.json -text
