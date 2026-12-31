@@ -1,11 +1,11 @@
-// exp/st-sdk24: SmartThings Device SDK 2.4.2 직접 연결 (실험)
-// 블루투스 뺀 판 (AQ_ST_NOBT, 사용자 2026-12-28 "블루투스 뺀 2.4로 실험 브랜치에 만들어줘"):
+// SmartThings Device SDK 2.4.2 직접 연결 (DEC-NET-15). 시작·보내기 켬·끔은 연결 방식 판단 (app/st_mode_ctl, DEC-NET-16)
+// 블루투스 뺀 판 (사용자 2026-12-28 "블루투스 뺀 2.4로 실험 브랜치에 만들어줘", 0.5.0에서 제품 펌웨어에 합침):
 //   등록은 PC 도구 (SDK tools/manual_onboarding) → 결과 값을 시리얼 'st set'으로 넣음 (AES-GCM으로 NVS "aqst"에 저장)
 //   → 'st start'에서 st_device_init으로 바로 MQTT(TLS, 인증서 검증 켜짐) 접속. 값이 없으면 시작 안 함
 // 개인키는 화면·로그·API·시리얼로 내보내지 않음 ('st show'는 "있음"만)
 #include "st_direct.h"
 
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -16,18 +16,12 @@
 #include "snapshot.h"
 #include "st_cloud.h"
 #include "storage/storage.h"
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
-#include "st_port.h"  // 서버 시각 한 번 규칙 (exp/st-server-time)
-#endif
+#include "st_port.h"  // 서버 시각 한 번 규칙 (DEC-NET-17)
 extern "C" {
 #include "st_dev.h"
 }
 
-#if !defined(AQ_ST_NOBT) || !AQ_ST_NOBT
-// Arduino initArduino()는 btInUse()가 false면 BT 컨트롤러 DRAM(0xdb5c = 56,156 B)을 힙에 돌려줌 → SDK의 BLE 시작이 실패.
-// BLE 판은 true여야 함 = 그 56KB를 부팅부터 힙에서 뺌. 블루투스 뺀 판은 정의하지 않음 (Arduino 기본 false → 힙으로 돌아옴)
-extern "C" bool btInUse() { return true; }
-#endif
+// btInUse()는 정의하지 않음: Arduino 기본 false → initArduino()가 BT 컨트롤러 DRAM(0xdb5c = 56,156 B)을 힙에 돌려줌
 
 namespace st_direct {
 
@@ -62,10 +56,8 @@ int g_last_err = 0;
 void statusCb(st_device_status status, void*) {
   if (status == ST_DEVICE_STATUS_CLOUD_CONNECTED) {
     g_state = State::Connected;
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
     aq_st_port_arm_server_time();  // 접속 성공: 다음 끊김 뒤 재접속은 새 시도 → 서버 시각을 다시 한 번 받을 수 있음
-    aq_st_port_clear_fake_time();  // 일부러 오래된 시각(exp/st-ntp)이 거절 없이 접속됨 → 끝, 추정 그대로
-#endif
+    aq_st_port_clear_fake_time();  // 일부러 오래된 시각(DEC-NET-17)이 거절 없이 접속됨 → 끝, 추정 그대로
   } else if (status == ST_DEVICE_STATUS_CLOUD_DISCONNECTED) {
     if (g_state != State::Deleted) g_state = State::Disconnected;
   }
@@ -183,9 +175,7 @@ st_mode::StartResult startDevice() {
     return st_mode::StartResult::NoCred;
   }
   g_state = State::Starting;
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
   aq_st_port_arm_server_time();  // 새 접속 시도: 서버 시각 한 번 허용
-#endif
   st_device_config_t cfg;
   memset(&cfg, 0, sizeof cfg);
   cfg.device_id = g_cred.device_id;
@@ -275,36 +265,6 @@ int tempSensor(ui::TempSource t) {
   }
 }
 }  // namespace
-
-#if !defined(AQ_ST_NOBT) || !AQ_ST_NOBT
-volatile bool g_enable = false;
-
-namespace {
-// 예제 switch_example의 자리표시자 그대로 (가짜). BLE 온보딩 판은 용량 측정용, 실제로 시작하지 않음
-const char kOnboarding[] =
-    "{\"onboardingConfig\":{\"deviceOnboardingId\":\"NAME\",\"mnId\":\"MNID\",\"setupId\":\"999\","
-    "\"vid\":\"VID\",\"deviceTypeId\":\"TYPE\",\"ownershipValidationTypes\":[\"JUSTWORKS\",\"BUTTON\",\"PIN\",\"QR\"],"
-    "\"identityType\":\"ED25519\",\"deviceIntegrationProfileKey\":{\"id\":\"DIP_UUID\",\"majorVersion\":0,"
-    "\"minorVersion\":1}}}";
-const char kDeviceInfo[] =
-    "{\"deviceInfo\":{\"firmwareVersion\":\"firmwareVersion_here\",\"privateKey\":\"privateKey_here\","
-    "\"publicKey\":\"publicKey_here\",\"serialNumber\":\"serialNumber_here\"}}";
-}  // namespace
-
-bool begin() {
-  if (g_ctx) return true;
-  g_ctx = st_conn_init((unsigned char*)kOnboarding, sizeof(kOnboarding) - 1, (unsigned char*)kDeviceInfo,
-                       sizeof(kDeviceInfo) - 1);
-  if (!g_ctx) return false;
-  st_conn_set_noti_cb(g_ctx, notiCb, nullptr);
-  for (int i = 0; i < stc::kItemCount; ++i)
-    g_caps[i] = st_cap_handle_init(g_ctx, "main", stc::itemCapability(i), nullptr, nullptr);
-  g_status_cap = st_cap_handle_init(g_ctx, "main", stc::kStatusCap, nullptr, nullptr);
-  static iot_pin_t pin;
-  memcpy(pin.pin, "12345678", sizeof(pin.pin));
-  return st_conn_start(g_ctx, statusCb, nullptr, &pin) == 0;
-}
-#endif
 
 void command(const char* args) {
   if (strncmp(args, "set ", 4) == 0) {
@@ -423,9 +383,8 @@ void setAutoSend(bool on) { g_auto_send = on; }
 
 }  // namespace st_direct
 
-#if defined(AQ_ST_NOBT) && AQ_ST_NOBT
 // 서버가 값을 거절하면 알림(event: error)으로 이유를 보내지만 SDK는 버림 → 로그에만 남기고 그대로 넘김
-// (링커 --wrap=iot_noti_sub_cb, platformio.ini env:esp32_st24_nobt)
+// (링커 --wrap=iot_noti_sub_cb, platformio.ini [aq] direct_flags)
 extern "C" {
 struct iot_context;
 void __real_iot_noti_sub_cb(struct iot_context* ctx, char* payload);
@@ -441,5 +400,4 @@ void __wrap_iot_noti_sub_cb(struct iot_context* ctx, char* payload) {
   __real_iot_noti_sub_cb(ctx, payload);
 }
 }
-#endif
-#endif  // AQ_ST_SDK
+#endif  // AQ_ST_DIRECT

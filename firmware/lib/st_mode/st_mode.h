@@ -29,7 +29,7 @@ enum class Direct : uint8_t {
   Disabled,    // 직결 끔 (설정 ui.st_direct_enabled = false): 시작 안 함·보내기 멈춤
   OtaPending,  // 새 펌웨어 확인 전 (OTA 자동 복구): 확인될 때까지 시작 안 함
 };
-constexpr int kDirectCount = 11;  // NeedTime은 exp/st-ntp에서 지움 (시각이 없어도 접속, 값은 저장·전송 안 함)
+constexpr int kDirectCount = 11;  // NeedTime은 DEC-NET-17에서 지움 (시각이 없어도 접속, 값은 저장·전송 안 함)
 
 // 우리 시계 상태 (화면용)
 enum class Time : uint8_t {
@@ -64,7 +64,7 @@ struct Status {
   uint32_t retry_in_s = 0;    // Error·NoMemory: 다음 시도까지 초 (0 = 없음)
   Time time = Time::Unknown;  // 우리 시계
   bool time_from_server = false;  // 지금 시각이 SmartThings 서버에서 받은 것 (출처 Cloud, 허브가 오면 false)
-  TimeFrom time_from = TimeFrom::None;  // 출처 (exp/st-ntp: NTP 구별)
+  TimeFrom time_from = TimeFrom::None;  // 출처 (DEC-NET-17: NTP 구별)
   bool time_error = false;    // 같은 접속 시도에서 서버가 또 시각 문제로 거절 (다시 맞추지 않음 → direct = Error)
 };
 

@@ -1,4 +1,4 @@
-/* exp/st-sdk24 블루투스 뺀 판 (AQ_ST_NOBT): 기기 안 등록(BLE·SoftAP·HTTP easysetup)은 넣지 않음.
+/* 블루투스 뺀 판 (DEC-NET-15): 기기 안 등록(BLE·SoftAP·HTTP easysetup)은 넣지 않음.
  * 등록은 PC 도구(SDK tools/manual_onboarding)로, 기기는 st_device_init()으로 이미 등록된 값을 받아 접속.
  * SDK 코어(iot_main.c·iot_api.c)가 링크 때 찾는 easysetup 함수 두 개만 여기서 채움:
  *   - iot_easysetup_deinit: 시작한 easysetup이 없으므로 할 일이 없음 (void, 성공·실패를 돌려주지 않는 정리 함수)

@@ -1382,7 +1382,7 @@ void test_hub_active_by_st_mode() {
 
 void test_remote_mode_build_default() {
   Config c;
-  TEST_ASSERT_TRUE(remoteAllowed(c, /*build_default=*/true));   // env:esp32_ota_remote
+  TEST_ASSERT_TRUE(remoteAllowed(c, /*build_default=*/true));   // 허용이 기본인 시험 빌드
   TEST_ASSERT_FALSE(remoteAllowed(c, /*build_default=*/false)); // 일반 빌드
   // 시험 펌웨어에서 다른 설정을 바꿔 저장 → 읽기
   c.ui.altitude_m = 120;

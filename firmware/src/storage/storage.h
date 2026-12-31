@@ -23,7 +23,7 @@ struct BootInfo {
 };
 BootInfo recordBoot(int reason);
 
-// --- 터치 보정 (NVS "aqtouch"/"cal", env:tfttest와 같은 형식) ---
+// --- 터치 보정 (NVS "aqtouch"/"cal", env:esp32_tfttest와 같은 형식) ---
 bool loadTouchCal(uint16_t cal[8]);
 bool saveTouchCal(const uint16_t cal[8]);
 
@@ -42,8 +42,8 @@ bool saveFanClean(uint32_t last_epoch, uint32_t since_s, bool ever);
 uint32_t loadLastEpoch();
 bool saveLastEpoch(uint32_t epoch);
 
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-// --- exp/st-sdk24: SmartThings 등록 값 (NVS "aqst", AES-256-GCM. 형식은 lib/st_cloud serialize). 공장 초기화 때 지움 ---
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+// --- SmartThings 직결 등록 값 (DEC-NET-15) (NVS "aqst", AES-256-GCM. 형식은 lib/st_cloud serialize). 공장 초기화 때 지움 ---
 constexpr size_t kStCredMax = 512;
 size_t loadStCred(char* out, size_t cap);  // 평문 길이, 없거나 복호화 실패면 0
 bool saveStCred(const char* in, size_t n);
@@ -56,8 +56,8 @@ bool eraseStCred();                        // "aqst"와 SDK의 "stdk" 이름공�
 // 끝나면 호출한 쪽이 재부팅 → Wi-Fi 없음 → 설정 모드, 토큰은 설정 저장 때 새로 생성
 bool factoryReset(int v5_offset_mv, int v33_offset_mv);
 
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
-// exp/st24-port: SmartThings SDK 저장의 비밀 항목 감싸기·풀기 (lib/st_port aq_st_crypt_fn 모양, 실패면 0).
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+// SmartThings SDK port 층 저장의 비밀 항목 감싸기·풀기 (lib/st_port aq_st_crypt_fn 모양, 실패면 0).
 // 공장 초기화는 NVS "aqst"도 지움
 size_t sealSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap);
 size_t openSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap);

@@ -1,7 +1,7 @@
-// st_ntp_ctl.h 설명. 서버 이름은 이 파일에만 (AQ_ST_NTP 빌드에서만 들어감)
+// st_ntp_ctl.h 설명. 서버 이름은 이 파일에만 (직결 빌드 AQ_ST_DIRECT에서만 들어감)
 #include "app/st_ntp_ctl.h"
 
-#if AQ_ST_NTP
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 
 #include <Arduino.h>
 #include <esp_random.h>
@@ -166,4 +166,4 @@ const char* lastServer() { return g_server >= 0 ? kServers[g_server] : ""; }
 }  // namespace stntpio
 }  // namespace app
 
-#endif  // AQ_ST_NTP
+#endif  // AQ_ST_DIRECT

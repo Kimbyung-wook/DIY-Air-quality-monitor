@@ -1,4 +1,4 @@
-/* exp/st24-port (AQ_ST_PORT=1): SDK src/port/bsp/esp32/iot_bsp_wifi_esp32.c 대신.
+/* 우리 port 층 (AQ_ST_DIRECT, DEC-NET-15): SDK src/port/bsp/esp32/iot_bsp_wifi_esp32.c 대신.
  * Wi-Fi 주인은 우리 Arduino WiFi (src/net). SDK는 초기화·모드 변경·연결·끊기·스캔을 하지 않고
  * loop가 넘긴 상태(aq_st_snapshot)만 읽는다. 접속해도 되는지는 lib/st_port의 aq_st_judge가 정함:
  *   - 공유기 연결 전·무선 끔·wifi_quiet → DISCONNECTED → SDK는 연결 재시도 타이머로 다시 확인

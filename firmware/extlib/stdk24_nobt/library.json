@@ -1,7 +1,7 @@
 {
   "name": "stdk24_nobt",
   "version": "2.4.2",
-  "description": "SmartThings Device SDK 2.4.2 without Bluetooth (exp/st-sdk24): same sources as ../stdk24 minus BLE easysetup, advertiser and BLE BSP; registration by PC tool + st_device_init. Apache-2.0",
+  "description": "SmartThings Device SDK 2.4.2 without Bluetooth (DEC-NET-15): same sources as ../stdk24 minus BLE easysetup, advertiser and BLE BSP; registration by PC tool + st_device_init. Apache-2.0",
   "license": "Apache-2.0",
   "frameworks": "arduino",
   "platforms": "espressif32",
@@ -41,8 +41,7 @@
       "-include iot_common.h",
       "-Wno-unused-variable",
       "-Wno-unused-but-set-variable",
-      "-Wno-format",
-      "-DAQ_ST_NOBT=1"
+      "-Wno-format"
     ]
   }
 }

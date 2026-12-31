@@ -1,5 +1,5 @@
 // st_port_glue.h 설명
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 
 #include "app/st_port_glue.h"
 
@@ -56,4 +56,4 @@ bool stPortPoll(uint32_t now_ms, bool wifi_enabled) {
 
 }  // namespace app
 
-#endif  // AQ_ST_PORT
+#endif  // AQ_ST_DIRECT

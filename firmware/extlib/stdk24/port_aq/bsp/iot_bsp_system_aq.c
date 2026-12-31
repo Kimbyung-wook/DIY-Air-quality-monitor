@@ -1,4 +1,4 @@
-/* exp/st24-port (AQ_ST_PORT=1): SDK src/port/bsp/esp32/iot_bsp_system_esp32.c 대신.
+/* 우리 port 층 (AQ_ST_DIRECT, DEC-NET-15): SDK src/port/bsp/esp32/iot_bsp_system_esp32.c 대신.
  *   - 재부팅·끄기: esp_restart를 부르지 않고 요청만 (aq_st_port_request_reboot). loop가 꺼내 우리 reboot()
  *     (설정·점검 기록·시각 저장 뒤 재시작)로. SDK 태스크에서 불렸으면 그 태스크는 재부팅까지 멈춰 기다림
  *     (원본처럼 돌아오지 않는 함수로). loop에서 불렸으면 바로 돌아옴 (loop가 다음 차례에 재부팅)

@@ -1,7 +1,7 @@
-// SmartThings SDK 2.4 port 층의 하드웨어 무관 부분 (exp/st24-port, AQ_ST_PORT=1)
+// SmartThings SDK 2.4 port 층의 하드웨어 무관 부분 (직결 빌드 AQ_ST_DIRECT, DEC-NET-15)
 // 우리 Arduino 쪽이 주인이고 SDK는 읽기만 한다:
 //   - Wi-Fi: 우리 net이 켜고 끄고 잇는다. SDK에는 연결 상태·MAC·RSSI만 (aq_st_snapshot)
-//   - 시각: 우리 시계 (허브·화면 [시각 설정], DEC-NET-02). 모르거나 추정이어도 접속은 함 (exp/st-server-time, 사용자 2026-12-28
+//   - 시각: 우리 시계 (허브·화면 [시각 설정], DEC-NET-02). 모르거나 추정이어도 접속은 함 (DEC-NET-17, 사용자 2026-12-28
 //     "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만 받아오게 해줘"):
 //     SDK에는 추정 시각, 없으면 빌드 날짜 + 켠 뒤 초를 줌 → 서버가 expired.jwt로 거절하며 currentTime을 주면
 //     접속 시도마다 한 번만 받아 우리 시계(출처 Cloud)로. SDK가 시스템 시계를 직접 바꾸지 않음. SNTP는 계속 없음
@@ -53,7 +53,7 @@ typedef enum {
   AQ_ST_WAIT_RADIO_QUIET,      // 원격 제어 wifi_quiet
   AQ_ST_WAIT_SETUP_AP,         // 설정 모드 AP 중 (Wi-Fi 설정이 바뀔 수 있고 AP가 힙을 씀)
   AQ_ST_WAIT_STA,              // 공유기에 아직 안 붙음
-  // 아래 셋은 exp/st-server-time부터 쓰지 않음 (시각이 없어도 접속, 서버 시각으로 맞춤). 번호·키는 남김
+  // 아래 셋은 DEC-NET-17부터 쓰지 않음 (시각이 없어도 접속, 서버 시각으로 맞춤). 번호·키는 남김
   AQ_ST_WAIT_TIME_UNKNOWN,
   AQ_ST_WAIT_TIME_ESTIMATED,
   AQ_ST_WAIT_TIME_BAD,
@@ -100,7 +100,7 @@ void aq_st_port_set_last_reason(aq_st_reason r);
 // SDK가 서버 시각으로 시계를 맞추려 할 때 차이 기록 (우리 시계 − 서버 시각, 초). 받을지는 아래 offer가 정함
 void aq_st_port_note_server_time(int64_t server_epoch, uint32_t our_epoch);
 
-// ---- 서버 시각 한 번 규칙 (exp/st-server-time) ----
+// ---- 서버 시각 한 번 규칙 (DEC-NET-17) ----
 // 값 검사: 빌드 날짜(없으면 2023-11-15) 이후이고 빌드 날짜 + 20년 안
 #define AQ_ST_SERVER_TIME_SPAN_S 631152000u  // 20년
 int aq_st_server_time_valid(int64_t server_epoch, uint32_t build_epoch);
@@ -118,7 +118,7 @@ int aq_st_port_peek_server_time(uint32_t now_ms, uint32_t* epoch_now);
 void aq_st_port_clear_server_time(void);
 int aq_st_port_server_time_again(void);      // 같은 시도에서 또 거절됨 (오류)
 uint32_t aq_st_port_server_time_taken(void);  // 받은 횟수 (부팅 뒤)
-// 일부러 오래된 시각 (exp/st-ntp 규칙 3): NTP가 안 되고 우리 시각이 확정이 아닐 때 그 직결 시작에서 한 번만.
+// 일부러 오래된 시각 (DEC-NET-17 규칙 3): NTP가 안 되고 우리 시각이 확정이 아닐 때 그 직결 시작에서 한 번만.
 // SDK에 이 시각을 보여 줘 서버가 expired.jwt + currentTime을 주게 함. 우리 시계·화면은 안 바꿈.
 // 서버 시각을 받거나(offer), 접속되거나(src/st CLOUD_CONNECTED가 clear), 시작 실패·시간 초과로 loop가 지우면 끝
 // → 두 번째부터는 아는 시각. arm(직결 시작)은 건드리지 않음 (시작 직전에 켜 둔 것)

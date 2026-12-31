@@ -1,0 +1,2 @@
+200
+{"boot_count":71,"now_ms":0,"cap":0,"first":0,"end":4323,"from":4321,"lost":0,"restart":false,"max_gap_ms":0,"late":0,"sample_ms":100,"ms0":9000,"gap":[100,131],"v5":[4704,4650],"v33":[3301,null],"next":4323,"more":false}

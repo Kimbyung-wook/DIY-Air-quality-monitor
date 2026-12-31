@@ -5,17 +5,16 @@
 //   - 자동 판별은 MISO(TFT SDO → PIN_SPI_MISO, NodeMCU-32S GPIO 19)가 연결돼 있어야 함. 안 되면 기본 ILI9341
 //   - 강제 지정: build_flags에 -DAQ_TFT_FORCE_ST7789 또는 -DAQ_TFT_FORCE_ILI9341
 //   - 설정 tft_panel·tft_invert (0.4.2, 메뉴·API, 재부팅 때): detectPanel(panel, invert). 빌드 강제값이 있으면 그 항목은 무시
-// 색이 이상하면 build_flags로 고친다 (env:tfttest의 '패널' 화면에서 확인):
+// 색이 이상하면 build_flags로 고친다 (env:esp32_tfttest의 '패널' 화면에서 확인):
 //   -DAQ_TFT_INVERT_FLIP=1  검정 배경이 흰색으로 보일 때 (색 반전 뒤집기)
 //   -DAQ_TFT_BGR=1          빨강이 파랑으로 보일 때 (RGB/BGR 순서)
 // 화면 방향: AQ_TFT_ROTATION (LovyanGFX setRotation 값, 기본 2 = 세로 180°).
 //   케이스 초안 4는 모듈을 180° 돌려 달아 핀헤더가 위 (원래 핀헤더는 아래 짧은 변) → 기본 2.
 //   실물에서 글자가 거꾸로면 메뉴 › 화면 › 화면 돌리기 (설정 screen_flip, 재부팅 없음). 터치 좌표도 같은 회전을 따름
-//   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:tfttest에서 다시 보정)
-// 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32(메인, 입력은 터치만)·esp32_tfttest·esp32s3·tfttest·nodemcu.
-// SPI 호스트(AQ_SPI_HOST)·백라이트 PWM 유무(AQ_TFT_HAS_LIGHT)는 board.h (pins.h가 포함): NodeMCU-32S는 VSPI, 옛 S3는 SPI2.
-// ESP8266(NodeMCU 임시 시험, env:nodemcu)도 같은 클래스를 쓴다: HSPI 고정 핀, 백라이트 PWM 없음(LED → 3V),
-// RESET 핀 없음(RESET → 3V, PIN_TFT_RST = -1이면 리셋 펄스 생략).
+//   (보정값은 회전과 무관하게 저장되지만, 어긋나면 env:esp32_tfttest에서 다시 보정)
+// 터치(XPT2046)는 -DAQ_USE_TOUCH=1일 때 켬: env:esp32(메인, 입력은 터치만)·esp32_tfttest.
+// SPI 호스트(AQ_SPI_HOST)·백라이트 PWM 유무(AQ_TFT_HAS_LIGHT)는 board.h (pins.h가 포함): NodeMCU-32S는 VSPI.
+// PIN_TFT_RST = -1이면 리셋 펄스 생략 (RESET → 3V 배선).
 #pragma once
 
 #include <Arduino.h>
@@ -40,7 +39,7 @@
 #endif
 static_assert(AQ_TFT_ROTATION == 0 || AQ_TFT_ROTATION == 2, "세로 화면만 지원: AQ_TFT_ROTATION은 0 또는 2");
 
-// AQ_TFT_HAS_LIGHT = 0 (AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선, 또는 ESP8266)이면 PIN_TFT_BL을 쓰지 않음 (board.h)
+// AQ_TFT_HAS_LIGHT = 0 (AQ_BACKLIGHT_PWM=0: LED 핀을 3.3V에 고정한 배선)이면 PIN_TFT_BL을 쓰지 않음 (board.h)
 
 class AqDisplay : public lgfx::LGFX_Device {
   lgfx::Panel_ILI9341 ili9341_;
@@ -92,17 +91,8 @@ class AqDisplay : public lgfx::LGFX_Device {
     digitalWrite(PIN_TFT_CS, LOW);
     bus_.writeCommand(cmd, 8);
     uint32_t res = 0;
-#if defined(ARDUINO_ARCH_ESP8266)
-    // ESP8266 Bus_SPI는 더미 비트 지정이 없음 → 5바이트를 읽어 앞 1비트(더미)를 버린다
-    bus_.beginRead();
-    uint8_t raw[5];
-    for (uint8_t& r : raw) r = static_cast<uint8_t>(bus_.readData(8));
-    for (int i = 0; i < 4; ++i)
-      res |= static_cast<uint32_t>(static_cast<uint8_t>((raw[i] << 1) | (raw[i + 1] >> 7))) << (i * 8);
-#else
     bus_.beginRead(1);  // 더미 1비트
     for (int i = 0; i < 4; ++i) res |= (bus_.readData(8) & 0xFF) << (i * 8);
-#endif
     bus_.endTransaction();
     digitalWrite(PIN_TFT_CS, HIGH);
     return res;
@@ -112,15 +102,13 @@ class AqDisplay : public lgfx::LGFX_Device {
   AqDisplay() {
     {
       auto cfg = bus_.config();
-#if !defined(ARDUINO_ARCH_ESP8266)
       cfg.spi_host = AQ_SPI_HOST;
       cfg.use_lock = true;
       cfg.dma_channel = SPI_DMA_CH_AUTO;
-#endif
       cfg.spi_mode = 0;
       cfg.freq_write = 40000000;  // 배선이 길어 화면이 깨지면 20MHz로
       cfg.freq_read = 8000000;
-      cfg.spi_3wire = false;  // ESP8266 기본값은 true라 꼭 지정
+      cfg.spi_3wire = false;
       cfg.pin_sclk = PIN_TFT_SCK;
       cfg.pin_mosi = PIN_TFT_MOSI;
       cfg.pin_miso = PIN_SPI_MISO;
@@ -147,9 +135,7 @@ class AqDisplay : public lgfx::LGFX_Device {
       cfg.pin_int = PIN_TOUCH_IRQ;
       cfg.bus_shared = true;
       cfg.offset_rotation = 0;
-#if !defined(ARDUINO_ARCH_ESP8266)
       cfg.spi_host = AQ_SPI_HOST;
-#endif
       cfg.freq = 2000000;
       cfg.pin_sclk = PIN_TFT_SCK;
       cfg.pin_mosi = PIN_TFT_MOSI;

@@ -20,12 +20,9 @@ constexpr size_t kMaxBlob = 640;
 // 화면 칩 설정 값 번호 (tft_panel·tft_invert 공통 0 = 자동)
 constexpr int kTftAuto = 0;
 // 원격 제어 허용 remote_mode (0.4.2 사용자 2026-12-27 "지금은 허용으로 해서 너가 먼저 시험해봐. 그리고 나중에 금지인 펌웨어로 바꾸자"):
-// 안 정함(메뉴에서 누른 적 없음) = 빌드 기본값 AQ_REMOTE_DEFAULT_ALLOW (없으면 0 = 금지, env:esp32_ota_remote만 1).
-// 안 정함은 그대로 저장되므로 시험 펌웨어의 '허용'이 NVS에 굳지 않음 → 일반 펌웨어를 올리면 저절로 금지
+// 안 정함(메뉴에서 누른 적 없음) = 빌드 기본값 (금지). 안 정함은 그대로 저장되므로 시험 펌웨어의 '허용'이 NVS에 굳지 않음
+// (허용이 기본인 시험 빌드 env:esp32_ota_remote는 2027-01-01 리팩토링 1단계에서 지움)
 constexpr int kRemoteUnset = 0, kRemoteDeny = 1, kRemoteAllow = 2;
-#ifndef AQ_REMOTE_DEFAULT_ALLOW
-#define AQ_REMOTE_DEFAULT_ALLOW 0
-#endif
 constexpr int kTftIli9341 = 1, kTftSt7789 = 2;        // tft_panel
 constexpr int kTftInvertOff = 1, kTftInvertOn = 2;    // tft_invert
 
@@ -75,13 +72,14 @@ struct Config {
 };
 
 // POST /api/control을 받는지: 메뉴에서 정한 값, 안 정함이면 빌드 기본값
-inline bool remoteAllowed(const Config& c, bool build_default = AQ_REMOTE_DEFAULT_ALLOW != 0) {
+inline bool remoteAllowed(const Config& c, bool build_default = false) {
   return c.remote_mode == kRemoteUnset ? build_default : c.remote_mode == kRemoteAllow;
 }
 
 // 허브 길을 쓰는지 (push·구독·허브 요청): 메뉴의 '허브 연결'(hub_enabled)이 켜져 있고, SmartThings 직결만 고른 게 아닐 때.
-// 직결은 SDK 붙인 빌드에서만 → SDK 없는 펌웨어는 직결을 골라 저장했어도 허브로 동작 (저장값 hub_enabled는 안 바꿈)
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+// 직결은 SDK 붙인 빌드(AQ_ST_DIRECT, 제품 펌웨어)에서만 → SDK 없는 빌드(native 시험)는 직결을 골라 저장했어도 허브로 동작
+// (저장값 hub_enabled는 안 바꿈)
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 constexpr bool kStSdkBuilt = true;
 #else
 constexpr bool kStSdkBuilt = false;

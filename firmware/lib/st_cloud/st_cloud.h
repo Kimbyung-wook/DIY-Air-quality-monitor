@@ -1,4 +1,4 @@
-// exp/st-sdk24: SmartThings 직접 연결(블루투스 뺀 SDK 2.4)의 하드웨어 무관 부분 (native 시험 test_st_cloud)
+// DEC-NET-15: SmartThings 직접 연결(블루투스 뺀 SDK 2.4)의 하드웨어 무관 부분 (native 시험 test_st_cloud)
 //   1) 등록 값 (PC 도구 manual_onboarding 결과): 칸 검사·직렬화. 기기는 암호화해 NVS에 저장 (src/st, secure_store)
 //   2) 보내기 규칙: 바뀐 값만, 항목마다 최소 60초, 60초 창에 최대 kMaxPerWindow개 (SDK 제한 분당 50 안)
 #pragma once

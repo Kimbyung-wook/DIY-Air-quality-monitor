@@ -1,9 +1,9 @@
-// 2.4" TFT + XPT2046 터치 + I2C 스캔 bring-up 펌웨어 (env:tfttest). 메인 펌웨어와 따로 빌드됨
+// 2.4" TFT + XPT2046 터치 + I2C 스캔 bring-up 펌웨어 (env:esp32_tfttest). 메인 펌웨어와 따로 빌드됨
 //
-//   pio run -e tfttest -t upload
-//   pio device monitor -e tfttest
+//   pio run -e esp32_tfttest -t upload
+//   pio device monitor -e esp32_tfttest
 //
-// 배선: docs/old/wiring/wiring-bringup-esp32s3.svg (USB 5V만으로 동작)
+// 배선: docs/wiring-nodemcu32s.svg (USB 5V만으로 동작)
 //
 // 화면 (아래 탭을 누르거나, 보드의 BOOT 버튼을 짧게 눌러 넘김):
 //   I2C  : 5초마다 스캔. 기대 장치 O/X, SCD41 시리얼·변종, SEN68 제품명·시리얼

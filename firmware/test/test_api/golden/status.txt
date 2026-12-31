@@ -1,0 +1,2 @@
+200
+{"pm1":3.2,"pm25":5.1,"pm4":6,"pm10":6.8,"voc_index":102,"nox_index":1,"hcho_ppb":12.5,"co2_ppm":612,"co_ppm":null,"temp_c":23.41,"rh":42.3,"temp_source":"sht45","wifi_rssi":-58,"status":{"sen68":"ok","scd41":"ok","sht45":"ok","ze07":"error"},"ignored":[],"warmup_s":{},"learning":[],"uptime_s":12345,"hub_registered":false,"time_synced":false,"time_estimated":false}

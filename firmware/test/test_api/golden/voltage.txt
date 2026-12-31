@@ -1,0 +1,2 @@
+200
+{"boot_count":71,"now_ms":0,"cap":160,"first":10,"end":12,"from":10,"lost":0,"restart":false,"fields":["ms","v5_avg","v5_min","v5_max","v33_avg","v33_min","v33_max"],"points":[[11000,4704,4650,4720,3301,3298,3305],[12001,4703,4699,4710,null,null,null]],"next":12,"more":false}
