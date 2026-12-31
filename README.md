@@ -71,15 +71,15 @@ flowchart LR
 
 | 빌드 환경 | 용도 |
 |---|---|
-| `esp32` | 본 펌웨어, USB로 올림 (처음 한 번). 이전 화면 (ILI9341) |
-| `esp32_ota` | 본 펌웨어, Wi-Fi로 올림 (`AQ_OTA_TOKEN` 필요) |
+| `esp32` | 제품 펌웨어, USB로 올림 (처음 한 번). 두 화면 (ILI9341·ST7789) 자동 판별, 스마트싱스 직결 포함 (연결 방식은 개발자 메뉴 자동·허브·직결, 등록은 PC 도구 [안내](docs/st-direct-setup.md)) |
+| `esp32_ota` | 같은 펌웨어, Wi-Fi로 올림 (`AQ_OTA_TOKEN` 필요). 기본 주소 `aqmon-f9d0.local`, 다른 기기는 `--upload-port` |
 | `esp32_sensortest` | 화면 없이 센서 배선 점검 ([안내](docs/bringup-sensor-test.md)) |
 | `esp32_i2cscan` | I2C 주소 확인 |
-| `esp32_tfttest` | 화면 판별·터치 확인 |
-| `esp32_st7789` · `esp32_st7789_ota` · `esp32_st7789_tfttest` | 위 셋의 이번 화면 (ST7789) 판: 칩 고정 + 색 반전 뒤집기, 기기 `aqmon-2d70`[^st7789] |
-| `esp32_st24_nobt_ota` · `esp32_st24_nobt_st7789_ota` | 스마트싱스 직결 판 (허브 없이 SmartThings 서버로, 블루투스 없는 SDK 2.4.2), 이전 화면·이번 화면. 2026-12-31부터 두 기기 모두 `esp32_st24_nobt_ota` 하나 (화면 자동 판별), `_st7789_ota`는 예비. 연결 방식은 개발자 메뉴 (자동·허브·직결), 등록은 PC 도구 ([안내](docs/st-direct-setup.md)) |
+| `esp32_tfttest` | 화면 판별·터치 확인 (두 화면 자동 판별) |
 | `native` | 하드웨어 없는 단위 테스트 (`pio test -e native`) |
 | `render` | 실제 화면 코드(`src/display`)를 PC에서 그려 색·모양 검사 + PNG 저장 (`pio test -e render` → `firmware/.pio/render/`, 모음 `all.png`) |
+
+- 빌드 환경은 2027-01-01부터 7개 (DEC-SYS-06): 화면 칩별 ~~`esp32_st7789*`~~[^st7789]·직결 판 ~~`esp32_st24_nobt*`~~ 등 14개와 옛 보드 (ESP32-S3·ESP8266) 코드 삭제. 옛 펌웨어가 필요하면 태그 `fw-v0.5.1`
 
 - USB로 올리기: **BOOT를 누른 채 EN을 눌렀다 뗌** → `pio run -e esp32 -t upload` (esptool `--before no_reset`)
 - 처음 한 번은 USB, 그 뒤는 OTA. 처음 보는 사람용 안내: [docs/firmware-upload.md](docs/firmware-upload.md)

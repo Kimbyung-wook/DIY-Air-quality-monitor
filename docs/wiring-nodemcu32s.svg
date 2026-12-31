@@ -444,9 +444,9 @@
 <text x="830" y="1465" font-size="12" font-weight="400" fill="#222" text-anchor="start" >7. OTA 켬 (4MB, app 1.75MB × 2 + LittleFS 384KB, DEC-NET-07), 화면 버퍼는 8비트 색 (PSRAM 없음)</text>
 <text x="830" y="1490" font-size="12" font-weight="400" fill="#222" text-anchor="start" >8. ZE07: 화면 점검 펌웨어는 읽지 않음 → 본 펌웨어에서 예열 3분 뒤 CO 값 확인</text>
 <text x="830" y="1515" font-size="12" font-weight="400" fill="#222" text-anchor="start" ></text>
-<text x="830" y="1540" font-size="13" font-weight="700" fill="#222" text-anchor="start" >순서 (화면 칩에 맞는 환경으로, DEC-HW-26)</text>
+<text x="830" y="1540" font-size="13" font-weight="700" fill="#222" text-anchor="start" >순서 (두 화면 모두 같은 환경, DEC-SYS-06)</text>
 <text x="830" y="1565" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · pio run -e esp32_i2cscan -t upload → 시리얼에서 0x44·0x62·0x6B 확인</text>
-<text x="830" y="1590" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · 화면·터치·색: ST7789 -e esp32_st7789_tfttest / ILI9341 -e esp32_tfttest</text>
-<text x="830" y="1615" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · 본 펌웨어: ST7789 -e esp32_st7789 (I2C 50kHz) / ILI9341 -e esp32 (100kHz)</text>
+<text x="830" y="1590" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · 화면·터치·색: -e esp32_tfttest (칩 자동 판별)</text>
+<text x="830" y="1615" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · 본 펌웨어: -e esp32 (I2C 50kHz, 스마트싱스 직결 포함)</text>
 <text x="830" y="1640" font-size="12" font-weight="400" fill="#444" text-anchor="start" > · 터치 보정값은 NVS라 tfttest → 본 펌웨어로 바꿔도 남음</text>
 </svg>

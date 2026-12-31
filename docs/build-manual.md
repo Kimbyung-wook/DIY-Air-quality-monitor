@@ -226,7 +226,7 @@
 | Windows 방화벽 | OTA 때 PC가 받는 **TCP 3233** 인바운드 허용 (~~임시 포트~~, `platformio.ini` `--host_port=3233`으로 고정) |
 | curl (선택) | API 확인 |
 
-[^pioenv]: env: ILI9341 화면 `esp32`(본 펌웨어)·`esp32_ota`·`esp32_tfttest`, ST7789 화면 `esp32_st7789`·`esp32_st7789_ota`·`esp32_st7789_tfttest`, 화면과 무관 `esp32_i2cscan`·`esp32_sensortest`, PC `native`(단위 시험)·`render`(화면 그림 검사). `-e` 없이 돌리면 `esp32_st7789`.
+[^pioenv]: env (DEC-SYS-06, 2027-01-01): 제품 `esp32`(USB)·`esp32_ota`(Wi-Fi), 점검 `esp32_tfttest`·`esp32_i2cscan`·`esp32_sensortest`, PC `native`(단위 시험)·`render`(화면 그림 검사). 두 화면 자동 판별. `-e` 없이 돌리면 `esp32`. ~~ST7789 화면 `esp32_st7789`·`esp32_st7789_ota`·`esp32_st7789_tfttest`~~ 삭제.
 
 ### 3.3 외부 가공
 
@@ -826,20 +826,18 @@ ZE07-CO와 SCD41(받침 위)을 붙임. 좌우는 **정면 기준** (앞에서 �
 | 그다음 | **OTA** (Wi-Fi, 포트 3232, 비밀번호 = API 토큰) |
 | bring-up 펌웨어 | USB로 같은 방법 |
 
-**화면 칩에 맞는 환경 고르기** (DEC-HW-26). 아래 명령의 `<환경>` 자리에 넣음
+**빌드 환경** (DEC-SYS-06, 2027-01-01). 아래 명령의 `<환경>` 자리에 넣음
 
-| 용도 | ST7789 화면 (이번 모듈, `aqmon-2d70`) | ILI9341 화면 (이전 모듈, `aqmon-f9d0`) |
+| 용도 | 환경 | 메모 |
 |---|---|---|
-| 본 펌웨어 (USB) | `esp32_st7789` | `esp32` |
-| OTA | `esp32_st7789_ota` | `esp32_ota` |
-| 화면·터치 점검 | `esp32_st7789_tfttest` | `esp32_tfttest` |
-| 화면 설정 | ST7789 고정 + 색 반전 뒤집기 | 부팅 때 칩 자동 판별 |
-| I2C 속도 | **50kHz** | 100kHz |
-| 화면과 무관한 점검 | `esp32_i2cscan` · `esp32_sensortest` (I2C 100kHz) | 왼쪽과 같음 |
+| 제품 펌웨어 (USB) | `esp32` | 두 화면 (ST7789·ILI9341) 부팅 때 자동 판별, 스마트싱스 직결 포함 |
+| OTA | `esp32_ota` | 기본 주소 `aqmon-f9d0.local`, 다른 기기는 `--upload-port` |
+| 화면·터치 점검 | `esp32_tfttest` | 자동 판별 |
+| 화면과 무관한 점검 | `esp32_i2cscan` · `esp32_sensortest` | |
 
-- ⚠ 같은 판매 모듈이라도 칩이 다를 수 있음. ST7789 모듈은 칩 ID를 못 읽어 자동 판별이 ILI9341로 잘못 잡힘 → 색이 뒤집히거나 방향이 틀리면 ST7789 쪽을 씀
-- 칩을 모르면 두 `…_tfttest`를 차례로 올려 색·방향이 맞는 쪽으로
-- `-e`를 빼면 `esp32_st7789`로 빌드됨
+- I2C 속도는 모든 빌드 50kHz (메뉴 I2C 상태/설정에서 25·50·100kHz)
+- `-e`를 빼면 `esp32`로 빌드됨
+- ~~화면 칩별 환경 (ST7789 `esp32_st7789`·`_ota`·`_tfttest`, DEC-HW-26)~~ → 2027-01-01 삭제. 색·방향이 틀리면 개발자 메뉴 › 기타 › 화면 칩에서 칩·색 반전을 고름 (§문제 해결)
 
 **빌드 전 확인 (권장)**
 
@@ -848,7 +846,7 @@ ZE07-CO와 SCD41(받침 위)을 붙임. 좌우는 **정면 기준** (앞에서 �
 
 **USB (첫 업로드)**
 
-1. `cd firmware` → `pio run -e <환경>` (예: ST7789 `esp32_st7789`, ILI9341 `esp32`)
+1. `cd firmware` → `pio run -e <환경>` (제품은 `esp32`)
 2. 다운로드 모드: **BOOT를 누른 채 EN을 눌렀다 떼고, BOOT를 뗌** (이 보드는 자동 리셋이 안 됨)
 3. `pio run -e <환경> -t upload --upload-port COMn`[^comport]
    - 실패하면 esptool `--before no_reset` 직접 (명령 원문은 [firmware-upload.md 부록 A](firmware-upload.md#부록-a-예전-기기-이전-2026-12-04))
@@ -861,15 +859,13 @@ ZE07-CO와 SCD41(받침 위)을 붙임. 좌우는 **정면 기준** (앞에서 �
 
 ```powershell
 $env:AQ_OTA_TOKEN = "<TOKEN>"        # 측정기 메뉴 › 허브 연결 화면의 API 토큰 값을 사용자가 직접 넣음. 파일·문서에 적지 않음
-# ST7789 화면. xxxx = 자기 기기 MAC 끝 4자리 (화면·AP 이름)
-pio run -e esp32_st7789_ota -t upload --upload-port aqmon-xxxx.local
-# ILI9341 화면
+# xxxx = 자기 기기 MAC 끝 4자리 (화면·AP 이름). 두 화면 모두 같은 환경
 pio run -e esp32_ota -t upload --upload-port aqmon-xxxx.local
 # .local이 안 풀리면 --upload-port <기기 IP>
 ```
 
-- ⚠ OTA도 화면 칩에 맞는 환경으로. 다른 쪽을 올리면 화면 색·방향이 틀어짐
-- `platformio.ini`의 `upload_port` 기본값은 개발 기기 (`esp32_st7789_ota` = `aqmon-2d70.local`, `esp32_ota` = `aqmon-f9d0.local`) → 다른 기기는 위처럼 `--upload-port`로 덮어씀
+- ~~⚠ OTA도 화면 칩에 맞는 환경으로~~ → 2027-01-01부터 환경 하나 (DEC-SYS-06)
+- `platformio.ini`의 `upload_port` 기본값은 개발 기기 (`esp32_ota` = `aqmon-f9d0.local`) → 다른 기기는 위처럼 `--upload-port`로 덮어씀
 - 업로드 중 화면·센서·API·폴링이 멈췄다가 재부팅
 - 토큰이 틀리면 인증 실패로 끝나고 기기는 그대로
 - 토큰 재생성 → OTA 비밀번호도 즉시 바뀜
@@ -894,8 +890,8 @@ pio run -e esp32_ota -t upload --upload-port aqmon-xxxx.local
 | **S1 I2C 스캔** | 센서 3종(SEN68·SCD41·SHT45) 연결 → `env:esp32_i2cscan` 업로드 → `pio device monitor -e esp32_i2cscan` | **0x44 SHT45, 0x62 SCD41, 0x6B SEN68** 응답, 풀업·버스 붙잡힘 점검 통과 (스캐너는 100kHz, 본 펌웨어는 ST7789 50kHz·ILI9341 100kHz). **SEN68 팬 도는 상태에서 GH 쪽 VDD–GND ≥ 3.15V**[^s1v] | DES-HW-04, REQ-UI-25 |
 | **S2 센서별** | 같은 스캐너의 ID 읽기[^s2id] | SCD41 변종 = SCD41. SEN68 팬 소리 | REQ-SEN-12, DEC-SEN-02 |
 | **S2b ZE07** | ZE07 Vin·GND·TXD 연결 (실물 미확인). 본 펌웨어에서 센서 상태 확인 | 전원 뒤 3분 '예열' → '정상', 프레임 오류 수 0 근처[^s2b] | REQ-SEN-11 |
-| **S3 화면·터치** | ST7789 `env:esp32_st7789_tfttest` / ILI9341 `env:esp32_tfttest` 업로드 (§6 표): 패널·터치·I2C 탭[^s3tabs] | 시리얼 `[tft]` 결과 (ILI9341은 자동 판별, ST7789는 고정), 색·방향 정상, 터치 좌표가 장착 방향에서 맞음, 보정값 8개 기록 | REQ-HW-01·06 |
-| **S4 본 펌웨어** | ST7789 `env:esp32_st7789` / ILI9341 `env:esp32` 업로드 (§6). 메인 화면 값, 센서 값 화면 | 센서 상태 sen68·scd41·sht45·ze07 ok, 화면에 값 | REQ-SYS-01 |
+| **S3 화면·터치** | `env:esp32_tfttest` 업로드 (§6 표): 패널·터치·I2C 탭[^s3tabs] | 시리얼 `[tft]` 결과 (두 칩 자동 판별), 색·방향 정상, 터치 좌표가 장착 방향에서 맞음, 보정값 8개 기록 | REQ-HW-01·06 |
+| **S4 본 펌웨어** | `env:esp32` 업로드 (§6). 메인 화면 값, 센서 값 화면 | 센서 상태 sen68·scd41·sht45·ze07 ok, 화면에 값 | REQ-SYS-01 |
 | **S5 Wi-Fi 설정 모드** | AP `AQMON-XXXX`에 폰으로 접속 → 포털에서 **2.4GHz** SSID·비밀번호 저장 → 재시작[^s5wifi] | 새 Wi-Fi 연결, API 토큰 생성(32자). 비밀번호가 `/api/status`·`/api/info`에 안 나옴 | REQ-NET-01~05 |
 | **S6 mDNS·API** | `aqmon-xxxx.local` (xxxx = MAC 끝 4자리), `_aqmon._tcp`. `GET /api/status`, `GET /api/info` | 11개 측정값 숫자, `device_id` 일치. GET 외 요청은 토큰 없으면 401 | REQ-NET-06·08·09, REQ-SEC-01 |
 | **S7 Edge 드라이버** | [edge/install.md](edge/install.md) 0~5단계[^s7steps] | 허브에 드라이버 설치 | REQ-ST-01~ |
@@ -998,7 +994,7 @@ pio run -e esp32_ota -t upload --upload-port aqmon-xxxx.local
 | 업로드가 다운로드 모드에 안 들어감 | 자동 리셋 안 되는 보드. BOOT 누른 채 EN → BOOT 뗌 → esptool `--before no_reset` (COM 번호는 장치 관리자)[^bootonly] |
 | I2C 스캔에서 SDA·SCL 둘 다 LOW | 센서 전원 미연결 (2026-12-03 실제 사례). 센서 3.3V·GND 확인 |
 | SEN68이 스캔에 안 보임 | 케이블·전원 다시 연결 (2026-12-03 사례). JST-GH 케이블 핀 순서 1:1 확인 |
-| 화면 색이 이상함 | 먼저 화면 칩에 맞는 환경인지 확인 (ST7789 = `esp32_st7789*`, §6). 그래도 이상하면 `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`. 판별 실패 시 `-DAQ_TFT_FORCE_*` (시리얼 `[tft]`) |
+| 화면 색이 이상함 | 시리얼 `[tft]` 또는 `/api/info` `panel`로 판별된 칩 확인. 틀리면 개발자 메뉴 › 기타 › 화면 칩에서 칩·색 반전을 고름 ([재부팅해서 적용] 2초, 30초 안에 [유지]). 빌드로 고정하려면 `-DAQ_TFT_FORCE_*`·`-DAQ_TFT_INVERT_FLIP=1`·`-DAQ_TFT_BGR=1` (~~ST7789 = `esp32_st7789*`~~ 2027-01-01 삭제) |
 | 화면·터치가 거꾸로 | `-DAQ_TFT_ROTATION=0` (기본 2 = 180°) |
 | 터치가 안 맞음 | 메뉴 › 터치 보정. 메뉴에 못 가면 BOOT 2초 → **접기 전 S3에서 보정**[^touchfix] |
 | 전압이 "--" | "무시"가 기본 (분압기 없는 기기용). 분압기를 달았으면 개발자 메뉴 › 센서 값 무시에서 "사용"으로 |

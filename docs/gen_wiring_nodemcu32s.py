@@ -3,7 +3,7 @@
 케이스에 넣는 본 배선 (5V 레인·AMS1117 센서 레일·TFT VCC 5V·1000µF ×2)은 docs/draft/v3/fold-panel-wiring.svg·docs/wiring-harness.md.
 
 실행: python docs/gen_wiring_nodemcu32s.py  →  docs/wiring-nodemcu32s.svg
-핀은 firmware/include/pins_nodemcu32s.h (env:esp32*·esp32_st7789*, 화면 칩별 DEC-HW-26). 그리는 모양은 옛 docs/old/wiring/gen_wiring_bringup_esp32s3.py와 같음. 본 구성 전체 배선은 gen_wiring_full.py.
+핀은 firmware/include/pins_nodemcu32s.h (env:esp32·esp32_ota·esp32_tfttest 등, 두 화면 자동 판별 DEC-SYS-06). 그리는 모양은 옛 docs/old/wiring/gen_wiring_bringup_esp32s3.py와 같음. 본 구성 전체 배선은 gen_wiring_full.py.
 보드 핀 순서는 흔한 38핀 NodeMCU-32S 기준 → 실물 인쇄로 확인.
 """
 import os
@@ -327,10 +327,10 @@ notes = [
     "7. OTA 켬 (4MB, app 1.75MB × 2 + LittleFS 384KB, DEC-NET-07), 화면 버퍼는 8비트 색 (PSRAM 없음)",
     "8. ZE07: 화면 점검 펌웨어는 읽지 않음 → 본 펌웨어에서 예열 3분 뒤 CO 값 확인",
     "",
-    "순서 (화면 칩에 맞는 환경으로, DEC-HW-26)",
+    "순서 (두 화면 모두 같은 환경, DEC-SYS-06)",
     " · pio run -e esp32_i2cscan -t upload → 시리얼에서 0x44·0x62·0x6B 확인",
-    " · 화면·터치·색: ST7789 -e esp32_st7789_tfttest / ILI9341 -e esp32_tfttest",
-    " · 본 펌웨어: ST7789 -e esp32_st7789 (I2C 50kHz) / ILI9341 -e esp32 (100kHz)",
+    " · 화면·터치·색: -e esp32_tfttest (칩 자동 판별)",
+    " · 본 펌웨어: -e esp32 (I2C 50kHz, 스마트싱스 직결 포함)",
     " · 터치 보정값은 NVS라 tfttest → 본 펌웨어로 바꿔도 남음",
 ]
 for i, s in enumerate(notes):

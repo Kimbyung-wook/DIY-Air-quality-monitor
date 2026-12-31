@@ -278,9 +278,11 @@ flowchart TB
     WIFI --> API
 ```
 
+- 위 모듈을 잇는 층은 `src/app/` (2027-01-01 리팩토링 2단계, DEC-SYS-06): `snapshot_ctl` (센서 → 스냅샷·그래프 기록), `screen_ctl` (화면·백라이트·OTA 상자), `input_ctl` (터치·BOOT·시리얼 명령), `action_ctl` (메뉴 동작·재부팅·초기화·I2C 스캔), `clock_save_ctl` (마지막 시각), `parts` (main이 만든 객체 묶음) 등. `main.cpp`는 만들기·`setup`·`loop` 순서만
+  - 의존 방향: `main` → `app` → `display`·`net`·`sensors`·`storage` → `lib` ([refactoring-plan.md](refactoring-plan.md) R7)
 - 전압 ADC 핀은 NodeMCU-32S 기준[^adc-old]
 
-실행 구조 (`main.cpp`의 `loop`가 차례로 돌림):
+실행 구조 (`main.cpp`의 `loop`가 차례로 부름, 일은 `src/app/` 모듈):
 
 | 순서 | 작업 | 주기·조건 |
 |---|---|---|
@@ -389,11 +391,11 @@ airqualitymonitor/
 ├── CLAUDE.md          # 작업 지침 (로컬 전용, git 제외)
 ├── README.md          # 입구 문서 (요약)
 ├── UI_DESIGN.md       # 화면 설계 (그림 docs/ui/*.png, 시뮬레이터 docs/ui/simulator.html)
-├── firmware/          # PlatformIO 프로젝트 (env: esp32 = 본 보드 NodeMCU-32S, esp32_i2cscan, esp32_tfttest, native; 옛 S3 esp32s3·i2cscan·tfttest, ESP8266 nodemcu)
-│   ├── include/pins_nodemcu32s.h  # 본 보드 핀 (board.h = 보드별 기능 플래그, pins.h가 보드에 맞는 표를 고름, pins_esp32s3.h는 옛 S3 표)
+├── firmware/          # PlatformIO 프로젝트 (env 7개: esp32·esp32_ota = 제품, esp32_i2cscan·esp32_tfttest·esp32_sensortest, native·render. 옛 보드 빌드는 2027-01-01 삭제)
+│   ├── include/pins_nodemcu32s.h  # 본 보드 핀 (board.h = 기능 플래그·직결 스위치 AQ_ST_DIRECT, pins.h가 표를 고름. 옛 S3·ESP8266 표는 삭제)
 │   ├── lib/           # 하드웨어 무관 로직: api, bridge, history, i2c_check, net_logic, power_monitor,
 │   │                  #   secure_store, sensirion_data, sensors, settings, touch, ui, util, ze07
-│   ├── src/           # main.cpp, display/, net/, sensors/, storage/, power/, bringup/ (시험 펌웨어)
+│   ├── src/           # main.cpp (조립만), app/ (화면·입력·동작·스냅샷 등), display/, net/, sensors/, st/ (직결), storage/, power/, bringup/ (시험 펌웨어)
 │   └── test/          # test_<모듈>/ — pio test -e native
 ├── edge-driver/       # SmartThings Edge 드라이버 (Lua): src/, capabilities/, profiles/, tests/, tools/
 └── docs/

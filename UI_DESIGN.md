@@ -251,7 +251,7 @@
 | 일반 | **통신** Wi-Fi 연결, 허브 연결 · **화면** 화면, 메인 화면 구성, 터치 보정 · **센서** 경고 기준, 보정, CO2 보정, 설치 고도 · **기타** 시각 설정 | 366px, 68px 스크롤 |
 | 개발자 | **센서** 센서 값 확인, 센서 기능, 센서 값 무시, 측정 설정, 온습도 출처, I2C 상태/설정 (~~I2C ID 스캔~~, 2026-12-26) (순서 2026-12-27) · **기타** 원격 제어, 점검 기록, 기기 정보, 글자 크기 보기, 화면 칩, 재부팅 | 394px, 96px 스크롤 |
 
-- 직결 SDK가 든 빌드(`AQ_ST_SDK`)만 개발자 메뉴 맨 위에 **통신** 연결 방식, API 토큰이 더 있음 (470px, 172px 스크롤, 아래 "스마트싱스 연결 방식")
+- 직결이 든 빌드 (`AQ_ST_DIRECT`, 2027-01-01부터 제품 빌드 `esp32`·`esp32_ota`, DEC-SYS-06)만 개발자 메뉴 맨 위에 **통신** 연결 방식, API 토큰이 더 있음 (470px, 172px 스크롤, 아래 "스마트싱스 연결 방식")
 - 전환: 제목 "메뉴 ⇄"을 한 번 누르면 "개발자 메뉴 ⇄", 다시 누르면 일반. 바꾸면 맨 위부터
   - 누름 영역 `kMenuTitle` x 70~239, y 0~21 ([< 메인] x 0~69 바로 오른쪽). 누르는 동안 제목이 파랑 알약
   - ⇄는 글꼴에 없어 선으로 그림
@@ -430,7 +430,7 @@
 <table><tr><td align="center"><img src="docs/ui/st_dev.png" width="240" alt="개발자 메뉴"><br><sub>개발자 메뉴</sub></td><td align="center"><img src="docs/ui/st_mode.png" width="240" alt="연결 방식"><br><sub>연결 방식</sub></td><td align="center"><img src="docs/ui/st_token.png" width="240" alt="API 토큰"><br><sub>API 토큰</sub></td></tr><tr><td align="center"><img src="docs/ui/st_menu_auto.png" width="240" alt="메뉴: 자동, 허브 사용 중"><br><sub>메뉴: 자동, 허브 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_auto_direct.png" width="240" alt="메뉴: 자동, 직결 사용 중"><br><sub>메뉴: 자동, 직결 사용 중</sub></td><td align="center"><img src="docs/ui/st_menu_direct.png" width="240" alt="메뉴: 직결"><br><sub>메뉴: 직결</sub></td></tr><tr><td align="center"><img src="docs/ui/st_auto.png" width="240" alt="자동: 허브 연결 화면"><br><sub>자동: 허브 연결 화면</sub></td><td align="center"><img src="docs/ui/st_direct.png" width="240" alt="직결 연결됨"><br><sub>직결 연결됨</sub></td><td align="center"><img src="docs/ui/st_direct_enroll.png" width="240" alt="직결 등록 필요"><br><sub>직결 등록 필요</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_time.png" width="240" alt="직결 오류, 서버가 시각 거절"><br><sub>직결 오류, 서버가 시각 거절</sub></td><td align="center"><img src="docs/ui/st_main_direct.png" width="240" alt="상태바 구름 아이콘"><br><sub>상태바 구름 아이콘</sub></td></tr><tr><td align="center"><img src="docs/ui/st_direct_off.png" width="240" alt="직결 끔"><br><sub>직결 끔</sub></td><td align="center"><img src="docs/ui/st_main_direct_off.png" width="240" alt="직결 끔: 회색 구름"><br><sub>직결 끔: 회색 구름</sub></td></tr></table>
 
 **원격 제어** (0.4.2, 사용자 2026-12-27 "'원격 제어' (허용/금지) 메뉴를 만들어서 이후에 원격제어가 런타임에서 막는 기능도 추가해줘", 기기 확인 전)
-- [금지] [허용]: 누르면 바로 저장. 기본 금지 (시험 펌웨어 `env:esp32_ota_remote`만 허용). 누른 적이 없으면 저장값은 "안 정함"이라 펌웨어의 기본값을 따름, 한 번 누르면 누른 대로. 금지로 바꾸면 진행 중인 원격 동작도 바로 끝남
+- [금지] [허용]: 누르면 바로 저장. 기본 금지 (~~시험 펌웨어 `env:esp32_ota_remote`만 허용~~ 2027-01-01 삭제, 필요하면 여기서 허용, DEC-SYS-06). 누른 적이 없으면 저장값은 "안 정함"이라 펌웨어의 기본값을 따름, 한 번 누르면 누른 대로. 금지로 바꾸면 진행 중인 원격 동작도 바로 끝남
 - 메뉴 오른쪽: "금지" 회색 / "허용" 파랑 / 동작이 있으면 "제어 중" 초록
 - 안내: 토큰을 아는 기기가 센서와 화면을 잠시 멈추거나 켤 수 있음, CO2 보정·초기화는 원격으로 못 함
 - 지금 동작: 이름과 남은 시간 ("2분 5초"), 동작마다 한 줄. SEN68·SCD41·SHT45 멈춤, 화면 켬/끔, 밝기 바꿈, Wi-Fi 멈춤. 없으면 "없음"
@@ -444,7 +444,7 @@
 **화면 칩** (0.4.2, 사용자 2026-12-27, 기기 확인 전)
 - 칩 자동·ILI9341·ST7789, 색 반전 자동·끔·켬. 오른쪽 위에 지금 쓰는 칩
 - 고르기만 해서는 저장 안 됨. [재부팅해서 적용] 2초 누름에서만. 바꾼 것이 없으면 버튼 대신 "바꾼 것 없음"
-- 빌드가 칩·색 반전을 정한 펌웨어 (`env:esp32_st7789*`)는 버튼 대신 "빌드에서 고정"
+- 빌드가 칩·색 반전을 정한 펌웨어 (`AQ_TFT_FORCE_*`·`AQ_TFT_INVERT_FLIP`, 지금은 PC 그림 검사 `render`만, ~~`env:esp32_st7789*`~~ 2027-01-01 삭제)는 버튼 대신 "빌드에서 고정"
 - 재부팅 뒤 "이 화면이 잘 보이나요?": 빨강·초록·파랑 네모, [유지], 남은 초. 30초 안에 안 누르면 이전 설정으로 되돌리고 재부팅
   - 이 화면에는 뒤로가 없고 화면 꺼짐·메인 복귀도 안 함
 
@@ -890,7 +890,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 | `src/storage/` | NVS 설정(`secure_store` + AES-256-GCM(mbedtls), 키는 공장 MAC에서 유도, DEC-SEC-02)·부팅 기록·터치 보정, LittleFS 그래프 기록 | REQ-DATA-03·06, REQ-SEC-05 | 빌드만 |
 | `src/power/voltage` | `analogReadMilliVolts` 16회 평균 (ADC1, 11dB), 늘 읽음 (`AQ_HAS_VSENSE` 기본 1), 안 쓰면 '센서 값 무시'로 가림 | REQ-PWR-04 | 빌드만 |
 | `src/net/net` | Wi-Fi STA·AP(캡티브 포털), mDNS `aqmon-xxxx` `_aqmon._tcp` TXT `id`(DEC-NET-04), WebServer → `api::Service`, 이벤트 푸시(HTTPClient), 허브 시각 맞춤(settimeofday), ArduinoOTA(비밀번호 = API 토큰) | REQ-NET-01·07·13·14·16, REQ-SEC-04 | 빌드만 |
-| `src/main.cpp` | SensorHub 연결(고도·오프셋 적용, 상태 변화 → 푸시), 설정 적용·저장, 1초 기록·판정, 메뉴 동작, BOOT 2초 = 터치 보정, 워치독(loop 5초), 시리얼 전압 보정 | 전체 | 빌드만 |
+| `src/main.cpp` · `src/app/` | `main.cpp`는 조립: SensorHub 연결(고도·오프셋 적용, 상태 변화 → 푸시), 설정 적용, 워치독(loop 5초). 일은 `src/app/` (2027-01-01, DEC-SYS-06): 1초 기록·판정 `snapshot_ctl`, 화면 `screen_ctl`, 메뉴 동작 `action_ctl`, BOOT 2초 = 터치 보정·시리얼 전압 보정 `input_ctl`, 설정 저장 `settings_ctl` | 전체 | 빌드만 |
 
 ### 8.2 화면별
 
@@ -969,7 +969,7 @@ OTA로 펌웨어를 받는 동안 지금 화면 위에 뜨는 상자 (fw 0.3.4, 
 [^hub-box-old]: 2026-12-07~24 (5d3938e): "허브 켜짐 / Wi-Fi 꺼짐"은 회색, "설정 필요"·"켜짐"(대기) 없음.
 [^wifi-text-old]: 2026-12-07~24: 꺼짐 (흐림) · 켜짐 / 연결 안 됨 · 켜짐 / 연결됨 · ~~켜짐 / 설정 없음~~. 메뉴 짧은 문구 (`wifiStatusShort`)는 ~~꺼짐 · 연결 안 됨 · 연결됨 · 설정 없음~~.
 [^bl]: 모듈 LED 전류가 큰 경우. 핀은 `firmware/include/pins_nodemcu32s.h` `PIN_TFT_BL`. 옛 값: GPIO 13 (2026-12-03 문서).
-[^hist-ram]: `src/main.cpp`가 `ps_malloc` 실패 시 `malloc`으로 잡음 (PSRAM 있는 옛 S3는 PSRAM). 옛 값: 항목 10개 × (60 + 144 + 180)점 × 평균·최소·최대 float = 약 46KB → PSRAM (2026-12-03). float일 때 `sizeof` 54,856B.
+[^hist-ram]: `src/app/snapshot_ctl` (~~`src/main.cpp`~~ 2027-01-01)이 `ps_malloc` 실패 시 `malloc`으로 잡음 (PSRAM 있는 옛 S3는 PSRAM). 옛 값: 항목 10개 × (60 + 144 + 180)점 × 평균·최소·최대 float = 약 46KB → PSRAM (2026-12-03). float일 때 `sizeof` 54,856B.
 [^hist-wear]: 2026-12-06 계산 (DEC-DATA-02): 하루 쓰는 양 약 0.3MB (1분 묶음 190KB + 10분 19KB + 정리 다시 쓰기 약 95KB). LittleFS는 덧붙일 때 마지막 4KB 블록과 메타데이터를 새로 써서 보수적으로 하루 약 2.4MB → 384KB(블록 96개)에 고르게 나누면 블록당 하루 약 6번 지움. 플래시 10만 번 → 40년 이상. 파일 최대 합: `/h1.bin` 63,360 + `/h24.bin` 114,048 + `/h30.bin` 47,520 + 정리 임시 57,024 B = 약 282KB (384KB 안). 30일 삭제·24시간 보관 뒤 (0.3.3) 최대 180,576 B (DEC-DATA-07)
 [^hist-part]: 옛 값: `default_8MB.csv`의 spiffs 영역 약 1.5MB (옛 S3). 2026-12-04 OTA 켜기(4단계)로 영역이 옮겨져 첫 부팅 때 포맷 → 그래프 기록 지워짐.
 [^impl-tests]: 옛 값: 201개 (2026-12-03), 254개 (2026-12-04 리팩토링 뒤).

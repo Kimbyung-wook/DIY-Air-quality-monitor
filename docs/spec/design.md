@@ -151,13 +151,14 @@
 | `lib/bridge` | 센서 값 → 화면 스냅샷 변환 | `test_bridge` |
 | `lib/util` | 여러 모듈이 같이 쓰는 도구: `crc32` (설정·기록 파일 검사), `epochValid` (허브 시각, REQ-SYS-04) | `test_util` |
 | `tools/fw_version.py`, `tools/pio_fw_version.py` | 펌웨어 버전 문자열 (`firmware/VERSION` + 커밋 4자리, DEC-SYS-04, 0.4.1) | `tools/test_fw_version.py` |
-| `src/main.cpp` | 조립: 센서·터치·화면·네트워크·워치독 | 빌드 (본 보드 `env:esp32`·이번 화면 ST7789 `env:esp32_st7789`·`_ota` (DEC-HW-26), 옛 S3 `env:esp32s3`) |
+| `src/main.cpp` | 조립만: 객체 만들기·`setup`·`loop` 순서, 워치독 (DEC-SYS-06) | 빌드 (제품 `env:esp32`·`esp32_ota`. ~~이번 화면 ST7789 `env:esp32_st7789`·`_ota` (DEC-HW-26), 옛 S3 `env:esp32s3`~~ 2027-01-01 삭제) |
+| `src/app/` | `main.cpp`가 부르는 일 (2027-01-01 리팩토링 2단계, DEC-SYS-06): `snapshot_ctl` (스냅샷·그래프 기록·여유 힙), `screen_ctl` (화면·백라이트·OTA 상자·갱신 점), `input_ctl` (터치·BOOT·시리얼 명령·터치 보정), `action_ctl` (메뉴 동작·재부팅·공장 초기화·I2C 스캔·센서 기능), `clock_save_ctl` (마지막 시각), `parts` (객체 묶음). 그 밖 `settings_ctl`·`api_backend`·`net_host`·`evlog_ctl`·`remote_ctl`·`ota_guard_ctl`·`clock_drift_ctl`·`tft_ctl`·`st_mode_ctl`·`st_ntp_ctl`·`st_port_glue` | 빌드 |
 | `src/display/` | LovyanGFX 그리기 (DES-UI-05) | 빌드 |
 | `src/net/` | Wi-Fi·mDNS·HTTP 서버·OTA·푸시 어댑터 | 빌드 |
 | `src/sensors/arduino_sensors.h` | I2C·UART 실물 어댑터 | 빌드 |
 | `src/storage/` | NVS·LittleFS 어댑터 | 빌드 |
 | `src/power/voltage.*` | ADC 어댑터 | 빌드 |
-| `src/bringup/` | 시험 펌웨어 `env:esp32_i2cscan`·`esp32_tfttest`·`esp32_st7789_tfttest`·`esp32_sensortest` (`sensor_test.cpp`, 화면 없이 센서 점검) (본 보드), `env:i2cscan`·`tfttest` (옛 S3)·`nodemcu` (ESP8266) (DES-HW-06) | 빌드 |
+| `src/bringup/` | 시험 펌웨어 `env:esp32_i2cscan`·`esp32_tfttest`·`esp32_sensortest` (`sensor_test.cpp`, 화면 없이 센서 점검) (본 보드, 직결 SDK 없음). ~~`esp32_st7789_tfttest`, `env:i2cscan`·`tfttest` (옛 S3)·`nodemcu` (ESP8266)~~ 2027-01-01 삭제 (DEC-SYS-06) (DES-HW-06) | 빌드 |
 
 ### DES-SYS-03 워치독·재부팅 기록 — 구현
 
@@ -458,7 +459,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 - 보정: **전압 오프셋** `v5_offset_mv`·`v33_offset_mv` (1mV 단위, −500~500, 멀티미터 실측 − 표시값, 0.4.2)[^vofs] (~~보정 배율 `v5_scale`·`v33_scale`~~)
   - 옛 배율 값은 부팅 때 오프셋으로 옮기고 배율은 1로 (`cfg::migrateVoltScale`, 저장 태그는 남김)
   - 범위 검사 (분압기 없음 판단)는 보정 전 값으로, 표시·기록·경고는 보정된 값으로
-- 빌드 플래그 `AQ_HAS_VSENSE`: **기본 1** (NodeMCU-32S·S3, `include/board.h`, ESP8266만 0) (~~본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"~~)
+- 빌드 플래그 `AQ_HAS_VSENSE`: **기본 1** (NodeMCU-32S, `include/board.h`. ~~S3도 1, ESP8266만 0~~ 옛 보드 코드는 2027-01-01 삭제) (~~본 보드 `env:esp32`는 지금 `AQ_HAS_VSENSE=0` (분압기 미장착)이라 전압이 "--"~~)
   - 두 전압은 기본 **"무시"**: 개발자 메뉴 › 센서 값 무시 (0.4.1, 사용자 2026-12-27). 분압기를 달면 거기서 "사용"으로 바꿈. 분압기가 없으면 값이 범위 밖이라 "--"
   - ~~이번 화면 빌드 `env:esp32_st7789`·`_ota`는 118e31d부터 `AQ_HAS_VSENSE=1`~~ → 9825bca로 다시 0 (2026-12-26 사용자 "분압기는 지금 못 달아서", 달면 1). 옛 문장: (5V → IO34, 센서 3.3V → IO35, 2026-12-26 사용자 "전압 측정 켠 펌웨어 준비해줘"). 기기에는 아직 안 올림, 분압기 실물 확인 전 (`env:esp32_st7789_tfttest`·`render`는 0)
   - ~~분압기를 달면 플래그를 켬~~ → 플래그는 늘 켜 두고 메뉴에서 "사용"으로
@@ -824,8 +825,9 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
   - MISO 필요, 실패 시 ILI9341
   - 강제: `-DAQ_TFT_FORCE_*`
   - 색 보정: `-DAQ_TFT_INVERT_FLIP=1`, `-DAQ_TFT_BGR=1`
-  - 화면 칩별 빌드 환경 (DEC-HW-26, 2026-12-23): `env:esp32*` = ILI9341 자동 판별, `env:esp32_st7789*` = ST7789 고정 + 반전 뒤집기 (칩 ID를 못 읽는 모듈, aqmon-2d70)
-  - 0.4.1 (0b3419a): RDDID 끝 두 바이트 0x8181 → ST7789, 색 반전 안 켬 (`lib/ui/panel_id` `isId8181`) → `env:esp32` 하나로 두 화면 판별. aqmon-2d70 시리얼 "판별 ST7789" 확인 (2026-12-29, 0.4.1-ac9b), ~~화면 눈 확인 전~~ → 2026-12-31 같은 파일 `esp32_st24_nobt_ota` 0.5.1-92eb로 두 기기 `panel` ILI9341·ST7789, 화면 확인 (사용자 2026-12-31 "디스플레이 잘 나와 손케이스도  화면도 ST 칩으로 인식하네"). 앞으로 두 기기에 이 빌드 하나, `*_st7789*`는 예비 (DEC-HW-26 보충)
+  - 화면 칩별 빌드 환경 (DEC-HW-26, 2026-12-23): `env:esp32*` = ILI9341 자동 판별, `env:esp32_st7789*` = ST7789 고정 + 반전 뒤집기 (칩 ID를 못 읽는 모듈, aqmon-2d70) → 2027-01-01 대체 (DEC-SYS-06)
+  - 0.4.1 (0b3419a): RDDID 끝 두 바이트 0x8181 → ST7789, 색 반전 안 켬 (`lib/ui/panel_id` `isId8181`) → `env:esp32` 하나로 두 화면 판별. aqmon-2d70 시리얼 "판별 ST7789" 확인 (2026-12-29, 0.4.1-ac9b), ~~화면 눈 확인 전~~ → 2026-12-31 같은 파일 `esp32_st24_nobt_ota` 0.5.1-92eb로 두 기기 `panel` ILI9341·ST7789, 화면 확인 (사용자 2026-12-31 "디스플레이 잘 나와 손케이스도  화면도 ST 칩으로 인식하네"). 앞으로 두 기기에 이 빌드 하나, ~~`*_st7789*`는 예비~~ (DEC-HW-26 보충)
+  - 2027-01-01 (DEC-SYS-06): 이 빌드가 제품 `env:esp32`·`esp32_ota`로 이름이 바뀌고 칩별 빌드 삭제. `AQ_TFT_FORCE_*`·`AQ_TFT_INVERT_FLIP`은 남김 (`render`가 씀, 메뉴는 "빌드에서 고정")
 - 방향: `AQ_TFT_ROTATION` 기본 2 (180°), 터치 좌표도 같이 회전 (`src/display/lgfx_config.h`)
   - 거꾸로면 `-DAQ_TFT_ROTATION=0`
   - 시리얼 `[tft]` 로그
@@ -837,7 +839,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 만족: REQ-HW-01, REQ-PWR-04, REQ-SEN-01 · 결정: DEC-HW-14 (2026-12-04)
 
-- 코드: `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`, `env:esp32`·`esp32_ota`·`esp32_i2cscan`·`esp32_tfttest`·`esp32_sensortest`·`esp32_st7789*`)
+- 코드: `firmware/include/pins_nodemcu32s.h` (`-DAQ_BOARD_NODEMCU32S=1`, `env:esp32`·`esp32_ota`·`esp32_i2cscan`·`esp32_tfttest`·`esp32_sensortest`, ~~`esp32_st7789*`~~ 2027-01-01 삭제)
 - 배선도: `docs/wiring-nodemcu32s.svg`
 
 | 기능 | GPIO | 연결 |
@@ -865,7 +867,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 <details><summary>지난 안: 옛 표 ESP32-S3-DevKitC-1 (2026-12-04 폐기 → DEC-HW-14)</summary>
 
-- 코드 `firmware/include/pins_esp32s3.h` (`env:esp32s3`·`i2cscan`·`tfttest`, 코드는 남아 있음)
+- 코드 `firmware/include/pins_esp32s3.h` (`env:esp32s3`·`i2cscan`·`tfttest`, ~~코드는 남아 있음~~ 2027-01-01 삭제, 되살리기 태그 `fw-v0.5.1`, DEC-SYS-06)
   - 2026-12-04 리팩토링 C1에서 `pins.h`에서 분리
 - 이 S3 보드를 그린 그림은 2026-12-12 백업: 배선도 `docs/old/wiring/wiring-fritzing-esp32s3.svg`·`wiring-bringup-esp32s3.svg`, 케이스 초안 3~5 `docs/old/case-layout/`
 
@@ -905,7 +907,7 @@ ZE07-CO 주동 업로드 9바이트 프레임을 해석함 (Winsen 매뉴얼 v1.
 
 - 레벨: 모두 3.3V, 센서 레일·MCU 레일 GND 공통
 - 속도: **100kHz** 기본 (SEN6x 최대 SCL 100 kbit/s, 데이터시트 v1.0 §4.4). 400kHz 금지
-  - 빌드 옵션 `AQ_I2C_HZ` (`lib/sensors/bus.h` `kI2cHz`, 10~100kHz `static_assert`). `env:esp32_st7789*`만 50kHz (2026-12-23 사용자, a9cf2ee, ~~100kHz 고정~~)
+  - 빌드 옵션 `AQ_I2C_HZ` (`lib/sensors/bus.h` `kI2cHz`, 10~100kHz `static_assert`). ~~`env:esp32_st7789*`만 50kHz~~ (2026-12-23 사용자, a9cf2ee, ~~100kHz 고정~~) → 모든 빌드 50kHz (`platformio.ini` `[aq]` 공통, 2027-01-01 DEC-SYS-06 기준). 메뉴에서 25·50·100kHz
   - 50kHz로도 센서 3개 연결 때 오류가 줄지 않음 (aqmon-2d70, 178초에 버스 복구 17번) → 오류 해결책 아님. SEN68만 연결하면 오류 0, 원인은 SHT45·SCD41 또는 W17·W18 배선 (미확인)
 - 선 길이: 20cm 이내
 - 풀업: 보드별 풀업을 먼저 셈
@@ -945,10 +947,10 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 | `env:esp32` | 본 펌웨어 | |
 | `env:esp32_i2cscan` | `src/bringup/i2c_scan.cpp` | 풀업·붙잡힘·스캔·ID |
 | `env:esp32_tfttest` | `tft_touch_test.cpp` | 패널 판별·색·터치 보정·백라이트 |
-| `env:esp32_st7789_tfttest` | `tft_touch_test.cpp` | 이번 화면 ST7789 고정 (DEC-HW-26) |
+| ~~`env:esp32_st7789_tfttest`~~ | `tft_touch_test.cpp` | 2027-01-01 삭제 → `env:esp32_tfttest`가 두 화면 자동 판별 (DEC-SYS-06) |
 | `env:esp32_sensortest` | `sensor_test.cpp` | 화면 없이 I2C·SHT45·SCD41·SEN68·ZE07·전압 OK/없음/이상 (`docs/bringup-sensor-test.md`) |
 
-- 그대로 남은 것: 옛 S3용 `env:i2cscan`·`env:tfttest`, ESP8266 임시 시험 `env:nodemcu` (`nodemcu_test.cpp`, A0 전압 기록)
+- ~~그대로 남은 것: 옛 S3용 `env:i2cscan`·`env:tfttest`, ESP8266 임시 시험 `env:nodemcu` (`nodemcu_test.cpp`, A0 전압 기록)~~ → 2027-01-01 삭제 (DEC-SYS-06, 되살리기 태그 `fw-v0.5.1`)
 - 배선도
   - `docs/wiring-fritzing.svg` (본 구성 전체, 2026-12-12 NodeMCU-32S로 새로 그림, `docs/gen_wiring_full.py`), `docs/wiring-nodemcu32s.svg` (bring-up)
   - 옛 그림은 `docs/old/wiring/` (ESP32-S3 `wiring-fritzing-esp32s3.svg`·`wiring-bringup-esp32s3.svg`, ESP8266 `wiring-nodemcu-esp8266.svg`), 2026-12-12 백업
@@ -1000,7 +1002,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 3. **핀·ADC**
    - 남는 핀이 13·14·17(출력 가능)·36·39(입력 전용)뿐
    - 전압 ADC는 GPIO 34·35 (ADC1). 클래식 ESP32 ADC 비선형으로 5V 분압(약 2.5V) 정확도 실측 필요 (DES-PWR-03)
-   - `env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬. `env:esp32_st7789*`도 9825bca부터 다시 0 (~~118e31d부터 1~~, 분압기 아직 안 달음)
+   - ~~`env:esp32`는 `AQ_HAS_VSENSE=0`이라 분압기를 달면 켬. `env:esp32_st7789*`도 9825bca부터 다시 0~~ (118e31d부터 1이었음) → 지금은 플래그 기본 1, 분압기가 없으면 메뉴 '센서 값 무시' (DES-PWR-03)
 4. **USB·전원**
    - 보드 USB-C로 급전하고 보드 5V/VIN 핀에서 레인 기판 5V로 (DES-PWR-01)
    - USB VBUS ↔ 5V 핀 사이 다이오드·퓨즈와 0.72A 전압 강하, 보드 LDO 부품·정격은 실측 필요
@@ -1152,7 +1154,7 @@ LED 핀 전류를 먼저 재고, 작으면 GPIO PWM 직결, 크면 3V3_MCU 고�
 - 꺼진 화면의 첫 터치는 켜기만
 - 화면 꺼지면 메인으로·편집 값 버림
 - 메뉴 통신 두 줄 상태 (REQ-UI-62, DEC-UI-51, 9f49a7f): `lib/ui/ui_logic` `LinkStatus` 다섯 가지, `wifiLinkStatus`·`hubLinkStatus`·`linkStatusShort`·`wifiStatusText`·`hubStatusText`, 기다림 `LinkWait` (Wi-Fi 20초·허브 120초). 허브 "설정 필요" = cfg `hub_host` 없음 (`PageContext.hub_registered`, 새 저장 항목 없음). 시험 `test_link_status`·`test_link_wait`
-- 재부팅 (REQ-UI-64, DEC-UI-53, 2b979c2): 메뉴 '기타' 끝 → 확인 화면 [재부팅] 2초 → `main.cpp` `reboot()`: "재부팅 중..." → 설정 `saveNow` → `ESP.restart()`. OTA 중 (`g_ota_running`) 막음. 리셋 이유 "software"는 워치독 수에 안 셈. 시험 `test_reboot_needs_hold`
+- 재부팅 (REQ-UI-64, DEC-UI-53, 2b979c2): 메뉴 '기타' 끝 → 확인 화면 [재부팅] 2초 → `src/app/action_ctl` `reboot()` (~~`main.cpp`~~ 2027-01-01): "재부팅 중..." → 설정 `saveNow` → `ESP.restart()`. OTA 중 (`g_ota_running`) 막음. 리셋 이유 "software"는 워치독 수에 안 셈. 시험 `test_reboot_needs_hold`
 - 센서 기능 화면 (REQ-UI-67, DEC-UI-55, 8b0b877·af5a957): `lib/ui/sensor_functions` 목록·막힘 판정·진행과 결과 문구·가열 건조 안내, `src/display/screen_functions.cpp`. 2초 누름 → `ui::Action{RunSensorAction, sensor}` → `SensorHub::startAction` (DES-SEN-06). 진행 중엔 메인 복귀 안 함. 시험 `test_menu`·`test_bridge`
 
 ### DES-UI-03 터치 제스처 — 구현
@@ -1400,7 +1402,7 @@ ArduinoOTA, 비밀번호 = API 토큰. 업로드 중 워치독 끔.
   - mDNS `_arduino._tcp` 광고, 포트 3232
   - 진행은 시리얼 `[ota] n%`(10% 단위)
   - 업로드 동안 loop가 막혀 화면·센서 읽기·HTTP가 멈춤, 끝나면 재부팅
-  - 화면 안내 상자 (fw 0.3.4, REQ-UI-55, DEC-UI-48)[^ota-box-old]: `netio::setOtaListener` → `src/main.cpp` `onOtaEvent` → `screen::drawOtaBox` (`src/display/ota_box.cpp`, LCD에 바로). 시작 때 화면이 꺼져 있으면 켬, 실패 뒤 1.5초 원래 화면
+  - 화면 안내 상자 (fw 0.3.4, REQ-UI-55, DEC-UI-48)[^ota-box-old]: `netio::setOtaListener` → `src/main.cpp` `onOtaEvent` → `src/app/screen_ctl` `screenOta` (2027-01-01) → `screen::drawOtaBox` (`src/display/ota_box.cpp`, LCD에 바로). 시작 때 화면이 꺼져 있으면 켬, 실패 뒤 1.5초 원래 화면
   - 인증 실패는 화면에 안 띄우고 로그만 (12a693a). Update.begin 실패·연결·수신·끝 오류는 실패 상자 (오류 번호)
 - 업로드: 첫 번째는 USB로 4개 이미지, 이후 `pio run -e esp32_ota -t upload`
   - espota, `--auth=${sysenv.AQ_OTA_TOKEN}`, 토큰은 파일에 안 적음
@@ -1503,7 +1505,8 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 
 만족: REQ-NET-24, REQ-SYS-04 보충 (직결일 때만 예외, 2026-12-31) · 결정: DEC-NET-15 · 코드 `lib/st_cloud` (등록 값·보내기 규칙), `lib/st_port` (SDK port 층), `src/st/st_direct`, `src/app/st_port_glue`, `extlib/stdk24_nobt`·`extlib/tls_dynbuf` (합침 4a5a745, 0.5.0 9143334)
 
-- 빌드: 직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 2026-12-31부터 두 기기 모두 `esp32_st24_nobt_ota` 하나 (화면 칩 자동 판별, 손 케이스는 `--upload-port aqmon-2d70.local`), `_st7789_ota`는 예비 (DEC-HW-26 보충). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)
+- 빌드: **2027-01-01부터 제품 빌드 `esp32`·`esp32_ota` 하나에 직결 포함** (스위치 `AQ_ST_DIRECT`, DEC-SYS-06). bring-up 빌드에는 SDK 없음. 직결을 쓸지는 메뉴 (DES-NET-13)
+  - 지난 빌드: ~~직결은 별도 `esp32_st24_nobt_ota` (ILI9341, aqmon-f9d0)·`esp32_st24_nobt_st7789_ota` (ST7789, aqmon-2d70). 2026-12-31부터 두 기기 모두 `esp32_st24_nobt_ota` 하나 (화면 칩 자동 판별, 손 케이스는 `--upload-port aqmon-2d70.local`), `_st7789_ota`는 예비 (DEC-HW-26 보충). 평소 `esp32`·`esp32_st7789` (+ `_ota`)에는 SDK·직결·NTP 코드가 없음 (`AQ_ST_SDK` 없음)~~
   - 크기: 앱 bin +261 KB (앱 칸 86.4%, 2026-12-28 [측정](../measurements/2026-12-28-st-sdk24-capacity.md))
 - 등록: 기기에서 BLE·SoftAP 등록 없음. PC 도구 `firmware/tools/st_register.py` (keys·register·install, 삼성 manual_onboarding과 같은 API·순서) → 시리얼 `st set`으로 기기에. 안내 [docs/st-direct-setup.md](../st-direct-setup.md)
   - 등록 값 9칸 (`stc::Cred`): NVS `aqst`/`cred_e`에 AES-256-GCM (DES-SEC-02의 secure_store, 설정과 다른 AAD). 코드·저장소·빌드 플래그에 없음. 개인키는 화면·로그·API·`st show`에 안 나옴
@@ -1551,7 +1554,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
    - 직결 시작 직전 한 번 (응답을 기다림) + 그 뒤 12시간마다, 시계 밀림을 배우는 동안은 1시간마다. 연결은 그대로 시계만. 실패하면 5분부터 두 배씩 6시간까지
    - 서버 time.kriss.re.kr → pool.ntp.org, 서버당 1.5초, 따로 태스크 (loop 안 멈춤)
    - 응답 검사: 모드 4·VN 3/4·stratum 1~15·LI 3 아님·보낸 nonce와 맞음·빌드 날짜 뒤 20년 안 (2036년 넘김 처리)
-   - 직결 빌드에서만 (`AQ_ST_NTP`). 평소 빌드에는 NTP 코드·서버 이름이 없음
+   - 직결 빌드에서만 (~~`AQ_ST_NTP`~~ → `AQ_ST_DIRECT`, 2027-01-01). 직결이 없는 bring-up 빌드에는 NTP 코드·서버 이름이 없음 (~~평소 빌드~~)
 2. NTP가 안 되고 시각이 확정이 아니면: 부팅마다 한 번 일부러 오래된 시각 (아는 시각 − 7일)을 SDK에만 보여 줘 서버가 `expired.jwt` + 현재 시각을 주게 함. 우리 시계·화면은 안 바꿈, 3분 안에 답이 없으면 거둠
    - 서버 시각은 접속 시도마다 한 번만 받음 (빌드 날짜 뒤 20년 안만). 같은 시도에서 또 오면 안 받고 '오류', SDK 재시도 간격을 따름
 3. 둘 다 안 되면 저장된 추정 시각으로 접속 (화면 '추정'). 시각이 없어도 직결은 시작
@@ -1603,7 +1606,7 @@ OTA로 받은 새 펌웨어를 정상일 때만 확정하고, 아니면 이전 �
 | `lib/api` `Service::pair` | `Route::Pair`, 창 밖 403 → `AuthLimiter::onFail`, 잠김 429 |
 | `lib/ui/menu` `ActionType::OpenPairing` | [허브 연결] `kTokenPair` 2초 |
 | `src/net` | `openPairing`·`closePairing`. 허브 연결 끔이면 열린 창을 닫고 열지 않음, `/api/pair` 503 (0.4.0-dev eb3ef4e, DES-NET-08) |
-| `src/main.cpp` | 토큰 화면이 아니면 닫음, 재생성 때 닫음 |
+| `src/app/screen_ctl`·`action_ctl` (~~`src/main.cpp`~~ 2027-01-01) | 토큰 화면이 아니면 닫음, 재생성 때 닫음 |
 | `src/display/screens.cpp` | `drawToken` |
 
 - 시험: `test_net` (test_pair_window_two_minutes_single_use), `test_api` (test_pair_*), `test_menu` (test_token_pairing_needs_long_press)
@@ -1770,7 +1773,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 
 **점 버퍼 메모리** (fw 0.3.2, DEC-SYS-03)
 
-- 단마다 점 버퍼를 따로 할당 (`setTierAllocator`). `main.cpp` `tierAllocIramFirst`: `heap_caps_malloc(MALLOC_CAP_32BIT)` = IRAM 먼저, 없으면 8비트 힙
+- 단마다 점 버퍼를 따로 할당 (`setTierAllocator`). `src/app/snapshot_ctl` `tierAllocIramFirst` (~~`main.cpp`~~ 2027-01-01): `heap_caps_malloc(MALLOC_CAP_32BIT)` = IRAM 먼저, 없으면 8비트 힙
 - uint16 두 개를 uint32 하나에 묶어 32비트 읽기·쓰기만 (IRAM은 8·16비트 접근 예외)
 - 할당 실패하면 그 단만 빈 채로 동작
 - 부팅 로그 `[hist] 기록 OK: 점 버퍼 IRAM … B + DRAM … B`, `/api/info` `hist_iram_bytes`. 0.3.2 실물 43,200 B (10분·1시간 단)
@@ -1844,7 +1847,7 @@ cosock TCP 서버로 `POST /push`를 받아 즉시 폴링하고, 측정기에 �
 ## 각주
 
 [^s3-note]: 2026-12-04부터. 아래에서 ESP32-S3로 적힌 곳은 옛 기준을 기록으로 남긴 것. 보드 변경 영향(미결)은 DES-HW-07 끝에 모음.
-[^pin-files]: `pins_nodemcu32s.h`는 본 보드 NodeMCU-32S (2026-12-04 DEC-HW-14). `firmware/include/pins_esp32s3.h`의 ESP32-S3 표는 옛 기준.
+[^pin-files]: `pins_nodemcu32s.h`는 본 보드 NodeMCU-32S (2026-12-04 DEC-HW-14). ~~`firmware/include/pins_esp32s3.h`의 ESP32-S3 표는 옛 기준~~ → 2027-01-01 삭제 (태그 `fw-v0.5.1`, DEC-SYS-06).
 [^sen-link]: CLAUDE.md의 Sensirion 링크는 2026-12-03 404.
 [^pwr01-old]: 옛 값 → 새 값 (2026-12-05, DEC-PWR-05·07): TFT+백라이트를 보드 LDO(MCU 3.3V 레일)에서 받음 → 5V 레인 TFT 모듈 VCC (J1 점퍼 열림 확인). 레인 5V 단 470µF ×2 + 100nF → 1000µF (100nF 생략). AMS 출력 470µF, SEN68 +470µF, SCD41 +470µF, 3.3V 단 +100nF → 레인 3.3V 단 1000µF. ZE07-CO Vin +100nF → 생략. TFT VCC 전원 칸 3 → 레인 칸 4.
 [^ams-mount-old]: 옛 안: 핀헤더를 떼고 패드에 전선 직접 납땜 (DEC-HW-11), 부품면이 위로 눕혀 붙임. 꽂는 곳은 전원 레인 암 핀헤더 3단 → 레인 5단 칸 6 (2026-12-05).
