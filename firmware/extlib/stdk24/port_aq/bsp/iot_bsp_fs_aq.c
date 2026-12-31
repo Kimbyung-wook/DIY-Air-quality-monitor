@@ -1,4 +1,4 @@
-/* exp/st24-port (AQ_ST_PORT=1): SDK src/port/bsp/esp32/iot_bsp_fs_esp32.c 대신.
+/* 우리 port 층 (AQ_ST_DIRECT, DEC-NET-15): SDK src/port/bsp/esp32/iot_bsp_fs_esp32.c 대신.
  *   - 이름공간 "aqst" (우리 aqcfg·aqboot·aqclock·aqfan·aqtouch·aqevlog와 따로). 원본은 "stdk"
  *   - nvs_flash_init·nvs_flash_erase를 부르지 않음 (NVS는 Arduino가 부팅 때 이미 엶). 지우기는 키 하나씩만
  *   - 항목별 처리는 lib/st_port aq_st_fs_policy_of:

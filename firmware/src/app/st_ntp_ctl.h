@@ -1,22 +1,10 @@
-// 직결 NTP (exp/st-ntp, 사용자 2026-12-28 "NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자"). 판단은 lib/st_ntp
-//   빌드 플래그 하나로 끔: -DAQ_ST_NTP=0. 기본은 직결 기능 + 우리 port 층 빌드(AQ_ST_SDK && AQ_ST_PORT)에서만 켬.
-//   SDK 없는 빌드에는 이 파일의 코드·서버 이름이 아예 안 들어감 (st_ntp_ctl.cpp 전체가 #if)
+// 직결 NTP (DEC-NET-17, 사용자 2026-12-28 "NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자"). 판단은 lib/st_ntp
+//   직결 빌드(AQ_ST_DIRECT)에서만. 직결이 없는 빌드에는 이 파일의 코드·서버 이름이 아예 안 들어감 (st_ntp_ctl.cpp 전체가 #if)
 #pragma once
 
 #include <stdint.h>
 
-#if !defined(AQ_ST_NTP)
-#if defined(AQ_ST_SDK) && AQ_ST_SDK && defined(AQ_ST_PORT) && AQ_ST_PORT
-#define AQ_ST_NTP 1
-#else
-#define AQ_ST_NTP 0
-#endif
-#endif
-#if AQ_ST_NTP && !(defined(AQ_ST_SDK) && AQ_ST_SDK)
-#error "AQ_ST_NTP는 직결 기능(AQ_ST_SDK) 빌드에서만"
-#endif
-
-#if AQ_ST_NTP
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 namespace app {
 namespace stntpio {
 // 요청 시작 (따로 태스크: DNS·UDP를 기다려도 loop는 안 멈춤). 이미 요청 중이면 false

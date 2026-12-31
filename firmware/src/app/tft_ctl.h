@@ -5,7 +5,7 @@
 //   확인 창 표시 여부·남은 초 → app::tftConfirmWaiting()·app::tftConfirmLeftS(millis())
 //   [유지]                  → app::tftConfirm()
 //   시리얼 "tft auto"       → 둘 다 자동으로 저장하고 재부팅 (main pollSerial)
-// 빌드 강제값이 있으면 (AQ_TFT_FORCE_ST7789·AQ_TFT_FORCE_ILI9341 / AQ_TFT_INVERT_FLIP=1, env:esp32_st7789*) 그 항목 설정은
+// 빌드 강제값이 있으면 (build_flags에 AQ_TFT_FORCE_ST7789·AQ_TFT_FORCE_ILI9341 / AQ_TFT_INVERT_FLIP=1, 제품 env에는 없음) 그 항목 설정은
 // 저장만 되고 화면에 안 씀 → 메뉴는 tftPanelLocked()·tftInvertLocked()로 '빌드 고정' 표시
 #pragma once
 

@@ -25,18 +25,6 @@ void logf(const char* fmt, ...) {
 
 // --- 버스 점검 ---------------------------------------------------------------
 
-#if defined(ARDUINO_ARCH_ESP8266)
-// ESP8266은 내부 풀다운이 없음 → 잠깐 LOW로 끌어내렸다가 놓고 다시 올라오는지 본다.
-// 외부 풀업(10kΩ, 배선 용량 100pF 안팎)이면 수 µs 안에 HIGH, 풀업이 없으면 LOW 근처에 머문다
-bool lineHasPullup(int pin) {
-  pinMode(pin, OUTPUT);
-  digitalWrite(pin, LOW);
-  delayMicroseconds(5);
-  pinMode(pin, INPUT);
-  delayMicroseconds(20);
-  return digitalRead(pin) == HIGH;
-}
-#else
 // 내부 풀다운(약 45kΩ)을 건 채 읽는다. 외부 풀업(10kΩ 이하)이 있으면 HIGH
 bool lineHasPullup(int pin) {
   pinMode(pin, INPUT_PULLDOWN);
@@ -45,7 +33,6 @@ bool lineHasPullup(int pin) {
   pinMode(pin, INPUT);
   return high;
 }
-#endif
 
 // 장치가 SDA를 LOW로 붙잡고 있을 때: SCL을 9번 흔들어 전송을 끝내게 한 뒤 STOP
 void recoverBus() {
@@ -67,9 +54,7 @@ void recoverBus() {
 }
 
 bool checkBus(ScanReport* r) {
-#if !defined(ARDUINO_ARCH_ESP8266)
   Wire.end();
-#endif
   r->sda_high = lineHasPullup(PIN_I2C_SDA);
   r->scl_high = lineHasPullup(PIN_I2C_SCL);
   logf("[bus] SDA(GPIO %d) %s, SCL(GPIO %d) %s\n", PIN_I2C_SDA, r->sda_high ? "HIGH" : "LOW", PIN_I2C_SCL,
@@ -244,14 +229,8 @@ void run(ScanReport* r, Print* log, uint32_t i2c_hz) {
        static_cast<unsigned long>(i2c_hz));
   r->bus_ok = checkBus(r);
   if (r->bus_ok) {
-#if defined(ARDUINO_ARCH_ESP8266)
-    Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL);
-    Wire.setClock(i2c_hz);
-    Wire.setClockStretchLimit(50000);  // µs
-#else
     Wire.begin(PIN_I2C_SDA, PIN_I2C_SCL, i2c_hz);
     Wire.setTimeOut(50);
-#endif
 
     for (uint8_t a = 0x08; a <= 0x77; ++a) {
       if (!ping(a)) continue;

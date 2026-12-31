@@ -1,15 +1,14 @@
-# port_aq/bsp: 우리 펌웨어와 부딪히지 않는 SDK 2.4 port 층 (AQ_ST_PORT=1)
+# port_aq/bsp: 우리 펌웨어와 부딪히지 않는 SDK 2.4 port 층 (직결 빌드 AQ_ST_DIRECT=1, DEC-NET-15)
 
-- 브랜치 `exp/st24-port` (72654d0에서 갈라짐). SW PM 개발 2/2, 2026-12-28
+- 처음 만듦 2026-12-28 (72654d0에서 갈라진 브랜치), 0.5.0에서 제품 펌웨어에 합침
 - 사용자 원문: "블루투스 뺀 2.4로 실험 브랜치에 만들어줘"
 - 등록은 PC 도구로 함. 그래서 기기에는 등록용 AP도 BLE도 없음
 
 ## 고르는 방법 (SDK 원본은 한 줄도 안 고침)
-- `library.json`에는 한 줄만 더함: `"extraScript": "port_aq/select_port.py"`
-- `select_port.py`는 빌드에 `AQ_ST_PORT=1`이 있을 때만 srcFilter를 바꿈
+- `stdk24_nobt/library.json`에 한 줄: `"extraScript": "../stdk24/port_aq/select_port.py"`
+- `select_port.py`는 빌드에 `AQ_ST_DIRECT=1`이 있을 때만 srcFilter를 바꿈 (`stdk24_nobt/library.json`의 extraScript)
   - 뺌: `src/port/bsp/esp32/iot_bsp_{wifi,system,fs}_esp32.c`, `src/iot_sntp.c`
   - 넣음: 이 폴더의 `*.c`
-- `AQ_ST_PORT`가 없는 빌드(`env:esp32_st24`·`esp32_st24_lean`)는 전과 같음
 - `iot_bsp_nv_data_esp32.c`는 원본을 그대로 씀
   - 이 파일은 항목 → 이름 표만 있고 하드웨어를 건드리지 않음
   - 이름은 모두 NVS 키 길이(15자) 안이고, native 시험이 확인함
@@ -51,8 +50,8 @@
      - 접속 성공(`CLOUD_CONNECTED`)이나 직결 시작 때 다시 한 번 허용
    - 허브 시각이 오면 허브 우선. 거절 없이 접속되면 서버가 시각을 안 주므로 추정은 추정 그대로
    - exp/st-ntp 순서 (사용자 2026-12-28 "응 그 순서대로 만들어줘 / NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자.")
-     1. NTP (`src/app/st_ntp_ctl`, 판단 `lib/st_ntp`): 직결을 쓰는 동안만, 시작 직전 한 번 + 24시간마다. time.kriss.re.kr → pool.ntp.org,
-        서버당 1.5초, 따로 태스크. 실패하면 5분부터 두 배씩 (6시간까지). `-DAQ_ST_NTP=0`이면 통째로 빠짐
+     1. NTP (`src/app/st_ntp_ctl`, 판단 `lib/st_ntp`): 직결을 쓰는 동안만, 시작 직전 한 번 + 12시간마다 (시계 밀림을 배우는 동안 1시간). time.kriss.re.kr → pool.ntp.org,
+        서버당 1.5초, 따로 태스크. 실패하면 5분부터 두 배씩 (6시간까지).
      2. NTP가 안 되고 확정 시각이 아니면 부팅마다 한 번만 일부러 오래된 시각(아는 시각 − 7일)을 SDK에만 보여 줌
         (`aq_st_port_set_fake_time`) → 서버가 expired.jwt + currentTime. 서버가 답하거나 접속되거나 시작 실패·3분 지나면 거둠
      3. 둘 다 안 되면 추정 시각으로 접속

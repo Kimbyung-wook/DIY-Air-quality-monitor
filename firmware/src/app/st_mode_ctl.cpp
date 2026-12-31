@@ -9,27 +9,20 @@
 #include "net/net.h"
 #include "net_logic.h"
 #include "st_select.h"
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
-#include "st_port.h"
-#endif
-#if AQ_ST_NTP || (defined(AQ_ST_PORT) && AQ_ST_PORT)
-#include "st_ntp.h"  // lib/st_ntp: NTP 일정·일부러 틀린 시각 한 번 (exp/st-ntp)
-#endif
-
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 #include <esp_heap_caps.h>
 
 #include "st/st_direct.h"
+#include "st_ntp.h"   // lib/st_ntp: NTP 일정·일부러 틀린 시각 한 번 (DEC-NET-17)
+#include "st_port.h"
 #endif
 
 namespace app {
 
 namespace {
 st_mode::Selector g_sel;
-#if AQ_ST_NTP
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
 stntp::Plan g_ntp;
-#endif
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
 stntp::Fake g_fake;
 #endif
 
@@ -52,13 +45,13 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
   in.mode = c.ui.st_mode;
   in.sdk_built = cfg::kStSdkBuilt;
   in.wifi_up = c.ui.wifi_enabled && ns.connected && !ns.ap_active && !netio::radioQuiet();
-  // 시각은 시작 조건이 아님 (exp/st-server-time): 추정·모름이어도 시작, 틀리면 서버가 시각을 줌 (접속 시도마다 한 번)
+  // 시각은 시작 조건이 아님 (DEC-NET-17): 추정·모름이어도 시작, 틀리면 서버가 시각을 줌 (접속 시도마다 한 번)
   in.time = ns.epoch == 0 ? st_mode::Time::Unknown
             : ns.time_estimated ? st_mode::Time::Estimated
                                 : st_mode::Time::Confirmed;
   in.time_from_server = ns.epoch != 0 && ns.clock_source == net::ClockSource::Cloud;
   in.time_from = timeFrom(ns);
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   in.time_error = aq_st_port_server_time_again() != 0;
 #endif
   in.direct_enabled = c.ui.st_direct_enabled;
@@ -66,15 +59,13 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
   in.hub_ever_polled = hub.everPolled();
   in.hub_last_poll_ms = hub.lastPollMs();
   in.hub_online = cfg::hubActive(c) && hub.online(now_ms);
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   in.cred_ok = st_direct::credReady();
   in.run = st_direct::run();
 #endif
   const st_mode::Action a = g_sel.tick(now_ms, in);
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   static const uint32_t kBuildEpoch = net::buildDateEpoch(__DATE__);
-#endif
-#if AQ_ST_NTP
   // NTP (직결을 쓰는 동안만: 시작 직전 한 번 + 12시간마다, 시계 밀림을 배우는 동안 1시간마다, 실패하면 5분부터 두 배씩). 허브 방식·자동에서 허브·직결 끔은 in_use false
   {
     uint32_t ne = 0;
@@ -95,14 +86,9 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
     }
     if (g_ntp.due(now_ms, g_sel.directWanted() && in.wifi_up) && stntpio::begin(kBuildEpoch)) g_ntp.began();
   }
-#endif
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-#if AQ_ST_NTP
   if (a.start && g_ntp.busy()) {
     // 시작 직전 NTP를 기다림 (요청은 따로 태스크, 서버당 1.5초 + DNS). Selector는 다음 tick에 다시 start를 냄
-  } else
-#endif
-  if (a.start) {
+  } else if (a.start) {
     const uint32_t caps = MALLOC_CAP_INTERNAL | MALLOC_CAP_8BIT;
     const uint32_t free_b = heap_caps_get_free_size(caps), block = heap_caps_get_largest_free_block(caps);
     st_mode::StartResult r;
@@ -113,7 +99,6 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
       r = st_mode::StartResult::NoMemory;
     } else {
       Serial.printf("[st] 직결 시작 (방식 %s)\n", st_mode::modeLabel(in.mode));
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
       // NTP가 안 되고 확정 시각이 아니면 부팅마다 한 번만 일부러 오래된 시각 → 서버가 expired.jwt + currentTime을 줌
       const netio::Status& ns2 = netio::status();
       uint32_t fake = 0;
@@ -123,21 +108,16 @@ void stModePoll(uint32_t now_ms, const cfg::Config& c, const ui::HubLink& hub) {
         Serial.printf("[st] 시각 확정 전: 이번 한 번만 오래된 시각 %lu로 접속해 서버 시각을 받음\n",
                       static_cast<unsigned long>(fake));
       }
-#endif
       r = st_direct::start();
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
       if (r != st_mode::StartResult::Ok) aq_st_port_clear_fake_time();  // 시작 실패: 다시 쓰지 않음 (한 번 규칙)
-#endif
     }
     g_sel.onStartResult(now_ms, r);
   }
   st_direct::setAutoSend(a.send);
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
   if (g_fake.expired(aq_st_port_fake_time_active() != 0, now_ms)) {
     aq_st_port_clear_fake_time();  // 서버가 답하지 않음: 다음 접속 시도는 아는 시각 (추정)
     Serial.println("[st] 오래된 시각 거둠 (서버 응답 없음), 추정 시각으로 계속");
   }
-#endif
 #else
   (void)a;
 #endif

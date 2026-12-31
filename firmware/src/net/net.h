@@ -87,9 +87,9 @@ bool setClockFromHub(uint32_t hub_epoch);
 // 화면 [시각 설정] 저장 (UTC epoch). epochValid면 settimeofday → 내부 타이머로 이어 감. 맞췄으면 true.
 // 다음 허브 시각이 5초 넘게 다르면 허브로 덮음 (허브 우선, DEC-NET-02). 인터넷 NTP 안 씀
 bool setClockManual(uint32_t utc_epoch);
-// SmartThings 서버 시각 (exp/st-server-time, 직결 접속이 expired.jwt로 거절될 때 한 번). 맞췄으면 true
+// SmartThings 서버 시각 (DEC-NET-17, 직결 접속이 expired.jwt로 거절될 때 한 번). 맞췄으면 true
 bool setClockFromCloud(uint32_t cloud_epoch);
-// NTP 시각 (exp/st-ntp, 직결을 쓰는 동안만 app/st_ntp가 부름). 허브 출처면 안 바꿈. 맞췄으면 true
+// NTP 시각 (DEC-NET-17, 직결을 쓰는 동안만 app/st_ntp가 부름). 허브 출처면 안 바꿈. 맞췄으면 true
 bool setClockFromNtp(uint32_t ntp_epoch);
 net::ClockSource clockSource();
 // 부팅 때 한 번 (setClockListener 뒤): 시계가 없으면(전원 껐다 켬) 저장된 마지막 시각으로 추정 시작 → true.

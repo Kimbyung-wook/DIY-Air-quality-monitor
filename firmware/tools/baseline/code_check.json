@@ -1,11 +1,11 @@
 {
   "files": 167,
   "big_files": 7,
-  "max_file_lines": 1154,
-  "functions": 1536,
+  "max_file_lines": 1149,
+  "functions": 1534,
   "long_functions": 26,
   "very_long_functions": 9,
   "max_function_lines": 414,
   "backward_includes": 2,
-  "main_cpp_lines": 1154
+  "main_cpp_lines": 1149
 }

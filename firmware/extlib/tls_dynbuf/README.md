@@ -1,4 +1,4 @@
-# tls_dynbuf — TLS record buffers only when needed (exp/st-tls-buf)
+# tls_dynbuf — TLS record buffers only when needed (DEC-NET-15)
 
 Request (user 2026-12-29): "암호화 통신을 위한 버퍼도 줄여줘. 만약에 버퍼보다 큰 데이터를 받으면 임시적으로 버퍼를 키워서 받을 수 있게"
 
@@ -20,7 +20,7 @@ Request (user 2026-12-29): "암호화 통신을 위한 버퍼도 줄여줘. 만�
 
 ## How it links
 
-- The wrapper sits in front of the prebuilt library with `-Wl,--wrap`, set in `platformio.ini` `env:esp32_st24_nobt`. That list and this one must stay identical:
+- The wrapper sits in front of the prebuilt library with `-Wl,--wrap`, set in `platformio.ini` `[aq] direct_flags` (used by `env:esp32`). That list and this one must stay identical:
   - `mbedtls_ssl_setup`, `mbedtls_ssl_free`, `mbedtls_ssl_session_reset`, `mbedtls_ssl_set_bio`
   - `mbedtls_ssl_read`, `mbedtls_ssl_write`, `mbedtls_ssl_send_alert_message`, `mbedtls_ssl_close_notify`
   - `mbedtls_ssl_handshake_client_step`: defined in `ssl_cli.c.obj`, called from `ssl_tls.c.obj` (checked with nm), so the wrap applies.

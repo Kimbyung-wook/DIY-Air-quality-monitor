@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""SmartThings 직결 등록 도구 (실험, exp/st-register). 안내서: docs/st-direct-setup.md
+"""SmartThings 직결 등록 도구 (DEC-NET-15). 안내서: docs/st-direct-setup.md
 
   python firmware/tools/st_register.py            지금 상태와 다음 할 일
   python firmware/tools/st_register.py keys       1) 시리얼 번호와 ED25519 키 쌍
@@ -668,7 +668,7 @@ def cmd_install(args):
     try:
         dev = Device(ser)
         if not dev.show():
-            raise Stop("직결 시험 펌웨어의 답이 아닙니다. 등록 값은 보내지 않았습니다 (env:esp32_st24_nobt 펌웨어인지 확인).")
+            raise Stop("직결 시험 펌웨어의 답이 아닙니다. 등록 값은 보내지 않았습니다 (직결이 든 제품 펌웨어 env:esp32인지 확인).")
         say(f"재부팅하고 기기 이름을 기다립니다 (최대 {BOOT_TIMEOUT_S}초) ...")
         fw, ident = dev.reboot_id()
         if ident is None:

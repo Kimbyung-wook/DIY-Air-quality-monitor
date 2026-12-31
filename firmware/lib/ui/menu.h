@@ -305,7 +305,7 @@ class Menu {
   void replacePanel(const PanelChoice& p) { panel_ = p; }
   const PanelChoice& panelChoice() const { return panel_; }
   const PanelChoice& panelEdit() const { return panel_edit_; }  // 고르는 중 (열 때 저장 값)
-  // 빌드가 정한 칩·색 반전 (env:esp32_st7789 등)은 고를 수 없음
+  // 빌드가 정한 칩·색 반전 (build_flags AQ_TFT_FORCE_*·AQ_TFT_INVERT_FLIP)은 고를 수 없음
   void setPanelLocked(bool panel, bool invert) { panel_locked_ = panel; invert_locked_ = invert; }
   bool panelLocked() const { return panel_locked_; }
   bool invertLocked() const { return invert_locked_; }

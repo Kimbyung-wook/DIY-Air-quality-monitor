@@ -348,8 +348,8 @@ bool saveLastEpoch(uint32_t epoch) {
   return ok;
 }
 
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
-// exp/st24-port: SmartThings SDK 저장 항목 감싸기 (설정과 같은 AES-256-GCM·키, AAD만 "aqst"로 달리 함)
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+// SmartThings SDK 저장 항목 감싸기 (설정과 같은 AES-256-GCM·키, AAD만 "aqst"로 달리 함, port 층 DEC-NET-15)
 namespace {
 const uint8_t kAadSt[] = {'a', 'q', 's', 't'};
 }  // namespace
@@ -359,10 +359,8 @@ size_t sealSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
 size_t openSt(const uint8_t* in, size_t n, uint8_t* out, size_t cap) {
   return secure::open(g_aead, g_key, kAadSt, sizeof kAadSt, in, n, out, cap);
 }
-#endif
 
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-// --- exp/st-sdk24: SmartThings 등록 값 (NVS "aqst"/"cred_e", AES-256-GCM, 설정과 다른 AAD) ---
+// --- SmartThings 직결 등록 값 (NVS "aqst"/"cred_e", AES-256-GCM, 설정과 다른 AAD, DEC-NET-15) ---
 namespace {
 const uint8_t kStAad[] = {'a', 'q', 's', 't'};
 }  // namespace
@@ -423,8 +421,8 @@ bool factoryReset(int v5_offset_mv, int v33_offset_mv) {
     ok = p.clear() && ok;
     p.end();
   }
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-  ok = eraseStCred() && ok;  // exp/st-sdk24: SmartThings 등록 값
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+  ok = eraseStCred() && ok;  // SmartThings 직결 등록 값
 #endif
   // OTA 버전 기록(NVS "aqota")은 지우지 않음: 펌웨어 칸 상태와 짝이라 지우면 되돌림을 못 알아봄 (사용자 2026-12-28)
   // 시계 밀림 학습 값(NVS "aqdrift")은 보드 고유 값이라 남김 (전압 보정처럼, 사용자 2026-12-28)

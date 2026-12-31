@@ -2,22 +2,14 @@
 
 #include "pins.h"
 
-#if !defined(ARDUINO_ARCH_ESP8266)
 #include <driver/gpio.h>
-#endif
 
 namespace sensors {
 
 void WireBus::begin(uint32_t hz) {
   hz_ = hz;
-#if defined(ARDUINO_ARCH_ESP8266)
-  wire_.begin(sda_, scl_);
-  wire_.setClock(hz);
-  wire_.setClockStretchLimit(50000);  // µs (SCD41·SEN68 클럭 스트레칭 대비)
-#else
   wire_.begin(sda_, scl_, hz);
   wire_.setTimeOut(50);  // ms
-#endif
 }
 
 void WireBus::setHz(uint32_t hz) {
@@ -32,13 +24,8 @@ void WireBus::setHz(uint32_t hz) {
 // 미연결 0x62 뒤 '붙잡힘' 오판 → 빠른 점검이 안 풀림). 진짜 붙잡힌 선은 2ms 뒤에도 LOW
 bool WireBus::readLines(bool* sda_high, bool* scl_high) {
   for (int i = 0;; ++i) {
-#if defined(ARDUINO_ARCH_ESP8266)
-    *sda_high = digitalRead(sda_) == HIGH;
-    *scl_high = digitalRead(scl_) == HIGH;
-#else
     *sda_high = gpio_get_level(static_cast<gpio_num_t>(sda_)) != 0;
     *scl_high = gpio_get_level(static_cast<gpio_num_t>(scl_)) != 0;
-#endif
     if ((*sda_high && *scl_high) || i >= 20) return true;
     delayMicroseconds(100);
   }
@@ -64,9 +51,7 @@ bool WireBus::read(uint8_t addr, uint8_t* data, size_t len) {
 // 장치가 SDA를 LOW로 붙잡고 있을 때: SCL을 최대 9번 흔들어 전송을 끝내게 한 뒤 STOP
 // (src/bringup/i2c_probe.cpp의 recoverBus와 같은 방식)
 bool WireBus::recover() {
-#if !defined(ARDUINO_ARCH_ESP8266)
   wire_.end();
-#endif
   pinMode(sda_, INPUT);
   pinMode(scl_, OUTPUT_OPEN_DRAIN);
   for (int i = 0; i < 9 && digitalRead(sda_) == LOW; ++i) {
@@ -97,13 +82,11 @@ void setI2cHz(uint32_t hz) { g_bus.setHz(hz); }
 SensorHub& setupSensors(const HubConfig& cfg, Stream* ze07, uint32_t i2c_hz) {
   WireBus& bus = g_bus;
   bus.begin(i2c_hz);
-#if !defined(ARDUINO_ARCH_ESP8266)
   if (!ze07) {
     // 수신 전용 (DEC-HW-09). arduino-esp32는 RX·TX가 모두 -1일 때만 기본 핀을 쓰므로 TX -1은 배정 안 함
     Serial1.begin(9600, SERIAL_8N1, PIN_ZE07_RX, -1);
     ze07 = &Serial1;
   }
-#endif
   static StreamPort port(*(ze07 ? ze07 : static_cast<Stream*>(&Serial)));
   static SensorHub hub(bus, ze07 ? &port : nullptr, cfg);
   hub.begin(millis());

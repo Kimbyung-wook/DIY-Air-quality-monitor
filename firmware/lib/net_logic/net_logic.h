@@ -126,10 +126,10 @@ bool shouldSetClock(uint32_t device_epoch, uint32_t hub_epoch);
 //   Estimated (사용자 2026-12-26 "마지막 시간을 저장해뒀다가 사용할래? 업데이트 받으면 다시 엎어씌우고."):
 //   전원을 껐다 켜서 시계가 없을 때 NVS에 저장해 둔 마지막 시각으로 시작. 꺼져 있던 시간만큼 늦음
 //   → API time_synced는 false (허브 드라이버가 시각을 다시 주게), 화면은 흐리게, 그래프 기록에는 시각 없음으로
-//   Cloud (exp/st-server-time, 사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만"):
+//   Cloud (DEC-NET-17, 사용자 2026-12-28 "직결일 때는 삼성 서버에서 시각 받도록 바꿔줘 / 직결 연결 직후 일회성으로만"):
 //   SmartThings 서버가 접속을 expired.jwt로 거절하며 준 currentTime. 확정 시각으로 침, 다음 허브 시각이 오면 허브가 덮음
-//   Ntp (exp/st-ntp, 사용자 2026-12-28 "NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자"): 직결을 쓰는 동안만
-//   NTP 서버 시각 (time.kriss.re.kr → pool.ntp.org, AQ_ST_NTP 빌드). 확정. 허브 시각이 이김
+//   Ntp (DEC-NET-17, 사용자 2026-12-28 "NTP 서버 요청이 그닥 맘에 들진 않지만.. 그렇게 일단 해보자"): 직결을 쓰는 동안만
+//   NTP 서버 시각 (time.kriss.re.kr → pool.ntp.org, 직결 빌드 AQ_ST_DIRECT). 확정. 허브 시각이 이김
 //   (24시간 안에 허브 시각을 받았으면 NTP로 안 바꿈. 재시작 뒤 이어 간 허브 출처·오래된 허브 시각은 NTP가 고침)
 enum class ClockSource : uint8_t { None, Manual, Hub, Estimated, Cloud, Ntp };
 const char* clockSourceKey(ClockSource s);  // "none"·"manual"·"hub"·"estimated"·"cloud"·"ntp"

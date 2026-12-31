@@ -15,7 +15,7 @@
 //
 // 시리얼 명령 (115200, 줄 끝 Enter): "v5 4.98" / "v33 3.30" = 멀티미터 값으로 전압 보정, "hist-erase" = 그래프 기록 지움,
 //   "tft auto" = 화면 칩·색 반전 설정을 자동으로 (저장 뒤 재부팅, 화면이 안 보일 때)
-#include "st/st_direct.h"  // exp/st-sdk24: AQ_ST_SDK 빌드에서만 내용 있음
+#include "st/st_direct.h"  // SmartThings 직결 (DEC-NET-15): 직결 빌드 AQ_ST_DIRECT에서만 내용 있음
 #include <Arduino.h>
 #include <WiFi.h>
 #include <esp_heap_caps.h>
@@ -32,7 +32,7 @@
 #include "app/remote_ctl.h"
 #include "app/st_mode_glue.h"
 #include "app/st_mode_ctl.h"   // SmartThings 연결 방식 (사용자 2026-12-28)
-#include "app/st_port_glue.h"  // exp/st24-port: AQ_ST_PORT 빌드에서만 내용 있음
+#include "app/st_port_glue.h"  // SDK port 층: 직결 빌드 AQ_ST_DIRECT에서만 내용 있음
 #include "app/net_host.h"
 #include "app/settings_ctl.h"
 #include "app/tft_ctl.h"
@@ -700,8 +700,8 @@ void pollBootButton(uint32_t now) {
 }
 
 void pollSerial() {
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-  static char line[160];  // exp/st-sdk24: 'st set server_url ssl://...' 한 줄
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+  static char line[160];  // 직결: 'st set server_url ssl://...' 한 줄
 #else
   static char line[32];
 #endif
@@ -714,8 +714,8 @@ void pollSerial() {
     }
     line[n] = '\0';
     n = 0;
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-    if (strncmp(line, "st ", 3) == 0) {  // exp/st-sdk24: SmartThings 직접 연결 (st set·show·clear·start·stop·status)
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+    if (strncmp(line, "st ", 3) == 0) {  // SmartThings 직결 (st set·show·clear·start·stop·status)
       st_direct::command(line + 3);
       memset(line, 0, sizeof line);  // 개인키 줄이 남지 않게
       continue;
@@ -733,8 +733,8 @@ void pollSerial() {
       } else {
         Serial.println("[vsense] 보정 실패 (지금 값 없음 또는 500 mV 넘게 다름)");
       }
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
-    } else if (strcmp(line, "reboot") == 0) {  // 실험: SDK는 자동 시작하지 않으므로 재부팅하면 평소 상태로
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
+    } else if (strcmp(line, "reboot") == 0) {  // 시리얼 재부팅 (직결 등록 값을 넣은 뒤 등)
       reboot();
 #endif
     } else if (strcmp(line, "tft auto") == 0) {
@@ -1098,11 +1098,8 @@ void setup() {
   }
   netio::setBeforeRestart(saveClockNow);
   netio::begin(&g_net_host, &api_backend, AQ_FW_VERSION);
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   app::stPortBegin();  // SDK 시작 전에: 비밀 항목 감싸기 훅
-#endif
-#if defined(AQ_ST_SDK) && AQ_ST_SDK && !(defined(AQ_ST_NOBT) && AQ_ST_NOBT)
-  if (st_direct::g_enable) st_direct::begin();  // exp/st-sdk24: 기본 꺼짐 (자동 시작 안 함)
 #endif
 
   g_screen.onUserInput(millis());  // 부팅 직후 유지 시간 동안 화면을 켜 둠
@@ -1137,11 +1134,9 @@ void loop() {
   app::clockDriftPoll(now);  // 배운 ppm만큼 시계를 천천히 고침, 하루 한 번 이하 저장
   app::tftPoll(now);  // 화면 설정 확인 시간이 지나면 되돌리고 재부팅
   sampleHistory(now);
-#if defined(AQ_ST_PORT) && AQ_ST_PORT
+#if defined(AQ_ST_DIRECT) && AQ_ST_DIRECT
   // SDK에 우리 Wi-Fi·시계 상태를 넘김. SDK가 재부팅을 요청했으면 우리 경로로 (저장 뒤 재시작)
   if (app::stPortPoll(now, g_settings.config().ui.wifi_enabled)) reboot();
-#endif
-#if defined(AQ_ST_SDK) && AQ_ST_SDK
   st_direct::publish(g_snap, now);  // 시작 안 했으면 바로 돌아옴
 #endif
   g_settings.saveIfDue(now);
