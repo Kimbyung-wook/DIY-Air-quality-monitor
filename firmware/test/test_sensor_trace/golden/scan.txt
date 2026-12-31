@@ -1,0 +1,232 @@
+0 recover
+0 # state 0=0 fault 0
+0 # state 1=0 fault 0
+0 # state 2=0 fault 0
+0 # state 3=0 fault 0
+0 # ev 0 kind 10 arg 0 data 0
+0 # ev 0 kind 2 arg 0 data 190
+0 # action 0 0 0 0 0 frc 0 0 0
+0 # vals co2 nan pm25 nan voc nan t nan rh nan t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 00000000
+10 W 44 94 ack
+20 W 44 89 ack
+30 W 62 3F 86 nack
+30 R 44 6 ok
+30 recover
+30 # state 2=1 fault 0
+30 # ev 30 kind 2 arg 2 data 62
+30 # ev 30 kind 8 arg 2 data 1
+30 # vals co2 nan pm25 nan voc nan t nan rh nan t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 12345678
+40 W 44 FD ack
+60 R 44 6 ok
+60 # state 2=2 fault 0
+60 # ev 60 kind 8 arg 2 data 2
+60 # vals co2 nan pm25 nan voc nan t 25.00 rh 56.50 t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 12345678
+100 W 6B D0 14 ack
+120 R 6B 48 ok
+130 W 6B D0 33 ack
+150 R 6B 48 ok
+160 W 6B 60 B2 00 00 81 00 00 81 00 00 81 00 00 81 ack
+180 W 6B 02 02 ack
+200 R 6B 3 ok
+210 W 6B 00 21 ack
+260 # state 0=1 fault 0
+260 # ev 260 kind 8 arg 0 data 1
+1360 W 6B 02 02 ack
+1380 R 6B 3 ok
+1390 W 6B 04 67 ack
+1410 R 6B 27 ok
+1410 # state 0=2 fault 0
+1410 # ev 1410 kind 8 arg 0 data 2
+1410 # vals co2 nan pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 12345678
+1420 W 6B 04 55 ack
+1440 R 6B 12 ok
+1450 W 6B 61 81 ack
+1470 R 6B 12 ok
+2040 W 44 FD ack
+2060 R 44 6 ok
+2410 W 6B 02 02 ack
+2430 R 6B 3 ok
+2440 W 6B 04 67 ack
+2460 R 6B 27 ok
+2470 W 6B 04 55 ack
+2490 R 6B 12 ok
+3460 W 6B 02 02 ack
+3480 R 6B 3 ok
+3490 W 6B 04 67 ack
+3510 R 6B 27 ok
+3520 W 6B 04 55 ack
+3540 R 6B 12 ok
+4040 W 44 FD ack
+4060 R 44 6 ok
+4510 W 6B 02 02 ack
+4530 R 6B 3 ok
+4540 W 6B 04 67 ack
+4560 R 6B 27 ok
+4570 W 6B 04 55 ack
+4590 R 6B 12 ok
+5000 P 08 nack
+5000 P 09 nack
+5000 P 0A nack
+5000 P 0B nack
+5000 P 0C nack
+5000 P 0D nack
+5000 P 0E nack
+5000 P 0F nack
+5000 P 10 nack
+5000 P 11 nack
+5000 P 12 nack
+5000 P 13 nack
+5000 P 14 nack
+5000 P 15 nack
+5000 P 16 nack
+5000 P 17 nack
+5000 P 18 nack
+5000 P 19 nack
+5000 P 1A nack
+5000 P 1B nack
+5000 P 1C nack
+5000 P 1D nack
+5000 P 1E nack
+5000 P 1F nack
+5000 P 20 nack
+5000 P 21 nack
+5000 P 22 nack
+5000 P 23 nack
+5000 P 24 nack
+5000 P 25 nack
+5000 P 26 nack
+5000 P 27 nack
+5000 P 28 nack
+5000 P 29 ack
+5000 P 2A nack
+5000 P 2B nack
+5000 P 2C nack
+5000 P 2D nack
+5000 P 2E nack
+5000 P 2F nack
+5000 P 30 nack
+5000 P 31 nack
+5000 P 32 nack
+5000 P 33 nack
+5000 P 34 nack
+5000 P 35 nack
+5000 P 36 nack
+5000 P 37 nack
+5000 P 38 nack
+5000 P 39 nack
+5000 P 3A nack
+5000 P 3B nack
+5000 P 3C nack
+5000 P 3D nack
+5000 P 3E nack
+5000 P 3F nack
+5000 P 40 nack
+5000 P 41 nack
+5000 P 42 nack
+5000 P 43 nack
+5000 P 45 nack
+5000 P 46 nack
+5000 P 47 nack
+5000 P 48 nack
+5000 P 49 nack
+5000 P 4A nack
+5000 P 4B nack
+5000 P 4C nack
+5000 P 4D nack
+5000 P 4E nack
+5000 P 4F nack
+5000 P 50 nack
+5000 P 51 nack
+5000 P 52 nack
+5000 P 53 nack
+5000 P 54 nack
+5000 P 55 nack
+5000 P 56 nack
+5000 P 57 nack
+5000 P 58 nack
+5000 P 59 nack
+5000 P 5A nack
+5000 P 5B nack
+5000 P 5C nack
+5000 P 5D nack
+5000 P 5E nack
+5000 P 5F nack
+5000 P 60 nack
+5000 P 61 nack
+5000 P 62 nack
+5000 P 63 nack
+5000 P 64 nack
+5000 P 65 nack
+5000 P 66 nack
+5000 P 67 nack
+5000 P 68 nack
+5000 P 69 nack
+5000 P 6A nack
+5000 P 6C nack
+5000 P 6D nack
+5000 P 6E nack
+5000 P 6F nack
+5000 P 70 nack
+5000 P 71 nack
+5000 P 72 nack
+5000 P 73 nack
+5000 P 74 nack
+5000 P 75 nack
+5000 P 76 nack
+5000 P 77 nack
+5000 # scan n 3 first 29 found 1 0 1 rec 1
+5000 # ids |12345678 | SEN68|0123456789ABCDEF
+5030 W 62 3F 86 nack
+5560 W 6B 02 02 ack
+5580 R 6B 3 ok
+5590 W 6B 04 67 ack
+5610 R 6B 27 ok
+5620 W 6B 04 55 ack
+5640 R 6B 12 ok
+6040 W 44 FD ack
+6060 R 44 6 ok
+6610 W 6B 02 02 ack
+6630 R 6B 3 ok
+6640 W 6B 04 67 ack
+6660 R 6B 27 ok
+6670 W 6B 04 55 ack
+6690 R 6B 12 ok
+7660 W 6B 02 02 ack
+7680 R 6B 3 ok
+7690 W 6B 04 67 ack
+7710 R 6B 27 ok
+7720 W 6B 04 55 ack
+7740 R 6B 12 ok
+8040 W 44 FD ack
+8060 R 44 6 ok
+8710 W 6B 02 02 ack
+8730 R 6B 3 ok
+8740 W 6B 04 67 ack
+8760 R 6B 27 ok
+8770 W 6B 04 55 ack
+8790 R 6B 12 ok
+9760 W 6B 02 02 ack
+9780 R 6B 3 ok
+9790 W 6B 04 67 ack
+9810 R 6B 27 ok
+9820 W 6B 04 55 ack
+9840 R 6B 12 ok
+10030 W 62 3F 86 nack
+10030 recover
+10030 # ev 10030 kind 2 arg 2 data 62
+10040 W 44 FD ack
+10060 R 44 6 ok
+10810 W 6B D2 10 ack
+10830 R 6B 6 ok
+10840 W 6B 02 02 ack
+10860 R 6B 3 ok
+10870 W 6B 04 67 ack
+10890 R 6B 27 ok
+10900 W 6B 04 55 ack
+10920 R 6B 12 ok
+11890 W 6B 02 02 ack
+11910 R 6B 3 ok
+11920 W 6B 04 67 ack
+11940 R 6B 27 ok
+11950 W 6B 04 55 ack
+11970 R 6B 12 ok

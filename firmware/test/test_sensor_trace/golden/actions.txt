@@ -1,0 +1,7090 @@
+0 recover
+0 # state 0=0 fault 0
+0 # state 1=0 fault 0
+0 # state 2=0 fault 0
+0 # state 3=0 fault 0
+0 # ev 0 kind 10 arg 0 data 0
+0 # ev 0 kind 2 arg 0 data 190
+0 # action 0 0 0 0 0 frc 0 0 0
+0 # vals co2 nan pm25 nan voc nan t nan rh nan t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 00000000
+10 W 44 94 ack
+20 W 44 89 ack
+30 W 62 3F 86 ack
+30 R 44 6 ok
+30 # state 2=1 fault 0
+30 # ev 30 kind 8 arg 2 data 1
+30 # vals co2 nan pm25 nan voc nan t nan rh nan t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 12345678
+40 W 44 FD ack
+60 R 44 6 ok
+60 # state 2=2 fault 0
+60 # ev 60 kind 8 arg 2 data 2
+60 # vals co2 nan pm25 nan voc nan t 25.00 rh 56.50 t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000000000000000 sn45 12345678
+100 W 6B D0 14 ack
+120 R 6B 48 ok
+130 W 6B D0 33 ack
+150 R 6B 48 ok
+160 W 6B 60 B2 00 00 81 00 00 81 00 00 81 00 00 81 ack
+180 W 6B 02 02 ack
+200 R 6B 3 ok
+210 W 6B 00 21 ack
+260 # state 0=1 fault 0
+260 # ev 260 kind 8 arg 0 data 1
+530 W 62 24 27 00 00 81 ack
+540 W 62 24 16 00 01 B0 ack
+550 W 62 36 82 ack
+560 R 62 9 ok
+560 # vals co2 nan pm25 nan voc nan t 25.00 rh 56.50 t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var ? sn41 0000f8969f073bb7 sn45 12345678
+570 W 62 20 2F ack
+580 R 62 3 ok
+580 # vals co2 nan pm25 nan voc nan t 25.00 rh 56.50 t68 nan t41 nan warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+590 W 62 21 B1 ack
+600 # state 1=1 fault 0
+600 # ev 600 kind 8 arg 1 data 1
+600 # vals co2 nan pm25 nan voc nan t 25.00 rh 56.50 t68 nan t41 nan warm 0 0 0 0 15600 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+1360 W 6B 02 02 ack
+1380 R 6B 3 ok
+1390 W 6B 04 67 ack
+1410 R 6B 27 ok
+1410 # state 0=2 fault 0
+1410 # ev 1410 kind 8 arg 0 data 2
+1410 # vals co2 nan pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 nan warm 0 0 0 0 15600 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+1420 W 6B 04 55 ack
+1440 R 6B 12 ok
+1450 W 6B 61 81 ack
+1470 R 6B 12 ok
+1600 W 62 E4 B8 ack
+1610 R 62 3 ok
+1620 W 62 EC 05 ack
+1630 R 62 9 ok
+1630 # state 1=2 fault 0
+1630 # ev 1630 kind 3 arg 0 data 500
+1630 # ev 1630 kind 8 arg 1 data 2
+1630 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 15600 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+2040 W 44 FD ack
+2060 R 44 6 ok
+2410 W 6B 02 02 ack
+2430 R 6B 3 ok
+2440 W 6B 04 67 ack
+2460 R 6B 27 ok
+2470 W 6B 04 55 ack
+2490 R 6B 12 ok
+2630 W 62 E4 B8 ack
+2640 R 62 3 ok
+2650 W 62 EC 05 ack
+2660 R 62 9 ok
+2660 # ev 2660 kind 3 arg 0 data 500
+2660 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+3460 W 6B 02 02 ack
+3480 R 6B 3 ok
+3490 W 6B 04 67 ack
+3510 R 6B 27 ok
+3520 W 6B 04 55 ack
+3540 R 6B 12 ok
+3660 W 62 E4 B8 ack
+3670 R 62 3 ok
+3680 W 62 EC 05 ack
+3690 R 62 9 ok
+3690 # ev 3690 kind 3 arg 0 data 500
+4040 W 44 FD ack
+4060 R 44 6 ok
+4510 W 6B 02 02 ack
+4530 R 6B 3 ok
+4540 W 6B 04 67 ack
+4560 R 6B 27 ok
+4570 W 6B 04 55 ack
+4590 R 6B 12 ok
+4690 W 62 E4 B8 ack
+4700 R 62 3 ok
+4710 W 62 EC 05 ack
+4720 R 62 9 ok
+4720 # ev 4720 kind 3 arg 0 data 500
+5560 W 6B 02 02 ack
+5580 R 6B 3 ok
+5590 W 6B 04 67 ack
+5610 R 6B 27 ok
+5620 W 6B 04 55 ack
+5640 R 6B 12 ok
+5720 W 62 E4 B8 ack
+5730 R 62 3 ok
+5740 W 62 EC 05 ack
+5750 R 62 9 ok
+5750 # ev 5750 kind 3 arg 0 data 500
+6040 W 44 FD ack
+6060 R 44 6 ok
+6610 W 6B 02 02 ack
+6630 R 6B 3 ok
+6640 W 6B 04 67 ack
+6660 R 6B 27 ok
+6670 W 6B 04 55 ack
+6690 R 6B 12 ok
+6750 W 62 E4 B8 ack
+6760 R 62 3 ok
+6770 W 62 EC 05 ack
+6780 R 62 9 ok
+6780 # ev 6780 kind 3 arg 0 data 500
+7660 W 6B 02 02 ack
+7680 R 6B 3 ok
+7690 W 6B 04 67 ack
+7710 R 6B 27 ok
+7720 W 6B 04 55 ack
+7740 R 6B 12 ok
+7780 W 62 E4 B8 ack
+7790 R 62 3 ok
+7800 W 62 EC 05 ack
+7810 R 62 9 ok
+7810 # ev 7810 kind 3 arg 0 data 500
+8040 W 44 FD ack
+8060 R 44 6 ok
+8710 W 6B 02 02 ack
+8730 R 6B 3 ok
+8740 W 6B 04 67 ack
+8760 R 6B 27 ok
+8770 W 6B 04 55 ack
+8790 R 6B 12 ok
+8810 W 62 E4 B8 ack
+8820 R 62 3 ok
+8830 W 62 EC 05 ack
+8840 R 62 9 ok
+8840 # ev 8840 kind 3 arg 0 data 500
+9760 W 6B 02 02 ack
+9780 R 6B 3 ok
+9790 W 6B 04 67 ack
+9810 R 6B 27 ok
+9820 W 6B 04 55 ack
+9840 R 6B 12 ok
+9840 W 62 E4 B8 ack
+9850 R 62 3 ok
+9860 W 62 EC 05 ack
+9870 R 62 9 ok
+9870 # ev 9870 kind 3 arg 0 data 500
+10040 W 44 FD ack
+10060 R 44 6 ok
+10810 W 6B D2 10 ack
+10830 R 6B 6 ok
+10840 W 6B 02 02 ack
+10860 R 6B 3 ok
+10870 W 6B 04 67 ack
+10870 W 62 E4 B8 ack
+10880 R 62 3 ok
+10890 R 6B 27 ok
+10890 W 62 EC 05 ack
+10900 W 6B 04 55 ack
+10900 R 62 9 ok
+10900 # ev 10900 kind 3 arg 0 data 500
+10920 R 6B 12 ok
+11890 W 6B 02 02 ack
+11900 W 62 E4 B8 ack
+11910 R 6B 3 ok
+11910 R 62 3 ok
+11920 W 6B 04 67 ack
+11920 W 62 EC 05 ack
+11930 R 62 9 ok
+11930 # ev 11930 kind 3 arg 0 data 500
+11940 R 6B 27 ok
+11950 W 6B 04 55 ack
+11970 R 6B 12 ok
+12040 W 44 FD ack
+12060 R 44 6 ok
+12930 W 62 E4 B8 ack
+12940 W 6B 02 02 ack
+12940 R 62 3 ok
+12950 W 62 EC 05 ack
+12960 R 6B 3 ok
+12960 R 62 9 ok
+12960 # ev 12960 kind 3 arg 0 data 500
+12970 W 6B 04 67 ack
+12990 R 6B 27 ok
+13000 W 6B 04 55 ack
+13020 R 6B 12 ok
+13960 W 62 E4 B8 ack
+13970 R 62 3 ok
+13980 W 62 EC 05 ack
+13990 W 6B 02 02 ack
+13990 R 62 9 ok
+13990 # ev 13990 kind 3 arg 0 data 500
+14010 R 6B 3 ok
+14020 W 6B 04 67 ack
+14040 R 6B 27 ok
+14040 W 44 FD ack
+14050 W 6B 04 55 ack
+14060 R 44 6 ok
+14070 R 6B 12 ok
+14990 W 62 E4 B8 ack
+15000 # start action 1 -> 1
+15000 W 6B 01 04 ack
+15000 R 62 3 ok
+15000 # state 0=1 fault 0
+15000 # ev 15000 kind 11 arg 1 data 0
+15000 # ev 15000 kind 4 arg 0 data 0
+15000 # ev 15000 kind 6 arg 2 data 500
+15000 # ev 15000 kind 8 arg 0 data 1
+15000 # action 1 1 15000 0 0 frc 0 0 0
+15000 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 56950 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+15010 W 62 EC 05 ack
+15020 R 62 9 ok
+15020 P 44 ack
+15020 P 62 ack
+15020 # ev 15020 kind 3 arg 0 data 500
+15020 # ev 15020 kind 0 arg 3 data 51
+15520 P 44 ack
+15520 P 62 ack
+15520 # ev 15520 kind 0 arg 3 data 51
+16000 # start action 2 -> 0
+16020 W 62 E4 B8 ack
+16030 R 62 3 ok
+16040 W 62 EC 05 ack
+16040 W 44 FD ack
+16050 R 62 9 ok
+16050 # ev 16050 kind 3 arg 0 data 500
+16060 R 44 6 ok
+16060 P 44 ack
+16060 P 62 ack
+16060 # ev 16060 kind 0 arg 3 data 51
+16400 W 6B 56 07 ack
+16560 P 44 ack
+16560 P 62 ack
+16560 # ev 16560 kind 0 arg 3 data 51
+17050 W 62 E4 B8 ack
+17060 R 62 3 ok
+17070 W 62 EC 05 ack
+17080 R 62 9 ok
+17080 P 44 ack
+17080 P 62 ack
+17080 # ev 17080 kind 3 arg 0 data 500
+17080 # ev 17080 kind 0 arg 3 data 51
+17580 P 44 ack
+17580 P 62 ack
+17580 # ev 17580 kind 0 arg 3 data 51
+18040 W 44 FD ack
+18060 R 44 6 ok
+18080 W 62 E4 B8 ack
+18090 R 62 3 ok
+18100 W 62 EC 05 ack
+18110 R 62 9 ok
+18110 P 44 ack
+18110 P 62 ack
+18110 # ev 18110 kind 3 arg 0 data 500
+18110 # ev 18110 kind 0 arg 3 data 51
+18610 P 44 ack
+18610 P 62 ack
+18610 # ev 18610 kind 0 arg 3 data 51
+19110 W 62 E4 B8 ack
+19120 R 62 3 ok
+19130 W 62 EC 05 ack
+19140 R 62 9 ok
+19140 P 44 ack
+19140 P 62 ack
+19140 # ev 19140 kind 3 arg 0 data 500
+19140 # ev 19140 kind 0 arg 3 data 51
+19640 P 44 ack
+19640 P 62 ack
+19640 # ev 19640 kind 0 arg 3 data 51
+20040 W 44 FD ack
+20060 R 44 6 ok
+20140 W 62 E4 B8 ack
+20150 R 62 3 ok
+20160 W 62 EC 05 ack
+20170 R 62 9 ok
+20170 P 44 ack
+20170 P 62 ack
+20170 # ev 20170 kind 3 arg 0 data 500
+20170 # ev 20170 kind 0 arg 3 data 51
+20670 P 44 ack
+20670 P 62 ack
+20670 # ev 20670 kind 0 arg 3 data 51
+21170 W 62 E4 B8 ack
+21180 R 62 3 ok
+21190 W 62 EC 05 ack
+21200 R 62 9 ok
+21200 P 44 ack
+21200 P 62 ack
+21200 # ev 21200 kind 3 arg 0 data 500
+21200 # ev 21200 kind 0 arg 3 data 51
+21700 P 44 ack
+21700 P 62 ack
+21700 # ev 21700 kind 0 arg 3 data 51
+22040 W 44 FD ack
+22060 R 44 6 ok
+22200 W 62 E4 B8 ack
+22210 R 62 3 ok
+22220 W 62 EC 05 ack
+22230 R 62 9 ok
+22230 P 44 ack
+22230 P 62 ack
+22230 # ev 22230 kind 3 arg 0 data 500
+22230 # ev 22230 kind 0 arg 3 data 51
+22730 P 44 ack
+22730 P 62 ack
+22730 # ev 22730 kind 0 arg 3 data 51
+23230 W 62 E4 B8 ack
+23240 R 62 3 ok
+23250 W 62 EC 05 ack
+23260 R 62 9 ok
+23260 P 44 ack
+23260 P 62 ack
+23260 # ev 23260 kind 3 arg 0 data 500
+23260 # ev 23260 kind 0 arg 3 data 51
+23760 P 44 ack
+23760 P 62 ack
+23760 # ev 23760 kind 0 arg 3 data 51
+24040 W 44 FD ack
+24060 R 44 6 ok
+24260 W 62 E4 B8 ack
+24270 R 62 3 ok
+24280 W 62 EC 05 ack
+24290 R 62 9 ok
+24290 P 44 ack
+24290 P 62 ack
+24290 # ev 24290 kind 3 arg 0 data 500
+24290 # ev 24290 kind 0 arg 3 data 51
+24790 P 44 ack
+24790 P 62 ack
+24790 # ev 24790 kind 0 arg 3 data 51
+25290 W 62 E4 B8 ack
+25300 R 62 3 ok
+25310 W 62 EC 05 ack
+25320 R 62 9 ok
+25320 P 44 ack
+25320 P 62 ack
+25320 # ev 25320 kind 3 arg 0 data 500
+25320 # ev 25320 kind 0 arg 3 data 51
+25820 P 44 ack
+25820 P 62 ack
+25820 # ev 25820 kind 0 arg 3 data 51
+26040 W 44 FD ack
+26060 R 44 6 ok
+26320 W 62 E4 B8 ack
+26330 R 62 3 ok
+26340 W 62 EC 05 ack
+26350 R 62 9 ok
+26350 P 44 ack
+26350 P 62 ack
+26350 # ev 26350 kind 3 arg 0 data 500
+26350 # ev 26350 kind 0 arg 3 data 51
+26850 P 44 ack
+26850 P 62 ack
+26850 # ev 26850 kind 0 arg 3 data 51
+26900 W 6B 00 21 ack
+26900 # ev 26900 kind 4 arg 0 data 1
+26900 # ev 26900 kind 11 arg 1 data 1
+26900 # action 1 2 15000 26900 0 frc 0 0 0
+27350 W 62 E4 B8 ack
+27360 R 62 3 ok
+27370 W 62 EC 05 ack
+27380 R 62 9 ok
+27380 P 44 ack
+27380 P 62 ack
+27380 P 6B ack
+27380 # ev 27380 kind 3 arg 0 data 500
+27380 # ev 27380 kind 0 arg 7 data 19
+27880 P 44 ack
+27880 P 62 ack
+27880 P 6B ack
+27880 # ev 27880 kind 0 arg 7 data 19
+28040 W 44 FD ack
+28050 W 6B 02 02 ack
+28060 R 44 6 ok
+28070 R 6B 3 ok
+28080 W 6B 04 67 ack
+28100 R 6B 27 ok
+28100 # state 0=2 fault 0
+28100 # ev 28100 kind 8 arg 0 data 2
+28110 W 6B 04 55 ack
+28130 R 6B 12 ok
+28140 W 6B 61 81 ack
+28160 R 6B 12 ok
+28380 W 62 E4 B8 ack
+28390 R 62 3 ok
+28400 W 62 EC 05 ack
+28410 R 62 9 ok
+28410 P 44 ack
+28410 P 62 ack
+28410 P 6B ack
+28410 # ev 28410 kind 3 arg 0 data 500
+28410 # ev 28410 kind 0 arg 7 data 19
+28910 P 44 ack
+28910 P 62 ack
+28910 P 6B ack
+28910 # ev 28910 kind 0 arg 7 data 19
+29100 W 6B 02 02 ack
+29120 R 6B 3 ok
+29130 W 6B 04 67 ack
+29150 R 6B 27 ok
+29160 W 6B 04 55 ack
+29180 R 6B 12 ok
+29410 W 62 E4 B8 ack
+29420 R 62 3 ok
+29430 W 62 EC 05 ack
+29440 R 62 9 ok
+29440 P 44 ack
+29440 P 62 ack
+29440 P 6B ack
+29440 # ev 29440 kind 3 arg 0 data 500
+29440 # ev 29440 kind 0 arg 7 data 19
+29940 P 44 ack
+29940 P 62 ack
+29940 P 6B ack
+29940 # ev 29940 kind 0 arg 7 data 19
+30040 W 44 FD ack
+30060 R 44 6 ok
+30150 W 6B 02 02 ack
+30170 R 6B 3 ok
+30180 W 6B 04 67 ack
+30200 R 6B 27 ok
+30210 W 6B 04 55 ack
+30230 R 6B 12 ok
+30440 W 62 E4 B8 ack
+30450 R 62 3 ok
+30460 W 62 EC 05 ack
+30470 R 62 9 ok
+30470 P 44 ack
+30470 P 62 ack
+30470 P 6B ack
+30470 # ev 30470 kind 3 arg 0 data 500
+30470 # ev 30470 kind 0 arg 7 data 19
+30970 P 44 ack
+30970 P 62 ack
+30970 P 6B ack
+30970 # ev 30970 kind 0 arg 7 data 19
+31200 W 6B 02 02 ack
+31220 R 6B 3 ok
+31230 W 6B 04 67 ack
+31250 R 6B 27 ok
+31260 W 6B 04 55 ack
+31280 R 6B 12 ok
+31470 W 62 E4 B8 ack
+31480 R 62 3 ok
+31490 W 62 EC 05 ack
+31500 R 62 9 ok
+31500 P 44 ack
+31500 P 62 ack
+31500 P 6B ack
+31500 # ev 31500 kind 3 arg 0 data 500
+31500 # ev 31500 kind 0 arg 7 data 19
+32000 P 44 ack
+32000 P 62 ack
+32000 P 6B ack
+32000 # ev 32000 kind 0 arg 7 data 19
+32040 W 44 FD ack
+32060 R 44 6 ok
+32250 W 6B 02 02 ack
+32270 R 6B 3 ok
+32280 W 6B 04 67 ack
+32300 R 6B 27 ok
+32310 W 6B 04 55 ack
+32330 R 6B 12 ok
+32500 W 62 E4 B8 ack
+32510 R 62 3 ok
+32520 W 62 EC 05 ack
+32530 R 62 9 ok
+32530 P 44 ack
+32530 P 62 ack
+32530 P 6B ack
+32530 # ev 32530 kind 3 arg 0 data 500
+32530 # ev 32530 kind 0 arg 7 data 19
+33030 P 44 ack
+33030 P 62 ack
+33030 P 6B ack
+33030 # ev 33030 kind 0 arg 7 data 19
+33300 W 6B 02 02 ack
+33320 R 6B 3 ok
+33330 W 6B 04 67 ack
+33350 R 6B 27 ok
+33360 W 6B 04 55 ack
+33380 R 6B 12 ok
+33530 W 62 E4 B8 ack
+33540 R 62 3 ok
+33550 W 62 EC 05 ack
+33560 R 62 9 ok
+33560 P 44 ack
+33560 P 62 ack
+33560 P 6B ack
+33560 # ev 33560 kind 3 arg 0 data 500
+33560 # ev 33560 kind 0 arg 7 data 19
+34040 W 44 FD ack
+34060 R 44 6 ok
+34060 P 44 ack
+34060 P 62 ack
+34060 P 6B ack
+34060 # ev 34060 kind 0 arg 7 data 19
+34350 W 6B 02 02 ack
+34370 R 6B 3 ok
+34380 W 6B 04 67 ack
+34400 R 6B 27 ok
+34410 W 6B 04 55 ack
+34430 R 6B 12 ok
+34560 W 62 E4 B8 ack
+34570 R 62 3 ok
+34580 W 62 EC 05 ack
+34590 R 62 9 ok
+34590 P 44 ack
+34590 P 62 ack
+34590 P 6B ack
+34590 # ev 34590 kind 3 arg 0 data 500
+34590 # ev 34590 kind 0 arg 7 data 19
+35090 P 44 ack
+35090 P 62 ack
+35090 P 6B ack
+35090 # ev 35090 kind 0 arg 7 data 19
+35400 W 6B 02 02 ack
+35420 R 6B 3 ok
+35430 W 6B 04 67 ack
+35450 R 6B 27 ok
+35460 W 6B 04 55 ack
+35480 R 6B 12 ok
+35590 W 62 E4 B8 ack
+35600 R 62 3 ok
+35610 W 62 EC 05 ack
+35620 R 62 9 ok
+35620 P 44 ack
+35620 P 62 ack
+35620 P 6B ack
+35620 # ev 35620 kind 3 arg 0 data 500
+35620 # ev 35620 kind 0 arg 7 data 19
+36040 W 44 FD ack
+36060 R 44 6 ok
+36120 P 44 ack
+36120 P 62 ack
+36120 P 6B ack
+36120 # ev 36120 kind 0 arg 7 data 19
+36450 W 6B 02 02 ack
+36470 R 6B 3 ok
+36480 W 6B 04 67 ack
+36500 R 6B 27 ok
+36510 W 6B 04 55 ack
+36530 R 6B 12 ok
+36620 W 62 E4 B8 ack
+36630 R 62 3 ok
+36640 W 62 EC 05 ack
+36650 R 62 9 ok
+36650 P 44 ack
+36650 P 62 ack
+36650 P 6B ack
+36650 # ev 36650 kind 3 arg 0 data 500
+36650 # ev 36650 kind 0 arg 7 data 19
+37150 P 44 ack
+37150 P 62 ack
+37150 P 6B ack
+37150 # ev 37150 kind 0 arg 7 data 19
+37500 W 6B D2 10 ack
+37520 R 6B 6 ok
+37530 W 6B 02 02 ack
+37550 R 6B 3 ok
+37560 W 6B 04 67 ack
+37580 R 6B 27 ok
+37590 W 6B 04 55 ack
+37610 R 6B 12 ok
+37650 W 62 E4 B8 ack
+37660 R 62 3 ok
+37670 W 62 EC 05 ack
+37680 R 62 9 ok
+37680 P 44 ack
+37680 P 62 ack
+37680 P 6B ack
+37680 # ev 37680 kind 3 arg 0 data 500
+37680 # ev 37680 kind 0 arg 7 data 19
+38040 W 44 FD ack
+38060 R 44 6 ok
+38180 P 44 ack
+38180 P 62 ack
+38180 P 6B ack
+38180 # ev 38180 kind 0 arg 7 data 19
+38580 W 6B 02 02 ack
+38600 R 6B 3 ok
+38610 W 6B 04 67 ack
+38630 R 6B 27 ok
+38640 W 6B 04 55 ack
+38660 R 6B 12 ok
+38680 W 62 E4 B8 ack
+38690 R 62 3 ok
+38700 W 62 EC 05 ack
+38710 R 62 9 ok
+38710 P 44 ack
+38710 P 62 ack
+38710 P 6B ack
+38710 # ev 38710 kind 3 arg 0 data 500
+38710 # ev 38710 kind 0 arg 7 data 19
+39210 P 44 ack
+39210 P 62 ack
+39210 P 6B ack
+39210 # ev 39210 kind 0 arg 7 data 19
+39630 W 6B 02 02 ack
+39650 R 6B 3 ok
+39660 W 6B 04 67 ack
+39680 R 6B 27 ok
+39690 W 6B 04 55 ack
+39710 R 6B 12 ok
+39710 W 62 E4 B8 ack
+39720 R 62 3 ok
+39730 W 62 EC 05 ack
+39740 R 62 9 ok
+39740 P 44 ack
+39740 P 62 ack
+39740 P 6B ack
+39740 # ev 39740 kind 3 arg 0 data 500
+39740 # ev 39740 kind 0 arg 7 data 19
+40000 # start action 2 -> 1
+40000 W 6B 01 04 ack
+40000 # state 0=1 fault 0
+40000 # ev 40000 kind 11 arg 2 data 0
+40000 # ev 40000 kind 8 arg 0 data 1
+40000 # action 2 1 40000 0 0 frc 0 0 0
+40040 W 44 FD ack
+40060 R 44 6 ok
+40240 P 44 ack
+40240 P 62 ack
+40240 # ev 40240 kind 0 arg 3 data 83
+40740 W 62 E4 B8 ack
+40750 R 62 3 ok
+40760 W 62 EC 05 ack
+40770 R 62 9 ok
+40770 P 44 ack
+40770 P 62 ack
+40770 # ev 40770 kind 3 arg 0 data 500
+40770 # ev 40770 kind 0 arg 3 data 83
+41270 P 44 ack
+41270 P 62 ack
+41270 # ev 41270 kind 0 arg 3 data 83
+41400 W 6B D3 04 ack
+41770 W 62 E4 B8 ack
+41780 R 62 3 ok
+41790 W 62 EC 05 ack
+41800 R 62 9 ok
+41800 P 44 ack
+41800 P 62 ack
+41800 # ev 41800 kind 3 arg 0 data 500
+41800 # ev 41800 kind 0 arg 3 data 83
+42040 W 44 FD ack
+42060 R 44 6 ok
+42300 P 44 ack
+42300 P 62 ack
+42300 # ev 42300 kind 0 arg 3 data 83
+42610 W 6B D0 14 ack
+42630 R 6B 48 ok
+42640 W 6B D0 33 ack
+42660 R 6B 48 ok
+42670 W 6B 60 B2 00 00 81 00 00 81 00 00 81 00 00 81 ack
+42690 W 6B 02 02 ack
+42710 R 6B 3 ok
+42720 W 6B 00 21 ack
+42770 # ev 42770 kind 11 arg 2 data 1
+42770 # action 2 2 40000 42770 0 frc 0 0 0
+42770 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+42800 W 62 E4 B8 ack
+42810 R 62 3 ok
+42820 W 62 EC 05 ack
+42830 R 62 9 ok
+42830 P 44 ack
+42830 P 62 ack
+42830 P 6B ack
+42830 # ev 42830 kind 3 arg 0 data 500
+42830 # ev 42830 kind 0 arg 7 data 19
+43330 P 44 ack
+43330 P 62 ack
+43330 P 6B ack
+43330 # ev 43330 kind 0 arg 7 data 19
+43830 W 62 E4 B8 ack
+43840 R 62 3 ok
+43850 W 62 EC 05 ack
+43860 R 62 9 ok
+43860 P 44 ack
+43860 P 62 ack
+43860 P 6B ack
+43860 # ev 43860 kind 3 arg 0 data 500
+43860 # ev 43860 kind 0 arg 7 data 19
+43870 W 6B 02 02 ack
+43890 R 6B 3 ok
+43900 W 6B 04 67 ack
+43920 R 6B 27 ok
+43920 # state 0=2 fault 0
+43920 # ev 43920 kind 8 arg 0 data 2
+43930 W 6B 04 55 ack
+43950 R 6B 12 ok
+43960 W 6B 61 81 ack
+43980 R 6B 12 ok
+44040 W 44 FD ack
+44060 R 44 6 ok
+44360 P 44 ack
+44360 P 62 ack
+44360 P 6B ack
+44360 # ev 44360 kind 0 arg 7 data 19
+44860 W 62 E4 B8 ack
+44870 R 62 3 ok
+44880 W 62 EC 05 ack
+44890 R 62 9 ok
+44890 P 44 ack
+44890 P 62 ack
+44890 P 6B ack
+44890 # ev 44890 kind 3 arg 0 data 500
+44890 # ev 44890 kind 0 arg 7 data 19
+44920 W 6B 02 02 ack
+44940 R 6B 3 ok
+44950 W 6B 04 67 ack
+44970 R 6B 27 ok
+44980 W 6B 04 55 ack
+45000 R 6B 12 ok
+45390 P 44 ack
+45390 P 62 ack
+45390 P 6B ack
+45390 # ev 45390 kind 0 arg 7 data 19
+45890 W 62 E4 B8 ack
+45900 R 62 3 ok
+45910 W 62 EC 05 ack
+45920 R 62 9 ok
+45920 P 44 ack
+45920 P 62 ack
+45920 P 6B ack
+45920 # ev 45920 kind 3 arg 0 data 500
+45920 # ev 45920 kind 0 arg 7 data 19
+45970 W 6B 02 02 ack
+45990 R 6B 3 ok
+46000 W 6B 04 67 ack
+46020 R 6B 27 ok
+46030 W 6B 04 55 ack
+46040 W 44 FD ack
+46050 R 6B 12 ok
+46060 R 44 6 ok
+46420 P 44 ack
+46420 P 62 ack
+46420 P 6B ack
+46420 # ev 46420 kind 0 arg 7 data 19
+46920 W 62 E4 B8 ack
+46930 R 62 3 ok
+46940 W 62 EC 05 ack
+46950 R 62 9 ok
+46950 P 44 ack
+46950 P 62 ack
+46950 P 6B ack
+46950 # ev 46950 kind 3 arg 0 data 500
+46950 # ev 46950 kind 0 arg 7 data 19
+47020 W 6B 02 02 ack
+47040 R 6B 3 ok
+47050 W 6B 04 67 ack
+47070 R 6B 27 ok
+47080 W 6B 04 55 ack
+47100 R 6B 12 ok
+47450 P 44 ack
+47450 P 62 ack
+47450 P 6B ack
+47450 # ev 47450 kind 0 arg 7 data 19
+47950 W 62 E4 B8 ack
+47960 R 62 3 ok
+47970 W 62 EC 05 ack
+47980 R 62 9 ok
+47980 P 44 ack
+47980 P 62 ack
+47980 P 6B ack
+47980 # ev 47980 kind 3 arg 0 data 500
+47980 # ev 47980 kind 0 arg 7 data 19
+48040 W 44 FD ack
+48060 R 44 6 ok
+48070 W 6B 02 02 ack
+48090 R 6B 3 ok
+48100 W 6B 04 67 ack
+48120 R 6B 27 ok
+48130 W 6B 04 55 ack
+48150 R 6B 12 ok
+48480 P 44 ack
+48480 P 62 ack
+48480 P 6B ack
+48480 # ev 48480 kind 0 arg 7 data 19
+48980 W 62 E4 B8 ack
+48990 R 62 3 ok
+49000 W 62 EC 05 ack
+49010 R 62 9 ok
+49010 P 44 ack
+49010 P 62 ack
+49010 P 6B ack
+49010 # ev 49010 kind 3 arg 0 data 500
+49010 # ev 49010 kind 0 arg 7 data 19
+49120 W 6B 02 02 ack
+49140 R 6B 3 ok
+49150 W 6B 04 67 ack
+49170 R 6B 27 ok
+49180 W 6B 04 55 ack
+49200 R 6B 12 ok
+49510 P 44 ack
+49510 P 62 ack
+49510 P 6B ack
+49510 # ev 49510 kind 0 arg 7 data 19
+50010 W 62 E4 B8 ack
+50020 R 62 3 ok
+50030 W 62 EC 05 ack
+50040 R 62 9 ok
+50040 W 44 FD ack
+50040 # ev 50040 kind 3 arg 0 data 500
+50060 R 44 6 ok
+50060 P 44 ack
+50060 P 62 ack
+50060 P 6B ack
+50060 # ev 50060 kind 0 arg 7 data 19
+50170 W 6B 02 02 ack
+50190 R 6B 3 ok
+50200 W 6B 04 67 ack
+50220 R 6B 27 ok
+50230 W 6B 04 55 ack
+50250 R 6B 12 ok
+50560 P 44 ack
+50560 P 62 ack
+50560 P 6B ack
+50560 # ev 50560 kind 0 arg 7 data 19
+51040 W 62 E4 B8 ack
+51050 R 62 3 ok
+51060 W 62 EC 05 ack
+51070 R 62 9 ok
+51070 P 44 ack
+51070 P 62 ack
+51070 P 6B ack
+51070 # ev 51070 kind 3 arg 0 data 500
+51070 # ev 51070 kind 0 arg 7 data 19
+51220 W 6B 02 02 ack
+51240 R 6B 3 ok
+51250 W 6B 04 67 ack
+51270 R 6B 27 ok
+51280 W 6B 04 55 ack
+51300 R 6B 12 ok
+51570 P 44 ack
+51570 P 62 ack
+51570 P 6B ack
+51570 # ev 51570 kind 0 arg 7 data 19
+52040 W 44 FD ack
+52060 R 44 6 ok
+52070 W 62 E4 B8 ack
+52080 R 62 3 ok
+52090 W 62 EC 05 ack
+52100 R 62 9 ok
+52100 P 44 ack
+52100 P 62 ack
+52100 P 6B ack
+52100 # ev 52100 kind 3 arg 0 data 500
+52100 # ev 52100 kind 0 arg 7 data 19
+52270 W 6B 02 02 ack
+52290 R 6B 3 ok
+52300 W 6B 04 67 ack
+52320 R 6B 27 ok
+52330 W 6B 04 55 ack
+52350 R 6B 12 ok
+52600 P 44 ack
+52600 P 62 ack
+52600 P 6B ack
+52600 # ev 52600 kind 0 arg 7 data 19
+53100 W 62 E4 B8 ack
+53110 R 62 3 ok
+53120 W 62 EC 05 ack
+53130 R 62 9 ok
+53130 P 44 ack
+53130 P 62 ack
+53130 P 6B ack
+53130 # ev 53130 kind 3 arg 0 data 500
+53130 # ev 53130 kind 0 arg 7 data 19
+53320 W 6B D2 10 ack
+53340 R 6B 6 ok
+53350 W 6B 02 02 ack
+53370 R 6B 3 ok
+53380 W 6B 04 67 ack
+53400 R 6B 27 ok
+53410 W 6B 04 55 ack
+53430 R 6B 12 ok
+53630 P 44 ack
+53630 P 62 ack
+53630 P 6B ack
+53630 # ev 53630 kind 0 arg 7 data 19
+54040 W 44 FD ack
+54060 R 44 6 ok
+54130 W 62 E4 B8 ack
+54140 R 62 3 ok
+54150 W 62 EC 05 ack
+54160 R 62 9 ok
+54160 P 44 ack
+54160 P 62 ack
+54160 P 6B ack
+54160 # ev 54160 kind 3 arg 0 data 500
+54160 # ev 54160 kind 0 arg 7 data 19
+54400 W 6B 02 02 ack
+54420 R 6B 3 ok
+54430 W 6B 04 67 ack
+54450 R 6B 27 ok
+54460 W 6B 04 55 ack
+54480 R 6B 12 ok
+54660 P 44 ack
+54660 P 62 ack
+54660 P 6B ack
+54660 # ev 54660 kind 0 arg 7 data 19
+55160 W 62 E4 B8 ack
+55170 R 62 3 ok
+55180 W 62 EC 05 ack
+55190 R 62 9 ok
+55190 P 44 ack
+55190 P 62 ack
+55190 P 6B ack
+55190 # ev 55190 kind 3 arg 0 data 500
+55190 # ev 55190 kind 0 arg 7 data 19
+55450 W 6B 02 02 ack
+55470 R 6B 3 ok
+55480 W 6B 04 67 ack
+55500 R 6B 27 ok
+55510 W 6B 04 55 ack
+55530 R 6B 12 ok
+55690 P 44 ack
+55690 P 62 ack
+55690 P 6B ack
+55690 # ev 55690 kind 0 arg 7 data 19
+56040 W 44 FD ack
+56060 R 44 6 ok
+56190 W 62 E4 B8 ack
+56200 R 62 3 ok
+56210 W 62 EC 05 ack
+56220 R 62 9 ok
+56220 P 44 ack
+56220 P 62 ack
+56220 P 6B ack
+56220 # ev 56220 kind 3 arg 0 data 500
+56220 # ev 56220 kind 0 arg 7 data 19
+56500 W 6B 02 02 ack
+56520 R 6B 3 ok
+56530 W 6B 04 67 ack
+56550 R 6B 27 ok
+56560 W 6B 04 55 ack
+56580 R 6B 12 ok
+56720 P 44 ack
+56720 P 62 ack
+56720 P 6B ack
+56720 # ev 56720 kind 0 arg 7 data 19
+56900 # ev 56900 kind 6 arg 0 data 60000
+57220 W 62 E4 B8 ack
+57230 R 62 3 ok
+57240 W 62 EC 05 ack
+57250 R 62 9 ok
+57250 # ev 57250 kind 3 arg 0 data 500
+57550 W 6B 02 02 ack
+57570 R 6B 3 ok
+57580 W 6B 04 67 ack
+57600 R 6B 27 ok
+57610 W 6B 04 55 ack
+57630 R 6B 12 ok
+58040 W 44 FD ack
+58060 R 44 6 ok
+58250 W 62 E4 B8 ack
+58260 R 62 3 ok
+58270 W 62 EC 05 ack
+58280 R 62 9 ok
+58280 # ev 58280 kind 3 arg 0 data 500
+58600 W 6B 02 02 ack
+58620 R 6B 3 ok
+58630 W 6B 04 67 ack
+58650 R 6B 27 ok
+58660 W 6B 04 55 ack
+58680 R 6B 12 ok
+59280 W 62 E4 B8 ack
+59290 R 62 3 ok
+59300 W 62 EC 05 ack
+59310 R 62 9 ok
+59310 # ev 59310 kind 3 arg 0 data 500
+59650 W 6B 02 02 ack
+59670 R 6B 3 ok
+59680 W 6B 04 67 ack
+59700 R 6B 27 ok
+59710 W 6B 04 55 ack
+59730 R 6B 12 ok
+60000 W 44 39 ack
+60000 # start action 3 -> 1
+60000 # ev 60000 kind 11 arg 3 data 0
+60000 # action 3 1 60000 0 0 frc 0 0 0
+60000 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+60310 W 62 E4 B8 ack
+60320 R 62 3 ok
+60330 W 62 EC 05 ack
+60340 R 62 9 ok
+60340 # ev 60340 kind 3 arg 0 data 500
+60700 W 6B 02 02 ack
+60720 R 6B 3 ok
+60730 W 6B 04 67 ack
+60750 R 6B 27 ok
+60760 W 6B 04 55 ack
+60780 R 6B 12 ok
+61200 R 44 6 ok
+61200 # ev 61200 kind 11 arg 3 data 1
+61200 # action 3 2 60000 61200 0 frc 0 0 0
+61340 W 62 E4 B8 ack
+61350 R 62 3 ok
+61360 W 62 EC 05 ack
+61370 R 62 9 ok
+61370 # ev 61370 kind 3 arg 0 data 500
+61750 W 6B 02 02 ack
+61770 R 6B 3 ok
+61780 W 6B 04 67 ack
+61800 R 6B 27 ok
+61810 W 6B 04 55 ack
+61830 R 6B 12 ok
+62370 W 62 E4 B8 ack
+62380 R 62 3 ok
+62390 W 62 EC 05 ack
+62400 R 62 9 ok
+62400 # ev 62400 kind 3 arg 0 data 500
+62800 W 6B 02 02 ack
+62820 R 6B 3 ok
+62830 W 6B 04 67 ack
+62850 R 6B 27 ok
+62860 W 6B 04 55 ack
+62880 R 6B 12 ok
+63200 W 44 FD ack
+63220 R 44 6 ok
+63400 W 62 E4 B8 ack
+63410 R 62 3 ok
+63420 W 62 EC 05 ack
+63430 R 62 9 ok
+63430 # ev 63430 kind 3 arg 0 data 500
+63850 W 6B D2 10 ack
+63870 R 6B 6 ok
+63880 W 6B 02 02 ack
+63900 R 6B 3 ok
+63910 W 6B 04 67 ack
+63930 R 6B 27 ok
+63940 W 6B 04 55 ack
+63960 R 6B 12 ok
+64430 W 62 E4 B8 ack
+64440 R 62 3 ok
+64450 W 62 EC 05 ack
+64460 R 62 9 ok
+64460 # ev 64460 kind 3 arg 0 data 500
+64930 W 6B 02 02 ack
+64950 R 6B 3 ok
+64960 W 6B 04 67 ack
+64980 R 6B 27 ok
+64990 W 6B 04 55 ack
+65000 # start action 3 -> 0
+65010 R 6B 12 ok
+65200 W 44 FD ack
+65220 R 44 6 ok
+65460 W 62 E4 B8 ack
+65470 R 62 3 ok
+65480 W 62 EC 05 ack
+65490 R 62 9 ok
+65490 # ev 65490 kind 3 arg 0 data 500
+65980 W 6B 02 02 ack
+66000 R 6B 3 ok
+66010 W 6B 04 67 ack
+66030 R 6B 27 ok
+66040 W 6B 04 55 ack
+66060 R 6B 12 ok
+66490 W 62 E4 B8 ack
+66500 R 62 3 ok
+66510 W 62 EC 05 ack
+66520 R 62 9 ok
+66520 # ev 66520 kind 3 arg 0 data 500
+67030 W 6B 02 02 ack
+67050 R 6B 3 ok
+67060 W 6B 04 67 ack
+67080 R 6B 27 ok
+67090 W 6B 04 55 ack
+67110 R 6B 12 ok
+67200 W 44 FD ack
+67220 R 44 6 ok
+67520 W 62 E4 B8 ack
+67530 R 62 3 ok
+67540 W 62 EC 05 ack
+67550 R 62 9 ok
+67550 # ev 67550 kind 3 arg 0 data 500
+68080 W 6B 02 02 ack
+68100 R 6B 3 ok
+68110 W 6B 04 67 ack
+68130 R 6B 27 ok
+68140 W 6B 04 55 ack
+68160 R 6B 12 ok
+68550 W 62 E4 B8 ack
+68560 R 62 3 ok
+68570 W 62 EC 05 ack
+68580 R 62 9 ok
+68580 # ev 68580 kind 3 arg 0 data 500
+69130 W 6B 02 02 ack
+69150 R 6B 3 ok
+69160 W 6B 04 67 ack
+69180 R 6B 27 ok
+69190 W 6B 04 55 ack
+69200 W 44 FD ack
+69210 R 6B 12 ok
+69220 R 44 6 ok
+69580 W 62 E4 B8 ack
+69590 R 62 3 ok
+69600 W 62 EC 05 ack
+69610 R 62 9 ok
+69610 # ev 69610 kind 3 arg 0 data 500
+70180 W 6B 02 02 ack
+70200 R 6B 3 ok
+70210 W 6B 04 67 ack
+70230 R 6B 27 ok
+70240 W 6B 04 55 ack
+70260 R 6B 12 ok
+70610 W 62 E4 B8 ack
+70620 R 62 3 ok
+70630 W 62 EC 05 ack
+70640 R 62 9 ok
+70640 # ev 70640 kind 3 arg 0 data 500
+71200 W 44 FD ack
+71220 R 44 6 ok
+71230 W 6B 02 02 ack
+71250 R 6B 3 ok
+71260 W 6B 04 67 ack
+71280 R 6B 27 ok
+71290 W 6B 04 55 ack
+71310 R 6B 12 ok
+71640 W 62 E4 B8 ack
+71650 R 62 3 ok
+71660 W 62 EC 05 ack
+71670 R 62 9 ok
+71670 # ev 71670 kind 3 arg 0 data 500
+72280 W 6B 02 02 ack
+72300 R 6B 3 ok
+72310 W 6B 04 67 ack
+72330 R 6B 27 ok
+72340 W 6B 04 55 ack
+72360 R 6B 12 ok
+72670 W 62 E4 B8 ack
+72680 R 62 3 ok
+72690 W 62 EC 05 ack
+72700 R 62 9 ok
+72700 # ev 72700 kind 3 arg 0 data 500
+73200 W 44 FD ack
+73220 R 44 6 ok
+73330 W 6B 02 02 ack
+73350 R 6B 3 ok
+73360 W 6B 04 67 ack
+73380 R 6B 27 ok
+73390 W 6B 04 55 ack
+73410 R 6B 12 ok
+73700 W 62 E4 B8 ack
+73710 R 62 3 ok
+73720 W 62 EC 05 ack
+73730 R 62 9 ok
+73730 # ev 73730 kind 3 arg 0 data 500
+74380 W 6B D2 10 ack
+74400 R 6B 6 ok
+74410 W 6B 02 02 ack
+74430 R 6B 3 ok
+74440 W 6B 04 67 ack
+74460 R 6B 27 ok
+74470 W 6B 04 55 ack
+74490 R 6B 12 ok
+74730 W 62 E4 B8 ack
+74740 R 62 3 ok
+74750 W 62 EC 05 ack
+74760 R 62 9 ok
+74760 # ev 74760 kind 3 arg 0 data 500
+75200 W 44 FD ack
+75220 R 44 6 ok
+75460 W 6B 02 02 ack
+75480 R 6B 3 ok
+75490 W 6B 04 67 ack
+75510 R 6B 27 ok
+75520 W 6B 04 55 ack
+75540 R 6B 12 ok
+75760 W 62 E4 B8 ack
+75770 R 62 3 ok
+75780 W 62 EC 05 ack
+75790 R 62 9 ok
+75790 # ev 75790 kind 3 arg 0 data 500
+76510 W 6B 02 02 ack
+76530 R 6B 3 ok
+76540 W 6B 04 67 ack
+76560 R 6B 27 ok
+76570 W 6B 04 55 ack
+76590 R 6B 12 ok
+76790 W 62 E4 B8 ack
+76800 R 62 3 ok
+76810 W 62 EC 05 ack
+76820 R 62 9 ok
+76820 # ev 76820 kind 3 arg 0 data 500
+77200 W 44 FD ack
+77220 R 44 6 ok
+77560 W 6B 02 02 ack
+77580 R 6B 3 ok
+77590 W 6B 04 67 ack
+77610 R 6B 27 ok
+77620 W 6B 04 55 ack
+77640 R 6B 12 ok
+77820 W 62 E4 B8 ack
+77830 R 62 3 ok
+77840 W 62 EC 05 ack
+77850 R 62 9 ok
+77850 # ev 77850 kind 3 arg 0 data 500
+78610 W 6B 02 02 ack
+78630 R 6B 3 ok
+78640 W 6B 04 67 ack
+78660 R 6B 27 ok
+78670 W 6B 04 55 ack
+78690 R 6B 12 ok
+78850 W 62 E4 B8 ack
+78860 R 62 3 ok
+78870 W 62 EC 05 ack
+78880 R 62 9 ok
+78880 # ev 78880 kind 3 arg 0 data 500
+79200 W 44 FD ack
+79220 R 44 6 ok
+79660 W 6B 02 02 ack
+79680 R 6B 3 ok
+79690 W 6B 04 67 ack
+79710 R 6B 27 ok
+79720 W 6B 04 55 ack
+79740 R 6B 12 ok
+79880 W 62 E4 B8 ack
+79890 R 62 3 ok
+79900 W 62 EC 05 ack
+79910 R 62 9 ok
+79910 # ev 79910 kind 3 arg 0 data 500
+80000 # start action 4 -> 1
+80000 W 62 3F 86 ack
+80000 # ev 80000 kind 11 arg 4 data 0
+80000 # action 4 1 80000 0 0 frc 0 0 0
+80500 W 62 36 39 ack
+80710 W 6B 02 02 ack
+80730 R 6B 3 ok
+80740 W 6B 04 67 ack
+80760 R 6B 27 ok
+80770 W 6B 04 55 ack
+80790 R 6B 12 ok
+81200 W 44 FD ack
+81220 R 44 6 ok
+81760 W 6B 02 02 ack
+81780 R 6B 3 ok
+81790 W 6B 04 67 ack
+81810 R 6B 27 ok
+81820 W 6B 04 55 ack
+81840 R 6B 12 ok
+82810 W 6B 02 02 ack
+82830 R 6B 3 ok
+82840 W 6B 04 67 ack
+82860 R 6B 27 ok
+82870 W 6B 04 55 ack
+82890 R 6B 12 ok
+83200 W 44 FD ack
+83220 R 44 6 ok
+83860 W 6B 02 02 ack
+83880 R 6B 3 ok
+83890 W 6B 04 67 ack
+83910 R 6B 27 ok
+83920 W 6B 04 55 ack
+83940 R 6B 12 ok
+84910 W 6B D2 10 ack
+84930 R 6B 6 ok
+84940 W 6B 02 02 ack
+84960 R 6B 3 ok
+84970 W 6B 04 67 ack
+84990 R 6B 27 ok
+85000 W 6B 04 55 ack
+85020 R 6B 12 ok
+85200 W 44 FD ack
+85220 R 44 6 ok
+85990 W 6B 02 02 ack
+86010 R 6B 3 ok
+86020 W 6B 04 67 ack
+86040 R 6B 27 ok
+86050 W 6B 04 55 ack
+86070 R 6B 12 ok
+87040 W 6B 02 02 ack
+87060 R 6B 3 ok
+87070 W 6B 04 67 ack
+87090 R 6B 27 ok
+87100 W 6B 04 55 ack
+87120 R 6B 12 ok
+87200 W 44 FD ack
+87220 R 44 6 ok
+88090 W 6B 02 02 ack
+88110 R 6B 3 ok
+88120 W 6B 04 67 ack
+88140 R 6B 27 ok
+88150 W 6B 04 55 ack
+88170 R 6B 12 ok
+89140 W 6B 02 02 ack
+89160 R 6B 3 ok
+89170 W 6B 04 67 ack
+89190 R 6B 27 ok
+89200 W 6B 04 55 ack
+89200 W 44 FD ack
+89220 R 6B 12 ok
+89220 R 44 6 ok
+90190 W 6B 02 02 ack
+90210 R 6B 3 ok
+90220 W 6B 04 67 ack
+90240 R 6B 27 ok
+90250 W 6B 04 55 ack
+90270 R 6B 12 ok
+90500 R 62 3 ok
+90520 W 62 24 27 00 00 81 ack
+90530 W 62 24 16 00 01 B0 ack
+90540 W 62 36 82 ack
+90550 R 62 9 ok
+90560 W 62 20 2F ack
+90570 R 62 3 ok
+90580 W 62 21 B1 ack
+90590 # state 1=1 fault 0
+90590 # ev 90590 kind 11 arg 4 data 1
+90590 # ev 90590 kind 8 arg 1 data 1
+90590 # action 4 2 80000 90590 0 frc 0 0 0
+90590 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 105590 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+91200 W 44 FD ack
+91220 R 44 6 ok
+91240 W 6B 02 02 ack
+91260 R 6B 3 ok
+91270 W 6B 04 67 ack
+91290 R 6B 27 ok
+91300 W 6B 04 55 ack
+91320 R 6B 12 ok
+91590 W 62 E4 B8 ack
+91600 R 62 3 ok
+91610 W 62 EC 05 ack
+91620 R 62 9 ok
+91620 # state 1=2 fault 0
+91620 # ev 91620 kind 3 arg 0 data 500
+91620 # ev 91620 kind 8 arg 1 data 2
+92290 W 6B 02 02 ack
+92310 R 6B 3 ok
+92320 W 6B 04 67 ack
+92340 R 6B 27 ok
+92350 W 6B 04 55 ack
+92370 R 6B 12 ok
+92620 W 62 E4 B8 ack
+92630 R 62 3 ok
+92640 W 62 EC 05 ack
+92650 R 62 9 ok
+92650 # ev 92650 kind 3 arg 0 data 500
+92650 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+93200 W 44 FD ack
+93220 R 44 6 ok
+93340 W 6B 02 02 ack
+93360 R 6B 3 ok
+93370 W 6B 04 67 ack
+93390 R 6B 27 ok
+93400 W 6B 04 55 ack
+93420 R 6B 12 ok
+93650 W 62 E4 B8 ack
+93660 R 62 3 ok
+93670 W 62 EC 05 ack
+93680 R 62 9 ok
+93680 # ev 93680 kind 3 arg 0 data 500
+94390 W 6B 02 02 ack
+94410 R 6B 3 ok
+94420 W 6B 04 67 ack
+94440 R 6B 27 ok
+94450 W 6B 04 55 ack
+94470 R 6B 12 ok
+94680 W 62 E4 B8 ack
+94690 R 62 3 ok
+94700 W 62 EC 05 ack
+94710 R 62 9 ok
+94710 # ev 94710 kind 3 arg 0 data 500
+95200 W 44 FD ack
+95220 R 44 6 ok
+95440 W 6B D2 10 ack
+95460 R 6B 6 ok
+95470 W 6B 02 02 ack
+95490 R 6B 3 ok
+95500 W 6B 04 67 ack
+95520 R 6B 27 ok
+95530 W 6B 04 55 ack
+95550 R 6B 12 ok
+95710 W 62 E4 B8 ack
+95720 R 62 3 ok
+95730 W 62 EC 05 ack
+95740 R 62 9 ok
+95740 # ev 95740 kind 3 arg 0 data 500
+96520 W 6B 02 02 ack
+96540 R 6B 3 ok
+96550 W 6B 04 67 ack
+96570 R 6B 27 ok
+96580 W 6B 04 55 ack
+96600 R 6B 12 ok
+96740 W 62 E4 B8 ack
+96750 R 62 3 ok
+96760 W 62 EC 05 ack
+96770 R 62 9 ok
+96770 # ev 96770 kind 3 arg 0 data 500
+97200 W 44 FD ack
+97220 R 44 6 ok
+97570 W 6B 02 02 ack
+97590 R 6B 3 ok
+97600 W 6B 04 67 ack
+97620 R 6B 27 ok
+97630 W 6B 04 55 ack
+97650 R 6B 12 ok
+97770 W 62 E4 B8 ack
+97780 R 62 3 ok
+97790 W 62 EC 05 ack
+97800 R 62 9 ok
+97800 # ev 97800 kind 3 arg 0 data 500
+98620 W 6B 02 02 ack
+98640 R 6B 3 ok
+98650 W 6B 04 67 ack
+98670 R 6B 27 ok
+98680 W 6B 04 55 ack
+98700 R 6B 12 ok
+98800 W 62 E4 B8 ack
+98810 R 62 3 ok
+98820 W 62 EC 05 ack
+98830 R 62 9 ok
+98830 # ev 98830 kind 3 arg 0 data 500
+99200 W 44 FD ack
+99220 R 44 6 ok
+99670 W 6B 02 02 ack
+99690 R 6B 3 ok
+99700 W 6B 04 67 ack
+99720 R 6B 27 ok
+99730 W 6B 04 55 ack
+99750 R 6B 12 ok
+99830 W 62 E4 B8 ack
+99840 R 62 3 ok
+99850 W 62 EC 05 ack
+99860 R 62 9 ok
+99860 # ev 99860 kind 3 arg 0 data 500
+100000 # start action 5 -> 1
+100000 W 62 3F 86 ack
+100000 # ev 100000 kind 11 arg 5 data 0
+100000 # action 5 1 100000 0 0 frc 0 0 0
+100500 W 62 36 32 ack
+100720 W 6B 02 02 ack
+100740 R 6B 3 ok
+100750 W 6B 04 67 ack
+100770 R 6B 27 ok
+100780 W 6B 04 55 ack
+100800 R 6B 12 ok
+101200 W 44 FD ack
+101220 R 44 6 ok
+101710 W 62 24 27 00 00 81 ack
+101720 W 62 24 16 00 01 B0 ack
+101730 W 62 36 82 ack
+101740 R 62 9 ok
+101750 W 62 20 2F ack
+101760 R 62 3 ok
+101770 W 6B 02 02 ack
+101770 W 62 21 B1 ack
+101780 # state 1=1 fault 0
+101780 # ev 101780 kind 11 arg 5 data 1
+101780 # ev 101780 kind 8 arg 1 data 1
+101780 # action 5 2 100000 101780 0 frc 0 0 0
+101780 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 116780 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+101790 R 6B 3 ok
+101800 W 6B 04 67 ack
+101820 R 6B 27 ok
+101830 W 6B 04 55 ack
+101850 R 6B 12 ok
+102780 W 62 E4 B8 ack
+102790 R 62 3 ok
+102800 W 62 EC 05 ack
+102810 R 62 9 ok
+102810 # state 1=2 fault 0
+102810 # ev 102810 kind 3 arg 0 data 500
+102810 # ev 102810 kind 8 arg 1 data 2
+102820 W 6B 02 02 ack
+102840 R 6B 3 ok
+102850 W 6B 04 67 ack
+102870 R 6B 27 ok
+102880 W 6B 04 55 ack
+102900 R 6B 12 ok
+103200 W 44 FD ack
+103220 R 44 6 ok
+103810 W 62 E4 B8 ack
+103820 R 62 3 ok
+103830 W 62 EC 05 ack
+103840 R 62 9 ok
+103840 # ev 103840 kind 3 arg 0 data 500
+103840 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+103870 W 6B 02 02 ack
+103890 R 6B 3 ok
+103900 W 6B 04 67 ack
+103920 R 6B 27 ok
+103930 W 6B 04 55 ack
+103950 R 6B 12 ok
+104840 W 62 E4 B8 ack
+104850 R 62 3 ok
+104860 W 62 EC 05 ack
+104870 R 62 9 ok
+104870 # ev 104870 kind 3 arg 0 data 500
+104920 W 6B 02 02 ack
+104940 R 6B 3 ok
+104950 W 6B 04 67 ack
+104970 R 6B 27 ok
+104980 W 6B 04 55 ack
+105000 R 6B 12 ok
+105010 W 6B 61 81 ack
+105030 R 6B 12 ok
+105200 W 44 FD ack
+105220 R 44 6 ok
+105870 W 62 E4 B8 ack
+105880 R 62 3 ok
+105890 W 62 EC 05 ack
+105900 R 62 9 ok
+105900 # ev 105900 kind 3 arg 0 data 500
+105970 W 6B D2 10 ack
+105990 R 6B 6 ok
+106000 W 6B 02 02 ack
+106020 R 6B 3 ok
+106030 W 6B 04 67 ack
+106050 R 6B 27 ok
+106060 W 6B 04 55 ack
+106080 R 6B 12 ok
+106900 W 62 E4 B8 ack
+106910 R 62 3 ok
+106920 W 62 EC 05 ack
+106930 R 62 9 ok
+106930 # ev 106930 kind 3 arg 0 data 500
+107050 W 6B 02 02 ack
+107070 R 6B 3 ok
+107080 W 6B 04 67 ack
+107100 R 6B 27 ok
+107110 W 6B 04 55 ack
+107130 R 6B 12 ok
+107200 W 44 FD ack
+107220 R 44 6 ok
+107930 W 62 E4 B8 ack
+107940 R 62 3 ok
+107950 W 62 EC 05 ack
+107960 R 62 9 ok
+107960 # ev 107960 kind 3 arg 0 data 500
+108100 W 6B 02 02 ack
+108120 R 6B 3 ok
+108130 W 6B 04 67 ack
+108150 R 6B 27 ok
+108160 W 6B 04 55 ack
+108180 R 6B 12 ok
+108960 W 62 E4 B8 ack
+108970 R 62 3 ok
+108980 W 62 EC 05 ack
+108990 R 62 9 ok
+108990 # ev 108990 kind 3 arg 0 data 500
+109150 W 6B 02 02 ack
+109170 R 6B 3 ok
+109180 W 6B 04 67 ack
+109200 R 6B 27 ok
+109200 W 44 FD ack
+109210 W 6B 04 55 ack
+109220 R 44 6 ok
+109230 R 6B 12 ok
+109990 W 62 E4 B8 ack
+110000 R 62 3 ok
+110010 W 62 EC 05 ack
+110020 R 62 9 ok
+110020 # ev 110020 kind 3 arg 0 data 500
+110200 W 6B 02 02 ack
+110220 R 6B 3 ok
+110230 W 6B 04 67 ack
+110250 R 6B 27 ok
+110260 W 6B 04 55 ack
+110280 R 6B 12 ok
+111020 W 62 E4 B8 ack
+111030 R 62 3 ok
+111040 W 62 EC 05 ack
+111050 R 62 9 ok
+111050 # ev 111050 kind 3 arg 0 data 500
+111200 W 44 FD ack
+111220 R 44 6 ok
+111250 W 6B 02 02 ack
+111270 R 6B 3 ok
+111280 W 6B 04 67 ack
+111300 R 6B 27 ok
+111310 W 6B 04 55 ack
+111330 R 6B 12 ok
+112050 W 62 E4 B8 ack
+112060 R 62 3 ok
+112070 W 62 EC 05 ack
+112080 R 62 9 ok
+112080 # ev 112080 kind 3 arg 0 data 500
+112300 W 6B 02 02 ack
+112320 R 6B 3 ok
+112330 W 6B 04 67 ack
+112350 R 6B 27 ok
+112360 W 6B 04 55 ack
+112380 R 6B 12 ok
+113080 W 62 E4 B8 ack
+113090 R 62 3 ok
+113100 W 62 EC 05 ack
+113110 R 62 9 ok
+113110 # ev 113110 kind 3 arg 0 data 500
+113200 W 44 FD ack
+113220 R 44 6 ok
+113350 W 6B 02 02 ack
+113370 R 6B 3 ok
+113380 W 6B 04 67 ack
+113400 R 6B 27 ok
+113410 W 6B 04 55 ack
+113430 R 6B 12 ok
+114110 W 62 E4 B8 ack
+114120 R 62 3 ok
+114130 W 62 EC 05 ack
+114140 R 62 9 ok
+114140 # ev 114140 kind 3 arg 0 data 500
+114400 W 6B 02 02 ack
+114420 R 6B 3 ok
+114430 W 6B 04 67 ack
+114450 R 6B 27 ok
+114460 W 6B 04 55 ack
+114480 R 6B 12 ok
+115140 W 62 E4 B8 ack
+115150 R 62 3 ok
+115160 W 62 EC 05 ack
+115170 R 62 9 ok
+115170 # ev 115170 kind 3 arg 0 data 500
+115200 W 44 FD ack
+115220 R 44 6 ok
+115450 W 6B 02 02 ack
+115470 R 6B 3 ok
+115480 W 6B 04 67 ack
+115500 R 6B 27 ok
+115510 W 6B 04 55 ack
+115530 R 6B 12 ok
+116170 W 62 E4 B8 ack
+116180 R 62 3 ok
+116190 W 62 EC 05 ack
+116200 R 62 9 ok
+116200 # ev 116200 kind 3 arg 0 data 500
+116500 W 6B D2 10 ack
+116520 R 6B 6 ok
+116530 W 6B 02 02 ack
+116550 R 6B 3 ok
+116560 W 6B 04 67 ack
+116580 R 6B 27 ok
+116590 W 6B 04 55 ack
+116610 R 6B 12 ok
+116900 P 44 ack
+116900 P 62 ack
+116900 P 6B ack
+116900 # ev 116900 kind 0 arg 7 data 3
+117200 W 62 E4 B8 ack
+117200 W 44 FD ack
+117210 R 62 3 ok
+117220 W 62 EC 05 ack
+117220 R 44 6 ok
+117230 R 62 9 ok
+117230 # ev 117230 kind 3 arg 0 data 500
+117580 W 6B 02 02 ack
+117600 R 6B 3 ok
+117610 W 6B 04 67 ack
+117630 R 6B 27 ok
+117640 W 6B 04 55 ack
+117660 R 6B 12 ok
+118230 W 62 E4 B8 ack
+118240 R 62 3 ok
+118250 W 62 EC 05 ack
+118260 R 62 9 ok
+118260 # ev 118260 kind 3 arg 0 data 500
+118630 W 6B 02 02 ack
+118650 R 6B 3 ok
+118660 W 6B 04 67 ack
+118680 R 6B 27 ok
+118690 W 6B 04 55 ack
+118710 R 6B 12 ok
+119200 W 44 FD ack
+119220 R 44 6 ok
+119260 W 62 E4 B8 ack
+119270 R 62 3 ok
+119280 W 62 EC 05 ack
+119290 R 62 9 ok
+119290 # ev 119290 kind 3 arg 0 data 500
+119680 W 6B 02 02 ack
+119700 R 6B 3 ok
+119710 W 6B 04 67 ack
+119730 R 6B 27 ok
+119740 W 6B 04 55 ack
+119760 R 6B 12 ok
+120000 # self test fail value
+120000 # start action 4 -> 1
+120000 W 62 3F 86 ack
+120000 # ev 120000 kind 11 arg 4 data 0
+120000 # action 4 1 120000 0 0 frc 0 0 0
+120500 W 62 36 39 ack
+120730 W 6B 02 02 ack
+120750 R 6B 3 ok
+120760 W 6B 04 67 ack
+120780 R 6B 27 ok
+120790 W 6B 04 55 ack
+120810 R 6B 12 ok
+121200 W 44 FD ack
+121220 R 44 6 ok
+121780 W 6B 02 02 ack
+121800 R 6B 3 ok
+121810 W 6B 04 67 ack
+121830 R 6B 27 ok
+121840 W 6B 04 55 ack
+121860 R 6B 12 ok
+122830 W 6B 02 02 ack
+122850 R 6B 3 ok
+122860 W 6B 04 67 ack
+122880 R 6B 27 ok
+122890 W 6B 04 55 ack
+122910 R 6B 12 ok
+123200 W 44 FD ack
+123220 R 44 6 ok
+123880 W 6B 02 02 ack
+123900 R 6B 3 ok
+123910 W 6B 04 67 ack
+123930 R 6B 27 ok
+123940 W 6B 04 55 ack
+123960 R 6B 12 ok
+124930 W 6B 02 02 ack
+124950 R 6B 3 ok
+124960 W 6B 04 67 ack
+124980 R 6B 27 ok
+124990 W 6B 04 55 ack
+125010 R 6B 12 ok
+125200 W 44 FD ack
+125220 R 44 6 ok
+125980 W 6B 02 02 ack
+126000 R 6B 3 ok
+126010 W 6B 04 67 ack
+126030 R 6B 27 ok
+126040 W 6B 04 55 ack
+126060 R 6B 12 ok
+127030 W 6B D2 10 ack
+127050 R 6B 6 ok
+127060 W 6B 02 02 ack
+127080 R 6B 3 ok
+127090 W 6B 04 67 ack
+127110 R 6B 27 ok
+127120 W 6B 04 55 ack
+127140 R 6B 12 ok
+127200 W 44 FD ack
+127220 R 44 6 ok
+128110 W 6B 02 02 ack
+128130 R 6B 3 ok
+128140 W 6B 04 67 ack
+128160 R 6B 27 ok
+128170 W 6B 04 55 ack
+128190 R 6B 12 ok
+129160 W 6B 02 02 ack
+129180 R 6B 3 ok
+129190 W 6B 04 67 ack
+129200 W 44 FD ack
+129210 R 6B 27 ok
+129220 W 6B 04 55 ack
+129220 R 44 6 ok
+129240 R 6B 12 ok
+130210 W 6B 02 02 ack
+130230 R 6B 3 ok
+130240 W 6B 04 67 ack
+130260 R 6B 27 ok
+130270 W 6B 04 55 ack
+130290 R 6B 12 ok
+130500 R 62 3 ok
+130520 W 62 24 27 00 00 81 ack
+130530 W 62 24 16 00 01 B0 ack
+130540 W 62 36 82 ack
+130550 R 62 9 ok
+130560 W 62 20 2F ack
+130570 R 62 3 ok
+130580 W 62 21 B1 ack
+130590 # state 1=1 fault 0
+130590 # ev 130590 kind 11 arg 4 data 2
+130590 # ev 130590 kind 8 arg 1 data 1
+130590 # action 4 3 120000 130590 4 frc 0 0 0
+130590 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 145590 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+131200 W 44 FD ack
+131220 R 44 6 ok
+131260 W 6B 02 02 ack
+131280 R 6B 3 ok
+131290 W 6B 04 67 ack
+131310 R 6B 27 ok
+131320 W 6B 04 55 ack
+131340 R 6B 12 ok
+131590 W 62 E4 B8 ack
+131600 R 62 3 ok
+131610 W 62 EC 05 ack
+131620 R 62 9 ok
+131620 # state 1=2 fault 0
+131620 # ev 131620 kind 3 arg 0 data 500
+131620 # ev 131620 kind 8 arg 1 data 2
+132310 W 6B 02 02 ack
+132330 R 6B 3 ok
+132340 W 6B 04 67 ack
+132360 R 6B 27 ok
+132370 W 6B 04 55 ack
+132390 R 6B 12 ok
+132620 W 62 E4 B8 ack
+132630 R 62 3 ok
+132640 W 62 EC 05 ack
+132650 R 62 9 ok
+132650 # ev 132650 kind 3 arg 0 data 500
+132650 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+133200 W 44 FD ack
+133220 R 44 6 ok
+133360 W 6B 02 02 ack
+133380 R 6B 3 ok
+133390 W 6B 04 67 ack
+133410 R 6B 27 ok
+133420 W 6B 04 55 ack
+133440 R 6B 12 ok
+133650 W 62 E4 B8 ack
+133660 R 62 3 ok
+133670 W 62 EC 05 ack
+133680 R 62 9 ok
+133680 # ev 133680 kind 3 arg 0 data 500
+134410 W 6B 02 02 ack
+134430 R 6B 3 ok
+134440 W 6B 04 67 ack
+134460 R 6B 27 ok
+134470 W 6B 04 55 ack
+134490 R 6B 12 ok
+134680 W 62 E4 B8 ack
+134690 R 62 3 ok
+134700 W 62 EC 05 ack
+134710 R 62 9 ok
+134710 # ev 134710 kind 3 arg 0 data 500
+135200 W 44 FD ack
+135220 R 44 6 ok
+135460 W 6B 02 02 ack
+135480 R 6B 3 ok
+135490 W 6B 04 67 ack
+135510 R 6B 27 ok
+135520 W 6B 04 55 ack
+135540 R 6B 12 ok
+135710 W 62 E4 B8 ack
+135720 R 62 3 ok
+135730 W 62 EC 05 ack
+135740 R 62 9 ok
+135740 # ev 135740 kind 3 arg 0 data 500
+136510 W 6B 02 02 ack
+136530 R 6B 3 ok
+136540 W 6B 04 67 ack
+136560 R 6B 27 ok
+136570 W 6B 04 55 ack
+136590 R 6B 12 ok
+136740 W 62 E4 B8 ack
+136750 R 62 3 ok
+136760 W 62 EC 05 ack
+136770 R 62 9 ok
+136770 # ev 136770 kind 3 arg 0 data 500
+137200 W 44 FD ack
+137220 R 44 6 ok
+137560 W 6B D2 10 ack
+137580 R 6B 6 ok
+137590 W 6B 02 02 ack
+137610 R 6B 3 ok
+137620 W 6B 04 67 ack
+137640 R 6B 27 ok
+137650 W 6B 04 55 ack
+137670 R 6B 12 ok
+137770 W 62 E4 B8 ack
+137780 R 62 3 ok
+137790 W 62 EC 05 ack
+137800 R 62 9 ok
+137800 # ev 137800 kind 3 arg 0 data 500
+138640 W 6B 02 02 ack
+138660 R 6B 3 ok
+138670 W 6B 04 67 ack
+138690 R 6B 27 ok
+138700 W 6B 04 55 ack
+138720 R 6B 12 ok
+138800 W 62 E4 B8 ack
+138810 R 62 3 ok
+138820 W 62 EC 05 ack
+138830 R 62 9 ok
+138830 # ev 138830 kind 3 arg 0 data 500
+139200 W 44 FD ack
+139220 R 44 6 ok
+139690 W 6B 02 02 ack
+139710 R 6B 3 ok
+139720 W 6B 04 67 ack
+139740 R 6B 27 ok
+139750 W 6B 04 55 ack
+139770 R 6B 12 ok
+139830 W 62 E4 B8 ack
+139840 R 62 3 ok
+139850 W 62 EC 05 ack
+139860 R 62 9 ok
+139860 # ev 139860 kind 3 arg 0 data 500
+140000 # scd41 nack during self test
+140000 # start action 4 -> 1
+140000 W 62 3F 86 nack
+140000 recover
+140000 P 44 ack
+140000 P 62 ack
+140000 P 6B ack
+140000 # state 1=3 fault 1
+140000 # ev 140000 kind 11 arg 4 data 0
+140000 # ev 140000 kind 11 arg 4 data 2
+140000 # ev 140000 kind 2 arg 2 data 63
+140000 # ev 140000 kind 6 arg 1 data 500
+140000 # ev 140000 kind 7 arg 1 data 0
+140000 # ev 140000 kind 1 arg 1 data 0
+140000 # ev 140000 kind 0 arg 7 data 19
+140000 # ev 140000 kind 8 arg 1 data 3
+140000 # action 4 3 140000 140000 65535 frc 0 0 0
+140000 # vals co2 nan pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 nan held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+140500 P 44 ack
+140500 P 62 ack
+140500 P 6B ack
+140500 # ev 140500 kind 0 arg 7 data 19
+140740 W 6B 02 02 ack
+140760 R 6B 3 ok
+140770 W 6B 04 67 ack
+140790 R 6B 27 ok
+140800 W 6B 04 55 ack
+140820 R 6B 12 ok
+141000 P 44 ack
+141000 P 62 ack
+141000 P 6B ack
+141000 # ev 141000 kind 0 arg 7 data 19
+141200 W 44 FD ack
+141220 R 44 6 ok
+141500 P 44 ack
+141500 P 62 ack
+141500 P 6B ack
+141500 # ev 141500 kind 0 arg 7 data 19
+141790 W 6B 02 02 ack
+141810 R 6B 3 ok
+141820 W 6B 04 67 ack
+141840 R 6B 27 ok
+141850 W 6B 04 55 ack
+141870 R 6B 12 ok
+142000 P 44 ack
+142000 P 62 ack
+142000 P 6B ack
+142000 # ev 142000 kind 0 arg 7 data 19
+142500 P 44 ack
+142500 P 62 ack
+142500 P 6B ack
+142500 # ev 142500 kind 0 arg 7 data 19
+142840 W 6B 02 02 ack
+142860 R 6B 3 ok
+142870 W 6B 04 67 ack
+142890 R 6B 27 ok
+142900 W 6B 04 55 ack
+142920 R 6B 12 ok
+143000 P 44 ack
+143000 P 62 ack
+143000 P 6B ack
+143000 # ev 143000 kind 0 arg 7 data 19
+143200 W 44 FD ack
+143220 R 44 6 ok
+143500 P 44 ack
+143500 P 62 ack
+143500 P 6B ack
+143500 # ev 143500 kind 0 arg 7 data 19
+143890 W 6B 02 02 ack
+143910 R 6B 3 ok
+143920 W 6B 04 67 ack
+143940 R 6B 27 ok
+143950 W 6B 04 55 ack
+143970 R 6B 12 ok
+144000 P 44 ack
+144000 P 62 ack
+144000 P 6B ack
+144000 # ev 144000 kind 0 arg 7 data 19
+144500 P 44 ack
+144500 P 62 ack
+144500 P 6B ack
+144500 # ev 144500 kind 0 arg 7 data 19
+144940 W 6B 02 02 ack
+144960 R 6B 3 ok
+144970 W 6B 04 67 ack
+144990 R 6B 27 ok
+145000 W 6B 04 55 ack
+145000 W 62 3F 86 ack
+145020 R 6B 12 ok
+145200 W 44 FD ack
+145220 R 44 6 ok
+145500 W 62 24 27 00 00 81 ack
+145510 W 62 24 16 00 01 B0 ack
+145520 W 62 36 82 ack
+145530 R 62 9 ok
+145540 W 62 20 2F ack
+145550 R 62 3 ok
+145560 W 62 21 B1 ack
+145570 P 44 ack
+145570 P 62 ack
+145570 P 6B ack
+145570 # state 1=1 fault 0
+145570 # ev 145570 kind 0 arg 7 data 19
+145570 # ev 145570 kind 8 arg 1 data 1
+145570 # vals co2 nan pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 nan held warm 0 0 0 0 160570 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+145990 W 6B 02 02 ack
+146010 R 6B 3 ok
+146020 W 6B 04 67 ack
+146040 R 6B 27 ok
+146050 W 6B 04 55 ack
+146070 R 6B 12 ok
+146070 P 44 ack
+146070 P 62 ack
+146070 P 6B ack
+146070 # ev 146070 kind 0 arg 7 data 19
+146570 W 62 E4 B8 ack
+146580 R 62 3 ok
+146590 W 62 EC 05 ack
+146600 R 62 9 ok
+146600 P 44 ack
+146600 P 62 ack
+146600 P 6B ack
+146600 # state 1=2 fault 0
+146600 # ev 146600 kind 3 arg 0 data 500
+146600 # ev 146600 kind 0 arg 7 data 19
+146600 # ev 146600 kind 8 arg 1 data 2
+146600 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 160570 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+147040 W 6B 02 02 ack
+147060 R 6B 3 ok
+147070 W 6B 04 67 ack
+147090 R 6B 27 ok
+147100 W 6B 04 55 ack
+147120 R 6B 12 ok
+147120 P 44 ack
+147120 P 62 ack
+147120 P 6B ack
+147120 # ev 147120 kind 0 arg 7 data 19
+147200 W 44 FD ack
+147220 R 44 6 ok
+147600 W 62 E4 B8 ack
+147610 R 62 3 ok
+147620 W 62 EC 05 ack
+147630 R 62 9 ok
+147630 P 44 ack
+147630 P 62 ack
+147630 P 6B ack
+147630 # ev 147630 kind 3 arg 0 data 500
+147630 # ev 147630 kind 0 arg 7 data 19
+147630 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+148090 W 6B D2 10 ack
+148110 R 6B 6 ok
+148120 W 6B 02 02 ack
+148140 R 6B 3 ok
+148150 W 6B 04 67 ack
+148170 R 6B 27 ok
+148180 W 6B 04 55 ack
+148200 R 6B 12 ok
+148200 P 44 ack
+148200 P 62 ack
+148200 P 6B ack
+148200 # ev 148200 kind 0 arg 7 data 19
+148630 W 62 E4 B8 ack
+148640 R 62 3 ok
+148650 W 62 EC 05 ack
+148660 R 62 9 ok
+148660 # ev 148660 kind 3 arg 0 data 500
+148700 P 44 ack
+148700 P 62 ack
+148700 P 6B ack
+148700 # ev 148700 kind 0 arg 7 data 19
+149170 W 6B 02 02 ack
+149190 R 6B 3 ok
+149200 W 6B 04 67 ack
+149200 W 44 FD ack
+149220 R 6B 27 ok
+149220 R 44 6 ok
+149230 W 6B 04 55 ack
+149250 R 6B 12 ok
+149250 P 44 ack
+149250 P 62 ack
+149250 P 6B ack
+149250 # ev 149250 kind 0 arg 7 data 19
+149660 W 62 E4 B8 ack
+149670 R 62 3 ok
+149680 W 62 EC 05 ack
+149690 R 62 9 ok
+149690 # ev 149690 kind 3 arg 0 data 500
+149750 P 44 ack
+149750 P 62 ack
+149750 P 6B ack
+149750 # ev 149750 kind 0 arg 7 data 19
+150220 W 6B 02 02 ack
+150240 R 6B 3 ok
+150250 W 6B 04 67 ack
+150270 R 6B 27 ok
+150280 W 6B 04 55 ack
+150300 R 6B 12 ok
+150300 P 44 ack
+150300 P 62 ack
+150300 P 6B ack
+150300 # ev 150300 kind 0 arg 7 data 19
+150690 W 62 E4 B8 ack
+150700 R 62 3 ok
+150710 W 62 EC 05 ack
+150720 R 62 9 ok
+150720 # ev 150720 kind 3 arg 0 data 500
+150800 P 44 ack
+150800 P 62 ack
+150800 P 6B ack
+150800 # ev 150800 kind 0 arg 7 data 19
+151200 W 44 FD ack
+151220 R 44 6 ok
+151270 W 6B 02 02 ack
+151290 R 6B 3 ok
+151300 W 6B 04 67 ack
+151320 R 6B 27 ok
+151330 W 6B 04 55 ack
+151350 R 6B 12 ok
+151350 P 44 ack
+151350 P 62 ack
+151350 P 6B ack
+151350 # ev 151350 kind 0 arg 7 data 19
+151720 W 62 E4 B8 ack
+151730 R 62 3 ok
+151740 W 62 EC 05 ack
+151750 R 62 9 ok
+151750 # ev 151750 kind 3 arg 0 data 500
+151850 P 44 ack
+151850 P 62 ack
+151850 P 6B ack
+151850 # ev 151850 kind 0 arg 7 data 19
+152320 W 6B 02 02 ack
+152340 R 6B 3 ok
+152350 W 6B 04 67 ack
+152370 R 6B 27 ok
+152380 W 6B 04 55 ack
+152400 R 6B 12 ok
+152400 P 44 ack
+152400 P 62 ack
+152400 P 6B ack
+152400 # ev 152400 kind 0 arg 7 data 19
+152750 W 62 E4 B8 ack
+152760 R 62 3 ok
+152770 W 62 EC 05 ack
+152780 R 62 9 ok
+152780 # ev 152780 kind 3 arg 0 data 500
+152900 P 44 ack
+152900 P 62 ack
+152900 P 6B ack
+152900 # ev 152900 kind 0 arg 7 data 19
+153200 W 44 FD ack
+153220 R 44 6 ok
+153370 W 6B 02 02 ack
+153390 R 6B 3 ok
+153400 W 6B 04 67 ack
+153420 R 6B 27 ok
+153430 W 6B 04 55 ack
+153450 R 6B 12 ok
+153450 P 44 ack
+153450 P 62 ack
+153450 P 6B ack
+153450 # ev 153450 kind 0 arg 7 data 19
+153780 W 62 E4 B8 ack
+153790 R 62 3 ok
+153800 W 62 EC 05 ack
+153810 R 62 9 ok
+153810 # ev 153810 kind 3 arg 0 data 500
+153950 P 44 ack
+153950 P 62 ack
+153950 P 6B ack
+153950 # ev 153950 kind 0 arg 7 data 19
+154420 W 6B 02 02 ack
+154440 R 6B 3 ok
+154450 W 6B 04 67 ack
+154470 R 6B 27 ok
+154480 W 6B 04 55 ack
+154500 R 6B 12 ok
+154500 P 44 ack
+154500 P 62 ack
+154500 P 6B ack
+154500 # ev 154500 kind 0 arg 7 data 19
+154810 W 62 E4 B8 ack
+154820 R 62 3 ok
+154830 W 62 EC 05 ack
+154840 R 62 9 ok
+154840 # ev 154840 kind 3 arg 0 data 500
+155000 P 44 ack
+155000 P 62 ack
+155000 P 6B ack
+155000 # ev 155000 kind 0 arg 7 data 19
+155200 W 44 FD ack
+155220 R 44 6 ok
+155470 W 6B 02 02 ack
+155490 R 6B 3 ok
+155500 W 6B 04 67 ack
+155520 R 6B 27 ok
+155530 W 6B 04 55 ack
+155550 R 6B 12 ok
+155550 P 44 ack
+155550 P 62 ack
+155550 P 6B ack
+155550 # ev 155550 kind 0 arg 7 data 19
+155840 W 62 E4 B8 ack
+155850 R 62 3 ok
+155860 W 62 EC 05 ack
+155870 R 62 9 ok
+155870 # ev 155870 kind 3 arg 0 data 500
+156050 P 44 ack
+156050 P 62 ack
+156050 P 6B ack
+156050 # ev 156050 kind 0 arg 7 data 19
+156520 W 6B 02 02 ack
+156540 R 6B 3 ok
+156550 W 6B 04 67 ack
+156570 R 6B 27 ok
+156580 W 6B 04 55 ack
+156600 R 6B 12 ok
+156600 P 44 ack
+156600 P 62 ack
+156600 P 6B ack
+156600 # ev 156600 kind 0 arg 7 data 19
+156870 W 62 E4 B8 ack
+156880 R 62 3 ok
+156890 W 62 EC 05 ack
+156900 R 62 9 ok
+156900 # ev 156900 kind 3 arg 0 data 500
+157100 P 44 ack
+157100 P 62 ack
+157100 P 6B ack
+157100 # ev 157100 kind 0 arg 7 data 19
+157200 W 44 FD ack
+157220 R 44 6 ok
+157570 W 6B 02 02 ack
+157590 R 6B 3 ok
+157600 W 6B 04 67 ack
+157620 R 6B 27 ok
+157630 W 6B 04 55 ack
+157650 R 6B 12 ok
+157650 P 44 ack
+157650 P 62 ack
+157650 P 6B ack
+157650 # ev 157650 kind 0 arg 7 data 19
+157900 W 62 E4 B8 ack
+157910 R 62 3 ok
+157920 W 62 EC 05 ack
+157930 R 62 9 ok
+157930 # ev 157930 kind 3 arg 0 data 500
+158150 P 44 ack
+158150 P 62 ack
+158150 P 6B ack
+158150 # ev 158150 kind 0 arg 7 data 19
+158620 W 6B D2 10 ack
+158640 R 6B 6 ok
+158650 W 6B 02 02 ack
+158670 R 6B 3 ok
+158680 W 6B 04 67 ack
+158700 R 6B 27 ok
+158710 W 6B 04 55 ack
+158730 R 6B 12 ok
+158730 P 44 ack
+158730 P 62 ack
+158730 P 6B ack
+158730 # ev 158730 kind 0 arg 7 data 19
+158930 W 62 E4 B8 ack
+158940 R 62 3 ok
+158950 W 62 EC 05 ack
+158960 R 62 9 ok
+158960 # ev 158960 kind 3 arg 0 data 500
+159200 W 44 FD ack
+159220 R 44 6 ok
+159230 P 44 ack
+159230 P 62 ack
+159230 P 6B ack
+159230 # ev 159230 kind 0 arg 7 data 19
+159700 W 6B 02 02 ack
+159720 R 6B 3 ok
+159730 W 6B 04 67 ack
+159750 R 6B 27 ok
+159760 W 6B 04 55 ack
+159780 R 6B 12 ok
+159780 P 44 ack
+159780 P 62 ack
+159780 P 6B ack
+159780 # ev 159780 kind 0 arg 7 data 19
+159960 W 62 E4 B8 ack
+159970 R 62 3 ok
+159980 W 62 EC 05 ack
+159990 R 62 9 ok
+159990 # ev 159990 kind 3 arg 0 data 500
+160280 P 44 ack
+160280 P 62 ack
+160280 P 6B ack
+160280 # ev 160280 kind 0 arg 7 data 19
+160750 W 6B 02 02 ack
+160770 R 6B 3 ok
+160780 W 6B 04 67 ack
+160800 R 6B 27 ok
+160810 W 6B 04 55 ack
+160830 R 6B 12 ok
+160830 P 44 ack
+160830 P 62 ack
+160830 P 6B ack
+160830 # ev 160830 kind 0 arg 7 data 19
+160990 W 62 E4 B8 ack
+161000 R 62 3 ok
+161010 W 62 EC 05 ack
+161020 R 62 9 ok
+161020 # ev 161020 kind 3 arg 0 data 500
+161200 W 44 FD ack
+161220 R 44 6 ok
+161330 P 44 ack
+161330 P 62 ack
+161330 P 6B ack
+161330 # ev 161330 kind 0 arg 7 data 19
+161800 W 6B 02 02 ack
+161820 R 6B 3 ok
+161830 W 6B 04 67 ack
+161850 R 6B 27 ok
+161860 W 6B 04 55 ack
+161880 R 6B 12 ok
+161880 P 44 ack
+161880 P 62 ack
+161880 P 6B ack
+161880 # ev 161880 kind 0 arg 7 data 19
+162020 W 62 E4 B8 ack
+162030 R 62 3 ok
+162040 W 62 EC 05 ack
+162050 R 62 9 ok
+162050 # ev 162050 kind 3 arg 0 data 500
+162380 P 44 ack
+162380 P 62 ack
+162380 P 6B ack
+162380 # ev 162380 kind 0 arg 7 data 19
+162850 W 6B 02 02 ack
+162870 R 6B 3 ok
+162880 W 6B 04 67 ack
+162900 R 6B 27 ok
+162910 W 6B 04 55 ack
+162930 R 6B 12 ok
+162930 P 44 ack
+162930 P 62 ack
+162930 P 6B ack
+162930 # ev 162930 kind 0 arg 7 data 19
+163050 W 62 E4 B8 ack
+163060 R 62 3 ok
+163070 W 62 EC 05 ack
+163080 R 62 9 ok
+163080 # ev 163080 kind 3 arg 0 data 500
+163200 W 44 FD ack
+163220 R 44 6 ok
+163430 P 44 ack
+163430 P 62 ack
+163430 P 6B ack
+163430 # ev 163430 kind 0 arg 7 data 19
+163900 W 6B 02 02 ack
+163920 R 6B 3 ok
+163930 W 6B 04 67 ack
+163950 R 6B 27 ok
+163960 W 6B 04 55 ack
+163980 R 6B 12 ok
+163980 P 44 ack
+163980 P 62 ack
+163980 P 6B ack
+163980 # ev 163980 kind 0 arg 7 data 19
+164080 W 62 E4 B8 ack
+164090 R 62 3 ok
+164100 W 62 EC 05 ack
+164110 R 62 9 ok
+164110 # ev 164110 kind 3 arg 0 data 500
+164480 P 44 ack
+164480 P 62 ack
+164480 P 6B ack
+164480 # ev 164480 kind 0 arg 7 data 19
+164950 W 6B 02 02 ack
+164970 R 6B 3 ok
+164980 W 6B 04 67 ack
+165000 R 6B 27 ok
+165010 W 6B 04 55 ack
+165030 R 6B 12 ok
+165040 W 6B 61 81 ack
+165060 R 6B 12 ok
+165060 P 44 ack
+165060 P 62 ack
+165060 P 6B ack
+165060 # ev 165060 kind 0 arg 7 data 19
+165110 W 62 E4 B8 ack
+165120 R 62 3 ok
+165130 W 62 EC 05 ack
+165140 R 62 9 ok
+165140 # ev 165140 kind 3 arg 0 data 500
+165200 W 44 FD ack
+165220 R 44 6 ok
+165560 P 44 ack
+165560 P 62 ack
+165560 P 6B ack
+165560 # ev 165560 kind 0 arg 7 data 19
+166000 W 6B 02 02 ack
+166020 R 6B 3 ok
+166030 W 6B 04 67 ack
+166050 R 6B 27 ok
+166060 W 6B 04 55 ack
+166080 R 6B 12 ok
+166080 P 44 ack
+166080 P 62 ack
+166080 P 6B ack
+166080 # ev 166080 kind 0 arg 7 data 19
+166140 W 62 E4 B8 ack
+166150 R 62 3 ok
+166160 W 62 EC 05 ack
+166170 R 62 9 ok
+166170 # ev 166170 kind 3 arg 0 data 500
+166580 P 44 ack
+166580 P 62 ack
+166580 P 6B ack
+166580 # ev 166580 kind 0 arg 7 data 19
+167050 W 6B 02 02 ack
+167070 R 6B 3 ok
+167080 W 6B 04 67 ack
+167100 R 6B 27 ok
+167110 W 6B 04 55 ack
+167130 R 6B 12 ok
+167130 P 44 ack
+167130 P 62 ack
+167130 P 6B ack
+167130 # ev 167130 kind 0 arg 7 data 19
+167170 W 62 E4 B8 ack
+167180 R 62 3 ok
+167190 W 62 EC 05 ack
+167200 R 62 9 ok
+167200 W 44 FD ack
+167200 # ev 167200 kind 3 arg 0 data 500
+167220 R 44 6 ok
+167630 P 44 ack
+167630 P 62 ack
+167630 P 6B ack
+167630 # ev 167630 kind 0 arg 7 data 19
+168100 W 6B 02 02 ack
+168120 R 6B 3 ok
+168130 W 6B 04 67 ack
+168150 R 6B 27 ok
+168160 W 6B 04 55 ack
+168180 R 6B 12 ok
+168180 P 44 ack
+168180 P 62 ack
+168180 P 6B ack
+168180 # ev 168180 kind 0 arg 7 data 19
+168200 W 62 E4 B8 ack
+168210 R 62 3 ok
+168220 W 62 EC 05 ack
+168230 R 62 9 ok
+168230 # ev 168230 kind 3 arg 0 data 500
+168680 P 44 ack
+168680 P 62 ack
+168680 P 6B ack
+168680 # ev 168680 kind 0 arg 7 data 19
+169150 W 6B D2 10 ack
+169170 R 6B 6 ok
+169180 W 6B 02 02 ack
+169200 R 6B 3 ok
+169200 W 44 FD ack
+169210 W 6B 04 67 ack
+169220 R 44 6 ok
+169230 R 6B 27 ok
+169230 W 62 E4 B8 ack
+169240 W 6B 04 55 ack
+169240 R 62 3 ok
+169250 W 62 EC 05 ack
+169260 R 6B 12 ok
+169260 R 62 9 ok
+169260 P 44 ack
+169260 P 62 ack
+169260 P 6B ack
+169260 # ev 169260 kind 3 arg 0 data 500
+169260 # ev 169260 kind 0 arg 7 data 19
+169760 P 44 ack
+169760 P 62 ack
+169760 P 6B ack
+169760 # ev 169760 kind 0 arg 7 data 19
+170000 # ev 170000 kind 6 arg 0 data 60000
+170230 W 6B 02 02 ack
+170250 R 6B 3 ok
+170260 W 6B 04 67 ack
+170260 W 62 E4 B8 ack
+170270 R 62 3 ok
+170280 R 6B 27 ok
+170280 W 62 EC 05 ack
+170290 W 6B 04 55 ack
+170290 R 62 9 ok
+170290 # ev 170290 kind 3 arg 0 data 500
+170310 R 6B 12 ok
+171200 W 44 FD ack
+171220 R 44 6 ok
+171280 W 6B 02 02 ack
+171290 W 62 E4 B8 ack
+171300 R 6B 3 ok
+171300 R 62 3 ok
+171310 W 6B 04 67 ack
+171310 W 62 EC 05 ack
+171320 R 62 9 ok
+171320 # ev 171320 kind 3 arg 0 data 500
+171330 R 6B 27 ok
+171340 W 6B 04 55 ack
+171360 R 6B 12 ok
+172320 W 62 E4 B8 ack
+172330 W 6B 02 02 ack
+172330 R 62 3 ok
+172340 W 62 EC 05 ack
+172350 R 6B 3 ok
+172350 R 62 9 ok
+172350 # ev 172350 kind 3 arg 0 data 500
+172360 W 6B 04 67 ack
+172380 R 6B 27 ok
+172390 W 6B 04 55 ack
+172410 R 6B 12 ok
+173200 W 44 FD ack
+173220 R 44 6 ok
+173350 W 62 E4 B8 ack
+173360 R 62 3 ok
+173370 W 62 EC 05 ack
+173380 W 6B 02 02 ack
+173380 R 62 9 ok
+173380 # ev 173380 kind 3 arg 0 data 500
+173400 R 6B 3 ok
+173410 W 6B 04 67 ack
+173430 R 6B 27 ok
+173440 W 6B 04 55 ack
+173460 R 6B 12 ok
+174380 W 62 E4 B8 ack
+174390 R 62 3 ok
+174400 W 62 EC 05 ack
+174410 R 62 9 ok
+174410 # ev 174410 kind 3 arg 0 data 500
+174430 W 6B 02 02 ack
+174450 R 6B 3 ok
+174460 W 6B 04 67 ack
+174480 R 6B 27 ok
+174490 W 6B 04 55 ack
+174510 R 6B 12 ok
+175200 W 44 FD ack
+175220 R 44 6 ok
+175410 W 62 E4 B8 ack
+175420 R 62 3 ok
+175430 W 62 EC 05 ack
+175440 R 62 9 ok
+175440 # ev 175440 kind 3 arg 0 data 500
+175480 W 6B 02 02 ack
+175500 R 6B 3 ok
+175510 W 6B 04 67 ack
+175530 R 6B 27 ok
+175540 W 6B 04 55 ack
+175560 R 6B 12 ok
+176440 W 62 E4 B8 ack
+176450 R 62 3 ok
+176460 W 62 EC 05 ack
+176470 R 62 9 ok
+176470 # ev 176470 kind 3 arg 0 data 500
+176530 W 6B 02 02 ack
+176550 R 6B 3 ok
+176560 W 6B 04 67 ack
+176580 R 6B 27 ok
+176590 W 6B 04 55 ack
+176610 R 6B 12 ok
+177200 W 44 FD ack
+177220 R 44 6 ok
+177470 W 62 E4 B8 ack
+177480 R 62 3 ok
+177490 W 62 EC 05 ack
+177500 R 62 9 ok
+177500 # ev 177500 kind 3 arg 0 data 500
+177580 W 6B 02 02 ack
+177600 R 6B 3 ok
+177610 W 6B 04 67 ack
+177630 R 6B 27 ok
+177640 W 6B 04 55 ack
+177660 R 6B 12 ok
+178500 W 62 E4 B8 ack
+178510 R 62 3 ok
+178520 W 62 EC 05 ack
+178530 R 62 9 ok
+178530 # ev 178530 kind 3 arg 0 data 500
+178630 W 6B 02 02 ack
+178650 R 6B 3 ok
+178660 W 6B 04 67 ack
+178680 R 6B 27 ok
+178690 W 6B 04 55 ack
+178710 R 6B 12 ok
+179200 W 44 FD ack
+179220 R 44 6 ok
+179530 W 62 E4 B8 ack
+179540 R 62 3 ok
+179550 W 62 EC 05 ack
+179560 R 62 9 ok
+179560 # ev 179560 kind 3 arg 0 data 500
+179680 W 6B D2 10 ack
+179700 R 6B 6 ok
+179710 W 6B 02 02 ack
+179730 R 6B 3 ok
+179740 W 6B 04 67 ack
+179760 R 6B 27 ok
+179770 W 6B 04 55 ack
+179790 R 6B 12 ok
+180560 W 62 E4 B8 ack
+180570 R 62 3 ok
+180580 W 62 EC 05 ack
+180590 R 62 9 ok
+180590 # ev 180590 kind 3 arg 0 data 500
+180760 W 6B 02 02 ack
+180780 R 6B 3 ok
+180790 W 6B 04 67 ack
+180810 R 6B 27 ok
+180820 W 6B 04 55 ack
+180840 R 6B 12 ok
+181200 W 44 FD ack
+181220 R 44 6 ok
+181590 W 62 E4 B8 ack
+181600 R 62 3 ok
+181610 W 62 EC 05 ack
+181620 R 62 9 ok
+181620 # ev 181620 kind 3 arg 0 data 500
+181810 W 6B 02 02 ack
+181830 R 6B 3 ok
+181840 W 6B 04 67 ack
+181860 R 6B 27 ok
+181870 W 6B 04 55 ack
+181890 R 6B 12 ok
+182620 W 62 E4 B8 ack
+182630 R 62 3 ok
+182640 W 62 EC 05 ack
+182650 R 62 9 ok
+182650 # ev 182650 kind 3 arg 0 data 500
+182860 W 6B 02 02 ack
+182880 R 6B 3 ok
+182890 W 6B 04 67 ack
+182910 R 6B 27 ok
+182920 W 6B 04 55 ack
+182940 R 6B 12 ok
+183200 W 44 FD ack
+183220 R 44 6 ok
+183650 W 62 E4 B8 ack
+183660 R 62 3 ok
+183670 W 62 EC 05 ack
+183680 R 62 9 ok
+183680 # ev 183680 kind 3 arg 0 data 500
+183910 W 6B 02 02 ack
+183930 R 6B 3 ok
+183940 W 6B 04 67 ack
+183960 R 6B 27 ok
+183970 W 6B 04 55 ack
+183990 R 6B 12 ok
+184680 W 62 E4 B8 ack
+184690 R 62 3 ok
+184700 W 62 EC 05 ack
+184710 R 62 9 ok
+184710 # ev 184710 kind 3 arg 0 data 500
+184960 W 6B 02 02 ack
+184980 R 6B 3 ok
+184990 W 6B 04 67 ack
+185010 R 6B 27 ok
+185020 W 6B 04 55 ack
+185040 R 6B 12 ok
+185200 W 44 FD ack
+185220 R 44 6 ok
+185710 W 62 E4 B8 ack
+185720 R 62 3 ok
+185730 W 62 EC 05 ack
+185740 R 62 9 ok
+185740 # ev 185740 kind 3 arg 0 data 500
+186010 W 6B 02 02 ack
+186030 R 6B 3 ok
+186040 W 6B 04 67 ack
+186060 R 6B 27 ok
+186070 W 6B 04 55 ack
+186090 R 6B 12 ok
+186740 W 62 E4 B8 ack
+186750 R 62 3 ok
+186760 W 62 EC 05 ack
+186770 R 62 9 ok
+186770 # ev 186770 kind 3 arg 0 data 500
+187060 W 6B 02 02 ack
+187080 R 6B 3 ok
+187090 W 6B 04 67 ack
+187110 R 6B 27 ok
+187120 W 6B 04 55 ack
+187140 R 6B 12 ok
+187200 W 44 FD ack
+187220 R 44 6 ok
+187770 W 62 E4 B8 ack
+187780 R 62 3 ok
+187790 W 62 EC 05 ack
+187800 R 62 9 ok
+187800 # ev 187800 kind 3 arg 0 data 500
+188110 W 6B 02 02 ack
+188130 R 6B 3 ok
+188140 W 6B 04 67 ack
+188160 R 6B 27 ok
+188170 W 6B 04 55 ack
+188190 R 6B 12 ok
+188800 W 62 E4 B8 ack
+188810 R 62 3 ok
+188820 W 62 EC 05 ack
+188830 R 62 9 ok
+188830 # ev 188830 kind 3 arg 0 data 500
+189160 W 6B 02 02 ack
+189180 R 6B 3 ok
+189190 W 6B 04 67 ack
+189200 W 44 FD ack
+189210 R 6B 27 ok
+189220 W 6B 04 55 ack
+189220 R 44 6 ok
+189240 R 6B 12 ok
+189830 W 62 E4 B8 ack
+189840 R 62 3 ok
+189850 W 62 EC 05 ack
+189860 R 62 9 ok
+189860 # ev 189860 kind 3 arg 0 data 500
+190210 W 6B D2 10 ack
+190230 R 6B 6 ok
+190240 W 6B 02 02 ack
+190260 R 6B 3 ok
+190270 W 6B 04 67 ack
+190290 R 6B 27 ok
+190300 W 6B 04 55 ack
+190320 R 6B 12 ok
+190860 W 62 E4 B8 ack
+190870 R 62 3 ok
+190880 W 62 EC 05 ack
+190890 R 62 9 ok
+190890 # ev 190890 kind 3 arg 0 data 500
+191200 W 44 FD ack
+191220 R 44 6 ok
+191290 W 6B 02 02 ack
+191310 R 6B 3 ok
+191320 W 6B 04 67 ack
+191340 R 6B 27 ok
+191350 W 6B 04 55 ack
+191370 R 6B 12 ok
+191890 W 62 E4 B8 ack
+191900 R 62 3 ok
+191910 W 62 EC 05 ack
+191920 R 62 9 ok
+191920 # ev 191920 kind 3 arg 0 data 500
+192340 W 6B 02 02 ack
+192360 R 6B 3 ok
+192370 W 6B 04 67 ack
+192390 R 6B 27 ok
+192400 W 6B 04 55 ack
+192420 R 6B 12 ok
+192920 W 62 E4 B8 ack
+192930 R 62 3 ok
+192940 W 62 EC 05 ack
+192950 R 62 9 ok
+192950 # ev 192950 kind 3 arg 0 data 500
+193200 W 44 FD ack
+193220 R 44 6 ok
+193390 W 6B 02 02 ack
+193410 R 6B 3 ok
+193420 W 6B 04 67 ack
+193440 R 6B 27 ok
+193450 W 6B 04 55 ack
+193470 R 6B 12 ok
+193950 W 62 E4 B8 ack
+193960 R 62 3 ok
+193970 W 62 EC 05 ack
+193980 R 62 9 ok
+193980 # ev 193980 kind 3 arg 0 data 500
+194440 W 6B 02 02 ack
+194460 R 6B 3 ok
+194470 W 6B 04 67 ack
+194490 R 6B 27 ok
+194500 W 6B 04 55 ack
+194520 R 6B 12 ok
+194980 W 62 E4 B8 ack
+194990 R 62 3 ok
+195000 W 62 EC 05 ack
+195010 R 62 9 ok
+195010 # ev 195010 kind 3 arg 0 data 500
+195200 W 44 FD ack
+195220 R 44 6 ok
+195490 W 6B 02 02 ack
+195510 R 6B 3 ok
+195520 W 6B 04 67 ack
+195540 R 6B 27 ok
+195550 W 6B 04 55 ack
+195570 R 6B 12 ok
+196010 W 62 E4 B8 ack
+196020 R 62 3 ok
+196030 W 62 EC 05 ack
+196040 R 62 9 ok
+196040 # ev 196040 kind 3 arg 0 data 500
+196540 W 6B 02 02 ack
+196560 R 6B 3 ok
+196570 W 6B 04 67 ack
+196590 R 6B 27 ok
+196600 W 6B 04 55 ack
+196620 R 6B 12 ok
+197040 W 62 E4 B8 ack
+197050 R 62 3 ok
+197060 W 62 EC 05 ack
+197070 R 62 9 ok
+197070 # ev 197070 kind 3 arg 0 data 500
+197200 W 44 FD ack
+197220 R 44 6 ok
+197590 W 6B 02 02 ack
+197610 R 6B 3 ok
+197620 W 6B 04 67 ack
+197640 R 6B 27 ok
+197650 W 6B 04 55 ack
+197670 R 6B 12 ok
+198070 W 62 E4 B8 ack
+198080 R 62 3 ok
+198090 W 62 EC 05 ack
+198100 R 62 9 ok
+198100 # ev 198100 kind 3 arg 0 data 500
+198640 W 6B 02 02 ack
+198660 R 6B 3 ok
+198670 W 6B 04 67 ack
+198690 R 6B 27 ok
+198700 W 6B 04 55 ack
+198720 R 6B 12 ok
+199100 W 62 E4 B8 ack
+199110 R 62 3 ok
+199120 W 62 EC 05 ack
+199130 R 62 9 ok
+199130 # ev 199130 kind 3 arg 0 data 500
+199200 W 44 FD ack
+199220 R 44 6 ok
+199690 W 6B 02 02 ack
+199710 R 6B 3 ok
+199720 W 6B 04 67 ack
+199740 R 6B 27 ok
+199750 W 6B 04 55 ack
+199770 R 6B 12 ok
+200000 # frc 420 -> 2
+200130 W 62 E4 B8 ack
+200140 R 62 3 ok
+200150 W 62 EC 05 ack
+200160 R 62 9 ok
+200160 # ev 200160 kind 3 arg 0 data 500
+200740 W 6B D2 10 ack
+200760 R 6B 6 ok
+200770 W 6B 02 02 ack
+200790 R 6B 3 ok
+200800 W 6B 04 67 ack
+200820 R 6B 27 ok
+200830 W 6B 04 55 ack
+200850 R 6B 12 ok
+201000 # frc 350 -> 4
+201160 W 62 E4 B8 ack
+201170 R 62 3 ok
+201180 W 62 EC 05 ack
+201190 R 62 9 ok
+201190 # ev 201190 kind 3 arg 0 data 500
+201200 W 44 FD ack
+201220 R 44 6 ok
+201820 W 6B 02 02 ack
+201840 R 6B 3 ok
+201850 W 6B 04 67 ack
+201870 R 6B 27 ok
+201880 W 6B 04 55 ack
+201900 R 6B 12 ok
+202190 W 62 E4 B8 ack
+202200 R 62 3 ok
+202210 W 62 EC 05 ack
+202220 R 62 9 ok
+202220 # ev 202220 kind 3 arg 0 data 500
+202870 W 6B 02 02 ack
+202890 R 6B 3 ok
+202900 W 6B 04 67 ack
+202920 R 6B 27 ok
+202930 W 6B 04 55 ack
+202950 R 6B 12 ok
+203200 W 44 FD ack
+203220 W 62 E4 B8 ack
+203220 R 44 6 ok
+203230 R 62 3 ok
+203240 W 62 EC 05 ack
+203250 R 62 9 ok
+203250 # ev 203250 kind 3 arg 0 data 500
+203920 W 6B 02 02 ack
+203940 R 6B 3 ok
+203950 W 6B 04 67 ack
+203970 R 6B 27 ok
+203980 W 6B 04 55 ack
+204000 R 6B 12 ok
+204250 W 62 E4 B8 ack
+204260 R 62 3 ok
+204270 W 62 EC 05 ack
+204280 R 62 9 ok
+204280 # ev 204280 kind 3 arg 0 data 500
+204970 W 6B 02 02 ack
+204990 R 6B 3 ok
+205000 W 6B 04 67 ack
+205020 R 6B 27 ok
+205030 W 6B 04 55 ack
+205050 R 6B 12 ok
+205200 W 44 FD ack
+205220 R 44 6 ok
+205280 W 62 E4 B8 ack
+205290 R 62 3 ok
+205300 W 62 EC 05 ack
+205310 R 62 9 ok
+205310 # ev 205310 kind 3 arg 0 data 500
+206020 W 6B 02 02 ack
+206040 R 6B 3 ok
+206050 W 6B 04 67 ack
+206070 R 6B 27 ok
+206080 W 6B 04 55 ack
+206100 R 6B 12 ok
+206310 W 62 E4 B8 ack
+206320 R 62 3 ok
+206330 W 62 EC 05 ack
+206340 R 62 9 ok
+206340 # ev 206340 kind 3 arg 0 data 500
+207070 W 6B 02 02 ack
+207090 R 6B 3 ok
+207100 W 6B 04 67 ack
+207120 R 6B 27 ok
+207130 W 6B 04 55 ack
+207150 R 6B 12 ok
+207200 W 44 FD ack
+207220 R 44 6 ok
+207340 W 62 E4 B8 ack
+207350 R 62 3 ok
+207360 W 62 EC 05 ack
+207370 R 62 9 ok
+207370 # ev 207370 kind 3 arg 0 data 500
+208120 W 6B 02 02 ack
+208140 R 6B 3 ok
+208150 W 6B 04 67 ack
+208170 R 6B 27 ok
+208180 W 6B 04 55 ack
+208200 R 6B 12 ok
+208370 W 62 E4 B8 ack
+208380 R 62 3 ok
+208390 W 62 EC 05 ack
+208400 R 62 9 ok
+208400 # ev 208400 kind 3 arg 0 data 500
+209170 W 6B 02 02 ack
+209190 R 6B 3 ok
+209200 W 6B 04 67 ack
+209200 W 44 FD ack
+209220 R 6B 27 ok
+209220 R 44 6 ok
+209230 W 6B 04 55 ack
+209250 R 6B 12 ok
+209400 W 62 E4 B8 ack
+209410 R 62 3 ok
+209420 W 62 EC 05 ack
+209430 R 62 9 ok
+209430 # ev 209430 kind 3 arg 0 data 500
+210220 W 6B 02 02 ack
+210240 R 6B 3 ok
+210250 W 6B 04 67 ack
+210270 R 6B 27 ok
+210280 W 6B 04 55 ack
+210300 R 6B 12 ok
+210430 W 62 E4 B8 ack
+210440 R 62 3 ok
+210450 W 62 EC 05 ack
+210460 R 62 9 ok
+210460 # ev 210460 kind 3 arg 0 data 500
+211200 W 44 FD ack
+211220 R 44 6 ok
+211270 W 6B D2 10 ack
+211290 R 6B 6 ok
+211300 W 6B 02 02 ack
+211320 R 6B 3 ok
+211330 W 6B 04 67 ack
+211350 R 6B 27 ok
+211360 W 6B 04 55 ack
+211380 R 6B 12 ok
+211460 W 62 E4 B8 ack
+211470 R 62 3 ok
+211480 W 62 EC 05 ack
+211490 R 62 9 ok
+211490 # ev 211490 kind 3 arg 0 data 500
+212350 W 6B 02 02 ack
+212370 R 6B 3 ok
+212380 W 6B 04 67 ack
+212400 R 6B 27 ok
+212410 W 6B 04 55 ack
+212430 R 6B 12 ok
+212490 W 62 E4 B8 ack
+212500 R 62 3 ok
+212510 W 62 EC 05 ack
+212520 R 62 9 ok
+212520 # ev 212520 kind 3 arg 0 data 500
+213200 W 44 FD ack
+213220 R 44 6 ok
+213400 W 6B 02 02 ack
+213420 R 6B 3 ok
+213430 W 6B 04 67 ack
+213450 R 6B 27 ok
+213460 W 6B 04 55 ack
+213480 R 6B 12 ok
+213520 W 62 E4 B8 ack
+213530 R 62 3 ok
+213540 W 62 EC 05 ack
+213550 R 62 9 ok
+213550 # ev 213550 kind 3 arg 0 data 500
+214450 W 6B 02 02 ack
+214470 R 6B 3 ok
+214480 W 6B 04 67 ack
+214500 R 6B 27 ok
+214510 W 6B 04 55 ack
+214530 R 6B 12 ok
+214550 W 62 E4 B8 ack
+214560 R 62 3 ok
+214570 W 62 EC 05 ack
+214580 R 62 9 ok
+214580 # ev 214580 kind 3 arg 0 data 500
+215200 W 44 FD ack
+215220 R 44 6 ok
+215500 W 6B 02 02 ack
+215520 R 6B 3 ok
+215530 W 6B 04 67 ack
+215550 R 6B 27 ok
+215560 W 6B 04 55 ack
+215580 R 6B 12 ok
+215580 W 62 E4 B8 ack
+215590 R 62 3 ok
+215600 W 62 EC 05 ack
+215610 R 62 9 ok
+215610 # ev 215610 kind 3 arg 0 data 500
+216550 W 6B 02 02 ack
+216570 R 6B 3 ok
+216580 W 6B 04 67 ack
+216600 R 6B 27 ok
+216610 W 6B 04 55 ack
+216610 W 62 E4 B8 ack
+216620 R 62 3 ok
+216630 R 6B 12 ok
+216630 W 62 EC 05 ack
+216640 R 62 9 ok
+216640 # ev 216640 kind 3 arg 0 data 500
+217200 W 44 FD ack
+217220 R 44 6 ok
+217600 W 6B 02 02 ack
+217620 R 6B 3 ok
+217630 W 6B 04 67 ack
+217640 W 62 E4 B8 ack
+217650 R 6B 27 ok
+217650 R 62 3 ok
+217660 W 6B 04 55 ack
+217660 W 62 EC 05 ack
+217670 R 62 9 ok
+217670 # ev 217670 kind 3 arg 0 data 500
+217680 R 6B 12 ok
+218650 W 6B 02 02 ack
+218670 R 6B 3 ok
+218670 W 62 E4 B8 ack
+218680 W 6B 04 67 ack
+218680 R 62 3 ok
+218690 W 62 EC 05 ack
+218700 R 6B 27 ok
+218700 R 62 9 ok
+218700 # ev 218700 kind 3 arg 0 data 500
+218710 W 6B 04 55 ack
+218730 R 6B 12 ok
+219200 W 44 FD ack
+219220 R 44 6 ok
+219700 W 6B 02 02 ack
+219700 W 62 E4 B8 ack
+219710 R 62 3 ok
+219720 R 6B 3 ok
+219720 W 62 EC 05 ack
+219730 W 6B 04 67 ack
+219730 R 62 9 ok
+219730 # ev 219730 kind 3 arg 0 data 500
+219750 R 6B 27 ok
+219760 W 6B 04 55 ack
+219780 R 6B 12 ok
+220730 W 62 E4 B8 ack
+220740 R 62 3 ok
+220750 W 6B 02 02 ack
+220750 W 62 EC 05 ack
+220760 R 62 9 ok
+220760 # ev 220760 kind 3 arg 0 data 500
+220770 R 6B 3 ok
+220780 W 6B 04 67 ack
+220800 R 6B 27 ok
+220810 W 6B 04 55 ack
+220830 R 6B 12 ok
+221200 W 44 FD ack
+221220 R 44 6 ok
+221760 W 62 E4 B8 ack
+221770 R 62 3 ok
+221780 W 62 EC 05 ack
+221790 R 62 9 ok
+221790 # ev 221790 kind 3 arg 0 data 500
+221800 W 6B D2 10 ack
+221820 R 6B 6 ok
+221830 W 6B 02 02 ack
+221850 R 6B 3 ok
+221860 W 6B 04 67 ack
+221880 R 6B 27 ok
+221890 W 6B 04 55 ack
+221910 R 6B 12 ok
+222790 W 62 E4 B8 ack
+222800 R 62 3 ok
+222810 W 62 EC 05 ack
+222820 R 62 9 ok
+222820 # ev 222820 kind 3 arg 0 data 500
+222880 W 6B 02 02 ack
+222900 R 6B 3 ok
+222910 W 6B 04 67 ack
+222930 R 6B 27 ok
+222940 W 6B 04 55 ack
+222960 R 6B 12 ok
+223200 W 44 FD ack
+223220 R 44 6 ok
+223820 W 62 E4 B8 ack
+223830 R 62 3 ok
+223840 W 62 EC 05 ack
+223850 R 62 9 ok
+223850 # ev 223850 kind 3 arg 0 data 500
+223930 W 6B 02 02 ack
+223950 R 6B 3 ok
+223960 W 6B 04 67 ack
+223980 R 6B 27 ok
+223990 W 6B 04 55 ack
+224010 R 6B 12 ok
+224850 W 62 E4 B8 ack
+224860 R 62 3 ok
+224870 W 62 EC 05 ack
+224880 R 62 9 ok
+224880 # ev 224880 kind 3 arg 0 data 500
+224980 W 6B 02 02 ack
+225000 R 6B 3 ok
+225010 W 6B 04 67 ack
+225030 R 6B 27 ok
+225040 W 6B 04 55 ack
+225060 R 6B 12 ok
+225070 W 6B 61 81 ack
+225090 R 6B 12 ok
+225200 W 44 FD ack
+225220 R 44 6 ok
+225880 W 62 E4 B8 ack
+225890 R 62 3 ok
+225900 W 62 EC 05 ack
+225910 R 62 9 ok
+225910 # ev 225910 kind 3 arg 0 data 500
+226030 W 6B 02 02 ack
+226050 R 6B 3 ok
+226060 W 6B 04 67 ack
+226080 R 6B 27 ok
+226090 W 6B 04 55 ack
+226110 R 6B 12 ok
+226910 W 62 E4 B8 ack
+226920 R 62 3 ok
+226930 W 62 EC 05 ack
+226940 R 62 9 ok
+226940 # ev 226940 kind 3 arg 0 data 500
+227080 W 6B 02 02 ack
+227100 R 6B 3 ok
+227110 W 6B 04 67 ack
+227130 R 6B 27 ok
+227140 W 6B 04 55 ack
+227160 R 6B 12 ok
+227200 W 44 FD ack
+227220 R 44 6 ok
+227940 W 62 E4 B8 ack
+227950 R 62 3 ok
+227960 W 62 EC 05 ack
+227970 R 62 9 ok
+227970 # ev 227970 kind 3 arg 0 data 500
+228130 W 6B 02 02 ack
+228150 R 6B 3 ok
+228160 W 6B 04 67 ack
+228180 R 6B 27 ok
+228190 W 6B 04 55 ack
+228210 R 6B 12 ok
+228970 W 62 E4 B8 ack
+228980 R 62 3 ok
+228990 W 62 EC 05 ack
+229000 R 62 9 ok
+229000 # ev 229000 kind 3 arg 0 data 500
+229180 W 6B 02 02 ack
+229200 R 6B 3 ok
+229200 W 44 FD ack
+229210 W 6B 04 67 ack
+229220 R 44 6 ok
+229230 R 6B 27 ok
+229240 W 6B 04 55 ack
+229260 R 6B 12 ok
+230000 W 62 E4 B8 ack
+230010 R 62 3 ok
+230020 W 62 EC 05 ack
+230030 R 62 9 ok
+230030 P 44 ack
+230030 P 62 ack
+230030 P 6B ack
+230030 # ev 230030 kind 3 arg 0 data 500
+230030 # ev 230030 kind 0 arg 7 data 3
+230230 W 6B 02 02 ack
+230250 R 6B 3 ok
+230260 W 6B 04 67 ack
+230280 R 6B 27 ok
+230290 W 6B 04 55 ack
+230310 R 6B 12 ok
+231030 W 62 E4 B8 ack
+231040 R 62 3 ok
+231050 W 62 EC 05 ack
+231060 R 62 9 ok
+231060 # ev 231060 kind 3 arg 0 data 500
+231200 W 44 FD ack
+231220 R 44 6 ok
+231280 W 6B 02 02 ack
+231300 R 6B 3 ok
+231310 W 6B 04 67 ack
+231330 R 6B 27 ok
+231340 W 6B 04 55 ack
+231360 R 6B 12 ok
+232060 W 62 E4 B8 ack
+232070 R 62 3 ok
+232080 W 62 EC 05 ack
+232090 R 62 9 ok
+232090 # ev 232090 kind 3 arg 0 data 500
+232330 W 6B D2 10 ack
+232350 R 6B 6 ok
+232360 W 6B 02 02 ack
+232380 R 6B 3 ok
+232390 W 6B 04 67 ack
+232410 R 6B 27 ok
+232420 W 6B 04 55 ack
+232440 R 6B 12 ok
+233090 W 62 E4 B8 ack
+233100 R 62 3 ok
+233110 W 62 EC 05 ack
+233120 R 62 9 ok
+233120 # ev 233120 kind 3 arg 0 data 500
+233200 W 44 FD ack
+233220 R 44 6 ok
+233410 W 6B 02 02 ack
+233430 R 6B 3 ok
+233440 W 6B 04 67 ack
+233460 R 6B 27 ok
+233470 W 6B 04 55 ack
+233490 R 6B 12 ok
+234120 W 62 E4 B8 ack
+234130 R 62 3 ok
+234140 W 62 EC 05 ack
+234150 R 62 9 ok
+234150 # ev 234150 kind 3 arg 0 data 500
+234460 W 6B 02 02 ack
+234480 R 6B 3 ok
+234490 W 6B 04 67 ack
+234510 R 6B 27 ok
+234520 W 6B 04 55 ack
+234540 R 6B 12 ok
+235150 W 62 E4 B8 ack
+235160 R 62 3 ok
+235170 W 62 EC 05 ack
+235180 R 62 9 ok
+235180 # ev 235180 kind 3 arg 0 data 500
+235200 W 44 FD ack
+235220 R 44 6 ok
+235510 W 6B 02 02 ack
+235530 R 6B 3 ok
+235540 W 6B 04 67 ack
+235560 R 6B 27 ok
+235570 W 6B 04 55 ack
+235590 R 6B 12 ok
+236180 W 62 E4 B8 ack
+236190 R 62 3 ok
+236200 W 62 EC 05 ack
+236210 R 62 9 ok
+236210 # ev 236210 kind 3 arg 0 data 500
+236560 W 6B 02 02 ack
+236580 R 6B 3 ok
+236590 W 6B 04 67 ack
+236610 R 6B 27 ok
+236620 W 6B 04 55 ack
+236640 R 6B 12 ok
+237200 W 44 FD ack
+237210 W 62 E4 B8 ack
+237220 R 62 3 ok
+237220 R 44 6 ok
+237230 W 62 EC 05 ack
+237240 R 62 9 ok
+237240 # ev 237240 kind 3 arg 0 data 500
+237610 W 6B 02 02 ack
+237630 R 6B 3 ok
+237640 W 6B 04 67 ack
+237660 R 6B 27 ok
+237670 W 6B 04 55 ack
+237690 R 6B 12 ok
+238240 W 62 E4 B8 ack
+238250 R 62 3 ok
+238260 W 62 EC 05 ack
+238270 R 62 9 ok
+238270 # ev 238270 kind 3 arg 0 data 500
+238660 W 6B 02 02 ack
+238680 R 6B 3 ok
+238690 W 6B 04 67 ack
+238710 R 6B 27 ok
+238720 W 6B 04 55 ack
+238740 R 6B 12 ok
+239200 W 44 FD ack
+239220 R 44 6 ok
+239270 W 62 E4 B8 ack
+239280 R 62 3 ok
+239290 W 62 EC 05 ack
+239300 R 62 9 ok
+239300 # ev 239300 kind 3 arg 0 data 500
+239710 W 6B 02 02 ack
+239730 R 6B 3 ok
+239740 W 6B 04 67 ack
+239760 R 6B 27 ok
+239770 W 6B 04 55 ack
+239790 R 6B 12 ok
+240300 W 62 E4 B8 ack
+240310 R 62 3 ok
+240320 W 62 EC 05 ack
+240330 R 62 9 ok
+240330 # ev 240330 kind 3 arg 0 data 500
+240760 W 6B 02 02 ack
+240780 R 6B 3 ok
+240790 W 6B 04 67 ack
+240810 R 6B 27 ok
+240820 W 6B 04 55 ack
+240840 R 6B 12 ok
+241200 W 44 FD ack
+241220 R 44 6 ok
+241330 W 62 E4 B8 ack
+241340 R 62 3 ok
+241350 W 62 EC 05 ack
+241360 R 62 9 ok
+241360 # ev 241360 kind 3 arg 0 data 500
+241810 W 6B 02 02 ack
+241830 R 6B 3 ok
+241840 W 6B 04 67 ack
+241860 R 6B 27 ok
+241870 W 6B 04 55 ack
+241890 R 6B 12 ok
+242360 W 62 E4 B8 ack
+242370 R 62 3 ok
+242380 W 62 EC 05 ack
+242390 R 62 9 ok
+242390 # ev 242390 kind 3 arg 0 data 500
+242860 W 6B D2 10 ack
+242880 R 6B 6 ok
+242890 W 6B 02 02 ack
+242910 R 6B 3 ok
+242920 W 6B 04 67 ack
+242940 R 6B 27 ok
+242950 W 6B 04 55 ack
+242970 R 6B 12 ok
+243200 W 44 FD ack
+243220 R 44 6 ok
+243390 W 62 E4 B8 ack
+243400 R 62 3 ok
+243410 W 62 EC 05 ack
+243420 R 62 9 ok
+243420 # ev 243420 kind 3 arg 0 data 500
+243940 W 6B 02 02 ack
+243960 R 6B 3 ok
+243970 W 6B 04 67 ack
+243990 R 6B 27 ok
+244000 W 6B 04 55 ack
+244020 R 6B 12 ok
+244420 W 62 E4 B8 ack
+244430 R 62 3 ok
+244440 W 62 EC 05 ack
+244450 R 62 9 ok
+244450 # ev 244450 kind 3 arg 0 data 500
+244990 W 6B 02 02 ack
+245010 R 6B 3 ok
+245020 W 6B 04 67 ack
+245040 R 6B 27 ok
+245050 W 6B 04 55 ack
+245070 R 6B 12 ok
+245200 W 44 FD ack
+245220 R 44 6 ok
+245450 W 62 E4 B8 ack
+245460 R 62 3 ok
+245470 W 62 EC 05 ack
+245480 R 62 9 ok
+245480 # ev 245480 kind 3 arg 0 data 500
+246040 W 6B 02 02 ack
+246060 R 6B 3 ok
+246070 W 6B 04 67 ack
+246090 R 6B 27 ok
+246100 W 6B 04 55 ack
+246120 R 6B 12 ok
+246480 W 62 E4 B8 ack
+246490 R 62 3 ok
+246500 W 62 EC 05 ack
+246510 R 62 9 ok
+246510 # ev 246510 kind 3 arg 0 data 500
+247090 W 6B 02 02 ack
+247110 R 6B 3 ok
+247120 W 6B 04 67 ack
+247140 R 6B 27 ok
+247150 W 6B 04 55 ack
+247170 R 6B 12 ok
+247200 W 44 FD ack
+247220 R 44 6 ok
+247510 W 62 E4 B8 ack
+247520 R 62 3 ok
+247530 W 62 EC 05 ack
+247540 R 62 9 ok
+247540 # ev 247540 kind 3 arg 0 data 500
+248140 W 6B 02 02 ack
+248160 R 6B 3 ok
+248170 W 6B 04 67 ack
+248190 R 6B 27 ok
+248200 W 6B 04 55 ack
+248220 R 6B 12 ok
+248540 W 62 E4 B8 ack
+248550 R 62 3 ok
+248560 W 62 EC 05 ack
+248570 R 62 9 ok
+248570 # ev 248570 kind 3 arg 0 data 500
+249190 W 6B 02 02 ack
+249200 W 44 FD ack
+249210 R 6B 3 ok
+249220 W 6B 04 67 ack
+249220 R 44 6 ok
+249240 R 6B 27 ok
+249250 W 6B 04 55 ack
+249270 R 6B 12 ok
+249570 W 62 E4 B8 ack
+249580 R 62 3 ok
+249590 W 62 EC 05 ack
+249600 R 62 9 ok
+249600 # ev 249600 kind 3 arg 0 data 500
+250240 W 6B 02 02 ack
+250260 R 6B 3 ok
+250270 W 6B 04 67 ack
+250290 R 6B 27 ok
+250300 W 6B 04 55 ack
+250320 R 6B 12 ok
+250600 W 62 E4 B8 ack
+250610 R 62 3 ok
+250620 W 62 EC 05 ack
+250630 R 62 9 ok
+250630 # ev 250630 kind 3 arg 0 data 500
+251200 W 44 FD ack
+251220 R 44 6 ok
+251290 W 6B 02 02 ack
+251310 R 6B 3 ok
+251320 W 6B 04 67 ack
+251340 R 6B 27 ok
+251350 W 6B 04 55 ack
+251370 R 6B 12 ok
+251630 W 62 E4 B8 ack
+251640 R 62 3 ok
+251650 W 62 EC 05 ack
+251660 R 62 9 ok
+251660 # ev 251660 kind 3 arg 0 data 500
+252340 W 6B 02 02 ack
+252360 R 6B 3 ok
+252370 W 6B 04 67 ack
+252390 R 6B 27 ok
+252400 W 6B 04 55 ack
+252420 R 6B 12 ok
+252660 W 62 E4 B8 ack
+252670 R 62 3 ok
+252680 W 62 EC 05 ack
+252690 R 62 9 ok
+252690 # ev 252690 kind 3 arg 0 data 500
+253200 W 44 FD ack
+253220 R 44 6 ok
+253390 W 6B D2 10 ack
+253410 R 6B 6 ok
+253420 W 6B 02 02 ack
+253440 R 6B 3 ok
+253450 W 6B 04 67 ack
+253470 R 6B 27 ok
+253480 W 6B 04 55 ack
+253500 R 6B 12 ok
+253690 W 62 E4 B8 ack
+253700 R 62 3 ok
+253710 W 62 EC 05 ack
+253720 R 62 9 ok
+253720 # ev 253720 kind 3 arg 0 data 500
+254470 W 6B 02 02 ack
+254490 R 6B 3 ok
+254500 W 6B 04 67 ack
+254520 R 6B 27 ok
+254530 W 6B 04 55 ack
+254550 R 6B 12 ok
+254720 W 62 E4 B8 ack
+254730 R 62 3 ok
+254740 W 62 EC 05 ack
+254750 R 62 9 ok
+254750 # ev 254750 kind 3 arg 0 data 500
+255200 W 44 FD ack
+255220 R 44 6 ok
+255520 W 6B 02 02 ack
+255540 R 6B 3 ok
+255550 W 6B 04 67 ack
+255570 R 6B 27 ok
+255580 W 6B 04 55 ack
+255600 R 6B 12 ok
+255750 W 62 E4 B8 ack
+255760 R 62 3 ok
+255770 W 62 EC 05 ack
+255780 R 62 9 ok
+255780 # ev 255780 kind 3 arg 0 data 500
+256570 W 6B 02 02 ack
+256590 R 6B 3 ok
+256600 W 6B 04 67 ack
+256620 R 6B 27 ok
+256630 W 6B 04 55 ack
+256650 R 6B 12 ok
+256780 W 62 E4 B8 ack
+256790 R 62 3 ok
+256800 W 62 EC 05 ack
+256810 R 62 9 ok
+256810 # ev 256810 kind 3 arg 0 data 500
+257200 W 44 FD ack
+257220 R 44 6 ok
+257620 W 6B 02 02 ack
+257640 R 6B 3 ok
+257650 W 6B 04 67 ack
+257670 R 6B 27 ok
+257680 W 6B 04 55 ack
+257700 R 6B 12 ok
+257810 W 62 E4 B8 ack
+257820 R 62 3 ok
+257830 W 62 EC 05 ack
+257840 R 62 9 ok
+257840 # ev 257840 kind 3 arg 0 data 500
+258670 W 6B 02 02 ack
+258690 R 6B 3 ok
+258700 W 6B 04 67 ack
+258720 R 6B 27 ok
+258730 W 6B 04 55 ack
+258750 R 6B 12 ok
+258840 W 62 E4 B8 ack
+258850 R 62 3 ok
+258860 W 62 EC 05 ack
+258870 R 62 9 ok
+258870 # ev 258870 kind 3 arg 0 data 500
+259200 W 44 FD ack
+259220 R 44 6 ok
+259720 W 6B 02 02 ack
+259740 R 6B 3 ok
+259750 W 6B 04 67 ack
+259770 R 6B 27 ok
+259780 W 6B 04 55 ack
+259800 R 6B 12 ok
+259870 W 62 E4 B8 ack
+259880 R 62 3 ok
+259890 W 62 EC 05 ack
+259900 R 62 9 ok
+259900 # ev 259900 kind 3 arg 0 data 500
+260770 W 6B 02 02 ack
+260790 R 6B 3 ok
+260800 W 6B 04 67 ack
+260820 R 6B 27 ok
+260830 W 6B 04 55 ack
+260850 R 6B 12 ok
+260900 W 62 E4 B8 ack
+260910 R 62 3 ok
+260920 W 62 EC 05 ack
+260930 R 62 9 ok
+260930 # ev 260930 kind 3 arg 0 data 500
+261200 W 44 FD ack
+261220 R 44 6 ok
+261820 W 6B 02 02 ack
+261840 R 6B 3 ok
+261850 W 6B 04 67 ack
+261870 R 6B 27 ok
+261880 W 6B 04 55 ack
+261900 R 6B 12 ok
+261930 W 62 E4 B8 ack
+261940 R 62 3 ok
+261950 W 62 EC 05 ack
+261960 R 62 9 ok
+261960 # ev 261960 kind 3 arg 0 data 500
+262870 W 6B 02 02 ack
+262890 R 6B 3 ok
+262900 W 6B 04 67 ack
+262920 R 6B 27 ok
+262930 W 6B 04 55 ack
+262950 R 6B 12 ok
+262960 W 62 E4 B8 ack
+262970 R 62 3 ok
+262980 W 62 EC 05 ack
+262990 R 62 9 ok
+262990 # ev 262990 kind 3 arg 0 data 500
+263200 W 44 FD ack
+263220 R 44 6 ok
+263920 W 6B D2 10 ack
+263940 R 6B 6 ok
+263950 W 6B 02 02 ack
+263970 R 6B 3 ok
+263980 W 6B 04 67 ack
+263990 W 62 E4 B8 ack
+264000 R 6B 27 ok
+264000 R 62 3 ok
+264010 W 6B 04 55 ack
+264010 W 62 EC 05 ack
+264020 R 62 9 ok
+264020 # ev 264020 kind 3 arg 0 data 500
+264030 R 6B 12 ok
+265000 W 6B 02 02 ack
+265020 R 6B 3 ok
+265020 W 62 E4 B8 ack
+265030 W 6B 04 67 ack
+265030 R 62 3 ok
+265040 W 62 EC 05 ack
+265050 R 6B 27 ok
+265050 R 62 9 ok
+265050 # ev 265050 kind 3 arg 0 data 500
+265060 W 6B 04 55 ack
+265080 R 6B 12 ok
+265200 W 44 FD ack
+265220 R 44 6 ok
+266050 W 6B 02 02 ack
+266050 W 62 E4 B8 ack
+266060 R 62 3 ok
+266070 R 6B 3 ok
+266070 W 62 EC 05 ack
+266080 W 6B 04 67 ack
+266080 R 62 9 ok
+266080 # ev 266080 kind 3 arg 0 data 500
+266100 R 6B 27 ok
+266110 W 6B 04 55 ack
+266130 R 6B 12 ok
+267080 W 62 E4 B8 ack
+267090 R 62 3 ok
+267100 W 6B 02 02 ack
+267100 W 62 EC 05 ack
+267110 R 62 9 ok
+267110 # ev 267110 kind 3 arg 0 data 500
+267120 R 6B 3 ok
+267130 W 6B 04 67 ack
+267150 R 6B 27 ok
+267160 W 6B 04 55 ack
+267180 R 6B 12 ok
+267200 W 44 FD ack
+267220 R 44 6 ok
+268110 W 62 E4 B8 ack
+268120 R 62 3 ok
+268130 W 62 EC 05 ack
+268140 R 62 9 ok
+268140 # ev 268140 kind 3 arg 0 data 500
+268150 W 6B 02 02 ack
+268170 R 6B 3 ok
+268180 W 6B 04 67 ack
+268200 R 6B 27 ok
+268210 W 6B 04 55 ack
+268230 R 6B 12 ok
+269140 W 62 E4 B8 ack
+269150 R 62 3 ok
+269160 W 62 EC 05 ack
+269170 R 62 9 ok
+269170 # ev 269170 kind 3 arg 0 data 500
+269200 W 6B 02 02 ack
+269200 W 44 FD ack
+269220 R 6B 3 ok
+269220 R 44 6 ok
+269230 W 6B 04 67 ack
+269250 R 6B 27 ok
+269260 W 6B 04 55 ack
+269280 R 6B 12 ok
+270170 W 62 E4 B8 ack
+270180 R 62 3 ok
+270190 W 62 EC 05 ack
+270200 R 62 9 ok
+270200 # ev 270200 kind 3 arg 0 data 500
+270250 W 6B 02 02 ack
+270270 R 6B 3 ok
+270280 W 6B 04 67 ack
+270300 R 6B 27 ok
+270310 W 6B 04 55 ack
+270330 R 6B 12 ok
+271200 W 62 E4 B8 ack
+271200 W 44 FD ack
+271210 R 62 3 ok
+271220 W 62 EC 05 ack
+271220 R 44 6 ok
+271230 R 62 9 ok
+271230 # ev 271230 kind 3 arg 0 data 500
+271300 W 6B 02 02 ack
+271320 R 6B 3 ok
+271330 W 6B 04 67 ack
+271350 R 6B 27 ok
+271360 W 6B 04 55 ack
+271380 R 6B 12 ok
+272230 W 62 E4 B8 ack
+272240 R 62 3 ok
+272250 W 62 EC 05 ack
+272260 R 62 9 ok
+272260 # ev 272260 kind 3 arg 0 data 500
+272350 W 6B 02 02 ack
+272370 R 6B 3 ok
+272380 W 6B 04 67 ack
+272400 R 6B 27 ok
+272410 W 6B 04 55 ack
+272430 R 6B 12 ok
+273200 W 44 FD ack
+273220 R 44 6 ok
+273260 W 62 E4 B8 ack
+273270 R 62 3 ok
+273280 W 62 EC 05 ack
+273290 R 62 9 ok
+273290 # ev 273290 kind 3 arg 0 data 500
+273400 W 6B 02 02 ack
+273420 R 6B 3 ok
+273430 W 6B 04 67 ack
+273450 R 6B 27 ok
+273460 W 6B 04 55 ack
+273480 R 6B 12 ok
+274290 W 62 E4 B8 ack
+274300 R 62 3 ok
+274310 W 62 EC 05 ack
+274320 R 62 9 ok
+274320 # ev 274320 kind 3 arg 0 data 500
+274450 W 6B D2 10 ack
+274470 R 6B 6 ok
+274480 W 6B 02 02 ack
+274500 R 6B 3 ok
+274510 W 6B 04 67 ack
+274530 R 6B 27 ok
+274540 W 6B 04 55 ack
+274560 R 6B 12 ok
+275200 W 44 FD ack
+275220 R 44 6 ok
+275320 W 62 E4 B8 ack
+275330 R 62 3 ok
+275340 W 62 EC 05 ack
+275350 R 62 9 ok
+275350 # ev 275350 kind 3 arg 0 data 500
+275530 W 6B 02 02 ack
+275550 R 6B 3 ok
+275560 W 6B 04 67 ack
+275580 R 6B 27 ok
+275590 W 6B 04 55 ack
+275610 R 6B 12 ok
+276350 W 62 E4 B8 ack
+276360 R 62 3 ok
+276370 W 62 EC 05 ack
+276380 R 62 9 ok
+276380 # ev 276380 kind 3 arg 0 data 500
+276580 W 6B 02 02 ack
+276600 R 6B 3 ok
+276610 W 6B 04 67 ack
+276630 R 6B 27 ok
+276640 W 6B 04 55 ack
+276660 R 6B 12 ok
+277200 W 44 FD ack
+277220 R 44 6 ok
+277380 W 62 E4 B8 ack
+277390 R 62 3 ok
+277400 W 62 EC 05 ack
+277410 R 62 9 ok
+277410 # ev 277410 kind 3 arg 0 data 500
+277630 W 6B 02 02 ack
+277650 R 6B 3 ok
+277660 W 6B 04 67 ack
+277680 R 6B 27 ok
+277690 W 6B 04 55 ack
+277710 R 6B 12 ok
+278410 W 62 E4 B8 ack
+278420 R 62 3 ok
+278430 W 62 EC 05 ack
+278440 R 62 9 ok
+278440 # ev 278440 kind 3 arg 0 data 500
+278680 W 6B 02 02 ack
+278700 R 6B 3 ok
+278710 W 6B 04 67 ack
+278730 R 6B 27 ok
+278740 W 6B 04 55 ack
+278760 R 6B 12 ok
+279200 W 44 FD ack
+279220 R 44 6 ok
+279440 W 62 E4 B8 ack
+279450 R 62 3 ok
+279460 W 62 EC 05 ack
+279470 R 62 9 ok
+279470 # ev 279470 kind 3 arg 0 data 500
+279730 W 6B 02 02 ack
+279750 R 6B 3 ok
+279760 W 6B 04 67 ack
+279780 R 6B 27 ok
+279790 W 6B 04 55 ack
+279810 R 6B 12 ok
+280470 W 62 E4 B8 ack
+280480 R 62 3 ok
+280490 W 62 EC 05 ack
+280500 R 62 9 ok
+280500 # ev 280500 kind 3 arg 0 data 500
+280780 W 6B 02 02 ack
+280800 R 6B 3 ok
+280810 W 6B 04 67 ack
+280830 R 6B 27 ok
+280840 W 6B 04 55 ack
+280860 R 6B 12 ok
+281200 W 44 FD ack
+281220 R 44 6 ok
+281500 W 62 E4 B8 ack
+281510 R 62 3 ok
+281520 W 62 EC 05 ack
+281530 R 62 9 ok
+281530 # ev 281530 kind 3 arg 0 data 500
+281830 W 6B 02 02 ack
+281850 R 6B 3 ok
+281860 W 6B 04 67 ack
+281880 R 6B 27 ok
+281890 W 6B 04 55 ack
+281910 R 6B 12 ok
+282530 W 62 E4 B8 ack
+282540 R 62 3 ok
+282550 W 62 EC 05 ack
+282560 R 62 9 ok
+282560 # ev 282560 kind 3 arg 0 data 500
+282880 W 6B 02 02 ack
+282900 R 6B 3 ok
+282910 W 6B 04 67 ack
+282930 R 6B 27 ok
+282940 W 6B 04 55 ack
+282960 R 6B 12 ok
+283200 W 44 FD ack
+283220 R 44 6 ok
+283560 W 62 E4 B8 ack
+283570 R 62 3 ok
+283580 W 62 EC 05 ack
+283590 R 62 9 ok
+283590 # ev 283590 kind 3 arg 0 data 500
+283930 W 6B 02 02 ack
+283950 R 6B 3 ok
+283960 W 6B 04 67 ack
+283980 R 6B 27 ok
+283990 W 6B 04 55 ack
+284010 R 6B 12 ok
+284590 W 62 E4 B8 ack
+284600 R 62 3 ok
+284610 W 62 EC 05 ack
+284620 R 62 9 ok
+284620 # ev 284620 kind 3 arg 0 data 500
+284980 W 6B D2 10 ack
+285000 R 6B 6 ok
+285010 W 6B 02 02 ack
+285030 R 6B 3 ok
+285040 W 6B 04 67 ack
+285060 R 6B 27 ok
+285070 W 6B 04 55 ack
+285090 R 6B 12 ok
+285100 W 6B 61 81 ack
+285120 R 6B 12 ok
+285200 W 44 FD ack
+285220 R 44 6 ok
+285620 W 62 E4 B8 ack
+285630 R 62 3 ok
+285640 W 62 EC 05 ack
+285650 R 62 9 ok
+285650 # ev 285650 kind 3 arg 0 data 500
+286060 W 6B 02 02 ack
+286080 R 6B 3 ok
+286090 W 6B 04 67 ack
+286110 R 6B 27 ok
+286120 W 6B 04 55 ack
+286140 R 6B 12 ok
+286650 W 62 E4 B8 ack
+286660 R 62 3 ok
+286670 W 62 EC 05 ack
+286680 R 62 9 ok
+286680 # ev 286680 kind 3 arg 0 data 500
+287110 W 6B 02 02 ack
+287130 R 6B 3 ok
+287140 W 6B 04 67 ack
+287160 R 6B 27 ok
+287170 W 6B 04 55 ack
+287190 R 6B 12 ok
+287200 W 44 FD ack
+287220 R 44 6 ok
+287680 W 62 E4 B8 ack
+287690 R 62 3 ok
+287700 W 62 EC 05 ack
+287710 R 62 9 ok
+287710 # ev 287710 kind 3 arg 0 data 500
+288160 W 6B 02 02 ack
+288180 R 6B 3 ok
+288190 W 6B 04 67 ack
+288210 R 6B 27 ok
+288220 W 6B 04 55 ack
+288240 R 6B 12 ok
+288710 W 62 E4 B8 ack
+288720 R 62 3 ok
+288730 W 62 EC 05 ack
+288740 R 62 9 ok
+288740 # ev 288740 kind 3 arg 0 data 500
+289200 W 44 FD ack
+289210 W 6B 02 02 ack
+289220 R 44 6 ok
+289230 R 6B 3 ok
+289240 W 6B 04 67 ack
+289260 R 6B 27 ok
+289270 W 6B 04 55 ack
+289290 R 6B 12 ok
+289740 W 62 E4 B8 ack
+289750 R 62 3 ok
+289760 W 62 EC 05 ack
+289770 R 62 9 ok
+289770 # ev 289770 kind 3 arg 0 data 500
+290030 P 44 ack
+290030 P 62 ack
+290030 P 6B ack
+290030 # ev 290030 kind 0 arg 7 data 3
+290260 W 6B 02 02 ack
+290280 R 6B 3 ok
+290290 W 6B 04 67 ack
+290310 R 6B 27 ok
+290320 W 6B 04 55 ack
+290340 R 6B 12 ok
+290770 W 62 E4 B8 ack
+290780 R 62 3 ok
+290790 W 62 EC 05 ack
+290800 R 62 9 ok
+290800 # ev 290800 kind 3 arg 0 data 500
+291200 W 44 FD ack
+291220 R 44 6 ok
+291310 W 6B 02 02 ack
+291330 R 6B 3 ok
+291340 W 6B 04 67 ack
+291360 R 6B 27 ok
+291370 W 6B 04 55 ack
+291390 R 6B 12 ok
+291800 W 62 E4 B8 ack
+291810 R 62 3 ok
+291820 W 62 EC 05 ack
+291830 R 62 9 ok
+291830 # ev 291830 kind 3 arg 0 data 500
+292360 W 6B 02 02 ack
+292380 R 6B 3 ok
+292390 W 6B 04 67 ack
+292410 R 6B 27 ok
+292420 W 6B 04 55 ack
+292440 R 6B 12 ok
+292830 W 62 E4 B8 ack
+292840 R 62 3 ok
+292850 W 62 EC 05 ack
+292860 R 62 9 ok
+292860 # ev 292860 kind 3 arg 0 data 500
+293200 W 44 FD ack
+293220 R 44 6 ok
+293410 W 6B 02 02 ack
+293430 R 6B 3 ok
+293440 W 6B 04 67 ack
+293460 R 6B 27 ok
+293470 W 6B 04 55 ack
+293490 R 6B 12 ok
+293860 W 62 E4 B8 ack
+293870 R 62 3 ok
+293880 W 62 EC 05 ack
+293890 R 62 9 ok
+293890 # ev 293890 kind 3 arg 0 data 500
+294460 W 6B 02 02 ack
+294480 R 6B 3 ok
+294490 W 6B 04 67 ack
+294510 R 6B 27 ok
+294520 W 6B 04 55 ack
+294540 R 6B 12 ok
+294890 W 62 E4 B8 ack
+294900 R 62 3 ok
+294910 W 62 EC 05 ack
+294920 R 62 9 ok
+294920 # ev 294920 kind 3 arg 0 data 500
+295200 W 44 FD ack
+295220 R 44 6 ok
+295510 W 6B D2 10 ack
+295530 R 6B 6 ok
+295540 W 6B 02 02 ack
+295560 R 6B 3 ok
+295570 W 6B 04 67 ack
+295590 R 6B 27 ok
+295600 W 6B 04 55 ack
+295620 R 6B 12 ok
+295920 W 62 E4 B8 ack
+295930 R 62 3 ok
+295940 W 62 EC 05 ack
+295950 R 62 9 ok
+295950 # ev 295950 kind 3 arg 0 data 500
+296590 W 6B 02 02 ack
+296610 R 6B 3 ok
+296620 W 6B 04 67 ack
+296640 R 6B 27 ok
+296650 W 6B 04 55 ack
+296670 R 6B 12 ok
+296950 W 62 E4 B8 ack
+296960 R 62 3 ok
+296970 W 62 EC 05 ack
+296980 R 62 9 ok
+296980 # ev 296980 kind 3 arg 0 data 500
+297200 W 44 FD ack
+297220 R 44 6 ok
+297640 W 6B 02 02 ack
+297660 R 6B 3 ok
+297670 W 6B 04 67 ack
+297690 R 6B 27 ok
+297700 W 6B 04 55 ack
+297720 R 6B 12 ok
+297980 W 62 E4 B8 ack
+297990 R 62 3 ok
+298000 W 62 EC 05 ack
+298010 R 62 9 ok
+298010 # ev 298010 kind 3 arg 0 data 500
+298690 W 6B 02 02 ack
+298710 R 6B 3 ok
+298720 W 6B 04 67 ack
+298740 R 6B 27 ok
+298750 W 6B 04 55 ack
+298770 R 6B 12 ok
+299010 W 62 E4 B8 ack
+299020 R 62 3 ok
+299030 W 62 EC 05 ack
+299040 R 62 9 ok
+299040 # ev 299040 kind 3 arg 0 data 500
+299200 W 44 FD ack
+299220 R 44 6 ok
+299740 W 6B 02 02 ack
+299760 R 6B 3 ok
+299770 W 6B 04 67 ack
+299790 R 6B 27 ok
+299800 W 6B 04 55 ack
+299820 R 6B 12 ok
+300040 W 62 E4 B8 ack
+300050 R 62 3 ok
+300060 W 62 EC 05 ack
+300070 R 62 9 ok
+300070 # ev 300070 kind 3 arg 0 data 500
+300790 W 6B 02 02 ack
+300810 R 6B 3 ok
+300820 W 6B 04 67 ack
+300840 R 6B 27 ok
+300850 W 6B 04 55 ack
+300870 R 6B 12 ok
+301070 W 62 E4 B8 ack
+301080 R 62 3 ok
+301090 W 62 EC 05 ack
+301100 R 62 9 ok
+301100 # ev 301100 kind 3 arg 0 data 500
+301200 W 44 FD ack
+301220 R 44 6 ok
+301840 W 6B 02 02 ack
+301860 R 6B 3 ok
+301870 W 6B 04 67 ack
+301890 R 6B 27 ok
+301900 W 6B 04 55 ack
+301920 R 6B 12 ok
+302100 W 62 E4 B8 ack
+302110 R 62 3 ok
+302120 W 62 EC 05 ack
+302130 R 62 9 ok
+302130 # ev 302130 kind 3 arg 0 data 500
+302890 W 6B 02 02 ack
+302910 R 6B 3 ok
+302920 W 6B 04 67 ack
+302940 R 6B 27 ok
+302950 W 6B 04 55 ack
+302970 R 6B 12 ok
+303130 W 62 E4 B8 ack
+303140 R 62 3 ok
+303150 W 62 EC 05 ack
+303160 R 62 9 ok
+303160 # ev 303160 kind 3 arg 0 data 500
+303200 W 44 FD ack
+303220 R 44 6 ok
+303940 W 6B 02 02 ack
+303960 R 6B 3 ok
+303970 W 6B 04 67 ack
+303990 R 6B 27 ok
+304000 W 6B 04 55 ack
+304020 R 6B 12 ok
+304160 W 62 E4 B8 ack
+304170 R 62 3 ok
+304180 W 62 EC 05 ack
+304190 R 62 9 ok
+304190 # ev 304190 kind 3 arg 0 data 500
+304990 W 6B 02 02 ack
+305010 R 6B 3 ok
+305020 W 6B 04 67 ack
+305040 R 6B 27 ok
+305050 W 6B 04 55 ack
+305070 R 6B 12 ok
+305190 W 62 E4 B8 ack
+305200 R 62 3 ok
+305200 W 44 FD ack
+305210 W 62 EC 05 ack
+305220 R 62 9 ok
+305220 R 44 6 ok
+305220 # ev 305220 kind 3 arg 0 data 500
+306040 W 6B D2 10 ack
+306060 R 6B 6 ok
+306070 W 6B 02 02 ack
+306090 R 6B 3 ok
+306100 W 6B 04 67 ack
+306120 R 6B 27 ok
+306130 W 6B 04 55 ack
+306150 R 6B 12 ok
+306220 W 62 E4 B8 ack
+306230 R 62 3 ok
+306240 W 62 EC 05 ack
+306250 R 62 9 ok
+306250 # ev 306250 kind 3 arg 0 data 500
+307120 W 6B 02 02 ack
+307140 R 6B 3 ok
+307150 W 6B 04 67 ack
+307170 R 6B 27 ok
+307180 W 6B 04 55 ack
+307200 R 6B 12 ok
+307200 W 44 FD ack
+307220 R 44 6 ok
+307250 W 62 E4 B8 ack
+307260 R 62 3 ok
+307270 W 62 EC 05 ack
+307280 R 62 9 ok
+307280 # ev 307280 kind 3 arg 0 data 500
+308170 W 6B 02 02 ack
+308190 R 6B 3 ok
+308200 W 6B 04 67 ack
+308220 R 6B 27 ok
+308230 W 6B 04 55 ack
+308250 R 6B 12 ok
+308280 W 62 E4 B8 ack
+308290 R 62 3 ok
+308300 W 62 EC 05 ack
+308310 R 62 9 ok
+308310 # ev 308310 kind 3 arg 0 data 500
+309200 W 44 FD ack
+309220 W 6B 02 02 ack
+309220 R 44 6 ok
+309240 R 6B 3 ok
+309250 W 6B 04 67 ack
+309270 R 6B 27 ok
+309280 W 6B 04 55 ack
+309300 R 6B 12 ok
+309310 W 62 E4 B8 ack
+309320 R 62 3 ok
+309330 W 62 EC 05 ack
+309340 R 62 9 ok
+309340 # ev 309340 kind 3 arg 0 data 500
+310000 # sen68 fan clean nack
+310000 # start action 1 -> 1
+310000 W 6B 01 04 ack
+310000 P 44 ack
+310000 P 62 ack
+310000 # state 0=1 fault 0
+310000 # ev 310000 kind 11 arg 1 data 0
+310000 # ev 310000 kind 4 arg 0 data 0
+310000 # ev 310000 kind 6 arg 2 data 500
+310000 # ev 310000 kind 0 arg 3 data 51
+310000 # ev 310000 kind 8 arg 0 data 1
+310000 # action 1 1 310000 0 0 frc 0 0 0
+310000 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 351950 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+310340 W 62 E4 B8 ack
+310350 R 62 3 ok
+310360 W 62 EC 05 ack
+310370 R 62 9 ok
+310370 # ev 310370 kind 3 arg 0 data 500
+310500 P 44 ack
+310500 P 62 ack
+310500 # ev 310500 kind 0 arg 3 data 51
+311000 P 44 ack
+311000 P 62 ack
+311000 # ev 311000 kind 0 arg 3 data 51
+311200 W 44 FD ack
+311220 R 44 6 ok
+311370 W 62 E4 B8 ack
+311380 R 62 3 ok
+311390 W 62 EC 05 ack
+311400 W 6B 56 07 ack
+311400 R 62 9 ok
+311400 # ev 311400 kind 3 arg 0 data 500
+311500 P 44 ack
+311500 P 62 ack
+311500 # ev 311500 kind 0 arg 3 data 51
+312000 P 44 ack
+312000 P 62 ack
+312000 # ev 312000 kind 0 arg 3 data 51
+312400 W 62 E4 B8 ack
+312410 R 62 3 ok
+312420 W 62 EC 05 ack
+312430 R 62 9 ok
+312430 # ev 312430 kind 3 arg 0 data 500
+312500 P 44 ack
+312500 P 62 ack
+312500 # ev 312500 kind 0 arg 3 data 51
+313000 P 44 ack
+313000 P 62 ack
+313000 # ev 313000 kind 0 arg 3 data 51
+313200 W 44 FD ack
+313220 R 44 6 ok
+313430 W 62 E4 B8 ack
+313440 R 62 3 ok
+313450 W 62 EC 05 ack
+313460 R 62 9 ok
+313460 # ev 313460 kind 3 arg 0 data 500
+313500 P 44 ack
+313500 P 62 ack
+313500 # ev 313500 kind 0 arg 3 data 51
+314000 P 44 ack
+314000 P 62 ack
+314000 # ev 314000 kind 0 arg 3 data 51
+314460 W 62 E4 B8 ack
+314470 R 62 3 ok
+314480 W 62 EC 05 ack
+314490 R 62 9 ok
+314490 # ev 314490 kind 3 arg 0 data 500
+314500 P 44 ack
+314500 P 62 ack
+314500 # ev 314500 kind 0 arg 3 data 51
+315000 P 44 ack
+315000 P 62 ack
+315000 # ev 315000 kind 0 arg 3 data 51
+315200 W 44 FD ack
+315220 R 44 6 ok
+315490 W 62 E4 B8 ack
+315500 R 62 3 ok
+315510 W 62 EC 05 ack
+315520 R 62 9 ok
+315520 P 44 ack
+315520 P 62 ack
+315520 # ev 315520 kind 3 arg 0 data 500
+315520 # ev 315520 kind 0 arg 3 data 51
+316020 P 44 ack
+316020 P 62 ack
+316020 # ev 316020 kind 0 arg 3 data 51
+316520 W 62 E4 B8 ack
+316530 R 62 3 ok
+316540 W 62 EC 05 ack
+316550 R 62 9 ok
+316550 P 44 ack
+316550 P 62 ack
+316550 # ev 316550 kind 3 arg 0 data 500
+316550 # ev 316550 kind 0 arg 3 data 51
+317050 P 44 ack
+317050 P 62 ack
+317050 # ev 317050 kind 0 arg 3 data 51
+317200 W 44 FD ack
+317220 R 44 6 ok
+317550 W 62 E4 B8 ack
+317560 R 62 3 ok
+317570 W 62 EC 05 ack
+317580 R 62 9 ok
+317580 P 44 ack
+317580 P 62 ack
+317580 # ev 317580 kind 3 arg 0 data 500
+317580 # ev 317580 kind 0 arg 3 data 51
+318080 P 44 ack
+318080 P 62 ack
+318080 # ev 318080 kind 0 arg 3 data 51
+318580 W 62 E4 B8 ack
+318590 R 62 3 ok
+318600 W 62 EC 05 ack
+318610 R 62 9 ok
+318610 P 44 ack
+318610 P 62 ack
+318610 # ev 318610 kind 3 arg 0 data 500
+318610 # ev 318610 kind 0 arg 3 data 51
+319110 P 44 ack
+319110 P 62 ack
+319110 # ev 319110 kind 0 arg 3 data 51
+319200 W 44 FD ack
+319220 R 44 6 ok
+319610 W 62 E4 B8 ack
+319620 R 62 3 ok
+319630 W 62 EC 05 ack
+319640 R 62 9 ok
+319640 P 44 ack
+319640 P 62 ack
+319640 # ev 319640 kind 3 arg 0 data 500
+319640 # ev 319640 kind 0 arg 3 data 51
+320140 P 44 ack
+320140 P 62 ack
+320140 # ev 320140 kind 0 arg 3 data 51
+320640 W 62 E4 B8 ack
+320650 R 62 3 ok
+320660 W 62 EC 05 ack
+320670 R 62 9 ok
+320670 P 44 ack
+320670 P 62 ack
+320670 # ev 320670 kind 3 arg 0 data 500
+320670 # ev 320670 kind 0 arg 3 data 51
+321170 P 44 ack
+321170 P 62 ack
+321170 # ev 321170 kind 0 arg 3 data 51
+321200 W 44 FD ack
+321220 R 44 6 ok
+321670 W 62 E4 B8 ack
+321680 R 62 3 ok
+321690 W 62 EC 05 ack
+321700 R 62 9 ok
+321700 P 44 ack
+321700 P 62 ack
+321700 # ev 321700 kind 3 arg 0 data 500
+321700 # ev 321700 kind 0 arg 3 data 51
+321900 W 6B 00 21 nack
+321900 # ev 321900 kind 1 arg 0 data 0
+322000 W 6B 00 21 nack
+322000 # ev 322000 kind 1 arg 0 data 0
+322100 W 6B 00 21 nack
+322100 recover
+322100 # state 0=3 fault 1
+322100 # ev 322100 kind 11 arg 1 data 2
+322100 # ev 322100 kind 4 arg 0 data 2
+322100 # ev 322100 kind 2 arg 4 data 63
+322100 # ev 322100 kind 7 arg 0 data 0
+322100 # ev 322100 kind 1 arg 0 data 0
+322100 # ev 322100 kind 8 arg 0 data 3
+322100 # action 1 3 310000 322100 0 frc 0 0 0
+322100 # vals co2 500.00 pm25 nan voc nan t nan rh nan t68 nan t41 25.00 held warm 351950 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+322200 P 44 ack
+322200 P 62 ack
+322200 P 6B ack
+322200 # ev 322200 kind 0 arg 7 data 19
+322700 W 62 E4 B8 ack
+322710 R 62 3 ok
+322720 W 62 EC 05 ack
+322730 R 62 9 ok
+322730 P 44 ack
+322730 P 62 ack
+322730 P 6B ack
+322730 # ev 322730 kind 3 arg 0 data 500
+322730 # ev 322730 kind 0 arg 7 data 19
+323200 W 44 FD ack
+323220 R 44 6 ok
+323230 P 44 ack
+323230 P 62 ack
+323230 P 6B ack
+323230 # ev 323230 kind 0 arg 7 data 19
+323730 W 62 E4 B8 ack
+323740 R 62 3 ok
+323750 W 62 EC 05 ack
+323760 R 62 9 ok
+323760 P 44 ack
+323760 P 62 ack
+323760 P 6B ack
+323760 # ev 323760 kind 3 arg 0 data 500
+323760 # ev 323760 kind 0 arg 7 data 19
+324260 P 44 ack
+324260 P 62 ack
+324260 P 6B ack
+324260 # ev 324260 kind 0 arg 7 data 19
+324760 W 62 E4 B8 ack
+324770 R 62 3 ok
+324780 W 62 EC 05 ack
+324790 R 62 9 ok
+324790 P 44 ack
+324790 P 62 ack
+324790 P 6B ack
+324790 # ev 324790 kind 3 arg 0 data 500
+324790 # ev 324790 kind 0 arg 7 data 19
+325200 W 44 FD ack
+325220 R 44 6 ok
+325290 P 44 ack
+325290 P 62 ack
+325290 P 6B ack
+325290 # ev 325290 kind 0 arg 7 data 19
+325790 W 62 E4 B8 ack
+325800 R 62 3 ok
+325810 W 62 EC 05 ack
+325820 R 62 9 ok
+325820 P 44 ack
+325820 P 62 ack
+325820 P 6B ack
+325820 # ev 325820 kind 3 arg 0 data 500
+325820 # ev 325820 kind 0 arg 7 data 19
+326320 P 44 ack
+326320 P 62 ack
+326320 P 6B ack
+326320 # ev 326320 kind 0 arg 7 data 19
+326820 W 62 E4 B8 ack
+326830 R 62 3 ok
+326840 W 62 EC 05 ack
+326850 R 62 9 ok
+326850 P 44 ack
+326850 P 62 ack
+326850 P 6B ack
+326850 # ev 326850 kind 3 arg 0 data 500
+326850 # ev 326850 kind 0 arg 7 data 19
+327100 W 6B D0 14 ack
+327120 R 6B 48 ok
+327130 W 6B D0 33 ack
+327150 R 6B 48 ok
+327160 W 6B 60 B2 00 00 81 00 00 81 00 00 81 00 00 81 ack
+327180 W 6B 02 02 ack
+327200 R 6B 3 ok
+327200 W 44 FD ack
+327210 W 6B 00 21 ack
+327220 R 44 6 ok
+327260 # state 0=1 fault 0
+327260 # ev 327260 kind 8 arg 0 data 1
+327260 # vals co2 500.00 pm25 nan voc nan t nan rh nan t68 nan t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+327350 P 44 ack
+327350 P 62 ack
+327350 P 6B ack
+327350 # ev 327350 kind 0 arg 7 data 19
+327850 W 62 E4 B8 ack
+327860 R 62 3 ok
+327870 W 62 EC 05 ack
+327880 R 62 9 ok
+327880 P 44 ack
+327880 P 62 ack
+327880 P 6B ack
+327880 # ev 327880 kind 3 arg 0 data 500
+327880 # ev 327880 kind 0 arg 7 data 19
+328360 W 6B 02 02 ack
+328380 R 6B 3 ok
+328390 W 6B 04 67 ack
+328410 R 6B 27 ok
+328410 # state 0=2 fault 0
+328410 # ev 328410 kind 8 arg 0 data 2
+328410 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+328420 W 6B 04 55 ack
+328440 R 6B 12 ok
+328450 W 6B 61 81 ack
+328470 R 6B 12 ok
+328470 P 44 ack
+328470 P 62 ack
+328470 P 6B ack
+328470 # ev 328470 kind 0 arg 7 data 19
+328880 W 62 E4 B8 ack
+328890 R 62 3 ok
+328900 W 62 EC 05 ack
+328910 R 62 9 ok
+328910 # ev 328910 kind 3 arg 0 data 500
+328970 P 44 ack
+328970 P 62 ack
+328970 P 6B ack
+328970 # ev 328970 kind 0 arg 7 data 19
+329200 W 44 FD ack
+329220 R 44 6 ok
+329410 W 6B 02 02 ack
+329430 R 6B 3 ok
+329440 W 6B 04 67 ack
+329460 R 6B 27 ok
+329470 W 6B 04 55 ack
+329490 R 6B 12 ok
+329490 P 44 ack
+329490 P 62 ack
+329490 P 6B ack
+329490 # ev 329490 kind 0 arg 7 data 19
+329910 W 62 E4 B8 ack
+329920 R 62 3 ok
+329930 W 62 EC 05 ack
+329940 R 62 9 ok
+329940 # ev 329940 kind 3 arg 0 data 500
+329990 P 44 ack
+329990 P 62 ack
+329990 P 6B ack
+329990 # ev 329990 kind 0 arg 7 data 19
+330000 # frc 420 -> 0
+330000 # action 1 3 310000 322100 0 frc 1 420 0
+330460 W 6B 02 02 ack
+330480 R 6B 3 ok
+330490 W 6B 04 67 ack
+330510 R 6B 27 ok
+330520 W 6B 04 55 ack
+330540 R 6B 12 ok
+330540 P 44 ack
+330540 P 62 ack
+330540 P 6B ack
+330540 # ev 330540 kind 0 arg 7 data 19
+330950 W 62 3F 86 ack
+331000 # frc 420 -> 3
+331200 W 44 FD ack
+331220 R 44 6 ok
+331450 W 62 36 2F 01 A4 4D ack
+331510 W 6B 02 02 ack
+331530 R 6B 3 ok
+331540 W 6B 04 67 ack
+331560 R 6B 27 ok
+331570 W 6B 04 55 ack
+331590 R 6B 12 ok
+331850 R 62 3 ok
+331850 # action 1 3 310000 322100 0 frc 2 420 -50
+331860 W 62 21 B1 ack
+331870 P 44 ack
+331870 P 62 ack
+331870 P 6B ack
+331870 # state 1=1 fault 0
+331870 # ev 331870 kind 0 arg 7 data 19
+331870 # ev 331870 kind 8 arg 1 data 1
+331870 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 346870 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+332370 P 44 ack
+332370 P 62 ack
+332370 P 6B ack
+332370 # ev 332370 kind 0 arg 7 data 19
+332560 W 6B 02 02 ack
+332580 R 6B 3 ok
+332590 W 6B 04 67 ack
+332610 R 6B 27 ok
+332620 W 6B 04 55 ack
+332640 R 6B 12 ok
+332870 W 62 E4 B8 ack
+332880 R 62 3 ok
+332890 W 62 EC 05 ack
+332900 R 62 9 ok
+332900 P 44 ack
+332900 P 62 ack
+332900 P 6B ack
+332900 # state 1=2 fault 0
+332900 # ev 332900 kind 3 arg 0 data 500
+332900 # ev 332900 kind 0 arg 7 data 19
+332900 # ev 332900 kind 8 arg 1 data 2
+333200 W 44 FD ack
+333220 R 44 6 ok
+333400 P 44 ack
+333400 P 62 ack
+333400 P 6B ack
+333400 # ev 333400 kind 0 arg 7 data 19
+333610 W 6B 02 02 ack
+333630 R 6B 3 ok
+333640 W 6B 04 67 ack
+333660 R 6B 27 ok
+333670 W 6B 04 55 ack
+333690 R 6B 12 ok
+333900 W 62 E4 B8 ack
+333910 R 62 3 ok
+333920 W 62 EC 05 ack
+333930 R 62 9 ok
+333930 P 44 ack
+333930 P 62 ack
+333930 P 6B ack
+333930 # ev 333930 kind 3 arg 0 data 500
+333930 # ev 333930 kind 0 arg 7 data 19
+333930 # vals co2 500.00 pm25 5.10 voc 102.00 t nan rh nan t68 23.41 t41 25.00 held warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+334430 P 44 ack
+334430 P 62 ack
+334430 P 6B ack
+334430 # ev 334430 kind 0 arg 7 data 19
+334660 W 6B 02 02 ack
+334680 R 6B 3 ok
+334690 W 6B 04 67 ack
+334710 R 6B 27 ok
+334720 W 6B 04 55 ack
+334740 R 6B 12 ok
+334930 W 62 E4 B8 ack
+334940 R 62 3 ok
+334950 W 62 EC 05 ack
+334960 R 62 9 ok
+334960 P 44 ack
+334960 P 62 ack
+334960 P 6B ack
+334960 # ev 334960 kind 3 arg 0 data 500
+334960 # ev 334960 kind 0 arg 7 data 19
+335200 W 44 FD ack
+335220 R 44 6 ok
+335460 P 44 ack
+335460 P 62 ack
+335460 P 6B ack
+335460 # ev 335460 kind 0 arg 7 data 19
+335710 W 6B 02 02 ack
+335730 R 6B 3 ok
+335740 W 6B 04 67 ack
+335760 R 6B 27 ok
+335770 W 6B 04 55 ack
+335790 R 6B 12 ok
+335960 W 62 E4 B8 ack
+335970 R 62 3 ok
+335980 W 62 EC 05 ack
+335990 R 62 9 ok
+335990 P 44 ack
+335990 P 62 ack
+335990 P 6B ack
+335990 # ev 335990 kind 3 arg 0 data 500
+335990 # ev 335990 kind 0 arg 7 data 19
+336490 P 44 ack
+336490 P 62 ack
+336490 P 6B ack
+336490 # ev 336490 kind 0 arg 7 data 19
+336760 W 6B 02 02 ack
+336780 R 6B 3 ok
+336790 W 6B 04 67 ack
+336810 R 6B 27 ok
+336820 W 6B 04 55 ack
+336840 R 6B 12 ok
+336990 W 62 E4 B8 ack
+337000 R 62 3 ok
+337010 W 62 EC 05 ack
+337020 R 62 9 ok
+337020 P 44 ack
+337020 P 62 ack
+337020 P 6B ack
+337020 # ev 337020 kind 3 arg 0 data 500
+337020 # ev 337020 kind 0 arg 7 data 19
+337200 W 44 FD ack
+337220 R 44 6 ok
+337520 P 44 ack
+337520 P 62 ack
+337520 P 6B ack
+337520 # ev 337520 kind 0 arg 7 data 19
+337810 W 6B D2 10 ack
+337830 R 6B 6 ok
+337840 W 6B 02 02 ack
+337860 R 6B 3 ok
+337870 W 6B 04 67 ack
+337890 R 6B 27 ok
+337900 W 6B 04 55 ack
+337920 R 6B 12 ok
+338020 W 62 E4 B8 ack
+338030 R 62 3 ok
+338040 W 62 EC 05 ack
+338050 R 62 9 ok
+338050 P 44 ack
+338050 P 62 ack
+338050 P 6B ack
+338050 # ev 338050 kind 3 arg 0 data 500
+338050 # ev 338050 kind 0 arg 7 data 19
+338550 P 44 ack
+338550 P 62 ack
+338550 P 6B ack
+338550 # ev 338550 kind 0 arg 7 data 19
+338890 W 6B 02 02 ack
+338910 R 6B 3 ok
+338920 W 6B 04 67 ack
+338940 R 6B 27 ok
+338950 W 6B 04 55 ack
+338970 R 6B 12 ok
+339050 W 62 E4 B8 ack
+339060 R 62 3 ok
+339070 W 62 EC 05 ack
+339080 R 62 9 ok
+339080 P 44 ack
+339080 P 62 ack
+339080 P 6B ack
+339080 # ev 339080 kind 3 arg 0 data 500
+339080 # ev 339080 kind 0 arg 7 data 19
+339200 W 44 FD ack
+339220 R 44 6 ok
+339580 P 44 ack
+339580 P 62 ack
+339580 P 6B ack
+339580 # ev 339580 kind 0 arg 7 data 19
+339940 W 6B 02 02 ack
+339960 R 6B 3 ok
+339970 W 6B 04 67 ack
+339990 R 6B 27 ok
+340000 W 6B 04 55 ack
+340020 R 6B 12 ok
+340080 W 62 E4 B8 ack
+340090 R 62 3 ok
+340100 W 62 EC 05 ack
+340110 R 62 9 ok
+340110 P 44 ack
+340110 P 62 ack
+340110 P 6B ack
+340110 # ev 340110 kind 3 arg 0 data 500
+340110 # ev 340110 kind 0 arg 7 data 19
+340610 P 44 ack
+340610 P 62 ack
+340610 P 6B ack
+340610 # ev 340610 kind 0 arg 7 data 19
+340990 W 6B 02 02 ack
+341010 R 6B 3 ok
+341020 W 6B 04 67 ack
+341040 R 6B 27 ok
+341050 W 6B 04 55 ack
+341070 R 6B 12 ok
+341110 W 62 E4 B8 ack
+341120 R 62 3 ok
+341130 W 62 EC 05 ack
+341140 R 62 9 ok
+341140 P 44 ack
+341140 P 62 ack
+341140 P 6B ack
+341140 # ev 341140 kind 3 arg 0 data 500
+341140 # ev 341140 kind 0 arg 7 data 19
+341200 W 44 FD ack
+341220 R 44 6 ok
+341640 P 44 ack
+341640 P 62 ack
+341640 P 6B ack
+341640 # ev 341640 kind 0 arg 7 data 19
+342040 W 6B 02 02 ack
+342060 R 6B 3 ok
+342070 W 6B 04 67 ack
+342090 R 6B 27 ok
+342100 W 6B 04 55 ack
+342120 R 6B 12 ok
+342140 W 62 E4 B8 ack
+342150 R 62 3 ok
+342160 W 62 EC 05 ack
+342170 R 62 9 ok
+342170 P 44 ack
+342170 P 62 ack
+342170 P 6B ack
+342170 # ev 342170 kind 3 arg 0 data 500
+342170 # ev 342170 kind 0 arg 7 data 19
+342670 P 44 ack
+342670 P 62 ack
+342670 P 6B ack
+342670 # ev 342670 kind 0 arg 7 data 19
+343090 W 6B 02 02 ack
+343110 R 6B 3 ok
+343120 W 6B 04 67 ack
+343140 R 6B 27 ok
+343150 W 6B 04 55 ack
+343170 R 6B 12 ok
+343170 W 62 E4 B8 ack
+343180 R 62 3 ok
+343190 W 62 EC 05 ack
+343200 R 62 9 ok
+343200 W 44 FD ack
+343200 # ev 343200 kind 3 arg 0 data 500
+343220 R 44 6 ok
+343220 P 44 ack
+343220 P 62 ack
+343220 P 6B ack
+343220 # ev 343220 kind 0 arg 7 data 19
+343720 P 44 ack
+343720 P 62 ack
+343720 P 6B ack
+343720 # ev 343720 kind 0 arg 7 data 19
+344140 W 6B 02 02 ack
+344160 R 6B 3 ok
+344170 W 6B 04 67 ack
+344190 R 6B 27 ok
+344200 W 6B 04 55 ack
+344200 W 62 E4 B8 ack
+344210 R 62 3 ok
+344220 R 6B 12 ok
+344220 W 62 EC 05 ack
+344230 R 62 9 ok
+344230 P 44 ack
+344230 P 62 ack
+344230 P 6B ack
+344230 # ev 344230 kind 3 arg 0 data 500
+344230 # ev 344230 kind 0 arg 7 data 19
+344730 P 44 ack
+344730 P 62 ack
+344730 P 6B ack
+344730 # ev 344730 kind 0 arg 7 data 19
+345190 W 6B 02 02 ack
+345200 W 44 FD ack
+345210 R 6B 3 ok
+345220 W 6B 04 67 ack
+345220 R 44 6 ok
+345230 W 62 E4 B8 ack
+345240 R 6B 27 ok
+345240 R 62 3 ok
+345250 W 6B 04 55 ack
+345250 W 62 EC 05 ack
+345260 R 62 9 ok
+345260 # ev 345260 kind 3 arg 0 data 500
+345270 R 6B 12 ok
+345270 P 44 ack
+345270 P 62 ack
+345270 P 6B ack
+345270 # ev 345270 kind 0 arg 7 data 19
+345770 P 44 ack
+345770 P 62 ack
+345770 P 6B ack
+345770 # ev 345770 kind 0 arg 7 data 19
+346240 W 6B 02 02 ack
+346260 R 6B 3 ok
+346260 W 62 E4 B8 ack
+346270 W 6B 04 67 ack
+346270 R 62 3 ok
+346280 W 62 EC 05 ack
+346290 R 6B 27 ok
+346290 R 62 9 ok
+346290 # ev 346290 kind 3 arg 0 data 500
+346300 W 6B 04 55 ack
+346320 R 6B 12 ok
+346320 P 44 ack
+346320 P 62 ack
+346320 P 6B ack
+346320 # ev 346320 kind 0 arg 7 data 19
+346820 P 44 ack
+346820 P 62 ack
+346820 P 6B ack
+346820 # ev 346820 kind 0 arg 7 data 19
+347200 W 44 FD ack
+347220 R 44 6 ok
+347290 W 6B 02 02 ack
+347290 W 62 E4 B8 ack
+347300 R 62 3 ok
+347310 R 6B 3 ok
+347310 W 62 EC 05 ack
+347320 W 6B 04 67 ack
+347320 R 62 9 ok
+347320 # ev 347320 kind 3 arg 0 data 500
+347340 R 6B 27 ok
+347350 W 6B 04 55 ack
+347370 R 6B 12 ok
+347370 P 44 ack
+347370 P 62 ack
+347370 P 6B ack
+347370 # ev 347370 kind 0 arg 7 data 19
+347870 P 44 ack
+347870 P 62 ack
+347870 P 6B ack
+347870 # ev 347870 kind 0 arg 7 data 19
+348320 W 62 E4 B8 ack
+348330 R 62 3 ok
+348340 W 6B D2 10 ack
+348340 W 62 EC 05 ack
+348350 R 62 9 ok
+348350 # ev 348350 kind 3 arg 0 data 500
+348360 R 6B 6 ok
+348370 W 6B 02 02 ack
+348390 R 6B 3 ok
+348400 W 6B 04 67 ack
+348420 R 6B 27 ok
+348430 W 6B 04 55 ack
+348450 R 6B 12 ok
+348450 P 44 ack
+348450 P 62 ack
+348450 P 6B ack
+348450 # ev 348450 kind 0 arg 7 data 19
+348950 P 44 ack
+348950 P 62 ack
+348950 P 6B ack
+348950 # ev 348950 kind 0 arg 7 data 19
+349200 W 44 FD ack
+349220 R 44 6 ok
+349350 W 62 E4 B8 ack
+349360 R 62 3 ok
+349370 W 62 EC 05 ack
+349380 R 62 9 ok
+349380 # ev 349380 kind 3 arg 0 data 500
+349420 W 6B 02 02 ack
+349440 R 6B 3 ok
+349450 W 6B 04 67 ack
+349470 R 6B 27 ok
+349480 W 6B 04 55 ack
+349500 R 6B 12 ok
+349500 P 44 ack
+349500 P 62 ack
+349500 P 6B ack
+349500 # ev 349500 kind 0 arg 7 data 19
+350000 P 44 ack
+350000 P 62 ack
+350000 P 6B ack
+350000 # ev 350000 kind 0 arg 7 data 19
+350380 W 62 E4 B8 ack
+350390 R 62 3 ok
+350400 W 62 EC 05 ack
+350410 R 62 9 ok
+350410 # ev 350410 kind 3 arg 0 data 500
+350470 W 6B 02 02 ack
+350490 R 6B 3 ok
+350500 W 6B 04 67 ack
+350520 R 6B 27 ok
+350530 W 6B 04 55 ack
+350550 R 6B 12 ok
+350550 P 44 ack
+350550 P 62 ack
+350550 P 6B ack
+350550 # ev 350550 kind 0 arg 7 data 19
+351050 P 44 ack
+351050 P 62 ack
+351050 P 6B ack
+351050 # ev 351050 kind 0 arg 7 data 19
+351200 W 44 FD ack
+351220 R 44 6 ok
+351410 W 62 E4 B8 ack
+351420 R 62 3 ok
+351430 W 62 EC 05 ack
+351440 R 62 9 ok
+351440 # ev 351440 kind 3 arg 0 data 500
+351520 W 6B 02 02 ack
+351540 R 6B 3 ok
+351550 W 6B 04 67 ack
+351570 R 6B 27 ok
+351580 W 6B 04 55 ack
+351600 R 6B 12 ok
+351600 P 44 ack
+351600 P 62 ack
+351600 P 6B ack
+351600 # ev 351600 kind 0 arg 7 data 19
+352100 # ev 352100 kind 6 arg 0 data 60000
+352440 W 62 E4 B8 ack
+352450 R 62 3 ok
+352460 W 62 EC 05 ack
+352470 R 62 9 ok
+352470 # ev 352470 kind 3 arg 0 data 500
+352570 W 6B 02 02 ack
+352590 R 6B 3 ok
+352600 W 6B 04 67 ack
+352620 R 6B 27 ok
+352630 W 6B 04 55 ack
+352650 R 6B 12 ok
+353200 W 44 FD ack
+353220 R 44 6 ok
+353470 W 62 E4 B8 ack
+353480 R 62 3 ok
+353490 W 62 EC 05 ack
+353500 R 62 9 ok
+353500 # ev 353500 kind 3 arg 0 data 500
+353620 W 6B 02 02 ack
+353640 R 6B 3 ok
+353650 W 6B 04 67 ack
+353670 R 6B 27 ok
+353680 W 6B 04 55 ack
+353700 R 6B 12 ok
+354500 W 62 E4 B8 ack
+354510 R 62 3 ok
+354520 W 62 EC 05 ack
+354530 R 62 9 ok
+354530 # ev 354530 kind 3 arg 0 data 500
+354670 W 6B 02 02 ack
+354690 R 6B 3 ok
+354700 W 6B 04 67 ack
+354720 R 6B 27 ok
+354730 W 6B 04 55 ack
+354750 R 6B 12 ok
+355200 W 44 FD ack
+355220 R 44 6 ok
+355530 W 62 E4 B8 ack
+355540 R 62 3 ok
+355550 W 62 EC 05 ack
+355560 R 62 9 ok
+355560 # ev 355560 kind 3 arg 0 data 500
+355720 W 6B 02 02 ack
+355740 R 6B 3 ok
+355750 W 6B 04 67 ack
+355770 R 6B 27 ok
+355780 W 6B 04 55 ack
+355800 R 6B 12 ok
+356560 W 62 E4 B8 ack
+356570 R 62 3 ok
+356580 W 62 EC 05 ack
+356590 R 62 9 ok
+356590 # ev 356590 kind 3 arg 0 data 500
+356770 W 6B 02 02 ack
+356790 R 6B 3 ok
+356800 W 6B 04 67 ack
+356820 R 6B 27 ok
+356830 W 6B 04 55 ack
+356850 R 6B 12 ok
+357200 W 44 FD ack
+357220 R 44 6 ok
+357590 W 62 E4 B8 ack
+357600 R 62 3 ok
+357610 W 62 EC 05 ack
+357620 R 62 9 ok
+357620 # ev 357620 kind 3 arg 0 data 500
+357820 W 6B 02 02 ack
+357840 R 6B 3 ok
+357850 W 6B 04 67 ack
+357870 R 6B 27 ok
+357880 W 6B 04 55 ack
+357900 R 6B 12 ok
+358620 W 62 E4 B8 ack
+358630 R 62 3 ok
+358640 W 62 EC 05 ack
+358650 R 62 9 ok
+358650 # ev 358650 kind 3 arg 0 data 500
+358870 W 6B D2 10 ack
+358890 R 6B 6 ok
+358900 W 6B 02 02 ack
+358920 R 6B 3 ok
+358930 W 6B 04 67 ack
+358950 R 6B 27 ok
+358960 W 6B 04 55 ack
+358980 R 6B 12 ok
+359200 W 44 FD ack
+359220 R 44 6 ok
+359650 W 62 E4 B8 ack
+359660 R 62 3 ok
+359670 W 62 EC 05 ack
+359680 R 62 9 ok
+359680 # ev 359680 kind 3 arg 0 data 500
+359950 W 6B 02 02 ack
+359970 R 6B 3 ok
+359980 W 6B 04 67 ack
+360000 R 6B 27 ok
+360010 W 6B 04 55 ack
+360030 R 6B 12 ok
+360680 W 62 E4 B8 ack
+360690 R 62 3 ok
+360700 W 62 EC 05 ack
+360710 R 62 9 ok
+360710 # ev 360710 kind 3 arg 0 data 500
+361000 W 6B 02 02 ack
+361020 R 6B 3 ok
+361030 W 6B 04 67 ack
+361050 R 6B 27 ok
+361060 W 6B 04 55 ack
+361080 R 6B 12 ok
+361200 W 44 FD ack
+361220 R 44 6 ok
+361220 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+361710 W 62 E4 B8 ack
+361720 R 62 3 ok
+361730 W 62 EC 05 ack
+361740 R 62 9 ok
+361740 # ev 361740 kind 3 arg 0 data 500
+362050 W 6B 02 02 ack
+362070 R 6B 3 ok
+362080 W 6B 04 67 ack
+362100 R 6B 27 ok
+362110 W 6B 04 55 ack
+362130 R 6B 12 ok
+362740 W 62 E4 B8 ack
+362750 R 62 3 ok
+362760 W 62 EC 05 ack
+362770 R 62 9 ok
+362770 # ev 362770 kind 3 arg 0 data 500
+363100 W 6B 02 02 ack
+363120 R 6B 3 ok
+363130 W 6B 04 67 ack
+363150 R 6B 27 ok
+363160 W 6B 04 55 ack
+363180 R 6B 12 ok
+363200 W 44 FD ack
+363220 R 44 6 ok
+363770 W 62 E4 B8 ack
+363780 R 62 3 ok
+363790 W 62 EC 05 ack
+363800 R 62 9 ok
+363800 # ev 363800 kind 3 arg 0 data 500
+364150 W 6B 02 02 ack
+364170 R 6B 3 ok
+364180 W 6B 04 67 ack
+364200 R 6B 27 ok
+364210 W 6B 04 55 ack
+364230 R 6B 12 ok
+364800 W 62 E4 B8 ack
+364810 R 62 3 ok
+364820 W 62 EC 05 ack
+364830 R 62 9 ok
+364830 # ev 364830 kind 3 arg 0 data 500
+365200 W 6B 02 02 ack
+365200 W 44 FD ack
+365220 R 6B 3 ok
+365220 R 44 6 ok
+365230 W 6B 04 67 ack
+365250 R 6B 27 ok
+365260 W 6B 04 55 ack
+365280 R 6B 12 ok
+365830 W 62 E4 B8 ack
+365840 R 62 3 ok
+365850 W 62 EC 05 ack
+365860 R 62 9 ok
+365860 # ev 365860 kind 3 arg 0 data 500
+366250 W 6B 02 02 ack
+366270 R 6B 3 ok
+366280 W 6B 04 67 ack
+366300 R 6B 27 ok
+366310 W 6B 04 55 ack
+366330 R 6B 12 ok
+366860 W 62 E4 B8 ack
+366870 R 62 3 ok
+366880 W 62 EC 05 ack
+366890 R 62 9 ok
+366890 # ev 366890 kind 3 arg 0 data 500
+367200 W 44 FD ack
+367220 R 44 6 ok
+367300 W 6B 02 02 ack
+367320 R 6B 3 ok
+367330 W 6B 04 67 ack
+367350 R 6B 27 ok
+367360 W 6B 04 55 ack
+367380 R 6B 12 ok
+367890 W 62 E4 B8 ack
+367900 R 62 3 ok
+367910 W 62 EC 05 ack
+367920 R 62 9 ok
+367920 # ev 367920 kind 3 arg 0 data 500
+368350 W 6B 02 02 ack
+368370 R 6B 3 ok
+368380 W 6B 04 67 ack
+368400 R 6B 27 ok
+368410 W 6B 04 55 ack
+368430 R 6B 12 ok
+368920 W 62 E4 B8 ack
+368930 R 62 3 ok
+368940 W 62 EC 05 ack
+368950 R 62 9 ok
+368950 # ev 368950 kind 3 arg 0 data 500
+369200 W 44 FD ack
+369220 R 44 6 ok
+369400 W 6B D2 10 ack
+369420 R 6B 6 ok
+369430 W 6B 02 02 ack
+369450 R 6B 3 ok
+369460 W 6B 04 67 ack
+369480 R 6B 27 ok
+369490 W 6B 04 55 ack
+369510 R 6B 12 ok
+369950 W 62 E4 B8 ack
+369960 R 62 3 ok
+369970 W 62 EC 05 ack
+369980 R 62 9 ok
+369980 # ev 369980 kind 3 arg 0 data 500
+370480 W 6B 02 02 ack
+370500 R 6B 3 ok
+370510 W 6B 04 67 ack
+370530 R 6B 27 ok
+370540 W 6B 04 55 ack
+370560 R 6B 12 ok
+370980 W 62 E4 B8 ack
+370990 R 62 3 ok
+371000 W 62 EC 05 ack
+371010 R 62 9 ok
+371010 # ev 371010 kind 3 arg 0 data 500
+371200 W 44 FD ack
+371220 R 44 6 ok
+371530 W 6B 02 02 ack
+371550 R 6B 3 ok
+371560 W 6B 04 67 ack
+371580 R 6B 27 ok
+371590 W 6B 04 55 ack
+371610 R 6B 12 ok
+372010 W 62 E4 B8 ack
+372020 R 62 3 ok
+372030 W 62 EC 05 ack
+372040 R 62 9 ok
+372040 # ev 372040 kind 3 arg 0 data 500
+372580 W 6B 02 02 ack
+372600 R 6B 3 ok
+372610 W 6B 04 67 ack
+372630 R 6B 27 ok
+372640 W 6B 04 55 ack
+372660 R 6B 12 ok
+373040 W 62 E4 B8 ack
+373050 R 62 3 ok
+373060 W 62 EC 05 ack
+373070 R 62 9 ok
+373070 # ev 373070 kind 3 arg 0 data 500
+373200 W 44 FD ack
+373220 R 44 6 ok
+373630 W 6B 02 02 ack
+373650 R 6B 3 ok
+373660 W 6B 04 67 ack
+373680 R 6B 27 ok
+373690 W 6B 04 55 ack
+373710 R 6B 12 ok
+374070 W 62 E4 B8 ack
+374080 R 62 3 ok
+374090 W 62 EC 05 ack
+374100 R 62 9 ok
+374100 # ev 374100 kind 3 arg 0 data 500
+374680 W 6B 02 02 ack
+374700 R 6B 3 ok
+374710 W 6B 04 67 ack
+374730 R 6B 27 ok
+374740 W 6B 04 55 ack
+374760 R 6B 12 ok
+375100 W 62 E4 B8 ack
+375110 R 62 3 ok
+375120 W 62 EC 05 ack
+375130 R 62 9 ok
+375130 # ev 375130 kind 3 arg 0 data 500
+375200 W 44 FD ack
+375220 R 44 6 ok
+375730 W 6B 02 02 ack
+375750 R 6B 3 ok
+375760 W 6B 04 67 ack
+375780 R 6B 27 ok
+375790 W 6B 04 55 ack
+375810 R 6B 12 ok
+376130 W 62 E4 B8 ack
+376140 R 62 3 ok
+376150 W 62 EC 05 ack
+376160 R 62 9 ok
+376160 # ev 376160 kind 3 arg 0 data 500
+376780 W 6B 02 02 ack
+376800 R 6B 3 ok
+376810 W 6B 04 67 ack
+376830 R 6B 27 ok
+376840 W 6B 04 55 ack
+376860 R 6B 12 ok
+377160 W 62 E4 B8 ack
+377170 R 62 3 ok
+377180 W 62 EC 05 ack
+377190 R 62 9 ok
+377190 # ev 377190 kind 3 arg 0 data 500
+377200 W 44 FD ack
+377220 R 44 6 ok
+377830 W 6B 02 02 ack
+377850 R 6B 3 ok
+377860 W 6B 04 67 ack
+377880 R 6B 27 ok
+377890 W 6B 04 55 ack
+377910 R 6B 12 ok
+378190 W 62 E4 B8 ack
+378200 R 62 3 ok
+378210 W 62 EC 05 ack
+378220 R 62 9 ok
+378220 # ev 378220 kind 3 arg 0 data 500
+378880 W 6B 02 02 ack
+378900 R 6B 3 ok
+378910 W 6B 04 67 ack
+378930 R 6B 27 ok
+378940 W 6B 04 55 ack
+378960 R 6B 12 ok
+379200 W 44 FD ack
+379220 W 62 E4 B8 ack
+379220 R 44 6 ok
+379230 R 62 3 ok
+379240 W 62 EC 05 ack
+379250 R 62 9 ok
+379250 # ev 379250 kind 3 arg 0 data 500
+379930 W 6B D2 10 ack
+379950 R 6B 6 ok
+379960 W 6B 02 02 ack
+379980 R 6B 3 ok
+379990 W 6B 04 67 ack
+380010 R 6B 27 ok
+380020 W 6B 04 55 ack
+380040 R 6B 12 ok
+380250 W 62 E4 B8 ack
+380260 R 62 3 ok
+380270 W 62 EC 05 ack
+380280 R 62 9 ok
+380280 # ev 380280 kind 3 arg 0 data 500
+381010 W 6B 02 02 ack
+381030 R 6B 3 ok
+381040 W 6B 04 67 ack
+381060 R 6B 27 ok
+381070 W 6B 04 55 ack
+381090 R 6B 12 ok
+381200 W 44 FD ack
+381220 R 44 6 ok
+381280 W 62 E4 B8 ack
+381290 R 62 3 ok
+381300 W 62 EC 05 ack
+381310 R 62 9 ok
+381310 # ev 381310 kind 3 arg 0 data 500
+382060 W 6B 02 02 ack
+382080 R 6B 3 ok
+382090 W 6B 04 67 ack
+382110 R 6B 27 ok
+382120 W 6B 04 55 ack
+382140 R 6B 12 ok
+382310 W 62 E4 B8 ack
+382320 R 62 3 ok
+382330 W 62 EC 05 ack
+382340 R 62 9 ok
+382340 # ev 382340 kind 3 arg 0 data 500
+383110 W 6B 02 02 ack
+383130 R 6B 3 ok
+383140 W 6B 04 67 ack
+383160 R 6B 27 ok
+383170 W 6B 04 55 ack
+383190 R 6B 12 ok
+383200 W 44 FD ack
+383220 R 44 6 ok
+383340 W 62 E4 B8 ack
+383350 R 62 3 ok
+383360 W 62 EC 05 ack
+383370 R 62 9 ok
+383370 # ev 383370 kind 3 arg 0 data 500
+384160 W 6B 02 02 ack
+384180 R 6B 3 ok
+384190 W 6B 04 67 ack
+384210 R 6B 27 ok
+384220 W 6B 04 55 ack
+384240 R 6B 12 ok
+384370 W 62 E4 B8 ack
+384380 R 62 3 ok
+384390 W 62 EC 05 ack
+384400 R 62 9 ok
+384400 # ev 384400 kind 3 arg 0 data 500
+385200 W 44 FD ack
+385210 W 6B 02 02 ack
+385220 R 44 6 ok
+385230 R 6B 3 ok
+385240 W 6B 04 67 ack
+385260 R 6B 27 ok
+385270 W 6B 04 55 ack
+385290 R 6B 12 ok
+385400 W 62 E4 B8 ack
+385410 R 62 3 ok
+385420 W 62 EC 05 ack
+385430 R 62 9 ok
+385430 # ev 385430 kind 3 arg 0 data 500
+386260 W 6B 02 02 ack
+386280 R 6B 3 ok
+386290 W 6B 04 67 ack
+386310 R 6B 27 ok
+386320 W 6B 04 55 ack
+386340 R 6B 12 ok
+386430 W 62 E4 B8 ack
+386440 R 62 3 ok
+386450 W 62 EC 05 ack
+386460 R 62 9 ok
+386460 # ev 386460 kind 3 arg 0 data 500
+387200 W 44 FD ack
+387220 R 44 6 ok
+387310 W 6B 02 02 ack
+387330 R 6B 3 ok
+387340 W 6B 04 67 ack
+387360 R 6B 27 ok
+387370 W 6B 04 55 ack
+387390 R 6B 12 ok
+387460 W 62 E4 B8 ack
+387470 R 62 3 ok
+387480 W 62 EC 05 ack
+387490 R 62 9 ok
+387490 # ev 387490 kind 3 arg 0 data 500
+388360 W 6B 02 02 ack
+388380 R 6B 3 ok
+388390 W 6B 04 67 ack
+388410 R 6B 27 ok
+388420 W 6B 04 55 ack
+388440 R 6B 12 ok
+388490 W 62 E4 B8 ack
+388500 R 62 3 ok
+388510 W 62 EC 05 ack
+388520 R 62 9 ok
+388520 # ev 388520 kind 3 arg 0 data 500
+389200 W 44 FD ack
+389220 R 44 6 ok
+389410 W 6B 02 02 ack
+389430 R 6B 3 ok
+389440 W 6B 04 67 ack
+389460 R 6B 27 ok
+389470 W 6B 04 55 ack
+389490 R 6B 12 ok
+389500 W 6B 61 81 ack
+389520 R 6B 12 ok
+389520 W 62 E4 B8 ack
+389530 R 62 3 ok
+389540 W 62 EC 05 ack
+389550 R 62 9 ok
+389550 # ev 389550 kind 3 arg 0 data 500
+390460 W 6B D2 10 ack
+390480 R 6B 6 ok
+390490 W 6B 02 02 ack
+390510 R 6B 3 ok
+390520 W 6B 04 67 ack
+390540 R 6B 27 ok
+390550 W 6B 04 55 ack
+390550 W 62 E4 B8 ack
+390560 R 62 3 ok
+390570 R 6B 12 ok
+390570 W 62 EC 05 ack
+390580 R 62 9 ok
+390580 # ev 390580 kind 3 arg 0 data 500
+391200 W 44 FD ack
+391220 R 44 6 ok
+391540 W 6B 02 02 ack
+391560 R 6B 3 ok
+391570 W 6B 04 67 ack
+391580 W 62 E4 B8 ack
+391590 R 6B 27 ok
+391590 R 62 3 ok
+391600 W 6B 04 55 ack
+391600 W 62 EC 05 ack
+391610 R 62 9 ok
+391610 # ev 391610 kind 3 arg 0 data 500
+391620 R 6B 12 ok
+392590 W 6B 02 02 ack
+392610 R 6B 3 ok
+392610 W 62 E4 B8 ack
+392620 W 6B 04 67 ack
+392620 R 62 3 ok
+392630 W 62 EC 05 ack
+392640 R 6B 27 ok
+392640 R 62 9 ok
+392640 # ev 392640 kind 3 arg 0 data 500
+392650 W 6B 04 55 ack
+392670 R 6B 12 ok
+393200 W 44 FD ack
+393220 R 44 6 ok
+393640 W 6B 02 02 ack
+393640 W 62 E4 B8 ack
+393650 R 62 3 ok
+393660 R 6B 3 ok
+393660 W 62 EC 05 ack
+393670 W 6B 04 67 ack
+393670 R 62 9 ok
+393670 # ev 393670 kind 3 arg 0 data 500
+393690 R 6B 27 ok
+393700 W 6B 04 55 ack
+393720 R 6B 12 ok
+394670 W 62 E4 B8 ack
+394680 R 62 3 ok
+394690 W 6B 02 02 ack
+394690 W 62 EC 05 ack
+394700 R 62 9 ok
+394700 # ev 394700 kind 3 arg 0 data 500
+394710 R 6B 3 ok
+394720 W 6B 04 67 ack
+394740 R 6B 27 ok
+394750 W 6B 04 55 ack
+394770 R 6B 12 ok
+395200 W 44 FD ack
+395220 R 44 6 ok
+395700 W 62 E4 B8 ack
+395710 R 62 3 ok
+395720 W 62 EC 05 ack
+395730 R 62 9 ok
+395730 # ev 395730 kind 3 arg 0 data 500
+395740 W 6B 02 02 ack
+395760 R 6B 3 ok
+395770 W 6B 04 67 ack
+395790 R 6B 27 ok
+395800 W 6B 04 55 ack
+395820 R 6B 12 ok
+396730 W 62 E4 B8 ack
+396740 R 62 3 ok
+396750 W 62 EC 05 ack
+396760 R 62 9 ok
+396760 # ev 396760 kind 3 arg 0 data 500
+396790 W 6B 02 02 ack
+396810 R 6B 3 ok
+396820 W 6B 04 67 ack
+396840 R 6B 27 ok
+396850 W 6B 04 55 ack
+396870 R 6B 12 ok
+397200 W 44 FD ack
+397220 R 44 6 ok
+397760 W 62 E4 B8 ack
+397770 R 62 3 ok
+397780 W 62 EC 05 ack
+397790 R 62 9 ok
+397790 # ev 397790 kind 3 arg 0 data 500
+397840 W 6B 02 02 ack
+397860 R 6B 3 ok
+397870 W 6B 04 67 ack
+397890 R 6B 27 ok
+397900 W 6B 04 55 ack
+397920 R 6B 12 ok
+398790 W 62 E4 B8 ack
+398800 R 62 3 ok
+398810 W 62 EC 05 ack
+398820 R 62 9 ok
+398820 # ev 398820 kind 3 arg 0 data 500
+398890 W 6B 02 02 ack
+398910 R 6B 3 ok
+398920 W 6B 04 67 ack
+398940 R 6B 27 ok
+398950 W 6B 04 55 ack
+398970 R 6B 12 ok
+399200 W 44 FD ack
+399220 R 44 6 ok
+399820 W 62 E4 B8 ack
+399830 R 62 3 ok
+399840 W 62 EC 05 ack
+399850 R 62 9 ok
+399850 # ev 399850 kind 3 arg 0 data 500
+399940 W 6B 02 02 ack
+399960 R 6B 3 ok
+399970 W 6B 04 67 ack
+399990 R 6B 27 ok
+400000 W 6B 04 55 ack
+400020 R 6B 12 ok
+400850 W 62 E4 B8 ack
+400860 R 62 3 ok
+400870 W 62 EC 05 ack
+400880 R 62 9 ok
+400880 # ev 400880 kind 3 arg 0 data 500
+400990 W 6B D2 10 ack
+401010 R 6B 6 ok
+401020 W 6B 02 02 ack
+401040 R 6B 3 ok
+401050 W 6B 04 67 ack
+401070 R 6B 27 ok
+401080 W 6B 04 55 ack
+401100 R 6B 12 ok
+401200 W 44 FD ack
+401220 R 44 6 ok
+401880 W 62 E4 B8 ack
+401890 R 62 3 ok
+401900 W 62 EC 05 ack
+401910 R 62 9 ok
+401910 # ev 401910 kind 3 arg 0 data 500
+402070 W 6B 02 02 ack
+402090 R 6B 3 ok
+402100 W 6B 04 67 ack
+402120 R 6B 27 ok
+402130 W 6B 04 55 ack
+402150 R 6B 12 ok
+402910 W 62 E4 B8 ack
+402920 R 62 3 ok
+402930 W 62 EC 05 ack
+402940 R 62 9 ok
+402940 # ev 402940 kind 3 arg 0 data 500
+403120 W 6B 02 02 ack
+403140 R 6B 3 ok
+403150 W 6B 04 67 ack
+403170 R 6B 27 ok
+403180 W 6B 04 55 ack
+403200 R 6B 12 ok
+403200 W 44 FD ack
+403220 R 44 6 ok
+403940 W 62 E4 B8 ack
+403950 R 62 3 ok
+403960 W 62 EC 05 ack
+403970 R 62 9 ok
+403970 # ev 403970 kind 3 arg 0 data 500
+404170 W 6B 02 02 ack
+404190 R 6B 3 ok
+404200 W 6B 04 67 ack
+404220 R 6B 27 ok
+404230 W 6B 04 55 ack
+404250 R 6B 12 ok
+404970 W 62 E4 B8 ack
+404980 R 62 3 ok
+404990 W 62 EC 05 ack
+405000 R 62 9 ok
+405000 # ev 405000 kind 3 arg 0 data 500
+405200 W 44 FD ack
+405220 W 6B 02 02 ack
+405220 R 44 6 ok
+405240 R 6B 3 ok
+405250 W 6B 04 67 ack
+405270 R 6B 27 ok
+405280 W 6B 04 55 ack
+405300 R 6B 12 ok
+406000 W 62 E4 B8 ack
+406010 R 62 3 ok
+406020 W 62 EC 05 ack
+406030 R 62 9 ok
+406030 # ev 406030 kind 3 arg 0 data 500
+406270 W 6B 02 02 ack
+406290 R 6B 3 ok
+406300 W 6B 04 67 ack
+406320 R 6B 27 ok
+406330 W 6B 04 55 ack
+406350 R 6B 12 ok
+407030 W 62 E4 B8 ack
+407040 R 62 3 ok
+407050 W 62 EC 05 ack
+407060 R 62 9 ok
+407060 # ev 407060 kind 3 arg 0 data 500
+407200 W 44 FD ack
+407220 R 44 6 ok
+407320 W 6B 02 02 ack
+407340 R 6B 3 ok
+407350 W 6B 04 67 ack
+407370 R 6B 27 ok
+407380 W 6B 04 55 ack
+407400 R 6B 12 ok
+408060 W 62 E4 B8 ack
+408070 R 62 3 ok
+408080 W 62 EC 05 ack
+408090 R 62 9 ok
+408090 # ev 408090 kind 3 arg 0 data 500
+408370 W 6B 02 02 ack
+408390 R 6B 3 ok
+408400 W 6B 04 67 ack
+408420 R 6B 27 ok
+408430 W 6B 04 55 ack
+408450 R 6B 12 ok
+409090 W 62 E4 B8 ack
+409100 R 62 3 ok
+409110 W 62 EC 05 ack
+409120 R 62 9 ok
+409120 # ev 409120 kind 3 arg 0 data 500
+409200 W 44 FD ack
+409220 R 44 6 ok
+409420 W 6B 02 02 ack
+409440 R 6B 3 ok
+409450 W 6B 04 67 ack
+409470 R 6B 27 ok
+409480 W 6B 04 55 ack
+409500 R 6B 12 ok
+410120 W 62 E4 B8 ack
+410130 R 62 3 ok
+410140 W 62 EC 05 ack
+410150 R 62 9 ok
+410150 # ev 410150 kind 3 arg 0 data 500
+410470 W 6B 02 02 ack
+410490 R 6B 3 ok
+410500 W 6B 04 67 ack
+410520 R 6B 27 ok
+410530 W 6B 04 55 ack
+410550 R 6B 12 ok
+411150 W 62 E4 B8 ack
+411160 R 62 3 ok
+411170 W 62 EC 05 ack
+411180 R 62 9 ok
+411180 # ev 411180 kind 3 arg 0 data 500
+411200 W 44 FD ack
+411220 R 44 6 ok
+411520 W 6B D2 10 ack
+411540 R 6B 6 ok
+411550 W 6B 02 02 ack
+411570 R 6B 3 ok
+411580 W 6B 04 67 ack
+411600 R 6B 27 ok
+411610 W 6B 04 55 ack
+411630 R 6B 12 ok
+412100 P 44 ack
+412100 P 62 ack
+412100 P 6B ack
+412100 # ev 412100 kind 0 arg 7 data 3
+412180 W 62 E4 B8 ack
+412190 R 62 3 ok
+412200 W 62 EC 05 ack
+412210 R 62 9 ok
+412210 # ev 412210 kind 3 arg 0 data 500
+412600 W 6B 02 02 ack
+412620 R 6B 3 ok
+412630 W 6B 04 67 ack
+412650 R 6B 27 ok
+412660 W 6B 04 55 ack
+412680 R 6B 12 ok
+413200 W 44 FD ack
+413210 W 62 E4 B8 ack
+413220 R 62 3 ok
+413220 R 44 6 ok
+413230 W 62 EC 05 ack
+413240 R 62 9 ok
+413240 # ev 413240 kind 3 arg 0 data 500
+413650 W 6B 02 02 ack
+413670 R 6B 3 ok
+413680 W 6B 04 67 ack
+413700 R 6B 27 ok
+413710 W 6B 04 55 ack
+413730 R 6B 12 ok
+414240 W 62 E4 B8 ack
+414250 R 62 3 ok
+414260 W 62 EC 05 ack
+414270 R 62 9 ok
+414270 # ev 414270 kind 3 arg 0 data 500
+414700 W 6B 02 02 ack
+414720 R 6B 3 ok
+414730 W 6B 04 67 ack
+414750 R 6B 27 ok
+414760 W 6B 04 55 ack
+414780 R 6B 12 ok
+415200 W 44 FD ack
+415220 R 44 6 ok
+415270 W 62 E4 B8 ack
+415280 R 62 3 ok
+415290 W 62 EC 05 ack
+415300 R 62 9 ok
+415300 # ev 415300 kind 3 arg 0 data 500
+415750 W 6B 02 02 ack
+415770 R 6B 3 ok
+415780 W 6B 04 67 ack
+415800 R 6B 27 ok
+415810 W 6B 04 55 ack
+415830 R 6B 12 ok
+416300 W 62 E4 B8 ack
+416310 R 62 3 ok
+416320 W 62 EC 05 ack
+416330 R 62 9 ok
+416330 # ev 416330 kind 3 arg 0 data 500
+416800 W 6B 02 02 ack
+416820 R 6B 3 ok
+416830 W 6B 04 67 ack
+416850 R 6B 27 ok
+416860 W 6B 04 55 ack
+416880 R 6B 12 ok
+417200 W 44 FD ack
+417220 R 44 6 ok
+417330 W 62 E4 B8 ack
+417340 R 62 3 ok
+417350 W 62 EC 05 ack
+417360 R 62 9 ok
+417360 # ev 417360 kind 3 arg 0 data 500
+417850 W 6B 02 02 ack
+417870 R 6B 3 ok
+417880 W 6B 04 67 ack
+417900 R 6B 27 ok
+417910 W 6B 04 55 ack
+417930 R 6B 12 ok
+418360 W 62 E4 B8 ack
+418370 R 62 3 ok
+418380 W 62 EC 05 ack
+418390 R 62 9 ok
+418390 # ev 418390 kind 3 arg 0 data 500
+418900 W 6B 02 02 ack
+418920 R 6B 3 ok
+418930 W 6B 04 67 ack
+418950 R 6B 27 ok
+418960 W 6B 04 55 ack
+418980 R 6B 12 ok
+419200 W 44 FD ack
+419220 R 44 6 ok
+419390 W 62 E4 B8 ack
+419400 R 62 3 ok
+419410 W 62 EC 05 ack
+419420 R 62 9 ok
+419420 # ev 419420 kind 3 arg 0 data 500
+419950 W 6B 02 02 ack
+419970 R 6B 3 ok
+419980 W 6B 04 67 ack
+420000 R 6B 27 ok
+420010 W 6B 04 55 ack
+420030 R 6B 12 ok
+420420 W 62 E4 B8 ack
+420430 R 62 3 ok
+420440 W 62 EC 05 ack
+420450 R 62 9 ok
+420450 # ev 420450 kind 3 arg 0 data 500
+421000 W 6B 02 02 ack
+421020 R 6B 3 ok
+421030 W 6B 04 67 ack
+421050 R 6B 27 ok
+421060 W 6B 04 55 ack
+421080 R 6B 12 ok
+421200 W 44 FD ack
+421220 R 44 6 ok
+421450 W 62 E4 B8 ack
+421460 R 62 3 ok
+421470 W 62 EC 05 ack
+421480 R 62 9 ok
+421480 # ev 421480 kind 3 arg 0 data 500
+422050 W 6B D2 10 ack
+422070 R 6B 6 ok
+422080 W 6B 02 02 ack
+422100 R 6B 3 ok
+422110 W 6B 04 67 ack
+422130 R 6B 27 ok
+422140 W 6B 04 55 ack
+422160 R 6B 12 ok
+422480 W 62 E4 B8 ack
+422490 R 62 3 ok
+422500 W 62 EC 05 ack
+422510 R 62 9 ok
+422510 # ev 422510 kind 3 arg 0 data 500
+423130 W 6B 02 02 ack
+423150 R 6B 3 ok
+423160 W 6B 04 67 ack
+423180 R 6B 27 ok
+423190 W 6B 04 55 ack
+423200 W 44 FD ack
+423210 R 6B 12 ok
+423220 R 44 6 ok
+423510 W 62 E4 B8 ack
+423520 R 62 3 ok
+423530 W 62 EC 05 ack
+423540 R 62 9 ok
+423540 # ev 423540 kind 3 arg 0 data 500
+424180 W 6B 02 02 ack
+424200 R 6B 3 ok
+424210 W 6B 04 67 ack
+424230 R 6B 27 ok
+424240 W 6B 04 55 ack
+424260 R 6B 12 ok
+424540 W 62 E4 B8 ack
+424550 R 62 3 ok
+424560 W 62 EC 05 ack
+424570 R 62 9 ok
+424570 # ev 424570 kind 3 arg 0 data 500
+425200 W 44 FD ack
+425220 R 44 6 ok
+425230 W 6B 02 02 ack
+425250 R 6B 3 ok
+425260 W 6B 04 67 ack
+425280 R 6B 27 ok
+425290 W 6B 04 55 ack
+425310 R 6B 12 ok
+425570 W 62 E4 B8 ack
+425580 R 62 3 ok
+425590 W 62 EC 05 ack
+425600 R 62 9 ok
+425600 # ev 425600 kind 3 arg 0 data 500
+426280 W 6B 02 02 ack
+426300 R 6B 3 ok
+426310 W 6B 04 67 ack
+426330 R 6B 27 ok
+426340 W 6B 04 55 ack
+426360 R 6B 12 ok
+426600 W 62 E4 B8 ack
+426610 R 62 3 ok
+426620 W 62 EC 05 ack
+426630 R 62 9 ok
+426630 # ev 426630 kind 3 arg 0 data 500
+427200 W 44 FD ack
+427220 R 44 6 ok
+427330 W 6B 02 02 ack
+427350 R 6B 3 ok
+427360 W 6B 04 67 ack
+427380 R 6B 27 ok
+427390 W 6B 04 55 ack
+427410 R 6B 12 ok
+427630 W 62 E4 B8 ack
+427640 R 62 3 ok
+427650 W 62 EC 05 ack
+427660 R 62 9 ok
+427660 # ev 427660 kind 3 arg 0 data 500
+428380 W 6B 02 02 ack
+428400 R 6B 3 ok
+428410 W 6B 04 67 ack
+428430 R 6B 27 ok
+428440 W 6B 04 55 ack
+428460 R 6B 12 ok
+428660 W 62 E4 B8 ack
+428670 R 62 3 ok
+428680 W 62 EC 05 ack
+428690 R 62 9 ok
+428690 # ev 428690 kind 3 arg 0 data 500
+429200 W 44 FD ack
+429220 R 44 6 ok
+429430 W 6B 02 02 ack
+429450 R 6B 3 ok
+429460 W 6B 04 67 ack
+429480 R 6B 27 ok
+429490 W 6B 04 55 ack
+429510 R 6B 12 ok
+429690 W 62 E4 B8 ack
+429700 R 62 3 ok
+429710 W 62 EC 05 ack
+429720 R 62 9 ok
+429720 # ev 429720 kind 3 arg 0 data 500
+430480 W 6B 02 02 ack
+430500 R 6B 3 ok
+430510 W 6B 04 67 ack
+430530 R 6B 27 ok
+430540 W 6B 04 55 ack
+430560 R 6B 12 ok
+430720 W 62 E4 B8 ack
+430730 R 62 3 ok
+430740 W 62 EC 05 ack
+430750 R 62 9 ok
+430750 # ev 430750 kind 3 arg 0 data 500
+431200 W 44 FD ack
+431220 R 44 6 ok
+431530 W 6B 02 02 ack
+431550 R 6B 3 ok
+431560 W 6B 04 67 ack
+431580 R 6B 27 ok
+431590 W 6B 04 55 ack
+431610 R 6B 12 ok
+431750 W 62 E4 B8 ack
+431760 R 62 3 ok
+431770 W 62 EC 05 ack
+431780 R 62 9 ok
+431780 # ev 431780 kind 3 arg 0 data 500
+432580 W 6B D2 10 ack
+432600 R 6B 6 ok
+432610 W 6B 02 02 ack
+432630 R 6B 3 ok
+432640 W 6B 04 67 ack
+432660 R 6B 27 ok
+432670 W 6B 04 55 ack
+432690 R 6B 12 ok
+432780 W 62 E4 B8 ack
+432790 R 62 3 ok
+432800 W 62 EC 05 ack
+432810 R 62 9 ok
+432810 # ev 432810 kind 3 arg 0 data 500
+433200 W 44 FD ack
+433220 R 44 6 ok
+433660 W 6B 02 02 ack
+433680 R 6B 3 ok
+433690 W 6B 04 67 ack
+433710 R 6B 27 ok
+433720 W 6B 04 55 ack
+433740 R 6B 12 ok
+433810 W 62 E4 B8 ack
+433820 R 62 3 ok
+433830 W 62 EC 05 ack
+433840 R 62 9 ok
+433840 # ev 433840 kind 3 arg 0 data 500
+434710 W 6B 02 02 ack
+434730 R 6B 3 ok
+434740 W 6B 04 67 ack
+434760 R 6B 27 ok
+434770 W 6B 04 55 ack
+434790 R 6B 12 ok
+434840 W 62 E4 B8 ack
+434850 R 62 3 ok
+434860 W 62 EC 05 ack
+434870 R 62 9 ok
+434870 # ev 434870 kind 3 arg 0 data 500
+435200 W 44 FD ack
+435220 R 44 6 ok
+435760 W 6B 02 02 ack
+435780 R 6B 3 ok
+435790 W 6B 04 67 ack
+435810 R 6B 27 ok
+435820 W 6B 04 55 ack
+435840 R 6B 12 ok
+435870 W 62 E4 B8 ack
+435880 R 62 3 ok
+435890 W 62 EC 05 ack
+435900 R 62 9 ok
+435900 # ev 435900 kind 3 arg 0 data 500
+436810 W 6B 02 02 ack
+436830 R 6B 3 ok
+436840 W 6B 04 67 ack
+436860 R 6B 27 ok
+436870 W 6B 04 55 ack
+436890 R 6B 12 ok
+436900 W 62 E4 B8 ack
+436910 R 62 3 ok
+436920 W 62 EC 05 ack
+436930 R 62 9 ok
+436930 # ev 436930 kind 3 arg 0 data 500
+437200 W 44 FD ack
+437220 R 44 6 ok
+437860 W 6B 02 02 ack
+437880 R 6B 3 ok
+437890 W 6B 04 67 ack
+437910 R 6B 27 ok
+437920 W 6B 04 55 ack
+437930 W 62 E4 B8 ack
+437940 R 6B 12 ok
+437940 R 62 3 ok
+437950 W 62 EC 05 ack
+437960 R 62 9 ok
+437960 # ev 437960 kind 3 arg 0 data 500
+438910 W 6B 02 02 ack
+438930 R 6B 3 ok
+438940 W 6B 04 67 ack
+438960 R 6B 27 ok
+438960 W 62 E4 B8 ack
+438970 W 6B 04 55 ack
+438970 R 62 3 ok
+438980 W 62 EC 05 ack
+438990 R 6B 12 ok
+438990 R 62 9 ok
+438990 # ev 438990 kind 3 arg 0 data 500
+439200 W 44 FD ack
+439220 R 44 6 ok
+439960 W 6B 02 02 ack
+439980 R 6B 3 ok
+439990 W 6B 04 67 ack
+439990 W 62 E4 B8 ack
+440000 R 62 3 ok
+440010 R 6B 27 ok
+440010 W 62 EC 05 ack
+440020 W 6B 04 55 ack
+440020 R 62 9 ok
+440020 # ev 440020 kind 3 arg 0 data 500
+440040 R 6B 12 ok
+441010 W 6B 02 02 ack
+441020 W 62 E4 B8 ack
+441030 R 6B 3 ok
+441030 R 62 3 ok
+441040 W 6B 04 67 ack
+441040 W 62 EC 05 ack
+441050 R 62 9 ok
+441050 # ev 441050 kind 3 arg 0 data 500
+441060 R 6B 27 ok
+441070 W 6B 04 55 ack
+441090 R 6B 12 ok
+441200 W 44 FD ack
+441220 R 44 6 ok
+442050 W 62 E4 B8 ack
+442060 W 6B 02 02 ack
+442060 R 62 3 ok
+442070 W 62 EC 05 ack
+442080 R 6B 3 ok
+442080 R 62 9 ok
+442080 # ev 442080 kind 3 arg 0 data 500
+442090 W 6B 04 67 ack
+442110 R 6B 27 ok
+442120 W 6B 04 55 ack
+442140 R 6B 12 ok
+443080 W 62 E4 B8 ack
+443090 R 62 3 ok
+443100 W 62 EC 05 ack
+443110 W 6B D2 10 ack
+443110 R 62 9 ok
+443110 # ev 443110 kind 3 arg 0 data 500
+443130 R 6B 6 ok
+443140 W 6B 02 02 ack
+443160 R 6B 3 ok
+443170 W 6B 04 67 ack
+443190 R 6B 27 ok
+443200 W 6B 04 55 ack
+443200 W 44 FD ack
+443220 R 6B 12 ok
+443220 R 44 6 ok
+444110 W 62 E4 B8 ack
+444120 R 62 3 ok
+444130 W 62 EC 05 ack
+444140 R 62 9 ok
+444140 # ev 444140 kind 3 arg 0 data 500
+444190 W 6B 02 02 ack
+444210 R 6B 3 ok
+444220 W 6B 04 67 ack
+444240 R 6B 27 ok
+444250 W 6B 04 55 ack
+444270 R 6B 12 ok
+445140 W 62 E4 B8 ack
+445150 R 62 3 ok
+445160 W 62 EC 05 ack
+445170 R 62 9 ok
+445170 # ev 445170 kind 3 arg 0 data 500
+445200 W 44 FD ack
+445220 R 44 6 ok
+445240 W 6B 02 02 ack
+445260 R 6B 3 ok
+445270 W 6B 04 67 ack
+445290 R 6B 27 ok
+445300 W 6B 04 55 ack
+445320 R 6B 12 ok
+446170 W 62 E4 B8 ack
+446180 R 62 3 ok
+446190 W 62 EC 05 ack
+446200 R 62 9 ok
+446200 # ev 446200 kind 3 arg 0 data 500
+446290 W 6B 02 02 ack
+446310 R 6B 3 ok
+446320 W 6B 04 67 ack
+446340 R 6B 27 ok
+446350 W 6B 04 55 ack
+446370 R 6B 12 ok
+447200 W 62 E4 B8 ack
+447200 W 44 FD ack
+447210 R 62 3 ok
+447220 W 62 EC 05 ack
+447220 R 44 6 ok
+447230 R 62 9 ok
+447230 # ev 447230 kind 3 arg 0 data 500
+447340 W 6B 02 02 ack
+447360 R 6B 3 ok
+447370 W 6B 04 67 ack
+447390 R 6B 27 ok
+447400 W 6B 04 55 ack
+447420 R 6B 12 ok
+448230 W 62 E4 B8 ack
+448240 R 62 3 ok
+448250 W 62 EC 05 ack
+448260 R 62 9 ok
+448260 # ev 448260 kind 3 arg 0 data 500
+448390 W 6B 02 02 ack
+448410 R 6B 3 ok
+448420 W 6B 04 67 ack
+448440 R 6B 27 ok
+448450 W 6B 04 55 ack
+448470 R 6B 12 ok
+449200 W 44 FD ack
+449220 R 44 6 ok
+449260 W 62 E4 B8 ack
+449270 R 62 3 ok
+449280 W 62 EC 05 ack
+449290 R 62 9 ok
+449290 # ev 449290 kind 3 arg 0 data 500
+449440 W 6B 02 02 ack
+449460 R 6B 3 ok
+449470 W 6B 04 67 ack
+449490 R 6B 27 ok
+449500 W 6B 04 55 ack
+449520 R 6B 12 ok
+449530 W 6B 61 81 ack
+449550 R 6B 12 ok
+450290 W 62 E4 B8 ack
+450300 R 62 3 ok
+450310 W 62 EC 05 ack
+450320 R 62 9 ok
+450320 # ev 450320 kind 3 arg 0 data 500
+450490 W 6B 02 02 ack
+450510 R 6B 3 ok
+450520 W 6B 04 67 ack
+450540 R 6B 27 ok
+450550 W 6B 04 55 ack
+450570 R 6B 12 ok
+451200 W 44 FD ack
+451220 R 44 6 ok
+451320 W 62 E4 B8 ack
+451330 R 62 3 ok
+451340 W 62 EC 05 ack
+451350 R 62 9 ok
+451350 # ev 451350 kind 3 arg 0 data 500
+451540 W 6B 02 02 ack
+451560 R 6B 3 ok
+451570 W 6B 04 67 ack
+451590 R 6B 27 ok
+451600 W 6B 04 55 ack
+451620 R 6B 12 ok
+452350 W 62 E4 B8 ack
+452360 R 62 3 ok
+452370 W 62 EC 05 ack
+452380 R 62 9 ok
+452380 # ev 452380 kind 3 arg 0 data 500
+452590 W 6B 02 02 ack
+452610 R 6B 3 ok
+452620 W 6B 04 67 ack
+452640 R 6B 27 ok
+452650 W 6B 04 55 ack
+452670 R 6B 12 ok
+453200 W 44 FD ack
+453220 R 44 6 ok
+453380 W 62 E4 B8 ack
+453390 R 62 3 ok
+453400 W 62 EC 05 ack
+453410 R 62 9 ok
+453410 # ev 453410 kind 3 arg 0 data 500
+453640 W 6B D2 10 ack
+453660 R 6B 6 ok
+453670 W 6B 02 02 ack
+453690 R 6B 3 ok
+453700 W 6B 04 67 ack
+453720 R 6B 27 ok
+453730 W 6B 04 55 ack
+453750 R 6B 12 ok
+454410 W 62 E4 B8 ack
+454420 R 62 3 ok
+454430 W 62 EC 05 ack
+454440 R 62 9 ok
+454440 # ev 454440 kind 3 arg 0 data 500
+454720 W 6B 02 02 ack
+454740 R 6B 3 ok
+454750 W 6B 04 67 ack
+454770 R 6B 27 ok
+454780 W 6B 04 55 ack
+454800 R 6B 12 ok
+455200 W 44 FD ack
+455220 R 44 6 ok
+455440 W 62 E4 B8 ack
+455450 R 62 3 ok
+455460 W 62 EC 05 ack
+455470 R 62 9 ok
+455470 # ev 455470 kind 3 arg 0 data 500
+455770 W 6B 02 02 ack
+455790 R 6B 3 ok
+455800 W 6B 04 67 ack
+455820 R 6B 27 ok
+455830 W 6B 04 55 ack
+455850 R 6B 12 ok
+456470 W 62 E4 B8 ack
+456480 R 62 3 ok
+456490 W 62 EC 05 ack
+456500 R 62 9 ok
+456500 # ev 456500 kind 3 arg 0 data 500
+456820 W 6B 02 02 ack
+456840 R 6B 3 ok
+456850 W 6B 04 67 ack
+456870 R 6B 27 ok
+456880 W 6B 04 55 ack
+456900 R 6B 12 ok
+457200 W 44 FD ack
+457220 R 44 6 ok
+457500 W 62 E4 B8 ack
+457510 R 62 3 ok
+457520 W 62 EC 05 ack
+457530 R 62 9 ok
+457530 # ev 457530 kind 3 arg 0 data 500
+457870 W 6B 02 02 ack
+457890 R 6B 3 ok
+457900 W 6B 04 67 ack
+457920 R 6B 27 ok
+457930 W 6B 04 55 ack
+457950 R 6B 12 ok
+458530 W 62 E4 B8 ack
+458540 R 62 3 ok
+458550 W 62 EC 05 ack
+458560 R 62 9 ok
+458560 # ev 458560 kind 3 arg 0 data 500
+458920 W 6B 02 02 ack
+458940 R 6B 3 ok
+458950 W 6B 04 67 ack
+458970 R 6B 27 ok
+458980 W 6B 04 55 ack
+459000 R 6B 12 ok
+459200 W 44 FD ack
+459220 R 44 6 ok
+459560 W 62 E4 B8 ack
+459570 R 62 3 ok
+459580 W 62 EC 05 ack
+459590 R 62 9 ok
+459590 # ev 459590 kind 3 arg 0 data 500
+459970 W 6B 02 02 ack
+459990 R 6B 3 ok
+460000 W 6B 04 67 ack
+460020 R 6B 27 ok
+460030 W 6B 04 55 ack
+460050 R 6B 12 ok
+460590 W 62 E4 B8 ack
+460600 R 62 3 ok
+460610 W 62 EC 05 ack
+460620 R 62 9 ok
+460620 # ev 460620 kind 3 arg 0 data 500
+461020 W 6B 02 02 ack
+461040 R 6B 3 ok
+461050 W 6B 04 67 ack
+461070 R 6B 27 ok
+461080 W 6B 04 55 ack
+461100 R 6B 12 ok
+461200 W 44 FD ack
+461220 R 44 6 ok
+461620 W 62 E4 B8 ack
+461630 R 62 3 ok
+461640 W 62 EC 05 ack
+461650 R 62 9 ok
+461650 # ev 461650 kind 3 arg 0 data 500
+462070 W 6B 02 02 ack
+462090 R 6B 3 ok
+462100 W 6B 04 67 ack
+462120 R 6B 27 ok
+462130 W 6B 04 55 ack
+462150 R 6B 12 ok
+462650 W 62 E4 B8 ack
+462660 R 62 3 ok
+462670 W 62 EC 05 ack
+462680 R 62 9 ok
+462680 # ev 462680 kind 3 arg 0 data 500
+463120 W 6B 02 02 ack
+463140 R 6B 3 ok
+463150 W 6B 04 67 ack
+463170 R 6B 27 ok
+463180 W 6B 04 55 ack
+463200 R 6B 12 ok
+463200 W 44 FD ack
+463220 R 44 6 ok
+463680 W 62 E4 B8 ack
+463690 R 62 3 ok
+463700 W 62 EC 05 ack
+463710 R 62 9 ok
+463710 # ev 463710 kind 3 arg 0 data 500
+464170 W 6B D2 10 ack
+464190 R 6B 6 ok
+464200 W 6B 02 02 ack
+464220 R 6B 3 ok
+464230 W 6B 04 67 ack
+464250 R 6B 27 ok
+464260 W 6B 04 55 ack
+464280 R 6B 12 ok
+464710 W 62 E4 B8 ack
+464720 R 62 3 ok
+464730 W 62 EC 05 ack
+464740 R 62 9 ok
+464740 # ev 464740 kind 3 arg 0 data 500
+465200 W 44 FD ack
+465220 R 44 6 ok
+465250 W 6B 02 02 ack
+465270 R 6B 3 ok
+465280 W 6B 04 67 ack
+465300 R 6B 27 ok
+465310 W 6B 04 55 ack
+465330 R 6B 12 ok
+465740 W 62 E4 B8 ack
+465750 R 62 3 ok
+465760 W 62 EC 05 ack
+465770 R 62 9 ok
+465770 # ev 465770 kind 3 arg 0 data 500
+466300 W 6B 02 02 ack
+466320 R 6B 3 ok
+466330 W 6B 04 67 ack
+466350 R 6B 27 ok
+466360 W 6B 04 55 ack
+466380 R 6B 12 ok
+466770 W 62 E4 B8 ack
+466780 R 62 3 ok
+466790 W 62 EC 05 ack
+466800 R 62 9 ok
+466800 # ev 466800 kind 3 arg 0 data 500
+467200 W 44 FD ack
+467220 R 44 6 ok
+467350 W 6B 02 02 ack
+467370 R 6B 3 ok
+467380 W 6B 04 67 ack
+467400 R 6B 27 ok
+467410 W 6B 04 55 ack
+467430 R 6B 12 ok
+467800 W 62 E4 B8 ack
+467810 R 62 3 ok
+467820 W 62 EC 05 ack
+467830 R 62 9 ok
+467830 # ev 467830 kind 3 arg 0 data 500
+468400 W 6B 02 02 ack
+468420 R 6B 3 ok
+468430 W 6B 04 67 ack
+468450 R 6B 27 ok
+468460 W 6B 04 55 ack
+468480 R 6B 12 ok
+468830 W 62 E4 B8 ack
+468840 R 62 3 ok
+468850 W 62 EC 05 ack
+468860 R 62 9 ok
+468860 # ev 468860 kind 3 arg 0 data 500
+469200 W 44 FD ack
+469220 R 44 6 ok
+469450 W 6B 02 02 ack
+469470 R 6B 3 ok
+469480 W 6B 04 67 ack
+469500 R 6B 27 ok
+469510 W 6B 04 55 ack
+469530 R 6B 12 ok
+469860 W 62 E4 B8 ack
+469870 R 62 3 ok
+469880 W 62 EC 05 ack
+469890 R 62 9 ok
+469890 # ev 469890 kind 3 arg 0 data 500
+470500 W 6B 02 02 ack
+470520 R 6B 3 ok
+470530 W 6B 04 67 ack
+470550 R 6B 27 ok
+470560 W 6B 04 55 ack
+470580 R 6B 12 ok
+470890 W 62 E4 B8 ack
+470900 R 62 3 ok
+470910 W 62 EC 05 ack
+470920 R 62 9 ok
+470920 # ev 470920 kind 3 arg 0 data 500
+471200 W 44 FD ack
+471220 R 44 6 ok
+471550 W 6B 02 02 ack
+471570 R 6B 3 ok
+471580 W 6B 04 67 ack
+471600 R 6B 27 ok
+471610 W 6B 04 55 ack
+471630 R 6B 12 ok
+471920 W 62 E4 B8 ack
+471930 R 62 3 ok
+471940 W 62 EC 05 ack
+471950 R 62 9 ok
+471950 # ev 471950 kind 3 arg 0 data 500
+472100 P 44 ack
+472100 P 62 ack
+472100 P 6B ack
+472100 # ev 472100 kind 0 arg 7 data 3
+472600 W 6B 02 02 ack
+472620 R 6B 3 ok
+472630 W 6B 04 67 ack
+472650 R 6B 27 ok
+472660 W 6B 04 55 ack
+472680 R 6B 12 ok
+472950 W 62 E4 B8 ack
+472960 R 62 3 ok
+472970 W 62 EC 05 ack
+472980 R 62 9 ok
+472980 # ev 472980 kind 3 arg 0 data 500
+473200 W 44 FD ack
+473220 R 44 6 ok
+473650 W 6B 02 02 ack
+473670 R 6B 3 ok
+473680 W 6B 04 67 ack
+473700 R 6B 27 ok
+473710 W 6B 04 55 ack
+473730 R 6B 12 ok
+473980 W 62 E4 B8 ack
+473990 R 62 3 ok
+474000 W 62 EC 05 ack
+474010 R 62 9 ok
+474010 # ev 474010 kind 3 arg 0 data 500
+474700 W 6B D2 10 ack
+474720 R 6B 6 ok
+474730 W 6B 02 02 ack
+474750 R 6B 3 ok
+474760 W 6B 04 67 ack
+474780 R 6B 27 ok
+474790 W 6B 04 55 ack
+474810 R 6B 12 ok
+475010 W 62 E4 B8 ack
+475020 R 62 3 ok
+475030 W 62 EC 05 ack
+475040 R 62 9 ok
+475040 # ev 475040 kind 3 arg 0 data 500
+475200 W 44 FD ack
+475220 R 44 6 ok
+475780 W 6B 02 02 ack
+475800 R 6B 3 ok
+475810 W 6B 04 67 ack
+475830 R 6B 27 ok
+475840 W 6B 04 55 ack
+475860 R 6B 12 ok
+476040 W 62 E4 B8 ack
+476050 R 62 3 ok
+476060 W 62 EC 05 ack
+476070 R 62 9 ok
+476070 # ev 476070 kind 3 arg 0 data 500
+476830 W 6B 02 02 ack
+476850 R 6B 3 ok
+476860 W 6B 04 67 ack
+476880 R 6B 27 ok
+476890 W 6B 04 55 ack
+476910 R 6B 12 ok
+477070 W 62 E4 B8 ack
+477080 R 62 3 ok
+477090 W 62 EC 05 ack
+477100 R 62 9 ok
+477100 # ev 477100 kind 3 arg 0 data 500
+477200 W 44 FD ack
+477220 R 44 6 ok
+477880 W 6B 02 02 ack
+477900 R 6B 3 ok
+477910 W 6B 04 67 ack
+477930 R 6B 27 ok
+477940 W 6B 04 55 ack
+477960 R 6B 12 ok
+478100 W 62 E4 B8 ack
+478110 R 62 3 ok
+478120 W 62 EC 05 ack
+478130 R 62 9 ok
+478130 # ev 478130 kind 3 arg 0 data 500
+478930 W 6B 02 02 ack
+478950 R 6B 3 ok
+478960 W 6B 04 67 ack
+478980 R 6B 27 ok
+478990 W 6B 04 55 ack
+479010 R 6B 12 ok
+479130 W 62 E4 B8 ack
+479140 R 62 3 ok
+479150 W 62 EC 05 ack
+479160 R 62 9 ok
+479160 # ev 479160 kind 3 arg 0 data 500
+479200 W 44 FD ack
+479220 R 44 6 ok
+479980 W 6B 02 02 ack
+480000 R 6B 3 ok
+480010 W 6B 04 67 ack
+480030 R 6B 27 ok
+480040 W 6B 04 55 ack
+480060 R 6B 12 ok
+480160 W 62 E4 B8 ack
+480170 R 62 3 ok
+480180 W 62 EC 05 ack
+480190 R 62 9 ok
+480190 # ev 480190 kind 3 arg 0 data 500
+481030 W 6B 02 02 ack
+481050 R 6B 3 ok
+481060 W 6B 04 67 ack
+481080 R 6B 27 ok
+481090 W 6B 04 55 ack
+481110 R 6B 12 ok
+481190 W 62 E4 B8 ack
+481200 R 62 3 ok
+481200 W 44 FD ack
+481210 W 62 EC 05 ack
+481220 R 62 9 ok
+481220 R 44 6 ok
+481220 # ev 481220 kind 3 arg 0 data 500
+482080 W 6B 02 02 ack
+482100 R 6B 3 ok
+482110 W 6B 04 67 ack
+482130 R 6B 27 ok
+482140 W 6B 04 55 ack
+482160 R 6B 12 ok
+482220 W 62 E4 B8 ack
+482230 R 62 3 ok
+482240 W 62 EC 05 ack
+482250 R 62 9 ok
+482250 # ev 482250 kind 3 arg 0 data 500
+483130 W 6B 02 02 ack
+483150 R 6B 3 ok
+483160 W 6B 04 67 ack
+483180 R 6B 27 ok
+483190 W 6B 04 55 ack
+483200 W 44 FD ack
+483210 R 6B 12 ok
+483220 R 44 6 ok
+483250 W 62 E4 B8 ack
+483260 R 62 3 ok
+483270 W 62 EC 05 ack
+483280 R 62 9 ok
+483280 # ev 483280 kind 3 arg 0 data 500
+484180 W 6B 02 02 ack
+484200 R 6B 3 ok
+484210 W 6B 04 67 ack
+484230 R 6B 27 ok
+484240 W 6B 04 55 ack
+484260 R 6B 12 ok
+484280 W 62 E4 B8 ack
+484290 R 62 3 ok
+484300 W 62 EC 05 ack
+484310 R 62 9 ok
+484310 # ev 484310 kind 3 arg 0 data 500
+485200 W 44 FD ack
+485220 R 44 6 ok
+485230 W 6B D2 10 ack
+485250 R 6B 6 ok
+485260 W 6B 02 02 ack
+485280 R 6B 3 ok
+485290 W 6B 04 67 ack
+485310 R 6B 27 ok
+485310 W 62 E4 B8 ack
+485320 W 6B 04 55 ack
+485320 R 62 3 ok
+485330 W 62 EC 05 ack
+485340 R 6B 12 ok
+485340 R 62 9 ok
+485340 # ev 485340 kind 3 arg 0 data 500
+486310 W 6B 02 02 ack
+486330 R 6B 3 ok
+486340 W 6B 04 67 ack
+486340 W 62 E4 B8 ack
+486350 R 62 3 ok
+486360 R 6B 27 ok
+486360 W 62 EC 05 ack
+486370 W 6B 04 55 ack
+486370 R 62 9 ok
+486370 # ev 486370 kind 3 arg 0 data 500
+486390 R 6B 12 ok
+487200 W 44 FD ack
+487220 R 44 6 ok
+487360 W 6B 02 02 ack
+487370 W 62 E4 B8 ack
+487380 R 6B 3 ok
+487380 R 62 3 ok
+487390 W 6B 04 67 ack
+487390 W 62 EC 05 ack
+487400 R 62 9 ok
+487400 # ev 487400 kind 3 arg 0 data 500
+487410 R 6B 27 ok
+487420 W 6B 04 55 ack
+487440 R 6B 12 ok
+488400 W 62 E4 B8 ack
+488410 W 6B 02 02 ack
+488410 R 62 3 ok
+488420 W 62 EC 05 ack
+488430 R 6B 3 ok
+488430 R 62 9 ok
+488430 # ev 488430 kind 3 arg 0 data 500
+488440 W 6B 04 67 ack
+488460 R 6B 27 ok
+488470 W 6B 04 55 ack
+488490 R 6B 12 ok
+489200 W 44 FD ack
+489220 R 44 6 ok
+489430 W 62 E4 B8 ack
+489440 R 62 3 ok
+489450 W 62 EC 05 ack
+489460 W 6B 02 02 ack
+489460 R 62 9 ok
+489460 # ev 489460 kind 3 arg 0 data 500
+489480 R 6B 3 ok
+489490 W 6B 04 67 ack
+489510 R 6B 27 ok
+489520 W 6B 04 55 ack
+489540 R 6B 12 ok
+490460 W 62 E4 B8 ack
+490470 R 62 3 ok
+490480 W 62 EC 05 ack
+490490 R 62 9 ok
+490490 # ev 490490 kind 3 arg 0 data 500
+490510 W 6B 02 02 ack
+490530 R 6B 3 ok
+490540 W 6B 04 67 ack
+490560 R 6B 27 ok
+490570 W 6B 04 55 ack
+490590 R 6B 12 ok
+491200 W 44 FD ack
+491220 R 44 6 ok
+491490 W 62 E4 B8 ack
+491500 R 62 3 ok
+491510 W 62 EC 05 ack
+491520 R 62 9 ok
+491520 # ev 491520 kind 3 arg 0 data 500
+491560 W 6B 02 02 ack
+491580 R 6B 3 ok
+491590 W 6B 04 67 ack
+491610 R 6B 27 ok
+491620 W 6B 04 55 ack
+491640 R 6B 12 ok
+492520 W 62 E4 B8 ack
+492530 R 62 3 ok
+492540 W 62 EC 05 ack
+492550 R 62 9 ok
+492550 # ev 492550 kind 3 arg 0 data 500
+492610 W 6B 02 02 ack
+492630 R 6B 3 ok
+492640 W 6B 04 67 ack
+492660 R 6B 27 ok
+492670 W 6B 04 55 ack
+492690 R 6B 12 ok
+493200 W 44 FD ack
+493220 R 44 6 ok
+493550 W 62 E4 B8 ack
+493560 R 62 3 ok
+493570 W 62 EC 05 ack
+493580 R 62 9 ok
+493580 # ev 493580 kind 3 arg 0 data 500
+493660 W 6B 02 02 ack
+493680 R 6B 3 ok
+493690 W 6B 04 67 ack
+493710 R 6B 27 ok
+493720 W 6B 04 55 ack
+493740 R 6B 12 ok
+494580 W 62 E4 B8 ack
+494590 R 62 3 ok
+494600 W 62 EC 05 ack
+494610 R 62 9 ok
+494610 # ev 494610 kind 3 arg 0 data 500
+494710 W 6B 02 02 ack
+494730 R 6B 3 ok
+494740 W 6B 04 67 ack
+494760 R 6B 27 ok
+494770 W 6B 04 55 ack
+494790 R 6B 12 ok
+495200 W 44 FD ack
+495220 R 44 6 ok
+495610 W 62 E4 B8 ack
+495620 R 62 3 ok
+495630 W 62 EC 05 ack
+495640 R 62 9 ok
+495640 # ev 495640 kind 3 arg 0 data 500
+495760 W 6B D2 10 ack
+495780 R 6B 6 ok
+495790 W 6B 02 02 ack
+495810 R 6B 3 ok
+495820 W 6B 04 67 ack
+495840 R 6B 27 ok
+495850 W 6B 04 55 ack
+495870 R 6B 12 ok
+496640 W 62 E4 B8 ack
+496650 R 62 3 ok
+496660 W 62 EC 05 ack
+496670 R 62 9 ok
+496670 # ev 496670 kind 3 arg 0 data 500
+496840 W 6B 02 02 ack
+496860 R 6B 3 ok
+496870 W 6B 04 67 ack
+496890 R 6B 27 ok
+496900 W 6B 04 55 ack
+496920 R 6B 12 ok
+497200 W 44 FD ack
+497220 R 44 6 ok
+497670 W 62 E4 B8 ack
+497680 R 62 3 ok
+497690 W 62 EC 05 ack
+497700 R 62 9 ok
+497700 # ev 497700 kind 3 arg 0 data 500
+497890 W 6B 02 02 ack
+497910 R 6B 3 ok
+497920 W 6B 04 67 ack
+497940 R 6B 27 ok
+497950 W 6B 04 55 ack
+497970 R 6B 12 ok
+498700 W 62 E4 B8 ack
+498710 R 62 3 ok
+498720 W 62 EC 05 ack
+498730 R 62 9 ok
+498730 # ev 498730 kind 3 arg 0 data 500
+498940 W 6B 02 02 ack
+498960 R 6B 3 ok
+498970 W 6B 04 67 ack
+498990 R 6B 27 ok
+499000 W 6B 04 55 ack
+499020 R 6B 12 ok
+499200 W 44 FD ack
+499220 R 44 6 ok
+499730 W 62 E4 B8 ack
+499740 R 62 3 ok
+499750 W 62 EC 05 ack
+499760 R 62 9 ok
+499760 # ev 499760 kind 3 arg 0 data 500
+499990 W 6B 02 02 ack
+500010 R 6B 3 ok
+500020 W 6B 04 67 ack
+500040 R 6B 27 ok
+500050 W 6B 04 55 ack
+500070 R 6B 12 ok
+500760 W 62 E4 B8 ack
+500770 R 62 3 ok
+500780 W 62 EC 05 ack
+500790 R 62 9 ok
+500790 # ev 500790 kind 3 arg 0 data 500
+501040 W 6B 02 02 ack
+501060 R 6B 3 ok
+501070 W 6B 04 67 ack
+501090 R 6B 27 ok
+501100 W 6B 04 55 ack
+501120 R 6B 12 ok
+501200 W 44 FD ack
+501220 R 44 6 ok
+501790 W 62 E4 B8 ack
+501800 R 62 3 ok
+501810 W 62 EC 05 ack
+501820 R 62 9 ok
+501820 # ev 501820 kind 3 arg 0 data 500
+502090 W 6B 02 02 ack
+502110 R 6B 3 ok
+502120 W 6B 04 67 ack
+502140 R 6B 27 ok
+502150 W 6B 04 55 ack
+502170 R 6B 12 ok
+502820 W 62 E4 B8 ack
+502830 R 62 3 ok
+502840 W 62 EC 05 ack
+502850 R 62 9 ok
+502850 # ev 502850 kind 3 arg 0 data 500
+503140 W 6B 02 02 ack
+503160 R 6B 3 ok
+503170 W 6B 04 67 ack
+503190 R 6B 27 ok
+503200 W 6B 04 55 ack
+503200 W 44 FD ack
+503220 R 6B 12 ok
+503220 R 44 6 ok
+503850 W 62 E4 B8 ack
+503860 R 62 3 ok
+503870 W 62 EC 05 ack
+503880 R 62 9 ok
+503880 # ev 503880 kind 3 arg 0 data 500
+504190 W 6B 02 02 ack
+504210 R 6B 3 ok
+504220 W 6B 04 67 ack
+504240 R 6B 27 ok
+504250 W 6B 04 55 ack
+504270 R 6B 12 ok
+504880 W 62 E4 B8 ack
+504890 R 62 3 ok
+504900 W 62 EC 05 ack
+504910 R 62 9 ok
+504910 # ev 504910 kind 3 arg 0 data 500
+505200 W 44 FD ack
+505220 R 44 6 ok
+505240 W 6B 02 02 ack
+505260 R 6B 3 ok
+505270 W 6B 04 67 ack
+505290 R 6B 27 ok
+505300 W 6B 04 55 ack
+505320 R 6B 12 ok
+505910 W 62 E4 B8 ack
+505920 R 62 3 ok
+505930 W 62 EC 05 ack
+505940 R 62 9 ok
+505940 # ev 505940 kind 3 arg 0 data 500
+506290 W 6B D2 10 ack
+506310 R 6B 6 ok
+506320 W 6B 02 02 ack
+506340 R 6B 3 ok
+506350 W 6B 04 67 ack
+506370 R 6B 27 ok
+506380 W 6B 04 55 ack
+506400 R 6B 12 ok
+506940 W 62 E4 B8 ack
+506950 R 62 3 ok
+506960 W 62 EC 05 ack
+506970 R 62 9 ok
+506970 # ev 506970 kind 3 arg 0 data 500
+507200 W 44 FD ack
+507220 R 44 6 ok
+507370 W 6B 02 02 ack
+507390 R 6B 3 ok
+507400 W 6B 04 67 ack
+507420 R 6B 27 ok
+507430 W 6B 04 55 ack
+507450 R 6B 12 ok
+507970 W 62 E4 B8 ack
+507980 R 62 3 ok
+507990 W 62 EC 05 ack
+508000 R 62 9 ok
+508000 # ev 508000 kind 3 arg 0 data 500
+508420 W 6B 02 02 ack
+508440 R 6B 3 ok
+508450 W 6B 04 67 ack
+508470 R 6B 27 ok
+508480 W 6B 04 55 ack
+508500 R 6B 12 ok
+509000 W 62 E4 B8 ack
+509010 R 62 3 ok
+509020 W 62 EC 05 ack
+509030 R 62 9 ok
+509030 # ev 509030 kind 3 arg 0 data 500
+509200 W 44 FD ack
+509220 R 44 6 ok
+509470 W 6B 02 02 ack
+509490 R 6B 3 ok
+509500 W 6B 04 67 ack
+509520 R 6B 27 ok
+509530 W 6B 04 55 ack
+509550 R 6B 12 ok
+509560 W 6B 61 81 ack
+509580 R 6B 12 ok
+510030 W 62 E4 B8 ack
+510040 R 62 3 ok
+510050 W 62 EC 05 ack
+510060 R 62 9 ok
+510060 # ev 510060 kind 3 arg 0 data 500
+510520 W 6B 02 02 ack
+510540 R 6B 3 ok
+510550 W 6B 04 67 ack
+510570 R 6B 27 ok
+510580 W 6B 04 55 ack
+510600 R 6B 12 ok
+511060 W 62 E4 B8 ack
+511070 R 62 3 ok
+511080 W 62 EC 05 ack
+511090 R 62 9 ok
+511090 # ev 511090 kind 3 arg 0 data 500
+511200 W 44 FD ack
+511220 R 44 6 ok
+511570 W 6B 02 02 ack
+511590 R 6B 3 ok
+511600 W 6B 04 67 ack
+511620 R 6B 27 ok
+511630 W 6B 04 55 ack
+511650 R 6B 12 ok
+512090 W 62 E4 B8 ack
+512100 R 62 3 ok
+512110 W 62 EC 05 ack
+512120 R 62 9 ok
+512120 # ev 512120 kind 3 arg 0 data 500
+512620 W 6B 02 02 ack
+512640 R 6B 3 ok
+512650 W 6B 04 67 ack
+512670 R 6B 27 ok
+512680 W 6B 04 55 ack
+512700 R 6B 12 ok
+513120 W 62 E4 B8 ack
+513130 R 62 3 ok
+513140 W 62 EC 05 ack
+513150 R 62 9 ok
+513150 # ev 513150 kind 3 arg 0 data 500
+513200 W 44 FD ack
+513220 R 44 6 ok
+513670 W 6B 02 02 ack
+513690 R 6B 3 ok
+513700 W 6B 04 67 ack
+513720 R 6B 27 ok
+513730 W 6B 04 55 ack
+513750 R 6B 12 ok
+514150 W 62 E4 B8 ack
+514160 R 62 3 ok
+514170 W 62 EC 05 ack
+514180 R 62 9 ok
+514180 # ev 514180 kind 3 arg 0 data 500
+514720 W 6B 02 02 ack
+514740 R 6B 3 ok
+514750 W 6B 04 67 ack
+514770 R 6B 27 ok
+514780 W 6B 04 55 ack
+514800 R 6B 12 ok
+515180 W 62 E4 B8 ack
+515190 R 62 3 ok
+515200 W 62 EC 05 ack
+515200 W 44 FD ack
+515210 R 62 9 ok
+515210 # ev 515210 kind 3 arg 0 data 500
+515220 R 44 6 ok
+515770 W 6B 02 02 ack
+515790 R 6B 3 ok
+515800 W 6B 04 67 ack
+515820 R 6B 27 ok
+515830 W 6B 04 55 ack
+515850 R 6B 12 ok
+516210 W 62 E4 B8 ack
+516220 R 62 3 ok
+516230 W 62 EC 05 ack
+516240 R 62 9 ok
+516240 # ev 516240 kind 3 arg 0 data 500
+516820 W 6B D2 10 ack
+516840 R 6B 6 ok
+516850 W 6B 02 02 ack
+516870 R 6B 3 ok
+516880 W 6B 04 67 ack
+516900 R 6B 27 ok
+516910 W 6B 04 55 ack
+516930 R 6B 12 ok
+517200 W 44 FD ack
+517220 R 44 6 ok
+517240 W 62 E4 B8 ack
+517250 R 62 3 ok
+517260 W 62 EC 05 ack
+517270 R 62 9 ok
+517270 # ev 517270 kind 3 arg 0 data 500
+517900 W 6B 02 02 ack
+517920 R 6B 3 ok
+517930 W 6B 04 67 ack
+517950 R 6B 27 ok
+517960 W 6B 04 55 ack
+517980 R 6B 12 ok
+518270 W 62 E4 B8 ack
+518280 R 62 3 ok
+518290 W 62 EC 05 ack
+518300 R 62 9 ok
+518300 # ev 518300 kind 3 arg 0 data 500
+518950 W 6B 02 02 ack
+518970 R 6B 3 ok
+518980 W 6B 04 67 ack
+519000 R 6B 27 ok
+519010 W 6B 04 55 ack
+519030 R 6B 12 ok
+519200 W 44 FD ack
+519220 R 44 6 ok
+519300 W 62 E4 B8 ack
+519310 R 62 3 ok
+519320 W 62 EC 05 ack
+519330 R 62 9 ok
+519330 # ev 519330 kind 3 arg 0 data 500
+520000 # frc fail value
+520000 # frc 420 -> 0
+520000 W 6B 02 02 ack
+520000 # action 1 3 310000 322100 0 frc 1 420 0
+520020 R 6B 3 ok
+520030 W 6B 04 67 ack
+520050 R 6B 27 ok
+520060 W 6B 04 55 ack
+520080 R 6B 12 ok
+520340 W 62 3F 86 ack
+520840 W 62 36 2F 01 A4 4D ack
+521050 W 6B 02 02 ack
+521070 R 6B 3 ok
+521080 W 6B 04 67 ack
+521100 R 6B 27 ok
+521110 W 6B 04 55 ack
+521130 R 6B 12 ok
+521200 W 44 FD ack
+521220 R 44 6 ok
+521240 R 62 3 ok
+521240 # action 1 3 310000 322100 0 frc 3 420 0
+521250 W 62 21 B1 ack
+521260 # state 1=1 fault 0
+521260 # ev 521260 kind 8 arg 1 data 1
+521260 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 536260 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+522100 W 6B 02 02 ack
+522120 R 6B 3 ok
+522130 W 6B 04 67 ack
+522150 R 6B 27 ok
+522160 W 6B 04 55 ack
+522180 R 6B 12 ok
+522260 W 62 E4 B8 ack
+522270 R 62 3 ok
+522280 W 62 EC 05 ack
+522290 R 62 9 ok
+522290 # state 1=2 fault 0
+522290 # ev 522290 kind 3 arg 0 data 500
+522290 # ev 522290 kind 8 arg 1 data 2
+523150 W 6B 02 02 ack
+523170 R 6B 3 ok
+523180 W 6B 04 67 ack
+523200 R 6B 27 ok
+523200 W 44 FD ack
+523210 W 6B 04 55 ack
+523220 R 44 6 ok
+523230 R 6B 12 ok
+523290 W 62 E4 B8 ack
+523300 R 62 3 ok
+523310 W 62 EC 05 ack
+523320 R 62 9 ok
+523320 # ev 523320 kind 3 arg 0 data 500
+523320 # vals co2 500.00 pm25 5.10 voc 102.00 t 25.00 rh 56.50 t68 23.41 t41 25.00 warm 0 0 0 0 0 180000 learn 0 0 st 0 var SCD41 sn41 0000f8969f073bb7 sn45 12345678
+524200 W 6B 02 02 ack
+524220 R 6B 3 ok
+524230 W 6B 04 67 ack
+524250 R 6B 27 ok
+524260 W 6B 04 55 ack
+524280 R 6B 12 ok
+524320 W 62 E4 B8 ack
+524330 R 62 3 ok
+524340 W 62 EC 05 ack
+524350 R 62 9 ok
+524350 # ev 524350 kind 3 arg 0 data 500
+525200 W 44 FD ack
+525220 R 44 6 ok
+525250 W 6B 02 02 ack
+525270 R 6B 3 ok
+525280 W 6B 04 67 ack
+525300 R 6B 27 ok
+525310 W 6B 04 55 ack
+525330 R 6B 12 ok
+525350 W 62 E4 B8 ack
+525360 R 62 3 ok
+525370 W 62 EC 05 ack
+525380 R 62 9 ok
+525380 # ev 525380 kind 3 arg 0 data 500
+526300 W 6B 02 02 ack
+526320 R 6B 3 ok
+526330 W 6B 04 67 ack
+526350 R 6B 27 ok
+526360 W 6B 04 55 ack
+526380 R 6B 12 ok
+526380 W 62 E4 B8 ack
+526390 R 62 3 ok
+526400 W 62 EC 05 ack
+526410 R 62 9 ok
+526410 # ev 526410 kind 3 arg 0 data 500
+527200 W 44 FD ack
+527220 R 44 6 ok
+527350 W 6B D2 10 ack
+527370 R 6B 6 ok
+527380 W 6B 02 02 ack
+527400 R 6B 3 ok
+527410 W 6B 04 67 ack
+527410 W 62 E4 B8 ack
+527420 R 62 3 ok
+527430 R 6B 27 ok
+527430 W 62 EC 05 ack
+527440 W 6B 04 55 ack
+527440 R 62 9 ok
+527440 # ev 527440 kind 3 arg 0 data 500
+527460 R 6B 12 ok
+528430 W 6B 02 02 ack
+528440 W 62 E4 B8 ack
+528450 R 6B 3 ok
+528450 R 62 3 ok
+528460 W 6B 04 67 ack
+528460 W 62 EC 05 ack
+528470 R 62 9 ok
+528470 # ev 528470 kind 3 arg 0 data 500
+528480 R 6B 27 ok
+528490 W 6B 04 55 ack
+528510 R 6B 12 ok
+529200 W 44 FD ack
+529220 R 44 6 ok
+529470 W 62 E4 B8 ack
+529480 W 6B 02 02 ack
+529480 R 62 3 ok
+529490 W 62 EC 05 ack
+529500 R 6B 3 ok
+529500 R 62 9 ok
+529500 # ev 529500 kind 3 arg 0 data 500
+529510 W 6B 04 67 ack
+529530 R 6B 27 ok
+529540 W 6B 04 55 ack
+529560 R 6B 12 ok
+530500 W 62 E4 B8 ack
+530510 R 62 3 ok
+530520 W 62 EC 05 ack
+530530 W 6B 02 02 ack
+530530 R 62 9 ok
+530530 # ev 530530 kind 3 arg 0 data 500
+530550 R 6B 3 ok
+530560 W 6B 04 67 ack
+530580 R 6B 27 ok
+530590 W 6B 04 55 ack
+530610 R 6B 12 ok
+531200 W 44 FD ack
+531220 R 44 6 ok
+531530 W 62 E4 B8 ack
+531540 R 62 3 ok
+531550 W 62 EC 05 ack
+531560 R 62 9 ok
+531560 # ev 531560 kind 3 arg 0 data 500
+531580 W 6B 02 02 ack
+531600 R 6B 3 ok
+531610 W 6B 04 67 ack
+531630 R 6B 27 ok
+531640 W 6B 04 55 ack
+531660 R 6B 12 ok
+532100 P 44 ack
+532100 P 62 ack
+532100 P 6B ack
+532100 # ev 532100 kind 0 arg 7 data 3
+532560 W 62 E4 B8 ack
+532570 R 62 3 ok
+532580 W 62 EC 05 ack
+532590 R 62 9 ok
+532590 # ev 532590 kind 3 arg 0 data 500
+532630 W 6B 02 02 ack
+532650 R 6B 3 ok
+532660 W 6B 04 67 ack
+532680 R 6B 27 ok
+532690 W 6B 04 55 ack
+532710 R 6B 12 ok
+533200 W 44 FD ack
+533220 R 44 6 ok
+533590 W 62 E4 B8 ack
+533600 R 62 3 ok
+533610 W 62 EC 05 ack
+533620 R 62 9 ok
+533620 # ev 533620 kind 3 arg 0 data 500
+533680 W 6B 02 02 ack
+533700 R 6B 3 ok
+533710 W 6B 04 67 ack
+533730 R 6B 27 ok
+533740 W 6B 04 55 ack
+533760 R 6B 12 ok
+534620 W 62 E4 B8 ack
+534630 R 62 3 ok
+534640 W 62 EC 05 ack
+534650 R 62 9 ok
+534650 # ev 534650 kind 3 arg 0 data 500
+534730 W 6B 02 02 ack
+534750 R 6B 3 ok
+534760 W 6B 04 67 ack
+534780 R 6B 27 ok
+534790 W 6B 04 55 ack
+534810 R 6B 12 ok
+535200 W 44 FD ack
+535220 R 44 6 ok
+535650 W 62 E4 B8 ack
+535660 R 62 3 ok
+535670 W 62 EC 05 ack
+535680 R 62 9 ok
+535680 # ev 535680 kind 3 arg 0 data 500
+535780 W 6B 02 02 ack
+535800 R 6B 3 ok
+535810 W 6B 04 67 ack
+535830 R 6B 27 ok
+535840 W 6B 04 55 ack
+535860 R 6B 12 ok
+536680 W 62 E4 B8 ack
+536690 R 62 3 ok
+536700 W 62 EC 05 ack
+536710 R 62 9 ok
+536710 # ev 536710 kind 3 arg 0 data 500
+536830 W 6B 02 02 ack
+536850 R 6B 3 ok
+536860 W 6B 04 67 ack
+536880 R 6B 27 ok
+536890 W 6B 04 55 ack
+536910 R 6B 12 ok
+537200 W 44 FD ack
+537220 R 44 6 ok
+537710 W 62 E4 B8 ack
+537720 R 62 3 ok
+537730 W 62 EC 05 ack
+537740 R 62 9 ok
+537740 # ev 537740 kind 3 arg 0 data 500
+537880 W 6B D2 10 ack
+537900 R 6B 6 ok
+537910 W 6B 02 02 ack
+537930 R 6B 3 ok
+537940 W 6B 04 67 ack
+537960 R 6B 27 ok
+537970 W 6B 04 55 ack
+537990 R 6B 12 ok
+538740 W 62 E4 B8 ack
+538750 R 62 3 ok
+538760 W 62 EC 05 ack
+538770 R 62 9 ok
+538770 # ev 538770 kind 3 arg 0 data 500
+538960 W 6B 02 02 ack
+538980 R 6B 3 ok
+538990 W 6B 04 67 ack
+539010 R 6B 27 ok
+539020 W 6B 04 55 ack
+539040 R 6B 12 ok
+539200 W 44 FD ack
+539220 R 44 6 ok
+539770 W 62 E4 B8 ack
+539780 R 62 3 ok
+539790 W 62 EC 05 ack
+539800 R 62 9 ok
+539800 # ev 539800 kind 3 arg 0 data 500
