@@ -12,6 +12,7 @@
 
 ## 미출시
 
+- [확인] 2027-01-01 버전 0.5.2 (사용자 "0.5.2로 올려줘", 태그·기기 업로드 전): 리팩토링 0~5단계, 동작 변화 없음. 코드는 8시간 시험을 통과한 0.5.1-533a와 주석 세 곳·시험 파일·버전 번호만 다름 — 문서 영향: docs/spec/decisions.md#dec-sys-04 — 반영: ☑
 - [확인] 2027-01-01 리팩토링 판 0.5.1-533a 8시간 시험: 두 기기 (손 케이스 허브·빵판 직결) 재부팅·통신 오류·I2C 복구·끊김 0. 원격 제어 명령이 동작하고 저절로 복귀, 잘못된 요청은 거부. 직결 끊김·복구 기록 첫 확인. 미확인: 자동 방식의 직결 전환, 공유기 재시작, 서버 도착, 손 케이스 메모리 5KB 변동 원인, 24시간 — 문서 영향: docs/VERIFY_LOG.md, docs/spec/traceability.md, docs/refactoring-plan.md — 반영: ☑
 - [확인] 2027-01-01 리팩토링 3단계·Edge 정리 main 합침 (49f4c77, 동작 변화 없음, 파일·함수 위치만): `lib/api`·`lib/net_logic`·`src/net`·`lib/ui` 메뉴·`sensor_hub_i2c`·`evlog_query`로 나눔, Edge `init.lua` → `src/aq/` `store`·`emit`·`subscription`·`pairing`·`poll`, Edge 시험 5개로, 새 `test_sensor_trace`. native 638·render 14·Edge 109, 플래시 88.0%. 0.5.1-533a 두 기기 OTA·센서·설정·기록 정상, 빵판 직결 연결 기록. 미확인: 8시간 시험, 화면·터치, Edge 허브 설치, 앱에서 직결 값 — 문서 영향: docs/spec/design.md, docs/spec/traceability.md, docs/architecture.md, docs/dev-split.md, docs/refactoring-plan.md — 반영: ☑
 - [확인] 2027-01-01 리팩토링 판 0.5.1-0e45 손 케이스 (aqmon-2d70) 화면·터치 전과 같음 (사용자 "네, 똑같아요", 항목별 답은 아님 → 개별 REQ는 부분). 미확인: 이 펌웨어로 직결, 8시간 기록, 빵판 — 문서 영향: docs/VERIFY_LOG.md, docs/refactoring-plan.md, docs/spec/decisions.md, docs/spec/traceability.md — 반영: ☑
